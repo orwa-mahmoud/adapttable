@@ -1,5 +1,6 @@
 import {
   type ColumnDef,
+  type ExtraFilters,
   type FilterDef,
   type FilterTypeSpec,
   type TableLabels,
@@ -126,6 +127,7 @@ export function filtersTests(
           [forceMobile]="false"
           [features]="shown()"
           [labels]="labels()"
+          [defaults]="defaults()"
         />
       `,
     })
@@ -139,6 +141,9 @@ export function filtersTests(
         })
       );
       readonly labels = input<Partial<TableLabels> | undefined>(undefined);
+      readonly defaults = input<{ extra?: ExtraFilters } | undefined>(
+        undefined
+      );
       readonly custom =
         viewChild.required<TemplateRef<FilterWidgetRenderProps<Person>>>(
           "custom"
@@ -151,12 +156,14 @@ export function filtersTests(
     async function mount(
       features = [filters(DEFS)],
       mode: FiltersMode = "popover",
-      fields = true
+      fields = true,
+      defaults?: { extra?: ExtraFilters }
     ) {
       const fixture = TestBed.createComponent(Host);
       fixture.componentRef.setInput("features", features);
       fixture.componentRef.setInput("mode", mode);
       fixture.componentRef.setInput("fields", fields);
+      fixture.componentRef.setInput("defaults", defaults);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -254,6 +261,19 @@ export function filtersTests(
         await openFilters();
         expect(parts("filter-field")).toHaveLength(0);
         expect(part("filter-tree")).not.toBeNull();
+      });
+
+      it("words an active filter's chip with the host's filter label", async () => {
+        const { parts } = await mount(
+          [filters(DEFS, { filterLabels: { city: (v) => `Based in ${v}` } })],
+          "popover",
+          true,
+          { extra: { city: "Dubai" } }
+        );
+        const chips = parts("chip").map((chip) => chip.textContent.trim());
+        expect(chips.some((text) => text.includes("Based in Dubai"))).toBe(
+          true
+        );
       });
 
       it("offers header funnels without the Filters button", async () => {
