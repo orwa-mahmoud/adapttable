@@ -3,9 +3,9 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Drawer } from "ant-design-vue";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
 
-import { trapTab } from "../controls/focusTrap";
+import { firstTabbable, trapTab } from "../controls/focusTrap";
 
 /**
  * Chrome chooses initial and return focus; the Ant Design Vue drawer keeps focus inside and owns
@@ -27,6 +27,26 @@ export const AntdAssistantSheet = defineComponent(
       event.stopPropagation();
       requestClose();
     };
+    // The drawer shows its panel a tick after mounting, so focus the chrome
+    // placed while it was hidden never lands. When the panel first renders,
+    // focus moves to the conversation's input, or else its first control.
+    watch(panel, (current, _previous, onCleanup) => {
+      if (!current || typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(() => {
+        if (current.getClientRects().length === 0) return;
+        observer.disconnect();
+        if (!props.open || current.contains(document.activeElement)) return;
+        (
+          current.querySelector<HTMLElement>(
+            '[data-adapttable-part="assistant-input"]'
+          ) ??
+          firstTabbable(current) ??
+          current
+        ).focus({ preventScroll: true });
+      });
+      observer.observe(current);
+      onCleanup(() => observer.disconnect());
+    });
     return () => {
       if (!active.value) return null;
       return h(
@@ -65,7 +85,8 @@ export const AntdAssistantSheet = defineComponent(
                 dir: props.dir,
                 tabindex: -1,
                 class: props.className,
-                style: { minBlockSize: "100%", outline: "none" },
+                // A definite height, so the surface inside fills the drawer.
+                style: { blockSize: "100%", outline: "none" },
                 onKeydown: keydown,
               },
               [props.children]

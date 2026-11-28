@@ -58,6 +58,9 @@ export const antdAssistantControls: TableAssistantSlots = {
         "data-adapttable-part": props.part,
         "data-tone": props.tone,
         color: TAG_COLOR[props.tone],
+        // Ant's warning text is too light on its own fill; the surface's
+        // text color keeps the label readable in either theme.
+        style: props.tone === "warning" ? { color: "inherit" } : undefined,
         class: props.className,
       },
       { default: () => props.label }

@@ -4,6 +4,18 @@
   flex-direction: column;
   min-inline-size: 18rem;
 }
+/* The card body fills the panel or window, so the conversation scrolls inside
+ * it and the composer stays in view. */
+:is(
+    .adapttable-ant-design-vue-assistant-panel,
+    .adapttable-ant-design-vue-assistant-window
+  )
+  > .ant-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
 .adapttable-ant-design-vue-assistant-input {
   inline-size: 100%;
 }
