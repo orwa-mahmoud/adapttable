@@ -21,6 +21,18 @@ function containerKey(container: Element | undefined): number {
 }
 
 /**
+ * Ant Design Vue hands these overflow options to its aligner as they are, and
+ * the aligner bounds the flip by the viewport only when `alwaysByViewport` is
+ * set; otherwise it measures the whole document, so a popover near the bottom
+ * of a long page never opens upward.
+ */
+const VIEWPORT_OVERFLOW = {
+  adjustX: 1,
+  adjustY: 1,
+  alwaysByViewport: true,
+} as const;
+
+/**
  * An Ant Design Vue popover that opens against an element the table already
  * owns, such as a toolbar button, instead of wrapping its own trigger. The
  * popover keeps its placement, overflow handling and motion; the empty
@@ -50,7 +62,7 @@ export const AntdAnchoredPopover = defineComponent(
           trigger: [],
           arrow: false,
           placement: props.placement,
-          autoAdjustOverflow: true,
+          autoAdjustOverflow: VIEWPORT_OVERFLOW,
           destroyTooltipOnHide: true,
           getPopupContainer: () =>
             props.container ??

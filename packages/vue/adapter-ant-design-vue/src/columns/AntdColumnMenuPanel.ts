@@ -176,7 +176,9 @@ export const AntdColumnMenuPanel = defineComponent(
                   dir,
                   tabindex: -1,
                   class: "adapttable-ant-design-vue-column-panel",
-                  style: { overflow: "visible" },
+                  // Inline, so the table's direction wins over the `-rtl`
+                  // class Ant Design Vue adds under an RTL provider.
+                  style: { overflow: "visible", direction: dir },
                   onKeydown: keydown,
                 }),
                 bodyStyle: {
