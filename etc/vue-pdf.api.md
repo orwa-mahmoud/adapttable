@@ -837,6 +837,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     clearSearchAndFilters: () => void;
     loadMore: () => void;
     autoSizeColumns: (root: HTMLElement | null) => void;
+    railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
     headerRowAttrs: () => Record<string, unknown>;

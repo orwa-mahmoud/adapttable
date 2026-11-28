@@ -331,7 +331,7 @@ export function useDesktopTableModel<TRow>(
         ...table.tableAttrs(),
         style: desktopTableStyle(table.columns.value, {
           columnWidths: table.columnWidths.value,
-          extraMinWidth: (selected ? 40 : 0) + (expansion ? 40 : 0),
+          extraMinWidth: table.railWidth.value,
           fitColumns: fitColumns?.(),
         }),
       }),

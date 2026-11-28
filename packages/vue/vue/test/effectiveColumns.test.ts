@@ -1,6 +1,6 @@
 import type { ColumnLayoutState, Direction } from "@adapttable/core";
 import { afterEach, expect, it, vi } from "vitest";
-import { createApp, effectScope, nextTick, shallowRef } from "vue";
+import { createApp, effectScope, h, nextTick, shallowRef } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
 import { useColumnLayout } from "../src/columns/columnLayout";
@@ -309,4 +309,65 @@ it("warns in development about a duplicate column key", () => {
   );
   scope.stop();
   warn.mockRestore();
+});
+
+it("sizes the table past the measured rails so pinned columns keep their declared widths", async () => {
+  const railWidths: Readonly<Record<string, number>> = {
+    "selection-header": 44,
+    "actions-header": 75,
+  };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: Element) {
+      const width =
+        railWidths[this.getAttribute("data-adapttable-part") ?? ""] ?? 0;
+      return DOMRect.fromRect({ width, height: 20 });
+    }
+  );
+  const element = document.createElement("div");
+  document.body.append(element);
+  releases.push(() => element.remove());
+  const app = createApp({
+    setup() {
+      const source = useFrontendData({
+        data,
+        columns,
+        getRowId: rowKey,
+        urlSync: false,
+      });
+      const table = useDataTable({
+        source,
+        columns,
+        rowKey,
+        defaultColumnLayout: { pinned: { a: "start", b: "start" } },
+      });
+      const desktop = useDesktopTableModel(table);
+      return () =>
+        h("table", desktop.value.attrs, [
+          h("thead", [
+            h("tr", [
+              h("th", {
+                ...table.railAttrs("selection", true),
+                "data-adapttable-part": "selection-header",
+              }),
+              ...table.columns.value.map((column) =>
+                h("th", table.headerCellAttrs(column))
+              ),
+              h("th", {
+                ...table.railAttrs("actions", true),
+                "data-adapttable-part": "actions-header",
+              }),
+            ]),
+          ]),
+        ]);
+    },
+  });
+  app.mount(element);
+  releases.push(() => app.unmount());
+  await nextTick();
+  await nextTick();
+  const header = (key: string) =>
+    element.querySelector<HTMLElement>(`th[data-column-key="${key}"]`)!;
+  expect(element.querySelector("table")!.style.minWidth).toBe("519px");
+  expect(header("a").style.insetInlineStart).toBe("44px");
+  expect(header("b").style.insetInlineStart).toBe("144px");
 });
