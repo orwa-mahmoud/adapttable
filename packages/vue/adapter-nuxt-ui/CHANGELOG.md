@@ -1,5 +1,15 @@
 # @adapttable/nuxt-ui
 
+## 0.6.2
+
+### Patch Changes
+
+- 4ff0346: Sortable column captions are ghost buttons aligned with the column's text, and the resize handle is a hairline at the column edge that turns the primary color on hover and focus.
+- 89fc463: The column header's rename button is a quiet pencil after the column name, and it opens a compact editor: the field, a primary Save and a quiet Cancel on one row. Column-menu pin buttons show a pin in every kit. `ColumnMenuButtonProps` gains optional `variant` (`"primary"` or `"quiet"`) and `compact`, which each kit maps to its own button.
+- Updated dependencies [89fc463]
+- Updated dependencies [fc4d824]
+  - @adapttable/vue@0.9.0
+
 ## 0.6.1
 
 ### Patch Changes
