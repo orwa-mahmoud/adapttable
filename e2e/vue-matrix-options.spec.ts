@@ -5,7 +5,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 import { expectMatchingRows } from "./table-total";
-import { vueChoice } from "./vue-choice";
+import { chooseVueOption, vueChoice } from "./vue-choice";
 
 function part(page: Page, name: string): Locator {
   return page.locator(`.mx-demo [data-adapttable-part="${name}"]`);
@@ -16,44 +16,6 @@ async function toggle(checkbox: Locator): Promise<void> {
   const label = checkbox.locator("xpath=ancestor::label").first();
   if (await label.count()) await label.click();
   else await checkbox.click();
-}
-
-async function choose(
-  page: Page,
-  label: string | Locator,
-  value: string,
-  option: string
-): Promise<void> {
-  const field = typeof label === "string" ? vueChoice(page, label) : label;
-  if (await field.evaluate((element) => element instanceof HTMLSelectElement)) {
-    await field.selectOption(value);
-    return;
-  }
-  const nativeRoot = field
-    .locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ') or contains(concat(' ', normalize-space(@class), ' '), ' ant-select ')]"
-    )
-    .first();
-  const trigger = (await nativeRoot.count()) ? nativeRoot : field;
-  // rc-select exposes only the options around the active one to assistive
-  // tech; the visible Ant Design Vue list items carry their label as title.
-  const antSelect = await field.evaluate(
-    (element) => element.closest(".ant-select") !== null
-  );
-  const choice = antSelect
-    ? page
-        .locator(".ant-select-dropdown .ant-select-item-option")
-        .and(page.getByTitle(option, { exact: true }))
-        .filter({ visible: true })
-    : page.getByRole("option", { name: option, exact: true });
-  // A grouping write changes page height. Finish positioning the native
-  // control before pressing it, so smooth page scroll cannot move the
-  // wrapper away from the pointer between actionability and mousedown.
-  await trigger.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" })
-  );
-  await trigger.click();
-  await choice.click();
 }
 
 for (const kit of builtAdapters("vue")) {
@@ -277,7 +239,7 @@ for (const kit of builtAdapters("vue")) {
         .getByRole("textbox", { name: "Value", exact: true })
         .fill("Priya Nair");
       await expect(rows).toHaveCount(0);
-      await choose(page, vueChoice(surface, "Advanced"), "or", "OR");
+      await chooseVueOption(page, vueChoice(surface, "Advanced"), "or", "OR");
       await expect(rows).toHaveCount(2);
       await surface
         .getByRole("button", { name: "Add group", exact: true })
@@ -385,7 +347,12 @@ for (const kit of builtAdapters("vue")) {
         .getByLabel("Remove Team from grouping", { exact: true })
         .click();
       await expect(items).toHaveCount(1);
-      await choose(page, "Add grouping column", "team", "Team");
+      await chooseVueOption(
+        page,
+        vueChoice(page, "Add grouping column"),
+        "team",
+        "Team"
+      );
       await expect(items).toHaveCount(2);
       await page.reload();
       await expect(items).toHaveCount(2);

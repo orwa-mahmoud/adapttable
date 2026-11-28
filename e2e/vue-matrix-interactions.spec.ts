@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 import { expectMatchingRows } from "./table-total";
-import { vueChoice } from "./vue-choice";
+import { chooseVueOption, vueChoice } from "./vue-choice";
 
 function part(page: Page, name: string): Locator {
   return page.locator(`.mx-demo [data-adapttable-part="${name}"]`);
@@ -14,28 +14,6 @@ async function toggleCheckbox(checkbox: Locator): Promise<void> {
   const label = checkbox.locator("xpath=ancestor::label").first();
   if (await label.count()) await label.click();
   else await checkbox.click();
-}
-
-async function chooseOption(
-  page: Page,
-  field: Locator,
-  value: string,
-  label: string
-): Promise<void> {
-  if (await field.evaluate((element) => element instanceof HTMLSelectElement)) {
-    await field.selectOption(value);
-  } else {
-    const elementSelect = field.locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ')]"
-    );
-    const vuetifySelect = field.locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' v-field ')]"
-    );
-    if (await elementSelect.count()) await elementSelect.click();
-    else if (await vuetifySelect.count()) await vuetifySelect.click();
-    else await field.click();
-    await page.getByRole("option", { name: label, exact: true }).click();
-  }
 }
 
 for (const kit of builtAdapters("vue")) {
@@ -293,7 +271,7 @@ for (const kit of builtAdapters("vue")) {
     );
     await expect(rows).toHaveCount(5);
     const zone = page.locator('.mx-demo [data-zone="rows"]');
-    await chooseOption(page, vueChoice(zone, "Add field"), "role", "Role");
+    await chooseVueOption(page, vueChoice(zone, "Add field"), "role", "Role");
     await expect(page.getByTestId("pivot-fold")).toHaveCount(5);
     const count = await rows.count();
     expect(count).toBeGreaterThan(5);
