@@ -59,11 +59,11 @@ import {
 import arEG from "ant-design-vue/es/locale/ar_EG";
 import enUS from "ant-design-vue/es/locale/en_US";
 import {
+  type ComponentPublicInstance,
   defineComponent,
   h,
   onMounted,
   onUpdated,
-  type ComponentPublicInstance,
   useTemplateRef,
 } from "vue";
 
