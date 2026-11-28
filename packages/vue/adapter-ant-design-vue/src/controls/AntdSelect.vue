@@ -34,6 +34,28 @@ function change(value: unknown): void {
   scheduleTick(() => control.value?.$forceUpdate());
 }
 const naming = useComboboxNaming(control);
+// The select owns its open state so Enter can open the list too, as Space and
+// ArrowDown already do in Ant Design Vue and as a select-only combobox should.
+const open = shallowRef(false);
+function visibleChange(next: boolean): void {
+  open.value = next;
+  emit("visibleChange", next);
+}
+// Caught before the select sees it, so the same Enter does not also pick the
+// active option and close the list it opened.
+function openOnEnter(event: KeyboardEvent): void {
+  if (
+    event.key !== "Enter" ||
+    open.value ||
+    disabled ||
+    event.defaultPrevented ||
+    event.isComposing
+  )
+    return;
+  event.preventDefault();
+  event.stopPropagation();
+  visibleChange(true);
+}
 // A parent ref resolves before this template ref does, so a focus requested
 // while the select mounts waits a tick for it.
 function focus(): void {
@@ -53,9 +75,11 @@ defineExpose({
     :value="props.value === '' ? undefined : props.value"
     :options="props.options.map((option) => ({ ...option }))"
     :disabled="disabled"
+    :open="open"
     :get-popup-container="popupContainer(teleported, appendTo)"
+    @keydown.capture="openOnEnter"
     @keydown="naming.onKeydown"
-    @dropdown-visible-change="(open: boolean) => emit('visibleChange', open)"
+    @dropdown-visible-change="visibleChange"
     @change="change"
   />
 </template>

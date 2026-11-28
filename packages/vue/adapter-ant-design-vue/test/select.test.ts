@@ -101,4 +101,59 @@ describe("Ant Design Vue controlled select", () => {
     expect(input.getAttribute("aria-expanded")).toBe("false");
     expect(change).not.toHaveBeenCalled();
   });
+
+  it("opens its list on Enter without picking an option, and leaves the next Enter to the list", async () => {
+    const change = vi.fn();
+    const visibleChange = vi.fn();
+    const { root } = mount(() =>
+      h(AntdSelect, {
+        value: "a",
+        options,
+        "aria-label": "Rows per page",
+        onChange: change,
+        onVisibleChange: visibleChange,
+      })
+    );
+    await tick();
+    const input = node<HTMLInputElement>(root, 'input[role="combobox"]');
+    input.focus();
+    const enter = () => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(event);
+      return event;
+    };
+    expect(enter().defaultPrevented).toBe(true);
+    await tick();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(visibleChange).toHaveBeenLastCalledWith(true);
+    expect(change).not.toHaveBeenCalled();
+    let reachedList = false;
+    root.addEventListener("keydown", () => {
+      reachedList = true;
+    });
+    enter();
+    expect(reachedList).toBe(true);
+    expect(visibleChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Enter alone while disabled", async () => {
+    const { root } = mount(() =>
+      h(AntdSelect, { value: "a", options, disabled: true })
+    );
+    await tick();
+    const input = node<HTMLInputElement>(root, 'input[role="combobox"]');
+    const event = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(event);
+    await tick();
+    expect(event.defaultPrevented).toBe(false);
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+  });
 });
