@@ -54,7 +54,9 @@ export const AntdAssistantSheet = defineComponent(
         {
           open: props.open,
           placement: props.dir === "rtl" ? "left" : "right",
-          width: "min(28rem, 100vw)",
+          // Relative to the drawer's overlay, which excludes a classic
+          // scrollbar or a reserved gutter; 100vw does not.
+          width: "min(28rem, 100%)",
           closable: false,
           destroyOnClose: true,
           keyboard: false,
