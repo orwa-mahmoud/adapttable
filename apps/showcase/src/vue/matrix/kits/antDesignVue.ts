@@ -70,10 +70,11 @@ import {
 import type { ShowcaseKit } from "../showcaseKit";
 import DataTable from "./tables/AntDesignVueDataTable.vue";
 
+/** Ant's palette tags, whose darker text reads on their fill; the status presets' text does not. */
 const TAG_COLOR = {
-  success: "success",
-  error: "error",
-  info: "processing",
+  success: "green",
+  error: "red",
+  info: "blue",
   neutral: "default",
 } as const;
 
