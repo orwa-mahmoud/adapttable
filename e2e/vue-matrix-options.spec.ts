@@ -31,10 +31,21 @@ async function choose(
   }
   const nativeRoot = field
     .locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ')]"
+      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ') or contains(concat(' ', normalize-space(@class), ' '), ' ant-select ')]"
     )
     .first();
   const trigger = (await nativeRoot.count()) ? nativeRoot : field;
+  // rc-select exposes only the options around the active one to assistive
+  // tech; the visible Ant Design Vue list items carry their label as title.
+  const antSelect = await field.evaluate(
+    (element) => element.closest(".ant-select") !== null
+  );
+  const choice = antSelect
+    ? page
+        .locator(".ant-select-dropdown .ant-select-item-option")
+        .and(page.getByTitle(option, { exact: true }))
+        .filter({ visible: true })
+    : page.getByRole("option", { name: option, exact: true });
   // A grouping write changes page height. Finish positioning the native
   // control before pressing it, so smooth page scroll cannot move the
   // wrapper away from the pointer between actionability and mousedown.
@@ -42,7 +53,7 @@ async function choose(
     element.scrollIntoView({ block: "center", behavior: "instant" })
   );
   await trigger.click();
-  await page.getByRole("option", { name: option, exact: true }).click();
+  await choice.click();
 }
 
 for (const kit of builtAdapters("vue")) {
@@ -582,9 +593,12 @@ for (const kit of builtAdapters("vue")) {
       await action("Pin to top");
       await expect(rows.first()).toContainText("New person");
       await action("Unpin row");
+      // Element Plus and Ant Design Vue confirm with their own dialog; the
+      // other kits use the browser's confirm.
+      const kitDialog = ["element-plus", "ant-design-vue"].includes(kit.key);
       const remove = async (accept: boolean) => {
         let dialogHandled = Promise.resolve();
-        if (kit.key !== "element-plus")
+        if (!kitDialog)
           dialogHandled = new Promise<void>((resolve, reject) => {
             page.once("dialog", async (dialog) => {
               try {
@@ -602,11 +616,13 @@ for (const kit of builtAdapters("vue")) {
           });
         await action("Delete row");
         await dialogHandled;
-        if (kit.key === "element-plus") {
-          const dialog = page.getByRole("dialog", {
-            name: "Delete row",
-            exact: true,
-          });
+        if (kitDialog) {
+          // Ant Design Vue's confirm draws its title inside the body, so its
+          // dialog has no accessible name; its message identifies it.
+          const dialog =
+            kit.key === "ant-design-vue"
+              ? page.getByRole("dialog").filter({ hasText: "Delete this row?" })
+              : page.getByRole("dialog", { name: "Delete row", exact: true });
           await expect(dialog).toBeVisible();
           await dialog
             .getByRole("button", {
