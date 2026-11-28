@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "license": "MIT",
   "author": "Orwa Mahmoud",
   "type": "module",
@@ -48,7 +48,7 @@
     "naive-ui"
   ],
   "dependencies": {
-    "@adapttable/vue": "0.8.1"
+    "@adapttable/vue": "0.9.0"
   },
   "exports": {
     ".": {

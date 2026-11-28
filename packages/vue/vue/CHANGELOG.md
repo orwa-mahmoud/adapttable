@@ -1,5 +1,12 @@
 # @adapttable/vue
 
+## 0.9.0
+
+### Minor Changes
+
+- 89fc463: The column header's rename button is a quiet pencil after the column name, and it opens a compact editor: the field, a primary Save and a quiet Cancel on one row. Column-menu pin buttons show a pin in every kit. `ColumnMenuButtonProps` gains optional `variant` (`"primary"` or `"quiet"`) and `compact`, which each kit maps to its own button.
+- fc4d824: Pinned columns sit flush against each other in every Vue kit. The table's minimum width counts the rendered expand, reorder, selection and actions columns, so pinned columns keep the widths their sticky offsets are summed from. `useDataTable` returns that width as `railWidth`.
+
 ## 0.8.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @adapttable/cli
 
+## 3.6.0
+
+### Minor Changes
+
+- c5f3788: Detect `ant-design-vue` in Vue projects and scaffold the Ant Design Vue kit with `init --kit ant-design-vue`.
+
 ## 3.5.0
 
 ### Minor Changes
