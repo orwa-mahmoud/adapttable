@@ -21,8 +21,14 @@ const icons = {
   more: "M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4m7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4m7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4",
   rename: "m17 3 4 4-12 12H5v-4zm-10 13v1h1L18 7l-1-1z",
 };
-/** Column-menu buttons are already small text buttons; `primary` fills. */
-function button({ attrs, label, icon, variant }: ColumnMenuButtonProps) {
+/** Column-menu buttons are small text buttons; `primary` fills, `compact` shrinks. */
+function button({
+  attrs,
+  label,
+  icon,
+  variant,
+  compact,
+}: ColumnMenuButtonProps) {
   const filled =
     variant === "primary" || (icon === "pin" && attrs["aria-pressed"] === true);
   return h(VuetifyButton, {
@@ -30,6 +36,7 @@ function button({ attrs, label, icon, variant }: ColumnMenuButtonProps) {
       ...attrs,
       icon: icon ? true : undefined,
       ...(filled ? { variant: "flat", color: "primary" } : {}),
+      ...(compact ? { density: "compact" } : {}),
     },
     content: icon
       ? h(VIcon, { icon: icons[icon], size: 18, "aria-hidden": true })

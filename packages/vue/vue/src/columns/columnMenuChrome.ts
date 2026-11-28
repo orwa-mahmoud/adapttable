@@ -212,7 +212,7 @@ export const ColumnHeaderRenameChrome = /*#__PURE__*/ defineComponent(
           style: {
             display: "inline-flex",
             alignItems: "center",
-            flexWrap: "nowrap",
+            flexWrap: "wrap",
             gap: "4px",
           },
         },
