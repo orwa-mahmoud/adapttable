@@ -13,6 +13,7 @@ import {
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
+  mergeVueAttrs,
   provideDataTableClassNames,
   renderFeatureSlot,
   type TableChromeSlots,
@@ -94,7 +95,12 @@ provideDataTableClassNames(() => names.value);
 provideNuxtDensity(() => shell.density.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => h(NuxtButton, { attrs }, () => content),
+    SortButton: ({ attrs, content }) =>
+      h(
+        NuxtButton,
+        { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) },
+        () => content
+      ),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
         ? h(
@@ -133,7 +139,8 @@ function controls(): TableChromeSlots<TRow> {
             ),
         },
       }),
-    ResizeHandle: ({ attrs }) => h(NuxtButton, { attrs }),
+    ResizeHandle: ({ attrs }) =>
+      h(NuxtButton, { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) }),
     TreeToggle: ({ attrs, expanded, loading }) => {
       const glyph = expanded ? "−" : "+";
       return h(NuxtButton, { attrs }, () =>
@@ -327,9 +334,34 @@ function scrollRef(element: HTMLElement | null): void {
   .adapttable-nuxt-table tbody tr:hover > [data-pinned] {
     background: var(--ui-bg-muted);
   }
-  .adapttable-nuxt-table [data-adapttable-part="sort-button"] {
-    padding-inline: 0;
-  }
+}
+
+/* Unlayered, so these size Nuxt UI buttons past its padding and height
+ * utilities. A sort caption lines up with the column's text, and the resize
+ * handle is a hairline at the column's edge that takes the primary color while
+ * it is hovered or focused. */
+.adapttable-nuxt-table [data-adapttable-part="sort-button"] {
+  padding-inline: 0;
+}
+.adapttable-nuxt-table [data-adapttable-part="resize-handle"] {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.adapttable-nuxt-table [data-adapttable-part="resize-handle"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background: var(--ui-border-accented);
+}
+.adapttable-nuxt-table
+  [data-adapttable-part="resize-handle"]:is(:hover, :focus-visible)::after {
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--ui-primary);
 }
 
 /* An omitted mobile label leaves the value the full card width. */
