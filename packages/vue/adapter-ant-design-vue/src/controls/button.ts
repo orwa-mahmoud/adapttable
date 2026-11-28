@@ -14,6 +14,12 @@ import {
 
 import { isElementRef } from "./ref";
 
+/** Ant Design Vue's button type: `primary` for the tone, `text` when quiet. */
+function buttonType(attrs: Attrs): "primary" | "text" | undefined {
+  if (attrs.tone === "primary") return "primary";
+  return attrs.text === true ? "text" : undefined;
+}
+
 const AntdButton = defineComponent(
   (
     props: {
@@ -35,7 +41,11 @@ const AntdButton = defineComponent(
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(
         Object.entries(incoming).filter(
-          ([name]) => name !== "ref" && name !== "type" && name !== "text"
+          ([name]) =>
+            name !== "ref" &&
+            name !== "type" &&
+            name !== "text" &&
+            name !== "tone"
         )
       );
       const type = incoming.type;
@@ -45,7 +55,7 @@ const AntdButton = defineComponent(
         {
           ...nativeAttrs,
           htmlType,
-          type: incoming.text === true ? "text" : undefined,
+          type: buttonType(incoming),
           ref: control,
         },
         { default: () => props.content }

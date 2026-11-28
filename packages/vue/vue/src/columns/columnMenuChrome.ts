@@ -2,7 +2,6 @@
 /** Column-menu structure and keyboard wiring; kits supply every control. */
 import {
   defineComponent,
-  Fragment,
   h,
   onScopeDispose,
   type PropType,
@@ -30,6 +29,13 @@ export interface ColumnMenuButtonProps {
   readonly attrs: Attrs;
   readonly label: string;
   readonly icon?: "grip" | "visible" | "hidden" | "pin" | "more" | "rename";
+  /**
+   * The button's emphasis: `primary` for the action that saves, `quiet` for
+   * one that sits beside content. Absent, the kit's default button.
+   */
+  readonly variant?: "primary" | "quiet";
+  /** A smaller button, for controls drawn inside a header cell. */
+  readonly compact?: boolean;
 }
 export interface ColumnMenuSlots {
   readonly Trigger: (props: ColumnMenuButtonProps) => VNodeChild;
@@ -106,12 +112,7 @@ function renameForm(
         event.stopPropagation();
         editor.submit();
       },
-      style: {
-        display: "flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "4px",
-      },
+      style: { display: "grid", gap: "4px", minWidth: "180px" },
     },
     [
       h(
@@ -135,18 +136,35 @@ function renameForm(
             error
           )
         : null,
-      slots.Button({
-        attrs: { ...part(parts.save, names), type: "submit" },
-        label: labels.saveColumnName,
-      }),
-      slots.Button({
-        attrs: {
-          ...part(parts.cancel, names),
-          type: "button",
-          onClick: editor.cancel,
+      h(
+        "span",
+        {
+          style: {
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "4px",
+          },
         },
-        label: labels.cancelColumnRename,
-      }),
+        [
+          slots.Button({
+            attrs: { ...part(parts.save, names), type: "submit" },
+            label: labels.saveColumnName,
+            variant: "primary",
+            compact: true,
+          }),
+          slots.Button({
+            attrs: {
+              ...part(parts.cancel, names),
+              type: "button",
+              onClick: editor.cancel,
+            },
+            label: labels.cancelColumnRename,
+            variant: "quiet",
+            compact: true,
+          }),
+        ]
+      ),
     ]
   );
 }
@@ -188,23 +206,36 @@ export const ColumnHeaderRenameChrome = /*#__PURE__*/ defineComponent(
     return () => {
       requireSlots(props.slots);
       const names = props.classNames ?? {};
-      return h(Fragment, null, [
-        props.slots.Button({
-          attrs: {
-            ...part("header-rename-button", names),
-            type: "button",
-            "aria-label": `${props.labels.renameColumn}: ${props.name}`,
-            disabled: editor.editing.value,
-            onClick: editor.begin,
+      return h(
+        "span",
+        {
+          style: {
+            display: "inline-flex",
+            alignItems: "center",
+            flexWrap: "nowrap",
+            gap: "4px",
           },
-          label: props.labels.renameColumn,
-          icon: "rename",
-        }),
-        editor.editing.value
-          ? renameForm(editor, props.labels, props.slots, names, "header")
-          : props.children,
-        announcement(editor, names, "header"),
-      ]);
+        },
+        [
+          editor.editing.value
+            ? renameForm(editor, props.labels, props.slots, names, "header")
+            : props.children,
+          props.slots.Button({
+            attrs: {
+              ...part("header-rename-button", names),
+              type: "button",
+              "aria-label": `${props.labels.renameColumn}: ${props.name}`,
+              disabled: editor.editing.value,
+              onClick: editor.begin,
+            },
+            label: props.labels.renameColumn,
+            icon: "rename",
+            variant: "quiet",
+            compact: true,
+          }),
+          announcement(editor, names, "header"),
+        ]
+      );
     };
   },
   {

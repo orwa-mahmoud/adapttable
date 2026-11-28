@@ -15,10 +15,42 @@ const glyphs = {
   grip: "⠿",
   visible: "◉",
   hidden: "○",
-  pin: "⌖",
   more: "⋯",
   rename: "✎",
 };
+/** The button's glyph: the pin outline, or the kit's character. */
+function glyph(icon: NonNullable<ColumnMenuButtonProps["icon"]>) {
+  return icon === "pin"
+    ? pinGlyph()
+    : h("span", { "aria-hidden": true }, glyphs[icon]);
+}
+/** A pin outline at the caption's size. */
+function pinGlyph() {
+  return h(
+    "svg",
+    {
+      "aria-hidden": "true",
+      width: "1em",
+      height: "1em",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [h("path", { d: "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7" })]
+  );
+}
+/** Nuxt UI's color and variant for the button's emphasis. */
+function emphasis(control: ColumnMenuButtonProps) {
+  if (
+    control.variant === "primary" ||
+    (control.icon === "pin" && control.attrs["aria-pressed"] === true)
+  )
+    return { color: "primary", variant: "solid" };
+  return control.variant === "quiet" ? { variant: "ghost" } : {};
+}
 function button(control: ColumnMenuButtonProps) {
   return h(
     NuxtButton,
@@ -27,17 +59,13 @@ function button(control: ColumnMenuButtonProps) {
         {
           "aria-label": control.label,
           title: control.label,
-          ...(control.icon === "pin" && control.attrs["aria-pressed"] === true
-            ? { color: "primary", variant: "solid" }
-            : {}),
+          ...emphasis(control),
+          ...(control.compact ? { size: "xs" } : {}),
         },
         control.attrs
       ),
     },
-    () =>
-      control.icon
-        ? h("span", { "aria-hidden": true }, glyphs[control.icon])
-        : control.label
+    () => (control.icon ? glyph(control.icon) : control.label)
   );
 }
 function choice(

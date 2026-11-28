@@ -6,7 +6,26 @@ import { h, mergeProps, type VNode } from "vue";
 
 import { NativeColumnMenuPanel } from "./NativeColumnMenuPanel";
 
-function button({ attrs, label, icon }: ColumnMenuButtonProps): VNode {
+/** The native look of a quiet or compact button; the default stays as drawn. */
+function emphasisStyle(
+  variant: ColumnMenuButtonProps["variant"],
+  compact: boolean | undefined
+): Record<string, string | number> {
+  return {
+    ...(variant === "quiet"
+      ? { border: "1px solid transparent", background: "transparent" }
+      : {}),
+    ...(variant === "primary" ? { fontWeight: 600 } : {}),
+    ...(compact ? { fontSize: "0.8125rem", padding: "2px 8px" } : {}),
+  };
+}
+function button({
+  attrs,
+  label,
+  icon,
+  variant,
+  compact,
+}: ColumnMenuButtonProps): VNode {
   const icons = {
     grip: "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
     visible:
@@ -20,11 +39,12 @@ function button({ attrs, label, icon }: ColumnMenuButtonProps): VNode {
     "button",
     mergeProps(
       attrs,
+      { style: emphasisStyle(variant, compact) },
       icon
         ? {
             style: {
-              width: "36px",
-              height: "36px",
+              width: compact ? "28px" : "36px",
+              height: compact ? "28px" : "36px",
               padding: 0,
               display: "inline-flex",
               alignItems: "center",

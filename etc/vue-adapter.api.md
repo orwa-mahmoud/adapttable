@@ -666,10 +666,12 @@ export { columnMenuActions }
 export interface ColumnMenuButtonProps {
     // (undocumented)
     readonly attrs: Attrs;
+    readonly compact?: boolean;
     // (undocumented)
     readonly icon?: "grip" | "visible" | "hidden" | "pin" | "more" | "rename";
     // (undocumented)
     readonly label: string;
+    readonly variant?: "primary" | "quiet";
 }
 
 // @public (undocumented)

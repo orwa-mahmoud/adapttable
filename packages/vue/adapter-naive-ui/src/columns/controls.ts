@@ -15,17 +15,50 @@ const icons = {
   grip: "⠿",
   visible: "◉",
   hidden: "○",
-  pin: "⌖",
   more: "⋯",
   rename: "✎",
 };
-function button({ attrs, label, icon }: ColumnMenuButtonProps) {
+/** A pin outline at the caption's size. */
+function pinGlyph() {
+  return h(
+    "svg",
+    {
+      "aria-hidden": "true",
+      width: "1em",
+      height: "1em",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [h("path", { d: "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7" })]
+  );
+}
+function button({
+  attrs,
+  label,
+  icon,
+  variant,
+  compact,
+}: ColumnMenuButtonProps) {
   return naiveButton(
     attrs,
     icon
-      ? h(NIcon, { "aria-hidden": true }, { default: () => icons[icon] })
+      ? h(
+          NIcon,
+          { "aria-hidden": true },
+          { default: () => (icon === "pin" ? pinGlyph() : icons[icon]) }
+        )
       : label,
-    pinnedPin(icon, attrs) ? { type: "primary" } : {}
+    {
+      ...(pinnedPin(icon, attrs) || variant === "primary"
+        ? { type: "primary" }
+        : {}),
+      ...(variant === "quiet" ? { quaternary: true } : {}),
+      ...(compact ? { size: "small" } : {}),
+    }
   );
 }
 

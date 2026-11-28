@@ -20,15 +20,25 @@ const icons = {
   more: "M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
   rename: "m3 17 4 4 14-14-4-4L3 17zm-1 1v4h4z",
 };
-const button = ({ attrs, label, icon }: ColumnMenuButtonProps) =>
+const button = ({
+  attrs,
+  label,
+  icon,
+  variant,
+  compact,
+}: ColumnMenuButtonProps) =>
   h(QuasarButton, {
-    attrs: icon
-      ? {
-          ...attrs,
-          icon: icons[icon],
-          "aria-label": attrs["aria-label"] ?? label,
-        }
-      : attrs,
+    attrs: {
+      ...(icon
+        ? {
+            ...attrs,
+            icon: icons[icon],
+            "aria-label": attrs["aria-label"] ?? label,
+          }
+        : attrs),
+      ...(variant === "primary" ? { color: "primary", unelevated: true } : {}),
+      ...(compact ? { dense: true, size: "sm" } : {}),
+    },
     label: icon ? undefined : label,
   });
 
