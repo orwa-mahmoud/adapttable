@@ -529,8 +529,9 @@ for (const kit of VUE_KIT_PAGES) {
           if (kit.kit === "shadcn-vue") {
             await pageSize.selectOption("10");
           } else {
-            await pageSize.press("Enter");
+            // Found before the list opens: a modal list hides its trigger.
             const ten = await vueOption(page, pageSize, "10");
+            await pageSize.press("Enter");
             await expect(ten).toBeVisible();
             await page.keyboard.press("Escape");
             await expect(ten).toBeHidden();
