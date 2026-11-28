@@ -26,6 +26,7 @@ const EXPECTED: Record<string, { dir: "ltr" | "rtl"; locale: "en" | "ar" }> = {
   tailwind: { dir: "ltr", locale: "en" },
   "vue-unstyled": { dir: "ltr", locale: "en" },
   "element-plus": { dir: "ltr", locale: "ar" },
+  "ant-design-vue": { dir: "ltr", locale: "en" },
   vuetify: { dir: "rtl", locale: "ar" },
   "naive-ui": { dir: "rtl", locale: "ar" },
   "reka-ui": { dir: "rtl", locale: "ar" },

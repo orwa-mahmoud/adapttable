@@ -16,6 +16,7 @@ async function capture(
 
 const nativeStatus: Readonly<Record<string, string>> = {
   "element-plus": ".el-tag",
+  "ant-design-vue": ".ant-tag",
   vuetify: ".v-chip",
   "naive-ui": ".n-tag",
   "reka-ui": ".vue-kit-preview__status",

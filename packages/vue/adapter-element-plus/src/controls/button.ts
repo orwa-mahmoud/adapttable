@@ -35,7 +35,7 @@ const ElementButton = defineComponent(
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(
         Object.entries(incoming).filter(
-          ([name]) => name !== "ref" && name !== "type"
+          ([name]) => name !== "ref" && name !== "type" && name !== "tone"
         )
       );
       const type = incoming.type;
@@ -43,7 +43,12 @@ const ElementButton = defineComponent(
         type === "submit" || type === "reset" ? type : "button";
       return h(
         ElButton,
-        { ...nativeAttrs, nativeType, ref: control },
+        {
+          ...nativeAttrs,
+          nativeType,
+          type: incoming.tone === "primary" ? "primary" : undefined,
+          ref: control,
+        },
         props.loading
           ? { default: () => props.content, loading: props.loading }
           : { default: () => props.content }

@@ -3,7 +3,7 @@ import { expect, type Page, test, type TestInfo } from "@playwright/test";
 import { VUE_KIT_PAGES } from "../apps/showcase/matrix.mjs";
 import { workspaceCopy } from "../apps/showcase/src/vue/workspace/copy";
 import { getLabels } from "../packages/shared/i18n/src/catalog";
-import { vueChoice } from "./vue-choice";
+import { vueChoice, vueOption } from "./vue-choice";
 import { expectDensityGeometry } from "./vue-kit-density-geometry";
 
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
@@ -395,6 +395,7 @@ for (const kit of VUE_KIT_PAGES) {
         const root = surface.locator(part("root"));
         const radio = [
           "element-plus",
+          "ant-design-vue",
           "nuxt-ui",
           "shadcn-vue",
           "headless-ui",
@@ -528,8 +529,9 @@ for (const kit of VUE_KIT_PAGES) {
           if (kit.kit === "shadcn-vue") {
             await pageSize.selectOption("10");
           } else {
+            // Found before the list opens: a modal list hides its trigger.
+            const ten = await vueOption(page, pageSize, "10");
             await pageSize.press("Enter");
-            const ten = page.getByRole("option", { name: "10", exact: true });
             await expect(ten).toBeVisible();
             await page.keyboard.press("Escape");
             await expect(ten).toBeHidden();

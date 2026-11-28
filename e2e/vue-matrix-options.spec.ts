@@ -5,7 +5,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 import { expectMatchingRows } from "./table-total";
-import { vueChoice } from "./vue-choice";
+import { chooseVueOption, vueChoice } from "./vue-choice";
 
 function part(page: Page, name: string): Locator {
   return page.locator(`.mx-demo [data-adapttable-part="${name}"]`);
@@ -16,33 +16,6 @@ async function toggle(checkbox: Locator): Promise<void> {
   const label = checkbox.locator("xpath=ancestor::label").first();
   if (await label.count()) await label.click();
   else await checkbox.click();
-}
-
-async function choose(
-  page: Page,
-  label: string | Locator,
-  value: string,
-  option: string
-): Promise<void> {
-  const field = typeof label === "string" ? vueChoice(page, label) : label;
-  if (await field.evaluate((element) => element instanceof HTMLSelectElement)) {
-    await field.selectOption(value);
-    return;
-  }
-  const nativeRoot = field
-    .locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ')]"
-    )
-    .first();
-  const trigger = (await nativeRoot.count()) ? nativeRoot : field;
-  // A grouping write changes page height. Finish positioning the native
-  // control before pressing it, so smooth page scroll cannot move the
-  // wrapper away from the pointer between actionability and mousedown.
-  await trigger.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" })
-  );
-  await trigger.click();
-  await page.getByRole("option", { name: option, exact: true }).click();
 }
 
 for (const kit of builtAdapters("vue")) {
@@ -266,7 +239,7 @@ for (const kit of builtAdapters("vue")) {
         .getByRole("textbox", { name: "Value", exact: true })
         .fill("Priya Nair");
       await expect(rows).toHaveCount(0);
-      await choose(page, vueChoice(surface, "Advanced"), "or", "OR");
+      await chooseVueOption(page, vueChoice(surface, "Advanced"), "or", "OR");
       await expect(rows).toHaveCount(2);
       await surface
         .getByRole("button", { name: "Add group", exact: true })
@@ -374,7 +347,12 @@ for (const kit of builtAdapters("vue")) {
         .getByLabel("Remove Team from grouping", { exact: true })
         .click();
       await expect(items).toHaveCount(1);
-      await choose(page, "Add grouping column", "team", "Team");
+      await chooseVueOption(
+        page,
+        vueChoice(page, "Add grouping column"),
+        "team",
+        "Team"
+      );
       await expect(items).toHaveCount(2);
       await page.reload();
       await expect(items).toHaveCount(2);
@@ -582,9 +560,12 @@ for (const kit of builtAdapters("vue")) {
       await action("Pin to top");
       await expect(rows.first()).toContainText("New person");
       await action("Unpin row");
+      // Element Plus and Ant Design Vue confirm with their own dialog; the
+      // other kits use the browser's confirm.
+      const kitDialog = ["element-plus", "ant-design-vue"].includes(kit.key);
       const remove = async (accept: boolean) => {
         let dialogHandled = Promise.resolve();
-        if (kit.key !== "element-plus")
+        if (!kitDialog)
           dialogHandled = new Promise<void>((resolve, reject) => {
             page.once("dialog", async (dialog) => {
               try {
@@ -602,11 +583,13 @@ for (const kit of builtAdapters("vue")) {
           });
         await action("Delete row");
         await dialogHandled;
-        if (kit.key === "element-plus") {
-          const dialog = page.getByRole("dialog", {
-            name: "Delete row",
-            exact: true,
-          });
+        if (kitDialog) {
+          // Ant Design Vue's confirm draws its title inside the body, so its
+          // dialog has no accessible name; its message identifies it.
+          const dialog =
+            kit.key === "ant-design-vue"
+              ? page.getByRole("dialog").filter({ hasText: "Delete this row?" })
+              : page.getByRole("dialog", { name: "Delete row", exact: true });
           await expect(dialog).toBeVisible();
           await dialog
             .getByRole("button", {

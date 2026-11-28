@@ -142,6 +142,7 @@ export const sidebar = [
       {
         label: "UI kits",
         items: [
+          { label: "Ant Design Vue", slug: "vue/ant-design-vue" },
           { label: "Element Plus", slug: "vue/element-plus" },
           { label: "Headless UI", slug: "vue/headless-ui" },
           { label: "Naive UI", slug: "vue/naive-ui" },

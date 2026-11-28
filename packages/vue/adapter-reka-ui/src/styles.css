@@ -927,3 +927,30 @@
   background: var(--at-reka-accent);
   color: var(--at-reka-background);
 }
+
+/* Column-menu buttons: the save action, a quiet one beside content, and the
+   smaller size used inside header cells. */
+.at-reka-button--primary {
+  border-color: var(--at-reka-accent);
+  background: var(--at-reka-accent);
+  color: var(--at-reka-background);
+}
+.at-reka-button--primary:hover:not(:disabled) {
+  border-color: var(--at-reka-accent);
+  background: var(--at-reka-accent);
+  filter: brightness(1.08);
+}
+.at-reka-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--at-reka-muted);
+}
+.at-reka-button--quiet:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--at-reka-text);
+}
+.at-reka-button--compact {
+  min-block-size: 26px;
+  padding: 2px 8px;
+  font-size: 0.8125rem;
+}

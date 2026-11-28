@@ -13,3 +13,53 @@ export function vueChoice(scope: Page | Locator, name?: string): Locator {
     .getByRole("combobox", { name, exact: true })
     .or(scope.getByRole("button", { name, exact: true }).and(listboxTrigger));
 }
+
+/** Kit selects whose wrapper, not the inner combobox, takes the press. */
+const SELECT_ROOT =
+  "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ') or contains(concat(' ', normalize-space(@class), ' '), ' ant-select ')]";
+
+/** The labelled option in the list that `field`, a kit select, opens. */
+export async function vueOption(
+  page: Page,
+  field: Locator,
+  option: string
+): Promise<Locator> {
+  // rc-select exposes only the options around the active one to assistive
+  // tech; the visible Ant Design Vue list items carry their label as title.
+  const antSelect = await field.evaluate(
+    (element) => element.closest(".ant-select") !== null
+  );
+  return antSelect
+    ? page
+        .locator(".ant-select-dropdown .ant-select-item-option")
+        .and(page.getByTitle(option, { exact: true }))
+        .filter({ visible: true })
+    : page.getByRole("option", { name: option, exact: true });
+}
+
+/**
+ * Picks `option` in a Vue kit's select: `value` on a native select, or the
+ * labelled option in the kit's own list.
+ */
+export async function chooseVueOption(
+  page: Page,
+  field: Locator,
+  value: string,
+  option: string
+): Promise<void> {
+  if (await field.evaluate((element) => element instanceof HTMLSelectElement)) {
+    await field.selectOption(value);
+    return;
+  }
+  const nativeRoot = field.locator(SELECT_ROOT).first();
+  const trigger = (await nativeRoot.count()) ? nativeRoot : field;
+  const choice = await vueOption(page, field, option);
+  // A write that changes page height can move the wrapper. Finish positioning
+  // the control before pressing it, so smooth page scroll cannot move it away
+  // from the pointer between actionability and mousedown.
+  await trigger.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" })
+  );
+  await trigger.click();
+  await choice.click();
+}

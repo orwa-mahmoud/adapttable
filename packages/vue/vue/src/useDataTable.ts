@@ -504,6 +504,12 @@ export function useDataTable<TRow>(
           layout.value.setWidth
         );
     },
+    /**
+     * Rendered width, in px, of the expand, reorder, selection and actions
+     * rails. The table's min-width adds it to the declared column widths, so
+     * columns keep the widths their pin insets are summed from.
+     */
+    railWidth: computed(() => leadStart.value + leadEnd.value),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
       if (root) autoSizeColumns(root, [key], layout.value.setWidth);
     },

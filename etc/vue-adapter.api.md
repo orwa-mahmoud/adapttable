@@ -666,10 +666,12 @@ export { columnMenuActions }
 export interface ColumnMenuButtonProps {
     // (undocumented)
     readonly attrs: Attrs;
+    readonly compact?: boolean;
     // (undocumented)
     readonly icon?: "grip" | "visible" | "hidden" | "pin" | "more" | "rename";
     // (undocumented)
     readonly label: string;
+    readonly variant?: "primary" | "quiet";
 }
 
 // @public (undocumented)
@@ -4342,6 +4344,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     clearSearchAndFilters: () => void;
     loadMore: () => void;
     autoSizeColumns: (root: HTMLElement | null) => void;
+    railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
     headerRowAttrs: () => Record<string, unknown>;
@@ -4462,6 +4465,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         clearSearchAndFilters: () => void;
         loadMore: () => void;
         autoSizeColumns: (root: HTMLElement | null) => void;
+        railWidth: ComputedRef<number>;
         autoSizeColumn: (root: HTMLElement | null, key: string) => void;
         tableAttrs: () => Record<string, unknown>;
         headerRowAttrs: () => Record<string, unknown>;

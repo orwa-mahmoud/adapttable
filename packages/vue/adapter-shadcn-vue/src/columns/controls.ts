@@ -17,20 +17,35 @@ const icons = {
   more: Ellipsis,
   rename: Pencil,
 };
-/** A pinned column's pin fills; other glyphs are ghost, captions outlined. */
-function columnButtonVariant(
-  icon: ColumnMenuButtonProps["icon"],
-  attrs: ColumnMenuButtonProps["attrs"]
-): "default" | "ghost" | "outline" {
+/**
+ * A pinned column's pin and the save action fill; quiet buttons and other
+ * glyphs are ghost, captions outlined.
+ */
+function columnButtonVariant({
+  icon,
+  attrs,
+  variant,
+}: ColumnMenuButtonProps): "default" | "ghost" | "outline" {
+  if (variant === "primary") return "default";
   if (icon === "pin" && attrs["aria-pressed"] === true) return "default";
-  return icon ? "ghost" : "outline";
+  return icon || variant === "quiet" ? "ghost" : "outline";
 }
 
-export function columnButton({ attrs, label, icon }: ColumnMenuButtonProps) {
+/** Glyphs are icon buttons, compact ones a size smaller. */
+function columnButtonSize({
+  icon,
+  compact,
+}: ColumnMenuButtonProps): "icon-xs" | "icon-sm" | "xs" | "sm" {
+  if (icon) return compact ? "icon-xs" : "icon-sm";
+  return compact ? "xs" : "sm";
+}
+
+export function columnButton(control: ColumnMenuButtonProps) {
+  const { attrs, label, icon } = control;
   return shadcnAction(
     {
-      variant: columnButtonVariant(icon, attrs),
-      size: icon ? "icon-sm" : "sm",
+      variant: columnButtonVariant(control),
+      size: columnButtonSize(control),
       ...attrs,
     },
     icon ? h(icons[icon], { class: "size-4", "aria-hidden": true }) : label

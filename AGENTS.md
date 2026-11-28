@@ -97,7 +97,7 @@ standing pattern is **Chrome + slots**:
   are published on npm. Check the current manifest and registry version before
   choosing a changeset bump; package versions are independent.
 
-- `packages/vue/vue` is the Vue binding. Its eight published adapters live
+- `packages/vue/vue` is the Vue binding. Its ten published adapters live
   under `packages/vue/adapter-*` and supply native controls through the binding.
 
 ## Product decisions — settled, do not reopen
