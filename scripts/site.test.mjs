@@ -43,6 +43,7 @@ describe("site addresses", () => {
       "vue/getting-started.md",
       "vue/ant-design-vue.md",
       "vue/element-plus.md",
+      "vue/headless-ui.md",
       "vue/naive-ui.md",
       "vue/nuxt-ui.md",
       "vue/quasar.md",

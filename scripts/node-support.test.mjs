@@ -67,6 +67,7 @@ const PUBLISHED_SNAPSHOT = [
   "@adapttable/taiga-ui",
   "@adapttable/unstyled",
   "@adapttable/vue",
+  "@adapttable/vue-headless-ui",
   "@adapttable/vue-unstyled",
   "@adapttable/vuetify",
 ];
@@ -80,6 +81,7 @@ const VUE_PUBLIC_PACKAGES = [
   "@adapttable/reka-ui",
   "@adapttable/shadcn-vue",
   "@adapttable/vue",
+  "@adapttable/vue-headless-ui",
   "@adapttable/vue-unstyled",
   "@adapttable/vuetify",
 ];
@@ -112,7 +114,7 @@ function packageManifests() {
 describe("supported Node contract", () => {
   it("declares the baseline floor and every Angular 22 native kit floor", () => {
     const manifests = [join(ROOT, "package.json"), ...packageManifests()];
-    assert.equal(manifests.length, 38);
+    assert.equal(manifests.length, 39);
     for (const manifest of manifests) {
       const pkg = json(manifest);
       const floor = ANGULAR_22_KITS.has(pkg.name) ? ANGULAR_22_FLOOR : FLOOR;
@@ -161,7 +163,7 @@ describe("supported Node contract", () => {
   it("derives the packed set from non-private manifests, not a count", () => {
     const names = publishedPackageNames();
     assert.deepEqual(names, PUBLISHED_SNAPSHOT);
-    assert.equal(names.length, 37);
+    assert.equal(names.length, 38);
     assert.ok(!names.includes("@adapttable/private-fixture"));
     assert.ok(!names.includes("@adapttable/unregistered-fixture"));
     for (const name of VUE_PUBLIC_PACKAGES) assert.ok(names.includes(name));

@@ -59,6 +59,7 @@ export const TITLES = {
   "vue/getting-started.md": "Get started with Vue tables",
   "vue/ant-design-vue.md": "Ant Design Vue tables",
   "vue/element-plus.md": "Element Plus Vue tables",
+  "vue/headless-ui.md": "Headless UI Vue tables",
   "vue/naive-ui.md": "Naive UI Vue tables",
   "vue/nuxt-ui.md": "Nuxt UI Vue tables",
   "vue/quasar.md": "Quasar Vue tables",
@@ -250,6 +251,8 @@ export const DESCRIPTIONS = {
     "Build Vue tables with Ant Design Vue controls and card surfaces, host-owned data and composable features.",
   "vue/element-plus.md":
     "Build Vue tables with Element Plus controls and card surfaces, host-owned data and composable features.",
+  "vue/headless-ui.md":
+    "Build Vue tables with Headless UI components, a neutral theme, host-owned data and composable features.",
   "vue/naive-ui.md":
     "Build Vue tables with Naive UI controls and semantic table primitives, host-owned data and composable features.",
   "vue/nuxt-ui.md":
