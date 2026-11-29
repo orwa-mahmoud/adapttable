@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/quasar",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Quasar primitives and controls for the AdaptTable Vue binding — sorting, filters, editing, grouping, responsive cards, URL state and RTL.",
   "keywords": [
     "vue",
@@ -24,7 +24,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@adapttable/vue": "0.9.0"
+    "@adapttable/vue": "0.9.1"
   },
   "peerDependencies": {
     "quasar": "2.34.0",

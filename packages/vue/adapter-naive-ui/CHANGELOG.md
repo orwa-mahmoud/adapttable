@@ -1,5 +1,12 @@
 # @adapttable/naive-ui
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [61b6f95]
+  - @adapttable/vue@0.9.1
+
 ## 0.6.2
 
 ### Patch Changes

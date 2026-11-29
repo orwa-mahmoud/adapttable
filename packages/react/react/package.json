@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/react",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Headless React binding and structural Chrome for AdaptTable. Hooks subscribe to the framework-neutral engine in @adapttable/core.",
   "keywords": [
     "react",

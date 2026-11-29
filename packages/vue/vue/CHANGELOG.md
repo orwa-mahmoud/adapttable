@@ -1,5 +1,11 @@
 # @adapttable/vue
 
+## 0.9.1
+
+### Patch Changes
+
+- 61b6f95: The README no longer names a fixed release version. The Headless UI and Reka UI READMEs list their column menu, command and assistant sections as top-level sections, ahead of the upstream links.
+
 ## 0.9.0
 
 ### Minor Changes
