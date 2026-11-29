@@ -1,5 +1,13 @@
 # @adapttable/ant-design-vue
 
+## 0.2.1
+
+### Patch Changes
+
+- cbef136: README examples declare a column by its `key` alone and add a `header` or `accessor` only where the caption or the cell value differs from what the key gives.
+- Updated dependencies [61b6f95]
+  - @adapttable/vue@0.9.1
+
 ## 0.2.0
 
 ### Minor Changes

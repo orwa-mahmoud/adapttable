@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/spartan",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "AdaptTable's Angular DataTable rendered with Spartan Brain and package-owned Helm components — sorting, filters, editing, grouping, column pinning, responsive cards, URL state and RTL.",
   "keywords": [
     "angular",

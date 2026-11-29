@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@adapttable/core": "^4.1.0",
-    "@adapttable/shadcn": "^4.0.1",
+    "@adapttable/shadcn": "^4.0.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

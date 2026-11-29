@@ -1,5 +1,11 @@
 # @adapttable/react
 
+## 2.0.2
+
+### Patch Changes
+
+- cbef136: README examples declare a column by its `key` alone and add a `header` or `accessor` only where the caption or the cell value differs from what the key gives.
+
 ## 2.0.1
 
 ### Patch Changes
