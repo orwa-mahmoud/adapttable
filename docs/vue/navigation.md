@@ -22,8 +22,8 @@ const rows: Row[] = [
   { id: "grace", name: "Grace", score: 30 },
 ];
 const columns: ColumnDef<Row>[] = [
-  { key: "name", header: "Name" },
-  { key: "score", header: "Score", editable: true, parseValue: Number },
+  { key: "name" },
+  { key: "score", editable: true, parseValue: Number },
 ];
 const features = [
   cellNavigation({ onRangeChange: (range) => console.log(range) }),

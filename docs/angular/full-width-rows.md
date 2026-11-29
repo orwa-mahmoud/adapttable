@@ -39,7 +39,7 @@ export class NotedPeople {
     { id: "ada", name: "Ada" },
     { id: "grace", name: "Grace" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     extraRows([

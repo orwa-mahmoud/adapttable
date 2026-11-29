@@ -37,10 +37,9 @@ export class InvoiceTotals {
   ];
   readonly rowKey = (row: Invoice) => row.id;
   readonly columns: readonly ColumnDef<Invoice>[] = [
-    { key: "team", header: "Team" },
+    { key: "team" },
     {
       key: "amount",
-      header: "Amount",
       sortValue: (row) => row.amount,
       formatAggregate: (value) =>
         typeof value === "number" ? `${value.toFixed(2)}` : value,

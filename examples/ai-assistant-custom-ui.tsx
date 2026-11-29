@@ -148,14 +148,10 @@ export function OrdersWithAssistant() {
         columns={[
           {
             key: "customer",
-            header: "Customer",
-            accessor: (row: Order) => row.customer,
           },
-          { key: "city", header: "City", accessor: (row: Order) => row.city },
+          { key: "city" },
           {
             key: "total",
-            header: "Total",
-            accessor: (row: Order) => row.total,
           },
         ]}
         rowKey={(row: Order) => row.id}

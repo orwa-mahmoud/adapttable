@@ -37,8 +37,8 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", accessor: (r) => r.name, sortable: true },
-  { key: "email", header: "Email", accessor: (r) => r.email },
+  { key: "name", sortable: true },
+  { key: "email" },
 ];
 
 export function PeopleTable({ data }: { data: Person[] }) {

@@ -41,10 +41,9 @@ export class ShipmentWorkbook {
   ];
   readonly columns: readonly ColumnDef<Shipment>[] = [
     { key: "postalCode", header: "Postal code" },
-    { key: "units", header: "Units", exportValue: (row) => row.units },
+    { key: "units", exportValue: (row) => row.units },
     {
       key: "sent",
-      header: "Sent",
       accessor: (row) => row.sent.toISOString().slice(0, 10),
       exportValue: (row) => row.sent,
     },

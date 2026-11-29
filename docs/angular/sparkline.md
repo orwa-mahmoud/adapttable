@@ -39,7 +39,6 @@ export class ServiceTable {
     { key: "name", sortable: true },
     sparklineColumn<Service>({
       key: "requests",
-      header: "Requests",
       values: (row) => row.requests,
       kind: "area",
       width: 100,

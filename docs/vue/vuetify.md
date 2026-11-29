@@ -50,8 +50,8 @@ const people: readonly Person[] = [
   { id: "bea", name: "Bea", team: "Design" },
 ];
 const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
 ];
 </script>
 

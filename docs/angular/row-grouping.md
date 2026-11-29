@@ -45,9 +45,9 @@ export class GroupedWork {
   ];
   readonly rowKey = (row: Work) => row.id;
   readonly columns: readonly ColumnDef<Work>[] = [
-    { key: "team", header: "Team" },
-    { key: "status", header: "Status" },
-    { key: "hours", header: "Hours", groupable: false },
+    { key: "team" },
+    { key: "status" },
+    { key: "hours", groupable: false },
   ];
   readonly features = [
     groupingPanel<Work>(["team", "status"], {
@@ -149,9 +149,9 @@ export class ServerGroupedWork {
   readonly responseKey = signal<string | undefined>(undefined);
   readonly rowKey = (row: Work) => row.id;
   readonly columns: readonly ColumnDef<Work>[] = [
-    { key: "team", header: "Team" },
-    { key: "status", header: "Status" },
-    { key: "hours", header: "Hours", groupable: false },
+    { key: "team" },
+    { key: "status" },
+    { key: "hours", groupable: false },
   ];
   readonly features = [groupingPanel<Work>(["team"], { groupFooters: true })];
 

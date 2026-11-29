@@ -109,7 +109,7 @@ binding's prepared row order, column spans, selection state and callbacks.
 <script setup lang="ts">
 import { DataTable } from "@adapttable/quasar";
 const rows = [{ id: "ada", name: "Ada" }];
-const columns = [{ key: "name", header: "Name", sortable: true }];
+const columns = [{ key: "name", sortable: true }];
 </script>
 
 <template>

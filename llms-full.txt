@@ -1546,11 +1546,10 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
   {
     key: "salary",
-    header: "Salary",
     align: "end",
     sortable: true,
     accessor: (row) => row.salary.toLocaleString(),
@@ -1926,9 +1925,9 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
-  { key: "email", header: "Email", hideOnMobile: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "email", hideOnMobile: true },
 ];
 
 export function People({ people }: { people: Person[] }) {
@@ -2017,12 +2016,10 @@ interface Reading {
 }
 
 const columns: ColumnDef<Reading>[] = [
-  { key: "sensor", header: "Sensor", sortable: true },
+  { key: "sensor", sortable: true },
   {
     key: "value",
-    header: "Value",
     align: "end",
-    accessor: (row) => row.value,
   },
 ];
 
@@ -3554,7 +3551,6 @@ const columns = [
   { key: "unitPrice" },
   computed<Order, number>({
     key: "total",
-    header: "Total",
     deps: (row) => [row.quantity, row.unitPrice],
     value: (row) => row.quantity * row.unitPrice,
     format: (total) => money.format(total),
@@ -3597,8 +3593,8 @@ See [column groups](./column-groups.md).
 const columns: ColumnDef<Person>[] = [
   { key: "firstName", header: "First", group: "Name" },
   { key: "lastName", header: "Last", group: "Name" },
-  { key: "q1", header: "Q1", group: ["Finance", "2026"] },
-  { key: "q2", header: "Q2", group: ["Finance", "2026"] },
+  { key: "q1", group: ["Finance", "2026"] },
+  { key: "q2", group: ["Finance", "2026"] },
   { key: "hiredAt", header: "Hired" },
 ];
 ```
@@ -3664,27 +3660,18 @@ import { collapsibleColumnGroups } from "@adapttable/mantine/column-groups";
 const columns: ColumnInput<Person>[] = [
   {
     header: "Contact",
-    children: [
-      { key: "name", header: "Name" },
-      { key: "role", header: "Role" },
-    ],
+    children: [{ key: "name" }, { key: "role" }],
   },
   {
     header: "Assignment",
     collapsedKey: "team",
-    children: [
-      { key: "team", header: "Team" },
-      { key: "status", header: "Status" },
-    ],
+    children: [{ key: "team" }, { key: "status" }],
   },
   {
     header: "Delivery",
     align: "start",
     collapsedRender: (row) => `${row.budget} for 35 days`,
-    children: [
-      { key: "timeline", header: "Timeline" },
-      { key: "budget", header: "Budget" },
-    ],
+    children: [{ key: "timeline" }, { key: "budget" }],
   },
 ];
 
@@ -3809,7 +3796,6 @@ import { DataTable } from "@adapttable/mantine";
 const columns = [
   sparklineColumn({
     key: "load",
-    header: "Load",
     values: (row) => row.history,
     kind: "area",
   }),
@@ -4031,7 +4017,6 @@ const people: Person[] = [
 const columns: ColumnDef<Person>[] = [
   {
     key: "name",
-    header: "Name",
     accessor: (row) => `${row.firstName} ${row.lastName}`,
     sortable: true,
   },
@@ -4716,7 +4701,7 @@ export function Projects() {
       rowKey={(row) => row.id}
       columns={[
         { key: "name", filter: "text", sortable: true },
-        { key: "owner", header: "Owner", accessor: (row) => row.owner.name },
+        { key: "owner", accessor: (row) => row.owner.name },
         {
           key: "status",
           filter: {
@@ -6711,7 +6696,7 @@ import { editHistory, editing } from "@adapttable/mantine/editing";
   data={rows}
   rowKey={(row) => row.id}
   features={[cellNavigation(), editHistory(), editing(commit)]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />;
 ```
 
@@ -7196,7 +7181,7 @@ import { cellSpan } from "@adapttable/mantine/cell-span";
 A column that always spans can say so on the definition:
 
 ```tsx
-{ key: "team", header: "Team", accessor: (row) => row.team, rowSpan: 2 }
+{ key: "team", rowSpan: 2 }
 ```
 
 The table honours it once `cellSpan` is composed. With no per-cell rule,
@@ -7410,7 +7395,7 @@ import { editing } from "@adapttable/mantine/editing";
     cellNavigation(),
     editing((row, key, value) => save(row, key, value)),
   ]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />;
 ```
 
@@ -7430,7 +7415,7 @@ To take the batch whole instead — one server round trip, one undo entry — se
     cellNavigation({ onPaste: (edits) => saveAll(edits) }),
     editing(commit),
   ]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />
 ```
 
@@ -7474,7 +7459,7 @@ table can be edited, and never when it cannot:
   data={rows}
   rowKey={(row) => row.id}
   features={[cellNavigation(), editing(commit)]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />
 ```
 
@@ -9433,7 +9418,7 @@ const {
   errors,
   cycles,
 } = buildFormulaColumns<Row>([
-  { key: "total", header: "Total", formula: "=[Unit Price] * Quantity" },
+  { key: "total", formula: "=[Unit Price] * Quantity" },
   { key: "withTax", header: "With tax", formula: "=total * 1.2" },
 ]);
 
@@ -9574,9 +9559,7 @@ import {
 
 const { formulas, onFormulasChange } = useFormulaUrlState({
   urlKey: "people",
-  defaultFormulas: [
-    { key: "total", header: "Total", formula: "=[Unit Price] * Quantity" },
-  ],
+  defaultFormulas: [{ key: "total", formula: "=[Unit Price] * Quantity" }],
 });
 const {
   columns: computed,
@@ -10088,8 +10071,8 @@ A column can say how wide it is three ways, and they compose:
 ```tsx
 const columns = [
   { key: "id", header: "ID", width: 80 }, // exactly this
-  { key: "name", header: "Name", minWidth: 160 }, // never narrower
-  { key: "note", header: "Note", flex: 2 }, // twice the leftover space
+  { key: "name", minWidth: 160 }, // never narrower
+  { key: "note", flex: 2 }, // twice the leftover space
 ];
 ```
 
@@ -10849,9 +10832,9 @@ is a decision.
 
 ```tsx
 const columns = [
-  { key: "name", header: "Name", width: 200 },
-  { key: "team", header: "Team", width: 160, responsivePriority: 1 },
-  { key: "note", header: "Note", width: 240, responsivePriority: 2 },
+  { key: "name", width: 200 },
+  { key: "team", width: 160, responsivePriority: 1 },
+  { key: "note", width: 240, responsivePriority: 2 },
 ];
 ```
 
@@ -11459,17 +11442,15 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", width: 200 },
+  { key: "name", width: 200 },
   { key: "zip", header: "ZIP" },
   {
     key: "salary",
-    header: "Salary",
     accessor: (row) => `$${row.salary.toLocaleString()}`,
     exportValue: (row) => row.salary,
   },
   {
     key: "active",
-    header: "Active",
     accessor: (row) => (row.active ? "Yes" : "No"),
     exportValue: (row) => row.active,
   },
@@ -16015,9 +15996,9 @@ const people: Person[] = [
 ];
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
-  { key: "budget", header: "Budget", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
 ];
 
 export function People() {
@@ -16262,10 +16243,7 @@ export function Budgets() {
   return (
     <DataTable
       data={rows}
-      columns={[
-        { key: "name", header: "Name" },
-        { key: "budget", header: "Budget", editable: true },
-      ]}
+      columns={[{ key: "name" }, { key: "budget", editable: true }]}
       rowKey={(row) => row.id}
       features={[
         cellNavigation(),
@@ -16477,9 +16455,9 @@ const people: Person[] = [
 ];
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true, lockVisibility: true },
-  { key: "budget", header: "Budget", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true, lockVisibility: true },
+  { key: "budget", sortable: true },
 ];
 
 export function People() {
@@ -24990,7 +24968,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 
-const columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: ColumnDef<Person>[] = [{ key: "name" }];
 const source = useFrontendData({ data: people, columns });
 const table = useDataTable({ source, columns, rowKey: (r) => r.id });
 ```
@@ -25574,8 +25552,8 @@ export class PeopleTable {
     { id: "grace", name: "Grace Hopper", age: 85 },
   ]);
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", sortable: true },
-    { key: "age", header: "Age", sortable: true, align: "end" },
+    { key: "name", sortable: true },
+    { key: "age", sortable: true, align: "end" },
   ];
   readonly rowKey = (person: Person) => person.id;
 }
@@ -25898,11 +25876,9 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
-    { key: "team", header: "Team", accessor: (row) => row.team },
+    { key: "team" },
   ];
   readonly features = [
     selection(),
@@ -26039,8 +26015,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];
@@ -26166,9 +26140,7 @@ export class PeopleTable {
   readonly columns = [
     {
       key: "name",
-      header: "Name",
       editable: true,
-      accessor: (row: Person) => row.name,
     },
   ];
   readonly rowKey = (row: Person) => row.id;
@@ -26313,8 +26285,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];
@@ -26429,8 +26399,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];
@@ -26516,8 +26484,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];
@@ -26654,8 +26620,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];
@@ -27657,7 +27621,7 @@ export class PersonStatus {
 export class PeopleTable {
   readonly people: Person[] = [{ id: "ada", name: "Ada", active: true }];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", sortable: true, minWidth: 160 },
+    { key: "name", sortable: true, minWidth: 160 },
     {
       key: "active",
       header: "Status",
@@ -27788,8 +27752,8 @@ export class GroupedPeopleTable {
       header: "Assignment",
       collapsedKey: "team",
       children: [
-        { key: "team", header: "Team", sortable: true },
-        { key: "role", header: "Role", sortable: true },
+        { key: "team", sortable: true },
+        { key: "role", sortable: true },
       ],
     },
   ];
@@ -27891,7 +27855,6 @@ export class ServiceTable {
     { key: "name", sortable: true },
     sparklineColumn<Service>({
       key: "requests",
-      header: "Requests",
       values: (row) => row.requests,
       kind: "area",
       width: 100,
@@ -28195,13 +28158,12 @@ export class People {
     { id: "grace", name: "Grace", team: "Platform", budget: 35000 },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
+    { key: "name", filter: "text" },
     {
       key: "team",
-      header: "Team",
       filter: { type: "select", options: "auto" },
     },
-    { key: "budget", header: "Budget", filter: "numberRange" },
+    { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [filters<Person>()];
@@ -28288,8 +28250,8 @@ const filters = filtersWith([textFilterWidget, rangeFilterWidget]);
 export class People {
   readonly rows: Person[] = [{ id: "ada", name: "Ada", budget: 20000 }];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-    { key: "budget", header: "Budget", filter: "numberRange" },
+    { key: "name", filter: "text" },
+    { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [filters<Person>()];
@@ -28477,8 +28439,8 @@ export class HeaderFilters {
     { id: "grace", name: "Grace", active: false },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-    { key: "active", header: "Active", filter: "boolean" },
+    { key: "name", filter: "text" },
+    { key: "active", filter: "boolean" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
@@ -28673,7 +28635,7 @@ export class CustomFilter {
     { id: "a", team: "CORE" },
     { id: "b", team: "Platform" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "team", header: "Team" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "team" }];
   readonly defs: FilterDef<Person>[] = [
     {
       key: "team",
@@ -28940,7 +28902,7 @@ export class SelectPeople {
     { id: "ada", name: "Ada" },
     { id: "grace", name: "Grace" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly selectedIds = signal<readonly string[]>([]);
   readonly features = [
@@ -29049,7 +29011,7 @@ export class RowActions {
     { id: "grace", name: "Grace", locked: true },
   ]);
   readonly inspected = signal<Person | undefined>(undefined);
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly actions: RowAction<Person>[] = [
     {
@@ -29169,7 +29131,7 @@ export class ExpandPeople {
   readonly rows: Person[] = [
     { id: "ada", name: "Ada", bio: "Works on the analytical engine." },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [rowDetail<Person>(PersonDetail, ["ada"])];
 }
@@ -29259,7 +29221,7 @@ interface Person {
 export class PersonOrders {
   readonly row = input.required<Person>();
   readonly defaults = input.required<NestedTableDefaults>();
-  readonly columns: ColumnDef<Order>[] = [{ key: "item", header: "Item" }];
+  readonly columns: ColumnDef<Order>[] = [{ key: "item" }];
   readonly rowKey = (row: Order) => row.id;
 }
 
@@ -29284,7 +29246,7 @@ export class PeopleWithOrders {
       orders: [{ id: "o1", item: "Engine" }],
     },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     nestedTable<Person>((row) => ({
@@ -29387,7 +29349,6 @@ export class EditableTasks {
     { key: "title", header: "Task" },
     {
       key: "hours",
-      header: "Hours",
       editable: true,
       editor: "number",
       parseValue: (draft) => Number(draft),
@@ -29505,7 +29466,6 @@ export class BatchTasks {
     { key: "title", header: "Task" },
     {
       key: "hours",
-      header: "Hours",
       editable: true,
       editor: "number",
       parseValue: (draft) => Number(draft),
@@ -29714,7 +29674,7 @@ export class PinnedPeople {
     { id: "grace", name: "Grace" },
     { id: "alan", name: "Alan" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly pinnedRowIds = signal<RowPinState>({ top: [], bottom: [] });
   readonly features = [
@@ -29842,8 +29802,8 @@ export class BudgetSummary {
     { id: "grace", name: "Grace", budget: 200 },
   ];
   readonly columns: ColumnDef<BudgetRow>[] = [
-    { key: "name", header: "Name" },
-    { key: "budget", header: "Budget" },
+    { key: "name" },
+    { key: "budget" },
   ];
   readonly rowKey = (row: BudgetRow) => row.id;
   readonly features = [
@@ -29937,10 +29897,7 @@ export class TeamSpans {
     { id: "grace", name: "Grace", team: "Core" },
     { id: "alan", name: "Alan", team: "Platform" },
   ];
-  readonly columns: ColumnDef<Person>[] = [
-    { key: "team", header: "Team" },
-    { key: "name", header: "Name" },
-  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "team" }, { key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     cellSpan<Person>(({ column, sectionRows, sectionRowIndex }) => {
@@ -30045,7 +30002,7 @@ export class NotedPeople {
     { id: "ada", name: "Ada" },
     { id: "grace", name: "Grace" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     extraRows([
@@ -30266,8 +30223,8 @@ export class SalesGrid {
     { id: "s2", product: "Pencil", amount: 3 },
   ];
   readonly columns: readonly ColumnDef<Sale>[] = [
-    { key: "product", header: "Product" },
-    { key: "amount", header: "Amount" },
+    { key: "product" },
+    { key: "amount" },
   ];
   readonly rowKey = (row: Sale) => row.id;
   readonly range = signal<CellRange | null>(null);
@@ -30378,9 +30335,9 @@ export class GroupedWork {
   ];
   readonly rowKey = (row: Work) => row.id;
   readonly columns: readonly ColumnDef<Work>[] = [
-    { key: "team", header: "Team" },
-    { key: "status", header: "Status" },
-    { key: "hours", header: "Hours", groupable: false },
+    { key: "team" },
+    { key: "status" },
+    { key: "hours", groupable: false },
   ];
   readonly features = [
     groupingPanel<Work>(["team", "status"], {
@@ -30482,9 +30439,9 @@ export class ServerGroupedWork {
   readonly responseKey = signal<string | undefined>(undefined);
   readonly rowKey = (row: Work) => row.id;
   readonly columns: readonly ColumnDef<Work>[] = [
-    { key: "team", header: "Team" },
-    { key: "status", header: "Status" },
-    { key: "hours", header: "Hours", groupable: false },
+    { key: "team" },
+    { key: "status" },
+    { key: "hours", groupable: false },
   ];
   readonly features = [groupingPanel<Work>(["team"], { groupFooters: true })];
 
@@ -30658,10 +30615,9 @@ export class InvoiceTotals {
   ];
   readonly rowKey = (row: Invoice) => row.id;
   readonly columns: readonly ColumnDef<Invoice>[] = [
-    { key: "team", header: "Team" },
+    { key: "team" },
     {
       key: "amount",
-      header: "Amount",
       sortValue: (row) => row.amount,
       formatAggregate: (value) =>
         typeof value === "number" ? `${value.toFixed(2)}` : value,
@@ -31059,14 +31015,12 @@ export class FormulaLines {
   readonly rows: readonly Line[] = [{ id: "l1", quantity: 3, unitPrice: 10 }];
   readonly rowKey = (row: Line) => row.id;
   readonly baseColumns: readonly ColumnDef<Line>[] = [
-    { key: "quantity", header: "Quantity" },
+    { key: "quantity" },
     { key: "unitPrice", header: "Unit price" },
   ];
   readonly state = injectFormulaUrlState({
     urlKey: "line-formulas",
-    defaultFormulas: [
-      { key: "total", header: "Total", formula: "=quantity * unitPrice" },
-    ],
+    defaultFormulas: [{ key: "total", formula: "=quantity * unitPrice" }],
   });
   readonly derived = computed(() =>
     buildFormulaColumns<Line>(this.state.formulas())
@@ -31173,7 +31127,7 @@ export class OrganizationTree {
       ],
     },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly expandedIds = signal<readonly string[]>([]);
   readonly features = [
@@ -31407,9 +31361,7 @@ interface Person {
 })
 export class SavedPeople {
   readonly rows: Person[] = [{ id: "ada", name: "Ada" }];
-  readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name", filter: "text" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     filters<Person>(),
@@ -31541,7 +31493,7 @@ export class LargeInventory {
   );
   readonly columns: readonly ColumnDef<Item>[] = [
     { key: "name", header: "Item" },
-    { key: "stock", header: "Stock" },
+    { key: "stock" },
   ];
   readonly rowKey = (row: Item) => row.id;
   readonly features = [
@@ -31697,8 +31649,8 @@ export class PeopleCards {
     { id: "ada", name: "Ada", email: "ada@example.com" },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", mobileLabel: "", sortable: true },
-    { key: "email", header: "Email", mobileLabel: "Contact" },
+    { key: "name", mobileLabel: "", sortable: true },
+    { key: "email", mobileLabel: "Contact" },
   ];
   readonly rowKey = (row: Person) => row.id;
 }
@@ -31933,8 +31885,8 @@ export class InvoiceExport {
     { id: "i1", customer: "Ada", total: 120 },
   ];
   readonly columns: readonly ColumnDef<Invoice>[] = [
-    { key: "customer", header: "Customer" },
-    { key: "total", header: "Total", exportValue: (row) => row.total },
+    { key: "customer" },
+    { key: "total", exportValue: (row) => row.total },
   ];
   readonly rowKey = (row: Invoice) => row.id;
   readonly message = signal("");
@@ -32055,10 +32007,9 @@ export class ShipmentWorkbook {
   ];
   readonly columns: readonly ColumnDef<Shipment>[] = [
     { key: "postalCode", header: "Postal code" },
-    { key: "units", header: "Units", exportValue: (row) => row.units },
+    { key: "units", exportValue: (row) => row.units },
     {
       key: "sent",
-      header: "Sent",
       accessor: (row) => row.sent.toISOString().slice(0, 10),
       exportValue: (row) => row.sent,
     },
@@ -32152,8 +32103,8 @@ export class PrintableLines {
     { id: "l1", description: "Notebook", quantity: 3 },
   ];
   readonly columns: readonly ColumnDef<Line>[] = [
-    { key: "description", header: "Description" },
-    { key: "quantity", header: "Quantity" },
+    { key: "description" },
+    { key: "quantity" },
   ];
   readonly rowKey = (row: Line) => row.id;
   readonly features = [
@@ -32401,7 +32352,7 @@ export class AgentProducts {
   readonly rowKey = (row: Product) => row.id;
   readonly columns: readonly ColumnDef<Product>[] = [
     { key: "name", header: "Product", sortable: true },
-    { key: "stock", header: "Stock", sortable: true },
+    { key: "stock", sortable: true },
   ];
   readonly session = signal<AgentSession | undefined>(undefined);
   readonly busy = signal(false);
@@ -32796,9 +32747,7 @@ interface Order {
 })
 export class OrdersToolbar {
   readonly rows: readonly Order[] = [{ id: "o1", customer: "Ada" }];
-  readonly columns: readonly ColumnDef<Order>[] = [
-    { key: "customer", header: "Customer" },
-  ];
+  readonly columns: readonly ColumnDef<Order>[] = [{ key: "customer" }];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [
     densityChooser(),
@@ -33170,8 +33119,8 @@ export class AccessiblePeopleTable {
     { id: "grace", name: "Grace", team: "Engineering" },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", sortable: true },
-    { key: "team", header: "Team", sortable: true },
+    { key: "name", sortable: true },
+    { key: "team", sortable: true },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [cellNavigation(), columnSelectionCheckbox()];
@@ -33297,8 +33246,8 @@ export class LiveStock {
   readonly enabled = signal(true);
   readonly rowKey = (row: Stock) => row.id;
   readonly columns: readonly ColumnDef<Stock>[] = [
-    { key: "product", header: "Product" },
-    { key: "available", header: "Available" },
+    { key: "product" },
+    { key: "available" },
   ];
   readonly stream = injectRowPatchStream<Stock>({
     eventSource: "/api/stock/events",
@@ -33523,8 +33472,8 @@ function changeSelection(ids: string[]) {
   selectedIds.value = ids;
 }
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (person: Person) => person.id;
 </script>
@@ -33584,8 +33533,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true, editable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true, editable: true },
+  { key: "score", sortable: true },
 ];
 const features = [
   filters<Person>([{ key: "name", type: "text", label: "Name" }]),
@@ -33835,8 +33784,8 @@ const rows: Person[] = [
   { id: "bea", name: "Bea", score: 87 },
 ];
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const selectedIds = ref<string[]>([]);
 function changeSelection(ids: string[]) {
@@ -33946,8 +33895,8 @@ const rows: Person[] = [
   { id: "bea", name: "Bea", score: 87 },
 ];
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const selectedIds = ref<string[]>([]);
 function changeSelection(ids: string[]) {
@@ -34129,9 +34078,7 @@ interface Person {
 }
 
 const rows: Person[] = [{ id: "ada", name: "Ada" }];
-const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-];
+const columns: ColumnDef<Person>[] = [{ key: "name", sortable: true }];
 const features = [filters<Person>([{ key: "name", type: "text" }])];
 </script>
 
@@ -34389,7 +34336,7 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 <template>
   <DataTable
     :data="rows"
-    :columns="[{ key: 'name', header: 'Name', sortable: true }]"
+    :columns="[{ key: 'name', sortable: true }]"
     :row-key="(row) => row.id"
     :features="features"
     :url-sync="false"
@@ -34538,8 +34485,8 @@ interface Person {
 
 const data: readonly Person[] = [{ id: "ada", name: "Ada", score: 42 }];
 const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const features = [selection(), densityChooser()];
 </script>
@@ -34630,8 +34577,8 @@ const people: readonly Person[] = [
   { id: "bea", name: "Bea", team: "Design" },
 ];
 const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
 ];
 </script>
 
@@ -35126,8 +35073,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 </script>
@@ -35177,8 +35124,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 </script>
@@ -35229,8 +35176,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 const selectedIds = shallowRef<string[]>([]);
@@ -35286,8 +35233,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 </script>
@@ -35357,7 +35304,7 @@ interface Person {
   name: string;
 }
 const rows: Person[] = [{ id: "ada", name: "Ada" }];
-const columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: ColumnDef<Person>[] = [{ key: "name" }];
 const rowKey = (row: Person) => row.id;
 const FieldValue = (props: { value: VNodeChild }) => props.value;
 </script>
@@ -35726,7 +35673,7 @@ interface Person {
   name: string;
 }
 const props = defineProps<{ source: TableSource<Person> }>();
-const columns: readonly ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: readonly ColumnDef<Person>[] = [{ key: "name" }];
 const labels = resolveLabels(undefined);
 </script>
 <template>
@@ -37702,7 +37649,7 @@ const rows: readonly Invoice[] = [
 ];
 const columns: readonly ColumnDef<Invoice>[] = [
   { key: "id", footer: () => "Page total" },
-  { key: "amount", header: "Amount" },
+  { key: "amount" },
 ];
 const summaryRow = aggregate<Invoice>({ amount: "sum" });
 </script>
@@ -37857,7 +37804,7 @@ import { DataTable } from "@adapttable/vue-unstyled";
 import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 
 const rows = [{ id: "a", name: "Ada" }];
-const columns = shallowRef([{ key: "name", header: "Name", renameable: true }]);
+const columns = shallowRef([{ key: "name", renameable: true }]);
 const rename = (key: string, name: string) => {
   columns.value = columns.value.map((column) =>
     column.key === key ? { ...column, header: name } : column
@@ -38022,8 +37969,8 @@ const rows: Row[] = [
   { id: "grace", name: "Grace", score: 30 },
 ];
 const columns: ColumnDef<Row>[] = [
-  { key: "name", header: "Name" },
-  { key: "score", header: "Score", editable: true, parseValue: Number },
+  { key: "name" },
+  { key: "score", editable: true, parseValue: Number },
 ];
 const features = [
   cellNavigation({ onRangeChange: (range) => console.log(range) }),
@@ -38582,7 +38529,7 @@ interface Sale {
 }
 
 const columns: readonly ColumnDef<Sale>[] = [
-  { key: "team", header: "Team", groupable: true },
+  { key: "team", groupable: true },
   sparklineColumn<Sale>({
     key: "history",
     header: "Trend",
@@ -38752,8 +38699,8 @@ const rows = shallowRef<readonly Stock[]>([
 const enabled = shallowRef(true);
 const rowKey = (row: Stock) => row.id;
 const columns: readonly ColumnDef<Stock>[] = [
-  { key: "product", header: "Product" },
-  { key: "available", header: "Available" },
+  { key: "product" },
+  { key: "available" },
 ];
 const stream = useRowPatchStream<Stock>(() => ({
   eventSource: "/api/stock/events",

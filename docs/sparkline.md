@@ -15,7 +15,6 @@ import { DataTable } from "@adapttable/mantine";
 const columns = [
   sparklineColumn({
     key: "load",
-    header: "Load",
     values: (row) => row.history,
     kind: "area",
   }),

@@ -762,7 +762,7 @@ import { editHistory, editing } from "@adapttable/mantine/editing";
   data={rows}
   rowKey={(row) => row.id}
   features={[cellNavigation(), editHistory(), editing(commit)]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />;
 ```
 

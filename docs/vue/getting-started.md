@@ -159,8 +159,8 @@ function changeSelection(ids: string[]) {
   selectedIds.value = ids;
 }
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (person: Person) => person.id;
 </script>
@@ -220,8 +220,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true, editable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true, editable: true },
+  { key: "score", sortable: true },
 ];
 const features = [
   filters<Person>([{ key: "name", type: "text", label: "Name" }]),

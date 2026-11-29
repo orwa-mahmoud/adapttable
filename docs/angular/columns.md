@@ -43,7 +43,7 @@ export class PersonStatus {
 export class PeopleTable {
   readonly people: Person[] = [{ id: "ada", name: "Ada", active: true }];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", sortable: true, minWidth: 160 },
+    { key: "name", sortable: true, minWidth: 160 },
     {
       key: "active",
       header: "Status",

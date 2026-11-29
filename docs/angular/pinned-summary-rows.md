@@ -36,8 +36,8 @@ export class BudgetSummary {
     { id: "grace", name: "Grace", budget: 200 },
   ];
   readonly columns: ColumnDef<BudgetRow>[] = [
-    { key: "name", header: "Name" },
-    { key: "budget", header: "Budget" },
+    { key: "name" },
+    { key: "budget" },
   ];
   readonly rowKey = (row: BudgetRow) => row.id;
   readonly features = [

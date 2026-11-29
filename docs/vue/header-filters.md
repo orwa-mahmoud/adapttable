@@ -39,7 +39,7 @@ interface Person {
   name: string;
 }
 const props = defineProps<{ source: TableSource<Person> }>();
-const columns: readonly ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: readonly ColumnDef<Person>[] = [{ key: "name" }];
 const labels = resolveLabels(undefined);
 </script>
 <template>

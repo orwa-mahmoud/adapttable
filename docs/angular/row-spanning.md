@@ -35,10 +35,7 @@ export class TeamSpans {
     { id: "grace", name: "Grace", team: "Core" },
     { id: "alan", name: "Alan", team: "Platform" },
   ];
-  readonly columns: ColumnDef<Person>[] = [
-    { key: "team", header: "Team" },
-    { key: "name", header: "Name" },
-  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "team" }, { key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     cellSpan<Person>(({ column, sectionRows, sectionRowIndex }) => {

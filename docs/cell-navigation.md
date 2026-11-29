@@ -57,7 +57,7 @@ import { editing } from "@adapttable/mantine/editing";
     cellNavigation(),
     editing((row, key, value) => save(row, key, value)),
   ]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />;
 ```
 
@@ -77,7 +77,7 @@ To take the batch whole instead — one server round trip, one undo entry — se
     cellNavigation({ onPaste: (edits) => saveAll(edits) }),
     editing(commit),
   ]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />
 ```
 
@@ -121,7 +121,7 @@ table can be edited, and never when it cannot:
   data={rows}
   rowKey={(row) => row.id}
   features={[cellNavigation(), editing(commit)]}
-  columns={[{ key: "budget", header: "Budget", editable: true }]}
+  columns={[{ key: "budget", editable: true }]}
 />
 ```
 

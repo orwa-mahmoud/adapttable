@@ -40,7 +40,7 @@ export class PinnedPeople {
     { id: "grace", name: "Grace" },
     { id: "alan", name: "Alan" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly pinnedRowIds = signal<RowPinState>({ top: [], bottom: [] });
   readonly features = [

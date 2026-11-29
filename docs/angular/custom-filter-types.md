@@ -138,7 +138,7 @@ export class CustomFilter {
     { id: "a", team: "CORE" },
     { id: "b", team: "Platform" },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "team", header: "Team" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "team" }];
   readonly defs: FilterDef<Person>[] = [
     {
       key: "team",

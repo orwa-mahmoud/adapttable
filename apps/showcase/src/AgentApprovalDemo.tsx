@@ -83,11 +83,9 @@ const SEED: readonly LabRow[] = [
 ];
 
 const COLUMNS: ColumnDef<LabRow>[] = [
-  { key: "name", header: "Name", accessor: (row) => row.name },
+  { key: "name" },
   {
     key: "salary",
-    header: "Salary",
-    accessor: (row) => row.salary,
     editable: true,
     editor: "number",
     editValue: (row) => String(row.salary),

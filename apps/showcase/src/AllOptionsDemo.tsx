@@ -204,7 +204,7 @@ function labPanels(
  * the rest rather than standing apart from them.
  */
 const LAB_FORMULA_COLUMNS = buildFormulaColumns<Person>([
-  { key: "tag", header: "Tag", formula: '=UPPER(team) & " · " & role' },
+  { key: "tag", formula: '=UPPER(team) & " · " & role' },
 ]).columns;
 
 /** The Lab's formula columns while the toggle is on, and none while it is off. */

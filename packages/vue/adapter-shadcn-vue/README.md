@@ -40,8 +40,8 @@ interface Person {
 }
 const data: readonly Person[] = [{ id: "ada", name: "Ada", score: 42 }];
 const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const features = [densityChooser()];
 </script>

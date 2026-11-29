@@ -31,9 +31,7 @@ interface Person {
 }
 
 const rows: Person[] = [{ id: "ada", name: "Ada" }];
-const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-];
+const columns: ColumnDef<Person>[] = [{ key: "name", sortable: true }];
 const features = [filters<Person>([{ key: "name", type: "text" }])];
 </script>
 

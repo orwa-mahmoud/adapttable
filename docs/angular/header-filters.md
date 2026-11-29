@@ -36,8 +36,8 @@ export class HeaderFilters {
     { id: "grace", name: "Grace", active: false },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-    { key: "active", header: "Active", filter: "boolean" },
+    { key: "name", filter: "text" },
+    { key: "active", filter: "boolean" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [

@@ -64,7 +64,7 @@ const pendingMove = shallowRef("");
 let settleMove: ((accepted: boolean) => void) | undefined;
 
 const columns: readonly ColumnDef<UnionRow>[] = [
-  { key: "name", header: "Name" },
+  { key: "name" },
   {
     key: "secret",
     header: "Hidden field",

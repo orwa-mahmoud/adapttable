@@ -27,7 +27,7 @@ const columns = shallowRef<readonly ColumnDef<Person>[]>(
       renameable: true,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", header: "Role", width: 220, minWidth: 220 },
+    { key: "role", width: 220, minWidth: 220 },
   ])
 );
 function renameColumn(key: string, name: string): void {

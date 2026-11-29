@@ -9,7 +9,7 @@
  * import { buildFormulaColumns } from "@adapttable/react/formula";
  *
  * const { columns: computed } = buildFormulaColumns<Row>([
- *   { key: "total", header: "Total", formula: "=[Unit Price] * Quantity" },
+ *   { key: "total", formula: "=[Unit Price] * Quantity" },
  * ]);
  * ```
  */

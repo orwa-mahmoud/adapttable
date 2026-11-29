@@ -25,9 +25,7 @@ interface Person {
   name: string;
 }
 
-const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-];
+const columns: ColumnDef<Person>[] = [{ key: "name", sortable: true }];
 
 function HeadlessTable({ data }: { data: Person[] }) {
   const source = useFrontendData({ data, columns, getRowId: (row) => row.id });

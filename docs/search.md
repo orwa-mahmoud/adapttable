@@ -59,7 +59,6 @@ const people: Person[] = [
 const columns: ColumnDef<Person>[] = [
   {
     key: "name",
-    header: "Name",
     accessor: (row) => `${row.firstName} ${row.lastName}`,
     sortable: true,
   },

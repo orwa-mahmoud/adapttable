@@ -66,9 +66,7 @@ export class PeopleTable {
   readonly columns = [
     {
       key: "name",
-      header: "Name",
       editable: true,
-      accessor: (row: Person) => row.name,
     },
   ];
   readonly rowKey = (row: Person) => row.id;

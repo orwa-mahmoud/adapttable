@@ -23,9 +23,9 @@ const PEOPLE: Person[] = [
 ];
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", accessor: (r) => r.name, sortable: true },
-  { key: "email", header: "Email", accessor: (r) => r.email },
-  { key: "role", header: "Role", accessor: (r) => r.role, sortable: true },
+  { key: "name", sortable: true },
+  { key: "email" },
+  { key: "role", sortable: true },
 ];
 
 /**

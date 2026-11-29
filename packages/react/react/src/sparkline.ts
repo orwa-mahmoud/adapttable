@@ -10,7 +10,6 @@
  *
  * sparklineColumn({
  *   key: "load",
- *   header: "Load",
  *   values: (row) => row.history,
  *   kind: "area",
  * })

@@ -39,7 +39,7 @@ interface Person {
 export class PersonOrders {
   readonly row = input.required<Person>();
   readonly defaults = input.required<NestedTableDefaults>();
-  readonly columns: ColumnDef<Order>[] = [{ key: "item", header: "Item" }];
+  readonly columns: ColumnDef<Order>[] = [{ key: "item" }];
   readonly rowKey = (row: Order) => row.id;
 }
 
@@ -64,7 +64,7 @@ export class PeopleWithOrders {
       orders: [{ id: "o1", item: "Engine" }],
     },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     nestedTable<Person>((row) => ({

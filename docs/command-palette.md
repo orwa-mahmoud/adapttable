@@ -38,9 +38,9 @@ const people: Person[] = [
 ];
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true, lockVisibility: true },
-  { key: "budget", header: "Budget", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true, lockVisibility: true },
+  { key: "budget", sortable: true },
 ];
 
 export function People() {

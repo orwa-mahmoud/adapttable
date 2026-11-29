@@ -43,13 +43,11 @@ const grouped = shallowRef(false);
 const labels = computed(() => getLabels(rtl.value ? "ar" : "en"));
 const formulas = useFormulaUrlState({
   urlKey: "demo",
-  defaultFormulas: [
-    { key: "profit", header: "Profit", formula: "amount-cost" },
-  ],
+  defaultFormulas: [{ key: "profit", formula: "amount-cost" }],
 });
 const columns = computed<readonly ColumnDef<Sale>[]>(() => [
-  { key: "team", header: "Team", groupable: true },
-  { key: "amount", header: "Amount", type: "number", aggregatable: true },
+  { key: "team", groupable: true },
+  { key: "amount", type: "number", aggregatable: true },
   ...buildFormulaColumns<Sale>(formulas.formulas.value).columns,
   sparklineColumn<Sale>({
     key: "history",

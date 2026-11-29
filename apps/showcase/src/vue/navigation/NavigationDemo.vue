@@ -34,14 +34,12 @@ const requests = shallowRef(0);
 const columns: readonly ColumnDef<Row>[] = [
   {
     key: "name",
-    header: "Name",
     renameable: true,
     sortable: true,
     editable: true,
   },
   {
     key: "score",
-    header: "Score",
     editable: true,
     editor: "number",
     parseValue: Number,

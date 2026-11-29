@@ -178,10 +178,9 @@ class LabOrders {
   readonly orders = computed(() => demoOrders(this.row()));
   readonly columns: readonly ColumnDef<DemoOrder>[] = [
     { key: "id", header: "Order" },
-    { key: "item", header: "Item" },
+    { key: "item" },
     {
       key: "amount",
-      header: "Amount",
       accessor: (row) => formatMoney(row.amount),
     },
   ];
@@ -306,7 +305,6 @@ export class AdaptShowcaseDemoPage {
         ? buildFormulaColumns<Person>([
             {
               key: "tag",
-              header: "Tag",
               formula: '=UPPER(team) & " · " & role',
             },
           ]).columns
@@ -315,7 +313,6 @@ export class AdaptShowcaseDemoPage {
         ? [
             sparklineColumn<Person>({
               key: "trend",
-              header: "Trend",
               values: loadHistory,
               kind: "area",
               width: 88,
@@ -328,7 +325,6 @@ export class AdaptShowcaseDemoPage {
         ? [
             {
               key: "remote",
-              header: "Remote",
               accessor: (row: Person) => String(isRemote(row)),
               editable: this.editing,
               editor: "boolean" as const,
@@ -337,7 +333,6 @@ export class AdaptShowcaseDemoPage {
             },
             {
               key: "skills",
-              header: "Skills",
               accessor: (row: Person) => personSkills(row).join(", "),
               editable: this.editing,
               editor: {

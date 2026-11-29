@@ -91,9 +91,7 @@ import { filters } from "@adapttable/spartan/filters";
 })
 export class PeopleTable {
   readonly people = [{ id: "1", name: "Ada" }];
-  readonly columns = [
-    { key: "name", accessor: (row: { name: string }) => row.name },
-  ];
+  readonly columns = [{ key: "name" }];
   readonly rowKey = (row: { id: string }) => row.id;
   readonly features = [filters([{ key: "name", type: "text" }])];
 }
