@@ -1,16 +1,12 @@
 <div align="center">
 
-<img src="./apps/docs/public/favicon.svg" width="72" height="72" alt="AdaptTable logo">
-
-# AdaptTable
+# <img src="./apps/docs/public/favicon.svg" width="44" height="44" alt="" align="center"> AdaptTable
 
 <p align="center">
-  <em>
-    One contract to rule them all,<br>
-    One contract to unite them,<br>
-    One contract to bring them all,<br>
-    And in TypeScript bind them.
-  </em>
+  <b>
+    One contract to rule them all, one contract to unite them,<br>
+    One contract to bring them all, and in TypeScript bind them.
+  </b>
 </p>
 
 <a href="https://adapttable.orwamahmoud.com/react/demo/"><img src="https://cdn.simpleicons.org/react/61DAFB" width="16" height="16" alt=""> <b>React</b></a>
