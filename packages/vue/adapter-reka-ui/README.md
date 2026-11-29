@@ -6,8 +6,6 @@ A Vue data table with accessible Reka UI controls and a compact, neutral theme.
 AdaptTable owns the data models and interactions; the host owns the data. Reka
 provides real selection, choices, popovers, dialogs and menu primitives.
 
-This is a public `0.1.0` package.
-
 ```sh
 pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0
 ```
@@ -153,13 +151,7 @@ the documented virtual-anchor API. Escape and Done restore it; pointer dismissal
 keeps the new focus target. No private instance access or post-render attribute
 patching is used.
 
-## Upstream
-
-- [Reka documentation](https://reka-ui.com/docs/overview/introduction)
-- [Composition](https://reka-ui.com/docs/guides/composition)
-- [Reka source and MIT license](https://github.com/unovue/reka-ui)
-
-### Column menus, saved views, and context actions
+## Column menus, saved views, and context actions
 
 The `column-menu` and `saved-views` entries use Reka Popover with genuine
 Primitive controls. The `context-menu` entry uses controlled ContextMenu
@@ -169,7 +161,7 @@ menu focus and dismissal, while the binding owns opening gestures and restores
 the invoking cell before running an action. Disabled actions remain announced
 and cannot execute. Host callbacks continue to own writes.
 
-### Commands, settings, grouping, and row moves
+## Commands, settings, grouping, and row moves
 
 `commandPalette()` renders a Reka Dialog with Primitive input and option
 controls. The Vue binding supplies command matching and navigation, including
@@ -186,7 +178,7 @@ which continues to own row data.
 Optional filters, saved views, grouping, and bulk actions can be supplied through
 its options. Individual entry points remain available for smaller bundles.
 
-### Optional assistant and pivot controls
+## Optional assistant and pivot controls
 
 The `assistant` entry provides `TableAssistant`, `AgentApproval`,
 `tableAssistant()`, and `agentApproval()` using the binding's conversation and
@@ -194,3 +186,9 @@ approval contracts. Its sheet is a Reka Dialog, examples use DropdownMenu, and
 speech language choices use Select. It does not import an AI transport or own
 approval decisions. The `pivot` entry provides a controlled `PivotPanel` with
 Reka Select and Primitive controls.
+
+## Upstream
+
+- [Reka documentation](https://reka-ui.com/docs/overview/introduction)
+- [Composition](https://reka-ui.com/docs/guides/composition)
+- [Reka source and MIT license](https://github.com/unovue/reka-ui)

@@ -4,7 +4,7 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 
 Native HTML controls for the AdaptTable Vue binding. The table ships no theme;
 style semantic elements with `classNames` or `data-adapttable-part` selectors.
-This is a public `0.1.0` package requiring Vue `^3.5.0`.
+It requires Vue `^3.5.0`.
 
 ```sh
 pnpm add @adapttable/vue-unstyled vue@^3.5.0
