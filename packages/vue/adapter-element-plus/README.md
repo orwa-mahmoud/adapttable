@@ -23,8 +23,8 @@ const rows: Person[] = [
   { id: "bea", name: "Bea", score: 87 },
 ];
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const selectedIds = ref<string[]>([]);
 function changeSelection(ids: string[]) {

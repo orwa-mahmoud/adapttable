@@ -47,7 +47,6 @@ export class EditableTasks {
     { key: "title", header: "Task" },
     {
       key: "hours",
-      header: "Hours",
       editable: true,
       editor: "number",
       parseValue: (draft) => Number(draft),
@@ -165,7 +164,6 @@ export class BatchTasks {
     { key: "title", header: "Task" },
     {
       key: "hours",
-      header: "Hours",
       editable: true,
       editor: "number",
       parseValue: (draft) => Number(draft),

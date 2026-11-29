@@ -548,7 +548,6 @@ export function makeWideColumns(
       headerTooltip: s.email,
       editable: canEdit,
       editor: "text",
-      accessor: (r) => r.email,
       width: 240,
     },
     {

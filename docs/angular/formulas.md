@@ -42,14 +42,12 @@ export class FormulaLines {
   readonly rows: readonly Line[] = [{ id: "l1", quantity: 3, unitPrice: 10 }];
   readonly rowKey = (row: Line) => row.id;
   readonly baseColumns: readonly ColumnDef<Line>[] = [
-    { key: "quantity", header: "Quantity" },
+    { key: "quantity" },
     { key: "unitPrice", header: "Unit price" },
   ];
   readonly state = injectFormulaUrlState({
     urlKey: "line-formulas",
-    defaultFormulas: [
-      { key: "total", header: "Total", formula: "=quantity * unitPrice" },
-    ],
+    defaultFormulas: [{ key: "total", formula: "=quantity * unitPrice" }],
   });
   readonly derived = computed(() =>
     buildFormulaColumns<Line>(this.state.formulas())

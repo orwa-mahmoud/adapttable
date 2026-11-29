@@ -22,11 +22,10 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
   {
     key: "salary",
-    header: "Salary",
     align: "end",
     sortable: true,
     accessor: (row) => row.salary.toLocaleString(),
@@ -402,9 +401,9 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
-  { key: "email", header: "Email", hideOnMobile: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "email", hideOnMobile: true },
 ];
 
 export function People({ people }: { people: Person[] }) {
@@ -493,12 +492,10 @@ interface Reading {
 }
 
 const columns: ColumnDef<Reading>[] = [
-  { key: "sensor", header: "Sensor", sortable: true },
+  { key: "sensor", sortable: true },
   {
     key: "value",
-    header: "Value",
     align: "end",
-    accessor: (row) => row.value,
   },
 ];
 

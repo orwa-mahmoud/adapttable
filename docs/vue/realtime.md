@@ -24,8 +24,8 @@ const rows = shallowRef<readonly Stock[]>([
 const enabled = shallowRef(true);
 const rowKey = (row: Stock) => row.id;
 const columns: readonly ColumnDef<Stock>[] = [
-  { key: "product", header: "Product" },
-  { key: "available", header: "Available" },
+  { key: "product" },
+  { key: "available" },
 ];
 const stream = useRowPatchStream<Stock>(() => ({
   eventSource: "/api/stock/events",

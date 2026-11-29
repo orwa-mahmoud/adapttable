@@ -20,7 +20,7 @@ const rows: readonly Invoice[] = [
 ];
 const columns: readonly ColumnDef<Invoice>[] = [
   { key: "id", footer: () => "Page total" },
-  { key: "amount", header: "Amount" },
+  { key: "amount" },
 ];
 const summaryRow = aggregate<Invoice>({ amount: "sum" });
 </script>

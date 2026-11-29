@@ -41,8 +41,8 @@ export class SalesGrid {
     { id: "s2", product: "Pencil", amount: 3 },
   ];
   readonly columns: readonly ColumnDef<Sale>[] = [
-    { key: "product", header: "Product" },
-    { key: "amount", header: "Amount" },
+    { key: "product" },
+    { key: "amount" },
   ];
   readonly rowKey = (row: Sale) => row.id;
   readonly range = signal<CellRange | null>(null);

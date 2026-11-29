@@ -38,9 +38,7 @@ interface Order {
 })
 export class OrdersToolbar {
   readonly rows: readonly Order[] = [{ id: "o1", customer: "Ada" }];
-  readonly columns: readonly ColumnDef<Order>[] = [
-    { key: "customer", header: "Customer" },
-  ];
+  readonly columns: readonly ColumnDef<Order>[] = [{ key: "customer" }];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [
     densityChooser(),

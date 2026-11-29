@@ -42,7 +42,7 @@ import { cellSpan } from "@adapttable/mantine/cell-span";
 A column that always spans can say so on the definition:
 
 ```tsx
-{ key: "team", header: "Team", accessor: (row) => row.team, rowSpan: 2 }
+{ key: "team", rowSpan: 2 }
 ```
 
 The table honours it once `cellSpan` is composed. With no per-cell rule,

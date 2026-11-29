@@ -42,7 +42,7 @@ export class OrganizationTree {
       ],
     },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly expandedIds = signal<readonly string[]>([]);
   readonly features = [

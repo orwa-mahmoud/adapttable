@@ -169,9 +169,9 @@ is a decision.
 
 ```tsx
 const columns = [
-  { key: "name", header: "Name", width: 200 },
-  { key: "team", header: "Team", width: 160, responsivePriority: 1 },
-  { key: "note", header: "Note", width: 240, responsivePriority: 2 },
+  { key: "name", width: 200 },
+  { key: "team", width: 160, responsivePriority: 1 },
+  { key: "note", width: 240, responsivePriority: 2 },
 ];
 ```
 

@@ -39,9 +39,9 @@ const people: Person[] = [
 ];
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "team", header: "Team", sortable: true },
-  { key: "budget", header: "Budget", sortable: true },
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
 ];
 
 export function People() {
@@ -286,10 +286,7 @@ export function Budgets() {
   return (
     <DataTable
       data={rows}
-      columns={[
-        { key: "name", header: "Name" },
-        { key: "budget", header: "Budget", editable: true },
-      ]}
+      columns={[{ key: "name" }, { key: "budget", editable: true }]}
       rowKey={(row) => row.id}
       features={[
         cellNavigation(),

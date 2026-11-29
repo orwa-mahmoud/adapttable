@@ -24,8 +24,8 @@ const independent: readonly Person[] = [
   { id: "other", name: "Independent row", score: 1 },
 ];
 const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const selectedIds = shallowRef<string[]>([]);
 function changeSelection(ids: string[]): void {

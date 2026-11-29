@@ -86,8 +86,8 @@ export class PeopleCards {
     { id: "ada", name: "Ada", email: "ada@example.com" },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", mobileLabel: "", sortable: true },
-    { key: "email", header: "Email", mobileLabel: "Contact" },
+    { key: "name", mobileLabel: "", sortable: true },
+    { key: "email", mobileLabel: "Contact" },
   ];
   readonly rowKey = (row: Person) => row.id;
 }

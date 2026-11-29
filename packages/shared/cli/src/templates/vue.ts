@@ -32,7 +32,7 @@ ${personInterface()}
 const people: Person[] = [
 ${peopleRows("  ")}];
 const columns: ColumnDef<Person>[] = [
-${columnRows("  ", "row")}];
+${columnRows("  ")}];
 const rowKey = (row: Person) => row.id;
 const features = [filters<Person>([{ key: "name", type: "text", label: "Name" }])];
 </script>

@@ -43,7 +43,7 @@ export class LargeInventory {
   );
   readonly columns: readonly ColumnDef<Item>[] = [
     { key: "name", header: "Item" },
-    { key: "stock", header: "Stock" },
+    { key: "stock" },
   ];
   readonly rowKey = (row: Item) => row.id;
   readonly features = [

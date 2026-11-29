@@ -43,8 +43,8 @@ export class GroupedPeopleTable {
       header: "Assignment",
       collapsedKey: "team",
       children: [
-        { key: "team", header: "Team", sortable: true },
-        { key: "role", header: "Role", sortable: true },
+        { key: "team", sortable: true },
+        { key: "role", sortable: true },
       ],
     },
   ];

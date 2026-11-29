@@ -43,8 +43,8 @@ export class InvoiceExport {
     { id: "i1", customer: "Ada", total: 120 },
   ];
   readonly columns: readonly ColumnDef<Invoice>[] = [
-    { key: "customer", header: "Customer" },
-    { key: "total", header: "Total", exportValue: (row) => row.total },
+    { key: "customer" },
+    { key: "total", exportValue: (row) => row.total },
   ];
   readonly rowKey = (row: Invoice) => row.id;
   readonly message = signal("");

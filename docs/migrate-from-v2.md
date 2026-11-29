@@ -447,7 +447,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 
-const columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: ColumnDef<Person>[] = [{ key: "name" }];
 const source = useFrontendData({ data: people, columns });
 const table = useDataTable({ source, columns, rowKey: (r) => r.id });
 ```

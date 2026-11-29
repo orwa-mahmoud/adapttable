@@ -43,8 +43,8 @@ export class LiveStock {
   readonly enabled = signal(true);
   readonly rowKey = (row: Stock) => row.id;
   readonly columns: readonly ColumnDef<Stock>[] = [
-    { key: "product", header: "Product" },
-    { key: "available", header: "Available" },
+    { key: "product" },
+    { key: "available" },
   ];
   readonly stream = injectRowPatchStream<Stock>({
     eventSource: "/api/stock/events",

@@ -25,17 +25,15 @@ interface Person {
 }
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", width: 200 },
+  { key: "name", width: 200 },
   { key: "zip", header: "ZIP" },
   {
     key: "salary",
-    header: "Salary",
     accessor: (row) => `$${row.salary.toLocaleString()}`,
     exportValue: (row) => row.salary,
   },
   {
     key: "active",
-    header: "Active",
     accessor: (row) => (row.active ? "Yes" : "No"),
     exportValue: (row) => row.active,
   },

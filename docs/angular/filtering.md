@@ -42,13 +42,12 @@ export class People {
     { id: "grace", name: "Grace", team: "Platform", budget: 35000 },
   ];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
+    { key: "name", filter: "text" },
     {
       key: "team",
-      header: "Team",
       filter: { type: "select", options: "auto" },
     },
-    { key: "budget", header: "Budget", filter: "numberRange" },
+    { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [filters<Person>()];
@@ -135,8 +134,8 @@ const filters = filtersWith([textFilterWidget, rangeFilterWidget]);
 export class People {
   readonly rows: Person[] = [{ id: "ada", name: "Ada", budget: 20000 }];
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-    { key: "budget", header: "Budget", filter: "numberRange" },
+    { key: "name", filter: "text" },
+    { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [filters<Person>()];

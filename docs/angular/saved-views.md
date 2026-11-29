@@ -31,9 +31,7 @@ interface Person {
 })
 export class SavedPeople {
   readonly rows: Person[] = [{ id: "ada", name: "Ada" }];
-  readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", filter: "text" },
-  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name", filter: "text" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     filters<Person>(),

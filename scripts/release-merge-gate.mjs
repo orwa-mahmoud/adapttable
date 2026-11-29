@@ -81,6 +81,18 @@ export async function releaseMergeBlock(pull, files, readManifest) {
   return undefined;
 }
 
+/**
+ * The commit status for a reviewed pull request. A release change stays
+ * pending: the required check keeps it unmergeable until the release owner
+ * merges through the bypass, without marking the contributor's change as
+ * broken.
+ */
+export function releaseMergeStatus(block) {
+  return block
+    ? { state: "pending", description: block }
+    : { state: "success", description: "Standard pull request" };
+}
+
 async function github(token, path, body) {
   const response = await fetch("https://api.github.com" + path, {
     method: body === undefined ? "GET" : "POST",
@@ -207,9 +219,8 @@ async function main(env) {
     GITHUB_REPOSITORY
   );
   await github(token, repo + "/statuses/" + head, {
-    state: block ? "failure" : "success",
+    ...releaseMergeStatus(block),
     context: STATUS_CONTEXT,
-    description: block ?? "Standard pull request",
     target_url:
       "https://github.com/" +
       GITHUB_REPOSITORY +

@@ -162,8 +162,8 @@ A column can say how wide it is three ways, and they compose:
 ```tsx
 const columns = [
   { key: "id", header: "ID", width: 80 }, // exactly this
-  { key: "name", header: "Name", minWidth: 160 }, // never narrower
-  { key: "note", header: "Note", flex: 2 }, // twice the leftover space
+  { key: "name", minWidth: 160 }, // never narrower
+  { key: "note", flex: 2 }, // twice the leftover space
 ];
 ```
 

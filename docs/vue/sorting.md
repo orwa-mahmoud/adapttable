@@ -20,8 +20,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 </script>

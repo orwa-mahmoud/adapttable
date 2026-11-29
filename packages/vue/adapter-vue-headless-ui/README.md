@@ -6,8 +6,6 @@ A Vue data table with accessible Headless UI controls and a compact, neutral the
 AdaptTable owns the data models and interactions; the host owns the data. Headless
 UI provides the choices, menus, popovers, dialogs, tabs and radio groups.
 
-This is a public `0.1.0` package.
-
 ```sh
 pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0
 ```
@@ -159,12 +157,7 @@ filter trigger is the popover's anchor. Escape and Done restore it; pointer
 dismissal keeps the new focus target. No private instance access or
 post-render attribute patching is used.
 
-## Upstream
-
-- [Headless UI for Vue documentation](https://headlessui.com/v1/vue)
-- [Headless UI source and MIT license](https://github.com/tailwindlabs/headlessui)
-
-### Column menus, saved views, and context actions
+## Column menus, saved views, and context actions
 
 The `column-menu` and `saved-views` entries use a Headless UI Popover panel with
 native controls. The `context-menu` entry lists its items with `MenuItems`
@@ -173,7 +166,7 @@ navigation, while the binding owns opening gestures and restores the invoking
 cell before running an action. Disabled actions remain announced and cannot
 execute. Host callbacks continue to own writes.
 
-### Commands, settings, grouping, and row moves
+## Commands, settings, grouping, and row moves
 
 `commandPalette()` renders a Headless UI Dialog with native input and option
 controls. The Vue binding supplies command matching and navigation, including
@@ -190,7 +183,7 @@ request to the host, which continues to own row data.
 Optional filters, saved views, grouping, and bulk actions can be supplied through
 its options. Individual entry points remain available for smaller bundles.
 
-### Optional assistant and pivot controls
+## Optional assistant and pivot controls
 
 The `assistant` entry provides `TableAssistant`, `AgentApproval`,
 `tableAssistant()`, and `agentApproval()` using the binding's conversation and
@@ -198,3 +191,8 @@ approval contracts. Its sheet is a Headless UI Dialog, examples use a Menu, and
 speech language choices use Listbox. It does not import an AI transport or own
 approval decisions. The `pivot` entry provides a controlled `PivotPanel` with
 Listbox and native controls.
+
+## Upstream
+
+- [Headless UI for Vue documentation](https://headlessui.com/v1/vue)
+- [Headless UI source and MIT license](https://github.com/tailwindlabs/headlessui)

@@ -132,8 +132,8 @@ export class PeopleTable {
     { id: "grace", name: "Grace Hopper", age: 85 },
   ]);
   readonly columns: ColumnDef<Person>[] = [
-    { key: "name", header: "Name", sortable: true },
-    { key: "age", header: "Age", sortable: true, align: "end" },
+    { key: "name", sortable: true },
+    { key: "age", sortable: true, align: "end" },
   ];
   readonly rowKey = (person: Person) => person.id;
 }

@@ -71,8 +71,6 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
   ];

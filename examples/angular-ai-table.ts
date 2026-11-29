@@ -47,8 +47,8 @@ export class AngularAgentTable {
     { id: "katherine", customer: "Katherine", total: 130 },
   ];
   readonly columns: readonly ColumnDef<Order>[] = [
-    { key: "customer", header: "Customer", sortable: true },
-    { key: "total", header: "Total", sortable: true },
+    { key: "customer", sortable: true },
+    { key: "total", sortable: true },
   ];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [

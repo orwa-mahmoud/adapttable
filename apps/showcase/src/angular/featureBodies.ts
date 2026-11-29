@@ -1696,7 +1696,7 @@ class ColumnsBody {
       ...column,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", header: "Role", width: 220, minWidth: 220 },
+    { key: "role", width: 220, minWidth: 220 },
   ]);
   readonly layout = signal<ColumnLayoutState>({
     hidden: [],

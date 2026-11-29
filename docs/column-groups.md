@@ -24,27 +24,18 @@ import { collapsibleColumnGroups } from "@adapttable/mantine/column-groups";
 const columns: ColumnInput<Person>[] = [
   {
     header: "Contact",
-    children: [
-      { key: "name", header: "Name" },
-      { key: "role", header: "Role" },
-    ],
+    children: [{ key: "name" }, { key: "role" }],
   },
   {
     header: "Assignment",
     collapsedKey: "team",
-    children: [
-      { key: "team", header: "Team" },
-      { key: "status", header: "Status" },
-    ],
+    children: [{ key: "team" }, { key: "status" }],
   },
   {
     header: "Delivery",
     align: "start",
     collapsedRender: (row) => `${row.budget} for 35 days`,
-    children: [
-      { key: "timeline", header: "Timeline" },
-      { key: "budget", header: "Budget" },
-    ],
+    children: [{ key: "timeline" }, { key: "budget" }],
   },
 ];
 

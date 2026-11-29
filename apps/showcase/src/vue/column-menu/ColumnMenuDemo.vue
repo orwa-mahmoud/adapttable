@@ -52,21 +52,16 @@ const columns = computed((): readonly ColumnDef<Person>[] => [
   {
     key: "name",
     header: replacement.value ? "Person name" : "Name",
-    accessor: (row) => row.name,
     sortable: true,
     renameable: true,
   },
   {
     key: "team",
-    header: "Team",
-    accessor: (row) => row.team,
     lockPin: replacement.value,
     lockVisibility: replacement.value,
   },
   {
     key: "score",
-    header: "Score",
-    accessor: (row) => row.score,
     sortable: true,
   },
 ]);

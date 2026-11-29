@@ -57,7 +57,7 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 <template>
   <DataTable
     :data="rows"
-    :columns="[{ key: 'name', header: 'Name', sortable: true }]"
+    :columns="[{ key: 'name', sortable: true }]"
     :row-key="(row) => row.id"
     :features="features"
     :url-sync="false"

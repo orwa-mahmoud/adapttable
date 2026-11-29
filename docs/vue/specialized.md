@@ -137,7 +137,7 @@ interface Sale {
 }
 
 const columns: readonly ColumnDef<Sale>[] = [
-  { key: "team", header: "Team", groupable: true },
+  { key: "team", groupable: true },
   sparklineColumn<Sale>({
     key: "history",
     header: "Trend",

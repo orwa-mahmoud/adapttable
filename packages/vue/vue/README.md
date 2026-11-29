@@ -4,7 +4,6 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 
 Headless Vue 3.5 composables over the framework-neutral AdaptTable engine.
 Vue owns reactivity and lifecycle; adapters supply every visible control.
-This is a public `0.1.0` package.
 
 ```sh
 pnpm add @adapttable/vue vue@^3.5.0

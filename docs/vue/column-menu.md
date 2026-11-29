@@ -14,7 +14,7 @@ import { DataTable } from "@adapttable/vue-unstyled";
 import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 
 const rows = [{ id: "a", name: "Ada" }];
-const columns = shallowRef([{ key: "name", header: "Name", renameable: true }]);
+const columns = shallowRef([{ key: "name", renameable: true }]);
 const rename = (key: string, name: string) => {
   columns.value = columns.value.map((column) =>
     column.key === key ? { ...column, header: name } : column

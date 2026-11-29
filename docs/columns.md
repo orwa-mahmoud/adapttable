@@ -191,7 +191,6 @@ const columns = [
   { key: "unitPrice" },
   computed<Order, number>({
     key: "total",
-    header: "Total",
     deps: (row) => [row.quantity, row.unitPrice],
     value: (row) => row.quantity * row.unitPrice,
     format: (total) => money.format(total),
@@ -234,8 +233,8 @@ See [column groups](./column-groups.md).
 const columns: ColumnDef<Person>[] = [
   { key: "firstName", header: "First", group: "Name" },
   { key: "lastName", header: "Last", group: "Name" },
-  { key: "q1", header: "Q1", group: ["Finance", "2026"] },
-  { key: "q2", header: "Q2", group: ["Finance", "2026"] },
+  { key: "q1", group: ["Finance", "2026"] },
+  { key: "q2", group: ["Finance", "2026"] },
   { key: "hiredAt", header: "Hired" },
 ];
 ```

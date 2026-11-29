@@ -13,6 +13,7 @@ describe("checkPlan", () => {
     assert.deepEqual(labels(["README.md"]), [
       "format:check",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "check:kits-docs",
       "test:scripts",
@@ -25,6 +26,7 @@ describe("checkPlan", () => {
     assert.deepEqual(labels(["docs/filtering.md"]), [
       "format:check",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "test:scripts",
     ]);
@@ -43,6 +45,7 @@ describe("checkPlan", () => {
       assert.deepEqual(labels([file]), [
         "format:check",
         "check:readmes",
+        "check:column-defaults",
         "check:docsurface",
         "test:scripts",
       ]);
@@ -57,6 +60,7 @@ describe("checkPlan", () => {
       "format:check",
       "lint:root",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "test:scripts",
     ]);
@@ -74,6 +78,7 @@ describe("checkPlan", () => {
       [
         "format:check",
         "check:readmes",
+        "check:column-defaults",
         "check:docsurface",
         "test:scripts",
         "publint",
@@ -95,6 +100,7 @@ describe("checkPlan", () => {
     assert.deepEqual(labels([".github/workflows/pr.yml"]), [
       "format:check",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "test:scripts",
     ]);
@@ -109,6 +115,7 @@ describe("checkPlan", () => {
       "format:check",
       "lint:root",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "test:scripts",
     ]);
@@ -129,6 +136,7 @@ describe("checkPlan", () => {
       "format:check",
       "lint:root",
       "check:readmes",
+      "check:column-defaults",
       "check:docsurface",
       "check:kits-docs",
       "test:scripts",

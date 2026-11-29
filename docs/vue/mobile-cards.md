@@ -23,8 +23,8 @@ const rows = shallowRef<readonly Person[]>([
   { id: "grace", name: "Grace", score: 20 },
 ]);
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "score", header: "Score", sortable: true },
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
 </script>
@@ -94,7 +94,7 @@ interface Person {
   name: string;
 }
 const rows: Person[] = [{ id: "ada", name: "Ada" }];
-const columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const columns: ColumnDef<Person>[] = [{ key: "name" }];
 const rowKey = (row: Person) => row.id;
 const FieldValue = (props: { value: VNodeChild }) => props.value;
 </script>

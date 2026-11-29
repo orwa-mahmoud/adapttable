@@ -36,8 +36,8 @@ export class PrintableLines {
     { id: "l1", description: "Notebook", quantity: 3 },
   ];
   readonly columns: readonly ColumnDef<Line>[] = [
-    { key: "description", header: "Description" },
-    { key: "quantity", header: "Quantity" },
+    { key: "description" },
+    { key: "quantity" },
   ];
   readonly rowKey = (row: Line) => row.id;
   readonly features = [

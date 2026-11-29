@@ -67,7 +67,7 @@ export function Projects() {
       rowKey={(row) => row.id}
       columns={[
         { key: "name", filter: "text", sortable: true },
-        { key: "owner", header: "Owner", accessor: (row) => row.owner.name },
+        { key: "owner", accessor: (row) => row.owner.name },
         {
           key: "status",
           filter: {

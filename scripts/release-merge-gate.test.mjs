@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { releaseMergeBlock } from "./release-merge-gate.mjs";
+import {
+  releaseMergeBlock,
+  releaseMergeStatus,
+} from "./release-merge-gate.mjs";
 
 const manifest = "packages/shared/core/package.json";
 
@@ -113,4 +116,22 @@ test("incomplete diffs fail closed", async () => {
     review([], { count: 1 }),
     /Incomplete changed-file metadata/
   );
+});
+
+test("a release change waits for the owner instead of passing", async () => {
+  const block = await review([], { branch: "changeset-release/main" });
+  assert.deepEqual(releaseMergeStatus(block), {
+    state: "pending",
+    description: "Version Packages PR requires the release owner to merge",
+  });
+});
+
+test("a standard pull request passes", async () => {
+  const block = await review([
+    { filename: "docs/intro.md", status: "modified" },
+  ]);
+  assert.deepEqual(releaseMergeStatus(block), {
+    state: "success",
+    description: "Standard pull request",
+  });
 });

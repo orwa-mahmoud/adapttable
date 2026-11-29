@@ -22,8 +22,8 @@ import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { DataTable, useFrontendData, type ColumnDef } from "@adapttable/chakra";
 
 const columns: ColumnDef<Person>[] = [
-  { key: "name", header: "Name", accessor: (r) => r.name, sortable: true },
-  { key: "city", header: "City", accessor: (r) => r.city },
+  { key: "name", sortable: true },
+  { key: "city" },
 ];
 
 export function People({ data }: { data: Person[] }) {

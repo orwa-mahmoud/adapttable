@@ -42,6 +42,10 @@ export function checkPlan(flags) {
   }
 
   steps.push({ label: "check:readmes", args: ["run", "check:readmes"] });
+  steps.push({
+    label: "check:column-defaults",
+    args: ["run", "check:column-defaults"],
+  });
   steps.push({ label: "check:docsurface", args: ["run", "check:docsurface"] });
   if (flags.runKitsDocs) {
     steps.push({ label: "check:kits-docs", args: ["run", "check:kits-docs"] });

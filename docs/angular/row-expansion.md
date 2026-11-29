@@ -41,7 +41,7 @@ export class ExpandPeople {
   readonly rows: Person[] = [
     { id: "ada", name: "Ada", bio: "Works on the analytical engine." },
   ];
-  readonly columns: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [rowDetail<Person>(PersonDetail, ["ada"])];
 }

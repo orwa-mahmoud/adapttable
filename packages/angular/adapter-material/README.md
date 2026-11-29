@@ -121,11 +121,9 @@ export class PeopleTable {
   readonly columns: ColumnDef<Person>[] = [
     {
       key: "name",
-      header: "Name",
-      accessor: (row) => row.name,
       sortable: true,
     },
-    { key: "team", header: "Team", accessor: (row) => row.team },
+    { key: "team" },
   ];
   readonly features = [selection(), filters<Person>(), columnMenu()];
 }

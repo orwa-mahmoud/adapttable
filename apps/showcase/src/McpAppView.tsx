@@ -41,9 +41,9 @@ const SEED: readonly OrderRow[] = [
 ];
 
 const COLUMNS: ColumnDef<OrderRow>[] = [
-  { key: "customer", header: "Customer", accessor: (row) => row.customer },
-  { key: "total", header: "Total", accessor: (row) => row.total },
-  { key: "status", header: "Status", accessor: (row) => row.status },
+  { key: "customer" },
+  { key: "total" },
+  { key: "status" },
 ];
 
 /** What the embedding host told us about itself, read from the frame's URL. */

@@ -51,7 +51,7 @@ export class AgentProducts {
   readonly rowKey = (row: Product) => row.id;
   readonly columns: readonly ColumnDef<Product>[] = [
     { key: "name", header: "Product", sortable: true },
-    { key: "stock", header: "Stock", sortable: true },
+    { key: "stock", sortable: true },
   ];
   readonly session = signal<AgentSession | undefined>(undefined);
   readonly busy = signal(false);

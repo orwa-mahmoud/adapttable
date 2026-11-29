@@ -20,7 +20,7 @@ const {
   errors,
   cycles,
 } = buildFormulaColumns<Row>([
-  { key: "total", header: "Total", formula: "=[Unit Price] * Quantity" },
+  { key: "total", formula: "=[Unit Price] * Quantity" },
   { key: "withTax", header: "With tax", formula: "=total * 1.2" },
 ]);
 
@@ -161,9 +161,7 @@ import {
 
 const { formulas, onFormulasChange } = useFormulaUrlState({
   urlKey: "people",
-  defaultFormulas: [
-    { key: "total", header: "Total", formula: "=[Unit Price] * Quantity" },
-  ],
+  defaultFormulas: [{ key: "total", formula: "=[Unit Price] * Quantity" }],
 });
 const {
   columns: computed,
