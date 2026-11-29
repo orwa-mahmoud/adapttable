@@ -206,6 +206,10 @@ jobs:
         if: needs.detect.outputs.skipAll != 'true'
         run: pnpm check:readmes
 
+      - name: Check examples write only the column props that change something
+        if: needs.detect.outputs.skipAll != 'true'
+        run: pnpm check:column-defaults
+
       - name: Check every export is documented
         if: needs.detect.outputs.skipAll != 'true'
         run: pnpm check:docsurface
