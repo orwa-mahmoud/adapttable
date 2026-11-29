@@ -59,17 +59,19 @@ const PEOPLE: readonly Person[] = [
   },
 ];
 
-/** One starter column: its field, its header, and whether it sorts. */
+/**
+ * One starter column: its field and whether it sorts. The table derives the
+ * header and the cell value from the key.
+ */
 interface StarterColumn {
   readonly key: Exclude<keyof Person, "id">;
-  readonly header: string;
   readonly sortable: boolean;
 }
 
 const COLUMNS: readonly StarterColumn[] = [
-  { key: "name", header: "Name", sortable: true },
-  { key: "email", header: "Email", sortable: false },
-  { key: "role", header: "Role", sortable: true },
+  { key: "name", sortable: true },
+  { key: "email", sortable: false },
+  { key: "role", sortable: true },
 ];
 
 const FIELDS: readonly (keyof Person)[] = ["id", "name", "email", "role"];
@@ -92,13 +94,10 @@ export function peopleRows(indent: string): string {
   );
 }
 
-/**
- * The column definitions, one object literal per line at `indent`, each
- * reading its field from the row parameter `row`.
- */
-export function columnRows(indent: string, row: string): string {
+/** The column definitions, one object literal per line at `indent`. */
+export function columnRows(indent: string): string {
   return COLUMNS.map(
-    ({ key, header, sortable }) =>
-      `${indent}{ key: "${key}", header: "${header}", accessor: (${row}) => ${row}.${key}${sortable ? ", sortable: true" : ""} },\n`
+    ({ key, sortable }) =>
+      `${indent}{ key: "${key}"${sortable ? ", sortable: true" : ""} },\n`
   ).join("");
 }

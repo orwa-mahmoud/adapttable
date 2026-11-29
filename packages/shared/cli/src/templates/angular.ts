@@ -31,7 +31,7 @@ export class PeopleTable {
 ${peopleRows("    ")}  ];
 
   readonly columns: ColumnDef<Person>[] = [
-${columnRows("    ", "r")}  ];
+${columnRows("    ")}  ];
 
   readonly rowKey = (row: Person) => row.id;
 }

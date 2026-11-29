@@ -134,15 +134,11 @@ describe("every framework's starter", () => {
     ]) {
       expect(source).toContain(person);
     }
-    expect(source).toMatch(
-      /key: "name", header: "Name", accessor: \((\w+)\) => \1\.name, sortable: true/
-    );
-    expect(source).toMatch(
-      /key: "email", header: "Email", accessor: \((\w+)\) => \1\.email \}/
-    );
-    expect(source).toMatch(
-      /key: "role", header: "Role", accessor: \((\w+)\) => \1\.role, sortable: true/
-    );
+    expect(source).toContain('{ key: "name", sortable: true }');
+    expect(source).toContain('{ key: "email" }');
+    expect(source).toContain('{ key: "role", sortable: true }');
+    // The table derives both from the key, so the starter writes neither.
+    expect(source).not.toMatch(/\b(header|accessor):/);
   });
 });
 
@@ -252,12 +248,8 @@ describe("scaffold", () => {
       expect(source).toContain(
         'name: "Grace Hopper", email: "grace@example.com", role: "Admiral"'
       );
-      expect(source).toContain(
-        'key: "name", header: "Name", accessor: (r) => r.name, sortable: true'
-      );
-      expect(source).toContain(
-        'key: "role", header: "Role", accessor: (r) => r.role, sortable: true'
-      );
+      expect(source).toContain('{ key: "name", sortable: true }');
+      expect(source).toContain('{ key: "role", sortable: true }');
       expect(source).not.toContain('"use client"');
       expect(source).not.toContain("@adapttable/react");
     }

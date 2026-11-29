@@ -23,7 +23,7 @@ const PEOPLE: Person[] = [
 ${peopleRows("  ")}];
 
 const columns: ColumnDef<Person>[] = [
-${columnRows("  ", "r")}];
+${columnRows("  ")}];
 
 /**
  * Starter table scaffolded by \`npx @adapttable/cli init\` (${info.label}).
