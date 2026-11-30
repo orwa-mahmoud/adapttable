@@ -1619,6 +1619,7 @@ export { showSimpleFilterFields } from "./filters/filterChrome";
 export {
   clearedFilterExtras,
   coerceBooleanValue,
+  drawnFilterDefs,
   filterPredicate,
   materializeAutoOptions,
 } from "./filters/filterDefs";

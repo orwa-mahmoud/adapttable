@@ -473,6 +473,7 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `getValue`    | `(row: TRow) => unknown`   | `key` as path   | Row-value extractor for the client-side predicate.                                                                                                                     |
 | `placeholder` | `string`                   | —               | Placeholder for text-like inputs.                                                                                                                                      |
 | `ai`          | `false \| FilterAiOptions` | visible         | What the assistant may see: `false` hides this filter; `{ options: false }` omits the value list; `{ options: n }` sends values only for static lists of `n` or fewer. |
+| `external`    | `boolean`                  | `false`         | Draw this filter yourself. It leaves the built-in filter UI; its state, URL key, chip and assistant entry stay. `drawnFilterDefs` is what that UI still draws.         |
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every
@@ -2806,7 +2807,7 @@ Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 `columnRowDragProps` / `columnDropProps` / `columnReorderKeyProps` /
 `columnResizeHandleProps` (RTL-aware), `pinnedCellStyle` / `edgePinStyle` /
 `PIN_Z`, `tableMinWidth` / `resolveColumnWidth` / `parsePxWidth`,
-`rowClickProps`, `resolveFilterDefs` / `buildFilterRuntime` /
+`rowClickProps`, `resolveFilterDefs` / `drawnFilterDefs` / `buildFilterRuntime` /
 `filterPredicate` / `showSimpleFilterFields` / `materializeAutoOptions` / `clearedFilterExtras`,
 `builtInFilterSpecs` / `defaultFilterRegistry` / `resolveFilterRegistry` /
 `createFilterRegistry` / `emptyFilterRegistry` / `filterTypeSpec` /

@@ -1,5 +1,8 @@
 import { filterDefForColumn } from "@adapttable/core";
-import type { FilterHeaderRowProps as NeutralFilterHeaderRowProps } from "@adapttable/core/binding";
+import {
+  drawnFilterDefs,
+  type FilterHeaderRowProps as NeutralFilterHeaderRowProps,
+} from "@adapttable/core/binding";
 import { type CSSProperties, h, type VNodeChild } from "vue";
 
 import type { ColumnDef } from "../columnDef";
@@ -24,7 +27,8 @@ export function FilterHeaderRowChrome<TRow>(
     readonly controls: FilterHeaderRowSlots<TRow>;
   }
 ): VNodeChild {
-  if (props.enabled === false || props.defs.length === 0) return null;
+  if (props.enabled === false || drawnFilterDefs(props.defs).length === 0)
+    return null;
   if (typeof props.controls.Control !== "function")
     throw new Error(
       "AdaptTable: FilterHeaderRowChrome requires the Control slot."

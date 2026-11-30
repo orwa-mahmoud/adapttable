@@ -8,6 +8,7 @@ import {
 } from "@adapttable/core";
 import {
   createTableStore,
+  drawnFilterDefs,
   finishShellBody,
   resolveTableLabels,
   rowReorderEnablement,
@@ -158,9 +159,10 @@ export function useDataTableShell<TRow>(
     () => resolveTableLabels(props.labels, featureLabels),
     [props.labels, featureLabels]
   );
+  const drawnDefs = drawnFilterDefs(runtime.defs);
   const autoForm =
-    runtime.defs.length > 0
-      ? renderAutoForm(runtime.defs, source, runtime.registry, formLabels)
+    drawnDefs.length > 0
+      ? renderAutoForm(drawnDefs, source, runtime.registry, formLabels)
       : undefined;
   const filtersNode =
     isDeclarativeFilters(props.filters) || props.filters === undefined

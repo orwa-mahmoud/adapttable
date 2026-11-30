@@ -4,6 +4,7 @@ import {
   activeFilterChips,
   coreFilters,
   coreFilterTypes,
+  drawnFilterDefs,
   featureStateKey,
   FILTER_ENGINE_IMPL,
   filterTreeConditionChips,
@@ -75,6 +76,7 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const model = computed<FilterPanelModel<TRow> | undefined>(() => {
     const runtime = context.filterRuntime.value;
     if (!runtime) return undefined;
+    const drawn = drawnFilterDefs(runtime.defs);
     const source = context.table.source.value;
     const labels = context.table.labels.value;
     const fieldChips = currentFieldChips();
@@ -132,7 +134,7 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
       labels,
       count,
       chips,
-      defs: runtime.defs,
+      defs: drawn,
       registry: runtime.registry,
       source,
       fields,
@@ -140,7 +142,7 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
         (context.options.value.filterTreeBuilder === true || !fields) &&
         source.setFilterTree
           ? {
-              defs: runtime.defs,
+              defs: drawn,
               source,
               labels,
               registry: runtime.registry,

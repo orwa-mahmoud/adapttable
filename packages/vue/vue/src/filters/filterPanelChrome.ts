@@ -87,6 +87,10 @@ export function FilterPanelChrome<TRow>(props: {
   readonly controls: FilterPanelSlots<TRow>;
 }): VNodeChild {
   const { model, controls } = props;
+  // An empty drawn list has no popover, drawer or header funnel. Chips stay
+  // on the model, which the shell reads even when this chrome renders nothing.
+  if (model.defs.length === 0 && (model.tree?.defs.length ?? 0) === 0)
+    return null;
   for (const key of [
     "Trigger",
     "Button",

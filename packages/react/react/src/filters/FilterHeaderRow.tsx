@@ -13,6 +13,7 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import {
+  drawnFilterDefs,
   type FilterHeaderControlProps,
   type FilterHeaderRowProps as NeutralFilterHeaderRowProps,
   type FilterHeaderSlots as NeutralFilterHeaderSlots,
@@ -401,7 +402,7 @@ export function FilterHeaderChrome<TRow>({
   registry = defaultFilterRegistry,
   slots,
 }: Readonly<FilterHeaderChromeProps<TRow>>): ReactElement | null {
-  if (!enabled || defs.length === 0) return null;
+  if (!enabled || drawnFilterDefs(defs).length === 0) return null;
   const pad = (part: string, extra?: string) => (
     <Pad
       part={part}

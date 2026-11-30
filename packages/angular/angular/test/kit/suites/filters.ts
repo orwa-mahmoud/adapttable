@@ -1,4 +1,5 @@
 import {
+  ADAPTTABLE_URL_ADAPTER,
   type ColumnDef,
   type FilterDef,
   type FilterTypeSpec,
@@ -9,6 +10,7 @@ import {
   type FiltersMode,
   type FilterWidgetRenderProps,
 } from "@adapttable/angular/adapter";
+import { createMemoryAdapter } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -285,6 +287,104 @@ export function filtersTests(
         await openFilters();
         expect(parts("filter-field")).toHaveLength(2);
         expect(parts("filter-operator")).toHaveLength(2);
+      });
+
+      it("leaves an external filter out of the popover and the tree", async () => {
+        const external: FilterDef<Person>[] = [
+          { key: "name", type: "text", label: "Name", external: true },
+          {
+            key: "city",
+            type: "select",
+            label: "City",
+            options: [
+              { value: "Dubai", label: "Dubai" },
+              { value: "Amman", label: "Amman" },
+            ],
+          },
+        ];
+        const { field, part, openFilters } = await mount([filters(external)]);
+        await openFilters();
+        expect(field("Name")).toBeUndefined();
+        expect(field("City")).toBeDefined();
+        expect(part("filter-tree")?.textContent).not.toContain("Name");
+      });
+
+      it("leaves an external filter off the header funnel", async () => {
+        const external: FilterDef<Person>[] = [
+          { key: "name", type: "text", label: "Name", external: true },
+          { key: "city", type: "text", label: "City" },
+        ];
+        const { element } = await mount([filters(external), headerFilters()]);
+        expect(
+          element.querySelector(
+            '[data-column-key="name"] [data-adapttable-part="filter-header-trigger"]'
+          )
+        ).toBeNull();
+        expect(
+          element.querySelector(
+            '[data-column-key="city"] [data-adapttable-part="filter-header-trigger"]'
+          )
+        ).not.toBeNull();
+      });
+
+      it("draws no Filters button when every filter is external", async () => {
+        const { part } = await mount([
+          filters(DEFS.map((def) => ({ ...def, external: true }))),
+        ]);
+        expect(part("filters-button")).toBeNull();
+      });
+
+      it("shows a chip for an external filter read from the URL and clears it", async () => {
+        const adapter = createMemoryAdapter("f_city=Dubai");
+        @Component({
+          imports: [AdaptDataTable],
+          providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+          template: `
+            <adapt-data-table
+              [data]="data"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [features]="features"
+            />
+          `,
+        })
+        class UrlHost {
+          readonly features = [
+            filters<Person>([
+              {
+                key: "city",
+                type: "select",
+                label: "City",
+                external: true,
+                options: [
+                  { value: "Dubai", label: "Dubai" },
+                  { value: "Amman", label: "Amman" },
+                ],
+              },
+            ]),
+          ];
+          readonly data = PEOPLE;
+          readonly columns = COLUMNS;
+          readonly rowKey = (row: Person) => row.id;
+        }
+        const fixture = TestBed.createComponent(UrlHost);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const element = fixture.nativeElement as HTMLElement;
+        document.body.append(element);
+        const chip = element.querySelector("[data-adapttable-part='chips']");
+        expect(chip?.textContent).toMatch(/Dubai/);
+        expect(adapter.getSearch()).toContain("f_city=Dubai");
+        expect(element.textContent).toContain("Ada");
+        expect(element.textContent).not.toContain("Grace");
+        element
+          .querySelector<HTMLButtonElement>(
+            "[data-adapttable-part='chip-remove']"
+          )
+          ?.click();
+        await fixture.whenStable();
+        expect(element.textContent).toContain("Grace");
+        expect(adapter.getSearch()).not.toContain("f_city=Dubai");
       });
 
       it("says nothing matched when a filter leaves no rows", async () => {
