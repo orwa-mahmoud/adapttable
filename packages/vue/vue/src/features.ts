@@ -60,6 +60,8 @@ export {
   type UseSearchOptions,
   useSort,
   useTableLink,
+  useViews,
+  type ViewsControl,
 } from "./link/useTableLink";
 export type { CellNavigationOptions } from "./navigation/contracts";
 export {
@@ -75,7 +77,17 @@ export { groupingPanel } from "./specialized/groupingPanel";
 export { rowReorder } from "./specialized/rowReorder";
 export type { VirtualizeOptions } from "./specialized/virtualize";
 export { virtualize } from "./specialized/virtualize";
+export type {
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps,
+  CustomLayoutLine,
+  CustomLayoutRender,
+  CustomLayoutView,
+  CustomLayoutVirtual,
+} from "./views/contracts";
+export { views } from "./views/views";
 export type { ExportCsvOptions, SelectionStatsOptions } from "@adapttable/core";
+export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back.

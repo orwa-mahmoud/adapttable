@@ -3,6 +3,11 @@ import {
   type TableBodySlot,
   type TableRowModel,
 } from "../layout/tableModels";
+import {
+  type KeyedWindowInput,
+  keyedWindowKey,
+  type KeyedWindowModel,
+} from "../views/contracts";
 import { bodyWindowModelKey } from "./contracts";
 export { bodyWindowModelKey } from "./contracts";
 /** A final window over the single logical body projection. */
@@ -34,6 +39,7 @@ import {
   computed,
   type ComputedRef,
   onScopeDispose,
+  type Ref,
   shallowRef,
   triggerRef,
   watch,
@@ -360,81 +366,40 @@ function mountVirtualize<TRow>(context: FeatureMountContext<TRow>): void {
       key: (index: number): string | number => keys[index] ?? index,
     };
   });
-  const common = () => ({
-    count: scrollSlots.value.length,
-    enabled: enabled.value,
-    estimateSize: sizing.value.estimate,
-    getItemKey: sizing.value.key,
-    overscan: options.value.virtualOverscan ?? 5,
-    onChange: () => {
-      items.value = current().getVirtualItems();
-      triggerRef(items);
-    },
-  });
-  const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: () => element.value,
-    observeElementRect,
-    observeElementOffset,
-    scrollToFn: elementScroll,
-  });
-  const pageVirtualizer = new Virtualizer<Window, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: () => (typeof window === "undefined" ? null : window),
-    observeElementRect: observeWindowRect,
-    observeElementOffset: observeWindowOffset,
-    scrollToFn: windowScroll,
-  });
-  function current() {
-    return elementMode.value ? elementVirtualizer : pageVirtualizer;
-  }
+  // The pair measurer and the row refs exist before the virtualizers: the
+  // pair connects the measurer as soon as the table is live.
   const pairs = new RowPairMeasureController((index, size) =>
-    current().resizeItem(index, size)
+    pair.current().resizeItem(index, size)
   );
   const refs = new VirtualRowRefs(
     (index, half, node) => pairs.attach(index, half, node),
     () => enabled.value && !disposed,
     () => (mobile.value ? "mobile" : "desktop")
   );
-  watchEffect(
-    () => {
-      if (disposed) return;
-      const settings = common();
-      elementVirtualizer.setOptions({
-        ...elementVirtualizer.options,
-        ...settings,
-        enabled: enabled.value && elementMode.value,
-      });
-      const margin = options.value.virtualScrollMargin ?? measuredMargin.value;
-      pageVirtualizer.setOptions({
-        ...pageVirtualizer.options,
-        ...settings,
-        enabled: enabled.value && !elementMode.value,
-        scrollMargin: margin,
-      });
-      elementVirtualizer._willUpdate();
-      pageVirtualizer._willUpdate();
-      items.value = current().getVirtualItems();
+  const pair = useVirtualizerPair({
+    settings: () => ({
+      count: scrollSlots.value.length,
+      estimateSize: sizing.value.estimate,
+      getItemKey: sizing.value.key,
+      overscan: options.value.virtualOverscan ?? 5,
+    }),
+    enabled: () => enabled.value,
+    elementMode: () => elementMode.value,
+    scrollElement: () => element.value,
+    scrollMargin: () =>
+      options.value.virtualScrollMargin ?? measuredMargin.value,
+    active: context.active,
+    isDisposed: () => disposed,
+    onChange: () => {
+      items.value = pair.current().getVirtualItems();
+      triggerRef(items);
     },
-    { flush: "post" }
-  );
-  watch(
-    context.active,
-    (active, _previous, cleanup) => {
-      if (!active) return;
-      const stopElement = elementVirtualizer._didMount();
-      const stopPage = pageVirtualizer._didMount();
-      const stopPairs = pairs.connect();
-      cleanup(() => {
-        stopPairs();
-        stopElement();
-        stopPage();
-      });
+    afterUpdate: () => {
+      items.value = pair.current().getVirtualItems();
     },
-    { immediate: true, flush: "sync" }
-  );
+    connect: () => pairs.connect(),
+  });
+  const current = pair.current;
   let endLatch = new EndReachedLatch();
   watch(
     () => context.source.value.tableEngine,
@@ -565,17 +530,186 @@ function mountVirtualize<TRow>(context: FeatureMountContext<TRow>): void {
     () => context.state.set(bodyWindowModelKey<TRow>(), model.value),
     { flush: "sync" }
   );
+  watchEffect(() => context.state.set(keyedWindowKey(), useKeyedWindow), {
+    flush: "sync",
+  });
   onScopeDispose(() => {
     disposed = true;
     refs.dispose();
-    elementVirtualizer.setOptions({
-      ...elementVirtualizer.options,
-      enabled: false,
-    });
-    pageVirtualizer.setOptions({ ...pageVirtualizer.options, enabled: false });
-    elementVirtualizer._willUpdate();
-    pageVirtualizer._willUpdate();
+    pair.dispose();
   });
+}
+
+/** What {@link useVirtualizerPair} keeps in step. */
+interface VirtualizerPairInput {
+  readonly settings: () => {
+    readonly count: number;
+    readonly estimateSize: (index: number) => number;
+    readonly getItemKey: (index: number) => string | number;
+    readonly overscan: number;
+  };
+  readonly enabled: () => boolean;
+  /** Scroll inside a box rather than the page. */
+  readonly elementMode: () => boolean;
+  readonly scrollElement: () => HTMLElement | null;
+  readonly scrollMargin: () => number;
+  readonly active: Readonly<Ref<boolean>>;
+  readonly isDisposed: () => boolean;
+  /** The virtualizer moved its window. */
+  readonly onChange: () => void;
+  /** Its options were brought up to date. */
+  readonly afterUpdate: () => void;
+  /** What else attaches while the table is live. */
+  readonly connect?: () => () => void;
+}
+
+/**
+ * The page and box virtualizers a window switches between, kept in step:
+ * one is enabled, by whether the list scrolls inside a box.
+ */
+function useVirtualizerPair(input: VirtualizerPairInput): {
+  readonly current: () =>
+    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element>;
+  readonly dispose: () => void;
+} {
+  const common = () => ({
+    ...input.settings(),
+    enabled: input.enabled(),
+    onChange: input.onChange,
+  });
+  const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
+    ...common(),
+    enabled: false,
+    getScrollElement: input.scrollElement,
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+  });
+  const pageVirtualizer = new Virtualizer<Window, Element>({
+    ...common(),
+    enabled: false,
+    getScrollElement: () => (typeof window === "undefined" ? null : window),
+    observeElementRect: observeWindowRect,
+    observeElementOffset: observeWindowOffset,
+    scrollToFn: windowScroll,
+  });
+  const current = ():
+    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element> =>
+    input.elementMode() ? elementVirtualizer : pageVirtualizer;
+  watchEffect(
+    () => {
+      if (input.isDisposed()) return;
+      const settings = common();
+      elementVirtualizer.setOptions({
+        ...elementVirtualizer.options,
+        ...settings,
+        enabled: input.enabled() && input.elementMode(),
+      });
+      pageVirtualizer.setOptions({
+        ...pageVirtualizer.options,
+        ...settings,
+        enabled: input.enabled() && !input.elementMode(),
+        scrollMargin: input.scrollMargin(),
+      });
+      elementVirtualizer._willUpdate();
+      pageVirtualizer._willUpdate();
+      input.afterUpdate();
+    },
+    { flush: "post" }
+  );
+  watch(
+    input.active,
+    (active, _previous, cleanup) => {
+      if (!active) return;
+      const stopElement = elementVirtualizer._didMount();
+      const stopPage = pageVirtualizer._didMount();
+      const stopConnected = input.connect?.();
+      cleanup(() => {
+        stopConnected?.();
+        stopElement();
+        stopPage();
+      });
+    },
+    { immediate: true, flush: "sync" }
+  );
+  return {
+    current,
+    dispose: () => {
+      elementVirtualizer.setOptions({
+        ...elementVirtualizer.options,
+        enabled: false,
+      });
+      pageVirtualizer.setOptions({
+        ...pageVirtualizer.options,
+        enabled: false,
+      });
+      elementVirtualizer._willUpdate();
+      pageVirtualizer._willUpdate();
+    },
+  };
+}
+
+/**
+ * A window over a keyed list — the lines of a custom view layout — on the
+ * same virtualizers the table body uses. Call it in an effect scope; stopping
+ * the scope releases it.
+ */
+export function useKeyedWindow(input: KeyedWindowInput): {
+  readonly value: KeyedWindowModel;
+} {
+  let disposed = false;
+  const items = shallowRef<readonly VirtualItem[]>([]);
+  const active = computed(() => input.active());
+  const pair = useVirtualizerPair({
+    settings: () => {
+      const keys = input.keys();
+      return {
+        count: keys.length,
+        estimateSize: () => input.estimateSize(),
+        getItemKey: (index: number) => keys[index] ?? index,
+        overscan: input.overscan() ?? 5,
+      };
+    },
+    enabled: () => input.active(),
+    elementMode: input.elementMode,
+    scrollElement: input.scrollElement,
+    scrollMargin: input.scrollMargin,
+    active,
+    isDisposed: () => disposed,
+    onChange: () => {
+      items.value = pair.current().getVirtualItems();
+      triggerRef(items);
+    },
+    afterUpdate: () => {
+      items.value = pair.current().getVirtualItems();
+    },
+  });
+  const endLatch = new EndReachedLatch();
+  watch([items, active], () => {
+    if (
+      endLatch.check(
+        active.value,
+        input.keys().length,
+        items.value.at(-1)?.index
+      )
+    )
+      input.onEndReached?.();
+  });
+  onScopeDispose(() => {
+    disposed = true;
+    pair.dispose();
+  });
+  return computed(() => ({
+    ...keyedWindow({
+      enabled: active.value,
+      count: input.keys().length,
+      virtualizer: pair.current(),
+      items: items.value,
+      estimateSize: input.estimateSize(),
+    }),
+    scrollToIndex: (index: number) =>
+      pair.current().scrollToIndex(index, { align: "center" }),
+  }));
 }
 export function virtualize(
   options: VirtualizeOptions = true

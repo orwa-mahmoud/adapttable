@@ -1933,7 +1933,18 @@
         "filters": "pending: shared-surface decision",
         "fullscreen": "pending: shared-surface decision",
         "rowActions": "pending: shared-surface decision",
-        "useDataTable": "pending: shared-surface decision"
+        "useDataTable": "pending: shared-surface decision",
+        "CustomLayoutContainerProps": "pending: shared-surface decision",
+        "CustomLayoutItemProps": "pending: shared-surface decision",
+        "CustomLayoutLine": "pending: shared-surface decision",
+        "CustomLayoutRender": "pending: shared-surface decision",
+        "CustomLayoutView": "pending: shared-surface decision",
+        "CustomLayoutVirtual": "pending: shared-surface decision",
+        "useViews": "pending: shared-surface decision",
+        "ViewModeDef": "pending: shared-surface decision",
+        "views": "pending: shared-surface decision",
+        "ViewsControl": "pending: shared-surface decision",
+        "ViewsOptions": "pending: shared-surface decision"
       },
       "formula": {
         "BinaryOp": "pending: shared-surface decision",

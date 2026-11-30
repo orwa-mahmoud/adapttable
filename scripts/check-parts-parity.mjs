@@ -219,13 +219,23 @@ const UNNAMED_IN_KITS = {};
 const NATIVE_EXTRAS = {
   "adapter-unstyled": {
     "view-body":
-      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
     "view-item":
-      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
     "view-items":
-      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
     "view-line":
-      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
+  },
+  "adapter-vue-unstyled": {
+    "view-body":
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
+    "view-item":
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
+    "view-items":
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
+    "view-line":
+      "React and Vue custom view layouts; the Angular binding does not draw custom layouts yet",
   },
 };
 

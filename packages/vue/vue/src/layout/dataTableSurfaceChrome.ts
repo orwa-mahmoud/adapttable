@@ -20,6 +20,7 @@ import type {
   DataTableSlots,
 } from "../tableAdapterContracts";
 import type { UseDataTableShellResult } from "../useDataTableShell";
+import { viewsModelKey } from "../views/contracts";
 import { NO_CLASS_NAMES } from "./tableChrome";
 import { TableFooterChrome } from "./tableSummaryChrome";
 
@@ -116,6 +117,10 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const source = shell.source.value;
   const button = (attrs: Attrs, child: VNodeChild) =>
     slots.Button({ attrs, content: child });
+  // A host view mode replaces the body; the error state stays the kit's.
+  const custom = shell.state.get(viewsModelKey()).value?.body;
+  if (custom !== undefined && !table.errorState.value)
+    return h(Fragment, null, [custom()]);
   if (table.bodyRegion.value === "skeleton")
     return h(
       "div",

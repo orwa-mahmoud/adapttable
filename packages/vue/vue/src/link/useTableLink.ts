@@ -14,6 +14,8 @@ import {
   sortControlOf,
   type TableLink,
   type TableRuntimeView,
+  type ViewsControl,
+  viewsControlOf,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -35,6 +37,7 @@ export type {
   SearchControl,
   SortControl,
   TableLink,
+  ViewsControl,
 };
 
 /** The table a link last published, followed for the life of the scope. */
@@ -232,6 +235,41 @@ export function useSearch<TRow>(
     },
     clear() {
       input.commit("");
+    },
+  });
+}
+
+/**
+ * The linked table's view mode and active row: the declared modes, the mode
+ * shown, the active row, and their setters. `mode` is writable, so `v-model`
+ * binds it. Not ready until the table composes `views()`.
+ *
+ * @public
+ */
+export function useViews<TRow>(link: TableLink<TRow>) {
+  const view = useLinkedView(link);
+  const control = computed(() => viewsControlOf(view.value));
+  return reactive({
+    get ready() {
+      return control.value.ready;
+    },
+    get modes() {
+      return control.value.modes;
+    },
+    get mode() {
+      return control.value.mode;
+    },
+    set mode(key: string) {
+      control.value.setMode(key);
+    },
+    setMode(key: string) {
+      control.value.setMode(key);
+    },
+    get activeRowId() {
+      return control.value.activeRowId;
+    },
+    setActiveRow(id: string | undefined) {
+      control.value.setActiveRow(id);
     },
   });
 }

@@ -77,6 +77,7 @@ import { PinnedRows } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
 import { Ref } from 'vue';
 import { RowAction } from '@adapttable/core';
+import { RowCallback } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowEditStoreOptions } from '@adapttable/core';
 import { RowExpansionState } from '@adapttable/core/binding';
@@ -112,6 +113,9 @@ import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
+import { ViewModeDef } from '@adapttable/core/binding';
+import { ViewsControl } from '@adapttable/core/binding';
+import { ViewsOptions } from '@adapttable/core/binding';
 import { VirtualizeInput } from '@adapttable/core/binding';
 import { VNodeChild } from 'vue';
 import { VNodeRef } from 'vue';
@@ -244,6 +248,94 @@ export interface ContextMenuOptions<TRow> {
     readonly items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
     // (undocumented)
     readonly onFilter?: (key: string) => void;
+}
+
+// @public
+export interface CustomLayoutContainerProps {
+    // (undocumented)
+    readonly "aria-label": string;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-items";
+    readonly ref: (element: unknown) => void;
+    // (undocumented)
+    readonly role: "list";
+}
+
+// @public
+export interface CustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onClick: (event: MouseEvent) => void;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly onKeydown: (event: KeyboardEvent) => void;
+    // (undocumented)
+    readonly role: "listitem";
+    readonly tabindex: 0 | -1;
+}
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
+
+// @public
+export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], VNodeChild>;
+
+// @public
+export interface CustomLayoutView<TRow> {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    readonly cell: RowCallback<[row: TRow, key: string], VNodeChild>;
+    // (undocumented)
+    readonly clearSearchAndFilters: () => void;
+    // (undocumented)
+    readonly containerProps: CustomLayoutContainerProps;
+    readonly empty: boolean;
+    // (undocumented)
+    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
+    // (undocumented)
+    readonly labels: Required<TableLabels>;
+    readonly loading: boolean;
+    readonly noResults: boolean;
+    readonly phone: boolean;
+    // (undocumented)
+    readonly rowId: RowCallback<[row: TRow], string>;
+    readonly rows: readonly TRow[];
+    readonly selection: {
+        readonly isSelected: RowCallback<[row: TRow], boolean>;
+        readonly toggle: RowCallback<[row: TRow], void>;
+    } | undefined;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    readonly virtual: CustomLayoutVirtual<TRow> | undefined;
+}
+
+// @public
+export interface CustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lineProps: (line: {
+        readonly index: number;
+    }) => {
+        readonly ref: (element: unknown) => void;
+        readonly "data-index": number;
+        readonly "data-adapttable-part": "view-line";
+    };
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public
@@ -1375,6 +1467,28 @@ export interface UseTableUrlStateOptions {
     // (undocumented)
     readonly urlSync?: MaybeRefOrGetterOptional<boolean>;
 }
+
+// @public
+export function useViews<TRow>(link: TableLink<TRow>): {
+    readonly ready: boolean;
+    readonly modes: readonly {
+        readonly key: string;
+        readonly label: string;
+    }[];
+    mode: string;
+    setMode: (key: string) => void;
+    readonly activeRowId: string | undefined;
+    setActiveRow: (id: string | undefined) => void;
+};
+
+export { ViewModeDef }
+
+// @public
+export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): TableFeature<TRow>;
+
+export { ViewsControl }
+
+export { ViewsOptions }
 
 // @public (undocumented)
 export function virtualize(options?: VirtualizeOptions): StaticTableFeature;

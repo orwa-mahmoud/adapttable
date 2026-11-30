@@ -17790,12 +17790,12 @@ shell to draw the cards), publish them on the chrome through the
 (`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
 line from a line's width when the layout is drawn line by line.
 
-React composes `views` (`ViewsOptions`, `ViewModeDef`)
-from `@adapttable/react/features`; a host mode's `CustomLayoutRender` receives
-a `CustomLayoutView` with `CustomLayoutContainerProps`,
-`CustomLayoutItemProps` and, when windowed, a `CustomLayoutVirtual` of
-`CustomLayoutLine` entries. `useViews` reads the linked table's modes as a
-`ViewsControl`.
+React and Vue compose `views` (`ViewsOptions`, `ViewModeDef`) from their
+`./features` entry; a host mode's `CustomLayoutRender` (a React render
+callback, a Vue render function) receives a `CustomLayoutView` with
+`CustomLayoutContainerProps`, `CustomLayoutItemProps` and, when windowed, a
+`CustomLayoutVirtual` of `CustomLayoutLine` entries. `useViews` reads the
+linked table's modes as a `ViewsControl`.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every

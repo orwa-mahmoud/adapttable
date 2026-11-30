@@ -28,6 +28,7 @@ import {
   resolveUrlAdapter,
   type RuntimeChromeInput,
   sameFilterTree,
+  showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
   type TableRuntime,
@@ -139,6 +140,7 @@ import { useOptionFields, useScopeActivity } from "./store";
 import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
 import { useDataTable } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
+import { viewsModelKey } from "./views/contracts";
 export type {
   DataTableHandle,
   DataTableSurface,
@@ -266,7 +268,13 @@ export function useDataTableShell<TRow>(
   const flushViewState = (): void => {
     for (const flush of viewStateFlushers) flush();
   };
-  const isMobile = useViewportMobile(resolved);
+  const state = createFeatureState();
+  const views = state.get(viewsModelKey());
+  const viewportMobile = useViewportMobile(resolved);
+  // The `views` feature's `cards` mode is the mobile layout at any width.
+  const isMobile = computed(
+    () => showsCards(views.value) || viewportMobile.value
+  );
   const supplied = computed(() => toValue(resolved.value.source));
   const registered = shallowRef<FeatureHostState<TRow>>(
     new LiveFeatureHost<TRow>()
@@ -285,7 +293,6 @@ export function useDataTableShell<TRow>(
     isMobile,
     tableStore
   );
-  const state = createFeatureState();
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
   const detail = state.get(rowDetailModelKey<TRow>());
@@ -1128,6 +1135,7 @@ export function useDataTableShell<TRow>(
     columnLayoutLive: true,
     grouping: grouping.value,
     tree: tree.value,
+    views: views.value?.contribution,
     rowPinning: pinning.value,
     editing: editing.value,
     filterDefs: filterRuntime.value?.defs,
