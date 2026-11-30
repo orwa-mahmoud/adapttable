@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
@@ -54,6 +55,13 @@ describe("line arithmetic", () => {
       ])
     ).toBe(3);
     expect(measureItemsPerLine([])).toBe(1);
+  });
+
+  it("counts the items a line holds from its width", () => {
+    expect(itemsPerLineByWidth(960, 304, 24)).toBe(3);
+    expect(itemsPerLineByWidth(640, 308, 24)).toBe(2);
+    expect(itemsPerLineByWidth(500, 500, 0)).toBe(1);
+    expect(itemsPerLineByWidth(500, 0, 0)).toBe(1);
   });
 
   it("splits rows into lines", () => {

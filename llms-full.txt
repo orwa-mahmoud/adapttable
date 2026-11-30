@@ -17650,7 +17650,7 @@ that never imported the feature never carries it. Chrome stages
 laid out and run through `ChromeExtrasGate`, each after the stages whose values
 it reads — `EDIT_HISTORY_STAGE`, `COLUMN_LAYOUT_LIVE`, `FILTER_CHIPS_LIVE`,
 `GROUPING_LIVE`, `TREE_LIVE`, `SELECTION_LIVE`, `ROW_ACTIONS_LIVE`,
-`PINNING_LIVE`, `EXPANSION_LIVE`, `EDITING_LIVE` and `TABLE_LINK_STAGE` (a
+`PINNING_LIVE`, `EXPANSION_LIVE`, `EDITING_LIVE`, `VIEWS_LIVE` and `TABLE_LINK_STAGE` (a
 table link republishing the live table after every render); a chrome stage may hand
 on new props, which is how edit history wraps the commit channels. Live
 stages (`liveStageKey`) run through `ShellLiveGate` once the body is built:
@@ -17783,7 +17783,19 @@ a `ViewsContribution` on its runtime view; `viewsControlOf` reads it as a
 `moveItemFocus` over an `ItemNavigationLayout`, with `measureItemsPerLine`
 reading the layout, and `lineCount`, `lineOfIndex` and `lineItems` split the
 rows into lines for windowing (`DEFAULT_LINE_SIZE` is a line's first
-estimate).
+estimate). The bindings keep the mode and the active
+row as a `ViewsFeatureState` under `VIEWS_STATE` (`showsCards` tells the
+shell to draw the cards), publish them on the chrome through the
+`VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
+(`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
+line from a line's width when the layout is drawn line by line.
+
+React composes `views` (`ViewsOptions`, `ViewModeDef`)
+from `@adapttable/react/features`; a host mode's `CustomLayoutRender` receives
+a `CustomLayoutView` with `CustomLayoutContainerProps`,
+`CustomLayoutItemProps` and, when windowed, a `CustomLayoutVirtual` of
+`CustomLayoutLine` entries. `useViews` reads the linked table's modes as a
+`ViewsControl`.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every

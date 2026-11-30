@@ -11,7 +11,9 @@ import {
   defaultConfirm,
   responsiveColumns,
   selectionObserverIds,
+  showsCards,
   tableErrorState,
+  VIEWS_STATE,
 } from "@adapttable/core/binding";
 import { parseGroupBy } from "@adapttable/core/grouping";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -73,7 +75,9 @@ export function useTableChrome<TRow>(
   } = props;
 
   const autoMobile = useIsMobile(mobileBreakpoint);
-  const isMobile = forceMobile ?? autoMobile;
+  // The `views` feature's `cards` mode is the mobile layout at any width.
+  const isMobile =
+    showsCards(useFeatureState(VIEWS_STATE)) || (forceMobile ?? autoMobile);
   const confirm = confirmProp ?? defaultConfirm;
 
   // Declarative defaults (auto headers, dot-path accessors) resolve once

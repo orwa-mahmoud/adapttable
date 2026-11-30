@@ -216,7 +216,18 @@ const UNNAMED_IN_KITS = {};
  * have, each with the reason. A listed part must still be rendered by its kit
  * and still be missing from another native kit; otherwise the entry is stale.
  */
-const NATIVE_EXTRAS = {};
+const NATIVE_EXTRAS = {
+  "adapter-unstyled": {
+    "view-body":
+      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+    "view-item":
+      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+    "view-items":
+      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+    "view-line":
+      "React's custom view layouts; the Vue and Angular bindings do not draw custom layouts yet",
+  },
+};
 
 /** Every part named in one of the two accounted-for lists. */
 function accountedFor(groups) {

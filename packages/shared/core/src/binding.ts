@@ -297,6 +297,10 @@ export {
   TREE_CELL,
   TREE_LIVE,
   TREE_TOGGLE,
+  VIEW_BODY,
+  type ViewBodyDraw,
+  type ViewBodySlotProps,
+  VIEWS_LIVE,
 } from "./features/slotContract";
 export type { TableRuntime, TableRuntimeView } from "./features/tableRuntime";
 export type {
@@ -1770,6 +1774,7 @@ export { createGridNavigation } from "./focus/gridNavigation";
 export { isGridColumnSelected } from "./focus/gridRange";
 export {
   type ItemNavigationLayout,
+  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
@@ -2157,9 +2162,12 @@ export {
   defaultViewMode,
   type ResolvedViewMode,
   resolveViewModes,
+  showsCards,
   type ViewModeDef,
   VIEWS_FEATURE,
+  VIEWS_STATE,
   type ViewsContribution,
+  type ViewsFeatureState,
   type ViewsOptions,
 } from "./views/viewModes";
 export {

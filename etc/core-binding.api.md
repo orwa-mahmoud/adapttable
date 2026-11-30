@@ -7536,6 +7536,9 @@ export interface ItemNavigationLayout {
 }
 
 // @public
+export function itemsPerLineByWidth(lineWidth: number, itemWidth: number, gap: number): number;
+
+// @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps<unknown, unknown>>;
 
 // @public
@@ -7563,6 +7566,7 @@ export interface KeyedWindowSlotProps<TWindow = unknown, TNode = unknown> {
     estimateSize: number;
     getScrollElement?: () => Element | null;
     keys: readonly string[];
+    onEndReached?: () => void;
     overscan?: number;
     scrollMargin?: number;
 }
@@ -10584,6 +10588,9 @@ export function shouldEscapeClose(event: {
 export function showAllColumns<TRow>(rows: readonly ColumnMenuRow<TRow>[], layout: UseColumnLayoutResult<TRow>): void;
 
 // @public
+export function showsCards(state: ViewsFeatureState | undefined): boolean;
+
+// @public
 export function showSimpleFilterFields(headerFiltersOn: boolean, filterFields?: boolean): boolean;
 
 // @public
@@ -12601,10 +12608,23 @@ export interface ValidationTarget {
 }
 
 // @public
+export const VIEW_BODY: RowSlotKey<ViewBodyDraw>;
+
+// @public
 export const VIEW_CONTROL_LABELS: Pick<Required<TableLabels>, "densityComfortable" | "densityCompact" | "enterFullscreen" | "exitFullscreen">;
 
 // @public
 export const VIEW_MODE_LABELS: Pick<Required<TableLabels>, "viewModeTable" | "viewModeCards">;
+
+// @public
+export type ViewBodyDraw = <TView, TProps, TNode>(props: ViewBodySlotProps<TView, TProps, TNode>) => TNode;
+
+// @public
+export interface ViewBodySlotProps<TView = unknown, TProps = unknown, TNode = unknown> {
+    body: TNode;
+    props: TProps;
+    view: TView;
+}
 
 // @public
 export function viewControlsToolbarProps<TDensity>(props: {
@@ -12643,6 +12663,12 @@ export const viewModeSlice: UrlSliceSpec<string, {
 export const VIEWS_FEATURE: DefinedFeature<unknown, Readonly<Record<never, never>>, Readonly<Record<never, never>>>;
 
 // @public
+export const VIEWS_LIVE: ChromeStageKey;
+
+// @public
+export const VIEWS_STATE: FeatureStateKey<ViewsFeatureState>;
+
+// @public
 export interface ViewsContribution {
     readonly activeRowId: string | undefined;
     readonly mode: string;
@@ -12663,6 +12689,17 @@ export interface ViewsControl extends ViewsContribution {
 
 // @public
 export function viewsControlOf<TRow>(view: TableRuntimeView<TRow> | undefined): ViewsControl;
+
+// @public
+export interface ViewsFeatureState {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    readonly mode: string;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    // (undocumented)
+    readonly setMode: (key: string) => void;
+}
 
 // @public
 export interface ViewsOptions<TRender> {

@@ -100,6 +100,8 @@ export {
   type UseSearchOptions,
   useSort,
   useTableLink,
+  useViews,
+  type ViewsControl,
 } from "./link/useTableLink";
 export type {
   DirtyEdits,
@@ -113,6 +115,15 @@ export type { RowPinState } from "./rows/rowPinning";
 export type { RowReorderHandler } from "./rows/rowReorder";
 export type { NestedTableFor } from "./tree/nestedTable";
 export type { UseSavedViewsOptions } from "./url/useSavedViews";
+export { views } from "./views/views";
+export type {
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps,
+  CustomLayoutLine,
+  CustomLayoutRender,
+  CustomLayoutView,
+  CustomLayoutVirtual,
+} from "./views/viewsContract";
 export type { Command } from "@adapttable/core";
 export type { ContextMenuItem, ContextMenuTarget } from "@adapttable/core";
 export type { AggregateName, Aggregator } from "@adapttable/core";
@@ -166,6 +177,7 @@ export type {
 export type { RowHeight, RowStyle } from "@adapttable/core";
 export type { RowAction } from "@adapttable/core";
 export type { BulkAction } from "@adapttable/core";
+export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type {
   ColumnMenuOptions,
   HeaderFilterOptions,

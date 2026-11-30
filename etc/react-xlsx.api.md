@@ -23,6 +23,7 @@ import { FilterTypeSpec } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
 import { PatchFeature } from '@adapttable/core/binding';
 import { ReactNode } from 'react';
+import { UrlStateAdapter } from '@adapttable/core';
 import { xlsxWriter } from '@adapttable/core/xlsx';
 
 export { buildTableXlsx }
@@ -42,6 +43,11 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public

@@ -5,6 +5,7 @@ import {
   type PinnedRows,
   type TableErrorState,
   type TableSource,
+  type ViewsContribution,
 } from "@adapttable/core";
 import { type RefObject } from "react";
 
@@ -42,6 +43,8 @@ export interface TableChrome<TRow> {
    * and the mobile or desktop filter.
    */
   columns?: UseDataTableResult<TRow>["columns"];
+  /** The view mode and the active row, when the table composes `views`. */
+  views?: ViewsContribution;
   /** Resolved mobile layout flag. */
   isMobile: boolean;
   /** Resolved confirmation handler. */

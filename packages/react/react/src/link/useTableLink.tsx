@@ -19,6 +19,8 @@ import {
   type TableLink,
   type TableLinkHandle,
   type TableRuntimeView,
+  type ViewsControl,
+  viewsControlOf,
 } from "@adapttable/core/binding";
 import {
   type ReactNode,
@@ -39,6 +41,7 @@ export type {
   SearchControl,
   SortControl,
   TableLink,
+  ViewsControl,
 };
 
 function TableLinkStage({
@@ -172,4 +175,16 @@ export function useSearch<TRow>(
     }),
     [ready, value, setValue, clear]
   );
+}
+
+/**
+ * The linked table's view mode and active row: the declared modes, the mode
+ * shown, the active row, and their setters. Not ready until the table
+ * composes `views()`.
+ *
+ * @public
+ */
+export function useViews<TRow>(link: TableLink<TRow>): ViewsControl {
+  const view = useLinkedView(link);
+  return useMemo(() => viewsControlOf(view), [view]);
 }

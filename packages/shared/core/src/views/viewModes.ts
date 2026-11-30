@@ -6,6 +6,7 @@
  * URL, and draw; this module holds the rules they share.
  */
 import { defineFeature } from "../features/defineFeature";
+import { featureStateKey } from "../features/featureKeys";
 import { VIEW_MODE_LABELS } from "../labelGroups/viewModeLabels";
 import type { TableLabels } from "../types";
 import { PARAM_ACTIVE_ROW, PARAM_VIEW } from "../url/urlParams";
@@ -189,4 +190,37 @@ export interface ViewsContribution {
   /** The active row's id in a custom layout, if any. */
   readonly activeRowId: string | undefined;
   readonly setActiveRow: (id: string | undefined) => void;
+}
+
+/**
+ * What a `views` table's feature state holds: the mode shown, kept in the
+ * URL, and the active row. The base shell reads `mode` to draw `cards` as
+ * the mobile layout at any width.
+ *
+ * @public
+ */
+export interface ViewsFeatureState {
+  /** The declared mode shown (an unknown URL key already fell back). */
+  readonly mode: string;
+  readonly setMode: (key: string) => void;
+  readonly activeRowId: string | undefined;
+  readonly setActiveRow: (id: string | undefined) => void;
+}
+
+/**
+ * Feature-state key for the `views` feature. Published only while `views`
+ * is composed.
+ *
+ * @public
+ */
+export const VIEWS_STATE = featureStateKey<ViewsFeatureState>("views");
+
+/**
+ * Whether a `views` table shows its built-in `cards` mode, which the shell
+ * draws as the mobile card layout at any width.
+ *
+ * @public
+ */
+export function showsCards(state: ViewsFeatureState | undefined): boolean {
+  return state?.mode === "cards";
 }

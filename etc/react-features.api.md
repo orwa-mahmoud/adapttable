@@ -101,7 +101,9 @@ import { GroupingPanelState } from '@adapttable/core';
 import { GroupNode } from '@adapttable/core';
 import { GroupSort } from '@adapttable/core';
 import { HeaderFilterOptions } from '@adapttable/core/binding';
+import { KeyboardEvent as KeyboardEvent_2 } from 'react';
 import { LayoutStorage } from '@adapttable/core';
+import { MouseEvent as MouseEvent_2 } from 'react';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
 import { PatchFeature } from '@adapttable/core/binding';
@@ -115,6 +117,7 @@ import { QueryGroupRow } from '@adapttable/core';
 import { ReactNode } from 'react';
 import { ResolvedPaginationMode } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
+import { RowCallback } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowGroupLevel } from '@adapttable/core';
 import { RowGroupMoveHandler } from '@adapttable/core';
@@ -153,6 +156,9 @@ import { TableStateMutators } from '@adapttable/core';
 import { TotalCountCapability } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
+import { ViewModeDef } from '@adapttable/core/binding';
+import { ViewsControl } from '@adapttable/core/binding';
+import { ViewsOptions } from '@adapttable/core/binding';
 
 export { ActionConfirm }
 
@@ -314,6 +320,94 @@ export { ContextMenuTarget }
 export { CustomCellEditorCtrl }
 
 export { CustomCellEditorRender }
+
+// @public
+export interface CustomLayoutContainerProps {
+    // (undocumented)
+    readonly "aria-label": string;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-items";
+    readonly ref: (node: HTMLElement | null) => void;
+    // (undocumented)
+    readonly role: "list";
+}
+
+// @public
+export interface CustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onClick: (event: MouseEvent_2<HTMLElement>) => void;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly onKeyDown: (event: KeyboardEvent_2<HTMLElement>) => void;
+    // (undocumented)
+    readonly role: "listitem";
+    readonly tabIndex: 0 | -1;
+}
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
+
+// @public
+export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], ReactNode>;
+
+// @public
+export interface CustomLayoutView<TRow> {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    readonly cell: RowCallback<[row: TRow, key: string], ReactNode>;
+    // (undocumented)
+    readonly clearSearchAndFilters: () => void;
+    // (undocumented)
+    readonly containerProps: CustomLayoutContainerProps;
+    readonly empty: boolean;
+    // (undocumented)
+    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
+    // (undocumented)
+    readonly labels: Required<TableLabels>;
+    readonly loading: boolean;
+    readonly noResults: boolean;
+    readonly phone: boolean;
+    // (undocumented)
+    readonly rowId: RowCallback<[row: TRow], string>;
+    readonly rows: readonly TRow[];
+    readonly selection: {
+        readonly isSelected: RowCallback<[row: TRow], boolean>;
+        readonly toggle: RowCallback<[row: TRow], void>;
+    } | undefined;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    readonly virtual: CustomLayoutVirtual<TRow> | undefined;
+}
+
+// @public
+export interface CustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lineProps: (line: {
+        readonly index: number;
+    }) => {
+        readonly ref: ((node: Element | null) => void) | undefined;
+        readonly "data-index": number;
+        readonly "data-adapttable-part": "view-line";
+    };
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
+}
 
 // @public
 export type Density = TableDensity;
@@ -487,6 +581,11 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public
@@ -878,6 +977,18 @@ export function useSort<TRow>(link: TableLink<TRow>): SortControl;
 export function useTableLink<TRow>(): TableLink<TRow> & {
     readonly feature: StaticTableFeature;
 };
+
+// @public
+export function useViews<TRow>(link: TableLink<TRow>): ViewsControl;
+
+export { ViewModeDef }
+
+// @public
+export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): TableFeature<TRow>;
+
+export { ViewsControl }
+
+export { ViewsOptions }
 
 // @public
 export function virtualize(options?: VirtualizeOptions): StaticTableFeature;

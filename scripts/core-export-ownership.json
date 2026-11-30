@@ -11183,6 +11183,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "itemsPerLineByWidth",
+      "kind": "runtime",
+      "module": "focus/itemNavigation.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "focus/itemNavigation.ts#itemsPerLineByWidth",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "KEYED_WINDOW",
       "kind": "runtime",
       "module": "features/slotContract.ts",
@@ -13691,6 +13702,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "showsCards",
+      "kind": "runtime",
+      "module": "views/viewModes.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/viewModes.ts#showsCards",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "showSimpleFilterFields",
       "kind": "runtime",
       "module": "filters/filterChrome.ts",
@@ -14351,6 +14373,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "VIEW_BODY",
+      "kind": "runtime",
+      "module": "features/slotContract.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/slotContract.ts#VIEW_BODY",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "VIEW_CONTROL_LABELS",
       "kind": "runtime",
       "module": "labelGroups/viewControlLabels.ts",
@@ -14414,6 +14447,28 @@
       "forward": true,
       "deprecated": false,
       "identity": "views/viewModes.ts#VIEWS_FEATURE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "VIEWS_LIVE",
+      "kind": "runtime",
+      "module": "features/slotContract.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/slotContract.ts#VIEWS_LIVE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "VIEWS_STATE",
+      "kind": "runtime",
+      "module": "views/viewModes.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/viewModes.ts#VIEWS_STATE",
       "subpaths": ["./binding"]
     },
     {
@@ -20159,6 +20214,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "ViewBodyDraw",
+      "kind": "type",
+      "module": "features/slotContract.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/slotContract.ts#ViewBodyDraw",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "ViewBodySlotProps",
+      "kind": "type",
+      "module": "features/slotContract.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/slotContract.ts#ViewBodySlotProps",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "ViewModeDef",
       "kind": "type",
       "module": "views/viewModes.ts",
@@ -20178,6 +20255,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "link/controls.ts#ViewsControl",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "ViewsFeatureState",
+      "kind": "type",
+      "module": "views/viewModes.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/viewModes.ts#ViewsFeatureState",
       "subpaths": ["./binding"]
     },
     {
