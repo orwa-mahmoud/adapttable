@@ -79,7 +79,7 @@
       "virtualScrollMargin": "pending: shared-surface decision"
     },
     "angular": {
-      "activeFilterCount": "pending: shared-surface decision",
+      "activeFilterCount": "the filters feature counts its chips; a host adds extraChips, and no feature takes a count",
       "applyEdit": "the owning feature sets it; this binding's table does not take it as an input",
       "closeHeaderFilterOnSelect": "the owning feature sets it; this binding's table does not take it as an input",
       "collapsedGroupIds": "the owning feature sets it; this binding's table does not take it as an input",
@@ -143,7 +143,7 @@
       "tableFooter": "pending: shared-surface decision",
       "toolbar": "pending: shared-surface decision",
       "toolbarSlots": "pending: shared-surface decision",
-      "urlAdapter": "pending: shared-surface decision",
+      "urlAdapter": "this binding takes it through the ADAPTTABLE_URL_ADAPTER provider, not as an input",
       "validateRow": "the owning feature sets it; this binding's table does not take it as an input",
       "virtualOverscan": "the owning feature sets it; this binding's table does not take it as an input",
       "virtualScrollMargin": "the owning feature sets it; this binding's table does not take it as an input"
