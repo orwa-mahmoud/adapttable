@@ -17797,6 +17797,16 @@ callback, a Vue render function) receives a `CustomLayoutView` with
 `CustomLayoutVirtual` of `CustomLayoutLine` entries. `useViews` reads the
 linked table's modes as a `ViewsControl`.
 
+Angular composes `views` from `@adapttable/angular/features` with a template
+as the `CustomLayoutRender`, its implicit context the `CustomLayoutView`. The `AdaptViewItems`, `AdaptViewItem` and `AdaptViewLine`
+directives apply the container, item and line attributes, and
+`AdaptViewCell` draws a column's cell (`CustomLayoutCell`) through the
+body's own cell renderer; `injectViews` reads the modes as signals. The
+shell runs the feature's `ViewsImplementation` (`ViewsStateInput`,
+`ViewsRuntime`, `ViewsAttachInput`) and publishes the host body as a
+`ViewBodyOutlet` under `ADAPTTABLE_VIEW_BODY`, which the side-panel layout
+draws in place of the table's body.
+
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every
 operator-first widget also writes `f_<key>Op` (`TEXT_OPS` / `NUMBER_OPS` /

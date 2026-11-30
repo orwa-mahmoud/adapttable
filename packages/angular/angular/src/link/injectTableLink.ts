@@ -15,6 +15,8 @@ import {
   sortControlOf,
   type TableLink,
   type TableRuntimeView,
+  type ViewsControl,
+  viewsControlOf,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -34,6 +36,7 @@ export type {
   SearchControl,
   SortControl,
   TableLink,
+  ViewsControl,
 };
 
 /** The table a link last published, followed until the injector is destroyed. */
@@ -174,5 +177,25 @@ export function injectSearch<TRow>(
     value: input.value,
     set: input.setValue,
     clear: () => input.commit(""),
+  };
+}
+
+/**
+ * The linked table's view mode and active row as signals: the declared modes,
+ * the mode shown, the active row, and their setters. Not ready until the
+ * table composes `views()`.
+ *
+ * @public
+ */
+export function injectViews<TRow>(link: TableLink<TRow>) {
+  const view = injectLinkedView(link);
+  const control = computed(() => viewsControlOf(view()));
+  return {
+    ready: field(control, (value) => value.ready),
+    modes: field(control, (value) => value.modes),
+    mode: field(control, (value) => value.mode),
+    setMode: (key: string) => control().setMode(key),
+    activeRowId: field(control, (value) => value.activeRowId),
+    setActiveRow: (id: string | undefined) => control().setActiveRow(id),
   };
 }

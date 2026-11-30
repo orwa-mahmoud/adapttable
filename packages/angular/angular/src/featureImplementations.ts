@@ -47,8 +47,10 @@ import type { injectRowPinning } from "./rows/rowPinning";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
 import type { injectRowPinningUrlState } from "./url/rowPinningUrlState";
+import type { ViewsImplementation } from "./views/contracts";
 import type {
   injectKeyedVirtualization,
+  injectKeyedVirtualizer,
   injectTableVirtualizer,
 } from "./virtual/tableVirtualization";
 
@@ -180,6 +182,8 @@ export interface VirtualizeImplementation {
   readonly flat: typeof injectTableVirtualizer;
   /** Windows grouped entries and open tree nodes by key. */
   readonly keyed: typeof injectKeyedVirtualization;
+  /** Windows a custom view layout's lines, and scrolls one into view. */
+  readonly lines: typeof injectKeyedVirtualizer;
 }
 
 /**
@@ -210,6 +214,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   tree: featureStateKey<TreeImplementation>("tree"),
   /** The row window, from `virtualize()`. */
   virtualize: featureStateKey<VirtualizeImplementation>("virtualize"),
+  /** View modes and custom layouts, from `views()`. */
+  views: featureStateKey<ViewsImplementation>("views"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
     featureStateKey<<TRow>(options: GridFocusOptions<TRow>) => GridFocus<TRow>>(

@@ -656,6 +656,7 @@ export type {
   TableAssistantNode,
   TableAssistantProps,
   TableQueryHandler,
+  ViewBodyOutlet,
 } from "@adapttable/angular";
 export type {
   CommandPaletteOptions,

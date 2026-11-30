@@ -5,6 +5,7 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   injectKeyedVirtualization,
+  injectKeyedVirtualizer,
   injectTableVirtualizer,
   type VirtualizeImplementation,
   withFeatureImplementation,
@@ -22,6 +23,7 @@ export type VirtualizeOptions = VirtualizeInput;
 const VIRTUALIZE_IMPLEMENTATION: VirtualizeImplementation = {
   flat: injectTableVirtualizer,
   keyed: injectKeyedVirtualization,
+  lines: injectKeyedVirtualizer,
 };
 
 /**
