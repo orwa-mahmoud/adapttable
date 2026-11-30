@@ -30,3 +30,26 @@ export function deriveSortByOptions<TRow>(
   }
   return options;
 }
+
+/**
+ * The options the toolbar's sort select offers, or none when it is hidden.
+ *
+ * A host's `sortByOptions` always shows the select, on desktop too. Without
+ * them, only the mobile card layout shows it, with the options its sortable
+ * columns derive: the cards have no headers to click.
+ *
+ * @param override - The host's `sortByOptions`, if any.
+ * @param isMobile - Whether the table draws its card layout.
+ * @param derived - The options the columns derive ({@link deriveSortByOptions}).
+ * @returns The select's options; empty when the select is hidden.
+ *
+ * @public
+ */
+export function toolbarSortOptions(
+  override: readonly SortByOption[] | undefined,
+  isMobile: boolean,
+  derived: readonly SortByOption[]
+): readonly SortByOption[] {
+  if (override) return override;
+  return isMobile ? derived : [];
+}

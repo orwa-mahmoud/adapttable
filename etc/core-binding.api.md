@@ -12168,6 +12168,9 @@ export interface ToolbarEntrySlotProps {
 }
 
 // @public
+export function toolbarSortOptions(override: readonly SortByOption[] | undefined, isMobile: boolean, derived: readonly SortByOption[]): readonly SortByOption[];
+
+// @public
 export type TotalCountCapability = "exact" | "loaded";
 
 // @public

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
-import { deriveSortByOptions } from "./sortByOptions";
+import { deriveSortByOptions, toolbarSortOptions } from "./sortByOptions";
 
 interface Row {
   id: string;
@@ -34,5 +34,20 @@ describe("deriveSortByOptions", () => {
 
   it("offers nothing when no column is sortable", () => {
     expect(deriveSortByOptions([{ key: "name", header: "Name" }])).toEqual([]);
+  });
+});
+
+describe("toolbarSortOptions", () => {
+  const derived = [{ value: "name", label: "Name" }];
+  const host = [{ value: "age", label: "Oldest first" }];
+
+  it("shows the host's options on any layout", () => {
+    expect(toolbarSortOptions(host, false, derived)).toBe(host);
+    expect(toolbarSortOptions(host, true, derived)).toBe(host);
+  });
+
+  it("shows the derived options only on the card layout", () => {
+    expect(toolbarSortOptions(undefined, true, derived)).toBe(derived);
+    expect(toolbarSortOptions(undefined, false, derived)).toEqual([]);
   });
 });
