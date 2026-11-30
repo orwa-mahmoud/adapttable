@@ -35,6 +35,9 @@
       />
     }
     <div data-adapttable-part="toolbar">
+      @if (toolbarStart(); as start) {
+        <ng-container [ngTemplateOutlet]="start" />
+      }
       @if (searchable()) {
         <div
           data-adapttable-part="search-field"
@@ -105,6 +108,9 @@
           </button>
         }
       }
+      @if (toolbar(); as content) {
+        <ng-container [ngTemplateOutlet]="content" />
+      }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>
           <button
@@ -161,6 +167,9 @@
             {{ v.table.labels().addRow }}
           </button>
         }
+      }
+      @if (toolbarEnd(); as end) {
+        <ng-container [ngTemplateOutlet]="end" />
       }
     </div>
 

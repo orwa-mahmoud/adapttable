@@ -27,6 +27,7 @@ export function toolbarTests(
     exportCsv,
     exportPdf,
     exportXlsx,
+    filters,
     fullscreen,
     print,
     rowActions,
@@ -68,6 +69,66 @@ export function toolbarTests(
       readonly data = CITIES;
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [forceMobile]="mobile()"
+          [features]="features()"
+        >
+          <ng-template #toolbarStart>
+            <button type="button" data-host="start">Back</button>
+          </ng-template>
+          <ng-template #toolbar>
+            <button type="button" data-host="middle">Board view</button>
+          </ng-template>
+          <ng-template #toolbarEnd>
+            <a href="#help" data-host="end">Help</a>
+          </ng-template>
+        </adapt-data-table>
+      `,
+    })
+    class SlotsHost {
+      readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly mobile = input(false);
+      readonly data = CITIES;
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: City) => row.id;
+    }
+
+    async function mountSlots(mobile: boolean) {
+      const fixture = TestBed.createComponent(SlotsHost);
+      fixture.componentRef.setInput("features", [
+        filters<City>([{ key: "name", type: "text" }]),
+        exportCsv(),
+      ]);
+      fixture.componentRef.setInput("mobile", mobile);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      const toolbar = element.querySelector(kitSelector("toolbar"));
+      const at = (selector: string) => toolbar?.querySelector(selector);
+      return { fixture, at };
+    }
+
+    /** Whether each node comes after the one before it, in document order. */
+    function inOrder(nodes: readonly (Element | null | undefined)[]): boolean {
+      return nodes.every(
+        (node, index) =>
+          node != null &&
+          (index === 0 ||
+            Boolean(
+              nodes[index - 1]!.compareDocumentPosition(node) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+            ))
+      );
     }
 
     async function mount(
@@ -245,6 +306,23 @@ export function toolbarTests(
         );
         expect(cards.part("sort-direction", cards.element)).not.toBeNull();
       });
+
+      it.each([false, true])(
+        "places the host's toolbar templates around the built-in controls (cards: %s)",
+        async (mobile) => {
+          const { at } = await mountSlots(mobile);
+          expect(
+            inOrder([
+              at('[data-host="start"]'),
+              at(kitSelector("search-field")),
+              at('[data-host="middle"]'),
+              at(kitSelector("filters-button")),
+              at(kitSelector("export-csv-button")),
+              at('[data-host="end"]'),
+            ])
+          ).toBe(true);
+        }
+      );
 
       it("exports with the defaults, beside an empty actions list", async () => {
         const { part } = await mount([exportCsv(), rowActions()]);

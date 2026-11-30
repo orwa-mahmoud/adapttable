@@ -59,6 +59,41 @@ For NG-ZORRO, change all kit imports together to `@adapttable/ng-zorro`.
 See [getting started](./getting-started.md) for installation
 and first-release status.
 
+## Toolbar templates
+
+Your own controls go in the toolbar through three templates projected into
+the table, the Angular form of React's `toolbar` and `toolbarSlots`. None
+needs a feature, and each kit draws them in the same places:
+
+| Template        | Where it sits                                                |
+| --------------- | ------------------------------------------------------------ |
+| `#toolbarStart` | Ahead of the search field.                                   |
+| `#toolbar`      | After search and the sort select, before the Filters button. |
+| `#toolbarEnd`   | After every built-in control, add row included.              |
+
+```html
+<adapt-data-table
+  [data]="rows"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [features]="features"
+>
+  <ng-template #toolbarStart>
+    <button type="button" (click)="back()">Back</button>
+  </ng-template>
+  <ng-template #toolbar>
+    <button type="button" (click)="showBoard()">Board view</button>
+  </ng-template>
+  <ng-template #toolbarEnd>
+    <a href="/help/orders">Help</a>
+  </ng-template>
+</adapt-data-table>
+```
+
+Use your kit's own components inside them, as for any other host content.
+The toolbar keeps them on the card layout too, and its inline order follows
+`[dir]`, so the start sits on the right in RTL.
+
 ## Preset and individual entries
 
 `standardFeatures()` from your kit's `/preset` returns these ten features:

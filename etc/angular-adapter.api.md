@@ -2029,8 +2029,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     protected readonly tableAssistantSlot: FeatureSlotKey<TableAssistantProps_2<unknown>>;
     readonly tableFooter: Signal<TemplateRef<unknown> | undefined>;
     readonly tableLabel: InputSignal<string | undefined>;
+    readonly toolbar: Signal<TemplateRef<unknown> | undefined>;
+    readonly toolbarEnd: Signal<TemplateRef<unknown> | undefined>;
     // @internal
     protected readonly toolbarExtrasSlot: FeatureSlotKey<ToolbarEntrySlotProps>;
+    readonly toolbarStart: Signal<TemplateRef<unknown> | undefined>;
     readonly urlKey: InputSignal<string | undefined>;
     readonly urlSync: InputSignal<boolean>;
     // @internal
@@ -2235,7 +2238,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     }, {
         "densityChange": "densityChange";
         "columnLayoutChange": "columnLayoutChange";
-    }, ["cellTemplates", "tableFooter", "sidePanel"], never, true, never>;
+    }, ["cellTemplates", "tableFooter", "toolbar", "toolbarStart", "toolbarEnd", "sidePanel"], never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptDataTableShell<any>, never>;
 }

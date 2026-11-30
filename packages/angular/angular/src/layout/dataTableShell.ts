@@ -618,6 +618,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly view = signal<TableView<TRow> | undefined>(undefined);
   /** A host template rendered under the pager. */
   readonly tableFooter = contentChild<TemplateRef<unknown>>("tableFooter");
+  /**
+   * A host template drawn in the middle of the toolbar: after search and the
+   * sort select, before the Filters button.
+   */
+  readonly toolbar = contentChild<TemplateRef<unknown>>("toolbar");
+  /** A host template drawn at the start of the toolbar, ahead of search. */
+  readonly toolbarStart = contentChild<TemplateRef<unknown>>("toolbarStart");
+  /** A host template drawn at the end of the toolbar, after every control. */
+  readonly toolbarEnd = contentChild<TemplateRef<unknown>>("toolbarEnd");
   /** A host template rendered beside the body. */
   readonly sidePanel = contentChild<TemplateRef<unknown>>("sidePanel");
   /** The feature panel, stamped only while it is open. */

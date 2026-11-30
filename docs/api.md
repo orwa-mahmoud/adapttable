@@ -4499,7 +4499,9 @@ and `AdaptMobileCards` are the internal desktop body and phone card list;
 `AdaptPaginationFooter` is the internal pager. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager. `AdaptDataTable`'s `features` input composes
+A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+`#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
+end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,

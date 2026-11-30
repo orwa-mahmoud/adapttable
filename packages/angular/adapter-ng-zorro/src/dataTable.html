@@ -41,6 +41,9 @@
       [nzGap]="8"
       data-adapttable-part="toolbar"
     >
+      @if (toolbarStart(); as start) {
+        <ng-container [ngTemplateOutlet]="start" />
+      }
       @if (searchable()) {
         <nz-input-wrapper
           data-adapttable-part="search-field"
@@ -107,6 +110,9 @@
           </button>
         }
       }
+      @if (toolbar(); as content) {
+        <ng-container [ngTemplateOutlet]="content" />
+      }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>
           <button
@@ -167,6 +173,9 @@
             <span>{{ v.table.labels().addRow }}</span>
           </button>
         }
+      }
+      @if (toolbarEnd(); as end) {
+        <ng-container [ngTemplateOutlet]="end" />
       }
     </div>
 

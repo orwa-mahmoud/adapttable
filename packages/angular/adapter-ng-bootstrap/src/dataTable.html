@@ -35,6 +35,9 @@
       />
     }
     <div data-adapttable-part="toolbar">
+      @if (toolbarStart(); as start) {
+        <ng-container [ngTemplateOutlet]="start" />
+      }
       @if (searchable()) {
         <div
           class="input-group input-group-sm"
@@ -91,6 +94,9 @@
             }}
           </button>
         }
+      }
+      @if (toolbar(); as content) {
+        <ng-container [ngTemplateOutlet]="content" />
       }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>
@@ -153,6 +159,9 @@
             {{ v.table.labels().addRow }}
           </button>
         }
+      }
+      @if (toolbarEnd(); as end) {
+        <ng-container [ngTemplateOutlet]="end" />
       }
     </div>
 
