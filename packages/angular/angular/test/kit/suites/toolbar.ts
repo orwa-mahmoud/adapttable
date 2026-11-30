@@ -1,4 +1,8 @@
-import { type AdaptTableFeature, type ColumnDef } from "@adapttable/angular";
+import {
+  type AdaptTableFeature,
+  type ColumnDef,
+  type SortByOption,
+} from "@adapttable/angular";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -51,21 +55,32 @@ export function toolbarTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [urlSync]="false"
-          [forceMobile]="false"
+          [forceMobile]="mobile()"
           [features]="features()"
+          [sortByOptions]="sortByOptions()"
         />
       `,
     })
     class Host {
       readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly mobile = input(false);
+      readonly sortByOptions = input<readonly SortByOption[] | undefined>();
       readonly data = CITIES;
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
     }
 
-    async function mount(features: readonly AdaptTableFeature[]) {
+    async function mount(
+      features: readonly AdaptTableFeature[],
+      options: {
+        readonly mobile?: boolean;
+        readonly sortByOptions?: readonly SortByOption[];
+      } = {}
+    ) {
       const fixture = TestBed.createComponent(Host);
       fixture.componentRef.setInput("features", features);
+      fixture.componentRef.setInput("mobile", options.mobile ?? false);
+      fixture.componentRef.setInput("sortByOptions", options.sortByOptions);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -208,6 +223,27 @@ export function toolbarTests(
         button!.click();
         await settle();
         expect(printed).toEqual(["print"]);
+      });
+
+      it("offers the host's sort options on desktop, without a direction button", async () => {
+        const { part } = await mount([], {
+          sortByOptions: [{ value: "name", label: "City" }],
+        });
+        expect(part("toolbar")?.textContent).toContain("Sort by");
+        expect(part("sort-direction")).toBeNull();
+      });
+
+      it("keeps the column sort select to the card layout", async () => {
+        const desktop = await mount([]);
+        expect(
+          desktop.part("toolbar", desktop.element)?.textContent
+        ).not.toContain("Sort by");
+        desktop.fixture.destroy();
+        const cards = await mount([], { mobile: true });
+        expect(cards.part("toolbar", cards.element)?.textContent).toContain(
+          "Sort by"
+        );
+        expect(cards.part("sort-direction", cards.element)).not.toBeNull();
       });
 
       it("exports with the defaults, beside an empty actions list", async () => {

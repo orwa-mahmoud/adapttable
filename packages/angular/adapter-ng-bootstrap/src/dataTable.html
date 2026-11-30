@@ -55,7 +55,7 @@
           />
         </div>
       }
-      @if (v.table.isMobile() && v.table.sortByOptions().length > 0) {
+      @if (v.sortSelect().length > 0) {
         <label>
           {{ v.table.labels().sortBy }}
           <select
@@ -66,29 +66,31 @@
             (change)="sortBy($event)"
           >
             <option value="">—</option>
-            @for (option of v.table.sortByOptions(); track option.value) {
+            @for (option of v.sortSelect(); track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
             }
           </select>
         </label>
-        <button
-          class="btn btn-outline-secondary btn-sm"
-          type="button"
-          data-adapttable-part="sort-direction"
-          [disabled]="!v.table.sortBy()"
-          [attr.aria-label]="
-            v.table.sortDir() === 'desc'
-              ? v.table.labels().sortAscending
-              : v.table.labels().sortDescending
-          "
-          (click)="sortDirection()"
-        >
-          {{
-            v.table.sortDir() === "desc"
-              ? v.table.labels().sortDescending
-              : v.table.labels().sortAscending
-          }}
-        </button>
+        @if (v.table.isMobile()) {
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            data-adapttable-part="sort-direction"
+            [disabled]="!v.table.sortBy()"
+            [attr.aria-label]="
+              v.table.sortDir() === 'desc'
+                ? v.table.labels().sortAscending
+                : v.table.labels().sortDescending
+            "
+            (click)="sortDirection()"
+          >
+            {{
+              v.table.sortDir() === "desc"
+                ? v.table.labels().sortDescending
+                : v.table.labels().sortAscending
+            }}
+          </button>
+        }
       }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>

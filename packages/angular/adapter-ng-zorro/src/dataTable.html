@@ -67,7 +67,7 @@
           />
         </nz-input-wrapper>
       }
-      @if (v.table.isMobile() && v.table.sortByOptions().length > 0) {
+      @if (v.sortSelect().length > 0) {
         <span>
           {{ v.table.labels().sortBy }}
           <nz-select
@@ -81,29 +81,31 @@
             (ngModelChange)="sortBy($event)"
           >
             <nz-option nzValue="" nzLabel="—" />
-            @for (option of v.table.sortByOptions(); track option.value) {
+            @for (option of v.sortSelect(); track option.value) {
               <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
             }
           </nz-select>
         </span>
-        <button
-          nz-button
-          type="button"
-          data-adapttable-part="sort-direction"
-          [disabled]="!v.table.sortBy()"
-          [attr.aria-label]="
-            v.table.sortDir() === 'desc'
-              ? v.table.labels().sortAscending
-              : v.table.labels().sortDescending
-          "
-          (click)="sortDirection()"
-        >
-          {{
-            v.table.sortDir() === "desc"
-              ? v.table.labels().sortDescending
-              : v.table.labels().sortAscending
-          }}
-        </button>
+        @if (v.table.isMobile()) {
+          <button
+            nz-button
+            type="button"
+            data-adapttable-part="sort-direction"
+            [disabled]="!v.table.sortBy()"
+            [attr.aria-label]="
+              v.table.sortDir() === 'desc'
+                ? v.table.labels().sortAscending
+                : v.table.labels().sortDescending
+            "
+            (click)="sortDirection()"
+          >
+            {{
+              v.table.sortDir() === "desc"
+                ? v.table.labels().sortDescending
+                : v.table.labels().sortAscending
+            }}
+          </button>
+        }
       }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>

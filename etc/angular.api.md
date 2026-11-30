@@ -1699,6 +1699,8 @@ export interface SlotTable {
     readonly slotFills: SlotFills;
 }
 
+export { SortByOption }
+
 export { SortDirection }
 
 export { SummaryRowFn }

@@ -84,6 +84,7 @@ import {
   type RowHeight,
   type RowStyle,
   type SavedViewsControllerOptions,
+  type SortByOption,
   sourceCapabilities,
   type TableDensity,
   type TableLabels,
@@ -140,6 +141,7 @@ import {
   TABLE_ASSISTANT,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
+  toolbarSortOptions,
   TREE_CELL,
   undoRedoToolbarProps,
   withRowMutationActions,
@@ -434,6 +436,8 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   /** A strip of buttons, or a menu. */
   readonly rowActionsLayout: RowActionsLayout | undefined;
+  /** The toolbar sort select's options; empty while the select is hidden. */
+  readonly sortSelect: Signal<readonly SortByOption[]>;
   /** Host-owned row additions and mutations, when row actions wire any. */
   readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
   /** Asks before an action that declares a `confirm`. */
@@ -564,6 +568,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly skeletonRows = input<number>();
   /** Which edge a projected side panel sits on. */
   readonly sidePanelSide = input<SidePanelSide>("end");
+  /**
+   * The sort select's options. Setting them shows the select on desktop too;
+   * without them, only the card layout shows it, with the columns' options.
+   */
+  readonly sortByOptions = input<readonly SortByOption[]>();
   /**
    * The live features this table composes, such as `columnMenu()`. Replacing
    * the list updates options, slots and mounted behavior.
@@ -1932,6 +1941,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columnIndex,
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
+      sortSelect: computed(() =>
+        toolbarSortOptions(
+          this.sortByOptions(),
+          viewTable.isMobile(),
+          viewTable.sortByOptions()
+        )
+      ),
       confirm,
     });
     table.featureState.set(DENSITY_TOOLBAR_STATE, densityToolbar);
