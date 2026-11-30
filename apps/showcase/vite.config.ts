@@ -8,7 +8,7 @@ import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, normalizePath, type Plugin } from "vite";
 
 import { listPackages, packageDir } from "../../scripts/packages.mjs";
 import { analyticsTag, clarityTag } from "../../scripts/site-events.mjs";
@@ -222,38 +222,48 @@ function adapttableSubpaths(): Plugin {
   };
 }
 
+/**
+ * A source folder as the prefix of the module ids Vite hands to plugins.
+ *
+ * Vite normalizes every id to forward slashes, Windows included, so a prefix
+ * built with the platform separator never matches there: Angular source then
+ * skips Analog's compiler and reaches the browser as raw TypeScript.
+ */
+const sourceDir = (dir: string): string =>
+  `${normalizePath(dir).replace(/\/$/, "")}/`;
+
 /** Where the Angular pages and the Angular packages they compile live. */
 const ANGULAR_SOURCES = [
   fileURLToPath(new URL("./src/angular/", import.meta.url)),
-  `${packageDir("angular")}${sep}`,
-  `${packageDir("ai-angular")}${sep}`,
-  `${packageDir("adapter-angular-unstyled")}${sep}`,
-  `${packageDir("adapter-ng-zorro")}${sep}`,
-  `${packageDir("adapter-material")}${sep}`,
-  `${packageDir("adapter-ng-bootstrap")}${sep}`,
-  `${packageDir("adapter-spartan")}${sep}`,
-  `${packageDir("adapter-taiga-ui")}${sep}`,
-  `${packageDir("adapter-angular-cdk")}${sep}`,
-  `${packageDir("adapter-ngx-bootstrap")}${sep}`,
-  `${packageDir("adapter-angular-aria")}${sep}`,
-];
+  packageDir("angular"),
+  packageDir("ai-angular"),
+  packageDir("adapter-angular-unstyled"),
+  packageDir("adapter-ng-zorro"),
+  packageDir("adapter-material"),
+  packageDir("adapter-ng-bootstrap"),
+  packageDir("adapter-spartan"),
+  packageDir("adapter-taiga-ui"),
+  packageDir("adapter-angular-cdk"),
+  packageDir("adapter-ngx-bootstrap"),
+  packageDir("adapter-angular-aria"),
+].map(sourceDir);
 
 /** Vue owns its SFCs and source modules, never React's transform. */
 const VUE_SOURCES = [
   fileURLToPath(new URL("./src/vue/", import.meta.url)),
-  `${packageDir("vue")}${sep}`,
-  `${packageDir("adapter-vue-unstyled")}${sep}`,
-  `${packageDir("ai-vue")}${sep}`,
-  `${packageDir("adapter-ant-design-vue")}${sep}`,
-  `${packageDir("adapter-element-plus")}${sep}`,
-  `${packageDir("adapter-vuetify")}${sep}`,
-  `${packageDir("adapter-naive-ui")}${sep}`,
-  `${packageDir("adapter-reka-ui")}${sep}`,
-  `${packageDir("adapter-vue-headless-ui")}${sep}`,
-  `${packageDir("adapter-shadcn-vue")}${sep}`,
-  `${packageDir("adapter-nuxt-ui")}${sep}`,
-  `${packageDir("adapter-quasar")}${sep}`,
-];
+  packageDir("vue"),
+  packageDir("adapter-vue-unstyled"),
+  packageDir("ai-vue"),
+  packageDir("adapter-ant-design-vue"),
+  packageDir("adapter-element-plus"),
+  packageDir("adapter-vuetify"),
+  packageDir("adapter-naive-ui"),
+  packageDir("adapter-reka-ui"),
+  packageDir("adapter-vue-headless-ui"),
+  packageDir("adapter-shadcn-vue"),
+  packageDir("adapter-nuxt-ui"),
+  packageDir("adapter-quasar"),
+].map(sourceDir);
 
 /**
  * The React packages, which publish through the React Compiler: the demo runs
@@ -261,7 +271,7 @@ const VUE_SOURCES = [
  */
 const REACT_PACKAGE_SOURCES = listPackages()
   .filter(({ group }) => group === "react")
-  .map(({ dir }) => `${dir}${sep}`);
+  .map(({ dir }) => sourceDir(dir));
 
 /** Whether a module is source of a package that ships compiled for React. */
 const isReactPackageSource = (id: string | undefined): boolean =>
