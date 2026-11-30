@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/ai-angular",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Angular bindings for AdaptTable AI — tableAgent, injectTableAssistant and injectSpeechInput.",
   "keywords": [
     "angular",
@@ -51,7 +51,7 @@
   },
   "dependencies": {
     "@adapttable/ai": "0.8.1",
-    "@adapttable/angular": "0.12.1",
+    "@adapttable/angular": "0.12.2",
     "tslib": "^2.8.1"
   },
   "publishConfig": {

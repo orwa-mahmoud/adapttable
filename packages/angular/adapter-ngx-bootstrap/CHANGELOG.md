@@ -1,5 +1,12 @@
 # @adapttable/ngx-bootstrap
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [32eb469]
+  - @adapttable/angular@0.12.2
+
 ## 0.5.1
 
 ### Patch Changes
