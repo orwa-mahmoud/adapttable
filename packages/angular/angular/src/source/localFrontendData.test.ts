@@ -105,6 +105,24 @@ describe("injectLocalTableViewState", () => {
   });
 });
 
+describe("injectFrontendData search text", () => {
+  it("searches the text the host's getSearchText returns", () => {
+    const source = run(() =>
+      injectFrontendData<Row>({
+        data: ROWS,
+        columns,
+        paginationMode: "paged",
+        urlSync: false,
+        getSearchText: (row) => `team-${row.id}`,
+      })
+    );
+    source().setSearch("team-c");
+    expect(source().rows.map((row) => row.id)).toEqual(["c"]);
+    source().setSearch("ali");
+    expect(source().rows).toEqual([]);
+  });
+});
+
 describe("injectFrontendData column value inputs", () => {
   it("re-sorts when a localized column's data path changes under the same key", () => {
     interface Localized {

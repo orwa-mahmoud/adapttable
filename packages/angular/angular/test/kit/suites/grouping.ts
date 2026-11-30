@@ -285,6 +285,29 @@ export function groupingTests(
         expect(all("group-toggle", footers[0])).toHaveLength(0);
       });
 
+      it("orders groups by the host's group sort", async () => {
+        await mount([grouping<Task>("team", { groupSort: "label-desc" })]);
+        expect(bodyOrder()).toEqual([
+          "group:Web",
+          "Test",
+          "Demo",
+          "group:Core",
+          "Ship",
+          "Plan",
+          "Fix",
+        ]);
+      });
+
+      it("draws only the groups the host's group filter keeps", async () => {
+        await mount([
+          grouping<Task>("team", {
+            groupFilter: (group) => group.leafRows.length > 2,
+          }),
+        ]);
+        expect(texts("group-label")).toEqual(["Core"]);
+        expect(bodyOrder()).toEqual(["group:Core", "Ship", "Plan", "Fix"]);
+      });
+
       it("reveals more groups a page at a time", async () => {
         const settle = await mount([grouping("team", { groupPageSize: 1 })]);
         expect(texts("group-label")).toEqual(["Core"]);

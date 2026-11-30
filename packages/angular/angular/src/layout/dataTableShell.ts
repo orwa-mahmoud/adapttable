@@ -66,6 +66,7 @@ import {
   type CellNavigationChannelsOptions,
   type CellRange,
   type CellSpanAppearance,
+  type ChipLabelResolver,
   type ColumnLayoutState,
   type ConfirmHandler,
   type Direction,
@@ -1110,7 +1111,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               filtersViewFor({
                 table,
                 source,
-                runtime: data.runtime,
+                // The host's chip labels win over the ones the definitions
+                // derive, as on the other bindings.
+                runtime: computed(() => {
+                  const runtime = data.runtime();
+                  const host = featureOptionsOf(
+                    tableFeaturesOf(this.injector, this.features())
+                  ).filterLabels as
+                    Readonly<Record<string, ChipLabelResolver>> | undefined;
+                  return host
+                    ? {
+                        ...runtime,
+                        filterLabels: { ...runtime.filterLabels, ...host },
+                      }
+                    : runtime;
+                }),
                 mode: filterMode,
                 button: filtersOn,
                 header: headerOn,
