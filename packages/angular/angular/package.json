@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/angular",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "description": "Headless Angular binding for AdaptTable. Signals over the framework-neutral engine in @adapttable/core \u2014 tables with sorting, filtering, editing, grouping, URL state and server data.",
   "keywords": [
     "angular",

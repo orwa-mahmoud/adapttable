@@ -1,5 +1,12 @@
 # @adapttable/angular-material
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [32eb469]
+  - @adapttable/angular@0.12.2
+
 ## 0.6.2
 
 ### Patch Changes
