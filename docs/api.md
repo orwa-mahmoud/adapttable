@@ -364,7 +364,8 @@ that never imported the feature never carries it. Chrome stages
 laid out and run through `ChromeExtrasGate`, each after the stages whose values
 it reads — `EDIT_HISTORY_STAGE`, `COLUMN_LAYOUT_LIVE`, `FILTER_CHIPS_LIVE`,
 `GROUPING_LIVE`, `TREE_LIVE`, `SELECTION_LIVE`, `ROW_ACTIONS_LIVE`,
-`PINNING_LIVE`, `EXPANSION_LIVE` and `EDITING_LIVE`; a chrome stage may hand
+`PINNING_LIVE`, `EXPANSION_LIVE`, `EDITING_LIVE` and `TABLE_LINK_STAGE` (a
+table link republishing the live table after every render); a chrome stage may hand
 on new props, which is how edit history wraps the commit channels. Live
 stages (`liveStageKey`) run through `ShellLiveGate` once the body is built:
 find, find's marks, the keyboard grid, export, fullscreen and the selection
@@ -474,6 +475,13 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `placeholder` | `string`                   | —               | Placeholder for text-like inputs.                                                                                                                                      |
 | `ai`          | `false \| FilterAiOptions` | visible         | What the assistant may see: `false` hides this filter; `{ options: false }` omits the value list; `{ options: n }` sends values only for static lists of `n` or fewer. |
 | `external`    | `boolean`                  | `false`         | Draw this filter yourself. It leaves the built-in filter UI; its state, URL key, chip and assistant entry stay. `drawnFilterDefs` is what that UI still draws.         |
+
+A host draws that filter through a table link. `createTableLink` returns a
+`TableLink`; the binding claims the one table with `TableLinkHandle`.
+`filterControlOf` reads one declared filter as a `FilterControl`, and a date
+or number range as a `FilterRangeControl`. React and Vue call `useTableLink`
+and `useFilter`. Angular calls `injectTableLink` and `injectFilter`. Compose
+the link's `feature` into the table.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every

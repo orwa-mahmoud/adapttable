@@ -94,8 +94,12 @@ export function filtersViewFor<TRow>(
   const simpleFields = showSimpleFilterFields(input.header, input.fields);
 
   return {
+    // Hidden only once every declared filter is drawn by the host.
     get button() {
-      return input.button && drawnFilterDefs(runtime().defs).length > 0;
+      const defs = runtime().defs;
+      return (
+        input.button && (defs.length === 0 || drawnFilterDefs(defs).length > 0)
+      );
     },
     mode: input.mode,
     open: open.asReadonly(),

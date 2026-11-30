@@ -73,7 +73,7 @@ describe("external filters", () => {
         columns={COLUMNS}
         rowKey={(row) => row.id}
         urlSync={false}
-        features={[filters([STATUS, TEAM])]}
+        features={[filters<Invoice>([STATUS, TEAM])]}
       />
     );
     fireEvent.click(part("filters-button")!);
@@ -89,7 +89,7 @@ describe("external filters", () => {
         columns={COLUMNS}
         rowKey={(row) => row.id}
         urlSync={false}
-        features={[filters([STATUS, TEAM]), headerFilters()]}
+        features={[filters<Invoice>([STATUS, TEAM]), headerFilters()]}
       />
     );
     expect(
@@ -111,7 +111,9 @@ describe("external filters", () => {
         columns={COLUMNS}
         rowKey={(row) => row.id}
         urlSync={false}
-        features={[filters([{ ...STATUS }, { ...TEAM, external: true }])]}
+        features={[
+          filters<Invoice>([{ ...STATUS }, { ...TEAM, external: true }]),
+        ]}
       />
     );
     expect(part("filters-button")).toBeNull();
@@ -125,7 +127,7 @@ describe("external filters", () => {
         columns={COLUMNS}
         rowKey={(row) => row.id}
         urlAdapter={adapter}
-        features={[filters([STATUS, TEAM])]}
+        features={[filters<Invoice>([STATUS, TEAM])]}
       />
     );
     const rowIds = () =>

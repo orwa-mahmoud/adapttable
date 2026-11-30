@@ -49,10 +49,13 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
+import { FilterControl } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterRuntime } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
+import { FilterValue } from '@adapttable/core';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { GetCellSpan } from '@adapttable/core';
 import { GroupAggregatesFn } from '@adapttable/core';
@@ -97,6 +100,7 @@ import { TableAssistantProps } from '@adapttable/core/binding';
 import { TableDensity } from '@adapttable/core';
 import { TableErrorState } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
+import { TableLink } from '@adapttable/core/binding';
 import { TableQueryListener } from '@adapttable/core';
 import { TableRuntime } from '@adapttable/core/binding';
 import { TableSource } from '@adapttable/core';
@@ -376,6 +380,10 @@ export interface FeatureState {
     // (undocumented)
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
+
+export { FilterControl }
+
+export { FilterRangeControl }
 
 // @public (undocumented)
 export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions): TableFeature<TRow>;
@@ -985,6 +993,8 @@ export interface TableHeaderModel<TRow> {
     readonly sortAttrs?: Attrs;
 }
 
+export { TableLink }
+
 // @public
 export type TableRail = "expand" | "reorder" | "selection" | "actions";
 
@@ -1252,6 +1262,30 @@ export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions
 }
 
 // @public
+export function useFilter<TRow>(link: TableLink<TRow>, key: string): {
+    readonly ready: boolean;
+    readonly key: string;
+    readonly label: string;
+    readonly type: string;
+    readonly placeholder: string | undefined;
+    readonly options: readonly {
+        value: string;
+        label: string;
+    }[];
+    readonly loadingOptions: boolean;
+    value: FilterControl["value"];
+    readonly active: boolean;
+    set: (value: FilterControl["value"]) => void;
+    clear: () => void;
+    readonly range: {
+        readonly start: FilterValue;
+        readonly end: FilterValue;
+        readonly setStart: (value: FilterValue) => void;
+        readonly setEnd: (value: FilterValue) => void;
+    } | undefined;
+};
+
+// @public
 export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, SourceViewportOptions {
     // (undocumented)
     readonly columns?: MaybeRefOrGetterOptional<readonly ColumnMetadata<TRow>[]>;
@@ -1286,6 +1320,11 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
 export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
     readonly flushViewState?: () => void;
 }
+
+// @public
+export function useTableLink<TRow>(): TableLink<TRow> & {
+    readonly feature: StaticTableFeature;
+};
 
 // @public
 export interface UseTableUrlStateOptions {

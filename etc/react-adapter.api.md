@@ -4964,6 +4964,7 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
+    columns?: UseDataTableResult<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];

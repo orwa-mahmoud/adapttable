@@ -73,11 +73,13 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FetchAllExport } from '@adapttable/core';
+import { FilterControl } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterFormSource } from '@adapttable/core/binding';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
 import { FilterPanelOptions } from '@adapttable/core/binding';
+import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterType } from '@adapttable/core';
 import { FilterTypeExtend } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
@@ -141,6 +143,7 @@ import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
+import { TableLink } from '@adapttable/core/binding';
 import { TableOptions } from '@adapttable/core';
 import { TableSource } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
@@ -491,6 +494,8 @@ export { FeatureSlotKey }
 
 export { FetchAllExport }
 
+export { FilterControl }
+
 export { FilterDef }
 
 export { FilterFormSource }
@@ -498,6 +503,8 @@ export { FilterFormSource }
 export { FilterOption }
 
 export { FilterOptionsSource }
+
+export { FilterRangeControl }
 
 // @public
 export function filters(form: ReactNode, options?: FilterPanelOptions): StaticTableFeature;
@@ -814,6 +821,8 @@ export interface TableFeatureMountContext<TRow = unknown> {
 
 export { TableLabels }
 
+export { TableLink }
+
 export { TableSource }
 
 export { TableSourceCapabilities }
@@ -841,9 +850,17 @@ export { UrlStateAdapter }
 export { UseColumnLayoutResult }
 
 // @public
+export function useFilter<TRow>(link: TableLink<TRow>, key: string): FilterControl;
+
+// @public
 export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, "storage"> {
     storage?: LayoutStorage;
 }
+
+// @public
+export function useTableLink<TRow>(): TableLink<TRow> & {
+    readonly feature: StaticTableFeature;
+};
 
 // @public
 export function virtualize(options?: VirtualizeOptions): StaticTableFeature;

@@ -2215,6 +2215,7 @@ export function filterCommands(commands: readonly Command[], query: string): Com
 export interface FilterDef<TRow = unknown> {
     ai?: false | FilterAiOptions;
     column?: string;
+    external?: boolean;
     getValue?: RowCallback<[row: NoInfer<TRow>], unknown>;
     key: string;
     label?: string;
@@ -5358,6 +5359,7 @@ export interface TableRuntimeView<TRow = unknown> {
         readonly bulk: readonly BulkAction[];
     };
     readonly columnLayout?: ColumnLayoutContribution;
+    readonly columns?: readonly ColumnMetadata<TRow>[];
     readonly commandPalette?: CommandPaletteContribution;
     readonly contextMenu?: ContextMenuContribution<TRow>;
     readonly density?: DensityContribution;

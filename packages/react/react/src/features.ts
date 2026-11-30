@@ -89,6 +89,13 @@ export { applyTableFeatures } from "./features/tableFeature";
 export { tree } from "./features/tree";
 export { virtualize, type VirtualizeOptions } from "./features/virtualize";
 export type { SidePanelEntry } from "./layout/SidePanelChrome";
+export {
+  type FilterControl,
+  type FilterRangeControl,
+  type TableLink,
+  useFilter,
+  useTableLink,
+} from "./link/useTableLink";
 export type {
   DirtyEdits,
   EditHistoryHandle,

@@ -49,6 +49,13 @@ export { tree } from "./features/tree";
 export type { FiltersOptions } from "./filters";
 export { filters, filterTypes } from "./filters";
 export { headerFilters } from "./header-filters";
+export {
+  type FilterControl,
+  type FilterRangeControl,
+  type TableLink,
+  useFilter,
+  useTableLink,
+} from "./link/useTableLink";
 export type { CellNavigationOptions } from "./navigation/contracts";
 export {
   cellNavigation,

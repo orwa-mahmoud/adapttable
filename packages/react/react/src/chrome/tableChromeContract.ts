@@ -37,6 +37,11 @@ export interface TableChrome<TRow> {
   source: TableSource<TRow>;
   /** The headless table state + prop-getters. */
   table: UseDataTableResult<TRow>;
+  /**
+   * Columns the toolbar sorts by: `table.columns`, after responsive hiding
+   * and the mobile or desktop filter.
+   */
+  columns?: UseDataTableResult<TRow>["columns"];
   /** Resolved mobile layout flag. */
   isMobile: boolean;
   /** Resolved confirmation handler. */

@@ -129,6 +129,11 @@ export interface TableRuntimeView<TRow = unknown> {
    */
   readonly filterRegistry?: FilterTypeRegistry;
   /**
+   * Columns the toolbar's sort list is built from: the visible columns,
+   * not the hidden schema.
+   */
+  readonly columns?: readonly ColumnMetadata<TRow>[];
+  /**
    * Declared source capabilities from the live `TableSource`, when the
    * source published a contract. Never inferred here.
    */

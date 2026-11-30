@@ -291,6 +291,7 @@ export {
   SIDE_PANEL,
   STATUS_BAR,
   TABLE_ASSISTANT,
+  TABLE_LINK_STAGE,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
   TREE_CELL,
@@ -1857,6 +1858,16 @@ export {
   stickyToolbarStyle,
 } from "./layout/stickyToolbar";
 export { isRtlElement } from "./layout/writingDirection";
+export {
+  type FilterControl,
+  filterControlOf,
+  type FilterRangeControl,
+} from "./link/controls";
+export {
+  createTableLink,
+  type TableLink,
+  type TableLinkHandle,
+} from "./link/tableLink";
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";

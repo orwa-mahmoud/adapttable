@@ -50,6 +50,7 @@ function chromeFrom<TRow>(
     print: options.print,
     getRowId: (row) => table.rowKey(row),
     allColumns: table.allColumns(),
+    columns: table.columns(),
     columnLayout: {
       visibleColumns: layout.visibleColumns,
       state: layout.state,

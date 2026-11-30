@@ -466,6 +466,7 @@ export interface FilterAiOptions {
 export interface FilterDef<TRow = unknown> {
     ai?: false | FilterAiOptions;
     column?: string;
+    external?: boolean;
     getValue?: RowCallback<[row: NoInfer<TRow>], unknown>;
     key: string;
     label?: string;

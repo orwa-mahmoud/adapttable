@@ -8378,6 +8378,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "createTableLink",
+      "kind": "runtime",
+      "module": "link/tableLink.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/tableLink.ts#createTableLink",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "createTableStore",
       "kind": "runtime",
       "module": "state/tableStore.ts",
@@ -8980,6 +8991,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "layout/chromeModel.ts#documentOffsetTop",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "drawnFilterDefs",
+      "kind": "runtime",
+      "module": "filters/filterDefs.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/filterDefs.ts#drawnFilterDefs",
       "subpaths": ["./binding"]
     },
     {
@@ -9618,6 +9640,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#filterColumnMenuRows",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "filterControlOf",
+      "kind": "runtime",
+      "module": "link/controls.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/controls.ts#filterControlOf",
       "subpaths": ["./binding"]
     },
     {
@@ -13867,6 +13900,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "TABLE_LINK_STAGE",
+      "kind": "runtime",
+      "module": "features/slotContract.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/slotContract.ts#TABLE_LINK_STAGE",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "tableAttributes",
       "kind": "runtime",
       "module": "layout/chromeModel.ts",
@@ -16419,6 +16463,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FilterControl",
+      "kind": "type",
+      "module": "link/controls.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/controls.ts#FilterControl",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "FilterHeaderClassNames",
       "kind": "type",
       "module": "filters/filterHeaderContract.ts",
@@ -16570,6 +16625,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/coreFeatures.ts#FilterPanelOptions",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "FilterRangeControl",
+      "kind": "type",
+      "module": "link/controls.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/controls.ts#FilterRangeControl",
       "subpaths": ["./binding"]
     },
     {
@@ -19573,6 +19639,28 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/tableData.ts#TableDataPlan",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "TableLink",
+      "kind": "type",
+      "module": "link/tableLink.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/tableLink.ts#TableLink",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "TableLinkHandle",
+      "kind": "type",
+      "module": "link/tableLink.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "link/tableLink.ts#TableLinkHandle",
       "subpaths": ["./binding"]
     },
     {

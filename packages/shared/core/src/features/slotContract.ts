@@ -743,6 +743,13 @@ export const FILTER_CHIPS_LIVE = chromeStageKey(
 );
 
 /**
+ * A host table link: republishes the live table after every render.
+ *
+ * @public
+ */
+export const TABLE_LINK_STAGE = chromeStageKey("table-link", [], "tableLink");
+
+/**
  * User column layout (hide / order / pin / resize).
  *
  * @public

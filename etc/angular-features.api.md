@@ -24,7 +24,11 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
+import { FilterControl } from '@adapttable/core/binding';
+import { FilterOption } from '@adapttable/core';
+import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
+import { FilterValue } from '@adapttable/core';
 import { GetCellSpan } from '@adapttable/core';
 import { GroupNode } from '@adapttable/core';
 import { GroupSort } from '@adapttable/core';
@@ -45,6 +49,7 @@ import { Shortcut } from '@adapttable/core';
 import { SidePanelEntry } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
 import { TableLabels } from '@adapttable/core';
+import { TableLink } from '@adapttable/core/binding';
 import { TableRuntime } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { Type } from '@angular/core';
@@ -182,6 +187,10 @@ export interface FeatureState {
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
 
+export { FilterControl }
+
+export { FilterRangeControl }
+
 // @public
 export function filterTypes(specs: readonly FilterTypeSpec[]): AdaptTableFeature;
 
@@ -216,6 +225,27 @@ export type GroupingPanelExtras<TRow = unknown> = GroupingExtras<TRow>;
 
 // @public
 export function headerFilters(options?: HeaderFilterOptions): AdaptTableFeature;
+
+// @public
+export function injectFilter<TRow>(link: TableLink<TRow>, key: string): {
+    ready: Signal<boolean>;
+    key: Signal<string>;
+    label: Signal<string>;
+    type: Signal<string>;
+    placeholder: Signal<string | undefined>;
+    options: Signal<readonly FilterOption[]>;
+    loadingOptions: Signal<boolean>;
+    value: Signal<FilterValue>;
+    active: Signal<boolean>;
+    set: (value: FilterValue) => void;
+    clear: () => void;
+    range: Signal<FilterRangeControl | undefined>;
+};
+
+// @public
+export function injectTableLink<TRow>(): TableLink<TRow> & {
+    readonly feature: AdaptTableFeature;
+};
 
 // @public
 export type MaybeSignal<T> = T | Signal<T>;
@@ -332,6 +362,8 @@ export type SlotComponent = Type<unknown>;
 
 // @public
 export function statusBar(): AdaptTableFeature;
+
+export { TableLink }
 
 // @public
 export function tree<TRow>(options?: TreeFeatureOptions<TRow>): AdaptTableFeature;

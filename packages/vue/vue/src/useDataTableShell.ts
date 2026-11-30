@@ -1123,6 +1123,7 @@ export function useDataTableShell<TRow>(
     source: viewSource.value,
     getRowId: table.rowKey,
     allColumns: table.allColumns.value,
+    columns: table.columns.value,
     columnLayout: table.layout.value,
     columnLayoutLive: true,
     grouping: grouping.value,

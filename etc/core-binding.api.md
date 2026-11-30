@@ -3133,6 +3133,9 @@ export interface CreateTableEngineOptions<TRow> {
 }
 
 // @public
+export function createTableLink<TRow>(): TableLinkHandle<TRow>;
+
+// @public
 export function createTableStore(seed?: (store: StoreWriter) => void): TableStore;
 
 // @public
@@ -3951,6 +3954,9 @@ export function disposeFeatureHost(host: FeatureHostState): void;
 
 // @public
 export function documentOffsetTop(element: Element): number;
+
+// @public
+export function drawnFilterDefs<TRow>(defs: readonly FilterDef<TRow>[]): FilterDef<TRow>[];
 
 // @public
 export function drawnSlotFills<TNode>(slot: {
@@ -5194,9 +5200,41 @@ export interface FilterAiOptions {
 export function filterColumnMenuRows<TRow>(rows: readonly ColumnMenuRow<TRow>[], query: string): ColumnMenuRow<TRow>[];
 
 // @public
+export interface FilterControl {
+    // (undocumented)
+    readonly active: boolean;
+    // (undocumented)
+    readonly clear: () => void;
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly label: string;
+    // (undocumented)
+    readonly loadingOptions: boolean;
+    // (undocumented)
+    readonly options: readonly FilterOption[];
+    // (undocumented)
+    readonly placeholder: string | undefined;
+    // (undocumented)
+    readonly range: FilterRangeControl | undefined;
+    // (undocumented)
+    readonly ready: boolean;
+    // (undocumented)
+    readonly set: (value: FilterValue) => void;
+    // (undocumented)
+    readonly type: string;
+    // (undocumented)
+    readonly value: FilterValue;
+}
+
+// @public
+export function filterControlOf<TRow>(view: TableRuntimeView<TRow> | undefined, key: string): FilterControl;
+
+// @public
 export interface FilterDef<TRow = unknown> {
     ai?: false | FilterAiOptions;
     column?: string;
+    external?: boolean;
     getValue?: RowCallback<[row: NoInfer<TRow>], unknown>;
     key: string;
     label?: string;
@@ -5397,6 +5435,18 @@ export interface FilterPanelOptions {
 
 // @public
 export function filterPredicate<TRow>(def: FilterDef<TRow>, registry: FilterTypeRegistry): (row: TRow, extra: ExtraFilters) => boolean;
+
+// @public
+export interface FilterRangeControl {
+    // (undocumented)
+    readonly end: FilterValue;
+    // (undocumented)
+    readonly setEnd: (value: FilterValue) => void;
+    // (undocumented)
+    readonly setStart: (value: FilterValue) => void;
+    // (undocumented)
+    readonly start: FilterValue;
+}
 
 // @public
 export interface FilterRuntime<TRow> {
@@ -9886,6 +9936,7 @@ export interface RuntimeChromeInput<TRow> {
         readonly setPinned: (key: string, side: PinSide | undefined) => void;
     };
     readonly columnLayoutLive?: boolean;
+    readonly columns?: readonly RuntimeColumn<TRow>[];
     readonly commandPalette?: CommandPaletteContribution;
     readonly contextMenu?: ContextMenuContribution<TRow>;
     readonly density?: DensityContribution;
@@ -10927,6 +10978,9 @@ export function summaryExportValues(cells: Readonly<Partial<Record<string, unkno
 export const TABLE_ASSISTANT: FeatureSlotKey<TableAssistantProps<unknown>>;
 
 // @public
+export const TABLE_LINK_STAGE: ChromeStageKey;
+
+// @public
 export interface TableAction<TPayload> {
     // (undocumented)
     readonly payload: TPayload;
@@ -11781,6 +11835,23 @@ export interface TableLabels {
 export type TableLayout = "desktop" | "mobile";
 
 // @public
+export interface TableLink<TRow = unknown> {
+    readonly current: () => TableRuntimeView<TRow> | undefined;
+    readonly publish: (view: TableRuntimeView<TRow> | undefined) => void;
+    readonly revision: () => number;
+    // (undocumented)
+    readonly subscribe: (listener: () => void) => () => void;
+}
+
+// @public
+export interface TableLinkHandle<TRow = unknown> extends TableLink<TRow> {
+    // (undocumented)
+    claim(owner: object): void;
+    // (undocumented)
+    release(owner: object): void;
+}
+
+// @public
 export function tableMinWidth<TRow>(columns: readonly ColumnMetadata<TRow>[], options?: {
     widths?: Readonly<Record<string, number>>;
     extra?: number;
@@ -11898,6 +11969,7 @@ export interface TableRuntimeView<TRow = unknown> {
         readonly bulk: readonly BulkAction[];
     };
     readonly columnLayout?: ColumnLayoutContribution;
+    readonly columns?: readonly ColumnMetadata<TRow>[];
     readonly commandPalette?: CommandPaletteContribution;
     readonly contextMenu?: ContextMenuContribution<TRow>;
     readonly density?: DensityContribution;

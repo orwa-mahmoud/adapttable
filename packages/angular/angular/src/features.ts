@@ -56,6 +56,13 @@ export { rowReorder } from "./features/rowReorder";
 export { selectionStats } from "./features/selectionStats";
 export { tree, type TreeFeatureOptions } from "./features/tree";
 export { virtualize, type VirtualizeOptions } from "./features/virtualize";
+export {
+  type FilterControl,
+  type FilterRangeControl,
+  injectFilter,
+  injectTableLink,
+  type TableLink,
+} from "./link/injectTableLink";
 export { type SelectionStatsOptions } from "@adapttable/core";
 
 // Types this entry's own signatures hand back, named from their owning entry.

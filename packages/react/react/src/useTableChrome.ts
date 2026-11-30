@@ -298,6 +298,7 @@ export function useTableChrome<TRow>(
   return {
     source: viewSource,
     table,
+    columns: table.columns,
     isMobile,
     confirm,
     getRowId,
