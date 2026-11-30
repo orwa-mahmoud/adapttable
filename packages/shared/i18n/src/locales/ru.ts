@@ -443,6 +443,8 @@ export const ru: Required<TableLabels> = {
   density: "Плотность",
   densityComfortable: "Обычная",
   densityCompact: "Компактная",
+  viewModeTable: "Таблица",
+  viewModeCards: "Карточки",
   enterFullscreen: "Полный экран",
   exitFullscreen: "Выйти из полного экрана",
   copyCells: "Копировать",

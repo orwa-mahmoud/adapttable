@@ -450,6 +450,8 @@ export const de: Required<TableLabels> = {
   density: "Dichte",
   densityComfortable: "Komfortabel",
   densityCompact: "Kompakt",
+  viewModeTable: "Tabelle",
+  viewModeCards: "Karten",
   enterFullscreen: "Vollbild",
   exitFullscreen: "Vollbild beenden",
   copyCells: "Kopieren",

@@ -1225,6 +1225,8 @@ export interface TableLabels {
     unpinAllColumns?: string;
     unpinRow?: string;
     value?: string;
+    viewModeCards?: string;
+    viewModeTable?: string;
     viewName?: string;
 }
 

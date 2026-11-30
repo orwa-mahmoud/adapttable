@@ -435,6 +435,8 @@ export const fa: Required<TableLabels> = {
   density: "تراکم",
   densityComfortable: "راحت",
   densityCompact: "فشرده",
+  viewModeTable: "جدول",
+  viewModeCards: "کارت‌ها",
   enterFullscreen: "تمام‌صفحه",
   exitFullscreen: "خروج از تمام‌صفحه",
   copyCells: "کپی",

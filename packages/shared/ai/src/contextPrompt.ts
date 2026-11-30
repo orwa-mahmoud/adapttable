@@ -174,6 +174,10 @@ function viewLines(view: AgentContextView): readonly string[] {
   if (view.columnOrder?.length) {
     lines.push(`column order ${view.columnOrder.join(", ")}`);
   }
+  if (view.viewMode) lines.push(`view mode ${view.viewMode}`);
+  if (view.activeRowId) {
+    lines.push(`active row ${JSON.stringify(view.activeRowId)}`);
+  }
   if (view.unknown?.length) {
     // Absence reported, so the model does not read a default as a fact.
     lines.push(`not published by this table: ${view.unknown.join(", ")}`);

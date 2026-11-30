@@ -17772,6 +17772,19 @@ Vue call `useTableLink`, `useFilter`, `useSort` and `useSearch`
 `injectSort` and `injectSearch` (`InjectSearchOptions`). Compose the link's
 `feature` into the table.
 
+View modes come from the `views` feature (`VIEWS_FEATURE`): the built-in
+`BUILT_IN_VIEW_MODES` (`BuiltInViewMode`, with `DEFAULT_VIEW_MODE`) and the
+host's own `ViewModeDef` layouts in `ViewsOptions`. `resolveViewModes`
+checks the declared modes into `ResolvedViewMode` entries,
+`defaultViewMode` names the mode shown when the URL names none, and
+`activeViewMode` picks the mode to draw for a key. A `views` table publishes
+a `ViewsContribution` on its runtime view; `viewsControlOf` reads it as a
+`ViewsControl`. A custom layout's keyboard moves come from
+`moveItemFocus` over an `ItemNavigationLayout`, with `measureItemsPerLine`
+reading the layout, and `lineCount`, `lineOfIndex` and `lineItems` split the
+rows into lines for windowing (`DEFAULT_LINE_SIZE` is a line's first
+estimate).
+
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every
 operator-first widget also writes `f_<key>Op` (`TEXT_OPS` / `NUMBER_OPS` /
@@ -18172,7 +18185,8 @@ explains which import a program changes. This list is the reference.
   (`URL_SLICE_WRITE_DEBOUNCE_MS`) described by a `UrlSliceSpec`, as a
   `UrlSliceStore`. The slices the table ships: `columnLayoutSlice`,
   `densitySlice` (`TableDensity`), `groupCollapseSlice`, `rowPinningSlice`,
-  `pivotSlice` and `formulaSlice`.
+  `viewModeSlice` and `activeRowSlice` (the `views` feature's mode and active
+  row), `pivotSlice` and `formulaSlice`.
 - `resolveUrlAdapter(adapter, enabled, local)` — the adapter a table uses: the
   host's, the browser history, or the caller's own memory store when URL sync
   is off or there is no browser. `resetHistoryAdapter()` drops the shared
@@ -20150,8 +20164,8 @@ and error states, and the announcements). Each feature declares its own
 strings in `labels`: `FILTER_LABELS`, `SAVED_VIEW_LABELS`, `EXPORT_LABELS`,
 `EDITING_LABELS`, `ASSISTANT_LABELS`, `ROW_LABELS`, `GRID_LABELS`,
 `FIND_LABELS`, `PIVOT_LABELS`, `GROUPING_LABELS`, `COLUMN_MENU_LABELS`,
-`ACTION_LABELS`, `VIEW_CONTROL_LABELS` and `VIRTUALIZE_LABELS`, all from
-`@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
+`ACTION_LABELS`, `VIEW_CONTROL_LABELS`, `VIEW_MODE_LABELS` and
+`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
 features' strings and `resolveTableLabels(labels, featureLabels)` resolves a
 table's strings: the base strings, then each feature's, then the host's
 `labels`. Resolved options carry the composed features' strings as

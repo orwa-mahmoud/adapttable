@@ -79,7 +79,13 @@ export interface ActiveFilterChipsSlotProps {
 }
 
 // @public
+export const activeRowSlice: UrlSliceSpec<string | undefined, object>;
+
+// @public
 export function activeTierValue<T>(active: boolean, value: T, idle: T): T;
+
+// @public
+export function activeViewMode<TRender>(modes: readonly ResolvedViewMode<TRender>[], key: string, fallback: string): ResolvedViewMode<TRender>;
 
 // @public
 export function addAggregation(overrides: Readonly<Partial<Record<string, string>>>, columnKey: string, operationId: string): Readonly<Partial<Record<string, string>>>;
@@ -754,7 +760,13 @@ export function buildBodyCells<TRow>(options: {
 export function buildTableQuery(input: TableQueryInput): TableQuery;
 
 // @public
+export const BUILT_IN_VIEW_MODES: readonly ["table", "cards"];
+
+// @public
 export const BUILTIN_AGGREGATE_LABELS: Readonly<Record<string, string>>;
+
+// @public
+export type BuiltInViewMode = (typeof BUILT_IN_VIEW_MODES)[number];
 
 // @public
 export const BULK_BAR: FeatureSlotKey<BulkBarSlotProps<unknown>>;
@@ -3272,10 +3284,16 @@ export const DEFAULT_DENSITY: TableDensity;
 export const DEFAULT_EDIT_HISTORY_DEPTH = 50;
 
 // @public
+export const DEFAULT_LINE_SIZE = 120;
+
+// @public
 export const DEFAULT_ROW_SIZE_PX = 56;
 
 // @public
 export const DEFAULT_SIDE_PANEL_ID_PREFIX = "adapttable-side-panel";
+
+// @public
+export const DEFAULT_VIEW_MODE: BuiltInViewMode;
 
 // @public
 export const defaultConfirm: ConfirmHandler;
@@ -3291,6 +3309,9 @@ export const defaultRowReorderAnnouncements: RowReorderAnnouncements;
 
 // @public
 export function defaultSaveErrorMessage(error: unknown): string;
+
+// @public
+export function defaultViewMode(options: ViewsOptions<unknown>): string;
 
 // @public
 export function deferGroupingDropToInner<TEvent extends {
@@ -7507,6 +7528,14 @@ export function isSelectEditor(editor: CellEditor | null): editor is {
 export function isTextEntryTarget(target: unknown): boolean;
 
 // @public
+export interface ItemNavigationLayout {
+    readonly count: number;
+    readonly dir: "ltr" | "rtl";
+    readonly pageItems: number;
+    readonly perLine: number;
+}
+
+// @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps<unknown, unknown>>;
 
 // @public
@@ -7610,6 +7639,18 @@ export interface LeafSortProps {
         shiftKey?: boolean;
     }) => void;
 }
+
+// @public
+export function lineCount(count: number, perLine: number): number;
+
+// @public
+export function lineItems<TRow>(rows: readonly TRow[], line: number, perLine: number): readonly {
+    readonly row: TRow;
+    readonly index: number;
+}[];
+
+// @public
+export function lineOfIndex(index: number, perLine: number): number;
 
 // @public
 export function liveColumnLayout<TRow>(chrome: Pick<RuntimeChromeInput<TRow>, "columnLayoutLive" | "allColumns" | "columnLayout">): ColumnLayoutContribution | undefined;
@@ -7726,6 +7767,11 @@ export interface MeasuredRailWidths {
 export function measuredToolbarHeight(element: Pick<Element, "getBoundingClientRect">): number;
 
 // @public
+export function measureItemsPerLine(items: readonly {
+    readonly top: number;
+}[]): number;
+
+// @public
 export function measureRowDetailAsPair(isMobile: boolean, renderRowDetail: unknown): boolean;
 
 // @public
@@ -7838,6 +7884,9 @@ export function moveGroupingKey(keys: readonly string[], key: string, insertionI
 
 // @public
 export function moveGroupingKeyBy(keys: readonly string[], key: string, delta: -1 | 1): string[];
+
+// @public
+export function moveItemFocus(index: number, key: string, layout: ItemNavigationLayout): number | undefined;
 
 // @public
 export const MULTI_SEPARATOR = "";
@@ -8999,6 +9048,15 @@ export function resolveDisabledReason(reason: string | undefined): string | unde
 export type ResolvedPaginationMode = "infinite" | "paged";
 
 // @public
+export interface ResolvedViewMode<TRender> {
+    readonly host: ViewModeDef<TRender> | undefined;
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly label: string;
+}
+
+// @public
 export function resolveEditableCellDisplay<TRow, TNode, TCell>(display: TNode | null | undefined, column: {
     readonly Cell?: TCell;
     readonly accessor?: (row: TRow) => TNode;
@@ -9085,6 +9143,9 @@ export function resolveTableStatus(options: TableStatusAnnouncementOptions, prev
 
 // @public
 export function resolveUrlAdapter(adapter: UrlStateAdapter | undefined, enabled: boolean, local: UrlStateAdapter): UrlStateAdapter;
+
+// @public
+export function resolveViewModes<TRender>(options: ViewsOptions<TRender>, labels: Pick<Required<TableLabels>, "viewModeTable" | "viewModeCards">): readonly ResolvedViewMode<TRender>[];
 
 // @public
 export function resolveVirtualRows<TRow>(rows: readonly TRow[], rowKey: (row: TRow) => string, rowEntries?: readonly VirtualTableRow<TRow>[]): readonly VirtualTableRow<TRow>[];
@@ -9518,13 +9579,13 @@ export class RowPairMeasureController {
 }
 
 // @public
-export interface RowPairMeasurer {
+interface RowPairMeasurer$1 {
     detail: (index: number) => (node: Element | null) => void;
     row: (index: number) => (node: Element | null) => void;
 }
 
 // @public
-interface RowPairMeasurer_2 {
+export interface RowPairMeasurer {
     detail: (index: number) => (node: Element | null) => void;
     row: (index: number) => (node: Element | null) => void;
 }
@@ -9903,7 +9964,7 @@ export function rowWindow<TRow>(input: {
     readonly items: readonly VirtualItemMeta[];
     readonly estimateSize: number | ((index: number) => number);
     readonly expandable: boolean;
-    readonly measureRowPair: RowPairMeasurer_2 | undefined;
+    readonly measureRowPair: RowPairMeasurer$1 | undefined;
 }): TableVirtualization<TRow>;
 
 // @public
@@ -9961,6 +10022,7 @@ export interface RuntimeChromeInput<TRow> {
         readonly labels: object;
     };
     readonly tree?: TreeContribution<TRow>;
+    readonly views?: ViewsContribution;
 }
 
 // @public
@@ -11860,6 +11922,8 @@ export interface TableLabels {
     unpinAllColumns?: string;
     unpinRow?: string;
     value?: string;
+    viewModeCards?: string;
+    viewModeTable?: string;
     viewName?: string;
 }
 
@@ -12036,6 +12100,7 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly sortBy?: string;
     readonly sourceCapabilities?: TableSourceCapabilities;
     readonly tree?: TreeContribution<TRow>;
+    readonly views?: ViewsContribution;
     readonly visibleRows?: readonly TRow[];
 }
 
@@ -12190,7 +12255,7 @@ export interface TableViewStore extends ViewStateSubscription<TableViewState>, O
 export interface TableVirtualization<TRow> {
     enabled: boolean;
     measureElement?: (node: Element | null) => void;
-    measureRowPair?: RowPairMeasurer_2;
+    measureRowPair?: RowPairMeasurer$1;
     paddingBottom: number;
     paddingTop: number;
     rows: readonly VirtualTableRow<TRow>[];
@@ -12539,6 +12604,9 @@ export interface ValidationTarget {
 export const VIEW_CONTROL_LABELS: Pick<Required<TableLabels>, "densityComfortable" | "densityCompact" | "enterFullscreen" | "exitFullscreen">;
 
 // @public
+export const VIEW_MODE_LABELS: Pick<Required<TableLabels>, "viewModeTable" | "viewModeCards">;
+
+// @public
 export function viewControlsToolbarProps<TDensity>(props: {
     readonly density: TDensity;
     readonly onDensityChange: (next: TDensity) => void;
@@ -12556,6 +12624,51 @@ export function viewControlsToolbarProps<TDensity>(props: {
 
 // @public
 export function viewFromTreeEntries<TRow>(entries: readonly TreeEntry<TRow>[]): ExportViewEntry<TRow>[];
+
+// @public
+export interface ViewModeDef<TRender> {
+    readonly estimateLineSize?: number;
+    readonly itemsPerLine?: number;
+    readonly key: string;
+    readonly label: string;
+    readonly render: TRender;
+}
+
+// @public
+export const viewModeSlice: UrlSliceSpec<string, {
+    readonly defaultMode: string;
+}>;
+
+// @public
+export const VIEWS_FEATURE: DefinedFeature<unknown, Readonly<Record<never, never>>, Readonly<Record<never, never>>>;
+
+// @public
+export interface ViewsContribution {
+    readonly activeRowId: string | undefined;
+    readonly mode: string;
+    readonly modes: readonly {
+        readonly key: string;
+        readonly label: string;
+    }[];
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    // (undocumented)
+    readonly setMode: (key: string) => void;
+}
+
+// @public
+export interface ViewsControl extends ViewsContribution {
+    readonly ready: boolean;
+}
+
+// @public
+export function viewsControlOf<TRow>(view: TableRuntimeView<TRow> | undefined): ViewsControl;
+
+// @public
+export interface ViewsOptions<TRender> {
+    readonly defaultMode?: string;
+    readonly modes?: readonly ViewModeDef<TRender>[];
+}
 
 // @public
 export interface ViewStateSource {

@@ -191,6 +191,8 @@ export interface AgentContextInputs {
         readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
         readonly hiddenColumns?: readonly string[];
         readonly columnOrder?: readonly string[];
+        readonly viewMode?: string;
+        readonly activeRowId?: string;
         readonly pagination?: AgentPagination;
     };
 }
@@ -229,6 +231,7 @@ export interface AgentContextSelection {
 
 // @public
 export interface AgentContextView {
+    readonly activeRowId?: string;
     // (undocumented)
     readonly columnOrder?: readonly string[];
     readonly filters?: Readonly<Record<string, unknown>>;
@@ -254,6 +257,7 @@ export interface AgentContextView {
     // (undocumented)
     readonly sortDir?: "asc" | "desc";
     readonly unknown?: readonly string[];
+    readonly viewMode?: string;
 }
 
 // @public

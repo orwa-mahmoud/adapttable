@@ -54,6 +54,7 @@ import {
 import type { TableSource } from "../source/TableSource";
 import type { TreeContribution } from "../tree/treeBindingState";
 import type { BulkAction, RowAction, TableLabels } from "../types";
+import type { ViewsContribution } from "../views/viewModes";
 import { sourceWindowStart } from "./chromeModel";
 
 /** A column as the runtime projection reads it. */
@@ -106,6 +107,8 @@ export interface RuntimeChromeInput<TRow> {
   readonly featureGrouping?: GroupingContribution<TRow>;
   /** The host's tree bundle, when a tree renders. */
   readonly tree?: TreeContribution<TRow>;
+  /** The view mode and the active row, when the table composes `views`. */
+  readonly views?: ViewsContribution;
   /** Selection, when composed. */
   readonly table: {
     readonly selection?: SelectionContribution | null;
@@ -336,6 +339,7 @@ export function tableRuntimeView<TRow>(
       setAggregateOverrides: source.setGroupAggregateOverrides,
     },
     tree: chrome.tree,
+    views: chrome.views,
     sourceCapabilities: source.capabilities,
     // The host's own lists, as composed — not the resolved column, which hides
     // with the actions column and carries the built-in controls too.

@@ -22,6 +22,7 @@ import { hasActiveHeaderFilter } from "../filters/headerFilterCells";
 import { deriveSortByOptions } from "../sort/sortByOptions";
 import type { SortByOption } from "../types";
 import { devWarn } from "../utils/devWarn";
+import type { ViewsContribution } from "../views/viewModes";
 
 /**
  * One bound filter, as a host control reads it.
@@ -247,5 +248,60 @@ export function searchControlOf<TRow>(
     value: query.search,
     set: (text) => query.setSearch(text.trim()),
     clear: () => query.setSearch(""),
+  };
+}
+
+/**
+ * The table's view mode and active row, as a host control reads them.
+ *
+ * @public
+ */
+export interface ViewsControl extends ViewsContribution {
+  /** The linked table has mounted and composes `views`. */
+  readonly ready: boolean;
+}
+
+/**
+ * The view mode and the active row on `view`, or a not-ready control when the
+ * table is absent or does not compose `views`.
+ *
+ * @public
+ */
+export function viewsControlOf<TRow>(
+  view: TableRuntimeView<TRow> | undefined
+): ViewsControl {
+  const views = view?.views;
+  if (views === undefined) {
+    const warn = (): void => {
+      if (view === undefined) notMounted("viewsControlOf");
+      else
+        devWarn(
+          "viewsControlOf: the linked table does not compose views() — add it to its features"
+        );
+    };
+    return {
+      ready: false,
+      modes: [],
+      mode: "",
+      setMode: warn,
+      activeRowId: undefined,
+      setActiveRow: warn,
+    };
+  }
+  return {
+    ready: true,
+    modes: views.modes,
+    mode: views.mode,
+    activeRowId: views.activeRowId,
+    setActiveRow: views.setActiveRow,
+    setMode: (key) => {
+      if (!views.modes.some((mode) => mode.key === key)) {
+        devWarn(
+          `viewsControlOf: mode "${key}" is not declared. Declared modes: ${views.modes.map((mode) => mode.key).join(", ")}`
+        );
+        return;
+      }
+      views.setMode(key);
+    },
   };
 }

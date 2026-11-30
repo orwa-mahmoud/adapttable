@@ -1,5 +1,6 @@
 import {
   FILTER_PREFIX,
+  PARAM_ACTIVE_ROW,
   PARAM_COL_GROUPS,
   PARAM_COL_HIDDEN,
   PARAM_COL_NAMES,
@@ -21,6 +22,7 @@ import {
   PARAM_SORT,
   PARAM_SORT_BY,
   PARAM_SORT_DIR,
+  PARAM_VIEW,
 } from "./serialize";
 
 /** Current table URL-state schema marker. */
@@ -53,6 +55,8 @@ const TABLE_PARAM_NAMES: readonly string[] = [
   PARAM_FILTER_TREE,
   PARAM_GROUP_CLOSED,
   PARAM_DENSITY,
+  PARAM_VIEW,
+  PARAM_ACTIVE_ROW,
   PARAM_PIVOT,
   PARAM_FORMULA,
 ];

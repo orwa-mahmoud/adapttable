@@ -1558,6 +1558,32 @@ describe("viewInputsFromRuntime", () => {
     });
   });
 
+  it("names the view mode and the active row of a views table", () => {
+    const views = {
+      modes: [
+        { key: "table", label: "Table" },
+        { key: "board", label: "Board" },
+      ],
+      mode: "board",
+      setMode: () => undefined,
+      activeRowId: "2",
+      setActiveRow: () => undefined,
+    };
+    const inputs = viewInputsFromRuntime(
+      runtimeOver(wiredView({ views })),
+      { tableId: "staff" },
+      {}
+    );
+    expect(inputs.view).toMatchObject({ viewMode: "board", activeRowId: "2" });
+    const noActive = viewInputsFromRuntime(
+      runtimeOver(wiredView({ views: { ...views, activeRowId: undefined } })),
+      { tableId: "staff" },
+      {}
+    );
+    expect(noActive.view?.viewMode).toBe("board");
+    expect(noActive.view && "activeRowId" in noActive.view).toBe(false);
+  });
+
   it("leaves out what the reader has not touched", () => {
     const empty = viewInputsFromRuntime(
       runtimeOver(undefined),

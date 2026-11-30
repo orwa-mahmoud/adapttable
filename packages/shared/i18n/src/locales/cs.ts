@@ -438,6 +438,8 @@ export const cs: Required<TableLabels> = {
   density: "Hustota",
   densityComfortable: "Volná",
   densityCompact: "Kompaktní",
+  viewModeTable: "Tabulka",
+  viewModeCards: "Karty",
   enterFullscreen: "Celá obrazovka",
   exitFullscreen: "Ukončit celou obrazovku",
   copyCells: "Kopírovat",

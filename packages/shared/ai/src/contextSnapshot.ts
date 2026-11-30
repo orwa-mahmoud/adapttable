@@ -110,6 +110,10 @@ export interface AgentContextView {
   readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
   readonly hiddenColumns?: readonly string[];
   readonly columnOrder?: readonly string[];
+  /** The view mode shown, when the table composes `views`. */
+  readonly viewMode?: string;
+  /** The active row's id in a custom layout, when one is set. */
+  readonly activeRowId?: string;
   /**
    * What this table's pages are for the current query.
    *
@@ -316,6 +320,8 @@ export function buildView(
     readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
     readonly hiddenColumns?: readonly string[];
     readonly columnOrder?: readonly string[];
+    readonly viewMode?: string;
+    readonly activeRowId?: string;
     readonly pagination?: AgentPagination;
   },
   filters: readonly AgentFilter[]
@@ -346,6 +352,8 @@ export function buildView(
     ...(view.pinnedRows ? { pinnedRows: view.pinnedRows } : {}),
     ...(view.hiddenColumns ? { hiddenColumns: view.hiddenColumns } : {}),
     ...(view.columnOrder ? { columnOrder: view.columnOrder } : {}),
+    ...(view.viewMode ? { viewMode: view.viewMode } : {}),
+    ...(view.activeRowId ? { activeRowId: view.activeRowId } : {}),
     ...(view.pagination ? { pagination: view.pagination } : {}),
     ...(missing.length > 0 ? { unknown: missing } : {}),
   };

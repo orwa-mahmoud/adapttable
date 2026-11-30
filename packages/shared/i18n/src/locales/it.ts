@@ -446,6 +446,8 @@ export const it: Required<TableLabels> = {
   density: "Densità",
   densityComfortable: "Comoda",
   densityCompact: "Compatta",
+  viewModeTable: "Tabella",
+  viewModeCards: "Schede",
   enterFullscreen: "Schermo intero",
   exitFullscreen: "Esci da schermo intero",
   copyCells: "Copia",

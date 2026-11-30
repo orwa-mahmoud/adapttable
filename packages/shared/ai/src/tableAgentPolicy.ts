@@ -2,7 +2,10 @@
  * Per-table agent policy read from the runtime: sampled columns, view inputs,
  * refusals, exclusions and approval.
  */
-import { type TableRuntime } from "@adapttable/core/binding";
+import {
+  type TableRuntime,
+  type ViewsContribution,
+} from "@adapttable/core/binding";
 
 import { aggregationsFor } from "./aggregationCommands";
 import {
@@ -103,8 +106,20 @@ export function viewInputsFromRuntime(
       ...(view?.columnLayout?.keys
         ? { columnOrder: view.columnLayout.keys }
         : {}),
+      ...viewsContext(view?.views),
     },
   };
+}
+
+/** The view mode and the active row, for a table that composes `views`. */
+function viewsContext(views: ViewsContribution | undefined): {
+  readonly viewMode?: string;
+  readonly activeRowId?: string;
+} {
+  if (views === undefined) return {};
+  return views.activeRowId === undefined
+    ? { viewMode: views.mode }
+    : { viewMode: views.mode, activeRowId: views.activeRowId };
 }
 
 /**

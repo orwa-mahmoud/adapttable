@@ -5,7 +5,12 @@ import type { TableRuntimeView } from "../features/tableRuntime";
 import { defaultFilterRegistry } from "../filters/filterBuiltins";
 import { filterStateKeys, RANGE_SUFFIXES } from "../filters/filterDefs";
 import { resetDevWarnings } from "../utils/devWarn";
-import { filterControlOf, searchControlOf, sortControlOf } from "./controls";
+import {
+  filterControlOf,
+  searchControlOf,
+  sortControlOf,
+  viewsControlOf,
+} from "./controls";
 
 interface Row {
   id: string;
@@ -282,6 +287,66 @@ describe("searchControlOf", () => {
     control.clear();
     expect(warn.mock.calls[0]?.[0]).toContain(
       "searchControlOf: the linked table has not mounted"
+    );
+  });
+});
+
+describe("viewsControlOf", () => {
+  function viewsView() {
+    const state = {
+      mode: "table",
+      activeRowId: undefined as string | undefined,
+    };
+    const view = {
+      rows: [],
+      getRowId: (row: Row) => row.id,
+      rowLabel: (row: Row) => row.id,
+      views: {
+        modes: [
+          { key: "table", label: "Table" },
+          { key: "board", label: "Board" },
+        ],
+        get mode() {
+          return state.mode;
+        },
+        setMode: (key: string) => {
+          state.mode = key;
+        },
+        get activeRowId() {
+          return state.activeRowId;
+        },
+        setActiveRow: (id: string | undefined) => {
+          state.activeRowId = id;
+        },
+      },
+    } as unknown as TableRuntimeView<Row>;
+    return { state, view };
+  }
+
+  it("reads and sets the mode and the active row", () => {
+    const { state, view } = viewsView();
+    const control = viewsControlOf(view);
+    expect(control.ready).toBe(true);
+    expect(control.modes.map((mode) => mode.key)).toEqual(["table", "board"]);
+    control.setMode("board");
+    control.setActiveRow("r2");
+    expect(state).toEqual({ mode: "board", activeRowId: "r2" });
+    expect(viewsControlOf(view).mode).toBe("board");
+  });
+
+  it("warns for an undeclared mode, a table without views and before mount", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { state, view } = viewsView();
+    viewsControlOf(view).setMode("gallery");
+    expect(state.mode).toBe("table");
+    expect(warn.mock.calls[0]?.[0]).toContain('mode "gallery" is not declared');
+    const plain = viewsControlOf(liveView(queryBag().query));
+    expect(plain.ready).toBe(false);
+    plain.setMode("board");
+    expect(warn.mock.calls[1]?.[0]).toContain("does not compose views()");
+    viewsControlOf<Row>(undefined).setActiveRow("r1");
+    expect(warn.mock.calls[2]?.[0]).toContain(
+      "viewsControlOf: the linked table has not mounted"
     );
   });
 });

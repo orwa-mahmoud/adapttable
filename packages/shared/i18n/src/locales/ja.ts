@@ -436,6 +436,8 @@ export const ja: Required<TableLabels> = {
   density: "行間",
   densityComfortable: "標準",
   densityCompact: "高密度",
+  viewModeTable: "表",
+  viewModeCards: "カード",
   enterFullscreen: "全画面表示",
   exitFullscreen: "全画面表示を終了",
   copyCells: "コピー",
