@@ -136,9 +136,11 @@ import { SavedViewMigration } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
+import { SearchControl } from '@adapttable/core/binding';
 import { SelectionFeatureOptions } from '@adapttable/core/binding';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
+import { SortControl } from '@adapttable/core/binding';
 import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
@@ -716,6 +718,8 @@ export { SavedViewsStore }
 
 export { SavedViewVisibility }
 
+export { SearchControl }
+
 // @public
 export function selection(options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
 
@@ -748,6 +752,8 @@ export interface SidePanelOptions {
 }
 
 export { SortableValue }
+
+export { SortControl }
 
 export { SortDirection }
 
@@ -856,6 +862,17 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string): FilterContr
 export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, "storage"> {
     storage?: LayoutStorage;
 }
+
+// @public
+export function useSearch<TRow>(link: TableLink<TRow>, options?: UseSearchOptions): SearchControl;
+
+// @public
+export interface UseSearchOptions {
+    readonly debounceMs?: number;
+}
+
+// @public
+export function useSort<TRow>(link: TableLink<TRow>): SortControl;
 
 // @public
 export function useTableLink<TRow>(): TableLink<TRow> & {

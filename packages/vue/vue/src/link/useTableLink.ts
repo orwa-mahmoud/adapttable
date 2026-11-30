@@ -1,20 +1,53 @@
 /**
- * A table link and the filter control bound through it.
+ * A table link and the filter, sort and search controls bound through it.
  */
-import type { FilterDef } from "@adapttable/core";
+import type { FilterDef, SortDirection } from "@adapttable/core";
 import {
   createTableLink,
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  SEARCH_DEBOUNCE_MS,
+  type SearchControl,
+  searchControlOf,
+  type SortControl,
+  sortControlOf,
   type TableLink,
+  type TableRuntimeView,
 } from "@adapttable/core/binding";
-import { computed, onScopeDispose, reactive, shallowRef, watch } from "vue";
+import {
+  computed,
+  onScopeDispose,
+  reactive,
+  type ShallowRef,
+  shallowRef,
+  watch,
+} from "vue";
 
 import type { StaticTableFeature } from "../features/tableFeature";
 import { useFilterOptions } from "../filters/filterModels";
+import { useSearchInput } from "../searchInput";
+import { useScopeActivity } from "../store";
 
-export type { FilterControl, FilterRangeControl, TableLink };
+export type {
+  FilterControl,
+  FilterRangeControl,
+  SearchControl,
+  SortControl,
+  TableLink,
+};
+
+/** The table a link last published, followed for the life of the scope. */
+function useLinkedView<TRow>(
+  link: TableLink<TRow>
+): Readonly<ShallowRef<TableRuntimeView<TRow> | undefined>> {
+  const view = shallowRef(link.current());
+  const stop = link.subscribe(() => {
+    view.value = link.current();
+  });
+  onScopeDispose(stop);
+  return view;
+}
 
 /**
  * One link for one table. Compose `feature` into that table's features.
@@ -58,11 +91,7 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
  * @public
  */
 export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
-  const view = shallowRef(link.current());
-  const stop = link.subscribe(() => {
-    view.value = link.current();
-  });
-  onScopeDispose(stop);
+  const view = useLinkedView(link);
   const control = computed(() => filterControlOf(view.value, key));
   // The table keeps an async list as its loader, memoized per table, so the
   // list is read the way the Filters popover reads it: the loader runs once.
@@ -115,6 +144,94 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
     },
     get range() {
       return control.value.range;
+    },
+  });
+}
+
+/**
+ * The linked table's sort: what the toolbar's "Sort by" select offers, the
+ * active key and direction, and their setters. `value` is writable, so
+ * `v-model` binds the key and keeps the direction.
+ *
+ * @public
+ */
+export function useSort<TRow>(link: TableLink<TRow>) {
+  const view = useLinkedView(link);
+  const control = computed(() => sortControlOf(view.value));
+  return reactive({
+    get ready() {
+      return control.value.ready;
+    },
+    get options() {
+      return control.value.options;
+    },
+    get value() {
+      return control.value.value;
+    },
+    set value(next: SortControl["value"]) {
+      control.value.set(next, control.value.direction);
+    },
+    get direction() {
+      return control.value.direction;
+    },
+    set(key: string | undefined, direction?: SortDirection) {
+      control.value.set(key, direction);
+    },
+    toggleDirection() {
+      control.value.toggleDirection();
+    },
+    clear() {
+      control.value.clear();
+    },
+  });
+}
+
+/**
+ * Options for {@link useSearch}.
+ *
+ * @public
+ */
+export interface UseSearchOptions {
+  /** How long typing pauses before the term commits. Defaults to 300 ms. */
+  readonly debounceMs?: number;
+}
+
+/**
+ * The linked table's search, typed like the toolbar's search box: `value` is
+ * the typed text and writable, so `v-model` binds it; a typed term commits
+ * after `debounceMs` or when the box loses focus, and `clear` commits an
+ * empty search at once.
+ *
+ * @public
+ */
+export function useSearch<TRow>(
+  link: TableLink<TRow>,
+  options: UseSearchOptions = {}
+) {
+  const view = useLinkedView(link);
+  const control = computed(() => searchControlOf(view.value));
+  const active = useScopeActivity();
+  const input = useSearchInput({
+    committed: () => control.value.value,
+    setSearch: (term) => control.value.set(term),
+    delayMs: () => options.debounceMs ?? SEARCH_DEBOUNCE_MS,
+    active: () => active.value,
+  });
+  return reactive({
+    get ready() {
+      return control.value.ready;
+    },
+    get value() {
+      return input.value.value;
+    },
+    set value(next: string) {
+      input.setValue(next);
+    },
+    set(text: string) {
+      input.setValue(text);
+    },
+    clear() {
+      input.commit("");
     },
   });
 }

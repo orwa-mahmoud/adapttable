@@ -5,7 +5,7 @@ import type { TableRuntimeView } from "../features/tableRuntime";
 import { defaultFilterRegistry } from "../filters/filterBuiltins";
 import { filterStateKeys, RANGE_SUFFIXES } from "../filters/filterDefs";
 import { resetDevWarnings } from "../utils/devWarn";
-import { filterControlOf } from "./controls";
+import { filterControlOf, searchControlOf, sortControlOf } from "./controls";
 
 interface Row {
   id: string;
@@ -173,5 +173,115 @@ describe("filterControlOf", () => {
     control.range?.setStart(undefined);
     expect(extra.budgetMin).toBeUndefined();
     expect(extra.budgetMax).toBe(20);
+  });
+});
+
+function queryBag() {
+  const state: { sortBy?: string; sortDir?: "asc" | "desc"; search: string } = {
+    search: "",
+  };
+  const query = {
+    page: 1,
+    limit: 10,
+    get search() {
+      return state.search;
+    },
+    get sortBy() {
+      return state.sortBy;
+    },
+    get sortDir() {
+      return state.sortDir;
+    },
+    setPage: () => undefined,
+    setLimit: () => undefined,
+    setSearch(text: string) {
+      state.search = text;
+    },
+    setSort(key?: string, dir?: "asc" | "desc") {
+      state.sortBy = key;
+      state.sortDir = key === undefined ? undefined : dir;
+    },
+  };
+  return { state, query };
+}
+
+function liveView(query: object): TableRuntimeView<Row> {
+  return {
+    rows: [],
+    getRowId: (row: Row) => row.id,
+    rowLabel: (row: Row) => row.id,
+    columns: [
+      { key: "status", header: "Status", sortable: true },
+      { key: "hiredAt", header: "Hired", sortable: true },
+      { key: "budget", header: "Budget" },
+    ],
+    query,
+  } as unknown as TableRuntimeView<Row>;
+}
+
+describe("sortControlOf", () => {
+  it("offers the sortable columns and sets ascending by default", () => {
+    const { state, query } = queryBag();
+    const control = sortControlOf(liveView(query));
+    expect(control.ready).toBe(true);
+    expect(control.options).toEqual([
+      { value: "status", label: "Status" },
+      { value: "hiredAt", label: "Hired" },
+    ]);
+    control.set("hiredAt");
+    expect(state).toMatchObject({ sortBy: "hiredAt", sortDir: "asc" });
+    control.set("status", "desc");
+    expect(state).toMatchObject({ sortBy: "status", sortDir: "desc" });
+    const next = sortControlOf(liveView(query));
+    expect(next.value).toBe("status");
+    expect(next.direction).toBe("desc");
+    next.toggleDirection();
+    expect(state.sortDir).toBe("asc");
+    next.set(undefined);
+    expect(state.sortBy).toBeUndefined();
+    control.set("status");
+    control.clear();
+    expect(state.sortBy).toBeUndefined();
+  });
+
+  it("warns when toggling with no sort and before the table has mounted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { state, query } = queryBag();
+    sortControlOf(liveView(query)).toggleDirection();
+    expect(state.sortBy).toBeUndefined();
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      "toggleDirection needs an active sort"
+    );
+    const early = sortControlOf<Row>(undefined);
+    expect(early.ready).toBe(false);
+    expect(early.options).toEqual([]);
+    early.set("status");
+    expect(warn.mock.calls[1]?.[0]).toContain(
+      "sortControlOf: the linked table has not mounted"
+    );
+  });
+});
+
+describe("searchControlOf", () => {
+  it("commits trimmed text and clears", () => {
+    const { state, query } = queryBag();
+    const control = searchControlOf(liveView(query));
+    expect(control.ready).toBe(true);
+    control.set("  ada ");
+    expect(state.search).toBe("ada");
+    expect(searchControlOf(liveView(query)).value).toBe("ada");
+    control.clear();
+    expect(state.search).toBe("");
+  });
+
+  it("warns and changes nothing before the table has mounted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const control = searchControlOf<Row>(undefined);
+    expect(control).toMatchObject({ ready: false, value: "" });
+    control.set("x");
+    control.clear();
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      "searchControlOf: the linked table has not mounted"
+    );
   });
 });

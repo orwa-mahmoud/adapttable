@@ -15659,6 +15659,14 @@
       "behavior": ""
     },
     {
+      "export": "createTableLink",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "createTableStore",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -16404,6 +16412,14 @@
     },
     {
       "export": "documentOffsetTop",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "drawnFilterDefs",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -17883,6 +17899,22 @@
       "behavior": ""
     },
     {
+      "export": "FilterControl",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "filterControlOf",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "FilterDef",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -18071,6 +18103,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "FilterRangeControl",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -23987,6 +24027,22 @@
       "behavior": ""
     },
     {
+      "export": "SearchControl",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "searchControlOf",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "searchInputAttributes",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -24515,6 +24571,22 @@
       "behavior": ""
     },
     {
+      "export": "SortControl",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "sortControlOf",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "SortDirection",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -24875,6 +24947,14 @@
       "behavior": ""
     },
     {
+      "export": "TABLE_LINK_STAGE",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "TableAction",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -25220,6 +25300,22 @@
     },
     {
       "export": "TableLayout",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "TableLink",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "TableLinkHandle",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -49563,7 +49659,23 @@
       "behavior": ""
     },
     {
+      "export": "FilterControl",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "FilterFormSource",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "FilterRangeControl",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
       "class": "neutral-model",
@@ -49843,6 +49955,14 @@
       "behavior": ""
     },
     {
+      "export": "SearchControl",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "selection",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
@@ -49884,6 +50004,14 @@
     },
     {
       "export": "SidePanelOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "SortControl",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
       "class": "neutral-model",
@@ -49955,6 +50083,14 @@
       "behavior": ""
     },
     {
+      "export": "TableLink",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "tree",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
@@ -49971,10 +50107,50 @@
       "behavior": ""
     },
     {
+      "export": "useFilter",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "UseSavedViewsOptions",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "useSearch",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "UseSearchOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "useSort",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "useTableLink",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
       "proposedImport": "@adapttable/react/features",
       "behavior": ""
     },

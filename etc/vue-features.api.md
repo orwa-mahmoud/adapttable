@@ -88,6 +88,7 @@ import { RowReorderOptions } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
 import { RuntimeChromeInput } from '@adapttable/core/binding';
 import { SavedViewsControllerOptions } from '@adapttable/core';
+import { SearchControl } from '@adapttable/core/binding';
 import { SelectionFeatureOptions } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStatsOptions } from '@adapttable/core';
@@ -95,6 +96,7 @@ import { ShallowRef } from 'vue';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
 import { SortByOption } from '@adapttable/core';
+import { SortControl } from '@adapttable/core/binding';
 import { SortDirection } from '@adapttable/core';
 import { TableAssistantProps } from '@adapttable/core/binding';
 import { TableDensity } from '@adapttable/core';
@@ -728,6 +730,8 @@ export interface RowSelection {
 // @public
 export function savedViews(options: MaybeRefOrGetter<UseSavedViewsOptions>): StaticTableFeature;
 
+export { SearchControl }
+
 // @public
 export function selection(options?: Omit<VueSelectionOptions, "getId">): StaticTableFeature;
 
@@ -775,6 +779,8 @@ export interface SidePanelPanel {
     // (undocumented)
     readonly label: string;
 }
+
+export { SortControl }
 
 // @public
 export interface SourceViewportOptions {
@@ -1320,6 +1326,33 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
 export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
     readonly flushViewState?: () => void;
 }
+
+// @public
+export function useSearch<TRow>(link: TableLink<TRow>, options?: UseSearchOptions): {
+    readonly ready: boolean;
+    value: string;
+    set: (text: string) => void;
+    clear: () => void;
+};
+
+// @public
+export interface UseSearchOptions {
+    readonly debounceMs?: number;
+}
+
+// @public
+export function useSort<TRow>(link: TableLink<TRow>): {
+    readonly ready: boolean;
+    readonly options: readonly {
+        value: string;
+        label: string;
+    }[];
+    value: SortControl["value"];
+    readonly direction: SortDirection | undefined;
+    set: (key: string | undefined, direction?: SortDirection) => void;
+    toggleDirection: () => void;
+    clear: () => void;
+};
 
 // @public
 export function useTableLink<TRow>(): TableLink<TRow> & {

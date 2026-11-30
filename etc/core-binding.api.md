@@ -10206,6 +10206,19 @@ export const SEARCH_ICON: IconDescriptor;
 export function searchChecklistItems(items: readonly ChecklistValue[], query: string): readonly ChecklistValue[];
 
 // @public
+export interface SearchControl {
+    // (undocumented)
+    readonly clear: () => void;
+    // (undocumented)
+    readonly ready: boolean;
+    readonly set: (text: string) => void;
+    readonly value: string;
+}
+
+// @public
+export function searchControlOf<TRow>(view: TableRuntimeView<TRow> | undefined): SearchControl;
+
+// @public
 export function searchInputAttributes(value: string, labels: {
     readonly searchPlaceholder: string;
     readonly search: string;
@@ -10707,6 +10720,25 @@ export interface SortByOption {
     label: string;
     value: string;
 }
+
+// @public
+export interface SortControl {
+    // (undocumented)
+    readonly clear: () => void;
+    // (undocumented)
+    readonly direction: SortDirection | undefined;
+    readonly options: readonly SortByOption[];
+    // (undocumented)
+    readonly ready: boolean;
+    readonly set: (key: string | undefined, direction?: SortDirection) => void;
+    // (undocumented)
+    readonly toggleDirection: () => void;
+    // (undocumented)
+    readonly value: string | undefined;
+}
+
+// @public
+export function sortControlOf<TRow>(view: TableRuntimeView<TRow> | undefined): SortControl;
 
 // @public
 export type SortDirection = "asc" | "desc";

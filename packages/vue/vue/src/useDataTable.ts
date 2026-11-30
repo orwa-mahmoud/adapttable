@@ -22,7 +22,6 @@ import {
   clearSearchAndFilters,
   columnFlexShares,
   columnPinInsets,
-  commitSearchOnBlur,
   computePagination,
   deriveSortByOptions,
   desktopChromeMetrics,
@@ -52,7 +51,6 @@ import {
   computed,
   type ComputedRef,
   type MaybeRefOrGetter,
-  onScopeDispose,
   shallowReadonly,
   type ShallowRef,
   shallowRef,
@@ -73,6 +71,7 @@ import {
   type ColumnLayoutOptions,
   useColumnLayout,
 } from "./columns/columnLayout";
+import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import {
@@ -197,58 +196,16 @@ export function useDataTable<TRow>(
   );
   const rowKey = (row: TRow): string => options.value.rowKey(row);
   const search = computed(() => source.value.search);
-  const searchValue = shallowRef(search.value);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let disarmBlur: (() => void) | undefined;
-  const cancelSearch = (): void => {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-    }
-    timer = undefined;
-    disarmBlur?.();
-    disarmBlur = undefined;
-  };
-  watch(
-    [search, () => source.value.tableEngine, () => source.value.setSearch],
-    () => {
-      cancelSearch();
-      searchValue.value = search.value;
-    },
-    { flush: "sync" }
-  );
-  watch(
-    active,
-    (enabled) => {
-      if (!enabled) cancelSearch();
-    },
-    { flush: "sync" }
-  );
-  onScopeDispose(cancelSearch);
-  const setSearch = (value: string): void => {
-    cancelSearch();
-    searchValue.value = value;
-    source.value.setSearch(value);
-  };
-  const setSearchValue = (value: string): void => {
-    cancelSearch();
-    searchValue.value = value;
-    const delay = options.value.searchDebounceMs ?? SEARCH_DEBOUNCE_MS;
-    if (delay <= 0) {
-      setSearch(value);
-      return;
-    }
-    if (!active.value) return;
-    timer = setTimeout(() => {
-      cancelSearch();
-      source.value.setSearch(value);
-    }, delay);
-    // Leaving the box commits now, so the next control the user reaches acts
-    // on the term they typed rather than racing the delay.
-    disarmBlur = commitSearchOnBlur(() => {
-      cancelSearch();
-      source.value.setSearch(value);
-    });
-  };
+  const searchInput = useSearchInput({
+    committed: () => search.value,
+    resets: [() => source.value.tableEngine, () => source.value.setSearch],
+    setSearch: (value) => source.value.setSearch(value),
+    delayMs: () => options.value.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
+    active: () => active.value,
+  });
+  const searchValue = searchInput.value;
+  const setSearch = searchInput.commit;
+  const setSearchValue = searchInput.setValue;
   const windowStart = computed(() => sourceWindowStart(source.value));
   const windowed = computed(() => source.value.total > rows.value.length);
   const isEmpty = computed(() => !rows.value.length && !source.value.isLoading);

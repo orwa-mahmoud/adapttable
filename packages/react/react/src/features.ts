@@ -92,8 +92,13 @@ export type { SidePanelEntry } from "./layout/SidePanelChrome";
 export {
   type FilterControl,
   type FilterRangeControl,
+  type SearchControl,
+  type SortControl,
   type TableLink,
   useFilter,
+  useSearch,
+  type UseSearchOptions,
+  useSort,
   useTableLink,
 } from "./link/useTableLink";
 export type {

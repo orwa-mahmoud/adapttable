@@ -1,9 +1,13 @@
 /**
- * Plain snapshots of one table's filter, read through a link.
+ * Plain snapshots of one table's filter, sort and search, read through a link.
  *
  * Bindings wrap these. They do not keep a second copy of the rules.
  */
-import type { ExtraFilters, FilterValue } from "../contracts/columns";
+import type {
+  ExtraFilters,
+  FilterValue,
+  SortDirection,
+} from "../contracts/columns";
 import type { TableRuntimeView } from "../features/tableRuntime";
 import {
   clearedFilterExtras,
@@ -15,9 +19,15 @@ import {
 } from "../filters/filterDefs";
 import type { FilterFormSource } from "../filters/filterFormModel";
 import { hasActiveHeaderFilter } from "../filters/headerFilterCells";
+import { deriveSortByOptions } from "../sort/sortByOptions";
+import type { SortByOption } from "../types";
 import { devWarn } from "../utils/devWarn";
 
-/** One bound filter, as a host control reads it. */
+/**
+ * One bound filter, as a host control reads it.
+ *
+ * @public
+ */
 export interface FilterControl {
   readonly ready: boolean;
   readonly key: string;
@@ -33,7 +43,11 @@ export interface FilterControl {
   readonly range: FilterRangeControl | undefined;
 }
 
-/** The two ends of a date or number range. */
+/**
+ * The two ends of a date or number range.
+ *
+ * @public
+ */
 export interface FilterRangeControl {
   readonly start: FilterValue;
   readonly end: FilterValue;
@@ -133,5 +147,105 @@ export function filterControlOf<TRow>(
           setEnd: (value) => write({ [bounds.end]: value }),
         }
       : undefined,
+  };
+}
+
+/**
+ * The table's single-column sort, as a host control reads it.
+ *
+ * @public
+ */
+export interface SortControl {
+  readonly ready: boolean;
+  /** What the toolbar's "Sort by" select offers on a phone. */
+  readonly options: readonly SortByOption[];
+  readonly value: string | undefined;
+  readonly direction: SortDirection | undefined;
+  /** Sort by `key`, ascending unless `direction` says otherwise; `undefined` clears. */
+  readonly set: (key: string | undefined, direction?: SortDirection) => void;
+  readonly toggleDirection: () => void;
+  readonly clear: () => void;
+}
+
+/**
+ * The sort on `view`, or a not-ready control when the table is absent.
+ *
+ * @public
+ */
+export function sortControlOf<TRow>(
+  view: TableRuntimeView<TRow> | undefined
+): SortControl {
+  const query = view?.query;
+  if (view === undefined || query === undefined) {
+    return {
+      ready: false,
+      options: [],
+      value: undefined,
+      direction: undefined,
+      set: () => notMounted("sortControlOf"),
+      toggleDirection: () => notMounted("sortControlOf"),
+      clear: () => notMounted("sortControlOf"),
+    };
+  }
+  const value = query.sortBy;
+  const direction = value === undefined ? undefined : query.sortDir;
+  return {
+    ready: true,
+    options: deriveSortByOptions(view.columns ?? []),
+    value,
+    direction,
+    set: (key, next = "asc") => {
+      if (key === undefined) query.setSort(undefined);
+      else query.setSort(key, next);
+    },
+    toggleDirection: () => {
+      if (value === undefined) {
+        devWarn(
+          "sortControlOf: toggleDirection needs an active sort — call set(key) first"
+        );
+        return;
+      }
+      query.setSort(value, direction === "desc" ? "asc" : "desc");
+    },
+    clear: () => query.setSort(undefined),
+  };
+}
+
+/**
+ * The table's committed search, as a host control reads it.
+ *
+ * @public
+ */
+export interface SearchControl {
+  readonly ready: boolean;
+  /** The committed search text. */
+  readonly value: string;
+  /** Commit `text`, trimmed, at once. Bindings add the debounce. */
+  readonly set: (text: string) => void;
+  readonly clear: () => void;
+}
+
+/**
+ * The search on `view`, or a not-ready control when the table is absent.
+ *
+ * @public
+ */
+export function searchControlOf<TRow>(
+  view: TableRuntimeView<TRow> | undefined
+): SearchControl {
+  const query = view?.query;
+  if (view === undefined || query === undefined) {
+    return {
+      ready: false,
+      value: "",
+      set: () => notMounted("searchControlOf"),
+      clear: () => notMounted("searchControlOf"),
+    };
+  }
+  return {
+    ready: true,
+    value: query.search,
+    set: (text) => query.setSearch(text.trim()),
+    clear: () => query.setSearch(""),
   };
 }

@@ -60,7 +60,12 @@ export {
   type FilterControl,
   type FilterRangeControl,
   injectFilter,
+  injectSearch,
+  type InjectSearchOptions,
+  injectSort,
   injectTableLink,
+  type SearchControl,
+  type SortControl,
   type TableLink,
 } from "./link/injectTableLink";
 export { type SelectionStatsOptions } from "@adapttable/core";

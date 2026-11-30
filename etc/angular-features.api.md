@@ -44,10 +44,14 @@ import { RowReorderOptions } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
 import { RowValidator } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
+import { SearchControl } from '@adapttable/core/binding';
 import { SelectionStatsOptions } from '@adapttable/core';
 import { Shortcut } from '@adapttable/core';
 import { SidePanelEntry } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
+import { SortByOption } from '@adapttable/core';
+import { SortControl } from '@adapttable/core/binding';
+import { SortDirection } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
 import { TableLink } from '@adapttable/core/binding';
 import { TableRuntime } from '@adapttable/core';
@@ -243,6 +247,30 @@ export function injectFilter<TRow>(link: TableLink<TRow>, key: string): {
 };
 
 // @public
+export function injectSearch<TRow>(link: TableLink<TRow>, options?: InjectSearchOptions): {
+    ready: Signal<boolean>;
+    value: Signal<string>;
+    set: (next: string) => void;
+    clear: () => void;
+};
+
+// @public
+export interface InjectSearchOptions {
+    readonly debounceMs?: number;
+}
+
+// @public
+export function injectSort<TRow>(link: TableLink<TRow>): {
+    ready: Signal<boolean>;
+    options: Signal<readonly SortByOption[]>;
+    value: Signal<string | undefined>;
+    direction: Signal<SortDirection | undefined>;
+    set: (key: string | undefined, direction?: SortDirection) => void;
+    toggleDirection: () => void;
+    clear: () => void;
+};
+
+// @public
 export function injectTableLink<TRow>(): TableLink<TRow> & {
     readonly feature: AdaptTableFeature;
 };
@@ -324,6 +352,8 @@ export function rowReorder<TRow>(onRowReorder: RowReorderHandler<TRow>, options?
 // @public
 export function savedViews(options: SavedViewsControllerOptions): AdaptTableFeature;
 
+export { SearchControl }
+
 // @public
 export function selection<TRow = unknown>(options?: SelectionOptions<TRow>): AdaptTableFeature;
 
@@ -359,6 +389,8 @@ export interface SidePanelPanel extends SidePanelEntry {
 
 // @public
 export type SlotComponent = Type<unknown>;
+
+export { SortControl }
 
 // @public
 export function statusBar(): AdaptTableFeature;

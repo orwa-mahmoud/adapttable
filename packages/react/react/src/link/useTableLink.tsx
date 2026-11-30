@@ -1,5 +1,5 @@
 /**
- * A table link and the filter control bound through it.
+ * A table link and the filter, sort and search controls bound through it.
  *
  * The link's feature fills a chrome stage, so it renders inside the table's
  * own render walk: every table render, including one the host did not cause
@@ -10,9 +10,15 @@ import {
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  SEARCH_DEBOUNCE_MS,
+  type SearchControl,
+  searchControlOf,
+  type SortControl,
+  sortControlOf,
   TABLE_LINK_STAGE,
   type TableLink,
   type TableLinkHandle,
+  type TableRuntimeView,
 } from "@adapttable/core/binding";
 import {
   type ReactNode,
@@ -25,8 +31,15 @@ import {
 import { slotRender, useTableRuntime } from "../features/providers";
 import type { ChromeExtraDraw } from "../features/slotKeys";
 import type { StaticTableFeature } from "../features/tableFeature";
+import { useSearchInput } from "../useDataTable/useSearchInput";
 
-export type { FilterControl, FilterRangeControl, TableLink };
+export type {
+  FilterControl,
+  FilterRangeControl,
+  SearchControl,
+  SortControl,
+  TableLink,
+};
 
 function TableLinkStage({
   link,
@@ -95,6 +108,68 @@ export function useFilter<TRow>(
   link: TableLink<TRow>,
   key: string
 ): FilterControl {
-  const view = useSyncExternalStore(link.subscribe, link.current, link.current);
+  const view = useLinkedView(link);
   return useMemo(() => filterControlOf(view, key), [view, key]);
+}
+
+/** The table a link last published, redrawn on every publish. */
+function useLinkedView<TRow>(
+  link: TableLink<TRow>
+): TableRuntimeView<TRow> | undefined {
+  return useSyncExternalStore(link.subscribe, link.current, link.current);
+}
+
+/**
+ * The linked table's sort: what the toolbar's "Sort by" select offers, the
+ * active key and direction, and their setters.
+ *
+ * @public
+ */
+export function useSort<TRow>(link: TableLink<TRow>): SortControl {
+  const view = useLinkedView(link);
+  return useMemo(() => sortControlOf(view), [view]);
+}
+
+/**
+ * Options for {@link useSearch}.
+ *
+ * @public
+ */
+export interface UseSearchOptions {
+  /** How long typing pauses before the term commits. Defaults to 300 ms. */
+  readonly debounceMs?: number;
+}
+
+/**
+ * The linked table's search, typed like the toolbar's search box: `value` is
+ * the typed text, `set` commits it after `debounceMs` or when the box loses
+ * focus, and `clear` commits an empty search at once.
+ *
+ * @public
+ */
+export function useSearch<TRow>(
+  link: TableLink<TRow>,
+  options: UseSearchOptions = {}
+): SearchControl {
+  const view = useLinkedView(link);
+  const control = useMemo(() => searchControlOf(view), [view]);
+  const input = useSearchInput(
+    control.value,
+    control.set,
+    options.debounceMs ?? SEARCH_DEBOUNCE_MS
+  );
+  const { ready, clear } = control;
+  const { value, setValue } = input;
+  return useMemo(
+    () => ({
+      ready,
+      value,
+      set: setValue,
+      clear: () => {
+        setValue("");
+        clear();
+      },
+    }),
+    [ready, value, setValue, clear]
+  );
 }

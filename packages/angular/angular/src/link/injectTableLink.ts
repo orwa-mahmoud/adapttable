@@ -1,25 +1,50 @@
 /**
- * A table link and the filter control bound through it.
+ * A table link and the filter, sort and search controls bound through it.
  */
 import type { AdaptTableFeature } from "@adapttable/angular";
-import type { FilterValue } from "@adapttable/core";
+import type { FilterValue, SortDirection } from "@adapttable/core";
 import {
   createTableLink,
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  SEARCH_DEBOUNCE_MS,
+  type SearchControl,
+  searchControlOf,
+  type SortControl,
+  sortControlOf,
   type TableLink,
+  type TableRuntimeView,
 } from "@adapttable/core/binding";
 import {
   computed,
   DestroyRef,
   effect,
   inject,
+  Injector,
   type Signal,
   signal,
 } from "@angular/core";
 
-export type { FilterControl, FilterRangeControl, TableLink };
+import { createSearchInput } from "../searchInput";
+
+export type {
+  FilterControl,
+  FilterRangeControl,
+  SearchControl,
+  SortControl,
+  TableLink,
+};
+
+/** The table a link last published, followed until the injector is destroyed. */
+function injectLinkedView<TRow>(
+  link: TableLink<TRow>
+): Signal<TableRuntimeView<TRow> | undefined> {
+  const view = signal(link.current());
+  const stop = link.subscribe(() => view.set(link.current()));
+  inject(DestroyRef).onDestroy(stop);
+  return view.asReadonly();
+}
 
 /**
  * One link for one table. Compose `feature` into that table's features.
@@ -62,10 +87,10 @@ export function injectTableLink<TRow>(): TableLink<TRow> & {
   };
 }
 
-/** One field of {@link FilterControl}, read as a signal. */
-function field<T>(
-  control: Signal<FilterControl>,
-  read: (value: FilterControl) => T
+/** One field of a control snapshot, read as a signal. */
+function field<TControl, T>(
+  control: Signal<TControl>,
+  read: (value: TControl) => T
 ): Signal<T> {
   return computed(() => read(control()));
 }
@@ -76,9 +101,7 @@ function field<T>(
  * @public
  */
 export function injectFilter<TRow>(link: TableLink<TRow>, key: string) {
-  const view = signal(link.current());
-  const stop = link.subscribe(() => view.set(link.current()));
-  inject(DestroyRef).onDestroy(stop);
+  const view = injectLinkedView(link);
   const control = computed(() => filterControlOf(view(), key));
   return {
     ready: field(control, (value) => value.ready),
@@ -93,5 +116,63 @@ export function injectFilter<TRow>(link: TableLink<TRow>, key: string) {
     set: (value: FilterValue) => control().set(value),
     clear: () => control().clear(),
     range: field(control, (value) => value.range),
+  };
+}
+
+/**
+ * The linked table's sort: what the toolbar's "Sort by" select offers, the
+ * active key and direction as signals, and their setters.
+ *
+ * @public
+ */
+export function injectSort<TRow>(link: TableLink<TRow>) {
+  const view = injectLinkedView(link);
+  const control = computed(() => sortControlOf(view()));
+  return {
+    ready: field(control, (value) => value.ready),
+    options: field(control, (value) => value.options),
+    value: field(control, (value) => value.value),
+    direction: field(control, (value) => value.direction),
+    set: (key: string | undefined, direction?: SortDirection) =>
+      control().set(key, direction),
+    toggleDirection: () => control().toggleDirection(),
+    clear: () => control().clear(),
+  };
+}
+
+/**
+ * Options for {@link injectSearch}.
+ *
+ * @public
+ */
+export interface InjectSearchOptions {
+  /** How long typing pauses before the term commits. Defaults to 300 ms. */
+  readonly debounceMs?: number;
+}
+
+/**
+ * The linked table's search, typed like the toolbar's search box: `value` is
+ * the typed text, `set` commits it after `debounceMs` or when the box loses
+ * focus, and `clear` commits an empty search at once.
+ *
+ * @public
+ */
+export function injectSearch<TRow>(
+  link: TableLink<TRow>,
+  options: InjectSearchOptions = {}
+) {
+  const view = injectLinkedView(link);
+  const control = computed(() => searchControlOf(view()));
+  const input = createSearchInput(
+    computed(() => control().value),
+    (term) => control().set(term),
+    options.debounceMs ?? SEARCH_DEBOUNCE_MS,
+    inject(Injector)
+  );
+  return {
+    ready: field(control, (value) => value.ready),
+    value: input.value,
+    set: input.setValue,
+    clear: () => input.commit(""),
   };
 }

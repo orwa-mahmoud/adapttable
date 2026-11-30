@@ -5,7 +5,11 @@
  */
 import type { TableRuntimeView } from "../features/tableRuntime";
 
-/** The live table a link publishes. */
+/**
+ * The live table a link publishes.
+ *
+ * @public
+ */
 export interface TableLink<TRow = unknown> {
   /** The live table, or undefined before the table mounted or after it left. */
   readonly current: () => TableRuntimeView<TRow> | undefined;
@@ -16,7 +20,11 @@ export interface TableLink<TRow = unknown> {
   readonly revision: () => number;
 }
 
-/** Claim and release, for the binding that mounts the link. Not on {@link TableLink}. */
+/**
+ * Claim and release, for the binding that mounts the link. Not on {@link TableLink}.
+ *
+ * @public
+ */
 export interface TableLinkHandle<TRow = unknown> extends TableLink<TRow> {
   claim(owner: object): void;
   release(owner: object): void;

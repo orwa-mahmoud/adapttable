@@ -479,9 +479,12 @@ A parent header with `children`. Collapse options live here, not on the table.
 A host draws that filter through a table link. `createTableLink` returns a
 `TableLink`; the binding claims the one table with `TableLinkHandle`.
 `filterControlOf` reads one declared filter as a `FilterControl`, and a date
-or number range as a `FilterRangeControl`. React and Vue call `useTableLink`
-and `useFilter`. Angular calls `injectTableLink` and `injectFilter`. Compose
-the link's `feature` into the table.
+or number range as a `FilterRangeControl`; `sortControlOf` reads the sort as a
+`SortControl` and `searchControlOf` the search as a `SearchControl`. React and
+Vue call `useTableLink`, `useFilter`, `useSort` and `useSearch`
+(`UseSearchOptions`). Angular calls `injectTableLink`, `injectFilter`,
+`injectSort` and `injectSearch` (`InjectSearchOptions`). Compose the link's
+`feature` into the table.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every

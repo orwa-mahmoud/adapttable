@@ -1862,6 +1862,10 @@ export {
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  type SearchControl,
+  searchControlOf,
+  type SortControl,
+  sortControlOf,
 } from "./link/controls";
 export {
   createTableLink,
