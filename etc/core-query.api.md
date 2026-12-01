@@ -460,6 +460,7 @@ export interface FilterAiOptions {
 export interface FilterDef<TRow = unknown> {
     ai?: false | FilterAiOptions;
     column?: string;
+    external?: boolean;
     getValue?: RowCallback<[row: NoInfer<TRow>], unknown>;
     key: string;
     label?: string;
@@ -1337,6 +1338,8 @@ export interface TableLabels {
     unpinAllColumns?: string;
     unpinRow?: string;
     value?: string;
+    viewModeCards?: string;
+    viewModeTable?: string;
     viewName?: string;
 }
 

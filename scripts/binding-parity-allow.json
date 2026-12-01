@@ -1013,7 +1013,6 @@
       "features": {
         "BatchRowEdit": "pending: shared-surface decision",
         "ChecklistValue": "pending: shared-surface decision",
-        "ColumnDef": "pending: shared-surface decision",
         "Density": "pending: shared-surface decision",
         "EditHistoryHandle": "pending: shared-surface decision",
         "EditHistoryOptions": "pending: shared-surface decision",
@@ -1851,7 +1850,6 @@
         "Attrs": "pending: shared-surface decision",
         "ColumnMenuOptions": "Vue's features entry publishes this options type. Angular publishes it from the adapter entry, which owns the name.",
         "CellContext": "pending: shared-surface decision",
-        "ColumnDef": "pending: shared-surface decision",
         "ColumnGroup": "pending: shared-surface decision",
         "ColumnInput": "pending: shared-surface decision",
         "ColumnLayout": "pending: shared-surface decision",
@@ -2409,7 +2407,13 @@
         "UNDO_REDO_TOOLBAR_STATE": "Angular toolbar controls inject their feature's state through these; React controls read it with useFeatureState and its state keys, and Vue features draw their controls from toolbarEntry",
         "UndoRedoToolbar": "Angular toolbar controls inject their feature's state through these; React controls read it with useFeatureState and its state keys, and Vue features draw their controls from toolbarEntry",
         "rekeyRow": "Angular's main entry re-exports core's row-patch helpers beside applyRowPatches and updateRow; React and Vue hosts import them from @adapttable/core",
-        "RowIdConflictError": "Angular's main entry re-exports core's row-patch helpers beside applyRowPatches and updateRow; React and Vue hosts import them from @adapttable/core"
+        "RowIdConflictError": "Angular's main entry re-exports core's row-patch helpers beside applyRowPatches and updateRow; React and Vue hosts import them from @adapttable/core",
+        "ADAPTTABLE_VIEW_BODY": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "ViewBodyOutlet": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "ViewsAttachInput": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "ViewsImplementation": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "ViewsRuntime": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "ViewsStateInput": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state"
       },
       "adapter": {
         "ADAPTTABLE_CONTEXT_MENU": "pending: shared-surface decision",
@@ -2688,7 +2692,8 @@
         "virtualizeIgnoredOnPage": "pending: shared-surface decision",
         "watchClickedOpener": "Angular kits record the button that opened a dialog or drawer; React and Vue kits return focus through their overlay primitives.",
         "withFilterWidgets": "Angular kits publish their composed widgets as feature state and draw the form from these models; React kits draw one field with FilterWidgetField, and Vue kits look the component up with filterWidgetComponent",
-        "withRowMutationActions": "pending: shared-surface decision"
+        "withRowMutationActions": "pending: shared-surface decision",
+        "ViewBodyOutlet": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state"
       },
       "features": {
         "BatchEditHandler": "pending: shared-surface decision",
@@ -2710,7 +2715,15 @@
         "SelectionStatsOptions": "pending: shared-surface decision",
         "SidePanelPanel": "pending: shared-surface decision",
         "SlotComponent": "pending: shared-surface decision",
-        "TreeFeatureOptions": "pending: shared-surface decision"
+        "TreeFeatureOptions": "pending: shared-surface decision",
+        "AdaptViewCell": "Angular templates bind a custom view layout's container, items, lines and cells through these; React and Vue spread the same props objects and call view.cell",
+        "AdaptViewItem": "Angular templates bind a custom view layout's container, items, lines and cells through these; React and Vue spread the same props objects and call view.cell",
+        "AdaptViewItems": "Angular templates bind a custom view layout's container, items, lines and cells through these; React and Vue spread the same props objects and call view.cell",
+        "AdaptViewLine": "Angular templates bind a custom view layout's container, items, lines and cells through these; React and Vue spread the same props objects and call view.cell",
+        "CustomLayoutCell": "Angular templates bind a custom view layout's container, items, lines and cells through these; React and Vue spread the same props objects and call view.cell",
+        "CellContext": "The view cell component renders through the binding's cell renderer, whose contexts this entry names; React and Vue render a cell from view.cell",
+        "FooterContext": "The view cell component renders through the binding's cell renderer, whose contexts this entry names; React and Vue render a cell from view.cell",
+        "HeaderContext": "The view cell component renders through the binding's cell renderer, whose contexts this entry names; React and Vue render a cell from view.cell"
       },
       "formula": {
         "AngularFormulaColumnsResult": "pending: shared-surface decision",

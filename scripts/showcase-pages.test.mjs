@@ -68,7 +68,15 @@ const VUE_KIT_LAB_WRAPPERS = new Map([
   ["naive-ui/filter-panel", "NaiveFilterPanelShowcase.vue"],
 ]);
 
+/** Labs a browser test drives: one page per framework, never indexed. */
+const LAB_ENTRIES = new Map([
+  ["host-controls", "src/entry-host-controls.tsx"],
+  ["vue-host-controls", "src/vue/entry-host-controls.ts"],
+  ["angular-host-controls", "src/angular/entry-host-controls.ts"],
+]);
+
 const STANDALONE_ENTRIES = new Map([
+  ...LAB_ENTRIES,
   ["vue-main", "src/vue/demo/entry-demo.ts"],
   ["vue-all-options", "src/vue/demo/entry-demo.ts"],
   ["main", "src/main.tsx"],
@@ -219,6 +227,16 @@ function assertSharedDemoEntry(page, source) {
 function assertStandaloneEntry(page, source, entry) {
   assert.ok(STANDALONE_ENTRIES.has(page.key), page.html);
   assert.equal(entry, STANDALONE_ENTRIES.get(page.key), page.html);
+  if (LAB_ENTRIES.has(page.key)) {
+    const prefix = `${page.framework}-`;
+    const path = page.key.startsWith(prefix)
+      ? page.key.slice(prefix.length)
+      : page.key;
+    assert.equal(page.route, demoRoute(path, page.framework), page.html);
+    assert.equal(page.indexable, false, page.html);
+    assert.doesNotMatch(source, /data-matrix-page/);
+    return;
+  }
   if (
     page.framework === "angular" ||
     ["vue-main", "vue-all-options"].includes(page.key)
@@ -520,21 +538,26 @@ describe("the kit stylesheets every showcase page loads", () => {
     assert.ok(angular.length > 0, "no Angular page boots a module");
     assert.deepEqual(sorted(new Set(angular.map(({ module }) => module))), [
       "src/angular/entry-demo.ts",
+      "src/angular/entry-host-controls.ts",
       "src/angular/entry-matrix.ts",
     ]);
     for (const { module, source } of angular) {
       const sheets = sideEffectImportsIn(source).filter((imported) =>
         imported.endsWith(".css")
       );
+      const ownSheets = {
+        "src/angular/entry-demo.ts": [
+          "../demoLayout.css",
+          "../assistantShowcase.css",
+        ],
+        "src/angular/entry-host-controls.ts": ["../hostControls.css"],
+      };
       assert.deepEqual(
         sheets,
-        module === "src/angular/entry-demo.ts"
-          ? [
-              `.${CHROME_SHEET}`,
-              "../demoLayout.css",
-              "../assistantShowcase.css",
-            ]
-          : [`.${CHROME_SHEET}`, "../assistantShowcase.css"],
+        [
+          `.${CHROME_SHEET}`,
+          ...(ownSheets[module] ?? ["../assistantShowcase.css"]),
+        ],
         module
       );
       assert.equal(sideEffectImportsIn(source).includes(KIT_STYLES), false);

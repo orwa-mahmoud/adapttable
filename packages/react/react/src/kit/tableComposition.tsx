@@ -21,7 +21,7 @@ import { DataTableShellView } from "../features/chromeBodyGate";
 import { FeatureHostProvider } from "../features/featureHostContext";
 import { FeatureStateScope } from "../features/featureState";
 import { FeatureSlot } from "../features/providers";
-import { FILTERS_FORM } from "../features/slotKeys";
+import { FILTERS_FORM, VIEW_BODY } from "../features/slotKeys";
 import { TABLE_REGION_STATE } from "../features/stateKeys";
 import {
   resolveStickyToolbar,
@@ -240,12 +240,32 @@ function bodyOf<TRow>(
 ): ReactNode {
   const { chrome, labels } = view;
   const { slots } = props;
-  if (chrome.errorState) {
-    return (
-      fillSlot(slots?.error, chrome.errorState) ??
-      kit.error(chrome.errorState, labels)
+  const failed = chrome.errorState;
+  let node: ReactNode;
+  if (failed === undefined) {
+    const body = builtInBodyOf(kit, view, headerOffset, props);
+    // A host view mode replaces the body; a table without `views` draws its own.
+    node = (
+      <FeatureSlot
+        slot={VIEW_BODY}
+        props={{ view, props, body }}
+        fallback={body}
+      />
     );
+  } else {
+    node = fillSlot(slots?.error, failed) ?? kit.error(failed, labels);
   }
+  return node;
+}
+
+function builtInBodyOf<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  headerOffset: number,
+  props: KitTableProps<TRow>
+): ReactNode {
+  const { chrome, labels } = view;
+  const { slots } = props;
   if (chrome.body === "skeleton") {
     return (
       slots?.skeleton ??

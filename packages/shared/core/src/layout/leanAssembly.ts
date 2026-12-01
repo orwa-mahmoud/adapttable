@@ -182,7 +182,9 @@ export function filterDefForColumn<TRow>(
   defs: readonly FilterDef<TRow>[],
   key: string
 ): FilterDef<TRow> | undefined {
-  return defs.find((def) => (def.column ?? def.key) === key);
+  return defs.find(
+    (def) => def.external !== true && (def.column ?? def.key) === key
+  );
 }
 
 /** Accessible name for a column-selection checkbox. */

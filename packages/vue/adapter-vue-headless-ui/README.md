@@ -17,6 +17,8 @@ pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0
 - Sorting, multi-sort, pagination, global search and selection with controlled
   updates; keyboard navigation, range selection, Find and selection statistics.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
 - Cell editing, row editing, batch editing, dirty indicators, undo/redo and
   host-owned save callbacks.
 - Column management, column groups, resizing, fit-to-width and visibility.

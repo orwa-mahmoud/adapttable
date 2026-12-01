@@ -216,3 +216,6 @@ find bar.
 - **Custom markup.** `useSearchInput(search, setSearch, debounceMs)` in
   `@adapttable/react` is the debounced input state behind the box, and
   `getSearchInputProps()` on `useDataTable` returns the input's props.
+- **A search box elsewhere on the page.** `useSearch(link)` binds a box
+  outside the table to the same search — see
+  [host-drawn controls](./host-controls.md).

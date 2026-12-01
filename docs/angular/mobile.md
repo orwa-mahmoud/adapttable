@@ -164,3 +164,7 @@ field values in custom cards so native editors remain connected.
 Mobile Save/Cancel and hierarchy actions have larger touch targets while desktop
 controls keep their kit sizing. The mobile showcase also exercises bounded
 scrolling and pagination choices.
+
+To offer these cards at every width, compose `views()` and switch to its
+`cards` mode; a layout of your own goes beside it as another mode. See
+[custom layouts](./custom-layouts.md).

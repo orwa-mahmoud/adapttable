@@ -25,6 +25,7 @@ import type { SelectionContribution } from "../selection/selectionBindingState";
 import type { QueryContribution } from "../source/queryContract";
 import type { TreeContribution } from "../tree/treeBindingState";
 import type { BulkAction, RowAction } from "../types";
+import type { ViewsContribution } from "../views/viewModes";
 import type {
   EditingContribution,
   GroupingContribution,
@@ -99,6 +100,8 @@ export interface TableRuntimeView<TRow = unknown> {
    * stays on the tree controller; this view aliases the host's entries.
    */
   readonly tree?: TreeContribution<TRow>;
+  /** The view mode and the active row, when the table composes `views`. */
+  readonly views?: ViewsContribution;
   /**
    * Page, search, and sort the source currently owns.
    *
@@ -128,6 +131,11 @@ export interface TableRuntimeView<TRow = unknown> {
    * The same registry as {@link FilteringContribution.registry}.
    */
   readonly filterRegistry?: FilterTypeRegistry;
+  /**
+   * Columns the toolbar's sort list is built from: the visible columns,
+   * not the hidden schema.
+   */
+  readonly columns?: readonly ColumnMetadata<TRow>[];
   /**
    * Declared source capabilities from the live `TableSource`, when the
    * source published a contract. Never inferred here.

@@ -354,6 +354,14 @@ export {
   type UrlSliceOptions,
 } from "./url/urlSlice";
 export {
+  ADAPTTABLE_VIEW_BODY,
+  type ViewBodyOutlet,
+  type ViewsAttachInput,
+  type ViewsImplementation,
+  type ViewsRuntime,
+  type ViewsStateInput,
+} from "./views/contracts";
+export {
   injectRowPairMeasurer,
   type ResizableVirtualizer,
   type RowPairMeasurer,

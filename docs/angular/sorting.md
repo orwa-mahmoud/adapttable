@@ -113,5 +113,8 @@ sort-direction button stays on cards:
 
 `SortByOption` is exported from `@adapttable/angular`.
 
+To sort from a control of your own, bind it with `injectSort` — see
+[host-drawn controls](./host-controls.md).
+
 See [Columns](./columns.md), [Column management](./column-management.md),
 [Data tiers](./data-tiers.md) and [Accessibility](./accessibility.md).

@@ -37,6 +37,7 @@ function chromeFrom<TRow>(
     source,
     grouping,
     tree: options.tree,
+    views: options.views,
     filterDefs: options.filterDefs,
     filterRegistry: options.filterRegistry,
     columnLayoutLive: options.columnLayoutLive,
@@ -50,6 +51,7 @@ function chromeFrom<TRow>(
     print: options.print,
     getRowId: (row) => table.rowKey(row),
     allColumns: table.allColumns(),
+    columns: table.columns(),
     columnLayout: {
       visibleColumns: layout.visibleColumns,
       state: layout.state,
@@ -95,6 +97,7 @@ export interface RuntimeTableOptions<TRow> extends Pick<
   | "contextMenu"
   | "commandPalette"
   | "print"
+  | "views"
 > {
   /** Live selection, only when the table owns a selection channel. */
   readonly selection?: Exclude<

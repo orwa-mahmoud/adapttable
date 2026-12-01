@@ -44,6 +44,8 @@ export const TITLES = {
   "vue/data-tiers.md": "Vue reactive data sources and data tiers",
   "vue/filtering.md": "Vue table filtering",
   "vue/header-filters.md": "Vue table header filters",
+  "vue/host-controls.md": "Vue table host-drawn controls",
+  "vue/custom-layouts.md": "Vue table custom layouts",
   "vue/cell-editing.md": "Vue cell, row and batch editing",
   "vue/row-grouping.md": "Vue row grouping and tree data",
   "vue/rows.md": "Vue column layout and row controls",
@@ -90,6 +92,8 @@ export const TITLES = {
   "angular/filtering.md": "Angular filters, operators and chips",
   "angular/filter-tree.md": "Angular AND/OR filter groups",
   "angular/header-filters.md": "Angular per-column header filters",
+  "angular/host-controls.md": "Angular host-drawn filter, sort and search",
+  "angular/custom-layouts.md": "Angular custom table layouts and view modes",
   "angular/custom-filter-types.md": "Angular custom filter types",
   "angular/pagination.md": "Angular table pagination: client and server",
   "angular/selection.md": "Angular row selection and bulk actions",
@@ -189,6 +193,8 @@ export const TITLES = {
   "versioning.md": "AdaptTable versioning & stability policy",
   "search.md": "React table search — debounced & URL-synced",
   "header-filters.md": "React table header filters — per-column funnels",
+  "host-controls.md": "React table host-drawn filter, sort and search",
+  "custom-layouts.md": "React table custom layouts — lists and grids",
   "custom-filter-types.md": "React table custom filter types & operators",
   "nested-tables.md": "React nested tables — master/detail rows",
   "aggregation.md": "React table aggregation — totals and averages",
@@ -219,6 +225,10 @@ export const DESCRIPTIONS = {
     "Compose native Vue filters with popovers, drawers, checklists and nested AND/OR groups across all eight AdaptTable adapters.",
   "vue/header-filters.md":
     "Add compact inline Vue table filters, typed operators and synchronized filter state using each adapter’s native controls.",
+  "vue/host-controls.md":
+    "Bind your page's own filter, sort and search controls to a Vue table with v-model, keeping URL state, chips, saved views and the assistant in sync.",
+  "vue/custom-layouts.md":
+    "Draw your own list, grid or cards in place of a Vue table's body, with keyboard navigation, an active row, selection and windowing for large data.",
   "vue/cell-editing.md":
     "Edit Vue table cells and rows with validation, host-owned persistence, conflict handling and undo history across native adapters.",
   "vue/row-grouping.md":
@@ -311,6 +321,10 @@ export const DESCRIPTIONS = {
     "Build nested AND/OR filter groups in Angular. Use the kit's filter tree controls with the shared model, validation and URL serialization.",
   "angular/header-filters.md":
     "Place Angular column filters in header funnels through the header-filters entry. Share filter definitions, chips and state with the full filter panel.",
+  "angular/host-controls.md":
+    "Bind your own Angular filter, sort and search controls to a table with signals: external filters, injectFilter, injectSort, injectSearch and URL state.",
+  "angular/custom-layouts.md":
+    "Draw an Angular table's rows in your own template: a list or grid with keyboard navigation, selection, an active row and virtualize() windowing.",
   "angular/custom-filter-types.md":
     "Register custom Angular filter types with operators, matching rules and required widget slots. Keep the shared filter model separate from kit controls.",
   "angular/pagination.md":
@@ -501,6 +515,10 @@ export const DESCRIPTIONS = {
     "React table search with a debounced, URL-synced box: custom getSearchText, server-side q queries, mobile cards, and how search differs from find.",
   "header-filters.md":
     "Add per-column funnel filters to React table headers with headerFilters(): the same fields, chips and f_ URL params as the Filters panel. Desktop only.",
+  "host-controls.md":
+    "Bind your own React filter, sort and search controls to a table with useTableLink: external filters, useFilter, useSort and useSearch, URL and chips kept.",
+  "custom-layouts.md":
+    "Draw a React table's rows as your own list or grid with views(): keyboard navigation, selection, an active row in the URL and virtualize() windowing.",
   "custom-filter-types.md":
     "Register custom React table filter types with filterTypes(): your own widget, operators, predicate, chips and URL state, sent as-is to server queries.",
   "nested-tables.md":

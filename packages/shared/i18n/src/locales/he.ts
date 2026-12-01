@@ -432,6 +432,8 @@ export const he: Required<TableLabels> = {
   density: "צפיפות",
   densityComfortable: "נוח",
   densityCompact: "דחוס",
+  viewModeTable: "טבלה",
+  viewModeCards: "כרטיסים",
   enterFullscreen: "מסך מלא",
   exitFullscreen: "צא ממסך מלא",
   copyCells: "העתק",

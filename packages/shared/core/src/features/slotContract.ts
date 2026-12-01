@@ -377,6 +377,47 @@ export const CHROME_BODY = featureSlotKey<never>("chrome-body", {
 }) as RowSlotKey<ChromeBodyDraw>;
 
 /**
+ * What the body slot of the `views` feature receives.
+ *
+ * @typeParam TView - The binding's finished shell.
+ * @typeParam TProps - The table's props.
+ * @typeParam TNode - The binding's render node.
+ *
+ * @public
+ */
+export interface ViewBodySlotProps<
+  TView = unknown,
+  TProps = unknown,
+  TNode = unknown,
+> {
+  /** The finished shell. */
+  view: TView;
+  /** The table's props. */
+  props: TProps;
+  /** The body the table draws without a custom layout. */
+  body: TNode;
+}
+
+/**
+ * What fills the `views` body: one function for any row and any binding's types.
+ *
+ * @public
+ */
+export type ViewBodyDraw = <TView, TProps, TNode>(
+  props: ViewBodySlotProps<TView, TProps, TNode>
+) => TNode;
+
+/**
+ * The table body, which a host view mode replaces with the host's layout.
+ * Filled only by `views()`; a table without it draws its own body.
+ *
+ * @public
+ */
+export const VIEW_BODY = featureSlotKey<never>("view-body", {
+  single: true,
+}) as RowSlotKey<ViewBodyDraw>;
+
+/**
  * A window over an opaque keyed list, for a kit that assembles its own body.
  *
  * A kit that renders through its own table component cannot take
@@ -402,6 +443,8 @@ export interface KeyedWindowSlotProps<TWindow = unknown, TNode = unknown> {
   scrollMargin?: number;
   /** The scroll box, when the list scrolls inside one rather than the page. */
   getScrollElement?: () => Element | null;
+  /** Called once when the window reaches the last entry, for infinite lists. */
+  onEndReached?: () => void;
   /** Finish with the window this slot produced. */
   children: (window: TWindow) => TNode;
 }
@@ -741,6 +784,21 @@ export const FILTER_CHIPS_LIVE = chromeStageKey(
   [],
   "filterChips"
 );
+
+/**
+ * View modes: publishes the mode and the active row on the chrome, for the
+ * runtime view, the table link and the assistant.
+ *
+ * @public
+ */
+export const VIEWS_LIVE = chromeStageKey("views-live", [], "views");
+
+/**
+ * A host table link: republishes the live table after every render.
+ *
+ * @public
+ */
+export const TABLE_LINK_STAGE = chromeStageKey("table-link", [], "tableLink");
 
 /**
  * User column layout (hide / order / pin / resize).

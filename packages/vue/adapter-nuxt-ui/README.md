@@ -36,6 +36,8 @@ Feature composition is opt-in through the following factories:
 - Filtering: `filters`, `filterTypes` and `headerFilters`. Nuxt Input, Select,
   Checkbox, Popover and Slideover support toolbar and header filters, custom
   filter types, checklist choices and an AND/OR filter tree.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
 - Editing: `editing`, `rowEditing`, `batchEditing`, `dirtyIndicators`,
   `editHistory` and `undoRedoButtons`. Nuxt editors and action buttons use the
   binding's cell editing, row editing, validation and host write contracts.

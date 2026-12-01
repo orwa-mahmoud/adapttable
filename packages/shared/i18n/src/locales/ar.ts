@@ -435,6 +435,8 @@ export const ar: Required<TableLabels> = {
   density: "الكثافة",
   densityComfortable: "مريح",
   densityCompact: "مضغوط",
+  viewModeTable: "جدول",
+  viewModeCards: "بطاقات",
   enterFullscreen: "ملء الشاشة",
   exitFullscreen: "إنهاء ملء الشاشة",
   copyCells: "نسخ",

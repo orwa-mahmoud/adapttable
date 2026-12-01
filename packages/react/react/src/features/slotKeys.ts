@@ -45,6 +45,7 @@ import {
   type KeyedWindowSlotProps as NeutralKeyedWindowSlotProps,
   ROW_REORDER_BUTTONS as NEUTRAL_ROW_REORDER_BUTTONS,
   ROW_REORDER_HANDLE as NEUTRAL_ROW_REORDER_HANDLE,
+  type RowSlotKey,
   SAVED_VIEWS as NEUTRAL_SAVED_VIEWS,
   type SavedViewsSlotProps as NeutralSavedViewsSlotProps,
   type SelectionStatsLiveSlotProps as NeutralSelectionStatsLiveSlotProps,
@@ -52,6 +53,8 @@ import {
   STATUS_BAR as NEUTRAL_STATUS_BAR,
   TABLE_ASSISTANT as NEUTRAL_TABLE_ASSISTANT,
   TREE_CELL as NEUTRAL_TREE_CELL,
+  VIEW_BODY as NEUTRAL_VIEW_BODY,
+  type ViewBodySlotProps as NeutralViewBodySlotProps,
 } from "@adapttable/core/binding";
 import type { ReactNode, RefObject } from "react";
 
@@ -76,6 +79,7 @@ import type {
   UseGridFocusOptions,
 } from "../focus/useGridFocus";
 import type { GroupingPanelSlotProps } from "../grouping/GroupingPanelChrome";
+import type { KitTableProps } from "../kit/tableComposition";
 import type { SidePanelChromeProps } from "../layout/SidePanelChrome";
 import type { FullscreenState } from "../layout/useFullscreen";
 import type { ComposedTableProps } from "../props";
@@ -84,6 +88,7 @@ import type {
   RowReorderHandleProps,
 } from "../rows/RowReorderHandle";
 import type { SelectionState } from "../selection/useSelection";
+import type { DataTableShellResult } from "../shell/shellContract";
 import type { TreeCellProps } from "../tree/TreeCell";
 import type { UrlStateAdapter } from "../url/adapter";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
@@ -224,6 +229,32 @@ export type ChromeBodySlotProps<TRow = never> = NeutralChromeBodySlotProps<
 export type ChromeBodyDraw = <TRow>(
   props: ChromeBodySlotProps<TRow>
 ) => ReactNode;
+
+/**
+ * What the `views` feature's body fill receives — `@adapttable/core`'s
+ * `ViewBodySlotProps` with React's shell, props and nodes.
+ *
+ * @public
+ */
+export type ViewBodySlotProps<TRow = never> = NeutralViewBodySlotProps<
+  DataTableShellResult<TRow>,
+  KitTableProps<TRow>,
+  ReactNode
+>;
+
+/**
+ * What fills `VIEW_BODY`: one body for any row type.
+ *
+ * @public
+ */
+export type ViewBodyDraw = <TRow>(props: ViewBodySlotProps<TRow>) => ReactNode;
+
+/**
+ * The table body a host view mode replaces.
+ *
+ * @public
+ */
+export const VIEW_BODY = NEUTRAL_VIEW_BODY as RowSlotKey<ViewBodyDraw>;
 
 /**
  * The window {@link KEYED_WINDOW} produces: the keyed virtualization, plus a

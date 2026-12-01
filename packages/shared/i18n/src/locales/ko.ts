@@ -438,6 +438,8 @@ export const ko: Required<TableLabels> = {
   density: "밀도",
   densityComfortable: "보통",
   densityCompact: "좁게",
+  viewModeTable: "표",
+  viewModeCards: "카드",
   enterFullscreen: "전체 화면",
   exitFullscreen: "전체 화면 종료",
   copyCells: "복사",

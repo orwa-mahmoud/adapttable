@@ -1,0 +1,103 @@
+/**
+ * What the `views` feature hands the shell, and what a host's custom layout
+ * receives. The shell reads these types only; the code arrives with the
+ * feature.
+ */
+import type { TableSource, UrlStateAdapter } from "@adapttable/core";
+import type {
+  ViewsContribution,
+  ViewsFeatureState,
+} from "@adapttable/core/binding";
+import {
+  InjectionToken,
+  type Injector,
+  type Signal,
+  type TemplateRef,
+  type WritableSignal,
+} from "@angular/core";
+
+import type { Attrs } from "../attrContracts";
+import type { DataTable } from "../dataTable";
+import type { AdaptTableFeature } from "../featureHost";
+import type { RowSelection } from "../selection/selection";
+import type { injectKeyedVirtualizer } from "../virtual/tableVirtualization";
+
+/**
+ * The host layout the side-panel layout draws in place of the body: its
+ * template, the template's context, and the box it is drawn in.
+ *
+ * @public
+ */
+export interface ViewBodyOutlet {
+  readonly template: TemplateRef<unknown>;
+  readonly context: { readonly $implicit: unknown };
+  /** The `view-body` box: its part, and its scroll style under `maxHeight`. */
+  readonly box: Attrs;
+}
+
+/**
+ * Where a table's host view body is published: the shell fills it, the
+ * side-panel layout reads it. Provided by `provideAdaptTableState()`.
+ *
+ * @public
+ */
+export const ADAPTTABLE_VIEW_BODY = new InjectionToken<
+  WritableSignal<Signal<ViewBodyOutlet | null> | null>
+>("ADAPTTABLE_VIEW_BODY");
+
+/**
+ * What the `views` feature reads before the table exists.
+ *
+ * @public
+ */
+export interface ViewsStateInput {
+  readonly feature: AdaptTableFeature;
+  readonly urlAdapter: UrlStateAdapter;
+  readonly urlKey: string | undefined;
+  readonly injector: Injector;
+}
+
+/**
+ * What the `views` feature reads once the table exists.
+ *
+ * @public
+ */
+export interface ViewsAttachInput<TRow> {
+  readonly table: DataTable<TRow>;
+  readonly source: Signal<TableSource<TRow>>;
+  readonly selection: Signal<RowSelection | undefined>;
+  /** The table's `maxHeight`: a box that scrolls instead of the page. */
+  readonly maxHeight: () => number | string | undefined;
+  readonly virtualOverscan: () => number | undefined;
+  readonly virtualScrollMargin: () => number | undefined;
+  /** Whether the viewport is a phone's, before the `cards` mode applies. */
+  readonly phone: Signal<boolean>;
+  /** The keyed window `virtualize()` brings, when composed. */
+  readonly lines: typeof injectKeyedVirtualizer | undefined;
+  readonly injector: Injector;
+}
+
+/**
+ * A `views` table's mode and active row, and what it adds once the table
+ * exists.
+ *
+ * @public
+ */
+export interface ViewsRuntime {
+  /** The mode shown and the active row, kept in the URL. */
+  readonly state: Signal<ViewsFeatureState>;
+  /** The runtime contribution and the host body, for one table. */
+  attach<TRow>(input: ViewsAttachInput<TRow>): {
+    readonly contribution: Signal<ViewsContribution>;
+    readonly body: Signal<ViewBodyOutlet | null>;
+  };
+}
+
+/**
+ * The code `views()` files for the shell.
+ *
+ * @public
+ */
+export interface ViewsImplementation {
+  readonly state: (input: ViewsStateInput) => ViewsRuntime;
+}

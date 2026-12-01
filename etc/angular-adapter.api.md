@@ -4295,6 +4295,7 @@ export class AdaptSidePanelChrome {
 export class AdaptSidePanelLayout {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly side: InputSignal<SidePanelSide>;
+    protected readonly viewBody: Signal<ViewBodyOutlet | null>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelLayout, "adapt-side-panel-layout", never, {
         "panel": {
@@ -6198,7 +6199,7 @@ export interface RuntimeGrouping<TRow> {
 }
 
 // @public
-export interface RuntimeTableOptions<TRow> extends Pick<RuntimeChromeInput<TRow>, "filterDefs" | "filterRegistry" | "columnLayoutLive" | "tree" | "rowPinning" | "editing" | "find" | "density" | "fullscreen" | "contextMenu" | "commandPalette" | "print"> {
+export interface RuntimeTableOptions<TRow> extends Pick<RuntimeChromeInput<TRow>, "filterDefs" | "filterRegistry" | "columnLayoutLive" | "tree" | "rowPinning" | "editing" | "find" | "density" | "fullscreen" | "contextMenu" | "commandPalette" | "print" | "views"> {
     readonly bulkActions?: readonly BulkAction[];
     readonly rowActions?: readonly RowAction<TRow>[];
     readonly selection?: Exclude<RuntimeChromeInput<TRow>["table"]["selection"], undefined>;
@@ -6563,6 +6564,17 @@ export interface TreeToggleSlots {
 export { undoRedoToolbarProps }
 
 export { unpinAllColumns }
+
+// @public
+export interface ViewBodyOutlet {
+    readonly box: Attrs;
+    // (undocumented)
+    readonly context: {
+        readonly $implicit: unknown;
+    };
+    // (undocumented)
+    readonly template: TemplateRef<unknown>;
+}
 
 export { virtualizeIgnoredOnPage }
 

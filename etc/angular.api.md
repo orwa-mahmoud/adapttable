@@ -217,6 +217,8 @@ import { UrlSliceSpec } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { UseSavedViewsResult } from '@adapttable/core/binding';
+import { ViewsContribution } from '@adapttable/core/binding';
+import { ViewsFeatureState } from '@adapttable/core/binding';
 import { VirtualTableRow } from '@adapttable/core';
 import { WritableSignal } from '@angular/core';
 
@@ -264,6 +266,9 @@ export const ADAPTTABLE_SLOT_TABLE: InjectionToken<SlotTable>;
 
 // @public
 export const ADAPTTABLE_URL_ADAPTER: InjectionToken<UrlStateAdapter>;
+
+// @public
+export const ADAPTTABLE_VIEW_BODY: InjectionToken<WritableSignal<Signal<ViewBodyOutlet | null> | null>>;
 
 // @public
 export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry> {
@@ -777,6 +782,7 @@ export const FEATURE_IMPLEMENTATIONS: {
     readonly rowPinning: FeatureStateKey<RowPinningImplementation>;
     readonly tree: FeatureStateKey<TreeImplementation>;
     readonly virtualize: FeatureStateKey<VirtualizeImplementation>;
+    readonly views: FeatureStateKey<ViewsImplementation>;
     readonly gridFocus: FeatureStateKey<(<TRow>(options: GridFocusOptions<TRow>) => GridFocus<TRow>)>;
 };
 
@@ -1929,9 +1935,67 @@ export interface UseShortcutsOptions {
 }
 
 // @public
+export interface ViewBodyOutlet {
+    readonly box: Attrs;
+    // (undocumented)
+    readonly context: {
+        readonly $implicit: unknown;
+    };
+    // (undocumented)
+    readonly template: TemplateRef<unknown>;
+}
+
+// @public
+export interface ViewsAttachInput<TRow> {
+    // (undocumented)
+    readonly injector: Injector;
+    readonly lines: typeof injectKeyedVirtualizer | undefined;
+    readonly maxHeight: () => number | string | undefined;
+    readonly phone: Signal<boolean>;
+    // (undocumented)
+    readonly selection: Signal<RowSelection | undefined>;
+    // (undocumented)
+    readonly source: Signal<TableSource<TRow>>;
+    // (undocumented)
+    readonly table: DataTable<TRow>;
+    // (undocumented)
+    readonly virtualOverscan: () => number | undefined;
+    // (undocumented)
+    readonly virtualScrollMargin: () => number | undefined;
+}
+
+// @public
+export interface ViewsImplementation {
+    // (undocumented)
+    readonly state: (input: ViewsStateInput) => ViewsRuntime;
+}
+
+// @public
+export interface ViewsRuntime {
+    attach<TRow>(input: ViewsAttachInput<TRow>): {
+        readonly contribution: Signal<ViewsContribution>;
+        readonly body: Signal<ViewBodyOutlet | null>;
+    };
+    readonly state: Signal<ViewsFeatureState>;
+}
+
+// @public
+export interface ViewsStateInput {
+    // (undocumented)
+    readonly feature: AdaptTableFeature;
+    // (undocumented)
+    readonly injector: Injector;
+    // (undocumented)
+    readonly urlAdapter: UrlStateAdapter;
+    // (undocumented)
+    readonly urlKey: string | undefined;
+}
+
+// @public
 export interface VirtualizeImplementation {
     readonly flat: typeof injectTableVirtualizer;
     readonly keyed: typeof injectKeyedVirtualization;
+    readonly lines: typeof injectKeyedVirtualizer;
 }
 
 export { VirtualTableRow }

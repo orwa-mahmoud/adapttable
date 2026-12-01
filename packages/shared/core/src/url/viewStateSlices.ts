@@ -11,9 +11,11 @@ import { EMPTY_ROW_PIN_STATE, type RowPinState } from "../rows/rowPinModel";
 import { memoLast } from "../utils/memoLast";
 import { stableKey } from "../utils/stableKey";
 import {
+  PARAM_ACTIVE_ROW,
   PARAM_COL_HIDDEN,
   PARAM_DENSITY,
   PARAM_GROUP_CLOSED,
+  PARAM_VIEW,
   readCollapsedGroups,
   readColumnLayout,
   readRowPins,
@@ -102,6 +104,46 @@ export const densitySlice: UrlSliceSpec<
     } else {
       params.set(`${ns}${PARAM_DENSITY}`, value);
     }
+  },
+  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+};
+
+/**
+ * The view mode of the `views` feature. The default mode writes nothing, so
+ * a table that never switched keeps a clean URL. An unknown key reads as
+ * written; the feature falls back to its default for a mode it does not
+ * declare.
+ *
+ * @public
+ */
+export const viewModeSlice: UrlSliceSpec<
+  string,
+  { readonly defaultMode: string }
+> = {
+  read(params, ns, { defaultMode }) {
+    const raw = params.get(`${ns}${PARAM_VIEW}`);
+    return raw === null || raw === "" ? defaultMode : raw;
+  },
+  write(params, value, ns, { defaultMode }) {
+    if (value === defaultMode) params.delete(`${ns}${PARAM_VIEW}`);
+    else params.set(`${ns}${PARAM_VIEW}`, value);
+  },
+  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+};
+
+/**
+ * The active row's id in a custom layout. No active row writes nothing.
+ *
+ * @public
+ */
+export const activeRowSlice: UrlSliceSpec<string | undefined, object> = {
+  read(params, ns) {
+    const raw = params.get(`${ns}${PARAM_ACTIVE_ROW}`);
+    return raw === null || raw === "" ? undefined : raw;
+  },
+  write(params, value, ns) {
+    if (value === undefined) params.delete(`${ns}${PARAM_ACTIVE_ROW}`);
+    else params.set(`${ns}${PARAM_ACTIVE_ROW}`, value);
   },
   writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
 };

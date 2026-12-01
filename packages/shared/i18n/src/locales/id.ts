@@ -441,6 +441,8 @@ export const id: Required<TableLabels> = {
   density: "Kepadatan",
   densityComfortable: "Nyaman",
   densityCompact: "Padat",
+  viewModeTable: "Tabel",
+  viewModeCards: "Kartu",
   enterFullscreen: "Layar penuh",
   exitFullscreen: "Keluar dari layar penuh",
   copyCells: "Salin",

@@ -2215,6 +2215,7 @@ export function filterCommands(commands: readonly Command[], query: string): Com
 export interface FilterDef<TRow = unknown> {
     ai?: false | FilterAiOptions;
     column?: string;
+    external?: boolean;
     getValue?: RowCallback<[row: NoInfer<TRow>], unknown>;
     key: string;
     label?: string;
@@ -5171,6 +5172,8 @@ export interface TableLabels {
     unpinAllColumns?: string;
     unpinRow?: string;
     value?: string;
+    viewModeCards?: string;
+    viewModeTable?: string;
     viewName?: string;
 }
 
@@ -5358,6 +5361,7 @@ export interface TableRuntimeView<TRow = unknown> {
         readonly bulk: readonly BulkAction[];
     };
     readonly columnLayout?: ColumnLayoutContribution;
+    readonly columns?: readonly ColumnMetadata<TRow>[];
     readonly commandPalette?: CommandPaletteContribution;
     readonly contextMenu?: ContextMenuContribution<TRow>;
     readonly density?: DensityContribution;
@@ -5392,6 +5396,7 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly sortBy?: string;
     readonly sourceCapabilities?: TableSourceCapabilities;
     readonly tree?: TreeContribution<TRow>;
+    readonly views?: ViewsContribution;
     readonly visibleRows?: readonly TRow[];
 }
 
@@ -5697,6 +5702,20 @@ export interface ValidationTarget {
 
 // @public
 export function viewFromGroupedEntries<TRow>(entries: readonly GroupedFlatEntry<TRow>[], groupTotal?: (label: string) => string, includeHiddenLeaves?: boolean): ExportViewEntry<TRow>[];
+
+// @public
+export interface ViewsContribution {
+    readonly activeRowId: string | undefined;
+    readonly mode: string;
+    readonly modes: readonly {
+        readonly key: string;
+        readonly label: string;
+    }[];
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    // (undocumented)
+    readonly setMode: (key: string) => void;
+}
 
 // @public
 export interface ViewStateSubscription<TSnapshot> {

@@ -24,7 +24,8 @@ column groups; column management; filtering; AND/OR filter tree; RTL;
 pagination; row expansion; grouping; pivot; row reordering; row pinning;
 pinned summary rows; cell spanning; full-width rows; row styling; PDF export;
 export; formula engine; sparkline; saved views; tree data; selection; sorting;
-virtualization; mobile cards; global search; header filters; custom filter types;
+virtualization; mobile cards; global search; header filters; host-drawn controls;
+custom layouts; custom filter types;
 nested tables; row actions; aggregation; xlsx; command palette; view controls; csv`;
 const readme = (ssr = "Server components", other = OTHER_FEATURES) =>
   `# Table\n\n## Features\n${other}\n${ssr}\n\n## Usage\nExamples.\n`;

@@ -128,6 +128,10 @@ export interface AgentContextInputs {
     readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
     readonly hiddenColumns?: readonly string[];
     readonly columnOrder?: readonly string[];
+    /** The view mode shown, when the table composes `views`. */
+    readonly viewMode?: string;
+    /** The active row's id in a custom layout, when one is set. */
+    readonly activeRowId?: string;
     /** Overrides the session's own pagination, for a host that knows better. */
     readonly pagination?: AgentPagination;
   };

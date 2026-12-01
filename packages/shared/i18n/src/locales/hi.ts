@@ -438,6 +438,8 @@ export const hi: Required<TableLabels> = {
   density: "घनत्व",
   densityComfortable: "आरामदायक",
   densityCompact: "सघन",
+  viewModeTable: "तालिका",
+  viewModeCards: "कार्ड",
   enterFullscreen: "पूर्ण स्क्रीन",
   exitFullscreen: "पूर्ण स्क्रीन से बाहर",
   copyCells: "कॉपी करें",

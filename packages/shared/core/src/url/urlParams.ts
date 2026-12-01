@@ -37,6 +37,12 @@ export const PARAM_ROW_PIN = "rowPin";
 /** Row density — a display choice, captured by saved views like the rest. */
 export const PARAM_DENSITY = "density";
 
+/** The view mode the `views` feature shows; the default mode writes nothing. */
+export const PARAM_VIEW = "view";
+
+/** The active row's id in a custom layout; no active row writes nothing. */
+export const PARAM_ACTIVE_ROW = "active";
+
 /** The pivot configuration. See `@adapttable/core/pivot`. */
 export const PARAM_PIVOT = "pivot";
 

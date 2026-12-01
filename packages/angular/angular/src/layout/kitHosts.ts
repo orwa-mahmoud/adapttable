@@ -1,12 +1,15 @@
 import {
   ADAPTTABLE_FIND_STATE,
+  ADAPTTABLE_VIEW_BODY,
   type FindInTableState,
+  type ViewBodyOutlet,
 } from "@adapttable/angular";
 import type { ContextMenuRegionHandlers } from "@adapttable/core";
 import {
   Directive,
   inject,
   type Provider,
+  type Signal,
   signal,
   viewChild,
 } from "@angular/core";
@@ -23,7 +26,8 @@ import { AdaptTableSurface } from "./tableSurface";
 
 /**
  * The table-wide state a kit's data table provides: the live find state, the
- * open palette and the armed context menu, each `null` until composed.
+ * open palette, the armed context menu and a host view's body, each `null`
+ * until composed.
  *
  * @public
  */
@@ -40,6 +44,10 @@ export function provideAdaptTableState(): Provider[] {
     {
       provide: ADAPTTABLE_CONTEXT_MENU,
       useFactory: () => signal<ContextMenuRegionHandlers | null>(null),
+    },
+    {
+      provide: ADAPTTABLE_VIEW_BODY,
+      useFactory: () => signal<Signal<ViewBodyOutlet | null> | null>(null),
     },
   ];
 }

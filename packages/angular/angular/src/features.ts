@@ -55,19 +55,54 @@ export {
 export { rowReorder } from "./features/rowReorder";
 export { selectionStats } from "./features/selectionStats";
 export { tree, type TreeFeatureOptions } from "./features/tree";
+export {
+  AdaptViewCell,
+  AdaptViewItem,
+  AdaptViewItems,
+  AdaptViewLine,
+} from "./features/viewDirectives";
+export { views } from "./features/views";
+export type {
+  CustomLayoutCell,
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps,
+  CustomLayoutLine,
+  CustomLayoutRender,
+  CustomLayoutView,
+  CustomLayoutVirtual,
+} from "./features/viewsContract";
 export { virtualize, type VirtualizeOptions } from "./features/virtualize";
+export {
+  type FilterControl,
+  type FilterRangeControl,
+  injectFilter,
+  injectSearch,
+  type InjectSearchOptions,
+  injectSort,
+  injectTableLink,
+  injectViews,
+  type SearchControl,
+  type SortControl,
+  type TableLink,
+  type ViewsControl,
+} from "./link/injectTableLink";
 export { type SelectionStatsOptions } from "@adapttable/core";
+export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back, named from their owning entry.
 export type {
   AdaptTableFeature,
   BatchEditHandler,
+  CellContext,
   CellEditHandler,
+  ColumnDef,
   DirtyEdits,
   EditHistoryHandle,
   EditHistoryOptions,
   FeatureMountContext,
   FeatureState,
+  FooterContext,
+  HeaderContext,
   MaybeSignal,
   NestedTable,
   NestedTableContext,

@@ -90,5 +90,8 @@ when the user needs to locate records across the full remote dataset.
 Search state is URL-backed by default and can be part of a saved view.
 Use distinct `urlKey` values when independent tables share the page.
 
+To bind a search box elsewhere on the page, use `injectSearch` — see
+[host-drawn controls](./host-controls.md).
+
 See [Filtering](./filtering.md), [Data tiers](./data-tiers.md),
 [URL state](./url-state.md) and [Saved views](./saved-views.md).

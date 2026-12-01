@@ -40,6 +40,8 @@ export const DOCS = [
   "filtering.md",
   "filter-tree.md",
   "header-filters.md",
+  "host-controls.md",
+  "custom-layouts.md",
   "custom-filter-types.md",
   "pagination.md",
   "selection.md",

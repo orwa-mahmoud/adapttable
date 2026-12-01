@@ -436,6 +436,8 @@ export const ur: Required<TableLabels> = {
   density: "کثافت",
   densityComfortable: "آرام دہ",
   densityCompact: "کم جگہ",
+  viewModeTable: "جدول",
+  viewModeCards: "کارڈز",
   enterFullscreen: "فل اسکرین",
   exitFullscreen: "فل اسکرین بند کریں",
   copyCells: "کاپی کریں",

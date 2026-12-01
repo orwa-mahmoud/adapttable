@@ -364,7 +364,8 @@ that never imported the feature never carries it. Chrome stages
 laid out and run through `ChromeExtrasGate`, each after the stages whose values
 it reads — `EDIT_HISTORY_STAGE`, `COLUMN_LAYOUT_LIVE`, `FILTER_CHIPS_LIVE`,
 `GROUPING_LIVE`, `TREE_LIVE`, `SELECTION_LIVE`, `ROW_ACTIONS_LIVE`,
-`PINNING_LIVE`, `EXPANSION_LIVE` and `EDITING_LIVE`; a chrome stage may hand
+`PINNING_LIVE`, `EXPANSION_LIVE`, `EDITING_LIVE`, `VIEWS_LIVE` and `TABLE_LINK_STAGE` (a
+table link republishing the live table after every render); a chrome stage may hand
 on new props, which is how edit history wraps the commit channels. Live
 stages (`liveStageKey`) run through `ShellLiveGate` once the body is built:
 find, find's marks, the keyboard grid, export, fullscreen and the selection
@@ -473,6 +474,52 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `getValue`    | `(row: TRow) => unknown`   | `key` as path   | Row-value extractor for the client-side predicate.                                                                                                                     |
 | `placeholder` | `string`                   | —               | Placeholder for text-like inputs.                                                                                                                                      |
 | `ai`          | `false \| FilterAiOptions` | visible         | What the assistant may see: `false` hides this filter; `{ options: false }` omits the value list; `{ options: n }` sends values only for static lists of `n` or fewer. |
+| `external`    | `boolean`                  | `false`         | Draw this filter yourself. It leaves the built-in filter UI; its state, URL key, chip and assistant entry stay. `drawnFilterDefs` is what that UI still draws.         |
+
+A host draws that filter through a table link. `createTableLink` returns a
+`TableLink`; the binding claims the one table with `TableLinkHandle`.
+`filterControlOf` reads one declared filter as a `FilterControl`, and a date
+or number range as a `FilterRangeControl`; `sortControlOf` reads the sort as a
+`SortControl` and `searchControlOf` the search as a `SearchControl`. React and
+Vue call `useTableLink`, `useFilter`, `useSort` and `useSearch`
+(`UseSearchOptions`). Angular calls `injectTableLink`, `injectFilter`,
+`injectSort` and `injectSearch` (`InjectSearchOptions`). Compose the link's
+`feature` into the table.
+
+View modes come from the `views` feature (`VIEWS_FEATURE`): the built-in
+`BUILT_IN_VIEW_MODES` (`BuiltInViewMode`, with `DEFAULT_VIEW_MODE`) and the
+host's own `ViewModeDef` layouts in `ViewsOptions`. `resolveViewModes`
+checks the declared modes into `ResolvedViewMode` entries,
+`defaultViewMode` names the mode shown when the URL names none, and
+`activeViewMode` picks the mode to draw for a key. A `views` table publishes
+a `ViewsContribution` on its runtime view; `viewsControlOf` reads it as a
+`ViewsControl`. A custom layout's keyboard moves come from
+`moveItemFocus` over an `ItemNavigationLayout`, with `measureItemsPerLine`
+reading the layout, and `lineCount`, `lineOfIndex` and `lineItems` split the
+rows into lines for windowing (`DEFAULT_LINE_SIZE` is a line's first
+estimate). The bindings keep the mode and the active
+row as a `ViewsFeatureState` under `VIEWS_STATE` (`showsCards` tells the
+shell to draw the cards), publish them on the chrome through the
+`VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
+(`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
+line from a line's width when the layout is drawn line by line.
+
+React and Vue compose `views` (`ViewsOptions`, `ViewModeDef`) from their
+`./features` entry; a host mode's `CustomLayoutRender` (a React render
+callback, a Vue render function) receives a `CustomLayoutView` with
+`CustomLayoutContainerProps`, `CustomLayoutItemProps` and, when windowed, a
+`CustomLayoutVirtual` of `CustomLayoutLine` entries. `useViews` reads the
+linked table's modes as a `ViewsControl`.
+
+Angular composes `views` from `@adapttable/angular/features` with a template
+as the `CustomLayoutRender`, its implicit context the `CustomLayoutView`. The `AdaptViewItems`, `AdaptViewItem` and `AdaptViewLine`
+directives apply the container, item and line attributes, and
+`AdaptViewCell` draws a column's cell (`CustomLayoutCell`) through the
+body's own cell renderer; `injectViews` reads the modes as signals. The
+shell runs the feature's `ViewsImplementation` (`ViewsStateInput`,
+`ViewsRuntime`, `ViewsAttachInput`) and publishes the host body as a
+`ViewBodyOutlet` under `ADAPTTABLE_VIEW_BODY`, which the side-panel layout
+draws in place of the table's body.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every
@@ -874,7 +921,8 @@ explains which import a program changes. This list is the reference.
   (`URL_SLICE_WRITE_DEBOUNCE_MS`) described by a `UrlSliceSpec`, as a
   `UrlSliceStore`. The slices the table ships: `columnLayoutSlice`,
   `densitySlice` (`TableDensity`), `groupCollapseSlice`, `rowPinningSlice`,
-  `pivotSlice` and `formulaSlice`.
+  `viewModeSlice` and `activeRowSlice` (the `views` feature's mode and active
+  row), `pivotSlice` and `formulaSlice`.
 - `resolveUrlAdapter(adapter, enabled, local)` — the adapter a table uses: the
   host's, the browser history, or the caller's own memory store when URL sync
   is off or there is no browser. `resetHistoryAdapter()` drops the shared
@@ -2806,7 +2854,7 @@ Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 `columnRowDragProps` / `columnDropProps` / `columnReorderKeyProps` /
 `columnResizeHandleProps` (RTL-aware), `pinnedCellStyle` / `edgePinStyle` /
 `PIN_Z`, `tableMinWidth` / `resolveColumnWidth` / `parsePxWidth`,
-`rowClickProps`, `resolveFilterDefs` / `buildFilterRuntime` /
+`rowClickProps`, `resolveFilterDefs` / `drawnFilterDefs` / `buildFilterRuntime` /
 `filterPredicate` / `showSimpleFilterFields` / `materializeAutoOptions` / `clearedFilterExtras`,
 `builtInFilterSpecs` / `defaultFilterRegistry` / `resolveFilterRegistry` /
 `createFilterRegistry` / `emptyFilterRegistry` / `filterTypeSpec` /
@@ -2852,8 +2900,8 @@ and error states, and the announcements). Each feature declares its own
 strings in `labels`: `FILTER_LABELS`, `SAVED_VIEW_LABELS`, `EXPORT_LABELS`,
 `EDITING_LABELS`, `ASSISTANT_LABELS`, `ROW_LABELS`, `GRID_LABELS`,
 `FIND_LABELS`, `PIVOT_LABELS`, `GROUPING_LABELS`, `COLUMN_MENU_LABELS`,
-`ACTION_LABELS`, `VIEW_CONTROL_LABELS` and `VIRTUALIZE_LABELS`, all from
-`@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
+`ACTION_LABELS`, `VIEW_CONTROL_LABELS`, `VIEW_MODE_LABELS` and
+`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
 features' strings and `resolveTableLabels(labels, featureLabels)` resolves a
 table's strings: the base strings, then each feature's, then the host's
 `labels`. Resolved options carry the composed features' strings as

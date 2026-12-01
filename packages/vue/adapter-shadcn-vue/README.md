@@ -12,6 +12,8 @@ feature lifetimes, query ownership, and structural Chrome belong to
   `/features` barrel, and the `standardFeatures()` preset.
 - Global search, sorting, multi-sort, pagination, controlled selection, and mobile cards.
 - Filtering, custom filter types, header filters, active chips, and AND/OR filter trees.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
 - Cell editing, row and batch editing, validation, dirty state, undo/redo, and edit history.
 - Column management: visibility, pinning, resizing, fit-to-width, and column groups.
 - Keyboard cell navigation, column selection, find-in-table, and selection statistics.

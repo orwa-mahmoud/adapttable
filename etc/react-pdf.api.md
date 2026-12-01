@@ -33,6 +33,7 @@ import { PrintPageSize } from '@adapttable/core/pdf';
 import { printStyles } from '@adapttable/core/pdf';
 import { printTable } from '@adapttable/core/pdf';
 import { ReactNode } from 'react';
+import { UrlStateAdapter } from '@adapttable/core';
 
 export { buildPrintDocument }
 
@@ -55,6 +56,11 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public

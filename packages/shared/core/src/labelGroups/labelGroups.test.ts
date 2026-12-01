@@ -17,6 +17,7 @@ import { ROW_LABELS } from "./rowLabels";
 import { SAVED_VIEW_LABELS } from "./savedViewLabels";
 import { resolveFeatureLabels, resolveTableLabels } from "./tableLabels";
 import { VIEW_CONTROL_LABELS } from "./viewControlLabels";
+import { VIEW_MODE_LABELS } from "./viewModeLabels";
 import { VIRTUALIZE_LABELS } from "./virtualizeLabels";
 
 const GROUPS = {
@@ -34,8 +35,12 @@ const GROUPS = {
   ROW_LABELS,
   SAVED_VIEW_LABELS,
   VIEW_CONTROL_LABELS,
+  VIEW_MODE_LABELS,
   VIRTUALIZE_LABELS,
 };
+
+/** Groups only their feature carries, so `defaultLabels` leaves them out. */
+const FEATURE_ONLY: readonly Partial<TableLabels>[] = [VIEW_MODE_LABELS];
 
 type GroupKeys = {
   [K in keyof typeof GROUPS]: keyof (typeof GROUPS)[K];
@@ -53,9 +58,13 @@ describe("label groups", () => {
     const shared = [...owners].filter(([, groups]) => groups.length > 1);
     expect(shared).toEqual([]);
     const byName = (a: string, b: string) => a.localeCompare(b);
-    expect([...owners.keys()].sort(byName)).toEqual(
-      Object.keys(defaultLabels).sort(byName)
+    const featureOnly = new Set(
+      FEATURE_ONLY.flatMap((group) => Object.keys(group))
     );
+    expect(
+      [...owners.keys()].filter((key) => !featureOnly.has(key)).sort(byName)
+    ).toEqual(Object.keys(defaultLabels).sort(byName));
+    for (const key of featureOnly) expect(key in defaultLabels).toBe(false);
   });
 
   it("resolve a table's strings: base, then each feature's, then the host's", () => {

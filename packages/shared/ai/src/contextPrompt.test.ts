@@ -137,6 +137,23 @@ describe("rendering this table", () => {
     expect(rendered).toContain("- status (status, string, readable");
   });
 
+  it("names the view mode and the active row when the table has them", () => {
+    const session = createAgentSession({
+      observe: () => observation(),
+      apply: { setPage: vi.fn() },
+    });
+    const rendered = renderAgentContext(
+      buildAgentContext(
+        session,
+        { profile: "full" },
+        { view: { page: 1, limit: 10, viewMode: "board", activeRowId: "r2" } }
+      )
+    );
+    expect(rendered).toContain("- view mode board");
+    expect(rendered).toContain('- active row "r2"');
+    expect(renderAgentContext(context())).not.toContain("view mode");
+  });
+
   it("says a column is not readable rather than calling it hidden", () => {
     const rendered = renderAgentContext(context());
 

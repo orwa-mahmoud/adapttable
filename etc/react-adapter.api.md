@@ -711,6 +711,7 @@ import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
+import { ViewsContribution } from '@adapttable/core';
 import { virtualColumnSpan } from '@adapttable/core/binding';
 import { VirtualItemMeta } from '@adapttable/core';
 import { VirtualTableRow } from '@adapttable/core';
@@ -2466,11 +2467,16 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public
 export function FeatureProviders(input: {
-    readonly props: object;
+    readonly props: object & FeatureProviderProps["table"];
     readonly children: ReactNode;
 }): ReactNode;
 
@@ -4964,6 +4970,7 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
+    columns?: UseDataTableResult<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
@@ -4979,6 +4986,7 @@ export interface TableChrome<TRow> {
     showFooter: boolean;
     source: TableSource<TRow>;
     table: UseDataTableResult<TRow>;
+    views?: ViewsContribution;
 }
 
 export { TableCommandOptions }

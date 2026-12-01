@@ -146,6 +146,19 @@ export const SHOWCASE_PAGES = [
   },
   // Optional AI chrome — built for kit/e2e coverage, not a marketing tile.
   demo("agent-approval", { indexable: false }),
+  // Host-drawn controls and a custom layout, per framework — built for e2e
+  // coverage, not a marketing tile.
+  demo("host-controls", { indexable: false }),
+  demo("vue-host-controls", {
+    indexable: false,
+    framework: "vue",
+    path: "host-controls",
+  }),
+  demo("angular-host-controls", {
+    indexable: false,
+    framework: "angular",
+    path: "host-controls",
+  }),
   // The view an MCP host embeds in an iframe. Built so the handshake and the
   // tools/call path are exercisable; not a page anybody browses to.
   demo("mcp-app", { indexable: false }),

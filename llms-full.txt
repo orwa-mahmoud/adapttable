@@ -3952,6 +3952,9 @@ export function People() {
 - A hand-edited URL sort with no `sortDir` falls back to ascending.
 - In multi-sort, ties at level N fall through to level N+1; rows that tie on every level keep their original order.
 
+To sort from a control of your own, bind it with `useSort` — see
+[host-drawn controls](./host-controls.md).
+
 See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).
 
 ---
@@ -4174,6 +4177,9 @@ find bar.
 - **Custom markup.** `useSearchInput(search, setSearch, debounceMs)` in
   `@adapttable/react` is the debounced input state behind the box, and
   `getSearchInputProps()` on `useDataTable` returns the input's props.
+- **A search box elsewhere on the page.** `useSearch(link)` binds a box
+  outside the table to the same search — see
+  [host-drawn controls](./host-controls.md).
 
 ---
 
@@ -4551,6 +4557,9 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   comma-separated with each entry encoded, so values containing commas
   round-trip safely. With `urlKey="left"`, params become `left.f_status`, ….
 
+To draw a filter in your page's own controls instead, mark it `external` and
+bind it with `useFilter` — see [host-drawn controls](./host-controls.md).
+
 See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).
 
 ---
@@ -4832,6 +4841,727 @@ focus back to the trigger after Escape.
   pass `standardFeatures({ filters: [] })` when every filter is declared on a
   column. Compose the members individually for popover or drawer filters — see
   [feature composition](./features.md#the-standard-preset--one-import-for-a-good-table).
+
+---
+
+# React table host-drawn controls — your own filter, sort and search
+
+A page often has its own controls above a table: a status select in the
+page header, a sort menu in a toolbar the app already draws, a search box in
+the navigation bar. Host-drawn controls bind those controls to the table.
+The table keeps owning the state, so the URL, the chips, saved views and
+the assistant see the same values whichever control set them.
+
+Three pieces make it work:
+
+- **`external: true`** on a filter definition takes that filter out of the
+  table's own filter UI, so it is drawn only once — by you.
+- **`useTableLink()`** creates a link to one table. Compose `link.feature`
+  into that table's `features`.
+- **`useFilter`, `useSort` and `useSearch`** read the linked table and hand
+  back a control: the current value, what to offer, and setters.
+
+All three hooks and `useTableLink` come from `@adapttable/react/features`.
+
+## Example
+
+```tsx
+import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import { filters } from "@adapttable/mantine/filters";
+import {
+  useFilter,
+  useSearch,
+  useSort,
+  useTableLink,
+} from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  status: "paid" | "unpaid" | "overdue";
+  team: string;
+  date: string; // ISO date
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  {
+    id: "1",
+    number: "INV-0001",
+    customer: "Acme",
+    status: "unpaid",
+    team: "north",
+    date: "2026-03-02",
+    amount: 1200,
+  },
+  {
+    id: "2",
+    number: "INV-0002",
+    customer: "Globex",
+    status: "paid",
+    team: "south",
+    date: "2026-02-14",
+    amount: 480,
+  },
+  {
+    id: "3",
+    number: "INV-0003",
+    customer: "Initech",
+    status: "overdue",
+    team: "north",
+    date: "2026-01-20",
+    amount: 3100,
+  },
+];
+
+const invoiceFilters = filters<Invoice>([
+  {
+    key: "status",
+    type: "select",
+    label: "Status",
+    // Drawn by the page below, not by the Filters popover.
+    external: true,
+    options: [
+      { value: "paid", label: "Paid" },
+      { value: "unpaid", label: "Unpaid" },
+      { value: "overdue", label: "Overdue" },
+    ],
+  },
+  // Stays in the Filters popover.
+  { key: "team", type: "select", label: "Team", options: "auto" },
+]);
+
+export function Invoices() {
+  const link = useTableLink<Invoice>();
+  const status = useFilter(link, "status");
+  const sort = useSort(link);
+  const search = useSearch(link);
+
+  return (
+    <>
+      <header className="invoice-bar">
+        <select
+          aria-label="Status"
+          value={typeof status.value === "string" ? status.value : ""}
+          onChange={(event) =>
+            event.target.value === ""
+              ? status.clear()
+              : status.set(event.target.value)
+          }
+        >
+          <option value="">Any status</option>
+          {status.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Sort by"
+          value={sort.value ?? ""}
+          onChange={(event) =>
+            event.target.value === ""
+              ? sort.clear()
+              : sort.set(event.target.value, sort.direction)
+          }
+        >
+          <option value="">Unsorted</option>
+          {sort.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={sort.value === undefined}
+          onClick={sort.toggleDirection}
+        >
+          {sort.direction === "desc" ? "Newest first" : "Oldest first"}
+        </button>
+
+        <input
+          type="search"
+          aria-label="Search invoices"
+          value={search.value}
+          onChange={(event) => search.set(event.target.value)}
+        />
+      </header>
+
+      <DataTable
+        data={invoices}
+        rowKey={(row) => row.id}
+        searchable={false}
+        columns={[
+          { key: "number", header: "Invoice" },
+          { key: "customer" },
+          { key: "status" },
+          { key: "team" },
+          { key: "date", sortable: true },
+          { key: "amount", sortable: true },
+        ]}
+        features={[invoiceFilters, link.feature]}
+      />
+    </>
+  );
+}
+```
+
+`searchable={false}` hides the table's own search box, so the page's box is
+the only one. Leave it on to have both: they show the same term.
+
+## The link
+
+`useTableLink<TRow>()` returns one link for one table. Compose
+`link.feature` into that table's `features`; the hooks read the table through
+it.
+
+- **Before the table mounts** every control reports `ready: false`, shows
+  empty values, and its setters warn in development instead of writing.
+  Render the controls anyway: they fill in on the table's first render.
+- **After every table render** the link republishes the table, so a value
+  set anywhere — a chip's remove button, a header click, the URL, the
+  assistant, a saved view — reaches your controls. A hook redraws your
+  component only when what its control shows changed.
+- **One table per link.** Composing the same `link.feature` into a second
+  mounted table throws. Create one link per table.
+- **The table can live anywhere below the hook.** Pass `link` down as a prop
+  or through your own context; the hooks only need the link object.
+
+## `useFilter(link, key)`
+
+Binds the filter declared under `key` (in `filters([...])` or a column's
+`filter`). Usually that filter is `external`, but any declared filter works:
+a control bound to a filter that also shows in the popover stays in sync
+with it.
+
+| Field            | Type                              | Meaning                                                                             |
+| ---------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| `ready`          | `boolean`                         | The linked table has mounted and declares `key`.                                    |
+| `key`            | `string`                          | The filter's state key.                                                             |
+| `label`          | `string`                          | The definition's `label`, or the humanized key.                                     |
+| `type`           | `string`                          | The filter type: `select`, `text`, `dateRange`, a custom type…                      |
+| `placeholder`    | `string \| undefined`             | The definition's placeholder.                                                       |
+| `options`        | `readonly FilterOption[]`         | The choices to offer (see below).                                                   |
+| `loadingOptions` | `boolean`                         | An async option list is still loading.                                              |
+| `value`          | `FilterValue`                     | The current value: a string, a list for multi-select, `undefined` when unset.       |
+| `active`         | `boolean`                         | The filter narrows the rows now.                                                    |
+| `set(value)`     | `(value: FilterValue) => void`    | Writes the value. The page resets to 1, the URL and the chip follow.                |
+| `clear()`        | `() => void`                      | Clears every state key of the filter, operator and range bounds included.           |
+| `range`          | `FilterRangeControl \| undefined` | The two ends of a `dateRange` or `numberRange` filter; `undefined` for other types. |
+
+**Options** come from the definition, in each of its forms:
+
+- a static list — handed back as written;
+- `"auto"` — the distinct values the frontend data holds, as the Filters
+  popover offers them;
+- an async loader `() => Promise<FilterOption[]>` — `loadingOptions` is
+  `true` until it resolves, then `options` holds the list. The loader runs
+  once per table, shared with the Filters popover; the control never starts
+  a second request.
+
+**Range filters.** For `dateRange` and `numberRange`, `range.start` and
+`range.end` read the two bounds and `range.setStart(value)` /
+`range.setEnd(value)` write one end without touching the other. Pass
+`undefined` to clear one end.
+
+```tsx
+const due = useFilter(link, "dueAt"); // { key: "dueAt", type: "dateRange" }
+
+<input
+  type="date"
+  aria-label="Due from"
+  value={typeof due.range?.start === "string" ? due.range.start : ""}
+  onChange={(event) => due.range?.setStart(event.target.value || undefined)}
+/>
+<input
+  type="date"
+  aria-label="Due until"
+  value={typeof due.range?.end === "string" ? due.range.end : ""}
+  onChange={(event) => due.range?.setEnd(event.target.value || undefined)}
+/>
+```
+
+## `useSort(link)`
+
+The table's single-column sort, as the toolbar's "Sort by" select reads it.
+
+| Field                  | Type                                                            | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `ready`                | `boolean`                                                       | The linked table has mounted.                                                     |
+| `options`              | `readonly SortByOption[]`                                       | Every sortable column, as `{ value, label }`.                                     |
+| `value`                | `string \| undefined`                                           | The sorted column's key.                                                          |
+| `direction`            | `"asc" \| "desc" \| undefined`                                  | The direction; `undefined` while nothing is sorted.                               |
+| `set(key, direction?)` | `(key: string \| undefined, direction?: SortDirection) => void` | Sorts by `key` (`"asc"` when no direction is given); `undefined` clears the sort. |
+| `toggleDirection()`    | `() => void`                                                    | Flips the active sort. Warns in development when nothing is sorted.               |
+| `clear()`              | `() => void`                                                    | Clears the sort.                                                                  |
+
+A header click, the column menu and the assistant all write the same sort,
+so the control follows them.
+
+## `useSearch(link, options?)`
+
+The table's search, typed like the toolbar's search box.
+
+| Field       | Type                     | Meaning                                                                                |
+| ----------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| `ready`     | `boolean`                | The linked table has mounted.                                                          |
+| `value`     | `string`                 | The text in the box: what was typed, or the committed term after the table changes it. |
+| `set(text)` | `(text: string) => void` | Updates the text and commits it, trimmed, after `debounceMs` (300 ms by default).      |
+| `clear()`   | `() => void`             | Empties the box and commits an empty search at once.                                   |
+
+`useSearch(link, { debounceMs: 0 })` commits on every keystroke — useful
+when the table's data is local and small.
+
+## What stays the same
+
+Host-drawn controls change where a control is drawn, never what the table
+does with the value:
+
+- **URL state.** The values write the same parameters as the built-in
+  controls: `f_status` for a filter, `f_<key>From` / `f_<key>To` and
+  `f_<key>Min` / `f_<key>Max` for ranges, `sortBy` and `sortDir`, and `q`.
+  A shared link reopens with your controls showing the same values. See
+  [URL state](./url-state.md).
+- **Chips.** An active external filter still shows its chip, and the chip's
+  remove button clears your control.
+- **Saved views** capture and restore external filters, the sort and the
+  search with everything else ([saved views](./saved-views.md)).
+- **The assistant.** An external filter keeps its entry in the agent's
+  catalog. When the agent calls `view.setFilters`, `view.setSort` or
+  `view.setSearch`, your controls show the new values
+  ([agent capabilities](./agent-capabilities.md)).
+- **Server data.** On a server or query source the values reach your
+  backend in the same query as before ([server queries](./server-queries.md)).
+
+## What `external` removes
+
+An `external` filter leaves every built-in filter surface: the Filters
+popover and drawer, the AND/OR builder, the header filter row and the header
+funnel. When every declared filter is external, the toolbar's Filters button
+is hidden too. The filter's state key, URL parameter, chip and assistant
+entry stay.
+
+## Related
+
+- [Filtering](./filtering.md) — filter definitions, types and options.
+- [Sorting](./sorting.md) and [Search](./search.md) — the built-in controls.
+- [Toolbar & view controls](./toolbar-and-view-controls.md) — what the
+  built-in toolbar draws.
+- [Custom layouts](./custom-layouts.md) — your own layout in place of the
+  table body, with `useViews` for the mode switcher.
+
+---
+
+# React table custom layouts — your own list, grid or cards in place of the body
+
+`views()` gives a table view modes. Every `views` table has two built-in
+modes, `table` and `cards`, and you add your own: a list, a grid of tiles,
+a timeline — any layout you draw. A custom mode replaces only the table's
+body. The toolbar, search, filters, chips, the pager and selection keep
+working, and the rows your layout receives are already searched, filtered,
+sorted and paged.
+
+`views` comes from `@adapttable/react/features`. A table that does not
+compose it never loads it.
+
+## Example
+
+```tsx
+import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import {
+  type CustomLayoutView,
+  useTableLink,
+  useViews,
+  views,
+} from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  status: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  {
+    id: "1",
+    number: "INV-0001",
+    customer: "Acme",
+    status: "unpaid",
+    amount: 1200,
+  },
+  {
+    id: "2",
+    number: "INV-0002",
+    customer: "Globex",
+    status: "paid",
+    amount: 480,
+  },
+  {
+    id: "3",
+    number: "INV-0003",
+    customer: "Initech",
+    status: "overdue",
+    amount: 3100,
+  },
+];
+
+function InvoiceTiles({ view }: { view: CustomLayoutView<Invoice> }) {
+  if (view.loading) return <p>Loading invoices…</p>;
+  if (view.noResults)
+    return (
+      <p>
+        {view.labels.noResults}{" "}
+        <button type="button" onClick={view.clearSearchAndFilters}>
+          {view.labels.clearAll}
+        </button>
+      </p>
+    );
+  if (view.empty) return <p>{view.labels.noData}</p>;
+  return (
+    <div {...view.containerProps} className="tiles">
+      {view.rows.map((row, index) => (
+        <article key={view.rowId(row)} {...view.itemProps(row, index)}>
+          <h3>{row.number}</h3>
+          <p>{row.customer}</p>
+          {/* The amount exactly as the table's amount column renders it. */}
+          <p>{view.cell(row, "amount")}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+const invoiceViews = views<Invoice>({
+  modes: [
+    {
+      key: "tiles",
+      label: "Tiles",
+      itemsPerLine: 3,
+      render: (view) => <InvoiceTiles view={view} />,
+    },
+  ],
+});
+
+export function Invoices() {
+  const link = useTableLink<Invoice>();
+  const modes = useViews(link);
+  return (
+    <>
+      <div role="group" aria-label="View">
+        {modes.modes.map((mode) => (
+          <button
+            key={mode.key}
+            type="button"
+            aria-pressed={modes.mode === mode.key}
+            onClick={() => modes.setMode(mode.key)}
+          >
+            {mode.label}
+          </button>
+        ))}
+      </div>
+      <DataTable
+        data={invoices}
+        rowKey={(row) => row.id}
+        columns={[
+          { key: "number", header: "Invoice" },
+          { key: "customer" },
+          { key: "status" },
+          {
+            key: "amount",
+            accessor: (row) =>
+              row.amount.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+              }),
+          },
+        ]}
+        features={[invoiceViews, link.feature]}
+      />
+    </>
+  );
+}
+```
+
+```css
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+```
+
+The table does not draw a mode switcher: draw it from `useViews(link)` where
+your page wants it — a segmented control in the header, a menu, tabs. See
+[host-drawn controls](./host-controls.md) for the link.
+
+## Modes
+
+`views<TRow>({ modes, defaultMode })`:
+
+| Option        | Type                  | Default   | Description                                                      |
+| ------------- | --------------------- | --------- | ---------------------------------------------------------------- |
+| `modes`       | `ViewModeDef<TRow>[]` | `[]`      | Your modes, offered after `table` and `cards` in declared order. |
+| `defaultMode` | `string`              | `"table"` | The mode shown when the URL names none.                          |
+
+Each mode in `modes`:
+
+| Field              | Type                                          | Default  | Description                                                                                |
+| ------------------ | --------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `key`              | `string`                                      | —        | Written to the URL. `table` and `cards` are taken.                                         |
+| `label`            | `string`                                      | —        | The mode's name in your switcher.                                                          |
+| `render`           | `(view: CustomLayoutView<TRow>) => ReactNode` | —        | Draws the layout in place of the body.                                                     |
+| `itemsPerLine`     | `number`                                      | measured | Items on one line of a grid. Omit it and the table measures the first line of your layout. |
+| `estimateLineSize` | `number`                                      | `120`    | A line's height in px before it is measured, for the window.                               |
+
+A mode key that is built in or declared twice, or a `defaultMode` that names
+no mode, throws when the table mounts.
+
+- **`table`** draws the table as it always does: rows on desktop, the kit's
+  mobile cards on a phone.
+- **`cards`** draws the kit's own card layout at every width — the same
+  cards [mobile](./mobile.md) shows on a phone.
+- **Your modes** draw `render` in place of the body. On a phone your layout
+  still draws: it receives `view.phone` to adapt.
+
+The names of the built-in modes come from the table's labels
+(`viewModeTable`, `viewModeCards`), localized in every locale.
+
+## `useViews(link)`
+
+| Field              | Type                                        | Meaning                                                     |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------- |
+| `ready`            | `boolean`                                   | The linked table has mounted and composes `views()`.        |
+| `modes`            | `readonly { key: string; label: string }[]` | Every mode, built-in first.                                 |
+| `mode`             | `string`                                    | The mode shown.                                             |
+| `setMode(key)`     | `(key: string) => void`                     | Shows another mode. An undeclared key warns in development. |
+| `activeRowId`      | `string \| undefined`                       | The active row (see below).                                 |
+| `setActiveRow(id)` | `(id: string \| undefined) => void`         | Sets or clears the active row.                              |
+
+## What your layout receives
+
+`render` is called with a `CustomLayoutView<TRow>`:
+
+| Field                     | Type                                                  | Meaning                                                                                                                           |
+| ------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `rows`                    | `readonly TRow[]`                                     | The rows to draw: after search, filters, sort and paging.                                                                         |
+| `rowId(row)`              | `(row: TRow) => string`                               | The row's id, from the table's `rowKey`. Use it as the React `key`.                                                               |
+| `containerProps`          | `CustomLayoutContainerProps`                          | Spread on the element that holds the items: `role="list"`, the table's accessible name, and the measuring ref.                    |
+| `itemProps(row, index)`   | `(row: TRow, index: number) => CustomLayoutItemProps` | Spread on each item: `role="listitem"`, roving `tabIndex`, `aria-current`, `data-selected` and the key, click and focus handlers. |
+| `selection`               | `{ isSelected(row), toggle(row) } \| undefined`       | Present when the table composes selection.                                                                                        |
+| `activeRowId`             | `string \| undefined`                                 | The active row.                                                                                                                   |
+| `setActiveRow(id)`        | `(id: string \| undefined) => void`                   | Sets or clears it.                                                                                                                |
+| `loading`                 | `boolean`                                             | The first page is still loading.                                                                                                  |
+| `empty`                   | `boolean`                                             | Nothing is loading and there are no rows.                                                                                         |
+| `noResults`               | `boolean`                                             | The rows are empty because search or filters hid them.                                                                            |
+| `clearSearchAndFilters()` | `() => void`                                          | Clears both, as the table's own empty state does.                                                                                 |
+| `labels`                  | `Required<TableLabels>`                               | The table's strings in its locale: `noData`, `noResults`, `clearAll`, …                                                           |
+| `phone`                   | `boolean`                                             | The viewport is a phone's.                                                                                                        |
+| `cell(row, key)`          | `(row: TRow, key: string) => ReactNode`               | The column's cell for `row`, exactly as the table renders it: `Cell`, `accessor` and formatting included.                         |
+| `virtual`                 | `CustomLayoutVirtual<TRow> \| undefined`              | The window, when the table composes `virtualize()` (see below).                                                                   |
+
+Spread `containerProps` and `itemProps`: they carry the roles screen readers
+announce, the keyboard handling and the measuring ref. Your own `className`
+and `style` go next to them.
+
+`cell(row, key)` warns in development when `key` names no column.
+
+## Keyboard
+
+Items use a roving tab stop: **Tab** enters the layout on one item and
+leaves it on the next.
+
+| Key                         | Action                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| **→** / **←**               | Next / previous item in reading order; the last item of a line moves to the next line. |
+| **↓** / **↑**               | Same position on the next / previous line.                                             |
+| **Home** / **End**          | First / last item — the last row of the data, scrolled into view when windowed.        |
+| **Page Down** / **Page Up** | One screen of items forward / back.                                                    |
+| **Enter**                   | Makes the item's row the active row.                                                   |
+| **Space**                   | Toggles the row's selection, when the table composes selection.                        |
+
+In a right-to-left table **←** and **→** swap. A click on an item makes its
+row active, unless it lands on a button, link or input inside the item; keys
+typed into a control inside an item stay with that control.
+
+## Windowing a large layout
+
+Compose `virtualize()` from your kit and the layout draws only the lines in
+view. `view.virtual` is then defined: draw its `lines`, each with
+`lineProps(line)`, between two spacers of `before` and `after` pixels.
+
+```tsx
+import { virtualize } from "@adapttable/mantine/virtualize";
+
+function InvoiceGrid({ view }: { view: CustomLayoutView<Invoice> }) {
+  const virtual = view.virtual;
+  if (!virtual) return <InvoiceTiles view={view} />;
+  return (
+    <div {...view.containerProps}>
+      <div style={{ height: virtual.before }} />
+      {virtual.lines.map((line) => (
+        <div key={line.key} {...virtual.lineProps(line)} className="tiles">
+          {line.items.map(({ row, index }) => (
+            <article key={view.rowId(row)} {...view.itemProps(row, index)}>
+              <h3>{row.number}</h3>
+              <p>{view.cell(row, "amount")}</p>
+            </article>
+          ))}
+        </div>
+      ))}
+      <div style={{ height: virtual.after }} />
+    </div>
+  );
+}
+
+const gridFeatures = [
+  virtualize(),
+  views<Invoice>({
+    defaultMode: "grid",
+    modes: [
+      {
+        key: "grid",
+        label: "Grid",
+        itemsPerLine: 3,
+        render: (view) => <InvoiceGrid view={view} />,
+      },
+    ],
+  }),
+];
+
+export function InvoiceArchive({ rows }: { rows: readonly Invoice[] }) {
+  return (
+    <DataTable
+      data={rows}
+      rowKey={(row) => row.id}
+      columns={[{ key: "number" }, { key: "customer" }, { key: "amount" }]}
+      paginationMode="infinite"
+      maxHeight={560}
+      features={gridFeatures}
+    />
+  );
+}
+```
+
+- **A list** is the same with one item per line: `itemsPerLine: 1`, and a
+  line element that holds one item.
+- **`line.items`** carries each row with its absolute index; pass that index
+  to `itemProps`, so the keyboard moves through the whole data, not just the
+  window. The last line may be short.
+- **`lineProps(line)`** measures each line, so lines of any height work;
+  `estimateLineSize` is only the first guess.
+- **Scrolling.** With `maxHeight` the layout scrolls inside its own box;
+  without it the page scrolls.
+- **Loading more.** With `paginationMode="infinite"`, reaching the last line
+  loads the next page.
+- **`virtual.scrollToIndex(index)`** brings an item into the window. **End**
+  and **Page Down** use it and focus the item once it is drawn.
+- A paged table draws one page of items with no window: `view.virtual` stays
+  `undefined` and `view.rows` holds the page.
+
+## The active row
+
+The active row is the one the user opened: **Enter** or a click on its item
+sets it, `aria-current="true"` marks its item, and the id is written to the
+URL as `active=<id>`. It survives mode switches and reloads. Read it with
+`view.activeRowId` inside the layout, or with `useViews(link).activeRowId`
+anywhere on the page.
+
+## Recipe: master-detail
+
+A list mode on the left, the open invoice on the right. The details panel is
+the page's own component; it reads the active row through the link.
+
+```tsx
+import { DataTable } from "@adapttable/mantine";
+import {
+  type CustomLayoutView,
+  useTableLink,
+  useViews,
+  views,
+} from "@adapttable/react/features";
+
+function InvoiceList({ view }: { view: CustomLayoutView<Invoice> }) {
+  return (
+    <ul {...view.containerProps} className="invoice-list">
+      {view.rows.map((row, index) => (
+        <li key={view.rowId(row)} {...view.itemProps(row, index)}>
+          <strong>{row.number}</strong> {row.customer}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const listViews = views<Invoice>({
+  defaultMode: "list",
+  modes: [
+    {
+      key: "list",
+      label: "List",
+      itemsPerLine: 1,
+      render: (view) => <InvoiceList view={view} />,
+    },
+  ],
+});
+
+export function InvoiceInbox() {
+  const link = useTableLink<Invoice>();
+  const { activeRowId, setActiveRow } = useViews(link);
+  const open = invoices.find((invoice) => invoice.id === activeRowId);
+  return (
+    <div className="inbox">
+      <DataTable
+        data={invoices}
+        rowKey={(row) => row.id}
+        columns={[{ key: "number" }, { key: "customer" }, { key: "amount" }]}
+        features={[listViews, link.feature]}
+      />
+      <aside aria-label="Invoice details">
+        {open ? (
+          <>
+            <h2>{open.number}</h2>
+            <p>{open.customer}</p>
+            <p>{open.amount}</p>
+            <button type="button" onClick={() => setActiveRow(undefined)}>
+              Close
+            </button>
+          </>
+        ) : (
+          <p>Select an invoice.</p>
+        )}
+      </aside>
+    </div>
+  );
+}
+```
+
+```css
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+.invoice-list [aria-current="true"] {
+  background: var(--highlight);
+}
+```
+
+Because the active row lives in the URL, a shared link opens the same
+invoice.
+
+## Related
+
+- [Host-drawn controls](./host-controls.md) — the link, and your own filter,
+  sort and search controls.
+- [Mobile cards](./mobile.md) — the card layout `cards` shows at every width.
+- [Virtualization](./virtualization.md) — `virtualize()` for the table body.
+- [Toolbar & view controls](./toolbar-and-view-controls.md) — what the
+  built-in toolbar draws.
 
 ---
 
@@ -10919,6 +11649,10 @@ Mobile Save/Cancel and hierarchy actions have larger touch targets while desktop
 controls keep their kit sizing. The mobile showcase also exercises bounded
 scrolling and pagination choices.
 
+To offer these cards at every width, compose `views()` and switch to its
+`cards` mode; a layout of your own goes beside it as another mode. See
+[custom layouts](./custom-layouts.md).
+
 ---
 
 # React table URL state — shareable filters, sort, and page
@@ -16412,6 +17146,10 @@ covered in [exporting](./exporting.md).
   controls, and each feature adds its own toolbar entry; the strip renders
   through `StatusBarChrome` and the panel through `SidePanelChrome`, all from
   `@adapttable/react/adapter`. See [customization](./customization.md#toolbar-and-status-bar).
+- **Controls outside the toolbar.** Your page can draw its own filter, sort
+  and search controls bound to the table ([host-drawn controls](./host-controls.md)),
+  and its own list or grid in place of the body with a mode switcher
+  ([custom layouts](./custom-layouts.md)).
 
 ---
 
@@ -17650,7 +18388,8 @@ that never imported the feature never carries it. Chrome stages
 laid out and run through `ChromeExtrasGate`, each after the stages whose values
 it reads — `EDIT_HISTORY_STAGE`, `COLUMN_LAYOUT_LIVE`, `FILTER_CHIPS_LIVE`,
 `GROUPING_LIVE`, `TREE_LIVE`, `SELECTION_LIVE`, `ROW_ACTIONS_LIVE`,
-`PINNING_LIVE`, `EXPANSION_LIVE` and `EDITING_LIVE`; a chrome stage may hand
+`PINNING_LIVE`, `EXPANSION_LIVE`, `EDITING_LIVE`, `VIEWS_LIVE` and `TABLE_LINK_STAGE` (a
+table link republishing the live table after every render); a chrome stage may hand
 on new props, which is how edit history wraps the commit channels. Live
 stages (`liveStageKey`) run through `ShellLiveGate` once the body is built:
 find, find's marks, the keyboard grid, export, fullscreen and the selection
@@ -17759,6 +18498,52 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `getValue`    | `(row: TRow) => unknown`   | `key` as path   | Row-value extractor for the client-side predicate.                                                                                                                     |
 | `placeholder` | `string`                   | —               | Placeholder for text-like inputs.                                                                                                                                      |
 | `ai`          | `false \| FilterAiOptions` | visible         | What the assistant may see: `false` hides this filter; `{ options: false }` omits the value list; `{ options: n }` sends values only for static lists of `n` or fewer. |
+| `external`    | `boolean`                  | `false`         | Draw this filter yourself. It leaves the built-in filter UI; its state, URL key, chip and assistant entry stay. `drawnFilterDefs` is what that UI still draws.         |
+
+A host draws that filter through a table link. `createTableLink` returns a
+`TableLink`; the binding claims the one table with `TableLinkHandle`.
+`filterControlOf` reads one declared filter as a `FilterControl`, and a date
+or number range as a `FilterRangeControl`; `sortControlOf` reads the sort as a
+`SortControl` and `searchControlOf` the search as a `SearchControl`. React and
+Vue call `useTableLink`, `useFilter`, `useSort` and `useSearch`
+(`UseSearchOptions`). Angular calls `injectTableLink`, `injectFilter`,
+`injectSort` and `injectSearch` (`InjectSearchOptions`). Compose the link's
+`feature` into the table.
+
+View modes come from the `views` feature (`VIEWS_FEATURE`): the built-in
+`BUILT_IN_VIEW_MODES` (`BuiltInViewMode`, with `DEFAULT_VIEW_MODE`) and the
+host's own `ViewModeDef` layouts in `ViewsOptions`. `resolveViewModes`
+checks the declared modes into `ResolvedViewMode` entries,
+`defaultViewMode` names the mode shown when the URL names none, and
+`activeViewMode` picks the mode to draw for a key. A `views` table publishes
+a `ViewsContribution` on its runtime view; `viewsControlOf` reads it as a
+`ViewsControl`. A custom layout's keyboard moves come from
+`moveItemFocus` over an `ItemNavigationLayout`, with `measureItemsPerLine`
+reading the layout, and `lineCount`, `lineOfIndex` and `lineItems` split the
+rows into lines for windowing (`DEFAULT_LINE_SIZE` is a line's first
+estimate). The bindings keep the mode and the active
+row as a `ViewsFeatureState` under `VIEWS_STATE` (`showsCards` tells the
+shell to draw the cards), publish them on the chrome through the
+`VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
+(`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
+line from a line's width when the layout is drawn line by line.
+
+React and Vue compose `views` (`ViewsOptions`, `ViewModeDef`) from their
+`./features` entry; a host mode's `CustomLayoutRender` (a React render
+callback, a Vue render function) receives a `CustomLayoutView` with
+`CustomLayoutContainerProps`, `CustomLayoutItemProps` and, when windowed, a
+`CustomLayoutVirtual` of `CustomLayoutLine` entries. `useViews` reads the
+linked table's modes as a `ViewsControl`.
+
+Angular composes `views` from `@adapttable/angular/features` with a template
+as the `CustomLayoutRender`, its implicit context the `CustomLayoutView`. The `AdaptViewItems`, `AdaptViewItem` and `AdaptViewLine`
+directives apply the container, item and line attributes, and
+`AdaptViewCell` draws a column's cell (`CustomLayoutCell`) through the
+body's own cell renderer; `injectViews` reads the modes as signals. The
+shell runs the feature's `ViewsImplementation` (`ViewsStateInput`,
+`ViewsRuntime`, `ViewsAttachInput`) and publishes the host body as a
+`ViewBodyOutlet` under `ADAPTTABLE_VIEW_BODY`, which the side-panel layout
+draws in place of the table's body.
 
 Range types persist two inclusive state keys: `dateRange` →
 `${key}From`/`${key}To`, `numberRange` → `${key}Min`/`${key}Max`. Every
@@ -18160,7 +18945,8 @@ explains which import a program changes. This list is the reference.
   (`URL_SLICE_WRITE_DEBOUNCE_MS`) described by a `UrlSliceSpec`, as a
   `UrlSliceStore`. The slices the table ships: `columnLayoutSlice`,
   `densitySlice` (`TableDensity`), `groupCollapseSlice`, `rowPinningSlice`,
-  `pivotSlice` and `formulaSlice`.
+  `viewModeSlice` and `activeRowSlice` (the `views` feature's mode and active
+  row), `pivotSlice` and `formulaSlice`.
 - `resolveUrlAdapter(adapter, enabled, local)` — the adapter a table uses: the
   host's, the browser history, or the caller's own memory store when URL sync
   is off or there is no browser. `resetHistoryAdapter()` drops the shared
@@ -20092,7 +20878,7 @@ Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 `columnRowDragProps` / `columnDropProps` / `columnReorderKeyProps` /
 `columnResizeHandleProps` (RTL-aware), `pinnedCellStyle` / `edgePinStyle` /
 `PIN_Z`, `tableMinWidth` / `resolveColumnWidth` / `parsePxWidth`,
-`rowClickProps`, `resolveFilterDefs` / `buildFilterRuntime` /
+`rowClickProps`, `resolveFilterDefs` / `drawnFilterDefs` / `buildFilterRuntime` /
 `filterPredicate` / `showSimpleFilterFields` / `materializeAutoOptions` / `clearedFilterExtras`,
 `builtInFilterSpecs` / `defaultFilterRegistry` / `resolveFilterRegistry` /
 `createFilterRegistry` / `emptyFilterRegistry` / `filterTypeSpec` /
@@ -20138,8 +20924,8 @@ and error states, and the announcements). Each feature declares its own
 strings in `labels`: `FILTER_LABELS`, `SAVED_VIEW_LABELS`, `EXPORT_LABELS`,
 `EDITING_LABELS`, `ASSISTANT_LABELS`, `ROW_LABELS`, `GRID_LABELS`,
 `FIND_LABELS`, `PIVOT_LABELS`, `GROUPING_LABELS`, `COLUMN_MENU_LABELS`,
-`ACTION_LABELS`, `VIEW_CONTROL_LABELS` and `VIRTUALIZE_LABELS`, all from
-`@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
+`ACTION_LABELS`, `VIEW_CONTROL_LABELS`, `VIEW_MODE_LABELS` and
+`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
 features' strings and `resolveTableLabels(labels, featureLabels)` resolves a
 table's strings: the base strings, then each feature's, then the host's
 `labels`. Resolved options carry the composed features' strings as
@@ -28036,6 +28822,9 @@ sort-direction button stays on cards:
 
 `SortByOption` is exported from `@adapttable/angular`.
 
+To sort from a control of your own, bind it with `injectSort` — see
+[host-drawn controls](./host-controls.md).
+
 See [Columns](./columns.md), [Column management](./column-management.md),
 [Data tiers](./data-tiers.md) and [Accessibility](./accessibility.md).
 
@@ -28132,6 +28921,9 @@ when the user needs to locate records across the full remote dataset.
 
 Search state is URL-backed by default and can be part of a saved view.
 Use distinct `urlKey` values when independent tables share the page.
+
+To bind a search box elsewhere on the page, use `injectSearch` — see
+[host-drawn controls](./host-controls.md).
 
 See [Filtering](./filtering.md), [Data tiers](./data-tiers.md),
 [URL state](./url-state.md) and [Saved views](./saved-views.md).
@@ -28312,8 +29104,10 @@ and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. Feature definitions and
 overlay mode are configured before table initialization.
 
-Continue with [header filters](./header-filters.md) or the
-[AND/OR builder](./filter-tree.md).
+Continue with [header filters](./header-filters.md), the
+[AND/OR builder](./filter-tree.md), or
+[host-drawn controls](./host-controls.md) to draw an `external` filter in
+your own page controls.
 
 ---
 
@@ -28516,6 +29310,734 @@ Filter values and operators persist through [URL state](./url-state.md) and
 [saved views](./saved-views.md). Pass `[labels]` for translated names and
 `dir="rtl"` for the table's reading direction. Configure features before
 mounting; changing the feature list is not a live mode switch.
+
+---
+
+# Angular host-drawn controls
+
+Bind your page's own filter, sort and search controls to an Angular table
+with signals. The table keeps owning the state, so the URL, the chips, saved
+views and the assistant see the same values whichever control set them.
+
+Mark the filter `external: true` so the table's own filter UI leaves it out,
+create a link with `injectTableLink()`, compose `link.feature` into the
+table's `features`, and read the controls with `injectFilter`, `injectSort`
+and `injectSearch`. All four come from `@adapttable/angular/features` and run
+in an injection context, such as a field initializer.
+
+```ts
+import type { ColumnDef } from "@adapttable/angular";
+import {
+  injectFilter,
+  injectSearch,
+  injectSort,
+  injectTableLink,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { filters } from "@adapttable/angular-unstyled/filters";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  status: string;
+  team: string;
+  date: string;
+  amount: number;
+}
+
+@Component({
+  selector: "app-invoices",
+  imports: [AdaptDataTable],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header>
+      <select
+        aria-label="Status"
+        [value]="statusValue()"
+        (change)="setStatus($event)"
+      >
+        <option value="">Any status</option>
+        @for (option of status.options(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <select
+        aria-label="Sort by"
+        [value]="sort.value() ?? ''"
+        (change)="setSort($event)"
+      >
+        <option value="">Unsorted</option>
+        @for (option of sort.options(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        [disabled]="sort.value() === undefined"
+        (click)="sort.toggleDirection()"
+      >
+        {{ sort.direction() === "desc" ? "Newest first" : "Oldest first" }}
+      </button>
+      <input
+        type="search"
+        aria-label="Search invoices"
+        [value]="search.value()"
+        (input)="setSearch($event)"
+      />
+    </header>
+    <adapt-data-table
+      [data]="rows"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [searchable]="false"
+      [features]="features"
+    />
+  `,
+})
+export class Invoices {
+  readonly link = injectTableLink<Invoice>();
+  readonly status = injectFilter(this.link, "status");
+  readonly sort = injectSort(this.link);
+  readonly search = injectSearch(this.link);
+
+  readonly rows: Invoice[] = [
+    {
+      id: "1",
+      number: "INV-0001",
+      customer: "Acme",
+      status: "unpaid",
+      team: "north",
+      date: "2026-03-02",
+      amount: 1200,
+    },
+    {
+      id: "2",
+      number: "INV-0002",
+      customer: "Globex",
+      status: "paid",
+      team: "south",
+      date: "2026-02-14",
+      amount: 480,
+    },
+  ];
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "number", header: "Invoice" },
+    { key: "customer" },
+    { key: "status" },
+    { key: "team" },
+    { key: "date", sortable: true },
+    { key: "amount", sortable: true },
+  ];
+  readonly features = [
+    filters<Invoice>([
+      {
+        key: "status",
+        type: "select",
+        label: "Status",
+        // Drawn by this component, not by the Filters popover.
+        external: true,
+        options: [
+          { value: "paid", label: "Paid" },
+          { value: "unpaid", label: "Unpaid" },
+        ],
+      },
+      // Stays in the Filters popover.
+      { key: "team", type: "select", label: "Team", options: "auto" },
+    ]),
+    this.link.feature,
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
+
+  statusValue(): string {
+    const value = this.status.value();
+    return typeof value === "string" ? value : "";
+  }
+
+  setStatus(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === "") this.status.clear();
+    else this.status.set(value);
+  }
+
+  setSort(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === "") this.sort.clear();
+    else this.sort.set(value, this.sort.direction());
+  }
+
+  setSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+}
+```
+
+`[searchable]="false"` hides the table's own search box, so the page's box is
+the only one. Leave it on to have both: they show the same term.
+
+## The link
+
+`injectTableLink<TRow>()` returns one link for one table; compose
+`link.feature` into that table's `features`. The table can live in another
+component: pass `link` as an input or through your own injection token.
+
+Before the table mounts, every control's `ready()` is `false`, its values are
+empty, and its setters warn in development instead of writing. After that,
+every change reaches the controls, whatever made it: a chip's remove button,
+a header click, the URL, the assistant, a saved view. Composing the same
+`link.feature` into a second mounted table throws.
+
+## Controls
+
+Each field is a signal; setters are plain functions.
+
+| Function                              | Fields                                                                                                                                                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `injectFilter(link, key)`             | `ready`, `key`, `label`, `type`, `placeholder`, `options`, `loadingOptions`, `value`, `active`, `range`; `set(value)`, `clear()`. Binds the filter declared under `key`; any declared filter works, an `external` one is drawn only by you. |
+| `injectSort(link)`                    | `ready`, `options` (every sortable column as `{ value, label }`), `value` (the sorted key), `direction`; `set(key, direction?)` (`"asc"` when omitted, `undefined` clears), `toggleDirection()`, `clear()`.                                 |
+| `injectSearch(link, { debounceMs? })` | `ready`, `value` (the typed text); `set(text)` commits it, trimmed, after `debounceMs` (300 ms by default) or when the box loses focus; `clear()` commits an empty search at once.                                                          |
+| `injectViews(link)`                   | The view modes and the active row; see [custom layouts](./custom-layouts.md).                                                                                                                                                               |
+
+`options()` follows the definition: a static list as written, `"auto"` as
+the distinct values the frontend data holds, or an async loader's list once
+it resolves — `loadingOptions()` is `true` until then. The loader runs once
+per table, shared with the Filters popover.
+
+`clear()` clears every state key of the filter, operator and range bounds
+included. For `dateRange` and `numberRange`, `range()` exposes `start`,
+`end`, `setStart(value)` and `setEnd(value)`, so each end binds to its own
+input:
+
+```ts
+import type { ColumnDef } from "@adapttable/angular";
+import { injectFilter, injectTableLink } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { filters } from "@adapttable/angular-unstyled/filters";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+
+interface Task {
+  id: string;
+  title: string;
+  dueAt: string;
+}
+
+type Bound = "start" | "end";
+
+@Component({
+  selector: "app-due-range",
+  imports: [AdaptDataTable],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <input
+      type="date"
+      aria-label="Due from"
+      [value]="bound('start')"
+      (change)="setBound('start', $event)"
+    />
+    <input
+      type="date"
+      aria-label="Due until"
+      [value]="bound('end')"
+      (change)="setBound('end', $event)"
+    />
+    <adapt-data-table
+      [data]="rows"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+    />
+  `,
+})
+export class DueRange {
+  readonly link = injectTableLink<Task>();
+  readonly due = injectFilter(this.link, "dueAt");
+  readonly rows: Task[] = [
+    { id: "1", title: "Renew contract", dueAt: "2026-04-01" },
+    { id: "2", title: "File taxes", dueAt: "2026-05-15" },
+  ];
+  readonly columns: ColumnDef<Task>[] = [{ key: "title" }, { key: "dueAt" }];
+  readonly features = [
+    filters<Task>([{ key: "dueAt", type: "dateRange", external: true }]),
+    this.link.feature,
+  ];
+  readonly rowKey = (row: Task) => row.id;
+
+  bound(end: Bound): string {
+    const value = this.due.range()?.[end];
+    return typeof value === "string" ? value : "";
+  }
+
+  setBound(end: Bound, event: Event): void {
+    const value = (event.target as HTMLInputElement).value || undefined;
+    const range = this.due.range();
+    if (end === "start") range?.setStart(value);
+    else range?.setEnd(value);
+  }
+}
+```
+
+## What stays the same
+
+- **URL state.** Values write the same parameters as the built-in controls:
+  `f_<key>` for a filter (`From`/`To` or `Min`/`Max` suffixes for ranges),
+  `sortBy` and `sortDir`, and `q` ([URL state](./url-state.md)).
+- **Chips.** An active external filter keeps its chip; removing the chip
+  clears your control.
+- **Saved views** capture and restore external filters, the sort and the
+  search ([saved views](./saved-views.md)).
+- **The assistant.** An external filter keeps its catalog entry. When the
+  agent calls `view.setFilters`, `view.setSort` or `view.setSearch`, your
+  controls show the new values ([agent capabilities](./agent-capabilities.md)).
+
+An `external` filter leaves the Filters popover and drawer, the AND/OR
+builder, the header filter row and the header funnel. When every declared
+filter is external, the Filters button is hidden.
+
+## Related
+
+- [Filtering](./filtering.md), [Sorting](./sorting.md) and [Search](./search.md)
+  — the built-in controls.
+- [Toolbar & view controls](./toolbar-and-view-controls.md) — what the
+  built-in toolbar draws.
+- [Custom layouts](./custom-layouts.md) — your own layout in place of the
+  body.
+
+---
+
+# Angular custom layouts
+
+`views()` gives a table view modes. Every `views` table has two built-in
+modes, `table` and `cards`, and you add your own: a list, a grid of tiles,
+any layout you draw in a template. A custom mode replaces only the table's
+body. The toolbar, search, filters, chips, the pager and selection keep
+working, and your template receives rows that are already searched, filtered,
+sorted and paged. A table that does not compose `views` never loads it.
+
+`views`, `injectViews` and the layout directives come from
+`@adapttable/angular/features`.
+
+## A template mode
+
+A host mode's `render` is a `TemplateRef` whose implicit context is the
+layout's `CustomLayoutView`. Read the template with `viewChild` and build the
+features once it exists:
+
+```ts
+import type { ColumnDef } from "@adapttable/angular";
+import {
+  AdaptViewCell,
+  AdaptViewItem,
+  AdaptViewItems,
+  type CustomLayoutView,
+  injectTableLink,
+  injectViews,
+  views,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type TemplateRef,
+  viewChild,
+} from "@angular/core";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+@Component({
+  selector: "app-invoices",
+  imports: [AdaptDataTable, AdaptViewItems, AdaptViewItem, AdaptViewCell],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ng-template #tiles let-view>
+      @if (view.loading) {
+        <p>Loading invoices…</p>
+      } @else if (view.noResults) {
+        <p>
+          {{ view.labels.noResults }}
+          <button type="button" (click)="view.clearSearchAndFilters()">
+            {{ view.labels.clearAll }}
+          </button>
+        </p>
+      } @else if (view.empty) {
+        <p>{{ view.labels.noData }}</p>
+      } @else {
+        <div class="tiles" [adaptViewItems]="view">
+          @for (row of view.rows; track row.id; let i = $index) {
+            <article [adaptViewItem]="{ view: view, row: row, index: i }">
+              <h3>{{ row.number }}</h3>
+              <p>{{ row.customer }}</p>
+              <!-- The amount exactly as the table's amount column renders it. -->
+              <p>
+                <adapt-view-cell [view]="view" [row]="row" column="amount" />
+              </p>
+            </article>
+          }
+        </div>
+      }
+    </ng-template>
+
+    <div role="group" aria-label="View">
+      @for (mode of modes.modes(); track mode.key) {
+        <button
+          type="button"
+          [attr.aria-pressed]="modes.mode() === mode.key"
+          (click)="modes.setMode(mode.key)"
+        >
+          {{ mode.label }}
+        </button>
+      }
+    </div>
+    <adapt-data-table
+      [data]="rows"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features()"
+    />
+  `,
+})
+export class Invoices {
+  readonly link = injectTableLink<Invoice>();
+  readonly modes = injectViews(this.link);
+  private readonly tiles =
+    viewChild<TemplateRef<{ $implicit: CustomLayoutView<Invoice> }>>("tiles");
+
+  readonly rows: Invoice[] = [
+    { id: "1", number: "INV-0001", customer: "Acme", amount: 1200 },
+    { id: "2", number: "INV-0002", customer: "Globex", amount: 480 },
+  ];
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "number", header: "Invoice" },
+    { key: "customer" },
+    { key: "amount" },
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
+
+  /** The mode needs its template, so the features wait for it. */
+  readonly features = computed(() => {
+    const tiles = this.tiles();
+    if (!tiles) return [];
+    return [
+      views<Invoice>({
+        modes: [
+          { key: "tiles", label: "Tiles", itemsPerLine: 3, render: tiles },
+        ],
+      }),
+      this.link.feature,
+    ];
+  });
+}
+```
+
+```css
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+```
+
+The table does not draw a mode switcher: draw it from `injectViews(link)`
+where your page wants it. See [host-drawn controls](./host-controls.md) for
+the link.
+
+## Template helpers
+
+| Helper                                          | Put it on                      | What it does                                                                                                       |
+| ----------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `[adaptViewItems]="view"`                       | the element holding the items  | `role="list"`, the table's accessible name, and the measuring ref that reads items per line.                       |
+| `[adaptViewItem]="{ view, row, index }"`        | each item                      | `role="listitem"`, roving `tabindex`, `aria-current`, `data-selected`, and the keyboard, click and focus handling. |
+| `[adaptViewLine]="{ view, line }"`              | each line of a windowed layout | Measures the line's height and marks its index.                                                                    |
+| `<adapt-view-cell [view] [row] column="key" />` | wherever a cell belongs        | The column's cell for that row, drawn by the table's own cell renderer.                                            |
+
+## Modes
+
+`views<TRow>({ modes?, defaultMode? })` takes your modes, offered after
+`table` and `cards` in declared order, and the mode shown when the URL names
+none (`"table"` by default). Each mode:
+
+| Field              | Type                                                 | Description                                                             |
+| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `key`              | `string`                                             | Written to the URL as `view=<key>`. `table` and `cards` are taken.      |
+| `label`            | `string`                                             | The mode's name in your switcher.                                       |
+| `render`           | `TemplateRef<{ $implicit: CustomLayoutView<TRow> }>` | Drawn in place of the body.                                             |
+| `itemsPerLine`     | `number`                                             | Items on one line; measured from your layout's first line when omitted. |
+| `estimateLineSize` | `number`                                             | A line's height in px before it is measured. Defaults to 120.           |
+
+A built-in or repeated key, or a `defaultMode` that names no mode, throws.
+`table` draws the table, with the kit's mobile cards on a phone; `cards`
+draws those cards at every width ([mobile](./mobile.md)). The built-in names
+come from `labels.viewModeTable` and `labels.viewModeCards`, localized in
+every locale.
+
+`injectViews(link)` returns signals `ready`, `modes`, `mode` and
+`activeRowId`, with `setMode(key)` and `setActiveRow(id)`. An undeclared mode
+warns in development.
+
+## `CustomLayoutView`
+
+| Field                     | Meaning                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `rows`                    | The rows to draw: after search, filters, sort and paging.                                            |
+| `rowId(row)`              | The row's id, from the table's `rowKey`.                                                             |
+| `containerProps`          | What `adaptViewItems` applies.                                                                       |
+| `itemProps(row, index)`   | What `adaptViewItem` applies.                                                                        |
+| `selection`               | `{ isSelected(row), toggle(row) }` when the table composes selection; otherwise `undefined`.         |
+| `activeRowId`             | The active row.                                                                                      |
+| `setActiveRow(id)`        | Sets or clears it.                                                                                   |
+| `loading`                 | The first page is still loading.                                                                     |
+| `empty`                   | Nothing is loading and there are no rows.                                                            |
+| `noResults`               | The rows are empty because search or filters hid them.                                               |
+| `clearSearchAndFilters()` | Clears both, as the table's own empty state does.                                                    |
+| `labels`                  | The table's strings in its locale.                                                                   |
+| `phone`                   | The viewport is a phone's.                                                                           |
+| `cell(row, key)`          | The column and the row's index that `adapt-view-cell` draws; `undefined` when `key` names no column. |
+| `virtual`                 | The window, when the table composes `virtualize()` and is not paged; otherwise `undefined`.          |
+
+The view is a plain value in the template context, refreshed whenever the
+table changes.
+
+## Keyboard
+
+Items use a roving tab stop: **Tab** enters the layout on one item. **→** and
+**←** step through items in reading order, **↓** and **↑** move a line,
+**Home** and **End** go to the first and last row of the data, **Page Down**
+and **Page Up** move a screen of items. **Enter** makes the item's row active
+and **Space** toggles its selection when the table composes selection. In a
+right-to-left table **←** and **→** swap. A click on an item makes its row
+active unless it lands on a control inside the item, and keys typed into
+such a control stay with it.
+
+## Windowing a large layout
+
+Compose `virtualize()` from your kit on a table that is not paged — for
+example `paginationMode="infinite"` — and `view.virtual` holds the window.
+Draw its `lines`, each with `adaptViewLine`, between spacers of `before` and
+`after` pixels:
+
+```ts
+import type { ColumnDef } from "@adapttable/angular";
+import {
+  AdaptViewCell,
+  AdaptViewItem,
+  AdaptViewItems,
+  AdaptViewLine,
+  type CustomLayoutView,
+  views,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { virtualize } from "@adapttable/angular-unstyled/virtualize";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  type TemplateRef,
+  viewChild,
+} from "@angular/core";
+
+interface Invoice {
+  id: string;
+  number: string;
+  amount: number;
+}
+
+@Component({
+  selector: "app-invoice-archive",
+  imports: [
+    AdaptDataTable,
+    AdaptViewItems,
+    AdaptViewItem,
+    AdaptViewLine,
+    AdaptViewCell,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ng-template #grid let-view>
+      @if (view.virtual; as virtual) {
+        <div [adaptViewItems]="view">
+          <div [style.height.px]="virtual.before"></div>
+          @for (line of virtual.lines; track line.key) {
+            <div class="tiles" [adaptViewLine]="{ view: view, line: line }">
+              @for (entry of line.items; track entry.row.id) {
+                <article
+                  [adaptViewItem]="{
+                    view: view,
+                    row: entry.row,
+                    index: entry.index,
+                  }"
+                >
+                  <h3>{{ entry.row.number }}</h3>
+                  <adapt-view-cell
+                    [view]="view"
+                    [row]="entry.row"
+                    column="amount"
+                  />
+                </article>
+              }
+            </div>
+          }
+          <div [style.height.px]="virtual.after"></div>
+        </div>
+      }
+    </ng-template>
+    <adapt-data-table
+      [data]="rows()"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      paginationMode="infinite"
+      [maxHeight]="560"
+      [features]="features()"
+    />
+  `,
+})
+export class InvoiceArchive {
+  readonly rows = input.required<readonly Invoice[]>();
+  private readonly grid =
+    viewChild<TemplateRef<{ $implicit: CustomLayoutView<Invoice> }>>("grid");
+
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "number" },
+    { key: "amount" },
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
+  readonly features = computed(() => {
+    const grid = this.grid();
+    if (!grid) return [];
+    return [
+      virtualize(),
+      views<Invoice>({
+        defaultMode: "grid",
+        modes: [{ key: "grid", label: "Grid", itemsPerLine: 3, render: grid }],
+      }),
+    ];
+  });
+}
+```
+
+A list is the same with `itemsPerLine: 1`. Pass each item's absolute `index`
+from `line.items`, so the keyboard moves through the whole data.
+`adaptViewLine` measures every line, so lines of any height work. With
+`maxHeight` the layout scrolls in its own box, otherwise the page scrolls;
+reaching the last line of an infinite table loads the next page. **End** and
+**Page Down** scroll the target into the window and focus it once it is
+drawn; `virtual.scrollToIndex(index)` does the same for your own code.
+
+## The active row and a master-detail page
+
+**Enter** or a click sets the active row; its item gets
+`aria-current="true"` and the URL gets `active=<id>`, so the row survives
+mode switches, reloads and shared links. Read it inside the template with
+`view.activeRowId`, or anywhere with `injectViews(link).activeRowId()`:
+
+```ts
+import type { ColumnDef } from "@adapttable/angular";
+import {
+  AdaptViewItem,
+  AdaptViewItems,
+  type CustomLayoutView,
+  injectTableLink,
+  injectViews,
+  views,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type TemplateRef,
+  viewChild,
+} from "@angular/core";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+@Component({
+  selector: "app-invoice-inbox",
+  imports: [AdaptDataTable, AdaptViewItems, AdaptViewItem],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ng-template #list let-view>
+      <ul class="invoice-list" [adaptViewItems]="view">
+        @for (row of view.rows; track row.id; let i = $index) {
+          <li [adaptViewItem]="{ view: view, row: row, index: i }">
+            <strong>{{ row.number }}</strong> {{ row.customer }}
+          </li>
+        }
+      </ul>
+    </ng-template>
+    <div class="inbox">
+      <adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features()"
+      />
+      <aside aria-label="Invoice details">
+        @if (open(); as invoice) {
+          <h2>{{ invoice.number }}</h2>
+          <p>{{ invoice.customer }}</p>
+          <button type="button" (click)="modes.setActiveRow(undefined)">
+            Close
+          </button>
+        } @else {
+          <p>Select an invoice.</p>
+        }
+      </aside>
+    </div>
+  `,
+})
+export class InvoiceInbox {
+  readonly link = injectTableLink<Invoice>();
+  readonly modes = injectViews(this.link);
+  private readonly list =
+    viewChild<TemplateRef<{ $implicit: CustomLayoutView<Invoice> }>>("list");
+
+  readonly rows: Invoice[] = [
+    { id: "1", number: "INV-0001", customer: "Acme", amount: 1200 },
+    { id: "2", number: "INV-0002", customer: "Globex", amount: 480 },
+  ];
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "number" },
+    { key: "customer" },
+    { key: "amount" },
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
+  readonly open = computed(() =>
+    this.rows.find((row) => row.id === this.modes.activeRowId())
+  );
+  readonly features = computed(() => {
+    const list = this.list();
+    if (!list) return [];
+    return [
+      views<Invoice>({
+        defaultMode: "list",
+        modes: [{ key: "list", label: "List", itemsPerLine: 1, render: list }],
+      }),
+      this.link.feature,
+    ];
+  });
+}
+```
+
+## Related
+
+- [Host-drawn controls](./host-controls.md) — the link, and your own filter,
+  sort and search controls.
+- [Mobile](./mobile.md) — the card layout `cards` shows at every width.
+- [Virtualization](./virtualization.md) — `virtualize()` for the table body.
+- [Toolbar & view controls](./toolbar-and-view-controls.md) — what the
+  built-in toolbar draws.
 
 ---
 
@@ -31757,6 +33279,10 @@ Mobile Save/Cancel and hierarchy actions have larger touch targets while desktop
 controls keep their kit sizing. The mobile showcase also exercises bounded
 scrolling and pagination choices.
 
+To offer these cards at every width, compose `views()` and switch to its
+`cards` mode; a layout of your own goes beside it as another mode. See
+[custom layouts](./custom-layouts.md).
+
 ---
 
 # Angular table URL state
@@ -32885,6 +34411,10 @@ When `[density]` is supplied, it is a live controlled value. The chooser emits
 `(densityChange)` and waits for the host to update the input; without a supplied
 value it keeps its own URL/local state. A host can observe `(densityChange)` in
 either mode.
+
+Your page can also draw its own filter, sort and search controls bound to the
+table ([host-drawn controls](./host-controls.md)), and its own list or grid in
+place of the body with a mode switcher ([custom layouts](./custom-layouts.md)).
 
 ---
 
@@ -35160,6 +36690,9 @@ Use `searchable="false"` to omit the search field, and `getSearchText` to choose
 
 A custom header owns its sort control. Invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
 
+To sort or search from controls of your own, bind them with `useSort(link)`
+and `useSearch(link)` — see [host-drawn controls](./host-controls.md).
+
 ## Try the native adapters
 
 Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
@@ -35405,6 +36938,10 @@ The mobile examples offer editing, custom bodies, bounded scrolling, paged or
 infinite presentation, and empty/loading/error scenarios. Use `isLoading` with
 empty `data` for initial loading, `isFetching` while retaining rows for refresh,
 and `error` for a failed request. The host owns recovery and every saved edit.
+
+To offer these cards at every width, compose `views()` and switch to its
+`cards` mode; a layout of your own goes beside it as another mode. See
+[custom layouts](./custom-layouts.md).
 
 ## Try the native adapters
 
@@ -35687,6 +37224,9 @@ five, which is what `useFilterField` uses. A `FilterFieldPart` sets up its
 state once and adds its controls to a `FilterFieldDraft` each time the model
 is read.
 
+To draw a filter in your page's own controls instead, mark it `external` and
+bind it with `useFilter` — see [host-drawn controls](./host-controls.md).
+
 ## Explore the implementation
 
 Use the [Vue live demo](https://adapttable.orwamahmoud.com/vue/demo/) to switch
@@ -35793,6 +37333,563 @@ Use the [Vue live demo](https://adapttable.orwamahmoud.com/vue/demo/) to switch
 adapters and the [Vue Feature Lab](https://adapttable.orwamahmoud.com/vue/demo/all-options/)
 to compose features. The [feature index](./features.md) lists native imports and
 [API reference](./api.md) documents the binding and controlled contracts.
+
+---
+
+# Vue table host-drawn controls
+
+Bind your page's own filter, sort and search controls to a Vue table with `v-model`, keeping URL state, chips, saved views and the assistant in sync.
+
+These examples use `@adapttable/vue-unstyled`. Import matching feature paths
+from your selected adapter so its own kit renders the controls. See
+[Vue installation and providers](./getting-started.md).
+
+A page often draws controls of its own above a table: a status select in the
+header, a sort menu, a search box in the navigation bar. Mark the filter
+`external: true` so the table's filter UI leaves it out, create a link with
+`useTableLink()`, compose `link.feature` into the table, and bind your
+controls with `useFilter`, `useSort` and `useSearch`. All four come from
+`@adapttable/vue/features`.
+
+```vue
+<script setup lang="ts">
+import {
+  useFilter,
+  useSearch,
+  useSort,
+  useTableLink,
+} from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { filters } from "@adapttable/vue-unstyled/filters";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  status: string;
+  team: string;
+  date: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  {
+    id: "1",
+    number: "INV-0001",
+    customer: "Acme",
+    status: "unpaid",
+    team: "north",
+    date: "2026-03-02",
+    amount: 1200,
+  },
+  {
+    id: "2",
+    number: "INV-0002",
+    customer: "Globex",
+    status: "paid",
+    team: "south",
+    date: "2026-02-14",
+    amount: 480,
+  },
+];
+
+const columns = [
+  { key: "number", header: "Invoice" },
+  { key: "customer" },
+  { key: "status" },
+  { key: "team" },
+  { key: "date", sortable: true },
+  { key: "amount", sortable: true },
+];
+
+const link = useTableLink<Invoice>();
+const status = useFilter(link, "status");
+const sort = useSort(link);
+const search = useSearch(link);
+
+const features = [
+  filters<Invoice>([
+    {
+      key: "status",
+      type: "select",
+      label: "Status",
+      // Drawn by this page, not by the Filters popover.
+      external: true,
+      options: [
+        { value: "paid", label: "Paid" },
+        { value: "unpaid", label: "Unpaid" },
+      ],
+    },
+    // Stays in the Filters popover.
+    { key: "team", type: "select", label: "Team", options: "auto" },
+  ]),
+  link.feature,
+];
+
+const rowKey = (row: Invoice) => row.id;
+</script>
+
+<template>
+  <header>
+    <select v-model="status.value" aria-label="Status">
+      <option :value="undefined">Any status</option>
+      <option
+        v-for="option in status.options"
+        :key="option.value"
+        :value="option.value"
+      >
+        {{ option.label }}
+      </option>
+    </select>
+    <select v-model="sort.value" aria-label="Sort by">
+      <option :value="undefined">Unsorted</option>
+      <option
+        v-for="option in sort.options"
+        :key="option.value"
+        :value="option.value"
+      >
+        {{ option.label }}
+      </option>
+    </select>
+    <button
+      type="button"
+      :disabled="sort.value === undefined"
+      @click="sort.toggleDirection()"
+    >
+      {{ sort.direction === "desc" ? "Newest first" : "Oldest first" }}
+    </button>
+    <input v-model="search.value" type="search" aria-label="Search invoices" />
+  </header>
+  <DataTable
+    :data="invoices"
+    :columns="columns"
+    :row-key="rowKey"
+    :searchable="false"
+    :features="features"
+  />
+</template>
+```
+
+`:searchable="false"` hides the table's own search box, so the page's box is
+the only one. Leave it on to have both: they show the same term.
+
+## The link
+
+`useTableLink<TRow>()` returns one link for one table; compose `link.feature`
+into that table's `features`. Call it in `setup`. The table can sit anywhere:
+pass `link` down as a prop or with `provide`.
+
+Before the table mounts, every control reports `ready: false`, shows empty
+values, and its setters warn in development instead of writing. After that,
+every change reaches the controls, whatever made it: a chip's remove button,
+a header click, the URL, the assistant, a saved view. Composing the same
+`link.feature` into a second mounted table throws.
+
+## Controls
+
+Each composable returns a reactive object. Read its fields in templates
+directly; `value` (and `useViews`' `mode`) is writable, so `v-model` binds
+it.
+
+| Composable                         | Fields                                                                                                                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useFilter(link, key)`             | `ready`, `key`, `label`, `type`, `placeholder`, `options`, `loadingOptions`, `value` (writable), `active`, `set(value)`, `clear()`, `range`. Binds the filter declared under `key`; any declared filter works, an `external` one is drawn only by you. |
+| `useSort(link)`                    | `ready`, `options` (every sortable column as `{ value, label }`), `value` (the sorted key, writable — writing keeps the direction), `direction`, `set(key, direction?)` (`"asc"` when omitted, `undefined` clears), `toggleDirection()`, `clear()`.    |
+| `useSearch(link, { debounceMs? })` | `ready`, `value` (the typed text, writable), `set(text)`, `clear()`. A typed term commits, trimmed, after `debounceMs` (300 ms by default) or when the box loses focus; `clear()` commits at once.                                                     |
+| `useViews(link)`                   | The view modes and the active row; see [custom layouts](./custom-layouts.md).                                                                                                                                                                          |
+
+`useFilter` options follow the definition: a static list as written,
+`"auto"` as the distinct values the frontend data holds, or an async loader's
+list once it resolves — `loadingOptions` is `true` until then. The loader
+runs once per table, shared with the Filters popover.
+
+`clear()` clears every state key of the filter, operator and range bounds
+included. For `dateRange` and `numberRange`, `range` exposes `start`, `end`,
+`setStart(value)` and `setEnd(value)`, so each end binds to its own input:
+
+```vue
+<script setup lang="ts">
+import { type TableLink, useFilter } from "@adapttable/vue/features";
+
+const props = defineProps<{ link: TableLink<unknown> }>();
+// Declared as { key: "dueAt", type: "dateRange", external: true }.
+const due = useFilter(props.link, "dueAt");
+
+function setBound(end: "start" | "end", event: Event): void {
+  const value = (event.target as HTMLInputElement).value || undefined;
+  if (end === "start") due.range?.setStart(value);
+  else due.range?.setEnd(value);
+}
+</script>
+
+<template>
+  <input
+    type="date"
+    aria-label="Due from"
+    :value="due.range?.start"
+    @change="setBound('start', $event)"
+  />
+  <input
+    type="date"
+    aria-label="Due until"
+    :value="due.range?.end"
+    @change="setBound('end', $event)"
+  />
+</template>
+```
+
+## What stays the same
+
+- **URL state.** Values write the same parameters as the built-in controls:
+  `f_<key>` for a filter (`From`/`To` or `Min`/`Max` suffixes for ranges),
+  `sortBy` and `sortDir`, and `q`.
+- **Chips.** An active external filter keeps its chip; removing the chip
+  clears your control.
+- **Saved views** capture and restore external filters, the sort and the
+  search ([saved views](./saved-views.md)).
+- **The assistant.** An external filter keeps its catalog entry. When the
+  agent calls `view.setFilters`, `view.setSort` or `view.setSearch`, your
+  controls show the new values ([assistant](./assistant.md)).
+
+An `external` filter leaves the Filters popover and drawer, the AND/OR
+builder, the header filter row and the header funnel. When every declared
+filter is external, the Filters button is hidden.
+
+## Related
+
+[Filtering](./filtering.md) · [Sorting and search](./sorting.md) ·
+[Custom layouts](./custom-layouts.md) · [API reference](./api.md)
+
+---
+
+# Vue table custom layouts
+
+Draw your own list, grid or cards in place of a Vue table's body, with keyboard navigation, an active row, selection and windowing for large data.
+
+These examples use `@adapttable/vue-unstyled`. Import matching feature paths
+from your selected adapter so its own kit renders the controls. See
+[Vue installation and providers](./getting-started.md).
+
+`views()` from `@adapttable/vue/features` gives a table view modes. Every
+`views` table has two built-in modes, `table` and `cards`; your own modes
+draw a render function in place of the body. The toolbar, search, filters,
+chips, the pager and selection keep working, and your layout receives rows
+that are already searched, filtered, sorted and paged. A table that does not
+compose `views` never loads it.
+
+```vue
+<script setup lang="ts">
+import {
+  type CustomLayoutView,
+  useTableLink,
+  useViews,
+  views,
+} from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { h, type VNodeChild } from "vue";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  { id: "1", number: "INV-0001", customer: "Acme", amount: 1200 },
+  { id: "2", number: "INV-0002", customer: "Globex", amount: 480 },
+];
+const columns = [
+  { key: "number", header: "Invoice" },
+  { key: "customer" },
+  { key: "amount" },
+];
+
+/** Three invoices to a line, each item keyboard- and screen-reader-ready. */
+function invoiceTiles(view: CustomLayoutView<Invoice>): VNodeChild {
+  if (view.loading) return h("p", "Loading invoices…");
+  if (view.noResults)
+    return h("p", [
+      `${view.labels.noResults} `,
+      h(
+        "button",
+        { type: "button", onClick: view.clearSearchAndFilters },
+        view.labels.clearAll
+      ),
+    ]);
+  if (view.empty) return h("p", view.labels.noData);
+  return h(
+    "div",
+    { ...view.containerProps, class: "tiles" },
+    view.rows.map((row, index) =>
+      h("article", { key: view.rowId(row), ...view.itemProps(row, index) }, [
+        h("h3", row.number),
+        h("p", row.customer),
+        // The amount exactly as the table's amount column renders it.
+        h("p", [view.cell(row, "amount")]),
+      ])
+    )
+  );
+}
+
+const link = useTableLink<Invoice>();
+const modes = useViews(link);
+const features = [
+  views<Invoice>({
+    modes: [
+      { key: "tiles", label: "Tiles", itemsPerLine: 3, render: invoiceTiles },
+    ],
+  }),
+  link.feature,
+];
+const rowKey = (row: Invoice) => row.id;
+</script>
+
+<template>
+  <div role="group" aria-label="View">
+    <button
+      v-for="mode in modes.modes"
+      :key="mode.key"
+      type="button"
+      :aria-pressed="modes.mode === mode.key"
+      @click="modes.mode = mode.key"
+    >
+      {{ mode.label }}
+    </button>
+  </div>
+  <DataTable
+    :data="invoices"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+  />
+</template>
+```
+
+```css
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+```
+
+A mode's `render` is a render function. To draw it with a component, return
+one: `render: (view) => h(InvoiceTiles, { view })`.
+
+## Modes
+
+`views<TRow>({ modes?, defaultMode? })` takes your modes, offered after
+`table` and `cards` in declared order, and the mode shown when the URL names
+none (`"table"` by default). Each mode is a `ViewModeDef`:
+
+| Field              | Type                                           | Description                                                                   |
+| ------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `key`              | `string`                                       | Written to the URL as `view=<key>`. `table` and `cards` are taken.            |
+| `label`            | `string`                                       | The mode's name in your switcher.                                             |
+| `render`           | `(view: CustomLayoutView<TRow>) => VNodeChild` | Draws the layout in place of the body.                                        |
+| `itemsPerLine`     | `number`                                       | Items on one line; measured from your layout's first line when omitted.       |
+| `estimateLineSize` | `number`                                       | A line's height in px before it is measured, for the window. Defaults to 120. |
+
+A built-in or repeated key, or a `defaultMode` that names no mode, throws.
+`table` draws the table, with the kit's mobile cards on a phone; `cards`
+draws those cards at every width ([mobile cards](./mobile-cards.md)). The
+built-in names come from `labels.viewModeTable` and `labels.viewModeCards`,
+localized in every locale.
+
+`useViews(link)` returns a reactive object: `ready`, `modes`, `mode`
+(writable, so `v-model` binds it), `setMode(key)`, `activeRowId` and
+`setActiveRow(id)`. An undeclared mode warns in development.
+
+## `CustomLayoutView`
+
+| Field                     | Meaning                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `rows`                    | The rows to draw: after search, filters, sort and paging.                                                                        |
+| `rowId(row)`              | The row's id, from the table's `rowKey`. Use it as the vnode `key`.                                                              |
+| `containerProps`          | Bind on the element that holds the items: `role="list"`, the table's accessible name and the measuring `ref`.                    |
+| `itemProps(row, index)`   | Bind on each item: `role="listitem"`, roving `tabindex`, `aria-current`, `data-selected`, and `onKeydown`, `onClick`, `onFocus`. |
+| `selection`               | `{ isSelected(row), toggle(row) }` when the table composes selection; otherwise `undefined`.                                     |
+| `activeRowId`             | The active row.                                                                                                                  |
+| `setActiveRow(id)`        | Sets or clears it.                                                                                                               |
+| `loading`                 | The first page is still loading.                                                                                                 |
+| `empty`                   | Nothing is loading and there are no rows.                                                                                        |
+| `noResults`               | The rows are empty because search or filters hid them.                                                                           |
+| `clearSearchAndFilters()` | Clears both, as the table's own empty state does.                                                                                |
+| `labels`                  | The table's strings in its locale.                                                                                               |
+| `phone`                   | The viewport is a phone's.                                                                                                       |
+| `cell(row, key)`          | The column's cell content for `row`, exactly as the table renders it. Warns in development when `key` names no column.           |
+| `virtual`                 | The window, when the table composes `virtualize()` and is not paged; otherwise `undefined`.                                      |
+
+## Keyboard
+
+Items use a roving tab stop: **Tab** enters the layout on one item. **→** and
+**←** step through items in reading order, **↓** and **↑** move a line,
+**Home** and **End** go to the first and last row of the data, **Page Down**
+and **Page Up** move a screen of items. **Enter** makes the item's row active
+and **Space** toggles its selection when the table composes selection. In a
+right-to-left table **←** and **→** swap. A click on an item makes its row
+active unless it lands on a control inside the item, and keys typed into
+such a control stay with it.
+
+## Windowing a large layout
+
+Compose `virtualize()` from your kit on a table that is not paged — for
+example `pagination-mode="infinite"` — and `view.virtual` holds the window.
+Draw its `lines`, each bound with `lineProps(line)`, between spacers of
+`before` and `after` pixels:
+
+```ts
+import type { CustomLayoutView } from "@adapttable/vue/features";
+import { virtualize } from "@adapttable/vue-unstyled/virtualize";
+import { views } from "@adapttable/vue/features";
+import { h, type VNodeChild } from "vue";
+
+interface Invoice {
+  id: string;
+  number: string;
+  amount: number;
+}
+
+function invoiceItem(
+  view: CustomLayoutView<Invoice>,
+  row: Invoice,
+  index: number
+): VNodeChild {
+  return h("article", { key: view.rowId(row), ...view.itemProps(row, index) }, [
+    h("h3", row.number),
+    h("p", [view.cell(row, "amount")]),
+  ]);
+}
+
+export function invoiceGrid(view: CustomLayoutView<Invoice>): VNodeChild {
+  const virtual = view.virtual;
+  // A paged table, or one without virtualize(): every row of the page.
+  if (!virtual)
+    return h(
+      "div",
+      { ...view.containerProps, class: "tiles" },
+      view.rows.map((row, index) => invoiceItem(view, row, index))
+    );
+  return h("div", view.containerProps, [
+    h("div", { style: { height: `${String(virtual.before)}px` } }),
+    ...virtual.lines.map((line) =>
+      h(
+        "div",
+        { key: line.key, class: "tiles", ...virtual.lineProps(line) },
+        line.items.map(({ row, index }) => invoiceItem(view, row, index))
+      )
+    ),
+    h("div", { style: { height: `${String(virtual.after)}px` } }),
+  ]);
+}
+
+// With :max-height and pagination-mode="infinite" on the table.
+const gridFeatures = [
+  virtualize(),
+  views<Invoice>({
+    defaultMode: "grid",
+    modes: [
+      { key: "grid", label: "Grid", itemsPerLine: 3, render: invoiceGrid },
+    ],
+  }),
+];
+```
+
+A list is the same with `itemsPerLine: 1`. Pass each item's absolute `index`
+from `line.items` to `itemProps`, so the keyboard moves through the whole
+data. `lineProps` measures every line, so lines of any height work. With
+`max-height` the layout scrolls in its own box, otherwise the page scrolls;
+reaching the last line of an infinite table loads the next page. **End** and
+**Page Down** scroll the target into the window and focus it once it is
+drawn; `virtual.scrollToIndex(index)` does the same for your own code.
+
+## The active row and a master-detail page
+
+**Enter** or a click sets the active row; its item gets
+`aria-current="true"` and the URL gets `active=<id>`, so the row survives
+mode switches, reloads and shared links. Read it inside the layout with
+`view.activeRowId`, or anywhere on the page with `useViews(link)`:
+
+```vue
+<script setup lang="ts">
+import { useTableLink, useViews, views } from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { computed, h } from "vue";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  { id: "1", number: "INV-0001", customer: "Acme", amount: 1200 },
+  { id: "2", number: "INV-0002", customer: "Globex", amount: 480 },
+];
+const columns = [{ key: "number" }, { key: "customer" }, { key: "amount" }];
+
+const link = useTableLink<Invoice>();
+const modes = useViews(link);
+const open = computed(() =>
+  invoices.find((invoice) => invoice.id === modes.activeRowId)
+);
+const features = [
+  views<Invoice>({
+    defaultMode: "list",
+    modes: [
+      {
+        key: "list",
+        label: "List",
+        itemsPerLine: 1,
+        render: (view) =>
+          h(
+            "ul",
+            { ...view.containerProps, class: "invoice-list" },
+            view.rows.map((row, index) =>
+              h(
+                "li",
+                { key: view.rowId(row), ...view.itemProps(row, index) },
+                `${row.number} ${row.customer}`
+              )
+            )
+          ),
+      },
+    ],
+  }),
+  link.feature,
+];
+const rowKey = (row: Invoice) => row.id;
+</script>
+
+<template>
+  <div class="inbox">
+    <DataTable
+      :data="invoices"
+      :columns="columns"
+      :row-key="rowKey"
+      :features="features"
+    />
+    <aside aria-label="Invoice details">
+      <template v-if="open">
+        <h2>{{ open.number }}</h2>
+        <p>{{ open.customer }}</p>
+        <button type="button" @click="modes.setActiveRow(undefined)">
+          Close
+        </button>
+      </template>
+      <p v-else>Select an invoice.</p>
+    </aside>
+  </div>
+</template>
+```
+
+## Related
+
+[Host-drawn controls](./host-controls.md) ·
+[Responsive Vue tables and mobile cards](./mobile-cards.md) ·
+[Specialized data views](./specialized.md) · [API reference](./api.md)
 
 ---
 
