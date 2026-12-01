@@ -182,7 +182,7 @@ function initialWindow(
   return { enabled: true, indices, paddingTop: 0, paddingBottom };
 }
 
-function mountVirtualize<TRow>(context: FeatureMountContext<TRow>): void {
+function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   let disposed = false;
   const body = context.bodyProjection;
   if (!body)
@@ -721,7 +721,7 @@ export function virtualize(
       ...base.apply?.(input),
       bodyModel: projectHeadlessRows,
     }),
-    mount: mountVirtualize,
+    mount: useVirtualizedBody,
   };
 }
 
