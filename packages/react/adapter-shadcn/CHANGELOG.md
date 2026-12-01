@@ -1,5 +1,15 @@
 # @adapttable/shadcn
 
+## 4.0.3
+
+### Patch Changes
+
+- Updated dependencies [c30bc2e]
+- Updated dependencies [c30bc2e]
+- Updated dependencies [564ebe8]
+  - @adapttable/react@2.1.0
+  - @adapttable/unstyled@4.0.3
+
 ## 4.0.2
 
 ### Patch Changes

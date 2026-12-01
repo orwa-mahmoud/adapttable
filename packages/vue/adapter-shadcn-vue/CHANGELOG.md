@@ -1,5 +1,13 @@
 # @adapttable/shadcn-vue
 
+## 0.5.4
+
+### Patch Changes
+
+- Updated dependencies [c30bc2e]
+- Updated dependencies [c30bc2e]
+  - @adapttable/vue@0.10.0
+
 ## 0.5.3
 
 ### Patch Changes

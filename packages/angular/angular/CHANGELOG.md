@@ -1,5 +1,23 @@
 # @adapttable/angular
 
+## 0.13.0
+
+### Minor Changes
+
+- d6cf4bb: An Angular table hands a paste or fill to `cellNavigation({ onPaste, onFill })` in one call, as React's does. The options were missing, so every paste and fill went cell by cell to the editor's callback.
+- f2d2e6d: An Angular table takes `[sortByOptions]`, as React's does: the toolbar's sort select lists those entries with your captions, and shows on desktop too, while the sort-direction button stays on the card layout. Without them nothing changes — the card layout offers every sortable column with a text header. `@adapttable/angular` exports `SortByOption`.
+- 416fe2f: An Angular table draws your own toolbar controls: project `<ng-template #toolbarStart>`, `#toolbar` or `#toolbarEnd` into `<adapt-data-table>`. The start sits ahead of search, the middle after the sort select and before the Filters button, and the end after every built-in control — the places React's `toolbarSlots.start`, `toolbar` and `toolbarSlots.end` fill. Every kit draws them, on desktop and on cards.
+- c30bc2e: `views()` adds view modes to a table: the built-in `table` and `cards`, which shows the kit's cards at every width, and layouts of your own drawn in place of the body. A custom layout gets keyboard navigation, selection, an active row kept in the URL, and windowing for large data with `virtualize()`; the assistant sees the mode and the active row.
+- c30bc2e: Draw a table's filter, sort and search controls anywhere on the page. A filter marked `external` leaves the built-in filter UI, and a table link binds your own controls to the table: `useFilter`, `useSort` and `useSearch` in React and Vue, `injectFilter`, `injectSort` and `injectSearch` in Angular. The URL, chips, saved views and the assistant follow the same values.
+
+### Patch Changes
+
+- Updated dependencies [c30bc2e]
+- Updated dependencies [c30bc2e]
+- Updated dependencies [564ebe8]
+  - @adapttable/core@4.2.0
+  - @adapttable/i18n@4.0.2
+
 ## 0.12.2
 
 ### Patch Changes
