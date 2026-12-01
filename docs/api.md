@@ -3333,8 +3333,11 @@ the error after a failed run. A `KitBulkBar` gives `Frame`
 failure text.
 
 **Misc helpers.** `deriveSortByOptions` builds mobile "Sort by" options
-from sortable columns; `resolveColumns` fills declarative column
-defaults (humanized headers, locale-resolved accessors);
+from sortable columns; `toolbarSortOptions(sortByOptions, isMobile, derived)`
+picks what the toolbar's sort select offers: the host's `sortByOptions` on any
+layout, otherwise the derived options on the card layout and none on desktop;
+`resolveColumns` fills declarative column defaults (humanized headers,
+locale-resolved accessors);
 `resolveDisabledReason` normalizes a row action's `disabled`;
 `useSummaryCells` maps a `summaryRow` builder over the visible columns;
 `ResolvedPaginationMode` is `paginationMode` after `"auto"` resolves;
