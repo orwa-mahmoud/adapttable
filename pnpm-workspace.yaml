@@ -94,6 +94,11 @@ overrides:
   # in stringify with arrayFormat 'comma'; 6.15.1 is the last vulnerable
   # line Dependabot could not raise past a parent range
   qs: "~6.16.1"
+  # command injection on Windows when spawning batch files
+  "cross-spawn@7": "^7.1.0"
+  # ignore patterns skip the brace-expansion limit applied to patterns;
+  # rimraf 6.1.4 itself moves to glob ^14
+  "glob@13": "^14.0.6"
   # code injection through a typed array's own constructor property, and
   # script injection through RegExp sources in serialized output
   seroval: "1.6.11"
