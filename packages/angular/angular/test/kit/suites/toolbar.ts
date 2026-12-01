@@ -131,6 +131,14 @@ export function toolbarTests(
       );
     }
 
+    /** The text a select widget shows for its chosen entry. */
+    function shownChoice(control: Element): string | null | undefined {
+      if (control instanceof HTMLSelectElement)
+        return control.selectedOptions[0]?.textContent;
+      if (control instanceof HTMLInputElement) return control.value;
+      return control.textContent;
+    }
+
     async function mount(
       features: readonly AdaptTableFeature[],
       options: {
@@ -312,13 +320,7 @@ export function toolbarTests(
           }
           await fixture.whenStable();
           // The chosen entry shows the host's caption, whatever the widget.
-          const shown =
-            control instanceof HTMLSelectElement
-              ? control.selectedOptions[0]?.textContent
-              : control instanceof HTMLInputElement
-                ? control.value
-                : control.textContent;
-          expect(shown).toContain("City name");
+          expect(shownChoice(control)).toContain("City name");
           const order = [
             ...element.querySelectorAll(kitSelector(mobile ? "card" : "row")),
           ].map(
