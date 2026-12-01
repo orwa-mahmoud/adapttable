@@ -22,6 +22,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -50,6 +51,21 @@ const LINE = '[data-adapttable-part="view-line"]';
 /** Enough leading items to read the first line of any realistic grid. */
 const MEASURED_ITEMS = 64;
 
+interface CustomLayoutWindowProps<TRow> {
+  readonly lines: KeyedWindow;
+  readonly windowRef: RefObject<KeyedWindow | undefined>;
+  readonly keys: readonly string[];
+  readonly rows: readonly TRow[];
+  readonly perLine: number;
+  readonly land: () => void;
+  readonly boxRef: RefObject<HTMLDivElement | null>;
+  readonly boxStyle: CSSProperties | undefined;
+  readonly render: CustomLayoutRender<unknown>;
+  readonly layoutOf: (
+    virtual: CustomLayoutVirtual<TRow>
+  ) => CustomLayoutView<TRow>;
+}
+
 function itemAt(
   container: HTMLElement | null,
   index: number
@@ -61,19 +77,56 @@ function itemAt(
   );
 }
 
-/**
- * Runs `land` after every commit of the window's own drawing: the window
- * redraws its lines without redrawing the layout around it.
- */
-function AfterWindowCommit({
+/** Draw the window and publish the committed scroll and focus targets. */
+function CustomLayoutWindow<TRow>({
+  lines,
+  windowRef,
+  keys,
+  rows,
+  perLine,
   land,
-  children,
-}: {
-  readonly land: () => void;
-  readonly children: ReactNode;
-}): ReactNode {
+  boxRef,
+  boxStyle,
+  render,
+  layoutOf,
+}: CustomLayoutWindowProps<TRow>): ReactNode {
+  useLayoutEffect(() => {
+    windowRef.current = lines;
+    return () => {
+      windowRef.current = undefined;
+    };
+  }, [lines, windowRef]);
   useEffect(land);
-  return children;
+  const virtual: CustomLayoutVirtual<TRow> = {
+    lines: lines.indices.map((line) => ({
+      key: keys[line] ?? String(line),
+      index: line,
+      items: lineItems(rows, line, perLine),
+    })),
+    before: lines.paddingTop,
+    after: lines.paddingBottom,
+    perLine,
+    lineProps: (line) => ({
+      ref: lines.measureElement,
+      "data-index": line.index,
+      "data-adapttable-part": "view-line",
+    }),
+    scrollToIndex: (index) =>
+      lines.scrollToIndex?.(lineOfIndex(index, perLine)),
+  };
+  return (
+    <div data-adapttable-part="view-body" ref={boxRef} style={boxStyle}>
+      {render(layoutOf(virtual))}
+    </div>
+  );
+}
+
+function drawLayoutWindow<TRow>(
+  props: Omit<CustomLayoutWindowProps<TRow>, "lines">
+): (lines: KeyedWindow) => ReactNode {
+  return function renderLayoutWindow(lines) {
+    return <CustomLayoutWindow {...props} lines={lines} />;
+  };
 }
 
 /** Items on one line, read from the drawn layout. */
@@ -323,37 +376,17 @@ export function CustomLayout<TRow>({
         getScrollElement: inBox ? () => boxRef.current : undefined,
         onEndReached: () => fetchNextBodyPage(source),
         listRoot: boxRef,
-        children: (lines) => {
-          windowRef.current = lines;
-          const virtual: CustomLayoutVirtual<TRow> = {
-            lines: lines.indices.map((line) => ({
-              key: keys[line] ?? String(line),
-              index: line,
-              items: lineItems(rows, line, perLine),
-            })),
-            before: lines.paddingTop,
-            after: lines.paddingBottom,
-            perLine,
-            lineProps: (line) => ({
-              ref: lines.measureElement,
-              "data-index": line.index,
-              "data-adapttable-part": "view-line",
-            }),
-            scrollToIndex: (index) =>
-              lines.scrollToIndex?.(lineOfIndex(index, perLine)),
-          };
-          return (
-            <AfterWindowCommit land={landPendingFocus}>
-              <div
-                data-adapttable-part="view-body"
-                ref={boxRef}
-                style={boxStyle}
-              >
-                {mode.render(layoutOf(virtual))}
-              </div>
-            </AfterWindowCommit>
-          );
-        },
+        children: drawLayoutWindow({
+          windowRef,
+          keys,
+          rows,
+          perLine,
+          land: landPendingFocus,
+          boxRef,
+          boxStyle,
+          render: mode.render,
+          layoutOf,
+        }),
       }}
     />
   );
