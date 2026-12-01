@@ -26,7 +26,7 @@ export function focusFirstItem(menu: HTMLElement): void {
   if (
     focused &&
     focused !== menu.ownerDocument.body &&
-    !focused.hasAttribute("data-adapttable-part")
+    !focused.matches("[data-adapttable-part]")
   )
     return;
   itemsOf(menu)[0]?.focus({ preventScroll: true });
@@ -46,7 +46,8 @@ export function handleMenuKey(event: KeyboardEvent): boolean {
   if (!menu) return false;
   const items = itemsOf(menu);
   if (items.length === 0) return false;
-  const index = items.findIndex((item) => item === target);
+  const menuItems: readonly Element[] = items;
+  const index = menuItems.indexOf(target);
   let next: HTMLElement | undefined;
   if (event.key === "ArrowDown")
     next = items[index < 0 ? 0 : (index + 1) % items.length];
@@ -56,7 +57,7 @@ export function handleMenuKey(event: KeyboardEvent): boolean {
         index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length
       ];
   else if (event.key === "Home") next = items[0];
-  else if (event.key === "End") next = items[items.length - 1];
+  else if (event.key === "End") next = items.at(-1);
   else if (event.key === " " && index >= 0) {
     event.preventDefault();
     items[index]!.click();
