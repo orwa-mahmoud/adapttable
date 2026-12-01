@@ -40,7 +40,7 @@ jobs:
     if: ${{ needs.detect.outputs.needVersion == 'true' }}
     name: Version Packages PR
     runs-on: ubuntu-latest
-    environment: release-version
+    environment: release-merge-check
     permissions:
       contents: write
     env:
@@ -59,18 +59,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Issue the release app token
+        id: app
+        run: node scripts/release-merge-gate.mjs app-token
+        env:
+          RELEASE_GATE_APP_ID: ${{ vars.RELEASE_GATE_APP_ID }}
+          RELEASE_GATE_INSTALLATION_ID: ${{ vars.RELEASE_GATE_INSTALLATION_ID }}
+          RELEASE_GATE_PRIVATE_KEY: ${{ secrets.RELEASE_GATE_PRIVATE_KEY }}
+
       - name: Open or update the Version Packages PR
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           # Version only — publish is a separate OIDC job so changesets/action
           # never writes an npm _authToken that would shadow trusted publishing.
           version-script: pnpm version-packages
-          # A fine-grained PAT scoped to this repository alone, with Contents
-          # and Pull requests write and nothing else. Repository settings deny
-          # the workflow token the ability to create pull requests, so this is
-          # the identity that opens the "Version Packages" PR — and because it
-          # is a real account, that PR runs the required checks.
-          github-token: ${{ secrets.RELEASE_TOKEN }}
+          # The release app's token, scoped to this repository with Contents
+          # and Pull requests write. Repository settings deny the workflow
+          # token the ability to create pull requests, so the app opens the
+          # "Version Packages" PR as its own bot: that PR runs the required
+          # checks, and a releaser can approve it.
+          github-token: ${{ steps.app.outputs.token }}
         env:
           # The version-bump commit must not run the husky gate on this
           # runner: CI enforces the same gate on every PR (including

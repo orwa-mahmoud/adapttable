@@ -1,0 +1,113 @@
+name: Dependabot lockfile push
+
+# Commits the lockfile the Dependabot lockfile workflow regenerated back to its
+# Dependabot branch. It runs from main through workflow_run, where the release
+# app's key is available; runs Dependabot triggers cannot read it. Only
+# pnpm-lock.yaml is written, and only while the branch still points at the
+# commit the lockfile was generated for.
+on:
+  workflow_run:
+    workflows: [Dependabot lockfile]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-lockfile-push-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: Push regenerated lockfile
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-merge-check
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find the regenerated lockfile
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+            --jq '[.artifacts[] | select(.name == "dependabot-lockfile" and (.expired | not))] | length')
+          if [ "$count" -gt 0 ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The lockfile already matched; nothing to push."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.artifact.outputs.found == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependabot-lockfile
+          path: ${{ runner.temp }}/lockfile
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - if: steps.artifact.outputs.found == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.1
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Issue the release app token
+        if: steps.artifact.outputs.found == 'true'
+        id: app
+        run: node scripts/release-merge-gate.mjs app-token
+        env:
+          RELEASE_GATE_APP_ID: ${{ vars.RELEASE_GATE_APP_ID }}
+          RELEASE_GATE_INSTALLATION_ID: ${{ vars.RELEASE_GATE_INSTALLATION_ID }}
+          RELEASE_GATE_PRIVATE_KEY: ${{ secrets.RELEASE_GATE_PRIVATE_KEY }}
+
+      - name: Commit the regenerated lockfile
+        if: steps.artifact.outputs.found == 'true'
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          LOCKFILE: ${{ runner.temp }}/lockfile
+          HUSKY: "0"
+        run: |
+          set -euo pipefail
+          version=$(cat "$LOCKFILE/pnpm-version")
+          if ! [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::The lockfile artifact names an unexpected pnpm version: $version"
+            exit 1
+          fi
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth#AUTHORIZATION: basic }"
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q "$RUNNER_TEMP/branch"
+          cd "$RUNNER_TEMP/branch"
+          git -c http.extraheader="$auth" fetch -q --depth 1 "$remote" "refs/heads/$HEAD_BRANCH"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$HEAD_SHA" ]; then
+            echo "$HEAD_BRANCH moved past $HEAD_SHA; the run for its new head regenerates the lockfile."
+            exit 0
+          fi
+          git checkout -q FETCH_HEAD
+          cp "$LOCKFILE/pnpm-lock.yaml" pnpm-lock.yaml
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "pnpm-lock.yaml already matches pnpm $version."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml
+          git commit -q -m "chore(deps): regenerate pnpm-lock.yaml with pnpm $version"
+          git -c http.extraheader="$auth" push -q "$remote" "HEAD:refs/heads/$HEAD_BRANCH"

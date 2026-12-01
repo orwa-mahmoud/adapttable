@@ -1,18 +1,27 @@
 name: Release merge gate
 
+# Reports the merge authorization status after CI and after every review. Both
+# arrive through workflow_run so the gate runs from main, with the app key, for
+# fork pull requests too.
 on:
   workflow_run:
-    workflows: [PR]
+    workflows: [PR, Review]
     types: [completed]
 
 permissions: {}
+
+# One report at a time per commit, so a late run never overwrites a newer verdict.
+concurrency:
+  group: release-merge-gate-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
 
 jobs:
   check:
     name: Report release merge status
     if: >-
       github.ref == 'refs/heads/main' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.event == 'pull_request' ||
+        github.event.workflow_run.event == 'pull_request_review') &&
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -31,7 +40,7 @@ jobs:
           package-manager-cache: false
 
       - name: Report through the release gate app
-        run: node scripts/release-merge-gate.mjs
+        run: node scripts/release-merge-gate.mjs report
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_GATE_APP_ID: ${{ vars.RELEASE_GATE_APP_ID }}
