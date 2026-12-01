@@ -274,7 +274,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     return {
       content,
       part,
-      attrs,
+      attrs: part ? { ...attrs, "data-adapttable-part": part } : attrs,
       inert: wiring?.inert === true,
       dragging: wiring?.dragging ?? null,
       drop: wiring?.drop ?? null,
