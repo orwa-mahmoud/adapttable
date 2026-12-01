@@ -1,5 +1,13 @@
 # @adapttable/core
 
+## 4.2.0
+
+### Minor Changes
+
+- c30bc2e: `views()` adds view modes to a table: the built-in `table` and `cards`, which shows the kit's cards at every width, and layouts of your own drawn in place of the body. A custom layout gets keyboard navigation, selection, an active row kept in the URL, and windowing for large data with `virtualize()`; the assistant sees the mode and the active row.
+- c30bc2e: Draw a table's filter, sort and search controls anywhere on the page. A filter marked `external` leaves the built-in filter UI, and a table link binds your own controls to the table: `useFilter`, `useSort` and `useSearch` in React and Vue, `injectFilter`, `injectSort` and `injectSearch` in Angular. The URL, chips, saved views and the assistant follow the same values.
+- 564ebe8: React's and Angular's toolbar sort select follow one rule: `toolbarSortOptions(sortByOptions, isMobile, derived)` on `@adapttable/core/binding` returns the host's `sortByOptions` on any layout, otherwise the options the sortable columns derive on the mobile card layout, and none on desktop. React's toolbar reads it; its behaviour is unchanged.
+
 ## 4.1.0
 
 ### Minor Changes

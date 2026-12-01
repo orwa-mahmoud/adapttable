@@ -1,5 +1,22 @@
 # @adapttable/ng-bootstrap
 
+## 0.7.0
+
+### Minor Changes
+
+- f2d2e6d: An Angular table takes `[sortByOptions]`, as React's does: the toolbar's sort select lists those entries with your captions, and shows on desktop too, while the sort-direction button stays on the card layout. Without them nothing changes — the card layout offers every sortable column with a text header. `@adapttable/angular` exports `SortByOption`.
+- 416fe2f: An Angular table draws your own toolbar controls: project `<ng-template #toolbarStart>`, `#toolbar` or `#toolbarEnd` into `<adapt-data-table>`. The start sits ahead of search, the middle after the sort select and before the Filters button, and the end after every built-in control — the places React's `toolbarSlots.start`, `toolbar` and `toolbarSlots.end` fill. Every kit draws them, on desktop and on cards.
+
+### Patch Changes
+
+- 1919f59: The toolbar's "Sort by" caption sits beside its select, level with the search field and the toolbar's buttons. It stacked above the select, which pushed the select lower than everything else once `[sortByOptions]` shows it on desktop.
+- Updated dependencies [d6cf4bb]
+- Updated dependencies [f2d2e6d]
+- Updated dependencies [416fe2f]
+- Updated dependencies [c30bc2e]
+- Updated dependencies [c30bc2e]
+  - @adapttable/angular@0.13.0
+
 ## 0.6.2
 
 ### Patch Changes

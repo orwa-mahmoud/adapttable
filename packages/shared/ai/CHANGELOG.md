@@ -1,5 +1,18 @@
 # @adapttable/ai
 
+## 0.9.0
+
+### Minor Changes
+
+- c30bc2e: `views()` adds view modes to a table: the built-in `table` and `cards`, which shows the kit's cards at every width, and layouts of your own drawn in place of the body. A custom layout gets keyboard navigation, selection, an active row kept in the URL, and windowing for large data with `virtualize()`; the assistant sees the mode and the active row.
+
+### Patch Changes
+
+- Updated dependencies [c30bc2e]
+- Updated dependencies [c30bc2e]
+- Updated dependencies [564ebe8]
+  - @adapttable/core@4.2.0
+
 ## 0.8.1
 
 ### Patch Changes
