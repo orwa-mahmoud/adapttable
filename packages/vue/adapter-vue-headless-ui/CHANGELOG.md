@@ -1,5 +1,12 @@
 # @adapttable/vue-headless-ui
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [1ca751d]
+  - @adapttable/vue@0.10.1
+
 ## 0.1.3
 
 ### Patch Changes
