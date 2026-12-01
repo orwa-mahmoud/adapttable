@@ -1,4 +1,8 @@
 import type { ColumnLayoutState, Direction } from "@adapttable/core";
+import {
+  DESKTOP_ACTIONS_WIDTH,
+  DESKTOP_SELECTION_WIDTH,
+} from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, effectScope, h, nextTick, shallowRef } from "vue";
 
@@ -311,63 +315,70 @@ it("warns in development about a duplicate column key", () => {
   warn.mockRestore();
 });
 
-it("sizes the table past the measured rails so pinned columns keep their declared widths", async () => {
-  const railWidths: Readonly<Record<string, number>> = {
-    "selection-header": 44,
-    "actions-header": 75,
-  };
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: Element) {
-      const width =
-        railWidths[this.getAttribute("data-adapttable-part") ?? ""] ?? 0;
-      return DOMRect.fromRect({ width, height: 20 });
-    }
-  );
-  const element = document.createElement("div");
-  document.body.append(element);
-  releases.push(() => element.remove());
-  const app = createApp({
-    setup() {
-      const source = useFrontendData({
-        data,
-        columns,
-        getRowId: rowKey,
-        urlSync: false,
-      });
-      const table = useDataTable({
-        source,
-        columns,
-        rowKey,
-        defaultColumnLayout: { pinned: { a: "start", b: "start" } },
-      });
-      const desktop = useDesktopTableModel(table);
-      return () =>
-        h("table", desktop.value.attrs, [
-          h("thead", [
-            h("tr", [
-              h("th", {
-                ...table.railAttrs("selection", true),
-                "data-adapttable-part": "selection-header",
-              }),
-              ...table.columns.value.map((column) =>
-                h("th", table.headerCellAttrs(column))
-              ),
-              h("th", {
-                ...table.railAttrs("actions", true),
-                "data-adapttable-part": "actions-header",
-              }),
+// The actions rail absorbs the table's spare width, so its rendered width
+// runs from its content (75) to far past it (600).
+it.each([75, 600])(
+  "sizes the table past the reserved rails while pin insets follow the rendered rails (actions rail %ipx)",
+  async (actionsWidth) => {
+    const railWidths: Readonly<Record<string, number>> = {
+      "selection-header": 44,
+      "actions-header": actionsWidth,
+    };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const width =
+          railWidths[this.getAttribute("data-adapttable-part") ?? ""] ?? 0;
+        return DOMRect.fromRect({ width, height: 20 });
+      }
+    );
+    const element = document.createElement("div");
+    document.body.append(element);
+    releases.push(() => element.remove());
+    const app = createApp({
+      setup() {
+        const source = useFrontendData({
+          data,
+          columns,
+          getRowId: rowKey,
+          urlSync: false,
+        });
+        const table = useDataTable({
+          source,
+          columns,
+          rowKey,
+          defaultColumnLayout: { pinned: { a: "start", b: "start" } },
+        });
+        const desktop = useDesktopTableModel(table);
+        return () =>
+          h("table", desktop.value.attrs, [
+            h("thead", [
+              h("tr", [
+                h("th", {
+                  ...table.railAttrs("selection", true),
+                  "data-adapttable-part": "selection-header",
+                }),
+                ...table.columns.value.map((column) =>
+                  h("th", table.headerCellAttrs(column))
+                ),
+                h("th", {
+                  ...table.railAttrs("actions", true),
+                  "data-adapttable-part": "actions-header",
+                }),
+              ]),
             ]),
-          ]),
-        ]);
-    },
-  });
-  app.mount(element);
-  releases.push(() => app.unmount());
-  await nextTick();
-  await nextTick();
-  const header = (key: string) =>
-    element.querySelector<HTMLElement>(`th[data-column-key="${key}"]`)!;
-  expect(element.querySelector("table")!.style.minWidth).toBe("519px");
-  expect(header("a").style.insetInlineStart).toBe("44px");
-  expect(header("b").style.insetInlineStart).toBe("144px");
-});
+          ]);
+      },
+    });
+    app.mount(element);
+    releases.push(() => app.unmount());
+    await nextTick();
+    await nextTick();
+    const header = (key: string) =>
+      element.querySelector<HTMLElement>(`th[data-column-key="${key}"]`)!;
+    expect(element.querySelector("table")!.style.minWidth).toBe(
+      `${400 + DESKTOP_SELECTION_WIDTH + DESKTOP_ACTIONS_WIDTH}px`
+    );
+    expect(header("a").style.insetInlineStart).toBe("44px");
+    expect(header("b").style.insetInlineStart).toBe("144px");
+  }
+);

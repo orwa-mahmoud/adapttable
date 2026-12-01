@@ -462,11 +462,13 @@ export function useDataTable<TRow>(
         );
     },
     /**
-     * Rendered width, in px, of the expand, reorder, selection and actions
-     * rails. The table's min-width adds it to the declared column widths, so
-     * columns keep the widths their pin insets are summed from.
+     * Reserved width, in px, of the expand, reorder, selection and actions
+     * rails the header renders. The table's min-width adds it to the declared
+     * column widths. A rail's rendered width includes whatever spare width
+     * the table hands it, so a min-width built from it would widen the table,
+     * which widens the rail again; the pin insets read the rendered widths.
      */
-    railWidth: computed(() => leadStart.value + leadEnd.value),
+    railWidth: computed(() => railMetrics.value.extraMinWidth),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
       if (root) autoSizeColumns(root, [key], layout.value.setWidth);
     },
