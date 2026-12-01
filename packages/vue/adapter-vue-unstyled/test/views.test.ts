@@ -5,7 +5,14 @@ import {
   views,
 } from "@adapttable/vue/features";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp, defineComponent, h, nextTick, type VNodeChild } from "vue";
+import {
+  createApp,
+  defineComponent,
+  h,
+  nextTick,
+  type VNode,
+  type VNodeChild,
+} from "vue";
 
 import { viewsTests } from "../../vue/test/kit/views";
 import { DataTable, type DataTableProps } from "../src";
@@ -62,7 +69,7 @@ function memorySearch(initial = "") {
   };
 }
 
-const list = (view: CustomLayoutView<Invoice>): VNodeChild =>
+const list = (view: CustomLayoutView<Invoice>): VNode =>
   h(
     "div",
     view.containerProps,
@@ -308,10 +315,11 @@ describe("views: a host layout", () => {
   it("renders a cell exactly as the table cell does", async () => {
     host(memorySearch());
     await until(
-      () =>
-        document.querySelector("[data-testid='amount-r2']")?.textContent ===
-        "$30.00"
+      () => document.querySelector("[data-testid='amount-r2']") !== null
     );
+    expect(
+      document.querySelector("[data-testid='amount-r2']")?.textContent
+    ).toBe("$30.00");
   });
 
   it("draws every row with no window when the table does not compose virtualize()", async () => {
@@ -430,7 +438,7 @@ function stubLayout(lineWidth: () => number): () => void {
   ) {
     offsets.set(this, typeof options === "number" ? 0 : (options?.top ?? 0));
     this.dispatchEvent(new Event("scroll"));
-  } as Element["scrollTo"];
+  };
   releases.push(() => {
     Element.prototype.scrollTo = previousScrollTo;
   });
@@ -476,7 +484,7 @@ describe("views: a windowed host layout", () => {
     amount: index,
   }));
 
-  const lines = (view: CustomLayoutView<Invoice>): VNodeChild => {
+  const lines = (view: CustomLayoutView<Invoice>): VNode => {
     const virtual = view.virtual;
     if (!virtual) return list(view);
     return h("div", view.containerProps, [
