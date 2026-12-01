@@ -116,84 +116,88 @@ const COLUMNS: ColumnDef<HostInvoice>[] = [
         </div>
       }
     </ng-template>
-    <section class="host-controls">
-      <h1>Host-drawn controls</h1>
-      <p>
-        {{ intro }} The status select, the sort, the search box and the mode
-        buttons are the page's own controls, bound to the table; the list mode
-        is the page's own layout.
-      </p>
-      <div class="host-controls__bar">
-        <label>
-          Status
-          <select
-            aria-label="Status"
-            [value]="statusValue()"
-            (change)="setStatus($event)"
-          >
-            <option value="">Any</option>
-            @for (option of status.options(); track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          Sort by
-          <select
-            aria-label="Sort by"
-            [value]="sort.value() ?? ''"
-            (change)="setSortKey($event)"
-          >
-            <option value="">None</option>
-            @for (option of sort.options(); track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
-        <div class="host-controls__modes" role="group" aria-label="Direction">
-          @for (direction of directions; track direction.value) {
-            <button
-              type="button"
-              [disabled]="sort.value() === undefined"
-              [attr.aria-pressed]="sort.direction() === direction.value"
-              (click)="sort.set(sort.value(), direction.value)"
+    <div class="host-controls">
+      <header>
+        <h1>Host-drawn controls</h1>
+        <p>
+          {{ intro }} The status select, the sort, the search box and the mode
+          buttons are the page's own controls, bound to the table; the list mode
+          is the page's own layout.
+        </p>
+      </header>
+      <main>
+        <div class="host-controls__bar">
+          <label>
+            Status
+            <select
+              aria-label="Status"
+              [value]="statusValue()"
+              (change)="setStatus($event)"
             >
-              {{ direction.label }}
-            </button>
-          }
-        </div>
-        <label>
-          Search
-          <input
-            type="search"
-            aria-label="Search invoices"
-            [value]="search.value()"
-            (input)="setSearch($event)"
-          />
-        </label>
-        <div class="host-controls__modes" role="group" aria-label="View">
-          @for (mode of modes.modes(); track mode.key) {
-            <button
-              type="button"
-              [attr.aria-pressed]="modes.mode() === mode.key"
-              (click)="modes.setMode(mode.key)"
+              <option value="">Any</option>
+              @for (option of status.options(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Sort by
+            <select
+              aria-label="Sort by"
+              [value]="sort.value() ?? ''"
+              (change)="setSortKey($event)"
             >
-              {{ mode.label }}
-            </button>
-          }
+              <option value="">None</option>
+              @for (option of sort.options(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+          <div class="host-controls__modes" role="group" aria-label="Direction">
+            @for (direction of directions; track direction.value) {
+              <button
+                type="button"
+                [disabled]="sort.value() === undefined"
+                [attr.aria-pressed]="sort.direction() === direction.value"
+                (click)="sort.set(sort.value(), direction.value)"
+              >
+                {{ direction.label }}
+              </button>
+            }
+          </div>
+          <label>
+            Search
+            <input
+              type="search"
+              aria-label="Search invoices"
+              [value]="search.value()"
+              (input)="setSearch($event)"
+            />
+          </label>
+          <div class="host-controls__modes" role="group" aria-label="View">
+            @for (mode of modes.modes(); track mode.key) {
+              <button
+                type="button"
+                [attr.aria-pressed]="modes.mode() === mode.key"
+                (click)="modes.setMode(mode.key)"
+              >
+                {{ mode.label }}
+              </button>
+            }
+          </div>
         </div>
-      </div>
-      <adapt-data-table
-        [data]="rows"
-        [columns]="columns"
-        [rowKey]="rowKey"
-        paginationMode="infinite"
-        [maxHeight]="boxHeight"
-        [searchable]="false"
-        [defaults]="defaults"
-        [features]="features()"
-      />
-    </section>
+        <adapt-data-table
+          [data]="rows"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          paginationMode="infinite"
+          [maxHeight]="boxHeight"
+          [searchable]="false"
+          [defaults]="defaults"
+          [features]="features()"
+        />
+      </main>
+    </div>
   `,
 })
 export class AdaptHostControlsPage {

@@ -140,108 +140,112 @@ export function HostControlsDemo() {
   );
 
   return (
-    <section className="host-controls">
-      <h1>Host-drawn controls</h1>
-      <p>
-        {INVOICE_COUNT.toLocaleString("en-US")} invoices. The status select, the
-        sort, the search box and the mode buttons are the page&apos;s own
-        controls, bound to the table; the list mode is the page&apos;s own
-        layout.
-      </p>
-      <div className="host-controls__bar">
-        <label>
-          Status
-          <select
-            aria-label="Status"
-            value={typeof status.value === "string" ? status.value : ""}
-            onChange={(event) =>
-              event.target.value === ""
-                ? status.clear()
-                : status.set(event.target.value)
-            }
-          >
-            <option value="">Any</option>
-            {status.options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Sort by
-          <select
-            aria-label="Sort by"
-            value={sort.value ?? ""}
-            onChange={(event) =>
-              event.target.value === ""
-                ? sort.clear()
-                : sort.set(event.target.value, sort.direction)
-            }
-          >
-            <option value="">None</option>
-            {sort.options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div
-          className="host-controls__modes"
-          role="group"
-          aria-label="Direction"
-        >
-          {SORT_DIRECTIONS.map((direction) => (
-            <button
-              key={direction.value}
-              type="button"
-              disabled={sort.value === undefined}
-              aria-pressed={sort.direction === direction.value}
-              onClick={() => sort.set(sort.value, direction.value)}
+    <div className="host-controls">
+      <header>
+        <h1>Host-drawn controls</h1>
+        <p>
+          {INVOICE_COUNT.toLocaleString("en-US")} invoices. The status select,
+          the sort, the search box and the mode buttons are the page&apos;s own
+          controls, bound to the table; the list mode is the page&apos;s own
+          layout.
+        </p>
+      </header>
+      <main>
+        <div className="host-controls__bar">
+          <label>
+            Status
+            <select
+              aria-label="Status"
+              value={typeof status.value === "string" ? status.value : ""}
+              onChange={(event) =>
+                event.target.value === ""
+                  ? status.clear()
+                  : status.set(event.target.value)
+              }
             >
-              {direction.label}
-            </button>
-          ))}
-        </div>
-        <label>
-          Search
-          <input
-            type="search"
-            aria-label="Search invoices"
-            value={search.value}
-            onChange={(event) => search.set(event.target.value)}
-          />
-        </label>
-        <div className="host-controls__modes" role="group" aria-label="View">
-          {modes.modes.map((mode) => (
-            <button
-              key={mode.key}
-              type="button"
-              aria-pressed={modes.mode === mode.key}
-              onClick={() => modes.setMode(mode.key)}
+              <option value="">Any</option>
+              {status.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Sort by
+            <select
+              aria-label="Sort by"
+              value={sort.value ?? ""}
+              onChange={(event) =>
+                event.target.value === ""
+                  ? sort.clear()
+                  : sort.set(event.target.value, sort.direction)
+              }
             >
-              {mode.label}
-            </button>
-          ))}
+              <option value="">None</option>
+              {sort.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div
+            className="host-controls__modes"
+            role="group"
+            aria-label="Direction"
+          >
+            {SORT_DIRECTIONS.map((direction) => (
+              <button
+                key={direction.value}
+                type="button"
+                disabled={sort.value === undefined}
+                aria-pressed={sort.direction === direction.value}
+                onClick={() => sort.set(sort.value, direction.value)}
+              >
+                {direction.label}
+              </button>
+            ))}
+          </div>
+          <label>
+            Search
+            <input
+              type="search"
+              aria-label="Search invoices"
+              value={search.value}
+              onChange={(event) => search.set(event.target.value)}
+            />
+          </label>
+          <div className="host-controls__modes" role="group" aria-label="View">
+            {modes.modes.map((mode) => (
+              <button
+                key={mode.key}
+                type="button"
+                aria-pressed={modes.mode === mode.key}
+                onClick={() => modes.setMode(mode.key)}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <DataTable<HostInvoice>
-        data={HOST_INVOICES}
-        columns={COLUMNS}
-        rowKey={(row) => row.id}
-        paginationMode="infinite"
-        maxHeight={INVOICE_BOX_HEIGHT}
-        searchable={false}
-        defaults={{ limit: INVOICE_COUNT }}
-        features={[
-          INVOICE_FILTERS,
-          VIRTUALIZE,
-          LIST_VIEWS,
-          agent,
-          link.feature,
-        ]}
-      />
-    </section>
+        <DataTable<HostInvoice>
+          data={HOST_INVOICES}
+          columns={COLUMNS}
+          rowKey={(row) => row.id}
+          paginationMode="infinite"
+          maxHeight={INVOICE_BOX_HEIGHT}
+          searchable={false}
+          defaults={{ limit: INVOICE_COUNT }}
+          features={[
+            INVOICE_FILTERS,
+            VIRTUALIZE,
+            LIST_VIEWS,
+            agent,
+            link.feature,
+          ]}
+        />
+      </main>
+    </div>
   );
 }

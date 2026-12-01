@@ -104,85 +104,89 @@ const intro = `${INVOICE_COUNT.toLocaleString("en-US")} invoices.`;
 </script>
 
 <template>
-  <section class="host-controls">
-    <h1>Host-drawn controls</h1>
-    <p>
-      {{ intro }} The status select, the sort, the search box and the mode
-      buttons are the page's own controls, bound to the table; the list mode is
-      the page's own layout.
-    </p>
-    <div class="host-controls__bar">
-      <label>
-        Status
-        <select aria-label="Status" :value="statusValue" @change="setStatus">
-          <option value="">Any</option>
-          <option
-            v-for="option in status.options"
-            :key="option.value"
-            :value="option.value"
+  <div class="host-controls">
+    <header>
+      <h1>Host-drawn controls</h1>
+      <p>
+        {{ intro }} The status select, the sort, the search box and the mode
+        buttons are the page's own controls, bound to the table; the list mode
+        is the page's own layout.
+      </p>
+    </header>
+    <main>
+      <div class="host-controls__bar">
+        <label>
+          Status
+          <select aria-label="Status" :value="statusValue" @change="setStatus">
+            <option value="">Any</option>
+            <option
+              v-for="option in status.options"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </label>
+        <label>
+          Sort by
+          <select
+            aria-label="Sort by"
+            :value="sort.value ?? ''"
+            @change="setSortKey"
           >
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
-      <label>
-        Sort by
-        <select
-          aria-label="Sort by"
-          :value="sort.value ?? ''"
-          @change="setSortKey"
-        >
-          <option value="">None</option>
-          <option
-            v-for="option in sort.options"
-            :key="option.value"
-            :value="option.value"
+            <option value="">None</option>
+            <option
+              v-for="option in sort.options"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </label>
+        <div class="host-controls__modes" role="group" aria-label="Direction">
+          <button
+            v-for="direction in SORT_DIRECTIONS"
+            :key="direction.value"
+            type="button"
+            :disabled="sort.value === undefined"
+            :aria-pressed="sort.direction === direction.value"
+            @click="sort.set(sort.value, direction.value)"
           >
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
-      <div class="host-controls__modes" role="group" aria-label="Direction">
-        <button
-          v-for="direction in SORT_DIRECTIONS"
-          :key="direction.value"
-          type="button"
-          :disabled="sort.value === undefined"
-          :aria-pressed="sort.direction === direction.value"
-          @click="sort.set(sort.value, direction.value)"
-        >
-          {{ direction.label }}
-        </button>
+            {{ direction.label }}
+          </button>
+        </div>
+        <label>
+          Search
+          <input
+            v-model="search.value"
+            type="search"
+            aria-label="Search invoices"
+          />
+        </label>
+        <div class="host-controls__modes" role="group" aria-label="View">
+          <button
+            v-for="mode in modes.modes"
+            :key="mode.key"
+            type="button"
+            :aria-pressed="modes.mode === mode.key"
+            @click="modes.setMode(mode.key)"
+          >
+            {{ mode.label }}
+          </button>
+        </div>
       </div>
-      <label>
-        Search
-        <input
-          v-model="search.value"
-          type="search"
-          aria-label="Search invoices"
-        />
-      </label>
-      <div class="host-controls__modes" role="group" aria-label="View">
-        <button
-          v-for="mode in modes.modes"
-          :key="mode.key"
-          type="button"
-          :aria-pressed="modes.mode === mode.key"
-          @click="modes.setMode(mode.key)"
-        >
-          {{ mode.label }}
-        </button>
-      </div>
-    </div>
-    <DataTable
-      :data="HOST_INVOICES"
-      :columns="columns"
-      :row-key="rowKey"
-      pagination-mode="infinite"
-      :max-height="INVOICE_BOX_HEIGHT"
-      :searchable="false"
-      :defaults="defaults"
-      :features="features"
-    />
-  </section>
+      <DataTable
+        :data="HOST_INVOICES"
+        :columns="columns"
+        :row-key="rowKey"
+        pagination-mode="infinite"
+        :max-height="INVOICE_BOX_HEIGHT"
+        :searchable="false"
+        :defaults="defaults"
+        :features="features"
+      />
+    </main>
+  </div>
 </template>
