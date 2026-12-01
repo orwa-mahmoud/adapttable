@@ -136,6 +136,15 @@ describe("filterDefForColumn", () => {
     expect(filterDefForColumn(defs, "team")?.key).toBe("team");
     expect(filterDefForColumn(defs, "salary")).toBeUndefined();
   });
+
+  it("skips an external definition, so the header funnel is not drawn", () => {
+    const defs = [
+      { key: "status", type: "select" as const, external: true },
+      { key: "team", type: "select" as const },
+    ];
+    expect(filterDefForColumn(defs, "status")).toBeUndefined();
+    expect(filterDefForColumn(defs, "team")?.key).toBe("team");
+  });
 });
 
 describe("columnSelectLabel", () => {

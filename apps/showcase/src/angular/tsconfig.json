@@ -100,6 +100,7 @@
     "./**/*.ts",
     "../people.ts",
     "../mockApi.ts",
-    "../matrix/content.ts"
+    "../matrix/content.ts",
+    "../hostControls.ts"
   ]
 }

@@ -28,6 +28,8 @@ export const ANGULAR_DOCS = Object.freeze(
     "filtering",
     "filter-tree",
     "header-filters",
+    "host-controls",
+    "custom-layouts",
     "custom-filter-types",
     "pagination",
     "selection",

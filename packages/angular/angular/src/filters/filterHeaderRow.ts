@@ -18,6 +18,7 @@ import {
 } from "@adapttable/core";
 import {
   booleanFilterWidget,
+  drawnFilterDefs,
   type FilterHeaderClassNames,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
@@ -452,7 +453,7 @@ export class AdaptFilterHeaderChrome<TRow> {
 
   /** The row is drawn only when it is enabled and has a definition. */
   protected readonly shown = computed(
-    () => this.enabled() && this.defs().length > 0
+    () => this.enabled() && drawnFilterDefs(this.defs()).length > 0
   );
 
   /** Class for the row. */

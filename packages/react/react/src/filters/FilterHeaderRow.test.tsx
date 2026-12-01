@@ -323,6 +323,53 @@ describe("FilterHeaderChrome", () => {
     expect(screen.getByText("custom-person")).toBeVisible();
     expect(screen.queryByLabelText("Name")).toBeNull();
   });
+
+  it("drops the row when every definition is external, and skips an external cell", () => {
+    const { rerender } = render(
+      <table>
+        <thead>
+          <FilterHeaderChrome
+            slots={filterHeaderTestSlots}
+            columns={[{ key: "status" }, { key: "team" }]}
+            defs={[
+              { key: "status", type: "text", label: "Status", external: true },
+              { key: "team", type: "text", label: "Team" },
+            ]}
+            source={{
+              extra: {},
+              setExtra: () => undefined,
+              setExtras: () => undefined,
+            }}
+            labels={defaultLabels}
+          />
+        </thead>
+      </table>
+    );
+    expect(screen.queryByLabelText("Status")).toBeNull();
+    expect(screen.getByLabelText("Team")).toBeVisible();
+    rerender(
+      <table>
+        <thead>
+          <FilterHeaderChrome
+            slots={filterHeaderTestSlots}
+            columns={[{ key: "status" }]}
+            defs={[
+              { key: "status", type: "text", label: "Status", external: true },
+            ]}
+            source={{
+              extra: {},
+              setExtra: () => undefined,
+              setExtras: () => undefined,
+            }}
+            labels={defaultLabels}
+          />
+        </thead>
+      </table>
+    );
+    expect(
+      document.querySelector('[data-adapttable-part="filter-header-row"]')
+    ).toBeNull();
+  });
 });
 
 describe("FilterHeaderControlChrome", () => {

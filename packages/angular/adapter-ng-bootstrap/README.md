@@ -102,6 +102,8 @@ Import a feature from its own secondary entry and compose it through the
   with URL-synced state and infinite scrolling on mobile
 - **Filtering** with kit-native controls, an AND/OR filter tree,
   header filters, custom filter types, removable chips and saved views
+- **Host-drawn controls** with `injectFilter`, `injectSort` and `injectSearch` from `@adapttable/angular/features`; a filter marked `external` leaves the built-in filter UI
+- **Custom layouts** with `views()` and template modes: your own list or grid in place of the body, with keyboard navigation, an active row and windowing
 - **Column management** with visibility, ordering, pinning, resizing,
   multi-sort, fit-to-content and collapsible column groups
 - **Selection and row actions**, including bulk actions, row expansion and

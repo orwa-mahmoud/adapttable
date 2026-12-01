@@ -172,5 +172,7 @@ and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. Feature definitions and
 overlay mode are configured before table initialization.
 
-Continue with [header filters](./header-filters.md) or the
-[AND/OR builder](./filter-tree.md).
+Continue with [header filters](./header-filters.md), the
+[AND/OR builder](./filter-tree.md), or
+[host-drawn controls](./host-controls.md) to draw an `external` filter in
+your own page controls.

@@ -73,11 +73,13 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FetchAllExport } from '@adapttable/core';
+import { FilterControl } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterFormSource } from '@adapttable/core/binding';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
 import { FilterPanelOptions } from '@adapttable/core/binding';
+import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterType } from '@adapttable/core';
 import { FilterTypeExtend } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
@@ -99,7 +101,9 @@ import { GroupingPanelState } from '@adapttable/core';
 import { GroupNode } from '@adapttable/core';
 import { GroupSort } from '@adapttable/core';
 import { HeaderFilterOptions } from '@adapttable/core/binding';
+import { KeyboardEvent as KeyboardEvent_2 } from 'react';
 import { LayoutStorage } from '@adapttable/core';
+import { MouseEvent as MouseEvent_2 } from 'react';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
 import { PatchFeature } from '@adapttable/core/binding';
@@ -113,6 +117,7 @@ import { QueryGroupRow } from '@adapttable/core';
 import { ReactNode } from 'react';
 import { ResolvedPaginationMode } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
+import { RowCallback } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowGroupLevel } from '@adapttable/core';
 import { RowGroupMoveHandler } from '@adapttable/core';
@@ -134,13 +139,16 @@ import { SavedViewMigration } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
+import { SearchControl } from '@adapttable/core/binding';
 import { SelectionFeatureOptions } from '@adapttable/core/binding';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
+import { SortControl } from '@adapttable/core/binding';
 import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
+import { TableLink } from '@adapttable/core/binding';
 import { TableOptions } from '@adapttable/core';
 import { TableSource } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
@@ -148,6 +156,9 @@ import { TableStateMutators } from '@adapttable/core';
 import { TotalCountCapability } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
+import { ViewModeDef } from '@adapttable/core/binding';
+import { ViewsControl } from '@adapttable/core/binding';
+import { ViewsOptions } from '@adapttable/core/binding';
 
 export { ActionConfirm }
 
@@ -309,6 +320,94 @@ export { ContextMenuTarget }
 export { CustomCellEditorCtrl }
 
 export { CustomCellEditorRender }
+
+// @public
+export interface CustomLayoutContainerProps {
+    // (undocumented)
+    readonly "aria-label": string;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-items";
+    readonly ref: (node: HTMLElement | null) => void;
+    // (undocumented)
+    readonly role: "list";
+}
+
+// @public
+export interface CustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onClick: (event: MouseEvent_2<HTMLElement>) => void;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly onKeyDown: (event: KeyboardEvent_2<HTMLElement>) => void;
+    // (undocumented)
+    readonly role: "listitem";
+    readonly tabIndex: 0 | -1;
+}
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
+
+// @public
+export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], ReactNode>;
+
+// @public
+export interface CustomLayoutView<TRow> {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    readonly cell: RowCallback<[row: TRow, key: string], ReactNode>;
+    // (undocumented)
+    readonly clearSearchAndFilters: () => void;
+    // (undocumented)
+    readonly containerProps: CustomLayoutContainerProps;
+    readonly empty: boolean;
+    // (undocumented)
+    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
+    // (undocumented)
+    readonly labels: Required<TableLabels>;
+    readonly loading: boolean;
+    readonly noResults: boolean;
+    readonly phone: boolean;
+    // (undocumented)
+    readonly rowId: RowCallback<[row: TRow], string>;
+    readonly rows: readonly TRow[];
+    readonly selection: {
+        readonly isSelected: RowCallback<[row: TRow], boolean>;
+        readonly toggle: RowCallback<[row: TRow], void>;
+    } | undefined;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    readonly virtual: CustomLayoutVirtual<TRow> | undefined;
+}
+
+// @public
+export interface CustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lineProps: (line: {
+        readonly index: number;
+    }) => {
+        readonly ref: ((node: Element | null) => void) | undefined;
+        readonly "data-index": number;
+        readonly "data-adapttable-part": "view-line";
+    };
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
+}
 
 // @public
 export type Density = TableDensity;
@@ -482,6 +581,11 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public
@@ -491,6 +595,8 @@ export { FeatureSlotKey }
 
 export { FetchAllExport }
 
+export { FilterControl }
+
 export { FilterDef }
 
 export { FilterFormSource }
@@ -498,6 +604,8 @@ export { FilterFormSource }
 export { FilterOption }
 
 export { FilterOptionsSource }
+
+export { FilterRangeControl }
 
 // @public
 export function filters(form: ReactNode, options?: FilterPanelOptions): StaticTableFeature;
@@ -709,6 +817,8 @@ export { SavedViewsStore }
 
 export { SavedViewVisibility }
 
+export { SearchControl }
+
 // @public
 export function selection(options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
 
@@ -741,6 +851,8 @@ export interface SidePanelOptions {
 }
 
 export { SortableValue }
+
+export { SortControl }
 
 export { SortDirection }
 
@@ -814,6 +926,8 @@ export interface TableFeatureMountContext<TRow = unknown> {
 
 export { TableLabels }
 
+export { TableLink }
+
 export { TableSource }
 
 export { TableSourceCapabilities }
@@ -841,9 +955,40 @@ export { UrlStateAdapter }
 export { UseColumnLayoutResult }
 
 // @public
+export function useFilter<TRow>(link: TableLink<TRow>, key: string): FilterControl;
+
+// @public
 export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, "storage"> {
     storage?: LayoutStorage;
 }
+
+// @public
+export function useSearch<TRow>(link: TableLink<TRow>, options?: UseSearchOptions): SearchControl;
+
+// @public
+export interface UseSearchOptions {
+    readonly debounceMs?: number;
+}
+
+// @public
+export function useSort<TRow>(link: TableLink<TRow>): SortControl;
+
+// @public
+export function useTableLink<TRow>(): TableLink<TRow> & {
+    readonly feature: StaticTableFeature;
+};
+
+// @public
+export function useViews<TRow>(link: TableLink<TRow>): ViewsControl;
+
+export { ViewModeDef }
+
+// @public
+export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): TableFeature<TRow>;
+
+export { ViewsControl }
+
+export { ViewsOptions }
 
 // @public
 export function virtualize(options?: VirtualizeOptions): StaticTableFeature;

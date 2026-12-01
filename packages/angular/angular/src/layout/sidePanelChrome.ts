@@ -5,6 +5,7 @@
  * closes. The kit draws the frame, each tab and the close control. The
  * header, the strip and the body stay here so every kit shares them.
  */
+import { ADAPTTABLE_VIEW_BODY } from "@adapttable/angular";
 import type { SidePanelPanel } from "@adapttable/angular/features";
 import { type TableLabels } from "@adapttable/core";
 import {
@@ -20,12 +21,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   TemplateRef,
   type Type,
   viewChild,
 } from "@angular/core";
 
+import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 
 /**
@@ -53,10 +56,22 @@ export interface SidePanelSlots {
  */
 @Component({
   selector: "adapt-side-panel-layout",
-  imports: [NgTemplateOutlet],
+  imports: [AdaptAttrs, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-template #body><ng-content /></ng-template>
+    <ng-template #projected><ng-content /></ng-template>
+    <ng-template #body>
+      @if (viewBody(); as custom) {
+        <div [adaptAttrs]="custom.box">
+          <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="custom.context"
+          />
+        </div>
+      } @else {
+        <ng-container [ngTemplateOutlet]="projected" />
+      }
+    </ng-template>
     @if (panel(); as docked) {
       <div
         data-adapttable-part="table-region"
@@ -81,6 +96,11 @@ export class AdaptSidePanelLayout {
   readonly panel = input<TemplateRef<unknown>>();
   /** Which edge the panel sits on. */
   readonly side = input<SidePanelSide>("end");
+  private readonly published = inject(ADAPTTABLE_VIEW_BODY, {
+    optional: true,
+  });
+  /** A host view mode's body, drawn in place of the table's own. */
+  protected readonly viewBody = computed(() => this.published?.()?.() ?? null);
 }
 
 /**

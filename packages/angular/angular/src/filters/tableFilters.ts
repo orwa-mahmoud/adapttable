@@ -8,6 +8,7 @@ import {
 } from "@adapttable/core";
 import {
   type ActiveFilterChipsSlotProps,
+  drawnFilterDefs,
   type FilterHeaderControlProps,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
@@ -93,7 +94,13 @@ export function filtersViewFor<TRow>(
   const simpleFields = showSimpleFilterFields(input.header, input.fields);
 
   return {
-    button: input.button,
+    // Hidden only once every declared filter is drawn by the host.
+    get button() {
+      const defs = runtime().defs;
+      return (
+        input.button && (defs.length === 0 || drawnFilterDefs(defs).length > 0)
+      );
+    },
     mode: input.mode,
     open: open.asReadonly(),
     count: computed(() => chips().count),
@@ -107,7 +114,7 @@ export function filtersViewFor<TRow>(
       open.set(true);
     },
     form: computed(() => ({
-      defs: runtime().defs as never,
+      defs: drawnFilterDefs(runtime().defs) as never,
       source: source() as never,
       registry: runtime().registry,
       labels: table.labels(),

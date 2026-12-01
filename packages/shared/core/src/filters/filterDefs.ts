@@ -167,6 +167,12 @@ export interface FilterDef<TRow = unknown> {
    * choices.
    */
   ai?: false | FilterAiOptions;
+  /**
+   * Draw this filter yourself: it leaves the Filters popover, the drawer, the
+   * AND/OR builder, the header filter row and the header funnel. Its state,
+   * URL key, chip and AI entry stay.
+   */
+  external?: boolean;
 }
 
 /**
@@ -273,6 +279,17 @@ export function resolveFilterDefs<TRow>(
     } as FilterDef<TRow>);
   }
   return [...fromColumns, ...standalone];
+}
+
+/**
+ * The definitions the built-in filter UI draws: every one without `external`.
+ *
+ * @public
+ */
+export function drawnFilterDefs<TRow>(
+  defs: readonly FilterDef<TRow>[]
+): FilterDef<TRow>[] {
+  return defs.filter((def) => def.external !== true);
 }
 
 /**

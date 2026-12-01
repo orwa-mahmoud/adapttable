@@ -50,6 +50,7 @@ function splitRaw(raw: string | null): string[] {
 
 export {
   FILTER_PREFIX,
+  PARAM_ACTIVE_ROW,
   PARAM_COL_GROUPS,
   PARAM_COL_HIDDEN,
   PARAM_COL_NAMES,
@@ -71,6 +72,7 @@ export {
   PARAM_SORT,
   PARAM_SORT_BY,
   PARAM_SORT_DIR,
+  PARAM_VIEW,
 } from "./urlParams";
 
 /** Read a 1-based page number, falling back when absent/invalid. */

@@ -439,6 +439,8 @@ export const tr: Required<TableLabels> = {
   density: "Yoğunluk",
   densityComfortable: "Rahat",
   densityCompact: "Sıkışık",
+  viewModeTable: "Tablo",
+  viewModeCards: "Kartlar",
   enterFullscreen: "Tam ekran",
   exitFullscreen: "Tam ekrandan çık",
   copyCells: "Kopyala",

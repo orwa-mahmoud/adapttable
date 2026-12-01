@@ -428,6 +428,8 @@ export const zh: Required<TableLabels> = {
   density: "密度",
   densityComfortable: "舒适",
   densityCompact: "紧凑",
+  viewModeTable: "表格",
+  viewModeCards: "卡片",
   enterFullscreen: "全屏",
   exitFullscreen: "退出全屏",
   copyCells: "复制",

@@ -79,6 +79,11 @@ exposes.
   nested AND/OR filter trees, and multi-column sorting.
   [Filtering](https://adapttable.orwamahmoud.com/react/filtering/) ·
   [Advanced filters](https://adapttable.orwamahmoud.com/react/filter-tree/)
+- **Your own controls and layouts.** Draw filter, sort and search controls
+  anywhere on the page and bind them to the table, or replace the body with
+  your own list or grid, keeping keyboard navigation, selection and windowing.
+  [Host-drawn controls](https://adapttable.orwamahmoud.com/react/host-controls/) ·
+  [Custom layouts](https://adapttable.orwamahmoud.com/react/custom-layouts/)
 - **Selection and row actions.** Inspect selection statistics or run bulk
   actions from a context menu or the command palette. Add, duplicate, and
   delete rows through application callbacks.

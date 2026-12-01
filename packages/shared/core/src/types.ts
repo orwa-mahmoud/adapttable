@@ -668,6 +668,10 @@ export interface TableLabels {
   densityComfortable?: string;
   /** The tight layout's caption. */
   densityCompact?: string;
+  /** The `views` feature's built-in table mode. */
+  viewModeTable?: string;
+  /** The `views` feature's built-in cards mode. */
+  viewModeCards?: string;
   /** The fullscreen button, before it is on. */
   enterFullscreen?: string;
   /** The same button, after. */

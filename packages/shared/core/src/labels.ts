@@ -19,6 +19,9 @@ import type { TableLabels } from "./types";
  * English default strings. Consumers override any subset via the
  * `labels` option; `resolveLabels` merges their overrides on top.
  *
+ * The view-mode strings (`VIEW_MODE_LABELS`) are not here: they reach a table
+ * only through the `views` feature, so a table without it never carries them.
+ *
  * @public
  */
 export const defaultLabels: Required<TableLabels> = /* @__PURE__ */ allLabels(
@@ -72,6 +75,7 @@ function allLabels(
   base: typeof BASE_LABELS,
   ...groups: readonly Partial<TableLabels>[]
 ): Required<TableLabels> {
-  // The base and the thirteen feature groups name every key exactly once.
+  // The base and the feature groups name every key exactly once; the
+  // view-mode group travels only with its feature.
   return Object.assign({}, base, ...groups) as Required<TableLabels>;
 }

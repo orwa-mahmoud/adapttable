@@ -291,11 +291,16 @@ export {
   SIDE_PANEL,
   STATUS_BAR,
   TABLE_ASSISTANT,
+  TABLE_LINK_STAGE,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
   TREE_CELL,
   TREE_LIVE,
   TREE_TOGGLE,
+  VIEW_BODY,
+  type ViewBodyDraw,
+  type ViewBodySlotProps,
+  VIEWS_LIVE,
 } from "./features/slotContract";
 export type { TableRuntime, TableRuntimeView } from "./features/tableRuntime";
 export type {
@@ -878,6 +883,7 @@ export {
   resolveTableLabels,
 } from "./labelGroups/tableLabels";
 export { VIEW_CONTROL_LABELS } from "./labelGroups/viewControlLabels";
+export { VIEW_MODE_LABELS } from "./labelGroups/viewModeLabels";
 export { VIRTUALIZE_LABELS } from "./labelGroups/virtualizeLabels";
 export {
   absoluteColumnIndex,
@@ -1619,6 +1625,7 @@ export { showSimpleFilterFields } from "./filters/filterChrome";
 export {
   clearedFilterExtras,
   coerceBooleanValue,
+  drawnFilterDefs,
   filterPredicate,
   materializeAutoOptions,
 } from "./filters/filterDefs";
@@ -1765,6 +1772,15 @@ export type {
 } from "./focus/gridNavigation";
 export { createGridNavigation } from "./focus/gridNavigation";
 export { isGridColumnSelected } from "./focus/gridRange";
+export {
+  type ItemNavigationLayout,
+  itemsPerLineByWidth,
+  lineCount,
+  lineItems,
+  lineOfIndex,
+  measureItemsPerLine,
+  moveItemFocus,
+} from "./focus/itemNavigation";
 export { cellFillHandler, cellPasteHandler } from "./focus/pasteRange";
 export type { StatusBarItemsInput } from "./focus/statusBar";
 export { selectionStatParts, statusBarItems } from "./focus/statusBar";
@@ -1856,6 +1872,22 @@ export {
   stickyToolbarStyle,
 } from "./layout/stickyToolbar";
 export { isRtlElement } from "./layout/writingDirection";
+export {
+  type FilterControl,
+  filterControlOf,
+  type FilterRangeControl,
+  type SearchControl,
+  searchControlOf,
+  type SortControl,
+  sortControlOf,
+  type ViewsControl,
+  viewsControlOf,
+} from "./link/controls";
+export {
+  createTableLink,
+  type TableLink,
+  type TableLinkHandle,
+} from "./link/tableLink";
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";
@@ -2103,10 +2135,12 @@ export {
 } from "./url/savedViewsPanelModel";
 export { PARAM_SORT } from "./url/urlParams";
 export {
+  activeRowSlice,
   columnLayoutSlice,
   densitySlice,
   groupCollapseSlice,
   rowPinningSlice,
+  viewModeSlice,
 } from "./url/viewStateSlices";
 export type { UrlSliceStore, ViewStateSource } from "./url/viewStateStore";
 export {
@@ -2119,6 +2153,23 @@ export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { mergeProps } from "./utils/mergeProps";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
+export {
+  activeViewMode,
+  BUILT_IN_VIEW_MODES,
+  type BuiltInViewMode,
+  DEFAULT_LINE_SIZE,
+  DEFAULT_VIEW_MODE,
+  defaultViewMode,
+  type ResolvedViewMode,
+  resolveViewModes,
+  showsCards,
+  type ViewModeDef,
+  VIEWS_FEATURE,
+  VIEWS_STATE,
+  type ViewsContribution,
+  type ViewsFeatureState,
+  type ViewsOptions,
+} from "./views/viewModes";
 export {
   bindMobileCardList,
   mobileCardListStyle,

@@ -10,6 +10,8 @@ import { CellEditHandler } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSpanAppearance } from '@adapttable/core';
 import { ColumnMenuOptions } from '@adapttable/core/binding';
+import { ColumnMetadata } from '@adapttable/core';
+import { ColumnModelFilter } from '@adapttable/core';
 import { Command } from '@adapttable/core';
 import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
@@ -24,14 +26,21 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
+import { FilterControl } from '@adapttable/core/binding';
+import { FilterOption } from '@adapttable/core';
+import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
+import { FilterValue } from '@adapttable/core';
 import { GetCellSpan } from '@adapttable/core';
 import { GroupNode } from '@adapttable/core';
 import { GroupSort } from '@adapttable/core';
 import { HeaderFilterOptions } from '@adapttable/core/binding';
+import * as i0 from '@angular/core';
 import { Injector } from '@angular/core';
+import { InputSignal } from '@angular/core';
 import { NestedTableDefaults } from '@adapttable/core';
 import { PinnedRows } from '@adapttable/core';
+import { RowCallback } from '@adapttable/core';
 import { RowEditHandler } from '@adapttable/core';
 import { RowHeight } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core';
@@ -40,14 +49,22 @@ import { RowReorderOptions } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
 import { RowValidator } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
+import { SearchControl } from '@adapttable/core/binding';
 import { SelectionStatsOptions } from '@adapttable/core';
 import { Shortcut } from '@adapttable/core';
 import { SidePanelEntry } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
+import { SortByOption } from '@adapttable/core';
+import { SortControl } from '@adapttable/core/binding';
+import { SortDirection } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
+import { TableLink } from '@adapttable/core/binding';
 import { TableRuntime } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { Type } from '@angular/core';
+import { ViewModeDef } from '@adapttable/core/binding';
+import { ViewsControl } from '@adapttable/core/binding';
+import { ViewsOptions } from '@adapttable/core/binding';
 import { VirtualizeInput } from '@adapttable/core/binding';
 
 // @public
@@ -63,6 +80,96 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
     readonly renders?: readonly FeatureRender<never, SlotComponent>[];
 }
 
+// @public
+export class AdaptViewCell {
+    readonly column: InputSignal<string>;
+    protected readonly component: Signal<Type<unknown> | null>;
+    protected readonly context: Signal<CellContext<unknown> | undefined>;
+    protected readonly inputs: Signal<Record<string, unknown>>;
+    readonly row: InputSignal<unknown>;
+    protected readonly template: Signal<TemplateRef<CellContext<unknown>> | null>;
+    protected readonly text: Signal<string>;
+    readonly view: InputSignal<CustomLayoutView<unknown>>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptViewCell, "adapt-view-cell", never, {
+        "view": {
+            "alias": "view";
+            "required": true;
+            "isSignal": true;
+        };
+        "row": {
+            "alias": "row";
+            "required": true;
+            "isSignal": true;
+        };
+        "column": {
+            "alias": "column";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptViewCell, never>;
+}
+
+// @public
+export class AdaptViewItem {
+    constructor();
+    readonly adaptViewItem: InputSignal<    {
+    readonly view: CustomLayoutView<unknown>;
+    readonly row: unknown;
+    readonly index: number;
+    }>;
+    protected readonly props: Signal<CustomLayoutItemProps>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<AdaptViewItem, "[adaptViewItem]", never, {
+        "adaptViewItem": {
+            "alias": "adaptViewItem";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptViewItem, never>;
+}
+
+// @public
+export class AdaptViewItems {
+    constructor();
+    readonly adaptViewItems: InputSignal<CustomLayoutView<unknown>>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<AdaptViewItems, "[adaptViewItems]", never, {
+        "adaptViewItems": {
+            "alias": "adaptViewItems";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptViewItems, never>;
+}
+
+// @public
+export class AdaptViewLine {
+    constructor();
+    readonly adaptViewLine: InputSignal<    {
+    readonly view: CustomLayoutView<unknown>;
+    readonly line: {
+    readonly index: number;
+    };
+    }>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<AdaptViewLine, "[adaptViewLine]", never, {
+        "adaptViewLine": {
+            "alias": "adaptViewLine";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptViewLine, never>;
+}
+
 export { BatchEditHandler }
 
 // @public
@@ -70,6 +177,15 @@ export function batchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?:
 
 // @public
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature;
+
+// @public
+export interface CellContext<TRow> {
+    readonly $implicit: TRow;
+    readonly column: ColumnDef<TRow>;
+    readonly row: TRow;
+    readonly rowIndex: number;
+    readonly value: unknown;
+}
 
 export { CellEditHandler }
 
@@ -87,6 +203,16 @@ export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, cellSpanAppearanc
 
 // @public
 export function collapsibleColumnGroups(): AdaptTableFeature;
+
+// @public
+export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "filter"> {
+    cell?: Renderer<CellContext<TRow>>;
+    filter?: ColumnModelFilter;
+    footer?: Renderer<FooterContext<TRow>>;
+    header?: string;
+    headerActions?: string | Renderer<HeaderContext<TRow>>;
+    headerCell?: Renderer<HeaderContext<TRow>>;
+}
 
 // @public
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature;
@@ -112,6 +238,104 @@ export function contextMenu<TRow>(options?: boolean | ContextMenuOptions<TRow>):
 // @public
 export interface ContextMenuOptions<TRow> {
     readonly items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
+}
+
+// @public
+export interface CustomLayoutCell<TRow> {
+    // (undocumented)
+    readonly column: ColumnDef<TRow>;
+    // (undocumented)
+    readonly index: number;
+    // (undocumented)
+    readonly row: TRow;
+}
+
+// @public
+export interface CustomLayoutContainerProps {
+    // (undocumented)
+    readonly "aria-label": string;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-items";
+    readonly ref: (element: Element | null) => void;
+    // (undocumented)
+    readonly role: "list";
+}
+
+// @public
+export interface CustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onClick: (event: MouseEvent) => void;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly onKeyDown: (event: KeyboardEvent) => void;
+    // (undocumented)
+    readonly role: "listitem";
+    readonly tabindex: 0 | -1;
+}
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
+
+// @public
+export type CustomLayoutRender<TRow> = TemplateRef<{
+    $implicit: CustomLayoutView<TRow>;
+}>;
+
+// @public
+export interface CustomLayoutView<TRow> {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    readonly cell: RowCallback<[row: TRow, key: string], CustomLayoutCell<TRow> | undefined>;
+    // (undocumented)
+    readonly clearSearchAndFilters: () => void;
+    readonly containerProps: CustomLayoutContainerProps;
+    readonly empty: boolean;
+    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
+    // (undocumented)
+    readonly labels: Required<TableLabels>;
+    readonly loading: boolean;
+    readonly noResults: boolean;
+    readonly phone: boolean;
+    // (undocumented)
+    readonly rowId: RowCallback<[row: TRow], string>;
+    readonly rows: readonly TRow[];
+    readonly selection: {
+        readonly isSelected: RowCallback<[row: TRow], boolean>;
+        readonly toggle: RowCallback<[row: TRow], void>;
+    } | undefined;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+    readonly virtual: CustomLayoutVirtual<TRow> | undefined;
+}
+
+// @public
+export interface CustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lineProps: (line: {
+        readonly index: number;
+    }) => {
+        readonly ref: (element: Element | null) => void;
+        readonly "data-index": number;
+        readonly "data-adapttable-part": "view-line";
+    };
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public
@@ -182,6 +406,10 @@ export interface FeatureState {
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
 
+export { FilterControl }
+
+export { FilterRangeControl }
+
 // @public
 export function filterTypes(specs: readonly FilterTypeSpec[]): AdaptTableFeature;
 
@@ -190,6 +418,11 @@ export function findInTable(): AdaptTableFeature;
 
 // @public
 export function fitColumns(): AdaptTableFeature;
+
+// @public
+export interface FooterContext<TRow> extends HeaderContext<TRow> {
+    readonly value: unknown;
+}
 
 // @public
 export function grouping<TRow = unknown>(groupBy: string | readonly string[], extras?: GroupingExtras<TRow>): AdaptTableFeature;
@@ -215,7 +448,71 @@ export function groupingPanel<TRow = unknown>(groupBy?: string | readonly string
 export type GroupingPanelExtras<TRow = unknown> = GroupingExtras<TRow>;
 
 // @public
+export interface HeaderContext<TRow> {
+    readonly $implicit: ColumnDef<TRow>;
+    readonly column: ColumnDef<TRow>;
+}
+
+// @public
 export function headerFilters(options?: HeaderFilterOptions): AdaptTableFeature;
+
+// @public
+export function injectFilter<TRow>(link: TableLink<TRow>, key: string): {
+    ready: Signal<boolean>;
+    key: Signal<string>;
+    label: Signal<string>;
+    type: Signal<string>;
+    placeholder: Signal<string | undefined>;
+    options: Signal<readonly FilterOption[]>;
+    loadingOptions: Signal<boolean>;
+    value: Signal<FilterValue>;
+    active: Signal<boolean>;
+    set: (value: FilterValue) => void;
+    clear: () => void;
+    range: Signal<FilterRangeControl | undefined>;
+};
+
+// @public
+export function injectSearch<TRow>(link: TableLink<TRow>, options?: InjectSearchOptions): {
+    ready: Signal<boolean>;
+    value: Signal<string>;
+    set: (next: string) => void;
+    clear: () => void;
+};
+
+// @public
+export interface InjectSearchOptions {
+    readonly debounceMs?: number;
+}
+
+// @public
+export function injectSort<TRow>(link: TableLink<TRow>): {
+    ready: Signal<boolean>;
+    options: Signal<readonly SortByOption[]>;
+    value: Signal<string | undefined>;
+    direction: Signal<SortDirection | undefined>;
+    set: (key: string | undefined, direction?: SortDirection) => void;
+    toggleDirection: () => void;
+    clear: () => void;
+};
+
+// @public
+export function injectTableLink<TRow>(): TableLink<TRow> & {
+    readonly feature: AdaptTableFeature;
+};
+
+// @public
+export function injectViews<TRow>(link: TableLink<TRow>): {
+    ready: Signal<boolean>;
+    modes: Signal<readonly {
+        readonly key: string;
+        readonly label: string;
+    }[]>;
+    mode: Signal<string>;
+    setMode: (key: string) => void;
+    activeRowId: Signal<string | undefined>;
+    setActiveRow: (id: string | undefined) => void;
+};
 
 // @public
 export type MaybeSignal<T> = T | Signal<T>;
@@ -294,6 +591,8 @@ export function rowReorder<TRow>(onRowReorder: RowReorderHandler<TRow>, options?
 // @public
 export function savedViews(options: SavedViewsControllerOptions): AdaptTableFeature;
 
+export { SearchControl }
+
 // @public
 export function selection<TRow = unknown>(options?: SelectionOptions<TRow>): AdaptTableFeature;
 
@@ -330,8 +629,12 @@ export interface SidePanelPanel extends SidePanelEntry {
 // @public
 export type SlotComponent = Type<unknown>;
 
+export { SortControl }
+
 // @public
 export function statusBar(): AdaptTableFeature;
+
+export { TableLink }
 
 // @public
 export function tree<TRow>(options?: TreeFeatureOptions<TRow>): AdaptTableFeature;
@@ -349,6 +652,15 @@ export interface TreeFeatureOptions<TRow> {
 
 // @public
 export function undoRedoButtons(): AdaptTableFeature;
+
+export { ViewModeDef }
+
+// @public
+export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): AdaptTableFeature;
+
+export { ViewsControl }
+
+export { ViewsOptions }
 
 // @public
 export function virtualize(options?: VirtualizeOptions): AdaptTableFeature;

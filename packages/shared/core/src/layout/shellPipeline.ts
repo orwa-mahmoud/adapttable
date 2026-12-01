@@ -54,6 +54,7 @@ import {
 import type { TableSource } from "../source/TableSource";
 import type { TreeContribution } from "../tree/treeBindingState";
 import type { BulkAction, RowAction, TableLabels } from "../types";
+import type { ViewsContribution } from "../views/viewModes";
 import { sourceWindowStart } from "./chromeModel";
 
 /** A column as the runtime projection reads it. */
@@ -91,6 +92,12 @@ export interface RuntimeChromeInput<TRow> {
     readonly setOrder: (order: readonly string[]) => void;
     readonly setPinned: (key: string, side: PinSide | undefined) => void;
   };
+  /**
+   * Columns the toolbar's sort list is built from. The same list
+   * `deriveSortByOptions` receives: visible, and already filtered for the
+   * device. Absent callers keep the layout's visible columns.
+   */
+  readonly columns?: readonly RuntimeColumn<TRow>[];
   /** Grouped entries, when grouping renders. */
   readonly grouping?: GroupingContribution<TRow>;
   /**
@@ -100,6 +107,8 @@ export interface RuntimeChromeInput<TRow> {
   readonly featureGrouping?: GroupingContribution<TRow>;
   /** The host's tree bundle, when a tree renders. */
   readonly tree?: TreeContribution<TRow>;
+  /** The view mode and the active row, when the table composes `views`. */
+  readonly views?: ViewsContribution;
   /** Selection, when composed. */
   readonly table: {
     readonly selection?: SelectionContribution | null;
@@ -306,6 +315,7 @@ export function tableRuntimeView<TRow>(
     filtering,
     filterDefs: filtering?.defs,
     filterRegistry: filtering?.registry,
+    columns: chrome.columns ?? chrome.columnLayout.visibleColumns,
     grouping,
     groupingState: {
       groupBy: source.groupBy,
@@ -329,6 +339,7 @@ export function tableRuntimeView<TRow>(
       setAggregateOverrides: source.setGroupAggregateOverrides,
     },
     tree: chrome.tree,
+    views: chrome.views,
     sourceCapabilities: source.capabilities,
     // The host's own lists, as composed — not the resolved column, which hides
     // with the actions column and carries the built-in controls too.

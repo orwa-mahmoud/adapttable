@@ -3,63 +3,23 @@ import {
   type ColumnDef,
   type FooterContext,
   type HeaderContext,
-  type Renderer,
 } from "@adapttable/angular";
-import { cellValue } from "@adapttable/core/engine";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  reflectComponentType,
-  TemplateRef,
-  type Type,
 } from "@angular/core";
 
+import {
+  cellContext,
+  type ResolvedRenderer,
+  resolveRenderer,
+} from "./cellRendering";
 import { primitiveText } from "./primitiveText";
 
-/**
- * A column renderer split by kind: the template to stamp, or the component
- * to create with the inputs it declares.
- *
- * @public
- */
-export interface ResolvedRenderer<TContext> {
-  /** The template, when the renderer is one. */
-  readonly template: TemplateRef<TContext> | null;
-  /** The component, when the renderer is one. */
-  readonly component: Type<unknown> | null;
-  /** The context fields the component declares as inputs. */
-  readonly inputs: Record<string, unknown>;
-}
-
-/**
- * Split a renderer into the template to stamp or the component to create,
- * with only the context fields the component declares as inputs.
- *
- * @public
- */
-export function resolveRenderer<TContext extends object>(
-  renderer: Renderer<TContext> | undefined,
-  context: TContext
-): ResolvedRenderer<TContext> | null {
-  if (!renderer) return null;
-  if (renderer instanceof TemplateRef) {
-    return { template: renderer, component: null, inputs: {} };
-  }
-  // A component is handed only the inputs it declares.
-  const declared = new Set(
-    (reflectComponentType(renderer)?.inputs ?? []).map(
-      (entry) => entry.templateName
-    )
-  );
-  const inputs: Record<string, unknown> = {};
-  for (const [name, value] of Object.entries(context)) {
-    if (declared.has(name)) inputs[name] = value;
-  }
-  return { template: null, component: renderer, inputs };
-}
+export { type ResolvedRenderer, resolveRenderer };
 
 /**
  * Renders a body cell's content into the element it sits on:
@@ -99,19 +59,9 @@ export class AdaptCell<TRow> {
   readonly rowIndex = this.adaptCellIndex;
 
   /** What the renderer receives. */
-  protected readonly context = computed<CellContext<TRow>>(() => {
-    const row = this.row();
-    const column = this.column();
-    return {
-      $implicit: row,
-      row,
-      rowIndex: this.rowIndex(),
-      column,
-      // Without an accessor a column reads as core reads it: its plain text,
-      // then its export or sort value, then its key's path.
-      value: column.accessor ? column.accessor(row) : cellValue(row, column),
-    };
-  });
+  protected readonly context = computed<CellContext<TRow>>(() =>
+    cellContext(this.column(), this.row(), this.rowIndex())
+  );
 
   /** The column's cell renderer, resolved. */
   protected readonly renderer = computed(() =>

@@ -1,6 +1,7 @@
 /** Shared Angular signals and lifecycle above injectDataTable; kits own all rendered controls. */
 import {
   AdaptCellTemplate,
+  ADAPTTABLE_VIEW_BODY,
   type AdaptTableFeature,
   type Attrs,
   type BatchEditHandler,
@@ -57,6 +58,9 @@ import {
   UNDO_REDO_TOOLBAR_STATE,
   type UndoRedoToolbar,
   urlAdapterFor,
+  type UrlStateAdapter,
+  type ViewsAttachInput,
+  type ViewsRuntime,
 } from "@adapttable/angular";
 import { type SidePanelOptions } from "@adapttable/angular/features";
 import {
@@ -134,6 +138,7 @@ import {
   SEARCH_ICON,
   selectionResetKey,
   type SelectionState,
+  showsCards,
   SIDE_PANEL,
   type SidePanelSide,
   STATUS_BAR,
@@ -142,6 +147,7 @@ import {
   type ToolbarEntrySlotProps,
   TREE_CELL,
   undoRedoToolbarProps,
+  VIEWS_FEATURE,
   withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
@@ -704,6 +710,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** The context menu slot. @internal */
   protected readonly contextMenuSlot = CONTEXT_MENU_LIVE;
   private readonly contextMenuRegion = inject(ADAPTTABLE_CONTEXT_MENU);
+  /** Where a host view mode's body is published for the side-panel layout. */
+  private readonly viewBodySlot = inject(ADAPTTABLE_VIEW_BODY, {
+    optional: true,
+  });
   /** The row-reorder announcer slot. @internal */
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
   /** The Filters button's glyph. @internal */
@@ -970,7 +980,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const viewportMobile = resources.use("mobile", [], (injector) =>
       injectIsMobile({ injector, breakpoint: this.mobileBreakpoint() })
     );
-    const isMobile = computed(() => this.forceMobile() ?? viewportMobile());
+    // View modes: the mode and the active row exist before the table, so
+    // the `cards` mode can draw the mobile layout at any width.
+    const views = viewsStateFor(features, resources, urlAdapter, this.urlKey());
+    const phone = computed(() => this.forceMobile() ?? viewportMobile());
+    const isMobile = computed(() => showsCards(views?.state()) || phone());
     const data = resources.use("data", [], (injector) =>
       injectTableData<TRow>({
         source: computed(() => readMaybe(this.source())),
@@ -1680,6 +1694,19 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       liveFeatures(),
       FEATURE_IMPLEMENTATIONS.virtualize
     );
+    const viewsLayout = viewsLayoutFor(views, resources, {
+      table,
+      source: viewSource,
+      selection: selectionRef,
+      maxHeight: () => this.maxHeight(),
+      virtualOverscan: () =>
+        featureOptions.virtualOverscan as number | undefined,
+      virtualScrollMargin: () =>
+        featureOptions.virtualScrollMargin as number | undefined,
+      phone,
+      lines: virtualizer?.lines,
+    });
+    this.viewBodySlot?.set(viewsLayout?.body ?? null);
     const bodyWindow = resources.use(
       "body-window",
       [
@@ -1973,6 +2000,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             ),
             selection: current?.selection?.state(),
             tree: current?.tree?.(),
+            views: viewsLayout?.contribution(),
             rowPinning: livePinning(),
             editing: current?.editing?.(),
             find: find?.(),
@@ -2010,6 +2038,35 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
 }
 
 /** Grouping keys from a feature patch, which may be one key or a list. */
+/** The `views` feature's mode and active row, when composed. */
+function viewsStateFor(
+  features: readonly AdaptTableFeature[],
+  resources: FeatureResources,
+  urlAdapter: UrlStateAdapter,
+  urlKey: string | undefined
+): ViewsRuntime | undefined {
+  const code = featureImplementation(features, FEATURE_IMPLEMENTATIONS.views);
+  const feature = features.find((entry) => entry.id === VIEWS_FEATURE.id);
+  if (code === undefined || feature === undefined) return undefined;
+  return resources.use("views", [feature, urlAdapter, urlKey], (injector) =>
+    code.state({ feature, urlAdapter, urlKey, injector })
+  );
+}
+
+/** The `views` feature's contribution and host body, once the table exists. */
+function viewsLayoutFor<TRow>(
+  views: ViewsRuntime | undefined,
+  resources: FeatureResources,
+  input: Omit<ViewsAttachInput<TRow>, "injector">
+): ReturnType<ViewsRuntime["attach"]> | undefined {
+  if (views === undefined) return undefined;
+  return resources.use(
+    "views-layout",
+    [views, input.lines, input.maxHeight()],
+    (injector) => views.attach<TRow>({ ...input, injector })
+  );
+}
+
 function groupByKeys(value: unknown): readonly string[] {
   if (typeof value === "string") return [value];
   if (!Array.isArray(value)) return [];

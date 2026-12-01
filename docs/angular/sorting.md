@@ -94,5 +94,8 @@ On cards, all supported kits offer a sort-column select instead of relying on a 
 header. Custom sortable headers must remain real keyboard-operable controls
 and preserve the header's sort semantics.
 
+To sort from a control of your own, bind it with `injectSort` — see
+[host-drawn controls](./host-controls.md).
+
 See [Columns](./columns.md), [Column management](./column-management.md),
 [Data tiers](./data-tiers.md) and [Accessibility](./accessibility.md).

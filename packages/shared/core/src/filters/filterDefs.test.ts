@@ -9,6 +9,7 @@ import {
   checklistFilterSpecs,
   clearedFilterExtras,
   coerceBooleanValue,
+  drawnFilterDefs,
   type FilterDef,
   filterLabel,
   filterPredicate,
@@ -125,6 +126,33 @@ describe("resolveFilterDefs", () => {
       expect.stringContaining('column "status" declares a filter')
     );
     warn.mockRestore();
+  });
+
+  it("keeps external on a column shorthand and drops it from the drawn list", () => {
+    const withExternal: ColumnModel<Row>[] = [
+      {
+        key: "status",
+        header: "Status",
+        filter: { type: "select", external: true },
+      },
+      { key: "team", header: "Team", filter: { type: "select" } },
+    ];
+    const defs = resolveFilterDefs(withExternal, undefined);
+    expect(defs.find((def) => def.key === "status")?.external).toBe(true);
+    expect(drawnFilterDefs(defs).map((def) => def.key)).toEqual(["team"]);
+  });
+
+  it("still filters a row through an external definition", () => {
+    const defs: FilterDef<Row>[] = [
+      { key: "status", type: "select", external: true },
+      { key: "name", type: "text" },
+    ];
+    const runtime = buildFilterRuntime(defs, defaultFilterRegistry);
+    expect(runtime.filterFn(ROW, { status: "active" })).toBe(true);
+    expect(runtime.filterFn(ROW, { status: "blocked" })).toBe(false);
+    expect(drawnFilterDefs(runtime.defs).map((def) => def.key)).toEqual([
+      "name",
+    ]);
   });
 
   it("filters-only usage (no column declares a filter) is first-class", () => {

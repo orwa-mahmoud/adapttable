@@ -429,6 +429,8 @@ export const zhTW: Required<TableLabels> = {
   density: "密度",
   densityComfortable: "舒適",
   densityCompact: "緊湊",
+  viewModeTable: "表格",
+  viewModeCards: "卡片",
   enterFullscreen: "全螢幕",
   exitFullscreen: "結束全螢幕",
   copyCells: "複製",

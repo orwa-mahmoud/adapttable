@@ -57,6 +57,7 @@ import {
   useState,
 } from "react";
 
+import type { UrlStateAdapter } from "../url/adapter";
 import {
   getAppliedFeatures,
   type StaticTableFeature,
@@ -89,6 +90,15 @@ export interface FeatureProviderProps<TRow = unknown> {
   readonly feature: TableFeature<TRow>;
   /** The table subtree. A provider MUST render this. */
   readonly children: ReactNode;
+  /**
+   * Where the table keeps its URL state, for a provider whose state lives in
+   * the URL beside the table's own.
+   */
+  readonly table: {
+    readonly urlAdapter?: UrlStateAdapter;
+    readonly urlSync?: boolean;
+    readonly urlKey?: string;
+  };
 }
 
 /**
@@ -455,7 +465,7 @@ export function FeatureProviders({
   props,
   children,
 }: {
-  readonly props: object;
+  readonly props: object & FeatureProviderProps["table"];
   readonly children: ReactNode;
 }): ReactNode {
   const features = getAppliedFeatures(props);
@@ -485,7 +495,7 @@ export function FeatureProviders({
   }, [features]);
   const tree = providers.reduceRight<ReactNode>(
     (inner, { id, contribution: Provider, feature }) => (
-      <Provider key={id} feature={feature}>
+      <Provider key={id} feature={feature} table={props}>
         {inner}
       </Provider>
     ),

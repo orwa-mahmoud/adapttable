@@ -242,6 +242,7 @@ import { UseTableDataResult } from '@adapttable/core/binding';
 import { UseTableUrlStateResult } from '@adapttable/core/binding';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
+import { ViewsContribution } from '@adapttable/core';
 import { withKitEnvironment } from '@adapttable/core/binding';
 
 export { ActionAiOptions }
@@ -609,6 +610,11 @@ export interface FeatureProviderContribution {
 export interface FeatureProviderProps<TRow = unknown> {
     readonly children: ReactNode;
     readonly feature: TableFeature<TRow>;
+    readonly table: {
+        readonly urlAdapter?: UrlStateAdapter;
+        readonly urlSync?: boolean;
+        readonly urlKey?: string;
+    };
 }
 
 // @public
@@ -935,6 +941,7 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
+    columns?: UseDataTableResult<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
@@ -950,6 +957,7 @@ export interface TableChrome<TRow> {
     showFooter: boolean;
     source: TableSource<TRow>;
     table: UseDataTableResult<TRow>;
+    views?: ViewsContribution;
 }
 
 // @public

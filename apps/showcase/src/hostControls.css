@@ -1,0 +1,68 @@
+/* The host-controls pages: the page's own controls above a table, and a
+   list layout drawn three invoices to a line. Shared by every framework. */
+.host-controls {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.host-controls__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin: 1.25rem 0;
+}
+
+.host-controls__bar label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.host-controls__modes {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.host-controls__modes [aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.host-controls__status {
+  min-height: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.host-controls__line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-block-end: 0.75rem;
+}
+
+.host-controls__item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 10px;
+}
+
+.host-controls__item:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.host-controls__item[aria-current="true"] {
+  border-color: #4f46e5;
+}
+
+.host-controls__item h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+[data-theme="dark"] .host-controls__item {
+  border-color: #3f3f46;
+}

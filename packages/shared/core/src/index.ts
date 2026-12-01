@@ -713,6 +713,7 @@ export {
 } from "./grouping/groupRows";
 export type { SelectionContribution } from "./selection/selectionBindingState";
 export { type QueryGroupRow } from "./source/queryGroups";
+export type { ViewsContribution } from "./views/viewModes";
 /* ── Export (CSV, and any format a writer adds) ────────────────────── */
 export {
   downloadCsv,

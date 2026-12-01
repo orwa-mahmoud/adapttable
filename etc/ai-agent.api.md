@@ -156,6 +156,8 @@ export interface AgentContextInputs {
         readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
         readonly hiddenColumns?: readonly string[];
         readonly columnOrder?: readonly string[];
+        readonly viewMode?: string;
+        readonly activeRowId?: string;
         readonly pagination?: AgentPagination;
     };
 }

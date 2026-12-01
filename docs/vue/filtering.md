@@ -140,6 +140,9 @@ five, which is what `useFilterField` uses. A `FilterFieldPart` sets up its
 state once and adds its controls to a `FilterFieldDraft` each time the model
 is read.
 
+To draw a filter in your page's own controls instead, mark it `external` and
+bind it with `useFilter` — see [host-drawn controls](./host-controls.md).
+
 ## Explore the implementation
 
 Use the [Vue live demo](https://adapttable.orwamahmoud.com/vue/demo/) to switch
