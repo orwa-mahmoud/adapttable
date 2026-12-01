@@ -14285,6 +14285,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "toolbarSortOptions",
+      "kind": "runtime",
+      "module": "sort/sortByOptions.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "sort/sortByOptions.ts#toolbarSortOptions",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "TREE_CELL",
       "kind": "runtime",
       "module": "features/slotContract.ts",

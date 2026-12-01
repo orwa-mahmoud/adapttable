@@ -94,6 +94,25 @@ On cards, all supported kits offer a sort-column select instead of relying on a 
 header. Custom sortable headers must remain real keyboard-operable controls
 and preserve the header's sort semantics.
 
+The select lists every sortable column with a text header. Pass
+`[sortByOptions]` to choose the entries and their captions yourself; the
+select then shows on desktop too, beside the clickable headers, while the
+sort-direction button stays on cards:
+
+```html
+<adapt-data-table
+  [data]="invoices"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [sortByOptions]="[
+    { value: 'issuedAt', label: 'Issue date' },
+    { value: 'total', label: 'Amount' },
+  ]"
+/>
+```
+
+`SortByOption` is exported from `@adapttable/angular`.
+
 To sort from a control of your own, bind it with `injectSort` — see
 [host-drawn controls](./host-controls.md).
 

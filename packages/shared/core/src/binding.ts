@@ -1987,7 +1987,7 @@ export { dispatchRowMove, rowMoveView } from "./rows/rowReorderRuntime";
 export { rowStyleArmed } from "./rows/rowStyle";
 export { compareValues } from "./sort/compare";
 export { nextSort } from "./sort/cycleSort";
-export { deriveSortByOptions } from "./sort/sortByOptions";
+export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
 export type {
   DataTier,
   FilterOptionsLoader,

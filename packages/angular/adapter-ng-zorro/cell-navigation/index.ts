@@ -18,7 +18,7 @@ import { AdaptFillHandle } from "@adapttable/ng-zorro";
 /**
  * A keyboard grid with a focused cell. Compose it to turn the grid on.
  *
- * @param options - Optional range-change listener.
+ * @param options - Optional range, cut, paste and fill callbacks.
  *
  * @public
  */

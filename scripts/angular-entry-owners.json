@@ -202,6 +202,7 @@
     "SlotComponent",
     "SlotFills",
     "SlotTable",
+    "SortByOption",
     "SortDirection",
     "SummaryRowFn",
     "TABLE_STORE",

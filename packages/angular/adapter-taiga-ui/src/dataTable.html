@@ -37,6 +37,9 @@
         />
       }
       <div data-adapttable-part="toolbar">
+        @if (toolbarStart(); as start) {
+          <ng-container [ngTemplateOutlet]="start" />
+        }
         @if (searchable()) {
           <div data-adapttable-part="search-field">
             <span
@@ -54,12 +57,12 @@
             /></tui-textfield>
           </div>
         }
-        @if (v.table.isMobile() && v.table.sortByOptions().length > 0) {
+        @if (v.sortSelect().length > 0) {
           <label data-taiga-part="sort-field">
             {{ v.table.labels().sortBy }}
             <tui-textfield
               tuiTextfieldSize="s"
-              [stringify]="v.table.sortByOptions() | taigaLabels: { '': '—' }"
+              [stringify]="v.sortSelect() | taigaLabels: { '': '—' }"
               ><input
                 tuiSelect
                 data-taiga-part="sort-select"
@@ -69,7 +72,7 @@
                 (ngModelChange)="sortBy($event ?? '')"
               /><tui-data-list *tuiDropdown>
                 <button tuiOption type="button" value="">—</button>
-                @for (option of v.table.sortByOptions(); track option.value) {
+                @for (option of v.sortSelect(); track option.value) {
                   <button tuiOption type="button" [value]="option.value">
                     {{ option.label }}
                   </button>
@@ -77,26 +80,31 @@
               </tui-data-list></tui-textfield
             >
           </label>
-          <button
-            tuiButton
-            size="s"
-            appearance="secondary"
-            type="button"
-            data-adapttable-part="sort-direction"
-            [disabled]="!v.table.sortBy()"
-            [attr.aria-label]="
-              v.table.sortDir() === 'desc'
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            "
-            (click)="sortDirection()"
-          >
-            {{
-              v.table.sortDir() === "desc"
-                ? v.table.labels().sortDescending
-                : v.table.labels().sortAscending
-            }}
-          </button>
+          @if (v.table.isMobile()) {
+            <button
+              tuiButton
+              size="s"
+              appearance="secondary"
+              type="button"
+              data-adapttable-part="sort-direction"
+              [disabled]="!v.table.sortBy()"
+              [attr.aria-label]="
+                v.table.sortDir() === 'desc'
+                  ? v.table.labels().sortAscending
+                  : v.table.labels().sortDescending
+              "
+              (click)="sortDirection()"
+            >
+              {{
+                v.table.sortDir() === "desc"
+                  ? v.table.labels().sortDescending
+                  : v.table.labels().sortAscending
+              }}
+            </button>
+          }
+        }
+        @if (toolbar(); as content) {
+          <ng-container [ngTemplateOutlet]="content" />
         }
         @if (v.filters; as f) {
           <ng-template #filtersTrigger>
@@ -160,6 +168,9 @@
               {{ v.table.labels().addRow }}
             </button>
           }
+        }
+        @if (toolbarEnd(); as end) {
+          <ng-container [ngTemplateOutlet]="end" />
         }
       </div>
 

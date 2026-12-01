@@ -36,6 +36,9 @@
       />
     }
     <div data-adapttable-part="toolbar">
+      @if (toolbarStart(); as start) {
+        <ng-container [ngTemplateOutlet]="start" />
+      }
       @if (searchable()) {
         <div data-adapttable-part="search-field">
           <span data-adapttable-part="search-icon" style="display: inline-flex">
@@ -50,7 +53,7 @@
           />
         </div>
       }
-      @if (v.table.isMobile() && v.table.sortByOptions().length > 0) {
+      @if (v.sortSelect().length > 0) {
         <label>
           {{ v.table.labels().sortBy }}
           <select
@@ -62,30 +65,35 @@
             (change)="sortBy($event)"
           >
             <option value="">—</option>
-            @for (option of v.table.sortByOptions(); track option.value) {
+            @for (option of v.sortSelect(); track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
             }
           </select>
         </label>
-        <button
-          cdkMonitorElementFocus
-          data-adapttable-cdk-control
-          type="button"
-          data-adapttable-part="sort-direction"
-          [disabled]="!v.table.sortBy()"
-          [attr.aria-label]="
-            v.table.sortDir() === 'desc'
-              ? v.table.labels().sortAscending
-              : v.table.labels().sortDescending
-          "
-          (click)="sortDirection()"
-        >
-          {{
-            v.table.sortDir() === "desc"
-              ? v.table.labels().sortDescending
-              : v.table.labels().sortAscending
-          }}
-        </button>
+        @if (v.table.isMobile()) {
+          <button
+            cdkMonitorElementFocus
+            data-adapttable-cdk-control
+            type="button"
+            data-adapttable-part="sort-direction"
+            [disabled]="!v.table.sortBy()"
+            [attr.aria-label]="
+              v.table.sortDir() === 'desc'
+                ? v.table.labels().sortAscending
+                : v.table.labels().sortDescending
+            "
+            (click)="sortDirection()"
+          >
+            {{
+              v.table.sortDir() === "desc"
+                ? v.table.labels().sortDescending
+                : v.table.labels().sortAscending
+            }}
+          </button>
+        }
+      }
+      @if (toolbar(); as content) {
+        <ng-container [ngTemplateOutlet]="content" />
       }
       @if (v.filters; as f) {
         <ng-template #filtersTrigger>
@@ -147,6 +155,9 @@
             {{ v.table.labels().addRow }}
           </button>
         }
+      }
+      @if (toolbarEnd(); as end) {
+        <ng-container [ngTemplateOutlet]="end" />
       }
     </div>
 

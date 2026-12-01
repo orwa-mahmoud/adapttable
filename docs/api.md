@@ -3381,8 +3381,11 @@ the error after a failed run. A `KitBulkBar` gives `Frame`
 failure text.
 
 **Misc helpers.** `deriveSortByOptions` builds mobile "Sort by" options
-from sortable columns; `resolveColumns` fills declarative column
-defaults (humanized headers, locale-resolved accessors);
+from sortable columns; `toolbarSortOptions(sortByOptions, isMobile, derived)`
+picks what the toolbar's sort select offers: the host's `sortByOptions` on any
+layout, otherwise the derived options on the card layout and none on desktop;
+`resolveColumns` fills declarative column defaults (humanized headers,
+locale-resolved accessors);
 `resolveDisabledReason` normalizes a row action's `disabled`;
 `useSummaryCells` maps a `summaryRow` builder over the visible columns;
 `ResolvedPaginationMode` is `paginationMode` after `"auto"` resolves;
@@ -4547,7 +4550,9 @@ and `AdaptMobileCards` are the internal desktop body and phone card list;
 `AdaptPaginationFooter` is the internal pager. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager. `AdaptDataTable`'s `features` input composes
+A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+`#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
+end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,

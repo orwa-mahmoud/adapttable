@@ -1,4 +1,8 @@
-import { type AdaptTableFeature, type ColumnDef } from "@adapttable/angular";
+import {
+  type AdaptTableFeature,
+  type ColumnDef,
+  type SortByOption,
+} from "@adapttable/angular";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -23,6 +27,7 @@ export function toolbarTests(
     exportCsv,
     exportPdf,
     exportXlsx,
+    filters,
     fullscreen,
     print,
     rowActions,
@@ -51,21 +56,100 @@ export function toolbarTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [urlSync]="false"
-          [forceMobile]="false"
+          [forceMobile]="mobile()"
           [features]="features()"
+          [sortByOptions]="sortByOptions()"
         />
       `,
     })
     class Host {
       readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly mobile = input(false);
+      readonly sortByOptions = input<readonly SortByOption[] | undefined>();
       readonly data = CITIES;
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
     }
 
-    async function mount(features: readonly AdaptTableFeature[]) {
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [forceMobile]="mobile()"
+          [features]="features()"
+        >
+          <ng-template #toolbarStart>
+            <button type="button" data-host="start">Back</button>
+          </ng-template>
+          <ng-template #toolbar>
+            <button type="button" data-host="middle">Board view</button>
+          </ng-template>
+          <ng-template #toolbarEnd>
+            <a href="#help" data-host="end">Help</a>
+          </ng-template>
+        </adapt-data-table>
+      `,
+    })
+    class SlotsHost {
+      readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly mobile = input(false);
+      readonly data = CITIES;
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: City) => row.id;
+    }
+
+    async function mountSlots(mobile: boolean) {
+      const fixture = TestBed.createComponent(SlotsHost);
+      fixture.componentRef.setInput("features", [
+        filters<City>([{ key: "name", type: "text" }]),
+        exportCsv(),
+      ]);
+      fixture.componentRef.setInput("mobile", mobile);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      const toolbar = element.querySelector(kitSelector("toolbar"));
+      const at = (selector: string) => toolbar?.querySelector(selector);
+      return { fixture, at };
+    }
+
+    /** Whether each node comes after the one before it, in document order. */
+    function inOrder(nodes: readonly (Element | null | undefined)[]): boolean {
+      return nodes.every(
+        (node, index) =>
+          node != null &&
+          (index === 0 ||
+            Boolean(
+              nodes[index - 1]!.compareDocumentPosition(node) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+            ))
+      );
+    }
+
+    /** The text a select widget shows for its chosen entry. */
+    function shownChoice(control: Element): string | null | undefined {
+      if (control instanceof HTMLSelectElement)
+        return control.selectedOptions[0]?.textContent;
+      if (control instanceof HTMLInputElement) return control.value;
+      return control.textContent;
+    }
+
+    async function mount(
+      features: readonly AdaptTableFeature[],
+      options: {
+        readonly mobile?: boolean;
+        readonly sortByOptions?: readonly SortByOption[];
+      } = {}
+    ) {
       const fixture = TestBed.createComponent(Host);
       fixture.componentRef.setInput("features", features);
+      fixture.componentRef.setInput("mobile", options.mobile ?? false);
+      fixture.componentRef.setInput("sortByOptions", options.sortByOptions);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -209,6 +293,74 @@ export function toolbarTests(
         await settle();
         expect(printed).toEqual(["print"]);
       });
+
+      it.each([false, true])(
+        "sorts by the host's own sort options, and offers only those (cards: %s)",
+        async (mobile) => {
+          const { fixture, element, part } = await mount([], {
+            mobile,
+            sortByOptions: [{ value: "name", label: "City name" }],
+          });
+          // Every kit names its sort control with the table's "Sort by" label.
+          const control = element.querySelector(
+            `${kitSelector("toolbar")} [aria-label="Sort by"]`
+          );
+          if (!control) throw new Error("sort control is not rendered");
+          if (control instanceof HTMLSelectElement) {
+            expect(
+              [...control.options].map((option) => option.textContent.trim())
+            ).toEqual(["—", "City name"]);
+          }
+          // A kit's own select widget finds the option by its caption or value.
+          if (!(await kit.chooseOption?.(fixture, control, "name"))) {
+            if (!(control instanceof HTMLSelectElement))
+              throw new Error("sort control is not a select");
+            control.value = "name";
+            control.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          await fixture.whenStable();
+          // The chosen entry shows the host's caption, whatever the widget.
+          expect(shownChoice(control)).toContain("City name");
+          const order = [
+            ...element.querySelectorAll(kitSelector(mobile ? "card" : "row")),
+          ].map(
+            (item) =>
+              CITIES.find((city) => item.textContent.includes(city.name))?.name
+          );
+          expect(order).toEqual(["Amman", "Cairo", "Dubai"]);
+          expect(part("sort-direction", element) !== null).toBe(mobile);
+        }
+      );
+
+      it("keeps the column sort select to the card layout", async () => {
+        const desktop = await mount([]);
+        expect(
+          desktop.part("toolbar", desktop.element)?.textContent
+        ).not.toContain("Sort by");
+        desktop.fixture.destroy();
+        const cards = await mount([], { mobile: true });
+        expect(cards.part("toolbar", cards.element)?.textContent).toContain(
+          "Sort by"
+        );
+        expect(cards.part("sort-direction", cards.element)).not.toBeNull();
+      });
+
+      it.each([false, true])(
+        "places the host's toolbar templates around the built-in controls (cards: %s)",
+        async (mobile) => {
+          const { at } = await mountSlots(mobile);
+          expect(
+            inOrder([
+              at('[data-host="start"]'),
+              at(kitSelector("search-field")),
+              at('[data-host="middle"]'),
+              at(kitSelector("filters-button")),
+              at(kitSelector("export-csv-button")),
+              at('[data-host="end"]'),
+            ])
+          ).toBe(true);
+        }
+      );
 
       it("exports with the defaults, beside an empty actions list", async () => {
         const { part } = await mount([exportCsv(), rowActions()]);

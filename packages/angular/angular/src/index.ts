@@ -449,6 +449,7 @@ export {
   serverFilterKeys,
   type ServerFilterKeysInput,
   type Shortcut,
+  type SortByOption,
   type SortDirection,
   type TableDensity,
   type TableLabels,

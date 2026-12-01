@@ -7048,6 +7048,7 @@
       "toggleRowsSelected",
       "TOOLBAR_EXTRAS",
       "ToolbarEntrySlotProps",
+      "toolbarSortOptions",
       "TotalCountCapability",
       "TREE_CELL",
       "TREE_LIVE",

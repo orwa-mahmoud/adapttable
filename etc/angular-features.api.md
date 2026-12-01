@@ -195,6 +195,8 @@ export function cellNavigation(options?: CellNavigationOptions): AdaptTableFeatu
 // @public
 export interface CellNavigationOptions {
     readonly onCut?: (range: CellRange) => void;
+    readonly onFill?: (edits: readonly unknown[]) => unknown;
+    readonly onPaste?: (edits: readonly unknown[]) => unknown;
     readonly onRangeChange?: (range: CellRange | null) => void;
 }
 

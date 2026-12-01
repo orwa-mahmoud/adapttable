@@ -21405,8 +21405,11 @@ the error after a failed run. A `KitBulkBar` gives `Frame`
 failure text.
 
 **Misc helpers.** `deriveSortByOptions` builds mobile "Sort by" options
-from sortable columns; `resolveColumns` fills declarative column
-defaults (humanized headers, locale-resolved accessors);
+from sortable columns; `toolbarSortOptions(sortByOptions, isMobile, derived)`
+picks what the toolbar's sort select offers: the host's `sortByOptions` on any
+layout, otherwise the derived options on the card layout and none on desktop;
+`resolveColumns` fills declarative column defaults (humanized headers,
+locale-resolved accessors);
 `resolveDisabledReason` normalizes a row action's `disabled`;
 `useSummaryCells` maps a `summaryRow` builder over the visible columns;
 `ResolvedPaginationMode` is `paginationMode` after `"auto"` resolves;
@@ -22571,7 +22574,9 @@ and `AdaptMobileCards` are the internal desktop body and phone card list;
 `AdaptPaginationFooter` is the internal pager. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager. `AdaptDataTable`'s `features` input composes
+A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+`#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
+end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,
@@ -28798,6 +28803,25 @@ On cards, all supported kits offer a sort-column select instead of relying on a 
 header. Custom sortable headers must remain real keyboard-operable controls
 and preserve the header's sort semantics.
 
+The select lists every sortable column with a text header. Pass
+`[sortByOptions]` to choose the entries and their captions yourself; the
+select then shows on desktop too, beside the clickable headers, while the
+sort-direction button stays on cards:
+
+```html
+<adapt-data-table
+  [data]="invoices"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [sortByOptions]="[
+    { value: 'issuedAt', label: 'Issue date' },
+    { value: 'total', label: 'Amount' },
+  ]"
+/>
+```
+
+`SortByOption` is exported from `@adapttable/angular`.
+
 To sort from a control of your own, bind it with `injectSort` — see
 [host-drawn controls](./host-controls.md).
 
@@ -31780,6 +31804,11 @@ the selection-corner handle also previews a drag-fill. A read-only grid does
 not intercept paste/fill as if it could save. With edit history, a multi-cell
 gesture becomes one undo step.
 
+`cellNavigation({ onPaste, onFill })` takes the whole gesture in one call
+instead: each receives every edit of a paste or fill (`{ row, columnKey,
+value }`), and the editor's per-cell callback is not called for it. Use it to
+save a rectangle in one request.
+
 `cellNavigation({ onCut })` takes an optional cut callback. It receives the range
 after copying succeeds; your host decides how to clear the underlying values.
 The context-menu Cut action is offered only when that callback is wired. Copy
@@ -34293,6 +34322,41 @@ the command palette.
 For NG-ZORRO, change all kit imports together to `@adapttable/ng-zorro`.
 See [getting started](./getting-started.md) for installation
 and first-release status.
+
+## Toolbar templates
+
+Your own controls go in the toolbar through three templates projected into
+the table, the Angular form of React's `toolbar` and `toolbarSlots`. None
+needs a feature, and each kit draws them in the same places:
+
+| Template        | Where it sits                                                |
+| --------------- | ------------------------------------------------------------ |
+| `#toolbarStart` | Ahead of the search field.                                   |
+| `#toolbar`      | After search and the sort select, before the Filters button. |
+| `#toolbarEnd`   | After every built-in control, add row included.              |
+
+```html
+<adapt-data-table
+  [data]="rows"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [features]="features"
+>
+  <ng-template #toolbarStart>
+    <button type="button" (click)="back()">Back</button>
+  </ng-template>
+  <ng-template #toolbar>
+    <button type="button" (click)="showBoard()">Board view</button>
+  </ng-template>
+  <ng-template #toolbarEnd>
+    <a href="/help/orders">Help</a>
+  </ng-template>
+</adapt-data-table>
+```
+
+Use your kit's own components inside them, as for any other host content.
+The toolbar keeps them on the card layout too, and its inline order follows
+`[dir]`, so the start sits on the right in RTL.
 
 ## Preset and individual entries
 

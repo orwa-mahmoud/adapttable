@@ -9,6 +9,7 @@
  * the search and the controls out.
  */
 import { pageSizeOptions, type SortByOption } from "@adapttable/core";
+import { toolbarSortOptions } from "@adapttable/core/binding";
 import {
   type ComponentType,
   type ReactElement,
@@ -150,9 +151,12 @@ export function createToolbar(
     const anchorRef = useRef<HTMLButtonElement>(null);
     const activeFilterCount =
       useFeatureState(FILTER_CHIPS_STATE)?.activeFilterCount ?? 0;
-    const sortOptions =
-      props.sortByOptions ?? (table.isMobile ? table.sortByOptions : undefined);
-    const sortable = sortOptions !== undefined && sortOptions.length > 0;
+    const sortOptions = toolbarSortOptions(
+      props.sortByOptions,
+      table.isMobile,
+      table.sortByOptions
+    );
+    const sortable = sortOptions.length > 0;
     const popover = hasFilters && filtersMode === "popover";
     const filtersButton = hasFilters ? (
       <FiltersButton
