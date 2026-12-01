@@ -2,19 +2,30 @@
 
 ## Maintainers and release ownership
 
-| Role                       | Who                                              | Responsibility                                                                     |
-| -------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Maintainer / release owner | [@orwa-mahmoud](https://github.com/orwa-mahmoud) | Product direction, merges to `main`, version PRs, npm publish, security advisories |
+| Role             | Who                                                      | Responsibility                                                              |
+| ---------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Repository owner | [@orwa-mahmoud](https://github.com/orwa-mahmoud)         | Product direction, workflows, merge roles, npm publish, security advisories |
+| Releaser         | listed in [`.github/RELEASERS`](./.github/RELEASERS)     | Approves and merges the Version Packages PR and release changes             |
+| Maintainer       | listed in [`.github/MAINTAINERS`](./.github/MAINTAINERS) | Merges their own pull requests and approves others' ordinary changes        |
 
-Pull requests that change `.github/workflows/release.yml`, `.changeset/`,
-`SECURITY.md` or this file are routed to the release owner via
-`.github/CODEOWNERS`.
+Every pull request into `main` needs the `Release merge authorization` check,
+which passes once the author, or a reviewer who approved the latest commit,
+holds the role the change needs:
+
+| Change                                                                                                    | Role                 |
+| --------------------------------------------------------------------------------------------------------- | -------------------- |
+| Ordinary changes                                                                                          | a maintainer         |
+| The Version Packages PR, release configuration, changelogs, published package metadata, changeset removal | a releaser           |
+| Workflows, actions, the merge gate, `CODEOWNERS` and both role files                                      | the repository owner |
+
+Each role holds the rights of the roles below it. A push after an approval
+returns the check to pending until the new commit is approved.
 
 ## Release path
 
 1. Merging a PR with a changeset opens (or updates) the **Version Packages**
    PR through the `Release` workflow's version job.
-2. The release owner merges the **Version Packages** PR. The publish job runs
+2. A releaser approves and merges the **Version Packages** PR. The publish job runs
    `pnpm release:gated` automatically and authenticates to
    npm with **GitHub OIDC trusted publishing** — no `NPM_TOKEN` /
    `NODE_AUTH_TOKEN` is used.
