@@ -183,13 +183,24 @@ export async function measureEsbuild(entry, externals, transform) {
     );
     if (!entryOutput) throw new Error(`esbuild emitted no entry for ${entry}`);
     const cwd = dirname(entry);
-    const sizeOf = (key) =>
-      gzipFile(key.startsWith("/") ? key : join(cwd, key));
-    const transfer = transferBytes(min.metafile, entryOutput[0], sizeOf);
-    const readOutput = (metafile, key) => {
-      const path = key.startsWith("/") ? key : join(cwd, key);
-      return readFileSync(path, "utf8");
-    };
+    const outputPath = (key) => (key.startsWith("/") ? key : join(cwd, key));
+    const initialKeys = staticOutputKeys(min.metafile, entryOutput[0]);
+    const counted = Object.entries(min.metafile.outputs).filter(([key]) =>
+      COUNTED.test(key)
+    );
+    const gzipSizes = new Map(
+      counted.map(([key]) => [key, gzipFile(outputPath(key))])
+    );
+    const ledger = counted.map(([key, output]) => ({
+      file: key.slice(key.lastIndexOf("/") + 1),
+      phase: initialKeys.has(key) ? "initial" : "lazy",
+      minBytes: output.bytes,
+      gzipBytes: gzipSizes.get(key),
+    }));
+    const transfer = transferBytes(min.metafile, entryOutput[0], (key) =>
+      gzipSizes.get(key)
+    );
+    const readOutput = (key) => readFileSync(outputPath(key), "utf8");
     const rawEntry = Object.entries(raw.metafile.outputs).find(([, info]) => {
       const point = info.entryPoint ?? "";
       return point.slice(point.lastIndexOf("/") + 1) === entryBase;
@@ -199,16 +210,17 @@ export async function measureEsbuild(entry, externals, transform) {
     const rawStatic = staticOutputKeys(raw.metafile, rawEntry[0]);
     const rawText = [...rawStatic]
       .filter((key) => key.endsWith(".js"))
-      .map((key) => readOutput(raw.metafile, key))
+      .map(readOutput)
       .join("\n");
     const css = [...rawStatic]
       .filter((key) => key.endsWith(".css"))
-      .map((key) => readOutput(raw.metafile, key))
+      .map(readOutput)
       .join("\n");
     return {
       initialGzip: transfer.initial,
       totalGzip: transfer.total,
       lazyGzip: transfer.lazy,
+      ledger,
       js: rawText,
       css,
     };

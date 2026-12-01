@@ -14,6 +14,8 @@
  *   node scripts/bench.mjs --port 4321 --json     # machine-readable
  *   node scripts/bench.mjs --record               # + probes, saved to bench-runs/
  *   node scripts/bench.mjs --pilot                # composed-engine controller cases
+ *   node scripts/bench.mjs --table-runtime --only 250x10 --port 4321
+ *   node scripts/bench.mjs --table-runtime --against http://localhost:4322 --port 4321
  *
  * When nothing is already on the port it builds the showcase and serves the
  * production build (`vite preview`), the code users download, and stops that
@@ -60,6 +62,7 @@ const PORT = flag("port", "5173");
 const SMOKE = args.includes("--smoke");
 const JSON_OUT = args.includes("--json");
 const RECORD = args.includes("--record");
+const TABLE_RUNTIME = args.includes("--table-runtime");
 const onlyFlag = flag("only", "");
 const ONLY = typeof onlyFlag === "string" ? onlyFlag.toLowerCase() : "";
 
@@ -428,7 +431,7 @@ if (started && !JSON_OUT) {
   );
 }
 const BUILD = await servedBuild();
-if (RECORD && BUILD !== "production") {
+if ((RECORD || TABLE_RUNTIME) && BUILD !== "production") {
   started?.kill();
   throw new Error(
     `:${PORT} serves the showcase dev server — a recorded run publishes ` +
@@ -436,6 +439,36 @@ if (RECORD && BUILD !== "production") {
       `\`pnpm --filter @adapttable/showcase build && pnpm --filter ` +
       `@adapttable/showcase preview --port ${PORT}\`, then re-run.`
   );
+}
+
+if (TABLE_RUNTIME) {
+  try {
+    const { measureTableRuntime } = await import("./table-runtime-bench.mjs");
+    const trials = Number(flag("trials", "5"));
+    if (!Number.isSafeInteger(trials) || trials < 1) {
+      throw new Error("--trials needs a positive integer");
+    }
+    const against = flag("against", undefined);
+    if (against === true) throw new Error("--against needs a preview origin");
+    if (against) {
+      const response = await fetch(against);
+      if (!response.ok || (await response.text()).includes("/@vite/client")) {
+        throw new Error(`Serve a production showcase at ${against}`);
+      }
+    }
+    const result = await measureTableRuntime({
+      chromium,
+      current: `http://localhost:${PORT}`,
+      against,
+      only: ONLY,
+      trials,
+      retainedHeapMB,
+    });
+    console.log(JSON.stringify(result, null, 2));
+  } finally {
+    started?.kill();
+  }
+  process.exit(0);
 }
 
 const chosen = (SMOKE ? SCENARIOS.filter((s) => s.smoke) : SCENARIOS).filter(

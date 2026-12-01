@@ -29,6 +29,7 @@ import {
   SCALE_COLUMNS,
   SCALE_SLICE,
   SCALE_TREE_FANOUT,
+  SCALE_UPDATED_BUDGET,
   scaleParams,
   scalePlaceholder,
   scaleRowKey,
@@ -201,6 +202,11 @@ function ServerScaleTable({
 /** The kit's own table, element-virtualized over tens of thousands of rows. */
 export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
   const kit = adapter;
+  const pageSize = Number(
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("pageSize")
+  );
   const {
     total,
     virtual,
@@ -214,7 +220,11 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
     tree,
     variableHeight,
   } = scaleParams();
-  const columns = useMemo(() => widen(COLUMNS, cols, edit), [cols, edit]);
+  const paged = !server && Number.isSafeInteger(pageSize) && pageSize > 0;
+  const columns = useMemo(
+    () => widen(COLUMNS, cols, edit || paged),
+    [cols, edit, paged]
+  );
   if (server) {
     return (
       <div className="mx-demo">
@@ -242,6 +252,7 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
           virtualCols={virtualCols}
           variableHeight={variableHeight}
           all={all}
+          pageSize={paged ? pageSize : undefined}
           edit={edit}
           patches={patches}
           incremental={incremental}
@@ -262,6 +273,7 @@ function FrontendScaleTable({
   virtualCols,
   variableHeight,
   all,
+  pageSize,
   edit,
   patches,
   incremental,
@@ -275,6 +287,7 @@ function FrontendScaleTable({
   virtualCols: boolean;
   variableHeight: boolean;
   all: boolean;
+  pageSize?: number;
   edit: boolean;
   patches: number;
   incremental: boolean;
@@ -361,12 +374,13 @@ function FrontendScaleTable({
     // ONE growing window that the virtualizer extends automatically whenever
     // the scroller nears the end (no Load-more button needed). `?all=1` loads
     // the whole list up front so the non-virtualized A/B arm renders every row.
-    paginationMode: "infinite",
-    defaults: { limit: all ? total : SCALE_SLICE },
+    paginationMode: pageSize === undefined ? "infinite" : "paged",
+    defaults: { limit: pageSize ?? (all ? total : SCALE_SLICE) },
   });
   const Table = kitTable<BigPerson>(kit);
   const navHeight = useNavHeight();
-  const kitEditing = useKitEditing(kit, edit);
+  const [editingRequested, setEditingRequested] = useState(false);
+  const kitEditing = useKitEditing(kit, edit || editingRequested);
   const onScaleCellEdit = (
     row: BigPerson,
     _key: string,
@@ -380,6 +394,7 @@ function FrontendScaleTable({
       )
     );
   };
+  const first = initial[0];
   return (
     <KitProvider kit={kit} dark={dark} dir={initialDemoDirection()}>
       {/* The benchmark reads these to know the burst finished and how long
@@ -399,6 +414,23 @@ function FrontendScaleTable({
           labels={getLabels(initialDemoLocale())}
           urlSync={false}
           searchPlaceholder={scalePlaceholder(total)}
+          toolbar={
+            pageSize === undefined || !first ? undefined : (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onScaleCellEdit(first, "budget", SCALE_UPDATED_BUDGET)
+                  }
+                >
+                  Update first row
+                </button>
+                <button type="button" onClick={() => setEditingRequested(true)}>
+                  Enable cell editing
+                </button>
+              </>
+            )
+          }
           // Imported, not switched on: the window, the tree and the editor
           // each arrive with the feature that draws them.
           features={[

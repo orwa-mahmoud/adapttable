@@ -77,6 +77,9 @@ export const SCALE_DEFAULT_ROWS = 50_000;
 /** How many rows one server slice or frontend window starts with. */
 export const SCALE_SLICE = 500;
 
+/** Replacement for the first budget in the interactive scale benchmark. */
+export const SCALE_UPDATED_BUDGET = 12_345;
+
 /** Children per parent in the `?tree=1` benchmark shape. */
 export const SCALE_TREE_FANOUT = 10;
 
