@@ -36,7 +36,7 @@ const KIT: KitTable = {
       </tbody>
     </table>
   ),
-  skeleton: () => <p data-adapttable-part="skeleton" />,
+  skeleton: () => <p data-adapttable-part="loading" />,
   empty: (labels) => <p data-adapttable-part="empty">{labels.noData}</p>,
   error: () => <p data-adapttable-part="error" />,
   footer: () => <div data-adapttable-part="footer" />,
