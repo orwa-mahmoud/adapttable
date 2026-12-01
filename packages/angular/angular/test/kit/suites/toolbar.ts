@@ -286,13 +286,49 @@ export function toolbarTests(
         expect(printed).toEqual(["print"]);
       });
 
-      it("offers the host's sort options on desktop, without a direction button", async () => {
-        const { part } = await mount([], {
-          sortByOptions: [{ value: "name", label: "City" }],
-        });
-        expect(part("toolbar")?.textContent).toContain("Sort by");
-        expect(part("sort-direction")).toBeNull();
-      });
+      it.each([false, true])(
+        "sorts by the host's own sort options, and offers only those (cards: %s)",
+        async (mobile) => {
+          const { fixture, element, part } = await mount([], {
+            mobile,
+            sortByOptions: [{ value: "name", label: "City name" }],
+          });
+          // Every kit names its sort control with the table's "Sort by" label.
+          const control = element.querySelector(
+            `${kitSelector("toolbar")} [aria-label="Sort by"]`
+          );
+          if (!control) throw new Error("sort control is not rendered");
+          if (control instanceof HTMLSelectElement) {
+            expect(
+              [...control.options].map((option) => option.textContent.trim())
+            ).toEqual(["—", "City name"]);
+          }
+          // A kit's own select widget finds the option by its caption or value.
+          if (!(await kit.chooseOption?.(fixture, control, "name"))) {
+            if (!(control instanceof HTMLSelectElement))
+              throw new Error("sort control is not a select");
+            control.value = "name";
+            control.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          await fixture.whenStable();
+          // The chosen entry shows the host's caption, whatever the widget.
+          const shown =
+            control instanceof HTMLSelectElement
+              ? control.selectedOptions[0]?.textContent
+              : control instanceof HTMLInputElement
+                ? control.value
+                : control.textContent;
+          expect(shown).toContain("City name");
+          const order = [
+            ...element.querySelectorAll(kitSelector(mobile ? "card" : "row")),
+          ].map(
+            (item) =>
+              CITIES.find((city) => item.textContent.includes(city.name))?.name
+          );
+          expect(order).toEqual(["Amman", "Cairo", "Dubai"]);
+          expect(part("sort-direction", element) !== null).toBe(mobile);
+        }
+      );
 
       it("keeps the column sort select to the card layout", async () => {
         const desktop = await mount([]);
