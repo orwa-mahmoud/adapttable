@@ -43,6 +43,9 @@ Use `searchable="false"` to omit the search field, and `getSearchText` to choose
 
 A custom header owns its sort control. Invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
 
+To sort or search from controls of your own, bind them with `useSort(link)`
+and `useSearch(link)` — see [host-drawn controls](./host-controls.md).
+
 ## Try the native adapters
 
 Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.

@@ -132,6 +132,10 @@ infinite presentation, and empty/loading/error scenarios. Use `isLoading` with
 empty `data` for initial loading, `isFetching` while retaining rows for refresh,
 and `error` for a failed request. The host owns recovery and every saved edit.
 
+To offer these cards at every width, compose `views()` and switch to its
+`cards` mode; a layout of your own goes beside it as another mode. See
+[custom layouts](./custom-layouts.md).
+
 ## Try the native adapters
 
 Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.

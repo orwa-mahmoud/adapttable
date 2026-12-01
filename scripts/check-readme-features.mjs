@@ -65,6 +65,8 @@ const FEATURES = {
   "ssr-rsc": /server component/i,
   search: /search box|global search/i,
   "header-filters": /header filter/i,
+  "host-controls": /host-drawn control/i,
+  "custom-layouts": /custom layout/i,
   "custom-filter-types": /custom filter type/i,
   "nested-tables": /nested table/i,
   "row-actions": /row actions/i,

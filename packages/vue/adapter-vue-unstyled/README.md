@@ -131,6 +131,8 @@ binding and shared core; these contributions provide native controls.
   exported from this entry and the root. Their class hooks target the actual
   search/select, range wrapper and multi-choice summary. Header filters are a desktop
   surface; mobile filtering remains available through `/filters`.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
 - `/editing`: cell editing with `editing(onCellEdit)`, `rowEditing(onRowEdit)`, `editHistory()`,
   `undoRedoButtons()` and `dirtyIndicators()`. Editors include native text,
   number, boolean, date/time and select controls. Custom editors render through

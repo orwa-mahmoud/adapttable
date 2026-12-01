@@ -49,6 +49,8 @@ in `@adapttable/react` and the kit adapters.
 - **Filtering** — filter model, operators and counts, including a nested AND/OR
   filter tree; adapters render the forms and chips.
 - **Header filters** — the filter chrome model behind `headerFilters()`; adapters draw the header funnel.
+- **Host-drawn controls** — the table link and the filter, sort, search and view-mode control models behind each binding's host-control hooks.
+- **Custom layouts** — the `views` feature: view modes, the active row in the URL and item keyboard navigation for layouts a host draws.
 - **Custom filter types** — the `FilterTypeSpec` registry behind `FILTER_TYPES`: widget, operators, predicate, chips and URL params per type.
 - **Selection + bulk actions** — selected ids and the bulk-action contract;
   adapters render tri-state controls and dialogs.

@@ -37,11 +37,11 @@ import {
 
 const COLUMNS: ColumnDef<HostInvoice>[] = [
   { key: "number", header: "Invoice" },
-  { key: "customer", header: "Customer" },
-  { key: "status", header: "Status" },
-  { key: "team", header: "Team" },
-  { key: "date", header: "Date", sortable: true },
-  { key: "amount", header: "Amount", sortable: true },
+  { key: "customer" },
+  { key: "status" },
+  { key: "team" },
+  { key: "date", sortable: true },
+  { key: "amount", sortable: true },
 ];
 
 const INVOICE_FILTERS = filters<HostInvoice>([

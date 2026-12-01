@@ -113,4 +113,7 @@ export function People() {
 - A hand-edited URL sort with no `sortDir` falls back to ascending.
 - In multi-sort, ties at level N fall through to level N+1; rows that tie on every level keep their original order.
 
+To sort from a control of your own, bind it with `useSort` — see
+[host-drawn controls](./host-controls.md).
+
 See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).

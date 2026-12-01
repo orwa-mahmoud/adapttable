@@ -2,6 +2,8 @@
  * Template helpers for a custom view layout: the items' container, one item,
  * one windowed line, and a column's cell as the table renders it.
  */
+import { primitiveText } from "@adapttable/core/binding";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,7 +17,7 @@ import {
   Renderer2,
 } from "@angular/core";
 
-import { AdaptCell } from "../cell";
+import { cellContext, resolveRenderer } from "../cellRendering";
 import type { CustomLayoutView, CustomLayoutVirtual } from "./viewsContract";
 
 /** Attributes a record writes; a key that leaves it, or reads `undefined`, is removed. */
@@ -160,19 +162,26 @@ export class AdaptViewLine {
  */
 @Component({
   selector: "adapt-view-cell",
-  imports: [AdaptCell],
+  imports: [NgTemplateOutlet, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
-  template: `
-    @if (cell(); as current) {
-      <span
-        style="display: contents"
-        [adaptCell]="current.column"
-        [adaptCellRow]="current.row"
-        [adaptCellIndex]="current.index"
-      ></span>
+  template: `@if (context(); as current) {
+    @if (template(); as template) {
+      <ng-container
+        [ngTemplateOutlet]="template"
+        [ngTemplateOutletContext]="current"
+      />
+    } @else {
+      @if (component(); as component) {
+        <ng-container
+          [ngComponentOutlet]="component"
+          [ngComponentOutletInputs]="inputs()"
+        />
+      } @else {
+        {{ text() }}
+      }
     }
-  `,
+  }`,
 })
 export class AdaptViewCell {
   /** The layout's view. */
@@ -181,8 +190,32 @@ export class AdaptViewCell {
   readonly row = input.required<unknown>();
   /** The column's key. */
   readonly column = input.required<string>();
-  /** The column and the row's index, when the key names a column. */
-  protected readonly cell = computed(() =>
-    this.view().cell(this.row(), this.column())
+  /** What the column's renderer receives, when the key names a column. */
+  protected readonly context = computed(() => {
+    const cell = this.view().cell(this.row(), this.column());
+    return cell === undefined
+      ? undefined
+      : cellContext(cell.column, cell.row, cell.index);
+  });
+  /** The column's cell renderer, resolved. */
+  private readonly renderer = computed(() => {
+    const context = this.context();
+    return context === undefined
+      ? null
+      : resolveRenderer(context.column.cell, context);
+  });
+  /** The renderer's template, when it is one. */
+  protected readonly template = computed(
+    () => this.renderer()?.template ?? null
+  );
+  /** The renderer's component, when it is one. */
+  protected readonly component = computed(
+    () => this.renderer()?.component ?? null
+  );
+  /** The context fields the component declares as inputs. */
+  protected readonly inputs = computed(() => this.renderer()?.inputs ?? {});
+  /** The cell's text when the column has no renderer. */
+  protected readonly text = computed(
+    () => primitiveText(this.context()?.value) ?? ""
   );
 }

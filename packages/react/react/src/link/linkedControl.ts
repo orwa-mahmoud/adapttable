@@ -6,12 +6,12 @@
  * which publishes again: the control a hook hands back changes only when
  * what it shows changes, so that loop ends after one round.
  */
-import type { TableLink, TableRuntimeView } from "@adapttable/core/binding";
+import {
+  isRecord,
+  type TableLink,
+  type TableRuntimeView,
+} from "@adapttable/core/binding";
 import { useCallback, useRef, useSyncExternalStore } from "react";
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Whether two controls show the same data. Functions are not data: a

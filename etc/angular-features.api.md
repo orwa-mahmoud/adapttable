@@ -82,9 +82,13 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 
 // @public
 export class AdaptViewCell {
-    protected readonly cell: Signal<CustomLayoutCell<unknown> | undefined>;
     readonly column: InputSignal<string>;
+    protected readonly component: Signal<Type<unknown> | null>;
+    protected readonly context: Signal<CellContext<unknown> | undefined>;
+    protected readonly inputs: Signal<Record<string, unknown>>;
     readonly row: InputSignal<unknown>;
+    protected readonly template: Signal<TemplateRef<CellContext<unknown>> | null>;
+    protected readonly text: Signal<string>;
     readonly view: InputSignal<CustomLayoutView<unknown>>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptViewCell, "adapt-view-cell", never, {

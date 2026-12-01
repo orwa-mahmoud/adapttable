@@ -455,3 +455,7 @@ covered in [exporting](./exporting.md).
   controls, and each feature adds its own toolbar entry; the strip renders
   through `StatusBarChrome` and the panel through `SidePanelChrome`, all from
   `@adapttable/react/adapter`. See [customization](./customization.md#toolbar-and-status-bar).
+- **Controls outside the toolbar.** Your page can draw its own filter, sort
+  and search controls bound to the table ([host-drawn controls](./host-controls.md)),
+  and its own list or grid in place of the body with a mode switcher
+  ([custom layouts](./custom-layouts.md)).

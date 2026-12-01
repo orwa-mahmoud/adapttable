@@ -372,4 +372,7 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   comma-separated with each entry encoded, so values containing commas
   round-trip safely. With `urlKey="left"`, params become `left.f_status`, ….
 
+To draw a filter in your page's own controls instead, mark it `external` and
+bind it with `useFilter` — see [host-drawn controls](./host-controls.md).
+
 See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).

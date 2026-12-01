@@ -143,6 +143,8 @@ The kit implements the same applicable inventory as Angular unstyled:
 - Filtering with text, boolean, choice, multi-choice, checklist, number/date
   range and custom filter types; nested AND/OR filter tree, header filters,
   removable chips and saved views
+- Host-drawn controls with `injectFilter`, `injectSort` and `injectSearch` from `@adapttable/angular/features`; a filter marked `external` leaves the built-in filter UI
+- Custom layouts with `views()` and template modes: your own list or grid in place of the body, with keyboard navigation, an active row and windowing
 - Column management: visibility, ordering, pinning, resizing, fit-to-content,
   header rename, collapsible column groups and whole-column selection
 - Row selection, bulk actions, row actions, row expansion, nested tables,

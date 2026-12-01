@@ -100,6 +100,8 @@ const {
 - [React table filters — chips, operators, URL-synced state](https://adapttable.orwamahmoud.com/react/filtering/): seven types including an Excel-style checklist with facet counts that exclude the facet's own filter, optional per-column header filters, operator widgets, option sources, custom JSX
 - [React table advanced filters — AND/OR filter tree](https://adapttable.orwamahmoud.com/react/filter-tree/): nested AND/OR groups, kit-native `FilterTreeBuilder`, `ft=1.{…}` in the URL, same Filters popover or drawer as the simple fields
 - [React table header filters — per-column funnels](https://adapttable.orwamahmoud.com/react/header-filters/): headerFilters() funnel per column, header-mode resolution, FilterDef.column, headerFilters({ closeOnSelect }), Filters button kept for the AND/OR tree, desktop-only, Ant Design differences, f_<key> URL state
+- [React table host-drawn controls — your own filter, sort and search](https://adapttable.orwamahmoud.com/react/host-controls/): FilterDef.external, useTableLink(), useFilter (static, auto and async options, range ends), useSort, useSearch (debounceMs), controls follow the URL, chips, saved views and the assistant
+- [React table custom layouts — your own list, grid or cards](https://adapttable.orwamahmoud.com/react/custom-layouts/): views() with built-in table and cards modes, host modes, useViews(link), every CustomLayoutView field, roving-focus keyboard, virtualize() windows via view.virtual, the active row in the URL, master-detail recipe
 - [React table custom filter types & operators](https://adapttable.orwamahmoud.com/react/custom-filter-types/): filterTypes(), host.registerFilterType / extendFilterType, the FilterTypeSpec contract (widget, ops, stateKeys, match, chips, conditionToExtra, render, urlArray, urlNumberKeys), RANGE_SUFFIXES, URL and server serialization
 - [React table pagination — paged, infinite scroll, auto by device](https://adapttable.orwamahmoud.com/react/pagination/): paged, infinite, auto by device
 - [React table row selection & bulk actions](https://adapttable.orwamahmoud.com/react/selection/): checkboxes, bulk bar, select-all-matching
@@ -178,6 +180,8 @@ const {
 - [Angular filtering](https://adapttable.orwamahmoud.com/angular/filtering/): kit-native fields, operators, chips and query serialization
 - [Angular filter trees](https://adapttable.orwamahmoud.com/angular/filter-tree/): nested AND/OR groups, shared model and validation
 - [Angular header filters](https://adapttable.orwamahmoud.com/angular/header-filters/): column funnels and shared filter state
+- [Angular host-drawn controls](https://adapttable.orwamahmoud.com/angular/host-controls/): external filters, injectTableLink, injectFilter, injectSort and injectSearch as signals
+- [Angular custom layouts](https://adapttable.orwamahmoud.com/angular/custom-layouts/): views() template modes, adaptViewItems, adaptViewItem, adaptViewLine and adapt-view-cell, windowing, the active row and master-detail
 - [Angular custom filter types](https://adapttable.orwamahmoud.com/angular/custom-filter-types/): FilterTypeSpec, operators, predicates and widget slots
 - [Angular pagination](https://adapttable.orwamahmoud.com/angular/pagination/): page size, mobile behavior and server paging
 - [Angular selection](https://adapttable.orwamahmoud.com/angular/selection/): selected IDs, selectionChange, bulk actions and confirmation
@@ -225,6 +229,8 @@ const {
 
 - [Vue table filtering](https://adapttable.orwamahmoud.com/vue/filtering/): Compose native Vue filters with popovers, drawers, checklists and nested AND/OR groups across all eight AdaptTable adapters.
 - [Vue table header filters](https://adapttable.orwamahmoud.com/vue/header-filters/): Add compact inline Vue table filters, typed operators and synchronized filter state using each adapter’s native controls.
+- [Vue host-drawn controls](https://adapttable.orwamahmoud.com/vue/host-controls/): Bind your page's own filter, sort and search controls to a Vue table with v-model, keeping URL state, chips, saved views and the assistant in sync.
+- [Vue custom layouts](https://adapttable.orwamahmoud.com/vue/custom-layouts/): Draw your own list, grid or cards in place of a Vue table's body, with keyboard navigation, an active row, selection and windowing for large data.
 - [Vue cell, row and batch editing](https://adapttable.orwamahmoud.com/vue/cell-editing/): Edit Vue table cells and rows with validation, host-owned persistence, conflict handling and undo history across native adapters.
 - [Vue row grouping and tree data](https://adapttable.orwamahmoud.com/vue/row-grouping/): Group Vue table rows, compute group aggregates and render tree data and expandable details with native adapter controls.
 - [Vue column layout and row controls](https://adapttable.orwamahmoud.com/vue/rows/): Configure Vue table columns, pinning, resizing, selection, row actions and host-owned reordering with AdaptTable features.

@@ -18,6 +18,8 @@ export const VUE_DOCS = Object.freeze([
   "vue/data-tiers.md",
   "vue/filtering.md",
   "vue/header-filters.md",
+  "vue/host-controls.md",
+  "vue/custom-layouts.md",
   "vue/cell-editing.md",
   "vue/row-grouping.md",
   "vue/rows.md",
