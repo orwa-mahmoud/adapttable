@@ -9,7 +9,6 @@ import {
   createTableLink,
   type FilterControl,
   filterControlOf,
-  type FilterRangeControl,
   SEARCH_DEBOUNCE_MS,
   type SearchControl,
   searchControlOf,
@@ -43,7 +42,7 @@ export type {
   SortControl,
   TableLink,
   ViewsControl,
-};
+} from "@adapttable/core/binding";
 
 function TableLinkStage({
   link,

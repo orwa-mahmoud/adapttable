@@ -12,14 +12,10 @@ import {
   input,
 } from "@angular/core";
 
-import {
-  cellContext,
-  type ResolvedRenderer,
-  resolveRenderer,
-} from "./cellRendering";
+import { cellContext, resolveRenderer } from "./cellRendering";
 import { primitiveText } from "./primitiveText";
 
-export { type ResolvedRenderer, resolveRenderer };
+export { type ResolvedRenderer, resolveRenderer } from "./cellRendering";
 
 /**
  * Renders a body cell's content into the element it sits on:

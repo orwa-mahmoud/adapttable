@@ -5,17 +5,12 @@ import type { AdaptTableFeature } from "@adapttable/angular";
 import type { FilterValue, SortDirection } from "@adapttable/core";
 import {
   createTableLink,
-  type FilterControl,
   filterControlOf,
-  type FilterRangeControl,
   SEARCH_DEBOUNCE_MS,
-  type SearchControl,
   searchControlOf,
-  type SortControl,
   sortControlOf,
   type TableLink,
   type TableRuntimeView,
-  type ViewsControl,
   viewsControlOf,
 } from "@adapttable/core/binding";
 import {
@@ -37,7 +32,7 @@ export type {
   SortControl,
   TableLink,
   ViewsControl,
-};
+} from "@adapttable/core/binding";
 
 /** The table a link last published, followed until the injector is destroyed. */
 function injectLinkedView<TRow>(
