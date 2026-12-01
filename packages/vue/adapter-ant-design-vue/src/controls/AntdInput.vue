@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
-import { Input, Textarea } from "ant-design-vue";
+import {
+  Input as AntDesignInput,
+  Textarea as AntDesignTextarea,
+} from "ant-design-vue";
 import {
   type ComponentPublicInstance,
   computed,
@@ -65,7 +68,7 @@ defineExpose({ input, focus: () => input.value?.focus() });
 </script>
 
 <template>
-  <Textarea
+  <AntDesignTextarea
     v-if="type === 'textarea'"
     ref="control"
     v-bind="$attrs"
@@ -74,7 +77,7 @@ defineExpose({ input, focus: () => input.value?.focus() });
     :style="inputStyle"
     @update:value="change"
   />
-  <Input
+  <AntDesignInput
     v-else
     ref="control"
     v-bind="$attrs"
