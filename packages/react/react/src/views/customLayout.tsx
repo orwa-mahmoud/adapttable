@@ -61,6 +61,21 @@ function itemAt(
   );
 }
 
+/**
+ * Runs `land` after every commit of the window's own drawing: the window
+ * redraws its lines without redrawing the layout around it.
+ */
+function AfterWindowCommit({
+  land,
+  children,
+}: {
+  readonly land: () => void;
+  readonly children: ReactNode;
+}): ReactNode {
+  useEffect(land);
+  return children;
+}
+
 /** Items on one line, read from the drawn layout. */
 function measuredPerLine(
   container: HTMLElement | null,
@@ -153,14 +168,14 @@ export function CustomLayout<TRow>({
 
   // A keyboard move to an item outside the window scrolls it in; focus
   // lands once the window has drawn it.
-  useEffect(() => {
+  const landPendingFocus = (): void => {
     const target = pendingFocus.current;
     if (target === undefined) return;
     const element = itemAt(containerRef.current, target);
     if (element === null) return;
     pendingFocus.current = undefined;
     element.focus();
-  });
+  };
 
   const indexOf = useMemo(() => {
     const map = new Map<TRow, number>();
@@ -328,9 +343,15 @@ export function CustomLayout<TRow>({
               lines.scrollToIndex?.(lineOfIndex(index, perLine)),
           };
           return (
-            <div data-adapttable-part="view-body" ref={boxRef} style={boxStyle}>
-              {mode.render(layoutOf(virtual))}
-            </div>
+            <AfterWindowCommit land={landPendingFocus}>
+              <div
+                data-adapttable-part="view-body"
+                ref={boxRef}
+                style={boxStyle}
+              >
+                {mode.render(layoutOf(virtual))}
+              </div>
+            </AfterWindowCommit>
           );
         },
       }}

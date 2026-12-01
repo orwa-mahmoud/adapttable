@@ -24,16 +24,17 @@ import {
 } from "@adapttable/core/binding";
 import {
   type ReactNode,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
 } from "react";
 
 import { slotRender, useTableRuntime } from "../features/providers";
 import type { ChromeExtraDraw } from "../features/slotKeys";
 import type { StaticTableFeature } from "../features/tableFeature";
 import { useSearchInput } from "../useDataTable/useSearchInput";
+import { useLinkedControl } from "./linkedControl";
 
 export type {
   FilterControl,
@@ -103,7 +104,8 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
 }
 
 /**
- * The live filter `key`, redrawn when the linked table publishes.
+ * The live filter `key`, redrawn when what it shows changes. Its setters
+ * write through the table's latest render.
  *
  * @public
  */
@@ -111,15 +113,28 @@ export function useFilter<TRow>(
   link: TableLink<TRow>,
   key: string
 ): FilterControl {
-  const view = useLinkedView(link);
-  return useMemo(() => filterControlOf(view, key), [view, key]);
-}
-
-/** The table a link last published, redrawn on every publish. */
-function useLinkedView<TRow>(
-  link: TableLink<TRow>
-): TableRuntimeView<TRow> | undefined {
-  return useSyncExternalStore(link.subscribe, link.current, link.current);
+  const read = useCallback(
+    (view: TableRuntimeView<TRow> | undefined) => filterControlOf(view, key),
+    [key]
+  );
+  const control = useLinkedControl(link, read);
+  return useMemo(() => {
+    const latest = (): FilterControl => read(link.current());
+    const { range } = control;
+    return {
+      ...control,
+      set: (value) => latest().set(value),
+      clear: () => latest().clear(),
+      range:
+        range === undefined
+          ? undefined
+          : {
+              ...range,
+              setStart: (value) => latest().range?.setStart(value),
+              setEnd: (value) => latest().range?.setEnd(value),
+            },
+    };
+  }, [control, link, read]);
 }
 
 /**
@@ -129,8 +144,16 @@ function useLinkedView<TRow>(
  * @public
  */
 export function useSort<TRow>(link: TableLink<TRow>): SortControl {
-  const view = useLinkedView(link);
-  return useMemo(() => sortControlOf(view), [view]);
+  const control = useLinkedControl(link, sortControlOf<TRow>);
+  return useMemo(() => {
+    const latest = (): SortControl => sortControlOf(link.current());
+    return {
+      ...control,
+      set: (key, direction) => latest().set(key, direction),
+      toggleDirection: () => latest().toggleDirection(),
+      clear: () => latest().clear(),
+    };
+  }, [control, link]);
 }
 
 /**
@@ -154,14 +177,21 @@ export function useSearch<TRow>(
   link: TableLink<TRow>,
   options: UseSearchOptions = {}
 ): SearchControl {
-  const view = useLinkedView(link);
-  const control = useMemo(() => searchControlOf(view), [view]);
+  const control = useLinkedControl(link, searchControlOf<TRow>);
+  const commit = useCallback(
+    (text: string) => searchControlOf(link.current()).set(text),
+    [link]
+  );
+  const clear = useCallback(
+    () => searchControlOf(link.current()).clear(),
+    [link]
+  );
   const input = useSearchInput(
     control.value,
-    control.set,
+    commit,
     options.debounceMs ?? SEARCH_DEBOUNCE_MS
   );
-  const { ready, clear } = control;
+  const { ready } = control;
   const { value, setValue } = input;
   return useMemo(
     () => ({
@@ -185,6 +215,13 @@ export function useSearch<TRow>(
  * @public
  */
 export function useViews<TRow>(link: TableLink<TRow>): ViewsControl {
-  const view = useLinkedView(link);
-  return useMemo(() => viewsControlOf(view), [view]);
+  const control = useLinkedControl(link, viewsControlOf<TRow>);
+  return useMemo(() => {
+    const latest = (): ViewsControl => viewsControlOf(link.current());
+    return {
+      ...control,
+      setMode: (key) => latest().setMode(key),
+      setActiveRow: (id) => latest().setActiveRow(id),
+    };
+  }, [control, link]);
 }
