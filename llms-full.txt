@@ -30279,6 +30279,11 @@ the selection-corner handle also previews a drag-fill. A read-only grid does
 not intercept paste/fill as if it could save. With edit history, a multi-cell
 gesture becomes one undo step.
 
+`cellNavigation({ onPaste, onFill })` takes the whole gesture in one call
+instead: each receives every edit of a paste or fill (`{ row, columnKey,
+value }`), and the editor's per-cell callback is not called for it. Use it to
+save a rectangle in one request.
+
 `cellNavigation({ onCut })` takes an optional cut callback. It receives the range
 after copying succeeds; your host decides how to clear the underlying values.
 The context-menu Cut action is offered only when that callback is wired. Copy

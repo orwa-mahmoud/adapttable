@@ -30,6 +30,10 @@ export interface CellNavigationOptions {
   readonly onRangeChange?: (range: CellRange | null) => void;
   /** Ctrl/Cmd+X and the menu's Cut, after the clipboard write succeeds. */
   readonly onCut?: (range: CellRange) => void;
+  /** Paste into the focused rectangle. */
+  readonly onPaste?: (edits: readonly unknown[]) => unknown;
+  /** Fill the rectangle from its focus cell. */
+  readonly onFill?: (edits: readonly unknown[]) => unknown;
 }
 
 /**
@@ -43,7 +47,7 @@ export interface CellNavigationOptions {
  *
  * Compose it to turn the grid on. The table has no input that does this.
  *
- * @param options - Optional range-change listener.
+ * @param options - Optional range, cut, paste and fill callbacks.
  * @returns The feature.
  *
  * @public
@@ -57,6 +61,8 @@ export function cellNavigation(
         ? { onRangeChange: options.onRangeChange }
         : {}),
       ...(options.onCut ? { onCut: options.onCut } : {}),
+      ...(options.onPaste ? { onPaste: options.onPaste } : {}),
+      ...(options.onFill ? { onFill: options.onFill } : {}),
     }),
     cellNavigationOptions: options,
     mount(context) {

@@ -160,6 +160,68 @@ export function fillHandleTests(
         expect(part<HTMLButtonElement>("redo-button")!.disabled).toBe(false);
       });
 
+      it("hands a multi-cell paste to the host's onPaste in one batch", async () => {
+        const saved = vi.fn();
+        const onPaste = vi.fn();
+        stubClipboard("One\nTwo");
+        const fixture = await mount([
+          cellNavigation({ onPaste }),
+          editing<Row>(saved),
+        ]);
+        cells()[0]!.focus();
+        cells()[0]!.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "v",
+            ctrlKey: true,
+            bubbles: true,
+          })
+        );
+        await fixture.whenStable();
+        const { data } = fixture.componentInstance;
+        expect(onPaste).toHaveBeenCalledOnce();
+        expect(onPaste.mock.calls[0]![0]).toEqual([
+          expect.objectContaining({
+            row: data[0],
+            columnKey: "name",
+            value: "One",
+          }),
+          expect.objectContaining({
+            row: data[1],
+            columnKey: "name",
+            value: "Two",
+          }),
+        ]);
+        expect(saved).not.toHaveBeenCalled();
+      });
+
+      it("hands a fill to the host's onFill in one batch", async () => {
+        const saved = vi.fn();
+        const onFill = vi.fn();
+        const fixture = await mount([
+          cellNavigation({ onFill }),
+          editing<Row>(saved),
+        ]);
+        cells()[0]!.dispatchEvent(
+          new MouseEvent("mousedown", { bubbles: true })
+        );
+        window.dispatchEvent(new MouseEvent("mouseup"));
+        await fixture.whenStable();
+        part("fill-handle")!.dispatchEvent(
+          new MouseEvent("mousedown", { bubbles: true, cancelable: true })
+        );
+        cells()[1]!.dispatchEvent(new MouseEvent("mouseenter"));
+        window.dispatchEvent(new MouseEvent("mouseup"));
+        await fixture.whenStable();
+        expect(onFill).toHaveBeenCalledExactlyOnceWith([
+          expect.objectContaining({
+            row: fixture.componentInstance.data[1],
+            columnKey: "name",
+            value: "First",
+          }),
+        ]);
+        expect(saved).not.toHaveBeenCalled();
+      });
+
       it("has no fill affordance without write authority", async () => {
         const fixture = await mount([cellNavigation()]);
         cells()[0]!.dispatchEvent(
