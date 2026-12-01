@@ -1,8 +1,8 @@
+import { scheduleTick } from "@adapttable/vue/adapter";
 import { Disclosure, DisclosureButton, DisclosurePanel } from "@headlessui/vue";
 import {
   defineComponent,
   h,
-  nextTick,
   type PropType,
   shallowRef,
   type VNodeChild,
@@ -34,7 +34,7 @@ const HeadlessDisclosure = defineComponent(
       undoing = false;
     };
     const afterPress = () => {
-      void nextTick(reconcile);
+      scheduleTick(reconcile);
     };
     const onPress = () => {
       if (undoing) return;

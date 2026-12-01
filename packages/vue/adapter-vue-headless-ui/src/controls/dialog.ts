@@ -1,20 +1,14 @@
+import { scheduleTick } from "@adapttable/vue/adapter";
 import {
   Dialog,
   DialogOverlay,
   DialogPanel,
   DialogTitle,
 } from "@headlessui/vue";
-import {
-  defineComponent,
-  h,
-  nextTick,
-  onBeforeUnmount,
-  type PropType,
-  watch,
-} from "vue";
+import { defineComponent, h, onBeforeUnmount, type PropType, watch } from "vue";
 
 import { useHeadlessDirection } from "./direction";
-import { hostPortalRoot, useHeadlessPortalContainer } from "./portal";
+import { hostPortalRoot, injectHeadlessPortalContainer } from "./portal";
 
 /**
  * A controlled Headless UI Dialog: a backdrop and a panel inside the Dialog's
@@ -45,7 +39,7 @@ export const HeadlessDialog = defineComponent(
     const closed = () => {
       if (!wasOpen) return;
       wasOpen = false;
-      void nextTick(() => props.onClosed?.());
+      scheduleTick(() => props.onClosed?.());
     };
     watch(
       () => props.open,
@@ -56,7 +50,7 @@ export const HeadlessDialog = defineComponent(
       { flush: "sync" }
     );
     onBeforeUnmount(closed);
-    const inherited = useHeadlessPortalContainer();
+    const inherited = injectHeadlessPortalContainer();
     const inheritedDir = useHeadlessDirection();
     const title = () =>
       h(

@@ -1,4 +1,5 @@
-import { nextTick, watchPostEffect } from "vue";
+import { scheduleTick } from "@adapttable/vue/adapter";
+import { watchPostEffect } from "vue";
 
 /**
  * Headless UI's panels carry no positioning. This keeps one beside its
@@ -151,7 +152,7 @@ export function closeList(
       cancelable: true,
     })
   );
-  void nextTick(() => {
+  scheduleTick(() => {
     if (
       previous instanceof HTMLElement &&
       previous.isConnected &&
