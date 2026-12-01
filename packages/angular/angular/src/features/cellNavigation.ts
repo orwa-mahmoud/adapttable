@@ -30,9 +30,15 @@ export interface CellNavigationOptions {
   readonly onRangeChange?: (range: CellRange | null) => void;
   /** Ctrl/Cmd+X and the menu's Cut, after the clipboard write succeeds. */
   readonly onCut?: (range: CellRange) => void;
-  /** Paste into the focused rectangle. */
+  /**
+   * Paste into the focused rectangle: every edit of the gesture in one call,
+   * in place of the editor's per-cell `onCellEdit`.
+   */
   readonly onPaste?: (edits: readonly unknown[]) => unknown;
-  /** Fill the rectangle from its focus cell. */
+  /**
+   * Fill the rectangle from its focus cell: every edit of the gesture in one
+   * call, in place of the editor's per-cell `onCellEdit`.
+   */
   readonly onFill?: (edits: readonly unknown[]) => unknown;
 }
 
