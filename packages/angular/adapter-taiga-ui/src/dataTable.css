@@ -75,12 +75,15 @@
   z-index: 1;
   pointer-events: none;
 }
+/* The sort caption sits beside its select, level with the toolbar's other
+   controls, on desktop and on cards alike. */
 [data-adapttable-kit="taiga-ui"] [data-taiga-part="sort-field"] {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 0 1 12rem;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 1 16rem;
   min-inline-size: 0;
+  white-space: nowrap;
 }
 [data-adapttable-kit="taiga-ui"]
   :is([data-adapttable-part="search-field"], [data-taiga-part="sort-field"])

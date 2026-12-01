@@ -5034,6 +5034,21 @@
   min-inline-size: 0;
 }
 
+/* The sort caption sits beside its select, level with the toolbar's
+   other controls, on desktop and on cards alike. */
+
+.adapttable-ngx-bootstrap [data-ngx-bootstrap-part="sort-field"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.adapttable-ngx-bootstrap [data-ngx-bootstrap-part="sort-select"] {
+  inline-size: auto;
+}
+
 .adapttable-ngx-bootstrap [data-ngx-bootstrap-part="rows-per-page"] {
   display: inline-block;
   inline-size: auto;
