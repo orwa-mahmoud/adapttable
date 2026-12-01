@@ -74,6 +74,7 @@ describe("filterControlOf", () => {
     );
     expect(control.ready).toBe(false);
     control.set("unpaid");
+    control.clear();
     expect(extra).toEqual({});
     filterControlOf(
       view({
@@ -261,9 +262,12 @@ describe("sortControlOf", () => {
     expect(early.ready).toBe(false);
     expect(early.options).toEqual([]);
     early.set("status");
+    early.toggleDirection();
+    early.clear();
     expect(warn.mock.calls[1]?.[0]).toContain(
       "sortControlOf: the linked table has not mounted"
     );
+    expect(state.sortBy).toBeUndefined();
   });
 });
 

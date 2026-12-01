@@ -5,6 +5,7 @@ import {
   activeViewMode,
   defaultViewMode,
   resolveViewModes,
+  showsCards,
   VIEWS_FEATURE,
 } from "./viewModes";
 
@@ -54,6 +55,21 @@ describe("activeViewMode", () => {
     expect(() => activeViewMode(modes, "stale", "gone")).toThrow(
       'views: neither "stale" nor the default "gone" is a declared mode'
     );
+  });
+});
+
+describe("showsCards", () => {
+  it("is true only while the built-in cards mode is shown", () => {
+    const state = (mode: string) => ({
+      mode,
+      setMode: () => undefined,
+      activeRowId: undefined,
+      setActiveRow: () => undefined,
+    });
+    expect(showsCards(state("cards"))).toBe(true);
+    expect(showsCards(state("table"))).toBe(false);
+    expect(showsCards(state("board"))).toBe(false);
+    expect(showsCards(undefined)).toBe(false);
   });
 });
 
