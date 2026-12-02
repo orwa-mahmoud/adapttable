@@ -59,5 +59,5 @@ export function filterMetadataRegistry(
 }
 
 function isBuiltInFilterType(type: string): type is FilterType {
-  return FILTER_TYPES.some((builtIn) => builtIn === type);
+  return (FILTER_TYPES as readonly string[]).includes(type);
 }
