@@ -341,6 +341,21 @@ export function cardSetSize(
 }
 
 /**
+ * A rendered card's position in a list with only part of its dataset mounted.
+ * @public
+ */
+export function cardPositionAttributes(
+  setSize: number,
+  rowIndex: number,
+  partial: boolean
+): { "aria-posinset"?: number; "aria-setsize"?: number } {
+  return {
+    "aria-posinset": partial ? rowIndex + 1 : undefined,
+    "aria-setsize": partial ? setSize : undefined,
+  };
+}
+
+/**
  * The column name a sort announcement speaks: the string header, else the
  * key, else nothing.
  *

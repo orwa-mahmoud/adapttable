@@ -905,6 +905,12 @@ export interface CapabilitySource {
 }
 
 // @public
+export function cardPositionAttributes(setSize: number, rowIndex: number, partial: boolean): {
+    "aria-posinset"?: number;
+    "aria-setsize"?: number;
+};
+
+// @public
 export function cardSetSize(source: Pick<TableSource<unknown>, "total" | "rows">, windowStart: number): number;
 
 // @public

@@ -18,6 +18,7 @@ import {
   type TreeEntry,
 } from "@adapttable/core";
 import {
+  cardPositionAttributes,
   EXTRA_ROW_PARTS,
   type GroupedFlatEntry,
   isExtraEntry,
@@ -343,8 +344,11 @@ export function mobileCardSlots<TRow>(
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits and how many there are; a complete list
         // needs neither, because assistive tech can simply count.
-        "aria-posinset": windowed ? windowStart + sourceIndex + 1 : undefined,
-        "aria-setsize": windowed ? cardSetSize : undefined,
+        ...cardPositionAttributes(
+          cardSetSize,
+          windowStart + sourceIndex,
+          windowed
+        ),
         "data-adapttable-part": part ?? "card",
         "data-stagger": "",
         "data-selected": selected ? "" : undefined,

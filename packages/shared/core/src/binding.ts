@@ -939,6 +939,7 @@ export {
 } from "./layout/shellPipeline";
 export {
   applyFeatureNoticesAttribute,
+  cardPositionAttributes,
   cardSetSize,
   type ChromeBodyRegion,
   chromeBodyRegion,

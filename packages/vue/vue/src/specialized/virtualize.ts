@@ -13,10 +13,13 @@ export { bodyWindowModelKey } from "./contracts";
 /** A final window over the single logical body projection. */
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
+  cardPositionAttributes,
   columnScrollTarget,
   columnWindowPlan,
   coreVirtualize,
   EndReachedLatch,
+  gridRowAttributes,
+  gridRowCount,
   htmlGroupedHeaderPlan,
   keyedWindow,
   measureWindowScrollMargin,
@@ -108,10 +111,21 @@ export function windowBodySlots<TRow>(
     detail: boolean,
     key: string
   ) => (node: Element | null) => void,
-  sections = bodySections(slots)
+  sections = bodySections(slots),
+  rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"]
 ): readonly TableBodySlot<TRow>[] {
   if (!window.enabled) return slots;
   const { before, scroll, after } = sections;
+  const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
+    if (!rowAria || slot.kind !== "row" || slot.wiring.summary) return slot;
+    return {
+      ...slot,
+      wiring: {
+        ...slot.wiring,
+        attrs: { ...slot.wiring.attrs, ...rowAria(slot.wiring) },
+      },
+    };
+  };
   const visible = window.indices.flatMap((index): TableBodySlot<TRow>[] => {
     const slot = scroll[index];
     if (!slot) return [];
@@ -122,7 +136,11 @@ export function windowBodySlots<TRow>(
             ...slot,
             wiring: {
               ...slot.wiring,
-              attrs: { ...slot.wiring.attrs, ...attrs },
+              attrs: {
+                ...slot.wiring.attrs,
+                ...rowAria?.(slot.wiring),
+                ...attrs,
+              },
               detail: slot.wiring.detail
                 ? {
                     ...slot.wiring.detail,
@@ -135,7 +153,7 @@ export function windowBodySlots<TRow>(
     ];
   });
   return [
-    ...before,
+    ...before.map(describePinned),
     {
       kind: "virtualPad",
       key: "pad-top",
@@ -149,7 +167,7 @@ export function windowBodySlots<TRow>(
       height: window.paddingBottom,
       colSpan: columnCount,
     },
-    ...after,
+    ...after.map(describePinned),
   ];
 }
 /**
@@ -445,19 +463,22 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
           });
     const measure = (index: number, detail: boolean, key: string) =>
       refs.ref("desktop", key, index, detail ? "detail" : "row");
+    const rowCount = gridRowCount(context.source.value);
     const desktopSlots = windowBodySlots(
       body.value.desktop.bodySlots ?? [],
       window,
       body.value.desktop.columnCount,
       measure,
-      desktopSections.value
+      desktopSections.value,
+      (row) => gridRowAttributes({ enabled: false, windowed: true }, row.index)
     );
     const mobileSlots = windowBodySlots(
       body.value.mobile.bodySlots ?? [],
       window,
       1,
       (index, _detail, key) => refs.ref("mobile", key, index, "row"),
-      mobileSections.value
+      mobileSections.value,
+      (row) => cardPositionAttributes(rowCount, row.index, true)
     );
     const desktopRows = window.enabled
       ? slotRows(desktopSlots)
@@ -466,8 +487,17 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       ? slotRows(mobileSlots)
       : body.value.mobile.rows;
     refs.finish();
+    const desktop = body.value.desktop;
     const desktopColumns = windowBodyColumns(
-      { ...body.value.desktop, rows: desktopRows, bodySlots: desktopSlots },
+      {
+        ...desktop,
+        attrs:
+          window.enabled && desktop.attrs.role !== "treegrid"
+            ? { ...desktop.attrs, "aria-rowcount": rowCount }
+            : desktop.attrs,
+        rows: desktopRows,
+        bodySlots: desktopSlots,
+      },
       {
         enabled: options.value.virtualizeColumns === true && !mobile.value,
         viewport: viewport.value,

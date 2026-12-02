@@ -1,5 +1,5 @@
 import { type Attrs } from "@adapttable/angular";
-import { treeTableAria } from "@adapttable/core/binding";
+import { gridRowCount, treeTableAria } from "@adapttable/core/binding";
 import {
   computed,
   Directive,
@@ -34,7 +34,11 @@ export abstract class AdaptTableSurface<TRow> {
     const view = this.view();
     const attrs = view.grid ? view.grid.tableAttrs() : view.table.tableAttrs();
     const tree = view.tree?.();
-    return tree ? { ...attrs, ...treeTableAria(tree.entries.length) } : attrs;
+    if (tree) return { ...attrs, ...treeTableAria(tree.entries.length) };
+    if (!view.grid && view.virtualization().enabled) {
+      return { ...attrs, "aria-rowcount": gridRowCount(view.table.source()) };
+    }
+    return attrs;
   });
 
   /** The id a selection checkbox uses: the feature's resolver, or the row key. */

@@ -22,6 +22,7 @@ import {
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  cardPositionAttributes,
   cardSetSize,
   cellAttributes,
   type ChromeBodyRegion,
@@ -697,8 +698,7 @@ export function injectDataTable<TRow>(
         "data-stagger": "",
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits; a complete list is simply counted.
-        "aria-posinset": partial ? windowStart() + index + 1 : undefined,
-        "aria-setsize": partial ? setSize : undefined,
+        ...cardPositionAttributes(setSize, windowStart() + index, partial),
       };
     },
     searchInputAttrs: () =>
