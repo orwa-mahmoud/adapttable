@@ -19587,8 +19587,11 @@ shares, so a new binding calls them rather than re-deriving them.
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
   `groupingPanelState`, `chromeFeatureNotices` (`ChromeFeatureNoticesInput`),
   `featureNoticesAttribute`, `applyFeatureNoticesAttribute`,
-  `FilterTriggerToggleState`, `scrollResetKeys`, `cardSetSize` and
+  `FilterTriggerToggleState`, `scrollResetKeys` and
   `sortedColumnName` — what the frame shows before a kit draws it.
+  `cardSetSize(source, windowStart)` counts the dataset. Use
+  `cardPositionAttributes(setSize, rowIndex, partial)` to give a card its
+  one-based position and dataset size when the list shows a slice.
 - **Desktop assembly.** `desktopRowWiring` (`DesktopRowWiringContext`,
   `DesktopRowWiringArgs`, `DesktopRowWiringModel`, `WiringReorder`,
   `DesktopRowPinPart`) and `desktopRowDomProps` wire one row;
@@ -19611,6 +19614,8 @@ shares, so a new binding calls them rather than re-deriving them.
   which window is armed. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+  `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
+  the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
