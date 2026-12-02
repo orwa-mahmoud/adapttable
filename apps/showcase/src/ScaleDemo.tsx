@@ -30,12 +30,43 @@ import {
   SCALE_SLICE,
   SCALE_TREE_FANOUT,
   SCALE_UPDATED_BUDGET,
+  type ScaleParams,
   scaleParams,
   scalePlaceholder,
   scaleRowKey,
   serverSlice,
   variableRowHeight,
 } from "./shared/scaleScenario";
+
+type ScaleWindowOptions = Pick<
+  ScaleParams,
+  | "virtual"
+  | "virtualCols"
+  | "variableHeight"
+  | "fixedRowHeight"
+  | "maxHeight"
+  | "overscan"
+>;
+
+function scaleWindowFeatures(options: ScaleWindowOptions) {
+  const rowHeight = options.variableHeight
+    ? variableRowHeight
+    : options.fixedRowHeight;
+  return [
+    ...(options.virtual
+      ? [
+          virtualize_({
+            virtualizeColumns: options.virtualCols,
+            estimateRowSize: 48,
+            virtualOverscan: options.overscan,
+          }),
+        ]
+      : []),
+    ...(rowHeight === undefined
+      ? []
+      : [rowAppearance<BigPerson>({ rowHeight })]),
+  ];
+}
 
 function PersonCell({ row }: Readonly<CellProps<BigPerson>>) {
   return (
@@ -134,17 +165,13 @@ function useKitEditing(kit: string, edit: boolean): KitEditing | null {
 function ServerScaleTable({
   total,
   columns,
-  virtual,
-  virtualCols,
-  variableHeight,
+  windowOptions,
   dark,
   kit,
 }: Readonly<{
   total: number;
   columns: ColumnDef<BigPerson>[];
-  virtual: boolean;
-  virtualCols: boolean;
-  variableHeight: boolean;
+  windowOptions: ScaleWindowOptions;
   dark: boolean;
   kit: string;
 }>) {
@@ -176,21 +203,8 @@ function ServerScaleTable({
         labels={getLabels(initialDemoLocale())}
         urlSync={false}
         searchPlaceholder={scalePlaceholder(total)}
-        // The window is what this page exists to show, so it is imported —
-        // and the import carries its own configuration.
-        features={[
-          ...(virtual
-            ? [
-                virtualize_({
-                  virtualizeColumns: virtualCols,
-                  estimateRowSize: 48,
-                }),
-              ]
-            : []),
-          ...(variableHeight
-            ? [rowAppearance<BigPerson>({ rowHeight: variableRowHeight })]
-            : []),
-        ]}
+        features={scaleWindowFeatures(windowOptions)}
+        maxHeight={windowOptions.maxHeight}
         classNames={kitClassNames(kit)}
         stickyHeader
         stickyTop={navHeight}
@@ -207,10 +221,9 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
       ? null
       : new URLSearchParams(window.location.search).get("pageSize")
   );
+  const options = scaleParams();
   const {
     total,
-    virtual,
-    virtualCols,
     all,
     cols,
     server,
@@ -218,12 +231,12 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
     patches,
     incremental,
     tree,
-    variableHeight,
-  } = scaleParams();
+    benchControls,
+  } = options;
   const paged = !server && Number.isSafeInteger(pageSize) && pageSize > 0;
   const columns = useMemo(
-    () => widen(COLUMNS, cols, edit || paged),
-    [cols, edit, paged]
+    () => widen(COLUMNS, cols, edit || paged || benchControls),
+    [benchControls, cols, edit, paged]
   );
   if (server) {
     return (
@@ -232,9 +245,7 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
           <ServerScaleTable
             total={total}
             columns={columns}
-            virtual={virtual}
-            virtualCols={virtualCols}
-            variableHeight={variableHeight}
+            windowOptions={options}
             dark={dark}
             kit={kit}
           />
@@ -248,9 +259,8 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
         <FrontendScaleTable
           total={total}
           columns={columns}
-          virtual={virtual}
-          virtualCols={virtualCols}
-          variableHeight={variableHeight}
+          windowOptions={options}
+          benchControls={benchControls}
           all={all}
           pageSize={paged ? pageSize : undefined}
           edit={edit}
@@ -269,9 +279,8 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
 function FrontendScaleTable({
   total,
   columns,
-  virtual,
-  virtualCols,
-  variableHeight,
+  windowOptions,
+  benchControls,
   all,
   pageSize,
   edit,
@@ -283,9 +292,8 @@ function FrontendScaleTable({
 }: Readonly<{
   total: number;
   columns: ColumnDef<BigPerson>[];
-  virtual: boolean;
-  virtualCols: boolean;
-  variableHeight: boolean;
+  windowOptions: ScaleWindowOptions;
+  benchControls: boolean;
   all: boolean;
   pageSize?: number;
   edit: boolean;
@@ -415,7 +423,7 @@ function FrontendScaleTable({
           urlSync={false}
           searchPlaceholder={scalePlaceholder(total)}
           toolbar={
-            pageSize === undefined || !first ? undefined : (
+            (pageSize !== undefined || benchControls) && first ? (
               <>
                 <button
                   type="button"
@@ -429,22 +437,12 @@ function FrontendScaleTable({
                   Enable cell editing
                 </button>
               </>
-            )
+            ) : undefined
           }
           // Imported, not switched on: the window, the tree and the editor
           // each arrive with the feature that draws them.
           features={[
-            ...(virtual
-              ? [
-                  virtualize_({
-                    virtualizeColumns: virtualCols,
-                    estimateRowSize: 48,
-                  }),
-                ]
-              : []),
-            ...(variableHeight
-              ? [rowAppearance<BigPerson>({ rowHeight: variableRowHeight })]
-              : []),
+            ...scaleWindowFeatures(windowOptions),
             ...(treeShape
               ? [
                   tree_<BigPerson>({
@@ -455,6 +453,7 @@ function FrontendScaleTable({
               : []),
             ...(kitEditing ? [kitEditing<BigPerson>(onScaleCellEdit)] : []),
           ]}
+          maxHeight={windowOptions.maxHeight}
           classNames={kitClassNames(kit)}
           // Page-scroll window mode with a pinned header: the page itself
           // scrolls the 50k rows while the header sticks under the app nav.

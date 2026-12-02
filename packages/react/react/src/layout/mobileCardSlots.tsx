@@ -231,6 +231,7 @@ export type MobileCardListProps<TRow> = Pick<
   | "rows"
   | "getRowId"
   | "rowEntries"
+  | "rowWindowed"
   | "pinnedTopRows"
   | "pinnedBottomRows"
   | "pinnedSummaryTop"
@@ -280,6 +281,7 @@ export function mobileCardSlots<TRow>(
     rows,
     getRowId,
     rowEntries,
+    rowWindowed,
     pinnedTopRows = [],
     pinnedBottomRows = [],
     pinnedSummaryTop = [],
@@ -314,7 +316,8 @@ export function mobileCardSlots<TRow>(
     row: TRow,
     index: number,
     key: string,
-    treeEntry?: TreeEntry<TRow>
+    treeEntry?: TreeEntry<TRow>,
+    sourceIndex = index
   ): MobileCardSlot => {
     const side = pinnedSummarySideFromId(key);
     const pinned = side !== undefined;
@@ -326,7 +329,7 @@ export function mobileCardSlots<TRow>(
     const selected = Boolean(only(selection?.isSelected)?.(id));
     const rowStyleValue = resolveRowStyle(rowStyle, rowHeight, row, index);
     const rowClass = rowClassName?.(row, index);
-    const windowed = cardSetSize > rows.length;
+    const windowed = rowWindowed === true || cardSetSize > rows.length;
     return kit.card({
       key,
       row,
@@ -340,7 +343,7 @@ export function mobileCardSlots<TRow>(
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits and how many there are; a complete list
         // needs neither, because assistive tech can simply count.
-        "aria-posinset": windowed ? windowStart + index + 1 : undefined,
+        "aria-posinset": windowed ? windowStart + sourceIndex + 1 : undefined,
         "aria-setsize": windowed ? cardSetSize : undefined,
         "data-adapttable-part": part ?? "card",
         "data-stagger": "",
@@ -461,6 +464,12 @@ export function mobileCardSlots<TRow>(
   return flat.map((slot) =>
     isExtraEntry(slot)
       ? extraSlot(slot)
-      : cardFor(slot.row, slot.index, slot.key, slot.treeEntry)
+      : cardFor(
+          slot.row,
+          slot.index,
+          slot.key,
+          slot.treeEntry,
+          slot.sourceIndex
+        )
   );
 }

@@ -16,6 +16,8 @@ const CPU_PROFILES = { native: 1, slower: 4 };
 const PAGE_SIZE = 25;
 const TIMEOUT = 30_000;
 const FRAME_STEPS = 12;
+const BOUNDED_HEIGHT = 420;
+const FIXED_HEIGHTS = { desktop: 80, mobile: 560 };
 const MONEY = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -40,21 +42,68 @@ const SCENARIOS = [
   })),
 ];
 
-function label({ layout, rows, cols, windowed, pageSize, columnsWindowed }) {
+const FIXED_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) => {
+  const fixedRowHeight = FIXED_HEIGHTS[layout];
+  const fixed = { layout, cols: 10, fixedRowHeight, benchControls: true };
+  const bounded = {
+    ...fixed,
+    rows: 1000,
+    windowed: true,
+    maxHeight: BOUNDED_HEIGHT,
+  };
+  return [
+    ...[250, 1000].flatMap((rows) => [
+      ...[false, true].map((windowed) => ({ ...fixed, rows, windowed })),
+      ...(rows === bounded.rows ? [] : [{ ...bounded, rows }]),
+    ]),
+    bounded,
+    { ...bounded, fixedRowHeight: undefined, variableHeight: true },
+    ...(layout === "mobile"
+      ? [4, 12].map((overscan) => ({ ...bounded, touch: true, overscan }))
+      : []),
+  ];
+});
+
+const WINDOW_SCENARIOS = [
+  ...FIXED_SCENARIOS,
+  ...SCENARIOS.filter(({ cols }) => cols === 100).map((scenario) => ({
+    ...scenario,
+    maxHeight: BOUNDED_HEIGHT,
+    benchControls: true,
+  })),
+];
+
+function label(scenario) {
+  const { layout, rows, cols, windowed, pageSize, columnsWindowed } = scenario;
   const renderMode = windowed ? "windowed" : "direct";
   const mode = pageSize ? "paged" : renderMode;
-  return [layout, `${rows}x${cols}`, mode, columnsWindowed && "column window"]
+  return [
+    layout,
+    `${rows}x${cols}`,
+    mode,
+    columnsWindowed && "column window",
+    scenario.fixedRowHeight && "fixed",
+    scenario.variableHeight && "variable height",
+    scenario.maxHeight && "bounded",
+    scenario.touch && `touch overscan ${scenario.overscan}`,
+  ]
     .filter(Boolean)
     .join(" ");
 }
 
-function query({ rows, cols, windowed, pageSize, columnsWindowed }) {
+function query(scenario) {
+  const { rows, cols, windowed, pageSize, columnsWindowed } = scenario;
   return new URLSearchParams({
     rows,
     cols,
     virtualize: Number(windowed),
     ...(pageSize ? { pageSize } : { all: 1 }),
     ...(columnsWindowed && { virtualizeColumns: 1 }),
+    ...(scenario.fixedRowHeight && { fixedRowHeight: scenario.fixedRowHeight }),
+    ...(scenario.variableHeight && { rowHeight: 1 }),
+    ...(scenario.maxHeight && { maxHeight: scenario.maxHeight }),
+    ...(scenario.overscan === undefined ? {} : { overscan: scenario.overscan }),
+    ...(scenario.benchControls && { benchControls: 1 }),
   });
 }
 
@@ -63,11 +112,15 @@ function percentile(samples, proportion) {
   return Number(samples.toSorted((a, b) => a - b)[index].toFixed(2));
 }
 
-async function confirmFirstRow(items, person) {
-  await expect(items.first()).toContainText(person.name, { timeout: TIMEOUT });
-  await expect(items.first()).toContainText(MONEY.format(person.budget), {
+async function confirmRow(row, person) {
+  await expect(row).toContainText(person.name, { timeout: TIMEOUT });
+  await expect(row).toContainText(MONEY.format(person.budget), {
     timeout: TIMEOUT,
   });
+}
+
+function confirmFirstRow(items, person) {
+  return confirmRow(items.first(), person);
 }
 
 async function firstRows(page, items, person) {
@@ -113,6 +166,37 @@ async function timeAction(page, action, verify) {
   return { ms: Number((finished - started).toFixed(2)), started };
 }
 
+async function sortByBudget(page, layout) {
+  if (layout === "mobile") {
+    await page.getByRole("combobox", { name: "Sort by", exact: true }).click();
+    await page.getByRole("option", { name: "Budget", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "Sort by: Budget" }).click();
+  }
+}
+
+async function updateAndSort(page, items, layout, data, first) {
+  const verify = () => confirmFirstRow(items, first);
+  const next = data
+    .slice(1)
+    .reduce((lowest, row) => (row.budget < lowest.budget ? row : lowest));
+  return {
+    update: await timeAction(
+      page,
+      () => page.getByRole("button", { name: "Update first row" }).click(),
+      verify
+    ),
+    sort: await timeAction(
+      page,
+      () => sortByBudget(page, layout),
+      async () => {
+        await verify();
+        await confirmRow(items.nth(1), next);
+      }
+    ),
+  };
+}
+
 async function interactions(page, items, { layout }, data) {
   const results = {};
   const time = async (name, action, verify) => {
@@ -130,26 +214,7 @@ async function interactions(page, items, { layout }, data) {
   await confirmFirstRow(items, data[0]);
 
   const first = { ...data[0], budget: SCALE_UPDATED_BUDGET };
-  await time(
-    "update",
-    () => page.getByRole("button", { name: "Update first row" }).click(),
-    () => confirmFirstRow(items, first)
-  );
-
-  await time(
-    "sort",
-    async () => {
-      if (layout === "mobile") {
-        await page
-          .getByRole("combobox", { name: "Sort by", exact: true })
-          .click();
-        await page.getByRole("option", { name: "Budget", exact: true }).click();
-      } else {
-        await page.getByRole("button", { name: "Sort by: Budget" }).click();
-      }
-    },
-    () => confirmFirstRow(items, first)
-  );
+  Object.assign(results, await updateAndSort(page, items, layout, data, first));
   const search = data.find((person) => person.name !== first.name).name;
   const firstMatch = data
     .filter((person) => person.name.includes(search))
@@ -189,19 +254,39 @@ async function interactions(page, items, { layout }, data) {
   };
 }
 
-async function scroll(page, selector, scenario, data) {
-  const root = page
-    .locator(part(scenario.layout === "desktop" ? "scroll-box" : "cards"))
-    .first();
-  const before = await root.evaluate((node) => ({
-    y: window.scrollY,
-    x: node.scrollLeft,
-  }));
-  const { width, height } = LAYOUTS[scenario.layout];
-  await page.mouse.move(Math.floor(width / 2), Math.floor(height * 0.72));
+function scrollRoot(page, scenario) {
+  if (scenario.layout === "desktop") {
+    return page.locator(part("scroll-box")).first();
+  }
+  const list = page.locator(part("cards")).first();
+  return scenario.maxHeight ? list.locator("..") : list;
+}
+
+async function scroll(page, cdp, selector, scenario, data) {
+  const root = scrollRoot(page, scenario);
+  const horizontal = scenario.cols === 100;
+  const bounded = Boolean(scenario.maxHeight);
+  const offset = () =>
+    root.evaluate(
+      (node, { horizontal, bounded }) => {
+        if (horizontal) return Math.abs(node.scrollLeft);
+        return bounded ? node.scrollTop : window.scrollY;
+      },
+      { horizontal, bounded }
+    );
+  const before = await offset();
+  const point = await root.evaluate((node, bounded) => {
+    if (!bounded) return { x: innerWidth / 2, y: innerHeight * 0.72 };
+    const bounds = node.getBoundingClientRect();
+    return {
+      x: (Math.max(bounds.left, 0) + Math.min(bounds.right, innerWidth)) / 2,
+      y: (Math.max(bounds.top, 0) + Math.min(bounds.bottom, innerHeight)) / 2,
+    };
+  }, bounded);
+  if (!scenario.touch) await page.mouse.move(point.x, point.y);
   // Start the frame observer with the wheel input to include compositor work.
   const recording = page.evaluate(
-    async ({ frameSteps, selector }) => {
+    async ({ frameSteps, selector, point }) => {
       const frames = [];
       let gaps = 0;
       let last = performance.now();
@@ -212,53 +297,52 @@ async function scroll(page, selector, scenario, data) {
         frames.push(now - last);
         last = now;
         const coversViewport = document
-          .elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.72)
+          .elementFromPoint(point.x, point.y)
           ?.closest(selector);
         if (!coversViewport) gaps += 1;
       }
       return { frames, gaps };
     },
-    { frameSteps: FRAME_STEPS, selector }
+    { frameSteps: FRAME_STEPS, selector, point }
   );
-  const horizontal = scenario.cols === 100;
-  for (let step = 0; step < 4; step += 1) {
-    await page.mouse.wheel(horizontal ? 350 : 0, horizontal ? 0 : 370);
+  if (scenario.touch) {
+    await cdp.send("Input.synthesizeScrollGesture", {
+      ...point,
+      yDistance: -1480,
+      speed: 7400,
+      gestureSourceType: "touch",
+      preventFling: true,
+    });
+  } else {
+    for (let step = 0; step < 4; step += 1) {
+      await page.mouse.wheel(horizontal ? 350 : 0, horizontal ? 0 : 370);
+    }
   }
   const { frames, gaps } = await recording;
-  await expect
-    .poll(
-      () =>
-        root.evaluate(
-          (node, horizontalAxis) =>
-            horizontalAxis ? node.scrollLeft : window.scrollY,
-          horizontal
-        ),
-      { timeout: TIMEOUT }
-    )
-    .toBeGreaterThan(horizontal ? before.x : before.y);
+  await expect.poll(offset, { timeout: TIMEOUT }).toBeGreaterThan(before);
   if (!horizontal) {
     await expect
       .poll(
         async () => {
-          const visible = await page.evaluate((rowSelector) => {
-            const row = document
-              .elementFromPoint(
-                window.innerWidth / 2,
-                window.innerHeight * 0.72
-              )
-              ?.closest(rowSelector);
-            if (!row) return null;
-            const position =
-              row.getAttribute("aria-posinset") ??
-              row.getAttribute("aria-rowindex");
-            const windowIndex = row.getAttribute("data-index");
-            let index = Array.from(
-              document.querySelectorAll(rowSelector)
-            ).indexOf(row);
-            if (position !== null) index = Number(position) - 1;
-            else if (windowIndex !== null) index = Number(windowIndex);
-            return { index, text: row.textContent };
-          }, selector);
+          const visible = await page.evaluate(
+            ({ rowSelector, point }) => {
+              const row = document
+                .elementFromPoint(point.x, point.y)
+                ?.closest(rowSelector);
+              if (!row) return null;
+              const position =
+                row.getAttribute("aria-posinset") ??
+                row.getAttribute("aria-rowindex");
+              const windowIndex = row.getAttribute("data-index");
+              let index = Array.from(
+                document.querySelectorAll(rowSelector)
+              ).indexOf(row);
+              if (position !== null) index = Number(position) - 1;
+              else if (windowIndex !== null) index = Number(windowIndex);
+              return { index, text: row.textContent };
+            },
+            { rowSelector: selector, point }
+          );
           if (!visible || visible.index < 1) return false;
           const expected = data[visible.index];
           return Boolean(expected && visible.text.includes(expected.name));
@@ -274,9 +358,43 @@ async function scroll(page, selector, scenario, data) {
   };
 }
 
+async function resetScroll(page, items, scenario, first) {
+  await scrollRoot(page, scenario).evaluate((node) => node.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await confirmFirstRow(items, first);
+}
+
+async function windowInteractions(page, cdp, items, selector, scenario, data) {
+  const immediate = await scroll(page, cdp, selector, scenario, data);
+  await resetScroll(page, items, scenario, data[0]);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  const settled = await scroll(page, cdp, selector, scenario, data);
+  await resetScroll(page, items, scenario, data[0]);
+  const actions = scenario.benchControls
+    ? await updateAndSort(page, items, scenario.layout, data, {
+        ...data[0],
+        budget: SCALE_UPDATED_BUDGET,
+      })
+    : undefined;
+  return {
+    scroll: immediate,
+    settledScroll: settled,
+    ...(actions && {
+      ms: Object.fromEntries(
+        Object.entries(actions).map(([key, value]) => [key, value.ms])
+      ),
+    }),
+  };
+}
+
 async function sample(browser, origin, scenario, rate, data, retainedHeapMB) {
   const context = await browser.newContext({
     viewport: LAYOUTS[scenario.layout],
+    hasTouch: scenario.touch,
     locale: "en-US",
   });
   try {
@@ -314,27 +432,22 @@ async function sample(browser, origin, scenario, rate, data, retainedHeapMB) {
     const domCells = await page
       .locator(`${selector} ${part(cellPart)}`)
       .count();
+    const listPart = scenario.layout === "desktop" ? "tbody" : "cards";
+    const listHeight = scenario.fixedRowHeight
+      ? await page
+          .locator(part(listPart))
+          .first()
+          .evaluate((node) => node.getBoundingClientRect().height)
+      : undefined;
     const measured = scenario.pageSize
       ? await interactions(page, items, scenario, data)
-      : { scroll: await scroll(page, selector, scenario, data) };
-    // Return to the first row after scrolling before reading the retained heap.
-    if (!scenario.pageSize) {
-      if (scenario.layout === "desktop") {
-        await page
-          .locator(part("scroll-box"))
-          .first()
-          .evaluate((node) => {
-            node.scrollLeft = 0;
-          });
-      }
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await confirmFirstRow(items, data[0]);
-    }
+      : await windowInteractions(page, cdp, items, selector, scenario, data);
     return {
       firstRowsMs: rows.discovered,
       firstRowsFrameMs: rows.frame,
       domRows,
       domCells,
+      listHeight,
       reportedRows,
       heapMB: await retainedHeapMB(page),
       throughFirstRows,
@@ -351,6 +464,7 @@ function summarize(samples) {
     "firstRowsFrameMs",
     "domRows",
     "domCells",
+    "listHeight",
     "heapMB",
   ];
   const metrics = (rows, keys) =>
@@ -382,6 +496,12 @@ function summarize(samples) {
         Object.keys(samples[0].scroll)
       ),
     }),
+    ...(samples[0].settledScroll && {
+      settledScroll: metrics(
+        samples.map((s) => s.settledScroll),
+        Object.keys(samples[0].settledScroll)
+      ),
+    }),
   };
 }
 
@@ -393,7 +513,8 @@ export async function measureTableRuntime({
   trials,
   retainedHeapMB,
 }) {
-  const chosen = SCENARIOS.filter((scenario) => label(scenario).includes(only));
+  const scenarios = only ? [...SCENARIOS, ...WINDOW_SCENARIOS] : SCENARIOS;
+  const chosen = scenarios.filter((scenario) => label(scenario).includes(only));
   assert(chosen.length, `No table runtime cases match "${only}"`);
   const origins = against ? [against, current] : [current];
   const results = [];

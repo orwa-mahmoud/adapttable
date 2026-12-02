@@ -959,6 +959,7 @@ export function finishShellBody<
       rowEntries: body.virtualization.enabled
         ? body.virtualization.rows
         : body.preparedRows,
+      rowWindowed: body.virtualization.enabled,
       paddingTop: body.virtualization.paddingTop,
       paddingBottom: body.virtualization.paddingBottom,
       measureElement: body.virtualization.measureElement,

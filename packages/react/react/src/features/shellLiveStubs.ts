@@ -76,11 +76,13 @@ export function disabledGridFocus(): GridFocusState {
 export function windowedTableAria(options: {
   rowCount: number;
   rowsLength: number;
+  rowWindowed?: boolean;
   columnsLength: number;
   columnsWindowed: boolean;
   firstRowIndex: number;
 }): GridFocusState {
-  const windowed = options.rowCount > options.rowsLength;
+  const windowed =
+    options.rowWindowed === true || options.rowCount > options.rowsLength;
   const cellProps = (cell: GridCell) =>
     options.columnsWindowed ? { "aria-colindex": cell.col + 1 } : {};
   const rowProps = (rowIndex: number) =>

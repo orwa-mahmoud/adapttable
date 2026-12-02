@@ -219,6 +219,8 @@ export interface SharedTableRenderProps<TRow> {
   groupingPanel?: GroupingPanelState;
   /** Prepared entries for direct rows or the current virtual window. */
   rowEntries?: readonly VirtualTableRow<TRow>[];
+  /** Whether row or card positions come from a virtual window. */
+  rowWindowed?: boolean;
   /** Spacer height above the virtual window. */
   paddingTop?: number;
   /** Spacer height below the virtual window. */

@@ -1038,6 +1038,7 @@ describe("finishShellBody", () => {
       pinnedSummaryTop: ["st"],
       pinnedSummaryBottom: ["sb"],
       rowEntries: ["r1", "r2"],
+      rowWindowed: true,
       paddingTop: 10,
       paddingBottom: 20,
       measureElement: "measure",

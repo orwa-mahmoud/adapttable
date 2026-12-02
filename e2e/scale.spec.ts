@@ -78,6 +78,17 @@ test.describe("scale — virtualization", () => {
     await expect(table).toHaveAttribute("aria-rowcount", "50000");
   });
 
+  test("reports all loaded rows when only a scroll window is mounted", async ({
+    page,
+  }) => {
+    await page.goto(`/${KIT}/scale/?rows=250&all=1`);
+    const table = page.getByRole("table").first();
+    await expect(table).toHaveAttribute("aria-rowcount", "250");
+    const rows = table.locator('[data-adapttable-part="row"]');
+    await expect(rows.first()).toHaveAttribute("aria-rowindex", "1");
+    expect(await rows.count()).toBeLessThan(250);
+  });
+
   /**
    * The horizontal axis fails the same way as the vertical one and needs the
    * same answer. jsdom can show the attributes exist; only a real browser

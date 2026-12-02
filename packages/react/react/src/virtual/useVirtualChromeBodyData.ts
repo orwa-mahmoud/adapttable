@@ -74,6 +74,7 @@ export function useVirtualChromeBody<TRow>(
   }
   const fetchNext = useFetchNextPage(bodyChrome);
   const scrollBoxRef = useRef<HTMLElement | null>(null);
+  const getScrollBox = useCallback(() => scrollBoxRef.current, []);
   const inScrollBox = props.maxHeight != null;
   const measureWindowOffset =
     virtualize && !inScrollBox && props.virtualScrollMargin == null;
@@ -97,7 +98,7 @@ export function useVirtualChromeBody<TRow>(
   const scrollOpts = {
     overscan: props.virtualOverscan,
     scrollMargin: props.virtualScrollMargin ?? measuredScrollMargin,
-    getScrollElement: inScrollBox ? () => scrollBoxRef.current : undefined,
+    getScrollElement: inScrollBox ? getScrollBox : undefined,
     onEndReached: fetchNext,
     estimateSize,
   } as const;
@@ -128,16 +129,18 @@ export function useVirtualChromeBody<TRow>(
   const canLoadMore = bodyCanLoadMore(bodyChrome, boxVirtual);
   const loadMoreRef = useBodyLoadMore(bodyChrome, fetchNext, canLoadMore);
 
+  const pinned = chrome.columnLayout.state.pinned;
+  const pinnedKeys = useMemo(
+    () =>
+      new Set(Object.keys(pinned).filter((key) => pinned[key] !== undefined)),
+    [pinned]
+  );
   const columnWindow = useColumnWindow<TRow>({
     columns: chrome.columnLayout.visibleColumns,
     enabled: props.virtualizeColumns === true,
     widths: chrome.columnLayout.state.widths,
-    pinnedKeys: new Set(
-      Object.keys(chrome.columnLayout.state.pinned).filter(
-        (key) => chrome.columnLayout.state.pinned[key] !== undefined
-      )
-    ),
-    getScrollElement: () => scrollBoxRef.current,
+    pinnedKeys,
+    getScrollElement: getScrollBox,
   });
 
   const pinnedVirtualization = useMemo(
@@ -183,8 +186,10 @@ function useBodyWindows<TRow>(
   const eligible = virtualize && isBodyEligible(chrome);
   const groupingArmed = Boolean(chrome.grouping);
   const treeArmed = Boolean(chrome.tree) && !groupingArmed;
-  const groupKeys = entryKeys(chrome.grouping?.entries);
-  const treeKeys = entryKeys(chrome.tree?.entries);
+  const groups = chrome.grouping?.entries;
+  const tree = chrome.tree?.entries;
+  const groupKeys = useMemo(() => entryKeys(groups), [groups]);
+  const treeKeys = useMemo(() => entryKeys(tree), [tree]);
 
   const groupWindow = useKeyedVirtualizer({
     keys: groupKeys,
