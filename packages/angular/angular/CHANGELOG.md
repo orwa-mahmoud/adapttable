@@ -1,5 +1,20 @@
 # @adapttable/angular
 
+## 0.13.1
+
+### Patch Changes
+
+- 067648a: Windowed Vue and Angular tables report the full dataset size and visible row or card positions to assistive technology, including when all data is loaded.
+- e194a6f: Share desktop row templates across row parts to reduce the JavaScript shipped by all nine Angular kits.
+- Updated dependencies [067648a]
+- Updated dependencies [ef7e656]
+- Updated dependencies [e01f8fd]
+- Updated dependencies [27f0501]
+- Updated dependencies [f5a6b28]
+- Updated dependencies [4ceb45f]
+  - @adapttable/core@4.3.0
+  - @adapttable/i18n@4.0.3
+
 ## 0.13.0
 
 ### Minor Changes

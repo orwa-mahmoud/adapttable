@@ -1,5 +1,19 @@
 # @adapttable/core
 
+## 4.3.0
+
+### Minor Changes
+
+- ef7e656: Expose prepared body row entries and card position attributes through `@adapttable/core/binding`.
+
+### Patch Changes
+
+- 067648a: Windowed Vue and Angular tables report the full dataset size and visible row or card positions to assistive technology, including when all data is loaded.
+- e01f8fd: Speed up nested sorting, checklist options, and localized selection statistics. Reduce row window allocations and the time spent preparing print and spreadsheet output.
+- 27f0501: Server tables derive URL filter keys and facets with less startup code. The English preset keeps its label groups in the locale chunk, reducing startup code in split bundles.
+- f5a6b28: Windowed React tables and card lists report the full dataset size and visible row positions to assistive technology, including when all data is loaded.
+- 4ceb45f: Large React tables render desktop rows and mobile cards with less startup work and retained memory. Responsive layout changes reuse the prepared rows and keep the table's view state.
+
 ## 4.2.0
 
 ### Minor Changes
