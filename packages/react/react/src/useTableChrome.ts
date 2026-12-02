@@ -102,7 +102,10 @@ export function useTableChrome<TRow>(
   // element: the width that decides progressive hiding has to be the table's
   // own, not the window's.
   const rootRef = useRef<HTMLDivElement>(null);
-  const rootWidth = useElementWidth(rootRef);
+  const rootWidth = useElementWidth(
+    rootRef,
+    resolvedColumns.some((column) => column.responsivePriority !== undefined)
+  );
 
   const columnLayout = useMemo(
     () => declaredReactColumnLayout(resolvedColumns),

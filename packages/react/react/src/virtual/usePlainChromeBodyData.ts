@@ -5,10 +5,11 @@
  * {@link ./useVirtualChromeBodyData} and is mounted only by the virtualize
  * feature's in-tree body.
  */
-import { bodyCanLoadMore } from "@adapttable/core/binding";
-import { type RefCallback, useCallback, useRef } from "react";
+import { bodyCanLoadMore, resolveVirtualRows } from "@adapttable/core/binding";
+import { useMemo } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
+import { unmeasuredElementRef } from "../layout/useOffsetHeight";
 import type { BaseDataTableProps } from "../props";
 import {
   type ChromeBodyData,
@@ -31,15 +32,17 @@ export function usePlainChromeBodyData<TRow>(
   const body = useBodyChrome(chrome);
   const { rowKey } = props;
   const fetchNext = useFetchNextPage(body);
-  const scrollBoxRef = useRef<HTMLElement | null>(null);
-  const virtualScrollRef = useCallback<RefCallback<HTMLElement>>((node) => {
-    scrollBoxRef.current = node;
-  }, []);
+  const { editingRows, errorState, getRowId } = chrome;
+  const preparedRows = useMemo(
+    () => (errorState ? undefined : resolveVirtualRows(editingRows, getRowId)),
+    [editingRows, errorState, getRowId]
+  );
   const partitioned = usePinnedScrollRows(body, rowKey);
   const canLoadMore = bodyCanLoadMore(body);
   const loadMoreRef = useBodyLoadMore(body, fetchNext, canLoadMore);
 
   return {
+    preparedRows,
     virtualization: {
       enabled: false,
       rows: [],
@@ -50,7 +53,7 @@ export function usePlainChromeBodyData<TRow>(
     treeEntries: body.tree?.entries,
     loadMoreRef,
     canLoadMore,
-    virtualScrollRef,
+    virtualScrollRef: unmeasuredElementRef,
     pinnedTopRows: partitioned.top,
     pinnedBottomRows: partitioned.bottom,
     pinnedSummaryTop: chrome.pinnedRows?.top ?? [],

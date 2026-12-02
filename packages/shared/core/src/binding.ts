@@ -1916,6 +1916,7 @@ export {
   pivotTableLayout,
 } from "./pivot/pivotTableLayout";
 export { pivotSlice } from "./pivot/pivotUrlSlice";
+export { type BodyRowEntry, preparedBodyEntries } from "./rows/bodyRowEntries";
 export { cellFlashAttr } from "./rows/cellFlashPaint";
 export {
   buildBodyCells,

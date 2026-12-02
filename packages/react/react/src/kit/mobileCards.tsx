@@ -25,8 +25,9 @@ import {
   resolveRowEditTrigger,
   rowEditConflict,
 } from "../editing/rowEditTrigger";
-import { FeatureSlot } from "../features/providers";
+import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import {
+  EDITABLE_CELL,
   EXPAND_TOGGLE,
   GROUP_HEADER_CARD,
   type GroupHeaderCardSlotProps,
@@ -50,7 +51,7 @@ import {
   useSummaryCells,
 } from "../tableRenderProps";
 import { mobileCardRegionProps } from "../virtual/mobileCardRegion";
-import { CellContent } from "./featureSlots";
+import { CellContent, CellValue } from "./featureSlots";
 import { MobileTarget } from "./mobileTarget";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitDataAttributes } from "./primitives";
@@ -299,13 +300,14 @@ export function createMobileCards<TExtra>(
     } = props;
     const look = kit.useLook();
     const classOf = usePartClass();
+    const editable = useFeatureSlotFilled(EDITABLE_CELL);
     // Built once and used by both paths, so a custom card shows the very
     // same value node the built-in would have — cell renderers and editors
     // included.
     const fields = columns.map((column) => ({
       column,
       label: resolveMobileLabel(column),
-      value: (
+      value: editable ? (
         <CellContent
           // Built inside the map, so it needs its own key: React reads these
           // as a list even though a card renders them one at a time.
@@ -320,6 +322,13 @@ export function createMobileCards<TExtra>(
           rowKey={getRowId}
           editLabel={labels.editCell}
           undoLabel={labels.undoEdit}
+        />
+      ) : (
+        <CellValue
+          key={column.key}
+          column={column}
+          row={row}
+          rowIndex={index}
         />
       ),
     }));

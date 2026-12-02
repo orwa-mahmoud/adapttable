@@ -1141,6 +1141,7 @@ export interface ChromeBodyData<TRow> {
     pinnedSummaryBottom: readonly TRow[];
     pinnedSummaryTop: readonly TRow[];
     pinnedTopRows: readonly TRow[];
+    preparedRows?: readonly VirtualTableRow<TRow>[];
     treeEntries?: readonly TreeEntry<TRow>[];
     virtualization: TableVirtualization<TRow>;
     virtualScrollRef: RefCallback<HTMLElement>;
@@ -5408,7 +5409,7 @@ export function useMobileTarget(): CSSProperties | undefined;
 export function useMountStagger(ref: RefObject<HTMLElement | null>, deps: DependencyList, options: MountStaggerOptions): void;
 
 // @public
-export function useOffsetHeight(): [(node: HTMLElement | null) => void, number];
+export function useOffsetHeight(enabled?: boolean): [(node: HTMLElement | null) => void, number];
 
 // @public
 export function useOverlayTransition(open: boolean, exitMs?: number): OverlayTransition;

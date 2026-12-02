@@ -19,8 +19,8 @@ import type { ExtraEntry, ExtraRow } from "../rows/extraRows";
 import type { RowPinSide } from "../rows/rowPinModel";
 import type { RowStyle } from "../rows/rowStyle";
 import type { CssProperties } from "../style/cssProperties";
-import type { TreeEntry } from "../tree/treeRows";
 
+export { bodyRowEntries } from "../rows/bodyRowEntries";
 export {
   bodyCellsHaveRowSpan,
   cellsForRow,
@@ -248,35 +248,3 @@ export function rowReorderDropStyle(
 }
 
 export { rowReorderSignature } from "../rows/rowReorderModel";
-
-/** Rows a body renders: tree entries when armed, otherwise the flat list. */
-export function bodyRowEntries<TRow>(
-  rows: readonly {
-    row: TRow;
-    index: number;
-    key: string;
-    sourceIndex?: number;
-  }[],
-  tree?: { entries: readonly TreeEntry<TRow>[] }
-): {
-  row: TRow;
-  index: number;
-  key: string;
-  sourceIndex?: number;
-  treeEntry?: TreeEntry<TRow>;
-}[] {
-  if (tree) {
-    return tree.entries.map((entry, position) => ({
-      row: entry.row,
-      index: position,
-      key: entry.key,
-      treeEntry: entry,
-    }));
-  }
-  return rows.map((entry) => ({
-    row: entry.row,
-    index: entry.index,
-    sourceIndex: entry.sourceIndex,
-    key: entry.key,
-  }));
-}

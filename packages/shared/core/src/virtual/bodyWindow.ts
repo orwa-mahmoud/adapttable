@@ -14,11 +14,8 @@ import {
   extraRowCoveredSlots,
   pinnedRowIds,
 } from "../layout/chromeModel";
-import {
-  type AssemblyFns,
-  bodyRowEntries,
-  resolveAssembly,
-} from "../layout/leanAssembly";
+import { type AssemblyFns, resolveAssembly } from "../layout/leanAssembly";
+import { preparedBodyEntries } from "../rows/bodyRowEntries";
 import type { BodyCell, GetCellSpan } from "../rows/cellSpan";
 import type { ExtraRow } from "../rows/extraRows";
 import { pinnedSummaryEntries } from "../rows/pinnedSummaryRows";
@@ -178,7 +175,7 @@ export function chromeRenderModel<
       ? new Set(columns.map((column) => column.key))
       : undefined,
   };
-  const scrollRows = bodyRowEntries(entries, props.tree);
+  const scrollRows = preparedBodyEntries(entries, props.tree);
   const visualRows = [
     ...(props.pinnedTopRows ?? []),
     ...scrollRows.map((entry) => entry.row),

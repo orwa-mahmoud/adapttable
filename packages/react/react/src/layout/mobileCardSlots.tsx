@@ -5,7 +5,6 @@
  * the cells around extra rows and group headers.
  */
 import {
-  bodyRowEntries,
   type ConfirmHandler,
   type ExtraRowKind,
   pinnedSummaryPart,
@@ -23,6 +22,7 @@ import {
   type GroupedFlatEntry,
   isExtraEntry,
   orderedCardEntries,
+  preparedBodyEntries,
   resolveRowStyle,
   rowFlashSignature,
   rowStyleSignature,
@@ -443,7 +443,7 @@ export function mobileCardSlots<TRow>(
     return slots;
   }
 
-  const entries = bodyRowEntries(
+  const entries = preparedBodyEntries(
     orderedCardEntries(
       rows,
       getRowId,

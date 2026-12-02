@@ -8,6 +8,7 @@ import {
   type GroupedFlatEntry,
   type TableVirtualization,
   type TreeEntry,
+  type VirtualTableRow,
 } from "@adapttable/core";
 import {
   bodySentinelCount as coreBodySentinelCount,
@@ -44,6 +45,8 @@ import type { ColumnWindow } from "./useColumnWindow";
  * @public
  */
 export interface ChromeBodyData<TRow> {
+  /** Prepared direct row entries shared by the desktop and mobile bodies. */
+  preparedRows?: readonly VirtualTableRow<TRow>[];
   /** Row/card window virtualization state (disabled unless eligible). */
   virtualization: TableVirtualization<TRow>;
   /**

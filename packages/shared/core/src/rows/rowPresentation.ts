@@ -133,10 +133,13 @@ export function extraHostFillStyle<TRow>(
 export function bodyCellsHaveRowSpan(
   cellsByRow: ReadonlyMap<string, readonly { rowSpan: number }[]>
 ): boolean {
+  let previous: readonly { rowSpan: number }[] | undefined;
   for (const cells of cellsByRow.values()) {
+    if (cells === previous) continue;
     for (const cell of cells) {
       if (cell.rowSpan > 1) return true;
     }
+    previous = cells;
   }
   return false;
 }

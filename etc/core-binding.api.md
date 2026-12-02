@@ -718,6 +718,15 @@ export interface BodyChrome<TRow> {
 }
 
 // @public
+export interface BodyRowEntry<TRow> {
+    index: number;
+    key: string;
+    row: TRow;
+    sourceIndex?: number;
+    treeEntry?: TreeEntry<TRow>;
+}
+
+// @public
 export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source">): number;
 
 // @public
@@ -8554,6 +8563,11 @@ export function preferLastById<TFeature extends {
 }>(features: readonly TFeature[]): readonly TFeature[];
 
 // @public
+export function preparedBodyEntries<TRow>(rows: readonly BodyRowEntry<TRow>[], tree?: {
+    entries: readonly TreeEntry<TRow>[];
+}): readonly BodyRowEntry<TRow>[];
+
+// @public
 export function preserveEditorFocusOnLayoutChange(): void;
 
 // @public
@@ -10532,6 +10546,7 @@ export interface ShellBodyInput<TRef> {
     readonly pinnedSummaryTop: readonly unknown[];
     // (undocumented)
     readonly pinnedTopRows: readonly unknown[];
+    readonly preparedRows?: readonly unknown[];
     // (undocumented)
     readonly treeEntries?: readonly unknown[];
     // (undocumented)
