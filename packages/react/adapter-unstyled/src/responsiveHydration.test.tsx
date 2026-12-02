@@ -31,6 +31,52 @@ const getRowId = (row: Row) => row.id;
 const FEATURES = [selection()];
 const breakpoint = 720;
 
+it.each([false, true])(
+  "hydrates the explicit layout against an opposite viewport (mobile %s)",
+  (mobile) => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: !mobile,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const table = (
+      <DataTable
+        data={ROWS}
+        columns={COLUMNS}
+        rowKey={getRowId}
+        forceMobile={mobile}
+        urlSync={false}
+      />
+    );
+    const host = document.createElement("div");
+    const recoverable = vi.fn();
+    let root: Root | undefined;
+    try {
+      host.innerHTML = renderToString(table);
+      document.body.append(host);
+      const content = within(host);
+      const body = mobile
+        ? content.getByRole("list")
+        : content.getByRole("table");
+      expect(body).toHaveTextContent("Mia");
+
+      act(() => {
+        root = hydrateRoot(host, table, { onRecoverableError: recoverable });
+      });
+
+      expect(
+        mobile ? content.getByRole("list") : content.getByRole("table")
+      ).toBe(body);
+      expect(body).toHaveTextContent("Mia");
+      expect(recoverable).not.toHaveBeenCalled();
+    } finally {
+      act(() => root?.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  }
+);
+
 it("hydrates a restored server table and keeps its view when the layout changes", async () => {
   const urlAdapter = createMemoryAdapter(
     "page=2&limit=1&sortBy=name&sortDir=desc"
