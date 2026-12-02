@@ -81,14 +81,20 @@ export interface PrintLayoutOptions {
   font?: Uint8Array | ArrayBuffer;
 }
 
-/** Escape the five characters HTML cannot carry literally. */
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** Escape text for an HTML element or attribute. */
 function html(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+  return text.replaceAll(
+    /[&<>"']/g,
+    (character) => HTML_ENTITIES[character] ?? character
+  );
 }
 
 function pageSizeCss(size: PrintPageSize = "a4-landscape"): string {

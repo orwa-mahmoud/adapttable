@@ -49,11 +49,12 @@ import {
   resolveRowEditTrigger,
   rowEditConflict,
 } from "../editing/rowEditTrigger";
-import { FeatureSlot } from "../features/providers";
+import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import {
   COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
   COLUMN_SELECT,
+  EDITABLE_CELL,
   EXPAND_TOGGLE,
   FILL_HANDLE,
   FILTER_HEADER,
@@ -77,9 +78,12 @@ import {
 } from "../layout/desktopTableChrome";
 import { REORDER_COLUMN_WIDTH } from "../rows/rowReorder";
 import type { SharedTableRenderProps } from "../tableRenderProps";
-import type { SortButtonElementProps } from "../useDataTable/useDataTable";
+import type {
+  CellElementProps,
+  SortButtonElementProps,
+} from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
-import { CellContent } from "./featureSlots";
+import { CellContent, CellValue } from "./featureSlots";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
@@ -348,13 +352,21 @@ export interface KitDesktopTable<TExtra> {
   >;
 }
 
-interface RowExtras {
+interface RowExtras<TRow> {
   readonly stickyHeader: boolean;
   readonly dir: "ltr" | "rtl" | undefined;
+  readonly cellPropsByColumn: ReadonlyMap<ColumnDef<TRow>, CellElementProps>;
 }
 
-function rowExtrasEqual(prev: RowExtras, next: RowExtras): boolean {
-  return prev.stickyHeader === next.stickyHeader && prev.dir === next.dir;
+function rowExtrasEqual<TRow>(
+  prev: RowExtras<TRow>,
+  next: RowExtras<TRow>
+): boolean {
+  return (
+    prev.stickyHeader === next.stickyHeader &&
+    prev.dir === next.dir &&
+    prev.cellPropsByColumn === next.cellPropsByColumn
+  );
 }
 
 const span = (count: number): number | undefined =>
@@ -383,7 +395,7 @@ export function createDesktopTable<TExtra>(
   const usePartClass = kit.usePartClass ?? noPartClass;
 
   function RowBase<TRow>(
-    props: Readonly<DesktopRowWiring<TRow> & RowExtras>
+    props: Readonly<DesktopRowWiring<TRow> & RowExtras<TRow>>
   ): ReactElement {
     // Rows memoize through the wiring's own equality; a cache inside would
     // repeat it.
@@ -395,6 +407,7 @@ export function createDesktopTable<TExtra>(
       table,
       gridFocus,
       columns,
+      cellPropsByColumn,
       bodyCells,
       labels,
       selected,
@@ -443,6 +456,9 @@ export function createDesktopTable<TExtra>(
     } = props;
     const paint = kit.usePaint(stickyHeader);
     const classOf = usePartClass();
+    const editable = useFeatureSlotFilled(EDITABLE_CELL);
+    const hasTreeCell = useFeatureSlotFilled(TREE_CELL);
+    const hasFillHandle = useFeatureSlotFilled(FILL_HANDLE);
     const expandable = expanded !== undefined;
     const state: KitDesktopRowState = {
       rowPinned: rowPinSide !== undefined,
@@ -542,12 +558,14 @@ export function createDesktopTable<TExtra>(
               focusIndex,
               columnIndex
             );
-            const cellProps = table.getCellProps(column as ColumnDef<TRow>);
-            const content = (
+            const def = column as ColumnDef<TRow>;
+            const cellProps =
+              cellPropsByColumn.get(def) ?? table.getCellProps(def);
+            const content = editable ? (
               <CellContent
                 editing={editing}
                 row={row}
-                column={column as ColumnDef<TRow>}
+                column={def}
                 rowId={id}
                 rowIndex={focusIndex}
                 rows={rows}
@@ -556,6 +574,8 @@ export function createDesktopTable<TExtra>(
                 editLabel={labels.editCell}
                 undoLabel={labels.undoEdit}
               />
+            ) : (
+              <CellValue column={def} row={row} rowIndex={focusIndex} />
             );
             return (
               <Cell
@@ -584,32 +604,38 @@ export function createDesktopTable<TExtra>(
                   cellSpanAppearance
                 )}
               >
-                <FeatureSlot
-                  slot={TREE_CELL}
-                  props={{
-                    entry: treeEntry,
-                    columnKey: column.key,
-                    treeColumnKey,
-                    labels: {
-                      expandRow: labels.expandRow,
-                      collapseRow: labels.collapseRow,
-                    },
-                    onToggle: onToggleTree,
-                    className: classOf("tree-cell"),
-                    toggleClassName: classOf("tree-toggle"),
-                    spacerClassName: classOf("tree-spacer"),
-                    children: content,
-                  }}
-                  fallback={content}
-                />
-                <FeatureSlot
-                  slot={FILL_HANDLE}
-                  props={{
-                    focus: gridFocus,
-                    windowIndex: focusIndex,
-                    col: columnIndex,
-                  }}
-                />
+                {hasTreeCell ? (
+                  <FeatureSlot
+                    slot={TREE_CELL}
+                    props={{
+                      entry: treeEntry,
+                      columnKey: column.key,
+                      treeColumnKey,
+                      labels: {
+                        expandRow: labels.expandRow,
+                        collapseRow: labels.collapseRow,
+                      },
+                      onToggle: onToggleTree,
+                      className: classOf("tree-cell"),
+                      toggleClassName: classOf("tree-toggle"),
+                      spacerClassName: classOf("tree-spacer"),
+                      children: content,
+                    }}
+                    fallback={content}
+                  />
+                ) : (
+                  content
+                )}
+                {hasFillHandle && (
+                  <FeatureSlot
+                    slot={FILL_HANDLE}
+                    props={{
+                      focus: gridFocus,
+                      windowIndex: focusIndex,
+                      col: columnIndex,
+                    }}
+                  />
+                )}
               </Cell>
             );
           })}
@@ -803,7 +829,7 @@ export function createDesktopTable<TExtra>(
     const assembly = useDesktopTableAssembly(props, { widths: kit.widths });
     const Row = useMemo(
       () =>
-        createDesktopRow<TRow, DesktopRowWiring<TRow> & RowExtras>(
+        createDesktopRow<TRow, DesktopRowWiring<TRow> & RowExtras<TRow>>(
           RowBase,
           rowExtrasEqual
         ),
@@ -815,6 +841,11 @@ export function createDesktopTable<TExtra>(
     const { model, summary, showColumnFooter, header, pin, callbacks } =
       assembly;
     const { columns, selection, labels, showActions, showReorder } = model;
+    const { getCellProps } = props.table;
+    const cellPropsByColumn = useMemo(
+      () => new Map(columns.map((column) => [column, getCellProps(column)])),
+      [columns, getCellProps]
+    );
 
     const leadingHeaders = (rowSpan: number): ReactElement => (
       <>
@@ -973,6 +1004,7 @@ export function createDesktopTable<TExtra>(
             {...slot.wiring}
             stickyHeader={stickyHeader}
             dir={props.dir}
+            cellPropsByColumn={cellPropsByColumn}
           />
         )}
         renderGroup={(slot) => (

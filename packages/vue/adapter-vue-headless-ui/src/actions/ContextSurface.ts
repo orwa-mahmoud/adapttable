@@ -1,9 +1,10 @@
 import {
   type ContextMenuSlots,
+  scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Menu, MenuItems } from "@headlessui/vue";
-import { defineComponent, h, nextTick, type PropType, shallowRef } from "vue";
+import { defineComponent, h, type PropType, shallowRef } from "vue";
 
 import { elementOf, useDismissLayer, usePlacement } from "../controls/overlay";
 import { headlessPortal } from "../controls/portal";
@@ -41,7 +42,7 @@ export const HeadlessContextSurface = defineComponent(
     const capture = (component: unknown): void => {
       const element = elementOf(component);
       if (element && element !== items.value)
-        void nextTick(() => element.focus({ preventScroll: true }));
+        scheduleTick(() => element.focus({ preventScroll: true }));
       items.value = element;
     };
     const children = () => props.children;

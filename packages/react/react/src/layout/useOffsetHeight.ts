@@ -5,15 +5,17 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
+export const unmeasuredElementRef = () => undefined;
+
 /**
  * Measure an element's offset height; used for the sticky header offset.
  *
+ * @param enabled - Whether the layout uses the measurement.
  * @public
  */
-export function useOffsetHeight(): [
-  (node: HTMLElement | null) => void,
-  number,
-] {
+export function useOffsetHeight(
+  enabled = true
+): [(node: HTMLElement | null) => void, number] {
   const [node, setNode] = useState<HTMLElement | null>(null);
   const [height, setHeight] = useState(0);
   const ref = useCallback((next: HTMLElement | null) => {
@@ -28,5 +30,5 @@ export function useOffsetHeight(): [
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return [ref, height];
+  return enabled ? [ref, height] : [unmeasuredElementRef, 0];
 }

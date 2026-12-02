@@ -63,18 +63,6 @@
     >
       <ng-container *ngTemplateOutlet="content" />
     </tr>
-  } @else if (part) {
-    <tr
-      [adaptAttrs]="attrs"
-      [attr.data-adapttable-part]="part"
-      [attr.inert]="inert ? '' : null"
-      [attr.data-dragging]="dragging"
-      [attr.data-drop]="drop"
-      (dragover)="onDragOver?.($event)"
-      (drop)="onDrop?.($event)"
-    >
-      <ng-container *ngTemplateOutlet="content" />
-    </tr>
   } @else {
     <tr
       [adaptAttrs]="attrs"

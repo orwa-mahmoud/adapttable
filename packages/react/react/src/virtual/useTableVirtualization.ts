@@ -226,7 +226,10 @@ export function useKeyedVirtualizer(
     onEndReached,
   } = options;
   const elementMode = getScrollElement !== undefined;
-  const getItemKey = (index: number): string => keys[index] ?? String(index);
+  const getItemKey = useCallback(
+    (index: number): string => keys[index] ?? String(index),
+    [keys]
+  );
   const sizeOf = asSizeEstimator(estimateSize);
   // Row refs measure during React commits; let React batch those updates.
   const windowVirtualizer = useWindowVirtualizer({

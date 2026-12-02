@@ -142,8 +142,10 @@ export function selectionStatParts(
   locale?: string
 ): SelectionStatPart[] | null {
   if (!stats || stats.cells < 2) return null;
-  const format = (value: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value);
+  const formatter = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 3,
+  });
+  const format = (value: number) => formatter.format(value);
   return [
     {
       key: "count" as const,

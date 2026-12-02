@@ -1,10 +1,10 @@
 import type { Attrs } from "@adapttable/vue";
+import { scheduleTick } from "@adapttable/vue/adapter";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
 import {
   defineComponent,
   h,
   mergeProps,
-  nextTick,
   type PropType,
   shallowRef,
   watch,
@@ -61,7 +61,7 @@ export const HeadlessMenu = defineComponent(
     const captureItems = (instance: unknown) => {
       const element = elementOf(instance);
       if (element && element !== items.value)
-        void nextTick(() =>
+        scheduleTick(() =>
           focusChoice(element, '[role="menuitem"]:not([aria-disabled="true"])')
         );
       items.value = element;

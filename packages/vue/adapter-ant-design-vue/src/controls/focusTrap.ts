@@ -28,7 +28,7 @@ export function trapTab(event: KeyboardEvent, panel: HTMLElement): boolean {
     return true;
   }
   const first = tabbable[0]!;
-  const last = tabbable[tabbable.length - 1]!;
+  const last = tabbable.at(-1)!;
   if (event.shiftKey && (focused === first || focused === panel)) {
     event.preventDefault();
     last.focus({ preventScroll: true });

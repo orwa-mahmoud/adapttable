@@ -59,6 +59,8 @@ import {
   type AssemblyFns,
   type BodyCell,
   bodyWindowKind,
+  cardPositionAttributes,
+  cardSetSize,
   cellSpanMark,
   type ChromeBodySlot,
   chromeRenderModel,
@@ -73,6 +75,7 @@ import {
   extraHostFillStyle,
   type FeatureListEntry,
   flattenFeatures,
+  gridRowAttributes,
   type GroupedFlatEntry,
   type GroupHeaderCardSlotProps,
   type GroupHeaderRowSlotProps,
@@ -87,6 +90,7 @@ import {
   rowClickProps,
   treeRowAria,
   virtualizeIgnoredOnPage,
+  withSourceIndices,
 } from "@adapttable/core/binding";
 import {
   resolveRowEditTrigger,
@@ -747,10 +751,20 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
   const body = computed((): readonly BodySlot<TRow>[] => {
     const window = bodyWindow();
     const entries = window.groupingEntries;
+    const start = table.windowStart();
+    const source = table.source();
+    const pins = pinnedRows();
+    const setSize = window.virtualization.enabled
+      ? cardSetSize(source, start)
+      : undefined;
+    const rowEntries =
+      setSize !== undefined && pins && (pins.top.length || pins.bottom.length)
+        ? withSourceIndices(window.virtualization, source.rows, rowKey()).rows
+        : window.virtualization.rows;
     let focusIndex = 0;
     return desktopBodySlots<TRow, BodyRow<TRow>>({
-      pinnedTopRows: pinnedRows()?.top ?? [],
-      pinnedBottomRows: pinnedRows()?.bottom ?? [],
+      pinnedTopRows: pins?.top ?? [],
+      pinnedBottomRows: pins?.bottom ?? [],
       pinnedSummaryTop: summaryRows?.top ?? [],
       pinnedSummaryBottom: summaryRows?.bottom ?? [],
       extraRows,
@@ -767,17 +781,19 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       paddingTop: window.virtualization.paddingTop,
       paddingBottom: window.virtualization.paddingBottom,
       grouping: entries === undefined ? undefined : { entries },
-      entries: window.virtualization.rows,
+      entries: rowEntries,
       tree:
         window.treeEntries === undefined
           ? undefined
           : { entries: window.treeEntries },
       getRowId: rowKey(),
       columnSpan: bodyColSpan(),
-      rows: table.source().rows,
+      rows: source.rows,
       wiring: (args) => {
         const window = virtualization();
         const rowFocusIndex = args.summary === true ? -1 : focusIndex++;
+        const rowWindowed = setSize !== undefined && args.summary !== true;
+        const position = start + args.sourceIndex;
         return {
           ...args,
           rowAttrs: withRef(
@@ -788,6 +804,12 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                     ...(grid && args.summary !== true
                       ? grid.rowAttrs(args.row, args.index)
                       : table.rowAttrs(args.row, args.index)),
+                    ...(!grid && rowWindowed
+                      ? gridRowAttributes(
+                          { enabled: false, windowed: true },
+                          position
+                        )
+                      : {}),
                     ...treeRowAria(
                       args.summary === true ? undefined : args.treeEntry
                     ),
@@ -810,7 +832,15 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
           cardAttrs: (args.measure ? measured : (attrs: Attrs) => attrs)(
             pinnedAttrs(
               interactiveAttrs(
-                appearance(table.cardAttrs(args.row, args.index), args),
+                appearance(
+                  {
+                    ...table.cardAttrs(args.row, args.index),
+                    ...(rowWindowed
+                      ? cardPositionAttributes(setSize, position, true)
+                      : {}),
+                  },
+                  args
+                ),
                 args,
                 rowFocusIndex
               ),

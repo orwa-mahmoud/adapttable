@@ -113,16 +113,25 @@ function PlainGridFocus<TRow>({
     (pinned?.bottom?.length ?? 0);
   const columnsLength = chrome.columnLayout.visibleColumns.length;
   const columnsWindowed = shell.tableProps.columnWindow.enabled;
+  const { rowWindowed } = shell.tableProps;
   const windowedAria = useMemo(
     () =>
       windowedTableAria({
         rowCount,
         rowsLength,
+        rowWindowed,
         columnsLength,
         columnsWindowed,
         firstRowIndex,
       }),
-    [rowCount, rowsLength, columnsLength, columnsWindowed, firstRowIndex]
+    [
+      rowCount,
+      rowsLength,
+      rowWindowed,
+      columnsLength,
+      columnsWindowed,
+      firstRowIndex,
+    ]
   );
   return children({ ...live, gridFocus: windowedAria });
 }

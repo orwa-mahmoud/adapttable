@@ -12531,6 +12531,14 @@
       "behavior": ""
     },
     {
+      "export": "BodyRowEntry",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "bodySentinelCount",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -12767,6 +12775,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "cardPositionAttributes",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -21916,6 +21932,14 @@
     },
     {
       "export": "preferLastById",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "preparedBodyEntries",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",

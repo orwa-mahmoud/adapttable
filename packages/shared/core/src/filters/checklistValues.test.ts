@@ -91,12 +91,13 @@ describe("collectChecklistValues", () => {
     ).toEqual(["Lyon", "Paris"]);
   });
 
-  it("labels a value from static options without inventing one", () => {
+  it("uses the first static label for a value present in the rows", () => {
     const def = {
       key: "team",
       type: "checklist" as const,
       options: [
         { value: "core", label: "Core team" },
+        { value: "core", label: "Second label" },
         { value: "ops", label: "Operations" },
       ],
     };

@@ -12,6 +12,7 @@ import {
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  cardPositionAttributes,
   cardSetSize,
   cellAttributes,
   chromeBodyRegion,
@@ -575,9 +576,11 @@ export function useDataTable<TRow>(
         "data-index": index,
         "data-selected": rowSelected(row, state) ? "" : undefined,
         "data-stagger": "",
-        "aria-posinset":
-          size > rows.value.length ? windowStart.value + index + 1 : undefined,
-        "aria-setsize": size > rows.value.length ? size : undefined,
+        ...cardPositionAttributes(
+          size,
+          windowStart.value + index,
+          size > rows.value.length
+        ),
       });
     },
     searchInputAttrs: () =>

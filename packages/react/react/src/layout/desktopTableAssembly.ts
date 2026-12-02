@@ -85,7 +85,7 @@ import type {
 } from "../useDataTable/useDataTable";
 import type { RowPairMeasurer } from "../virtual/measureRowPair";
 import { useHorizontalOverflow } from "./useHorizontalOverflow";
-import { useOffsetHeight } from "./useOffsetHeight";
+import { unmeasuredElementRef, useOffsetHeight } from "./useOffsetHeight";
 import { useRailWidths } from "./useRailWidths";
 
 export type { DesktopChromeWidths } from "@adapttable/core/binding";
@@ -763,8 +763,7 @@ export function useDesktopTableAssembly<TRow>(
   const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
   const extraFill = (key: string) =>
     assemblyFns.extraHostFillStyle(key, extraRows, rows, getRowId, rowStyle);
-  const [theadRef, headerHeight] = useOffsetHeight();
-  const [headerRowRef] = useOffsetHeight();
+  const [theadRef, headerHeight] = useOffsetHeight(stickyHeader);
   const stickActions = showActions && actionsPinned;
   const expansionState = renderRowDetail ? expansion : undefined;
   const expandable = expansionState !== undefined;
@@ -1048,7 +1047,7 @@ export function useDesktopTableAssembly<TRow>(
       },
       leaf,
       theadRef: bindHead,
-      headerRowRef,
+      headerRowRef: unmeasuredElementRef,
       headerRowProps: table.getHeaderRowProps(),
     },
     pin: {

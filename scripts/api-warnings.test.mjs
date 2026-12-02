@@ -185,7 +185,7 @@ describe("the value-backed class", () => {
     // The editable-cell controller moved to the React binding in v3; the
     // constants themselves stayed neutral.
     const sources = [
-      join(CORE_SRC, "filters/filterDefs.ts"),
+      join(CORE_SRC, "filters/filterMetadata.ts"),
       join(CORE_SRC, "formula/evaluate.ts"),
       join(CORE_SRC, "editing/cellEditing.ts"),
       join(REACT_SRC, "editing/editableCellController.ts"),

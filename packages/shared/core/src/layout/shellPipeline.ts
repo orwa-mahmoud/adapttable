@@ -896,6 +896,8 @@ export function overlayChromeExtras<
 
 /** A resolved chrome body, as {@link finishShellBody} reads it. */
 export interface ShellBodyInput<TRef> {
+  /** Stable direct row entries, when the binding prepares them in the shell. */
+  readonly preparedRows?: readonly unknown[];
   readonly virtualization: {
     readonly enabled: boolean;
     readonly rows: readonly unknown[];
@@ -956,7 +958,8 @@ export function finishShellBody<
       pinnedSummaryBottom: body.pinnedSummaryBottom,
       rowEntries: body.virtualization.enabled
         ? body.virtualization.rows
-        : undefined,
+        : body.preparedRows,
+      rowWindowed: body.virtualization.enabled,
       paddingTop: body.virtualization.paddingTop,
       paddingBottom: body.virtualization.paddingBottom,
       measureElement: body.virtualization.measureElement,

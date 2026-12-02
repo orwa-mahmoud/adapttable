@@ -414,11 +414,19 @@ export function materializeWindowRows<TRow>(
   if (!enabled) {
     return rows.map((row, index) => ({ row, index, key: rowKey(row) }));
   }
-  return items.flatMap((item) => {
+  const windowedRows: VirtualTableRow<TRow>[] = [];
+  items.forEach((item) => {
     const row = rows[item.index];
-    if (row === undefined) return [];
-    return [{ row, index: item.index, key: rowKey(row), virtualItem: item }];
+    if (row !== undefined) {
+      windowedRows.push({
+        row,
+        index: item.index,
+        key: rowKey(row),
+        virtualItem: item,
+      });
+    }
   });
+  return windowedRows;
 }
 
 /**

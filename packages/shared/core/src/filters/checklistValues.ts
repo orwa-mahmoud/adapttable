@@ -3,7 +3,7 @@
  * `@adapttable/react`.
  */
 import type { ChecklistValue } from "../contracts/query";
-import { getPath } from "../utils/path";
+import { pathReader } from "../utils/path";
 import type { FilterDef, FilterOption } from "./filterDefs";
 
 export type { ChecklistValue } from "../contracts/query";
@@ -21,14 +21,19 @@ function valueText(value: unknown): string {
   }
 }
 
-function optionLabel(options: FilterDef["options"], value: string): string {
-  if (!Array.isArray(options)) return value;
+function optionLabels(
+  options: FilterDef["options"],
+  values: ReadonlyMap<string, number>
+): ReadonlyMap<string, string> | undefined {
+  if (values.size === 0 || !Array.isArray(options)) return undefined;
+  const labels = new Map<string, string>();
   const list: readonly FilterOption[] = options;
-  return list.find((item) => item.value === value)?.label ?? value;
-}
-
-function rowValue<TRow>(def: FilterDef<TRow>, row: TRow): string {
-  return valueText(def.getValue ? def.getValue(row) : getPath(row, def.key));
+  for (const option of list) {
+    if (!values.has(option.value) || labels.has(option.value)) continue;
+    labels.set(option.value, option.label);
+    if (labels.size === values.size) break;
+  }
+  return labels;
 }
 
 /**
@@ -42,20 +47,25 @@ export function collectChecklistValues<TRow>(
   rows: readonly TRow[],
   selected: readonly string[] = []
 ): ChecklistValue[] {
+  const { getValue } = def;
+  const read = getValue
+    ? (row: TRow) => getValue.call(def, row)
+    : pathReader(def.key);
   const counts = new Map<string, number>();
   for (const row of rows) {
-    const text = rowValue(def, row);
+    const text = valueText(read(row));
     if (text === "") continue;
     counts.set(text, (counts.get(text) ?? 0) + 1);
   }
   for (const value of selected) {
     if (value !== "" && !counts.has(value)) counts.set(value, 0);
   }
+  const labels = optionLabels(def.options, counts);
   return [...counts.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([value, count]) => ({
       value,
-      label: optionLabel(def.options, value),
+      label: labels?.get(value) ?? value,
       count,
     }));
 }

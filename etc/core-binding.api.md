@@ -718,6 +718,15 @@ export interface BodyChrome<TRow> {
 }
 
 // @public
+export interface BodyRowEntry<TRow> {
+    index: number;
+    key: string;
+    row: TRow;
+    sourceIndex?: number;
+    treeEntry?: TreeEntry<TRow>;
+}
+
+// @public
 export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source">): number;
 
 // @public
@@ -894,6 +903,12 @@ export interface CapabilitySource {
     readonly groups?: unknown;
     readonly total?: number;
 }
+
+// @public
+export function cardPositionAttributes(setSize: number, rowIndex: number, partial: boolean): {
+    "aria-posinset"?: number;
+    "aria-setsize"?: number;
+};
 
 // @public
 export function cardSetSize(source: Pick<TableSource<unknown>, "total" | "rows">, windowStart: number): number;
@@ -8554,6 +8569,11 @@ export function preferLastById<TFeature extends {
 }>(features: readonly TFeature[]): readonly TFeature[];
 
 // @public
+export function preparedBodyEntries<TRow>(rows: readonly BodyRowEntry<TRow>[], tree?: {
+    entries: readonly TreeEntry<TRow>[];
+}): readonly BodyRowEntry<TRow>[];
+
+// @public
 export function preserveEditorFocusOnLayoutChange(): void;
 
 // @public
@@ -10532,6 +10552,7 @@ export interface ShellBodyInput<TRef> {
     readonly pinnedSummaryTop: readonly unknown[];
     // (undocumented)
     readonly pinnedTopRows: readonly unknown[];
+    readonly preparedRows?: readonly unknown[];
     // (undocumented)
     readonly treeEntries?: readonly unknown[];
     // (undocumented)

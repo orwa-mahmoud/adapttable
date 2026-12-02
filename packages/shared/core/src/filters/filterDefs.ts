@@ -19,6 +19,11 @@ import type { TableLabels } from "../types";
 import { devWarn } from "../utils/devWarn";
 import { humanizeKey } from "../utils/humanizeKey";
 import { getPath, pathReader } from "../utils/path";
+import {
+  builtInFilterMetadata,
+  type FilterMetadataRegistry,
+  type FilterType,
+} from "./filterMetadata";
 import type { FilterTypeRegistry, FilterTypeSpec } from "./filterRegistry";
 import {
   DATE_OP_LABEL_KEYS,
@@ -43,34 +48,14 @@ import {
   resolveRelativeRange,
 } from "./relativeDates";
 
+export { FILTER_TYPES, type FilterType } from "./filterMetadata";
+
 /**
  * Resolve a chip's visible label from its raw extra-filter value.
  *
  * @public
  */
 export type ChipLabelResolver = (value: string, extra?: ExtraFilters) => string;
-
-/**
- * Every built-in filter shape, exported so consumers never hand-type them.
- *
- * @public
- */
-export const FILTER_TYPES = [
-  "text",
-  "select",
-  "multiSelect",
-  "checklist",
-  "boolean",
-  "dateRange",
-  "numberRange",
-] as const;
-
-/**
- * A built-in filter shape.
- *
- * @public
- */
-export type FilterType = (typeof FILTER_TYPES)[number];
 
 /**
  * One choice in a `select` / `multiSelect` filter.
@@ -601,8 +586,7 @@ function rangeStateKeys(
 
 function textSpec(): FilterTypeSpec {
   return {
-    type: "text",
-    widget: "text",
+    ...builtInFilterMetadata("text"),
     ops: TEXT_OPS,
     defaultOp: "contains",
     stateKeys: textStateKeys,
@@ -628,8 +612,7 @@ function textSpec(): FilterTypeSpec {
 
 function selectSpec(type: "select"): FilterTypeSpec {
   return {
-    type,
-    widget: type,
+    ...builtInFilterMetadata(type),
     ops: ["eq"],
     defaultOp: "eq",
     stateKeys: (def) => [def.key],
@@ -645,11 +628,9 @@ function selectSpec(type: "select"): FilterTypeSpec {
 
 function listSpec(type: "multiSelect" | "checklist"): FilterTypeSpec {
   return {
-    type,
-    widget: type,
+    ...builtInFilterMetadata(type),
     ops: ["in"],
     defaultOp: "in",
-    urlArray: true,
     stateKeys: (def) => [def.key],
     match: (def, extra, row) => {
       if (!has(extra, def.key)) return true;
@@ -666,8 +647,7 @@ function listSpec(type: "multiSelect" | "checklist"): FilterTypeSpec {
 
 function booleanSpec(): FilterTypeSpec {
   return {
-    type: "boolean",
-    widget: "boolean",
+    ...builtInFilterMetadata("boolean"),
     ops: ["eq"],
     defaultOp: "eq",
     stateKeys: (def) => [def.key],
@@ -691,12 +671,9 @@ function booleanSpec(): FilterTypeSpec {
 function rangeSpec(flavour: "dateRange" | "numberRange"): FilterTypeSpec {
   const isDate = flavour === "dateRange";
   return {
-    type: flavour,
-    widget: flavour,
+    ...builtInFilterMetadata(flavour),
     ops: isDate ? DATE_OPS : NUMBER_OPS,
     defaultOp: isDate ? "on" : "gte",
-    urlArray: !isDate,
-    urlNumberKeys: !isDate,
     stateKeys: (def) => rangeStateKeys(def, flavour),
     match: (def, extra, row) => {
       const low = def.key + RANGE_SUFFIXES[flavour].start;
@@ -963,7 +940,7 @@ function emptyOpChip(field: string, token: string): string {
  */
 export function filterUrlKeys(
   defs: readonly Pick<FilterDef, "key" | "type">[],
-  registry: FilterTypeRegistry
+  registry: FilterMetadataRegistry
 ): { arrayExtraKeys: string[]; numberExtraKeys: string[] } {
   const arrayExtraKeys: string[] = [];
   const numberExtraKeys: string[] = [];
@@ -989,7 +966,7 @@ export function filterUrlKeys(
  */
 export function checklistFilterKeys(
   defs: readonly Pick<FilterDef, "key" | "type">[],
-  registry: FilterTypeRegistry
+  registry: FilterMetadataRegistry
 ): string[] {
   return defs
     .filter(

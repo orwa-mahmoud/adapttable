@@ -1141,6 +1141,7 @@ export interface ChromeBodyData<TRow> {
     pinnedSummaryBottom: readonly TRow[];
     pinnedSummaryTop: readonly TRow[];
     pinnedTopRows: readonly TRow[];
+    preparedRows?: readonly VirtualTableRow<TRow>[];
     treeEntries?: readonly TreeEntry<TRow>[];
     virtualization: TableVirtualization<TRow>;
     virtualScrollRef: RefCallback<HTMLElement>;
@@ -3905,7 +3906,7 @@ export type MobileCardGrouping<TRow> = Pick<NonNullable<SharedTableRenderProps<T
 };
 
 // @public
-export type MobileCardListProps<TRow> = Pick<SharedTableRenderProps<TRow>, "table" | "rows" | "getRowId" | "rowEntries" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "extraRows" | "assembly" | "expansion" | "editing" | "rowReorder" | "windowStart" | "cardSetSize" | "measureElement" | "onRowClick" | "rowClassName" | "rowStyle" | "rowHeight" | "isCellFlashing" | "renderRowDetail" | "renderCard" | "rowActionsLayout" | "renderRowActions" | "confirm"> & {
+export type MobileCardListProps<TRow> = Pick<SharedTableRenderProps<TRow>, "table" | "rows" | "getRowId" | "rowEntries" | "rowWindowed" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "extraRows" | "assembly" | "expansion" | "editing" | "rowReorder" | "windowStart" | "cardSetSize" | "measureElement" | "onRowClick" | "rowClassName" | "rowStyle" | "rowHeight" | "isCellFlashing" | "renderRowDetail" | "renderCard" | "rowActionsLayout" | "renderRowActions" | "confirm"> & {
     readonly rowActions?: readonly RowAction<TRow>[];
     readonly grouping?: MobileCardGrouping<TRow>;
     readonly tree?: {
@@ -4694,6 +4695,7 @@ export interface SharedTableRenderProps<TRow> {
     rowReorder?: RowReorderState<TRow>;
     rows: readonly TRow[];
     rowStyle?: RowStyle<TRow>;
+    rowWindowed?: boolean;
     setWidth?: (key: string, width: number) => void;
     stickyHeader?: boolean;
     stickyTop?: number;
@@ -5408,7 +5410,7 @@ export function useMobileTarget(): CSSProperties | undefined;
 export function useMountStagger(ref: RefObject<HTMLElement | null>, deps: DependencyList, options: MountStaggerOptions): void;
 
 // @public
-export function useOffsetHeight(): [(node: HTMLElement | null) => void, number];
+export function useOffsetHeight(enabled?: boolean): [(node: HTMLElement | null) => void, number];
 
 // @public
 export function useOverlayTransition(open: boolean, exitMs?: number): OverlayTransition;
@@ -5587,6 +5589,7 @@ export { WidthColumn }
 export function windowedTableAria(options: {
     rowCount: number;
     rowsLength: number;
+    rowWindowed?: boolean;
     columnsLength: number;
     columnsWindowed: boolean;
     firstRowIndex: number;

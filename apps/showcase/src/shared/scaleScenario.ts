@@ -77,6 +77,9 @@ export const SCALE_DEFAULT_ROWS = 50_000;
 /** How many rows one server slice or frontend window starts with. */
 export const SCALE_SLICE = 500;
 
+/** Replacement for the first budget in the interactive scale benchmark. */
+export const SCALE_UPDATED_BUDGET = 12_345;
+
 /** Children per parent in the `?tree=1` benchmark shape. */
 export const SCALE_TREE_FANOUT = 10;
 
@@ -174,6 +177,14 @@ export interface ScaleParams {
   readonly tree: boolean;
   /** `?rowHeight=1` varies the row height. */
   readonly variableHeight: boolean;
+  /** Fixed declared height for the scale comparison. */
+  readonly fixedRowHeight?: number;
+  /** Bounds the scroll surface for the scale comparison. */
+  readonly maxHeight?: number;
+  /** Overrides the number of extra mounted rows. */
+  readonly overscan?: number;
+  /** Exposes the single-row update action on a nonpaged table. */
+  readonly benchControls: boolean;
 }
 
 /**
@@ -188,6 +199,7 @@ export function scaleParams(): ScaleParams {
     const value = Number(params.get(key));
     return Number.isInteger(value) && value > 0 ? value : 0;
   };
+  const overscan = Number(params.get("overscan"));
   return {
     total: count("rows") || SCALE_DEFAULT_ROWS,
     virtual: params.get("virtualize") !== "0",
@@ -200,6 +212,13 @@ export function scaleParams(): ScaleParams {
     incremental: params.get("incremental") === "1",
     tree: params.get("tree") === "1",
     variableHeight: params.get("rowHeight") === "1",
+    fixedRowHeight: count("fixedRowHeight") || undefined,
+    maxHeight: count("maxHeight") || undefined,
+    overscan:
+      params.has("overscan") && Number.isSafeInteger(overscan) && overscan >= 0
+        ? overscan
+        : undefined,
+    benchControls: params.get("benchControls") === "1",
   };
 }
 

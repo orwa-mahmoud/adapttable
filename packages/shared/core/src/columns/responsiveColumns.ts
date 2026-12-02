@@ -104,12 +104,10 @@ export function responsiveColumns<TCol extends ColumnMetadata<never>>({
   widths,
   extra = 0,
 }: ResponsiveFit<TCol>): ResponsiveColumns<TCol> {
+  // Nothing measured yet: render the declared columns.
+  if (available === undefined) return { columns, dropped: [] };
   const droppable = dropOrder(columns);
-  // Nothing declared, or nothing measured yet: never guess at a narrower
-  // table than the one that was asked for.
-  if (droppable.length === 0 || available === undefined) {
-    return { columns, dropped: [] };
-  }
+  if (droppable.length === 0) return { columns, dropped: [] };
 
   let width =
     columns.reduce((sum, column) => sum + budgetWidth(column, widths), 0) +

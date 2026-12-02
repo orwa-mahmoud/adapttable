@@ -1,6 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type FilterPanelSurfaceProps,
+  scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -15,7 +16,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  nextTick,
   onBeforeUnmount,
   type PropType,
   watch,
@@ -25,7 +25,7 @@ import { useDismissLayer, usePlacement } from "./overlay";
 import {
   headlessPortal,
   hostPortalRoot,
-  useHeadlessPortalContainer,
+  injectHeadlessPortalContainer,
 } from "./portal";
 import { singleHandlers, useTargetAttrs } from "./target";
 
@@ -69,7 +69,7 @@ export const HeadlessSurface = defineComponent(
       wasShown = false;
       const current = props.isCurrent ? props.isCurrent() : active.value;
       const anchor = openingAnchor;
-      void nextTick(() => {
+      scheduleTick(() => {
         if (
           current &&
           reason !== "outside" &&
@@ -88,7 +88,7 @@ export const HeadlessSurface = defineComponent(
           reason = "done";
           openingAnchor = props.anchor;
           // Move focus into the panel, unless the host already did.
-          void nextTick(() => {
+          scheduleTick(() => {
             const element = panel();
             if (
               element &&
@@ -139,7 +139,7 @@ export const HeadlessSurface = defineComponent(
           },
         })
       );
-    const inherited = useHeadlessPortalContainer();
+    const inherited = injectHeadlessPortalContainer();
     const drawerOverlay = () =>
       h(DialogOverlay, {
         "data-adapttable-part": "filters-backdrop",

@@ -53,7 +53,8 @@ export function createTableLink<TRow>(): TableLinkHandle<TRow> {
     try {
       do {
         again = false;
-        for (const listener of [...listeners]) listener();
+        // A removal during a notification applies to the next publish.
+        [...listeners].forEach((listener) => listener());
         for (const listener of pending) listeners.add(listener);
         pending.clear();
       } while (again);

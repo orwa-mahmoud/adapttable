@@ -21,7 +21,7 @@ export function provideHeadlessPortalContainer(
 }
 
 /** Read the container an overlay should mount into, if the table asked for one. */
-export function useHeadlessPortalContainer(): () => HTMLElement | undefined {
+export function injectHeadlessPortalContainer(): () => HTMLElement | undefined {
   return inject(portalContainer, () => undefined);
 }
 
@@ -57,7 +57,7 @@ const HeadlessPortal = defineComponent({
     to: { type: Object as () => HTMLElement | undefined, default: undefined },
   },
   setup(props, { slots }) {
-    const container = useHeadlessPortalContainer();
+    const container = injectHeadlessPortalContainer();
     // Headless UI's Portal owns nesting, so a select inside a popover still
     // counts as inside it. The group only says where it lands, and follows
     // the container when fullscreen starts or ends, so elements are kept.

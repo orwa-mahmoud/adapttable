@@ -217,8 +217,10 @@ export interface SharedTableRenderProps<TRow> {
   };
   /** Header drag wiring published only by the optional grouping panel. */
   groupingPanel?: GroupingPanelState;
-  /** Virtual row window (with absolute indices) when virtualization is on. */
+  /** Prepared entries for direct rows or the current virtual window. */
   rowEntries?: readonly VirtualTableRow<TRow>[];
+  /** Whether row or card positions come from a virtual window. */
+  rowWindowed?: boolean;
   /** Spacer height above the virtual window. */
   paddingTop?: number;
   /** Spacer height below the virtual window. */

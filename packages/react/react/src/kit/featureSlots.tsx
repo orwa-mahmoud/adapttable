@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 
 import type { ColumnDef } from "../columnDef";
-import { FeatureSlot } from "../features/providers";
+import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import {
   EDITABLE_CELL,
   type EditableCellSlotProps,
@@ -33,6 +33,15 @@ export function cellDisplay<TRow>(
   );
 }
 
+/** The display-only cell keeps accessor evaluation in the cell's memo scope. */
+export function CellValue<TRow>({
+  column,
+  row,
+  rowIndex,
+}: Readonly<Pick<EditableCellSlotProps<TRow>, "column" | "row" | "rowIndex">>) {
+  return <>{cellDisplay(column, row, rowIndex)}</>;
+}
+
 /**
  * A body cell's content: the cell's display, which a composed editing
  * feature replaces with its editable cell.
@@ -42,11 +51,13 @@ export function cellDisplay<TRow>(
 export function CellContent<TRow>(
   props: Readonly<EditableCellSlotProps<TRow>>
 ): ReactNode {
+  const editable = useFeatureSlotFilled(EDITABLE_CELL);
   // Computed here, not in the row: the accessor call belongs to this cell's
   // own memo scope, so re-rendering a row for selection or expansion leaves
   // its data cells alone.
   const display =
     props.display ?? cellDisplay(props.column, props.row, props.rowIndex);
+  if (!editable) return <>{display}</>;
   return (
     <FeatureSlot
       slot={EDITABLE_CELL}

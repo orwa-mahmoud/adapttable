@@ -17,6 +17,7 @@
  *                                                     # only the named cases
  *   node scripts/bundle-budget.mjs --case mui-table --modules
  *                                                     # and every module in them
+ *   node scripts/bundle-budget.mjs --case unstyled-server-table --json --compare-bundlers
  *
  * Sizes are minified + gzipped bytes of AdaptTable's own share of the graph.
  * React and the UI kits are external because an application already ships
@@ -89,6 +90,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const UPDATE = process.argv.includes("--update");
 const JSON_OUT = process.argv.includes("--json");
 const MODULES = process.argv.includes("--modules");
+const COMPARE_BUNDLERS = process.argv.includes("--compare-bundlers");
 const KIB = 1024;
 
 /** Anything an application already has. AdaptTable's share is what remains. */
@@ -502,13 +504,15 @@ export async function measure(fixture, dir, install, angular) {
   const buildMs = Math.round(performance.now() - started);
 
   const esbuildEntry = compiled?.entry ?? entry;
-  const esbuild = ESBUILD_CEILINGS[fixture.name]
-    ? await measureEsbuild(
-        esbuildEntry,
-        externals,
-        compiled && angular.transformer.plugin.transform
-      )
-    : undefined;
+  const esbuild =
+    COMPARE_BUNDLERS || ESBUILD_CEILINGS[fixture.name]
+      ? await measureEsbuild(
+          esbuildEntry,
+          externals,
+          compiled && angular.transformer.plugin.transform,
+          { modules: MODULES }
+        )
+      : undefined;
   const accounted = accountOutputs(min.output, readable.output);
   const modules = packedModules(recorder.ids, dir);
   const app =
@@ -641,9 +645,10 @@ function headroomText(sizeKB, ceilingKB) {
 function logEsbuild(fixture, row) {
   if (!row.esbuild) return;
   const ceiling = ESBUILD_CEILINGS[fixture.name];
+  const limit = (value) => (value === undefined ? "" : ` / ${value}`);
   console.log(
-    `  └ esbuild initial ${kib(row.esbuild.initialGzip).toFixed(1)} / ${ceiling.initialKB} KiB` +
-      `   total ${kib(row.esbuild.totalGzip).toFixed(1)} / ${ceiling.totalKB} KiB` +
+    `  └ esbuild initial ${kib(row.esbuild.initialGzip).toFixed(1)}${limit(ceiling?.initialKB)} KiB` +
+      `   total ${kib(row.esbuild.totalGzip).toFixed(1)}${limit(ceiling?.totalKB)} KiB` +
       (row.esbuild.lazyGzip
         ? `   lazy ${kib(row.esbuild.lazyGzip).toFixed(1)} KiB`
         : "")
@@ -824,6 +829,7 @@ function exitIfFailed(over, stale) {
 }
 
 function jsonRow(row) {
+  const esbuild = row.esbuild?.ledger;
   return {
     id: row.id,
     name: row.name,
@@ -843,6 +849,14 @@ function jsonRow(row) {
     initial: row.initial,
     lazy: row.lazy,
     total: row.total,
+    ...(esbuild && {
+      esbuild: {
+        initial: esbuildPhase(esbuild, "initial"),
+        lazy: esbuildPhase(esbuild, "lazy"),
+        total: esbuildPhase(esbuild),
+        ledger: esbuild,
+      },
+    }),
     ...(row.application && {
       application: row.application,
       applicationCeilingKiB: row.appKB,
@@ -852,6 +866,15 @@ function jsonRow(row) {
     leaked: row.leaked,
     missing: row.missing,
     ledger: row.ledger,
+  };
+}
+
+function esbuildPhase(ledger, phase) {
+  const files = phase ? ledger.filter((file) => file.phase === phase) : ledger;
+  return {
+    files: files.length,
+    minBytes: files.reduce((total, file) => total + file.minBytes, 0),
+    gzipBytes: files.reduce((total, file) => total + file.gzipBytes, 0),
   };
 }
 
@@ -895,11 +918,13 @@ async function measuredRow(fixture, install, angular) {
   const appOver =
     measured.application && kib(measured.application.gzipBytes) > fixture.appKB;
   const esbuildCeiling = ESBUILD_CEILINGS[fixture.name];
-  const esbuildMarkers = measured.esbuild
-    ? esbuildMarkerProblems(fixture, measured.esbuild)
-    : undefined;
+  const esbuildMarkers =
+    measured.esbuild && esbuildCeiling
+      ? esbuildMarkerProblems(fixture, measured.esbuild)
+      : undefined;
   const esbuildOver =
     measured.esbuild &&
+    esbuildCeiling &&
     (kib(measured.esbuild.initialGzip) > esbuildCeiling.initialKB ||
       kib(measured.esbuild.totalGzip) > esbuildCeiling.totalKB);
   const ok =

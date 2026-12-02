@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { scheduleTick } from "@adapttable/vue/adapter";
-import { Select } from "ant-design-vue";
+import { Select as AntDesignSelect } from "ant-design-vue";
 import { shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
@@ -43,7 +43,7 @@ defineExpose({
 </script>
 
 <template>
-  <Select
+  <AntDesignSelect
     ref="control"
     v-bind="naming.rootAttrs"
     :value="[...props.value]"

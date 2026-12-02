@@ -192,6 +192,16 @@ test("states the real dataset size on a windowed card list", async ({
   await expect(cards.first()).toHaveAttribute("aria-setsize", "50000");
 });
 
+test("reports all loaded cards when only a scroll window is mounted", async ({
+  page,
+}) => {
+  await page.goto(`/${KIT}/scale/?rows=250&all=1`);
+  const cards = page.locator('[data-adapttable-part="card"]');
+  await expect(cards.first()).toHaveAttribute("aria-setsize", "250");
+  await expect(cards.first()).toHaveAttribute("aria-posinset", "1");
+  expect(await cards.count()).toBeLessThan(250);
+});
+
 /**
  * Five kits build the list from `div role="list"` and three from a native
  * `<ul>`. Both reach a screen reader as the same thing, which is the point:

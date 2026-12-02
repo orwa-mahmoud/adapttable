@@ -29,7 +29,7 @@ interface ViewsTableFeature<TRow> extends TableFeature<TRow> {
 
 const NO_CONFIG = {};
 
-function mountViews<TRow>(context: FeatureMountContext<TRow>): void {
+function useViewsMount<TRow>(context: FeatureMountContext<TRow>): void {
   const options = computed(
     () => (context.feature() as ViewsTableFeature<TRow>).viewOptions
   );
@@ -106,7 +106,7 @@ export function views<TRow>(
     id: VIEWS_FEATURE.id,
     labels: VIEWS_FEATURE.labels,
     viewOptions: options,
-    mount: mountViews,
+    mount: useViewsMount,
   };
   return feature;
 }

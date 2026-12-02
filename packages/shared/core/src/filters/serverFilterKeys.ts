@@ -3,14 +3,14 @@
  * values parse as lists and as numbers, and which filters a server counts.
  */
 import type { ColumnMetadata } from "../contracts/columns";
-import { defaultFilterRegistry } from "./filterBuiltins";
 import {
   checklistFilterKeys,
   type FilterDef,
   filterUrlKeys,
   resolveFilterDefs,
 } from "./filterDefs";
-import { type FilterTypeSpec, withFilterType } from "./filterRegistry";
+import { filterMetadataRegistry } from "./filterMetadata";
+import type { FilterTypeSpec } from "./filterRegistry";
 
 /**
  * What {@link serverFilterKeys} reads: the same filter declarations the table
@@ -56,10 +56,7 @@ export interface ServerFilterKeys {
 export function serverFilterKeys<TRow>(
   input: ServerFilterKeysInput<TRow>
 ): ServerFilterKeys {
-  const registry = (input.filterTypes ?? []).reduce(
-    (registry, spec) => withFilterType(registry, spec),
-    defaultFilterRegistry
-  );
+  const registry = filterMetadataRegistry(input.filterTypes);
   const defs = resolveFilterDefs(input.columns, input.filters, input.locale);
   return {
     ...filterUrlKeys(defs, registry),

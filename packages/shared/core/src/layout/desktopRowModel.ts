@@ -8,6 +8,7 @@
 
 import { type PinLeads, type PinOffset } from "../columns/columnLayoutModel";
 import type { GroupedFlatEntry } from "../grouping/groupRows";
+import { preparedBodyEntries } from "../rows/bodyRowEntries";
 import type { BodyCell } from "../rows/cellSpan";
 import type { ExtraEntry, ExtraRow } from "../rows/extraRows";
 import {
@@ -36,7 +37,6 @@ import {
   type RowPairMeasurer,
 } from "./chromeModel";
 import {
-  bodyRowEntries,
   cellsForRow,
   isExtraEntry,
   pinnedRowCellStyle,
@@ -818,7 +818,7 @@ export function desktopBodySlots<
     }
   } else {
     for (const slot of input.insertExtraRows(
-      bodyRowEntries(input.entries, input.tree),
+      preparedBodyEntries(input.entries, input.tree),
       input.extraRows,
       (entry) => entry.key
     )) {

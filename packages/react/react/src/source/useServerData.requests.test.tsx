@@ -6,7 +6,11 @@
  * a guarantee nobody tests is one a refactor can quietly withdraw. The docs
  * state the same four promises; if one of these fails, the docs became wrong.
  */
-import type { TableSource } from "@adapttable/core";
+import {
+  defaultFilterRegistry,
+  serverFilterKeys,
+  type TableSource,
+} from "@adapttable/core";
 import { act, render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -51,6 +55,56 @@ function mount() {
 }
 
 describe("server-tier request guarantees", () => {
+  it.each([false, true])(
+    "restores lists, numeric bounds, and facets on the first request (overrides %s)",
+    async (override) => {
+      const queries: TableQuery[] = [];
+      const adapter = createMemoryAdapter(
+        "f_status=open,closed&f_owner=ada,bea&f_budgetMin=12&f_budgetMax=80"
+      );
+      const filterTypes = override
+        ? [
+            { ...defaultFilterRegistry.get("select")!, type: "checklist" },
+            { ...defaultFilterRegistry.get("checklist")!, type: "multiSelect" },
+          ]
+        : undefined;
+      const keys = serverFilterKeys<Row>({
+        columns: [
+          { key: "status", filter: "checklist" },
+          { key: "owner", filter: "multiSelect" },
+          { key: "budget", filter: "numberRange" },
+        ],
+        filterTypes,
+      });
+
+      function Harness() {
+        useServerData<Row>({
+          ...keys,
+          rows: [],
+          total: 0,
+          urlAdapter: adapter,
+          supports: { facets: true },
+          onQueryChange: (query) => {
+            queries.push(query);
+          },
+        });
+        return null;
+      }
+
+      render(<Harness />);
+      await waitFor(() => expect(queries).toHaveLength(1));
+      expect(queries[0]).toMatchObject({
+        filters: {
+          status: override ? "open,closed" : ["open", "closed"],
+          owner: ["ada", "bea"],
+          budgetMin: 12,
+          budgetMax: 80,
+        },
+        facets: [override ? "owner" : "status"],
+      });
+    }
+  );
+
   it("sends nested grouping and session aggregate overrides as one query", async () => {
     const queries: TableQuery[] = [];
     const adapter = createMemoryAdapter(

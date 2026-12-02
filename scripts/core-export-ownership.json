@@ -240,12 +240,12 @@
     {
       "name": "bodyRowEntries",
       "kind": "runtime",
-      "module": "tree/treeRows.ts",
+      "module": "rows/bodyRowEntries.ts",
       "audience": "app",
       "path": ".",
       "forward": true,
       "deprecated": false,
-      "identity": "tree/treeRows.ts#bodyRowEntries",
+      "identity": "rows/bodyRowEntries.ts#bodyRowEntries",
       "subpaths": ["."]
     },
     {
@@ -2957,13 +2957,13 @@
     {
       "name": "BodyRowEntry",
       "kind": "type",
-      "module": "tree/treeRows.ts",
+      "module": "rows/bodyRowEntries.ts",
       "audience": "app",
       "path": ".",
       "forward": true,
       "deprecated": false,
-      "identity": "tree/treeRows.ts#BodyRowEntry",
-      "subpaths": ["."]
+      "identity": "rows/bodyRowEntries.ts#BodyRowEntry",
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "BooleanChoice",
@@ -6461,6 +6461,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/serverRequest.ts#canRequestCursorPage",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardPositionAttributes",
+      "kind": "runtime",
+      "module": "layout/tableChromeState.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/tableChromeState.ts#cardPositionAttributes",
       "subpaths": ["./binding"]
     },
     {
@@ -12060,6 +12071,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featureRegistration.ts#preferLastById",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "preparedBodyEntries",
+      "kind": "runtime",
+      "module": "rows/bodyRowEntries.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/bodyRowEntries.ts#preparedBodyEntries",
       "subpaths": ["./binding"]
     },
     {
@@ -21107,12 +21129,12 @@
     {
       "name": "FILTER_TYPES",
       "kind": "runtime",
-      "module": "filters/filterDefs.ts",
+      "module": "filters/filterMetadata.ts",
       "audience": "app",
       "path": "./editing",
       "forward": true,
       "deprecated": false,
-      "identity": "filters/filterDefs.ts#FILTER_TYPES",
+      "identity": "filters/filterMetadata.ts#FILTER_TYPES",
       "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
     },
     {
@@ -23448,12 +23470,12 @@
     {
       "name": "FilterType",
       "kind": "type",
-      "module": "filters/filterDefs.ts",
+      "module": "filters/filterMetadata.ts",
       "audience": "app",
       "path": "./editing",
       "forward": true,
       "deprecated": false,
-      "identity": "filters/filterDefs.ts#FilterType",
+      "identity": "filters/filterMetadata.ts#FilterType",
       "subpaths": [
         ".",
         "./binding",

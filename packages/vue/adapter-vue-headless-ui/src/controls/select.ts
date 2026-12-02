@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useScopeActivity } from "@adapttable/vue/adapter";
+import { scheduleTick, useScopeActivity } from "@adapttable/vue/adapter";
 import {
   Listbox,
   ListboxButton,
@@ -10,7 +10,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  nextTick,
   type PropType,
   shallowRef,
   type VNodeChild,
@@ -108,7 +107,7 @@ const HeadlessListbox = defineComponent(
     const capturePanel = (instance: unknown) => {
       const element = elementOf(instance);
       if (element && element !== panel.value)
-        void nextTick(() =>
+        scheduleTick(() =>
           focusChoice(
             element,
             '[role="option"]:not([aria-disabled="true"])',
