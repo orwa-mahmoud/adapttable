@@ -52,17 +52,13 @@ export interface TableQueryKeyOptions {
   scope?: string;
 }
 
-/**
- * Position rather than identity. These belong to the full key only, so that
- * the base key can stand for every page of a view at once.
- */
-const POSITION_FIELDS = /* @__PURE__ */ new Set(["page", "cursor"]);
-
-/** The fields that decide WHICH rows, as opposed to where in them. */
-function identityOf(query: TableQuery): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(query).filter(([field]) => !POSITION_FIELDS.has(field))
-  );
+function keyParts(query: TableQuery, options: TableQueryKeyOptions) {
+  const { page, cursor, ...identity } = query;
+  return {
+    base: ["adapttable", options.scope ?? "table", stableKey(identity)],
+    page,
+    cursor,
+  };
 }
 
 /**
@@ -77,11 +73,12 @@ export function tableQueryKey(
   query: TableQuery,
   options: TableQueryKeyOptions = {}
 ): readonly unknown[] {
+  const { base, page, cursor } = keyParts(query, options);
   return [
-    ...tableQueryBaseKey(query, options),
+    ...base,
     // A cursor identifies the page on its own; page number does when there is
     // no cursor. Both are included so neither mode has to be special-cased.
-    stableKey({ page: query.page, cursor: query.cursor }),
+    stableKey({ page, cursor }),
   ];
 }
 
@@ -97,5 +94,5 @@ export function tableQueryBaseKey(
   query: TableQuery,
   options: TableQueryKeyOptions = {}
 ): readonly unknown[] {
-  return ["adapttable", options.scope ?? "table", stableKey(identityOf(query))];
+  return keyParts(query, options).base;
 }

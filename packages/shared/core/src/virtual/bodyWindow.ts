@@ -178,10 +178,6 @@ export function chromeRenderModel<
       ? new Set(columns.map((column) => column.key))
       : undefined,
   };
-  const cellsByRow = new Map<string, readonly BodyCell<TRow>[]>();
-  const merge = (map: ReadonlyMap<string, readonly BodyCell<TRow>[]>) => {
-    for (const [key, cells] of map) cellsByRow.set(key, cells);
-  };
   const scrollRows = bodyRowEntries(entries, props.tree);
   const visualRows = [
     ...(props.pinnedTopRows ?? []),
@@ -189,19 +185,11 @@ export function chromeRenderModel<
     ...(props.pinnedBottomRows ?? []),
   ];
   const visualIds = visualRows.map((row) => props.getRowId(row));
-  merge(assembly.buildBodyCells({ ...cellOptions, rows: visualRows }));
-  for (const entry of [
+  let bodyCells = assembly.buildBodyCells({ ...cellOptions, rows: visualRows });
+  const summaryEntries = [
     ...pinnedSummaryEntries(props.pinnedSummaryTop ?? [], "top"),
     ...pinnedSummaryEntries(props.pinnedSummaryBottom ?? [], "bottom"),
-  ]) {
-    merge(
-      assembly.buildBodyCells({
-        ...cellOptions,
-        getRowId: () => entry.id,
-        rows: [entry.row],
-      })
-    );
-  }
+  ];
   // A grouped body renders `grouping.entries`, not the row list above — its
   // leaves reach the screen through a different array and would otherwise
   // have no cells built for them at all.
@@ -209,24 +197,42 @@ export function chromeRenderModel<
     (entry): entry is Extract<GroupedFlatEntry<TRow>, { kind: "row" }> =>
       entry.kind === "row"
   );
-  if (groupedRows.length > 0) {
-    merge(
-      assembly.buildBodyCells({
-        ...cellOptions,
-        rows: groupedRows.map((entry) => entry.row),
-        firstRowIndex: groupedRows[0]?.index ?? 0,
-      })
-    );
+  if (
+    summaryEntries.length > 0 ||
+    groupedRows.length > 0 ||
+    props.assembly?.buildBodyCells
+  ) {
+    const mergedCells = new Map(bodyCells);
+    const merge = (rows: ReadonlyMap<string, readonly BodyCell<TRow>[]>) => {
+      for (const [key, cells] of rows) mergedCells.set(key, cells);
+    };
+    for (const entry of summaryEntries) {
+      merge(
+        assembly.buildBodyCells({
+          ...cellOptions,
+          getRowId: () => entry.id,
+          rows: [entry.row],
+        })
+      );
+    }
+    if (groupedRows.length > 0) {
+      merge(
+        assembly.buildBodyCells({
+          ...cellOptions,
+          rows: groupedRows.map((entry) => entry.row),
+          firstRowIndex: groupedRows[0]?.index ?? 0,
+        })
+      );
+    }
+    bodyCells = mergedCells;
   }
   const spannedCells = assembly.inflateBodyCellRowSpans(
-    cellsByRow,
+    bodyCells,
     visualIds,
     props.extraRows
   );
-  if (spannedCells !== cellsByRow) {
-    cellsByRow.clear();
-    merge(spannedCells);
-  }
+  const cellsByRow =
+    spannedCells !== bodyCells ? new Map(spannedCells) : bodyCells;
   const extraCoveredSlots = extraRowCoveredSlots(
     props.extraRows,
     (beforeRowId) =>

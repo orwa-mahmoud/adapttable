@@ -4,7 +4,7 @@
 
 import type { ColumnMetadata, SortableValue } from "../contracts/columns";
 import { resolveLocaleTag } from "../utils/localeTag";
-import { getPath } from "../utils/path";
+import { getPath, pathReader } from "../utils/path";
 
 function asSortable(value: unknown): SortableValue {
   if (
@@ -64,8 +64,7 @@ export function cellValueReader<TRow>(
   if (formatValue) return (row) => formatValue.call(column, row);
   if (exportValue) return (row) => exportValue.call(column, row);
   if (sortValue) return (row) => sortValue.call(column, row);
-  const path = resolveColumnPath(column, locale);
-  return (row) => getPath(row, path);
+  return pathReader(resolveColumnPath(column, locale));
 }
 
 /**
