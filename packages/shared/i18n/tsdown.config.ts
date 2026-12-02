@@ -26,5 +26,9 @@ export default defineConfig({
     js: format === "es" ? ".js" : ".cjs",
     dts: format === "es" ? ".d.ts" : ".d.cts",
   }),
-  deps: { neverBundle: ["@adapttable/core"] },
+  deps: {
+    neverBundle: [/^@adapttable\/core(?:\/locale)?$/],
+    // The English preset owns its label groups in the emitted locale chunk.
+    alwaysBundle: [/^@adapttable\/core\/binding$/],
+  },
 });

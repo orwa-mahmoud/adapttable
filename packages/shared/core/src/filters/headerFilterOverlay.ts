@@ -11,11 +11,9 @@
 
 import type { ExtraFilters } from "../contracts/columns";
 import type { TableSource } from "../source/TableSource";
-import { defaultFilterRegistry } from "./filterBuiltins";
-import { type FilterDef, RANGE_SUFFIXES } from "./filterDefs";
+import type { FilterDef } from "./filterDefs";
 import { type FilterTypeRegistry, filterWidgetKind } from "./filterRegistry";
-import { filterOpKey, isValuelessFilterOp } from "./operators";
-import { readRangeWidget } from "./rangeWidget";
+import { filterOpKey, isValuelessFilterOp, parseDateOp } from "./operators";
 
 /**
  * Attribute tying a header filter's trigger to its overlay, so one editing
@@ -54,9 +52,9 @@ export interface HeaderFilterOpenHost {
 export function headerFilterFieldIsComplete<TRow>(
   def: FilterDef<TRow>,
   extra: ExtraFilters,
-  registry: FilterTypeRegistry = defaultFilterRegistry
+  registry?: FilterTypeRegistry
 ): boolean {
-  const kind = filterWidgetKind(def, registry) ?? def.type;
+  const kind = (registry && filterWidgetKind(def, registry)) ?? def.type;
   if (kind === "select" || kind === "boolean") {
     const value = extra[def.key];
     return value != null && String(value) !== "";
@@ -66,16 +64,8 @@ export function headerFilterFieldIsComplete<TRow>(
     return typeof stored === "string" && isValuelessFilterOp(stored);
   }
   if (kind === "dateRange") {
-    const suffixes = RANGE_SUFFIXES.dateRange;
-    const widget = readRangeWidget(
-      extra,
-      def.key + suffixes.start,
-      def.key + suffixes.end,
-      filterOpKey(def.key),
-      def.key,
-      "date"
-    );
-    return widget.op != null && isValuelessFilterOp(widget.op);
+    const op = parseDateOp(extra[filterOpKey(def.key)]);
+    return op !== undefined && isValuelessFilterOp(op);
   }
   return false;
 }

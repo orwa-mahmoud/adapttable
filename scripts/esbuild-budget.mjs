@@ -119,8 +119,9 @@ export function transferBytes(metafile, entryKey, sizeOf) {
  * @param {RegExp[]} externals
  * @param {(code: string, id: string) => Promise<{ code: string } | null | undefined>} [transform]
  *   The Angular production link, when the entry is compiled Angular.
+ * @param {{modules?: boolean}} [diagnostics] Include each output's contributing modules.
  */
-export async function measureEsbuild(entry, externals, transform) {
+export async function measureEsbuild(entry, externals, transform, diagnostics) {
   const esbuild = await esbuildBuild();
   const dir = mkdtempSync(join(tmpdir(), "esbuild-budget-"));
   const external = {
@@ -196,6 +197,12 @@ export async function measureEsbuild(entry, externals, transform) {
       phase: initialKeys.has(key) ? "initial" : "lazy",
       minBytes: output.bytes,
       gzipBytes: gzipSizes.get(key),
+      ...(diagnostics?.modules && {
+        modules: Object.entries(output.inputs)
+          .filter(([, input]) => input.bytesInOutput > 0)
+          .map(([id, input]) => ({ id, bytes: input.bytesInOutput }))
+          .sort((left, right) => right.bytes - left.bytes),
+      }),
     }));
     const transfer = transferBytes(min.metafile, entryOutput[0], (key) =>
       gzipSizes.get(key)

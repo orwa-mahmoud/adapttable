@@ -509,7 +509,8 @@ export async function measure(fixture, dir, install, angular) {
       ? await measureEsbuild(
           esbuildEntry,
           externals,
-          compiled && angular.transformer.plugin.transform
+          compiled && angular.transformer.plugin.transform,
+          { modules: MODULES }
         )
       : undefined;
   const accounted = accountOutputs(min.output, readable.output);
