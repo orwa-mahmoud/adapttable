@@ -1,5 +1,21 @@
 # @adapttable/react
 
+## 2.1.1
+
+### Patch Changes
+
+- b1ecec9: Virtualized custom layouts use the committed row window when moving keyboard focus.
+- f5a6b28: Windowed React tables and card lists report the full dataset size and visible row positions to assistive technology, including when all data is loaded.
+- 4ceb45f: Large React tables render desktop rows and mobile cards with less startup work and retained memory. Responsive layout changes reuse the prepared rows and keep the table's view state.
+- Updated dependencies [067648a]
+- Updated dependencies [ef7e656]
+- Updated dependencies [e01f8fd]
+- Updated dependencies [27f0501]
+- Updated dependencies [f5a6b28]
+- Updated dependencies [4ceb45f]
+  - @adapttable/core@4.3.0
+  - @adapttable/i18n@4.0.3
+
 ## 2.1.0
 
 ### Minor Changes

@@ -1,5 +1,5 @@
 {
-  "version": "0.10.1",
+  "version": "0.10.2",
   "license": "MIT",
   "author": "Orwa Mahmoud",
   "type": "module",
@@ -44,8 +44,8 @@
     "adapttable"
   ],
   "dependencies": {
-    "@adapttable/core": "4.2.0",
-    "@adapttable/i18n": "4.0.2",
+    "@adapttable/core": "4.3.0",
+    "@adapttable/i18n": "4.0.3",
     "@tanstack/virtual-core": "^3.17.11"
   },
   "exports": {

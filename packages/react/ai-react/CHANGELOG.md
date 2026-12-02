@@ -1,5 +1,15 @@
 # @adapttable/ai-react
 
+## 0.2.28
+
+### Patch Changes
+
+- Updated dependencies [b1ecec9]
+- Updated dependencies [f5a6b28]
+- Updated dependencies [4ceb45f]
+  - @adapttable/react@2.1.1
+  - @adapttable/ai@0.9.1
+
 ## 0.2.27
 
 ### Patch Changes

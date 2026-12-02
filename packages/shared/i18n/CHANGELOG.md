@@ -1,5 +1,18 @@
 # @adapttable/i18n
 
+## 4.0.3
+
+### Patch Changes
+
+- 27f0501: Server tables derive URL filter keys and facets with less startup code. The English preset keeps its label groups in the locale chunk, reducing startup code in split bundles.
+- Updated dependencies [067648a]
+- Updated dependencies [ef7e656]
+- Updated dependencies [e01f8fd]
+- Updated dependencies [27f0501]
+- Updated dependencies [f5a6b28]
+- Updated dependencies [4ceb45f]
+  - @adapttable/core@4.3.0
+
 ## 4.0.2
 
 ### Patch Changes

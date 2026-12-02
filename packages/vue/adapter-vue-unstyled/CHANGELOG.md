@@ -1,5 +1,12 @@
 # @adapttable/vue-unstyled
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [067648a]
+  - @adapttable/vue@0.10.2
+
 ## 0.4.5
 
 ### Patch Changes

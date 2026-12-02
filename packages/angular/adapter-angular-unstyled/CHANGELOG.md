@@ -1,5 +1,14 @@
 # @adapttable/angular-unstyled
 
+## 0.6.1
+
+### Patch Changes
+
+- e194a6f: Share desktop row templates across row parts to reduce the JavaScript shipped by all nine Angular kits.
+- Updated dependencies [067648a]
+- Updated dependencies [e194a6f]
+  - @adapttable/angular@0.13.1
+
 ## 0.6.0
 
 ### Minor Changes
