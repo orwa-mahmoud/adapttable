@@ -45,6 +45,23 @@ global stylesheet:
 
 The native kit does not supply a theme stylesheet.
 
+## Production builds
+
+Build an Angular CLI app with `ng build --configuration production` and
+keep script and style optimization enabled. Serve the generated JavaScript
+and CSS with Brotli where your host supports it, with gzip for clients that
+request it. Configure the host to send the negotiated `Content-Encoding`
+and `Vary: Accept-Encoding`. See the [Angular build guide](https://angular.dev/tools/cli/build)
+and [HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Angular CDK showcase with 100 rows and 10 columns, Vite 8's
+esbuild and Oxc minifiers produced 744 and 727 KiB of initial JavaScript
+transfer with gzip. Serving the same Oxc build with Brotli brought it to
+635 KiB. Across five cold runs per configuration in Chromium (4× CPU
+slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
+the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
+6.60 s on mobile. These measurements include the showcase and its UI kit.
+
 ## Published Angular kits
 
 All nine Angular kits are available on npm. The additional native choices are

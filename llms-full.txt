@@ -90,6 +90,23 @@ shows.
 Each floor is the lowest version the adapter actually runs on — verified
 by automated install-and-render probes, not guesswork.
 
+## Production builds
+
+For a Vite app, run `vite build` with its production minifier. Vite 8 uses
+Oxc by default. Serve the generated JavaScript and CSS with Brotli where your
+host supports it, with gzip for clients that request it. Configure the host
+to send the negotiated `Content-Encoding` and `Vary: Accept-Encoding`.
+See the [Vite production guide](https://vite.dev/guide/build) and
+[HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Mantine showcase with 100 rows and 10 columns, switching Vite 8
+from esbuild to Oxc changed initial JavaScript transfer from 621 to 608 KiB
+with gzip. Serving the same Oxc build with Brotli brought it to 529 KiB.
+Across five cold runs per configuration in Chromium (4× CPU slowdown,
+100 ms latency, 180 KiB/s download), that encoding change moved the median
+first usable rows from 6.17 to 5.69 s on desktop and 6.50 to 6.04 s on mobile.
+These measurements include the showcase and its UI kit.
+
 ## Provider setup
 
 Each adapter renders with its UI kit's own components, so your app needs that
@@ -26261,6 +26278,23 @@ global stylesheet:
 
 The native kit does not supply a theme stylesheet.
 
+## Production builds
+
+Build an Angular CLI app with `ng build --configuration production` and
+keep script and style optimization enabled. Serve the generated JavaScript
+and CSS with Brotli where your host supports it, with gzip for clients that
+request it. Configure the host to send the negotiated `Content-Encoding`
+and `Vary: Accept-Encoding`. See the [Angular build guide](https://angular.dev/tools/cli/build)
+and [HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Angular CDK showcase with 100 rows and 10 columns, Vite 8's
+esbuild and Oxc minifiers produced 744 and 727 KiB of initial JavaScript
+transfer with gzip. Serving the same Oxc build with Brotli brought it to
+635 KiB. Across five cold runs per configuration in Chromium (4× CPU
+slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
+the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
+6.60 s on mobile. These measurements include the showcase and its UI kit.
+
 ## Published Angular kits
 
 All nine Angular kits are available on npm. The additional native choices are
@@ -35002,6 +35036,23 @@ vendor declaration conflicts listed above. Keep dependency checking enabled
 when validating a fix; do not treat `skipLibCheck: true`, broad ambient module
 shims or an index signature added to Vue's global component registry as
 evidence that these errors are resolved.
+
+## Production builds
+
+For a Vite app, run `vite build` with its production minifier. Vite 8 uses
+Oxc by default. Serve the generated JavaScript and CSS with Brotli where your
+host supports it, with gzip for clients that request it. Configure the host
+to send the negotiated `Content-Encoding` and `Vary: Accept-Encoding`.
+See the [Vite production guide](https://vite.dev/guide/build) and
+[HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Vue Unstyled showcase with 100 rows and 10 columns, switching
+Vite 8 from esbuild to Oxc changed initial JavaScript transfer from 598 to
+585 KiB with gzip. Serving the same Oxc build with Brotli brought it to
+520 KiB. Across five cold runs per configuration in Chromium (4× CPU
+slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
+the median first usable rows from 6.83 to 6.56 s on desktop and 6.91 to
+6.62 s on mobile. These measurements include the showcase.
 
 ## Choose a UI kit
 
