@@ -1,6 +1,6 @@
 import type { ColumnModel } from "../contracts/columns";
+import { resolveColumnPath } from "../engine/cellValue";
 import { humanizeKey } from "../utils/humanizeKey";
-import { resolveLocaleTag } from "../utils/localeTag";
 import { pathReader } from "../utils/path";
 
 /**
@@ -13,9 +13,7 @@ export function localizedColumnPath(
   column: Pick<ColumnModel<unknown>, "key" | "i18n">,
   locale: string | undefined
 ): string {
-  if (!column.i18n || !locale) return column.key;
-  const tag = resolveLocaleTag(Object.keys(column.i18n), locale);
-  return (tag !== undefined ? column.i18n[tag] : undefined) ?? column.key;
+  return resolveColumnPath(column, locale);
 }
 
 /**
