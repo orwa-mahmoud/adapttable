@@ -30,12 +30,6 @@ import type { ContextMenuItem } from "./contextMenuModel";
  */
 export type Command = ContextMenuItem;
 
-/** One command, with the text a search matches against. */
-interface Searchable {
-  item: Command;
-  haystack: string;
-}
-
 /**
  * Fold accents and case so a search for "resume" finds "Résumé".
  *
@@ -48,10 +42,6 @@ function fold(text: string): string {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
-}
-
-function searchable(item: Command): Searchable {
-  return { item, haystack: fold(item.label) };
 }
 
 /**
@@ -73,10 +63,7 @@ export function filterCommands(
 ): Command[] {
   const needle = fold(query.trim());
   if (needle === "") return [...commands];
-  return commands
-    .map(searchable)
-    .filter(({ haystack }) => haystack.includes(needle))
-    .map(({ item }) => item);
+  return commands.filter((command) => fold(command.label).includes(needle));
 }
 
 /**
