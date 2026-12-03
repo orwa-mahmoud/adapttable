@@ -32,23 +32,6 @@ export type GroupAggregateOverrides = Readonly<
 >;
 
 /**
- * Whether a serialized value can be an operation id at all.
- *
- * Syntax only. Which ids a column actually allows is a question about that
- * column, answered by `reconcileAggregations` once the columns are known —
- * a parser that rejected everything it did not recognize would drop every
- * host-defined operation on the way back from a URL.
- */
-function isOverride(value: string): value is GroupAggregateOverride {
-  return value !== "";
-}
-
-/** Encode one key or operation id so `:` and `,` cannot split a pair. */
-function encodePart(value: string): string {
-  return encodeURIComponent(value);
-}
-
-/**
  * Encode aggregate overrides for the `groupAgg` URL parameter.
  *
  * Both the column key and the operation id are percent-encoded so a custom
@@ -65,7 +48,7 @@ export function serializeGroupAggregateOverrides(
   const entries = Object.entries(overrides)
     .filter(
       (entry): entry is [string, GroupAggregateOverride] =>
-        entry[0] !== "" && entry[1] !== undefined && isOverride(entry[1])
+        entry[0] !== "" && entry[1] !== undefined && entry[1] !== ""
     )
     .sort(([left], [right]) => {
       if (left < right) return -1;
@@ -74,7 +57,7 @@ export function serializeGroupAggregateOverrides(
     });
   if (entries.length === 0) return undefined;
   return entries
-    .map(([key, fn]) => `${encodePart(key)}:${encodePart(fn)}`)
+    .map(([key, fn]) => `${encodeURIComponent(key)}:${encodeURIComponent(fn)}`)
     .join(",");
 }
 
@@ -97,7 +80,7 @@ export function parseGroupAggregateOverrides(
     if (separator <= 0) continue;
     const key = safeDecode(entry.slice(0, separator));
     const fn = safeDecode(entry.slice(separator + 1));
-    if (!isOverride(fn) || key === "") continue;
+    if (fn === "" || key === "") continue;
     overrides[key] ??= fn;
   }
   return overrides;
