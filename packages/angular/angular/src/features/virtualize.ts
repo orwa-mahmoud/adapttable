@@ -15,7 +15,7 @@ import {
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 
-import type { VirtualizePrintImplementation } from "../featureImplementations";
+import type { VirtualizePrintImplementation } from "./virtualizePrint";
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.

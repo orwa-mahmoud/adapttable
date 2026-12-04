@@ -188,7 +188,7 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import type { VirtualizePrintImplementation } from "../featureImplementations";
+import type { VirtualizePrintImplementation } from "../features/virtualizePrint";
 import {
   type FiltersMode,
   type FiltersView,
