@@ -58,6 +58,7 @@
     "angular": [
       "angular",
       "angular-features",
+      "angular-virtualize",
       "angular-adapter",
       "angular-formula",
       "angular-pivot",
@@ -4986,7 +4987,6 @@
       "useTableUrlState",
       "UseTableUrlStateOptions",
       "UseTableUrlStateResult",
-      "useTableVirtualization",
       "UseTableVirtualizationOptions",
       "useTextFilterWidget",
       "useTreeExpansion",
@@ -8207,8 +8207,6 @@
       "injectHeaderFilterOverlay",
       "injectHighlight",
       "injectIsMobile",
-      "injectKeyedVirtualization",
-      "injectKeyedVirtualizer",
       "injectLazyChildren",
       "injectLiveEditConflict",
       "injectMediaQuery",
@@ -8227,8 +8225,6 @@
       "injectTableEditHistory",
       "injectTableData",
       "injectTableUrlState",
-      "injectTableVirtualization",
-      "injectTableVirtualizer",
       "injectTreeExpansion",
       "injectUrlSlice",
       "mountTableFeatures",
@@ -12356,7 +12352,6 @@
       "views",
       "ViewsControl",
       "ViewsOptions",
-      "VirtualizeOptions",
       "batchEditing",
       "bulkActions",
       "cellNavigation",
@@ -12393,8 +12388,7 @@
       "sidePanel",
       "statusBar",
       "tree",
-      "undoRedoButtons",
-      "virtualize"
+      "undoRedoButtons"
     ],
     "angular-adapter": [
       "ADAPTTABLE_CONTEXT_MENU",
@@ -15535,6 +15529,20 @@
       "COLUMN_MENU_ENTRY",
       "SAVED_VIEWS_ENTRY"
     ],
+    "angular-virtualize": [
+      "AdaptTableFeature",
+      "FeatureMountContext",
+      "FeatureState",
+      "KeyedVirtualizationOptions",
+      "SlotComponent",
+      "TableVirtualizationOptions",
+      "VirtualizeOptions",
+      "injectKeyedVirtualization",
+      "injectKeyedVirtualizer",
+      "injectTableVirtualization",
+      "injectTableVirtualizer",
+      "virtualize"
+    ],
     "vue/selection": [
       "selection"
     ],
@@ -18021,6 +18029,9 @@
     },
     "angular-features.api.md": {
       "surface": "angular-features"
+    },
+    "angular-virtualize.api.md": {
+      "surface": "angular-virtualize"
     },
     "angular-adapter.api.md": {
       "surface": "angular-adapter"

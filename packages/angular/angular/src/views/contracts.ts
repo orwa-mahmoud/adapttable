@@ -3,7 +3,11 @@
  * receives. The shell reads these types only; the code arrives with the
  * feature.
  */
-import type { TableSource, UrlStateAdapter } from "@adapttable/core";
+import type {
+  KeyedVirtualization,
+  TableSource,
+  UrlStateAdapter,
+} from "@adapttable/core";
 import type {
   ViewsContribution,
   ViewsFeatureState,
@@ -20,7 +24,7 @@ import type { Attrs } from "../attrContracts";
 import type { DataTable } from "../dataTable";
 import type { AdaptTableFeature } from "../featureHost";
 import type { RowSelection } from "../selection/selection";
-import type { injectKeyedVirtualizer } from "../virtual/tableVirtualization";
+import type { KeyedVirtualizationOptions } from "../virtual/tableVirtualization";
 
 /**
  * The host layout the side-panel layout draws in place of the body: its
@@ -73,7 +77,12 @@ export interface ViewsAttachInput<TRow> {
   /** Whether the viewport is a phone's, before the `cards` mode applies. */
   readonly phone: Signal<boolean>;
   /** The keyed window `virtualize()` brings, when composed. */
-  readonly lines: typeof injectKeyedVirtualizer | undefined;
+  readonly lines:
+    | ((options: KeyedVirtualizationOptions) => {
+        readonly virtualization: Signal<KeyedVirtualization>;
+        readonly scrollToIndex: (index: number) => void;
+      })
+    | undefined;
   readonly injector: Injector;
 }
 

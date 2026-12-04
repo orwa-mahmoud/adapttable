@@ -22,11 +22,11 @@ import { useInstanceId } from "../componentId";
 import { useFilterActionOwner } from "./filterActionOwner";
 import {
   type FilterOptionsState,
-  useBooleanFilter,
   useFilterOptions,
-  useRangeFilter,
   useTextFilter,
 } from "./filterModels";
+import { useBooleanFilter } from "./useBooleanFilter";
+import { useRangeFilter } from "./useRangeFilter";
 export interface FilterInputProps {
   readonly label: string;
   readonly value: string;

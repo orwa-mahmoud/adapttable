@@ -225,7 +225,6 @@ import { TableQueryParams } from '@adapttable/core';
 import { TableSource } from '@adapttable/core';
 import { TableStore } from '@adapttable/core/binding';
 import { TableToolbarSlots } from '@adapttable/core';
-import { TableVirtualization } from '@adapttable/core';
 import { TextFieldWidget } from '@adapttable/core';
 import { TextOp } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
@@ -1525,9 +1524,6 @@ export interface UseTableUrlStateOptions {
 }
 
 export { UseTableUrlStateResult }
-
-// @public
-export function useTableVirtualization<TRow>(input: UseTableVirtualizationOptions<TRow>): TableVirtualization<TRow>;
 
 // @public
 export interface UseTableVirtualizationOptions<TRow> {

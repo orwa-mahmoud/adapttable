@@ -65,7 +65,6 @@ import { Type } from '@angular/core';
 import { ViewModeDef } from '@adapttable/core/binding';
 import { ViewsControl } from '@adapttable/core/binding';
 import { ViewsOptions } from '@adapttable/core/binding';
-import { VirtualizeInput } from '@adapttable/core/binding';
 
 // @public
 export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry> {
@@ -663,12 +662,6 @@ export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): A
 export { ViewsControl }
 
 export { ViewsOptions }
-
-// @public
-export function virtualize(options?: VirtualizeOptions): AdaptTableFeature;
-
-// @public
-export type VirtualizeOptions = VirtualizeInput;
 
 // (No @packageDocumentation comment for this package)
 

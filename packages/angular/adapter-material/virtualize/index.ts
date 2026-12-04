@@ -7,7 +7,7 @@ import type { AdaptTableFeature } from "@adapttable/angular";
 import {
   virtualize as coreAngularVirtualize,
   type VirtualizeOptions,
-} from "@adapttable/angular/features";
+} from "@adapttable/angular/virtualize";
 
 /**
  * Render only the rows in view. Compose with `paginationMode="infinite"`

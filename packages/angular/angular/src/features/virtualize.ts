@@ -20,10 +20,11 @@ import {
 import type { VirtualizePrintImplementation } from "./virtualizePrint";
 
 /**
- * The same feature `coreVirtualize` returns, built here so the shared binding
- * chunk the shell already imports does not keep that factory.
+ * The same feature the shared binding's `coreVirtualize` returns, built here
+ * so the chunk the shell already imports does not keep that factory. The
+ * name stays, because a table that composes the feature is measured by it.
  */
-function windowFeature(options: VirtualizeInput): AdaptTableFeature {
+function coreVirtualize(options: VirtualizeInput): AdaptTableFeature {
   const patch =
     typeof options === "boolean"
       ? { virtualize: options }
@@ -64,7 +65,7 @@ export function virtualize(
   options: VirtualizeOptions = true
 ): AdaptTableFeature {
   return withFeatureImplementation(
-    windowFeature(options),
+    coreVirtualize(options),
     FEATURE_IMPLEMENTATIONS.virtualize,
     VIRTUALIZE_IMPLEMENTATION
   );

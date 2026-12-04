@@ -1216,15 +1216,6 @@ export function injectHighlight(enabled: MaybeSignal<boolean>, injector?: Inject
 export function injectIsMobile(options?: IsMobileOptions): Signal<boolean>;
 
 // @public
-export function injectKeyedVirtualization(options: KeyedVirtualizationOptions): Signal<KeyedVirtualization>;
-
-// @public
-export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
-    readonly virtualization: Signal<KeyedVirtualization>;
-    readonly scrollToIndex: (index: number) => void;
-};
-
-// @public
 export function injectLazyChildren<TRow>(options: LazyChildrenInjectOptions<TRow>): Signal<LazyChildrenState<TRow>>;
 
 // @public
@@ -1289,15 +1280,6 @@ export function injectTableEditHistory<TRow>(options: MaybeSignal<TableEditHisto
 
 // @public
 export function injectTableUrlState(options?: TableUrlStateOptions): TableUrlState;
-
-// @public
-export function injectTableVirtualization<TRow>(options: TableVirtualizationOptions<TRow>): Signal<TableVirtualization<TRow>>;
-
-// @public
-export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions<TRow>): {
-    readonly virtualization: Signal<TableVirtualization<TRow>>;
-    readonly scrollToIndex: (index: number) => void;
-};
 
 // @public
 export function injectTreeExpansion(options?: TreeExpansionOptions): Signal<TreeExpansionState>;
@@ -1949,7 +1931,10 @@ export interface ViewBodyOutlet {
 export interface ViewsAttachInput<TRow> {
     // (undocumented)
     readonly injector: Injector;
-    readonly lines: typeof injectKeyedVirtualizer | undefined;
+    readonly lines: ((options: KeyedVirtualizationOptions) => {
+        readonly virtualization: Signal<KeyedVirtualization>;
+        readonly scrollToIndex: (index: number) => void;
+    }) | undefined;
     readonly maxHeight: () => number | string | undefined;
     readonly phone: Signal<boolean>;
     // (undocumented)
@@ -1993,9 +1978,15 @@ export interface ViewsStateInput {
 
 // @public
 export interface VirtualizeImplementation {
-    readonly flat: typeof injectTableVirtualizer;
-    readonly keyed: typeof injectKeyedVirtualization;
-    readonly lines: typeof injectKeyedVirtualizer;
+    readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
+        readonly virtualization: Signal<TableVirtualization<TRow>>;
+        readonly scrollToIndex: (index: number) => void;
+    };
+    readonly keyed: (options: KeyedVirtualizationOptions) => Signal<KeyedVirtualization>;
+    readonly lines: (options: KeyedVirtualizationOptions) => {
+        readonly virtualization: Signal<KeyedVirtualization>;
+        readonly scrollToIndex: (index: number) => void;
+    };
 }
 
 export { VirtualTableRow }

@@ -5,26 +5,18 @@ import {
   type FilterPanelSlots,
   type FilterWidget,
   filterWidgetComponent,
-  withProps,
 } from "@adapttable/vue/adapter";
-import {
-  createVNode,
-  defineComponent,
-  h,
-  type PropType,
-  type SetupContext,
-} from "vue";
+import { defineComponent, h, type PropType } from "vue";
 
 import { shadcnButton } from "../controls";
 import { cn } from "../lib/utils";
+import { CustomField } from "./customField";
 import { FilterDrawer } from "./FilterDrawer";
-import { CustomField } from "./FilterField";
 import { FilterPopover } from "./FilterPopover";
 import { FilterTree } from "./FilterTree";
 import { FilterTrigger } from "./FilterTrigger";
 import { filterClassNames } from "./presentation";
 import { usePanelClose } from "./usePanelClose";
-import { FILTER_WIDGETS } from "./widgets";
 
 export interface FilterPanelProps<TRow> {
   readonly model: FilterPanelModel<TRow>;
@@ -32,7 +24,7 @@ export interface FilterPanelProps<TRow> {
 }
 // The presentation validates values; its key list preserves generic public
 // components and Vue fallthrough attribute inference.
-const filterPanelRuntimeProps = {
+export const filterPanelRuntimeProps = {
   model: { type: Object as PropType<FilterPanelProps<unknown>["model"]> },
   classNames: {
     type: Object as PropType<FilterPanelProps<unknown>["classNames"]>,
@@ -121,14 +113,3 @@ export const WidgetFilterPanel = defineComponent(
     },
   }
 );
-
-export const FilterPanel = /* @__PURE__ */ withProps(function FilterPanel<TRow>(
-  props: FilterPanelProps<TRow>,
-  context: Pick<SetupContext, "attrs">
-) {
-  return createVNode(WidgetFilterPanel, {
-    ...context.attrs,
-    ...props,
-    widgets: FILTER_WIDGETS,
-  });
-}, Object.keys(filterPanelRuntimeProps));

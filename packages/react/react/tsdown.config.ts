@@ -62,6 +62,15 @@ const library = (flavor: Flavor) =>
             test: /[\\/](virtualize|useTableVirtualization|useVirtualChromeBodyData)\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
+          {
+            // The features entry re-exports the factory through this module.
+            // It has to stay its own chunk: inlining it back into the entry
+            // makes that entry import the window chunk, and a consumer then
+            // keeps the chunk in the first load.
+            name: "virtualize-export",
+            test: /[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
         ],
       },
     },

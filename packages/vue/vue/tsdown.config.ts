@@ -35,6 +35,23 @@ const library = (flavor: Flavor) =>
     deps: {
       neverBundle: ["vue", "@adapttable/core", /^@adapttable\/vue(?:\/.*)?$/],
     },
+    outputOptions: {
+      codeSplitting: {
+        includeDependenciesRecursively: false,
+        groups: [
+          {
+            name: "range-filter",
+            test: /[\\/]useRangeFilter\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "boolean-filter",
+            test: /[\\/]useBooleanFilter\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+        ],
+      },
+    },
     outExtensions: ({ format }) => ({
       js: format === "es" ? ".js" : ".cjs",
       dts: format === "es" ? ".d.ts" : ".d.cts",

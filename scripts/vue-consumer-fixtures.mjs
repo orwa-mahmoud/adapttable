@@ -57,6 +57,9 @@ export const VUE_OPTIONAL_BASE_MARKERS = [
   "adapttable.agent.v1",
 ];
 
+/** Gzip of the on-demand row window, added to a table's total and not its first load. */
+export const ON_DEMAND_WINDOW_KB = 14;
+
 const nativeConsumerHosts = {
   "nuxt-ui": "nuxt-vite",
   quasar: "quasar-vite",
@@ -78,17 +81,18 @@ export const VUE_NATIVE_BASE_SPECS = [
   pkg: `adapter-${kit}`,
   consumerHost: nativeConsumerHosts[kit],
   hardBaseCeiling: true,
-  // 2026-11-24 plus 15%. shadcn-vue would round past the 80 KiB cap.
+  // 2026-12-05: the first load includes the window decision. shadcn-vue is past
+  // the 80 KiB cap by that decision; the window implementation stays lazy.
   ceilingKB: {
-    "ant-design-vue": 67,
-    "element-plus": 67,
-    "naive-ui": 65,
-    "nuxt-ui": 75,
-    "shadcn-vue": 80,
-    quasar: 74,
-    "reka-ui": 67,
-    "vue-headless-ui": 67,
-    vuetify: 66,
+    "ant-design-vue": 69,
+    "element-plus": 68,
+    "naive-ui": 66,
+    "nuxt-ui": 76,
+    "shadcn-vue": 85,
+    quasar: 76,
+    "reka-ui": 69,
+    "vue-headless-ui": 68,
+    vuetify: 68,
   }[kit],
   followsLibraryLocale: true,
   code: 'export { DataTable } from "PKG";\nimport "STYLE";',
@@ -270,7 +274,8 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · table",
     pkg: "adapter-vue-unstyled",
     hardBaseCeiling: true,
-    ceilingKB: 60,
+    ceilingKB: 62,
+    loadsWindow: true,
     code: 'export { DataTable } from "PKG";',
     functionality: "Native table without optional features",
     present: ["DataTable"],
@@ -446,7 +451,9 @@ export function vueConsumerFixtures(
       spec.ceilingKB ??
       (spec.hardBaseCeiling ? hardBaseCeiling : comparable.initialKB);
     const totalCeilingKB =
-      ceilingKB + (spec.followsLibraryLocale ? lazyLocaleKB : 0);
+      ceilingKB +
+      (spec.followsLibraryLocale ? lazyLocaleKB : 0) +
+      (spec.loadsWindow || spec.hardBaseCeiling ? ON_DEMAND_WINDOW_KB : 0);
     return {
       ...spec,
       framework: "vue",

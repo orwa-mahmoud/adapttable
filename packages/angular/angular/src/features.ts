@@ -71,7 +71,6 @@ export type {
   CustomLayoutView,
   CustomLayoutVirtual,
 } from "./features/viewsContract";
-export { virtualize, type VirtualizeOptions } from "./features/virtualize";
 export {
   type FilterControl,
   type FilterRangeControl,

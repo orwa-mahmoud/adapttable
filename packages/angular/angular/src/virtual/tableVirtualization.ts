@@ -71,7 +71,7 @@ function measureAfterRender(
 }
 
 /**
- * Options for {@link injectTableVirtualization}.
+ * Options for `injectTableVirtualization`.
  *
  * @public
  */
@@ -170,7 +170,7 @@ export function injectTableVirtualization<TRow>(
 }
 
 /**
- * {@link injectTableVirtualization}, plus the virtualizer's own scroll — what
+ * `injectTableVirtualization`, plus the virtualizer's own scroll — what
  * the table's body needs to bring an unrendered row into the window.
  *
  * @param options - See {@link TableVirtualizationOptions}.
@@ -279,7 +279,7 @@ export function injectTableVirtualizer<TRow>(
 }
 
 /**
- * Options for {@link injectKeyedVirtualization}.
+ * Options for `injectKeyedVirtualization`.
  *
  * @public
  */
@@ -307,7 +307,7 @@ export interface KeyedVirtualizationOptions {
 
 /**
  * Virtualize an opaque keyed list (e.g. grouped flat entries). Same window /
- * element modes as {@link injectTableVirtualization}.
+ * element modes as `injectTableVirtualization`.
  *
  * @param options - See {@link KeyedVirtualizationOptions}.
  * @returns The window, as a signal.
@@ -321,7 +321,7 @@ export function injectKeyedVirtualization(
 }
 
 /**
- * {@link injectKeyedVirtualization}, plus the virtualizer's own scroll.
+ * `injectKeyedVirtualization`, plus the virtualizer's own scroll.
  *
  * @param options - See {@link KeyedVirtualizationOptions}.
  * @returns The window signal and a scroll helper.

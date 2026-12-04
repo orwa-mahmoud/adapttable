@@ -42,6 +42,10 @@
       "types": "./dist/types/adapttable-angular-features.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-features.mjs"
     },
+    "./virtualize": {
+      "types": "./dist/types/adapttable-angular-virtualize.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-virtualize.mjs"
+    },
     "./adapter": {
       "types": "./dist/types/adapttable-angular-adapter.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-adapter.mjs"

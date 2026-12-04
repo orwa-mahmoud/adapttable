@@ -367,13 +367,9 @@ export {
   type RowPairMeasurer,
   type RowPairMeasurerOptions,
 } from "./virtual/measureRowPair";
-export {
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualization,
-  injectTableVirtualizer,
-  type KeyedVirtualizationOptions,
-  type TableVirtualizationOptions,
+export type {
+  KeyedVirtualizationOptions,
+  TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
 export {
   type ActionAiOptions,
