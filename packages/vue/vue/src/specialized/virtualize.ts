@@ -41,6 +41,7 @@ import {
 import {
   computed,
   type ComputedRef,
+  nextTick,
   onScopeDispose,
   type Ref,
   shallowRef,
@@ -389,8 +390,23 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const pairs = new RowPairMeasureController((index, size) =>
     pair.current().resizeItem(index, size)
   );
+  // Measure once Vue has applied the row refs and the rest of the DOM patch.
+  // Keep the attachment order when a node moves between window positions.
+  const measurements: Parameters<RowPairMeasureController["attach"]>[] = [];
   const refs = new VirtualRowRefs(
-    (index, half, node) => pairs.attach(index, half, node),
+    (...attachment) => {
+      if (disposed) {
+        pairs.attach(...attachment);
+        return;
+      }
+      if (measurements.length === 0) {
+        void nextTick(() => {
+          for (const pending of measurements.splice(0))
+            pairs.attach(...pending);
+        });
+      }
+      measurements.push(attachment);
+    },
     () => enabled.value && !disposed,
     () => (mobile.value ? "mobile" : "desktop")
   );
@@ -565,6 +581,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   });
   onScopeDispose(() => {
     disposed = true;
+    measurements.length = 0;
     refs.dispose();
     pair.dispose();
   });
