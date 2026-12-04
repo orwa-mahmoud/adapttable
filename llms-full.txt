@@ -19984,7 +19984,14 @@ an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
 grouping / summary extras without walking the set when only those
-changed. `incrementalViewOf` / `attachIncrementalView` link a derived
+changed. A program that never groups imports
+`@adapttable/core/incremental-flat` instead: `createFlatIncrementalView`
+builds a `FlatIncrementalView` from a `FlatIncrementalConfig` that has no
+`groupBy`, `summaryRow` or `aggregateSpec`, `configureFlatIncrementalView`
+changes the filter or sort, and `applyFlatRowPatches` /
+`applyFlatRowPatchLog` continue it from a `FlatRowPatch` list or a
+`FlatRowPatchLog`. `FlatRowPatchOptions` reads an id-changing update as a
+rekey. `incrementalViewOf` / `attachIncrementalView` link a derived
 array to the snapshot (`incrementalViewConfig` reads it back);
 `incrementalSearchText` is the default projector.
 
@@ -26073,20 +26080,21 @@ undocumented escape. There is no private channel behind it.
 
 Each is a published, supported entry — not an implementation detail:
 
-| Entry                        | What it is                                                                                            |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `@adapttable/core/binding`   | The framework-neutral adapter machinery `@adapttable/react/adapter` re-exports — import it from there |
-| `@adapttable/core/editing`   | Cell and row editing (`createCellEditSession`, `createEditHistory`, …)                                |
-| `@adapttable/core/engine`    | Table constructors (`createTableEngine`, `createBasicTableEngine`, …)                                 |
-| `@adapttable/core/formula`   | Formula columns (`buildFormulaColumns`, `FormulaValue`, …)                                            |
-| `@adapttable/core/grouping`  | Row grouping (`buildGroupedFlatModel`, `groupSelectionState`, …)                                      |
-| `@adapttable/core/locale`    | The shared locale-tag resolver (`resolveLocaleTag`, `normalizeLocaleTag`)                             |
-| `@adapttable/core/pdf`       | Print / PDF writers and page layout (`PrintPageSize`, `PrintPageBreak`, …)                            |
-| `@adapttable/core/pivot`     | Pivot engine (`pivot`, `serverPivotResult`, field helpers, pivot URL codecs)                          |
-| `@adapttable/core/query`     | The query model without React — codecs a backend can load                                             |
-| `@adapttable/core/selection` | Selection (`SelectionContribution`, `createAllMatchingScope`, …)                                      |
-| `@adapttable/core/stream`    | Live row patches (`RowPatch`, `RowPatchEvent`, …)                                                     |
-| `@adapttable/core/xlsx`      | Spreadsheet export writer                                                                             |
+| Entry                               | What it is                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `@adapttable/core/binding`          | The framework-neutral adapter machinery `@adapttable/react/adapter` re-exports — import it from there                                |
+| `@adapttable/core/editing`          | Cell and row editing (`createCellEditSession`, `createEditHistory`, …)                                                               |
+| `@adapttable/core/engine`           | Table constructors (`createTableEngine`, `createBasicTableEngine`, …)                                                                |
+| `@adapttable/core/formula`          | Formula columns (`buildFormulaColumns`, `FormulaValue`, …)                                                                           |
+| `@adapttable/core/grouping`         | Row grouping (`buildGroupedFlatModel`, `groupSelectionState`, …)                                                                     |
+| `@adapttable/core/incremental-flat` | A filtered and sorted snapshot with no grouping (`createFlatIncrementalView`, `configureFlatIncrementalView`, `applyFlatRowPatches`) |
+| `@adapttable/core/locale`           | The shared locale-tag resolver (`resolveLocaleTag`, `normalizeLocaleTag`)                                                            |
+| `@adapttable/core/pdf`              | Print / PDF writers and page layout (`PrintPageSize`, `PrintPageBreak`, …)                                                           |
+| `@adapttable/core/pivot`            | Pivot engine (`pivot`, `serverPivotResult`, field helpers, pivot URL codecs)                                                         |
+| `@adapttable/core/query`            | The query model without React — codecs a backend can load                                                                            |
+| `@adapttable/core/selection`        | Selection (`SelectionContribution`, `createAllMatchingScope`, …)                                                                     |
+| `@adapttable/core/stream`           | Live row patches (`RowPatch`, `RowPatchEvent`, …)                                                                                    |
+| `@adapttable/core/xlsx`             | Spreadsheet export writer                                                                                                            |
 
 A name a focused entry owns is served by that entry only: the editing, pivot,
 formula, grouping, stream and selection names are not on the main entry. The

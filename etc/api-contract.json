@@ -23,6 +23,7 @@
       "core-engine",
       "core-formula",
       "core-grouping",
+      "core-incremental-flat",
       "core-locale",
       "core-pdf",
       "core-pivot",
@@ -4052,6 +4053,17 @@
       "TotalCountCapability",
       "withGroupAggregateOverrides",
       "withQueryAggregateOverrides"
+    ],
+    "core-incremental-flat": [
+      "applyFlatRowPatchLog",
+      "applyFlatRowPatches",
+      "configureFlatIncrementalView",
+      "createFlatIncrementalView",
+      "FlatIncrementalConfig",
+      "FlatIncrementalView",
+      "FlatRowPatch",
+      "FlatRowPatchLog",
+      "FlatRowPatchOptions"
     ],
     "core-locale": [
       "normalizeLocaleTag",
@@ -16614,6 +16626,9 @@
     },
     "core-grouping.api.md": {
       "surface": "core-grouping"
+    },
+    "core-incremental-flat.api.md": {
+      "surface": "core-incremental-flat"
     },
     "core-locale.api.md": {
       "surface": "core-locale"

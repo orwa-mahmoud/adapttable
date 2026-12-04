@@ -8,9 +8,19 @@
  * ```ts
  * import { createFlatIncrementalView } from "@adapttable/core/incremental-flat";
  * ```
+ *
+ * @packageDocumentation
  */
+export type {
+  FlatIncrementalConfig,
+  FlatIncrementalView,
+  FlatRowPatch,
+  FlatRowPatchLog,
+  FlatRowPatchOptions,
+} from "./rows/flatIncremental";
 export {
   applyFlatRowPatches,
   applyFlatRowPatchLog,
+  configureFlatIncrementalView,
   createFlatIncrementalView,
 } from "./rows/flatIncremental";

@@ -1943,7 +1943,14 @@ an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
 grouping / summary extras without walking the set when only those
-changed. `incrementalViewOf` / `attachIncrementalView` link a derived
+changed. A program that never groups imports
+`@adapttable/core/incremental-flat` instead: `createFlatIncrementalView`
+builds a `FlatIncrementalView` from a `FlatIncrementalConfig` that has no
+`groupBy`, `summaryRow` or `aggregateSpec`, `configureFlatIncrementalView`
+changes the filter or sort, and `applyFlatRowPatches` /
+`applyFlatRowPatchLog` continue it from a `FlatRowPatch` list or a
+`FlatRowPatchLog`. `FlatRowPatchOptions` reads an id-changing update as a
+rekey. `incrementalViewOf` / `attachIncrementalView` link a derived
 array to the snapshot (`incrementalViewConfig` reads it back);
 `incrementalSearchText` is the default projector.
 

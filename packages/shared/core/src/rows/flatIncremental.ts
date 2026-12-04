@@ -3,12 +3,113 @@
  *
  * `createIncrementalView` keeps grouping available, so a program that only
  * applies a patch log still loads it. This door evaluates the same query
- * and refuses a config that asks for groups or totals.
+ * and names none of the grouping settings.
  */
-import type { RowPatch, RowPatchLog, RowPatchOptions } from "../contracts/rows";
-import { applyPatchLog, evaluated, evaluateRows } from "./evaluator";
+import type { RowPatch, RowPatchLog } from "../contracts/rows";
+import {
+  applyPatchLog,
+  evaluated,
+  evaluateRows,
+  reconfigureView,
+} from "./evaluator";
 import type { IncrementalView, IncrementalViewConfig } from "./incremental";
 import { applyRowPatchesWithLog } from "./patch";
+
+/**
+ * A flat snapshot: the source rows, the rows the query keeps, and their
+ * sorted order.
+ *
+ * @public
+ */
+export interface FlatIncrementalView<TRow> {
+  /** Source rows after patches. */
+  readonly rows: readonly TRow[];
+  /** After search and filters. */
+  readonly filtered: readonly TRow[];
+  /** After sort, or `filtered` when unsorted. */
+  readonly sorted: readonly TRow[];
+}
+
+/**
+ * Filter and sort settings for a flat snapshot.
+ *
+ * Grouping, a summary row and aggregate specs are not fields here, so a
+ * config that names them does not compile.
+ *
+ * @public
+ */
+export interface FlatIncrementalConfig<TRow> {
+  /** How a row's id is derived; the table's own `rowKey`. */
+  getRowId: (row: TRow) => string;
+  /** Project a row to its searchable text. */
+  getSearchText?: (row: TRow) => string;
+  /** Active search term. Empty or omitted means no search. */
+  search?: string;
+  /** Client-side extra-filter predicate. */
+  filterFn?: (
+    row: TRow,
+    extra: Readonly<Record<string, string | number | boolean | null>>
+  ) => boolean;
+  /** The extra-filter bag `filterFn` reads. */
+  extra?: Readonly<Record<string, string | number | boolean | null>>;
+  /** Active locale tag for sort values. */
+  locale?: string;
+  /** Override a column's sort value. */
+  getSortValue?: (
+    row: TRow,
+    columnKey: string
+  ) => string | number | boolean | null | undefined;
+  /** Single-column sort. Ignored when `sortLevels` is non-empty. */
+  sortBy?: string;
+  /** Single-column sort direction. */
+  sortDir?: "asc" | "desc";
+  /** Multi-column sort chain. Supersedes `sortBy` and `sortDir`. */
+  sortLevels?: readonly { key: string; dir: "asc" | "desc" }[];
+}
+
+/**
+ * One change to a flat row set: insert, update, upsert, remove or rekey.
+ *
+ * @public
+ */
+export type FlatRowPatch<TRow> =
+  | { type: "insert"; row: TRow; at?: number }
+  | { type: "update"; id: string; changes: Partial<TRow> }
+  | { type: "upsert"; row: TRow }
+  | { type: "remove"; id: string }
+  | { type: "rekey"; id: string; changes: Partial<TRow> };
+
+/**
+ * How flat row patches are read.
+ *
+ * @public
+ */
+export interface FlatRowPatchOptions {
+  /** Read an update that gives the row a new id as a rekey. */
+  readonly rekeyUpdates?: boolean;
+}
+
+/**
+ * A patch log the host already applied, continued by the flat snapshot.
+ *
+ * @public
+ */
+export interface FlatRowPatchLog<TRow> {
+  /** The row set after the patches. */
+  rows: readonly TRow[];
+  /** Empty when nothing changed. */
+  events: readonly { type: string; id: string; index: number }[];
+}
+
+function asConfig<TRow>(
+  config: FlatIncrementalConfig<TRow>
+): IncrementalViewConfig<TRow> {
+  return config as IncrementalViewConfig<TRow>;
+}
+
+function asView<TRow>(view: FlatIncrementalView<TRow>): IncrementalView<TRow> {
+  return view as IncrementalView<TRow>;
+}
 
 function asksForDerivedWork<TRow>(
   config: IncrementalViewConfig<TRow>
@@ -33,17 +134,39 @@ function assertFlat<TRow>(config: IncrementalViewConfig<TRow>): void {
 }
 
 /**
- * Build a filtered and sorted snapshot. A config that groups or totals is
- * rejected; that work stays on `createIncrementalView`.
+ * Build a filtered and sorted snapshot. Grouping settings are not part of
+ * the config type; that work stays on `createIncrementalView`.
  *
  * @public
  */
 export function createFlatIncrementalView<TRow>(
   rows: readonly TRow[],
-  config: IncrementalViewConfig<TRow>
-): IncrementalView<TRow> {
-  assertFlat(config);
-  return evaluateRows(rows, config, undefined);
+  config: FlatIncrementalConfig<TRow>
+): FlatIncrementalView<TRow> {
+  return evaluateRows(rows, asConfig(config), undefined);
+}
+
+/**
+ * Merge a new filter or sort into a flat snapshot.
+ *
+ * Same merge as `configureIncrementalView`: a query change rebuilds the
+ * filtered and sorted rows, and a patch that changes nothing returns the
+ * same view.
+ *
+ * @public
+ */
+export function configureFlatIncrementalView<TRow>(
+  view: FlatIncrementalView<TRow>,
+  patch: Partial<FlatIncrementalConfig<TRow>>
+): FlatIncrementalView<TRow> {
+  const current = asView(view);
+  assertFlat(evaluated(current, "configureFlatIncrementalView").config);
+  return reconfigureView(
+    current,
+    patch as Partial<IncrementalViewConfig<TRow>>,
+    [],
+    "in place"
+  );
 }
 
 /**
@@ -52,17 +175,18 @@ export function createFlatIncrementalView<TRow>(
  * @public
  */
 export function applyFlatRowPatches<TRow>(
-  view: IncrementalView<TRow>,
-  patches: readonly RowPatch<TRow>[],
-  options: RowPatchOptions = {}
-): IncrementalView<TRow> {
-  const evaluation = evaluated(view, "applyFlatRowPatches");
+  view: FlatIncrementalView<TRow>,
+  patches: readonly FlatRowPatch<TRow>[],
+  options: FlatRowPatchOptions = {}
+): FlatIncrementalView<TRow> {
+  const current = asView(view);
+  const evaluation = evaluated(current, "applyFlatRowPatches");
   assertFlat(evaluation.config);
   return applyPatchLog(
-    view,
+    current,
     applyRowPatchesWithLog(
-      view.rows,
-      patches,
+      current.rows,
+      patches as readonly RowPatch<TRow>[],
       evaluation.config.getRowId,
       options
     )
@@ -75,9 +199,10 @@ export function applyFlatRowPatches<TRow>(
  * @public
  */
 export function applyFlatRowPatchLog<TRow>(
-  view: IncrementalView<TRow>,
-  log: RowPatchLog<TRow>
-): IncrementalView<TRow> {
-  assertFlat(evaluated(view, "applyFlatRowPatchLog").config);
-  return applyPatchLog(view, log);
+  view: FlatIncrementalView<TRow>,
+  log: FlatRowPatchLog<TRow>
+): FlatIncrementalView<TRow> {
+  const current = asView(view);
+  assertFlat(evaluated(current, "applyFlatRowPatchLog").config);
+  return applyPatchLog(current, log as RowPatchLog<TRow>);
 }

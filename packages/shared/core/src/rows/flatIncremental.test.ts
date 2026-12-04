@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyFlatRowPatches,
+  configureFlatIncrementalView,
   createFlatIncrementalView,
 } from "./flatIncremental";
 import { updateRow } from "./patch";
@@ -25,8 +26,6 @@ describe("createFlatIncrementalView", () => {
       filterFn: (row) => row.team === "Core",
       extra: {},
     });
-    expect(view.groups).toBeUndefined();
-    expect(view.aggregates).toBeUndefined();
     expect(view.filtered.map((row) => row.id)).toEqual(["1", "3"]);
 
     const next = applyFlatRowPatches<Person>(view, [
@@ -37,18 +36,24 @@ describe("createFlatIncrementalView", () => {
     expect(next.rows[0]).toBe(ROWS[0]);
   });
 
-  it("rejects a config that groups or totals", () => {
-    expect(() =>
-      createFlatIncrementalView(ROWS, {
-        getRowId: (row) => row.id,
-        groupBy: "team",
-      })
-    ).toThrow(/createIncrementalView/);
-    expect(() =>
-      createFlatIncrementalView(ROWS, {
-        getRowId: (row) => row.id,
-        summaryRow: () => ({ budget: 0 }),
-      })
-    ).toThrow(/createIncrementalView/);
+  it("changes the sort without grouping", () => {
+    const view = createFlatIncrementalView(ROWS, {
+      getRowId: (row) => row.id,
+      getSortValue: (row, key) => (key === "budget" ? row.budget : null),
+      sortBy: "budget",
+      sortDir: "asc",
+    });
+    expect(view.sorted.map((row) => row.id)).toEqual(["1", "2", "3"]);
+    const next = configureFlatIncrementalView(view, { sortDir: "desc" });
+    expect(next.sorted.map((row) => row.id)).toEqual(["3", "2", "1"]);
+  });
+
+  it("does not accept grouping settings", () => {
+    const grouped = createFlatIncrementalView(ROWS, {
+      getRowId: (row) => row.id,
+      // @ts-expect-error grouping stays on createIncrementalView
+      groupBy: "team",
+    });
+    expect(grouped.filtered.map((row) => row.id)).toEqual(["1", "2", "3"]);
   });
 });
