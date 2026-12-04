@@ -480,7 +480,9 @@ export { FilterControl }
 export { FilterRangeControl }
 
 // @public (undocumented)
-export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions): TableFeature<TRow>;
+export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions, widgets?: readonly {
+    readonly specs?: readonly FilterTypeSpec[];
+}[]): TableFeature<TRow>;
 
 // @public (undocumented)
 export interface FiltersOptions {

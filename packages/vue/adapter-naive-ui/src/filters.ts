@@ -17,6 +17,22 @@ import { NaiveFilterChips } from "./filters/NaiveFilterChips";
 import { NaiveFiltersPanel } from "./filters/NaiveFiltersPanel";
 import { FILTER_WIDGETS } from "./filters/widgets";
 
+function filtersDrawing(
+  widgets: readonly FilterWidget[],
+  narrow: boolean
+): AdapterFiltersFeature {
+  return <TRow>(
+    defs: readonly FilterDef<TRow>[] = [],
+    options: FiltersOptions = {}
+  ): TableFeature<TRow> =>
+    extendFeature(bindingFilters(defs, options, narrow ? widgets : undefined), [
+      slotRender(FILTERS_PANEL, () => h(NaiveFiltersPanel, { widgets })),
+      slotRender(ACTIVE_FILTER_CHIPS, (props) =>
+        h(NaiveFilterChips, { ...props })
+      ),
+    ]);
+}
+
 /**
  * Declarative filters whose fields are drawn with only the given widgets, so
  * the widgets a table never shows stay out of its bundle. A filter whose
@@ -29,20 +45,14 @@ import { FILTER_WIDGETS } from "./filters/widgets";
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return <TRow>(
-    defs: readonly FilterDef<TRow>[] = [],
-    options: FiltersOptions = {}
-  ): TableFeature<TRow> =>
-    extendFeature(bindingFilters(defs, options), [
-      slotRender(FILTERS_PANEL, () => h(NaiveFiltersPanel, { widgets })),
-      slotRender(ACTIVE_FILTER_CHIPS, (props) =>
-        h(NaiveFilterChips, { ...props })
-      ),
-    ]);
+  return filtersDrawing(widgets, true);
 }
 
-/** Declarative filters with this kit's chip strip, panel and every widget. @public */
-export const filters = /* @__PURE__ */ filtersWith(FILTER_WIDGETS);
+/** Declarative filters with every widget, on the complete filter engine.
+ *
+ * @public
+ */
+export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS, false);
 
 export { default as ChecklistFilter } from "./filters/NaiveChecklistFilter.vue";
 export { default as NaiveFilterField } from "./filters/NaiveFilterField.vue";

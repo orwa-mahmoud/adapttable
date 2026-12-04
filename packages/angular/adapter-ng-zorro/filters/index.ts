@@ -33,6 +33,25 @@ import {
   textFilterWidget,
 } from "@adapttable/ng-zorro";
 
+function filtersDrawing(
+  widgets: readonly FilterWidget[],
+  narrow: boolean
+): AdapterFiltersFeature {
+  return <TRow>(
+    defs: readonly FilterDef<TRow>[] = [],
+    options?: FilterPanelOptions
+  ): AdaptTableFeature =>
+    withFilterWidgets(
+      extendFeature(coreFilters(defs, options, narrow ? widgets : undefined), [
+        slotRender(FILTERS_FORM, () => AdaptFiltersForm),
+        slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
+        slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),
+        slotRender(ACTIVE_FILTER_CHIPS, () => AdaptFilterChips),
+      ]),
+      widgets
+    );
+}
+
 /**
  * Declarative filters whose fields are drawn with only the given widgets, so
  * the widgets a table never shows stay out of its bundle. A filter whose
@@ -45,30 +64,21 @@ import {
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return <TRow>(
-    defs: readonly FilterDef<TRow>[] = [],
-    options?: FilterPanelOptions
-  ): AdaptTableFeature =>
-    withFilterWidgets(
-      extendFeature(coreFilters(defs, options), [
-        slotRender(FILTERS_FORM, () => AdaptFiltersForm),
-        slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
-        slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),
-        slotRender(ACTIVE_FILTER_CHIPS, () => AdaptFilterChips),
-      ]),
-      widgets
-    );
+  return filtersDrawing(widgets, true);
 }
 
 /** Every widget: what `filters` draws its fields with. */
-const everyWidget = /* @__PURE__ */ filtersWith([
-  textFilterWidget,
-  booleanFilterWidget,
-  selectFilterWidget,
-  multiSelectFilterWidget,
-  checklistFilterWidget,
-  rangeFilterWidget,
-]);
+const everyWidget = /* @__PURE__ */ filtersDrawing(
+  [
+    textFilterWidget,
+    booleanFilterWidget,
+    selectFilterWidget,
+    multiSelectFilterWidget,
+    checklistFilterWidget,
+    rangeFilterWidget,
+  ],
+  false
+);
 
 /**
  * Declarative filters: the Filters button with an anchored popover (or the

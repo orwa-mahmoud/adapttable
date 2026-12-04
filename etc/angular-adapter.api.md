@@ -197,6 +197,7 @@ import { FilterTreeInputProps } from '@adapttable/core/binding';
 import { FilterTreeSelectProps } from '@adapttable/core/binding';
 import { FilterTriggerToggleState } from '@adapttable/core/binding';
 import { FilterTypeRegistry } from '@adapttable/core';
+import { FilterTypeSpec } from '@adapttable/core';
 import { filterWidgetKind } from '@adapttable/core';
 import { FilterWidgetOf } from '@adapttable/core/binding';
 import { FilterWidgetRenderProps } from '@adapttable/core';
@@ -5248,7 +5249,9 @@ export function coreExportCsv<TRow>(options?: boolean | {
 }): CoreFeature<TRow>;
 
 // @public
-export function coreFilters<TRow, TPanel = never>(defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions): CoreFeature<TRow>;
+export function coreFilters<TRow, TPanel = never>(defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions, widgets?: readonly {
+    readonly specs?: readonly FilterTypeSpec[];
+}[]): CoreFeature<TRow>;
 
 // @public
 export function coreFindInTable(): CoreFeature;

@@ -8,7 +8,11 @@ import {
   injectExportCsv,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import { type ExportWriter, type FilterDef } from "@adapttable/core";
+import {
+  type ExportWriter,
+  type FilterDef,
+  type FilterTypeSpec,
+} from "@adapttable/core";
 import {
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
@@ -17,6 +21,7 @@ import {
   coreHeaderFilters as neutralHeaderFilters,
   FILTER_ENGINE,
   FILTER_ENGINE_IMPL,
+  filterEngineForWidgets,
   type FilterPanelOptions,
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
@@ -46,18 +51,22 @@ export function coreExportCsv<TRow>(
  *
  * @typeParam TPanel - A binding's own filter form, when it accepts one.
  * @param defs - The filter definitions.
+ * @param options - Panel options.
+ * @param widgets - When set, the engine holds only the types these widgets
+ *   carry. Omitted, the feature keeps the complete engine.
  * @returns The feature.
  *
  * @public
  */
 export function coreFilters<TRow, TPanel = never>(
   defs: readonly FilterDef<TRow>[] | TPanel,
-  options?: FilterPanelOptions
+  options?: FilterPanelOptions,
+  widgets?: readonly { readonly specs?: readonly FilterTypeSpec[] }[]
 ): CoreFeature<TRow> {
   return withFeatureImplementation(
     neutralFilters<TRow, TPanel>(defs, options),
     FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
+    widgets ? filterEngineForWidgets(widgets) : FILTER_ENGINE_IMPL
   );
 }
 

@@ -1,5 +1,4 @@
 import {
-  defaultFilterRegistry,
   type FilterDef,
   type FilterFormSource,
   filterLabel,
@@ -333,6 +332,16 @@ export function useFilterField<TRow>(
   return useFilterFieldWith(input, FILTER_FIELD_PARTS);
 }
 
+function fieldWidgetKind(
+  type: string,
+  registry: FilterTypeRegistry | undefined,
+  parts: readonly { readonly kinds: readonly FilterWidgetKind[] }[]
+): FilterWidgetKind | undefined {
+  if (registry) return filterWidgetKind({ type }, registry);
+  const kind = type as FilterWidgetKind;
+  return parts.some((part) => part.kinds.includes(kind)) ? kind : undefined;
+}
+
 /**
  * A field model drawn by only the given parts, so the kinds a field never
  * draws stay out of its bundle.
@@ -368,10 +377,7 @@ export function useFilterFieldWith<TRow>(
     const options = { ...toValue(input), source: owner.value.source };
     const id = options.id ?? `adapttable-filter-${generated}`;
     const label = filterLabel(options.def);
-    const kind = filterWidgetKind(
-      options.def,
-      options.registry ?? defaultFilterRegistry
-    );
+    const kind = fieldWidgetKind(options.def.type, options.registry, fills);
     const fill =
       kind === undefined
         ? undefined
