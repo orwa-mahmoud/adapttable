@@ -8024,6 +8024,9 @@ export function observeEdit<TRow>(handler: EditEventHandler<TRow> | undefined, e
 // @public
 export function observeRailWidths(head: Element, onChange: (widths: MeasuredRailWidths) => void): () => void;
 
+// @internal
+export function observeTablePrint(owner: Window, scrollBox: () => HTMLElement | null, setPrinting: (printing: boolean) => void): () => void;
+
 // @public
 export function offerableOperations(resolved: ResolvedAggregatable | undefined, source?: AggregationSourceSupport): readonly ResolvedAggregateOperation[];
 

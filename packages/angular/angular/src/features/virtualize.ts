@@ -7,10 +7,15 @@ import {
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
   injectTableVirtualizer,
-  type VirtualizeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import { coreVirtualize, type VirtualizeInput } from "@adapttable/core/binding";
+import {
+  coreVirtualize,
+  observeTablePrint,
+  type VirtualizeInput,
+} from "@adapttable/core/binding";
+
+import type { VirtualizePrintImplementation } from "../featureImplementations";
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.
@@ -20,10 +25,11 @@ import { coreVirtualize, type VirtualizeInput } from "@adapttable/core/binding";
 export type VirtualizeOptions = VirtualizeInput;
 
 /** The windowing code, filed by {@link virtualize}. */
-const VIRTUALIZE_IMPLEMENTATION: VirtualizeImplementation = {
+const VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
   flat: injectTableVirtualizer,
   keyed: injectKeyedVirtualization,
   lines: injectKeyedVirtualizer,
+  observePrint: observeTablePrint,
 };
 
 /**

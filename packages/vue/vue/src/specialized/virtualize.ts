@@ -23,6 +23,7 @@ import {
   htmlGroupedHeaderPlan,
   keyedWindow,
   measureWindowScrollMargin,
+  observeTablePrint,
   readColumnViewport,
   RowPairMeasureController,
   type VirtualizeInput,
@@ -203,6 +204,7 @@ function initialWindow(
 
 function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   let disposed = false;
+  const printing = shallowRef(false);
   const body = context.bodyProjection;
   if (!body)
     throw new Error(
@@ -262,6 +264,23 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       context.root.value?.querySelector<HTMLElement>(
         '[data-adapttable-part="scroll-box"]'
       ) ?? null
+  );
+  watch(
+    [element, context.active],
+    ([node, active], _old, cleanup) => {
+      const owner = node?.ownerDocument.defaultView;
+      if (!owner || !active) return;
+      cleanup(
+        observeTablePrint(
+          owner,
+          () => node,
+          (value) => {
+            printing.value = value;
+          }
+        )
+      );
+    },
+    { immediate: true, flush: "post" }
   );
   const viewport = shallowRef({ start: 0, width: 0 });
   const measuredMargin = shallowRef(0);
@@ -443,6 +462,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   );
   watch([items, enabled, () => context.table.canLoadMore.value], () => {
     if (
+      !printing.value &&
       context.table.canLoadMore.value &&
       endLatch.check(
         enabled.value,
@@ -462,21 +482,25 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     // Until the table is live and measured — the first client render, a
     // server render — a requested window holds the first rows that fit, not
     // every row of the body.
-    const window =
-      requested.value && !enabled.value
-        ? initialWindow(
-            scrollSlots.value.length,
-            estimate,
-            initialHeight,
-            options.value.virtualOverscan ?? 5
-          )
-        : keyedWindow({
-            enabled: enabled.value,
-            count: scrollSlots.value.length,
-            virtualizer: current(),
-            items: items.value,
-            estimateSize: estimate,
-          });
+    let window: KeyedVirtualization;
+    if (printing.value) {
+      window = { enabled: false, indices: [], paddingTop: 0, paddingBottom: 0 };
+    } else if (requested.value && !enabled.value) {
+      window = initialWindow(
+        scrollSlots.value.length,
+        estimate,
+        initialHeight,
+        options.value.virtualOverscan ?? 5
+      );
+    } else {
+      window = keyedWindow({
+        enabled: enabled.value,
+        count: scrollSlots.value.length,
+        virtualizer: current(),
+        items: items.value,
+        estimateSize: estimate,
+      });
+    }
     const measure = (index: number, detail: boolean, key: string) =>
       refs.ref("desktop", key, index, detail ? "detail" : "row");
     const rowCount = gridRowCount(context.source.value);
@@ -515,7 +539,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         bodySlots: desktopSlots,
       },
       {
-        enabled: options.value.virtualizeColumns === true && !mobile.value,
+        enabled:
+          !printing.value &&
+          options.value.virtualizeColumns === true &&
+          !mobile.value,
         viewport: viewport.value,
         widths: context.table.columnWidths.value,
         pinnedKeys: new Set(

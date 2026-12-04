@@ -362,6 +362,7 @@ export function bodyWindowFor<TRow>(options: {
   readonly maxHeight: number | string | undefined;
   readonly scrollBox: () => HTMLElement | null;
   readonly root: () => HTMLElement | null;
+  readonly printing?: Signal<boolean>;
   readonly injector: Injector;
 }): Signal<BodyWindow<TRow>> {
   const {
@@ -376,6 +377,7 @@ export function bodyWindowFor<TRow>(options: {
     maxHeight,
     scrollBox,
     root,
+    printing,
     injector,
   } = options;
   const source = table.source;
@@ -404,18 +406,19 @@ export function bodyWindowFor<TRow>(options: {
       'virtualize only applies in infinite mode — this paged table renders unvirtualized. Pass paginationMode="infinite" to enable it, or group the rows: an expanded page is windowed.'
     );
   }
+  const direct = computed(() => ({
+    enabled: false,
+    rows: scrollRows().map((row, index) => ({
+      row,
+      index,
+      key: rowKey(row),
+    })),
+    paddingTop: 0,
+    paddingBottom: 0,
+  }));
   if (!wantVirtualize) {
     return computed(() => ({
-      virtualization: {
-        enabled: false,
-        rows: scrollRows().map((row, index) => ({
-          row,
-          index,
-          key: rowKey(row),
-        })),
-        paddingTop: 0,
-        paddingBottom: 0,
-      },
+      virtualization: direct(),
       scrollToRowIndex: undefined,
       groupingEntries: groupEntries(),
       treeEntries: treeEntries(),
@@ -442,7 +445,7 @@ export function bodyWindowFor<TRow>(options: {
   const scrollMargin = computed(() => hostMargin ?? measuredMargin());
   const getScrollElement = inScrollBox ? () => scrollBox() : undefined;
   const onEndReached = (): void => {
-    table.loadMore();
+    if (!printing?.()) table.loadMore();
   };
   const kind = computed(() => bodyWindowKind(true, bodyChrome()));
   const flat = virtualizer.flat<TRow>({
@@ -474,18 +477,20 @@ export function bodyWindowFor<TRow>(options: {
   return computed(() => {
     const entries = groupEntries();
     const nodes = treeEntries();
+    if (printing?.()) {
+      return {
+        virtualization: direct(),
+        scrollToRowIndex: undefined,
+        groupingEntries: entries,
+        treeEntries: nodes,
+      };
+    }
     const window = keyed();
     return {
       virtualization: resolveBodyVirtualization(window, flat.virtualization()),
       scrollToRowIndex: kind() === "flat" ? flat.scrollToIndex : undefined,
-      groupingEntries:
-        entries === undefined
-          ? undefined
-          : windowGroupedEntries(entries, window.indices),
-      treeEntries:
-        nodes === undefined
-          ? undefined
-          : windowGroupedEntries(nodes, window.indices),
+      groupingEntries: entries && windowGroupedEntries(entries, window.indices),
+      treeEntries: nodes && windowGroupedEntries(nodes, window.indices),
     };
   });
 }

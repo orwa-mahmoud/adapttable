@@ -156,6 +156,7 @@ import {
 import { loadLabels } from "@adapttable/i18n";
 import {
   afterRenderEffect,
+  ChangeDetectorRef,
   computed,
   contentChild,
   contentChildren,
@@ -187,6 +188,7 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
+import type { VirtualizePrintImplementation } from "../featureImplementations";
 import {
   type FiltersMode,
   type FiltersView,
@@ -756,6 +758,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly pendingTasks = inject(PendingTasks);
   private readonly reducedMotion = injectPrefersReducedMotion();
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
+  private readonly nativePrinting = signal(false);
   /** Skips a repeat entrance when the row count and layout have not changed. */
   private staggerGeneration = "";
   /** Labels for the kit library's locale, once loaded. */
@@ -831,6 +834,31 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     mountForcedColorsStyles(() =>
       tableFeaturesOf(this.injector, this.features())
     );
+    const printView = inject(ChangeDetectorRef);
+    afterRenderEffect((cleanup) => {
+      const declarations = tableFeaturesOf(this.injector, this.features());
+      const implementation: VirtualizePrintImplementation | undefined =
+        featureImplementation(declarations, FEATURE_IMPLEMENTATIONS.virtualize);
+      const observePrint = implementation?.observePrint;
+      const owner = this.root()?.nativeElement.ownerDocument.defaultView;
+      if (!owner || !observePrint) return;
+      const features = featureOptionsOf(declarations);
+      if (features.virtualize !== true && features.virtualizeColumns !== true)
+        return;
+      cleanup(
+        observePrint(
+          owner,
+          () =>
+            this.mobileCards()?.scrollElement() ??
+            this.desktopTable()?.scrollElement() ??
+            null,
+          (printing) => {
+            this.nativePrinting.set(printing);
+            printView.detectChanges();
+          }
+        )
+      );
+    });
     // Only the library locale's language is fetched, and only when neither
     // the kit nor the host supplies labels.
     effect((onCleanup) => {
@@ -1759,6 +1787,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               ? this.mobileCards()?.scrollElement()
               : this.desktopTable()?.scrollElement()) ?? null,
           root: () => this.root()?.nativeElement ?? null,
+          printing: this.nativePrinting,
           injector,
         })
     );
@@ -1793,7 +1822,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (injector) =>
         injectColumnWindow<TRow>({
           columns: table.columns,
-          enabled: featureOptions.virtualizeColumns === true,
+          enabled: computed(
+            () =>
+              featureOptions.virtualizeColumns === true &&
+              !this.nativePrinting()
+          ),
           widths: computed(() => table.layout().state.widths),
           pinnedKeys: computed(() => {
             const { pinned } = table.layout().state;
@@ -1917,6 +1950,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       Object.defineProperty(model, "canLoadMore", {
         value: computed(
           () =>
+            !this.nativePrinting() &&
             table.canLoadMore() &&
             !(this.maxHeight() != null && currentVirtualization()().enabled)
         ),

@@ -1119,6 +1119,7 @@ export {
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
+export { observeTablePrint } from "./virtual/nativePrint";
 export type { ColumnSpacerSide } from "./virtual/viewportState";
 export type {
   KeyedVirtualization,

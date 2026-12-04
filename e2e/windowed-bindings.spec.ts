@@ -51,3 +51,35 @@ for (const [binding, route] of routes) {
     });
   }
 }
+
+for (const [binding, route] of [["React", "/mantine/scale/"], ...routes]) {
+  for (const mobile of [false, true]) {
+    test(`${binding} expands its ${mobile ? "card" : "row"} window for native print`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(
+        mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }
+      );
+      const count = 100;
+      await page.goto(
+        `${route}?rows=${count}&all=1&virtualize=1&maxHeight=480`
+      );
+      const part = mobile ? "card" : "row";
+      const entries = page.locator(`[data-adapttable-part="${part}"]`);
+      const windowIsMounted = () =>
+        expect
+          .poll(async () => {
+            const mounted = await entries.count();
+            return mounted > 0 && mounted < count;
+          })
+          .toBe(true);
+      await windowIsMounted();
+
+      await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      await expect(entries).toHaveCount(count);
+
+      await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+      await windowIsMounted();
+    });
+  }
+}

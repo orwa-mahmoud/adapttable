@@ -25,6 +25,7 @@ import type {
 import {
   featureStateKey,
   type groupingPanelState,
+  type observeTablePrint,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
 
@@ -184,6 +185,10 @@ export interface VirtualizeImplementation {
   readonly keyed: typeof injectKeyedVirtualization;
   /** Windows a custom view layout's lines, and scrolls one into view. */
   readonly lines: typeof injectKeyedVirtualizer;
+}
+
+export interface VirtualizePrintImplementation extends VirtualizeImplementation {
+  readonly observePrint?: typeof observeTablePrint;
 }
 
 /**

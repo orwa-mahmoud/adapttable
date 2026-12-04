@@ -19516,6 +19516,7 @@ table's own props; every binding re-exports them.
   header (and kept current as they resize, appear or go), so
   `desktopChromeMetrics({ measured })` places pinned columns and rails
   (`RailInsets`) exactly past them.
+- `observeTablePrint` expands a windowed body and its scroll container for browser print, then restores the window and reading position.
 - `desktopRowMeasureRef`, `desktopDetailMeasureRef`, `measureRowDetailAsPair`,
   `measureWindowScrollMargin`, `documentOffsetTop`, `virtualListElement`,
   `sourceWindowStart` — measuring rows and the scroll window for

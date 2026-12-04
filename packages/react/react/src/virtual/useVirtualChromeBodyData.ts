@@ -12,12 +12,15 @@ import {
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  materializeWindowRows,
+  observeTablePrint,
   resolveBodyVirtualization,
   rowScrollTarget,
   virtualizeIgnoredOnPage,
   withSourceIndices,
 } from "@adapttable/core/binding";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
@@ -75,6 +78,14 @@ export function useVirtualChromeBody<TRow>(
   const fetchNext = useFetchNextPage(bodyChrome);
   const scrollBoxRef = useRef<HTMLElement | null>(null);
   const getScrollBox = useCallback(() => scrollBoxRef.current, []);
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const owner = chrome.rootRef.current?.ownerDocument.defaultView;
+    if (!owner || (!virtualize && props.virtualizeColumns !== true)) return;
+    return observeTablePrint(owner, getScrollBox, (next) => {
+      flushSync(() => setPrinting(next));
+    });
+  }, [chrome.rootRef, getScrollBox, props.virtualizeColumns, virtualize]);
   const inScrollBox = props.maxHeight != null;
   const measureWindowOffset =
     virtualize && !inScrollBox && props.virtualScrollMargin == null;
@@ -99,7 +110,7 @@ export function useVirtualChromeBody<TRow>(
     overscan: props.virtualOverscan,
     scrollMargin: props.virtualScrollMargin ?? measuredScrollMargin,
     getScrollElement: inScrollBox ? getScrollBox : undefined,
-    onEndReached: fetchNext,
+    onEndReached: printing ? undefined : fetchNext,
     estimateSize,
   } as const;
 
@@ -110,15 +121,15 @@ export function useVirtualChromeBody<TRow>(
     scrollToRow,
   } = useBodyWindows(bodyChrome, props, partitioned.scroll, scrollOpts);
 
-  const groupingEntries = bodyChrome.grouping
-    ? windowGroupedEntries(
-        bodyChrome.grouping.entries,
-        groupVirtualization.indices
-      )
-    : undefined;
-  const treeEntries = bodyChrome.tree
-    ? windowGroupedEntries(bodyChrome.tree.entries, treeVirtualization.indices)
-    : undefined;
+  const { grouping, tree } = bodyChrome;
+  const groupingEntries =
+    printing || !grouping
+      ? grouping?.entries
+      : windowGroupedEntries(grouping.entries, groupVirtualization.indices);
+  const treeEntries =
+    printing || !tree
+      ? tree?.entries
+      : windowGroupedEntries(tree.entries, treeVirtualization.indices);
 
   const resolvedVirtualization = resolveBodyVirtualization(
     groupingArmed ? groupVirtualization : treeVirtualization,
@@ -126,7 +137,7 @@ export function useVirtualChromeBody<TRow>(
   );
 
   const boxVirtual = resolvedVirtualization.enabled && inScrollBox;
-  const canLoadMore = bodyCanLoadMore(bodyChrome, boxVirtual);
+  const canLoadMore = !printing && bodyCanLoadMore(bodyChrome, boxVirtual);
   const loadMoreRef = useBodyLoadMore(bodyChrome, fetchNext, canLoadMore);
 
   const pinned = chrome.columnLayout.state.pinned;
@@ -143,13 +154,26 @@ export function useVirtualChromeBody<TRow>(
     getScrollElement: getScrollBox,
   });
 
-  const pinnedVirtualization = useMemo(
-    () =>
-      pinState
-        ? withSourceIndices(resolvedVirtualization, source.rows, rowKey)
-        : resolvedVirtualization,
-    [pinState, resolvedVirtualization, rowKey, source.rows]
-  );
+  const pinnedVirtualization = useMemo(() => {
+    if (printing) {
+      return {
+        enabled: false,
+        rows: materializeWindowRows(partitioned.scroll, rowKey, false, []),
+        paddingTop: 0,
+        paddingBottom: 0,
+      };
+    }
+    return pinState
+      ? withSourceIndices(resolvedVirtualization, source.rows, rowKey)
+      : resolvedVirtualization;
+  }, [
+    partitioned.scroll,
+    pinState,
+    printing,
+    resolvedVirtualization,
+    rowKey,
+    source.rows,
+  ]);
 
   const body: ChromeBodyData<TRow> = {
     virtualization: pinnedVirtualization,
@@ -162,7 +186,7 @@ export function useVirtualChromeBody<TRow>(
     pinnedBottomRows: partitioned.bottom,
     pinnedSummaryTop: chrome.pinnedRows?.top ?? [],
     pinnedSummaryBottom: chrome.pinnedRows?.bottom ?? [],
-    columnWindow,
+    columnWindow: printing ? undefined : columnWindow,
   };
   return { body, scrollToRow };
 }
