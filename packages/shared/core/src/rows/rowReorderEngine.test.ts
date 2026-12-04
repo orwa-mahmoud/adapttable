@@ -521,6 +521,28 @@ describe("rowMoveMenu", () => {
     expect(rowMoveMenu(flat, A, auto, labels)).toBeUndefined();
   });
 
+  it("offers a destination and insertion position in a large group", () => {
+    const destinationCount = 600_000;
+    const entries = [
+      header(WEST),
+      rowEntry(A, 0, WEST),
+      header(EAST),
+      ...Array.from({ length: destinationCount }, (_, index) =>
+        rowEntry(
+          { id: `east-${String(index)}`, name: "Destination row" },
+          index + 1,
+          EAST
+        )
+      ),
+    ];
+
+    expect(
+      rowMoveMenu({ ...flat, grouping: { entries } }, A, auto, labels)
+    ).toMatchObject({
+      targets: [{ id: EAST.id, request: { position: destinationCount } }],
+    });
+  });
+
   it("lists every other deepest group", () => {
     const deep = group("deep", 2);
     const menu = rowMoveMenu(
