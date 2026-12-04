@@ -602,6 +602,7 @@
       "react-pdf",
       "react-xlsx",
       "react-stream",
+      "react-window",
       "shadcn/preset",
       "unstyled/density",
       "unstyled/export",
@@ -5629,7 +5630,6 @@
       "useFindState",
       "useFullscreen",
       "UseGridFocusOptions",
-      "useKeyedVirtualization",
       "useMountStagger",
       "useOffsetHeight",
       "useOverlayTransition",
@@ -5647,7 +5647,6 @@
       "useTableRuntime",
       "useTableStatusAnnouncement",
       "UseTableUrlStateOptions",
-      "useTableVirtualization",
       "UseTableVirtualizationOptions",
       "ValidationCheckResult",
       "ValidationTarget",
@@ -5822,7 +5821,6 @@
       "useTableChrome",
       "useTableEditHistory",
       "useTableEngine",
-      "useVirtualChromeBodyData",
       "FilterWidget",
       "FilterWidgetField",
       "FilterWidgetFieldProps",
@@ -5844,7 +5842,6 @@
       "EditingFamilyFactory",
       "FilteringFamilyFactory",
       "CellContent",
-      "KEYED_WINDOW_RENDER",
       "coreVirtualize",
       "EDIT_HISTORY_STATE",
       "EXPORT_STATE",
@@ -15543,6 +15540,16 @@
     ],
     "angular/selection": [
       "selection"
+    ],
+    "react-window": [
+      "FeatureRender",
+      "KEYED_WINDOW",
+      "KEYED_WINDOW_RENDER",
+      "KeyedWindow",
+      "KeyedWindowSlotProps",
+      "UseTableVirtualizationOptions",
+      "useKeyedVirtualization",
+      "useTableVirtualization"
     ]
   },
   "entrypoints": {
@@ -19424,6 +19431,9 @@
     },
     "adapter-taiga-ui-selection.api.md": {
       "reexport": "angular/selection"
+    },
+    "react-window.api.md": {
+      "surface": "react-window"
     }
   }
 }

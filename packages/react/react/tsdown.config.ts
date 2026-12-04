@@ -18,6 +18,7 @@ const library = (flavor: Flavor) =>
     entry: [
       "src/index.ts",
       "src/adapter.ts",
+      "src/windowPublic.ts",
       "src/features.ts",
       "src/formula.ts",
       "src/pivot.ts",
@@ -38,7 +39,31 @@ const library = (flavor: Flavor) =>
       dts: format === "es" ? ".d.ts" : ".d.cts",
     }),
     deps: {
-      neverBundle: ["react", "react-dom", "@adapttable/core"],
+      neverBundle: [
+        "react",
+        "react-dom",
+        "@adapttable/core",
+        "@adapttable/react",
+      ],
+    },
+    // The row-window implementation is loaded on demand. It must stay in its
+    // own chunk: a shared chunk that the shell also imports statically would
+    // put the virtualizer in every table's first load.
+    inputOptions: {
+      preserveEntrySignatures: "allow-extension",
+      external: ["@adapttable/react/window"],
+    },
+    outputOptions: {
+      codeSplitting: {
+        includeDependenciesRecursively: false,
+        groups: [
+          {
+            name: "window-loader",
+            test: /[\\/](virtualize|useTableVirtualization|useVirtualChromeBodyData)\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+        ],
+      },
     },
     plugins: [
       ...devWarningPlugins(flavor, SOURCE_DIR),

@@ -349,7 +349,9 @@ instead, so the virtualizer stays behind the same import there too. The window
 it gets back is a `KeyedWindow`, whose `scrollToIndex` brings one entry into
 view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 `virtualize` keeps its body (antd's fills `CHROME_BODY` with the plain body and
-pages from its native virtual table). Find reaches a match outside the window through `RowScrollContext`: the
+pages from its native virtual table). Import it from `@adapttable/react/window`,
+with `useKeyedVirtualization` and `useVirtualChromeBodyData`, so a plain table
+does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.

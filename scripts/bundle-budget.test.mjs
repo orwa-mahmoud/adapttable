@@ -108,6 +108,33 @@ describe("emitted-file accounting", () => {
     assert.ok(accounted.total.rawBytes > accounted.total.minBytes);
   });
 
+  it("allows the default window markers in a lazy chunk and rejects them in the first load", async () => {
+    write({
+      "window-entry.js":
+        'export const table = 1;\nexport const load = () => import("./window-lazy.js");\n',
+      "window-lazy.js":
+        "export function useVirtualizer() { return 1; }\nexport function coreVirtualize() { return 1; }\n",
+    });
+    const { readable } = await rolldownBuild(join(dir, "window-entry.js"));
+    assert.deepEqual(
+      inspectOutputs(
+        { absent: ["useVirtualizer", "coreVirtualize", "plantedLeakMarker"] },
+        readable
+      ).leaked,
+      []
+    );
+
+    write({
+      "window-entry.js":
+        "export function useVirtualizer() { return 1; }\nexport const table = 1;\n",
+    });
+    const initial = await rolldownBuild(join(dir, "window-entry.js"));
+    assert.deepEqual(
+      inspectOutputs({ absent: ["useVirtualizer"] }, initial.readable).leaked,
+      ["useVirtualizer"]
+    );
+  });
+
   it("measures every chunk of a real fixture, not only the first output", async () => {
     write(LAZY_ENTRY);
     const result = await measure(

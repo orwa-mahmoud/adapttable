@@ -252,10 +252,8 @@ export {
 } from "./useDataTable/useDataTable";
 export { useSearchInput } from "./useDataTable/useSearchInput";
 /* ── Virtualization ───────────────────────────────────────────────── */
-export {
-  useTableVirtualization,
-  type UseTableVirtualizationOptions,
-} from "./virtual/useTableVirtualization";
+export type { UseTableVirtualizationOptions } from "./virtual/useTableVirtualization";
+export { useTableVirtualization } from "@adapttable/react/window";
 /* ── Types a main-entry signature names ────────────────────────────── */
 
 /**

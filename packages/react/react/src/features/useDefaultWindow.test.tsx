@@ -26,6 +26,29 @@ function windowed(
   );
 }
 
+function isVirtualizeFeature(entry: unknown): boolean {
+  return (
+    typeof entry === "object" &&
+    entry !== null &&
+    !Array.isArray(entry) &&
+    "id" in entry &&
+    entry.id === "virtualize"
+  );
+}
+
+function appliedFeature(entry: unknown): unknown {
+  if (
+    typeof entry !== "object" ||
+    entry === null ||
+    Array.isArray(entry) ||
+    !("apply" in entry) ||
+    typeof entry.apply !== "function"
+  ) {
+    return undefined;
+  }
+  return entry.apply({});
+}
+
 describe("useDefaultWindow", () => {
   it("keeps a desktop table direct", () => {
     const { result } = windowed(5000);
@@ -37,11 +60,9 @@ describe("useDefaultWindow", () => {
     expect(below.result.current.features).toBeUndefined();
     const above = windowed(1000, { forceMobile: true });
     await waitFor(() => {
-      expect(
-        above.result.current.features?.some(
-          (feature) => !Array.isArray(feature) && feature.id === "virtualize"
-        )
-      ).toBe(true);
+      expect(above.result.current.features?.some(isVirtualizeFeature)).toBe(
+        true
+      );
     });
   });
 
@@ -61,10 +82,7 @@ describe("useDefaultWindow", () => {
         ],
       })
     );
-    const feature = held.result.current.features?.[0];
-    expect(
-      feature && !Array.isArray(feature) ? feature.apply?.({}) : undefined
-    ).toEqual({
+    expect(appliedFeature(held.result.current.features?.[0])).toEqual({
       virtualize: false,
     });
   });

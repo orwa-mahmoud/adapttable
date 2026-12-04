@@ -46340,10 +46340,10 @@
     },
     {
       "export": "KEYED_WINDOW_RENDER",
-      "currentImport": "@adapttable/react/adapter",
+      "currentImport": "@adapttable/react/window",
       "kind": "value",
       "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
+      "proposedImport": "@adapttable/react/window",
       "behavior": ""
     },
     {
@@ -49444,10 +49444,10 @@
     },
     {
       "export": "useKeyedVirtualization",
-      "currentImport": "@adapttable/react/adapter",
+      "currentImport": "@adapttable/react/window",
       "kind": "value",
       "class": "react-binding",
-      "proposedImport": "@adapttable/react/adapter",
+      "proposedImport": "@adapttable/react/window",
       "behavior": ""
     },
     {
@@ -49660,10 +49660,10 @@
     },
     {
       "export": "useTableVirtualization",
-      "currentImport": "@adapttable/react/adapter",
+      "currentImport": "@adapttable/react/window",
       "kind": "value",
       "class": "react-binding",
-      "proposedImport": "@adapttable/react/adapter",
+      "proposedImport": "@adapttable/react/window",
       "behavior": ""
     },
     {
@@ -49671,14 +49671,6 @@
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
-      "behavior": ""
-    },
-    {
-      "export": "useVirtualChromeBodyData",
-      "currentImport": "@adapttable/react/adapter",
-      "kind": "value",
-      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -54696,6 +54688,46 @@
       "kind": "type",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureRender",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KEYED_WINDOW",
+      "currentImport": "@adapttable/react/window",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KeyedWindow",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KeyedWindowSlotProps",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "UseTableVirtualizationOptions",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/window",
       "behavior": ""
     }
   ]

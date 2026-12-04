@@ -12,7 +12,6 @@ import {
   type ChromeBodySlotProps,
   coreVirtualize,
   GROUPING_STATE,
-  KEYED_WINDOW_RENDER,
   RowScrollContext,
   slotRender,
   type StaticTableFeature,
@@ -20,6 +19,7 @@ import {
   usePlainChromeBodyData,
 } from "@adapttable/react/adapter";
 import type { VirtualizeOptions } from "@adapttable/react/features";
+import { KEYED_WINDOW_RENDER } from "@adapttable/react/window";
 import { type ReactNode, useCallback } from "react";
 
 import { scrollAntdRow, useAntdRowScrollHandles } from "./antdRowScroll";

@@ -2,20 +2,34 @@
  * Virtualize feature factory for Angular.
  */
 import {
-  type AdaptTableFeature,
-  FEATURE_IMPLEMENTATIONS,
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualizer,
-  withFeatureImplementation,
-} from "@adapttable/angular";
-import {
-  coreVirtualize,
   observeTablePrint,
+  VIRTUALIZE_LABELS,
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 
+import {
+  type AdaptTableFeature,
+  withFeatureImplementation,
+} from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
+import {
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+  injectTableVirtualizer,
+} from "../virtual/tableVirtualization";
 import type { VirtualizePrintImplementation } from "./virtualizePrint";
+
+/**
+ * The same feature `coreVirtualize` returns, built here so the shared binding
+ * chunk the shell already imports does not keep that factory.
+ */
+function windowFeature(options: VirtualizeInput): AdaptTableFeature {
+  const patch =
+    typeof options === "boolean"
+      ? { virtualize: options }
+      : { virtualize: true, ...options };
+  return { id: "virtualize", labels: VIRTUALIZE_LABELS, apply: () => patch };
+}
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.
@@ -50,7 +64,7 @@ export function virtualize(
   options: VirtualizeOptions = true
 ): AdaptTableFeature {
   return withFeatureImplementation(
-    coreVirtualize(options) as AdaptTableFeature,
+    windowFeature(options),
     FEATURE_IMPLEMENTATIONS.virtualize,
     VIRTUALIZE_IMPLEMENTATION
   );
