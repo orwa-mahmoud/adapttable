@@ -11282,8 +11282,17 @@ real measured sizes (like the `140` above) when your cells differ.
 
 ## How it works
 
-- `virtualize()` is opt-in: a table that does not compose it never loads
-  `@tanstack/react-virtual`. It applies in **infinite (non-paged) mode** — paged tables already cap the row count, so they never virtualize.
+- A table windows on its own above a measured row count, in infinite mode:
+  React phones from 1,000 rows, Vue desktops from 1,000, and Angular phones
+  from 100. React desktops, Vue phones and Angular desktops stay direct,
+  because windowing made their scroll tail slower. `virtualize()` and
+  `virtualize(false)` still decide, and a paged table stays direct. The window
+  code loads when the table crosses that count, so a shorter table does not
+  download it. The browser's Find skips rows that are not mounted; the table's
+  own find searches the data. The counts are `WINDOW_ROW_THRESHOLDS`, read
+  through `windowByDefault`. `explicitWindowChoice` is the host's `virtualize`
+  prop or composed feature. The types are `WindowBinding`, `WindowLayout`,
+  `WindowThresholds`, `WindowDefaultInput` and `WindowFeatureChoice`.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass
@@ -19629,7 +19638,11 @@ shares, so a new binding calls them rather than re-deriving them.
   `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
   `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
-  which window is armed. `WindowVirtualizer`, `asSizeEstimator`,
+  which window is armed. `windowByDefault` (`WindowDefaultInput`,
+  `WindowBinding`, `WindowLayout`, `WindowThresholds`,
+  `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
+  has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
+  that choice. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps

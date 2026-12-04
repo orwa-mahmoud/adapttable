@@ -46,6 +46,7 @@ import {
   disabledSelectionStats,
 } from "./features/shellLiveStubs";
 import { featureLabelsFor } from "./features/tableFeature";
+import { useDefaultWindow } from "./features/useDefaultWindow";
 import type { RowReorderState } from "./rows/rowReorder";
 import type {
   DataTableShellChromeProps,
@@ -96,7 +97,7 @@ export function useDataTableShell<TRow>(
     labels: Required<TableLabels>
   ) => ReactNode
 ): DataTableShellResult<TRow> {
-  const props = useTableFeatures(incoming);
+  const props = useTableFeatures(useDefaultWindow(incoming));
   const featureHost = featureHostOf(props);
   // One store per table: its view state, selection, column layout and
   // expansion are slices of it.

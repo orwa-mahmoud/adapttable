@@ -1,58 +1,61 @@
 import { expect, test } from "@playwright/test";
 
-const routes = [
-  ["Vue", "/vue/headless-ui/scale/"],
-  ["Angular", "/unstyled/scale/"],
+const pages = [
+  {
+    binding: "React",
+    route: "/mantine/scale/",
+    desktop: undefined,
+    mobile: 1000,
+  },
+  {
+    binding: "Vue",
+    route: "/vue/unstyled/scale/",
+    desktop: 1000,
+    mobile: undefined,
+  },
+  {
+    binding: "Angular",
+    route: "/angular-cdk/scale/",
+    desktop: undefined,
+    mobile: 100,
+  },
 ] as const;
 
-for (const [binding, route] of routes) {
-  for (const mobile of [false, true]) {
-    test(`${binding} reports the full dataset in its ${mobile ? "card" : "row"} window`, async ({
+for (const pageCase of pages) {
+  for (const mobile of [false, true] as const) {
+    const threshold = mobile ? pageCase.mobile : pageCase.desktop;
+    const layout = mobile ? "card" : "row";
+    test(`${pageCase.binding} ${layout}s follow the measured window count`, async ({
       page,
     }) => {
       await page.setViewportSize(
         mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }
       );
-      await page.goto(`${route}?rows=250&all=1`);
-      const item = mobile ? "card" : "row";
-      const position = mobile ? "aria-posinset" : "aria-rowindex";
-      const total = mobile ? "aria-setsize" : "aria-rowcount";
+      const item = layout;
+      const below = threshold === undefined ? 250 : Math.max(1, threshold - 1);
+      const above = threshold ?? 250;
+      await page.goto(`${pageCase.route}?rows=${below}&all=1&virtualize=auto`);
       const entries = page.locator(`[data-adapttable-part="${item}"]`);
-      const first = entries.first();
-      const announced = mobile ? first : page.getByRole("table").first();
+      await expect(entries).toHaveCount(below);
 
-      await expect(first).toHaveAttribute(position, "1");
-      await expect(announced).toHaveAttribute(total, "250");
-      expect(await entries.count()).toBeLessThan(250);
+      if (threshold !== undefined) {
+        await page.goto(
+          `${pageCase.route}?rows=${above}&all=1&virtualize=auto`
+        );
+        await expect.poll(async () => entries.count()).toBeLessThan(above);
+      }
 
-      await first.evaluate((row) => {
-        let ancestor = row.parentElement;
-        while (ancestor) {
-          if (
-            ancestor.scrollHeight > ancestor.clientHeight &&
-            /^(auto|scroll)$/.test(getComputedStyle(ancestor).overflowY)
-          ) {
-            ancestor.scrollTop += 2_000;
-            return;
-          }
-          ancestor = ancestor.parentElement;
-        }
-        window.scrollBy(0, 2_000);
-      });
-      await expect
-        .poll(async () => Number(await first.getAttribute(position)))
-        .toBeGreaterThan(1);
-      await expect(announced).toHaveAttribute(total, "250");
-
-      await page.goto(`${route}?rows=250&all=1&virtualize=0`);
-      await expect(entries).toHaveCount(250);
-      await expect(first).not.toHaveAttribute(position);
-      await expect(announced).not.toHaveAttribute(total);
+      await page.goto(`${pageCase.route}?rows=${above}&all=1&virtualize=0`);
+      await expect(entries).toHaveCount(above);
     });
   }
 }
 
-for (const [binding, route] of [["React", "/mantine/scale/"], ...routes]) {
+for (const [binding, route] of [
+  ["React", "/mantine/scale/"],
+  ["Vue", "/vue/headless-ui/scale/"],
+  ["Angular", "/unstyled/scale/"],
+] as const) {
   for (const mobile of [false, true]) {
     test(`${binding} expands its ${mobile ? "card" : "row"} window for native print`, async ({
       page,

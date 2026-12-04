@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  explicitWindowChoice,
+  WINDOW_ROW_THRESHOLDS,
+  windowByDefault,
+  type WindowThresholds,
+} from "./windowDefault";
+
+const measured: WindowThresholds = {
+  react: { desktop: 500, mobile: 250 },
+  vue: { desktop: 250 },
+  angular: { mobile: 1000 },
+};
+
+describe("windowByDefault", () => {
+  it("windows at the measured count and stays direct below it", () => {
+    expect(
+      windowByDefault(
+        { binding: "react", layout: "desktop", rowCount: 500 },
+        measured
+      )
+    ).toBe(true);
+    expect(
+      windowByDefault(
+        { binding: "react", layout: "desktop", rowCount: 499 },
+        measured
+      )
+    ).toBe(false);
+  });
+
+  it("ships the measured counts", () => {
+    expect(WINDOW_ROW_THRESHOLDS).toEqual({
+      react: { mobile: 1000 },
+      vue: { desktop: 1000 },
+      angular: { mobile: 100 },
+    });
+    expect(
+      windowByDefault({
+        binding: "angular",
+        layout: "mobile",
+        rowCount: 100,
+      })
+    ).toBe(true);
+    expect(
+      windowByDefault({
+        binding: "react",
+        layout: "desktop",
+        rowCount: 5000,
+      })
+    ).toBe(false);
+  });
+
+  it("stays direct for a layout that was never measured", () => {
+    expect(
+      windowByDefault(
+        { binding: "vue", layout: "mobile", rowCount: 5000 },
+        measured
+      )
+    ).toBe(false);
+    expect(
+      windowByDefault({
+        binding: "angular",
+        layout: "desktop",
+        rowCount: 5000,
+      })
+    ).toBe(false);
+  });
+
+  it("lets the host's choice win, including on a paged body", () => {
+    expect(
+      windowByDefault(
+        {
+          binding: "react",
+          layout: "desktop",
+          rowCount: 10,
+          explicit: true,
+          paged: true,
+        },
+        measured
+      )
+    ).toBe(true);
+    expect(
+      windowByDefault(
+        {
+          binding: "react",
+          layout: "desktop",
+          rowCount: 5000,
+          explicit: false,
+        },
+        measured
+      )
+    ).toBe(false);
+  });
+
+  it("keeps a paged body direct when the host did not choose", () => {
+    expect(
+      windowByDefault(
+        {
+          binding: "react",
+          layout: "desktop",
+          rowCount: 5000,
+          paged: true,
+        },
+        measured
+      )
+    ).toBe(false);
+  });
+});
+
+describe("explicitWindowChoice", () => {
+  const on = { id: "virtualize", apply: () => ({ virtualize: true }) };
+  const off = { id: "virtualize", apply: () => ({ virtualize: false }) };
+
+  it("reads the prop before a composed feature", () => {
+    expect(explicitWindowChoice(false, [on])).toBe(false);
+    expect(explicitWindowChoice(true, undefined)).toBe(true);
+  });
+
+  it("reads the composed feature when the prop is absent", () => {
+    expect(explicitWindowChoice(undefined, [off])).toBe(false);
+    expect(explicitWindowChoice(undefined, [on])).toBe(true);
+    expect(
+      explicitWindowChoice(undefined, [{ id: "filters" }])
+    ).toBeUndefined();
+  });
+});

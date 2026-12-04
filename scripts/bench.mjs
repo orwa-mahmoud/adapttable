@@ -456,6 +456,10 @@ if (TABLE_RUNTIME) {
         throw new Error(`Serve a production showcase at ${against}`);
       }
     }
+    const pageFlag = flag("page", "/mantine/scale/");
+    if (typeof pageFlag !== "string" || !pageFlag.startsWith("/")) {
+      throw new Error("--page needs a showcase path");
+    }
     const result = await measureTableRuntime({
       chromium,
       current: `http://localhost:${PORT}`,
@@ -463,6 +467,7 @@ if (TABLE_RUNTIME) {
       only: ONLY,
       trials,
       retainedHeapMB,
+      page: pageFlag,
     });
     console.log(JSON.stringify(result, null, 2));
   } finally {

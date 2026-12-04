@@ -298,3 +298,13 @@ export {
   virtualizeIgnoredOnPage,
   withSourceIndices,
 } from "./viewportState";
+export {
+  explicitWindowChoice,
+  WINDOW_ROW_THRESHOLDS,
+  type WindowBinding,
+  windowByDefault,
+  type WindowDefaultInput,
+  type WindowFeatureChoice,
+  type WindowLayout,
+  type WindowThresholds,
+} from "./windowDefault";

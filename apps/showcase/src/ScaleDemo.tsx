@@ -52,16 +52,22 @@ function scaleWindowFeatures(options: ScaleWindowOptions) {
   const rowHeight = options.variableHeight
     ? variableRowHeight
     : options.fixedRowHeight;
+  const windowChoice =
+    options.virtual === undefined
+      ? []
+      : [
+          virtualize_(
+            options.virtual
+              ? {
+                  virtualizeColumns: options.virtualCols,
+                  estimateRowSize: 48,
+                  virtualOverscan: options.overscan,
+                }
+              : false
+          ),
+        ];
   return [
-    ...(options.virtual
-      ? [
-          virtualize_({
-            virtualizeColumns: options.virtualCols,
-            estimateRowSize: 48,
-            virtualOverscan: options.overscan,
-          }),
-        ]
-      : []),
+    ...windowChoice,
     ...(rowHeight === undefined
       ? []
       : [rowAppearance<BigPerson>({ rowHeight })]),

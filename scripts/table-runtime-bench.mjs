@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { writeSync } from "node:fs";
 import { cpus, platform, release } from "node:os";
 
 import { expect } from "@playwright/test";
@@ -14,7 +15,7 @@ const LAYOUTS = {
 };
 const CPU_PROFILES = { native: 1, slower: 4 };
 const PAGE_SIZE = 25;
-const TIMEOUT = 30_000;
+const TIMEOUT = 60_000;
 const FRAME_STEPS = 12;
 const BOUNDED_HEIGHT = 420;
 const FIXED_HEIGHTS = { desktop: 80, mobile: 560 };
@@ -57,6 +58,8 @@ const FIXED_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) => {
       ...(rows === bounded.rows ? [] : [{ ...bounded, rows }]),
     ]),
     bounded,
+    { ...bounded, benchControls: false },
+    { ...bounded, windowed: false, benchControls: false },
     { ...bounded, fixedRowHeight: undefined, variableHeight: true },
     ...(layout === "mobile"
       ? [4, 12].map((overscan) => ({ ...bounded, touch: true, overscan }))
@@ -64,7 +67,24 @@ const FIXED_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) => {
   ];
 });
 
+const THRESHOLD_ROWS = [100, 250, 500, 1000];
+const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
+  THRESHOLD_ROWS.flatMap((rows) =>
+    [false, true].map((windowed) => ({
+      layout,
+      cols: 10,
+      rows,
+      windowed,
+      maxHeight: BOUNDED_HEIGHT,
+      benchControls: false,
+      fixedRowHeight: FIXED_HEIGHTS[layout],
+      threshold: true,
+    }))
+  )
+);
+
 const WINDOW_SCENARIOS = [
+  ...THRESHOLD_SCENARIOS,
   ...FIXED_SCENARIOS,
   ...SCENARIOS.filter(({ cols }) => cols === 100).map((scenario) => ({
     ...scenario,
@@ -79,12 +99,14 @@ function label(scenario) {
   const mode = pageSize ? "paged" : renderMode;
   return [
     layout,
+    scenario.threshold && "threshold",
     `${rows}x${cols}`,
     mode,
     columnsWindowed && "column window",
     scenario.fixedRowHeight && "fixed",
     scenario.variableHeight && "variable height",
     scenario.maxHeight && "bounded",
+    scenario.benchControls === false && "scroll only",
     scenario.touch && `touch overscan ${scenario.overscan}`,
   ]
     .filter(Boolean)
@@ -254,18 +276,26 @@ async function interactions(page, items, { layout }, data) {
   };
 }
 
-function scrollRoot(page, scenario) {
-  if (scenario.layout === "desktop") {
-    return page.locator(part("scroll-box")).first();
+async function scrollTarget(page, scenario) {
+  const box = page.locator(part("scroll-box"));
+  if (
+    (scenario.layout === "desktop" || scenario.maxHeight) &&
+    (await box.count()) > 0
+  ) {
+    return { root: box.first(), bounded: true };
   }
-  const list = page.locator(part("cards")).first();
-  return scenario.maxHeight ? list.locator("..") : list;
+  return {
+    root:
+      scenario.layout === "mobile"
+        ? page.locator(part("cards")).first()
+        : box.first(),
+    bounded: false,
+  };
 }
 
 async function scroll(page, cdp, selector, scenario, data) {
-  const root = scrollRoot(page, scenario);
+  const { root, bounded } = await scrollTarget(page, scenario);
   const horizontal = scenario.cols === 100;
-  const bounded = Boolean(scenario.maxHeight);
   const offset = () =>
     root.evaluate(
       (node, { horizontal, bounded }) => {
@@ -359,7 +389,8 @@ async function scroll(page, cdp, selector, scenario, data) {
 }
 
 async function resetScroll(page, items, scenario, first) {
-  await scrollRoot(page, scenario).evaluate((node) => node.scrollTo(0, 0));
+  const { root } = await scrollTarget(page, scenario);
+  await root.evaluate((node) => node.scrollTo(0, 0));
   await page.evaluate(() => window.scrollTo(0, 0));
   await confirmFirstRow(items, first);
 }
@@ -391,7 +422,15 @@ async function windowInteractions(page, cdp, items, selector, scenario, data) {
   };
 }
 
-async function sample(browser, origin, scenario, rate, data, retainedHeapMB) {
+async function sample(
+  browser,
+  origin,
+  scenario,
+  rate,
+  data,
+  retainedHeapMB,
+  route
+) {
   const context = await browser.newContext({
     viewport: LAYOUTS[scenario.layout],
     hasTouch: scenario.touch,
@@ -405,13 +444,10 @@ async function sample(browser, origin, scenario, rate, data, retainedHeapMB) {
     page.setDefaultTimeout(TIMEOUT);
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate });
-    await page.goto(
-      new URL(`/mantine/scale/?${query(scenario)}`, origin).href,
-      {
-        waitUntil: "commit",
-        timeout: TIMEOUT,
-      }
-    );
+    await page.goto(new URL(`${route}?${query(scenario)}`, origin).href, {
+      waitUntil: "commit",
+      timeout: TIMEOUT,
+    });
     const selector = part(scenario.layout === "mobile" ? "card" : "row");
     const items = page.locator(selector);
     const rows = await firstRows(page, items, data[0]);
@@ -505,6 +541,40 @@ function summarize(samples) {
   };
 }
 
+function thresholdGroupKey(scenario) {
+  if (!scenario.threshold) return undefined;
+  return [
+    scenario.layout,
+    scenario.rows,
+    scenario.cols,
+    scenario.maxHeight ?? "",
+    scenario.fixedRowHeight ?? "",
+    scenario.variableHeight ?? "",
+    scenario.benchControls === false,
+  ].join("\0");
+}
+
+/** Threshold arms share a run and take turns. Every other case runs alone. */
+function scenarioGroups(chosen) {
+  const groups = [];
+  const paired = new Map();
+  for (const scenario of chosen) {
+    const key = thresholdGroupKey(scenario);
+    if (key === undefined) {
+      groups.push([scenario]);
+      continue;
+    }
+    const existing = paired.get(key);
+    if (existing) existing.push(scenario);
+    else {
+      const group = [scenario];
+      paired.set(key, group);
+      groups.push(group);
+    }
+  }
+  return groups;
+}
+
 export async function measureTableRuntime({
   chromium,
   current,
@@ -512,43 +582,58 @@ export async function measureTableRuntime({
   only,
   trials,
   retainedHeapMB,
+  page: route = "/mantine/scale/",
 }) {
   const scenarios = only ? [...SCENARIOS, ...WINDOW_SCENARIOS] : SCENARIOS;
-  const chosen = scenarios.filter((scenario) => label(scenario).includes(only));
+  const needles = only === "" ? [""] : only.split("|");
+  const chosen = scenarios.filter((scenario) =>
+    needles.some((part) => label(scenario).includes(part))
+  );
   assert(chosen.length, `No table runtime cases match "${only}"`);
   const origins = against ? [against, current] : [current];
   const results = [];
   const browser = await chromium.launch();
   try {
-    for (const scenario of chosen) {
-      const data = makeBigList(scenario.rows);
+    for (const group of scenarioGroups(chosen)) {
+      const data = makeBigList(group[0].rows);
       for (const [profile, rate] of Object.entries(CPU_PROFILES)) {
-        const samples = origins.map(() => []);
+        const samples = group.map(() => origins.map(() => []));
         for (let trial = 0; trial < trials; trial += 1) {
-          for (let position = 0; position < origins.length; position += 1) {
-            const index = (position + trial) % origins.length;
-            samples[index].push(
-              await sample(
-                browser,
-                origins[index],
-                scenario,
-                rate,
-                data,
-                retainedHeapMB
-              )
-            );
+          const order = trial % 2 === 0 ? group : [...group].toReversed();
+          for (const scenario of order) {
+            const member = group.indexOf(scenario);
+            for (let position = 0; position < origins.length; position += 1) {
+              const index = (position + trial) % origins.length;
+              writeSync(
+                2,
+                `${label(scenario)} ${profile} trial ${trial + 1}\n`
+              );
+              samples[member][index].push(
+                await sample(
+                  browser,
+                  origins[index],
+                  scenario,
+                  rate,
+                  data,
+                  retainedHeapMB,
+                  route
+                )
+              );
+            }
           }
         }
-        results.push({
-          case: label(scenario),
-          query: query(scenario).toString(),
-          profile,
-          rate,
-          arms: samples.map((arm, index) => ({
-            origin: origins[index],
-            summary: summarize(arm),
-            samples: arm,
-          })),
+        group.forEach((scenario, member) => {
+          results.push({
+            case: label(scenario),
+            query: query(scenario).toString(),
+            profile,
+            rate,
+            arms: samples[member].map((arm, index) => ({
+              origin: origins[index],
+              summary: summarize(arm),
+              samples: arm,
+            })),
+          });
         });
       }
     }

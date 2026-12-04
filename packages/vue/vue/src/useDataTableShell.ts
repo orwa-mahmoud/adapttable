@@ -76,6 +76,7 @@ import {
   renderFeatureSlot,
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
+import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
 import { createFeatureState, provideFeatureState } from "./featureState";
 import {
   groupingModelKey,
@@ -240,9 +241,9 @@ export function useDataTableShell<TRow>(
   input: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>
 ) {
   const options = computed(() => toValue(input));
-  // The features are composed when the host's features change, not each
-  // time another option (the data) does: their slot fills reach every row.
-  const featureList = computed(() => toValue(options.value.features));
+  // The host's features, plus the window feature when the row count crosses
+  // the measured count. A table under that count keeps the host's list.
+  const featureList = useDefaultWindowFeatures(options);
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );

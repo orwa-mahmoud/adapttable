@@ -15,15 +15,19 @@ const kit = useShowcaseKit();
 const params = scaleParams();
 const columns = scaleColumns(params.cols);
 const rows = makeBigList(params.total);
-const features = params.virtual
-  ? [
-      kit.virtualize({
-        maxHeight: 480,
-        estimateRowSize: 48,
-        virtualizeColumns: params.virtualCols,
-      }),
-    ]
-  : [];
+const features =
+  params.virtual === undefined
+    ? []
+    : [
+        kit.virtualize(
+          params.virtual
+            ? {
+                estimateRowSize: 48,
+                virtualizeColumns: params.virtualCols,
+              }
+            : false
+        ),
+      ];
 </script>
 
 <template>
@@ -37,6 +41,7 @@ const features = params.virtual
     :data="rows"
     :columns="columns"
     :row-key="scaleRowKey"
+    :max-height="params.maxHeight ?? 480"
     :defaults="{ limit: params.all ? params.total : SCALE_SLICE }"
     :features="features"
   />

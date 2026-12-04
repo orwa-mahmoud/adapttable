@@ -867,14 +867,19 @@ class ScaleFrontendTable {
   readonly rows = makeBigList(this.params.total);
   readonly columns = scaleColumns(this.params.cols);
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] = this.params.virtual
-    ? [
-        this.kit.virtualize({
-          estimateRowSize: 48,
-          virtualizeColumns: this.params.virtualCols,
-        }),
-      ]
-    : [];
+  readonly features: readonly AdaptTableFeature[] =
+    this.params.virtual === undefined
+      ? []
+      : [
+          this.kit.virtualize(
+            this.params.virtual
+              ? {
+                  estimateRowSize: 48,
+                  virtualizeColumns: this.params.virtualCols,
+                }
+              : false
+          ),
+        ];
 }
 
 /**
@@ -922,14 +927,19 @@ class ScaleServerTable {
   });
   readonly columns = scaleColumns(this.params.cols);
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] = this.params.virtual
-    ? [
-        this.kit.virtualize({
-          estimateRowSize: 48,
-          virtualizeColumns: this.params.virtualCols,
-        }),
-      ]
-    : [];
+  readonly features: readonly AdaptTableFeature[] =
+    this.params.virtual === undefined
+      ? []
+      : [
+          this.kit.virtualize(
+            this.params.virtual
+              ? {
+                  estimateRowSize: 48,
+                  virtualizeColumns: this.params.virtualCols,
+                }
+              : false
+          ),
+        ];
 }
 
 /** The people endpoint as an infinite query, keyed on the table's params. */

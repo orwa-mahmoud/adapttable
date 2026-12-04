@@ -1588,7 +1588,11 @@ shares, so a new binding calls them rather than re-deriving them.
   `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
   `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
-  which window is armed. `WindowVirtualizer`, `asSizeEstimator`,
+  which window is armed. `windowByDefault` (`WindowDefaultInput`,
+  `WindowBinding`, `WindowLayout`, `WindowThresholds`,
+  `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
+  has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
+  that choice. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps

@@ -4595,6 +4595,9 @@ export interface ExpandToggleSlotProps {
 export const EXPANSION_LIVE: ChromeStageKey;
 
 // @public
+export function explicitWindowChoice(virtualizeProp: boolean | undefined, features: readonly WindowFeatureChoice[] | undefined): boolean | undefined;
+
+// @public
 export const EXPORT_LABELS: Pick<Required<TableLabels>, "exportFile" | "exportStarted" | "exportProgress" | "exportDone" | "exportFailed" | "exportCancelled" | "exportDownload" | "exportDismiss" | "noticeExportAllPage">;
 
 // @public
@@ -12819,6 +12822,40 @@ export function watchOverlayDismiss(doc: Document, insideSelector: string, dismi
 
 // @public
 export type WidthColumn = Pick<ColumnModel<unknown>, "key" | "width">;
+
+// @public
+export const WINDOW_ROW_THRESHOLDS: WindowThresholds;
+
+// @public
+export type WindowBinding = "react" | "vue" | "angular";
+
+// @public
+export function windowByDefault(input: WindowDefaultInput, thresholds?: WindowThresholds): boolean;
+
+// @public
+export interface WindowDefaultInput {
+    readonly binding: WindowBinding;
+    readonly explicit?: boolean;
+    readonly layout: WindowLayout;
+    readonly paged?: boolean;
+    readonly rowCount: number;
+}
+
+// @public
+export interface WindowFeatureChoice {
+    apply?(...args: never[]): unknown;
+    readonly id: string;
+}
+
+// @public
+export type WindowLayout = "desktop" | "mobile";
+
+// @public
+export interface WindowThresholds {
+    readonly angular: Partial<Record<WindowLayout, number>>;
+    readonly react: Partial<Record<WindowLayout, number>>;
+    readonly vue: Partial<Record<WindowLayout, number>>;
+}
 
 // @public
 export interface WindowVirtualizer {

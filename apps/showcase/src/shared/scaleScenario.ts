@@ -157,8 +157,8 @@ export function variableRowHeight(row: BigPerson): number {
 export interface ScaleParams {
   /** `?rows=N`: how many people. */
   readonly total: number;
-  /** `?virtualize=0` turns windowing off. */
-  readonly virtual: boolean;
+  /** `?virtualize=0` turns windowing off. `?virtualize=auto` leaves the choice to the table. */
+  readonly virtual: boolean | undefined;
   /** `?virtualizeColumns=1` windows the columns too. */
   readonly virtualCols: boolean;
   /** `?all=1` loads the whole list up front. */
@@ -202,7 +202,10 @@ export function scaleParams(): ScaleParams {
   const overscan = Number(params.get("overscan"));
   return {
     total: count("rows") || SCALE_DEFAULT_ROWS,
-    virtual: params.get("virtualize") !== "0",
+    virtual:
+      params.get("virtualize") === "auto"
+        ? undefined
+        : params.get("virtualize") !== "0",
     virtualCols: params.get("virtualizeColumns") === "1",
     all: params.get("all") === "1",
     cols: count("cols"),
