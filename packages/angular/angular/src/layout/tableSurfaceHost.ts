@@ -53,12 +53,10 @@ import {
   type TableSource,
   type TableVirtualization,
   type TreeEntry,
-  windowGroupedEntries,
 } from "@adapttable/core";
 import {
   type AssemblyFns,
   type BodyCell,
-  bodyWindowKind,
   cardPositionAttributes,
   cardSetSize,
   cellSpanMark,
@@ -70,7 +68,6 @@ import {
   type DesktopRowWiringArgs,
   desktopStickyPlan,
   type EditableCellSlotProps,
-  estimateBodyItemSize,
   type ExpandToggleSlotProps,
   extraHostFillStyle,
   type FeatureListEntry,
@@ -84,13 +81,10 @@ import {
   insertExtrasBeforeRows,
   pinnedRowPart,
   pinnedRowSticky,
-  resolveBodyVirtualization,
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
   treeRowAria,
-  virtualizeIgnoredOnPage,
-  withSourceIndices,
 } from "@adapttable/core/binding";
 import {
   resolveRowEditTrigger,
@@ -117,6 +111,7 @@ import type { TableTree } from "../tree/tableTree";
 import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
+import { readWindowMath } from "./windowMathSlot";
 
 /**
  * One row's actions cell: row editing's controls and the host's actions.
@@ -397,11 +392,8 @@ export function bodyWindowFor<TRow>(options: {
       isMobile: table.isMobile(),
     };
   });
-  if (
-    ngDevMode &&
-    wantVirtualize &&
-    virtualizeIgnoredOnPage(true, bodyChrome())
-  ) {
+  const math = wantVirtualize ? readWindowMath() : undefined;
+  if (ngDevMode && math?.virtualizeIgnoredOnPage(true, bodyChrome())) {
     devWarn(
       'virtualize only applies in infinite mode — this paged table renders unvirtualized. Pass paginationMode="infinite" to enable it, or group the rows: an expanded page is windowed.'
     );
@@ -416,7 +408,7 @@ export function bodyWindowFor<TRow>(options: {
     paddingTop: 0,
     paddingBottom: 0,
   }));
-  if (!wantVirtualize) {
+  if (!wantVirtualize || math === undefined) {
     return computed(() => ({
       virtualization: direct(),
       scrollToRowIndex: undefined,
@@ -430,7 +422,7 @@ export function bodyWindowFor<TRow>(options: {
     rowHeight: featureOptions.rowHeight as RowHeight<TRow> | undefined,
   };
   const estimateSize = computed(() =>
-    estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
+    math.estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
   );
   const overscan = numberOption(featureOptions.virtualOverscan);
   const hostMargin = numberOption(featureOptions.virtualScrollMargin);
@@ -447,7 +439,7 @@ export function bodyWindowFor<TRow>(options: {
   const onEndReached = (): void => {
     if (!printing?.()) table.loadMore();
   };
-  const kind = computed(() => bodyWindowKind(true, bodyChrome()));
+  const kind = computed(() => math.bodyWindowKind(true, bodyChrome()));
   const flat = virtualizer.flat<TRow>({
     rows: scrollRows,
     rowKey,
@@ -487,10 +479,14 @@ export function bodyWindowFor<TRow>(options: {
     }
     const window = keyed();
     return {
-      virtualization: resolveBodyVirtualization(window, flat.virtualization()),
+      virtualization: math.resolveBodyVirtualization(
+        window,
+        flat.virtualization()
+      ),
       scrollToRowIndex: kind() === "flat" ? flat.scrollToIndex : undefined,
-      groupingEntries: entries && windowGroupedEntries(entries, window.indices),
-      treeEntries: nodes && windowGroupedEntries(nodes, window.indices),
+      groupingEntries:
+        entries && math.windowGroupedEntries(entries, window.indices),
+      treeEntries: nodes && math.windowGroupedEntries(nodes, window.indices),
     };
   });
 }
@@ -762,10 +758,13 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     const setSize = window.virtualization.enabled
       ? cardSetSize(source, start)
       : undefined;
-    const rowEntries =
+    const math = readWindowMath();
+    const indexed =
       setSize !== undefined && pins && (pins.top.length || pins.bottom.length)
-        ? withSourceIndices(window.virtualization, source.rows, rowKey()).rows
-        : window.virtualization.rows;
+        ? math?.withSourceIndices(window.virtualization, source.rows, rowKey())
+            ?.rows
+        : undefined;
+    const rowEntries = indexed ?? window.virtualization.rows;
     let focusIndex = 0;
     return desktopBodySlots<TRow, BodyRow<TRow>>({
       pinnedTopRows: pins?.top ?? [],

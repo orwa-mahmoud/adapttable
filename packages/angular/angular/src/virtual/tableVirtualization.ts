@@ -36,7 +36,10 @@ import {
   injectWindowVirtualizer,
 } from "@tanstack/angular-virtual";
 
+import { installAngularWindowMath } from "../layout/installWindowMath";
 import { injectRowPairMeasurer } from "./measureRowPair";
+
+installAngularWindowMath();
 
 /** Measure after child cells and styles have rendered, once per attached row. */
 function measureAfterRender(
