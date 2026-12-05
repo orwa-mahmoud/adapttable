@@ -12,12 +12,9 @@ import {
   type VirtualizeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import {
-  observeTablePrint,
-  VIRTUALIZE_LABELS,
-  type VirtualizeInput,
-} from "@adapttable/core/binding";
+import { observeTablePrint, type VirtualizeInput } from "@adapttable/core/binding";
 
+import { coreVirtualize } from "../features/virtualizeFeature";
 import {
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
@@ -27,14 +24,6 @@ import {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowedVirtualize extends VirtualizeImplementation {
   readonly observePrint?: typeof observeTablePrint;
-}
-
-function defaultWindowFeature(options: VirtualizeInput): AdaptTableFeature {
-  const patch =
-    typeof options === "boolean"
-      ? { virtualize: options }
-      : { virtualize: true, ...options };
-  return { id: "virtualize", labels: VIRTUALIZE_LABELS, apply: () => patch };
 }
 
 const VIRTUALIZE_IMPLEMENTATION: WindowedVirtualize = {
@@ -52,7 +41,7 @@ const VIRTUALIZE_IMPLEMENTATION: WindowedVirtualize = {
  */
 export function virtualize(options: VirtualizeInput = true): AdaptTableFeature {
   return withFeatureImplementation(
-    defaultWindowFeature(options),
+    coreVirtualize(options),
     FEATURE_IMPLEMENTATIONS.virtualize,
     VIRTUALIZE_IMPLEMENTATION
   );

@@ -3,7 +3,6 @@
  */
 import {
   observeTablePrint,
-  VIRTUALIZE_LABELS,
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 
@@ -17,20 +16,8 @@ import {
   injectKeyedVirtualizer,
   injectTableVirtualizer,
 } from "../virtual/tableVirtualization";
+import { coreVirtualize } from "./virtualizeFeature";
 import type { VirtualizePrintImplementation } from "./virtualizePrint";
-
-/**
- * The same feature the shared binding's `coreVirtualize` returns, built here
- * so the chunk the shell already imports does not keep that factory. The
- * name stays, because a table that composes the feature is measured by it.
- */
-function coreVirtualize(options: VirtualizeInput): AdaptTableFeature {
-  const patch =
-    typeof options === "boolean"
-      ? { virtualize: options }
-      : { virtualize: true, ...options };
-  return { id: "virtualize", labels: VIRTUALIZE_LABELS, apply: () => patch };
-}
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.
