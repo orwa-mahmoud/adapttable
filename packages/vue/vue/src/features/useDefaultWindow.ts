@@ -26,7 +26,7 @@ import type { StaticTableFeature } from "./tableFeature";
 let windowFeature: Promise<StaticTableFeature | undefined> | undefined;
 
 function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
-  windowFeature ??= import("../specialized/virtualize")
+  windowFeature ??= import("./windowLoader")
     .then((mod) => mod.virtualize())
     .catch((error: unknown) => {
       const detail =
