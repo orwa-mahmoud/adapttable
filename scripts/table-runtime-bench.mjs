@@ -83,22 +83,27 @@ const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
   )
 );
 
-/** Automatic versus direct on the same bounded fixture. `virtualize=auto`. */
+/**
+ * Automatic versus direct on the same bounded fixture. `virtualize=auto`.
+ * Phones are measured at 100 and at 1,000 rows. Desktops stay at 1,000.
+ */
 const AUTOMATIC_SCENARIOS = ["desktop", "mobile"].flatMap((layout) => {
-  const rows = layout === "desktop" ? 1000 : 100;
-  const shared = {
-    layout,
-    cols: 10,
-    rows,
-    maxHeight: BOUNDED_HEIGHT,
-    benchControls: false,
-    fixedRowHeight: FIXED_HEIGHTS[layout],
-    automaticCompare: true,
-  };
-  return [
-    { ...shared, windowed: false },
-    { ...shared, windowed: "auto" },
-  ];
+  const counts = layout === "desktop" ? [1000] : [100, 1000];
+  return counts.flatMap((rows) => {
+    const shared = {
+      layout,
+      cols: 10,
+      rows,
+      maxHeight: BOUNDED_HEIGHT,
+      benchControls: false,
+      fixedRowHeight: FIXED_HEIGHTS[layout],
+      automaticCompare: true,
+    };
+    return [
+      { ...shared, windowed: false },
+      { ...shared, windowed: "auto" },
+    ];
+  });
 });
 
 const WINDOW_SCENARIOS = [
@@ -179,6 +184,79 @@ async function firstRows(page, items, person) {
   });
   await confirmFirstRow(items, person);
   return timings;
+}
+
+const WINDOW_CHUNK = String.raw`\/assets\/(?:windowLoader|virtualize)-[^/]+\.js$`;
+
+/**
+ * Wait until the mounted rows match the arm, and stamp the first windowed frame.
+ *
+ * @param page - The open page.
+ * @param selector - The row or card part.
+ * @param scenario - The arm. A truthy `windowed` waits for a short list.
+ * @returns The frame time from navigation, or null when the arm stays direct.
+ */
+async function waitForMountedMode(page, selector, scenario) {
+  return page.evaluate(
+    async ({ selector, wantWindow, total, direct }) => {
+      const deadline = performance.now() + 90_000;
+      while (performance.now() < deadline) {
+        const count = document.querySelectorAll(selector).length;
+        if (wantWindow && count > 0 && count < total) return performance.now();
+        if (!wantWindow && count === direct) return null;
+        await new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+        });
+      }
+      return null;
+    },
+    {
+      selector,
+      wantWindow: Boolean(scenario.windowed),
+      total: scenario.rows,
+      direct: scenario.pageSize ?? scenario.rows,
+    }
+  );
+}
+
+/**
+ * Cold window-chunk timings: request to response end, and to the windowed frame.
+ *
+ * @param page - The open page.
+ * @param firstWindowedFrameMs - When the short list first painted, or null.
+ * @returns One record per window chunk fetched in this document.
+ */
+async function windowChunks(page, firstWindowedFrameMs) {
+  return page.evaluate(
+    ({ firstWindowedFrameMs, pattern }) => {
+      const chunk = new RegExp(pattern);
+      return performance
+        .getEntriesByType("resource")
+        .filter((entry) => chunk.test(new URL(entry.name).pathname))
+        .map((entry) => ({
+          path: new URL(entry.name).pathname,
+          initiator: entry.initiatorType ?? "script",
+          requestStart: entry.requestStart,
+          responseEnd: entry.responseEnd,
+          loadMs: Number((entry.responseEnd - entry.requestStart).toFixed(2)),
+          toFirstWindowedFrameMs:
+            firstWindowedFrameMs == null
+              ? null
+              : Number((firstWindowedFrameMs - entry.requestStart).toFixed(2)),
+          transferBytes: entry.transferSize,
+          encodedBytes: entry.encodedBodySize,
+          decodedBytes: entry.decodedBodySize,
+        }));
+    },
+    { firstWindowedFrameMs, pattern: WINDOW_CHUNK }
+  );
+}
+
+/** The largest window chunk is the module the table waited on. */
+function headlineChunk(chunks) {
+  return (
+    chunks.toSorted((a, b) => b.decodedBytes - a.decodedBytes)[0] ?? null
+  );
 }
 
 async function markPhase(page, start, end = Number.MAX_VALUE) {
@@ -475,7 +553,14 @@ async function sample(
     const selector = part(scenario.layout === "mobile" ? "card" : "row");
     const items = page.locator(selector);
     const rows = await firstRows(page, items, data[0]);
+    const firstWindowedFrameMs = await waitForMountedMode(
+      page,
+      selector,
+      scenario
+    );
     const throughFirstRows = await markPhase(page, 0, rows.frame);
+    const coldWindow = await windowChunks(page, firstWindowedFrameMs);
+    const chunk = headlineChunk(coldWindow);
     const domRows = await items.count();
     assert(
       domRows > 0 &&
@@ -511,9 +596,10 @@ async function sample(
       reportedRows,
       heapMB: await retainedHeapMB(page),
       throughFirstRows,
-      coldWindow: throughFirstRows.filter((entry) =>
-        /virtual|window/i.test(entry.path)
-      ),
+      coldWindow,
+      coldChunkLoadMs: chunk?.loadMs ?? null,
+      coldChunkToFrameMs: chunk?.toFirstWindowedFrameMs ?? null,
+      firstWindowedFrameMs,
       ...measured,
     };
   } finally {
@@ -529,6 +615,9 @@ function summarize(samples) {
     "domCells",
     "listHeight",
     "heapMB",
+    "coldChunkLoadMs",
+    "coldChunkToFrameMs",
+    "firstWindowedFrameMs",
   ];
   const metrics = (rows, keys) =>
     Object.fromEntries(
