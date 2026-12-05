@@ -10,7 +10,6 @@
 import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
 import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
 import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
-import { estimateFromRowHeight } from "../rows/rowPresentation";
 import type { RowHeight } from "../rows/rowStyle";
 import type { RowPairMeasurer } from "./rowPairModel";
 import type { BodyChrome } from "./viewportState";
@@ -584,6 +583,25 @@ export function virtualizeIgnoredOnPage<TRow>(
 ): boolean {
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return virtualize && chrome.source.paginationMode === "paged" && !expanded;
+}
+
+/**
+ * Virtualizer estimate from a constant or per-row height.
+ *
+ * @public
+ */
+export function estimateFromRowHeight<TRow>(
+  rowHeight: RowHeight<TRow> | undefined,
+  fallback: number,
+  rowAt: (index: number) => { row: TRow; index: number } | undefined
+): (index: number) => number {
+  if (rowHeight === undefined) return () => fallback;
+  if (typeof rowHeight === "number") return () => rowHeight;
+  return (index: number) => {
+    const found = rowAt(index);
+    if (!found) return fallback;
+    return rowHeight(found.row, found.index);
+  };
 }
 
 /**

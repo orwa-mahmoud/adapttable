@@ -1981,10 +1981,7 @@ export {
 } from "./rows/rowActionsRuntime";
 export type { RowClickProps } from "./rows/rowClickProps";
 export { rowClickProps } from "./rows/rowClickProps";
-export {
-  estimateFromRowHeight,
-  rowEditingSignature,
-} from "./rows/rowPresentation";
+export { rowEditingSignature } from "./rows/rowPresentation";
 export type {
   RowMoveDrop,
   RowMoveView,
@@ -2191,6 +2188,7 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
+export { estimateFromRowHeight } from "./virtual/windowMath";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {
