@@ -58,7 +58,7 @@ export const VUE_OPTIONAL_BASE_MARKERS = [
 ];
 
 /** Gzip of the on-demand row window, added to a table's total and not its first load. */
-export const ON_DEMAND_WINDOW_KB = 14;
+export const ON_DEMAND_WINDOW_KB = 12;
 
 const nativeConsumerHosts = {
   "nuxt-ui": "nuxt-vite",
@@ -84,15 +84,15 @@ export const VUE_NATIVE_BASE_SPECS = [
   // 2026-12-05: the first load includes the window decision. shadcn-vue is past
   // the 80 KiB cap by that decision; the window implementation stays lazy.
   ceilingKB: {
-    "ant-design-vue": 69,
-    "element-plus": 68,
-    "naive-ui": 66,
-    "nuxt-ui": 76,
-    "shadcn-vue": 85,
-    quasar: 76,
-    "reka-ui": 69,
-    "vue-headless-ui": 68,
-    vuetify: 68,
+    "ant-design-vue": 68,
+    "element-plus": 67,
+    "naive-ui": 65,
+    "nuxt-ui": 75,
+    "shadcn-vue": 84,
+    quasar: 75,
+    "reka-ui": 68,
+    "vue-headless-ui": 67,
+    vuetify: 67,
   }[kit],
   followsLibraryLocale: true,
   code: 'export { DataTable } from "PKG";\nimport "STYLE";',
