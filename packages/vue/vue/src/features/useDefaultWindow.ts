@@ -21,7 +21,6 @@ import {
 } from "vue";
 
 import type { UseDataTableShellOptions } from "../shell/shellContract";
-import { useViewportMobile } from "../source/sourceLifecycle";
 import type { StaticTableFeature } from "./tableFeature";
 
 let windowFeature: Promise<StaticTableFeature | undefined> | undefined;
@@ -47,6 +46,8 @@ interface DefaultWindowFacts {
   readonly tree: boolean;
   readonly fullDataset: boolean;
   readonly paged: boolean;
+  /** Cards, or the phone viewport: the layout the table paints. */
+  readonly mobile: boolean;
 }
 
 /**
@@ -61,15 +62,13 @@ export function useDefaultWindowFeatures<TRow>(
   options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>,
   facts: MaybeRefOrGetter<DefaultWindowFacts>
 ) {
-  const mobile = useViewportMobile(() => toValue(options));
   const loaded = shallowRef<StaticTableFeature | undefined>();
   const needsLoad = computed(() => {
     const current = toValue(options);
     const host = toValue(current.features);
     const flat = host ? flattenFeatures(host) : undefined;
     const reported = toValue(facts);
-    // The viewport hook already folds `forceMobile ?? viewport`.
-    const layout = mobile.value ? "mobile" : "desktop";
+    const layout = reported.mobile ? "mobile" : "desktop";
     const wanted = windowByDefault({
       binding: "vue",
       layout,

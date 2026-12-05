@@ -1581,11 +1581,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       ],
       (injector) => injectTree<TRow>({ table, source, features, injector })
     );
-    this.readWindowMobile = () => phone();
+    this.readWindowMobile = () => isMobile();
     this.readWindowFacts = () => {
       const current = source();
+      const mode = views?.state().mode;
+      // A host view draws in place of the rows and cards, so that body
+      // mounts nothing. Cards use the phone count at any width.
+      const replaced =
+        mode !== undefined && mode !== "table" && mode !== "cards";
       return {
-        rowCount: current.rows.length,
+        rowCount: replaced ? 0 : current.rows.length,
         grouped: grouping?.() !== undefined,
         tree: tree?.() !== undefined,
         fullDataset: sourceCapabilities(current).fullDataset,

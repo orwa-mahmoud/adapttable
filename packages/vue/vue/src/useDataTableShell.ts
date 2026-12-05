@@ -250,6 +250,7 @@ export function useDataTableShell<TRow>(
     tree: false,
     fullDataset: false,
     paged: false,
+    mobile: false,
   });
   const windowCountReady = shallowRef(false);
   const featureList = useDefaultWindowFeatures(options, windowFacts);
@@ -314,15 +315,20 @@ export function useDataTableShell<TRow>(
           tree: false,
           fullDataset: false,
           paged: false,
+          mobile: false,
         };
       }
       const current = source.value;
+      // A host view draws in place of the rows and cards, so that body
+      // mounts nothing. Cards use the phone count at any width.
+      const replaced = views.value?.body !== undefined;
       return {
-        rowCount: current.rows.length,
+        rowCount: replaced ? 0 : current.rows.length,
         grouped: grouping.value !== undefined,
         tree: tree.value !== undefined,
         fullDataset: sourceCapabilities(current).fullDataset,
         paged: current.paginationMode === "paged",
+        mobile: isMobile.value,
       };
     },
     (facts) => {
