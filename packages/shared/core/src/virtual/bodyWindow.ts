@@ -267,7 +267,7 @@ export function chromeRenderModel<
   };
 }
 
-export { readColumnViewport, RowPairMeasureController } from "./rowMeasurement";
+export { RowPairMeasureController } from "./rowMeasurement";
 export { SummaryCellsCache } from "./summaryCells";
 export type { BodyChrome, BodyWindowKind } from "./viewportState";
 export {
@@ -297,6 +297,7 @@ export type {
   ColumnWindowPlan,
   WindowVirtualizer,
 } from "./windowMath";
+export { readColumnViewport } from "./windowMath";
 export {
   asSizeEstimator,
   columnScrollTarget,

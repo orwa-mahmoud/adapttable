@@ -359,6 +359,19 @@ export interface ColumnViewport {
 }
 
 /**
+ * Read a scroll container's horizontal viewport. `scrollLeft` is negative
+ * in RTL, so its magnitude is the distance scrolled either way.
+ *
+ * @public
+ */
+export function readColumnViewport(element: {
+  readonly scrollLeft: number;
+  readonly clientWidth: number;
+}): ColumnViewport {
+  return { start: Math.abs(element.scrollLeft), width: element.clientWidth };
+}
+
+/**
  * The side of the horizontal window a column spacer holds open.
  *
  * @public

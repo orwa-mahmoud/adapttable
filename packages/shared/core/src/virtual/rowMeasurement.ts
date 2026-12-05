@@ -5,23 +5,6 @@
  * not read the DOM, and a query or server entry never imports this module.
  */
 
-import type { ColumnViewport } from "./windowMath";
-
-/**
- * Read a scroll container's horizontal viewport. `scrollLeft` is negative
- * in RTL, so its magnitude is the distance scrolled either way.
- *
- * @public
- */
-export function readColumnViewport(element: {
-  readonly scrollLeft: number;
-  readonly clientWidth: number;
-}): ColumnViewport {
-  return { start: Math.abs(element.scrollLeft), width: element.clientWidth };
-}
-
-/* ── Row-pair measurement ──────────────────────────────────────────── */
-
 /**
  * Measures each windowed row together with its open detail panel.
  *
