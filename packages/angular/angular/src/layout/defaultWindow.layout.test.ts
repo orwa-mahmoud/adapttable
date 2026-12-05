@@ -6,18 +6,11 @@ import {
   viewChild,
 } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
 import { views } from "../features/views";
 import type { CustomLayoutRender } from "../features/viewsContract";
-
-const load = vi.hoisted(() =>
-  vi.fn(() => Promise.resolve({ id: "virtualize" }))
-);
-vi.mock("./windowLoader", () => ({
-  virtualize: () => load(),
-}));
 
 const columns = [{ key: "id", accessor: (row: { id: string }) => row.id }];
 const data = Array.from({ length: 100 }, (_, index) => ({
@@ -29,7 +22,7 @@ describe("default window layout", () => {
     TestBed.resetTestingModule();
   });
 
-  it("windows painted cards on a desktop and leaves a replaced body direct", async () => {
+  it("leaves painted cards and a replaced body direct", async () => {
     @Component({
       imports: [AdaptDataTable],
       template: `<ng-template #board />
@@ -71,7 +64,6 @@ describe("default window layout", () => {
     const board = TestBed.createComponent(BoardHost);
     board.autoDetectChanges();
     await board.whenStable();
-    expect(load).not.toHaveBeenCalled();
     expect(
       (board.nativeElement as HTMLElement).querySelector(
         '[data-adapttable-part="view-body"]'
@@ -102,9 +94,12 @@ describe("default window layout", () => {
 
     const cards = TestBed.createComponent(CardsHost);
     cards.autoDetectChanges();
-    await vi.waitFor(() => {
-      expect(load).toHaveBeenCalledOnce();
-    });
+    await cards.whenStable();
+    expect(
+      (cards.nativeElement as HTMLElement).querySelectorAll(
+        '[data-adapttable-part="card"]'
+      )
+    ).toHaveLength(100);
     cards.destroy();
   });
 });

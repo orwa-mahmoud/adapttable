@@ -40,15 +40,15 @@ export interface WindowThresholds {
  * Lowest rendered-row count that windows by default. A missing layout stays
  * direct. Measured at 4× CPU: the count is the lowest where that size and
  * every larger measured size reach first rows sooner with scroll p95 no worse.
- * React has no measured layout, so it stays direct. Vue mobile and Angular
- * desktop stay direct.
+ * React and Angular have no measured layout, so they stay direct. Vue mobile
+ * stays direct.
  *
  * @public
  */
 export const WINDOW_ROW_THRESHOLDS: WindowThresholds = {
   react: {},
   vue: { desktop: 1000 },
-  angular: { mobile: 100 },
+  angular: {},
 };
 
 /**

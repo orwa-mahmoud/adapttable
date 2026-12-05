@@ -33,7 +33,7 @@ describe("windowByDefault", () => {
     expect(WINDOW_ROW_THRESHOLDS).toEqual({
       react: {},
       vue: { desktop: 1000 },
-      angular: { mobile: 100 },
+      angular: {},
     });
     expect(
       windowByDefault({
@@ -41,7 +41,14 @@ describe("windowByDefault", () => {
         layout: "mobile",
         rowCount: 100,
       })
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      windowByDefault({
+        binding: "angular",
+        layout: "mobile",
+        rowCount: 1000,
+      })
+    ).toBe(false);
     expect(
       windowByDefault({
         binding: "react",

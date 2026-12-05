@@ -11284,12 +11284,13 @@ real measured sizes (like the `140` above) when your cells differ.
 
 - A table windows on its own above a measured row count, in infinite mode,
   when it holds the full filtered set and is neither grouped nor a tree:
-  Vue desktops from 1,000 rows and Angular phones from 100. The count follows
+  Vue desktops from 1,000 rows. The count follows
   the layout the table paints, so a cards view uses the phone count at any
   width, and a host view that replaces the body stays direct. React stays
   direct unless the host composes `virtualize()`. Vue phones and Angular
-  desktops stay direct, because windowing made their scroll tail slower. A
-  grouping, a tree, a paged table, and a source that already owns its page
+  stay direct, because no measured size reached first rows sooner with a
+  scroll tail no worse. A grouping, a tree, a paged table, and a source that
+  already owns its page
   stay direct. `virtualize()` and `virtualize(false)` still decide. The
   window code loads when the table crosses that count, so a shorter table
   does not download it.

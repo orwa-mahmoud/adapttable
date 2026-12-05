@@ -1,16 +1,9 @@
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
 import { provideAdaptTableFeatures } from "../featureHost";
-
-const load = vi.hoisted(() =>
-  vi.fn(() => Promise.resolve({ id: "virtualize" }))
-);
-vi.mock("./windowLoader", () => ({
-  virtualize: () => load(),
-}));
 
 const columns = [{ key: "id", accessor: (row: { id: string }) => row.id }];
 
@@ -60,7 +53,12 @@ describe("default window row count", () => {
     TestBed.resetTestingModule();
   });
 
-  it("does not load for a short phone page, a paged table, or a desktop table", async () => {
+  it("paints a long phone table, a short phone page, a paged table, and a desktop table", async () => {
+    const phone = mount({
+      count: 100,
+      forceMobile: true,
+      paginationMode: "infinite",
+    });
     const short = mount({
       count: 10,
       forceMobile: true,
@@ -76,22 +74,27 @@ describe("default window row count", () => {
       forceMobile: false,
       paginationMode: "infinite",
     });
+    await phone.whenStable();
     await short.whenStable();
     await paged.whenStable();
     await desktop.whenStable();
-    expect(load).not.toHaveBeenCalled();
+    expect(
+      (phone.nativeElement as HTMLElement).querySelectorAll(
+        '[data-adapttable-part="card"]'
+      )
+    ).toHaveLength(100);
     expect(
       (short.nativeElement as HTMLElement).querySelectorAll(
         '[data-adapttable-part="row"], [data-adapttable-part="card"]'
       )
     ).toHaveLength(10);
+    phone.destroy();
     short.destroy();
     paged.destroy();
     desktop.destroy();
   });
 
-  it("does not load when a provided virtualize(false) is the choice", async () => {
-    load.mockClear();
+  it("paints every phone card when virtualize(false) is the choice", async () => {
     TestBed.configureTestingModule({
       providers: [
         provideAdaptTableFeatures({
@@ -106,7 +109,6 @@ describe("default window row count", () => {
       paginationMode: "infinite",
     });
     await fixture.whenStable();
-    expect(load).not.toHaveBeenCalled();
     expect(
       (fixture.nativeElement as HTMLElement).querySelectorAll(
         '[data-adapttable-part="card"]'
