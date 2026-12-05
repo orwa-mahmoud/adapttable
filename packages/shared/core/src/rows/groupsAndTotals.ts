@@ -10,6 +10,7 @@
  */
 import { aggregate } from "../aggregate/aggregate";
 import type { DisplayValue } from "../display";
+import { groupsOrTotalsRequested } from "../grouping/groupKeys";
 import {
   type BuildGroupedFlatModelOptions,
   flattenGroupPartitions,
@@ -312,9 +313,11 @@ export function groupsAndTotals<TRow>(): DerivedStage<TRow> {
     sorted: readonly TRow[],
     config: IncrementalViewConfig<TRow>
   ) =>
-    groupingKeys(config.groupBy ?? []).length > 0 ||
-    config.summaryRow !== undefined ||
-    config.aggregateSpec !== undefined
+    groupsOrTotalsRequested(
+      config.groupBy,
+      config.summaryRow,
+      config.aggregateSpec
+    )
       ? derivation(sorted, config, undefined, undefined)
       : undefined;
   return {

@@ -91,12 +91,23 @@ describe("createFlatIncrementalView", () => {
         aggregateSpec: { budget: "sum" },
       })
     ).toThrow(/grouping/);
-    expect(() =>
-      createFlatIncrementalView(ROWS, {
+    for (const groupBy of ["", []] as const) {
+      const flat = createFlatIncrementalView([...ROWS], {
         ...base,
-        groupBy: "",
-      } as FlatIncrementalConfig<Person>)
-    ).toThrow(/grouping/);
+        groupBy,
+      } as FlatIncrementalConfig<Person>);
+      const full = createIncrementalView([...ROWS], { ...base, groupBy });
+      expect(ids(flat.sorted)).toEqual(ids(full.sorted));
+      expect(full.groups).toBeUndefined();
+      expect(full.aggregates).toBeUndefined();
+      const configured = configureFlatIncrementalView(flat, {
+        groupBy,
+      } as Partial<FlatIncrementalConfig<Person>>);
+      const configuredFull = configureIncrementalView(full, { groupBy });
+      expect(ids(configured.sorted)).toEqual(ids(configuredFull.sorted));
+      expect(configuredFull.groups).toBeUndefined();
+      expect(configuredFull.aggregates).toBeUndefined();
+    }
 
     const view = createFlatIncrementalView(ROWS, base);
     expect(() =>

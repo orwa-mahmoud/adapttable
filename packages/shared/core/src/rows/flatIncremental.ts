@@ -6,6 +6,7 @@
  * and names none of the grouping settings.
  */
 import type { RowPatch, RowPatchLog } from "../contracts/rows";
+import { groupsOrTotalsRequested } from "../grouping/groupKeys";
 import {
   applyPatchLog,
   evaluated,
@@ -112,18 +113,16 @@ function asView<TRow>(view: FlatIncrementalView<TRow>): IncrementalView<TRow> {
   return view as IncrementalView<TRow>;
 }
 
-function asksForDerivedWork<TRow>(
-  config: IncrementalViewConfig<TRow>
-): boolean {
-  return (
-    config.groupBy !== undefined ||
-    config.summaryRow !== undefined ||
-    config.aggregateSpec !== undefined
-  );
-}
-
 function assertFlat<TRow>(config: IncrementalViewConfig<TRow>): void {
-  if (!asksForDerivedWork(config)) return;
+  if (
+    !groupsOrTotalsRequested(
+      config.groupBy,
+      config.summaryRow,
+      config.aggregateSpec
+    )
+  ) {
+    return;
+  }
   throw new Error(
     "createFlatIncrementalView filters and sorts only; createIncrementalView keeps grouping and totals"
   );
@@ -131,8 +130,9 @@ function assertFlat<TRow>(config: IncrementalViewConfig<TRow>): void {
 
 /**
  * Build a filtered and sorted snapshot. Grouping settings are not part of
- * the config type, and a value passed for one is refused. That work stays
- * on `createIncrementalView`.
+ * the config type. A groupBy that names a key, a summary row, or an
+ * aggregate spec is refused; an empty groupBy is no grouping, the same as
+ * `createIncrementalView`.
  *
  * @public
  */
