@@ -14,6 +14,7 @@ import {
 } from "./evaluator";
 import type { IncrementalView, IncrementalViewConfig } from "./incremental";
 import { applyRowPatchesWithLog } from "./patch";
+import { definedConfigPatch } from "./rowQuery";
 
 /**
  * A flat snapshot: the source rows, the rows the query keeps, and their
@@ -114,13 +115,8 @@ function asView<TRow>(view: FlatIncrementalView<TRow>): IncrementalView<TRow> {
 function asksForDerivedWork<TRow>(
   config: IncrementalViewConfig<TRow>
 ): boolean {
-  const groupBy = config.groupBy;
-  const grouped =
-    typeof groupBy === "string"
-      ? groupBy !== ""
-      : groupBy !== undefined && groupBy.length > 0;
   return (
-    grouped ||
+    config.groupBy !== undefined ||
     config.summaryRow !== undefined ||
     config.aggregateSpec !== undefined
   );
@@ -135,7 +131,8 @@ function assertFlat<TRow>(config: IncrementalViewConfig<TRow>): void {
 
 /**
  * Build a filtered and sorted snapshot. Grouping settings are not part of
- * the config type; that work stays on `createIncrementalView`.
+ * the config type, and a value passed for one is refused. That work stays
+ * on `createIncrementalView`.
  *
  * @public
  */
@@ -143,7 +140,9 @@ export function createFlatIncrementalView<TRow>(
   rows: readonly TRow[],
   config: FlatIncrementalConfig<TRow>
 ): FlatIncrementalView<TRow> {
-  return evaluateRows(rows, asConfig(config), undefined);
+  const full = asConfig(config);
+  assertFlat(full);
+  return evaluateRows(rows, full, undefined);
 }
 
 /**
@@ -160,13 +159,13 @@ export function configureFlatIncrementalView<TRow>(
   patch: Partial<FlatIncrementalConfig<TRow>>
 ): FlatIncrementalView<TRow> {
   const current = asView(view);
-  assertFlat(evaluated(current, "configureFlatIncrementalView").config);
-  return reconfigureView(
-    current,
-    patch as Partial<IncrementalViewConfig<TRow>>,
-    [],
-    "in place"
-  );
+  const evaluation = evaluated(current, "configureFlatIncrementalView");
+  const nextPatch = patch as Partial<IncrementalViewConfig<TRow>>;
+  assertFlat({
+    ...evaluation.config,
+    ...definedConfigPatch(nextPatch),
+  });
+  return reconfigureView(current, nextPatch, [], "in place");
 }
 
 /**
