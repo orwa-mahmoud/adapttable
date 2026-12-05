@@ -42,3 +42,19 @@ for (const kit of builtAdapters("vue")) {
     await expect(chips).toHaveCount(0);
   });
 }
+
+test("unstyled filtersWith text widget without specs changes the rows and shows a chip", async ({
+  page,
+}) => {
+  await page.goto("/vue/unstyled/filtering/?locale=en&narrow=text");
+  const demo = page.locator(".mx-demo");
+  await expect(demo.locator('[data-adapttable-part="filters-button"]')).toBeVisible();
+  const before = await demo.locator('[data-adapttable-part="row"]').count();
+  expect(before).toBeGreaterThan(1);
+  await demo.locator('[data-adapttable-part="filters-button"]').click();
+  await demo.getByRole("textbox", { name: "Person" }).fill("Sefa");
+  await expect(demo.locator('[data-adapttable-part="chip"]').first()).toContainText(
+    "Sefa"
+  );
+  await expectMatchingRows(demo, 1);
+});

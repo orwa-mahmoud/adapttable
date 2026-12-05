@@ -201,6 +201,7 @@ import {
   SCALE_SLICE,
   scaleParams,
   scaleRowKey,
+  scaleRowLimit,
   serverSlice,
 } from "../shared/scaleScenario";
 import { TREE_HINTS, TREE_URL_KEY } from "../shared/treeScenario";
@@ -243,6 +244,17 @@ const ANGULAR_FILTER_FORMS = FILTER_FORMS.filter(({ value }) =>
   formShowsTree(value)
 );
 
+/** Text filters only, loaded when the page asks, so other kits do not fetch them. */
+function loadTextOnlyFilters(
+  chrome: readonly AdaptTableFeature[],
+  apply: (features: readonly AdaptTableFeature[]) => void
+): void {
+  void import("@adapttable/angular-unstyled/filters").then((mod) => {
+    const textDefs = FILTER_DEFS.filter((def) => def.type === "text");
+    apply([mod.filtersWith([mod.textFilterWidget])(textDefs), ...chrome]);
+  });
+}
+
 /** Filters: popover, drawer or header funnels, chips, and URL state. */
 @Component({
   selector: "adapt-showcase-filtering",
@@ -270,7 +282,8 @@ const ANGULAR_FILTER_FORMS = FILTER_FORMS.filter(({ value }) =>
           </select>
         </label>
       </div>
-      <div class="mx-demo__body">
+      @if (narrowReady()) {
+        <div class="mx-demo__body">
         @for (current of mounted(); track current.key) {
           <adapt-showcase-table
             [dir]="presentation.tableDir"
@@ -288,7 +301,8 @@ const ANGULAR_FILTER_FORMS = FILTER_FORMS.filter(({ value }) =>
             [features]="current.features"
           />
         }
-      </div>
+        </div>
+      }
     </div>
   `,
 })
@@ -308,6 +322,21 @@ class FilteringBody {
   readonly layout = signal<FilterLayout>("popover");
   readonly forms = ANGULAR_FILTER_FORMS;
   readonly form = signal<FilterForm>("both");
+  private readonly narrowRequest =
+    typeof location !== "undefined" &&
+    new URLSearchParams(location.search).get("narrow") === "text" &&
+    location.pathname.startsWith("/unstyled/");
+  readonly narrowReady = signal(!this.narrowRequest);
+  private narrowFeatures: readonly AdaptTableFeature[] | null = null;
+
+  constructor() {
+    if (!this.narrowRequest) return;
+    loadTextOnlyFilters(this.chrome, (features) => {
+      this.narrowFeatures = features;
+      this.narrowReady.set(true);
+    });
+  }
+
   changeLayout(event: Event): void {
     if (!(event.target instanceof HTMLSelectElement)) return;
     const value = event.target.value;
@@ -353,6 +382,7 @@ class FilteringBody {
 
   /** Header funnels join the panel while the form keeps its fields. */
   private featuresFor(funnels: boolean): readonly AdaptTableFeature[] {
+    if (this.narrowFeatures) return this.narrowFeatures;
     return funnels ? this.header : this.panel;
   }
 }
@@ -849,7 +879,7 @@ function scaleTier(): ScaleTier {
       [attr.lang]="presentation.locale"
       tableLabel="People"
       [urlSync]="false"
-      paginationMode="infinite"
+      [paginationMode]="pagination"
       [maxHeight]="480"
       [data]="rows"
       [columns]="columns"
@@ -863,12 +893,16 @@ class ScaleFrontendTable {
   private readonly kit = inject(SHOWCASE_KIT);
   readonly presentation = SHOWCASE_PRESENTATION;
   private readonly params = scaleParams();
-  readonly limit = this.params.all ? this.params.total : SCALE_SLICE;
+  readonly limit = scaleRowLimit(this.params);
+  readonly pagination = this.params.paged ? "paged" : "infinite";
   readonly rows = makeBigList(this.params.total);
   readonly columns = scaleColumns(this.params.cols);
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] =
-    this.params.virtual === undefined
+  readonly features: readonly AdaptTableFeature[] = [
+    ...(this.params.nav
+      ? [this.kit.cellNavigation(), this.kit.findInTable({ button: true })]
+      : []),
+    ...(this.params.virtual === undefined
       ? []
       : [
           this.kit.virtualize(
@@ -879,7 +913,8 @@ class ScaleFrontendTable {
                 }
               : false
           ),
-        ];
+        ]),
+  ];
 }
 
 /**

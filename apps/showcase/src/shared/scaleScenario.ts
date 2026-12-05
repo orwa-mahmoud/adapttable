@@ -185,6 +185,10 @@ export interface ScaleParams {
   readonly overscan?: number;
   /** Exposes the single-row update action on a nonpaged table. */
   readonly benchControls: boolean;
+  /** `?paged=1` pages the rows instead of one infinite list. */
+  readonly paged: boolean;
+  /** `?nav=1` composes keyboard navigation and table Find. */
+  readonly nav: boolean;
 }
 
 /**
@@ -222,7 +226,18 @@ export function scaleParams(): ScaleParams {
         ? overscan
         : undefined,
     benchControls: params.get("benchControls") === "1",
+    paged: params.get("paged") === "1",
+    nav: params.get("nav") === "1",
   };
+}
+
+/** How many rows the scale page mounts. A page shows 25; `all` shows the set. */
+export function scaleRowLimit(
+  params: Pick<ScaleParams, "paged" | "all" | "total">
+): number {
+  if (params.paged) return 25;
+  if (params.all) return params.total;
+  return SCALE_SLICE;
 }
 
 const money = new Intl.NumberFormat("en-US", {

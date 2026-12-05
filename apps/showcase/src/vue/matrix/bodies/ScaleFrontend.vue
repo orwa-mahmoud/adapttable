@@ -2,10 +2,10 @@
 /** The frontend tier: every row in memory, windowed. */
 import {
   makeBigList,
-  SCALE_SLICE,
   scaleParams,
   scalePlaceholder,
   scaleRowKey,
+  scaleRowLimit,
 } from "../../../shared/scaleScenario";
 import { TABLE_PRESENTATION } from "../data";
 import { scaleColumns } from "../scaleColumns";
@@ -15,8 +15,12 @@ const kit = useShowcaseKit();
 const params = scaleParams();
 const columns = scaleColumns(params.cols);
 const rows = makeBigList(params.total);
-const features =
-  params.virtual === undefined
+const limit = scaleRowLimit(params);
+const features = [
+  ...(params.nav
+    ? [kit.cellNavigation(), kit.findInTable({ button: true })]
+    : []),
+  ...(params.virtual === undefined
     ? []
     : [
         kit.virtualize(
@@ -27,7 +31,8 @@ const features =
               }
             : false
         ),
-      ];
+      ]),
+];
 </script>
 
 <template>
@@ -36,13 +41,13 @@ const features =
     v-bind="TABLE_PRESENTATION"
     table-label="People"
     :url-sync="false"
-    pagination-mode="infinite"
+    :pagination-mode="params.paged ? 'paged' : 'infinite'"
     :search-placeholder="scalePlaceholder(params.total)"
     :data="rows"
     :columns="columns"
     :row-key="scaleRowKey"
     :max-height="params.maxHeight ?? 480"
-    :defaults="{ limit: params.all ? params.total : SCALE_SLICE }"
+    :defaults="{ limit }"
     :features="features"
   />
 </template>

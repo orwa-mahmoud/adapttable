@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { makeBigList } from "../apps/showcase/src/shared/scaleScenario";
+
 const pages = [
   {
     binding: "React",
@@ -16,7 +18,7 @@ const pages = [
   {
     binding: "Angular",
     route: "/angular-cdk/scale/",
-    automatic: "mobile",
+    automatic: undefined,
     rows: 100,
   },
 ] as const;
@@ -148,3 +150,187 @@ for (const [binding, route] of [
     });
   }
 }
+
+const automaticLoads = [
+  {
+    binding: "Vue",
+    route: "/vue/unstyled/scale/",
+    viewport: { width: 1280, height: 900 },
+    rows: 1000,
+    part: "row",
+    chunk: /\/assets\/windowLoader-[^/]+\.js/,
+  },
+] as const;
+
+function entriesOf(page: Page, part: string): Locator {
+  return page.locator(`[data-adapttable-part="${part}"]`);
+}
+
+async function expectShortWindow(
+  page: Page,
+  part: string,
+  total: number
+): Promise<void> {
+  const entries = entriesOf(page, part);
+  await expect
+    .poll(async () => {
+      const mounted = await entries.count();
+      return mounted > 0 && mounted < total;
+    })
+    .toBe(true);
+}
+
+for (const load of automaticLoads) {
+  test(`${load.binding} keeps direct rows usable while the window chunk is delayed`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(load.viewport);
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(load.chunk, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto(
+      `${load.route}?rows=${load.rows}&cols=10&all=1&virtualize=auto`
+    );
+    const entries = entriesOf(page, load.part);
+    await expect(entries).toHaveCount(load.rows);
+    const search = page.getByRole("searchbox", { name: "Search", exact: true });
+    await search.fill("zzz-no-such-person");
+    await expect(entries).toHaveCount(0);
+    await search.fill("");
+    await expect(entries).toHaveCount(load.rows);
+    release();
+    await expectShortWindow(page, load.part, load.rows);
+  });
+
+  test(`${load.binding} keeps direct rows when the window chunk fails, then windows after reload`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(load.viewport);
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      pageErrors.push(error.message);
+    });
+    await page.route(load.chunk, (route) => route.abort("failed"));
+    await page.goto(
+      `${load.route}?rows=${load.rows}&cols=10&all=1&virtualize=auto`
+    );
+    const entries = entriesOf(page, load.part);
+    await expect(entries).toHaveCount(load.rows);
+    await expect(entries.first()).toBeVisible();
+    expect(pageErrors.join("\n")).not.toMatch(/unhandled/i);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await page.reload();
+    await expectShortWindow(page, load.part, load.rows);
+  });
+}
+
+test("Vue desktop automatic follows the breakpoint, a narrowing search and paging", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/vue/unstyled/scale/?rows=1000&cols=10&all=1&virtualize=auto");
+  await expectShortWindow(page, "row", 1000);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(entriesOf(page, "card")).toHaveCount(1000);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expectShortWindow(page, "row", 1000);
+
+  const person = makeBigList(1000)[900];
+  if (!person) throw new Error("missing scale row");
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await search.fill(person.email);
+  const rows = entriesOf(page, "row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText(person.name);
+  await search.fill("");
+  await expectShortWindow(page, "row", 1000);
+
+  await page.goto(
+    "/vue/unstyled/scale/?rows=1000&cols=10&virtualize=auto&paged=1"
+  );
+  await expect(entriesOf(page, "row")).toHaveCount(25);
+  await expect(
+    page.getByRole("button", { name: "Next page", exact: true })
+  ).toBeVisible();
+});
+
+test("Angular phone automatic stays direct across breakpoint, search and paging", async ({
+  page,
+}) => {
+  const chunks: string[] = [];
+  page.on("request", (request) => {
+    if (/\/assets\/windowLoader-[^/]+\.js/.test(request.url())) {
+      chunks.push(request.url());
+    }
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    "/angular-cdk/scale/?rows=100&cols=10&all=1&virtualize=auto"
+  );
+  await expect(entriesOf(page, "card")).toHaveCount(100);
+  expect(chunks).toEqual([]);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(entriesOf(page, "row")).toHaveCount(100);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(entriesOf(page, "card")).toHaveCount(100);
+  expect(chunks).toEqual([]);
+
+  const person = makeBigList(100)[80];
+  if (!person) throw new Error("missing scale row");
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await search.fill(person.email);
+  const cards = entriesOf(page, "card");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText(person.name);
+  await search.fill("");
+  await expect(cards).toHaveCount(100);
+
+  await page.goto(
+    "/angular-cdk/scale/?rows=100&cols=10&virtualize=auto&paged=1"
+  );
+  await expect(entriesOf(page, "card")).toHaveCount(25);
+  await expect(
+    page.getByRole("button", { name: "Next page", exact: true })
+  ).toBeVisible();
+  expect(chunks).toEqual([]);
+});
+
+test("Angular automatic reaches a distant row from the keyboard and Find", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const person = makeBigList(100)[80];
+  if (!person) throw new Error("missing scale row");
+  await page.goto(
+    "/angular-cdk/scale/?rows=100&cols=10&all=1&virtualize=auto&nav=1"
+  );
+  await expect(entriesOf(page, "row")).toHaveCount(100);
+  const first = page.locator('[data-grid-cell="0:0"]');
+  await expect(first).toBeVisible();
+  await first.focus();
+  await page.keyboard.press("Control+End");
+  await expect
+    .poll(async () => {
+      const address = await page
+        .locator("[data-grid-cell]:focus")
+        .getAttribute("data-grid-cell");
+      return Number(address?.split(":")[0]);
+    })
+    .toBeGreaterThan(50);
+
+  await page.locator('[data-adapttable-part="find-button"]').click();
+  const input = page.locator('[data-adapttable-part="find-input"]');
+  await input.fill(person.name);
+  const match = page.locator("[data-cell-match]").first();
+  await expect(match).toBeVisible();
+  await expect(match).toContainText(person.name);
+});
