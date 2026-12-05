@@ -31179,6 +31179,22 @@
       "behavior": ""
     },
     {
+      "export": "ExtraFilters",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FilterValue",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
       "export": "FlatIncrementalConfig",
       "currentImport": "@adapttable/core/incremental-flat",
       "kind": "type",

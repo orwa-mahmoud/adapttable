@@ -4061,6 +4061,8 @@
       "applyFlatRowPatches",
       "configureFlatIncrementalView",
       "createFlatIncrementalView",
+      "ExtraFilters",
+      "FilterValue",
       "FlatIncrementalConfig",
       "FlatIncrementalView",
       "FlatRowPatch",

@@ -11,6 +11,7 @@
  *
  * @packageDocumentation
  */
+export type { ExtraFilters, FilterValue } from "./contracts/columns";
 export type {
   FlatIncrementalConfig,
   FlatIncrementalView,

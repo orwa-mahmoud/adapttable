@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { ExtraFilters } from "../contracts/columns";
 import {
   applyFlatRowPatches,
   applyFlatRowPatchLog,
@@ -157,6 +158,30 @@ function expectAgree(
 }
 
 describe("flat snapshot agrees with createIncrementalView", () => {
+  it("keeps the same rows for a string-array extra filter", () => {
+    const filterFn = (row: Person, extra: ExtraFilters): boolean => {
+      const teams = extra.team;
+      return Array.isArray(teams) ? teams.includes(row.team) : true;
+    };
+    const config = {
+      getRowId: byId,
+      filterFn,
+      extra: { team: ["Core"] },
+    };
+    const flat = createFlatIncrementalView([...ROWS], config);
+    const full = createIncrementalView([...ROWS], config);
+    expect(ids(flat.filtered)).toEqual(["1", "3"]);
+    expect(ids(flat.filtered)).toEqual(ids(full.filtered));
+    const next = configureFlatIncrementalView(flat, {
+      extra: { team: ["Web"] },
+    });
+    const nextFull = configureIncrementalView(full, {
+      extra: { team: ["Web"] },
+    });
+    expect(ids(next.filtered)).toEqual(["2"]);
+    expect(ids(next.filtered)).toEqual(ids(nextFull.filtered));
+  });
+
   it("filters, searches and sorts the same rows", () => {
     const coreOnly = (row: Person, _extra: unknown): boolean =>
       row.team === "Core";

@@ -17,9 +17,15 @@ export function configureFlatIncrementalView<TRow>(view: FlatIncrementalView<TRo
 export function createFlatIncrementalView<TRow>(rows: readonly TRow[], config: FlatIncrementalConfig<TRow>): FlatIncrementalView<TRow>;
 
 // @public
+export type ExtraFilters = Record<string, FilterValue>;
+
+// @public
+export type FilterValue = string | string[] | number | undefined;
+
+// @public
 export interface FlatIncrementalConfig<TRow> {
-    extra?: Readonly<Record<string, string | number | boolean | null>>;
-    filterFn?: (row: TRow, extra: Readonly<Record<string, string | number | boolean | null>>) => boolean;
+    extra?: ExtraFilters;
+    filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
     getRowId: (row: TRow) => string;
     getSearchText?: (row: TRow) => string;
     getSortValue?: (row: TRow, columnKey: string) => string | number | boolean | null | undefined;

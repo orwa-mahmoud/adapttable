@@ -5,6 +5,7 @@
  * applies a patch log still loads it. This door evaluates the same query
  * and names none of the grouping settings.
  */
+import type { ExtraFilters } from "../contracts/columns";
 import type { RowPatch, RowPatchLog } from "../contracts/rows";
 import { groupsOrTotalsRequested } from "../grouping/groupKeys";
 import {
@@ -47,13 +48,10 @@ export interface FlatIncrementalConfig<TRow> {
   getSearchText?: (row: TRow) => string;
   /** Active search term. Empty or omitted means no search. */
   search?: string;
-  /** Client-side extra-filter predicate. */
-  filterFn?: (
-    row: TRow,
-    extra: Readonly<Record<string, string | number | boolean | null>>
-  ) => boolean;
+  /** Client-side extra-filter predicate. Same bag as `createIncrementalView`. */
+  filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
   /** The extra-filter bag `filterFn` reads. */
-  extra?: Readonly<Record<string, string | number | boolean | null>>;
+  extra?: ExtraFilters;
   /** Active locale tag for sort values. */
   locale?: string;
   /** Override a column's sort value. */
@@ -106,7 +104,7 @@ export interface FlatRowPatchLog<TRow> {
 function asConfig<TRow>(
   config: FlatIncrementalConfig<TRow>
 ): IncrementalViewConfig<TRow> {
-  return config as IncrementalViewConfig<TRow>;
+  return config;
 }
 
 function asView<TRow>(view: FlatIncrementalView<TRow>): IncrementalView<TRow> {
