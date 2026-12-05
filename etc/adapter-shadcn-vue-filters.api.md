@@ -78,7 +78,7 @@ export const FilterField: (<TRow>(props: BasicFilterFieldProps<TRow>, context: P
 
 export { FilterOption }
 
-// @public (undocumented)
+// @public
 export const FilterPanel: (<TRow>(props: FilterPanelProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {

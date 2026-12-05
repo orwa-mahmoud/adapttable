@@ -5,7 +5,7 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
-import { VirtualizeOptions } from '@adapttable/angular/features';
+import { VirtualizeOptions } from '@adapttable/angular/virtualize';
 
 // @public
 export function virtualize(options?: VirtualizeOptions): AdaptTableFeature;
