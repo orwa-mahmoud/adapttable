@@ -8,6 +8,8 @@
  */
 
 import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
+import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
+import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
 import { estimateFromRowHeight } from "../rows/rowPresentation";
 import type { RowHeight } from "../rows/rowStyle";
 import type { RowPairMeasurer } from "./rowPairModel";
@@ -730,4 +732,24 @@ export function windowGroupedEntries<TEntry>(
     const entry = entries[index];
     return entry === undefined ? [] : [entry];
   });
+}
+
+/**
+ * Render only the rows in view.
+ *
+ * The factory and its notice string live with the window. A table that never
+ * windows does not import them.
+ *
+ * @public
+ */
+export function coreVirtualize(options: VirtualizeInput = true): CoreFeature {
+  const patch =
+    typeof options === "boolean"
+      ? { virtualize: options }
+      : { virtualize: true, ...options };
+  return {
+    id: "virtualize",
+    apply: () => patch,
+    labels: VIRTUALIZE_LABELS,
+  };
 }

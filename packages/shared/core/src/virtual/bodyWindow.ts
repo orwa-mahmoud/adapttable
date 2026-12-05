@@ -300,6 +300,7 @@ export {
   bodyWindowKind,
   columnScrollTarget,
   columnWindowPlan,
+  coreVirtualize,
   documentOffsetTop,
   EndReachedLatch,
   entryKeys,

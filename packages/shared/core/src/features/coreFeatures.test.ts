@@ -12,6 +12,7 @@ import {
   insertExtrasBeforeRows,
 } from "../rows/extraRows";
 import { extraHostFillStyle } from "../rows/rowPresentation";
+import { coreVirtualize } from "../virtual/windowMath";
 import {
   coreBatchEditing,
   coreBulkActions,
@@ -56,7 +57,6 @@ import {
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
-  coreVirtualize,
 } from "./coreFeatures";
 import { applyTableFeatures } from "./featurePatch";
 
