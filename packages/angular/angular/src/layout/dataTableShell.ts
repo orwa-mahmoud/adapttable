@@ -841,10 +841,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const printView = inject(ChangeDetectorRef);
     afterRenderEffect((cleanup) => {
-      const declarations = tableFeaturesOf(
-        this.injector,
-        this.features()
-      );
+      const declarations = tableFeaturesOf(this.injector, this.features());
       const observePrint = (
         featureImplementation(
           declarations,
@@ -1723,9 +1720,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           ),
           activation: computed(
             () =>
-              featureOptionsOf(
-                tableFeaturesOf(this.injector, this.features())
-              ).editActivation as "doubleClick" | "click" | undefined
+              featureOptionsOf(tableFeaturesOf(this.injector, this.features()))
+                .editActivation as "doubleClick" | "click" | undefined
           ),
           columns: computed(() => table.allColumns()),
           get featureHost() {

@@ -254,9 +254,7 @@ async function windowChunks(page, firstWindowedFrameMs) {
 
 /** The largest window chunk is the module the table waited on. */
 function headlineChunk(chunks) {
-  return (
-    chunks.toSorted((a, b) => b.decodedBytes - a.decodedBytes)[0] ?? null
-  );
+  return chunks.toSorted((a, b) => b.decodedBytes - a.decodedBytes)[0] ?? null;
 }
 
 async function markPhase(page, start, end = Number.MAX_VALUE) {
@@ -703,8 +701,16 @@ function selectedScenarios(only) {
 }
 
 async function sampleGroup(group, options) {
-  const { browser, profile, rate, origins, trials, data, retainedHeapMB, route } =
-    options;
+  const {
+    browser,
+    profile,
+    rate,
+    origins,
+    trials,
+    data,
+    retainedHeapMB,
+    route,
+  } = options;
   const samples = group.map(() => origins.map(() => []));
   for (let trial = 0; trial < trials; trial += 1) {
     const order = trial % 2 === 0 ? group : [...group].toReversed();
@@ -772,9 +778,7 @@ export async function measureTableRuntime({
           retainedHeapMB,
           route,
         });
-        results.push(
-          ...recordedGroup(group, samples, profile, rate, origins)
-        );
+        results.push(...recordedGroup(group, samples, profile, rate, origins));
       }
     }
     return {

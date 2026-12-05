@@ -58,9 +58,9 @@ describe("a grouped or tree table", () => {
     const grouped = TestBed.createComponent(GroupedHost);
     grouped.autoDetectChanges();
     await grouped.whenStable();
-    expect(painted(grouped.nativeElement as HTMLElement).length).toBeGreaterThan(
-      10
-    );
+    expect(
+      painted(grouped.nativeElement as HTMLElement).length
+    ).toBeGreaterThan(10);
     grouped.destroy();
 
     @Component({

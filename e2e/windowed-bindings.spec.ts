@@ -233,7 +233,9 @@ test("Vue desktop automatic follows the breakpoint, a narrowing search and pagin
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/vue/unstyled/scale/?rows=1000&cols=10&all=1&virtualize=auto");
+  await page.goto(
+    "/vue/unstyled/scale/?rows=1000&cols=10&all=1&virtualize=auto"
+  );
   await expectShortWindow(page, "row", 1000);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -271,9 +273,7 @@ test("Angular phone automatic stays direct across breakpoint, search and paging"
     }
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(
-    "/angular-cdk/scale/?rows=100&cols=10&all=1&virtualize=auto"
-  );
+  await page.goto("/angular-cdk/scale/?rows=100&cols=10&all=1&virtualize=auto");
   await expect(entriesOf(page, "card")).toHaveCount(100);
   expect(chunks).toEqual([]);
 

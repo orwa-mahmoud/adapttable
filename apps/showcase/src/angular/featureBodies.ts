@@ -284,23 +284,23 @@ function loadTextOnlyFilters(
       </div>
       @if (narrowReady()) {
         <div class="mx-demo__body">
-        @for (current of mounted(); track current.key) {
-          <adapt-showcase-table
-            [dir]="presentation.tableDir"
-            [labels]="presentation.tableLabels"
-            [attr.lang]="presentation.locale"
-            tableLabel="People"
-            urlKey="flt"
-            [data]="rows"
-            [columns]="columns"
-            [rowKey]="rowKey"
-            [defaults]="pageDefaults"
-            [defaultColumnLayout]="pageLayout"
-            [filtersMode]="current.layout === 'drawer' ? 'drawer' : 'popover'"
-            [filterFields]="current.fields"
-            [features]="current.features"
-          />
-        }
+          @for (current of mounted(); track current.key) {
+            <adapt-showcase-table
+              [dir]="presentation.tableDir"
+              [labels]="presentation.tableLabels"
+              [attr.lang]="presentation.locale"
+              tableLabel="People"
+              urlKey="flt"
+              [data]="rows"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [defaults]="pageDefaults"
+              [defaultColumnLayout]="pageLayout"
+              [filtersMode]="current.layout === 'drawer' ? 'drawer' : 'popover'"
+              [filterFields]="current.fields"
+              [features]="current.features"
+            />
+          }
         </div>
       }
     </div>

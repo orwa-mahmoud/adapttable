@@ -22,10 +22,7 @@ const columns = [{ key: "id" }];
 const rows = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ id: String(index) }));
 
-function shell(
-  feature: FeatureListEntry<ComposedFeature<Row>>,
-  count = 1000
-) {
+function shell(feature: FeatureListEntry<ComposedFeature<Row>>, count = 1000) {
   const scope = effectScope();
   const table = scope.run(() =>
     useDataTableShell({
