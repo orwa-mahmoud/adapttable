@@ -2,9 +2,11 @@
  * Load the row window on demand when the measured count says to.
  *
  * The virtualize module stays out of a plain table's first load. A host
- * that already composed `virtualize` keeps that feature. While the module
- * loads, the body stays empty so the first paint does not mount every row.
+ * that already composed `virtualize` keeps that feature. The direct rows
+ * stay up while the module is pending and after it fails. A failed module
+ * URL is not retried in the same document.
  */
+import { devWarn } from "@adapttable/core";
 import {
   explicitWindowChoice,
   flattenFeatures,
@@ -12,70 +14,43 @@ import {
   windowByDefault,
   type WindowLayout,
 } from "@adapttable/core/binding";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useIsMobile } from "../hooks/useIsMobile";
-import { unmeasuredElementRef } from "../layout/useOffsetHeight";
 import type { DataTableShellProps } from "../shell/shellContract";
-import type { ChromeBodyData } from "../virtual/chromeBodyShared";
-import { slotRender } from "./providers";
-import {
-  CHROME_BODY,
-  type ChromeBodyDraw,
-  type ChromeBodySlotProps,
-} from "./slotKeys";
 import type { StaticTableFeature } from "./tableFeature";
 
-function HeldWindowBody<TRow>({
-  children,
-}: Readonly<ChromeBodySlotProps<TRow>>): ReactNode {
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  const body: ChromeBodyData<TRow> = {
-    preparedRows: [],
-    virtualization: {
-      enabled: false,
-      rows: [],
-      paddingTop: 0,
-      paddingBottom: 0,
-    },
-    loadMoreRef,
-    canLoadMore: false,
-    virtualScrollRef: unmeasuredElementRef,
-    pinnedTopRows: [],
-    pinnedBottomRows: [],
-    pinnedSummaryTop: [],
-    pinnedSummaryBottom: [],
-  };
-  return children(body);
-}
+let windowFeature: Promise<StaticTableFeature | undefined> | undefined;
 
-const HELD_WINDOW: StaticTableFeature = {
-  id: "virtualize",
-  apply: () => ({ virtualize: true }),
-  renders: [
-    slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
-      <HeldWindowBody {...slotProps} />
-    )),
-  ],
-};
-
-let windowFeature: Promise<StaticTableFeature> | undefined;
-
-function loadWindowFeature(): Promise<StaticTableFeature> {
-  windowFeature ??= import("./virtualize").then((mod) => mod.virtualize());
+function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
+  windowFeature ??= import("./virtualize")
+    .then((mod) => mod.virtualize())
+    .catch((error: unknown) => {
+      const detail =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      devWarn(
+        `The row window did not load. Reload the page to try again.\n${detail}`
+      );
+      return undefined;
+    });
   return windowFeature;
 }
 
 /**
  * The shell props, plus the window feature when this table should window
  * and the host did not compose one.
+ *
+ * @param incoming - The shell props.
+ * @param paintedRows - Entries the direct body would paint. Grouped entries
+ *   when grouped, otherwise tree entries, otherwise the live source rows.
  */
 export function useDefaultWindow<TRow>(
-  incoming: DataTableShellProps<TRow>
+  incoming: DataTableShellProps<TRow>,
+  paintedRows: number
 ): DataTableShellProps<TRow> {
   const mobile = useIsMobile(incoming.mobileBreakpoint);
   const layout: WindowLayout =
-    incoming.forceMobile === true || mobile ? "mobile" : "desktop";
+    (incoming.forceMobile ?? mobile) ? "mobile" : "desktop";
   const flat = incoming.features
     ? flattenFeatures(incoming.features)
     : undefined;
@@ -84,11 +59,10 @@ export function useDefaultWindow<TRow>(
     incoming.paginationMode ?? "auto",
     layout === "mobile"
   );
-  const rowCount = incoming.data?.length ?? incoming.source?.rows.length ?? 0;
   const wanted = windowByDefault({
     binding: "react",
     layout,
-    rowCount,
+    rowCount: paintedRows,
     explicit,
     paged: mode === "paged",
   });
@@ -99,15 +73,15 @@ export function useDefaultWindow<TRow>(
     if (!needsLoad) return undefined;
     let live = true;
     void loadWindowFeature().then((feature) => {
-      if (live) setLoaded(feature);
+      if (live && feature) setLoaded(feature);
     });
     return () => {
       live = false;
     };
   }, [needsLoad]);
-  if (!needsLoad) return incoming;
+  if (!needsLoad || !loaded) return incoming;
   return {
     ...incoming,
-    features: [...(incoming.features ?? []), loaded ?? HELD_WINDOW],
+    features: [...(incoming.features ?? []), loaded],
   };
 }

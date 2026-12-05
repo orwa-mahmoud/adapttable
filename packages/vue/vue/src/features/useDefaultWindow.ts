@@ -2,9 +2,11 @@
  * Load the row window on demand when the measured count says to.
  *
  * The virtualize module stays out of a plain table's first load. A host
- * that already composed `virtualize` keeps that feature. While the module
- * loads, the body draws no rows, so the first paint does not mount every one.
+ * that already composed `virtualize` keeps that feature. The direct rows
+ * stay up while the module is pending and after it fails. A failed module
+ * URL is not retried in the same document.
  */
+import { devWarn } from "@adapttable/core";
 import {
   explicitWindowChoice,
   flattenFeatures,
@@ -19,36 +21,37 @@ import {
   watch,
 } from "vue";
 
-import type { TableBodyProjector } from "../layout/modelChannels";
 import type { UseDataTableShellOptions } from "../shell/shellContract";
 import { useViewportMobile } from "../source/sourceLifecycle";
 import type { StaticTableFeature } from "./tableFeature";
 
-const heldBody: TableBodyProjector<unknown> = (input) => ({
-  desktop: { ...input.desktop, rows: [], bodySlots: [] },
-  mobile: { ...input.mobile, rows: [], bodySlots: [] },
-});
+let windowFeature: Promise<StaticTableFeature | undefined> | undefined;
 
-const HELD_WINDOW: StaticTableFeature = {
-  id: "virtualize",
-  apply: () => ({ virtualize: true, bodyModel: heldBody }),
-};
-
-let windowFeature: Promise<StaticTableFeature> | undefined;
-
-function loadWindowFeature(): Promise<StaticTableFeature> {
-  windowFeature ??= import("../specialized/virtualize").then((mod) =>
-    mod.virtualize()
-  );
+function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
+  windowFeature ??= import("../specialized/virtualize")
+    .then((mod) => mod.virtualize())
+    .catch((error: unknown) => {
+      const detail =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      devWarn(
+        `The row window did not load. Reload the page to try again.\n${detail}`
+      );
+      return undefined;
+    });
   return windowFeature;
 }
 
 /**
  * The host's features, plus the window feature when this table should window
  * and the host did not compose one.
+ *
+ * @param options - The shell options.
+ * @param paintedRows - Entries the direct body would paint. Grouped entries
+ *   when grouped, otherwise tree entries, otherwise the live source rows.
  */
 export function useDefaultWindowFeatures<TRow>(
-  options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>
+  options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>,
+  paintedRows: MaybeRefOrGetter<number>
 ) {
   const mobile = useViewportMobile(() => toValue(options));
   const loaded = shallowRef<StaticTableFeature | undefined>();
@@ -56,20 +59,16 @@ export function useDefaultWindowFeatures<TRow>(
     const current = toValue(options);
     const host = toValue(current.features);
     const flat = host ? flattenFeatures(host) : undefined;
-    const layout =
-      current.forceMobile === true || mobile.value ? "mobile" : "desktop";
+    // The viewport hook already folds `forceMobile ?? viewport`.
+    const layout = mobile.value ? "mobile" : "desktop";
     const mode = resolvePaginationMode(
       toValue(current.paginationMode) ?? "auto",
       layout === "mobile"
     );
-    const rowCount =
-      toValue(current.data)?.length ??
-      toValue(current.source)?.rows.length ??
-      0;
     const wanted = windowByDefault({
       binding: "vue",
       layout,
-      rowCount,
+      rowCount: toValue(paintedRows),
       explicit: explicitWindowChoice(undefined, flat),
       paged: mode === "paged",
     });
@@ -79,20 +78,21 @@ export function useDefaultWindowFeatures<TRow>(
   });
   watch(
     needsLoad,
-    (load) => {
-      if (!load) return;
+    (load, _previous, onCleanup) => {
+      if (!load || typeof document === "undefined") return;
+      let live = true;
+      onCleanup(() => {
+        live = false;
+      });
       void loadWindowFeature().then((feature) => {
-        loaded.value = feature;
+        if (live && feature) loaded.value = feature;
       });
     },
     { immediate: true }
   );
   return computed(() => {
-    const host = toValue(toValue(options).features);
-    if (!needsLoad.value) return host;
-    const added = (loaded.value ?? HELD_WINDOW) as NonNullable<
-      typeof host
-    >[number];
-    return [...(host ?? []), added];
+    const host = toValue(toValue(options).features) ?? [];
+    const windowed = needsLoad.value && loaded.value ? [loaded.value] : [];
+    return [...host, ...windowed];
   });
 }

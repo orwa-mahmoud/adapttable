@@ -45,6 +45,7 @@ import {
   disabledHistory,
   disabledSelectionStats,
 } from "./features/shellLiveStubs";
+import { GROUPING_STATE, TREE_STATE } from "./features/stateKeys";
 import { featureLabelsFor } from "./features/tableFeature";
 import { useDefaultWindow } from "./features/useDefaultWindow";
 import type { RowReorderState } from "./rows/rowReorder";
@@ -59,6 +60,21 @@ import { useTableDataLean } from "./source/useTableDataLean";
 import { useResolvedAdapter } from "./url/adapter";
 import { useTableChrome } from "./useTableChrome";
 import type { ChromeBodyData } from "./virtual/chromeBodyShared";
+
+/**
+ * Entries the direct body would paint. A grouping or tree model is published
+ * only while that feature is showing, so an inactive feature leaves the count
+ * on the live source rows. A server total is not an entry count.
+ */
+function paintedWindowRows(
+  grouping: { readonly entries: readonly unknown[] } | undefined,
+  tree: { readonly entries: readonly unknown[] } | undefined,
+  rows: readonly unknown[] | undefined
+): number {
+  if (grouping) return grouping.entries.length;
+  if (tree) return tree.entries.length;
+  return rows?.length ?? 0;
+}
 
 export {
   type DataTableShellChromeProps,
@@ -97,7 +113,8 @@ export function useDataTableShell<TRow>(
     labels: Required<TableLabels>
   ) => ReactNode
 ): DataTableShellResult<TRow> {
-  const props = useTableFeatures(useDefaultWindow(incoming));
+  const [paintedRows, setPaintedRows] = useState(0);
+  const props = useTableFeatures(useDefaultWindow(incoming, paintedRows));
   const featureHost = featureHostOf(props);
   // One store per table: its view state, selection, column layout and
   // expansion are slices of it.
@@ -185,6 +202,14 @@ export function useDataTableShell<TRow>(
   };
   rememberFeatureHost(chromeProps, featureHost);
   const chrome = useTableChrome<TRow>(chromeProps);
+  const grouping = useFeatureState(GROUPING_STATE) as
+    { readonly entries: readonly unknown[] } | undefined;
+  const tree = useFeatureState(TREE_STATE) as
+    { readonly entries: readonly unknown[] } | undefined;
+  const paintedCount = paintedWindowRows(grouping, tree, source.rows);
+  useEffect(() => {
+    setPaintedRows(paintedCount);
+  }, [paintedCount]);
   const { table } = chrome;
   const { labels } = table;
   const [filtersOpen, setFiltersOpen] = useState(false);

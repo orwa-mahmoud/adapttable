@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
 import { useDataTableShell } from "../src/useDataTableShell";
@@ -16,6 +16,7 @@ function shell(count: number, forceMobile = false) {
       rowKey: (row: { id: string }) => row.id,
       urlSync: false,
       paginationMode: "infinite",
+      defaults: { limit: count },
       forceMobile,
     })
   );
@@ -35,10 +36,14 @@ describe("default window", () => {
 
   it("windows a desktop table at 1,000 rows", async () => {
     const { table, stop } = shell(1000);
-    await nextTick();
-    expect(table.features.value.map((feature) => feature.id)).toContain(
+    expect(table.features.value.map((feature) => feature.id)).not.toContain(
       "virtualize"
     );
+    await vi.waitFor(() => {
+      expect(table.features.value.map((feature) => feature.id)).toContain(
+        "virtualize"
+      );
+    });
     stop();
   });
 });

@@ -13,16 +13,22 @@ const rows = (count: number): Row[] =>
 
 function windowed(
   count: number,
-  extra: { readonly forceMobile?: boolean } = {}
+  extra: {
+    readonly forceMobile?: boolean;
+    readonly paginationMode?: "infinite" | "paged";
+  } = {}
 ) {
   return renderHook(() =>
-    useDefaultWindow({
-      columns,
-      data: rows(count),
-      rowKey: (row) => row.id,
-      paginationMode: "infinite",
-      ...extra,
-    })
+    useDefaultWindow(
+      {
+        columns,
+        data: rows(count),
+        rowKey: (row) => row.id,
+        paginationMode: extra.paginationMode ?? "infinite",
+        forceMobile: extra.forceMobile,
+      },
+      count
+    )
   );
 }
 
@@ -59,6 +65,7 @@ describe("useDefaultWindow", () => {
     const below = windowed(999, { forceMobile: true });
     expect(below.result.current.features).toBeUndefined();
     const above = windowed(1000, { forceMobile: true });
+    expect(above.result.current.features).toBeUndefined();
     await waitFor(() => {
       expect(above.result.current.features?.some(isVirtualizeFeature)).toBe(
         true
@@ -68,19 +75,22 @@ describe("useDefaultWindow", () => {
 
   it("keeps an explicit virtualize(false)", () => {
     const held = renderHook(() =>
-      useDefaultWindow({
-        columns,
-        data: rows(5000),
-        rowKey: (row) => row.id,
-        paginationMode: "infinite",
-        forceMobile: true,
-        features: [
-          {
-            id: "virtualize",
-            apply: () => ({ virtualize: false }),
-          },
-        ],
-      })
+      useDefaultWindow(
+        {
+          columns,
+          data: rows(5000),
+          rowKey: (row) => row.id,
+          paginationMode: "infinite",
+          forceMobile: true,
+          features: [
+            {
+              id: "virtualize",
+              apply: () => ({ virtualize: false }),
+            },
+          ],
+        },
+        5000
+      )
     );
     expect(appliedFeature(held.result.current.features?.[0])).toEqual({
       virtualize: false,

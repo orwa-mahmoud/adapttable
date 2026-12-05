@@ -73,6 +73,7 @@ import {
   type ChipLabelResolver,
   type ColumnLayoutState,
   type ConfirmHandler,
+  devWarn,
   type Direction,
   type ExportCsvOptions,
   type ExtraFilters,
@@ -126,6 +127,7 @@ import {
   flattenFeatures,
   GROUPING_PANEL,
   MOUNT_STAGGER,
+  type observeTablePrint,
   printToolbarProps,
   projectedGroupingSource,
   renderedRowsOf,
@@ -158,6 +160,7 @@ import {
 } from "@adapttable/core/binding";
 import { loadLabels } from "@adapttable/i18n";
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectorRef,
   computed,
@@ -191,7 +194,6 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import type { VirtualizePrintImplementation } from "../features/virtualizePrint";
 import {
   type FiltersMode,
   type FiltersView,
@@ -464,6 +466,42 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly batchBar: Signal<BatchEditBarProps<TRow> | undefined> | undefined;
 }
 
+/** The print listener the row window publishes beside its virtualizers. */
+interface WindowPrint {
+  readonly observePrint?: typeof observeTablePrint;
+}
+
+let windowModule: Promise<AdaptTableFeature | undefined> | undefined;
+
+function loadDefaultWindow(): Promise<AdaptTableFeature | undefined> {
+  windowModule ??= import("./windowLoader")
+    .then((mod) => mod.virtualize())
+    .catch((error: unknown) => {
+      const detail =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      devWarn(
+        `The row window did not load. Reload the page to try again.\n${detail}`
+      );
+      return undefined;
+    });
+  return windowModule;
+}
+
+/**
+ * Entries the direct body would paint. A grouping or tree model is published
+ * only while that feature is showing, so an inactive feature leaves the count
+ * on the live source rows. A server total is not an entry count.
+ */
+function paintedWindowRows(
+  grouping: { readonly entries: readonly unknown[] } | undefined,
+  tree: { readonly entries: readonly unknown[] } | undefined,
+  rows: readonly unknown[] | undefined
+): number {
+  if (grouping) return grouping.entries.length;
+  if (tree) return tree.entries.length;
+  return rows?.length ?? 0;
+}
+
 /**
  * Shared Angular table inputs, outputs and feature lifecycle. Native adapter
  * templates supply the controls and desktop/mobile scroll surfaces.
@@ -592,12 +630,20 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly AdaptTableFeature[],
     readonly FeatureListEntry<AdaptTableFeature>[]
   >([], { transform: flattenFeatures });
-  /** The viewport's phone layout, for the default window decision. */
-  private readonly viewportPhone = injectIsMobile();
-  /** The window feature, loaded only when the measured count says to. */
+  /** The window feature, once its module has loaded. */
   private readonly loadedWindow = signal<AdaptTableFeature | undefined>(
     undefined
   );
+  /** Entries the direct body would paint. Zero until the view publishes them. */
+  private readonly paintedRows = signal(0);
+  /** `forceMobile ?? viewport` for the layout the table paints. */
+  private readonly windowLayoutMobile = signal(false);
+  /** Stays false for the server render and the hydration render. */
+  private readonly clientReady = signal(false);
+  /** Bumps when the view that owns the row count is replaced. */
+  private readonly windowCountEpoch = signal(0);
+  private readWindowMobile: () => boolean = () => false;
+  private readPaintedRows: () => number = () => 0;
 
   /**
    * The host's features, plus the window feature once it has loaded.
@@ -614,15 +660,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private needsDefaultWindow(): boolean {
     const host = this.features();
     if (host.some((feature) => feature.id === "virtualize")) return false;
-    const mobile = this.forceMobile() === true || this.viewportPhone();
+    const mobile = this.windowLayoutMobile();
     const mode = resolvePaginationMode(this.paginationMode() ?? "auto", mobile);
-    const provided = this.source();
-    const source = typeof provided === "function" ? provided() : provided;
-    const rowCount = this.data()?.length ?? source?.rows.length ?? 0;
     return windowByDefault({
       binding: "angular",
       layout: mobile ? "mobile" : "desktop",
-      rowCount,
+      rowCount: this.paintedRows(),
       explicit: explicitWindowChoice(
         undefined,
         host as readonly { readonly id: string; apply?: () => unknown }[]
@@ -872,10 +915,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 
   constructor() {
+    afterNextRender(() => {
+      this.clientReady.set(true);
+    });
     effect(() => {
-      if (!this.needsDefaultWindow()) return;
-      void import("../features/virtualize").then((mod) => {
-        this.loadedWindow.update((current) => current ?? mod.virtualize());
+      this.windowCountEpoch();
+      this.windowLayoutMobile.set(this.readWindowMobile());
+      this.paintedRows.set(this.readPaintedRows());
+    });
+    effect((onCleanup) => {
+      if (!this.clientReady() || !this.needsDefaultWindow()) return;
+      let live = true;
+      onCleanup(() => {
+        live = false;
+      });
+      void loadDefaultWindow().then((feature) => {
+        if (live && feature) this.loadedWindow.set(feature);
       });
     });
     mountForcedColorsStyles(() =>
@@ -887,9 +942,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.injector,
         this.activeFeatures()
       );
-      const implementation: VirtualizePrintImplementation | undefined =
-        featureImplementation(declarations, FEATURE_IMPLEMENTATIONS.virtualize);
-      const observePrint = implementation?.observePrint;
+      const observePrint = (
+        featureImplementation(
+          declarations,
+          FEATURE_IMPLEMENTATIONS.virtualize
+        ) as WindowPrint | undefined
+      )?.observePrint;
       const owner = this.root()?.nativeElement.ownerDocument.defaultView;
       if (!owner || !observePrint) return;
       const features = featureOptionsOf(declarations);
@@ -1491,6 +1549,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       ],
       (injector) => injectTree<TRow>({ table, source, features, injector })
     );
+    this.readWindowMobile = () => phone();
+    this.readPaintedRows = () =>
+      paintedWindowRows(grouping?.(), tree?.(), source().rows);
+    this.windowCountEpoch.update((value) => value + 1);
     const rowDetail = resources.use(
       "detail",
       [

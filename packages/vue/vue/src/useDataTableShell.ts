@@ -235,6 +235,21 @@ function liveEditingBundle<TRow>(
   return view;
 }
 
+/**
+ * Entries the direct body would paint. A grouping or tree model is published
+ * only while that feature is showing, so an inactive feature leaves the count
+ * on the live source rows. A server total is not an entry count.
+ */
+function paintedWindowRows(
+  grouping: { readonly entries: readonly unknown[] } | undefined,
+  tree: { readonly entries: readonly unknown[] } | undefined,
+  rows: readonly unknown[] | undefined
+): number {
+  if (grouping) return grouping.entries.length;
+  if (tree) return tree.entries.length;
+  return rows?.length ?? 0;
+}
+
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
 export function useDataTableShell<TRow>(
@@ -243,7 +258,8 @@ export function useDataTableShell<TRow>(
   const options = computed(() => toValue(input));
   // The host's features, plus the window feature when the row count crosses
   // the measured count. A table under that count keeps the host's list.
-  const featureList = useDefaultWindowFeatures(options);
+  const paintedRows = shallowRef(0);
+  const featureList = useDefaultWindowFeatures(options, paintedRows);
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
@@ -296,6 +312,13 @@ export function useDataTableShell<TRow>(
   );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
+  watch(
+    () => paintedWindowRows(grouping.value, tree.value, source.value.rows),
+    (count) => {
+      paintedRows.value = count;
+    },
+    { immediate: true, flush: "sync" }
+  );
   const detail = state.get(rowDetailModelKey<TRow>());
   const viewSource = computed(() =>
     projectedGroupingSource(source.value, { model: grouping.value })
