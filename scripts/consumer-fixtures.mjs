@@ -775,6 +775,50 @@ function featureDeltaFixtures() {
   });
 }
 
+/** The complete filter registry, and the same table built from declared text specs. */
+function declaredFilterFixtures() {
+  const { pkg } = adapterOf("unstyled");
+  return [
+    {
+      name: "unstyled · + filters",
+      kind: "composed-filters",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "filters.js",
+      initialKB: 160,
+      totalKB: 160,
+      code: `export { DataTable } from "PKG";\nexport { filters } from "ALSO";`,
+      present: [
+        FEATURE_MARKERS.filters,
+        "useTextFilterWidget",
+        "useRangeFilterWidget",
+      ],
+      absent: absentExcept([FEATURE_MARKERS.filters]),
+    },
+    {
+      name: "unstyled · + declared text filters",
+      kind: "composed-filters",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "filters.js",
+      initialKB: 160,
+      totalKB: 160,
+      code: `export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/react/adapter";`,
+      present: [
+        FEATURE_MARKERS.filters,
+        "useTextFilterWidget",
+        "filtersDeclared",
+        "textFilterSpecs",
+      ],
+      absent: [
+        ...absentExcept([FEATURE_MARKERS.filters]),
+        "useBooleanFilterWidget",
+        "useRangeFilterWidget",
+      ],
+    },
+  ];
+}
+
 /**
  * Filters composed with only the text widget, on every kit: the fields a
  * table never draws stay out of its bundle.
@@ -918,6 +962,7 @@ const existingFixtures = [
   ...presetFixtures(),
   ...featureDeltaFixtures(),
   ...composedFiltersFixtures(),
+  ...declaredFilterFixtures(),
   ...combinationFixtures(),
   featuresBarrelFixture(),
   nativeEntriesFixture(),

@@ -1,4 +1,4 @@
-import type { FilterDef, TableFeature } from "@adapttable/vue";
+import type { FilterDef, FilterTypeSpec, TableFeature } from "@adapttable/vue";
 import {
   ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,
@@ -8,7 +8,9 @@ import {
   slotRender,
 } from "@adapttable/vue/adapter";
 import {
+  filterEngineForDeclared,
   filters as bindingFilters,
+  filtersOn,
   type FiltersOptions,
 } from "@adapttable/vue/features";
 import { h } from "vue";
@@ -17,19 +19,49 @@ import { NuxtFilterChips } from "./filters/NuxtFilterChips";
 import NuxtFiltersPanel from "./filters/NuxtFiltersPanel.vue";
 import { FILTER_WIDGETS } from "./filters/widgets";
 
-function filtersDrawing(
-  widgets: readonly FilterWidget[]
+function drawFilters(
+  widgets: readonly FilterWidget[],
+  feature: AdapterFiltersFeature
 ): AdapterFiltersFeature {
   return <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> =>
-    extendFeature(bindingFilters(defs, options), [
+    extendFeature(feature(defs, options), [
       slotRender(FILTERS_PANEL, () => h(NuxtFiltersPanel, { widgets })),
       slotRender(ACTIVE_FILTER_CHIPS, (props) =>
         h(NuxtFilterChips, { ...props })
       ),
     ]);
+}
+
+function filtersDrawing(
+  widgets: readonly FilterWidget[]
+): AdapterFiltersFeature {
+  return drawFilters(widgets, bindingFilters);
+}
+
+/**
+ * Declarative filters on an engine built only from `specs`. `filters` and
+ * `filtersWith` keep the complete registry. A spec with no `render` whose
+ * widget kind none of `widgets` draw throws here. A filter whose type is
+ * missing from `specs` warns, matches every row, draws no field and shows
+ * no chip.
+ *
+ * @param widgets - The widgets to draw fields with, such as `textFilterWidget`.
+ * @param specs - The types this table declares, such as `textFilterSpecs()`.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filtersDeclared(
+  widgets: readonly FilterWidget[],
+  specs: readonly FilterTypeSpec[]
+): AdapterFiltersFeature {
+  return drawFilters(
+    widgets,
+    filtersOn(filterEngineForDeclared(widgets, specs))
+  );
 }
 
 /**

@@ -8,7 +8,7 @@ export { FilterChips } from "./filters/FilterChips";
 export { FilterField } from "./filters/FilterField";
 export type { FilterPanelProps } from "./filters/FilterPanel";
 export type { FiltersOptions } from "./filters/filtersFeature";
-export { filtersWith } from "./filters/filtersFeature";
+export { filtersDeclared, filtersWith } from "./filters/filtersFeature";
 export { FilterTree } from "./filters/FilterTree";
 export { textFilterWidget } from "./filters/textWidget";
 export {

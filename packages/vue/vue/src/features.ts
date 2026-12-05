@@ -47,7 +47,7 @@ export { feature } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
 export type { FiltersOptions } from "./filters";
-export { filters, filterTypes } from "./filters";
+export { filters, filtersOn, filterTypes } from "./filters";
 export { headerFilters } from "./header-filters";
 export {
   type FilterControl,
@@ -89,6 +89,11 @@ export { views } from "./views/views";
 export type { ExportCsvOptions, SelectionStatsOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
+export {
+  filterEngineForDeclared,
+  rangeFilterSpecs,
+  textFilterSpecs,
+} from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back.
 export type { SummaryRowFn } from "./aggregate/aggregate";

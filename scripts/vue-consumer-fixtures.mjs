@@ -160,6 +160,27 @@ export const VUE_FILTER_WIDGET_SPECS = VUE_KITS.flatMap((kit) => [
     absent: [...writers, "useRangeFilter", "useBooleanFilter"],
     rejectOptionalAi: true,
   },
+  ...(kit === "vue-unstyled"
+    ? [
+        {
+          name: `${kit} · + declared text filters`,
+          pkg: `adapter-${kit}`,
+          consumerHost: nativeConsumerHosts[kit],
+          alsoEntryFile: "filters.js",
+          comparable: "unstyled · + text filters",
+          code: 'export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/vue/adapter";',
+          functionality: `${kit} table with a filter engine built from the declared text specs`,
+          present: [
+            "DataTable",
+            "useTextFilter",
+            "filtersDeclared",
+            "textFilterSpecs",
+          ],
+          absent: [...writers, "useRangeFilter", "useBooleanFilter"],
+          rejectOptionalAi: true,
+        },
+      ]
+    : []),
 ]);
 
 /** A headless table that renders its header, rows and cells with Vue. */

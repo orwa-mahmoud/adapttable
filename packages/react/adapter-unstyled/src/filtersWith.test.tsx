@@ -1,6 +1,8 @@
 import {
   defaultFilterRegistry,
   defaultLabels,
+  rangeFilterSpecs,
+  textFilterSpecs,
 } from "@adapttable/react/adapter";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -9,6 +11,7 @@ import { FilterFields } from "./components/AutoFilterForm";
 import { DataTable } from "./data-table.test-utils";
 import {
   booleanFilterWidget,
+  filtersDeclared,
   filtersWith,
   multiSelectFilterWidget,
   rangeFilterWidget,
@@ -76,6 +79,80 @@ describe("filtersWith (unstyled)", () => {
       )
     ).toThrow('filter "status" of type "select" draws the "select" widget');
     vi.mocked(console.error).mockRestore();
+  });
+});
+
+describe("filtersDeclared (unstyled)", () => {
+  it("filters the rows and shows a chip for the declared text type", async () => {
+    const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(row) => row.id}
+        urlSync={false}
+        features={[
+          filters<Row>([{ key: "name", label: "Name", type: "text" }]),
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /filters/i }));
+    const input = await waitFor(() => {
+      const field = document.querySelector<HTMLInputElement>(
+        '[data-adapttable-part="filter-input"]'
+      );
+      expect(field).not.toBeNull();
+      return field!;
+    });
+    fireEvent.change(input, { target: { value: "Ada" } });
+    await waitFor(() => {
+      expect(
+        [...document.querySelectorAll("tbody [data-row-id]")].map((row) =>
+          row.getAttribute("data-row-id")
+        )
+      ).toEqual(["1"]);
+    });
+    expect(
+      document.querySelector('[data-adapttable-part="chip"]')?.textContent
+    ).toContain("Ada");
+  });
+
+  it("throws when a declared spec has no widget and no render", () => {
+    expect(() =>
+      filtersDeclared([textFilterWidget], rangeFilterSpecs())
+    ).toThrow(/"numberRange" draws "numberRange"/);
+  });
+
+  it("draws no field and keeps every row when the type was not declared", async () => {
+    const filters = filtersDeclared([textFilterWidget], []);
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(row) => row.id}
+        urlSync={false}
+        features={[
+          filters<Row>([
+            { key: "name", label: "Name", type: "declared-missing" },
+          ]),
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /filters/i }));
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-adapttable-part="filters-form"]')
+      ).not.toBeNull();
+    });
+    expect(
+      document.querySelectorAll('[data-adapttable-part="filter-field"]')
+    ).toHaveLength(0);
+    expect(document.querySelector('[data-adapttable-part="chip"]')).toBeNull();
+    expect(
+      [...document.querySelectorAll("tbody [data-row-id]")].map((row) =>
+        row.getAttribute("data-row-id")
+      )
+    ).toEqual(["1", "2"]);
   });
 });
 

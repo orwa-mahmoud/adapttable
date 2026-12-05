@@ -13,9 +13,12 @@ import {
   defaultLabels,
   type FilterOverlaySlotProps,
   type FilterWidgetRenderProps,
+  rangeFilterSpecs,
+  textFilterSpecs,
 } from "@adapttable/angular/adapter";
 import {
   filters,
+  filtersDeclared,
   filtersWith,
   filterTypes,
   textFilterWidget,
@@ -867,5 +870,39 @@ describe("drawer focus when the filters button is absent", () => {
     await fixture.whenStable();
     await frames();
     expect(document.activeElement).not.toBe(svg);
+  });
+});
+
+describe("filtersDeclared", () => {
+  it("filters the rows and shows a chip for the declared text type", async () => {
+    const { part, parts, ids, field, type, openFilters } = await mount([
+      filtersDeclared(
+        [textFilterWidget],
+        textFilterSpecs()
+      )<Person>([{ key: "name", type: "text" }]),
+    ]);
+    await openFilters();
+    await type(part("filter-input", field("Name")), "Ada");
+    expect(ids()).toEqual(["1"]);
+    expect(parts("chip")[0]?.textContent).toContain("Ada");
+  });
+
+  it("draws no field, shows no chip and keeps every row for a missing type", async () => {
+    const { part, parts, ids, openFilters } = await mount([
+      filtersDeclared(
+        [textFilterWidget],
+        []
+      )<Person>([{ key: "name", type: "declared-missing" }]),
+    ]);
+    await openFilters();
+    expect(parts("filter-field")).toHaveLength(0);
+    expect(part("chip")).toBeNull();
+    expect(ids()).toEqual(["1", "2", "3"]);
+  });
+
+  it("throws when a declared spec has no widget and no render", () => {
+    expect(() =>
+      filtersDeclared([textFilterWidget], rangeFilterSpecs())
+    ).toThrow(/"numberRange" draws "numberRange"/);
   });
 });

@@ -1020,6 +1020,7 @@ export { coreVirtualize } from "@adapttable/core/binding";
 export {
   booleanFilterSpecs,
   checklistFilterSpecs,
+  filterEngineForDeclared,
   filterEngineForWidgets,
   multiSelectFilterSpecs,
   rangeFilterSpecs,

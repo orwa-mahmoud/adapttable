@@ -600,11 +600,24 @@ A widget may also carry `specs`, the rules of the kinds it draws —
 `textFilterSpecs()`, `selectFilterSpecs()`, `multiSelectFilterSpecs()`,
 `checklistFilterSpecs()`, `booleanFilterSpecs()` or `rangeFilterSpecs()`.
 `filterEngineForWidgets(widgets)` builds a filter engine holding only those
-types (`createFilterEngine(registry)` builds one from any registry), and a
-kit's `filtersWith` passes it to `createAdapterFiltersFeatureOn(components,
+types (`createFilterEngine(registry)` builds one from any registry). React
+unstyled `filtersWith` passes it to `createAdapterFiltersFeatureOn(components,
 engine)`, so a table that draws only text filters carries only the text
-rules. Host `filterTypes` still layer on top. `createAdapterFiltersFeature`
-keeps every built-in type.
+rules. Vue and Angular `filters` and `filtersWith` keep the complete
+registry, and the other React kits' `filtersWith` calls
+`createAdapterFiltersFeature`, which keeps every built-in type. Host
+`filterTypes` still layer on top.
+
+`filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
+`filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
+alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+and Angular's `coreFiltersOn(engine)` attach that engine.
+`textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
+from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
+`@adapttable/angular/adapter`. A spec with no `render` whose widget kind
+none of the composed widgets draw throws at creation. A filter whose type
+is missing from `specs` warns once, matches every row, draws no field and
+shows no chip. A spec with its own `render` does not need a matching widget.
 
 ## Adapter extras
 

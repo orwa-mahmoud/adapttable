@@ -1,9 +1,11 @@
 import {
   type AdapterFiltersFeature,
   createAdapterFiltersFeatureOn,
+  filterEngineForDeclared,
   filterEngineForWidgets,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  type FilterTypeSpec,
   type FilterWidget,
 } from "@adapttable/react/adapter";
 export { filterTypes } from "@adapttable/react/features";
@@ -92,6 +94,34 @@ export function filtersWith(
       FilterPopover: PopoverSlot,
     },
     filterEngineForWidgets(widgets)
+  );
+}
+
+/**
+ * Declarative filters on an engine built only from `specs`. `filters` and
+ * `filtersWith` keep the engine they already use. A spec with no `render`
+ * whose widget kind none of `widgets` draw throws here. A filter whose type
+ * is missing from `specs` warns, matches every row, draws no field and shows
+ * no chip. Specs carried on a widget are not added.
+ *
+ * @param widgets - The widgets to draw fields with, such as `textFilterWidget`.
+ * @param specs - The types this table declares, such as `textFilterSpecs()`.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filtersDeclared(
+  widgets: readonly FilterWidget[],
+  specs: readonly FilterTypeSpec[]
+): AdapterFiltersFeature {
+  return createAdapterFiltersFeatureOn(
+    {
+      FiltersForm: filtersFormWith(widgets),
+      ActiveFilterChips: ChipsSlot,
+      FilterDrawer: DrawerSlot,
+      FilterPopover: PopoverSlot,
+    },
+    filterEngineForDeclared(widgets, specs)
   );
 }
 

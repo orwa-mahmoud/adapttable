@@ -1651,6 +1651,7 @@ export {
 export {
   createFilterEngine,
   FILTER_ENGINE_IMPL,
+  filterEngineForDeclared,
   filterEngineForWidgets,
 } from "./filters/filterEngine";
 export { withFilterType } from "./filters/filterRegistry";

@@ -613,6 +613,11 @@ export {
 } from "@adapttable/core/binding";
 export { BASE_LABELS, resolveCellSpan } from "@adapttable/core/binding";
 export {
+  filterEngineForDeclared,
+  rangeFilterSpecs,
+  textFilterSpecs,
+} from "@adapttable/core/binding";
+export {
   createMenuNavigation,
   type MenuNavigationAction,
   type MenuNavigationController,

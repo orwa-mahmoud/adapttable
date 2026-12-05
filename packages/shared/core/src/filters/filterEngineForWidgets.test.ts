@@ -1,12 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { resetDevWarnings } from "../utils/devWarn";
 import {
   type FilterDef,
   rangeFilterSpecs,
   textFilterSpecs,
 } from "./filterDefs";
-import { FILTER_ENGINE_IMPL, filterEngineForWidgets } from "./filterEngine";
+import {
+  FILTER_ENGINE_IMPL,
+  filterEngineForDeclared,
+  filterEngineForWidgets,
+} from "./filterEngine";
 import type { FilterTypeSpec } from "./filterRegistry";
 
 interface Row {
@@ -90,5 +95,64 @@ describe("filterEngineForWidgets", () => {
     expect(Object.keys(lean.filterLabels)).toEqual(
       Object.keys(full.filterLabels)
     );
+  });
+});
+
+describe("filterEngineForDeclared", () => {
+  const textWidget = { kinds: ["text" as const] };
+
+  it("holds only the declared specs and ignores specs carried on the widget", () => {
+    const widgetWithSpecs = { ...textWidget, specs: rangeFilterSpecs() };
+    const engine = filterEngineForDeclared(
+      [widgetWithSpecs],
+      textFilterSpecs()
+    );
+    const built = runtime(engine, [{ key: "name", type: "text" }]);
+    expect(built.registry.types()).toEqual(["text"]);
+    expect(rows.filter((row) => built.filterFn(row, { name: "gra" }))).toEqual([
+      rows[1],
+    ]);
+  });
+
+  it("throws when a declared spec has no widget and no render", () => {
+    expect(() =>
+      filterEngineForDeclared([textWidget], rangeFilterSpecs())
+    ).toThrow(/"numberRange" draws "numberRange"/);
+  });
+
+  it("accepts a spec that draws itself", () => {
+    const spec: FilterTypeSpec = {
+      ...textFilterSpecs()[0]!,
+      type: "sku",
+      widget: "select",
+      render: () => "sku",
+    };
+    const engine = filterEngineForDeclared([textWidget], [spec]);
+    expect(
+      runtime(engine, [{ key: "name", type: "sku" }]).registry.types()
+    ).toEqual(["sku"]);
+  });
+
+  it("warns and matches every row when the filter type was not declared", () => {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const engine = filterEngineForDeclared([textWidget], []);
+    const built = runtime(engine, [{ key: "name", type: "declared-missing" }]);
+    expect(built.registry.has("text")).toBe(false);
+    expect(built.filterFn(rows[0]!, { name: "nope" })).toBe(true);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Unknown filter type "declared-missing"')
+    );
+    warn.mockRestore();
+  });
+
+  it("still layers the host's own filter types on top", () => {
+    const custom: FilterTypeSpec = {
+      ...textFilterSpecs()[0]!,
+      type: "initial",
+    };
+    const engine = filterEngineForDeclared([textWidget], textFilterSpecs());
+    const built = runtime(engine, [{ key: "name", type: "initial" }], [custom]);
+    expect(built.registry.types()).toEqual(["text", "initial"]);
   });
 });

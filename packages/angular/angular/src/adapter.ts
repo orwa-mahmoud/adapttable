@@ -612,6 +612,7 @@ export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
   coreExportCsv,
   coreFilters,
+  coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
 } from "./kitFeatures";
@@ -663,3 +664,8 @@ export type {
   ContextMenuOptions,
   SidePanelPanel,
 } from "@adapttable/angular/features";
+export {
+  filterEngineForDeclared,
+  rangeFilterSpecs,
+  textFilterSpecs,
+} from "@adapttable/core/binding";

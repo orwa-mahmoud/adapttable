@@ -17,6 +17,7 @@ import {
   coreHeaderFilters as neutralHeaderFilters,
   FILTER_ENGINE,
   FILTER_ENGINE_IMPL,
+  type FilterEngine,
   type FilterPanelOptions,
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
@@ -42,6 +43,30 @@ export function coreExportCsv<TRow>(
 }
 
 /**
+ * The filter panel on `engine`. `coreFilters` passes the complete registry.
+ * `filtersDeclared` passes the engine built from the types a table declares.
+ *
+ * @param engine - The filter engine the table runs.
+ * @returns The feature factory.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function coreFiltersOn<TRow, TPanel = never>(
+  engine: FilterEngine
+): (
+  defs: readonly FilterDef<TRow>[] | TPanel,
+  options?: FilterPanelOptions
+) => CoreFeature<TRow> {
+  return (defs, options) =>
+    withFeatureImplementation(
+      neutralFilters<TRow, TPanel>(defs, options),
+      FILTER_ENGINE,
+      engine
+    );
+}
+
+/**
  * The filter panel, declarative or a binding's own form.
  *
  * @typeParam TPanel - A binding's own filter form, when it accepts one.
@@ -56,11 +81,7 @@ export function coreFilters<TRow, TPanel = never>(
   defs: readonly FilterDef<TRow>[] | TPanel,
   options?: FilterPanelOptions
 ): CoreFeature<TRow> {
-  return withFeatureImplementation(
-    neutralFilters<TRow, TPanel>(defs, options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
-  );
+  return coreFiltersOn<TRow, TPanel>(FILTER_ENGINE_IMPL)(defs, options);
 }
 
 /**
