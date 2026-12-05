@@ -1093,7 +1093,6 @@ export {
   bodySentinelCount,
   type BodyWindowKind,
   bodyWindowKind,
-  explicitWindowChoice,
   type ChromeRenderModel,
   chromeRenderModel,
   type ChromeRenderModelInput,
@@ -1103,6 +1102,7 @@ export {
   columnWindowPlan,
   EndReachedLatch,
   estimateBodyItemSize,
+  explicitWindowChoice,
   fetchNextBodyPage,
   hasLoadedChildren,
   isBodyEligible,
@@ -1128,13 +1128,13 @@ export {
   withSourceIndices,
 } from "./virtual/bodyWindow";
 export { observeTablePrint } from "./virtual/nativePrint";
-export type { ColumnSpacerSide } from "./virtual/viewportState";
 export type {
   KeyedVirtualization,
   TableVirtualization,
   VirtualItemMeta,
   VirtualTableRow,
 } from "./virtual/virtualTableModel";
+export type { ColumnSpacerSide } from "./virtual/windowMath";
 
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.

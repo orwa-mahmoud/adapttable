@@ -108,6 +108,11 @@ const library = (flavor: Flavor) =>
     // build's folder included.
     clean: flavor.production,
     treeshake: true,
+    // The window-math group opts out of pulling its dependencies into the
+    // chunk. Rolldown then requires this signature mode.
+    inputOptions: {
+      preserveEntrySignatures: "allow-extension",
+    },
     // One chunk per label group, so a table that reads the base strings does
     // not import every feature's strings with them. CommonJS loads the server
     // engine's CommonJS file with `require`.
@@ -120,6 +125,13 @@ const library = (flavor: Flavor) =>
               return group ? `labels-${group[1]}` : null;
             },
             test: /labelGroups[\\/]\w+\.ts$/,
+          },
+          {
+            // Row measurement stays with the plain body. This chunk is only the
+            // arithmetic and print observation a window feature calls.
+            name: "window-math",
+            test: /[\\/]virtual[\\/](windowMath|nativePrint)\.ts$/,
+            includeDependenciesRecursively: false,
           },
         ],
       },

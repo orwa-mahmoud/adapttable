@@ -71,6 +71,14 @@ const library = (flavor: Flavor) =>
             test: /[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
+          {
+            // Column windowing is a hook the shell does not call. Its own
+            // chunk keeps it out of the row-window loader, which the adapter
+            // must not import up front.
+            name: "column-window",
+            test: /[\\/]useColumnWindow\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
         ],
       },
     },

@@ -5,7 +5,7 @@
  * not read the DOM, and a query or server entry never imports this module.
  */
 
-import type { ColumnViewport } from "./viewportState";
+import type { ColumnViewport } from "./windowMath";
 
 /**
  * Read a scroll container's horizontal viewport. `scrollLeft` is negative

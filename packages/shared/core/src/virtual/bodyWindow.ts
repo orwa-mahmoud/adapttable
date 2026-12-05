@@ -269,34 +269,17 @@ export function chromeRenderModel<
 
 export { readColumnViewport, RowPairMeasureController } from "./rowMeasurement";
 export { SummaryCellsCache } from "./summaryCells";
-export type {
-  BodyChrome,
-  BodyWindowKind,
-  ColumnViewport,
-  ColumnWindowPlan,
-  WindowVirtualizer,
-} from "./viewportState";
+export type { BodyChrome, BodyWindowKind } from "./viewportState";
 export {
-  asSizeEstimator,
   bodyCanLoadMore,
   bodySentinelCount,
   bodyWindowKind,
-  columnScrollTarget,
-  columnWindowPlan,
-  EndReachedLatch,
   estimateBodyItemSize,
   fetchNextBodyPage,
   hasLoadedChildren,
   isBodyEligible,
-  keyedWindow,
-  materializeWindowRows,
-  pendingListSize,
   pinnedScrollRows,
-  resolveBodyVirtualization,
-  rowScrollTarget,
-  rowWindow,
   virtualizeIgnoredOnPage,
-  withSourceIndices,
 } from "./viewportState";
 export {
   explicitWindowChoice,
@@ -308,3 +291,22 @@ export {
   type WindowLayout,
   type WindowThresholds,
 } from "./windowDefault";
+export type {
+  ColumnSpacerSide,
+  ColumnViewport,
+  ColumnWindowPlan,
+  WindowVirtualizer,
+} from "./windowMath";
+export {
+  asSizeEstimator,
+  columnScrollTarget,
+  columnWindowPlan,
+  EndReachedLatch,
+  keyedWindow,
+  materializeWindowRows,
+  pendingListSize,
+  resolveBodyVirtualization,
+  rowScrollTarget,
+  rowWindow,
+  withSourceIndices,
+} from "./windowMath";
