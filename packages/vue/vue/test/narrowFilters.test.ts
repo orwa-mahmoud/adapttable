@@ -4,12 +4,10 @@ import { describe, expect, it } from "vitest";
 import { filters } from "../src/filters";
 
 describe("filters engine", () => {
-  it("uses the complete engine unless the caller passes one", () => {
+  it("keeps the complete built-in registry", () => {
     expect(filters([]).apply?.({})).toMatchObject({
       filterEngine: FILTER_ENGINE_IMPL,
     });
-    const narrow = filters([], {}, [{ specs: [] }]).apply?.({});
-    expect(narrow).toMatchObject({ filterEngine: expect.any(Object) });
-    expect(narrow?.filterEngine).not.toBe(FILTER_ENGINE_IMPL);
+    expect(filters([], {}).apply?.({})?.filterEngine).toBe(FILTER_ENGINE_IMPL);
   });
 });

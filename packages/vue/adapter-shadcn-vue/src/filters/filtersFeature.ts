@@ -66,14 +66,13 @@ const ChipsFeatureControl = defineComponent(
 export type FiltersOptions = NonNullable<Parameters<typeof bindingFilters>[1]>;
 
 export function filtersDrawing(
-  widgets: readonly FilterWidget[],
-  narrow: boolean
+  widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
   return <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> =>
-    extendFeature(bindingFilters(defs, options, narrow ? widgets : undefined), [
+    extendFeature(bindingFilters(defs, options), [
       slotRender(FILTERS_PANEL, () => h(PanelFeatureControl, { widgets })),
       slotRender(ACTIVE_FILTER_CHIPS, (props) => h(ChipsFeatureControl, props)),
     ]);
@@ -91,5 +90,5 @@ export function filtersDrawing(
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return filtersDrawing(widgets, true);
+  return filtersDrawing(widgets);
 }

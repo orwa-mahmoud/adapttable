@@ -5,4 +5,4 @@ import { FILTER_WIDGETS } from "./widgets";
  *
  * @public
  */
-export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS, false);
+export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS);

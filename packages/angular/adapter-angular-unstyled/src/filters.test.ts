@@ -14,7 +14,12 @@ import {
   type FilterOverlaySlotProps,
   type FilterWidgetRenderProps,
 } from "@adapttable/angular/adapter";
-import { filters, filterTypes } from "@adapttable/angular-unstyled/filters";
+import {
+  filters,
+  filtersWith,
+  filterTypes,
+  textFilterWidget,
+} from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import {
   ChangeDetectionStrategy,
@@ -232,6 +237,16 @@ describe("the unstyled Angular filters", () => {
     expect(part("filters-count")?.textContent).toBe("1");
     expect(parts("chip")[0]?.textContent).toContain("Name");
     expect(part("filters-title")?.textContent).toContain("(1)");
+  });
+
+  it("filters by a text widget that omits specs", async () => {
+    const { part, parts, ids, field, type, openFilters } = await mount([
+      filtersWith([textFilterWidget])<Person>([{ key: "name", type: "text" }]),
+    ]);
+    await openFilters();
+    await type(part("filter-input", field("Name")), "li");
+    expect(ids()).toEqual(["3"]);
+    expect(parts("chip")[0]?.textContent).toContain("Name");
   });
 
   it("filters by a select, a yes/no and a group of checkboxes", async () => {

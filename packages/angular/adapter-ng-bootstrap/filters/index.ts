@@ -34,15 +34,14 @@ import {
 } from "@adapttable/ng-bootstrap";
 
 function filtersDrawing(
-  widgets: readonly FilterWidget[],
-  narrow: boolean
+  widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
   return <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options?: FilterPanelOptions
   ): AdaptTableFeature =>
     withFilterWidgets(
-      extendFeature(coreFilters(defs, options, narrow ? widgets : undefined), [
+      extendFeature(coreFilters(defs, options), [
         slotRender(FILTERS_FORM, () => AdaptFiltersForm),
         slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
         slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),
@@ -64,21 +63,18 @@ function filtersDrawing(
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return filtersDrawing(widgets, true);
+  return filtersDrawing(widgets);
 }
 
 /** Every widget: what `filters` draws its fields with. */
-const everyWidget = /* @__PURE__ */ filtersDrawing(
-  [
-    textFilterWidget,
-    booleanFilterWidget,
-    selectFilterWidget,
-    multiSelectFilterWidget,
-    checklistFilterWidget,
-    rangeFilterWidget,
-  ],
-  false
-);
+const everyWidget = /* @__PURE__ */ filtersDrawing([
+  textFilterWidget,
+  booleanFilterWidget,
+  selectFilterWidget,
+  multiSelectFilterWidget,
+  checklistFilterWidget,
+  rangeFilterWidget,
+]);
 
 /**
  * Declarative filters: the Filters button with an anchored popover (or the

@@ -18,14 +18,13 @@ import { AntdFiltersPanel } from "./filters/AntdFiltersPanel";
 import { FILTER_WIDGETS } from "./filters/widgets";
 
 function filtersDrawing(
-  widgets: readonly FilterWidget[],
-  narrow: boolean
+  widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
   return <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> =>
-    extendFeature(bindingFilters(defs, options, narrow ? widgets : undefined), [
+    extendFeature(bindingFilters(defs, options), [
       slotRender(FILTERS_PANEL, () => h(AntdFiltersPanel, { widgets })),
       slotRender(ACTIVE_FILTER_CHIPS, (props) =>
         h(AntdFilterChips, { ...props })
@@ -45,14 +44,14 @@ function filtersDrawing(
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return filtersDrawing(widgets, true);
+  return filtersDrawing(widgets);
 }
 
 /** Declarative filters with every widget, on the complete filter engine.
  *
  * @public
  */
-export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS, false);
+export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS);
 
 export { AntdChecklistFilter as ChecklistFilter } from "./filters/AntdChecklistFilter";
 export { default as FilterField } from "./filters/AntdFilterField.vue";

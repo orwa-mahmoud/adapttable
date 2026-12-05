@@ -7,7 +7,6 @@ import {
   drawnFilterDefs,
   featureStateKey,
   FILTER_ENGINE_IMPL,
-  filterEngineForWidgets,
   filterTreeConditionChips,
   filterTreeSnapshot,
   FilterTriggerToggleState,
@@ -191,17 +190,15 @@ export interface FiltersOptions {
 }
 export function filters<TRow>(
   defs: readonly FilterDef<TRow>[] = [],
-  options: FiltersOptions = {},
-  widgets?: readonly { readonly specs?: readonly FilterTypeSpec[] }[]
+  options: FiltersOptions = {}
 ): TableFeature<TRow> {
   const base = coreFilters<TRow>(defs);
-  const engine = widgets ? filterEngineForWidgets(widgets) : FILTER_ENGINE_IMPL;
   return {
     id: base.id,
     labels: base.labels,
     apply: () => ({
       filters: defs,
-      filterEngine: engine,
+      filterEngine: FILTER_ENGINE_IMPL,
       filtersMode: options.mode,
       filterTreeBuilder: options.tree,
       filterFields: options.fields,

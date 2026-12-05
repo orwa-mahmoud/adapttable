@@ -15,14 +15,7 @@ import {
 } from "./kitFeatures";
 
 describe("the code a feature brings", () => {
-  it("files the engine it is given and the complete engine by default", () => {
-    const engine = { buildRuntime: FILTER_ENGINE_IMPL.buildRuntime };
-    const filed = featureImplementation(
-      [coreFilters([], undefined, [{ specs: [] }])],
-      FILTER_ENGINE
-    );
-    expect(filed).not.toBe(FILTER_ENGINE_IMPL);
-    expect(filed?.buildRuntime).not.toBe(engine.buildRuntime);
+  it("files the complete built-in registry", () => {
     expect(featureImplementation([coreFilters([])], FILTER_ENGINE)).toBe(
       FILTER_ENGINE_IMPL
     );
