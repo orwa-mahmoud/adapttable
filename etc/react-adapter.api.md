@@ -425,6 +425,7 @@ import { joinRelativeToken } from '@adapttable/core';
 import { JSX } from 'react';
 import { KeyboardEvent as KeyboardEvent_2 } from 'react';
 import { KeyedVirtualization } from '@adapttable/core';
+import { KeyedVirtualization as KeyedVirtualization_2 } from '@adapttable/core/binding';
 import { KeyedWindowSlotProps as KeyedWindowSlotProps_2 } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LayoutStorage } from '@adapttable/core';
@@ -3015,6 +3016,9 @@ export { joinRelativeToken }
 // @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps>;
 
+// @public
+export const KEYED_WINDOW_RENDER: FeatureRender<KeyedWindowSlotProps>;
+
 export { KeyedVirtualization }
 
 // @public
@@ -5387,6 +5391,20 @@ export interface UseGridFocusOptions<TRow> extends GridFocusControllerOptions<TR
 export function useHorizontalOverflow<E extends HTMLElement>(): HorizontalOverflow<E>;
 
 // @public
+export function useKeyedVirtualization(options: Parameters<typeof useKeyedVirtualization_2>[0]): KeyedVirtualization_2;
+
+// @public
+function useKeyedVirtualization_2(options: {
+    keys: readonly string[];
+    enabled?: boolean;
+    estimateSize?: number | ((index: number) => number);
+    overscan?: number;
+    scrollMargin?: number;
+    getScrollElement?: () => Element | null;
+    onEndReached?: () => void;
+}): KeyedVirtualization;
+
+// @public
 export function useLocaleLabels(locale: string | undefined): Required<TableLabels> | undefined;
 
 // @public
@@ -5520,6 +5538,9 @@ export interface UseTableUrlStateOptions {
 }
 
 // @public
+export function useTableVirtualization<TRow>(input: UseTableVirtualizationOptions<TRow>): TableVirtualization<TRow>;
+
+// @public
 export interface UseTableVirtualizationOptions<TRow> {
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);
@@ -5531,6 +5552,9 @@ export interface UseTableVirtualizationOptions<TRow> {
     rows: readonly TRow[];
     scrollMargin?: number;
 }
+
+// @public
+export function useVirtualChromeBodyData<TRow>(chrome: TableChrome<TRow>, props: ComposedTableProps<TRow>): ChromeBodyData<TRow>;
 
 export { ValidationCheckResult }
 

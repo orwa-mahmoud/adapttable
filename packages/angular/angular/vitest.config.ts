@@ -46,6 +46,10 @@ export default defineConfig({
         replacement: path.resolve(packageDir, "src/$1.ts"),
       },
       {
+        find: /^@adapttable\/angular\/virtualize$/,
+        replacement: path.resolve(packageDir, "src/virtualizePublic.ts"),
+      },
+      {
         find: /^@adapttable\/angular\/(.+)$/,
         replacement: path.resolve(packageDir, "$1/index.ts"),
       },

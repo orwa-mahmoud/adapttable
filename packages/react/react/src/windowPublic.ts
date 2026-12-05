@@ -5,9 +5,9 @@
 export type { FeatureRender } from "./features/providers";
 export type { KeyedWindow, KeyedWindowSlotProps } from "./features/slotKeys";
 export { KEYED_WINDOW } from "./features/slotKeys";
-export { KEYED_WINDOW_RENDER } from "./features/virtualize";
 export {
+  KEYED_WINDOW_RENDER,
   useKeyedVirtualization,
   useTableVirtualization,
   type UseTableVirtualizationOptions,
-} from "./virtual/useTableVirtualization";
+} from "./virtual/windowForwards";

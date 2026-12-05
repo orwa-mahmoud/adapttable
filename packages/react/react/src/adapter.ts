@@ -893,7 +893,13 @@ export {
   type UseColumnWindowOptions,
 } from "./virtual/useColumnWindow";
 export { usePlainChromeBodyData } from "./virtual/usePlainChromeBodyData";
-export type { UseTableVirtualizationOptions } from "./virtual/useTableVirtualization";
+export {
+  KEYED_WINDOW_RENDER,
+  useKeyedVirtualization,
+  useTableVirtualization,
+  type UseTableVirtualizationOptions,
+  useVirtualChromeBodyData,
+} from "./virtual/windowForwards";
 export type { Command } from "@adapttable/core";
 export type { ConfirmHandler } from "@adapttable/core";
 export type { ContextMenuItem, ContextMenuTarget } from "@adapttable/core";

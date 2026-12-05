@@ -72,6 +72,13 @@ const library = (flavor: Flavor) =>
             includeDependenciesRecursively: false,
           },
           {
+            // Published window values. Own chunk so the adapter can drop it
+            // without importing the loader the shell fetches on demand.
+            name: "window-forwards",
+            test: /[\\/]windowForwards\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
             // Column windowing is a hook the shell does not call. Its own
             // chunk keeps it out of the row-window loader, which the adapter
             // must not import up front.

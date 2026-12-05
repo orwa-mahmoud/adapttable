@@ -7,6 +7,7 @@
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { KeyedVirtualization } from '@adapttable/core';
+import { KeyedVirtualization as KeyedVirtualization_2 } from '@adapttable/core/binding';
 import { KeyedWindowSlotProps as KeyedWindowSlotProps_2 } from '@adapttable/core/binding';
 import { ReactNode } from 'react';
 import { RefObject } from 'react';
@@ -32,7 +33,10 @@ export type KeyedWindowSlotProps = KeyedWindowSlotProps_2<KeyedWindow, ReactNode
 };
 
 // @public
-export function useKeyedVirtualization(options: {
+export function useKeyedVirtualization(options: Parameters<typeof useKeyedVirtualization_2>[0]): KeyedVirtualization_2;
+
+// @public
+function useKeyedVirtualization_2(options: {
     keys: readonly string[];
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);

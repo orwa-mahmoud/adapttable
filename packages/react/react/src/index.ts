@@ -252,7 +252,10 @@ export {
 } from "./useDataTable/useDataTable";
 export { useSearchInput } from "./useDataTable/useSearchInput";
 /* ── Virtualization ───────────────────────────────────────────────── */
-export type { UseTableVirtualizationOptions } from "./virtual/useTableVirtualization";
+export {
+  useTableVirtualization,
+  type UseTableVirtualizationOptions,
+} from "./virtual/windowForwards";
 /* ── Types a main-entry signature names ────────────────────────────── */
 
 /**

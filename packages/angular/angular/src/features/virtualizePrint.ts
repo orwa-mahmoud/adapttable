@@ -1,5 +1,6 @@
-import type { VirtualizeImplementation } from "@adapttable/angular";
 import type { observeTablePrint } from "@adapttable/core/binding";
+
+import type { VirtualizeImplementation } from "../featureImplementations";
 
 /**
  * The row window, plus the print listener the table shell subscribes to.

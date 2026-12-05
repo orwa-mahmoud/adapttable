@@ -366,11 +366,15 @@ export {
   type ResizableVirtualizer,
   type RowPairMeasurer,
   type RowPairMeasurerOptions,
-} from "./virtual/measureRowPair";
-export type {
-  KeyedVirtualizationOptions,
-  TableVirtualizationOptions,
-} from "./virtual/tableVirtualization";
+} from "./virtual/measureRowPairPublic";
+export {
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+  injectTableVirtualization,
+  injectTableVirtualizer,
+  type KeyedVirtualizationOptions,
+  type TableVirtualizationOptions,
+} from "@adapttable/angular/virtualize";
 export {
   type ActionAiOptions,
   type ActiveFilterChip,

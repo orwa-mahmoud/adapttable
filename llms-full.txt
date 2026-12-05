@@ -27,8 +27,8 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 64–71 KiB min+gzip (packed fixtures measured
-2026-12-02 with React and the kit external). See the method and the rest of
+A plain adapter `DataTable` is 70–78 KiB min+gzip (packed fixtures measured
+2026-12-05 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Or install manually: `@adapttable/core`, the adapter for your kit, and the
@@ -784,8 +784,8 @@ it, and a duplicate id warns in development.
 bundle contains the configurable members whether or not you pass their options.
 That is the trade: one import instead of ten.
 
-Measured on MUI, the table alone is 64 KiB gzipped and the same table with
-`standardFeatures()` composed is 126 KiB.
+Measured on MUI, the table alone is 70 KiB gzipped and the same table with
+`standardFeatures()` composed is 134 KiB.
 A table counting every byte imports the individual features it uses instead,
 and pays for those alone — `pnpm budget` measures both paths on every run.
 
@@ -18399,7 +18399,10 @@ instead, so the virtualizer stays behind the same import there too. The window
 it gets back is a `KeyedWindow`, whose `scrollToIndex` brings one entry into
 view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 `virtualize` keeps its body (antd's fills `CHROME_BODY` with the plain body and
-pages from its native virtual table). Find reaches a match outside the window through `RowScrollContext`: the
+pages from its native virtual table). `@adapttable/react/adapter` and
+`@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
+`useKeyedVirtualization` as the same values. A plain table that does not
+import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.
@@ -23524,13 +23527,13 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-02 with React and the UI kit external.
+on 2026-12-05 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
 | every core export                          | ~48 KiB    |
-| `DataTable` from an adapter                | ~64–71 KiB |
+| `DataTable` from an adapter                | ~70–78 KiB |
 
 The first row is the one to read: a headless table costs well under half of
 the full core, because the parts you never import never arrive. The
@@ -23822,8 +23825,8 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 64–71 KiB min+gzip (packed fixtures
-measured 2026-12-02 with React and the kit external). Competitor
+A plain AdaptTable adapter `DataTable` is 70–78 KiB min+gzip (packed fixtures
+measured 2026-12-05 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
 the grid: [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).

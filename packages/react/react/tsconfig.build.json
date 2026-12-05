@@ -3,7 +3,9 @@
   "include": ["src"],
   "compilerOptions": {
     "types": ["node"],
-    "paths": {}
+    "paths": {
+      "@adapttable/react/window": ["./src/windowPublic.ts"]
+    }
   },
   "exclude": [
     "src/**/*.test.ts",

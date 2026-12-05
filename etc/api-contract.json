@@ -4998,7 +4998,8 @@
       "TableQueryHandler",
       "ServerFilterKeys",
       "ServerFilterKeysInput",
-      "serverFilterKeys"
+      "serverFilterKeys",
+      "useTableVirtualization"
     ],
     "react-adapter": [
       "ACTIVE_FILTER_CHIPS",
@@ -5849,7 +5850,11 @@
       "TABLE_PROPS_STATE",
       "ToolbarEntrySlotProps",
       "FeatureListEntry",
-      "flattenFeatures"
+      "flattenFeatures",
+      "KEYED_WINDOW_RENDER",
+      "useKeyedVirtualization",
+      "useTableVirtualization",
+      "useVirtualChromeBodyData"
     ],
     "react-features": [
       "applyTableFeatures",
@@ -8259,7 +8264,11 @@
       "withFeatureImplementation",
       "ServerFilterKeys",
       "ServerFilterKeysInput",
-      "serverFilterKeys"
+      "serverFilterKeys",
+      "injectKeyedVirtualization",
+      "injectKeyedVirtualizer",
+      "injectTableVirtualization",
+      "injectTableVirtualizer"
     ],
     "angular-formula": [
       "AngularFormulaColumnsResult",
@@ -12388,7 +12397,9 @@
       "sidePanel",
       "statusBar",
       "tree",
-      "undoRedoButtons"
+      "undoRedoButtons",
+      "VirtualizeOptions",
+      "virtualize"
     ],
     "angular-adapter": [
       "ADAPTTABLE_CONTEXT_MENU",
