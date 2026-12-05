@@ -1,9 +1,16 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { CORE_MAIN_MOVES, REACT_MAIN_TO_ADAPTER } from "./migrateV4Moves";
+
+/** Literal tables before the generator landed. */
+const CORE_MOVES_HASH =
+  "2ce2ab04181bde43d04de71c87f51c5c76a2ccfac293a2d8072d15a007c13f67";
+const REACT_ADAPTER_HASH =
+  "9b5bec1b606da118b4a7de3cc61a2257889a6db95a52d627acba2a43eab689da";
 
 const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
 
@@ -23,6 +30,22 @@ function exportedNames(entry: string): Set<string> {
 }
 
 describe("the v4 moves", () => {
+  it("keeps every core group and name the literals shipped", () => {
+    expect(
+      createHash("sha256")
+        .update(JSON.stringify(CORE_MAIN_MOVES))
+        .digest("hex")
+    ).toBe(CORE_MOVES_HASH);
+  });
+
+  it("keeps every React adapter name the literal shipped", () => {
+    expect(
+      createHash("sha256")
+        .update(JSON.stringify(REACT_MAIN_TO_ADAPTER))
+        .digest("hex")
+    ).toBe(REACT_ADAPTER_HASH);
+  });
+
   it("send every core name to an entry that exports it", () => {
     const main = exportedNames("packages/shared/core/src/index.ts");
     for (const [to, names] of Object.entries(CORE_MAIN_MOVES)) {
