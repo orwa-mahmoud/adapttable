@@ -419,14 +419,10 @@ export {
   desktopRowMeasureRef,
   type DesktopScrollBoxStyle,
   desktopScrollBoxStyle,
-  documentOffsetTop,
-  entryKeys,
   extraRowCoveredSlots,
   headerCellAttributes,
   headerRowAttributes,
   type MeasuredRailWidths,
-  measureRowDetailAsPair,
-  measureWindowScrollMargin,
   observeRailWidths,
   pinnedRowIds,
   type RailInsets,
@@ -439,7 +435,6 @@ export {
   sortLevelOf,
   sourceWindowStart,
   tableAttributes,
-  virtualListElement,
 } from "./layout/chromeModel";
 export {
   type AssemblyFns,
@@ -528,7 +523,7 @@ export type {
   SavedViewsPanelSlots,
   SavedViewsPanelSurfaceProps,
 } from "./url/savedViewsPanelContract";
-export { rowSourceIndex, virtualItemMeta } from "./virtual/virtualTableModel";
+export { rowSourceIndex } from "./virtual/virtualTableModel";
 
 /**
  * The member types the signatures above hand back, so a consumer of this
@@ -1100,7 +1095,9 @@ export {
   type ColumnViewport,
   type ColumnWindowPlan,
   columnWindowPlan,
+  documentOffsetTop,
   EndReachedLatch,
+  entryKeys,
   estimateBodyItemSize,
   explicitWindowChoice,
   fetchNextBodyPage,
@@ -1108,6 +1105,8 @@ export {
   isBodyEligible,
   keyedWindow,
   materializeWindowRows,
+  measureRowDetailAsPair,
+  measureWindowScrollMargin,
   pendingListSize,
   pinnedScrollRows,
   readColumnViewport,
@@ -1116,12 +1115,15 @@ export {
   rowScrollTarget,
   rowWindow,
   SummaryCellsCache,
+  virtualItemMeta,
   virtualizeIgnoredOnPage,
+  virtualListElement,
   WINDOW_ROW_THRESHOLDS,
   type WindowBinding,
   windowByDefault,
   type WindowDefaultInput,
   type WindowFeatureChoice,
+  windowGroupedEntries,
   type WindowLayout,
   type WindowThresholds,
   type WindowVirtualizer,

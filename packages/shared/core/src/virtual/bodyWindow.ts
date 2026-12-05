@@ -294,23 +294,28 @@ export type {
   ColumnWindowPlan,
   WindowVirtualizer,
 } from "./windowMath";
-export {
-  bodyWindowKind,
-  estimateBodyItemSize,
-  isBodyEligible,
-  virtualizeIgnoredOnPage,
-} from "./windowMath";
 export { readColumnViewport } from "./windowMath";
 export {
   asSizeEstimator,
+  bodyWindowKind,
   columnScrollTarget,
   columnWindowPlan,
+  documentOffsetTop,
   EndReachedLatch,
+  entryKeys,
+  estimateBodyItemSize,
+  isBodyEligible,
   keyedWindow,
   materializeWindowRows,
+  measureRowDetailAsPair,
+  measureWindowScrollMargin,
   pendingListSize,
   resolveBodyVirtualization,
   rowScrollTarget,
   rowWindow,
+  virtualItemMeta,
+  virtualizeIgnoredOnPage,
+  virtualListElement,
+  windowGroupedEntries,
   withSourceIndices,
 } from "./windowMath";
