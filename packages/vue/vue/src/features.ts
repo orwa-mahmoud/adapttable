@@ -46,7 +46,7 @@ export { savedViews } from "./features/savedViews";
 export { feature } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
-export type { FiltersOptions } from "./filters";
+export type { AdapterFiltersFeature, FiltersOptions } from "./filters";
 export { filters, filtersOn, filterTypes } from "./filters";
 export { headerFilters } from "./header-filters";
 export {

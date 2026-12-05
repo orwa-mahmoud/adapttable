@@ -288,6 +288,7 @@ import { FILTER_TYPES } from '@adapttable/core';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { filterEngineForWidgets } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core/binding';
 import { FilterFormSource as FilterFormSource_2 } from '@adapttable/core';
@@ -2569,6 +2570,8 @@ export interface FilterChipsState {
 export { filterColumnMenuRows }
 
 export { FilterDef }
+
+export { filterEngineForDeclared }
 
 export { filterEngineForWidgets }
 

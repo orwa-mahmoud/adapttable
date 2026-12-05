@@ -143,6 +143,7 @@ import { FillHandleSlots as FillHandleSlots_2 } from '@adapttable/core/binding';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core';
 import { FilterHeaderClassNames } from '@adapttable/core/binding';
 import { FilterHeaderControlProps } from '@adapttable/core/binding';
@@ -237,6 +238,7 @@ import { PlainSlotKey } from '@adapttable/core/binding';
 import { PublicProps } from 'vue';
 import { QueryCondition } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
+import { rangeFilterSpecs } from '@adapttable/core/binding';
 import { readMultiDraft } from '@adapttable/core/editing';
 import { Ref } from 'vue';
 import { REORDER_COLUMN_WIDTH } from '@adapttable/core/binding';
@@ -323,6 +325,7 @@ import { TableRuntimeView } from '@adapttable/core/binding';
 import { TableSource } from '@adapttable/core';
 import { TableStore } from '@adapttable/core/binding';
 import { TableViewStateConfig } from '@adapttable/core';
+import { textFilterSpecs } from '@adapttable/core/binding';
 import { toggleCollapsedColumnGroup } from '@adapttable/core/binding';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
@@ -2143,6 +2146,8 @@ export interface FilterChipsSlots {
 
 export { filterColumnMenuRows }
 
+export { filterEngineForDeclared }
+
 // @public (undocumented)
 export function FilterFieldChrome(props: {
     readonly classNames?: FilterFieldClassNames;
@@ -3030,6 +3035,8 @@ export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAt
 
 // @public
 export const rangeFieldPart: FilterFieldPart;
+
+export { rangeFilterSpecs }
 
 export { readMultiDraft }
 
@@ -4179,6 +4186,8 @@ export interface TableTree<TRow> {
 
 // @public
 export const textFieldPart: FilterFieldPart;
+
+export { textFilterSpecs }
 
 export { toggleCollapsedColumnGroup }
 

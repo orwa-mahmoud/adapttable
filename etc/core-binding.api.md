@@ -5308,6 +5308,11 @@ export interface FilterEngine {
 }
 
 // @public
+export function filterEngineForDeclared(widgets: readonly {
+    readonly kinds: readonly FilterWidgetKind[];
+}[], specs: readonly FilterTypeSpec[]): FilterEngine;
+
+// @public
 export function filterEngineForWidgets(widgets: readonly {
     readonly specs?: readonly FilterTypeSpec[];
 }[]): FilterEngine;

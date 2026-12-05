@@ -133,6 +133,15 @@ describe("filterEngineForDeclared", () => {
     ).toEqual(["sku"]);
   });
 
+  it("ignores a widget entry with no specs and no kinds", () => {
+    const engine = filterEngineForDeclared([{}, textWidget], textFilterSpecs());
+    const built = runtime(engine, [{ key: "name", type: "text" }]);
+    expect(built.registry.types()).toEqual(["text"]);
+    expect(rows.filter((row) => built.filterFn(row, { name: "gra" }))).toEqual([
+      rows[1],
+    ]);
+  });
+
   it("warns and matches every row when the filter type was not declared", () => {
     resetDevWarnings();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);

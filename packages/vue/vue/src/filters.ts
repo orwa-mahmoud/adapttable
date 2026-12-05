@@ -23,6 +23,7 @@ import { computed, onScopeDispose, shallowRef, toValue, watch } from "vue";
 
 import { FILTERS_PANEL } from "./features/toolbarEntries";
 import type { FilterPanelModel } from "./filters/filterPanelChrome";
+export type { AdapterFiltersFeature } from "./filters/filterWidgets";
 import type { AdapterFiltersFeature } from "./filters/filterWidgets";
 import { FULLSCREEN_MODEL } from "./viewControls/contracts";
 export const FILTER_VIEW =

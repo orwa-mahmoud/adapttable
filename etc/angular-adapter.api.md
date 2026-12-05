@@ -173,6 +173,8 @@ import { FILTER_POPOVER } from '@adapttable/core/binding';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { filterDefForColumn } from '@adapttable/core';
+import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core';
 import { FilterHeaderClassNames } from '@adapttable/core/binding';
 import { FilterHeaderControlProps } from '@adapttable/core/binding';
@@ -306,6 +308,7 @@ import { PinSide } from '@adapttable/core/binding';
 import { printToolbarProps } from '@adapttable/core/binding';
 import { Provider } from '@angular/core';
 import { RangeFieldWidget } from '@adapttable/core';
+import { rangeFilterSpecs } from '@adapttable/core/binding';
 import { RangeOp } from '@adapttable/core';
 import { readMultiDraft } from '@adapttable/core/editing';
 import { RELATIVE_PRESET_LABEL_KEYS } from '@adapttable/core';
@@ -429,6 +432,7 @@ import { TableSource } from '@adapttable/core';
 import { TableVirtualization } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { TextFieldWidget } from '@adapttable/core';
+import { textFilterSpecs } from '@adapttable/core/binding';
 import { TOOLBAR_EXTRAS } from '@adapttable/core/binding';
 import { ToolbarEntrySlotProps } from '@adapttable/core/binding';
 import { TREE_CELL } from '@adapttable/core/binding';
@@ -5251,6 +5255,9 @@ export function coreExportCsv<TRow>(options?: boolean | {
 export function coreFilters<TRow, TPanel = never>(defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions): CoreFeature<TRow>;
 
 // @public
+export function coreFiltersOn<TRow, TPanel = never>(engine: FilterEngine): (defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions) => CoreFeature<TRow>;
+
+// @public
 export function coreFindInTable(): CoreFeature;
 
 export { coreFullscreen }
@@ -5517,6 +5524,8 @@ export { FILTER_POPOVER }
 export { filterColumnMenuRows }
 
 export { filterDefForColumn }
+
+export { filterEngineForDeclared }
 
 export { FilterHeaderClassNames }
 
@@ -5993,6 +6002,8 @@ export { printToolbarProps }
 
 // @public
 export function provideAdaptTableState(): Provider[];
+
+export { rangeFilterSpecs }
 
 export { readMultiDraft }
 
@@ -6531,6 +6542,8 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly sortSelect: Signal<readonly SortByOption[]>;
     readonly toolbarEntry: Signal<ToolbarEntrySlotProps>;
 }
+
+export { textFilterSpecs }
 
 export { TOOLBAR_EXTRAS }
 

@@ -123,6 +123,30 @@ describe("filtersDeclared (unstyled)", () => {
     ).toThrow(/"numberRange" draws "numberRange"/);
   });
 
+  it("warns and keeps every row for an unsupported filter type", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const filters = filtersDeclared([textFilterWidget], []);
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(row) => row.id}
+        urlSync={false}
+        features={[
+          filters<Row>([
+            { key: "name", label: "Name", type: "declared-missing" },
+          ]),
+        ]}
+      />
+    );
+    await waitFor(() => {
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Unknown filter type "declared-missing"')
+      );
+    });
+    warn.mockRestore();
+  });
+
   it("draws no field and keeps every row when the type was not declared", async () => {
     const filters = filtersDeclared([textFilterWidget], []);
     render(

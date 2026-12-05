@@ -9,6 +9,7 @@ import { AdaptTableFeature } from '@adapttable/angular';
 import { FilterDef } from '@adapttable/angular';
 import { FilterPanelOptions } from '@adapttable/angular/adapter';
 import { filterTypes } from '@adapttable/angular/features';
+import { FilterTypeSpec } from '@adapttable/angular';
 import { FilterWidget } from '@adapttable/angular/adapter';
 
 export { AdapterFiltersFeature }
@@ -21,6 +22,9 @@ export const checklistFilterWidget: FilterWidget;
 
 // @public
 export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FilterPanelOptions): AdaptTableFeature;
+
+// @public
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
 
 // @public
 export function filtersWith(widgets: readonly FilterWidget[]): AdapterFiltersFeature;

@@ -96,6 +96,9 @@ export interface FilterPanelProps<TRow> {
 // @public
 export const filters: AdapterFiltersFeature;
 
+// @public
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
+
 // @public (undocumented)
 export type FiltersOptions = NonNullable<Parameters<typeof filters_2>[1]>;
 

@@ -52,6 +52,7 @@ import { FeatureStateKey } from '@adapttable/core/binding';
 import { FilterControl } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { FilterRangeControl } from '@adapttable/core/binding';
 import { FilterRuntime } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
@@ -75,6 +76,7 @@ import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
 import { PinnedRows } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
+import { rangeFilterSpecs } from '@adapttable/core/binding';
 import { Ref } from 'vue';
 import { RowAction } from '@adapttable/core';
 import { RowCallback } from '@adapttable/core';
@@ -109,6 +111,7 @@ import { TableRuntime } from '@adapttable/core/binding';
 import { TableSource } from '@adapttable/core';
 import { TableStore } from '@adapttable/core/binding';
 import { TableViewStateConfig } from '@adapttable/core';
+import { textFilterSpecs } from '@adapttable/core/binding';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
@@ -119,6 +122,9 @@ import { ViewsOptions } from '@adapttable/core/binding';
 import { VirtualizeInput } from '@adapttable/core/binding';
 import { VNodeChild } from 'vue';
 import { VNodeRef } from 'vue';
+
+// @public
+export type AdapterFiltersFeature = <TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions) => TableFeature<TRow>;
 
 // @public (undocumented)
 export type Attrs = Readonly<Record<string, unknown>>;
@@ -477,10 +483,15 @@ export interface FeatureState {
 
 export { FilterControl }
 
+export { filterEngineForDeclared }
+
 export { FilterRangeControl }
 
-// @public (undocumented)
+// @public
 export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions): TableFeature<TRow>;
+
+// @public
+export function filtersOn(engine: FilterEngine): AdapterFiltersFeature;
 
 // @public (undocumented)
 export interface FiltersOptions {
@@ -629,6 +640,8 @@ export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): TableFeat
 // @public (undocumented)
 function print_2(onPrint: () => void, printButton?: boolean): StaticTableFeature;
 export { print_2 as print }
+
+export { rangeFilterSpecs }
 
 // @public (undocumented)
 export type Renderer<TContext> = RenderFunction<TContext> | ComponentRenderer<TContext>;
@@ -1173,6 +1186,8 @@ export interface TableTree<TRow> {
     // (undocumented)
     readonly loadingIds: ReadonlySet<string>;
 }
+
+export { textFilterSpecs }
 
 // @public
 export function tree<TRow>(options?: TreeFeatureOptions<TRow>): TableFeature<TRow>;
