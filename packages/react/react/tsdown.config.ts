@@ -87,6 +87,10 @@ const library = (flavor: Flavor) =>
       babel({
         babelHelpers: "bundled",
         extensions: [".ts", ".tsx"],
+        // The compiler runtime pays for itself on the data hooks. The kit
+        // and layout modules are already written by hand, and compiling
+        // them made the plain table larger.
+        exclude: [/[\\/]src[\\/]kit[\\/]/, /[\\/]src[\\/]layout[\\/]/],
         presets: ["@babel/preset-typescript"],
         plugins: [["babel-plugin-react-compiler", { target: "18" }]],
       }),
