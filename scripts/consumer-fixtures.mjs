@@ -636,29 +636,30 @@ const REACT_FIXTURES = [
 /**
  * Plain React tables, 2026-11-24, plus the tool's 15% headroom.
  * `base-ui` would round to 81 KiB, which is past the 80 KiB cap, so it stays
- * on the cap. The total also holds the on-demand row window, which is not in
- * the first load.
+ * on the cap. Total is the same rule on the whole transfer, including a
+ * locale preset when the kit loaded one. React plain tables do not ship an
+ * on-demand row window, so the total is not raised for one.
  */
 const REACT_PLAIN_CEILINGS = {
-  mantine: { initialKB: 73, totalKB: 82 },
-  mui: { initialKB: 73, totalKB: 81 },
-  chakra: { initialKB: 77, totalKB: 91 },
-  antd: { initialKB: 77, totalKB: 92 },
-  radix: { initialKB: 75, totalKB: 84 },
-  "base-ui": { initialKB: 80, totalKB: 89 },
-  unstyled: { initialKB: 73, totalKB: 82 },
-  shadcn: { initialKB: 78, totalKB: 86 },
+  mantine: { initialKB: 73, totalKB: 73 },
+  mui: { initialKB: 73, totalKB: 73 },
+  chakra: { initialKB: 77, totalKB: 84 },
+  antd: { initialKB: 77, totalKB: 85 },
+  radix: { initialKB: 75, totalKB: 75 },
+  "base-ui": { initialKB: 80, totalKB: 81 },
+  unstyled: { initialKB: 73, totalKB: 73 },
+  shadcn: { initialKB: 78, totalKB: 78 },
 };
 
 /** `DataTable` plus `standardFeatures()`, same measurement and headroom. */
 const REACT_FULL_CEILINGS = {
   mantine: { initialKB: 145, totalKB: 145 },
-  mui: { initialKB: 144, totalKB: 145 },
+  mui: { initialKB: 144, totalKB: 144 },
   chakra: { initialKB: 147, totalKB: 154 },
   antd: { initialKB: 147, totalKB: 154 },
-  radix: { initialKB: 146, totalKB: 147 },
+  radix: { initialKB: 146, totalKB: 146 },
   "base-ui": { initialKB: 152, totalKB: 152 },
-  unstyled: { initialKB: 145, totalKB: 146 },
+  unstyled: { initialKB: 145, totalKB: 145 },
   shadcn: { initialKB: 151, totalKB: 151 },
 };
 
@@ -706,7 +707,7 @@ function serverTableFixture() {
     kit: "unstyled",
     pkg,
     initialKB: 74,
-    totalKB: 87,
+    totalKB: 79,
     code: `export { DataTable, useServerData } from "PKG";`,
     present: ["useServerData", "createLazyServerSource", "serverQuery"],
   };

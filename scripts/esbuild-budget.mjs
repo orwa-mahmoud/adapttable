@@ -29,7 +29,7 @@ const requireFrom = createRequire(
  * chunks, including locale alternatives, are only in the total.
  */
 export const ESBUILD_CEILINGS = {
-  "unstyled · table": { initialKB: 87, totalKB: 236 },
+  "unstyled · table": { initialKB: 84, totalKB: 236 },
   "unstyled · table + preset": { initialKB: 158, totalKB: 310 },
   "vue-unstyled · table": { initialKB: 71, totalKB: 223 },
   "vue-unstyled · table + preset": { initialKB: 143, totalKB: 295 },
