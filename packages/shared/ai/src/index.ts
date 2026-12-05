@@ -44,6 +44,10 @@ export {
   tableAssistantFields,
   tableAssistantInputs,
 } from "./assistantBinding";
+export type {
+  TableAssistantOptions,
+  TableAssistantState,
+} from "./assistantBinding";
 export {
   assertUniqueSuggestions,
   type AssistantAction,
