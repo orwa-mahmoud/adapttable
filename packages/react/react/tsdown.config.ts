@@ -59,7 +59,7 @@ const library = (flavor: Flavor) =>
         groups: [
           {
             name: "window-loader",
-            test: /[\\/](virtualize|useTableVirtualization|useVirtualChromeBodyData)\.[cm]?[jt]sx?$/,
+            test: /[\\/](virtualize|useTableVirtualization|useVirtualChromeBodyData|measureRowPair)\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
           {
@@ -68,7 +68,7 @@ const library = (flavor: Flavor) =>
             // makes that entry import the window chunk, and a consumer then
             // keeps the chunk in the first load.
             name: "virtualize-export",
-            test: /[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
+            test: /[\\/](virtualizeExport|measureRowPairExport)\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
           {

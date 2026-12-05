@@ -885,7 +885,7 @@ export {
   type ResizableVirtualizer,
   type RowPairMeasurer,
   useRowPairMeasurer,
-} from "./virtual/measureRowPair";
+} from "./virtual/measureRowPairExport";
 export { RowScrollContext } from "./virtual/rowScroll";
 export {
   type ColumnWindow,
