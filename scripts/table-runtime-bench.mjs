@@ -83,6 +83,24 @@ const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
   )
 );
 
+/** Automatic versus direct on the same bounded fixture. `virtualize=auto`. */
+const AUTOMATIC_SCENARIOS = ["desktop", "mobile"].flatMap((layout) => {
+  const rows = layout === "desktop" ? 1000 : 100;
+  const shared = {
+    layout,
+    cols: 10,
+    rows,
+    maxHeight: BOUNDED_HEIGHT,
+    benchControls: false,
+    fixedRowHeight: FIXED_HEIGHTS[layout],
+    automaticCompare: true,
+  };
+  return [
+    { ...shared, windowed: false },
+    { ...shared, windowed: "auto" },
+  ];
+});
+
 const WINDOW_SCENARIOS = [
   ...THRESHOLD_SCENARIOS,
   ...FIXED_SCENARIOS,
@@ -93,12 +111,18 @@ const WINDOW_SCENARIOS = [
   })),
 ];
 
+function renderMode(windowed) {
+  if (windowed === "auto") return "auto";
+  if (windowed) return "windowed";
+  return "direct";
+}
+
 function label(scenario) {
   const { layout, rows, cols, windowed, pageSize, columnsWindowed } = scenario;
-  const renderMode = windowed ? "windowed" : "direct";
-  const mode = pageSize ? "paged" : renderMode;
+  const mode = pageSize ? "paged" : renderMode(windowed);
   return [
     layout,
+    scenario.automaticCompare && "automatic",
     scenario.threshold && "threshold",
     `${rows}x${cols}`,
     mode,
@@ -118,7 +142,7 @@ function query(scenario) {
   return new URLSearchParams({
     rows,
     cols,
-    virtualize: Number(windowed),
+    virtualize: windowed === "auto" ? "auto" : Number(windowed),
     ...(pageSize ? { pageSize } : { all: 1 }),
     ...(columnsWindowed && { virtualizeColumns: 1 }),
     ...(scenario.fixedRowHeight && { fixedRowHeight: scenario.fixedRowHeight }),
@@ -487,6 +511,9 @@ async function sample(
       reportedRows,
       heapMB: await retainedHeapMB(page),
       throughFirstRows,
+      coldWindow: throughFirstRows.filter((entry) =>
+        /virtual|window/i.test(entry.path)
+      ),
       ...measured,
     };
   } finally {
@@ -542,8 +569,9 @@ function summarize(samples) {
 }
 
 function thresholdGroupKey(scenario) {
-  if (!scenario.threshold) return undefined;
+  if (!scenario.threshold && !scenario.automaticCompare) return undefined;
   return [
+    scenario.automaticCompare ? "automatic" : "threshold",
     scenario.layout,
     scenario.rows,
     scenario.cols,
@@ -575,6 +603,58 @@ function scenarioGroups(chosen) {
   return groups;
 }
 
+function selectedScenarios(only) {
+  const scenarios = only
+    ? [...SCENARIOS, ...WINDOW_SCENARIOS, ...AUTOMATIC_SCENARIOS]
+    : SCENARIOS;
+  const needles = only === "" ? [""] : only.split("|");
+  return scenarios.filter((scenario) =>
+    needles.some((part) => label(scenario).includes(part))
+  );
+}
+
+async function sampleGroup(group, options) {
+  const { browser, profile, rate, origins, trials, data, retainedHeapMB, route } =
+    options;
+  const samples = group.map(() => origins.map(() => []));
+  for (let trial = 0; trial < trials; trial += 1) {
+    const order = trial % 2 === 0 ? group : [...group].toReversed();
+    for (const scenario of order) {
+      const member = group.indexOf(scenario);
+      for (let position = 0; position < origins.length; position += 1) {
+        const index = (position + trial) % origins.length;
+        writeSync(2, `${label(scenario)} ${profile} trial ${trial + 1}\n`);
+        samples[member][index].push(
+          await sample(
+            browser,
+            origins[index],
+            scenario,
+            rate,
+            data,
+            retainedHeapMB,
+            route
+          )
+        );
+      }
+    }
+  }
+  return samples;
+}
+
+function recordedGroup(group, samples, profile, rate, origins) {
+  return group.map((scenario, member) => ({
+    case: label(scenario),
+    query: query(scenario).toString(),
+    profile,
+    rate,
+    arms: samples[member].map((arm, index) => ({
+      origin: origins[index],
+      summary: summarize(arm),
+      samples: arm,
+    })),
+  }));
+}
+
 export async function measureTableRuntime({
   chromium,
   current,
@@ -584,11 +664,7 @@ export async function measureTableRuntime({
   retainedHeapMB,
   page: route = "/mantine/scale/",
 }) {
-  const scenarios = only ? [...SCENARIOS, ...WINDOW_SCENARIOS] : SCENARIOS;
-  const needles = only === "" ? [""] : only.split("|");
-  const chosen = scenarios.filter((scenario) =>
-    needles.some((part) => label(scenario).includes(part))
-  );
+  const chosen = selectedScenarios(only);
   assert(chosen.length, `No table runtime cases match "${only}"`);
   const origins = against ? [against, current] : [current];
   const results = [];
@@ -597,44 +673,19 @@ export async function measureTableRuntime({
     for (const group of scenarioGroups(chosen)) {
       const data = makeBigList(group[0].rows);
       for (const [profile, rate] of Object.entries(CPU_PROFILES)) {
-        const samples = group.map(() => origins.map(() => []));
-        for (let trial = 0; trial < trials; trial += 1) {
-          const order = trial % 2 === 0 ? group : [...group].toReversed();
-          for (const scenario of order) {
-            const member = group.indexOf(scenario);
-            for (let position = 0; position < origins.length; position += 1) {
-              const index = (position + trial) % origins.length;
-              writeSync(
-                2,
-                `${label(scenario)} ${profile} trial ${trial + 1}\n`
-              );
-              samples[member][index].push(
-                await sample(
-                  browser,
-                  origins[index],
-                  scenario,
-                  rate,
-                  data,
-                  retainedHeapMB,
-                  route
-                )
-              );
-            }
-          }
-        }
-        group.forEach((scenario, member) => {
-          results.push({
-            case: label(scenario),
-            query: query(scenario).toString(),
-            profile,
-            rate,
-            arms: samples[member].map((arm, index) => ({
-              origin: origins[index],
-              summary: summarize(arm),
-              samples: arm,
-            })),
-          });
+        const samples = await sampleGroup(group, {
+          browser,
+          profile,
+          rate,
+          origins,
+          trials,
+          data,
+          retainedHeapMB,
+          route,
         });
+        results.push(
+          ...recordedGroup(group, samples, profile, rate, origins)
+        );
       }
     }
     return {
