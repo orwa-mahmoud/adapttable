@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
+import { provideAdaptTableFeatures } from "../featureHost";
 
 const load = vi.hoisted(() =>
   vi.fn(() => Promise.resolve({ id: "virtualize" }))
@@ -87,5 +88,30 @@ describe("default window row count", () => {
     short.destroy();
     paged.destroy();
     desktop.destroy();
+  });
+
+  it("does not load when a provided virtualize(false) is the choice", async () => {
+    load.mockClear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideAdaptTableFeatures({
+          id: "virtualize",
+          apply: () => ({ virtualize: false }),
+        }),
+      ],
+    });
+    const fixture = mount({
+      count: 100,
+      forceMobile: true,
+      paginationMode: "infinite",
+    });
+    await fixture.whenStable();
+    expect(load).not.toHaveBeenCalled();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '[data-adapttable-part="card"]'
+      )
+    ).toHaveLength(100);
+    fixture.destroy();
   });
 });

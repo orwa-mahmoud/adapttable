@@ -35,7 +35,7 @@ function declarationExtension(type) {
 /** The declaration-only bundler keeps the original entries and public formats. */
 export function declarationConfig(
   original,
-  { packageDir, typesDir, extension }
+  { packageDir, typesDir, extension, declarationEntry }
 ) {
   const entries = Array.isArray(original.entry)
     ? original.entry.map((file) => [
@@ -64,21 +64,42 @@ export function declarationConfig(
   );
   if (![".d.ts", ".d.cts"].includes(extension))
     throw new Error("Unsupported declaration extension");
+  // A package's `declarationEntry` is the only declaration-build override.
+  // Groups that opt out of their dependencies require allow-extension, which
+  // adds chunk-local names to a declaration entry. When the package asks,
+  // the declaration build drops those groups and uses its named signature.
+  // Every other package, and every runtime build, keeps its own config.
+  const outputOptions = { ...(original.outputOptions ?? {}) };
+  const groups = outputOptions.codeSplitting?.groups;
+  const inputOptions = { ...original.inputOptions, cwd: typesDir };
+  if (declarationEntry?.dropOptOutGroups && Array.isArray(groups)) {
+    const kept = groups.filter(
+      (group) => group?.includeDependenciesRecursively !== false
+    );
+    if (kept.length !== groups.length) {
+      outputOptions.codeSplitting = {
+        ...outputOptions.codeSplitting,
+        groups: kept,
+      };
+    }
+  }
+  if (declarationEntry?.preserveEntrySignatures) {
+    inputOptions.preserveEntrySignatures =
+      declarationEntry.preserveEntrySignatures;
+  }
+  outputOptions.entryFileNames = `[name]${extension}`;
+  outputOptions.chunkFileNames = `[name]-[hash]${extension}`;
   return {
     ...original,
     cwd: packageDir,
-    inputOptions: { ...original.inputOptions, cwd: typesDir },
+    inputOptions,
     entry,
     // Declaration syntax uses ESM exports even for the .d.cts module contract.
     format: ["esm"],
     dts: { ...original.dts, eager: false, dtsInput: true, emitDtsOnly: true },
     outDir: join(packageDir, "dist"),
     clean: false,
-    outputOptions: {
-      ...original.outputOptions,
-      entryFileNames: `[name]${extension}`,
-      chunkFileNames: `[name]-[hash]${extension}`,
-    },
+    outputOptions,
   };
 }
 
@@ -300,7 +321,7 @@ export function buildLibrary({
       const config = join(scratch, `bundle${extension}.mts`);
       writeFileSync(
         config,
-        `import original from ${JSON.stringify(pathToFileURL(join(packageDir, "tsdown.config.ts")).href)};\nimport { declarationConfigs } from ${JSON.stringify(import.meta.url)};\nexport default declarationConfigs(original, ${JSON.stringify({ packageDir, typesDir, extension })});\n`
+        `import * as packageConfig from ${JSON.stringify(pathToFileURL(join(packageDir, "tsdown.config.ts")).href)};\nimport { declarationConfigs } from ${JSON.stringify(import.meta.url)};\nexport default declarationConfigs(packageConfig.default, { ...${JSON.stringify({ packageDir, typesDir, extension })}, declarationEntry: packageConfig.declarationEntry });\n`
       );
       phase(`${extension} bundle`, executables.tsdown, [
         "--config",

@@ -1123,7 +1123,6 @@ export {
   windowByDefault,
   type WindowDefaultInput,
   type WindowFeatureChoice,
-  windowGroupedEntries,
   type WindowLayout,
   type WindowThresholds,
   type WindowVirtualizer,

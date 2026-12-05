@@ -25,13 +25,13 @@ import {
 } from "../src/editing";
 import { useFilterField } from "../src/filters/filterFieldChrome";
 import {
-  useBooleanFilter,
   useChecklistFilter,
   useFilterTree,
-  useRangeFilter,
   useTextFilter,
 } from "../src/filters/filterModels";
 import { useHeaderFilter } from "../src/filters/headerFilterChrome";
+import { useBooleanFilter } from "../src/filters/useBooleanFilter";
+import { useRangeFilter } from "../src/filters/useRangeFilter";
 interface Row {
   id: string;
   name: string;

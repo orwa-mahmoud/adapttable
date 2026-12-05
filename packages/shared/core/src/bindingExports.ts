@@ -123,7 +123,7 @@ export { devWarn } from "./utils/devWarn";
 export { type ElementRef } from "./virtual/mobileCardList";
 export type { RowPairMeasurer } from "./virtual/rowPairModel";
 export type { KeyedVirtualization } from "./virtual/virtualTableModel";
-export { virtualItemMeta, windowGroupedEntries } from "./virtual/windowMath";
+export { virtualItemMeta } from "./virtual/windowMath";
 
 /**
  * Member types the exported signatures above hand back. A consumer that can

@@ -2,8 +2,10 @@
  * When a table windows by default.
  *
  * The host's explicit `virtualize` choice wins. A paged body stays direct.
- * Otherwise the body windows at or above the measured row count for its
- * binding and layout. A layout with no measured count stays direct.
+ * A grouping, a tree, or a source that does not hold the full filtered set
+ * stays direct too. Otherwise the body windows at or above the measured row
+ * count for its binding and layout. A layout with no measured count stays
+ * direct.
  */
 
 /**
@@ -38,12 +40,13 @@ export interface WindowThresholds {
  * Lowest rendered-row count that windows by default. A missing layout stays
  * direct. Measured at 4× CPU: the count is the lowest where that size and
  * every larger measured size reach first rows sooner with scroll p95 no worse.
- * React desktop, Vue mobile and Angular desktop stay direct.
+ * React has no measured layout, so it stays direct. Vue mobile and Angular
+ * desktop stay direct.
  *
  * @public
  */
 export const WINDOW_ROW_THRESHOLDS: WindowThresholds = {
-  react: { mobile: 1000 },
+  react: {},
   vue: { desktop: 1000 },
   angular: { mobile: 100 },
 };
@@ -64,6 +67,21 @@ export interface WindowDefaultInput {
   readonly explicit?: boolean;
   /** A paged body already caps the rows, so it does not window by default. */
   readonly paged?: boolean;
+  /**
+   * A grouping model is published. Stays direct until that body is measured.
+   * Left out, grouping does not by itself keep the body direct.
+   */
+  readonly grouped?: boolean;
+  /**
+   * A tree model is published. Stays direct until that body is measured.
+   * Left out, a tree does not by itself keep the body direct.
+   */
+  readonly tree?: boolean;
+  /**
+   * The source holds the full filtered set. `false` stays direct, because
+   * the source already owns its page. Left out, the row count is trusted.
+   */
+  readonly fullDataset?: boolean;
 }
 
 /**
@@ -80,6 +98,8 @@ export function windowByDefault(
 ): boolean {
   if (input.explicit !== undefined) return input.explicit;
   if (input.paged === true) return false;
+  if (input.grouped === true || input.tree === true) return false;
+  if (input.fullDataset === false) return false;
   const threshold = thresholds[input.binding][input.layout];
   return threshold !== undefined && input.rowCount >= threshold;
 }

@@ -84,4 +84,34 @@ describe("unstyled filtersWith", () => {
     ).toEqual(["1"]);
     expect(find(document.body, part("chip")).textContent).toContain("Ada");
   });
+
+  it("filters the rows and shows a chip when the text widget declares specs", async () => {
+    const view = mountNative(() =>
+      h(DataTable<Row>, {
+        data: [
+          { id: "1", name: "Ada", amount: 2 },
+          { id: "2", name: "Grace", amount: 3 },
+        ],
+        columns: [{ key: "name", header: "Name" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        features: [
+          filtersWith([{ ...textFilterWidget, specs: [] }])<Row>([
+            { key: "name", type: "text" },
+          ]),
+        ],
+      })
+    );
+    await click(view.host, "filters-button");
+    await write(
+      find<HTMLInputElement>(document.body, part("filter-input")),
+      "Ada"
+    );
+    expect(
+      [...view.host.querySelectorAll("tbody [data-row-id]")].map((row) =>
+        row.getAttribute("data-row-id")
+      )
+    ).toEqual(["1"]);
+    expect(find(document.body, part("chip")).textContent).toContain("Ada");
+  });
 });

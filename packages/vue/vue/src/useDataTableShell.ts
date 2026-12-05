@@ -4,6 +4,7 @@ import {
   createMemoryAdapter,
   REORDER_COLUMN_KEY,
   type RowAction,
+  sourceCapabilities,
   stableKey,
   type TableDensity,
 } from "@adapttable/core";
@@ -235,21 +236,6 @@ function liveEditingBundle<TRow>(
   return view;
 }
 
-/**
- * Entries the direct body would paint. A grouping or tree model is published
- * only while that feature is showing, so an inactive feature leaves the count
- * on the live source rows. A server total is not an entry count.
- */
-function paintedWindowRows(
-  grouping: { readonly entries: readonly unknown[] } | undefined,
-  tree: { readonly entries: readonly unknown[] } | undefined,
-  rows: readonly unknown[] | undefined
-): number {
-  if (grouping) return grouping.entries.length;
-  if (tree) return tree.entries.length;
-  return rows?.length ?? 0;
-}
-
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
 export function useDataTableShell<TRow>(
@@ -258,8 +244,15 @@ export function useDataTableShell<TRow>(
   const options = computed(() => toValue(input));
   // The host's features, plus the window feature when the row count crosses
   // the measured count. A table under that count keeps the host's list.
-  const paintedRows = shallowRef(0);
-  const featureList = useDefaultWindowFeatures(options, paintedRows);
+  const windowFacts = shallowRef({
+    rowCount: 0,
+    grouped: false,
+    tree: false,
+    fullDataset: false,
+    paged: false,
+  });
+  const windowCountReady = shallowRef(false);
+  const featureList = useDefaultWindowFeatures(options, windowFacts);
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
@@ -313,11 +306,29 @@ export function useDataTableShell<TRow>(
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
   watch(
-    () => paintedWindowRows(grouping.value, tree.value, source.value.rows),
-    (count) => {
-      paintedRows.value = count;
+    () => {
+      if (!windowCountReady.value) {
+        return {
+          rowCount: 0,
+          grouped: false,
+          tree: false,
+          fullDataset: false,
+          paged: false,
+        };
+      }
+      const current = source.value;
+      return {
+        rowCount: current.rows.length,
+        grouped: grouping.value !== undefined,
+        tree: tree.value !== undefined,
+        fullDataset: sourceCapabilities(current).fullDataset,
+        paged: current.paginationMode === "paged",
+      };
     },
-    { immediate: true, flush: "sync" }
+    (facts) => {
+      windowFacts.value = facts;
+    },
+    { immediate: true, flush: "post" }
   );
   const detail = state.get(rowDetailModelKey<TRow>());
   const viewSource = computed(() =>
@@ -1236,6 +1247,7 @@ export function useDataTableShell<TRow>(
         } else editingLifecycle?.reconcile([]);
       });
       publish();
+      windowCountReady.value = true;
     } finally {
       reconciling = false;
     }

@@ -11282,16 +11282,19 @@ real measured sizes (like the `140` above) when your cells differ.
 
 ## How it works
 
-- A table windows on its own above a measured row count, in infinite mode:
-  React phones from 1,000 rows, Vue desktops from 1,000, and Angular phones
-  from 100. React desktops, Vue phones and Angular desktops stay direct,
-  because windowing made their scroll tail slower. `virtualize()` and
-  `virtualize(false)` still decide, and a paged table stays direct. The window
-  code loads when the table crosses that count, so a shorter table does not
-  download it. The browser's Find skips rows that are not mounted; the table's
-  own find searches the data. The counts are `WINDOW_ROW_THRESHOLDS`, read
-  through `windowByDefault`. `explicitWindowChoice` is the host's `virtualize`
-  prop or composed feature. The types are `WindowBinding`, `WindowLayout`,
+- A table windows on its own above a measured row count, in infinite mode,
+  when it holds the full filtered set and is neither grouped nor a tree:
+  Vue desktops from 1,000 rows and Angular phones from 100. React stays
+  direct unless the host composes `virtualize()`. Vue phones and Angular
+  desktops stay direct, because windowing made their scroll tail slower. A
+  grouping, a tree, a paged table, and a source that already owns its page
+  stay direct. `virtualize()` and `virtualize(false)` still decide. The
+  window code loads when the table crosses that count, so a shorter table
+  does not download it.
+  The browser's Find skips rows that are not mounted; the table's own find
+  searches the data. The counts are `WINDOW_ROW_THRESHOLDS`, read through
+  `windowByDefault`. `explicitWindowChoice` is the host's `virtualize` prop
+  or composed feature. The types are `WindowBinding`, `WindowLayout`,
   `WindowThresholds`, `WindowDefaultInput` and `WindowFeatureChoice`.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,

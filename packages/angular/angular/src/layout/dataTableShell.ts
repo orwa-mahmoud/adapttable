@@ -134,7 +134,6 @@ import {
   reportFailure,
   requestDensityChange,
   resolveDensity,
-  resolvePaginationMode,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
   sameItems,
@@ -487,20 +486,22 @@ function loadDefaultWindow(): Promise<AdaptTableFeature | undefined> {
   return windowModule;
 }
 
-/**
- * Entries the direct body would paint. A grouping or tree model is published
- * only while that feature is showing, so an inactive feature leaves the count
- * on the live source rows. A server total is not an entry count.
- */
-function paintedWindowRows(
-  grouping: { readonly entries: readonly unknown[] } | undefined,
-  tree: { readonly entries: readonly unknown[] } | undefined,
-  rows: readonly unknown[] | undefined
-): number {
-  if (grouping) return grouping.entries.length;
-  if (tree) return tree.entries.length;
-  return rows?.length ?? 0;
+/** Facts the shell read from the live source and the published models. */
+interface WindowFacts {
+  readonly rowCount: number;
+  readonly grouped: boolean;
+  readonly tree: boolean;
+  readonly fullDataset: boolean;
+  readonly paged: boolean;
 }
+
+const DIRECT_WINDOW: WindowFacts = {
+  rowCount: 0,
+  grouped: false,
+  tree: false,
+  fullDataset: false,
+  paged: false,
+};
 
 /**
  * Shared Angular table inputs, outputs and feature lifecycle. Native adapter
@@ -634,8 +635,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly loadedWindow = signal<AdaptTableFeature | undefined>(
     undefined
   );
-  /** Entries the direct body would paint. Zero until the view publishes them. */
-  private readonly paintedRows = signal(0);
+  /** The live source and models. Direct until the view publishes them. */
+  private readonly windowFacts = signal<WindowFacts>(DIRECT_WINDOW);
   /** `forceMobile ?? viewport` for the layout the table paints. */
   private readonly windowLayoutMobile = signal(false);
   /** Stays false for the server render and the hydration render. */
@@ -643,34 +644,54 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** Bumps when the view that owns the row count is replaced. */
   private readonly windowCountEpoch = signal(0);
   private readWindowMobile: () => boolean = () => false;
-  private readPaintedRows: () => number = () => 0;
+  private readWindowFacts: () => WindowFacts = () => DIRECT_WINDOW;
+  /** The host list plus the loaded window, reused while both are the same. */
+  private windowedList:
+    | {
+        readonly host: readonly AdaptTableFeature[];
+        readonly loaded: AdaptTableFeature;
+        readonly list: readonly AdaptTableFeature[];
+      }
+    | undefined;
 
   /**
    * The host's features, plus the window feature once it has loaded.
-   * The host's own `virtualize` feature is left as they passed it.
+   * The same arrays are returned while eligibility and the loaded feature
+   * stay put. The host's own `virtualize` feature is left as they passed it.
    */
   private activeFeatures(): readonly AdaptTableFeature[] {
     const host = this.features();
     const loaded = this.loadedWindow();
     if (!this.needsDefaultWindow() || loaded === undefined) return host;
-    return [...host, loaded];
+    const cached = this.windowedList;
+    if (cached?.host === host && cached.loaded === loaded) {
+      return cached.list;
+    }
+    const list = [...host, loaded];
+    this.windowedList = { host, loaded, list };
+    return list;
   }
 
-  /** Whether this table windows without the host composing `virtualize`. */
+  /**
+   * Whether this table windows without a composed `virtualize`.
+   *
+   * The choice is the ordinary provided-plus-input resolution. The automatic
+   * feature is not part of that lookup, so it cannot count as the host's choice.
+   */
   private needsDefaultWindow(): boolean {
-    const host = this.features();
-    if (host.some((feature) => feature.id === "virtualize")) return false;
+    const resolved = tableFeaturesOf(this.injector, this.features());
+    if (resolved.some((feature) => feature.id === "virtualize")) return false;
     const mobile = this.windowLayoutMobile();
-    const mode = resolvePaginationMode(this.paginationMode() ?? "auto", mobile);
+    const facts = this.windowFacts();
     return windowByDefault({
       binding: "angular",
       layout: mobile ? "mobile" : "desktop",
-      rowCount: this.paintedRows(),
-      explicit: explicitWindowChoice(
-        undefined,
-        host as readonly { readonly id: string; apply?: () => unknown }[]
-      ),
-      paged: mode === "paged",
+      rowCount: facts.rowCount,
+      explicit: explicitWindowChoice(undefined, resolved),
+      paged: facts.paged,
+      grouped: facts.grouped,
+      tree: facts.tree,
+      fullDataset: facts.fullDataset,
     });
   }
   /** Optional conversation props drawn by a composed assistant feature. */
@@ -921,7 +942,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     effect(() => {
       this.windowCountEpoch();
       this.windowLayoutMobile.set(this.readWindowMobile());
-      this.paintedRows.set(this.readPaintedRows());
+      const next = this.readWindowFacts();
+      const current = this.windowFacts();
+      if (
+        current.rowCount === next.rowCount &&
+        current.grouped === next.grouped &&
+        current.tree === next.tree &&
+        current.fullDataset === next.fullDataset &&
+        current.paged === next.paged
+      ) {
+        return;
+      }
+      this.windowFacts.set(next);
     });
     effect((onCleanup) => {
       if (!this.clientReady() || !this.needsDefaultWindow()) return;
@@ -1550,8 +1582,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (injector) => injectTree<TRow>({ table, source, features, injector })
     );
     this.readWindowMobile = () => phone();
-    this.readPaintedRows = () =>
-      paintedWindowRows(grouping?.(), tree?.(), source().rows);
+    this.readWindowFacts = () => {
+      const current = source();
+      return {
+        rowCount: current.rows.length,
+        grouped: grouping?.() !== undefined,
+        tree: tree?.() !== undefined,
+        fullDataset: sourceCapabilities(current).fullDataset,
+        paged: current.paginationMode === "paged",
+      };
+    };
     this.windowCountEpoch.update((value) => value + 1);
     const rowDetail = resources.use(
       "detail",

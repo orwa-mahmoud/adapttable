@@ -31,7 +31,7 @@ describe("windowByDefault", () => {
 
   it("ships the measured counts", () => {
     expect(WINDOW_ROW_THRESHOLDS).toEqual({
-      react: { mobile: 1000 },
+      react: {},
       vue: { desktop: 1000 },
       angular: { mobile: 100 },
     });
@@ -45,7 +45,7 @@ describe("windowByDefault", () => {
     expect(
       windowByDefault({
         binding: "react",
-        layout: "desktop",
+        layout: "mobile",
         rowCount: 5000,
       })
     ).toBe(false);
@@ -91,6 +91,21 @@ describe("windowByDefault", () => {
         measured
       )
     ).toBe(false);
+  });
+
+  it("stays direct for a grouping, a tree, or a page the source owns", () => {
+    const flat = {
+      binding: "vue" as const,
+      layout: "desktop" as const,
+      rowCount: 1000,
+    };
+    expect(windowByDefault({ ...flat, grouped: true })).toBe(false);
+    expect(windowByDefault({ ...flat, tree: true })).toBe(false);
+    expect(windowByDefault({ ...flat, fullDataset: false })).toBe(false);
+    expect(windowByDefault({ ...flat, fullDataset: true })).toBe(true);
+    expect(windowByDefault({ ...flat, grouped: true, explicit: true })).toBe(
+      true
+    );
   });
 
   it("keeps a paged body direct when the host did not choose", () => {

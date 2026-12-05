@@ -72,6 +72,47 @@ it("keeps every core entry and bundler option while selecting the declaration mo
   );
 });
 
+it("applies a package declaration entry and leaves every other package's groups", () => {
+  const packageDir = join(tmpdir(), "core-runner-package");
+  const typesDir = join(tmpdir(), "core-runner-types");
+  const labels = { name: "labels", test: /labels/ };
+  const optedOut = {
+    name: "measurement",
+    includeDependenciesRecursively: false,
+    test: /measurement/,
+  };
+  const features = {
+    name: "features",
+    includeDependenciesRecursively: false,
+    test: /features/,
+  };
+  const declarationEntry = {
+    preserveEntrySignatures: "strict",
+    dropOptOutGroups: true,
+  };
+  const dropped = declarationConfig(
+    {
+      entry: ["src/index.ts"],
+      inputOptions: { preserveEntrySignatures: "allow-extension" },
+      outputOptions: { codeSplitting: { groups: [labels, optedOut] } },
+    },
+    { packageDir, typesDir, extension: ".d.ts", declarationEntry }
+  );
+  assert.equal(dropped.inputOptions.preserveEntrySignatures, "strict");
+  assert.deepEqual(dropped.outputOptions.codeSplitting.groups, [labels]);
+  assert.equal(dropped.dts.emitDtsOnly, true);
+  const kept = declarationConfig(
+    {
+      entry: ["src/index.ts"],
+      inputOptions: { preserveEntrySignatures: "allow-extension" },
+      outputOptions: { codeSplitting: { groups: [features] } },
+    },
+    { packageDir, typesDir, extension: ".d.ts" }
+  );
+  assert.equal(kept.inputOptions.preserveEntrySignatures, "allow-extension");
+  assert.deepEqual(kept.outputOptions.codeSplitting.groups, [features]);
+});
+
 it("bundles declarations for every config that ships them, and only those", () => {
   const options = {
     packageDir: join(tmpdir(), "core-runner-package"),

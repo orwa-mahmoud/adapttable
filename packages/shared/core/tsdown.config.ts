@@ -79,6 +79,17 @@ const outExtensions: UserConfig["outExtensions"] = ({ format }) => ({
   dts: format === "es" ? ".d.ts" : ".d.cts",
 });
 
+/**
+ * Declaration emit only. A group that opts out of its dependencies requires
+ * `allow-extension`, and that mode publishes chunk-local names from a
+ * declaration entry. The declaration build drops those groups and keeps each
+ * entry's own exports. The runtime config does not read this.
+ */
+export const declarationEntry = {
+  preserveEntrySignatures: "strict" as const,
+  dropOptOutGroups: true,
+};
+
 const library = (flavor: Flavor) =>
   defineConfig({
     tsconfig: "./tsconfig.build.json",
@@ -109,7 +120,8 @@ const library = (flavor: Flavor) =>
     clean: flavor.production,
     treeshake: true,
     // The window-math group opts out of pulling its dependencies into the
-    // chunk. Rolldown then requires this signature mode.
+    // chunk. Rolldown then requires this signature mode for the runtime build.
+    // `declarationEntry` below is the declaration build's own setting.
     inputOptions: {
       preserveEntrySignatures: "allow-extension",
     },

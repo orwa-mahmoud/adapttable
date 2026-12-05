@@ -1,29 +1,80 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const pages = [
   {
     binding: "React",
     route: "/mantine/scale/",
-    desktop: undefined,
-    mobile: 1000,
+    automatic: undefined,
+    rows: 1000,
   },
   {
     binding: "Vue",
     route: "/vue/unstyled/scale/",
-    desktop: 1000,
-    mobile: undefined,
+    automatic: "desktop",
+    rows: 1000,
   },
   {
     binding: "Angular",
     route: "/angular-cdk/scale/",
-    desktop: undefined,
-    mobile: 100,
+    automatic: "mobile",
+    rows: 100,
   },
 ] as const;
 
+async function distantRow(page: Page): Promise<number> {
+  const fromId = await page
+    .locator("[data-row-id]")
+    .evaluateAll((nodes) =>
+      nodes.reduce(
+        (max, node) => Math.max(max, Number(node.getAttribute("data-row-id"))),
+        0
+      )
+    );
+  if (fromId > 0) return fromId;
+  return page
+    .locator("[data-index]")
+    .evaluateAll((nodes) =>
+      nodes.reduce(
+        (max, node) =>
+          Math.max(max, Number(node.getAttribute("data-index")) + 1),
+        0
+      )
+    );
+}
+
+/** Desktop boxes use `scroll-box`. Angular phone cards scroll the cards list. */
+async function scrollSurface(page: Page): Promise<void> {
+  const box = page.locator('[data-adapttable-part="scroll-box"]');
+  const target =
+    (await box.count()) > 0
+      ? box
+      : page.locator('[data-adapttable-part="cards"]');
+  await target.evaluate((node) => {
+    node.scrollTop = node.scrollHeight;
+  });
+}
+
+async function expectWindow(
+  page: Page,
+  entries: Locator,
+  above: number,
+  scroll: () => Promise<void>
+): Promise<void> {
+  await expect
+    .poll(async () => {
+      const mounted = await entries.count();
+      return mounted > 0 && mounted < above;
+    })
+    .toBe(true);
+  const named = page.locator('[data-row-id="1"]');
+  if ((await named.count()) > 0) await expect(named).toBeVisible();
+  else await expect(entries.first()).toBeVisible();
+  await scroll();
+  await expect.poll(async () => distantRow(page)).toBeGreaterThan(above / 2);
+}
+
 for (const pageCase of pages) {
   for (const mobile of [false, true] as const) {
-    const threshold = mobile ? pageCase.mobile : pageCase.desktop;
     const layout = mobile ? "card" : "row";
     test(`${pageCase.binding} ${layout}s follow the measured window count`, async ({
       page,
@@ -32,21 +83,32 @@ for (const pageCase of pages) {
         mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }
       );
       const item = layout;
-      const below = threshold === undefined ? 250 : Math.max(1, threshold - 1);
-      const above = threshold ?? 250;
+      const automatic =
+        (mobile && pageCase.automatic === "mobile") ||
+        (!mobile && pageCase.automatic === "desktop");
+      const above = pageCase.rows;
+      const below = Math.max(1, above - 1);
       await page.goto(`${pageCase.route}?rows=${below}&all=1&virtualize=auto`);
       const entries = page.locator(`[data-adapttable-part="${item}"]`);
       await expect(entries).toHaveCount(below);
 
-      if (threshold !== undefined) {
-        await page.goto(
-          `${pageCase.route}?rows=${above}&all=1&virtualize=auto`
-        );
-        await expect.poll(async () => entries.count()).toBeLessThan(above);
+      await page.goto(`${pageCase.route}?rows=${above}&all=1&virtualize=auto`);
+      if (automatic) {
+        await expectWindow(page, entries, above, () => scrollSurface(page));
+      } else {
+        await expect(entries).toHaveCount(above);
+        const named = page.locator('[data-row-id="1"]');
+        if ((await named.count()) > 0) await expect(named).toBeVisible();
+        else await expect(entries.first()).toBeVisible();
       }
 
       await page.goto(`${pageCase.route}?rows=${above}&all=1&virtualize=0`);
       await expect(entries).toHaveCount(above);
+
+      await page.goto(
+        `${pageCase.route}?rows=${above}&all=1&virtualize=1&maxHeight=480`
+      );
+      await expectWindow(page, entries, above, () => scrollSurface(page));
     });
   }
 }

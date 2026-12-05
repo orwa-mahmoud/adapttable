@@ -40,8 +40,8 @@ import {
   useFilterField,
   useFilterOptions,
   useFilterTreeModel,
-  useRangeFilter,
 } from "../src/filters";
+import { useRangeFilter } from "../src/filters/useRangeFilter";
 import {
   headerFilterModelKey,
   headerFilters,

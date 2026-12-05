@@ -10,7 +10,6 @@ import { devWarn } from "@adapttable/core";
 import {
   explicitWindowChoice,
   flattenFeatures,
-  resolvePaginationMode,
   windowByDefault,
 } from "@adapttable/core/binding";
 import {
@@ -41,17 +40,26 @@ function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
   return windowFeature;
 }
 
+/** Facts the shell read from the live source and the published models. */
+interface DefaultWindowFacts {
+  readonly rowCount: number;
+  readonly grouped: boolean;
+  readonly tree: boolean;
+  readonly fullDataset: boolean;
+  readonly paged: boolean;
+}
+
 /**
  * The host's features, plus the window feature when this table should window
  * and the host did not compose one.
  *
  * @param options - The shell options.
- * @param paintedRows - Entries the direct body would paint. Grouped entries
- *   when grouped, otherwise tree entries, otherwise the live source rows.
+ * @param facts - The source length, the published models, and the source's
+ *   pagination. Zero rows until the shell's first reconcile.
  */
 export function useDefaultWindowFeatures<TRow>(
   options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>,
-  paintedRows: MaybeRefOrGetter<number>
+  facts: MaybeRefOrGetter<DefaultWindowFacts>
 ) {
   const mobile = useViewportMobile(() => toValue(options));
   const loaded = shallowRef<StaticTableFeature | undefined>();
@@ -59,18 +67,18 @@ export function useDefaultWindowFeatures<TRow>(
     const current = toValue(options);
     const host = toValue(current.features);
     const flat = host ? flattenFeatures(host) : undefined;
+    const reported = toValue(facts);
     // The viewport hook already folds `forceMobile ?? viewport`.
     const layout = mobile.value ? "mobile" : "desktop";
-    const mode = resolvePaginationMode(
-      toValue(current.paginationMode) ?? "auto",
-      layout === "mobile"
-    );
     const wanted = windowByDefault({
       binding: "vue",
       layout,
-      rowCount: toValue(paintedRows),
+      rowCount: reported.rowCount,
       explicit: explicitWindowChoice(undefined, flat),
-      paged: mode === "paged",
+      paged: reported.paged,
+      grouped: reported.grouped,
+      tree: reported.tree,
+      fullDataset: reported.fullDataset,
     });
     const already =
       flat?.some((feature) => feature.id === "virtualize") === true;
@@ -92,7 +100,7 @@ export function useDefaultWindowFeatures<TRow>(
   );
   return computed(() => {
     const host = toValue(toValue(options).features) ?? [];
-    const windowed = needsLoad.value && loaded.value ? [loaded.value] : [];
-    return [...host, ...windowed];
+    const feature = needsLoad.value ? loaded.value : undefined;
+    return feature === undefined ? host : [...host, feature];
   });
 }

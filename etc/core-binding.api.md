@@ -12836,9 +12836,12 @@ export function windowByDefault(input: WindowDefaultInput, thresholds?: WindowTh
 export interface WindowDefaultInput {
     readonly binding: WindowBinding;
     readonly explicit?: boolean;
+    readonly fullDataset?: boolean;
+    readonly grouped?: boolean;
     readonly layout: WindowLayout;
     readonly paged?: boolean;
     readonly rowCount: number;
+    readonly tree?: boolean;
 }
 
 // @public

@@ -41,7 +41,7 @@ describe("estimateBodyItemSize", () => {
       chrome,
       {
         rowHeight: (item: Row) => (item.id === "leaf" ? 52 : 24),
-      } as unknown as ComposedTableProps<Row>,
+      },
       []
     );
     expect(sizeOf(0)).toBe(52);

@@ -249,6 +249,18 @@ describe("the unstyled Angular filters", () => {
     expect(parts("chip")[0]?.textContent).toContain("Name");
   });
 
+  it("filters by a text widget that declares specs", async () => {
+    const { part, parts, ids, field, type, openFilters } = await mount([
+      filtersWith([{ ...textFilterWidget, specs: [] }])<Person>([
+        { key: "name", type: "text" },
+      ]),
+    ]);
+    await openFilters();
+    await type(part("filter-input", field("Name")), "li");
+    expect(ids()).toEqual(["3"]);
+    expect(parts("chip")[0]?.textContent).toContain("Name");
+  });
+
   it("filters by a select, a yes/no and a group of checkboxes", async () => {
     const { part, parts, ids, field, type, openFilters, settle } =
       await mount();
