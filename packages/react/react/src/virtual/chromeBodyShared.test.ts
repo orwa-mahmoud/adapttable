@@ -6,11 +6,13 @@
  * walked entry — otherwise a folder's children inherit the wrong estimate.
  */
 
-import { DEFAULT_ROW_SIZE_PX } from "@adapttable/core/binding";
+import {
+  DEFAULT_ROW_SIZE_PX,
+  estimateBodyItemSize,
+} from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
-import type { ComposedTableProps } from "../props";
-import { type BodyChrome, estimateBodyItemSize } from "./chromeBodyShared";
+import { type BodyChrome } from "./chromeBodyShared";
 
 interface Row {
   id: string;

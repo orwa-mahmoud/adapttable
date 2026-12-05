@@ -1,12 +1,17 @@
 /**
  * Window arithmetic the plain body does not run.
  *
- * A table that never windows does not import this module. The shell keeps
- * eligibility, sentinels and the default row-count decision in
- * `viewportState.ts` and `windowDefault.ts`.
+ * A table that never windows does not import this module. Sentinels and the
+ * default row-count decision stay in `viewportState.ts` and `windowDefault.ts`.
+ * Whether a body is eligible to window lives here, because the plain body
+ * does not ask it.
  */
 
+import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
+import { estimateFromRowHeight } from "../rows/rowPresentation";
+import type { RowHeight } from "../rows/rowStyle";
 import type { RowPairMeasurer } from "./rowPairModel";
+import type { BodyChrome } from "./viewportState";
 import type {
   KeyedVirtualization,
   TableVirtualization,
@@ -540,4 +545,101 @@ function columnRevealOffset(
   if (start + width > viewportStart + usableWidth)
     return Math.max(0, start + width - usableWidth);
   return undefined;
+}
+
+/**
+ * Whether the body is a real row or card list a window can apply to.
+ *
+ * A paged body normally needs none: the page size already bounds it.
+ * Grouping and trees break that bound — a page of thirty rows walks out as
+ * a hundred and forty entries — so an expanded page is eligible too.
+ *
+ * @public
+ */
+export function isBodyEligible<TRow>(
+  chrome: Pick<
+    BodyChrome<TRow>,
+    "grouping" | "tree" | "isPaged" | "source" | "body"
+  >
+): boolean {
+  const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
+  return (
+    (!chrome.isPaged || expanded) &&
+    !chrome.source.error &&
+    (chrome.body === "desktop" || chrome.body === "mobile")
+  );
+}
+
+/**
+ * Whether `virtualize` was asked for on a body it cannot window: a paged,
+ * flat table.
+ *
+ * @public
+ */
+export function virtualizeIgnoredOnPage<TRow>(
+  virtualize: boolean,
+  chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">
+): boolean {
+  const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
+  return virtualize && chrome.source.paginationMode === "paged" && !expanded;
+}
+
+/**
+ * A card's height on a phone, a row's on a desktop — or the host's
+ * `rowHeight` — for the item at a window index.
+ *
+ * @public
+ */
+export function estimateBodyItemSize<TRow>(
+  chrome: Pick<BodyChrome<TRow>, "isMobile" | "grouping" | "tree">,
+  options: {
+    readonly estimateCardSize?: number;
+    readonly estimateRowSize?: number;
+    readonly rowHeight?: RowHeight<TRow>;
+  },
+  scrollRows: readonly TRow[]
+): (index: number) => number {
+  const fallback = chrome.isMobile
+    ? (options.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
+    : (options.estimateRowSize ?? DEFAULT_ROW_SIZE_PX);
+  return estimateFromRowHeight(options.rowHeight, fallback, (index) => {
+    if (chrome.grouping) {
+      const entry = chrome.grouping.entries[index];
+      if (entry?.kind === "row") return { row: entry.row, index: entry.index };
+      return undefined;
+    }
+    if (chrome.tree) {
+      const entry = chrome.tree.entries[index];
+      return entry ? { row: entry.row, index } : undefined;
+    }
+    const row = scrollRows[index];
+    return row === undefined ? undefined : { row, index };
+  });
+}
+
+/**
+ * Which of the body's three windows is armed — grouped entries, tree
+ * entries or flat rows, at most one — or none.
+ *
+ * @public
+ */
+export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
+
+/**
+ * Which window a body arms. Grouping outranks a tree; a flat window covers
+ * everything else.
+ *
+ * @public
+ */
+export function bodyWindowKind<TRow>(
+  virtualize: boolean,
+  chrome: Pick<
+    BodyChrome<TRow>,
+    "grouping" | "tree" | "isPaged" | "source" | "body"
+  >
+): BodyWindowKind {
+  if (!virtualize || !isBodyEligible(chrome)) return "none";
+  if (chrome.grouping) return "grouped";
+  if (chrome.tree) return "tree";
+  return "flat";
 }

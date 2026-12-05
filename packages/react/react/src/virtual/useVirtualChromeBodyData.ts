@@ -12,7 +12,11 @@ import {
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  entryKeys,
+  estimateBodyItemSize,
+  isBodyEligible,
   materializeWindowRows,
+  measureRowDetailAsPair,
   observeTablePrint,
   resolveBodyVirtualization,
   rowScrollTarget,
@@ -29,10 +33,6 @@ import type { ComposedTableProps } from "../props";
 import {
   type BodyChrome,
   type ChromeBodyData,
-  entryKeys,
-  estimateBodyItemSize,
-  isBodyEligible,
-  measureRowDetailAsPair,
   useBodyChrome,
   useBodyLoadMore,
   useFetchNextPage,
