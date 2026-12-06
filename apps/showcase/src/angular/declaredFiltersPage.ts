@@ -15,7 +15,7 @@ interface Person {
   name: string;
 }
 
-const COLUMNS: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const COLUMNS: ColumnDef<Person>[] = [{ key: "name" }];
 
 /** The Angular declared-filters lab. */
 @Component({

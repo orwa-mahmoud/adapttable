@@ -19,7 +19,7 @@ const ROWS: Person[] = [
   { id: "2", name: "Grace" },
 ];
 
-const COLUMNS: ColumnDef<Person>[] = [{ key: "name", header: "Name" }];
+const COLUMNS: ColumnDef<Person>[] = [{ key: "name" }];
 
 const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
 

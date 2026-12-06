@@ -16,7 +16,7 @@ const rows: Person[] = [
   { id: "2", name: "Grace" },
 ];
 
-const columns: ColumnInput<Person>[] = [{ key: "name", header: "Name" }];
+const columns: ColumnInput<Person>[] = [{ key: "name" }];
 
 const features = [
   filtersDeclared(
