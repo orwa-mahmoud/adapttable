@@ -1,10 +1,15 @@
 /** Angular Material fills the assistant controls, menus and modal surfaces. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
+  accentTableAssistantProps,
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantExamplesSelect,
+  assistantSelectValue,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -13,11 +18,6 @@ import {
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
-  accentTableAssistantProps,
-  assistantExamplesSelect,
-  assistantSelectValue,
-  assistantTextareaValue,
-  tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";
 import { AdaptMaterialDialog } from "@adapttable/angular-material";
 import { NgTemplateOutlet } from "@angular/common";

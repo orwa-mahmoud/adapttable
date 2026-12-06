@@ -5,11 +5,11 @@ import {
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
+  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
-  commandPaletteInputValue,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {

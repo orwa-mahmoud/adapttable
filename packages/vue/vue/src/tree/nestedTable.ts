@@ -1,6 +1,6 @@
 import {
-  nestedTableDefaults,
   type NestedTableDefaults,
+  nestedTableDefaults,
   type NestedTableParent,
 } from "@adapttable/core";
 import { nestedTableLabel } from "@adapttable/core/binding";

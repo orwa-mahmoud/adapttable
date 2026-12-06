@@ -19,6 +19,10 @@ export {
   type ContextMenuSlots,
 } from "./actions/contextMenuChrome";
 export {
+  AdaptCommandEmpty,
+  commandPaletteInputValue,
+} from "./actions/kitCommandPaletteShared";
+export {
   ADAPTTABLE_PALETTE_OPEN,
   type PaletteOpenState,
 } from "./actions/paletteState";
@@ -65,13 +69,15 @@ export {
   type TableAssistantWindowProps,
 } from "./assistant/assistantSlots";
 export {
+  AdaptBootstrapApprovalAction,
+  AdaptBootstrapApprovalButton,
+  AdaptBootstrapApprovalList,
+  BOOTSTRAP_AGENT_APPROVAL_SLOTS,
+} from "./assistant/bootstrapApprovalControls";
+export {
   type ConversationScroll,
   injectConversationScroll,
 } from "./assistant/conversationScroll";
-export {
-  AdaptTableAssistantChrome,
-  type TableAssistantChromeProps,
-} from "./assistant/tableAssistantChrome";
 export {
   accentTableAssistantProps,
   assistantExamplesSelect,
@@ -81,15 +87,9 @@ export {
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
 export {
-  BOOTSTRAP_AGENT_APPROVAL_SLOTS,
-  AdaptBootstrapApprovalAction,
-  AdaptBootstrapApprovalButton,
-  AdaptBootstrapApprovalList,
-} from "./assistant/bootstrapApprovalControls";
-export {
-  AdaptCommandEmpty,
-  commandPaletteInputValue,
-} from "./actions/kitCommandPaletteShared";
+  AdaptTableAssistantChrome,
+  type TableAssistantChromeProps,
+} from "./assistant/tableAssistantChrome";
 export { AdaptAttrs } from "./attrs";
 export {
   AdaptCell,

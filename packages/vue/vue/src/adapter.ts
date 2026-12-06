@@ -536,11 +536,11 @@ export type {
   SelectionStatsSlotProps,
   SpeechInputHandle,
   StatusBarItem,
-  TableLabels,
   TableAssistantBadgeProps,
   TableAssistantComposerProps,
   TableAssistantLanguageChipProps,
   TableAssistantView,
+  TableLabels,
 } from "@adapttable/core/binding";
 export {
   ACTIVE_FILTER_CHIPS,

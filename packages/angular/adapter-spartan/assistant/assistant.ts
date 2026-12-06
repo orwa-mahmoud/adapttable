@@ -1,10 +1,14 @@
 /** Native HTML is this kit: buttons, textarea, disclosure and dialog. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
+  accentTableAssistantProps,
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantSelectValue,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -13,10 +17,6 @@ import {
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
-  accentTableAssistantProps,
-  assistantSelectValue,
-  assistantTextareaValue,
-  tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";
 import {
   ɵHlmButton as HlmButton,

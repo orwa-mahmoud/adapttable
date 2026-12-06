@@ -1,9 +1,12 @@
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
+  accentTableAssistantProps,
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -12,9 +15,6 @@ import {
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
-  accentTableAssistantProps,
-  assistantTextareaValue,
-  tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import { NgTemplateOutlet } from "@angular/common";

@@ -78,5 +78,4 @@ export type {
   AgUiTool,
   JsonPatchOperation,
 } from "./aguiTypes";
-
 export type * from "./transportCatalogTypes";

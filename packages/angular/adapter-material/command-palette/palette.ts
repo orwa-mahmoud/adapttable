@@ -2,15 +2,15 @@
  * The command palette and its toolbar button, drawn with native controls.
  */
 import {
+  AdaptCommandEmpty,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
+  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
-  AdaptCommandEmpty,
-  commandPaletteInputValue,
 } from "@adapttable/angular/adapter";
 import { AdaptMaterialDialog } from "@adapttable/angular-material";
 import { NgTemplateOutlet } from "@angular/common";

@@ -3,8 +3,10 @@ import type { TableAssistantProps } from "@adapttable/angular";
 import {
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -13,8 +15,6 @@ import {
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
-  assistantTextareaValue,
-  tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";
 import { AdaptOverlayOrigin } from "@adapttable/ng-zorro";
 import { NgTemplateOutlet } from "@angular/common";

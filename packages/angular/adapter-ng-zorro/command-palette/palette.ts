@@ -2,15 +2,15 @@
  * The command palette and its toolbar button, drawn with NG-ZORRO controls.
  */
 import {
+  AdaptCommandEmpty,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
+  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
-  AdaptCommandEmpty,
-  commandPaletteInputValue,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";

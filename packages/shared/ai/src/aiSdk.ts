@@ -72,5 +72,4 @@ export type {
   AiSdkToolOutput,
 } from "./aiSdkTypes";
 export { AI_SDK_STREAM_VERSION } from "./aiSdkTypes";
-
 export type * from "./transportCatalogTypes";

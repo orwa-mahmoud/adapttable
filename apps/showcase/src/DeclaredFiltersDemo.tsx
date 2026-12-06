@@ -1,8 +1,8 @@
 /**
  * A table whose filter engine is only the text specs it declares.
  */
-import { textFilterSpecs } from "@adapttable/react/adapter";
 import type { ColumnDef } from "@adapttable/react";
+import { textFilterSpecs } from "@adapttable/react/adapter";
 import { DataTable } from "@adapttable/unstyled";
 import {
   filtersDeclared,

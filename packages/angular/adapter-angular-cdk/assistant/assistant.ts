@@ -1,10 +1,15 @@
 /** CDK-backed neutral controls and overlays; the adapter owns their appearance. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
+  accentTableAssistantProps,
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantSelectValue,
+  assistantTextareaValue,
+  closeDialogOnEscape,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -13,11 +18,6 @@ import {
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
-  accentTableAssistantProps,
-  assistantSelectValue,
-  assistantTextareaValue,
-  closeDialogOnEscape,
-  tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";
 import { AdaptCdkPopover } from "@adapttable/angular-cdk";
 import { A11yModule } from "@angular/cdk/a11y";

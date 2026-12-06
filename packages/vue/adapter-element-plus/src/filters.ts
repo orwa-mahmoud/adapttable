@@ -3,10 +3,10 @@ import {
   ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,
   extendFeature,
-  FILTERS_PANEL,
   filterEngineForDeclared,
-  type FilterWidget,
+  FILTERS_PANEL,
   filtersOn,
+  type FilterWidget,
   slotRender,
 } from "@adapttable/vue/adapter";
 import {
