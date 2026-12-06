@@ -85,6 +85,7 @@ export {
   type TableLink,
   type ViewsControl,
 } from "./link/injectTableLink";
+export { virtualize } from "@adapttable/angular/virtualize";
 export { type SelectionStatsOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 

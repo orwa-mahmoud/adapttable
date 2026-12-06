@@ -374,7 +374,6 @@
     "injectTableVirtualizer",
     "KeyedVirtualizationOptions",
     "TableVirtualizationOptions",
-    "virtualize",
     "VirtualizeOptions"
   ],
   "features": [
@@ -452,6 +451,7 @@
     "statusBar",
     "tree",
     "undoRedoButtons",
+    "virtualize",
     "selection",
     "SelectionOptions"
   ],

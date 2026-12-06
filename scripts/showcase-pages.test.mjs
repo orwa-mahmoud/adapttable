@@ -554,7 +554,9 @@ describe("the kit stylesheets every showcase page loads", () => {
           "../demoLayout.css",
           "../assistantShowcase.css",
         ],
-        "src/angular/entry-declared-filters.ts": [],
+        "src/angular/entry-declared-filters.ts": [
+          "../hostControls.css",
+        ],
         "src/angular/entry-host-controls.ts": ["../hostControls.css"],
       };
       assert.deepEqual(
