@@ -46,7 +46,6 @@ export { savedViews } from "./features/savedViews";
 export { feature } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
-export { virtualize } from "./features/windowLoader";
 export type { FiltersOptions } from "./filters";
 export { filters, filterTypes } from "./filters";
 export { headerFilters } from "./header-filters";
@@ -76,7 +75,8 @@ export { print } from "./print";
 export { sidePanel } from "./side-panel";
 export { groupingPanel } from "./specialized/groupingPanel";
 export { rowReorder } from "./specialized/rowReorder";
-export type { VirtualizeOptions } from "./specialized/virtualize";
+export type { VirtualizeOptions } from "./specialized/virtualizeExport";
+export { virtualize } from "./specialized/virtualizeExport";
 export type {
   CustomLayoutContainerProps,
   CustomLayoutItemProps,

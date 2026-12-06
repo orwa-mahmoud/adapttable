@@ -37,6 +37,12 @@ const library = (flavor: Flavor) =>
     deps: {
       neverBundle: ["vue", "@adapttable/core", /^@adapttable\/vue(?:\/.*)?$/],
     },
+    // The row window stays in its own chunk. A shared chunk that the features
+    // entry also imports statically puts the virtualizer in every feature's
+    // first load.
+    inputOptions: {
+      preserveEntrySignatures: "allow-extension",
+    },
     outputOptions: {
       codeSplitting: {
         includeDependenciesRecursively: false,
@@ -52,8 +58,17 @@ const library = (flavor: Flavor) =>
             includeDependenciesRecursively: false,
           },
           {
-            name: "virtualize",
-            test: /[\\/](specialized[\\/]virtualize|features[\\/]windowLoader)\.[cm]?[jt]sx?$/,
+            name: "window-loader",
+            test: /[\\/](specialized[\\/](virtualize|virtualRowRefs)|features[\\/]windowLoader)\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // The features entry re-exports the factory through this module.
+            // It has to stay its own chunk: inlining it back into the entry
+            // makes that entry import the window chunk, and a consumer then
+            // keeps the chunk in the first load.
+            name: "virtualize-export",
+            test: /[\\/]specialized[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
         ],
