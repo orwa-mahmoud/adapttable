@@ -89,6 +89,7 @@ export type {
   TableAssistantSlots,
   TableAssistantWindowProps,
 } from "./assistant/contracts";
+export { assistantExampleIds } from "./assistant/exampleMenuIds";
 export {
   createKitAssistantEntry,
   type KitAssistantEntryOptions,

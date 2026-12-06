@@ -1,4 +1,5 @@
 import {
+  assistantExampleIds,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -33,7 +34,12 @@ export const HeadlessExamplesMenu = defineComponent(
     // A new epoch closes the menu, which is how an open one is retired.
     const generation = shallowRef(0);
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        active,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation.value++;
       },
