@@ -2715,12 +2715,12 @@
     {
       "name": "virtualItemMeta",
       "kind": "runtime",
-      "module": "virtual/virtualTableModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "app",
       "path": ".",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/virtualTableModel.ts#virtualItemMeta",
+      "identity": "virtual/windowMath.ts#virtualItemMeta",
       "subpaths": [".", "./binding"]
     },
     {
@@ -2737,12 +2737,12 @@
     {
       "name": "windowGroupedEntries",
       "kind": "runtime",
-      "module": "virtual/virtualTableModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "app",
       "path": ".",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/virtualTableModel.ts#windowGroupedEntries",
+      "identity": "virtual/windowMath.ts#windowGroupedEntries",
       "subpaths": ["."]
     },
     {
@@ -6235,12 +6235,12 @@
     {
       "name": "asSizeEstimator",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#asSizeEstimator",
+      "identity": "virtual/windowMath.ts#asSizeEstimator",
       "subpaths": ["./binding"]
     },
     {
@@ -6334,12 +6334,12 @@
     {
       "name": "bodyWindowKind",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#bodyWindowKind",
+      "identity": "virtual/windowMath.ts#bodyWindowKind",
       "subpaths": ["./binding"]
     },
     {
@@ -7302,12 +7302,12 @@
     {
       "name": "columnScrollTarget",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#columnScrollTarget",
+      "identity": "virtual/windowMath.ts#columnScrollTarget",
       "subpaths": ["./binding"]
     },
     {
@@ -7346,12 +7346,12 @@
     {
       "name": "columnWindowPlan",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#columnWindowPlan",
+      "identity": "virtual/windowMath.ts#columnWindowPlan",
       "subpaths": ["./binding"]
     },
     {
@@ -8006,12 +8006,12 @@
     {
       "name": "coreVirtualize",
       "kind": "runtime",
-      "module": "features/coreFeatures.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "features/coreFeatures.ts#coreVirtualize",
+      "identity": "virtual/windowMath.ts#coreVirtualize",
       "subpaths": ["./binding"]
     },
     {
@@ -9073,12 +9073,12 @@
     {
       "name": "documentOffsetTop",
       "kind": "runtime",
-      "module": "layout/chromeModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/chromeModel.ts#documentOffsetTop",
+      "identity": "virtual/windowMath.ts#documentOffsetTop",
       "subpaths": ["./binding"]
     },
     {
@@ -9249,12 +9249,12 @@
     {
       "name": "EndReachedLatch",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#EndReachedLatch",
+      "identity": "virtual/windowMath.ts#EndReachedLatch",
       "subpaths": ["./binding"]
     },
     {
@@ -9271,34 +9271,34 @@
     {
       "name": "entryKeys",
       "kind": "runtime",
-      "module": "layout/chromeModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/chromeModel.ts#entryKeys",
+      "identity": "virtual/windowMath.ts#entryKeys",
       "subpaths": ["./binding"]
     },
     {
       "name": "estimateBodyItemSize",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#estimateBodyItemSize",
+      "identity": "virtual/windowMath.ts#estimateBodyItemSize",
       "subpaths": ["./binding"]
     },
     {
       "name": "estimateFromRowHeight",
       "kind": "runtime",
-      "module": "rows/rowPresentation.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "rows/rowPresentation.ts#estimateFromRowHeight",
+      "identity": "virtual/windowMath.ts#estimateFromRowHeight",
       "subpaths": ["./binding"]
     },
     {
@@ -9332,6 +9332,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/slotContract.ts#EXPANSION_LIVE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "explicitWindowChoice",
+      "kind": "runtime",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#explicitWindowChoice",
       "subpaths": ["./binding"]
     },
     {
@@ -9739,6 +9750,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "link/controls.ts#filterControlOf",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "filterEngineForDeclared",
+      "kind": "runtime",
+      "module": "filters/filterEngine.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/filterEngine.ts#filterEngineForDeclared",
       "subpaths": ["./binding"]
     },
     {
@@ -10965,12 +10987,12 @@
     {
       "name": "isBodyEligible",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#isBodyEligible",
+      "identity": "virtual/windowMath.ts#isBodyEligible",
       "subpaths": ["./binding"]
     },
     {
@@ -11218,12 +11240,12 @@
     {
       "name": "keyedWindow",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#keyedWindow",
+      "identity": "virtual/windowMath.ts#keyedWindow",
       "subpaths": ["./binding"]
     },
     {
@@ -11372,12 +11394,12 @@
     {
       "name": "materializeWindowRows",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#materializeWindowRows",
+      "identity": "virtual/windowMath.ts#materializeWindowRows",
       "subpaths": ["./binding"]
     },
     {
@@ -11416,23 +11438,23 @@
     {
       "name": "measureRowDetailAsPair",
       "kind": "runtime",
-      "module": "layout/chromeModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/chromeModel.ts#measureRowDetailAsPair",
+      "identity": "virtual/windowMath.ts#measureRowDetailAsPair",
       "subpaths": ["./binding"]
     },
     {
       "name": "measureWindowScrollMargin",
       "kind": "runtime",
-      "module": "layout/chromeModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/chromeModel.ts#measureWindowScrollMargin",
+      "identity": "virtual/windowMath.ts#measureWindowScrollMargin",
       "subpaths": ["./binding"]
     },
     {
@@ -11689,6 +11711,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "observeTablePrint",
+      "kind": "runtime",
+      "module": "virtual/nativePrint.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/nativePrint.ts#observeTablePrint",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "offerableOperations",
       "kind": "runtime",
       "module": "aggregate/aggregatable.ts",
@@ -11845,12 +11878,12 @@
     {
       "name": "pendingListSize",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#pendingListSize",
+      "identity": "virtual/windowMath.ts#pendingListSize",
       "subpaths": ["./binding"]
     },
     {
@@ -12230,12 +12263,12 @@
     {
       "name": "readColumnViewport",
       "kind": "runtime",
-      "module": "virtual/rowMeasurement.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/rowMeasurement.ts#readColumnViewport",
+      "identity": "virtual/windowMath.ts#readColumnViewport",
       "subpaths": ["./binding"]
     },
     {
@@ -12604,12 +12637,12 @@
     {
       "name": "resolveBodyVirtualization",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#resolveBodyVirtualization",
+      "identity": "virtual/windowMath.ts#resolveBodyVirtualization",
       "subpaths": ["./binding"]
     },
     {
@@ -13264,12 +13297,12 @@
     {
       "name": "rowScrollTarget",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#rowScrollTarget",
+      "identity": "virtual/windowMath.ts#rowScrollTarget",
       "subpaths": ["./binding"]
     },
     {
@@ -13341,12 +13374,12 @@
     {
       "name": "rowWindow",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#rowWindow",
+      "identity": "virtual/windowMath.ts#rowWindow",
       "subpaths": ["./binding"]
     },
     {
@@ -14551,23 +14584,23 @@
     {
       "name": "virtualizeIgnoredOnPage",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#virtualizeIgnoredOnPage",
+      "identity": "virtual/windowMath.ts#virtualizeIgnoredOnPage",
       "subpaths": ["./binding"]
     },
     {
       "name": "virtualListElement",
       "kind": "runtime",
-      "module": "layout/chromeModel.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/chromeModel.ts#virtualListElement",
+      "identity": "virtual/windowMath.ts#virtualListElement",
       "subpaths": ["./binding"]
     },
     {
@@ -14634,6 +14667,28 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/headerFilterOverlay.ts#watchOverlayDismiss",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WINDOW_ROW_THRESHOLDS",
+      "kind": "runtime",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#WINDOW_ROW_THRESHOLDS",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "windowByDefault",
+      "kind": "runtime",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#windowByDefault",
       "subpaths": ["./binding"]
     },
     {
@@ -14782,12 +14837,12 @@
     {
       "name": "withSourceIndices",
       "kind": "runtime",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#withSourceIndices",
+      "identity": "virtual/windowMath.ts#withSourceIndices",
       "subpaths": ["./binding"]
     },
     {
@@ -15035,12 +15090,12 @@
     {
       "name": "BodyWindowKind",
       "kind": "type",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#BodyWindowKind",
+      "identity": "virtual/windowMath.ts#BodyWindowKind",
       "subpaths": ["./binding"]
     },
     {
@@ -15761,34 +15816,34 @@
     {
       "name": "ColumnSpacerSide",
       "kind": "type",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#ColumnSpacerSide",
+      "identity": "virtual/windowMath.ts#ColumnSpacerSide",
       "subpaths": ["./binding"]
     },
     {
       "name": "ColumnViewport",
       "kind": "type",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#ColumnViewport",
+      "identity": "virtual/windowMath.ts#ColumnViewport",
       "subpaths": ["./binding"]
     },
     {
       "name": "ColumnWindowPlan",
       "kind": "type",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowMath.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#ColumnWindowPlan",
+      "identity": "virtual/windowMath.ts#ColumnWindowPlan",
       "subpaths": ["./binding"]
     },
     {
@@ -20346,14 +20401,69 @@
       "subpaths": ["./binding"]
     },
     {
-      "name": "WindowVirtualizer",
+      "name": "WindowBinding",
       "kind": "type",
-      "module": "virtual/viewportState.ts",
+      "module": "virtual/windowDefault.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/viewportState.ts#WindowVirtualizer",
+      "identity": "virtual/windowDefault.ts#WindowBinding",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowDefaultInput",
+      "kind": "type",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#WindowDefaultInput",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowFeatureChoice",
+      "kind": "type",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#WindowFeatureChoice",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowLayout",
+      "kind": "type",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#WindowLayout",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowThresholds",
+      "kind": "type",
+      "module": "virtual/windowDefault.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowDefault.ts#WindowThresholds",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowVirtualizer",
+      "kind": "type",
+      "module": "virtual/windowMath.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowMath.ts#WindowVirtualizer",
       "subpaths": ["./binding"]
     },
     {
