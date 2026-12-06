@@ -1,5 +1,20 @@
 # @adapttable/spartan
 
+## 0.8.0
+
+### Minor Changes
+
+- edcffb6: `filtersDeclared(widgets, specs)` is the named opt-in beside `filtersWith`: it builds the filter engine from the specs the caller passes and nothing else. `filters` and `filtersWith` keep the engines they already use. Core exports `filterEngineForDeclared`; every kit's `filters` entry exports `filtersDeclared`. A filter whose type is missing from the declared list warns once, matches every row, and draws no field or chip.
+
+### Patch Changes
+
+- Updated dependencies [edcffb6]
+- Updated dependencies [bfe0c9a]
+- Updated dependencies [1fd13dd]
+- Updated dependencies [1e669e0]
+- Updated dependencies [064d59b]
+  - @adapttable/angular@0.14.0
+
 ## 0.7.1
 
 ### Patch Changes

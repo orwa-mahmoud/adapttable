@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@adapttable/core": "^4.3.0",
-    "@adapttable/unstyled": "^4.0.4",
+    "@adapttable/core": "^4.4.0",
+    "@adapttable/unstyled": "^4.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

@@ -1,5 +1,33 @@
 # @adapttable/vue
 
+## 0.11.0
+
+### Minor Changes
+
+- edcffb6: `filtersDeclared(widgets, specs)` is the named opt-in beside `filtersWith`: it builds the filter engine from the specs the caller passes and nothing else. `filters` and `filtersWith` keep the engines they already use. Core exports `filterEngineForDeclared`; every kit's `filters` entry exports `filtersDeclared`. A filter whose type is missing from the declared list warns once, matches every row, and draws no field or chip.
+- a2c5387: New entries `@adapttable/vue/adapter/headless-rows`, `@adapttable/vue/adapter/grouping-panel`, `@adapttable/vue/adapter/row-reorder` and `@adapttable/vue/adapter/grouping-mount`. A plain Vue table no longer loads the grouping, row reorder or headless row code: the Vue Unstyled table's first load is 1.8 KiB smaller. `@adapttable/vue/adapter` still exports every name it did.
+- 4c13cc9: `@adapttable/vue/adapter` exports `assistantExampleIds(items)`, the key a kit's assistant example menu uses so an open menu closes when the suggestions change.
+- 3788322: Add the `@adapttable/vue/nested-table` entry point for nested-table detail helpers. `@adapttable/vue/adapter` continues to re-export `nestedTableDetail` from that entry.
+- 1e669e0: A long infinite table windows on its own above a measured row count when it holds the full filtered set and is neither grouped nor a tree: Vue desktops from 1,000 rows. The count follows the layout the table paints; a cards view stays direct at any width, since no phone layout windows by default, and a host view that replaces the body stays direct. React stays direct unless the host composes `virtualize()`. Vue phones and Angular stay direct. A paged table, and a source that already owns its page, stay direct. `virtualize()` and `virtualize(false)` still decide. The browser's Find does not see rows that are not mounted; the table's own find searches the data.
+
+### Patch Changes
+
+- 99880dc: Reduce long scroll frames in large windowed tables and card lists.
+- bfe0c9a: Infinite scroll no longer shows a rows-per-page control and keeps `page` and `limit` out of the URL: each load adds the developer's `defaults.limit` rows, and a reload starts at the top. Paged tables keep their rows-per-page control and URL params.
+- 1fd13dd: Browser print includes every loaded row in windowed tables and card lists. Closing the print preview returns to the same position in the list.
+- Updated dependencies [c9219ea]
+- Updated dependencies [30dcbab]
+- Updated dependencies [edcffb6]
+- Updated dependencies [dfb01e1]
+- Updated dependencies [bfe0c9a]
+- Updated dependencies [1fd13dd]
+- Updated dependencies [2fba883]
+- Updated dependencies [1cc5816]
+- Updated dependencies [c800fde]
+- Updated dependencies [1e669e0]
+  - @adapttable/core@4.4.0
+  - @adapttable/i18n@4.0.4
+
 ## 0.10.2
 
 ### Patch Changes

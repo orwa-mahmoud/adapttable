@@ -1,5 +1,21 @@
 # @adapttable/i18n
 
+## 4.0.4
+
+### Patch Changes
+
+- Updated dependencies [c9219ea]
+- Updated dependencies [30dcbab]
+- Updated dependencies [edcffb6]
+- Updated dependencies [dfb01e1]
+- Updated dependencies [bfe0c9a]
+- Updated dependencies [1fd13dd]
+- Updated dependencies [2fba883]
+- Updated dependencies [1cc5816]
+- Updated dependencies [c800fde]
+- Updated dependencies [1e669e0]
+  - @adapttable/core@4.4.0
+
 ## 4.0.3
 
 ### Patch Changes
