@@ -21,6 +21,7 @@ import {
   type FeatureStateKey,
   filterTreeSnapshot,
   FIND_BAR,
+  flattenFeatures,
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
@@ -320,11 +321,19 @@ export function useDataTableShell<TRow>(
   const tree = state.get(treeModelKey<TRow>());
   watch(
     () => {
+      const flat = flattenFeatures(toValue(options.value.features) ?? []);
+      const composedGrouped =
+        flat?.some(
+          (feature) =>
+            feature.id === "grouping" || feature.id === "grouping-panel"
+        ) ?? false;
+      const composedTree =
+        flat?.some((feature) => feature.id === "tree") ?? false;
       if (!windowCountReady.value) {
         return {
           rowCount: 0,
-          grouped: false,
-          tree: false,
+          grouped: composedGrouped,
+          tree: composedTree,
           fullDataset: false,
           paged: false,
         };
@@ -332,13 +341,23 @@ export function useDataTableShell<TRow>(
       const current = source.value;
       return {
         rowCount: current.rows.length,
-        grouped: grouping.value !== undefined,
-        tree: tree.value !== undefined,
+        grouped: composedGrouped || grouping.value !== undefined,
+        tree: composedTree || tree.value !== undefined,
         fullDataset: sourceCapabilities(current).fullDataset,
         paged: current.paginationMode === "paged",
       };
     },
     (facts) => {
+      const previous = windowFacts.value;
+      if (
+        previous.rowCount === facts.rowCount &&
+        previous.grouped === facts.grouped &&
+        previous.tree === facts.tree &&
+        previous.fullDataset === facts.fullDataset &&
+        previous.paged === facts.paged
+      ) {
+        return;
+      }
       windowFacts.value = facts;
     },
     { immediate: true, flush: "post" }
