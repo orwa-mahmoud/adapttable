@@ -708,6 +708,11 @@ export type { VuePivotAggProps } from "./specialized/pivot";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
+export {
+  type NestedTable,
+  nestedTableDetail,
+  type NestedTableFor,
+} from "./tree/nestedTable";
 export type { UseSavedViewsResult } from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
@@ -722,8 +727,3 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./useDataTableShell";
-export {
-  type NestedTable,
-  nestedTableDetail,
-  type NestedTableFor,
-} from "./tree/nestedTable";
