@@ -2,16 +2,16 @@
  * Virtualize feature factory for Angular.
  */
 import {
-  observeTablePrint,
-  type VirtualizeInput,
-} from "@adapttable/core/binding";
-
-import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type VirtualizeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
+import {
+  observeTablePrint,
+  type VirtualizeInput,
+} from "@adapttable/core/binding";
+
 import {
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
