@@ -36,10 +36,8 @@ import {
   injectWindowVirtualizer,
 } from "@tanstack/angular-virtual";
 
-import { installAngularWindowMath } from "../layout/installWindowMath";
+import { ensureAngularWindowMath } from "../layout/installWindowMath";
 import { injectRowPairMeasurer } from "./measureRowPair";
-
-installAngularWindowMath();
 
 /** Measure after child cells and styles have rendered, once per attached row. */
 function measureAfterRender(
@@ -187,6 +185,7 @@ export function injectTableVirtualizer<TRow>(
   readonly virtualization: Signal<TableVirtualization<TRow>>;
   readonly scrollToIndex: (index: number) => void;
 } {
+  ensureAngularWindowMath();
   if (!options.injector) assertInInjectionContext(injectTableVirtualizer);
   const injector = options.injector ?? inject(Injector);
   return runInInjectionContext(injector, () => {
@@ -335,6 +334,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
   readonly virtualization: Signal<KeyedVirtualization>;
   readonly scrollToIndex: (index: number) => void;
 } {
+  ensureAngularWindowMath();
   if (!options.injector) assertInInjectionContext(injectKeyedVirtualizer);
   const injector = options.injector ?? inject(Injector);
   return runInInjectionContext(injector, () => {

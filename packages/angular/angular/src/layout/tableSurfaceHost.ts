@@ -110,6 +110,7 @@ import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
+import { ensureAngularWindowMath } from "./installWindowMath";
 import { tableRuntimeFor } from "./tableRuntime";
 import { readWindowMath } from "./windowMathSlot";
 
@@ -392,6 +393,7 @@ export function bodyWindowFor<TRow>(options: {
       isMobile: table.isMobile(),
     };
   });
+  if (wantVirtualize) ensureAngularWindowMath();
   const math = wantVirtualize ? readWindowMath() : undefined;
   if (ngDevMode && math?.virtualizeIgnoredOnPage(true, bodyChrome())) {
     devWarn(
