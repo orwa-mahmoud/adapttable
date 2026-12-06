@@ -3,6 +3,7 @@
  * keystroke, and the term reaches the view state once typing pauses or the
  * box loses focus.
  */
+import { commitSearchOnBlur } from "@adapttable/core/binding";
 import {
   onScopeDispose,
   type ShallowRef,
@@ -10,23 +11,6 @@ import {
   watch,
   type WatchSource,
 } from "vue";
-
-const nothingToDisarm = (): void => undefined;
-
-/** Commit a pending search term when the focused input blurs. */
-function commitSearchOnBlur(commit: () => void): () => void {
-  if (typeof document === "undefined") return nothingToDisarm;
-  const target = document.activeElement;
-  if (!(target instanceof HTMLElement) || target === document.body)
-    return nothingToDisarm;
-  const onBlur = (): void => {
-    commit();
-  };
-  target.addEventListener("blur", onBlur, { once: true });
-  return () => {
-    target.removeEventListener("blur", onBlur);
-  };
-}
 
 /** The live text of a debounced search box, and its setters. */
 export interface SearchInput {
