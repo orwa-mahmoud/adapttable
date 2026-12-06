@@ -1,5 +1,6 @@
 import type { TableAssistantProps } from "@adapttable/angular";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
 import {
   accentTableAssistantProps,
   assistantExamplesSelect,
@@ -52,9 +53,9 @@ describe("kitAssistantShared", () => {
     const event = {
       key: "Escape",
       defaultPrevented: false,
-      preventDefault() {},
-      stopPropagation() {},
-    } as KeyboardEvent;
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    } as unknown as KeyboardEvent;
     closeDialogOnEscape(event, () => {
       closed += 1;
     });
