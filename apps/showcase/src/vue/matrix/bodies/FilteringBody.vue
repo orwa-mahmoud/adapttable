@@ -4,6 +4,7 @@ import type { TableFeature } from "@adapttable/vue";
 import { computed, shallowRef } from "vue";
 
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
+import type { Person } from "../../../people";
 import {
   FILTER_FORMS,
   type FilterForm,
@@ -41,7 +42,7 @@ const narrowRequested =
   new URLSearchParams(pageAddress.search).get("narrow") === "text" &&
   pageAddress.pathname.includes("/vue/unstyled/");
 const ready = shallowRef(!narrowRequested);
-const narrowFeature = shallowRef<TableFeature<unknown> | null>(null);
+const narrowFeature = shallowRef<TableFeature<Person> | null>(null);
 if (narrowRequested) {
   void import("@adapttable/vue-unstyled/filters").then((mod) => {
     const textDefs = FILTER_DEFS.filter((def) => def.type === "text");
