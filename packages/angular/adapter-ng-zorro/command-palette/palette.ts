@@ -9,6 +9,8 @@ import {
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
+  AdaptCommandEmpty,
+  commandPaletteInputValue,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";
@@ -148,7 +150,7 @@ export class AdaptCommandInput {
 
   /** Report the typed value. */
   protected changed(event: Event): void {
-    this.field().onChange((event.target as HTMLInputElement).value);
+    this.field().onChange(commandPaletteInputValue(event));
   }
 }
 
@@ -191,22 +193,6 @@ export class AdaptCommandItem {
       readonly onMouseEnter: () => void;
     };
   }>();
-}
-
-/** Shown when the query matches nothing. @internal */
-@Component({
-  selector: "adapt-command-empty",
-  imports: [NzTypographyModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <p nz-typography data-adapttable-part="command-empty">
-      {{ props().message }}
-    </p>
-  `,
-})
-export class AdaptCommandEmpty {
-  /** The empty line. */
-  readonly props = input.required<{ readonly message: string }>();
 }
 
 const SLOTS: CommandPaletteSlots = {

@@ -72,6 +72,18 @@ export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
 } from "./assistant/tableAssistantChrome";
+export {
+  accentTableAssistantProps,
+  assistantExamplesSelect,
+  assistantSelectValue,
+  assistantTextareaValue,
+  closeDialogOnEscape,
+  tableAssistantButtonInlineStyle,
+} from "./assistant/kitAssistantShared";
+export {
+  AdaptCommandEmpty,
+  commandPaletteInputValue,
+} from "./actions/kitCommandPaletteShared";
 export { AdaptAttrs } from "./attrs";
 export {
   AdaptCell,

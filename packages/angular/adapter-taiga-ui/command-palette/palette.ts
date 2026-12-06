@@ -6,6 +6,7 @@ import {
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
+  commandPaletteInputValue,
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import { NgTemplateOutlet } from "@angular/common";
@@ -104,7 +105,7 @@ export class AdaptCommandInput {
 
   /** Report the typed value. */
   protected changed(event: Event): void {
-    this.field().onChange((event.target as HTMLInputElement).value);
+    this.field().onChange(commandPaletteInputValue(event));
   }
 }
 
