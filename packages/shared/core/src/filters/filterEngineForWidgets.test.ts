@@ -134,7 +134,10 @@ describe("filterEngineForDeclared", () => {
   });
 
   it("ignores a widget entry with no specs and no kinds", () => {
-    const engine = filterEngineForDeclared([{}, textWidget], textFilterSpecs());
+    const engine = filterEngineForDeclared(
+      [{ kinds: [] }, textWidget],
+      textFilterSpecs()
+    );
     const built = runtime(engine, [{ key: "name", type: "text" }]);
     expect(built.registry.types()).toEqual(["text"]);
     expect(rows.filter((row) => built.filterFn(row, { name: "gra" }))).toEqual([
