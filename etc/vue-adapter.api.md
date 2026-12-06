@@ -446,6 +446,11 @@ export type ApprovalReviewSlots = ApprovalReviewSlots_2<VNodeChild>;
 // @public (undocumented)
 export function assertRequiredSlots<TRow>(features: readonly ComposedFeature<TRow>[], fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>): void;
 
+// @internal
+export function assistantExampleIds(items: readonly {
+    readonly id: string;
+}[]): string;
+
 // @public (undocumented)
 export type Attrs = Readonly<Record<string, unknown>>;
 
