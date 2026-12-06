@@ -2,10 +2,8 @@
 import "./nuxtGrouping.css";
 
 import type { GroupingPanelProps } from "@adapttable/vue";
-import {
-  GroupingPanelChrome,
-  useDataTableClassNames,
-} from "@adapttable/vue/adapter";
+import { useDataTableClassNames } from "@adapttable/vue/adapter";
+import { GroupingPanelChrome } from "@adapttable/vue/adapter/grouping-panel";
 
 import { nuxtGroupingControls } from "./nuxtGroupingControls";
 

@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TRow">
 import type { GroupingPanelProps } from "@adapttable/vue";
-import { GroupingPanelChrome } from "@adapttable/vue/adapter";
+import { GroupingPanelChrome } from "@adapttable/vue/adapter/grouping-panel";
 
 import { useRekaClasses } from "../context";
 import { rekaGroupingControls } from "./controls";

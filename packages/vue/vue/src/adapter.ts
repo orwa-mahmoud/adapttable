@@ -175,7 +175,6 @@ export type {
 export { ExportChrome, ExportProgressChrome } from "./export/exportChrome";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
-export { mountGrouping } from "./features/grouping";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -421,7 +420,6 @@ export type {
   GroupingPanelChromeProps,
   GroupingPanelSlots,
 } from "./specialized/groupingPanel";
-export { GroupingPanelChrome } from "./specialized/groupingPanel";
 export type {
   PivotPanelChromeProps,
   PivotPanelSlots,
@@ -431,7 +429,6 @@ export type {
   RowReorderControlProps,
   RowReorderControlSlots,
 } from "./specialized/rowReorder";
-export { RowReorderChrome } from "./specialized/rowReorder";
 export type { ExternalStore } from "./store";
 export { useExternalStore, useScopeActivity } from "./store";
 export type {

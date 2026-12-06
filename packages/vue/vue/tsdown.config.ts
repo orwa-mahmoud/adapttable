@@ -16,6 +16,10 @@ const library = (flavor: Flavor) =>
     entry: [
       "src/index.ts",
       "src/adapter.ts",
+      "src/adapter/grouping-panel.ts",
+      "src/adapter/grouping-mount.ts",
+      "src/adapter/headless-rows.ts",
+      "src/adapter/row-reorder.ts",
       "src/tree/nestedTable.ts",
       "src/features/windowLoader.ts",
       "src/features.ts",
@@ -69,6 +73,21 @@ const library = (flavor: Flavor) =>
             // keeps the chunk in the first load.
             name: "virtualize-export",
             test: /[\\/]specialized[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "headless-rows-model",
+            test: /[\\/]rows[\\/]headlessRowsModel\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "grouping-panel-surface",
+            test: /[\\/]specialized[\\/]groupingPanel\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "row-reorder-surface",
+            test: /[\\/]specialized[\\/]rowReorder\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
         ],

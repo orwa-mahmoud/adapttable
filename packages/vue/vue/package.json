@@ -73,6 +73,54 @@
         "default": "./dist/adapter.cjs"
       }
     },
+    "./adapter/grouping-panel": {
+      "import": {
+        "types": "./dist/adapter/grouping-panel.d.ts",
+        "development": "./dist/dev/adapter/grouping-panel.js",
+        "default": "./dist/adapter/grouping-panel.js"
+      },
+      "require": {
+        "types": "./dist/adapter/grouping-panel.d.cts",
+        "development": "./dist/dev/adapter/grouping-panel.cjs",
+        "default": "./dist/adapter/grouping-panel.cjs"
+      }
+    },
+    "./adapter/grouping-mount": {
+      "import": {
+        "types": "./dist/adapter/grouping-mount.d.ts",
+        "development": "./dist/dev/adapter/grouping-mount.js",
+        "default": "./dist/adapter/grouping-mount.js"
+      },
+      "require": {
+        "types": "./dist/adapter/grouping-mount.d.cts",
+        "development": "./dist/dev/adapter/grouping-mount.cjs",
+        "default": "./dist/adapter/grouping-mount.cjs"
+      }
+    },
+    "./adapter/headless-rows": {
+      "import": {
+        "types": "./dist/adapter/headless-rows.d.ts",
+        "development": "./dist/dev/adapter/headless-rows.js",
+        "default": "./dist/adapter/headless-rows.js"
+      },
+      "require": {
+        "types": "./dist/adapter/headless-rows.d.cts",
+        "development": "./dist/dev/adapter/headless-rows.cjs",
+        "default": "./dist/adapter/headless-rows.cjs"
+      }
+    },
+    "./adapter/row-reorder": {
+      "import": {
+        "types": "./dist/adapter/row-reorder.d.ts",
+        "development": "./dist/dev/adapter/row-reorder.js",
+        "default": "./dist/adapter/row-reorder.js"
+      },
+      "require": {
+        "types": "./dist/adapter/row-reorder.d.cts",
+        "development": "./dist/dev/adapter/row-reorder.cjs",
+        "default": "./dist/adapter/row-reorder.cjs"
+      }
+    },
     "./nested-table": {
       "import": {
         "types": "./dist/tree/nestedTable.d.ts",

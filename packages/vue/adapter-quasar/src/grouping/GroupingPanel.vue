@@ -1,9 +1,7 @@
 <script setup lang="ts" generic="TRow">
 import type { GroupingPanelProps } from "@adapttable/vue";
-import {
-  GroupingPanelChrome,
-  useDataTableClassNames,
-} from "@adapttable/vue/adapter";
+import { useDataTableClassNames } from "@adapttable/vue/adapter";
+import { GroupingPanelChrome } from "@adapttable/vue/adapter/grouping-panel";
 
 import { quasarGroupingSlots } from "./controls";
 const props = defineProps<GroupingPanelProps<TRow>>();

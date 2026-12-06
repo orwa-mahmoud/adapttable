@@ -1,5 +1,5 @@
 {
-  "$comment": "The public API contract: what each participating entry point commits to, checked both ways by scripts/check-api-contract.mjs. Bootstrapped from origin/main's committed reports plus the additions this branch made deliberately, each audited before this file was written \u2014 never read back from the current reports, because a list derived from its own output approves whatever drift produced it. Edit by hand, with a changeset saying what moved. Every surface is filed under one framework in `frameworks`: `neutral` for the packages under packages/shared, one key per binding folder under packages/ \u2014 an entry point names only surfaces of its own package's framework.",
+  "$comment": "The public API contract: what each participating entry point commits to, checked both ways by scripts/check-api-contract.mjs. Bootstrapped from origin/main's committed reports plus the additions this branch made deliberately, each audited before this file was written — never read back from the current reports, because a list derived from its own output approves whatever drift produced it. Edit by hand, with a changeset saying what moved. Every surface is filed under one framework in `frameworks`: `neutral` for the packages under packages/shared, one key per binding folder under packages/ — an entry point names only surfaces of its own package's framework.",
   "frameworks": {
     "neutral": [
       "ai",
@@ -1091,7 +1091,11 @@
       "adapter-ant-design-vue",
       "adapter-ant-design-vue-preset",
       "adapter-ant-design-vue-pivot",
-      "adapter-ant-design-vue-assistant"
+      "adapter-ant-design-vue-assistant",
+      "vue-adapter-grouping-panel",
+      "vue-adapter-row-reorder",
+      "vue-adapter-grouping-mount",
+      "vue-adapter-headless-rows"
     ]
   },
   "surfaces": {
@@ -11293,7 +11297,6 @@
       "GroupRowDraw",
       "GroupRowModel",
       "GroupRowSlotProps",
-      "GroupingPanelChrome",
       "GroupingPanelChromeProps",
       "GroupingPanelProps",
       "GroupingPanelSlots",
@@ -11353,7 +11356,6 @@
       "RowEditIcons",
       "RowMoveConfirmationProps",
       "RowMoveMenuSlotProps",
-      "RowReorderChrome",
       "RowReorderControlProps",
       "RowReorderControlSlots",
       "RowSelection",
@@ -11540,7 +11542,6 @@
       "managedOverlayPanel",
       "mergeVueAttrs",
       "mountForcedColorsStyles",
-      "mountGrouping",
       "multiSelectFieldPart",
       "nestedTableDetail",
       "normalizeFeatures",
@@ -15628,6 +15629,33 @@
       "NestedTableFor",
       "NestedTableParent",
       "nestedTableDetail"
+    ],
+    "vue-adapter-grouping-panel": [
+      "GroupingPanelChrome",
+      "GroupingPanelChromeProps",
+      "GroupingPanelProps",
+      "GroupingPanelSlots",
+      "groupingPanelControlKey",
+      "groupingPanelModelKey"
+    ],
+    "vue-adapter-row-reorder": [
+      "RowReorderChrome",
+      "RowReorderControlProps",
+      "RowReorderControlSlots",
+      "VueRowReorderModel",
+      "rowReorderControlKey",
+      "rowReorderModelKey"
+    ],
+    "vue-adapter-grouping-mount": [
+      "mountGrouping"
+    ],
+    "vue-adapter-headless-rows": [
+      "HeadlessBodySlot",
+      "HeadlessRowsOptions",
+      "projectHeadlessRows",
+      "projectedRowHeight",
+      "projectedRowPinned",
+      "projectedRowSpans"
     ]
   },
   "entrypoints": {
@@ -19518,6 +19546,18 @@
     },
     "vue-nested-table.api.md": {
       "surface": "vue-nested-table"
+    },
+    "vue-adapter-grouping-panel.api.md": {
+      "surface": "vue-adapter-grouping-panel"
+    },
+    "vue-adapter-row-reorder.api.md": {
+      "surface": "vue-adapter-row-reorder"
+    },
+    "vue-adapter-grouping-mount.api.md": {
+      "surface": "vue-adapter-grouping-mount"
+    },
+    "vue-adapter-headless-rows.api.md": {
+      "surface": "vue-adapter-headless-rows"
     }
   }
 }

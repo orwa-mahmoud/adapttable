@@ -3,12 +3,11 @@ import type {
   RowReorderOptions,
   TableFeature,
 } from "@adapttable/vue";
+import { extendFeature, slotRender } from "@adapttable/vue/adapter";
 import {
-  extendFeature,
   RowReorderChrome,
   rowReorderControlKey,
-  slotRender,
-} from "@adapttable/vue/adapter";
+} from "@adapttable/vue/adapter/row-reorder";
 import { rowReorder as bindingRowReorder } from "@adapttable/vue/features";
 import type { MaybeRefOrGetter } from "vue";
 
