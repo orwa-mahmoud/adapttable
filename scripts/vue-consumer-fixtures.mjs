@@ -83,11 +83,12 @@ export const VUE_NATIVE_BASE_SPECS = [
   hardBaseCeiling: true,
   // 2026-12-05: the first load includes the window decision. shadcn-vue is past
   // the 80 KiB cap by that decision; the window implementation stays lazy.
+  // 2026-12-06: Nuxt UI carries infinite scroll's URL-free page state.
   ceilingKB: {
     "ant-design-vue": 68,
     "element-plus": 67,
     "naive-ui": 65,
-    "nuxt-ui": 75,
+    "nuxt-ui": 76,
     "shadcn-vue": 84,
     quasar: 75,
     "reka-ui": 68,
