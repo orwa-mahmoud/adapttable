@@ -29,14 +29,20 @@ export interface WindowMath {
   readonly columnWindowPlan: typeof columnWindowPlan;
 }
 
-let installed: WindowMath | undefined;
+const WINDOW_MATH_SLOT = Symbol.for("@adapttable/angular/windowMath");
+
+function slotMath(): WindowMath | undefined {
+  return (globalThis as Record<symbol, WindowMath | undefined>)[
+    WINDOW_MATH_SLOT
+  ];
+}
 
 /** Remember the arithmetic the window chunk just loaded. */
 export function installWindowMath(math: WindowMath): void {
-  installed = math;
+  (globalThis as Record<symbol, WindowMath>)[WINDOW_MATH_SLOT] = math;
 }
 
 /** The arithmetic, once the window chunk has run. */
 export function readWindowMath(): WindowMath | undefined {
-  return installed;
+  return slotMath();
 }
