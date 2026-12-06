@@ -615,6 +615,7 @@
       "vue",
       "vue-adapter",
       "vue-features",
+      "vue-nested-table",
       "vue-formula",
       "vue-pivot",
       "vue-stream",
@@ -15609,6 +15610,13 @@
       "UseTableVirtualizationOptions",
       "useKeyedVirtualization",
       "useTableVirtualization"
+    ],
+    "vue-nested-table": [
+      "NestedTable",
+      "NestedTableDefaults",
+      "NestedTableFor",
+      "NestedTableParent",
+      "nestedTableDetail"
     ]
   },
   "entrypoints": {
@@ -19496,6 +19504,9 @@
     },
     "react-window.api.md": {
       "surface": "react-window"
+    },
+    "vue-nested-table.api.md": {
+      "surface": "vue-nested-table"
     }
   }
 }

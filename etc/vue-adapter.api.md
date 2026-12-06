@@ -217,8 +217,9 @@ import { MenuNavigationAction } from '@adapttable/core/binding';
 import { MenuNavigationController } from '@adapttable/core/binding';
 import { MenuNavigationItem } from '@adapttable/core/binding';
 import { MenuNavigationKey } from '@adapttable/core/binding';
-import { NestedTableDefaults } from '@adapttable/core';
-import { NestedTableParent } from '@adapttable/core';
+import { NestedTable } from '@adapttable/vue/nested-table';
+import { nestedTableDetail } from '@adapttable/vue/nested-table';
+import { NestedTableFor } from '@adapttable/vue/nested-table';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
@@ -2944,23 +2945,11 @@ export function mountGrouping<TRow>(context: FeatureMountContext<TRow>): void;
 // @public
 export const multiSelectFieldPart: FilterFieldPart;
 
-// @public (undocumented)
-export interface NestedTable {
-    // (undocumented)
-    readonly label?: string;
-    // (undocumented)
-    readonly table: (defaults: NestedTableDefaults) => VNodeChild;
-}
+export { NestedTable }
 
-// @public
-export function nestedTableDetail<TRow>(options: {
-    readonly nestedTable?: NestedTableFor<TRow>;
-    readonly renderRowDetail?: (row: TRow) => VNodeChild;
-    readonly parent?: NestedTableParent;
-}): ((row: TRow) => VNodeChild) | undefined;
+export { nestedTableDetail }
 
-// @public (undocumented)
-export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
+export { NestedTableFor }
 
 // @public
 export const NO_CLASS_NAMES: Readonly<Record<string, undefined>>;
