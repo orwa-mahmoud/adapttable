@@ -11,7 +11,6 @@ import type { TableVirtualization } from "@adapttable/core";
 import type { KeyedVirtualization } from "@adapttable/core/binding";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
-import { KEYED_WINDOW_RENDER as keyedWindowRender } from "../features/virtualize";
 import type { ComposedTableProps } from "../props";
 import type { ChromeBodyData } from "./chromeBodyShared";
 import {
@@ -28,7 +27,7 @@ export type { UseTableVirtualizationOptions };
  *
  * @public
  */
-export const KEYED_WINDOW_RENDER = keyedWindowRender;
+export { KEYED_WINDOW_RENDER } from "../features/virtualize";
 
 /**
  * Headless window for adapter tables.
