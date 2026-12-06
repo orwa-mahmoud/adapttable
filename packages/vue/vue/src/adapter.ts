@@ -726,4 +726,4 @@ export {
   type NestedTable,
   nestedTableDetail,
   type NestedTableFor,
-} from "@adapttable/vue/nested-table";
+} from "./tree/nestedTable";
