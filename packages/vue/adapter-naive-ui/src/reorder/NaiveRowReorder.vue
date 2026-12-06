@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="TRow">
+import { useDataTableClassNames } from "@adapttable/vue/adapter";
 import {
   RowReorderChrome,
   type RowReorderControlProps,
-  useDataTableClassNames,
-} from "@adapttable/vue/adapter";
+} from "@adapttable/vue/adapter/row-reorder";
 
 import { naiveReorderControls } from "./naiveReorderControls";
 

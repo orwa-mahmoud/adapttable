@@ -65,11 +65,13 @@ overrides:
   devalue: "^5.9.3"
   # development-server file read on Windows; 0.28.2 is already in the tree
   esbuild: "^0.28.1"
-  # globparts amplification denial of service in every 7.x–11.0.0 release;
-  # 11 keeps the 9 and 10 exports and Node floor
-  "minimatch@9": "^11.0.1"
-  "minimatch@10": "^11.0.1"
-  "eslint-plugin-sonarjs>minimatch": "^11.0.1"
+  # globparts amplification denial of service in every 7.x–11.0.0 release,
+  # and proto keys that bypass the shared matcher cache's key weighting
+  # through 11.0.9; 11 keeps the 9 and 10 exports and Node floor
+  "minimatch@9": "^11.0.10"
+  "minimatch@10": "^11.0.10"
+  "minimatch@11": "^11.0.10"
+  "eslint-plugin-sonarjs>minimatch": "^11.0.10"
   # host confusion via backslash authority introducer, an unclosed bracket
   # in the authority and unchecked WHATWG host canonicalization; scheme
   # spoofing via percent-encoded schemes; scheme injection via a
@@ -96,8 +98,10 @@ overrides:
   qs: "~6.16.1"
   # command injection on Windows when spawning batch files
   "cross-spawn@7": "^7.1.0"
-  # ignore patterns skip the brace-expansion limit applied to patterns;
-  # rimraf 6.1.4 itself moves to glob ^14
+  # ignore patterns skip the brace-expansion limit applied to patterns, and
+  # absolute ignore patterns are bypassed when root or cwd holds braces, in
+  # every release through 14.0.5; rimraf 6.1.4 itself moves to glob ^14
+  "glob@10": "^14.0.6"
   "glob@13": "^14.0.6"
   # code injection through a typed array's own constructor property, and
   # script injection through RegExp sources in serialized output

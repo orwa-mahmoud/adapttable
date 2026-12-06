@@ -2,7 +2,7 @@
 import {
   RowReorderChrome,
   type RowReorderControlProps,
-} from "@adapttable/vue/adapter";
+} from "@adapttable/vue/adapter/row-reorder";
 
 import { useHeadlessClasses } from "../context";
 import { headlessReorderControls } from "./controls";

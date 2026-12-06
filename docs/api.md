@@ -5180,6 +5180,18 @@ Root composables remain usable with completely custom UI; see
 | `GROUP_ROW`, `GroupRowDraw`, `GroupRowSlotProps<TRow>`        | Lazy grouping-row contribution, independent of a specific kit renderer: a row slot key whose fill (`GroupRowDraw`) draws any row type.            |
 | `withProps(component, props, options?)`                       | A functional component with its declared props (and options such as `inheritAttrs`) attached by a call, so a bundle that never draws it drops it. |
 
+`@adapttable/vue/adapter` still re-exports `mountGrouping`, `GroupingPanelChrome`
+and `RowReorderChrome` for published import paths. Kits and features that need the
+isolated graph should prefer the sub-entries so a plain table's first load stays
+lean:
+
+| Sub-entry                                | Exports                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@adapttable/vue/adapter/headless-rows`  | `HeadlessBodySlot`, `HeadlessRowsOptions`, `projectHeadlessRows`, `projectedRowHeight`, `projectedRowPinned`, `projectedRowSpans`                 |
+| `@adapttable/vue/adapter/grouping-panel` | `GroupingPanelChrome`, `GroupingPanelChromeProps`, `GroupingPanelProps`, `GroupingPanelSlots`, `groupingPanelControlKey`, `groupingPanelModelKey` |
+| `@adapttable/vue/adapter/row-reorder`    | `RowReorderChrome`, `RowReorderControlProps`, `RowReorderControlSlots`, `VueRowReorderModel`, `rowReorderControlKey`, `rowReorderModelKey`        |
+| `@adapttable/vue/adapter/grouping-mount` | `mountGrouping`                                                                                                                                   |
+
 ### Vue column menu contracts
 
 The following binding exports belong to `@adapttable/vue/adapter` unless

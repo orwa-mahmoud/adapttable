@@ -215,7 +215,8 @@ function adapttableSubpaths(): Plugin {
     name: "adapttable-source-subpaths",
     enforce: "pre",
     resolveId(id) {
-      const match = /^(@adapttable\/[a-z0-9-]+)\/([a-z0-9-]+)$/.exec(id);
+      const match =
+        /^(@adapttable\/[a-z0-9-]+)\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)$/.exec(id);
       const dir = match ? PACKAGE_DIRS.get(match[1] ?? "") : undefined;
       if (!match || dir === undefined) return null;
       return (

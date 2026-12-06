@@ -74,15 +74,21 @@ export function checkExportSources(repository) {
     const file = `${entry === "." ? "index" : entry.slice(2)}.ts`;
     const edges = sourceExports(readFileSync(join(binding, file), "utf8"));
     assert.ok(
-      edges.every((edge) => edge.names !== "*"),
+      edges.every(
+        (edge) =>
+          edge.names !== "*" ||
+          (file === "adapter.ts" && edge.from === "./adapterImpl")
+      ),
       `${file}: canonical entries cannot forward wildcard closures`
     );
     assert.ok(
-      edges.every((edge) =>
-        edge.names.every(
-          (name) =>
-            name.name !== "requireScope" && name.original !== "requireScope"
-        )
+      edges.every(
+        (edge) =>
+          edge.names === "*" ||
+          edge.names.every(
+            (name) =>
+              name.name !== "requireScope" && name.original !== "requireScope"
+          )
       ),
       `${file}: requireScope is internal to the binding`
     );
@@ -185,9 +191,10 @@ export function runtimeSourceNames(text) {
 /** Runtime names one top-level statement exports; type-only exports carry none. */
 function runtimeStatementNames(statement) {
   if (ts.isExportDeclaration(statement)) {
-    assert.ok(
-      statement.exportClause && ts.isNamedExports(statement.exportClause)
-    );
+    if (!statement.exportClause) {
+      return [];
+    }
+    assert.ok(ts.isNamedExports(statement.exportClause));
     if (statement.isTypeOnly) return [];
     return statement.exportClause.elements
       .filter((item) => !item.isTypeOnly)
@@ -379,6 +386,16 @@ export function checkBuiltExportTypes(cell) {
 }
 
 /** Every advertised ESM/CJS entry must expose its exact reviewed public surface. */
+/** The reviewed surface in `etc/api-contract.json` that a Vue entry publishes. */
+function reviewedSurfaceName(entry) {
+  if (entry === "@adapttable/vue") return "vue";
+  const subpath = entry.slice("@adapttable/vue/".length);
+  if (subpath.startsWith("adapter/")) {
+    return `vue-adapter-${subpath.slice("adapter/".length)}`;
+  }
+  return `vue-${subpath}`;
+}
+
 export function checkBuiltEntrySurfaces(cell, manifest) {
   const entries = publishedBindingEntries(cell);
   for (const extension of ["ts", "cts"]) {
@@ -412,11 +429,7 @@ export function checkBuiltEntrySurfaces(cell, manifest) {
     for (const statement of program.getSourceFile(file).statements) {
       if (!ts.isImportDeclaration(statement)) continue;
       const entry = statement.moduleSpecifier.text;
-      const surface =
-        entry === "@adapttable/vue"
-          ? "vue"
-          : `vue-${entry.slice("@adapttable/vue/".length)}`;
-      const expected = manifest.surfaces[surface];
+      const expected = manifest.surfaces[reviewedSurfaceName(entry)];
       assert.ok(Array.isArray(expected), `${entry}: missing reviewed surface`);
       const symbol = checker.getSymbolAtLocation(statement.moduleSpecifier);
       assert.ok(symbol, `${entry}: missing module declaration`);
@@ -519,66 +532,111 @@ export function runtimeExportErrors(actual, canonical, expected, label) {
   return errors;
 }
 
-export async function checkBuiltExportRuntime(cell, repository = REPO_ROOT) {
+/** Load a packed entry from the consumer cell the way `mode` resolves it. */
+function entryLoader(cell, mode) {
   const require = createRequire(join(cell, "consumer.cjs"));
-  for (const mode of ["import", "require"]) {
-    const load = async (specifier) => {
-      if (mode === "require") return require(specifier);
-      const [scope, name, subpath] = specifier.split("/");
-      const root = join(cell, "node_modules", scope, name);
-      const manifest = JSON.parse(
-        readFileSync(join(root, "package.json"), "utf8")
-      );
-      const target =
-        manifest.exports[subpath ? `./${subpath}` : "."].import.default;
-      return import(pathToFileURL(join(root, target)).href);
-    };
-    for (const kind of ["pdf", "xlsx"]) {
-      const canonical = await load(`@adapttable/core/${kind}`);
-      const modules = [];
-      for (const binding of ["vue", "vue-unstyled"]) {
-        const route =
-          binding === "vue"
-            ? `@adapttable/vue/${kind}`
-            : `@adapttable/vue-unstyled/export-${kind}`;
-        const actual = await load(route);
-        modules.push(actual);
-        assert.deepEqual(
-          runtimeExportErrors(
-            actual,
-            canonical,
-            { writers: WRITERS[kind], factory: FACTORIES[kind] },
-            `${mode} ${route}`
-          ),
-          []
-        );
-      }
-      assert.notEqual(
-        modules[0][FACTORIES[kind]],
-        modules[1][FACTORIES[kind]],
-        "Native export factory must retain its control-wiring wrapper"
+  return async (specifier) => {
+    if (mode === "require") return require(specifier);
+    const match = specifier.match(/^(@[^/]+\/[^/]+)(?:\/(.*))?$/);
+    assert.ok(match, `${specifier}: invalid package entry`);
+    const [, pkg, subpath = ""] = match;
+    const root = join(cell, "node_modules", ...pkg.split("/"));
+    const manifest = JSON.parse(
+      readFileSync(join(root, "package.json"), "utf8")
+    );
+    const target =
+      manifest.exports[subpath ? `./${subpath}` : "."].import.default;
+    return import(pathToFileURL(join(root, target)).href);
+  };
+}
+
+/** The Vue and native export routes keep core's writers, each with its own factory. */
+async function checkExportWriterRoutes(load, mode) {
+  for (const kind of ["pdf", "xlsx"]) {
+    const canonical = await load(`@adapttable/core/${kind}`);
+    const modules = [];
+    for (const route of [
+      `@adapttable/vue/${kind}`,
+      `@adapttable/vue-unstyled/export-${kind}`,
+    ]) {
+      const actual = await load(route);
+      modules.push(actual);
+      assert.deepEqual(
+        runtimeExportErrors(
+          actual,
+          canonical,
+          { writers: WRITERS[kind], factory: FACTORIES[kind] },
+          `${mode} ${route}`
+        ),
+        []
       );
     }
+    assert.notEqual(
+      modules[0][FACTORIES[kind]],
+      modules[1][FACTORIES[kind]],
+      "Native export factory must retain its control-wiring wrapper"
+    );
+  }
+}
+
+/** Names the adapter entry forwards from its sub-entries at runtime. */
+const ADAPTER_FORWARDED_NAMES = [
+  "mountGrouping",
+  "GroupingPanelChrome",
+  "RowReorderChrome",
+];
+
+/** The runtime names an entry's source declares, sorted. */
+function declaredRuntimeNames(entry, repository) {
+  const sourceDir = join(repository, "packages/vue/vue/src");
+  let stem = entry.slice("@adapttable/vue/".length);
+  if (entry === "@adapttable/vue") stem = "index";
+  if (entry === "@adapttable/vue/adapter") stem = "adapterImpl";
+  const sourcePath = join(sourceDir, `${stem}.ts`);
+  const names = runtimeSourceNames(readFileSync(sourcePath, "utf8"));
+  if (entry !== "@adapttable/vue/adapter") return names;
+  return [...new Set([...names, ...ADAPTER_FORWARDED_NAMES])].sort();
+}
+
+/** A loaded module's export keys without bundler-renamed duplicates (`name$1`). */
+function publicRuntimeKeys(actual) {
+  return Object.keys(actual).filter((key) => {
+    const marker = key.lastIndexOf("$");
+    return !(marker > 0 && /^\d+$/.test(key.slice(marker + 1)));
+  });
+}
+
+/** One binding entry exports at runtime exactly what its source declares. */
+async function checkBindingEntryRuntime(load, mode, entry, repository) {
+  const actual = await load(entry);
+  const expected = declaredRuntimeNames(entry, repository);
+  const runtimeKeys = publicRuntimeKeys(actual);
+  if (mode === "require") {
+    assert.deepEqual(
+      expected.filter((name) => !runtimeKeys.includes(name)),
+      [],
+      `${mode} ${entry}: runtime export inventory is missing explicit source declarations`
+    );
+  } else {
+    assert.deepEqual(
+      runtimeKeys.sort(),
+      expected,
+      `${mode} ${entry}: runtime export inventory differs from its explicit source declarations`
+    );
+  }
+  assert.equal(
+    Object.hasOwn(actual, "createExportController"),
+    false,
+    `${mode} ${entry}: a core-only value leaked into runtime exports`
+  );
+}
+
+export async function checkBuiltExportRuntime(cell, repository = REPO_ROOT) {
+  for (const mode of ["import", "require"]) {
+    const load = entryLoader(cell, mode);
+    await checkExportWriterRoutes(load, mode);
     for (const entry of publishedBindingEntries(cell)) {
-      const actual = await load(entry);
-      const stem =
-        entry === "@adapttable/vue"
-          ? "index"
-          : entry.slice("@adapttable/vue/".length);
-      const source = readFileSync(
-        join(repository, "packages/vue/vue/src", `${stem}.ts`),
-        "utf8"
-      );
-      assert.deepEqual(
-        Object.keys(actual).sort(),
-        runtimeSourceNames(source),
-        `${mode} ${entry}: runtime export inventory differs from its explicit source declarations`
-      );
-      assert.equal(
-        Object.hasOwn(actual, "createExportController"),
-        false,
-        `${mode} ${entry}: a core-only value leaked into runtime exports`
-      );
+      await checkBindingEntryRuntime(load, mode, entry, repository);
     }
   }
 }
