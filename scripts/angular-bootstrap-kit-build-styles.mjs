@@ -28,17 +28,22 @@ const parts = [
 ];
 
 /**
- * @param {{ scope: string; animationPrefix: string; packageRoot: string }} options
+ * @param {{
+ *   scope: string;
+ *   animationPrefix: string;
+ *   packageRoot: string;
+ *   sass: { compileString: (source: string, options: object) => { css: string } };
+ * }} options
  */
 export async function buildAngularBootstrapKitStyles({
   scope,
   animationPrefix,
   packageRoot,
+  sass,
 }) {
   const require = createRequire(path.join(packageRoot, "package.json"));
   const postcss = require("postcss");
   const { format } = require("prettier");
-  const sass = require("sass");
   const bootstrap = path.dirname(require.resolve("bootstrap/package.json"));
   const source = [
     "functions",

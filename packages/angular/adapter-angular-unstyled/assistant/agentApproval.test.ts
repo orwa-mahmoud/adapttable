@@ -108,7 +108,7 @@ describe("native agentApproval()", () => {
     expect(feature.id).toBe("agent-approval");
     expect(feature.renders).toHaveLength(1);
     expect(feature.renders![0]!.slot).toBe(AGENT_APPROVAL);
-    expect(feature.renders![0]!.render({})).toBe(AdaptAgentApproval);
+    expect(feature.renders![0]!.render({} as never)).toBe(AdaptAgentApproval);
   });
 
   it("passes the labels and classes through the wrapper and executes its callbacks", async () => {
