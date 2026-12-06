@@ -1,5 +1,24 @@
 # @adapttable/quasar
 
+## 0.7.0
+
+### Minor Changes
+
+- edcffb6: `filtersDeclared(widgets, specs)` is the named opt-in beside `filtersWith`: it builds the filter engine from the specs the caller passes and nothing else. `filters` and `filtersWith` keep the engines they already use. Core exports `filterEngineForDeclared`; every kit's `filters` entry exports `filtersDeclared`. A filter whose type is missing from the declared list warns once, matches every row, and draws no field or chip.
+
+### Patch Changes
+
+- a2c5387: New entries `@adapttable/vue/adapter/headless-rows`, `@adapttable/vue/adapter/grouping-panel`, `@adapttable/vue/adapter/row-reorder` and `@adapttable/vue/adapter/grouping-mount`. A plain Vue table no longer loads the grouping, row reorder or headless row code: the Vue Unstyled table's first load is 1.8 KiB smaller. `@adapttable/vue/adapter` still exports every name it did.
+- Updated dependencies [99880dc]
+- Updated dependencies [edcffb6]
+- Updated dependencies [bfe0c9a]
+- Updated dependencies [1fd13dd]
+- Updated dependencies [a2c5387]
+- Updated dependencies [4c13cc9]
+- Updated dependencies [3788322]
+- Updated dependencies [1e669e0]
+  - @adapttable/vue@0.11.0
+
 ## 0.6.6
 
 ### Patch Changes

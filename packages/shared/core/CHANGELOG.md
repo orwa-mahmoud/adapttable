@@ -1,5 +1,23 @@
 # @adapttable/core
 
+## 4.4.0
+
+### Minor Changes
+
+- 30dcbab: `@adapttable/core/incremental-flat` is a filtered and sorted snapshot for a patch log that never groups. `createFlatIncrementalView`, `configureFlatIncrementalView`, `applyFlatRowPatches` and `applyFlatRowPatchLog` build no groups or totals. A named `groupBy`, a summary row, or an aggregate spec is refused. An empty `groupBy` is no grouping, the same check `createIncrementalView` uses. The extra-filter bag is that snapshot's bag. `createIncrementalView` is unchanged.
+- edcffb6: `filtersDeclared(widgets, specs)` is the named opt-in beside `filtersWith`: it builds the filter engine from the specs the caller passes and nothing else. `filters` and `filtersWith` keep the engines they already use. Core exports `filterEngineForDeclared`; every kit's `filters` entry exports `filtersDeclared`. A filter whose type is missing from the declared list warns once, matches every row, and draws no field or chip.
+- bfe0c9a: Infinite scroll no longer shows a rows-per-page control and keeps `page` and `limit` out of the URL: each load adds the developer's `defaults.limit` rows, and a reload starts at the top. Paged tables keep their rows-per-page control and URL params.
+- 1e669e0: A long infinite table windows on its own above a measured row count when it holds the full filtered set and is neither grouped nor a tree: Vue desktops from 1,000 rows. The count follows the layout the table paints; a cards view stays direct at any width, since no phone layout windows by default, and a host view that replaces the body stays direct. React stays direct unless the host composes `virtualize()`. Vue phones and Angular stay direct. A paged table, and a source that already owns its page, stay direct. `virtualize()` and `virtualize(false)` still decide. The browser's Find does not see rows that are not mounted; the table's own find searches the data.
+
+### Patch Changes
+
+- c9219ea: Reduce the JavaScript used to read and write group aggregation state in URLs.
+- dfb01e1: Prepare move menus faster in large grouped and tree tables. Grouped move menus can handle hundreds of thousands of rows.
+- 1fd13dd: Browser print includes every loaded row in windowed tables and card lists. Closing the print preview returns to the same position in the list.
+- 2fba883: Reuse the localized column path resolver across table rendering and the row engine.
+- 1cc5816: Reduce the JavaScript needed to download CSV from local and server-backed tables.
+- c800fde: Filter command matches in one pass, reducing allocations as users search the command palette.
+
 ## 4.3.0
 
 ### Minor Changes
