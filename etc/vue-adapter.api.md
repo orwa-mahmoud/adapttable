@@ -2669,6 +2669,9 @@ export { groupedHeaderLabelStyle }
 export function groupingModelKey<TRow>(): FeatureStateKey<TableGrouping<TRow>>;
 
 // @public (undocumented)
+export function GroupingPanelChrome<TRow>(props: GroupingPanelChromeProps<TRow>): VNodeChild;
+
+// @public (undocumented)
 export interface GroupingPanelChromeProps<TRow> extends GroupingPanelProps<TRow> {
     // (undocumented)
     readonly classNames?: {
@@ -2958,6 +2961,9 @@ export const MobileSummaryChrome: (<TRow>(props: TableSummaryChromeProps<TRow>) 
 export function mountForcedColorsStyles(features: () => readonly {
     readonly contrast?: ContrastRules;
 }[]): void;
+
+// @public (undocumented)
+export function mountGrouping<TRow>(context: FeatureMountContext<TRow>): void;
 
 // @public
 export const multiSelectFieldPart: FilterFieldPart;
@@ -3274,6 +3280,11 @@ export { RowMoveMenuSlotProps }
 export function rowPinningModelKey<TRow>(): FeatureStateKey<RowPinningState<TRow>>;
 
 export { rowPinSignature }
+
+// @public (undocumented)
+export function RowReorderChrome<TRow>(props: RowReorderControlProps<TRow> & {
+    readonly slots: RowReorderControlSlots;
+}): VNodeChild;
 
 // @public (undocumented)
 export function rowReorderControlKey<TRow>(): FeatureSlotKey<RowReorderControlProps<TRow>>;

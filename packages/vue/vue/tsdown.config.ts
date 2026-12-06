@@ -16,6 +16,7 @@ const library = (flavor: Flavor) =>
     entry: [
       "src/index.ts",
       "src/adapter.ts",
+      "src/adapterImpl.ts",
       "src/adapter/grouping-panel.ts",
       "src/adapter/grouping-mount.ts",
       "src/adapter/headless-rows.ts",
