@@ -79,6 +79,9 @@ const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
       benchControls: false,
       fixedRowHeight: FIXED_HEIGHTS[layout],
       threshold: true,
+      // Phone cards scroll inside the bounded box; wheel input does not move
+      // every binding's scroll root (React Unstyled stalls at trial 1).
+      ...(layout === "mobile" && { touch: true, overscan: 4 }),
     }))
   )
 );
@@ -382,7 +385,13 @@ async function scrollTarget(page, scenario) {
     (scenario.layout === "desktop" || scenario.maxHeight) &&
     (await box.count()) > 0
   ) {
-    return { root: box.first(), bounded: true };
+    const first = box.first();
+    const scrollable = await first.evaluate(
+      (node) => node.scrollHeight > node.clientHeight + 1
+    );
+    if (scrollable || scenario.layout === "desktop") {
+      return { root: first, bounded: true };
+    }
   }
   return {
     root:
