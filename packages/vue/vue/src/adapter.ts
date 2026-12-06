@@ -438,7 +438,6 @@ export type {
   DataTableProps,
   DataTableSlots,
 } from "./tableAdapterContracts";
-export { nestedTableDetail } from "./tree/nestedTable";
 export type {
   SavedViewsMenuChromeProps,
   SavedViewsMenuSlots,
