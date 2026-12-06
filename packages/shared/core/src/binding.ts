@@ -1099,7 +1099,6 @@ export {
   EndReachedLatch,
   entryKeys,
   estimateBodyItemSize,
-  explicitWindowChoice,
   fetchNextBodyPage,
   hasLoadedChildren,
   isBodyEligible,
@@ -1118,13 +1117,6 @@ export {
   virtualItemMeta,
   virtualizeIgnoredOnPage,
   virtualListElement,
-  WINDOW_ROW_THRESHOLDS,
-  type WindowBinding,
-  windowByDefault,
-  type WindowDefaultInput,
-  type WindowFeatureChoice,
-  type WindowLayout,
-  type WindowThresholds,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
@@ -1135,6 +1127,16 @@ export type {
   VirtualItemMeta,
   VirtualTableRow,
 } from "./virtual/virtualTableModel";
+export {
+  explicitWindowChoice,
+  WINDOW_ROW_THRESHOLDS,
+  type WindowBinding,
+  windowByDefault,
+  type WindowDefaultInput,
+  type WindowFeatureChoice,
+  type WindowLayout,
+  type WindowThresholds,
+} from "./virtual/windowDefault";
 export type { ColumnSpacerSide } from "./virtual/windowMath";
 
 // Building blocks every binding shares: column defaults and the data-change
