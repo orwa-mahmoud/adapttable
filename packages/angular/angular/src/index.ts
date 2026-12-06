@@ -368,14 +368,6 @@ export {
   type RowPairMeasurerOptions,
 } from "./virtual/measureRowPairPublic";
 export {
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualization,
-  injectTableVirtualizer,
-  type KeyedVirtualizationOptions,
-  type TableVirtualizationOptions,
-} from "@adapttable/angular/virtualize";
-export {
   type ActionAiOptions,
   type ActiveFilterChip,
   type AgentApprovalDecision,

@@ -8,16 +8,20 @@ import {
 
 import {
   type AdaptTableFeature,
+  FEATURE_IMPLEMENTATIONS,
+  type VirtualizeImplementation,
   withFeatureImplementation,
-} from "../featureHost";
-import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
+} from "@adapttable/angular";
 import {
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
   injectTableVirtualizer,
 } from "../virtual/tableVirtualization";
 import { coreVirtualize } from "./virtualizeFeature";
-import type { VirtualizePrintImplementation } from "./virtualizePrint";
+
+type VirtualizePrintImplementation = VirtualizeImplementation & {
+  readonly observePrint?: typeof observeTablePrint;
+};
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.
