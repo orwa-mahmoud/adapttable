@@ -25,6 +25,7 @@ import {
   FIXTURES,
   LAZY_LOCALE_PRESET_KB,
 } from "./consumer-fixtures.mjs";
+import { ON_DEMAND_WINDOW_KB } from "./vue-consumer-fixtures.mjs";
 import { vueNativeConsumerConfig } from "./vue-native-consumer.mjs";
 
 let dir;
@@ -507,7 +508,10 @@ describe("ceilings", () => {
       assert.equal(
         fixture.totalKB,
         fixture.initialKB +
-          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0),
+          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
+          (fixture.loadsWindow || fixture.hardBaseCeiling
+            ? ON_DEMAND_WINDOW_KB
+            : 0),
         fixture.name
       );
     }
