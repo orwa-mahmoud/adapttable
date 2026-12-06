@@ -23,14 +23,24 @@ const COLUMNS: ColumnDef<Person>[] = [{ key: "name" }];
   imports: [AdaptDataTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adapt-data-table
-      [data]="rows"
-      [columns]="columns"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-      [features]="features"
-      tableLabel="People"
-    />
+    <div class="host-controls">
+      <header>
+        <h1>Declared filters</h1>
+        <p>
+          A table whose filter engine holds only the text specs it declares.
+        </p>
+      </header>
+      <main>
+        <adapt-data-table
+          [data]="rows"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [features]="features"
+          tableLabel="People"
+        />
+      </main>
+    </div>
   `,
 })
 export class AdaptDeclaredFiltersPage {

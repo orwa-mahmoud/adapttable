@@ -1,3 +1,4 @@
+import "../hostControls.css";
 import "../styles.css";
 
 import { provideZonelessChangeDetection } from "@angular/core";

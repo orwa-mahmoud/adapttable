@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import "../hostControls.css";
+
 import { textFilterSpecs } from "@adapttable/vue/adapter";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import {
@@ -27,12 +29,20 @@ const features = [
 </script>
 
 <template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    :row-key="(row: Person) => row.id"
-    :url-sync="false"
-    :features="features"
-    table-label="People"
-  />
+  <div class="host-controls">
+    <header>
+      <h1>Declared filters</h1>
+      <p>A table whose filter engine holds only the text specs it declares.</p>
+    </header>
+    <main>
+      <DataTable
+        :data="rows"
+        :columns="columns"
+        :row-key="(row: Person) => row.id"
+        :url-sync="false"
+        :features="features"
+        table-label="People"
+      />
+    </main>
+  </div>
 </template>
