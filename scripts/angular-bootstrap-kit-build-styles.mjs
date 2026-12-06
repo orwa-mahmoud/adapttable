@@ -3,13 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import postcss from "postcss";
-import { format } from "prettier";
-import * as sass from "sass";
-
 import { consolidateBootstrapRules } from "./bootstrap-styles.mjs";
-
-const require = createRequire(import.meta.url);
 
 const parts = [
   "root",
@@ -41,6 +35,10 @@ export async function buildAngularBootstrapKitStyles({
   animationPrefix,
   packageRoot,
 }) {
+  const require = createRequire(path.join(packageRoot, "package.json"));
+  const postcss = require("postcss");
+  const { format } = require("prettier");
+  const sass = require("sass");
   const bootstrap = path.dirname(require.resolve("bootstrap/package.json"));
   const source = [
     "functions",
