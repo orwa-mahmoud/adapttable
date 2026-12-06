@@ -20,13 +20,8 @@ import {
   fillTemplate,
   snippetFor,
 } from "../apps/showcase/matrix.mjs";
-import { entrySource } from "./feature-entry-source.mjs";
-import {
-  listPackages,
-  packageDir,
-  REPO_ROOT,
-  resolvePackagePath,
-} from "./packages.mjs";
+import { angularSourcePaths } from "./feature-entry-source.mjs";
+import { packageDir, REPO_ROOT, resolvePackagePath } from "./packages.mjs";
 
 const MANTINE = adapterByKey("mantine");
 if (!MANTINE) throw new Error("mantine adapter missing");
@@ -102,33 +97,6 @@ describe("v3 showcase snippets compile", () => {
     assert.ok(mantinePkg.exports["./editing"]);
   });
 });
-
-/** Resolve every advertised binding and kit entry through its authored ng-packagr source. */
-function angularSourcePaths() {
-  const paths = {};
-  for (const pkg of listPackages()) {
-    if (
-      pkg.group !== "angular" ||
-      !(pkg.name === "angular" || pkg.name.startsWith("adapter-"))
-    )
-      continue;
-    const manifest = JSON.parse(
-      readFileSync(join(pkg.dir, "package.json"), "utf8")
-    );
-    for (const key of Object.keys(manifest.exports ?? {})) {
-      if (key !== "." && key.slice(2).includes(".")) continue;
-      const specifier =
-        key === "." ? manifest.name : `${manifest.name}/${key.slice(2)}`;
-      const source = entrySource(specifier);
-      assert.ok(
-        source,
-        `${specifier} must resolve to an authored source entry`
-      );
-      paths[specifier] = [source];
-    }
-  }
-  return paths;
-}
 
 /**
  * Every Angular kit's page code compiles against the Angular packages' source:
