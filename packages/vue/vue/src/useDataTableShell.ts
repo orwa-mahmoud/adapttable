@@ -242,6 +242,18 @@ export function useDataTableShell<TRow>(
   input: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>
 ) {
   const options = computed(() => toValue(input));
+  const state = createFeatureState();
+  const views = state.get(viewsModelKey());
+  const viewportForWindow = useViewportMobile(options);
+  const paintedMobileLayout = computed(
+    () => showsCards(views.value) || viewportForWindow.value
+  );
+  const hostViewActive = computed(() => {
+    const modeKey = views.value?.mode;
+    return (
+      modeKey !== undefined && modeKey !== "table" && modeKey !== "cards"
+    );
+  });
   // The host's features, plus the window feature when the row count crosses
   // the measured count. A table under that count keeps the host's list.
   const windowFacts = shallowRef({
@@ -250,10 +262,14 @@ export function useDataTableShell<TRow>(
     tree: false,
     fullDataset: false,
     paged: false,
-    mobile: false,
   });
   const windowCountReady = shallowRef(false);
-  const featureList = useDefaultWindowFeatures(options, windowFacts);
+  const featureList = useDefaultWindowFeatures(
+    options,
+    windowFacts,
+    paintedMobileLayout,
+    hostViewActive
+  );
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
@@ -279,8 +295,6 @@ export function useDataTableShell<TRow>(
   const flushViewState = (): void => {
     for (const flush of viewStateFlushers) flush();
   };
-  const state = createFeatureState();
-  const views = state.get(viewsModelKey());
   const viewportMobile = useViewportMobile(resolved);
   // The `views` feature's `cards` mode is the mobile layout at any width.
   const isMobile = computed(
@@ -315,20 +329,15 @@ export function useDataTableShell<TRow>(
           tree: false,
           fullDataset: false,
           paged: false,
-          mobile: false,
         };
       }
       const current = source.value;
-      // A host view draws in place of the rows and cards, so that body
-      // mounts nothing. Cards use the phone count at any width.
-      const replaced = views.value?.body !== undefined;
       return {
-        rowCount: replaced ? 0 : current.rows.length,
+        rowCount: current.rows.length,
         grouped: grouping.value !== undefined,
         tree: tree.value !== undefined,
         fullDataset: sourceCapabilities(current).fullDataset,
         paged: current.paginationMode === "paged",
-        mobile: isMobile.value,
       };
     },
     (facts) => {

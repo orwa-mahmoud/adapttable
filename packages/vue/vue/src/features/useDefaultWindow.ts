@@ -46,8 +46,6 @@ interface DefaultWindowFacts {
   readonly tree: boolean;
   readonly fullDataset: boolean;
   readonly paged: boolean;
-  /** Cards, or the phone viewport: the layout the table paints. */
-  readonly mobile: boolean;
 }
 
 /**
@@ -60,15 +58,20 @@ interface DefaultWindowFacts {
  */
 export function useDefaultWindowFeatures<TRow>(
   options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>,
-  facts: MaybeRefOrGetter<DefaultWindowFacts>
+  facts: MaybeRefOrGetter<DefaultWindowFacts>,
+  /** Cards, or the phone viewport: the layout the table paints. */
+  mobileLayout: MaybeRefOrGetter<boolean>,
+  /** A host mode draws in place of the rows and cards. */
+  hostView: MaybeRefOrGetter<boolean>
 ) {
   const loaded = shallowRef<StaticTableFeature | undefined>();
   const needsLoad = computed(() => {
+    if (toValue(hostView)) return false;
     const current = toValue(options);
     const host = toValue(current.features);
     const flat = host ? flattenFeatures(host) : undefined;
     const reported = toValue(facts);
-    const layout = reported.mobile ? "mobile" : "desktop";
+    const layout = toValue(mobileLayout) ? "mobile" : "desktop";
     const wanted = windowByDefault({
       binding: "vue",
       layout,
