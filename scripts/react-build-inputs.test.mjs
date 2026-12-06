@@ -43,7 +43,13 @@ for (const name of packages)
     assert.ok(normal.options.types.includes("@testing-library/jest-dom"));
     if (name === "react") assert.ok(normal.options.paths["@adapttable/core"]);
     assert.deepEqual(build.options.types, ["node"]);
-    assert.deepEqual(build.options.paths, {});
+    if (name === "react") {
+      assert.deepEqual(build.options.paths, {
+        "@adapttable/react/window": ["./src/windowPublic.ts"],
+      });
+    } else {
+      assert.deepEqual(build.options.paths, {});
+    }
     for (const file of tests) assert.ok(!build.fileNames.includes(file), file);
     // A kit's `*.test-utils` fixtures serve the shared suites, never the build.
     const testSupport = (file) => /\.test(?:-utils)?\.tsx?$/.test(file);
