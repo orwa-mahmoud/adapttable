@@ -368,6 +368,14 @@ export {
   type RowPairMeasurerOptions,
 } from "./virtual/measureRowPairPublic";
 export {
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+  injectTableVirtualization,
+  injectTableVirtualizer,
+  type KeyedVirtualizationOptions,
+  type TableVirtualizationOptions,
+} from "./virtual/tableVirtualization";
+export {
   type ActionAiOptions,
   type ActiveFilterChip,
   type AgentApprovalDecision,

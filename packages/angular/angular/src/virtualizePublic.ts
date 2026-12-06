@@ -17,4 +17,4 @@ export {
   injectTableVirtualizer,
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
-} from "./virtual/tableVirtualization";
+} from "@adapttable/angular";

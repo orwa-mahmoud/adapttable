@@ -34,6 +34,19 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 }
 
 // @public
+interface AdaptTableFeature_2 extends FeatureSetup<unknown, SidePanelEntry> {
+    apply?(input: FeatureApplyInput<never>): FeaturePatch<never>;
+    readonly contrast?: ContrastRules;
+    readonly dependencies?: readonly unknown[];
+    readonly id?: string;
+    readonly implementations?: Readonly<Record<string, unknown>>;
+    readonly labels?: Partial<TableLabels>;
+    mount?(context: FeatureMountContext_2): void | (() => void);
+    readonly rank?: number;
+    readonly renders?: readonly FeatureRender<never, SlotComponent_2>[];
+}
+
+// @public
 export interface FeatureMountContext {
     feature(): AdaptTableFeature;
     flush<T>(run: () => T): T;
@@ -44,7 +57,23 @@ export interface FeatureMountContext {
 }
 
 // @public
+interface FeatureMountContext_2 {
+    feature(): AdaptTableFeature_2;
+    flush<T>(run: () => T): T;
+    flushAdmission(): void;
+    readonly injector: Injector;
+    readonly runtime: TableRuntime;
+    readonly state: FeatureState_2;
+}
+
+// @public
 export interface FeatureState {
+    get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
+    set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
+}
+
+// @public
+interface FeatureState_2 {
     get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
@@ -83,6 +112,9 @@ export interface KeyedVirtualizationOptions {
 export type SlotComponent = Type<unknown>;
 
 // @public
+type SlotComponent_2 = Type<unknown>;
+
+// @public
 export interface TableVirtualizationOptions<TRow> {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
@@ -97,7 +129,7 @@ export interface TableVirtualizationOptions<TRow> {
 }
 
 // @public
-export function virtualize(options?: VirtualizeOptions): AdaptTableFeature;
+export function virtualize(options?: VirtualizeOptions): AdaptTableFeature_2;
 
 // @public
 export type VirtualizeOptions = VirtualizeInput;

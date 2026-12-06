@@ -1317,18 +1317,6 @@ export interface IsMobileOptions {
 export { KeyedVirtualization }
 
 // @public
-interface KeyedVirtualizationOptions$1 {
-    readonly enabled?: Signal<boolean> | boolean;
-    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
-    readonly getScrollElement?: () => Element | null;
-    readonly injector?: Injector;
-    readonly keys: Signal<readonly string[]>;
-    readonly onEndReached?: () => void;
-    readonly overscan?: Signal<number> | number;
-    readonly scrollMargin?: Signal<number> | number;
-}
-
-// @public
 export interface KeyedVirtualizationOptions {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
@@ -1868,20 +1856,6 @@ export interface TableUrlStateOptions {
 export { TableVirtualization }
 
 // @public
-interface TableVirtualizationOptions$1<TRow> {
-    readonly enabled?: Signal<boolean> | boolean;
-    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
-    readonly expandable?: Signal<boolean> | boolean;
-    readonly getScrollElement?: () => Element | null;
-    readonly injector?: Injector;
-    readonly onEndReached?: () => void;
-    readonly overscan?: Signal<number> | number;
-    readonly rowKey: (row: TRow) => string;
-    readonly rows: Signal<readonly TRow[]>;
-    readonly scrollMargin?: Signal<number> | number;
-}
-
-// @public
 export interface TableVirtualizationOptions<TRow> {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
@@ -1975,7 +1949,7 @@ export interface ViewBodyOutlet {
 export interface ViewsAttachInput<TRow> {
     // (undocumented)
     readonly injector: Injector;
-    readonly lines: ((options: KeyedVirtualizationOptions$1) => {
+    readonly lines: ((options: KeyedVirtualizationOptions) => {
         readonly virtualization: Signal<KeyedVirtualization>;
         readonly scrollToIndex: (index: number) => void;
     }) | undefined;
@@ -2022,12 +1996,12 @@ export interface ViewsStateInput {
 
 // @public
 export interface VirtualizeImplementation {
-    readonly flat: <TRow>(options: TableVirtualizationOptions$1<TRow>) => {
+    readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
         readonly virtualization: Signal<TableVirtualization<TRow>>;
         readonly scrollToIndex: (index: number) => void;
     };
-    readonly keyed: (options: KeyedVirtualizationOptions$1) => Signal<KeyedVirtualization>;
-    readonly lines: (options: KeyedVirtualizationOptions$1) => {
+    readonly keyed: (options: KeyedVirtualizationOptions) => Signal<KeyedVirtualization>;
+    readonly lines: (options: KeyedVirtualizationOptions) => {
         readonly virtualization: Signal<KeyedVirtualization>;
         readonly scrollToIndex: (index: number) => void;
     };
