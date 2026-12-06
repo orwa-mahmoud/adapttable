@@ -250,9 +250,7 @@ export function useDataTableShell<TRow>(
   );
   const hostViewActive = computed(() => {
     const modeKey = views.value?.mode;
-    return (
-      modeKey !== undefined && modeKey !== "table" && modeKey !== "cards"
-    );
+    return modeKey !== undefined && modeKey !== "table" && modeKey !== "cards";
   });
   // The host's features, plus the window feature when the row count crosses
   // the measured count. A table under that count keeps the host's list.
