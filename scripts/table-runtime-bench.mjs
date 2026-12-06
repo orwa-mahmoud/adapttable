@@ -563,7 +563,8 @@ async function sample(
     await page.addInitScript(() =>
       performance.setResourceTimingBufferSize(2000)
     );
-    page.setDefaultTimeout(TIMEOUT);
+    const throttle = rate > 1 ? TIMEOUT * 2 : TIMEOUT;
+    page.setDefaultTimeout(throttle);
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate });
     await page.goto(new URL(`${route}?${query(scenario)}`, origin).href, {
