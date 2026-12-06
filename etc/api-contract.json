@@ -11463,6 +11463,7 @@
       "VueRowReorderModel",
       "applyCollapsedColumnGroups",
       "assertRequiredSlots",
+      "assistantExampleIds",
       "batchEditBarSlotKey",
       "bodyCellsHaveRowSpan",
       "bodyWindowModelKey",

@@ -5283,6 +5283,8 @@ forwards `AgentApprovalPending`, `AgentProgress` and `StaticTableFeature`.
 `TableAssistantChromeProps`, `AgentApprovalChrome` / `AgentApprovalChromeProps`,
 and `ApprovalReviewChrome` / `ApprovalReviewChromeProps`. These structural
 components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a kit assistant entry;
+`assistantExampleIds(items)` returns one key for the current suggestion ids, so a
+kit's example menu closes when the suggestions change;
 `createAdapterTableAssistantFeature(render)` and
 `createAdapterAgentApprovalFeature(render)` register kit surfaces;
 `tableAssistantSlotKey()` returns the single assistant slot channel.
