@@ -4,13 +4,13 @@ import {
   type AdapterFiltersFeature,
   extendFeature,
   FILTERS_PANEL,
+  filterEngineForDeclared,
   type FilterWidget,
+  filtersOn,
   slotRender,
 } from "@adapttable/vue/adapter";
 import {
-  filterEngineForDeclared,
   filters as bindingFilters,
-  filtersOn,
   type FiltersOptions,
 } from "@adapttable/vue/features";
 import { h } from "vue";

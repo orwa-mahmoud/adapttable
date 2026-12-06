@@ -27,8 +27,8 @@ for (const { framework, path } of PAGES) {
     await page.getByRole("button", { name: /filters/i }).click();
     await page.locator("[data-adapttable-part='filter-input']").fill("Ada");
     await expect.poll(() => rowIds(page)).toEqual(["1"]);
-    await expect(page.locator("[data-adapttable-part='chip']")).toContainText(
-      "Ada"
-    );
+    await expect(
+      page.locator("[data-adapttable-part='chip']").filter({ hasText: "Ada" })
+    ).toBeVisible();
   });
 }

@@ -2148,6 +2148,9 @@ export { filterColumnMenuRows }
 
 export { filterEngineForDeclared }
 
+// @public
+export function filtersOn(engine: FilterEngine): AdapterFiltersFeature;
+
 // @public (undocumented)
 export function FilterFieldChrome(props: {
     readonly classNames?: FilterFieldClassNames;

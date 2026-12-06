@@ -264,6 +264,7 @@ export {
   type FilterWidget,
   filterWidgetComponent,
 } from "./filters/filterWidgets";
+export { filtersOn } from "./filters";
 export type {
   HeaderFilterChromeSlots,
   HeaderFilterOptions,

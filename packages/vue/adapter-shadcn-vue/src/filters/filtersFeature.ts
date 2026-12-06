@@ -5,17 +5,15 @@ import {
   type AdapterFiltersFeature,
   extendFeature,
   FILTERS_PANEL,
+  filterEngineForDeclared,
   filterViewKey,
   type FilterWidget,
+  filtersOn,
   slotRender,
   useDataTableClassNames,
   useFeatureState,
 } from "@adapttable/vue/adapter";
-import {
-  filterEngineForDeclared,
-  filters as bindingFilters,
-  filtersOn,
-} from "@adapttable/vue/features";
+import { filters as bindingFilters } from "@adapttable/vue/features";
 import { defineComponent, h, type PropType } from "vue";
 
 import { FilterChips } from "./FilterChips";
