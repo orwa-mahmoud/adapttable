@@ -1,8 +1,9 @@
-import type { NestedTableDefaults, NestedTableParent } from "@adapttable/core";
 import {
   nestedTableDefaults,
-  nestedTableLabel,
-} from "@adapttable/core/binding";
+  type NestedTableDefaults,
+  type NestedTableParent,
+} from "@adapttable/core";
+import { nestedTableLabel } from "@adapttable/core/binding";
 import { Fragment, h, type VNodeChild } from "vue";
 export interface NestedTable {
   readonly label?: string;

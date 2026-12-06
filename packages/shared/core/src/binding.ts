@@ -2122,7 +2122,6 @@ export type {
 export { createLazyChildrenController } from "./tree/lazyChildren";
 export {
   NESTED_TABLE_DEFAULT_LABEL,
-  nestedTableDefaults,
   nestedTableLabel,
 } from "./tree/nestedTableDefaults";
 export { treeRowAria, treeTableAria } from "./tree/treeRows";
