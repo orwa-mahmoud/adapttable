@@ -484,9 +484,15 @@ export {
   resolveLabels,
 } from "@adapttable/core";
 export type {
+  ActionApprovalPolicy,
   ActiveFilterChipsSlotProps,
   AgentApprovalButtonProps,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
   AgentApprovalProps,
+  ApprovalPresentation,
   ChecklistClassNames,
   ChecklistFilterProps,
   ChecklistSlots,
@@ -530,6 +536,7 @@ export type {
   SelectionStatsSlotProps,
   SpeechInputHandle,
   StatusBarItem,
+  TableLabels,
   TableAssistantBadgeProps,
   TableAssistantComposerProps,
   TableAssistantLanguageChipProps,

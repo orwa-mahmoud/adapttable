@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ActionApprovalPolicy } from '@adapttable/core/binding';
 import { ACTIVE_FILTER_CHIPS } from '@adapttable/core/binding';
 import { ActiveFilterChip } from '@adapttable/core';
 import { ActiveFilterChipsSlotProps } from '@adapttable/core/binding';
@@ -12,11 +13,16 @@ import { AGENT_APPROVAL_STATE } from '@adapttable/core/binding';
 import { AGENT_PROGRESS_STATE } from '@adapttable/core/binding';
 import { AGENT_VIEW_STATE } from '@adapttable/core/binding';
 import { AgentApprovalButtonProps } from '@adapttable/core/binding';
+import { AgentApprovalDecision } from '@adapttable/core/binding';
 import { AgentApprovalListProps as AgentApprovalListProps_2 } from '@adapttable/core/binding';
-import { AgentApprovalPending } from '@adapttable/core';
+import { AgentApprovalOperation } from '@adapttable/core/binding';
+import { AgentApprovalPending } from '@adapttable/core/binding';
+import { AgentApprovalPending as AgentApprovalPending_2 } from '@adapttable/core';
+import { AgentApprovalProposal } from '@adapttable/core/binding';
 import { AgentApprovalProps } from '@adapttable/core/binding';
 import { AggregateName } from '@adapttable/core';
 import { applyCollapsedColumnGroups } from '@adapttable/core/binding';
+import { ApprovalPresentation } from '@adapttable/core/binding';
 import { ApprovalReviewSlots as ApprovalReviewSlots_2 } from '@adapttable/core/binding';
 import { BASE_LABELS } from '@adapttable/core/binding';
 import { BatchEditBarProps as BatchEditBarProps_2 } from '@adapttable/core/binding';
@@ -318,7 +324,8 @@ import { TableAssistantWindowProps as TableAssistantWindowProps_2 } from '@adapt
 import { TableDensity } from '@adapttable/core';
 import { TableDensity as TableDensity_2 } from '@adapttable/core/binding';
 import { TableErrorState } from '@adapttable/core';
-import { TableLabels } from '@adapttable/core';
+import { TableLabels } from '@adapttable/core/binding';
+import { TableLabels as TableLabels_2 } from '@adapttable/core';
 import { TableQueryListener } from '@adapttable/core';
 import { TableRuntime } from '@adapttable/core/binding';
 import { TableRuntimeView } from '@adapttable/core/binding';
@@ -338,6 +345,8 @@ import { VNodeChild } from 'vue';
 import { VNodeProps } from 'vue';
 import { VNodeRef } from 'vue';
 import { withKitEnvironment } from '@adapttable/core/binding';
+
+export { ActionApprovalPolicy }
 
 // @public (undocumented)
 export interface ActionButton {
@@ -364,7 +373,7 @@ export interface ActionPresentation {
     // (undocumented)
     readonly dir: Direction;
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
 }
 
 export { ACTIVE_FILTER_CHIPS }
@@ -393,12 +402,22 @@ export interface AgentApprovalChromeProps extends AgentApprovalProps {
     readonly slots: ApprovalReviewSlots;
 }
 
+export { AgentApprovalDecision }
+
 // @public (undocumented)
 export type AgentApprovalListProps = AgentApprovalListProps_2<VNodeChild>;
+
+export { AgentApprovalOperation }
+
+export { AgentApprovalPending }
+
+export { AgentApprovalProposal }
 
 export { AgentApprovalProps }
 
 export { applyCollapsedColumnGroups }
+
+export { ApprovalPresentation }
 
 // @public (undocumented)
 export const ApprovalReviewChrome: DefineSetupFnComponent<ApprovalReviewChromeProps, {}, {}, ApprovalReviewChromeProps & {}, PublicProps>;
@@ -412,11 +431,11 @@ export interface ApprovalReviewChromeProps {
     // (undocumented)
     readonly expanded?: boolean;
     // (undocumented)
-    readonly labels?: TableLabels;
+    readonly labels?: TableLabels_2;
     readonly onBack?: () => void;
     readonly onExpand?: () => void;
     // (undocumented)
-    readonly pending: AgentApprovalPending;
+    readonly pending: AgentApprovalPending_2;
     // (undocumented)
     readonly slots: ApprovalReviewSlots;
 }
@@ -1528,7 +1547,7 @@ export interface DataTableProps<TRow> {
     // (undocumented)
     readonly isLoading?: boolean;
     // (undocumented)
-    readonly labels?: TableLabels;
+    readonly labels?: TableLabels_2;
     // (undocumented)
     readonly locale?: string;
     readonly maxHeight?: number | string;
@@ -2228,7 +2247,7 @@ export interface FilterFieldOptions<TRow> {
     // (undocumented)
     readonly id?: string;
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
     // (undocumented)
     readonly registry?: FilterTypeRegistry;
     // (undocumented)
@@ -2408,7 +2427,7 @@ export interface FilterPanelModel<TRow> {
     readonly dir: Direction;
     readonly fields?: boolean;
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
     // (undocumented)
     readonly mode: "popover" | "drawer";
     // (undocumented)
@@ -2435,7 +2454,7 @@ export interface FilterPanelSlots<TRow> {
     readonly Field: (props: {
         readonly def: FilterDef<TRow>;
         readonly source: TableSource<TRow>;
-        readonly labels: Required<TableLabels>;
+        readonly labels: Required<TableLabels_2>;
         readonly registry: FilterTypeRegistry;
     }) => VNodeChild;
     // (undocumented)
@@ -2722,7 +2741,7 @@ export interface GroupRowModel<TRow> {
     // (undocumented)
     readonly columns: readonly ColumnDef<TRow>[];
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
     // (undocumented)
     readonly leadingColumns: number;
     // (undocumented)
@@ -3270,7 +3289,7 @@ export interface RowReorderControlProps<TRow> extends RowReorderSlot<TRow> {
     // (undocumented)
     readonly classNames?: Readonly<Record<string, string | undefined>>;
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
     // (undocumented)
     readonly mobile: boolean;
     // (undocumented)
@@ -3570,7 +3589,7 @@ export interface StaticTableFeature {
     readonly dependencies?: readonly unknown[];
     // (undocumented)
     readonly id: string;
-    readonly labels?: Partial<TableLabels>;
+    readonly labels?: Partial<TableLabels_2>;
     // (undocumented)
     readonly mount?: <TRow>(context: FeatureMountContext<TRow>) => void | (() => void);
     readonly rank?: number;
@@ -4001,7 +4020,7 @@ export interface TableFeature<TRow> {
     readonly dependencies?: readonly unknown[];
     // (undocumented)
     readonly id: string;
-    readonly labels?: Partial<TableLabels>;
+    readonly labels?: Partial<TableLabels_2>;
     // (undocumented)
     readonly mount?: (context: FeatureMountContext<TRow>) => void | (() => void);
     readonly rank?: number;
@@ -4077,6 +4096,8 @@ export interface TableHeaderModel<TRow> {
     // (undocumented)
     readonly sortAttrs?: Attrs;
 }
+
+export { TableLabels }
 
 // @public
 export type TableRail = "expand" | "reorder" | "selection" | "actions";
@@ -4260,7 +4281,7 @@ export const UNDO_REDO_CONTROL: FeatureSlotKey<UndoRedoControlProps>;
 // @public
 export interface UndoRedoControlProps extends UndoRedoToolbarProps {
     readonly classNames?: Readonly<Record<string, string | undefined>>;
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
 }
 
 export { unpinAllColumns }
@@ -4282,7 +4303,7 @@ setQuery: (value: string) => void;
 window: ChecklistWindow;
 ref: (value: HTMLElement | null) => void;
 onScroll: () => void;
-labels: Readonly<Pick<Required<TableLabels>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 classNames: ChecklistClassNames | undefined;
 }>;
 
@@ -4345,7 +4366,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
     columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
     layout: ComputedRef<ColumnLayout<TRow>>;
-    labels: ComputedRef<Required<TableLabels>>;
+    labels: ComputedRef<Required<TableLabels_2>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
@@ -4421,14 +4442,14 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly columnWidths?: MaybeRefOrGetterOptional<Readonly<Record<string, number>>>;
     // (undocumented)
     readonly dir?: MaybeRefOrGetter<Direction>;
-    readonly featureLabels?: readonly Partial<TableLabels>[];
+    readonly featureLabels?: readonly Partial<TableLabels_2>[];
     // (undocumented)
     readonly fitColumns?: MaybeRefOrGetter<boolean>;
     // (undocumented)
     readonly forceMobile?: MaybeRefOrGetter<boolean>;
     readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
     // (undocumented)
-    readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
+    readonly labels?: MaybeRefOrGetterOptional<TableLabels_2>;
     // (undocumented)
     readonly locale?: MaybeRefOrGetterOptional<string>;
     // (undocumented)
@@ -4466,7 +4487,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
         columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
         layout: ComputedRef<ColumnLayout<TRow>>;
-        labels: ComputedRef<Required<TableLabels>>;
+        labels: ComputedRef<Required<TableLabels_2>>;
         dir: ComputedRef<Direction>;
         isMobile: Readonly<ShallowRef<boolean>>;
         headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
@@ -4719,7 +4740,7 @@ export function useFilterHeaderControl<TRow>(input: MaybeRefOrGetter<FilterHeade
 
 // @public (undocumented)
 export function useFilterTreeModel<TRow>(input: MaybeRefOrGetter<FilterTreeBuilderProps<TRow>>): ComputedRef<    {
-labels: Readonly<Pick<Required<TableLabels>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 registry: FilterTypeRegistry;
 expanded: boolean;
 setExpanded: (value: boolean) => void;
@@ -4856,7 +4877,7 @@ export interface ViewControlPresentation {
     // (undocumented)
     readonly dir: Direction;
     // (undocumented)
-    readonly labels: Required<TableLabels>;
+    readonly labels: Required<TableLabels_2>;
 }
 
 // @public (undocumented)

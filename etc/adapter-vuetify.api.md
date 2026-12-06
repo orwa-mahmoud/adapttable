@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ActionApprovalPolicy } from '@adapttable/vue/adapter';
 import { CellContext } from '@adapttable/vue';
 import { CellEdit } from '@adapttable/vue';
 import { CellRange } from '@adapttable/vue/adapter';
@@ -24,6 +25,7 @@ import { PublicProps } from 'vue';
 import { ShallowUnwrapRef } from 'vue';
 import { SummaryRowFn } from '@adapttable/vue';
 import { TableDensity } from '@adapttable/vue';
+import { TableLabels } from '@adapttable/vue/adapter';
 import { TableSource } from '@adapttable/vue';
 import { VNode } from 'vue';
 
@@ -78,6 +80,8 @@ type __VLS_PrettifyLocal<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [K 
 // @public (undocumented)
 type __VLS_PrettifyLocal_2<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [K in keyof T as K]: T[K]; }) & {};
 
+export { ActionApprovalPolicy }
+
 export { CellContext }
 
 export { CellEdit }
@@ -120,6 +124,8 @@ export { HeaderContext }
 export { SummaryRowFn }
 
 export { TableDensity }
+
+export { TableLabels }
 
 export { TableSource }
 

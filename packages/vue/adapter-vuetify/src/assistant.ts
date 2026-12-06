@@ -22,6 +22,13 @@ export const AgentApproval = entry.AgentApproval;
 export const tableAssistant = (): StaticTableFeature => entry.tableAssistant();
 export const agentApproval = (): StaticTableFeature => entry.agentApproval();
 export type {
+  ActionApprovalPolicy,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
   AgentApprovalProps,
+  ApprovalPresentation,
   TableAssistantProps,
+  TableLabels,
 } from "@adapttable/vue/adapter";
