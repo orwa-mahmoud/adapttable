@@ -9,3 +9,6 @@ export type {
   VueRowReorderModel,
 } from "../specialized/rowReorder";
 export { RowReorderChrome } from "../specialized/rowReorder";
+
+/** Types the exports above hand back, nameable from this entry. */
+export type { Attrs } from "../attrs";

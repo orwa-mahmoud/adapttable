@@ -9,3 +9,14 @@ export type {
   GroupingPanelSlots,
 } from "../specialized/groupingPanel";
 export { GroupingPanelChrome } from "../specialized/groupingPanel";
+
+/** Types the exports above hand back, nameable from this entry. */
+export type {
+  CellContext,
+  ColumnDef,
+  ComponentRenderer,
+  FooterContext,
+  HeaderContext,
+  Renderer,
+  RenderFunction,
+} from "../columnDef";

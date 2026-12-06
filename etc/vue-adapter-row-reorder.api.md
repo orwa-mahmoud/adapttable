@@ -18,7 +18,7 @@ import { TableLabels } from '@adapttable/core';
 import { VNodeChild } from 'vue';
 
 // @public (undocumented)
-type Attrs = Readonly<Record<string, unknown>>;
+export type Attrs = Readonly<Record<string, unknown>>;
 
 // @public (undocumented)
 export function RowReorderChrome<TRow>(props: RowReorderControlProps<TRow> & {
