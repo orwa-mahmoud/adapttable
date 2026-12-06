@@ -15,7 +15,6 @@ import {
 import {
   commitRowRekeys,
   createFrontendSourceWith,
-  resolvePaginationMode,
 } from "@adapttable/core/binding";
 import { createBasicTableEngine } from "@adapttable/core/engine";
 import {
@@ -28,7 +27,6 @@ import {
   untracked,
 } from "@angular/core";
 
-import { injectIsMobile } from "../hooks/isMobile";
 import {
   type MaybeSignal,
   type MaybeSignalOptional,
@@ -36,10 +34,11 @@ import {
 } from "../store";
 import { tableStoreOf } from "../tableStore";
 import {
-  injectTableUrlState,
+  injectTableUrlStateFor,
   type TableUrlState,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { injectSourceMode } from "./sourceMode";
 
 /**
  * Options for {@link injectFrontendData}.
@@ -116,7 +115,10 @@ export function injectFrontendData<TRow>(
   const injector = options.injector ?? inject(Injector);
   return frontendDataWith(
     options,
-    injectTableUrlState({ ...options, injector }),
+    injectTableUrlStateFor(
+      { ...options, injector },
+      injectSourceMode(options, injector)
+    ),
     injector
   );
 }
@@ -138,16 +140,7 @@ export function frontendDataWith<TRow>(
   url: TableUrlState,
   injector: Injector
 ): Signal<TableSource<TRow>> {
-  const viewportMobile = injectIsMobile({
-    breakpoint: options.mobileBreakpoint,
-    injector,
-  });
-  const mode = computed(() =>
-    resolvePaginationMode(
-      readMaybe(options.paginationMode ?? "auto"),
-      readMaybe(options.forceMobile) ?? viewportMobile()
-    )
-  );
+  const mode = injectSourceMode(options, injector);
   const factory = computed(
     (): FrontendEngineFactory<TRow> =>
       readMaybe(options.createEngine) ?? createBasicTableEngine

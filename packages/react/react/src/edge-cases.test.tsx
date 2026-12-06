@@ -51,12 +51,13 @@ const ROWS: Row[] = Array.from({ length: 5 }, (_, i) => ({
 
 describe("useFrontendData boundaries", () => {
   it("walks infinite mode page-by-page to the end, then stops", () => {
-    const adapter = createMemoryAdapter("limit=2");
+    const adapter = createMemoryAdapter("");
     const { result } = renderHook(() =>
       useFrontendData<Row>({
         data: ROWS,
         urlAdapter: adapter,
         paginationMode: "infinite",
+        defaults: { limit: 2 },
       })
     );
     expect(result.current.rows).toHaveLength(2);

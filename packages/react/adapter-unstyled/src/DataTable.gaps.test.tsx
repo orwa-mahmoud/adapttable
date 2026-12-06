@@ -293,13 +293,4 @@ describe("<DataTable> (unstyled) gaps", () => {
     expect(screen.queryByText("Alice")).toBeNull();
     expect(screen.getByText("Bob")).toBeInTheDocument();
   });
-
-  it("changes the toolbar rows-per-page select in infinite mode", () => {
-    // In infinite (non-paged) mode the toolbar renders its own rows-per-page
-    // select (separate from the footer), covering DataTable's setLimit handler.
-    renderHarness({ mode: "infinite" });
-    const select = screen.getByLabelText("Rows per page");
-    fireEvent.change(select, { target: { value: "50" } });
-    expect(adapter.getSearch()).toContain("limit=50");
-  });
 });

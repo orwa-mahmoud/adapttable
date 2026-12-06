@@ -978,9 +978,8 @@ export function finishShellBody<
         body.virtualScrollRef
       ),
     },
-    toolbarProps: {
-      ...shell.toolbarProps,
-      showRowsPerPage: body.canLoadMore && !grouping,
-    },
+    // Infinite scroll draws no rows-per-page control: the load size is the
+    // developer's `defaults.limit`, never the reader's.
+    toolbarProps: shell.toolbarProps,
   };
 }

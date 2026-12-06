@@ -488,7 +488,8 @@ describe("useDataTableShell", () => {
     const view = finishDataTableShell(result.current, body);
     expect(view.tableProps.rowEntries).toHaveLength(1);
     expect(view.tableProps.paddingTop).toBe(8);
-    expect(view.toolbarProps.showRowsPerPage).toBe(true);
+    // Infinite scroll draws no rows-per-page control.
+    expect(view.toolbarProps.showRowsPerPage).toBe(false);
   });
 
   it("covers a server source and the optional pass-through props", () => {

@@ -25,6 +25,63 @@ function tableStore(
   return { adapter, store };
 }
 
+describe("createTableViewStore — infinite mode", () => {
+  it("ignores page and limit in the URL and uses the developer's load size", () => {
+    const { store } = tableStore("page=4&limit=100&q=ada", {
+      defaults: { limit: 30 },
+      paginationMode: "infinite",
+    });
+    expect(store.getSnapshot()).toMatchObject({
+      page: 1,
+      limit: 30,
+      search: "ada",
+    });
+  });
+
+  it("writes neither page nor limit while the list grows", () => {
+    const { adapter, store } = tableStore("", {
+      defaults: { limit: 30 },
+      paginationMode: "infinite",
+    });
+    store.setPage(3);
+    expect(store.getSnapshot()).toMatchObject({ page: 3, limit: 30 });
+    store.setSearch("ada");
+    const params = new URLSearchParams(adapter.getSearch());
+    expect(params.get("q")).toBe("ada");
+    expect(params.has("page")).toBe(false);
+    expect(params.has("limit")).toBe(false);
+  });
+
+  it("keeps the loaded page when another param changes, and resets it for a new view", () => {
+    const { adapter, store } = tableStore("", {
+      defaults: { limit: 30 },
+      paginationMode: "infinite",
+    });
+    store.setPage(3);
+    adapter.setSearch("other.page=2");
+    expect(store.getSnapshot()).toMatchObject({ page: 3, limit: 30 });
+    adapter.setSearch("q=ada");
+    expect(store.getSnapshot()).toMatchObject({
+      page: 1,
+      limit: 30,
+      search: "ada",
+    });
+  });
+
+  it("keeps page and limit in the URL in paged mode", () => {
+    const { adapter, store } = tableStore("", {
+      defaults: { limit: 30 },
+      paginationMode: "paged",
+    });
+    store.setPage(3);
+    store.setLimit(50);
+    expect(new URLSearchParams(adapter.getSearch()).get("limit")).toBe("50");
+    expect(store.getSnapshot()).toMatchObject({ page: 1, limit: 50 });
+    store.setPage(2);
+    expect(new URLSearchParams(adapter.getSearch()).get("page")).toBe("2");
+  });
+});
+
 describe("createTableViewStore — reading", () => {
   it("reads every piece of the query state", () => {
     const { store } = tableStore(

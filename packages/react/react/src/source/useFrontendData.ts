@@ -3,6 +3,7 @@ import {
   type FrontendEngineFactory,
   type PaginationMode,
   type QueryFilterGroup,
+  type ResolvedPaginationMode,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
@@ -14,7 +15,7 @@ import { useFeatureState } from "../features/featureState";
 import { FRONTEND_ROW_MODEL } from "../features/rowModelKey";
 import { useIsMobile } from "../hooks/useIsMobile";
 import {
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
   type UseTableUrlStateResult,
 } from "../url/useTableUrlState";
@@ -141,7 +142,7 @@ export function useFrontendData<TRow>(
 ): TableSource<TRow> {
   // A pass-through: the compiler's cache would outweigh the call it saves.
   "use no memo";
-  return useFrontendDataWith(options, useTableUrlState);
+  return useFrontendDataWith(options, useTableUrlStateFor);
 }
 
 /**
@@ -155,7 +156,10 @@ export function useFrontendData<TRow>(
  */
 export function useFrontendDataWith<TRow>(
   options: UseFrontendDataOptions<TRow>,
-  useViewState: (options: UseTableUrlStateOptions) => UseTableUrlStateResult
+  useViewState: (
+    options: UseTableUrlStateOptions,
+    paginationMode: ResolvedPaginationMode
+  ) => UseTableUrlStateResult
 ): TableSource<TRow> {
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
@@ -192,7 +196,7 @@ export function useFrontendDataWith<TRow>(
   const isMobile = forceMobile ?? mediaMobile;
   const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
 
-  const state = useViewState(urlOptions);
+  const state = useViewState(urlOptions, resolvedMode);
   const { limit, search, sortBy, sortDir, groupBy } = state;
 
   const [source] = useState<FrontendSource<TRow>>(() =>

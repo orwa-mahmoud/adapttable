@@ -14,10 +14,7 @@ import {
   type TableQuery,
   type TableSource,
 } from "@adapttable/core";
-import {
-  createLazyServerSource,
-  resolvePaginationMode,
-} from "@adapttable/core/binding";
+import { createLazyServerSource } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
@@ -29,7 +26,6 @@ import {
   untracked,
 } from "@angular/core";
 
-import { injectIsMobile } from "../hooks/isMobile";
 import {
   fromStore,
   type MaybeSignal,
@@ -37,9 +33,10 @@ import {
   readMaybe,
 } from "../store";
 import {
-  injectTableUrlState,
+  injectTableUrlStateFor,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { injectSourceMode } from "./sourceMode";
 
 /**
  * What the server tier calls with each new query: run the request, and abort
@@ -125,17 +122,8 @@ export function injectServerData<TRow>(
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectServerData);
   const injector = options.injector ?? inject(Injector);
-  const url = injectTableUrlState({ ...options, injector });
-  const viewportMobile = injectIsMobile({
-    breakpoint: options.mobileBreakpoint,
-    injector,
-  });
-  const mode = computed(() =>
-    resolvePaginationMode(
-      readMaybe(options.paginationMode ?? "auto"),
-      readMaybe(options.forceMobile) ?? viewportMobile()
-    )
-  );
+  const mode = injectSourceMode(options, injector);
+  const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createLazyServerSource<TRow>();
   // The source's own state — an append, the cursor trail, a refetch, the
   // aggregate operations — moves the frame through this revision.

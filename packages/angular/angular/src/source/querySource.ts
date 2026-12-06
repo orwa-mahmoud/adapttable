@@ -17,10 +17,7 @@ import {
   type TableQueryParams,
   type TableSource,
 } from "@adapttable/core";
-import {
-  createQuerySource,
-  resolvePaginationMode,
-} from "@adapttable/core/binding";
+import { createQuerySource } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
@@ -32,7 +29,6 @@ import {
   untracked,
 } from "@angular/core";
 
-import { injectIsMobile } from "../hooks/isMobile";
 import {
   fromStore,
   type MaybeSignal,
@@ -40,9 +36,10 @@ import {
   readMaybe,
 } from "../store";
 import {
-  injectTableUrlState,
+  injectTableUrlStateFor,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { injectSourceMode } from "./sourceMode";
 
 /**
  * An infinite query read through signals — what
@@ -143,17 +140,8 @@ export function injectQuerySource<
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectQuerySource);
   const injector = options.injector ?? inject(Injector);
-  const url = injectTableUrlState({ ...options, injector });
-  const viewportMobile = injectIsMobile({
-    breakpoint: options.mobileBreakpoint,
-    injector,
-  });
-  const mode = computed(() =>
-    resolvePaginationMode(
-      readMaybe(options.paginationMode ?? "auto"),
-      readMaybe(options.forceMobile) ?? viewportMobile()
-    )
-  );
+  const mode = injectSourceMode(options, injector);
+  const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createQuerySource<TRow, TParams, TPage>();
   // The cursor trail and the aggregate operations move through here.
   const revision = fromStore(

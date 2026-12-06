@@ -1,5 +1,6 @@
 import {
   type ExtraFilters,
+  type ResolvedPaginationMode,
   type TableQueryParams,
   type TableViewState,
   type TableViewStateConfig,
@@ -76,6 +77,21 @@ export interface UseTableUrlStateOptions {
 export function useTableUrlState(
   options: UseTableUrlStateOptions = {}
 ): UseTableUrlStateResult {
+  return useTableUrlStateFor(options);
+}
+
+/**
+ * {@link useTableUrlState} for a source that knows how it loads rows: an
+ * infinite source keeps `page` and `limit` out of the URL.
+ *
+ * @param options - See {@link UseTableUrlStateOptions}.
+ * @param paginationMode - The source's resolved mode.
+ * @returns The current state and its setters.
+ */
+export function useTableUrlStateFor(
+  options: UseTableUrlStateOptions,
+  paginationMode?: ResolvedPaginationMode
+): UseTableUrlStateResult {
   const {
     urlAdapter,
     urlSync,
@@ -90,6 +106,7 @@ export function useTableUrlState(
     defaults,
     numberExtraKeys,
     arrayExtraKeys,
+    paginationMode,
   };
   // The store is created once per backend; later configuration reaches it
   // through `configure`, which keeps every unchanged value's identity.

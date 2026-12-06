@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useIsMobile } from "../hooks/useIsMobile";
 import {
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 
@@ -172,7 +172,7 @@ export function useQuerySource<
   const isMobile = forceMobile ?? mediaMobile;
   const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
 
-  const state = useTableUrlState(urlOptions);
+  const state = useTableUrlStateFor(urlOptions, resolvedMode);
   const { page, limit, search, sortBy, sortDir, groupBy } = state;
   const { groupAggregateOverrides, extra } = state;
 

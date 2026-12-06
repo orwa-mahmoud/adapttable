@@ -27,7 +27,7 @@ import {
   useScopeActivity,
 } from "../store";
 import {
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 import {
@@ -93,8 +93,8 @@ export function useServerTier<TRow>(
 ): ServerDataState<TRow> {
   requireScope("useServerData");
   const options = computed(() => toValue(input));
-  const { state, ...actions } = useTableUrlState(options);
   const mode = useSourceMode(options);
+  const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
   const source = createLazyServerSource<TRow>();
   const revision = useExternalStore({

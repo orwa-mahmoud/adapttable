@@ -4,7 +4,6 @@ import {
   type KitSkeletonShape,
   type KitTable,
   type KitTableFrameProps,
-  type KitToolbarProps,
   TableComposition,
   type TableErrorState,
   type TableLabels,
@@ -121,12 +120,6 @@ function Frame({
   );
 }
 
-/** The toolbar; infinite scroll keeps its page size there. */
-function KitToolbar<TRow>(props: Readonly<KitToolbarProps<TRow>>) {
-  "use no memo";
-  return <Toolbar {...props} showRowsPerPage={props.loadsMore} />;
-}
-
 /** The desktop table or the cards, with the table's class map. */
 function Body<TRow>({
   view,
@@ -209,7 +202,7 @@ function Failure({
 
 const kit: KitTable = {
   Frame,
-  toolbar: (props) => <KitToolbar {...props} />,
+  toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset) => (
     <Body view={view} headerOffset={headerOffset} />
   ),
