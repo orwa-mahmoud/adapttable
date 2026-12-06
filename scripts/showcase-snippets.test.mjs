@@ -103,11 +103,15 @@ describe("v3 showcase snippets compile", () => {
   });
 });
 
-/** Resolve every advertised kit entry through its authored ng-packagr source. */
-function angularKitSourcePaths() {
+/** Resolve every advertised binding and kit entry through its authored ng-packagr source. */
+function angularSourcePaths() {
   const paths = {};
   for (const pkg of listPackages()) {
-    if (pkg.group !== "angular" || !pkg.name.startsWith("adapter-")) continue;
+    if (
+      pkg.group !== "angular" ||
+      !(pkg.name === "angular" || pkg.name.startsWith("adapter-"))
+    )
+      continue;
     const manifest = JSON.parse(
       readFileSync(join(pkg.dir, "package.json"), "utf8")
     );
@@ -141,7 +145,6 @@ describe("Angular showcase snippets compile", () => {
 
   /** The scratch project's config: the showcase's, pointed at source. */
   const tsconfig = () => {
-    const angular = packageDir("angular");
     const ai = packageDir("ai");
     const aiAngular = packageDir("ai-angular");
     const core = packageDir("core");
@@ -160,13 +163,7 @@ describe("Angular showcase snippets compile", () => {
           "@adapttable/ai/mcp-apps": [join(ai, "src", "mcpApps.ts")],
           "@adapttable/ai/*": [join(ai, "src", "*.ts")],
           "@adapttable/ai-angular": [join(aiAngular, "src", "index.ts")],
-          "@adapttable/angular": [join(angular, "src", "index.ts")],
-          "@adapttable/angular/features": [join(angular, "src", "features.ts")],
-          "@adapttable/angular/adapter": [join(angular, "src", "adapter.ts")],
-          "@adapttable/angular/pdf": [join(angular, "src", "pdf.ts")],
-          "@adapttable/angular/xlsx": [join(angular, "src", "xlsx.ts")],
-          "@adapttable/angular/*": [join(angular, "*", "index.ts")],
-          ...angularKitSourcePaths(),
+          ...angularSourcePaths(),
           "@adapttable/i18n": [join(i18n, "src", "index.ts")],
           "@adapttable/i18n/*": [join(i18n, "src", "*.ts")],
           "@adapttable/core": [join(core, "src", "index.ts")],
