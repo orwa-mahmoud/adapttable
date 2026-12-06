@@ -42,11 +42,13 @@ function Harness(props: {
   refetch?: () => void;
   isLoading?: boolean;
   isFetching?: boolean;
+  limit?: number;
   override?: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">>;
 }) {
   const source = useFrontendData<Row>({
     data: props.rows ?? ROWS,
     urlAdapter: adapter,
+    defaults: props.limit === undefined ? undefined : { limit: props.limit },
     columns,
     paginationMode: props.mode ?? "paged",
     error: props.error ?? null,
@@ -454,7 +456,7 @@ describe("<DataTable> (Chakra)", () => {
     expect(onClick).toHaveBeenCalledWith(ROWS[0]);
   });
 
-  it("applies dir and shows the sort + rows-per-page selects in infinite mode", () => {
+  it("applies dir, shows the sort select and no rows-per-page select in infinite mode", () => {
     const { container } = renderHarness({
       mode: "infinite",
       override: {
@@ -464,12 +466,12 @@ describe("<DataTable> (Chakra)", () => {
     });
     expect(container.querySelector('[dir="rtl"]')).toBeInTheDocument();
     expect(screen.getByLabelText("Sort by")).toBeInTheDocument();
-    expect(screen.getByLabelText("Rows per page")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Rows per page")).toBeNull();
   });
 
-  it("changes rows-per-page (infinite) and sort selects", () => {
+  it("changes rows-per-page (paged) and sort selects", () => {
     renderHarness({
-      mode: "infinite",
+      mode: "paged",
       override: { sortByOptions: [{ value: "name", label: "Name" }] },
     });
     fireEvent.change(screen.getByLabelText("Rows per page"), {
@@ -581,7 +583,7 @@ describe("<DataTable> (Chakra)", () => {
   });
 
   it("loads more rows via the Load more button in infinite mode", () => {
-    renderHarness({ mode: "infinite" }, "limit=1");
+    renderHarness({ mode: "infinite", limit: 1 });
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /load more/i }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -606,7 +608,7 @@ describe("<DataTable> (Chakra)", () => {
       };
     });
     try {
-      renderHarness({ mode: "infinite" }, "limit=1");
+      renderHarness({ mode: "infinite", limit: 1 });
       expect(screen.queryByText("Bob")).toBeNull();
       act(() => trigger?.());
       expect(screen.getByText("Bob")).toBeInTheDocument();

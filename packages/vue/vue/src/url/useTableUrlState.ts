@@ -1,5 +1,6 @@
 import {
   createMemoryAdapter,
+  type ResolvedPaginationMode,
   type TableViewState,
   type TableViewStateConfig,
   type TableViewStore,
@@ -62,6 +63,21 @@ export interface TableUrlState extends TableUrlActions {
 export function useTableUrlState(
   input: MaybeRefOrGetter<UseTableUrlStateOptions> = {}
 ): TableUrlState {
+  return useTableUrlStateFor(input);
+}
+
+/**
+ * {@link useTableUrlState} for a source that knows how it loads rows: an
+ * infinite source keeps `page` and `limit` out of the URL.
+ *
+ * @param input - See {@link UseTableUrlStateOptions}.
+ * @param paginationMode - The source's resolved mode.
+ * @returns The URL-backed state and its mutators.
+ */
+export function useTableUrlStateFor(
+  input: MaybeRefOrGetter<UseTableUrlStateOptions>,
+  paginationMode?: MaybeRefOrGetter<ResolvedPaginationMode>
+): TableUrlState {
   requireScope("useTableUrlState");
   const options = computed(() => toValue(input));
   const enclosing = injectTableStore();
@@ -113,5 +129,5 @@ export function useTableUrlState(
     },
     { flush: "sync" }
   );
-  return useViewStoreProjection(current, options);
+  return useViewStoreProjection(current, options, paginationMode);
 }

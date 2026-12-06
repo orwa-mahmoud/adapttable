@@ -22,7 +22,7 @@ import {
 
 import { useIsMobile } from "../hooks/useIsMobile";
 import {
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 import {
@@ -210,7 +210,7 @@ export function useServerData<TRow>(
   const isMobile = forceMobile ?? mediaMobile;
   const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
 
-  const state = useTableUrlState(urlOptions);
+  const state = useTableUrlStateFor(urlOptions, resolvedMode);
   const [source] = useState<LazyServerSource<TRow>>(createLazyServerSource);
   // The engine loads the first time this table is on the server tier; the
   // request starts during this render, before anything below it mounts.

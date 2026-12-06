@@ -1,8 +1,13 @@
-import type { TableViewStateConfig, TableViewStore } from "@adapttable/core";
+import type {
+  ResolvedPaginationMode,
+  TableViewStateConfig,
+  TableViewStore,
+} from "@adapttable/core";
 import { retainItems } from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,
+  type MaybeRefOrGetter,
   onScopeDispose,
   shallowReadonly,
   type ShallowRef,
@@ -24,6 +29,8 @@ import type {
  *
  * @param current - The store, which the caller may swap.
  * @param options - The view options the store is configured from.
+ * @param paginationMode - How the source loads rows; infinite keeps `page`
+ *   and `limit` out of the URL.
  * @returns The state and its mutators.
  */
 export function useViewStoreProjection(
@@ -33,7 +40,8 @@ export function useViewStoreProjection(
       UseTableUrlStateOptions,
       "defaults" | "numberExtraKeys" | "arrayExtraKeys"
     >
-  >
+  >,
+  paginationMode?: MaybeRefOrGetter<ResolvedPaginationMode>
 ): TableUrlState {
   let numberExtraKeys: readonly string[] | undefined;
   let arrayExtraKeys: readonly string[] | undefined;
@@ -50,6 +58,7 @@ export function useViewStoreProjection(
       defaults: toValue(options.value.defaults),
       numberExtraKeys,
       arrayExtraKeys,
+      paginationMode: toValue(paginationMode),
     };
   });
   // Configure before projecting the store, including when only config changes.

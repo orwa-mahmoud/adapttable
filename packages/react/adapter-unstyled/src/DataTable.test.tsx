@@ -36,11 +36,13 @@ function Harness(props: {
   refetch?: () => void;
   isLoading?: boolean;
   isFetching?: boolean;
+  limit?: number;
   override?: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">>;
 }) {
   const source = useFrontendData<Row>({
     data: props.rows ?? ROWS,
     urlAdapter: adapter,
+    defaults: props.limit === undefined ? undefined : { limit: props.limit },
     columns,
     paginationMode: props.mode ?? "paged",
     error: props.error ?? null,
@@ -119,7 +121,7 @@ describe("<DataTable> (unstyled)", () => {
     globalThis.localStorage.removeItem("hostile-cols");
   });
 
-  it("applies the rowsPerPage class hook to both selects", () => {
+  it("applies the rowsPerPage class hook to the paged footer select", () => {
     const { container } = renderHarness({
       override: { classNames: { rowsPerPage: "my-rpp" } },
     });
@@ -131,12 +133,10 @@ describe("<DataTable> (unstyled)", () => {
       mode: "infinite",
       override: { classNames: { rowsPerPage: "my-rpp" } },
     });
-    // Infinite mode renders the toolbar select instead.
+    // Infinite mode draws no rows-per-page select anywhere.
     expect(
-      infinite.container.querySelector(
-        '[data-adapttable-part="toolbar"] select.my-rpp'
-      )
-    ).toBeInTheDocument();
+      infinite.container.querySelector('[data-adapttable-part="rows-per-page"]')
+    ).toBeNull();
   });
 
   it("keeps an off-list default page size after switching to 10", () => {
@@ -146,7 +146,7 @@ describe("<DataTable> (unstyled)", () => {
         data: ROWS,
         urlAdapter: adapter,
         columns,
-        paginationMode: "infinite",
+        paginationMode: "paged",
         defaults: { limit: 500 },
       });
       return (
@@ -1310,16 +1310,19 @@ describe("<DataTable> (unstyled)", () => {
     expect(container.querySelector("table")).toHaveClass("my-table");
   });
 
-  it("shows the rows-per-page select in infinite mode", () => {
+  it("draws no rows-per-page select in infinite mode", () => {
     renderHarness({ mode: "infinite" });
-    expect(screen.getAllByLabelText("Rows per page").length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText("Rows per page")).toBeNull();
   });
 
-  it("loads more rows via the Load more button in infinite mode", () => {
-    renderHarness({ mode: "infinite" }, "limit=1");
+  it("loads the developer's limit per scroll and keeps page and limit out of the URL", () => {
+    // A shared link's limit does not override the developer's load size.
+    renderHarness({ mode: "infinite", limit: 1 }, "limit=50");
+    expect(screen.getByText("Alice")).toBeInTheDocument();
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /load more/i }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
+    expect(new URLSearchParams(adapter.getSearch()).has("page")).toBe(false);
   });
 
   it("auto-loads the next page when the sentinel scrolls into view", () => {
@@ -1341,9 +1344,10 @@ describe("<DataTable> (unstyled)", () => {
       };
     });
     try {
-      renderHarness({ mode: "infinite" }, "limit=1");
+      renderHarness({ mode: "infinite", limit: 1 });
       expect(screen.queryByText("Bob")).toBeNull();
       act(() => trigger?.());
+      expect(adapter.getSearch()).not.toMatch(/(^|&)(page|limit)=/);
       expect(screen.getByText("Bob")).toBeInTheDocument();
     } finally {
       globalThis.IntersectionObserver = original;

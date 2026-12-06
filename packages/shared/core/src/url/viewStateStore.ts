@@ -27,6 +27,7 @@ import {
 } from "../state/tableStore";
 import {
   configureView,
+  keepLoadedPages,
   replaceOverrides,
   sameSortLevels,
   sameViewConfig,
@@ -173,6 +174,11 @@ function extraFromParams(
   return extra;
 }
 
+/** Whether the URL carries the page and the load size: not in infinite mode. */
+function pagesInUrl(config: TableViewStateConfig): boolean {
+  return config.paginationMode !== "infinite";
+}
+
 /** What a URL's table params set, for one namespace. */
 function overridesFromParams(
   params: URLSearchParams,
@@ -180,10 +186,12 @@ function overridesFromParams(
   config: TableViewStateConfig
 ): ViewOverrides {
   const out: Overrides = {};
-  const page = readPage(params, 0, ns);
-  if (page > 0) out.page = page;
-  const limit = readLimit(params, 0, ns);
-  if (limit > 0) out.limit = limit;
+  if (pagesInUrl(config)) {
+    const page = readPage(params, 0, ns);
+    if (page > 0) out.page = page;
+    const limit = readLimit(params, 0, ns);
+    if (limit > 0) out.limit = limit;
+  }
   const search = params.get(ns + PARAM_SEARCH);
   if (search !== null) out.search = search;
   const sortBy = params.get(ns + PARAM_SORT_BY);
@@ -239,8 +247,10 @@ function writeOverrides(
   before: ViewOverrides,
   after: ViewOverrides,
   written: ReadonlySet<PropertyKey>,
-  ns: string
+  ns: string,
+  config: TableViewStateConfig
 ): void {
+  const pages = pagesInUrl(config);
   const touched = (key: keyof ViewOverrides, same: boolean) =>
     written.has(key) || !same;
   if (
@@ -257,7 +267,7 @@ function writeOverrides(
   if (touched("search", before.search === after.search)) {
     setParam(params, ns + PARAM_SEARCH, after.search);
   }
-  if (touched("limit", before.limit === after.limit)) {
+  if (pages && touched("limit", before.limit === after.limit)) {
     setParam(params, ns + PARAM_LIMIT, after.limit);
   }
   if (touched("groupBy", before.groupBy === after.groupBy)) {
@@ -287,7 +297,7 @@ function writeOverrides(
   if (touched("filterTree", before.filterTree === after.filterTree)) {
     writeFilterTreeParam(params, after.filterTree, ns);
   }
-  if (touched("page", before.page === after.page)) {
+  if (pages && touched("page", before.page === after.page)) {
     setParam(params, ns + PARAM_PAGE, after.page);
   }
 }
@@ -360,11 +370,18 @@ export function createTableViewStore(
   /** New extra keys read the filter params differently: read the URL again. */
   let rereadUrl = false;
 
+  /** What the store holds after reading `search`; infinite keeps its pages. */
+  const heldAfterRead = (search: string): ViewOverrides => {
+    const read = overridesOf(search, configured);
+    if (pagesInUrl(configured)) return read;
+    return keepLoadedPages(store.read(VIEW_OVERRIDES), read);
+  };
+
   const pull = (): void => {
     const search = adapter.getSearch();
     if (!rereadUrl && search === synced.search) return;
     rereadUrl = false;
-    const overrides = overridesOf(search, configured);
+    const overrides = heldAfterRead(search);
     synced = { search, overrides };
     pulling = true;
     try {
@@ -383,7 +400,7 @@ export function createTableViewStore(
     const written = store.read(VIEW_WRITTEN);
     adapter.setSearch(
       updateTableUrlState(adapter.getSearch(), ns, (params) =>
-        writeOverrides(params, before, after, written, ns)
+        writeOverrides(params, before, after, written, ns, configured)
       )
     );
     synced = { search: adapter.getSearch(), overrides: after };
@@ -430,7 +447,7 @@ export function createTableViewStore(
       // The URL moved ahead of the store and nobody has read it back yet:
       // answer from the URL without writing the store.
       if (rereadUrl || search !== synced.search) {
-        return urlViewOf(overridesOf(search, configured), configured);
+        return urlViewOf(heldAfterRead(search), configured);
       }
       return viewOf(store.read(VIEW_OVERRIDES), configured);
     },
@@ -458,12 +475,13 @@ export function createTableViewStore(
       configPending = true;
       if (
         sameItems(previous.numberExtraKeys ?? [], next.numberExtraKeys ?? []) &&
-        sameItems(previous.arrayExtraKeys ?? [], next.arrayExtraKeys ?? [])
+        sameItems(previous.arrayExtraKeys ?? [], next.arrayExtraKeys ?? []) &&
+        pagesInUrl(previous) === pagesInUrl(next)
       ) {
         return;
       }
-      // The keys decide how filter params read: reads answer from the URL
-      // until the next change reads it back into the store.
+      // The keys and the pagination mode decide how params read: reads answer
+      // from the URL until the next change reads it back into the store.
       rereadUrl = true;
     },
     claimNamespace() {

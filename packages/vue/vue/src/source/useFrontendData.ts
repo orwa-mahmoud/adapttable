@@ -3,6 +3,7 @@ import {
   type ExtraFilters,
   type FrontendEngineFactory,
   type QueryFilterGroup,
+  type ResolvedPaginationMode,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
@@ -29,7 +30,7 @@ import {
 } from "../store";
 import {
   type TableUrlState,
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 import {
@@ -81,7 +82,7 @@ export function useFrontendData<TRow>(
   input: MaybeRefOrGetter<UseFrontendDataOptions<TRow>>
 ): FrontendDataState<TRow> {
   requireScope("useFrontendData");
-  return useFrontendDataWith(input, useTableUrlState);
+  return useFrontendDataWith(input, useTableUrlStateFor);
 }
 
 /**
@@ -96,12 +97,13 @@ export function useFrontendData<TRow>(
 export function useFrontendDataWith<TRow>(
   input: MaybeRefOrGetter<UseFrontendDataOptions<TRow>>,
   useViewState: (
-    options: MaybeRefOrGetter<UseTableUrlStateOptions>
+    options: MaybeRefOrGetter<UseTableUrlStateOptions>,
+    paginationMode: MaybeRefOrGetter<ResolvedPaginationMode>
   ) => TableUrlState
 ): FrontendDataState<TRow> {
   const options = computed(() => toValue(input));
-  const { state, ...actions } = useViewState(options);
   const mode = useSourceMode(options);
+  const { state, ...actions } = useViewState(options, mode);
   const active = useScopeActivity();
   const factoryOf = (): FrontendEngineFactory<TRow> =>
     options.value.createEngine ?? createBasicTableEngine;

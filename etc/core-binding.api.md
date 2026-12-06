@@ -12279,6 +12279,7 @@ export interface TableViewStateConfig {
         extra?: ExtraFilters;
     };
     readonly numberExtraKeys?: readonly string[];
+    readonly paginationMode?: ResolvedPaginationMode;
 }
 
 // @public

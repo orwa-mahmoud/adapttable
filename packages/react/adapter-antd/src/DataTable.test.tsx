@@ -50,12 +50,14 @@ function Harness(props: {
   refetch?: () => void;
   isLoading?: boolean;
   isFetching?: boolean;
+  limit?: number;
   override?: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">>;
   onSource?: (s: TableSource<Row>) => void;
 }) {
   const source = useFrontendData<Row>({
     data: props.rows ?? ROWS,
     urlAdapter: adapter,
+    defaults: props.limit === undefined ? undefined : { limit: props.limit },
     columns,
     paginationMode: props.mode ?? "paged",
     error: props.error ?? null,
@@ -329,9 +331,9 @@ describe("<DataTable> (Ant Design)", () => {
     expect(screen.getByText(/Showing 1–/)).toBeInTheDocument();
   });
 
-  it("changes rows-per-page and sort via the toolbar selects (infinite)", () => {
+  it("changes rows-per-page via the footer select and sort via the toolbar (paged)", () => {
     renderHarness({
-      mode: "infinite",
+      mode: "paged",
       override: { sortByOptions: [{ value: "name", label: "Name" }] },
     });
     fireEvent.mouseDown(
@@ -820,7 +822,7 @@ describe("<DataTable> (Ant Design)", () => {
     expect(screen.getByText("Custom")).toBeInTheDocument();
   });
 
-  it("applies dir and shows the rows-per-page select in infinite mode", () => {
+  it("applies dir and draws no rows-per-page select in infinite mode", () => {
     const { container } = renderHarness({
       mode: "infinite",
       override: {
@@ -829,7 +831,7 @@ describe("<DataTable> (Ant Design)", () => {
       },
     });
     expect(container.querySelector('[dir="rtl"]')).toBeInTheDocument();
-    expect(screen.getAllByLabelText("Rows per page").length).toBeGreaterThan(0);
+    expect(screen.queryAllByLabelText("Rows per page")).toHaveLength(0);
   });
 
   it("enables antd virtual scrolling when virtualize is true", () => {
@@ -848,7 +850,7 @@ describe("<DataTable> (Ant Design)", () => {
   });
 
   it("loads more rows via the Load more button in infinite mode", () => {
-    renderHarness({ mode: "infinite" }, "limit=1");
+    renderHarness({ mode: "infinite", limit: 1 });
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /load more/i }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -860,14 +862,12 @@ describe("<DataTable> (Ant Design)", () => {
     // from the DOM — capture the source and assert the loaded row count
     // grows, which is the actual paging contract.
     let source: TableSource<Row> | undefined;
-    const { container } = renderHarness(
-      {
-        mode: "infinite",
-        override: { virtualize: true },
-        onSource: (s) => (source = s),
-      },
-      "limit=1"
-    );
+    const { container } = renderHarness({
+      mode: "infinite",
+      limit: 1,
+      override: { virtualize: true },
+      onSource: (s) => (source = s),
+    });
     expect(source!.rows).toHaveLength(1);
     const scroller = container.querySelector<HTMLElement>(
       ".ant-table-tbody-virtual-holder"
@@ -891,10 +891,11 @@ describe("<DataTable> (Ant Design)", () => {
   it("keeps the Load more sentinel armed on mobile even with virtualize set", () => {
     // Mobile renders cards (never antd's virtual table), so the page-level
     // sentinel must stay enabled or infinite mode silently stops auto-loading.
-    renderHarness(
-      { mode: "infinite", override: { virtualize: true, forceMobile: true } },
-      "limit=1"
-    );
+    renderHarness({
+      mode: "infinite",
+      limit: 1,
+      override: { virtualize: true, forceMobile: true },
+    });
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -1357,7 +1358,7 @@ describe("<DataTable> (Ant Design)", () => {
       };
     });
     try {
-      renderHarness({ mode: "infinite" }, "limit=1");
+      renderHarness({ mode: "infinite", limit: 1 });
       expect(screen.queryByText("Bob")).toBeNull();
       act(() => trigger?.());
       expect(screen.getByText("Bob")).toBeInTheDocument();

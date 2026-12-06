@@ -152,7 +152,7 @@ describe.each([
     );
   });
 
-  it("switches paged and infinite windows while retaining search, sort and page", async () => {
+  it("switches paged and infinite windows while retaining search and sort, keeping loaded pages out of the URL", async () => {
     const initial =
       "table.q=City&table.sortBy=name&table.sortDir=desc&table.page=2&table.limit=2&foreign=kept";
     const adapter = createMemoryAdapter(initial);
@@ -184,13 +184,17 @@ describe.each([
       sortDir: "desc",
     });
 
+    // Infinite scroll wrote no page: paged resumes from the URL's page.
+    const afterLoad = new URLSearchParams(adapter.getSearch());
+    expect(afterLoad.get("table.page")).toBe("2");
+    expect(afterLoad.get("table.limit")).toBe("2");
     host.paginationMode.set("paged");
     await settle();
-    expect(names()).toEqual(["City 08", "City 07"]);
-    expect(part("pager")?.textContent).toContain("Page 3 of 6");
+    expect(names()).toEqual(["City 10", "City 09"]);
+    expect(part("pager")?.textContent).toContain("Page 2 of 6");
     expect(part("load-more-button")).toBeNull();
     const current = new URLSearchParams(adapter.getSearch());
-    expect(current.get("table.page")).toBe("3");
+    expect(current.get("table.page")).toBe("2");
     expect(current.get("table.q")).toBe("City");
     expect(current.get("table.sortBy")).toBe("name");
     expect(current.get("table.sortDir")).toBe("desc");

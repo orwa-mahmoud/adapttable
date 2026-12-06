@@ -18,7 +18,7 @@ import {
   useScopeActivity,
 } from "../store";
 import {
-  useTableUrlState,
+  useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 import {
@@ -79,8 +79,8 @@ export function useQuerySource<
 ): QuerySourceState<TRow> {
   requireScope("useQuerySource");
   const options = computed(() => toValue(input));
-  const { state, ...actions } = useTableUrlState(options);
   const mode = useSourceMode(options);
+  const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
   const source = createQuerySource<TRow, TParams, TPage>();
   const revision = useExternalStore({

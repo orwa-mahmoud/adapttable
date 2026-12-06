@@ -20,7 +20,7 @@ import type {
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import { isEmptyFilterValue } from "../filters/isEmptyFilterValue";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
-import type { TableQueryParams } from "../types";
+import type { ResolvedPaginationMode, TableQueryParams } from "../types";
 import { readExtra, writeExtra } from "../url/serialize";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
@@ -44,6 +44,12 @@ export interface TableViewStateConfig {
   readonly numberExtraKeys?: readonly string[];
   /** Extra-filter keys whose values are lists. */
   readonly arrayExtraKeys?: readonly string[];
+  /**
+   * How the table loads rows. In `"infinite"` mode the page and the load size
+   * stay out of the URL: the table neither writes `page` nor `limit` nor reads
+   * them back, so a reload starts at the top with the developer's load size.
+   */
+  readonly paginationMode?: ResolvedPaginationMode;
 }
 
 /**
@@ -156,7 +162,8 @@ export function sameViewConfig(
   return (
     shallowEqual(a.defaults, b.defaults) &&
     sameItems(a.numberExtraKeys ?? NO_KEYS, b.numberExtraKeys ?? NO_KEYS) &&
-    sameItems(a.arrayExtraKeys ?? NO_KEYS, b.arrayExtraKeys ?? NO_KEYS)
+    sameItems(a.arrayExtraKeys ?? NO_KEYS, b.arrayExtraKeys ?? NO_KEYS) &&
+    a.paginationMode === b.paginationMode
   );
 }
 
@@ -304,6 +311,24 @@ function edit(
 function resetPage(draft: Overrides, config: TableViewStateConfig): void {
   if ((config.defaults?.page ?? 1) > 1) draft.page = 1;
   else delete draft.page;
+}
+
+/**
+ * The overrides a URL read leaves an infinite table. Its URL carries no page
+ * or load size, so the loaded page stays while the rest of the view is
+ * unchanged, and the load size stays always.
+ *
+ * @param held - The overrides the table holds.
+ * @param read - The overrides the URL gives.
+ * @returns What the table holds after the read.
+ */
+export function keepLoadedPages(
+  held: ViewOverrides,
+  read: ViewOverrides
+): ViewOverrides {
+  const loaded = withoutUnset({ ...read, page: held.page, limit: held.limit });
+  if (sameOverrides(loaded, held)) return held;
+  return withoutUnset({ ...read, limit: held.limit });
 }
 
 /** The draft without keys set to `undefined`, so equal views compare equal. */

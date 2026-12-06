@@ -285,8 +285,8 @@ describe("Toolbar onChange + placeholder branches", () => {
     expect(adapter.getSearch()).toContain("sortBy=name");
   });
 
-  it("commits a new limit from the toolbar rows-per-page select", () => {
-    const adapter = mount({}, { mode: "infinite" });
+  it("commits a new limit from the footer rows-per-page select", () => {
+    const adapter = mount({}, { mode: "paged" });
     const select = screen.getAllByLabelText("Rows per page")[0]!;
     fireEvent.click(select);
     const option = screen

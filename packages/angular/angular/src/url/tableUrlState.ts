@@ -5,6 +5,7 @@
 import {
   createMemoryAdapter,
   type ExtraFilters,
+  type ResolvedPaginationMode,
   type TableQueryParams,
   type TableViewState,
   type TableViewStateConfig,
@@ -127,11 +128,28 @@ export function injectTableUrlState(
   options: TableUrlStateOptions = {}
 ): TableUrlState {
   if (!options.injector) assertInInjectionContext(injectTableUrlState);
+  return injectTableUrlStateFor(options);
+}
+
+/**
+ * {@link injectTableUrlState} for a source that knows how it loads rows: an
+ * infinite source keeps `page` and `limit` out of the URL.
+ *
+ * @param options - See {@link TableUrlStateOptions}.
+ * @param paginationMode - The source's resolved mode.
+ * @returns The state signal and its mutators.
+ */
+export function injectTableUrlStateFor(
+  options: TableUrlStateOptions,
+  paginationMode?: Signal<ResolvedPaginationMode>
+): TableUrlState {
+  if (!options.injector) assertInInjectionContext(injectTableUrlStateFor);
   const injector = options.injector ?? inject(Injector);
   const config = computed((): TableViewStateConfig => ({
     defaults: readMaybe(options.defaults),
     numberExtraKeys: readMaybe(options.numberExtraKeys),
     arrayExtraKeys: readMaybe(options.arrayExtraKeys),
+    paginationMode: paginationMode?.(),
   }));
   const local = createMemoryAdapter();
   const fallback = computed(() => urlAdapterFor({}, injector));

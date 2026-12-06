@@ -1048,7 +1048,8 @@ describe("finishShellBody", () => {
       tree: undefined,
       virtualScrollRef: "shellRef+bodyRef",
     });
-    expect(out.toolbarProps).toEqual({ search: "s", showRowsPerPage: true });
+    // An infinite list that loads more still draws no rows-per-page control.
+    expect(out.toolbarProps).toEqual({ search: "s" });
   });
 
   it("keeps the shell's column window and hides row entries when not windowed", () => {
@@ -1068,7 +1069,7 @@ describe("finishShellBody", () => {
     const tableProps = out.tableProps as Record<string, unknown>;
     expect(tableProps.rowEntries).toBeUndefined();
     expect(tableProps.columnWindow).toBe("shellWindow");
-    expect(out.toolbarProps).toEqual({ search: "s", showRowsPerPage: false });
+    expect(out.toolbarProps).toEqual({ search: "s" });
   });
 
   it("replaces grouped and tree entries with the windowed ones", () => {
@@ -1082,10 +1083,7 @@ describe("finishShellBody", () => {
     const tableProps = out.tableProps as Record<string, unknown>;
     expect(tableProps.grouping).toEqual({ entries: ["g1"], other: 1 });
     expect(tableProps.tree).toEqual({ entries: ["t1"], other: 2 });
-    // Grouping renders every row, so no rows-per-page control.
-    expect((out.toolbarProps as Record<string, unknown>).showRowsPerPage).toBe(
-      false
-    );
+    expect(out.toolbarProps).toEqual({ search: "s" });
   });
 
   it("keeps grouped and tree entries when the body windowed none", () => {

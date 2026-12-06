@@ -41,6 +41,7 @@ interface HarnessProps {
   rows?: readonly Row[];
   mode?: "paged" | "infinite";
   initialUrl?: string;
+  limit?: number;
   error?: Error | null;
   refetch?: () => void;
   isLoading?: boolean;
@@ -52,6 +53,7 @@ function Harness(props: Readonly<HarnessProps>) {
   const source = useFrontendData<Row>({
     data: props.rows ?? ROWS,
     urlAdapter: harnessAdapter,
+    defaults: props.limit === undefined ? undefined : { limit: props.limit },
     columns,
     paginationMode: props.mode ?? "paged",
     error: props.error ?? null,
@@ -301,7 +303,7 @@ describe("<DataTable> (Mantine)", () => {
   });
 
   it("loads more rows via the Load more button in infinite mode", () => {
-    renderHarness({ mode: "infinite", initialUrl: "limit=1" });
+    renderHarness({ mode: "infinite", limit: 1 });
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /load more/i }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -331,7 +333,7 @@ describe("<DataTable> (Mantine)", () => {
       };
     });
     try {
-      renderHarness({ mode: "infinite", initialUrl: "limit=1" });
+      renderHarness({ mode: "infinite", limit: 1 });
       expect(screen.queryByText("Bob")).toBeNull();
       act(() => trigger?.());
       expect(screen.getByText("Bob")).toBeInTheDocument();

@@ -77,7 +77,7 @@ describe("DataTable interactions + chip merge", () => {
   });
 
   it("changing the rows-per-page select commits a new limit", () => {
-    const adapter = mount({}, "infinite");
+    const adapter = mount({}, "paged");
     const select = screen.getAllByLabelText("Rows per page")[0]!;
     fireEvent.click(select);
     const option = screen

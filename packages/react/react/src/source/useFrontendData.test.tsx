@@ -250,7 +250,10 @@ describe("useFrontendData", () => {
   });
 
   it("infinite mode flattens cumulatively and advances via fetchNextPage", () => {
-    const { result } = render("limit=2", { paginationMode: "infinite" });
+    const { result } = render("", {
+      paginationMode: "infinite",
+      defaults: { limit: 2 },
+    });
     expect(result.current.rows.map((r) => r.id)).toEqual(["a", "b"]);
     expect(result.current.hasNextPage).toBe(true);
     act(() => result.current.fetchNextPage());
