@@ -4,8 +4,8 @@ export type {
   HeadlessRowsOptions,
 } from "../rows/headlessRowsModel";
 export {
-  projectHeadlessRows,
   projectedRowHeight,
   projectedRowPinned,
   projectedRowSpans,
+  projectHeadlessRows,
 } from "../rows/headlessRowsModel";
