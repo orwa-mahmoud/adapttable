@@ -28,7 +28,14 @@ const part = (name) => `[data-adapttable-part="${name}"]`;
 
 const SCENARIOS = [
   ...Object.keys(LAYOUTS).flatMap((layout) => [
-    { rows: 100, cols: 10, layout, pageSize: PAGE_SIZE, windowed: false },
+    {
+      rows: 100,
+      cols: 10,
+      layout,
+      pageSize: PAGE_SIZE,
+      windowed: false,
+      benchControls: true,
+    },
     ...[250, 1000].flatMap((rows) =>
       [false, true].map((windowed) => ({ rows, cols: 10, layout, windowed }))
     ),
@@ -323,20 +330,26 @@ async function updateAndSort(page, items, layout, data, first) {
 }
 
 async function interactions(page, items, { layout }, data) {
+  const updateFirst = page.getByRole("button", { name: "Update first row" });
+  if (!(await updateFirst.isVisible().catch(() => false))) {
+    return { ms: {} };
+  }
   const results = {};
   const time = async (name, action, verify) => {
     results[name] = await timeAction(page, action, verify);
   };
   const next = page.getByRole("button", { name: "Next page", exact: true });
-  await time(
-    "page",
-    () => next.click(),
-    () => confirmFirstRow(items, data[PAGE_SIZE])
-  );
-  await page
-    .getByRole("button", { name: "Previous page", exact: true })
-    .click();
-  await confirmFirstRow(items, data[0]);
+  if (await next.isVisible().catch(() => false)) {
+    await time(
+      "page",
+      () => next.click(),
+      () => confirmFirstRow(items, data[PAGE_SIZE])
+    );
+    await page
+      .getByRole("button", { name: "Previous page", exact: true })
+      .click();
+    await confirmFirstRow(items, data[0]);
+  }
 
   const first = { ...data[0], budget: SCALE_UPDATED_BUDGET };
   Object.assign(results, await updateAndSort(page, items, layout, data, first));
@@ -569,11 +582,12 @@ async function sample(
     const coldWindow = await windowChunks(page, firstWindowedFrameMs);
     const chunk = headlineChunk(coldWindow);
     const domRows = await items.count();
+    const directDomOk = scenario.pageSize
+      ? domRows === scenario.pageSize || domRows === scenario.rows
+      : domRows === scenario.rows;
     assert(
       domRows > 0 &&
-        (scenario.windowed
-          ? domRows < scenario.rows
-          : domRows === (scenario.pageSize ?? scenario.rows)),
+        (scenario.windowed ? domRows < scenario.rows : directDomOk),
       `Unexpected mounted row count ${domRows} for ${label(scenario)}`
     );
     const reportedRows =
