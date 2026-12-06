@@ -266,26 +266,16 @@ const VUE_SOURCES = [
 ].map(sourceDir);
 
 /**
- * The React packages publish through the React Compiler, and the demo runs
- * their source through it too, so it renders as the packages do. The binding's
- * kit and layout are written by hand and the package build leaves them
- * uncompiled; the demo does the same.
+ * The React packages, which publish through the React Compiler: the demo runs
+ * their source through it too, so it renders as the packages do.
  */
 const REACT_PACKAGE_SOURCES = listPackages()
   .filter(({ group }) => group === "react")
   .map(({ dir }) => sourceDir(dir));
 
-/** Binding modules the package build does not run through the compiler. */
-const REACT_COMPILER_SKIP = [
-  `${sourceDir(packageDir("react"))}kit/`,
-  `${sourceDir(packageDir("react"))}layout/`,
-];
-
 /** Whether a module is source of a package that ships compiled for React. */
 const isReactPackageSource = (id: string | undefined): boolean =>
-  id !== undefined &&
-  REACT_PACKAGE_SOURCES.some((dir) => id.startsWith(dir)) &&
-  REACT_COMPILER_SKIP.every((dir) => !id.startsWith(dir));
+  id !== undefined && REACT_PACKAGE_SOURCES.some((dir) => id.startsWith(dir));
 
 /** Whether a module is Angular source the Angular compiler owns. */
 const isAngularSource = (id: string): boolean =>
@@ -345,13 +335,6 @@ export default defineConfig({
     }),
     babel({
       include: [isReactPackageSource],
-      // The plugin drops function includes from its hook filter, so the kit
-      // and layout skip has to be a pattern too. The default skips stay:
-      // overriding exclude replaces them.
-      exclude: [
-        /[/\\]node_modules[/\\]|^\0rolldown\/runtime\.js$/,
-        /[/\\]packages[/\\]react[/\\]react[/\\]src[/\\](?:kit|layout)[/\\]/,
-      ],
       presets: [reactCompilerPreset({ target: "18" })],
     }),
     // Nuxt UI installs the shared Tailwind Vite integration once.
