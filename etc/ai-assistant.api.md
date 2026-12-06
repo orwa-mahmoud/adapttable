@@ -746,6 +746,24 @@ export interface TableAssistantInputs {
 // @public
 export function tableAssistantInputs(options: AssistantBindingOptions, table: AssistantTableState): TableAssistantInputs;
 
+// @internal
+export interface TableAssistantOptions {
+    readonly alwaysAllow?: AlwaysAllowedState;
+    readonly awaitingApproval?: boolean;
+    readonly contextInputs?: () => AgentContextInputs;
+    readonly conversation?: "full" | number;
+    readonly messages?: readonly AssistantMessage[];
+    readonly onDetach?: (handle: AssistantResumeHandle) => void;
+    readonly onMessagesChange?: (messages: readonly AssistantMessage[]) => void;
+    readonly onOpenChange?: (open: boolean) => void;
+    readonly open?: boolean;
+    readonly resumeHandle?: AssistantResumeHandle;
+    readonly session: AgentSession | undefined;
+    readonly suggestions?: readonly AssistantSuggestion[];
+    readonly transport?: AssistantTransport;
+    readonly transportKey?: string;
+}
+
 // @public
 export interface TableAssistantSnapshot {
     readonly alwaysAllowed: readonly AssistantAllowance[];
@@ -765,6 +783,45 @@ export interface TableAssistantSnapshot {
     readonly status: AssistantStatus;
     readonly suggestions: readonly AssistantSuggestion[];
     readonly undo: AssistantUndoOffer | null;
+}
+
+// @internal
+export interface TableAssistantState {
+    readonly alwaysAllowed: readonly AssistantAllowance[];
+    readonly answer: (answer: {
+        optionId?: string;
+        text?: string;
+    }) => void;
+    readonly approval: AgentApprovalPending | null;
+    readonly busy: boolean;
+    readonly clear: () => void;
+    // (undocumented)
+    readonly draft: string;
+    readonly error: string | undefined;
+    readonly errorCode: string | undefined;
+    readonly interrupted: AssistantInterruption | undefined;
+    // (undocumented)
+    readonly messages: readonly AssistantMessage[];
+    // (undocumented)
+    readonly open: boolean;
+    readonly progress: AgentProgress | null;
+    readonly resumable: AssistantResumeHandle | undefined;
+    readonly resume: () => Promise<void>;
+    readonly revokeAlwaysAllow: (capability: string) => void;
+    readonly runSuggestion: (id: string) => Promise<void>;
+    readonly send: (text?: string) => Promise<void>;
+    readonly sendClip: (clip: AssistantAudio) => Promise<void>;
+    // (undocumented)
+    readonly setDraft: (draft: string) => void;
+    // (undocumented)
+    readonly setOpen: (open: boolean) => void;
+    // (undocumented)
+    readonly status: AssistantStatus;
+    readonly stop: () => void;
+    readonly suggestions: readonly AssistantSuggestion[];
+    readonly undo: AssistantUndoView | null;
+    readonly undoAction: (idempotencyKey: string) => Promise<void>;
+    readonly undoTurn: () => Promise<void>;
 }
 
 // @public

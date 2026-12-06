@@ -87,7 +87,10 @@ export type {
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
 export { tree } from "./features/tree";
-export { virtualize, type VirtualizeOptions } from "./features/virtualize";
+export {
+  virtualize,
+  type VirtualizeOptions,
+} from "./features/virtualizeExport";
 export type { SidePanelEntry } from "./layout/SidePanelChrome";
 export {
   type FilterControl,

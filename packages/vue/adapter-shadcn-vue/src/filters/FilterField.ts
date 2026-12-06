@@ -1,10 +1,9 @@
 import {
   defaultFilterRegistry,
   filterWidgetKind,
-  useRegisteredFilterRender,
   withProps,
 } from "@adapttable/vue/adapter";
-import { createVNode, defineComponent, h, type SetupContext } from "vue";
+import { createVNode, h, type SetupContext } from "vue";
 
 import {
   basicFieldProps,
@@ -12,16 +11,7 @@ import {
   type BasicFilterFieldProps,
 } from "./BasicFilterField";
 import { ChecklistFilter } from "./ChecklistFilter";
-
-// The binding calls the registered render through the field's action owner,
-// so a retired field cannot write through it.
-export const CustomField = defineComponent(
-  (props: BasicFilterFieldProps<unknown>) => {
-    const content = useRegisteredFilterRender(() => props);
-    return () => content.value ?? null;
-  },
-  { name: "ShadcnCustomFilterField", props: basicFieldProps }
-);
+import { CustomField } from "./customField";
 
 /** The registry determines the widget; the binding owns each widget's model. */
 export const FilterField = /* @__PURE__ */ withProps(

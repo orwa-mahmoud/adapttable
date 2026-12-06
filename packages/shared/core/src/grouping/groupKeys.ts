@@ -33,6 +33,25 @@ export function parseGroupBy(value: GroupByInput): string[] {
 }
 
 /**
+ * Whether a snapshot config asks for groups or totals.
+ *
+ * An empty `groupBy` (`""`, `[]`, or a blank key) is no grouping, the same
+ * reading `createIncrementalView` uses. A summary row or an aggregate spec
+ * is totals even when nothing is grouped.
+ */
+export function groupsOrTotalsRequested(
+  groupBy: GroupByInput,
+  summaryRow: unknown,
+  aggregateSpec: unknown
+): boolean {
+  return (
+    parseGroupBy(groupBy).length > 0 ||
+    summaryRow !== undefined ||
+    aggregateSpec !== undefined
+  );
+}
+
+/**
  * The grouping keys as the single string state is stored as.
  *
  * @param value - The keys.

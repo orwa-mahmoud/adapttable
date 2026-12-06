@@ -1090,28 +1090,6 @@ export function extraRowCoveredSlots(
 /* ── Windowing ─────────────────────────────────────────────────────── */
 
 /**
- * The keys of a walked model's entries — one shape for groups and trees.
- *
- * @public
- */
-export function entryKeys(entries?: readonly { key: string }[]): string[] {
-  return entries?.map((entry) => entry.key) ?? [];
-}
-
-/**
- * Desktop detail is a sibling of the row, so the window measures the pair.
- * A mobile card nests the detail inside the card — one element, not a pair.
- *
- * @public
- */
-export function measureRowDetailAsPair(
-  isMobile: boolean,
-  renderRowDetail: unknown
-): boolean {
-  return !isMobile && renderRowDetail !== undefined;
-}
-
-/**
  * The dataset index of the first loaded row: the page's offset when paged,
  * zero for an infinite list that holds everything from the top.
  *
@@ -1125,41 +1103,4 @@ export function sourceWindowStart(source: {
   return source.paginationMode === "paged"
     ? Math.max(0, (source.page - 1) * source.limit)
     : 0;
-}
-
-/**
- * Document Y of an element — what a window virtualizer wants as its scroll
- * margin, so a list that is not at y=0 does not treat the page chrome above
- * it as already-scrolled rows.
- *
- * @public
- */
-export function documentOffsetTop(element: Element): number {
-  return Math.max(
-    0,
-    Math.round(element.getBoundingClientRect().top + globalThis.scrollY)
-  );
-}
-
-const LIST_SELECTOR =
-  '[data-adapttable-part="tbody"], [data-adapttable-part="cards"]';
-
-/**
- * The virtualized list node inside a table root, or the root itself.
- *
- * @public
- */
-export function virtualListElement(root: Element | null): Element | null {
-  if (!root) return null;
-  return root.querySelector(LIST_SELECTOR) ?? root;
-}
-
-/**
- * A window virtualizer's scroll margin for a mounted table root or scroll box.
- *
- * @public
- */
-export function measureWindowScrollMargin(root: Element | null): number {
-  const list = virtualListElement(root);
-  return list === null ? 0 : documentOffsetTop(list);
 }

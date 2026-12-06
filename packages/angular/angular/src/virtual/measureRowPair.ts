@@ -18,7 +18,7 @@ import {
   untracked,
 } from "@angular/core";
 
-import { type MaybeSignal, readMaybe } from "../store";
+import { type MaybeSignal, readMaybe } from "../maybeSignal";
 
 export type { RowPairMeasurer } from "@adapttable/core/binding";
 

@@ -18,4 +18,8 @@ export type {
   DataTableProps,
   DataTableSlots,
 } from "@adapttable/vue/adapter";
-export type { CellRange } from "@adapttable/vue/adapter";
+export type {
+  ActionApprovalPolicy,
+  CellRange,
+  TableLabels,
+} from "@adapttable/vue/adapter";

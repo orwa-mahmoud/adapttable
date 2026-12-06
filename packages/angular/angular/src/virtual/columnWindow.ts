@@ -10,11 +10,7 @@ import {
   type MaybeSignal,
   readMaybe,
 } from "@adapttable/angular";
-import {
-  type ColumnViewport,
-  columnWindowPlan,
-  readColumnViewport,
-} from "@adapttable/core/binding";
+import { type ColumnViewport } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
@@ -24,6 +20,8 @@ import {
   type Signal,
   signal,
 } from "@angular/core";
+
+import { readWindowMath } from "../layout/windowMathSlot";
 
 /**
  * Options for {@link injectColumnWindow}.
@@ -88,8 +86,10 @@ export function injectColumnWindow<TRow>(
       if (!readMaybe(options.enabled)) return;
       const element = options.getScrollElement();
       if (!element) return;
+      const readViewport = readWindowMath()?.readColumnViewport;
+      if (!readViewport) return;
       const read = (): void => {
-        viewport.set(readColumnViewport(element));
+        viewport.set(readViewport(element));
       };
       read();
       element.addEventListener("scroll", read, { passive: true });
@@ -103,14 +103,23 @@ export function injectColumnWindow<TRow>(
     },
     { injector }
   );
-  return computed(() =>
-    columnWindowPlan({
-      columns: options.columns(),
-      enabled: readMaybe(options.enabled),
+  return computed(() => {
+    const columns = options.columns();
+    const enabled = readMaybe(options.enabled);
+    if (!enabled) {
+      return { enabled: false, columns, paddingStart: 0, paddingEnd: 0 };
+    }
+    const plan = readWindowMath()?.columnWindowPlan;
+    if (!plan) {
+      return { enabled: false, columns, paddingStart: 0, paddingEnd: 0 };
+    }
+    return plan({
+      columns,
+      enabled,
       viewport: viewport(),
       widths: options.widths?.(),
       pinnedKeys: options.pinnedKeys?.(),
       overscan: options.overscan,
-    })
-  );
+    });
+  });
 }

@@ -103,6 +103,7 @@ function rendered(name, kit, features, options) {
       const from = feature.from ?? `${kit.name}/${feature.entry}`;
       return `import { ${feature.factory} } from "${from}";`;
     }),
+    ...features.flatMap((feature) => feature.extraImport ?? []),
     ...(summary ? [`import { aggregate } from "@adapttable/angular";`] : []),
   ].join("\n");
   const list = features.map((feature) => feature.call).join(", ");
@@ -168,6 +169,14 @@ const FEATURES = {
     entry: "filters",
     call: "filtersWith([textFilterWidget])()",
     present: ["filtersWith", "AdaptTextFilterField"],
+  },
+  "declared text filters": {
+    factory: "filtersDeclared, textFilterWidget",
+    entry: "filters",
+    call: "filtersDeclared([textFilterWidget], textFilterSpecs())()",
+    present: ["filtersDeclared", "AdaptTextFilterField", "textFilterSpecs"],
+    extraImport:
+      'import { textFilterSpecs } from "@adapttable/angular/adapter";',
   },
   virtualize: {
     factory: "virtualize",
@@ -369,6 +378,7 @@ const CEILINGS = {
   "angular · unstyled + editing": { own: 148, app: 260 },
   "angular · unstyled + filters": { own: 154, app: 266 },
   "angular · unstyled + text filters": { own: 154, app: 266 },
+  "angular · unstyled + declared text filters": { own: 154, app: 266 },
   "angular · angular-material + text filters": { own: 155, app: 268 },
   "angular · ng-bootstrap + text filters": { own: 155, app: 268 },
   "angular · spartan + text filters": { own: 155, app: 268 },
@@ -545,6 +555,11 @@ export function angularConsumerFixtures(kits = angularKits()) {
     feature(
       "text filters",
       "Native table with the filter drawer drawn by the text widget only",
+      [...BASE_ABSENT, "AdaptRangeFilterField", "AdaptBooleanFilterField"]
+    ),
+    feature(
+      "declared text filters",
+      "Native table whose filter engine is only the declared text specs",
       [...BASE_ABSENT, "AdaptRangeFilterField", "AdaptBooleanFilterField"]
     ),
     ...kits

@@ -9331,6 +9331,14 @@
       "behavior": ""
     },
     {
+      "export": "filtersDeclared",
+      "currentImport": "@adapttable/antd/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/filters",
+      "behavior": ""
+    },
+    {
       "export": "filtersWith",
       "currentImport": "@adapttable/antd/filters",
       "kind": "value",
@@ -10020,6 +10028,14 @@
     },
     {
       "export": "filters",
+      "currentImport": "@adapttable/base-ui/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/filters",
+      "behavior": ""
+    },
+    {
+      "export": "filtersDeclared",
       "currentImport": "@adapttable/base-ui/filters",
       "kind": "value",
       "class": "kit-rendering",
@@ -10724,6 +10740,14 @@
     },
     {
       "export": "filters",
+      "currentImport": "@adapttable/chakra/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/filters",
+      "behavior": ""
+    },
+    {
+      "export": "filtersDeclared",
       "currentImport": "@adapttable/chakra/filters",
       "kind": "value",
       "class": "kit-rendering",
@@ -17115,6 +17139,14 @@
       "behavior": ""
     },
     {
+      "export": "explicitWindowChoice",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "EXPORT_LABELS",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -17999,6 +18031,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "filterEngineForDeclared",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -26395,6 +26435,62 @@
       "behavior": ""
     },
     {
+      "export": "WINDOW_ROW_THRESHOLDS",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowBinding",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "windowByDefault",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowDefaultInput",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowFeatureChoice",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowLayout",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowThresholds",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "WindowVirtualizer",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -31176,6 +31272,94 @@
       "kind": "value",
       "class": "neutral-operation",
       "proposedImport": "@adapttable/core/grouping",
+      "behavior": ""
+    },
+    {
+      "export": "applyFlatRowPatches",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "applyFlatRowPatchLog",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "configureFlatIncrementalView",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "createFlatIncrementalView",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "ExtraFilters",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FilterValue",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FlatIncrementalConfig",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FlatIncrementalView",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FlatRowPatch",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FlatRowPatchLog",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
+      "behavior": ""
+    },
+    {
+      "export": "FlatRowPatchOptions",
+      "currentImport": "@adapttable/core/incremental-flat",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/incremental-flat",
       "behavior": ""
     },
     {
@@ -40835,6 +41019,14 @@
       "behavior": ""
     },
     {
+      "export": "filtersDeclared",
+      "currentImport": "@adapttable/mantine/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/filters",
+      "behavior": ""
+    },
+    {
       "export": "filtersWith",
       "currentImport": "@adapttable/mantine/filters",
       "kind": "value",
@@ -41643,6 +41835,14 @@
       "behavior": ""
     },
     {
+      "export": "filtersDeclared",
+      "currentImport": "@adapttable/mui/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/filters",
+      "behavior": ""
+    },
+    {
       "export": "filtersWith",
       "currentImport": "@adapttable/mui/filters",
       "kind": "value",
@@ -42332,6 +42532,14 @@
     },
     {
       "export": "filters",
+      "currentImport": "@adapttable/radix/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/filters",
+      "behavior": ""
+    },
+    {
+      "export": "filtersDeclared",
       "currentImport": "@adapttable/radix/filters",
       "kind": "value",
       "class": "kit-rendering",
@@ -50947,6 +51155,70 @@
       "behavior": ""
     },
     {
+      "export": "FeatureRender",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KEYED_WINDOW",
+      "currentImport": "@adapttable/react/window",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KEYED_WINDOW_RENDER",
+      "currentImport": "@adapttable/react/window",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KeyedWindow",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "KeyedWindowSlotProps",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "useKeyedVirtualization",
+      "currentImport": "@adapttable/react/window",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "useTableVirtualization",
+      "currentImport": "@adapttable/react/window",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
+      "export": "UseTableVirtualizationOptions",
+      "currentImport": "@adapttable/react/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/window",
+      "behavior": ""
+    },
+    {
       "export": "buildTableXlsx",
       "currentImport": "@adapttable/react/xlsx",
       "kind": "value",
@@ -53996,6 +54268,14 @@
     },
     {
       "export": "filters",
+      "currentImport": "@adapttable/unstyled/filters",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/filters",
+      "behavior": ""
+    },
+    {
+      "export": "filtersDeclared",
       "currentImport": "@adapttable/unstyled/filters",
       "kind": "value",
       "class": "kit-rendering",

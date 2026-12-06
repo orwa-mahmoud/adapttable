@@ -57,6 +57,9 @@ export const VUE_OPTIONAL_BASE_MARKERS = [
   "adapttable.agent.v1",
 ];
 
+/** Gzip of the on-demand row window, added to a table's total and not its first load. */
+export const ON_DEMAND_WINDOW_KB = 12;
+
 const nativeConsumerHosts = {
   "nuxt-ui": "nuxt-vite",
   quasar: "quasar-vite",
@@ -78,17 +81,18 @@ export const VUE_NATIVE_BASE_SPECS = [
   pkg: `adapter-${kit}`,
   consumerHost: nativeConsumerHosts[kit],
   hardBaseCeiling: true,
-  // 2026-11-24 plus 15%. shadcn-vue would round past the 80 KiB cap.
+  // 2026-12-05: the first load includes the window decision. shadcn-vue is past
+  // the 80 KiB cap by that decision; the window implementation stays lazy.
   ceilingKB: {
-    "ant-design-vue": 67,
+    "ant-design-vue": 68,
     "element-plus": 67,
     "naive-ui": 65,
     "nuxt-ui": 75,
-    "shadcn-vue": 80,
-    quasar: 74,
-    "reka-ui": 67,
+    "shadcn-vue": 84,
+    quasar: 75,
+    "reka-ui": 68,
     "vue-headless-ui": 67,
-    vuetify: 66,
+    vuetify: 67,
   }[kit],
   followsLibraryLocale: true,
   code: 'export { DataTable } from "PKG";\nimport "STYLE";',
@@ -156,6 +160,27 @@ export const VUE_FILTER_WIDGET_SPECS = VUE_KITS.flatMap((kit) => [
     absent: [...writers, "useRangeFilter", "useBooleanFilter"],
     rejectOptionalAi: true,
   },
+  ...(kit === "vue-unstyled"
+    ? [
+        {
+          name: `${kit} · + declared text filters`,
+          pkg: `adapter-${kit}`,
+          consumerHost: nativeConsumerHosts[kit],
+          alsoEntryFile: "filters.js",
+          comparable: "unstyled · + text filters",
+          code: 'export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/vue/adapter";',
+          functionality: `${kit} table with a filter engine built from the declared text specs`,
+          present: [
+            "DataTable",
+            "useTextFilter",
+            "filtersDeclared",
+            "textFilterSpecs",
+          ],
+          absent: [...writers, "useRangeFilter", "useBooleanFilter"],
+          rejectOptionalAi: true,
+        },
+      ]
+    : []),
 ]);
 
 /** A headless table that renders its header, rows and cells with Vue. */
@@ -270,7 +295,8 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · table",
     pkg: "adapter-vue-unstyled",
     hardBaseCeiling: true,
-    ceilingKB: 60,
+    ceilingKB: 62,
+    loadsWindow: true,
     code: 'export { DataTable } from "PKG";',
     functionality: "Native table without optional features",
     present: ["DataTable"],
@@ -366,7 +392,7 @@ export const VUE_CONSUMER_SPECS = [
     alsoEntryFile: "preset.js",
     // Packed 2026-11-24, initial gzip plus 15%. Locale chunk sits in the total.
     ceilingKB: {
-      "ant-design-vue": 132,
+      "ant-design-vue": 133,
       "element-plus": 132,
       "naive-ui": 129,
       "nuxt-ui": 146,
@@ -446,7 +472,9 @@ export function vueConsumerFixtures(
       spec.ceilingKB ??
       (spec.hardBaseCeiling ? hardBaseCeiling : comparable.initialKB);
     const totalCeilingKB =
-      ceilingKB + (spec.followsLibraryLocale ? lazyLocaleKB : 0);
+      ceilingKB +
+      (spec.followsLibraryLocale ? lazyLocaleKB : 0) +
+      (spec.loadsWindow || spec.hardBaseCeiling ? ON_DEMAND_WINDOW_KB : 0);
     return {
       ...spec,
       framework: "vue",

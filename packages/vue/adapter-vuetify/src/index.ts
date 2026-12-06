@@ -19,9 +19,11 @@ export type {
   TableDensity,
   TableSource,
 } from "@adapttable/vue";
-export type { CellRange } from "@adapttable/vue/adapter";
 export type {
+  ActionApprovalPolicy,
+  CellRange,
   FilterHeaderControlOptions,
   FilterHeaderControlProps,
   FilterHeaderRowProps,
+  TableLabels,
 } from "@adapttable/vue/adapter";

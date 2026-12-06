@@ -2,9 +2,11 @@
  * The command palette and its toolbar button, drawn with NG-ZORRO controls.
  */
 import {
+  AdaptCommandEmpty,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
+  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -30,8 +32,6 @@ import {
   NzModalModule,
   NzModalService,
 } from "ng-zorro-antd/modal";
-import { NzTypographyModule } from "ng-zorro-antd/typography";
-
 /** The NG-ZORRO modal surface; the binding keeps its keyboard and focus model. */
 @Component({
   selector: "adapt-command-surface",
@@ -148,7 +148,7 @@ export class AdaptCommandInput {
 
   /** Report the typed value. */
   protected changed(event: Event): void {
-    this.field().onChange((event.target as HTMLInputElement).value);
+    this.field().onChange(commandPaletteInputValue(event));
   }
 }
 
@@ -191,22 +191,6 @@ export class AdaptCommandItem {
       readonly onMouseEnter: () => void;
     };
   }>();
-}
-
-/** Shown when the query matches nothing. @internal */
-@Component({
-  selector: "adapt-command-empty",
-  imports: [NzTypographyModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <p nz-typography data-adapttable-part="command-empty">
-      {{ props().message }}
-    </p>
-  `,
-})
-export class AdaptCommandEmpty {
-  /** The empty line. */
-  readonly props = input.required<{ readonly message: string }>();
 }
 
 const SLOTS: CommandPaletteSlots = {

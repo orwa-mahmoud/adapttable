@@ -17,23 +17,6 @@ import { ToolbarEntrySlotProps } from '@adapttable/angular/adapter';
 import { WritableSignal } from '@angular/core';
 
 // @internal
-export class AdaptCommandEmpty {
-    readonly props: InputSignal<    {
-    readonly message: string;
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandEmpty, "adapt-command-empty", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandEmpty, never>;
-}
-
-// @internal
 export class AdaptCommandInput {
     constructor();
     protected changed(event: Event): void;

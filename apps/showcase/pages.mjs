@@ -149,15 +149,26 @@ export const SHOWCASE_PAGES = [
   // Host-drawn controls and a custom layout, per framework — built for e2e
   // coverage, not a marketing tile.
   demo("host-controls", { indexable: false }),
+  demo("declared-filters", { indexable: false }),
   demo("vue-host-controls", {
     indexable: false,
     framework: "vue",
     path: "host-controls",
   }),
+  demo("vue-declared-filters", {
+    indexable: false,
+    framework: "vue",
+    path: "declared-filters",
+  }),
   demo("angular-host-controls", {
     indexable: false,
     framework: "angular",
     path: "host-controls",
+  }),
+  demo("angular-declared-filters", {
+    indexable: false,
+    framework: "angular",
+    path: "declared-filters",
   }),
   // The view an MCP host embeds in an iframe. Built so the handshake and the
   // tools/call path are exercisable; not a page anybody browses to.

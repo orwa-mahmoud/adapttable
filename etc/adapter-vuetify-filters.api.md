@@ -60,6 +60,9 @@ export { FilterOption }
 // @public
 export const filters: AdapterFiltersFeature;
 
+// @public
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
+
 export { FiltersOptions }
 
 // @public

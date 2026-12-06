@@ -6,6 +6,7 @@
 
 import { AdapterFiltersFeature } from '@adapttable/react/adapter';
 import { filterTypes } from '@adapttable/react/features';
+import { FilterTypeSpec } from '@adapttable/react/adapter';
 import { FilterWidget } from '@adapttable/react/adapter';
 
 // @public
@@ -16,6 +17,9 @@ export const checklistFilterWidget: FilterWidget;
 
 // @public
 export const filters: AdapterFiltersFeature;
+
+// @public
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
 
 // @public
 export function filtersWith(widgets: readonly FilterWidget[]): AdapterFiltersFeature;

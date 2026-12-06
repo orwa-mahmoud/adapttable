@@ -637,7 +637,8 @@ const REACT_FIXTURES = [
  * Plain React tables, 2026-11-24, plus the tool's 15% headroom.
  * `base-ui` would round to 81 KiB, which is past the 80 KiB cap, so it stays
  * on the cap. Total is the same rule on the whole transfer, including a
- * locale preset when the kit loaded one.
+ * locale preset when the kit loaded one. React plain tables do not ship an
+ * on-demand row window, so the total is not raised for one.
  */
 const REACT_PLAIN_CEILINGS = {
   mantine: { initialKB: 73, totalKB: 73 },
@@ -773,6 +774,50 @@ function featureDeltaFixtures() {
       absent: absentExcept(present),
     };
   });
+}
+
+/** The complete filter registry, and the same table built from declared text specs. */
+function declaredFilterFixtures() {
+  const { pkg } = adapterOf("unstyled");
+  return [
+    {
+      name: "unstyled · + filters",
+      kind: "composed-filters",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "filters.js",
+      initialKB: 160,
+      totalKB: 160,
+      code: `export { DataTable } from "PKG";\nexport { filters } from "ALSO";`,
+      present: [
+        FEATURE_MARKERS.filters,
+        "useTextFilterWidget",
+        "useRangeFilterWidget",
+      ],
+      absent: absentExcept([FEATURE_MARKERS.filters]),
+    },
+    {
+      name: "unstyled · + declared text filters",
+      kind: "composed-filters",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "filters.js",
+      initialKB: 160,
+      totalKB: 160,
+      code: `export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/react/adapter";`,
+      present: [
+        FEATURE_MARKERS.filters,
+        "useTextFilterWidget",
+        "filtersDeclared",
+        "textFilterSpecs",
+      ],
+      absent: [
+        ...absentExcept([FEATURE_MARKERS.filters]),
+        "useBooleanFilterWidget",
+        "useRangeFilterWidget",
+      ],
+    },
+  ];
 }
 
 /**
@@ -918,6 +963,7 @@ const existingFixtures = [
   ...presetFixtures(),
   ...featureDeltaFixtures(),
   ...composedFiltersFixtures(),
+  ...declaredFilterFixtures(),
   ...combinationFixtures(),
   featuresBarrelFixture(),
   nativeEntriesFixture(),

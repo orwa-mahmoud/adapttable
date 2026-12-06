@@ -1,10 +1,15 @@
 /** Angular Material fills the assistant controls, menus and modal surfaces. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
+  accentTableAssistantProps,
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantExamplesSelect,
+  assistantSelectValue,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -58,17 +63,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 export class AdaptAssistantButton {
   readonly props = input.required<TableAssistantButtonProps>();
   protected readonly launcherStyle = computed(() =>
-    this.props().part === "assistant-launcher"
-      ? {
-          inlineSize: "56px",
-          blockSize: "56px",
-          borderRadius: "50%",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 0,
-        }
-      : {}
+    tableAssistantButtonInlineStyle(this.props().part)
   );
 }
 
@@ -105,7 +100,7 @@ export class AdaptAssistantButton {
 export class AdaptAssistantInput {
   readonly props = input.required<TableAssistantComposerProps>();
   protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLTextAreaElement).value);
+    this.props().onChange(assistantTextareaValue(event));
   }
 }
 
@@ -216,7 +211,7 @@ export class AdaptAssistantWindow {
 export class AdaptAssistantLanguageChip {
   readonly props = input.required<TableAssistantLanguageChipProps>();
   protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLSelectElement).value);
+    this.props().onChange(assistantSelectValue(event));
   }
 }
 
@@ -266,7 +261,7 @@ export class AdaptAssistantLanguageChip {
 export class AdaptAssistantMenu {
   readonly props = input.required<TableAssistantMenuProps>();
   protected select(id: string): void {
-    if (!this.props().disabled) this.props().onSelect(id);
+    assistantExamplesSelect(this.props().disabled, this.props().onSelect, id);
   }
 }
 
@@ -295,10 +290,9 @@ export const TABLE_ASSISTANT_SLOTS: TableAssistantSlots = {
 })
 export class AdaptTableAssistant {
   readonly props = input.required<TableAssistantProps>();
-  protected readonly accented = computed((): TableAssistantProps => ({
-    accent: "AccentColor",
-    ...this.props(),
-  }));
+  protected readonly accented = computed(() =>
+    accentTableAssistantProps(this.props())
+  );
   protected readonly slots = TABLE_ASSISTANT_SLOTS;
 }
 

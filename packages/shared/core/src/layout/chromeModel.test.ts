@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { PIN_Z } from "../columns/columnLayoutModel";
 import {
+  documentOffsetTop,
+  entryKeys,
+  measureRowDetailAsPair,
+  measureWindowScrollMargin,
+  virtualListElement,
+} from "../virtual/windowMath";
+import {
   cellAttributes,
   chromeColumnPlan,
   columnAriaSort,
@@ -18,14 +25,10 @@ import {
   desktopPinSignature,
   desktopRowMeasureRef,
   desktopScrollBoxStyle,
-  documentOffsetTop,
-  entryKeys,
   extraRowCoveredSlots,
   headerCellAttributes,
   headerRowAttributes,
   type MeasuredRailWidths,
-  measureRowDetailAsPair,
-  measureWindowScrollMargin,
   observeRailWidths,
   pinnedRowIds,
   readRailWidths,
@@ -36,7 +39,6 @@ import {
   sortLevelOf,
   sourceWindowStart,
   tableAttributes,
-  virtualListElement,
 } from "./chromeModel";
 import { REORDER_COLUMN_WIDTH } from "./leanAssembly";
 

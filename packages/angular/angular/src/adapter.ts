@@ -19,6 +19,10 @@ export {
   type ContextMenuSlots,
 } from "./actions/contextMenuChrome";
 export {
+  AdaptCommandEmpty,
+  commandPaletteInputValue,
+} from "./actions/kitCommandPaletteShared";
+export {
   ADAPTTABLE_PALETTE_OPEN,
   type PaletteOpenState,
 } from "./actions/paletteState";
@@ -65,9 +69,23 @@ export {
   type TableAssistantWindowProps,
 } from "./assistant/assistantSlots";
 export {
+  AdaptBootstrapApprovalAction,
+  AdaptBootstrapApprovalButton,
+  AdaptBootstrapApprovalList,
+  BOOTSTRAP_AGENT_APPROVAL_SLOTS,
+} from "./assistant/bootstrapApprovalControls";
+export {
   type ConversationScroll,
   injectConversationScroll,
 } from "./assistant/conversationScroll";
+export {
+  accentTableAssistantProps,
+  assistantExamplesSelect,
+  assistantSelectValue,
+  assistantTextareaValue,
+  closeDialogOnEscape,
+  tableAssistantButtonInlineStyle,
+} from "./assistant/kitAssistantShared";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
@@ -612,6 +630,7 @@ export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
   coreExportCsv,
   coreFilters,
+  coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
 } from "./kitFeatures";
@@ -663,3 +682,8 @@ export type {
   ContextMenuOptions,
   SidePanelPanel,
 } from "@adapttable/angular/features";
+export {
+  filterEngineForDeclared,
+  rangeFilterSpecs,
+  textFilterSpecs,
+} from "@adapttable/core/binding";

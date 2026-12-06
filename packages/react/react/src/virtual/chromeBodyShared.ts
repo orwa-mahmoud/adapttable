@@ -12,19 +12,11 @@ import {
 } from "@adapttable/core";
 import {
   bodySentinelCount as coreBodySentinelCount,
-  estimateBodyItemSize as coreEstimateBodyItemSize,
   fetchNextBodyPage,
   hasLoadedChildren as coreHasLoadedChildren,
-  isBodyEligible as coreIsBodyEligible,
   pinnedScrollRows,
 } from "@adapttable/core/binding";
 import { type RefCallback, type RefObject, useCallback, useMemo } from "react";
-
-export {
-  entryKeys,
-  measureRowDetailAsPair,
-  sourceWindowStart,
-} from "@adapttable/core/binding";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
@@ -121,28 +113,6 @@ export function useBodyChrome<TRow>(
     () => ({ ...chrome, grouping, tree }),
     [chrome, grouping, tree]
   );
-}
-
-/**
- * Whether the body is a real row/card list the window can apply to.
- *
- * A paged body normally needs no window: the page size already bounds what is
- * rendered. Grouping and trees break that bound — a page of thirty rows walks
- * out as a hundred and forty entries once every bucket gains a header and a
- * footer — so a page that has been expanded is eligible like any other long
- * list.
- */
-export function isBodyEligible<TRow>(chrome: BodyChrome<TRow>): boolean {
-  return coreIsBodyEligible(chrome);
-}
-
-/** A card's height on a phone, a row's on a desktop — or `rowHeight`. */
-export function estimateBodyItemSize<TRow>(
-  chrome: BodyChrome<TRow>,
-  props: ComposedTableProps<TRow>,
-  scrollRows: readonly TRow[]
-): (index: number) => number {
-  return coreEstimateBodyItemSize(chrome, props, scrollRows);
 }
 
 /** How many items the infinite-scroll sentinel counts as already rendered. */

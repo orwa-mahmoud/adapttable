@@ -71,8 +71,11 @@ const VUE_KIT_LAB_WRAPPERS = new Map([
 /** Labs a browser test drives: one page per framework, never indexed. */
 const LAB_ENTRIES = new Map([
   ["host-controls", "src/entry-host-controls.tsx"],
+  ["declared-filters", "src/entry-declared-filters.tsx"],
   ["vue-host-controls", "src/vue/entry-host-controls.ts"],
+  ["vue-declared-filters", "src/vue/entry-declared-filters.ts"],
   ["angular-host-controls", "src/angular/entry-host-controls.ts"],
+  ["angular-declared-filters", "src/angular/entry-declared-filters.ts"],
 ]);
 
 const STANDALONE_ENTRIES = new Map([
@@ -537,6 +540,7 @@ describe("the kit stylesheets every showcase page loads", () => {
     );
     assert.ok(angular.length > 0, "no Angular page boots a module");
     assert.deepEqual(sorted(new Set(angular.map(({ module }) => module))), [
+      "src/angular/entry-declared-filters.ts",
       "src/angular/entry-demo.ts",
       "src/angular/entry-host-controls.ts",
       "src/angular/entry-matrix.ts",
@@ -550,6 +554,7 @@ describe("the kit stylesheets every showcase page loads", () => {
           "../demoLayout.css",
           "../assistantShowcase.css",
         ],
+        "src/angular/entry-declared-filters.ts": ["../hostControls.css"],
         "src/angular/entry-host-controls.ts": ["../hostControls.css"],
       };
       assert.deepEqual(

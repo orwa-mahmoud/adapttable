@@ -10,6 +10,7 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig, normalizePath, type Plugin } from "vite";
 
+import { entrySource as declaredEntrySource } from "../../scripts/feature-entry-source.mjs";
 import { listPackages, packageDir } from "../../scripts/packages.mjs";
 import { analyticsTag, clarityTag } from "../../scripts/site-events.mjs";
 import { installedPackage, siteNotices } from "../../scripts/site-notices.mjs";
@@ -217,7 +218,46 @@ function adapttableSubpaths(): Plugin {
       const match = /^(@adapttable\/[a-z0-9-]+)\/([a-z0-9-]+)$/.exec(id);
       const dir = match ? PACKAGE_DIRS.get(match[1] ?? "") : undefined;
       if (!match || dir === undefined) return null;
-      return entrySource(dir, match[2] ?? "");
+      return (
+        entrySource(dir, match[2] ?? "") ?? declaredEntrySource(id) ?? null
+      );
+    },
+  };
+}
+
+/** A stylesheet the dev server can serve empty: its rules come with the source. */
+const EMPTY_STYLESHEET = "\0adapttable-empty-stylesheet.css";
+
+/**
+ * A kit stylesheet that only its build produces, served empty by the dev server.
+ *
+ * Vue single-file components inject their own styles in development, so a
+ * kit's built `styles.css` adds nothing there. Before that kit is built the
+ * file does not exist; resolving it to an empty sheet keeps the dev server's
+ * dependency scan, and the pre-bundling that follows it, working.
+ */
+function unbuiltKitStylesheets(): Plugin {
+  return {
+    name: "adapttable-unbuilt-kit-stylesheets",
+    apply: "serve",
+    enforce: "pre",
+    resolveId(id) {
+      const match = /^(@adapttable\/[a-z0-9-]+)\/([a-z0-9-]+\.css)$/.exec(id);
+      const dir = match ? PACKAGE_DIRS.get(match[1] ?? "") : undefined;
+      if (!match || dir === undefined) return null;
+      const exportsMap = (
+        JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+          exports?: Record<string, unknown>;
+        }
+      ).exports;
+      const target = exportsMap?.[`./${match[2]}`];
+      if (typeof target !== "string" || existsSync(join(dir, target))) {
+        return null;
+      }
+      return EMPTY_STYLESHEET;
+    },
+    load(id) {
+      return id === EMPTY_STYLESHEET ? "" : null;
     },
   };
 }
@@ -312,6 +352,7 @@ export default defineConfig({
   base: "./",
   plugins: [
     adapttableSubpaths(),
+    unbuiltKitStylesheets(),
     // The Angular pages and the Angular packages compile with Angular's own
     // compiler, from source like every other package here; React's plugin
     // and Vue compile their own source separately.

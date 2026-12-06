@@ -75,8 +75,8 @@ export { print } from "./print";
 export { sidePanel } from "./side-panel";
 export { groupingPanel } from "./specialized/groupingPanel";
 export { rowReorder } from "./specialized/rowReorder";
-export type { VirtualizeOptions } from "./specialized/virtualize";
-export { virtualize } from "./specialized/virtualize";
+export type { VirtualizeOptions } from "./specialized/virtualizeExport";
+export { virtualize } from "./specialized/virtualizeExport";
 export type {
   CustomLayoutContainerProps,
   CustomLayoutItemProps,
@@ -89,7 +89,6 @@ export { views } from "./views/views";
 export type { ExportCsvOptions, SelectionStatsOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
-
 // Types this entry's own signatures hand back.
 export type { SummaryRowFn } from "./aggregate/aggregate";
 export type { Attrs } from "./attrs";

@@ -7,14 +7,17 @@ import {
   type AdaptTableFeature,
   extendFeature,
   type FilterDef,
+  type FilterTypeSpec,
   slotRender,
 } from "@adapttable/angular";
 import {
   ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,
   coreFilters,
+  coreFiltersOn,
   FILTER_DRAWER,
   FILTER_POPOVER,
+  filterEngineForDeclared,
   type FilterPanelOptions,
   FILTERS_FORM,
   type FilterWidget,
@@ -33,6 +36,54 @@ import {
   textFilterWidget,
 } from "@adapttable/angular-unstyled";
 
+function drawFilters(
+  widgets: readonly FilterWidget[],
+  feature: AdapterFiltersFeature
+): AdapterFiltersFeature {
+  return <TRow>(
+    defs: readonly FilterDef<TRow>[] = [],
+    options?: FilterPanelOptions
+  ): AdaptTableFeature =>
+    withFilterWidgets(
+      extendFeature(feature(defs, options), [
+        slotRender(FILTERS_FORM, () => AdaptFiltersForm),
+        slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
+        slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),
+        slotRender(ACTIVE_FILTER_CHIPS, () => AdaptFilterChips),
+      ]),
+      widgets
+    );
+}
+
+function filtersDrawing(
+  widgets: readonly FilterWidget[]
+): AdapterFiltersFeature {
+  return drawFilters(widgets, coreFilters);
+}
+
+/**
+ * Declarative filters on an engine built only from `specs`. `filters` and
+ * `filtersWith` keep the complete registry. A spec with no `render` whose
+ * widget kind none of `widgets` draw throws here. A filter whose type is
+ * missing from `specs` warns, matches every row, draws no field and shows
+ * no chip.
+ *
+ * @param widgets - The widgets to draw fields with, such as `textFilterWidget`.
+ * @param specs - The types this table declares, such as `textFilterSpecs()`.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filtersDeclared(
+  widgets: readonly FilterWidget[],
+  specs: readonly FilterTypeSpec[]
+): AdapterFiltersFeature {
+  return drawFilters(
+    widgets,
+    coreFiltersOn(filterEngineForDeclared(widgets, specs))
+  );
+}
+
 /**
  * Declarative filters whose fields are drawn with only the given widgets, so
  * the widgets a table never shows stay out of its bundle. A filter whose
@@ -45,23 +96,11 @@ import {
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): AdapterFiltersFeature {
-  return <TRow>(
-    defs: readonly FilterDef<TRow>[] = [],
-    options?: FilterPanelOptions
-  ): AdaptTableFeature =>
-    withFilterWidgets(
-      extendFeature(coreFilters(defs, options), [
-        slotRender(FILTERS_FORM, () => AdaptFiltersForm),
-        slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
-        slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),
-        slotRender(ACTIVE_FILTER_CHIPS, () => AdaptFilterChips),
-      ]),
-      widgets
-    );
+  return filtersDrawing(widgets);
 }
 
 /** Every widget: what `filters` draws its fields with. */
-const everyWidget = /* @__PURE__ */ filtersWith([
+const everyWidget = /* @__PURE__ */ filtersDrawing([
   textFilterWidget,
   booleanFilterWidget,
   selectFilterWidget,

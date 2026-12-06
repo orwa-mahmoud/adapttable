@@ -65,13 +65,13 @@ export type {
   FilterOptionsState as ResolvedFilterOptions,
 } from "./filters/filterModels";
 export {
-  useBooleanFilter as useBooleanFilterWidget,
   useChecklistFilter,
   useFilterOptions,
   useFilterTree,
-  useRangeFilter as useRangeFilterWidget,
   useTextFilter as useTextFilterWidget,
 } from "./filters/filterModels";
+export { useBooleanFilter as useBooleanFilterWidget } from "./filters/useBooleanFilter";
+export { useRangeFilter as useRangeFilterWidget } from "./filters/useRangeFilter";
 export type { GroupCollapseOptions } from "./grouping/groupCollapse";
 export { useGroupCollapse } from "./grouping/groupCollapse";
 export { useGroupPaging } from "./grouping/groupPaging";

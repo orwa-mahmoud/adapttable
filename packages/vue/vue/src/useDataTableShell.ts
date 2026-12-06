@@ -4,6 +4,7 @@ import {
   createMemoryAdapter,
   REORDER_COLUMN_KEY,
   type RowAction,
+  sourceCapabilities,
   stableKey,
   type TableDensity,
 } from "@adapttable/core";
@@ -20,6 +21,7 @@ import {
   type FeatureStateKey,
   filterTreeSnapshot,
   FIND_BAR,
+  flattenFeatures,
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
@@ -76,6 +78,7 @@ import {
   renderFeatureSlot,
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
+import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
 import { createFeatureState, provideFeatureState } from "./featureState";
 import {
   groupingModelKey,
@@ -240,9 +243,32 @@ export function useDataTableShell<TRow>(
   input: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>
 ) {
   const options = computed(() => toValue(input));
-  // The features are composed when the host's features change, not each
-  // time another option (the data) does: their slot fills reach every row.
-  const featureList = computed(() => toValue(options.value.features));
+  const state = createFeatureState();
+  const views = state.get(viewsModelKey());
+  const viewportForWindow = useViewportMobile(options);
+  const paintedMobileLayout = computed(
+    () => showsCards(views.value) || viewportForWindow.value
+  );
+  const hostViewActive = computed(() => {
+    const modeKey = views.value?.mode;
+    return modeKey !== undefined && modeKey !== "table" && modeKey !== "cards";
+  });
+  // The host's features, plus the window feature when the row count crosses
+  // the measured count. A table under that count keeps the host's list.
+  const windowFacts = shallowRef({
+    rowCount: 0,
+    grouped: false,
+    tree: false,
+    fullDataset: false,
+    paged: false,
+  });
+  const windowCountReady = shallowRef(false);
+  const featureList = useDefaultWindowFeatures(
+    options,
+    windowFacts,
+    paintedMobileLayout,
+    hostViewActive
+  );
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
@@ -268,8 +294,6 @@ export function useDataTableShell<TRow>(
   const flushViewState = (): void => {
     for (const flush of viewStateFlushers) flush();
   };
-  const state = createFeatureState();
-  const views = state.get(viewsModelKey());
   const viewportMobile = useViewportMobile(resolved);
   // The `views` feature's `cards` mode is the mobile layout at any width.
   const isMobile = computed(
@@ -295,6 +319,49 @@ export function useDataTableShell<TRow>(
   );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
+  watch(
+    () => {
+      const flat = flattenFeatures(toValue(options.value.features) ?? []);
+      const composedGrouped =
+        flat?.some(
+          (feature) =>
+            feature.id === "grouping" || feature.id === "grouping-panel"
+        ) ?? false;
+      const composedTree =
+        flat?.some((feature) => feature.id === "tree") ?? false;
+      if (!windowCountReady.value) {
+        return {
+          rowCount: 0,
+          grouped: composedGrouped,
+          tree: composedTree,
+          fullDataset: false,
+          paged: false,
+        };
+      }
+      const current = source.value;
+      return {
+        rowCount: current.rows.length,
+        grouped: composedGrouped || grouping.value !== undefined,
+        tree: composedTree || tree.value !== undefined,
+        fullDataset: sourceCapabilities(current).fullDataset,
+        paged: current.paginationMode === "paged",
+      };
+    },
+    (facts) => {
+      const previous = windowFacts.value;
+      if (
+        previous.rowCount === facts.rowCount &&
+        previous.grouped === facts.grouped &&
+        previous.tree === facts.tree &&
+        previous.fullDataset === facts.fullDataset &&
+        previous.paged === facts.paged
+      ) {
+        return;
+      }
+      windowFacts.value = facts;
+    },
+    { immediate: true, flush: "post" }
+  );
   const detail = state.get(rowDetailModelKey<TRow>());
   const viewSource = computed(() =>
     projectedGroupingSource(source.value, { model: grouping.value })
@@ -1212,6 +1279,7 @@ export function useDataTableShell<TRow>(
         } else editingLifecycle?.reconcile([]);
       });
       publish();
+      windowCountReady.value = true;
     } finally {
       reconciling = false;
     }

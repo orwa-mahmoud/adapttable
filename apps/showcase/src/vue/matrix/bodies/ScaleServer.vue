@@ -36,15 +36,19 @@ const source = useServerData<BigPerson>({
     slice.value = { from: (query.page - 1) * query.limit, limit: query.limit };
   },
 });
-const features = params.virtual
-  ? [
-      kit.virtualize({
-        estimateRowSize: 48,
-        maxHeight: 480,
-        virtualizeColumns: params.virtualCols,
-      }),
-    ]
-  : [];
+const features =
+  params.virtual === undefined
+    ? []
+    : [
+        kit.virtualize(
+          params.virtual
+            ? {
+                estimateRowSize: 48,
+                virtualizeColumns: params.virtualCols,
+              }
+            : false
+        ),
+      ];
 </script>
 
 <template>
@@ -57,6 +61,7 @@ const features = params.virtual
     :source="source"
     :columns="columns"
     :row-key="scaleRowKey"
+    :max-height="params.maxHeight ?? 480"
     :features="features"
   />
 </template>

@@ -16,6 +16,7 @@
  *   node scripts/bench.mjs --pilot                # composed-engine controller cases
  *   node scripts/bench.mjs --table-runtime --only 250x10 --port 4321
  *   node scripts/bench.mjs --table-runtime --against http://localhost:4322 --port 4321
+ *   node scripts/bench.mjs --table-runtime --out run.json --log run.log --port 4321
  *
  * When nothing is already on the port it builds the showcase and serves the
  * production build (`vite preview`), the code users download, and stops that
@@ -43,7 +44,13 @@
  * rather than across days.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  writeFileSync,
+} from "node:fs";
 import { cpus, platform, release } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,6 +72,19 @@ const RECORD = args.includes("--record");
 const TABLE_RUNTIME = args.includes("--table-runtime");
 const onlyFlag = flag("only", "");
 const ONLY = typeof onlyFlag === "string" ? onlyFlag.toLowerCase() : "";
+const outFlag = flag("out", undefined);
+const logFlag = flag("log", undefined);
+if (outFlag === true) throw new Error("--out needs a file path");
+if (logFlag === true) throw new Error("--log needs a file path");
+const OUT_FILE = typeof outFlag === "string" ? outFlag : undefined;
+const LOG_FILE = typeof logFlag === "string" ? logFlag : undefined;
+
+/** Truncate the showcase build and preview log, and return its descriptor. */
+function showcaseLogFd() {
+  if (!LOG_FILE) return null;
+  mkdirSync(dirname(LOG_FILE), { recursive: true });
+  return openSync(LOG_FILE, "w");
+}
 
 if (args.includes("--pilot")) {
   const out = join(ROOT, "scripts/bench-runs/2026-11-05-pilot.json");
@@ -381,26 +401,37 @@ function viteBinary() {
 }
 
 /** Build the showcase for production, as the published site is built. */
-function buildShowcase(vite) {
+function showcaseStdio(logFd) {
+  if (logFd !== null) return ["ignore", logFd, logFd];
+  if (JSON_OUT) return "ignore";
+  return "inherit";
+}
+
+function buildShowcase(vite, logFd) {
   const build = spawnSync(vite, ["build"], {
     cwd: join(ROOT, "apps/showcase"),
-    stdio: JSON_OUT ? "ignore" : "inherit",
+    stdio: showcaseStdio(logFd),
   });
   if (build.status !== 0) {
     throw new Error(
-      "the showcase production build failed — see the output above"
+      logFd !== null
+        ? `the showcase production build failed — see ${LOG_FILE}`
+        : "the showcase production build failed — see the output above"
     );
   }
 }
 
 /** Build the showcase, serve the build, and resolve once it answers. */
-async function startShowcase() {
+async function startShowcase(logFd = null) {
   const vite = viteBinary();
-  buildShowcase(vite);
+  buildShowcase(vite, logFd);
   const child = spawn(
     vite,
     ["preview", "--port", String(PORT), "--strictPort"],
-    { cwd: join(ROOT, "apps/showcase"), stdio: "ignore" }
+    {
+      cwd: join(ROOT, "apps/showcase"),
+      stdio: logFd !== null ? ["ignore", logFd, logFd] : "ignore",
+    }
   );
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
@@ -424,7 +455,8 @@ async function servedBuild() {
   return html.includes("/@vite/client") ? "development" : "production";
 }
 
-const started = (await serving()) ? null : await startShowcase();
+const logFd = TABLE_RUNTIME ? showcaseLogFd() : null;
+const started = (await serving()) ? null : await startShowcase(logFd);
 if (started && !JSON_OUT) {
   console.log(
     `serving the showcase production build on :${PORT} for this run\n`
@@ -456,6 +488,10 @@ if (TABLE_RUNTIME) {
         throw new Error(`Serve a production showcase at ${against}`);
       }
     }
+    const pageFlag = flag("page", "/mantine/scale/");
+    if (typeof pageFlag !== "string" || !pageFlag.startsWith("/")) {
+      throw new Error("--page needs a showcase path");
+    }
     const result = await measureTableRuntime({
       chromium,
       current: `http://localhost:${PORT}`,
@@ -463,10 +499,19 @@ if (TABLE_RUNTIME) {
       only: ONLY,
       trials,
       retainedHeapMB,
+      page: pageFlag,
     });
-    console.log(JSON.stringify(result, null, 2));
+    const json = `${JSON.stringify(result, null, 2)}\n`;
+    if (OUT_FILE) {
+      mkdirSync(dirname(OUT_FILE), { recursive: true });
+      writeFileSync(OUT_FILE, json);
+      console.error(`wrote ${OUT_FILE}`);
+    } else {
+      console.log(json);
+    }
   } finally {
     started?.kill();
+    if (logFd !== null) closeSync(logFd);
   }
   process.exit(0);
 }

@@ -73,6 +73,18 @@
         "default": "./dist/adapter.cjs"
       }
     },
+    "./nested-table": {
+      "import": {
+        "types": "./dist/tree/nestedTable.d.ts",
+        "development": "./dist/dev/tree/nestedTable.js",
+        "default": "./dist/tree/nestedTable.js"
+      },
+      "require": {
+        "types": "./dist/tree/nestedTable.d.cts",
+        "development": "./dist/dev/tree/nestedTable.cjs",
+        "default": "./dist/tree/nestedTable.cjs"
+      }
+    },
     "./features": {
       "import": {
         "types": "./dist/features.d.ts",

@@ -3,6 +3,7 @@ import {
   nestedTableDefaults,
   type NestedTableParent,
 } from "@adapttable/core";
+import { nestedTableLabel } from "@adapttable/core/binding";
 import { Fragment, h, type VNodeChild } from "vue";
 export interface NestedTable {
   readonly label?: string;
@@ -31,5 +32,3 @@ export function nestedTableDetail<TRow>(options: {
   return render;
 }
 export type { NestedTableDefaults, NestedTableParent } from "@adapttable/core";
-
-import { nestedTableLabel } from "@adapttable/core/binding";

@@ -20,6 +20,8 @@ export {
   type TableAssistantFields,
   tableAssistantFields,
   tableAssistantInputs,
+  type TableAssistantOptions,
+  type TableAssistantState,
 } from "./assistantBinding";
 export type {
   AssistantAnswer,

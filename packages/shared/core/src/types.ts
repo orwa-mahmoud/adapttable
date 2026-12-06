@@ -116,7 +116,7 @@ export interface ColumnFooterContext<TRow> {
  * One surface is active at a time. `widget` reviews inside the assistant
  * conversation, `table` above the table it changes, `modal` in a dialog of
  * the kit's own. This is presentation only — it never decides WHETHER a
- * human is asked, which is {@link ActionApprovalPolicy}.
+ * human is asked, which is `ActionApprovalPolicy`.
  *
  * @public
  */
@@ -880,7 +880,7 @@ export interface TableLabels {
    * A receipt's headline, from what changed and what became of it.
    *
    * Returns `undefined` for a pair this language has no sentence for, and
-   * the panel falls back to {@link TableLabels.assistantReceiptStatus} —
+   * the panel falls back to `TableLabels.assistantReceiptStatus` —
    * a technical capability key never reaches the reader either way.
    */
   assistantReceiptAction?: (action: {

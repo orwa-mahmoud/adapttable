@@ -7,6 +7,7 @@ import {
   drawnFilterDefs,
   featureStateKey,
   FILTER_ENGINE_IMPL,
+  type FilterEngine,
   filterTreeConditionChips,
   filterTreeSnapshot,
   FilterTriggerToggleState,
@@ -22,6 +23,8 @@ import { computed, onScopeDispose, shallowRef, toValue, watch } from "vue";
 
 import { FILTERS_PANEL } from "./features/toolbarEntries";
 import type { FilterPanelModel } from "./filters/filterPanelChrome";
+export type { AdapterFiltersFeature } from "./filters/filterWidgets";
+import type { AdapterFiltersFeature } from "./filters/filterWidgets";
 import { FULLSCREEN_MODEL } from "./viewControls/contracts";
 export const FILTER_VIEW =
   featureStateKey<FilterPanelModel<unknown>>("vue-filter-view");
@@ -188,24 +191,47 @@ export interface FiltersOptions {
    */
   readonly fields?: boolean;
 }
+/**
+ * The filters feature on `engine`. `filters` passes the complete registry.
+ * `filtersDeclared` passes the engine built from the types a table declares.
+ *
+ * @param engine - The filter engine the table runs.
+ * @returns The feature factory.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filtersOn(engine: FilterEngine): AdapterFiltersFeature {
+  return <TRow>(
+    defs: readonly FilterDef<TRow>[] = [],
+    options: FiltersOptions = {}
+  ): TableFeature<TRow> => {
+    const base = coreFilters<TRow>(defs);
+    return {
+      id: base.id,
+      labels: base.labels,
+      apply: () => ({
+        filters: defs,
+        filterEngine: engine,
+        filtersMode: options.mode,
+        filterTreeBuilder: options.tree,
+        filterFields: options.fields,
+      }),
+      mount: mountFilters,
+      requiredSlots: [FILTERS_PANEL, ACTIVE_FILTER_CHIPS],
+    };
+  };
+}
+
+/** Declarative filters on the complete filter engine.
+ *
+ * @public
+ */
 export function filters<TRow>(
   defs: readonly FilterDef<TRow>[] = [],
   options: FiltersOptions = {}
 ): TableFeature<TRow> {
-  const base = coreFilters<TRow>(defs);
-  return {
-    id: base.id,
-    labels: base.labels,
-    apply: () => ({
-      filters: defs,
-      filterEngine: FILTER_ENGINE_IMPL,
-      filtersMode: options.mode,
-      filterTreeBuilder: options.tree,
-      filterFields: options.fields,
-    }),
-    mount: mountFilters,
-    requiredSlots: [FILTERS_PANEL, ACTIVE_FILTER_CHIPS],
-  };
+  return filtersOn(FILTER_ENGINE_IMPL)<TRow>(defs, options);
 }
 export function filterTypes(
   specs: readonly FilterTypeSpec[]

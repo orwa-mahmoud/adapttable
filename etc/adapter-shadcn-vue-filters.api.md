@@ -78,7 +78,7 @@ export const FilterField: (<TRow>(props: BasicFilterFieldProps<TRow>, context: P
 
 export { FilterOption }
 
-// @public (undocumented)
+// @public
 export const FilterPanel: (<TRow>(props: FilterPanelProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
@@ -95,6 +95,9 @@ export interface FilterPanelProps<TRow> {
 
 // @public
 export const filters: AdapterFiltersFeature;
+
+// @public
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
 
 // @public (undocumented)
 export type FiltersOptions = NonNullable<Parameters<typeof filters_2>[1]>;

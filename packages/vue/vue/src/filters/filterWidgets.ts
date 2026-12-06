@@ -23,11 +23,20 @@ export type AdapterFiltersFeature = <TRow>(
   options?: FiltersOptions
 ) => TableFeature<TRow>;
 
+/** Draws nothing. A filter type missing from the registry has no widget kind. */
+const blankFilterField: Component = {
+  name: "BlankFilterField",
+  render: () => null,
+};
+
 /**
  * The component a filters panel draws for this definition.
  *
- * @throws When the definition's type names no widget, or names a kind that
- *   has no widget among `widgets`.
+ * A type the registry does not know draws nothing: the field is absent and
+ * no chip is shown for it. A known kind with no composed widget still throws,
+ * naming the filter and the widget to add.
+ *
+ * @throws When the definition's kind has no widget among `widgets`.
  *
  * @public
  */
@@ -36,9 +45,5 @@ export function filterWidgetComponent(
   registry: FilterTypeRegistry,
   widgets: readonly FilterWidget[]
 ): Component {
-  const component = filterWidgetFor(def, registry, widgets);
-  if (component) return component;
-  throw new Error(
-    `AdaptTable: filter type "${def.type}" needs a registered adapter field renderer.`
-  );
+  return filterWidgetFor(def, registry, widgets) ?? blankFilterField;
 }

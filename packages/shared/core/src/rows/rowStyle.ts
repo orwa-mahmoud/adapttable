@@ -11,8 +11,8 @@
  */
 import type { CssProperties } from "../contracts/cssProperties";
 
+export { estimateFromRowHeight } from "../virtual/windowMath";
 export {
-  estimateFromRowHeight,
   resolveRowHeight,
   resolveRowStyle,
   rowStyleSignature,

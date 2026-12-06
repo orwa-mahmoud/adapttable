@@ -1949,7 +1949,10 @@ export interface ViewBodyOutlet {
 export interface ViewsAttachInput<TRow> {
     // (undocumented)
     readonly injector: Injector;
-    readonly lines: typeof injectKeyedVirtualizer | undefined;
+    readonly lines: ((options: KeyedVirtualizationOptions) => {
+        readonly virtualization: Signal<KeyedVirtualization>;
+        readonly scrollToIndex: (index: number) => void;
+    }) | undefined;
     readonly maxHeight: () => number | string | undefined;
     readonly phone: Signal<boolean>;
     // (undocumented)
@@ -1993,9 +1996,15 @@ export interface ViewsStateInput {
 
 // @public
 export interface VirtualizeImplementation {
-    readonly flat: typeof injectTableVirtualizer;
-    readonly keyed: typeof injectKeyedVirtualization;
-    readonly lines: typeof injectKeyedVirtualizer;
+    readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
+        readonly virtualization: Signal<TableVirtualization<TRow>>;
+        readonly scrollToIndex: (index: number) => void;
+    };
+    readonly keyed: (options: KeyedVirtualizationOptions) => Signal<KeyedVirtualization>;
+    readonly lines: (options: KeyedVirtualizationOptions) => {
+        readonly virtualization: Signal<KeyedVirtualization>;
+        readonly scrollToIndex: (index: number) => void;
+    };
 }
 
 export { VirtualTableRow }

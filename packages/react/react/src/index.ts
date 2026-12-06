@@ -255,7 +255,7 @@ export { useSearchInput } from "./useDataTable/useSearchInput";
 export {
   useTableVirtualization,
   type UseTableVirtualizationOptions,
-} from "./virtual/useTableVirtualization";
+} from "./virtual/windowForwards";
 /* ── Types a main-entry signature names ────────────────────────────── */
 
 /**

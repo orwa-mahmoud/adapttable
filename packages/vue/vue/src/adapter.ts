@@ -89,6 +89,11 @@ export type {
   TableAssistantSlots,
   TableAssistantWindowProps,
 } from "./assistant/contracts";
+export { assistantExampleIds } from "./assistant/exampleMenuIds";
+export {
+  createKitAssistantEntry,
+  type KitAssistantEntryOptions,
+} from "./assistant/kitAssistantEntry";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
 export {
@@ -194,6 +199,7 @@ export {
 } from "./featureState";
 export type { FiltersOptions } from "./filters";
 export { FILTER_VIEW } from "./filters";
+export { filtersOn } from "./filters";
 export type { ChecklistChromeModel } from "./filters/checklistChrome";
 export {
   ChecklistChrome,
@@ -433,7 +439,6 @@ export type {
   DataTableProps,
   DataTableSlots,
 } from "./tableAdapterContracts";
-export { nestedTableDetail } from "./tree/nestedTable";
 export type {
   SavedViewsMenuChromeProps,
   SavedViewsMenuSlots,
@@ -480,9 +485,15 @@ export {
   resolveLabels,
 } from "@adapttable/core";
 export type {
+  ActionApprovalPolicy,
   ActiveFilterChipsSlotProps,
   AgentApprovalButtonProps,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
   AgentApprovalProps,
+  ApprovalPresentation,
   ChecklistClassNames,
   ChecklistFilterProps,
   ChecklistSlots,
@@ -530,6 +541,7 @@ export type {
   TableAssistantComposerProps,
   TableAssistantLanguageChipProps,
   TableAssistantView,
+  TableLabels,
 } from "@adapttable/core/binding";
 export {
   ACTIVE_FILTER_CHIPS,
@@ -613,6 +625,11 @@ export {
 } from "@adapttable/core/binding";
 export { BASE_LABELS, resolveCellSpan } from "@adapttable/core/binding";
 export {
+  filterEngineForDeclared,
+  rangeFilterSpecs,
+  textFilterSpecs,
+} from "@adapttable/core/binding";
+export {
   createMenuNavigation,
   type MenuNavigationAction,
   type MenuNavigationController,
@@ -692,7 +709,11 @@ export type { VuePivotAggProps } from "./specialized/pivot";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
-export type { NestedTable, NestedTableFor } from "./tree/nestedTable";
+export {
+  type NestedTable,
+  nestedTableDetail,
+  type NestedTableFor,
+} from "./tree/nestedTable";
 export type { UseSavedViewsResult } from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {

@@ -56,6 +56,18 @@
         "default": "./dist/adapter.cjs"
       }
     },
+    "./window": {
+      "import": {
+        "types": "./dist/windowPublic.d.ts",
+        "development": "./dist/dev/windowPublic.js",
+        "default": "./dist/windowPublic.js"
+      },
+      "require": {
+        "types": "./dist/windowPublic.d.cts",
+        "development": "./dist/dev/windowPublic.cjs",
+        "default": "./dist/windowPublic.cjs"
+      }
+    },
     "./features": {
       "import": {
         "types": "./dist/features.d.ts",

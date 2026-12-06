@@ -7,6 +7,7 @@
       "@adapttable/core": ["../../shared/core/src/index.ts"],
       "@adapttable/core/*": ["../../shared/core/src/*"],
       "@adapttable/react": ["./src/index.ts"],
+      "@adapttable/react/window": ["./src/windowPublic.ts"],
       "@adapttable/react/*": ["./src/*.ts"]
     }
   },

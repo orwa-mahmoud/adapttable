@@ -344,32 +344,58 @@ export function withoutComments(code) {
 }
 
 /**
+ * The default window loads these on demand. A lazy chunk may carry them.
+ * The first load must not: an initial chunk that contains one still leaks.
+ * Every other absent marker is read from lazy chunks too.
+ */
+const ON_DEMAND_WINDOW = new Set([
+  "useVirtualizer",
+  "coreVirtualize",
+  "injectVirtualizer",
+]);
+
+/**
  * Markers that leaked into, or are missing from, every emitted chunk and
  * stylesheet of the readable build.
  *
  * `absent` and `present` name runtime identifiers and are read from all
- * JavaScript chunks, lazy ones included. `absentCss` and `presentCss` are read
- * from the emitted stylesheets, where a published sheet legitimately carries
- * selectors for parts the runtime graph omits.
+ * JavaScript chunks, lazy ones included, except {@link ON_DEMAND_WINDOW},
+ * which is read from the first load only. `absentCss` and `presentCss` are
+ * read from the emitted stylesheets, where a published sheet legitimately
+ * carries selectors for parts the runtime graph omits.
  */
 export function inspectOutputs(fixture, readableOutput) {
-  const code = withoutComments(
+  const chunks = new Map(
     readableOutput
       .filter((file) => file.type === "chunk")
-      .map((file) => file.code)
-      .join("\n")
+      .map((file) => [file.fileName, file.code])
   );
+  const ledger = emittedLedger(readableOutput, { modules: false });
+  const codeFor = (phase) =>
+    withoutComments(
+      ledger
+        .filter(
+          (file) =>
+            file.type === "chunk" && (phase === "all" || file.phase === phase)
+        )
+        .map((file) => chunks.get(file.fileName) ?? "")
+        .join("\n")
+    );
+  const code = codeFor("all");
+  const initialCode = codeFor("initial");
+  const named = (source, name) => new RegExp(`\\b${name}`).test(source);
   const css = vueEmittedCss(readableOutput);
-  const inCode = (name) => new RegExp(`\\b${name}`).test(code);
   return {
     leaked: [
-      ...(fixture.absent ?? []).filter(inCode),
+      ...(fixture.absent ?? []).filter((name) =>
+        named(ON_DEMAND_WINDOW.has(name) ? initialCode : code, name)
+      ),
       ...(fixture.absentCss ?? [])
         .filter((marker) => css.includes(marker))
         .map((marker) => `CSS ${marker}`),
     ],
     missing: [
-      ...(fixture.present ?? []).filter((name) => !inCode(name)),
+      ...(fixture.present ?? []).filter((name) => !named(code, name)),
       ...vueMissingCss(fixture, css).map((marker) => `CSS ${marker}`),
     ],
   };

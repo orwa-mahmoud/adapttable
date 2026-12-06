@@ -5,7 +5,7 @@
  * no session, and no attribute projection. The controller and the attribute
  * helper consume these results; they do not reimplement them.
  */
-import type { GroupedFlatEntry } from "../grouping/groupRows";
+import type { GroupedFlatEntry, RowGroupRef } from "../grouping/groupRows";
 import { ROW_LABELS } from "../labelGroups/rowLabels";
 import type { TreeContribution } from "../tree/treeBindingState";
 import type { TreeEntry } from "../tree/treeRows";
@@ -276,14 +276,14 @@ export interface RowMoveDrop<TRow> {
 
 function parentRef<TRow>(
   parentId: string | undefined,
-  entries: readonly TreeEntry<TRow>[],
+  findRow: (id: string) => TRow | undefined,
   rowLabel: (row: TRow) => string,
   rootLevel: string
 ): RowTreeParentRef<TRow> {
   if (parentId === undefined) {
     return { id: null, row: null, label: rootLevel };
   }
-  const parent = entries.find((entry) => entry.key === parentId)?.row ?? null;
+  const parent = findRow(parentId) ?? null;
   return {
     id: parentId,
     row: parent,
@@ -427,6 +427,8 @@ function resolveTreeMove<TRow>(
   if (!options?.onTreeMove) {
     return { kind: "reject", message: labels.moveUnavailable };
   }
+  const findRow = (id: string) =>
+    entries.find((entry) => entry.key === id)?.row;
   return {
     kind: "move",
     request: {
@@ -435,13 +437,13 @@ function resolveTreeMove<TRow>(
       rowLabel: view.rowLabel(row),
       fromParent: parentRef(
         sourceParentId,
-        entries,
+        findRow,
         view.rowLabel,
         labels.rootLevel
       ),
       toParent: parentRef(
         targetParentId,
-        entries,
+        findRow,
         view.rowLabel,
         labels.rootLevel
       ),
@@ -493,45 +495,43 @@ function groupMoveMenu<TRow>(
   );
   if (source?.kind !== "row" || !source.group) return undefined;
   const fromGroup = source.group;
-  const deepestGroup = Math.max(
-    ...grouping.entries.flatMap((entry) =>
-      (entry.kind === "row" || entry.kind === "group") && entry.group
-        ? [entry.group.levels.length]
-        : []
-    )
-  );
-  const groups = new Map(
-    grouping.entries.flatMap((entry) =>
-      (entry.kind === "row" || entry.kind === "group") &&
-      entry.group?.levels.length === deepestGroup
-        ? [[entry.group.id, entry.group] as const]
-        : []
-    )
-  );
+  const groups = new Map<string, RowGroupRef>();
+  const rowCounts = new Map<string, number>();
+  let deepestGroup = -1;
+  for (const entry of grouping.entries) {
+    if (entry.kind !== "row" && entry.kind !== "group") continue;
+    const { group } = entry;
+    if (!group) continue;
+    if (entry.kind === "row") {
+      rowCounts.set(group.id, (rowCounts.get(group.id) ?? 0) + 1);
+    }
+    const depth = group.levels.length;
+    if (depth < deepestGroup) continue;
+    if (depth > deepestGroup) {
+      deepestGroup = depth;
+      groups.clear();
+    }
+    groups.set(group.id, group);
+  }
   const disabledReason =
     policyReason ?? (options?.onGroupMove ? undefined : labels.moveUnavailable);
   const targets = [...groups.values()]
     .filter((group) => group.id !== fromGroup.id)
-    .map((group): RowMoveTarget<TRow> => {
-      const position = grouping.entries.filter(
-        (entry) => entry.kind === "row" && entry.group?.id === group.id
-      ).length;
-      return {
-        id: group.id,
-        label: group.label,
-        request: disabledReason
-          ? undefined
-          : {
-              kind: "group",
-              row,
-              rowLabel: view.rowLabel(row),
-              fromGroup,
-              toGroup: group,
-              position,
-            },
-        disabledReason,
-      };
-    });
+    .map((group): RowMoveTarget<TRow> => ({
+      id: group.id,
+      label: group.label,
+      request: disabledReason
+        ? undefined
+        : {
+            kind: "group",
+            row,
+            rowLabel: view.rowLabel(row),
+            fromGroup,
+            toGroup: group,
+            position: rowCounts.get(group.id) ?? 0,
+          },
+      disabledReason,
+    }));
   return { kind: "group", label: labels.moveToGroup, targets };
 }
 
@@ -547,50 +547,53 @@ function treeMoveMenu<TRow>(
   const rowId = view.getRowId(row);
   const source = entries.find((entry) => entry.key === rowId);
   if (!source) return undefined;
-  const targetEntries: (TreeEntry<TRow> | null)[] = [null, ...entries];
-  const targets = targetEntries
-    .filter((entry) => (entry?.key ?? undefined) !== source.parentId)
-    .filter((entry) => entry?.key !== rowId)
-    .map((entry): RowMoveTarget<TRow> => {
-      const parentId = entry?.key;
-      const cycle = treeMoveCreatesCycle(
-        rowId,
-        source.descendantIds,
-        parentId ?? null
-      );
-      const disabledReason =
-        (cycle ? labels.moveRejectedCycle : undefined) ??
-        policyReason ??
-        (options?.onTreeMove ? undefined : labels.moveUnavailable);
-      const toParent = parentRef(
-        parentId,
-        entries,
-        view.rowLabel,
-        labels.rootLevel
-      );
-      return {
-        id: parentId ?? "__root__",
-        label: toParent.label,
-        request: disabledReason
-          ? undefined
-          : {
-              kind: "tree",
-              row,
-              rowLabel: view.rowLabel(row),
-              fromParent: parentRef(
-                source.parentId,
-                entries,
-                view.rowLabel,
-                labels.rootLevel
-              ),
-              toParent,
-              position: entries.filter(
-                (candidate) => candidate.parentId === parentId
-              ).length,
-            },
-        disabledReason,
-      };
-    });
+  const descendants = new Set(source.descendantIds);
+  const parentRows = new Map<string, TRow>();
+  const childCounts = new Map<string | undefined, number>();
+  for (const entry of entries) {
+    if (!parentRows.has(entry.key)) parentRows.set(entry.key, entry.row);
+    const parent = entry.parentId;
+    childCounts.set(parent, (childCounts.get(parent) ?? 0) + 1);
+  }
+  const findRow = (id: string) => parentRows.get(id);
+  const targetFor = (parentId: string | undefined): RowMoveTarget<TRow> => {
+    const cycle = parentId !== undefined && descendants.has(parentId);
+    const disabledReason =
+      (cycle ? labels.moveRejectedCycle : undefined) ??
+      policyReason ??
+      (options?.onTreeMove ? undefined : labels.moveUnavailable);
+    const toParent = parentRef(
+      parentId,
+      findRow,
+      view.rowLabel,
+      labels.rootLevel
+    );
+    return {
+      id: parentId ?? "__root__",
+      label: toParent.label,
+      request: disabledReason
+        ? undefined
+        : {
+            kind: "tree",
+            row,
+            rowLabel: view.rowLabel(row),
+            fromParent: parentRef(
+              source.parentId,
+              findRow,
+              view.rowLabel,
+              labels.rootLevel
+            ),
+            toParent,
+            position: childCounts.get(parentId) ?? 0,
+          },
+      disabledReason,
+    };
+  };
+  const targets: RowMoveTarget<TRow>[] = [];
+  if (source.parentId !== undefined) targets.push(targetFor(undefined));
+  for (const { key } of entries) {
+    if (key !== source.parentId && key !== rowId) targets.push(targetFor(key));
+  }
   return { kind: "tree", label: labels.moveUnder, targets };
 }
 

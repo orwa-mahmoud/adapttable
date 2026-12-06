@@ -269,3 +269,34 @@ export function featureEntryProblems(packageName, features, root = REPO_ROOT) {
   }
   return problems;
 }
+
+/**
+ * TypeScript `paths` for every advertised entry of the Angular binding and its
+ * kits, each resolved through its authored ng-packagr source.
+ */
+export function angularSourcePaths(root = REPO_ROOT) {
+  const paths = {};
+  for (const pkg of listPackages(root)) {
+    if (
+      pkg.group !== "angular" ||
+      !(pkg.name === "angular" || pkg.name.startsWith("adapter-"))
+    )
+      continue;
+    const manifest = JSON.parse(
+      readFileSync(join(pkg.dir, "package.json"), "utf8")
+    );
+    for (const key of Object.keys(manifest.exports ?? {})) {
+      if (key !== "." && key.slice(2).includes(".")) continue;
+      const specifier =
+        key === "." ? manifest.name : `${manifest.name}/${key.slice(2)}`;
+      const source = entrySource(specifier, root);
+      if (source === undefined) {
+        throw new Error(
+          `${specifier} must resolve to an authored source entry`
+        );
+      }
+      paths[specifier] = [source];
+    }
+  }
+  return paths;
+}

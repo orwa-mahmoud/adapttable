@@ -1,4 +1,5 @@
 import {
+  assistantExampleIds,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -19,7 +20,12 @@ export const RekaExamplesMenu = defineComponent(
     const open = shallowRef(false);
     let generation = 0;
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        active,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         open.value = false;

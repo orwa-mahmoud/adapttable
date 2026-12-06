@@ -274,7 +274,7 @@ export function useDataTableShell<TRow>(
     ),
   });
 
-  return {
+  const result: DataTableShellResult<TRow> = {
     /** The table's one store, which its feature components share. */
     tableStore,
     /** Cell-navigation state; inert unless `cellNavigation` is set. */
@@ -329,6 +329,7 @@ export function useDataTableShell<TRow>(
     /** The host this table owns — adapters pass it into palette / menu hooks. */
     featureHost,
   };
+  return result;
 }
 
 /**

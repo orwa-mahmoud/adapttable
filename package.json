@@ -82,7 +82,7 @@
     "@eslint/js": "^9.39.4",
     "@jridgewell/remapping": "2.3.5",
     "@jridgewell/trace-mapping": "0.3.31",
-    "@microsoft/api-extractor": "^7.59.0",
+    "@microsoft/api-extractor": "^7.60.2",
     "@playwright/test": "^1.62.1",
     "@rolldown/plugin-babel": "^0.2.3",
     "@rollup/plugin-babel": "^7.1.0",

@@ -19,7 +19,7 @@ and use it, or open a live starter in
 — or [any other kit](#try-it-in-stackblitz).
 
 A plain adapter `DataTable` is 64–71 KiB min+gzip (packed fixtures measured
-2026-12-02 with React and the kit external). See the method and the rest of
+2026-12-06 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Or install manually: `@adapttable/core`, the adapter for your kit, and the
@@ -80,6 +80,23 @@ shows.
 
 Each floor is the lowest version the adapter actually runs on — verified
 by automated install-and-render probes, not guesswork.
+
+## Production builds
+
+For a Vite app, run `vite build` with its production minifier. Vite 8 uses
+Oxc by default. Serve the generated JavaScript and CSS with Brotli where your
+host supports it, with gzip for clients that request it. Configure the host
+to send the negotiated `Content-Encoding` and `Vary: Accept-Encoding`.
+See the [Vite production guide](https://vite.dev/guide/build) and
+[HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Mantine showcase with 100 rows and 10 columns, switching Vite 8
+from esbuild to Oxc changed initial JavaScript transfer from 621 to 608 KiB
+with gzip. Serving the same Oxc build with Brotli brought it to 529 KiB.
+Across five cold runs per configuration in Chromium (4× CPU slowdown,
+100 ms latency, 180 KiB/s download), that encoding change moved the median
+first usable rows from 6.17 to 5.69 s on desktop and 6.50 to 6.04 s on mobile.
+These measurements include the showcase and its UI kit.
 
 ## Provider setup
 

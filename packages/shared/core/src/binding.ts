@@ -419,14 +419,10 @@ export {
   desktopRowMeasureRef,
   type DesktopScrollBoxStyle,
   desktopScrollBoxStyle,
-  documentOffsetTop,
-  entryKeys,
   extraRowCoveredSlots,
   headerCellAttributes,
   headerRowAttributes,
   type MeasuredRailWidths,
-  measureRowDetailAsPair,
-  measureWindowScrollMargin,
   observeRailWidths,
   pinnedRowIds,
   type RailInsets,
@@ -439,7 +435,6 @@ export {
   sortLevelOf,
   sourceWindowStart,
   tableAttributes,
-  virtualListElement,
 } from "./layout/chromeModel";
 export {
   type AssemblyFns,
@@ -528,7 +523,7 @@ export type {
   SavedViewsPanelSlots,
   SavedViewsPanelSurfaceProps,
 } from "./url/savedViewsPanelContract";
-export { rowSourceIndex, virtualItemMeta } from "./virtual/virtualTableModel";
+export { rowSourceIndex } from "./virtual/virtualTableModel";
 
 /**
  * The member types the signatures above hand back, so a consumer of this
@@ -721,7 +716,6 @@ export {
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
-  coreVirtualize,
   type FilterPanelOptions,
   type HeaderFilterOptions,
   type SelectionFeatureOptions,
@@ -1100,13 +1094,18 @@ export {
   type ColumnViewport,
   type ColumnWindowPlan,
   columnWindowPlan,
+  coreVirtualize,
+  documentOffsetTop,
   EndReachedLatch,
+  entryKeys,
   estimateBodyItemSize,
   fetchNextBodyPage,
   hasLoadedChildren,
   isBodyEligible,
   keyedWindow,
   materializeWindowRows,
+  measureRowDetailAsPair,
+  measureWindowScrollMargin,
   pendingListSize,
   pinnedScrollRows,
   readColumnViewport,
@@ -1115,17 +1114,30 @@ export {
   rowScrollTarget,
   rowWindow,
   SummaryCellsCache,
+  virtualItemMeta,
   virtualizeIgnoredOnPage,
+  virtualListElement,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
-export type { ColumnSpacerSide } from "./virtual/viewportState";
+export { observeTablePrint } from "./virtual/nativePrint";
 export type {
   KeyedVirtualization,
   TableVirtualization,
   VirtualItemMeta,
   VirtualTableRow,
 } from "./virtual/virtualTableModel";
+export {
+  explicitWindowChoice,
+  WINDOW_ROW_THRESHOLDS,
+  type WindowBinding,
+  windowByDefault,
+  type WindowDefaultInput,
+  type WindowFeatureChoice,
+  type WindowLayout,
+  type WindowThresholds,
+} from "./virtual/windowDefault";
+export type { ColumnSpacerSide } from "./virtual/windowMath";
 
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.
@@ -1641,6 +1653,7 @@ export {
 export {
   createFilterEngine,
   FILTER_ENGINE_IMPL,
+  filterEngineForDeclared,
   filterEngineForWidgets,
 } from "./filters/filterEngine";
 export { withFilterType } from "./filters/filterRegistry";
@@ -1970,10 +1983,7 @@ export {
 } from "./rows/rowActionsRuntime";
 export type { RowClickProps } from "./rows/rowClickProps";
 export { rowClickProps } from "./rows/rowClickProps";
-export {
-  estimateFromRowHeight,
-  rowEditingSignature,
-} from "./rows/rowPresentation";
+export { rowEditingSignature } from "./rows/rowPresentation";
 export type {
   RowMoveDrop,
   RowMoveView,
@@ -2180,6 +2190,7 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
+export { estimateFromRowHeight } from "./virtual/windowMath";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {

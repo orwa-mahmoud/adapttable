@@ -4,11 +4,12 @@
 
 ```ts
 
+import { AdaptBootstrapApprovalAction as AdaptApprovalAction } from '@adapttable/angular/adapter';
+import { AdaptBootstrapApprovalButton as AdaptApprovalButton } from '@adapttable/angular/adapter';
+import { AdaptBootstrapApprovalList as AdaptApprovalList } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
-import { AgentApprovalButtonProps } from '@adapttable/angular/adapter';
-import { AgentApprovalListProps } from '@adapttable/angular/adapter';
+import { BOOTSTRAP_AGENT_APPROVAL_SLOTS as AGENT_APPROVAL_SLOTS } from '@adapttable/angular/adapter';
 import { AgentApprovalProps } from '@adapttable/angular/adapter';
-import { AgentApprovalSlots } from '@adapttable/angular/adapter';
 import { ApprovalReviewSlots } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
@@ -40,50 +41,11 @@ export class AdaptAgentApproval {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAgentApproval, never>;
 }
 
-// @public
-export class AdaptApprovalAction {
-    readonly props: InputSignal<AgentApprovalButtonProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptApprovalAction, "adapt-approval-action", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptApprovalAction, never>;
-}
+export { AdaptApprovalAction }
 
-// @public
-export class AdaptApprovalButton {
-    readonly props: InputSignal<AgentApprovalButtonProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptApprovalButton, "adapt-approval-button", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptApprovalButton, never>;
-}
+export { AdaptApprovalButton }
 
-// @public
-export class AdaptApprovalList {
-    readonly props: InputSignal<AgentApprovalListProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptApprovalList, "adapt-approval-list", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptApprovalList, never>;
-}
+export { AdaptApprovalList }
 
 // @public
 export class AdaptAssistantBadge {
@@ -104,23 +66,7 @@ export class AdaptAssistantBadge {
 // @public
 export class AdaptAssistantButton {
     // (undocumented)
-    protected readonly launcherStyle: Signal<    {
-    inlineSize: string;
-    blockSize: string;
-    borderRadius: string;
-    display: string;
-    alignItems: string;
-    justifyContent: string;
-    padding: number;
-    } | {
-    inlineSize?: undefined;
-    blockSize?: undefined;
-    borderRadius?: undefined;
-    display?: undefined;
-    alignItems?: undefined;
-    justifyContent?: undefined;
-    padding?: undefined;
-    }>;
+    protected readonly launcherStyle: Signal<Record<string, string | number>>;
     // (undocumented)
     readonly props: InputSignal<TableAssistantButtonProps>;
     // (undocumented)
@@ -262,8 +208,7 @@ export class AdaptTableAssistant {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableAssistant, never>;
 }
 
-// @public
-export const AGENT_APPROVAL_SLOTS: AgentApprovalSlots;
+export { AGENT_APPROVAL_SLOTS }
 
 // @public
 export function agentApproval(): AdaptTableFeature;

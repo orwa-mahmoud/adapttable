@@ -267,34 +267,56 @@ export function chromeRenderModel<
   };
 }
 
-export { readColumnViewport, RowPairMeasureController } from "./rowMeasurement";
+export { RowPairMeasureController } from "./rowMeasurement";
 export { SummaryCellsCache } from "./summaryCells";
+export type { BodyChrome } from "./viewportState";
+export {
+  bodyCanLoadMore,
+  bodySentinelCount,
+  fetchNextBodyPage,
+  hasLoadedChildren,
+  pinnedScrollRows,
+} from "./viewportState";
+export {
+  explicitWindowChoice,
+  WINDOW_ROW_THRESHOLDS,
+  type WindowBinding,
+  windowByDefault,
+  type WindowDefaultInput,
+  type WindowFeatureChoice,
+  type WindowLayout,
+  type WindowThresholds,
+} from "./windowDefault";
+export type { BodyWindowKind } from "./windowMath";
 export type {
-  BodyChrome,
-  BodyWindowKind,
+  ColumnSpacerSide,
   ColumnViewport,
   ColumnWindowPlan,
   WindowVirtualizer,
-} from "./viewportState";
+} from "./windowMath";
+export { readColumnViewport } from "./windowMath";
 export {
   asSizeEstimator,
-  bodyCanLoadMore,
-  bodySentinelCount,
   bodyWindowKind,
   columnScrollTarget,
   columnWindowPlan,
+  coreVirtualize,
+  documentOffsetTop,
   EndReachedLatch,
+  entryKeys,
   estimateBodyItemSize,
-  fetchNextBodyPage,
-  hasLoadedChildren,
   isBodyEligible,
   keyedWindow,
   materializeWindowRows,
+  measureRowDetailAsPair,
+  measureWindowScrollMargin,
   pendingListSize,
-  pinnedScrollRows,
   resolveBodyVirtualization,
   rowScrollTarget,
   rowWindow,
+  virtualItemMeta,
   virtualizeIgnoredOnPage,
+  virtualListElement,
+  windowGroupedEntries,
   withSourceIndices,
-} from "./viewportState";
+} from "./windowMath";

@@ -1,4 +1,5 @@
 import {
+  assistantExampleIds,
   createMenuNavigation,
   scheduleTick,
   type TableAssistantMenuProps,
@@ -57,7 +58,12 @@ export const VuetifyExamplesMenu = defineComponent(
     const navigation = createMenuNavigation();
     let generation = 0;
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        active,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         open.value = false;
@@ -137,6 +143,7 @@ export const VuetifyExamplesMenu = defineComponent(
         h(
           VMenu,
           {
+            key: assistantExampleIds(props.items),
             modelValue: open.value,
             activator: trigger.value ?? undefined,
             openOnClick: false,

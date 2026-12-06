@@ -180,30 +180,9 @@ export function makeExportCsvHandler<TRow>(
     options.scope === "all" &&
     !sourceProvidesAllExportRows(source) &&
     options.fetchAll;
-  if (serverAll) {
-    return async () => {
-      const rows = await fetchAllExportRows(source, serverAll);
-      const built = isDeferredExportWriter(writer)
-        ? await writer.load()
-        : writer;
-      await downloadTableCsv({
-        source: { ...source, allFilteredRows: rows },
-        columns,
-        filename: options.filename,
-        scope: "all",
-        columnScope: options.columns,
-        escapeFormulas: options.escapeFormulas,
-        context,
-        writer: built,
-        onBeforeExport: options.onBeforeExport,
-        onAfterExport: options.onAfterExport,
-      });
-    };
-  }
-
   // Keep a handler so adapters can render the disabled control, but never
   // turn an unavailable all-rows request into a current-page download.
-  if (exportAllFallsBackToPage(options, source)) {
+  if (!serverAll && exportAllFallsBackToPage(options, source)) {
     return () => {
       devWarn(
         'exportCsv scope "all" needs an executable full-export route. ' +
@@ -213,12 +192,16 @@ export function makeExportCsvHandler<TRow>(
     };
   }
 
-  const download = (built: ExportWriter): void | Promise<void> =>
+  const download = (
+    built: ExportWriter,
+    exportSource = source,
+    scope = options.scope
+  ): void | Promise<void> =>
     downloadTableCsv({
-      source,
+      source: exportSource,
       columns,
       filename: options.filename,
-      scope: options.scope,
+      scope,
       columnScope: options.columns,
       escapeFormulas: options.escapeFormulas,
       context,
@@ -226,6 +209,16 @@ export function makeExportCsvHandler<TRow>(
       onBeforeExport: options.onBeforeExport,
       onAfterExport: options.onAfterExport,
     });
+  if (serverAll) {
+    return async () => {
+      const rows = await fetchAllExportRows(source, serverAll);
+      const built = isDeferredExportWriter(writer)
+        ? await writer.load()
+        : writer;
+      await download(built, { ...source, allFilteredRows: rows }, "all");
+    };
+  }
+
   // A writer that loads on demand makes the run asynchronous: the export
   // waits for the builder, and a load that fails is a failed run, reported
   // by the export controller without a download or `onAfterExport`.

@@ -26,12 +26,9 @@ import {
 
 import { renderDisplayValue } from "../displayValue";
 import { useFilterActionOwner } from "./filterActionOwner";
-import {
-  useBooleanFilter,
-  useFilterOptions,
-  useRangeFilter,
-  useTextFilter,
-} from "./filterModels";
+import { useFilterOptions, useTextFilter } from "./filterModels";
+import { useBooleanFilter } from "./useBooleanFilter";
+import { useRangeFilter } from "./useRangeFilter";
 
 /** Required kit controls for compact header filtering. */
 export type FilterHeaderSlots = NeutralFilterHeaderSlots<VNodeChild>;

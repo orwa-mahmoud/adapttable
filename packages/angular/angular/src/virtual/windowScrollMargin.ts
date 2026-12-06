@@ -3,7 +3,6 @@
  * the page, so a table offset down the page windows the rows actually in view.
  */
 import { type MaybeSignal, readMaybe } from "@adapttable/angular";
-import { measureWindowScrollMargin } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   effect,
@@ -15,12 +14,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
-
-export {
-  documentOffsetTop,
-  measureWindowScrollMargin,
-  virtualListElement,
-} from "@adapttable/core/binding";
+import { readWindowMath } from "../layout/windowMathSlot";
 
 /**
  * Options for {@link injectMeasuredWindowScrollMargin}.
@@ -67,8 +61,13 @@ export function injectMeasuredWindowScrollMargin(
         margin.set(0);
         return;
       }
+      const measure = readWindowMath()?.measureWindowScrollMargin;
+      if (!measure) {
+        margin.set(0);
+        return;
+      }
       const read = (): void => {
-        const next = measureWindowScrollMargin(element);
+        const next = measure(element);
         if (next !== untracked(margin)) margin.set(next);
       };
       read();

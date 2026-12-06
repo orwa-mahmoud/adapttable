@@ -479,7 +479,7 @@ export { FilterControl }
 
 export { FilterRangeControl }
 
-// @public (undocumented)
+// @public
 export function filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions): TableFeature<TRow>;
 
 // @public (undocumented)

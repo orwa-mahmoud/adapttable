@@ -91,6 +91,23 @@ when validating a fix; do not treat `skipLibCheck: true`, broad ambient module
 shims or an index signature added to Vue's global component registry as
 evidence that these errors are resolved.
 
+## Production builds
+
+For a Vite app, run `vite build` with its production minifier. Vite 8 uses
+Oxc by default. Serve the generated JavaScript and CSS with Brotli where your
+host supports it, with gzip for clients that request it. Configure the host
+to send the negotiated `Content-Encoding` and `Vary: Accept-Encoding`.
+See the [Vite production guide](https://vite.dev/guide/build) and
+[HTTP compression guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression).
+
+In the 4.3.0 Vue Unstyled showcase with 100 rows and 10 columns, switching
+Vite 8 from esbuild to Oxc changed initial JavaScript transfer from 598 to
+585 KiB with gzip. Serving the same Oxc build with Brotli brought it to
+520 KiB. Across five cold runs per configuration in Chromium (4× CPU
+slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
+the median first usable rows from 6.83 to 6.56 s on desktop and 6.91 to
+6.62 s on mobile. These measurements include the showcase.
+
 ## Choose a UI kit
 
 Use the table and its feature factories from the same adapter. For example,

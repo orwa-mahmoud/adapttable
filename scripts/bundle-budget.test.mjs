@@ -25,6 +25,7 @@ import {
   FIXTURES,
   LAZY_LOCALE_PRESET_KB,
 } from "./consumer-fixtures.mjs";
+import { ON_DEMAND_WINDOW_KB } from "./vue-consumer-fixtures.mjs";
 import { vueNativeConsumerConfig } from "./vue-native-consumer.mjs";
 
 let dir;
@@ -106,6 +107,33 @@ describe("emitted-file accounting", () => {
     );
     assert.ok(accounted.lazy.gzipBytes > 0);
     assert.ok(accounted.total.rawBytes > accounted.total.minBytes);
+  });
+
+  it("allows the default window markers in a lazy chunk and rejects them in the first load", async () => {
+    write({
+      "window-entry.js":
+        'export const table = 1;\nexport const load = () => import("./window-lazy.js");\n',
+      "window-lazy.js":
+        "export function useVirtualizer() { return 1; }\nexport function coreVirtualize() { return 1; }\n",
+    });
+    const { readable } = await rolldownBuild(join(dir, "window-entry.js"));
+    assert.deepEqual(
+      inspectOutputs(
+        { absent: ["useVirtualizer", "coreVirtualize", "plantedLeakMarker"] },
+        readable
+      ).leaked,
+      []
+    );
+
+    write({
+      "window-entry.js":
+        "export function useVirtualizer() { return 1; }\nexport const table = 1;\n",
+    });
+    const initial = await rolldownBuild(join(dir, "window-entry.js"));
+    assert.deepEqual(
+      inspectOutputs({ absent: ["useVirtualizer"] }, initial.readable).leaked,
+      ["useVirtualizer"]
+    );
   });
 
   it("measures every chunk of a real fixture, not only the first output", async () => {
@@ -480,7 +508,10 @@ describe("ceilings", () => {
       assert.equal(
         fixture.totalKB,
         fixture.initialKB +
-          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0),
+          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
+          (fixture.loadsWindow || fixture.hardBaseCeiling
+            ? ON_DEMAND_WINDOW_KB
+            : 0),
         fixture.name
       );
     }

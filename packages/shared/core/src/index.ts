@@ -562,8 +562,8 @@ export {
   type TableVirtualization,
   type VirtualItemMeta,
   type VirtualTableRow,
-  windowGroupedEntries,
 } from "./virtual/virtualTableModel";
+export { windowGroupedEntries } from "./virtual/windowMath";
 /* ── Utils ─────────────────────────────────────────────────────────── */
 export { type Props } from "./utils/mergeProps";
 export { stableKey } from "./utils/stableKey";

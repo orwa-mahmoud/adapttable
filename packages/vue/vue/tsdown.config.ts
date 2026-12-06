@@ -16,6 +16,8 @@ const library = (flavor: Flavor) =>
     entry: [
       "src/index.ts",
       "src/adapter.ts",
+      "src/tree/nestedTable.ts",
+      "src/features/windowLoader.ts",
       "src/features.ts",
       "src/formula.ts",
       "src/pivot.ts",
@@ -34,6 +36,43 @@ const library = (flavor: Flavor) =>
     treeshake: true,
     deps: {
       neverBundle: ["vue", "@adapttable/core", /^@adapttable\/vue(?:\/.*)?$/],
+    },
+    // The row window stays in its own chunk. A shared chunk that the features
+    // entry also imports statically puts the virtualizer in every feature's
+    // first load.
+    inputOptions: {
+      preserveEntrySignatures: "allow-extension",
+    },
+    outputOptions: {
+      codeSplitting: {
+        includeDependenciesRecursively: false,
+        groups: [
+          {
+            name: "range-filter",
+            test: /[\\/]useRangeFilter\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "boolean-filter",
+            test: /[\\/]useBooleanFilter\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "window-loader",
+            test: /[\\/](specialized[\\/](virtualize|virtualRowRefs)|features[\\/]windowLoader)\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // The features entry re-exports the factory through this module.
+            // It has to stay its own chunk: inlining it back into the entry
+            // makes that entry import the window chunk, and a consumer then
+            // keeps the chunk in the first load.
+            name: "virtualize-export",
+            test: /[\\/]specialized[\\/]virtualizeExport\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+        ],
+      },
     },
     outExtensions: ({ format }) => ({
       js: format === "es" ? ".js" : ".cjs",

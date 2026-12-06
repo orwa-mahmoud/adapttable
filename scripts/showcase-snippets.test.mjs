@@ -20,13 +20,8 @@ import {
   fillTemplate,
   snippetFor,
 } from "../apps/showcase/matrix.mjs";
-import { entrySource } from "./feature-entry-source.mjs";
-import {
-  listPackages,
-  packageDir,
-  REPO_ROOT,
-  resolvePackagePath,
-} from "./packages.mjs";
+import { angularSourcePaths } from "./feature-entry-source.mjs";
+import { packageDir, REPO_ROOT, resolvePackagePath } from "./packages.mjs";
 
 const MANTINE = adapterByKey("mantine");
 if (!MANTINE) throw new Error("mantine adapter missing");
@@ -103,29 +98,6 @@ describe("v3 showcase snippets compile", () => {
   });
 });
 
-/** Resolve every advertised kit entry through its authored ng-packagr source. */
-function angularKitSourcePaths() {
-  const paths = {};
-  for (const pkg of listPackages()) {
-    if (pkg.group !== "angular" || !pkg.name.startsWith("adapter-")) continue;
-    const manifest = JSON.parse(
-      readFileSync(join(pkg.dir, "package.json"), "utf8")
-    );
-    for (const key of Object.keys(manifest.exports ?? {})) {
-      if (key !== "." && key.slice(2).includes(".")) continue;
-      const specifier =
-        key === "." ? manifest.name : `${manifest.name}/${key.slice(2)}`;
-      const source = entrySource(specifier);
-      assert.ok(
-        source,
-        `${specifier} must resolve to an authored source entry`
-      );
-      paths[specifier] = [source];
-    }
-  }
-  return paths;
-}
-
 /**
  * Every Angular kit's page code compiles against the Angular packages' source:
  * written to a scratch project that extends the showcase's Angular tsconfig,
@@ -141,7 +113,6 @@ describe("Angular showcase snippets compile", () => {
 
   /** The scratch project's config: the showcase's, pointed at source. */
   const tsconfig = () => {
-    const angular = packageDir("angular");
     const ai = packageDir("ai");
     const aiAngular = packageDir("ai-angular");
     const core = packageDir("core");
@@ -160,13 +131,7 @@ describe("Angular showcase snippets compile", () => {
           "@adapttable/ai/mcp-apps": [join(ai, "src", "mcpApps.ts")],
           "@adapttable/ai/*": [join(ai, "src", "*.ts")],
           "@adapttable/ai-angular": [join(aiAngular, "src", "index.ts")],
-          "@adapttable/angular": [join(angular, "src", "index.ts")],
-          "@adapttable/angular/features": [join(angular, "src", "features.ts")],
-          "@adapttable/angular/adapter": [join(angular, "src", "adapter.ts")],
-          "@adapttable/angular/pdf": [join(angular, "src", "pdf.ts")],
-          "@adapttable/angular/xlsx": [join(angular, "src", "xlsx.ts")],
-          "@adapttable/angular/*": [join(angular, "*", "index.ts")],
-          ...angularKitSourcePaths(),
+          ...angularSourcePaths(),
           "@adapttable/i18n": [join(i18n, "src", "index.ts")],
           "@adapttable/i18n/*": [join(i18n, "src", "*.ts")],
           "@adapttable/core": [join(core, "src", "index.ts")],

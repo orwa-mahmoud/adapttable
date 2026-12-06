@@ -288,6 +288,7 @@ import { FILTER_TYPES } from '@adapttable/core';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { filterEngineForWidgets } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core/binding';
 import { FilterFormSource as FilterFormSource_2 } from '@adapttable/core';
@@ -425,6 +426,7 @@ import { joinRelativeToken } from '@adapttable/core';
 import { JSX } from 'react';
 import { KeyboardEvent as KeyboardEvent_2 } from 'react';
 import { KeyedVirtualization } from '@adapttable/core';
+import { KeyedVirtualization as KeyedVirtualization_2 } from '@adapttable/core/binding';
 import { KeyedWindowSlotProps as KeyedWindowSlotProps_2 } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LayoutStorage } from '@adapttable/core';
@@ -2568,6 +2570,8 @@ export interface FilterChipsState {
 export { filterColumnMenuRows }
 
 export { FilterDef }
+
+export { filterEngineForDeclared }
 
 export { filterEngineForWidgets }
 
@@ -5390,7 +5394,10 @@ export interface UseGridFocusOptions<TRow> extends GridFocusControllerOptions<TR
 export function useHorizontalOverflow<E extends HTMLElement>(): HorizontalOverflow<E>;
 
 // @public
-export function useKeyedVirtualization(options: {
+export function useKeyedVirtualization(options: Parameters<typeof useKeyedVirtualization_2>[0]): KeyedVirtualization_2;
+
+// @public
+function useKeyedVirtualization_2(options: {
     keys: readonly string[];
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);

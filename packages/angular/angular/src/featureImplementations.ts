@@ -14,11 +14,13 @@ import type {
   groupingProjectionBundle,
   groupingSourceOf,
   isRowMovePending,
+  KeyedVirtualization,
   partitionPinnedRows,
   projectGrouping,
   rowPinningControl,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
+  TableVirtualization,
   toggleTreeNode,
   treeExportExpandedIds,
 } from "@adapttable/core";
@@ -27,6 +29,7 @@ import {
   type groupingPanelState,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
+import type { Signal } from "@angular/core";
 
 import type { editableCellController } from "./editing/editableCellController";
 import type { injectTableEditHistory } from "./editing/editHistory";
@@ -49,9 +52,8 @@ import type { injectTreeExpansion } from "./tree/treeExpansion";
 import type { injectRowPinningUrlState } from "./url/rowPinningUrlState";
 import type { ViewsImplementation } from "./views/contracts";
 import type {
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualizer,
+  KeyedVirtualizationOptions,
+  TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
 
 /**
@@ -179,11 +181,19 @@ export interface RowPinningImplementation {
  */
 export interface VirtualizeImplementation {
   /** Windows the flat rows. */
-  readonly flat: typeof injectTableVirtualizer;
+  readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
+    readonly virtualization: Signal<TableVirtualization<TRow>>;
+    readonly scrollToIndex: (index: number) => void;
+  };
   /** Windows grouped entries and open tree nodes by key. */
-  readonly keyed: typeof injectKeyedVirtualization;
+  readonly keyed: (
+    options: KeyedVirtualizationOptions
+  ) => Signal<KeyedVirtualization>;
   /** Windows a custom view layout's lines, and scrolls one into view. */
-  readonly lines: typeof injectKeyedVirtualizer;
+  readonly lines: (options: KeyedVirtualizationOptions) => {
+    readonly virtualization: Signal<KeyedVirtualization>;
+    readonly scrollToIndex: (index: number) => void;
+  };
 }
 
 /**

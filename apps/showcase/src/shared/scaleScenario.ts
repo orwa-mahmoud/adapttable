@@ -157,8 +157,8 @@ export function variableRowHeight(row: BigPerson): number {
 export interface ScaleParams {
   /** `?rows=N`: how many people. */
   readonly total: number;
-  /** `?virtualize=0` turns windowing off. */
-  readonly virtual: boolean;
+  /** `?virtualize=0` turns windowing off. `?virtualize=auto` leaves the choice to the table. */
+  readonly virtual: boolean | undefined;
   /** `?virtualizeColumns=1` windows the columns too. */
   readonly virtualCols: boolean;
   /** `?all=1` loads the whole list up front. */
@@ -185,6 +185,10 @@ export interface ScaleParams {
   readonly overscan?: number;
   /** Exposes the single-row update action on a nonpaged table. */
   readonly benchControls: boolean;
+  /** `?paged=1` pages the rows instead of one infinite list. */
+  readonly paged: boolean;
+  /** `?nav=1` composes keyboard navigation and table Find. */
+  readonly nav: boolean;
 }
 
 /**
@@ -202,7 +206,10 @@ export function scaleParams(): ScaleParams {
   const overscan = Number(params.get("overscan"));
   return {
     total: count("rows") || SCALE_DEFAULT_ROWS,
-    virtual: params.get("virtualize") !== "0",
+    virtual:
+      params.get("virtualize") === "auto"
+        ? undefined
+        : params.get("virtualize") !== "0",
     virtualCols: params.get("virtualizeColumns") === "1",
     all: params.get("all") === "1",
     cols: count("cols"),
@@ -219,7 +226,18 @@ export function scaleParams(): ScaleParams {
         ? overscan
         : undefined,
     benchControls: params.get("benchControls") === "1",
+    paged: params.get("paged") === "1",
+    nav: params.get("nav") === "1",
   };
+}
+
+/** How many rows the scale page mounts. A page shows 25; `all` shows the set. */
+export function scaleRowLimit(
+  params: Pick<ScaleParams, "paged" | "all" | "total">
+): number {
+  if (params.paged) return 25;
+  if (params.all) return params.total;
+  return SCALE_SLICE;
 }
 
 const money = new Intl.NumberFormat("en-US", {

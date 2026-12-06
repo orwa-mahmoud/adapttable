@@ -2,6 +2,7 @@ import {
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
+  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -104,7 +105,7 @@ export class AdaptCommandInput {
 
   /** Report the typed value. */
   protected changed(event: Event): void {
-    this.field().onChange((event.target as HTMLInputElement).value);
+    this.field().onChange(commandPaletteInputValue(event));
   }
 }
 

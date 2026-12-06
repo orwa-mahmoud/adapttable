@@ -173,6 +173,8 @@ import { FILTER_POPOVER } from '@adapttable/core/binding';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { filterDefForColumn } from '@adapttable/core';
+import { FilterEngine } from '@adapttable/core/binding';
+import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core';
 import { FilterHeaderClassNames } from '@adapttable/core/binding';
 import { FilterHeaderControlProps } from '@adapttable/core/binding';
@@ -306,6 +308,7 @@ import { PinSide } from '@adapttable/core/binding';
 import { printToolbarProps } from '@adapttable/core/binding';
 import { Provider } from '@angular/core';
 import { RangeFieldWidget } from '@adapttable/core';
+import { rangeFilterSpecs } from '@adapttable/core/binding';
 import { RangeOp } from '@adapttable/core';
 import { readMultiDraft } from '@adapttable/core/editing';
 import { RELATIVE_PRESET_LABEL_KEYS } from '@adapttable/core';
@@ -429,6 +432,7 @@ import { TableSource } from '@adapttable/core';
 import { TableVirtualization } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { TextFieldWidget } from '@adapttable/core';
+import { textFilterSpecs } from '@adapttable/core/binding';
 import { TOOLBAR_EXTRAS } from '@adapttable/core/binding';
 import { ToolbarEntrySlotProps } from '@adapttable/core/binding';
 import { TREE_CELL } from '@adapttable/core/binding';
@@ -453,6 +457,9 @@ import { windowGroupedEntries } from '@adapttable/core';
 import { withRowMutationActions } from '@adapttable/core/binding';
 import { withRowPinActions } from '@adapttable/core/binding';
 import { WritableSignal } from '@angular/core';
+
+// @public
+export function accentTableAssistantProps(props: TableAssistantProps): TableAssistantProps;
 
 export { ACTIONS_COLUMN_KEY }
 
@@ -1231,6 +1238,51 @@ export abstract class AdaptBooleanFilterFieldModel<TRow> {
 }
 
 // @public
+export class AdaptBootstrapApprovalAction {
+    readonly props: InputSignal<AgentApprovalButtonProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalAction, "adapt-approval-action", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalAction, never>;
+}
+
+// @public
+export class AdaptBootstrapApprovalButton {
+    readonly props: InputSignal<AgentApprovalButtonProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalButton, "adapt-approval-button", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalButton, never>;
+}
+
+// @public
+export class AdaptBootstrapApprovalList {
+    readonly props: InputSignal<AgentApprovalListProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalList, "adapt-approval-list", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalList, never>;
+}
+
+// @public
 export class AdaptCell<TRow> {
     readonly adaptCellIndex: InputSignal<number>;
     readonly column: InputSignal<ColumnDef<TRow>>;
@@ -1723,6 +1775,23 @@ export class AdaptColumnSpacer {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptColumnSpacer, never>;
+}
+
+// @public
+export class AdaptCommandEmpty {
+    readonly props: InputSignal<    {
+    readonly message: string;
+    }>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandEmpty, "adapt-command-empty", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandEmpty, never>;
 }
 
 // @public
@@ -4942,9 +5011,18 @@ export interface AssistantComposerProps {
     readonly sticky?: boolean;
 }
 
+// @public
+export function assistantExamplesSelect(disabled: boolean | undefined, onSelect: (id: string) => void, id: string): void;
+
 export { assistantIsBusy }
 
 export { assistantIsUsable }
+
+// @public
+export function assistantSelectValue(event: Event): string;
+
+// @public
+export function assistantTextareaValue(event: Event): string;
 
 // @public
 export type Attrs = Readonly<Record<string, unknown>>;
@@ -4982,6 +5060,9 @@ export interface BodyRow<TRow> extends DesktopRowWiringArgs<TRow> {
 export type BodySlot<TRow> = ChromeBodySlot<TRow, BodyRow<TRow>>;
 
 export { bodyWindowKind }
+
+// @public
+export const BOOTSTRAP_AGENT_APPROVAL_SLOTS: AgentApprovalSlots;
 
 export { BULK_BAR }
 
@@ -5046,6 +5127,9 @@ export { chromeFeatureNotices }
 export { chromeRenderModel }
 
 export { ClickedOpener }
+
+// @public
+export function closeDialogOnEscape(event: KeyboardEvent, onClose: () => void): void;
 
 export { COLUMN_GROUP_TOGGLE }
 
@@ -5180,6 +5264,9 @@ export interface CommandPaletteInjectOptions extends TableCommandOptions {
 }
 
 // @public
+export function commandPaletteInputValue(event: Event): string;
+
+// @public
 export interface CommandPaletteOptions {
     readonly button?: boolean;
     readonly commands?: readonly Command[];
@@ -5249,6 +5336,9 @@ export function coreExportCsv<TRow>(options?: boolean | {
 
 // @public
 export function coreFilters<TRow, TPanel = never>(defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions): CoreFeature<TRow>;
+
+// @public
+export function coreFiltersOn<TRow, TPanel = never>(engine: FilterEngine): (defs: readonly FilterDef<TRow>[] | TPanel, options?: FilterPanelOptions) => CoreFeature<TRow>;
 
 // @public
 export function coreFindInTable(): CoreFeature;
@@ -5517,6 +5607,8 @@ export { FILTER_POPOVER }
 export { filterColumnMenuRows }
 
 export { filterDefForColumn }
+
+export { filterEngineForDeclared }
 
 export { FilterHeaderClassNames }
 
@@ -5994,6 +6086,8 @@ export { printToolbarProps }
 // @public
 export function provideAdaptTableState(): Provider[];
 
+export { rangeFilterSpecs }
+
 export { readMultiDraft }
 
 export { RELATIVE_PRESET_LABEL_KEYS }
@@ -6294,6 +6388,9 @@ export type TableAssistantAvatars = TableAssistantAvatars_2<TableAssistantNode>;
 export { TableAssistantBadgeProps }
 
 // @public
+export function tableAssistantButtonInlineStyle(part: string): Record<string, string | number>;
+
+// @public
 export type TableAssistantButtonProps = TableAssistantButtonProps_2<TableAssistantNode>;
 
 // @public
@@ -6531,6 +6628,8 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly sortSelect: Signal<readonly SortByOption[]>;
     readonly toolbarEntry: Signal<ToolbarEntrySlotProps>;
 }
+
+export { textFilterSpecs }
 
 export { TOOLBAR_EXTRAS }
 

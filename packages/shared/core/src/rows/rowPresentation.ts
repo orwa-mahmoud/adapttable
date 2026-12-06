@@ -52,25 +52,6 @@ export function rowStyleSignature(style: CssProperties | undefined): string {
   return JSON.stringify(style);
 }
 
-/**
- * Virtualizer estimate from a constant or per-row height.
- *
- * @public
- */
-export function estimateFromRowHeight<TRow>(
-  rowHeight: RowHeight<TRow> | undefined,
-  fallback: number,
-  rowAt: (index: number) => { row: TRow; index: number } | undefined
-): (index: number) => number {
-  if (rowHeight === undefined) return () => fallback;
-  if (typeof rowHeight === "number") return () => rowHeight;
-  return (index: number) => {
-    const found = rowAt(index);
-    if (!found) return fallback;
-    return rowHeight(found.row, found.index);
-  };
-}
-
 /** Each row array's first position for every key, for the key function read with. */
 const firstPositions = /* @__PURE__ */ new WeakMap<
   readonly unknown[],

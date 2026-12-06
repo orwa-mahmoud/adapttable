@@ -109,6 +109,18 @@
         "default": "./dist/pivot.cjs"
       }
     },
+    "./incremental-flat": {
+      "import": {
+        "types": "./dist/incrementalFlat.d.ts",
+        "development": "./dist/dev/incrementalFlat.js",
+        "default": "./dist/incrementalFlat.js"
+      },
+      "require": {
+        "types": "./dist/incrementalFlat.d.cts",
+        "development": "./dist/dev/incrementalFlat.cjs",
+        "default": "./dist/incrementalFlat.cjs"
+      }
+    },
     "./query": {
       "import": {
         "types": "./dist/query.d.ts",

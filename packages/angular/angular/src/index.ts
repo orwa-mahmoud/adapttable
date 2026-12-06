@@ -366,7 +366,7 @@ export {
   type ResizableVirtualizer,
   type RowPairMeasurer,
   type RowPairMeasurerOptions,
-} from "./virtual/measureRowPair";
+} from "./virtual/measureRowPairPublic";
 export {
   injectKeyedVirtualization,
   injectKeyedVirtualizer,

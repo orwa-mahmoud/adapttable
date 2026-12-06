@@ -79,6 +79,17 @@ const outExtensions: UserConfig["outExtensions"] = ({ format }) => ({
   dts: format === "es" ? ".d.ts" : ".d.cts",
 });
 
+/**
+ * Declaration emit only. A group that opts out of its dependencies requires
+ * `allow-extension`, and that mode publishes chunk-local names from a
+ * declaration entry. The declaration build drops those groups and keeps each
+ * entry's own exports. The runtime config does not read this.
+ */
+export const declarationEntry = {
+  preserveEntrySignatures: "strict" as const,
+  dropOptOutGroups: true,
+};
+
 const library = (flavor: Flavor) =>
   defineConfig({
     tsconfig: "./tsconfig.build.json",
@@ -98,6 +109,7 @@ const library = (flavor: Flavor) =>
       "src/editing.ts",
       "src/selection.ts",
       "src/locale.ts",
+      "src/incrementalFlat.ts",
     ],
     format: ["esm", "cjs"],
     // Both builds share the production build's declarations.
@@ -107,6 +119,12 @@ const library = (flavor: Flavor) =>
     // build's folder included.
     clean: flavor.production,
     treeshake: true,
+    // The window-math group opts out of pulling its dependencies into the
+    // chunk. Rolldown then requires this signature mode for the runtime build.
+    // `declarationEntry` below is the declaration build's own setting.
+    inputOptions: {
+      preserveEntrySignatures: "allow-extension",
+    },
     // One chunk per label group, so a table that reads the base strings does
     // not import every feature's strings with them. CommonJS loads the server
     // engine's CommonJS file with `require`.
@@ -119,6 +137,13 @@ const library = (flavor: Flavor) =>
               return group ? `labels-${group[1]}` : null;
             },
             test: /labelGroups[\\/]\w+\.ts$/,
+          },
+          {
+            // Row measurement stays with the plain body. This chunk is only the
+            // arithmetic and print observation a window feature calls.
+            name: "window-math",
+            test: /[\\/]virtual[\\/](windowMath|nativePrint)\.ts$/,
+            includeDependenciesRecursively: false,
           },
         ],
       },

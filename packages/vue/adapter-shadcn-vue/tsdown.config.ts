@@ -63,6 +63,23 @@ export default defineConfig({
   clean: true,
   treeshake: true,
   deps: { neverBundle: ["vue", "reka-ui", /^@adapttable\/vue(?:\/.*)?$/] },
+  outputOptions: {
+    codeSplitting: {
+      includeDependenciesRecursively: false,
+      groups: [
+        {
+          name: "narrow-filters",
+          test: /[\\/]filtersFeature\.[cm]?[jt]sx?$/,
+          includeDependenciesRecursively: false,
+        },
+        {
+          name: "text-filter",
+          test: /[\\/]textWidget\.[cm]?[jt]sx?$/,
+          includeDependenciesRecursively: false,
+        },
+      ],
+    },
+  },
   outExtensions: ({ format }) => ({
     js: format === "es" ? ".js" : ".cjs",
     dts: format === "es" ? ".d.ts" : ".d.cts",

@@ -6,9 +6,12 @@ import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { installAngularWindowMath } from "../layout/installWindowMath";
 import { AdaptColumnSpacer } from "./columnSpacer";
 import { injectColumnWindow } from "./columnWindow";
 import { injectMeasuredWindowScrollMargin } from "./windowScrollMargin";
+
+installAngularWindowMath();
 
 /** A ResizeObserver the test fires by hand, as a browser would on resize. */
 class FakeResizeObserver {

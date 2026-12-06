@@ -54,7 +54,7 @@
     },
     {
       "name": "virtualItemMeta",
-      "owner": "packages/shared/core/src/virtual/virtualTableModel.ts"
+      "owner": "packages/shared/core/src/virtual/windowMath.ts"
     },
     {
       "name": "withFrontendRowModel",

@@ -7,12 +7,12 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { estimateFromRowHeight } from "../virtual/windowMath";
 import type { BodyCell } from "./cellSpan";
 import type { EditableCellEditing } from "./rowEditingDigest";
 import {
   bodyCellsHaveRowSpan,
   cellsForRow,
-  estimateFromRowHeight,
   extraHostFillStyle,
   partitionPinnedRows,
   pinnedRowCellStyle,

@@ -3,8 +3,10 @@ import type { TableAssistantProps } from "@adapttable/angular";
 import {
   AdaptAssistantContent,
   AdaptTableAssistantChrome,
+  assistantTextareaValue,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
+  tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
@@ -84,17 +86,7 @@ const NONINTERACTIVE_TOOLTIP = `
 export class AdaptAssistantButton {
   readonly props = input.required<TableAssistantButtonProps>();
   protected readonly launcherStyle = computed(() =>
-    this.props().part === "assistant-launcher"
-      ? {
-          inlineSize: "56px",
-          blockSize: "56px",
-          borderRadius: "50%",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 0,
-        }
-      : {}
+    tableAssistantButtonInlineStyle(this.props().part)
   );
 }
 
@@ -122,7 +114,7 @@ export class AdaptAssistantButton {
 export class AdaptAssistantInput {
   readonly props = input.required<TableAssistantComposerProps>();
   protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLTextAreaElement).value);
+    this.props().onChange(assistantTextareaValue(event));
   }
 }
 

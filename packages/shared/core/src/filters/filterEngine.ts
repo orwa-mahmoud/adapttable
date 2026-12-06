@@ -25,6 +25,7 @@ import {
   createFilterRegistry,
   type FilterTypeRegistry,
   type FilterTypeSpec,
+  type FilterWidgetKind,
   withFilterType,
 } from "./filterRegistry";
 import { evaluatePreparedFilterTree } from "./filterTree";
@@ -156,6 +157,43 @@ export function filterEngineForWidgets(
   return createFilterEngine(
     createFilterRegistry(widgets.flatMap((widget) => widget.specs ?? []))
   );
+}
+
+/**
+ * The engine for the filter types a table declares. Widget `specs` are
+ * ignored: the registry is `specs` alone. A spec with no `render` whose
+ * widget kind none of `widgets` draw throws, naming the type. A type that
+ * is not in `specs` stays out of the engine; a filter of that type warns,
+ * matches every row, draws no field and shows no chip. Host `filterTypes`
+ * still layer on top, as on the full engine.
+ *
+ * @param widgets - The widgets the filters form draws with.
+ * @param specs - The types the table declares, such as `textFilterSpecs()`.
+ * @returns The engine.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filterEngineForDeclared(
+  widgets: readonly { readonly kinds: readonly FilterWidgetKind[] }[],
+  specs: readonly FilterTypeSpec[]
+): FilterEngine {
+  const drawn = new Set<FilterWidgetKind>(
+    widgets.flatMap((widget) => widget.kinds)
+  );
+  const unsupported = specs.filter(
+    (spec) => spec.render === undefined && !drawn.has(spec.widget)
+  );
+  if (unsupported.length > 0) {
+    const listed = unsupported
+      .map((spec) => `"${spec.type}" draws "${spec.widget}"`)
+      .join("; ");
+    const kinds = unsupported.length === 1 ? "that kind" : "those kinds";
+    throw new Error(
+      `AdaptTable: filtersDeclared was given ${listed}, and none of the composed widgets draw ${kinds}. Pass the widget for each declared type, or give the spec its own render.`
+    );
+  }
+  return createFilterEngine(createFilterRegistry(specs));
 }
 
 function buildRuntimeOn<TRow>(

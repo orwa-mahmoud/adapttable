@@ -426,7 +426,6 @@ export type {
 } from "./features/tableFeature";
 export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
-export { KEYED_WINDOW_RENDER } from "./features/virtualize";
 export {
   type ChecklistButtonProps,
   type ChecklistCheckboxProps,
@@ -886,7 +885,7 @@ export {
   type ResizableVirtualizer,
   type RowPairMeasurer,
   useRowPairMeasurer,
-} from "./virtual/measureRowPair";
+} from "./virtual/measureRowPairExport";
 export { RowScrollContext } from "./virtual/rowScroll";
 export {
   type ColumnWindow,
@@ -895,10 +894,12 @@ export {
 } from "./virtual/useColumnWindow";
 export { usePlainChromeBodyData } from "./virtual/usePlainChromeBodyData";
 export {
+  KEYED_WINDOW_RENDER,
   useKeyedVirtualization,
   useTableVirtualization,
   type UseTableVirtualizationOptions,
-} from "./virtual/useTableVirtualization";
+  useVirtualChromeBodyData,
+} from "./virtual/windowForwards";
 export type { Command } from "@adapttable/core";
 export type { ConfirmHandler } from "@adapttable/core";
 export type { ContextMenuItem, ContextMenuTarget } from "@adapttable/core";
@@ -1019,6 +1020,7 @@ export { coreVirtualize } from "@adapttable/core/binding";
 export {
   booleanFilterSpecs,
   checklistFilterSpecs,
+  filterEngineForDeclared,
   filterEngineForWidgets,
   multiSelectFilterSpecs,
   rangeFilterSpecs,
@@ -1465,4 +1467,3 @@ export { useScrollToTableTop } from "./hooks/useScrollToTableTop";
 export type { HorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useTableChrome } from "./useTableChrome";
-export { useVirtualChromeBodyData } from "./virtual/useVirtualChromeBodyData";

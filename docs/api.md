@@ -349,7 +349,10 @@ instead, so the virtualizer stays behind the same import there too. The window
 it gets back is a `KeyedWindow`, whose `scrollToIndex` brings one entry into
 view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 `virtualize` keeps its body (antd's fills `CHROME_BODY` with the plain body and
-pages from its native virtual table). Find reaches a match outside the window through `RowScrollContext`: the
+pages from its native virtual table). `@adapttable/react/adapter` and
+`@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
+`useKeyedVirtualization` as the same values. A plain table that does not
+import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.
@@ -597,11 +600,24 @@ A widget may also carry `specs`, the rules of the kinds it draws —
 `textFilterSpecs()`, `selectFilterSpecs()`, `multiSelectFilterSpecs()`,
 `checklistFilterSpecs()`, `booleanFilterSpecs()` or `rangeFilterSpecs()`.
 `filterEngineForWidgets(widgets)` builds a filter engine holding only those
-types (`createFilterEngine(registry)` builds one from any registry), and a
-kit's `filtersWith` passes it to `createAdapterFiltersFeatureOn(components,
+types (`createFilterEngine(registry)` builds one from any registry). React
+unstyled `filtersWith` passes it to `createAdapterFiltersFeatureOn(components,
 engine)`, so a table that draws only text filters carries only the text
-rules. Host `filterTypes` still layer on top. `createAdapterFiltersFeature`
-keeps every built-in type.
+rules. Vue and Angular `filters` and `filtersWith` keep the complete
+registry, and the other React kits' `filtersWith` calls
+`createAdapterFiltersFeature`, which keeps every built-in type. Host
+`filterTypes` still layer on top.
+
+`filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
+`filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
+alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+and Angular's `coreFiltersOn(engine)` attach that engine.
+`textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
+from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
+`@adapttable/angular/adapter`. A spec with no `render` whose widget kind
+none of the composed widgets draw throws at creation. A filter whose type
+is missing from `specs` warns once, matches every row, draws no field and
+shows no chip. A spec with its own `render` does not need a matching widget.
 
 ## Adapter extras
 
@@ -1475,6 +1491,7 @@ table's own props; every binding re-exports them.
   header (and kept current as they resize, appear or go), so
   `desktopChromeMetrics({ measured })` places pinned columns and rails
   (`RailInsets`) exactly past them.
+- `observeTablePrint` expands a windowed body and its scroll container for browser print, then restores the window and reading position.
 - `desktopRowMeasureRef`, `desktopDetailMeasureRef`, `measureRowDetailAsPair`,
   `measureWindowScrollMargin`, `documentOffsetTop`, `virtualListElement`,
   `sourceWindowStart` — measuring rows and the scroll window for
@@ -1587,7 +1604,11 @@ shares, so a new binding calls them rather than re-deriving them.
   `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
   `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
-  which window is armed. `WindowVirtualizer`, `asSizeEstimator`,
+  which window is armed. `windowByDefault` (`WindowDefaultInput`,
+  `WindowBinding`, `WindowLayout`, `WindowThresholds`,
+  `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
+  has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
+  that choice. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
@@ -1942,7 +1963,14 @@ an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
 grouping / summary extras without walking the set when only those
-changed. `incrementalViewOf` / `attachIncrementalView` link a derived
+changed. A program that never groups imports
+`@adapttable/core/incremental-flat` instead: `createFlatIncrementalView`
+builds a `FlatIncrementalView` from a `FlatIncrementalConfig` that has no
+`groupBy`, `summaryRow` or `aggregateSpec`, `configureFlatIncrementalView`
+changes the filter or sort, and `applyFlatRowPatches` /
+`applyFlatRowPatchLog` continue it from a `FlatRowPatch` list or a
+`FlatRowPatchLog`. `FlatRowPatchOptions` reads an id-changing update as a
+rekey. `incrementalViewOf` / `attachIncrementalView` link a derived
 array to the snapshot (`incrementalViewConfig` reads it back);
 `incrementalSearchText` is the default projector.
 
@@ -3850,7 +3878,11 @@ only while the reader remains near the end. `FLOATING_MIN_WIDTH`,
 `floatingFits`, `floatingStyle`, `launcherStyle` and
 `injectAssistantFloatingFits` adapt core's placement to Angular.
 `createAdapterTableAssistantFeature` fills `TABLE_ASSISTANT` with the kit's
-component. The native table accepts optional `assistant` props for that slot,
+component. Shared kit wiring exports `accentTableAssistantProps`, `assistantSelectValue`,
+`assistantTextareaValue`, `assistantExamplesSelect`, `tableAssistantButtonInlineStyle`,
+`commandPaletteInputValue`, `closeDialogOnEscape`, `AdaptCommandEmpty`,
+`BOOTSTRAP_AGENT_APPROVAL_SLOTS`, `AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`,
+and `AdaptBootstrapApprovalList`. The native table accepts optional `assistant` props for that slot,
 or a host can render the component beside the table.
 
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
@@ -5250,7 +5282,10 @@ forwards `AgentApprovalPending`, `AgentProgress` and `StaticTableFeature`.
 `@adapttable/vue/adapter` exports `TableAssistantChrome` /
 `TableAssistantChromeProps`, `AgentApprovalChrome` / `AgentApprovalChromeProps`,
 and `ApprovalReviewChrome` / `ApprovalReviewChromeProps`. These structural
-components require kit controls. `createAdapterTableAssistantFeature(render)` and
+components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a kit assistant entry;
+`assistantExampleIds(items)` returns one key for the current suggestion ids, so a
+kit's example menu closes when the suggestions change;
+`createAdapterTableAssistantFeature(render)` and
 `createAdapterAgentApprovalFeature(render)` register kit surfaces;
 `tableAssistantSlotKey()` returns the single assistant slot channel.
 

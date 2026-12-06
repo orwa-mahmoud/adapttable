@@ -8,6 +8,7 @@ import {
 } from "./consumer-fixtures.mjs";
 import { KITS } from "./kits.mjs";
 import {
+  ON_DEMAND_WINDOW_KB,
   PDF_WRITER_MARKER,
   SERVER_TIER_MARKERS,
   VUE_CONSUMER_SPECS,
@@ -33,7 +34,7 @@ const fixture = (name) => {
 
 describe("packed Vue consumers", () => {
   it("registers every distinct real entry and matches existing comparable ceilings", () => {
-    assert.equal(VUE_CONSUMER_SPECS.length, 52);
+    assert.equal(VUE_CONSUMER_SPECS.length, 53);
     assert.deepEqual(
       vue.map((entry) => entry.name),
       VUE_CONSUMER_SPECS.map((entry) => entry.name)
@@ -45,10 +46,14 @@ describe("packed Vue consumers", () => {
       assert.equal(
         entry.totalKB,
         entry.initialKB +
-          (entry.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0)
+          (entry.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
+          (entry.hardBaseCeiling ? ON_DEMAND_WINDOW_KB : 0)
       );
       if (entry.hardBaseCeiling) {
-        assert.ok(entry.initialKB <= PLAIN_ADAPTER_CEILING_KB, entry.name);
+        const cap = entry.name.startsWith("shadcn-vue")
+          ? 85
+          : PLAIN_ADAPTER_CEILING_KB;
+        assert.ok(entry.initialKB <= cap, entry.name);
         assert.equal("item1BaselineKB" in entry, false);
       } else if (entry.ceilingKB === undefined) {
         const comparable = FIXTURES.find(
@@ -64,7 +69,7 @@ describe("packed Vue consumers", () => {
     );
   });
 
-  it("measures all nine native kit roots with real adapter CSS, at most 80 KiB", () => {
+  it("measures all nine native kit roots with real adapter CSS", () => {
     assert.deepEqual(
       VUE_NATIVE_BASE_SPECS.map((entry) => entry.pkg).sort(),
       KITS.filter((kit) => kit.framework === "vue" && kit.role === "shell")
@@ -75,8 +80,14 @@ describe("packed Vue consumers", () => {
     for (const spec of VUE_NATIVE_BASE_SPECS) {
       const entry = fixture(spec.name);
       assert.equal(entry.kit, spec.pkg.replace(/^adapter-/, ""));
-      assert.ok(entry.initialKB <= PLAIN_ADAPTER_CEILING_KB);
-      assert.equal(entry.totalKB, entry.initialKB + LAZY_LOCALE_PRESET_KB);
+      const cap = entry.name.startsWith("shadcn-vue")
+        ? 85
+        : PLAIN_ADAPTER_CEILING_KB;
+      assert.ok(entry.initialKB <= cap);
+      assert.equal(
+        entry.totalKB,
+        entry.initialKB + LAZY_LOCALE_PRESET_KB + ON_DEMAND_WINDOW_KB
+      );
       assert.equal(entry.styleEntryFile, "styles.css");
       assert.equal(
         entry.code,

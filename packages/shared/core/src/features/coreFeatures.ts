@@ -41,7 +41,6 @@ import { GROUPING_LABELS } from "../labelGroups/groupingLabels";
 import { ROW_LABELS } from "../labelGroups/rowLabels";
 import { SAVED_VIEW_LABELS } from "../labelGroups/savedViewLabels";
 import { VIEW_CONTROL_LABELS } from "../labelGroups/viewControlLabels";
-import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
 import {
   buildBodyCells,
   type CellSpanAppearance,
@@ -882,19 +881,4 @@ export function coreTree<TRow>(
   options: FeaturePatch<TRow> = {}
 ): CoreFeature<TRow> {
   return define("tree", options);
-}
-
-/**
- * Render only the rows in view.
- *
- * @public
- */
-export function coreVirtualize(options: VirtualizeInput = true): CoreFeature {
-  return define(
-    "virtualize",
-    typeof options === "boolean"
-      ? { virtualize: options }
-      : { virtualize: true, ...options },
-    VIRTUALIZE_LABELS
-  );
 }

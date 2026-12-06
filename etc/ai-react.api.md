@@ -5,21 +5,13 @@
 ```ts
 
 import { AgentApprovalPending } from '@adapttable/react/adapter';
-import { AgentContextInputs } from '@adapttable/ai';
-import { AgentProgress } from '@adapttable/react/adapter';
-import { AgentSession } from '@adapttable/ai';
-import { AlwaysAllowedState } from '@adapttable/ai';
-import { AssistantAllowance } from '@adapttable/ai';
 import { AssistantAnswer } from '@adapttable/ai';
-import { AssistantAudio } from '@adapttable/ai';
 import { AssistantInterruption } from '@adapttable/ai';
 import { AssistantMessage } from '@adapttable/ai';
 import { AssistantQuestion } from '@adapttable/ai';
 import { AssistantResumeHandle } from '@adapttable/ai';
 import { AssistantStatus } from '@adapttable/ai';
 import { AssistantSuggestion } from '@adapttable/ai';
-import { AssistantTransport } from '@adapttable/ai';
-import { AssistantUndoView } from '@adapttable/ai';
 import { SharedApproval } from '@adapttable/ai';
 import { SpeechClip } from '@adapttable/ai/voice';
 import { SpeechInputHandle } from '@adapttable/react/adapter';
@@ -28,7 +20,9 @@ import { TABLE_AGENT_STATE } from '@adapttable/ai/agent';
 import { TableAgentBridge as TableAgentBridge_2 } from '@adapttable/ai';
 import { TableAgentColumnPatch } from '@adapttable/ai';
 import { TableAgentControllerOptions } from '@adapttable/ai';
+import { TableAssistantOptions } from '@adapttable/ai/assistant';
 import { TableAssistantSnapshot } from '@adapttable/ai';
+import { TableAssistantState } from '@adapttable/ai/assistant';
 import { TableAssistantStore } from '@adapttable/ai';
 import { VoiceOptions } from '@adapttable/ai/voice';
 
@@ -61,64 +55,11 @@ export { TableAgentColumnPatch }
 // @public
 export type TableAgentOptions = TableAgentControllerOptions;
 
-// @public
-export interface TableAssistantOptions {
-    readonly alwaysAllow?: AlwaysAllowedState;
-    readonly awaitingApproval?: boolean;
-    readonly contextInputs?: () => AgentContextInputs;
-    readonly conversation?: "full" | number;
-    readonly messages?: readonly AssistantMessage[];
-    readonly onDetach?: (handle: AssistantResumeHandle) => void;
-    readonly onMessagesChange?: (messages: readonly AssistantMessage[]) => void;
-    readonly onOpenChange?: (open: boolean) => void;
-    readonly open?: boolean;
-    readonly resumeHandle?: AssistantResumeHandle;
-    readonly session: AgentSession | undefined;
-    readonly suggestions?: readonly AssistantSuggestion[];
-    readonly transport?: AssistantTransport;
-    readonly transportKey?: string;
-}
+export { TableAssistantOptions }
 
 export { TableAssistantSnapshot }
 
-// @public
-export interface TableAssistantState {
-    readonly alwaysAllowed: readonly AssistantAllowance[];
-    readonly answer: (answer: {
-        optionId?: string;
-        text?: string;
-    }) => void;
-    readonly approval: AgentApprovalPending | null;
-    readonly busy: boolean;
-    readonly clear: () => void;
-    // (undocumented)
-    readonly draft: string;
-    readonly error: string | undefined;
-    readonly errorCode: string | undefined;
-    readonly interrupted: AssistantInterruption | undefined;
-    // (undocumented)
-    readonly messages: readonly AssistantMessage[];
-    // (undocumented)
-    readonly open: boolean;
-    readonly progress: AgentProgress | null;
-    readonly resumable: AssistantResumeHandle | undefined;
-    readonly resume: () => Promise<void>;
-    readonly revokeAlwaysAllow: (capability: string) => void;
-    readonly runSuggestion: (id: string) => Promise<void>;
-    readonly send: (text?: string) => Promise<void>;
-    readonly sendClip: (clip: AssistantAudio) => Promise<void>;
-    // (undocumented)
-    readonly setDraft: (draft: string) => void;
-    // (undocumented)
-    readonly setOpen: (open: boolean) => void;
-    // (undocumented)
-    readonly status: AssistantStatus;
-    readonly stop: () => void;
-    readonly suggestions: readonly AssistantSuggestion[];
-    readonly undo: AssistantUndoView | null;
-    readonly undoAction: (idempotencyKey: string) => Promise<void>;
-    readonly undoTurn: () => Promise<void>;
-}
+export { TableAssistantState }
 
 export { TableAssistantStore }
 

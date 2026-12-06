@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /** Filters: popover, drawer or header funnels, chips, and URL state. */
+import type { TableFeature } from "@adapttable/vue";
 import { computed, shallowRef } from "vue";
 
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
+import type { Person } from "../../../people";
 import {
   FILTER_FORMS,
   type FilterForm,
@@ -33,7 +35,23 @@ const layouts: readonly { value: FilterLayout; label: string }[] = [
 ];
 const layout = shallowRef<FilterLayout>("popover");
 const form = shallowRef<FilterForm>("both");
+const pageAddress =
+  typeof globalThis.location === "undefined" ? null : globalThis.location;
+const narrowRequested =
+  pageAddress !== null &&
+  new URLSearchParams(pageAddress.search).get("narrow") === "text" &&
+  pageAddress.pathname.includes("/vue/unstyled/");
+const ready = shallowRef(!narrowRequested);
+const narrowFeature = shallowRef<TableFeature<Person> | null>(null);
+if (narrowRequested) {
+  void import("@adapttable/vue-unstyled/filters").then((mod) => {
+    const textDefs = FILTER_DEFS.filter((def) => def.type === "text");
+    narrowFeature.value = mod.filtersWith([mod.textFilterWidget])(textDefs);
+    ready.value = true;
+  });
+}
 const pageFeatures = computed(() => {
+  if (narrowFeature.value) return [narrowFeature.value];
   const panel = kit.filters(FILTER_DEFS, {
     mode: layout.value === "drawer" ? "drawer" : "popover",
     tree: formShowsTree(form.value),
@@ -90,7 +108,7 @@ function changeForm(event: Event): void {
         </select>
       </label>
     </div>
-    <div class="mx-demo__body">
+    <div v-if="ready" class="mx-demo__body">
       <!-- A new layout or form remounts the table, as React's `key` does. -->
       <component
         :is="kit.DataTable"

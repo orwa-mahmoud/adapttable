@@ -216,6 +216,37 @@ registered with its own `render` draws that, whatever was composed. Measured
 2026-11-18 on MUI, a table with text filters only is 4.4 KiB (min+gzip)
 lighter than one with every widget.
 
+`filtersDeclared(widgets, specs)` builds the engine from the specs you pass
+and nothing else. `filters` and `filtersWith` keep the engines they already
+use. Vue and Angular keep the complete registry on both. React unstyled
+`filtersWith` already follows the specs carried on the widgets you pass; the
+other React kits' `filtersWith` stays on the complete engine.
+`filtersDeclared` is the named opt-in on every kit.
+
+```tsx
+import { textFilterSpecs } from "@adapttable/react/adapter";
+import {
+  filtersDeclared,
+  textFilterWidget,
+} from "@adapttable/unstyled/filters";
+
+const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
+```
+
+Vue imports `textFilterSpecs`, `rangeFilterSpecs` and
+`filterEngineForDeclared` from `@adapttable/vue/adapter`, and `filtersOn`
+from `@adapttable/vue/features` builds the feature on that engine. Angular
+imports the same spec lists, `filterEngineForDeclared` and `coreFiltersOn`
+from `@adapttable/angular/adapter`. React kits read `textFilterSpecs` from
+`@adapttable/react/adapter`, which also exports `filterEngineForDeclared`.
+
+A spec with no `render` whose widget kind none of the composed widgets draw
+throws when `filtersDeclared` is called, naming the type and the kind. A
+filter whose type is missing from `specs` warns once, matches every row,
+draws no field and shows no chip. Specs carried on a widget are not added.
+A spec that supplies its own `render` does not need a matching widget. Host
+`filterTypes` still layer on top.
+
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them, which receives `FilterWidgetProps` (`def`, `source`, `labels`).
 A kit hands its own extras to every field as well, such as an accent color or

@@ -12,9 +12,8 @@ import {
   resolveVirtualRows,
   rowSourceIndex,
   virtualColumnSpan,
-  virtualItemMeta,
-  windowGroupedEntries,
 } from "./virtualTableModel";
+import { virtualItemMeta, windowGroupedEntries } from "./windowMath";
 
 interface Row {
   id: string;

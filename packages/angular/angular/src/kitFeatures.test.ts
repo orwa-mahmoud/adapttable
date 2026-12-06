@@ -15,6 +15,12 @@ import {
 } from "./kitFeatures";
 
 describe("the code a feature brings", () => {
+  it("files the complete built-in registry", () => {
+    expect(featureImplementation([coreFilters([])], FILTER_ENGINE)).toBe(
+      FILTER_ENGINE_IMPL
+    );
+  });
+
   it("finds nothing when no composed feature brings the key", () => {
     expect(
       featureImplementation([{ id: "column-menu" }], FILTER_ENGINE)

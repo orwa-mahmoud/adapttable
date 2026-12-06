@@ -134,13 +134,6 @@ const propertyNormalizerEvidence = new Set();
 const generatedReports = [];
 const retention = { targets: 0, reports: 0 };
 
-/** api-extractor's opening lines, said once for the run rather than per entry. */
-const SAID_ONCE = new Set([
-  "console-preamble",
-  "console-compiler-version-notice",
-]);
-const shown = new Set();
-
 function warningProof(proof, symbol) {
   return {
     valueAliases:
@@ -227,13 +220,12 @@ function extractOne({ dir, report, entry, isMainEntry }, packageState) {
   // Always a "local" build: warnings (undocumented symbols, missing release
   // tags) are review information inside the report, never a gate failure.
   const handleMessage = (message, proof) => {
-    // Both opening lines occur per invocation, including retention retries.
-    // Each is said once for the run, so the version mismatch stays visible,
-    // but not repeated. `console-preamble` is the line naming the bundled
-    // version; the notice beside it is the one comparing it to this project.
-    if (SAID_ONCE.has(message.messageId)) {
-      if (shown.has(message.messageId)) message.logLevel = "none";
-      shown.add(message.messageId);
+    // API Extractor names its bundled compiler on every entry. That line is
+    // console chatter, not a warning about this repository. The compatibility
+    // notice is not filtered: Extractor emits it only when this project's
+    // compiler is a newer minor than the one it bundles.
+    if (message.messageId === "console-preamble") {
+      message.logLevel = "none";
       return;
     }
     // This repository exports its internal machinery without an underscore

@@ -5,7 +5,6 @@ import {
   multiSelectFieldPart,
   rangeFieldPart,
   selectFieldPart,
-  textFieldPart,
 } from "@adapttable/vue/adapter";
 import { type FunctionalComponent, h } from "vue";
 
@@ -14,6 +13,7 @@ import {
   PartsFilterField,
 } from "./BasicFilterField";
 import { ChecklistFilter } from "./ChecklistFilter";
+import { textFilterWidget } from "./textWidget";
 
 /** A field drawn by one shared field part. */
 function basicWidget(part: FilterFieldPart): FilterWidget {
@@ -33,8 +33,6 @@ const ChecklistField: FunctionalComponent<BasicFilterFieldProps<unknown>> = (
     dir: props.dir,
   });
 
-/** The shadcn-vue text filter: its operator and its value. @public */
-export const textFilterWidget = /* @__PURE__ */ basicWidget(textFieldPart);
 /** The shadcn-vue yes/no filter. @public */
 export const booleanFilterWidget =
   /* @__PURE__ */ basicWidget(booleanFieldPart);

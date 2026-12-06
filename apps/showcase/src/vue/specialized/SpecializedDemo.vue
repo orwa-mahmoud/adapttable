@@ -86,7 +86,7 @@ const features = computed(() =>
         reorder,
         ...(grouped.value ? [groupingPanel<Sale>(["team"])] : []),
       ]
-    : []
+    : [virtualize(false)]
 );
 const pivotState = usePivotUrlState({
   urlKey: "report",
