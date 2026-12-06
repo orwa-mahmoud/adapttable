@@ -91,6 +91,7 @@ export type {
 } from "./assistant/contracts";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
+export { createKitAssistantEntry } from "./assistant/kitAssistantEntry";
 export {
   composeElementRefs,
   elementRef,
