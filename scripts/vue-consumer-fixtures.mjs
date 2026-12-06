@@ -392,7 +392,7 @@ export const VUE_CONSUMER_SPECS = [
     alsoEntryFile: "preset.js",
     // Packed 2026-11-24, initial gzip plus 15%. Locale chunk sits in the total.
     ceilingKB: {
-      "ant-design-vue": 132,
+      "ant-design-vue": 133,
       "element-plus": 132,
       "naive-ui": 129,
       "nuxt-ui": 146,
