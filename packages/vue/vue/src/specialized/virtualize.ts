@@ -419,10 +419,12 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         return;
       }
       if (measurements.length === 0) {
-        nextTick().then(() => {
-          for (const pending of measurements.splice(0))
-            pairs.attach(...pending);
-        });
+        nextTick()
+          .then(() => {
+            for (const pending of measurements.splice(0))
+              pairs.attach(...pending);
+          })
+          .catch(() => undefined);
       }
       measurements.push(attachment);
     },
