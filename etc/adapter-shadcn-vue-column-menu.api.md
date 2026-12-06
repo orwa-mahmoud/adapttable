@@ -16,7 +16,7 @@ import { VNode } from 'vue';
 export const ColumnMenu: (<TRow>(props: ColumnMenuSlotProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "classNames" | "dir" | "allColumns" | "layout" | "hasRowActions" | "hasRowReorder" | "onAutoSize" | "onAutoSizeColumn" | "onSortColumn" | "onFilterColumn" | "onRenameColumn" | "sortBy" | "sortDir" | "groupingPanel" | "featureHost" | "container")[];
+    props: ("labels" | "classNames" | "allColumns" | "layout" | "hasRowActions" | "hasRowReorder" | "onAutoSize" | "onAutoSizeColumn" | "onSortColumn" | "onFilterColumn" | "onRenameColumn" | "sortBy" | "sortDir" | "dir" | "groupingPanel" | "featureHost" | "container")[];
 };
 
 // @public (undocumented)

@@ -3878,7 +3878,11 @@ only while the reader remains near the end. `FLOATING_MIN_WIDTH`,
 `floatingFits`, `floatingStyle`, `launcherStyle` and
 `injectAssistantFloatingFits` adapt core's placement to Angular.
 `createAdapterTableAssistantFeature` fills `TABLE_ASSISTANT` with the kit's
-component. The native table accepts optional `assistant` props for that slot,
+component. Shared kit wiring exports `accentTableAssistantProps`, `assistantSelectValue`,
+`assistantTextareaValue`, `assistantExamplesSelect`, `tableAssistantButtonInlineStyle`,
+`commandPaletteInputValue`, `closeDialogOnEscape`, `AdaptCommandEmpty`,
+`BOOTSTRAP_AGENT_APPROVAL_SLOTS`, `AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`,
+and `AdaptBootstrapApprovalList`. The native table accepts optional `assistant` props for that slot,
 or a host can render the component beside the table.
 
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
@@ -5278,7 +5282,8 @@ forwards `AgentApprovalPending`, `AgentProgress` and `StaticTableFeature`.
 `@adapttable/vue/adapter` exports `TableAssistantChrome` /
 `TableAssistantChromeProps`, `AgentApprovalChrome` / `AgentApprovalChromeProps`,
 and `ApprovalReviewChrome` / `ApprovalReviewChromeProps`. These structural
-components require kit controls. `createAdapterTableAssistantFeature(render)` and
+components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a kit assistant entry;
+`createAdapterTableAssistantFeature(render)` and
 `createAdapterAgentApprovalFeature(render)` register kit surfaces;
 `tableAssistantSlotKey()` returns the single assistant slot channel.
 

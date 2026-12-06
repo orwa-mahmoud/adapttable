@@ -11,18 +11,18 @@ import { StaticTableFeature } from '@adapttable/vue';
 import { TableAssistantProps } from '@adapttable/vue/adapter';
 
 // @public (undocumented)
-export const AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, AgentApprovalProps & {}, PublicProps>;
+export const AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, AgentApprovalProps, PublicProps>;
 
 // @public (undocumented)
-export function agentApproval(): StaticTableFeature;
+export const agentApproval: () => StaticTableFeature;
 
 export { AgentApprovalProps }
 
 // @public (undocumented)
-export const TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {}, TableAssistantProps & {}, PublicProps>;
+export const TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {}, TableAssistantProps, PublicProps>;
 
 // @public (undocumented)
-export function tableAssistant(): StaticTableFeature;
+export const tableAssistant: () => StaticTableFeature;
 
 export { TableAssistantProps }
 

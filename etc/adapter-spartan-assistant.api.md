@@ -104,23 +104,7 @@ export class AdaptAssistantBadge {
 // @public
 export class AdaptAssistantButton {
     // (undocumented)
-    protected readonly launcherStyle: Signal<    {
-    inlineSize: string;
-    blockSize: string;
-    borderRadius: string;
-    display: string;
-    alignItems: string;
-    justifyContent: string;
-    padding: number;
-    } | {
-    inlineSize?: undefined;
-    blockSize?: undefined;
-    borderRadius?: undefined;
-    display?: undefined;
-    alignItems?: undefined;
-    justifyContent?: undefined;
-    padding?: undefined;
-    }>;
+    protected readonly launcherStyle: Signal<Record<string, string | number>>;
     // (undocumented)
     readonly props: InputSignal<TableAssistantButtonProps>;
     // (undocumented)

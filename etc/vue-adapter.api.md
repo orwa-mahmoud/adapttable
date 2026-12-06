@@ -928,6 +928,14 @@ export function createAdapterTableAssistantFeature(render: (props: TableAssistan
 // @public (undocumented)
 export function createFeatureState(): TableFeatureState;
 
+// @public
+export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
+    TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {}, TableAssistantProps & {}, PublicProps>;
+    AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, AgentApprovalProps & {}, PublicProps>;
+    tableAssistant(): StaticTableFeature;
+    agentApproval(): StaticTableFeature;
+};
+
 export { createMenuNavigation }
 
 // @public
@@ -2148,9 +2156,6 @@ export { filterColumnMenuRows }
 
 export { filterEngineForDeclared }
 
-// @public
-export function filtersOn(engine: FilterEngine): AdapterFiltersFeature;
-
 // @public (undocumented)
 export function FilterFieldChrome(props: {
     readonly classNames?: FilterFieldClassNames;
@@ -2480,6 +2485,9 @@ export interface FilterSelectProps {
     // (undocumented)
     readonly value: string;
 }
+
+// @public
+export function filtersOn(engine: FilterEngine): AdapterFiltersFeature;
 
 // @public (undocumented)
 export interface FiltersOptions {
@@ -2841,6 +2849,22 @@ export { isExtraEntry }
 
 // @public
 export function keepTableControls<TControls extends object>(build: () => TControls, hostSlots: (controls: TControls) => readonly unknown[]): () => TControls;
+
+// @public (undocumented)
+export interface KitAssistantEntryOptions {
+    // (undocumented)
+    agentApprovalName: string;
+    // (undocumented)
+    approvalSlots: ApprovalReviewSlots;
+    // (undocumented)
+    assistantSlots: TableAssistantSlots;
+    // (undocumented)
+    defaultAccent: string;
+    // (undocumented)
+    tableAssistantName: string;
+    // (undocumented)
+    wrapTableChrome?: (props: TableAssistantProps, chrome: () => VNodeChild) => () => VNodeChild;
+}
 
 export { KitEnvironment }
 

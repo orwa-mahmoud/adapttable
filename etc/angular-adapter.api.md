@@ -458,6 +458,9 @@ import { withRowMutationActions } from '@adapttable/core/binding';
 import { withRowPinActions } from '@adapttable/core/binding';
 import { WritableSignal } from '@angular/core';
 
+// @public
+export function accentTableAssistantProps(props: TableAssistantProps): TableAssistantProps;
+
 export { ACTIONS_COLUMN_KEY }
 
 export { ACTIVE_FILTER_CHIPS }
@@ -1235,6 +1238,51 @@ export abstract class AdaptBooleanFilterFieldModel<TRow> {
 }
 
 // @public
+export class AdaptBootstrapApprovalAction {
+    readonly props: InputSignal<AgentApprovalButtonProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalAction, "adapt-approval-action", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalAction, never>;
+}
+
+// @public
+export class AdaptBootstrapApprovalButton {
+    readonly props: InputSignal<AgentApprovalButtonProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalButton, "adapt-approval-button", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalButton, never>;
+}
+
+// @public
+export class AdaptBootstrapApprovalList {
+    readonly props: InputSignal<AgentApprovalListProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapApprovalList, "adapt-approval-list", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalList, never>;
+}
+
+// @public
 export class AdaptCell<TRow> {
     readonly adaptCellIndex: InputSignal<number>;
     readonly column: InputSignal<ColumnDef<TRow>>;
@@ -1727,6 +1775,23 @@ export class AdaptColumnSpacer {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptColumnSpacer, never>;
+}
+
+// @public
+export class AdaptCommandEmpty {
+    readonly props: InputSignal<    {
+    readonly message: string;
+    }>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandEmpty, "adapt-command-empty", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandEmpty, never>;
 }
 
 // @public
@@ -4946,9 +5011,18 @@ export interface AssistantComposerProps {
     readonly sticky?: boolean;
 }
 
+// @public
+export function assistantExamplesSelect(disabled: boolean | undefined, onSelect: (id: string) => void, id: string): void;
+
 export { assistantIsBusy }
 
 export { assistantIsUsable }
+
+// @public
+export function assistantSelectValue(event: Event): string;
+
+// @public
+export function assistantTextareaValue(event: Event): string;
 
 // @public
 export type Attrs = Readonly<Record<string, unknown>>;
@@ -4986,6 +5060,9 @@ export interface BodyRow<TRow> extends DesktopRowWiringArgs<TRow> {
 export type BodySlot<TRow> = ChromeBodySlot<TRow, BodyRow<TRow>>;
 
 export { bodyWindowKind }
+
+// @public
+export const BOOTSTRAP_AGENT_APPROVAL_SLOTS: AgentApprovalSlots;
 
 export { BULK_BAR }
 
@@ -5050,6 +5127,9 @@ export { chromeFeatureNotices }
 export { chromeRenderModel }
 
 export { ClickedOpener }
+
+// @public
+export function closeDialogOnEscape(event: KeyboardEvent, onClose: () => void): void;
 
 export { COLUMN_GROUP_TOGGLE }
 
@@ -5182,6 +5262,9 @@ export interface CommandPaletteInjectOptions extends TableCommandOptions {
     readonly featureHost?: FeatureHostState;
     readonly labels: TableLabels;
 }
+
+// @public
+export function commandPaletteInputValue(event: Event): string;
 
 // @public
 export interface CommandPaletteOptions {
@@ -6303,6 +6386,9 @@ export { TableAssistantAllowanceView }
 export type TableAssistantAvatars = TableAssistantAvatars_2<TableAssistantNode>;
 
 export { TableAssistantBadgeProps }
+
+// @public
+export function tableAssistantButtonInlineStyle(part: string): Record<string, string | number>;
 
 // @public
 export type TableAssistantButtonProps = TableAssistantButtonProps_2<TableAssistantNode>;

@@ -406,6 +406,8 @@ export const filters = createAdapterFiltersFeature({
 });
 ```
 
+Shared `@adapttable/angular/adapter` kit wiring includes `accentTableAssistantProps`, `assistantSelectValue`, `assistantTextareaValue`, `assistantExamplesSelect`, `tableAssistantButtonInlineStyle`, `commandPaletteInputValue`, `closeDialogOnEscape`, and `AdaptCommandEmpty` for assistant and command-palette templates; `BOOTSTRAP_AGENT_APPROVAL_SLOTS` with `AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`, and `AdaptBootstrapApprovalList` for Bootstrap approval chrome.
+
 Each component's props are exported beside the helper —
 `FiltersFormSlotProps`, `ActiveFilterChipsSlotProps`, `FilterOverlaySlotProps`,
 `GroupHeaderRowSlotProps`, `EditableCellRenderProps` and the rest.
