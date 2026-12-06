@@ -118,8 +118,8 @@ describe("MUI gaps", () => {
     expect(adapter.getSearch()).toContain("sortBy=name");
   });
 
-  it("rows-per-page select commits a new limit (infinite mode)", () => {
-    mount({}, "infinite");
+  it("rows-per-page select commits a new limit (paged mode)", () => {
+    mount({}, "paged");
     fireEvent.mouseDown(screen.getByLabelText("Rows per page"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("50"));

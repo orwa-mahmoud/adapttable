@@ -51,11 +51,13 @@ function Harness(props: {
   refetch?: () => void;
   isLoading?: boolean;
   isFetching?: boolean;
+  limit?: number;
   override?: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">>;
 }) {
   const source = useFrontendData<Row>({
     data: props.rows ?? ROWS,
     urlAdapter: adapter,
+    defaults: props.limit === undefined ? undefined : { limit: props.limit },
     columns,
     paginationMode: props.mode ?? "paged",
     error: props.error ?? null,
@@ -622,14 +624,12 @@ describe("<DataTable> (MUI)", () => {
     expect(root).toHaveAttribute("dir", "rtl");
   });
 
-  it("shows rows-per-page in infinite mode and a sort select with options", () => {
+  it("draws no rows-per-page in infinite mode and a sort select with options", () => {
     renderHarness({
       mode: "infinite",
       override: { sortByOptions: [{ value: "name", label: "Name" }] },
     });
-    expect(screen.getAllByLabelText(/rows per page/i).length).toBeGreaterThan(
-      0
-    );
+    expect(screen.queryAllByLabelText(/rows per page/i)).toHaveLength(0);
     expect(screen.getAllByLabelText(/sort by/i).length).toBeGreaterThan(0);
   });
 
@@ -700,7 +700,7 @@ describe("<DataTable> (MUI)", () => {
   });
 
   it("loads more rows via the Load more button in infinite mode", () => {
-    renderHarness({ mode: "infinite" }, "limit=1");
+    renderHarness({ mode: "infinite", limit: 1 });
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /load more/i }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -725,7 +725,7 @@ describe("<DataTable> (MUI)", () => {
       };
     });
     try {
-      renderHarness({ mode: "infinite" }, "limit=1");
+      renderHarness({ mode: "infinite", limit: 1 });
       expect(screen.queryByText("Bob")).toBeNull();
       act(() => trigger?.());
       expect(screen.getByText("Bob")).toBeInTheDocument();

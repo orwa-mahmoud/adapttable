@@ -69,7 +69,7 @@ let adapter: ReturnType<typeof createMemoryAdapter>;
 
 function mount(
   override: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">> = {},
-  url = "limit=100"
+  url = ""
 ) {
   adapter = createMemoryAdapter(url);
   function Harness() {
@@ -78,6 +78,7 @@ function mount(
       urlAdapter: adapter,
       columns,
       paginationMode: "infinite",
+      defaults: { limit: 100 },
     });
     return (
       <DataTable

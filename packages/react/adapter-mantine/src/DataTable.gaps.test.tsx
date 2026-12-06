@@ -103,9 +103,9 @@ function Harness(props: {
 }
 
 describe("<DataTable> gaps", () => {
-  it("shows the rows-per-page select in infinite mode and hides the footer", () => {
+  it("draws no rows-per-page select in infinite mode and hides the footer", () => {
     render(<Harness mode="infinite" />);
-    expect(screen.getAllByLabelText("Rows per page").length).toBeGreaterThan(0);
+    expect(screen.queryAllByLabelText("Rows per page")).toHaveLength(0);
     expect(screen.queryByText(/Page \d+ of/)).toBeNull();
   });
 
