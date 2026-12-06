@@ -8,6 +8,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 import { fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -138,6 +139,59 @@ export function dataTableMemoTests(
         expect(accessor).toHaveBeenCalled();
         const cells = screen.getAllByRole("cell").map((c) => c.textContent);
         expect(cells.indexOf("Bob")).toBeLessThan(cells.indexOf("Alice"));
+      });
+
+      it("shows a live accessor-only cell update without re-running other rows' accessors", () => {
+        const bobCityProbe = vi.fn();
+        const liveColumns: ColumnDef<Row>[] = [
+          { key: "name", header: "Name", accessor: (r) => r.name },
+          {
+            key: "city",
+            header: "City",
+            accessor: (r) => {
+              if (r.id === "b") bobCityProbe();
+              return r.city;
+            },
+          },
+        ];
+        const adapter = createMemoryAdapter("");
+        function Harness() {
+          const [rows, setRows] = useState(ROWS);
+          const source = useFrontendData<Row>({
+            data: rows,
+            urlAdapter: adapter,
+            columns: liveColumns,
+            paginationMode: "paged",
+          });
+          return (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setRows((prev) =>
+                    prev.map((row) =>
+                      row.id === "a" ? { ...row, name: "Alicia" } : row
+                    )
+                  )
+                }
+              >
+                Update Alice
+              </button>
+              <DataTable
+                source={source}
+                columns={liveColumns}
+                rowKey={(r) => r.id}
+              />
+            </>
+          );
+        }
+        render(<Harness />);
+        expect(screen.getByText("Alice")).toBeInTheDocument();
+        bobCityProbe.mockClear();
+        fireEvent.click(screen.getByRole("button", { name: "Update Alice" }));
+        expect(screen.getByText("Alicia")).toBeInTheDocument();
+        expect(screen.getByText("Bob")).toBeInTheDocument();
+        expect(bobCityProbe).not.toHaveBeenCalled();
       });
     });
   });
