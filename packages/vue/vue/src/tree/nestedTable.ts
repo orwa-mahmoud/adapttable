@@ -1,9 +1,24 @@
-import {
-  type NestedTableDefaults,
-  nestedTableDefaults,
-  type NestedTableParent,
-} from "@adapttable/core";
+import type { NestedTableDefaults, NestedTableParent } from "@adapttable/core";
 import { Fragment, h, type VNodeChild } from "vue";
+
+const defaultNestedTableLabel = "Row details";
+
+function nestedTableLabel(label: string | undefined): string {
+  return label ?? defaultNestedTableLabel;
+}
+
+function nestedTableDefaults(
+  label: string,
+  parent: NestedTableParent = {}
+): NestedTableDefaults {
+  return {
+    urlSync: false,
+    searchable: false,
+    density: parent.density,
+    labels: parent.labels,
+    tableLabel: label,
+  };
+}
 export interface NestedTable {
   readonly label?: string;
   readonly table: (defaults: NestedTableDefaults) => VNodeChild;
@@ -31,5 +46,3 @@ export function nestedTableDetail<TRow>(options: {
   return render;
 }
 export type { NestedTableDefaults, NestedTableParent } from "@adapttable/core";
-
-import { nestedTableLabel } from "@adapttable/core/binding";

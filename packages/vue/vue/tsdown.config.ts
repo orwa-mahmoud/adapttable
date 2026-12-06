@@ -16,6 +16,8 @@ const library = (flavor: Flavor) =>
     entry: [
       "src/index.ts",
       "src/adapter.ts",
+      "src/tree/nestedTable.ts",
+      "src/features/windowLoader.ts",
       "src/features.ts",
       "src/formula.ts",
       "src/pivot.ts",
@@ -47,6 +49,11 @@ const library = (flavor: Flavor) =>
           {
             name: "boolean-filter",
             test: /[\\/]useBooleanFilter\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "virtualize",
+            test: /[\\/](specialized[\\/]virtualize|features[\\/]windowLoader)\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
         ],
