@@ -32,8 +32,6 @@ import {
   NzModalModule,
   NzModalService,
 } from "ng-zorro-antd/modal";
-import { NzTypographyModule } from "ng-zorro-antd/typography";
-
 /** The NG-ZORRO modal surface; the binding keeps its keyboard and focus model. */
 @Component({
   selector: "adapt-command-surface",

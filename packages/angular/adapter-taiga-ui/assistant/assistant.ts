@@ -13,7 +13,6 @@ import {
   type TableAssistantSlots,
   type TableAssistantWindowProps,
   accentTableAssistantProps,
-  assistantSelectValue,
   assistantTextareaValue,
   tableAssistantButtonInlineStyle,
 } from "@adapttable/angular/adapter";

@@ -32,9 +32,7 @@ function exportedNames(entry: string): Set<string> {
 describe("the v4 moves", () => {
   it("keeps every core group and name the literals shipped", () => {
     expect(
-      createHash("sha256")
-        .update(JSON.stringify(CORE_MAIN_MOVES))
-        .digest("hex")
+      createHash("sha256").update(JSON.stringify(CORE_MAIN_MOVES)).digest("hex")
     ).toBe(CORE_MOVES_HASH);
   });
 

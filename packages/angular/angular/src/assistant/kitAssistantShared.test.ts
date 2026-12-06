@@ -11,9 +11,11 @@ import {
 
 describe("kitAssistantShared", () => {
   it("styles only the launcher part", () => {
-    expect(tableAssistantButtonInlineStyle("assistant-launcher")).toMatchObject({
-      borderRadius: "50%",
-    });
+    expect(tableAssistantButtonInlineStyle("assistant-launcher")).toMatchObject(
+      {
+        borderRadius: "50%",
+      }
+    );
     expect(tableAssistantButtonInlineStyle("assistant-close")).toEqual({});
   });
 
@@ -47,7 +49,12 @@ describe("kitAssistantShared", () => {
 
   it("closes on Escape", () => {
     let closed = 0;
-    const event = { key: "Escape", defaultPrevented: false, preventDefault() {}, stopPropagation() {} } as KeyboardEvent;
+    const event = {
+      key: "Escape",
+      defaultPrevented: false,
+      preventDefault() {},
+      stopPropagation() {},
+    } as KeyboardEvent;
     closeDialogOnEscape(event, () => {
       closed += 1;
     });

@@ -25,11 +25,9 @@ import {
   createTableAssistant,
   tableAssistantFields,
   tableAssistantInputs,
+  type TableAssistantOptions,
+  type TableAssistantState,
 } from "@adapttable/ai/assistant";
-import type {
-  TableAssistantOptions,
-  TableAssistantState,
-} from "@adapttable/ai";
 import {
   AGENT_ALWAYS_ALLOW_STATE,
   AGENT_APPROVAL_STATE,

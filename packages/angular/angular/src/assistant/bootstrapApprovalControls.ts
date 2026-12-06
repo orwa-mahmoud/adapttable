@@ -1,11 +1,12 @@
 /** Bootstrap-styled controls for the shared approval review Chrome. */
+import { NgTemplateOutlet } from "@angular/common";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+
 import type {
   AgentApprovalButtonProps,
   AgentApprovalListProps,
   AgentApprovalSlots,
 } from "../editing/agentApprovalChrome";
-import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 /** Native approve and reject controls. @public */
 @Component({
@@ -55,8 +56,8 @@ export class AdaptBootstrapApprovalAction {
 /** A real list whose real list items are supplied by the binding. @public */
 @Component({
   selector: "adapt-approval-list",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
-  changeDetectionStrategy: OnPush,
   host: { style: "display: contents" },
   template: `
     <ul

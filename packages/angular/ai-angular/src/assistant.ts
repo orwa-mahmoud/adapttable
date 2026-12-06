@@ -3,11 +3,9 @@ import {
   createTableAssistant,
   tableAssistantFields,
   tableAssistantInputs,
+  type TableAssistantOptions,
+  type TableAssistantState,
 } from "@adapttable/ai/assistant";
-import type {
-  TableAssistantOptions,
-  TableAssistantState,
-} from "@adapttable/ai";
 import {
   fromStore,
   injectFeatureState,

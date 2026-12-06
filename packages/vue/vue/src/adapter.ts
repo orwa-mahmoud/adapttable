@@ -89,9 +89,12 @@ export type {
   TableAssistantSlots,
   TableAssistantWindowProps,
 } from "./assistant/contracts";
+export {
+  createKitAssistantEntry,
+  type KitAssistantEntryOptions,
+} from "./assistant/kitAssistantEntry";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
-export { createKitAssistantEntry } from "./assistant/kitAssistantEntry";
 export {
   composeElementRefs,
   elementRef,
@@ -195,6 +198,7 @@ export {
 } from "./featureState";
 export type { FiltersOptions } from "./filters";
 export { FILTER_VIEW } from "./filters";
+export { filtersOn } from "./filters";
 export type { ChecklistChromeModel } from "./filters/checklistChrome";
 export {
   ChecklistChrome,
@@ -265,7 +269,6 @@ export {
   type FilterWidget,
   filterWidgetComponent,
 } from "./filters/filterWidgets";
-export { filtersOn } from "./filters";
 export type {
   HeaderFilterChromeSlots,
   HeaderFilterOptions,
