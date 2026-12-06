@@ -3,8 +3,10 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
+  buildFeatureRoutesFromPlan,
   KIT_FEATURE_BARREL_REDIRECTS,
   KIT_FEATURE_BARREL_ROUTES,
+  requireFeatureKitPlan,
 } from "./kitFeatureBarrelMoves";
 
 /** The routed specifiers, in kit order and export order, before this sharing. */
@@ -46,6 +48,39 @@ describe("kit feature barrel routes", () => {
   it("keeps the React barrel redirects", () => {
     expect(KIT_FEATURE_BARREL_REDIRECTS["@adapttable/mui/features"]).toBe(
       "@adapttable/react/features"
+    );
+  });
+
+  it("rejects a plan whose index and subpath counts differ", () => {
+    expect(() =>
+      buildFeatureRoutesFromPlan("probe-kit", {
+        indexes: "0 1",
+        subpaths: "only-one",
+      })
+    ).toThrow(/names and .* subpaths/);
+  });
+
+  it("rejects a plan with an out-of-range export index", () => {
+    expect(() =>
+      buildFeatureRoutesFromPlan("probe-kit", {
+        indexes: "99999",
+        subpaths: "bulk-actions",
+      })
+    ).toThrow(/incomplete/);
+  });
+
+  it("rejects an empty subpath", () => {
+    expect(() =>
+      buildFeatureRoutesFromPlan("probe-kit", {
+        indexes: "0",
+        subpaths: "",
+      })
+    ).toThrow(/incomplete/);
+  });
+
+  it("rejects a kit with no feature plan", () => {
+    expect(() => requireFeatureKitPlan("missing-kit", undefined)).toThrow(
+      /missing feature plan/
     );
   });
 });

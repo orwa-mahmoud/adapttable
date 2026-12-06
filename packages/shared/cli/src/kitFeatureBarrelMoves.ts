@@ -306,6 +306,25 @@ const FEATURE_KIT_PLANS: Readonly<Record<string, FeaturePlan>> = {
   },
 };
 
+/** Builds one kit’s feature routes; used by tests for validation branches. */
+export function buildFeatureRoutesFromPlan(
+  pkg: string,
+  plan: FeaturePlan
+): Record<string, string> {
+  return featureRoutes(pkg, plan);
+}
+
+/** Resolves a kit’s plan; exported so validation errors stay covered. */
+export function requireFeatureKitPlan(
+  kit: string,
+  plan: FeaturePlan | undefined
+): FeaturePlan {
+  if (plan === undefined) {
+    throw new Error(`missing feature plan for ${kit}`);
+  }
+  return plan;
+}
+
 function featureRoutes(pkg: string, plan: FeaturePlan): Record<string, string> {
   const indexes = plan.indexes.split(" ");
   const subpaths = plan.subpaths.split(" ");
@@ -331,9 +350,8 @@ function featureRoutes(pkg: string, plan: FeaturePlan): Record<string, string> {
 export const KIT_FEATURE_BARREL_ROUTES: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = Object.fromEntries(
-  FEATURE_KIT_ORDER.map((kit) => {
-    const plan = FEATURE_KIT_PLANS[kit];
-    if (plan === undefined) throw new Error(`missing feature plan for ${kit}`);
-    return [`@adapttable/${kit}/features`, featureRoutes(kit, plan)];
-  })
+  FEATURE_KIT_ORDER.map((kit) => [
+    `@adapttable/${kit}/features`,
+    featureRoutes(kit, requireFeatureKitPlan(kit, FEATURE_KIT_PLANS[kit])),
+  ])
 );
