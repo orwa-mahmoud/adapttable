@@ -306,7 +306,7 @@ const FEATURE_KIT_PLANS: Readonly<Record<string, FeaturePlan>> = {
   },
 };
 
-/** Builds one kit’s feature routes; used by tests for validation branches. */
+/** Builds the feature routes of one kit from its plan. */
 export function buildFeatureRoutesFromPlan(
   pkg: string,
   plan: FeaturePlan
@@ -314,7 +314,7 @@ export function buildFeatureRoutesFromPlan(
   return featureRoutes(pkg, plan);
 }
 
-/** Resolves a kit’s plan; exported so validation errors stay covered. */
+/** Returns the kit's feature plan, or throws naming the kit when it has none. */
 export function requireFeatureKitPlan(
   kit: string,
   plan: FeaturePlan | undefined
