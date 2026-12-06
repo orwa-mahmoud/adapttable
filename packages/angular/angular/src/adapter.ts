@@ -81,6 +81,12 @@ export {
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
 export {
+  BOOTSTRAP_AGENT_APPROVAL_SLOTS,
+  AdaptBootstrapApprovalAction,
+  AdaptBootstrapApprovalButton,
+  AdaptBootstrapApprovalList,
+} from "./assistant/bootstrapApprovalControls";
+export {
   AdaptCommandEmpty,
   commandPaletteInputValue,
 } from "./actions/kitCommandPaletteShared";
