@@ -1,10 +1,6 @@
 /** Optional assistant presentation; all conversation and approval state stays in the binding. */
 import type { StaticTableFeature } from "@adapttable/vue";
-import {
-  createKitAssistantEntry,
-  type AgentApprovalProps,
-  type TableAssistantProps,
-} from "@adapttable/vue/adapter";
+import { createKitAssistantEntry } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 import { h } from "vue";
 

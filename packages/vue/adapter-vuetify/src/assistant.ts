@@ -2,11 +2,7 @@
 import "./assistant/assistant.css";
 
 import type { StaticTableFeature } from "@adapttable/vue";
-import {
-  createKitAssistantEntry,
-  type AgentApprovalProps,
-  type TableAssistantProps,
-} from "@adapttable/vue/adapter";
+import { createKitAssistantEntry } from "@adapttable/vue/adapter";
 
 import {
   vuetifyApprovalControls,
