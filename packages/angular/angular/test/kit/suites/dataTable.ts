@@ -64,6 +64,7 @@ export function dataTableTests(
           [forceMobile]="mobile()"
           searchPlaceholder="Find a city"
           [features]="features"
+          [onRowsChange]="onRows"
         >
           <ng-template adaptCellTemplate="country" let-value="value">
             <b class="country">{{ value }}</b>
@@ -86,6 +87,10 @@ export function dataTableTests(
         }),
       ];
       readonly changes: string[][] = [];
+      readonly rowsSeen: (readonly City[])[] = [];
+      readonly onRows = (rows: readonly City[]) => {
+        this.rowsSeen.push(rows);
+      };
     }
 
     async function mount() {
@@ -111,6 +116,31 @@ export function dataTableTests(
         expect(element.querySelector(".country")?.textContent?.trim()).toBe(
           "UAE"
         );
+      });
+
+      it("hands the host each page of rows it draws, once per change", async () => {
+        const { fixture, part, settle } = await mount();
+        const seen = fixture.componentInstance.rowsSeen;
+        expect(seen.at(-1)?.map((row) => row.id)).toEqual([
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+        ]);
+        const calls = seen.length;
+        fixture.componentInstance.selected.set(["1"]);
+        await settle();
+        expect(seen).toHaveLength(calls);
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(seen.at(-1)?.map((row) => row.id)).toEqual([
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ]);
       });
 
       it("loads more rows on a phone instead of paging", async () => {

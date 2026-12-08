@@ -2046,6 +2046,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     protected onMenuPointerMove(event: PointerEvent): void;
     protected onMenuPointerUp(): void;
     readonly onRowClick: InputSignal<((row: TRow) => void) | undefined>;
+    readonly onRowsChange: InputSignal<((rows: readonly TRow[]) => void) | undefined>;
     readonly onViewChange: InputSignal<TableQueryHandler | undefined>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
@@ -2197,6 +2198,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "onClearFilters": {
             "alias": "onClearFilters";
+            "required": false;
+            "isSignal": true;
+        };
+        "onRowsChange": {
+            "alias": "onRowsChange";
             "required": false;
             "isSignal": true;
         };

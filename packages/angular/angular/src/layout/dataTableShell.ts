@@ -533,6 +533,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * view). The table always performs the clear itself.
    */
   readonly onClearFilters = input<() => void>();
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange = input<(rows: readonly TRow[]) => void>();
   /** Live changed-cell reader, such as `injectChangedCellFlash().isFlashing`. */
   readonly isCellFlashing =
     input<(rowId: string, columnKey: string) => boolean>();
@@ -1173,6 +1175,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         },
         injector,
       })
+    );
+    resources.use("rows-change", [], (injector) =>
+      effect(
+        () => {
+          const rows = table.source().rows;
+          untracked(() => this.onRowsChange()?.(rows));
+        },
+        { injector }
+      )
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
