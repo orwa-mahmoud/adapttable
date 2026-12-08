@@ -66,6 +66,9 @@ export function dataTableTests(
           [features]="features"
           [onRowsChange]="onRows"
           [prefetch]="prefetch"
+          [scrollToTopOnChange]="scrollBack()"
+          [scrollTopGap]="gap()"
+          [stickyTop]="top()"
         >
           <ng-template adaptCellTemplate="country" let-value="value">
             <b class="country">{{ value }}</b>
@@ -77,6 +80,9 @@ export function dataTableTests(
       readonly data = signal<readonly City[]>(CITIES);
       readonly mobile = signal<boolean | undefined>(undefined);
       readonly selected = signal<readonly string[] | undefined>(undefined);
+      readonly scrollBack = signal(true);
+      readonly gap = signal(8);
+      readonly top = signal(0);
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
       readonly features = [
@@ -167,6 +173,70 @@ export function dataTableTests(
         button!.click();
         await settle();
         expect(parts("card")).toHaveLength(10);
+      });
+    });
+
+    describe(`${kit.name} Angular scroll back`, () => {
+      /** jsdom has no layout: the table's root sits 300px above the viewport. */
+      function stubLayout(): void {
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+          function (this: Element) {
+            const top =
+              this.getAttribute("data-adapttable-part") === "root" ? -300 : 0;
+            return {
+              x: 0,
+              y: top,
+              top,
+              left: 0,
+              right: 960,
+              bottom: top + 40,
+              width: 960,
+              height: 40,
+              toJSON: () => ({}),
+            };
+          }
+        );
+        vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+      }
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it("scrolls back below the sticky chrome when the page changes, not on first paint", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+        fixture.componentInstance.top.set(64);
+        fixture.componentInstance.gap.set(20);
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+          top: -384,
+          behavior: "smooth",
+        });
+      });
+
+      it("stays put when the host turns scrolling back off", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        fixture.componentInstance.scrollBack.set(false);
+        await settle();
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+      });
+
+      it("does not scroll back when Load more grows a phone's list", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        fixture.componentInstance.mobile.set(true);
+        await settle();
+        part<HTMLButtonElement>("load-more-button")!.click();
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
       });
     });
 

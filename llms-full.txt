@@ -34533,6 +34533,10 @@ not React's headless feature aggregate.
   `maxHeight` box or a table that scrolls sideways it sticks at the top of the
   box; on a page-scrolling table it sticks at `[stickyTop]`, the height of any
   app bar it must clear. Pinned rows sit below a sticky header
+- When search, sort, filters or a paged table's page change, the table scrolls
+  the page back so its top sits `[scrollTopGap]` (8 pixels) below
+  `[stickyTop]`. `[scrollToTopOnChange]="false"` turns it off; Load more on an
+  infinite list never scrolls
 
 `sidePanel()` from `/side-panel` accepts named panels and a controlled `open`
 key or `null`, plus `onOpenChange`. Panel content can be a template or plain

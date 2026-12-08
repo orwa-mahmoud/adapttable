@@ -137,6 +137,7 @@ import {
   sameItems,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
+  scrollResetKeys,
   SEARCH_ICON,
   selectionResetKey,
   type SelectionState,
@@ -197,6 +198,7 @@ import {
 import { selectionStatsOf } from "../focus/selectionStats";
 import { staggerMounted } from "../motion/mountStagger";
 import type { KitEnvironment } from "./kitEnvironment";
+import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
   buildSurfaceBody,
@@ -515,6 +517,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * of an app bar it must clear. Inside a scroll box the header sticks at 0.
    */
   readonly stickyTop = input(0);
+  /** Scroll back to the table when search, sort, filters or the page change. Defaults to true. */
+  readonly scrollToTopOnChange = input(true);
+  /** Extra gap below sticky chrome when scrolling back. Defaults to 8. */
+  readonly scrollTopGap = input(8);
   /**
    * Viewport width, in pixels, at or below which the table shows cards.
    * Read when the table is created.
@@ -1364,6 +1370,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       }
     );
     const root = (): HTMLElement | null => this.root()?.nativeElement ?? null;
+    resources.use("scroll-reset", [], (injector) => {
+      wireScrollReset({
+        root,
+        keys: () => scrollResetKeys(table.source(), filtersRef()?.count() ?? 0),
+        enabled: () => this.scrollToTopOnChange(),
+        offset: () => this.stickyTop(),
+        gap: () => this.scrollTopGap(),
+        injector,
+      });
+    });
     resources.use("find-chrome", [find, grid], (injector) =>
       wireFindChrome({ implementation: findCode, find, grid, root, injector })
     );

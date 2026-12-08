@@ -2060,6 +2060,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly rowKey: InputSignal<(row: TRow) => string>;
     // @internal
     protected readonly savedViewsSlot: FeatureSlotKey<SavedViewsSlotProps<unknown>>;
+    readonly scrollTopGap: InputSignal<number>;
+    readonly scrollToTopOnChange: InputSignal<boolean>;
     readonly searchable: InputSignal<boolean>;
     readonly searchDebounceMs: InputSignal<number | undefined>;
     // @internal
@@ -2170,6 +2172,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "stickyTop": {
             "alias": "stickyTop";
+            "required": false;
+            "isSignal": true;
+        };
+        "scrollToTopOnChange": {
+            "alias": "scrollToTopOnChange";
+            "required": false;
+            "isSignal": true;
+        };
+        "scrollTopGap": {
+            "alias": "scrollTopGap";
             "required": false;
             "isSignal": true;
         };
