@@ -307,7 +307,8 @@ export class FilterTriggerToggleState {
  * The values whose change scrolls the table back below the sticky chrome:
  * search, sort, active filters, and the page — the page only when paged,
  * because an infinite list's page grows at the bottom while the reader is
- * mid-scroll.
+ * mid-scroll. An infinite list reads as its first page, so turning page one
+ * into cards (which load more instead of paging) does not scroll.
  *
  * @public
  */
@@ -322,7 +323,7 @@ export function scrollResetKeys(
     source.search,
     source.sortBy ?? "",
     source.sortDir ?? "",
-    source.paginationMode === "paged" ? source.page : 0,
+    source.paginationMode === "paged" ? source.page : 1,
     activeFilterCount,
   ];
 }

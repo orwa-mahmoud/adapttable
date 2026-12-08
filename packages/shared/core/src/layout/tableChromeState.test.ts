@@ -469,7 +469,21 @@ describe("scrollResetKeys", () => {
         },
         0
       )
-    ).toEqual(["", "", "", 0, 0]);
+    ).toEqual(["", "", "", 1, 0]);
+  });
+
+  it("reads an infinite list as its first page, so turning page one into cards does not scroll", () => {
+    const view = { search: "", sortBy: undefined, sortDir: undefined };
+    expect(
+      scrollResetKeys({ ...view, paginationMode: "infinite", page: 4 }, 0)
+    ).toEqual(
+      scrollResetKeys({ ...view, paginationMode: "paged", page: 1 }, 0)
+    );
+    expect(
+      scrollResetKeys({ ...view, paginationMode: "infinite", page: 1 }, 0)
+    ).not.toEqual(
+      scrollResetKeys({ ...view, paginationMode: "paged", page: 3 }, 0)
+    );
   });
 });
 
