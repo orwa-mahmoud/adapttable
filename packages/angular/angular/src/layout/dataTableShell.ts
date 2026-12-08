@@ -1268,7 +1268,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources.use("rows-change", [], (injector) =>
       effect(
         () => {
-          const rows = table.source().rows;
+          // table.rows() changes only with the rows array, not with every
+          // new source object (loading, fetching, URL state).
+          const rows = table.rows();
           untracked(() => this.onRowsChange()?.(rows));
         },
         { injector }

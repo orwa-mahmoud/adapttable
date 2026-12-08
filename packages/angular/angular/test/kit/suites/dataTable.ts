@@ -65,6 +65,7 @@ export function dataTableTests(
           searchPlaceholder="Find a city"
           [features]="features"
           [onRowsChange]="onRows"
+          [loading]="loading()"
           [prefetch]="prefetch"
           [scrollToTopOnChange]="scrollBack()"
           [scrollTopGap]="gap()"
@@ -80,6 +81,7 @@ export function dataTableTests(
       readonly data = signal<readonly City[]>(CITIES);
       readonly mobile = signal<boolean | undefined>(undefined);
       readonly selected = signal<readonly string[] | undefined>(undefined);
+      readonly loading = signal(false);
       readonly scrollBack = signal(true);
       readonly gap = signal(8);
       readonly top = signal(0);
@@ -138,6 +140,11 @@ export function dataTableTests(
         ]);
         const calls = seen.length;
         fixture.componentInstance.selected.set(["1"]);
+        await settle();
+        expect(seen).toHaveLength(calls);
+        fixture.componentInstance.loading.set(true);
+        await settle();
+        fixture.componentInstance.loading.set(false);
         await settle();
         expect(seen).toHaveLength(calls);
         part<HTMLButtonElement>("page-next")!.click();
