@@ -2038,6 +2038,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     ngOnInit(): void;
     // @internal
     protected readonly noResults: Signal<boolean>;
+    readonly onClearFilters: InputSignal<(() => void) | undefined>;
     protected onMenuContext(event: MouseEvent): void;
     protected onMenuKey(event: KeyboardEvent): void;
     protected onMenuPointerCancel(): void;
@@ -2191,6 +2192,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "onRowClick": {
             "alias": "onRowClick";
+            "required": false;
+            "isSignal": true;
+        };
+        "onClearFilters": {
+            "alias": "onClearFilters";
             "required": false;
             "isSignal": true;
         };

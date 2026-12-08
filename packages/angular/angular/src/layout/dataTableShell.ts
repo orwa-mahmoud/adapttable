@@ -528,6 +528,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly renderRowActions = input<RowActionsRenderer<TRow>>();
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick = input<(row: TRow) => void>();
+  /**
+   * Called after the table clears its filters (chips, drawer, no-results
+   * view). The table always performs the clear itself.
+   */
+  readonly onClearFilters = input<() => void>();
   /** Live changed-cell reader, such as `injectChangedCellFlash().isFlashing`. */
   readonly isCellFlashing =
     input<(rowId: string, columnKey: string) => boolean>();
@@ -1152,6 +1157,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         },
         features: this.features,
         activeFilterCount: computed(() => filtersRef()?.count() ?? 0),
+        onClearFilters: () => {
+          this.onClearFilters()?.();
+        },
         columnLayout: this.columnLayout,
         onColumnLayoutChange: (next) => {
           this.columnLayoutChange.emit(next);

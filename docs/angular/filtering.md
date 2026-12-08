@@ -169,7 +169,9 @@ select filter read the locale's field.
 
 Filters, operators and the nested tree participate in [URL state](./url-state.md)
 and [saved views](./saved-views.md). Removing a chip removes its own value;
-Clear all clears both simple filters and the tree. Feature definitions and
+Clear all clears both simple filters and the tree. `[onClearFilters]` is told
+after any clear (a chip strip's Clear all, the drawer, or the no-results view)
+once the table has cleared. Feature definitions and
 overlay mode are configured before table initialization.
 
 Continue with [header filters](./header-filters.md), the
