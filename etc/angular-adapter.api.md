@@ -2098,6 +2098,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // @internal
     protected readonly statusBarSlot: FeatureSlotKey<Omit<StatusBarChromeProps<unknown>, "slots">>;
     readonly stickyHeader: InputSignal<boolean>;
+    readonly stickyToolbar: InputSignal<boolean | undefined>;
     readonly stickyTop: InputSignal<number>;
     readonly summaryRow: InputSignal<SummaryRowFn<TRow> | undefined>;
     // (undocumented)
@@ -2182,6 +2183,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "scrollTopGap": {
             "alias": "scrollTopGap";
+            "required": false;
+            "isSignal": true;
+        };
+        "stickyToolbar": {
+            "alias": "stickyToolbar";
             "required": false;
             "isSignal": true;
         };
@@ -6663,6 +6669,7 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
     readonly selectionRowId: (row: TRow) => string;
     readonly sortSelect: Signal<readonly SortByOption[]>;
+    readonly toolbarAttrs: Signal<Attrs>;
     readonly toolbarEntry: Signal<ToolbarEntrySlotProps>;
 }
 

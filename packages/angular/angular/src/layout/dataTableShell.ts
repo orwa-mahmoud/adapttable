@@ -124,6 +124,7 @@ import {
   type FindInTableState,
   flattenFeatures,
   GROUPING_PANEL,
+  measuredToolbarHeight,
   MOUNT_STAGGER,
   type observeTablePrint,
   printToolbarProps,
@@ -132,6 +133,7 @@ import {
   reportFailure,
   requestDensityChange,
   resolveDensity,
+  resolveStickyToolbar,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
   sameItems,
@@ -145,6 +147,8 @@ import {
   SIDE_PANEL,
   type SidePanelSide,
   STATUS_BAR,
+  stickyHeaderOffset,
+  stickyToolbarStyle,
   TABLE_ASSISTANT,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
@@ -448,6 +452,11 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActionsLayout: RowActionsLayout | undefined;
   /** The toolbar sort select's options; empty while the select is hidden. */
   readonly sortSelect: Signal<readonly SortByOption[]>;
+  /**
+   * The toolbar element's style and measuring ref: it parks at `stickyTop`
+   * while it pins with a sticky header. Kits bind it with `[adaptAttrs]`.
+   */
+  readonly toolbarAttrs: Signal<Attrs>;
   /** Host-owned row additions and mutations, when row actions wire any. */
   readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
   /** Asks before an action that declares a `confirm`. */
@@ -521,6 +530,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly scrollToTopOnChange = input(true);
   /** Extra gap below sticky chrome when scrolling back. Defaults to 8. */
   readonly scrollTopGap = input(8);
+  /**
+   * Keep the toolbar (search, page size) sticky with the header.
+   * Defaults to `stickyHeader` on page-scroll tables; pass `false` to
+   * let the toolbar scroll away. Has no effect when the table already
+   * scrolls in a box (`maxHeight`): the toolbar already sits outside that
+   * scroller.
+   */
+  readonly stickyToolbar = input<boolean>();
   /**
    * Viewport width, in pixels, at or below which the table shows cards.
    * Read when the table is created.
@@ -795,6 +812,62 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       tableFeaturesOf(this.injector, this.features())
     ).onCellCut as ((range: CellRange) => void) | undefined;
     cut?.(range);
+  }
+
+  /**
+   * The sticky toolbar: core's rule decides whether it pins, its measured
+   * height pushes a sticky header below it, and its ref keeps measuring
+   * while the toolbar resizes.
+   */
+  private stickyToolbarLayout(injector: Injector): {
+    readonly attrs: Signal<Attrs>;
+    readonly headerTop: Signal<number>;
+  } {
+    const pinned = computed(() =>
+      resolveStickyToolbar(
+        this.stickyHeader(),
+        this.stickyToolbar(),
+        this.maxHeight() != null
+      )
+    );
+    const height = signal(0);
+    let element: HTMLElement | null = null;
+    let observer: ResizeObserver | undefined;
+    const measure = (): void => {
+      height.set(
+        element && untracked(pinned) ? measuredToolbarHeight(element) : 0
+      );
+    };
+    const release = (): void => {
+      observer?.disconnect();
+      observer = undefined;
+    };
+    const ref = (next: HTMLElement | null): void => {
+      release();
+      element = next;
+      measure();
+      if (next && typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(measure);
+        observer.observe(next);
+      }
+    };
+    effect(
+      () => {
+        pinned();
+        untracked(measure);
+      },
+      { injector }
+    );
+    injector.get(DestroyRef).onDestroy(release);
+    return {
+      attrs: computed((): Attrs => ({
+        style: stickyToolbarStyle(pinned(), this.stickyTop()),
+        ref,
+      })),
+      headerTop: computed(() =>
+        stickyHeaderOffset(pinned(), this.stickyTop(), height())
+      ),
+    };
   }
 
   /** A right-click inside the table. */
@@ -1889,6 +1962,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           injector,
         })
     );
+    const stickyToolbar = resources.use("sticky-toolbar", [], (injector) =>
+      this.stickyToolbarLayout(injector)
+    );
     const surface = buildSurfaceBody({
       table,
       bodyWindow,
@@ -1914,7 +1990,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       featureOptions,
       maxHeight: () => this.maxHeight(),
       stickyHeader: () => this.stickyHeader(),
-      stickyTop: () => this.stickyTop(),
+      stickyTop: () => stickyToolbar.headerTop(),
       onRowClick: () => this.onRowClick(),
       prefetch: () => this.prefetch(),
       summaryRow: () => this.summaryRow(),
@@ -2063,6 +2139,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columnIndex,
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
+      toolbarAttrs: stickyToolbar.attrs,
       sortSelect: computed(() =>
         toolbarSortOptions(
           this.sortByOptions(),

@@ -125,7 +125,10 @@ not React's headless feature aggregate.
 - `[stickyHeader]="true"` keeps the desktop header in view. Inside a
   `maxHeight` box or a table that scrolls sideways it sticks at the top of the
   box; on a page-scrolling table it sticks at `[stickyTop]`, the height of any
-  app bar it must clear. Pinned rows sit below a sticky header
+  app bar it must clear. Pinned rows sit below a sticky header. The toolbar
+  pins with it and the header sits under the toolbar;
+  `[stickyToolbar]="false"` lets the toolbar scroll away. Inside a `maxHeight`
+  box the toolbar never pins, since it already sits outside the scroller
 - When search, sort, filters or a paged table's page change, the table scrolls
   the page back so its top sits `[scrollTopGap]` (8 pixels) below
   `[stickyTop]`. `[scrollToTopOnChange]="false"` turns it off; Load more on an

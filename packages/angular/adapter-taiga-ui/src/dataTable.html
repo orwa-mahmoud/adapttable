@@ -36,7 +36,7 @@
           [adaptSlotTable]="v.table"
         />
       }
-      <div data-adapttable-part="toolbar">
+      <div data-adapttable-part="toolbar" [adaptAttrs]="v.toolbarAttrs()">
         @if (toolbarStart(); as start) {
           <ng-container [ngTemplateOutlet]="start" />
         }

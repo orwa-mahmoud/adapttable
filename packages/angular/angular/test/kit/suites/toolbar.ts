@@ -62,6 +62,10 @@ export function toolbarTests(
           [sortByOptions]="sortByOptions()"
           [defaultDensity]="defaultDensity()"
           [density]="density()"
+          [stickyHeader]="stickyHeader()"
+          [stickyToolbar]="stickyToolbar()"
+          [stickyTop]="stickyTop()"
+          [maxHeight]="maxHeight()"
         />
       `,
     })
@@ -71,6 +75,10 @@ export function toolbarTests(
       readonly sortByOptions = input<readonly SortByOption[] | undefined>();
       readonly defaultDensity = input<TableDensity | undefined>();
       readonly density = input<TableDensity | undefined>();
+      readonly stickyHeader = input(false);
+      readonly stickyToolbar = input<boolean | undefined>();
+      readonly stickyTop = input(0);
+      readonly maxHeight = input<number | undefined>();
       readonly data = CITIES;
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
@@ -151,6 +159,10 @@ export function toolbarTests(
         readonly sortByOptions?: readonly SortByOption[];
         readonly defaultDensity?: TableDensity;
         readonly density?: TableDensity;
+        readonly stickyHeader?: boolean;
+        readonly stickyToolbar?: boolean;
+        readonly stickyTop?: number;
+        readonly maxHeight?: number;
       } = {}
     ) {
       const fixture = TestBed.createComponent(Host);
@@ -159,6 +171,13 @@ export function toolbarTests(
       fixture.componentRef.setInput("sortByOptions", options.sortByOptions);
       fixture.componentRef.setInput("defaultDensity", options.defaultDensity);
       fixture.componentRef.setInput("density", options.density);
+      fixture.componentRef.setInput(
+        "stickyHeader",
+        options.stickyHeader ?? false
+      );
+      fixture.componentRef.setInput("stickyToolbar", options.stickyToolbar);
+      fixture.componentRef.setInput("stickyTop", options.stickyTop ?? 0);
+      fixture.componentRef.setInput("maxHeight", options.maxHeight);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -185,6 +204,68 @@ export function toolbarTests(
     afterEach(() => {
       document.body.innerHTML = "";
       vi.unstubAllGlobals();
+    });
+
+    describe(`the ${kit.name} Angular sticky toolbar`, () => {
+      /** jsdom has no layout: the toolbar is 47.2px tall, everything else 40px. */
+      function stubToolbarHeight(): void {
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+          function (this: Element) {
+            const height =
+              this.getAttribute("data-adapttable-part") === "toolbar"
+                ? 47.2
+                : 40;
+            return {
+              x: 0,
+              y: 0,
+              top: 0,
+              left: 0,
+              right: 960,
+              bottom: height,
+              width: 960,
+              height,
+              toJSON: () => ({}),
+            };
+          }
+        );
+      }
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it("pins the toolbar with a sticky header and parks the header below it", async () => {
+        stubToolbarHeight();
+        const { element, part } = await mount([], {
+          stickyHeader: true,
+          stickyTop: 12,
+        });
+        const toolbar = part("toolbar")!;
+        expect(toolbar.style.position).toBe("sticky");
+        expect(toolbar.style.top).toBe("12px");
+        expect(element.querySelector("thead")?.style.top).toBe("60px");
+      });
+
+      it("lets the toolbar scroll away when the host says so", async () => {
+        stubToolbarHeight();
+        const { element, part } = await mount([], {
+          stickyHeader: true,
+          stickyToolbar: false,
+          stickyTop: 12,
+        });
+        expect(part("toolbar")!.style.position).toBe("");
+        expect(element.querySelector("thead")?.style.top).toBe("12px");
+      });
+
+      it("keeps the toolbar unpinned inside a maxHeight box", async () => {
+        stubToolbarHeight();
+        const { part } = await mount([], {
+          stickyHeader: true,
+          stickyToolbar: true,
+          maxHeight: 300,
+        });
+        expect(part("toolbar")!.style.position).toBe("");
+      });
     });
 
     describe(`the ${kit.name} Angular toolbar controls`, () => {
