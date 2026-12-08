@@ -64,6 +64,12 @@ export function dataTableTests(
           [forceMobile]="mobile()"
           searchPlaceholder="Find a city"
           [features]="features"
+          [onRowsChange]="onRows"
+          [loading]="loading()"
+          [prefetch]="prefetch"
+          [scrollToTopOnChange]="scrollBack()"
+          [scrollTopGap]="gap()"
+          [stickyTop]="top()"
         >
           <ng-template adaptCellTemplate="country" let-value="value">
             <b class="country">{{ value }}</b>
@@ -75,6 +81,10 @@ export function dataTableTests(
       readonly data = signal<readonly City[]>(CITIES);
       readonly mobile = signal<boolean | undefined>(undefined);
       readonly selected = signal<readonly string[] | undefined>(undefined);
+      readonly loading = signal(false);
+      readonly scrollBack = signal(true);
+      readonly gap = signal(8);
+      readonly top = signal(0);
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
       readonly features = [
@@ -86,6 +96,11 @@ export function dataTableTests(
         }),
       ];
       readonly changes: string[][] = [];
+      readonly rowsSeen: (readonly City[])[] = [];
+      readonly prefetch = vi.fn();
+      readonly onRows = (rows: readonly City[]) => {
+        this.rowsSeen.push(rows);
+      };
     }
 
     async function mount() {
@@ -113,6 +128,47 @@ export function dataTableTests(
         );
       });
 
+      it("hands the host each page of rows it draws, once per change", async () => {
+        const { fixture, part, settle } = await mount();
+        const seen = fixture.componentInstance.rowsSeen;
+        expect(seen.at(-1)?.map((row) => row.id)).toEqual([
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+        ]);
+        const calls = seen.length;
+        fixture.componentInstance.selected.set(["1"]);
+        await settle();
+        expect(seen).toHaveLength(calls);
+        fixture.componentInstance.loading.set(true);
+        await settle();
+        fixture.componentInstance.loading.set(false);
+        await settle();
+        expect(seen).toHaveLength(calls);
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(seen.at(-1)?.map((row) => row.id)).toEqual([
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ]);
+      });
+
+      it("prefetches a desktop row the pointer enters, and never from a card", async () => {
+        const { fixture, parts, settle } = await mount();
+        const { prefetch } = fixture.componentInstance;
+        parts("row")[1]!.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(prefetch).toHaveBeenCalledExactlyOnceWith(CITIES[1]);
+        fixture.componentInstance.mobile.set(true);
+        await settle();
+        parts("card")[0]!.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(prefetch).toHaveBeenCalledTimes(1);
+      });
+
       it("loads more rows on a phone instead of paging", async () => {
         const { fixture, part, parts, settle } = await mount();
         fixture.componentInstance.mobile.set(true);
@@ -124,6 +180,70 @@ export function dataTableTests(
         button!.click();
         await settle();
         expect(parts("card")).toHaveLength(10);
+      });
+    });
+
+    describe(`${kit.name} Angular scroll back`, () => {
+      /** jsdom has no layout: the table's root sits 300px above the viewport. */
+      function stubLayout(): void {
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+          function (this: Element) {
+            const top =
+              this.getAttribute("data-adapttable-part") === "root" ? -300 : 0;
+            return {
+              x: 0,
+              y: top,
+              top,
+              left: 0,
+              right: 960,
+              bottom: top + 40,
+              width: 960,
+              height: 40,
+              toJSON: () => ({}),
+            };
+          }
+        );
+        vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+      }
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it("scrolls back below the sticky chrome when the page changes, not on first paint", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+        fixture.componentInstance.top.set(64);
+        fixture.componentInstance.gap.set(20);
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+          top: -384,
+          behavior: "smooth",
+        });
+      });
+
+      it("stays put when the host turns scrolling back off", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        fixture.componentInstance.scrollBack.set(false);
+        await settle();
+        part<HTMLButtonElement>("page-next")!.click();
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
+      });
+
+      it("does not scroll back when Load more grows a phone's list", async () => {
+        stubLayout();
+        const { fixture, part, settle } = await mount();
+        fixture.componentInstance.mobile.set(true);
+        await settle();
+        part<HTMLButtonElement>("load-more-button")!.click();
+        await settle();
+        expect(window.scrollBy).not.toHaveBeenCalled();
       });
     });
 

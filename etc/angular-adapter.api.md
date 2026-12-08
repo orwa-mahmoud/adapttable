@@ -1998,6 +1998,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     }>;
     readonly data: InputSignal<readonly TRow[] | undefined>;
     readonly defaultColumnLayout: InputSignal<Partial<ColumnLayoutState> | undefined>;
+    readonly defaultDensity: InputSignal<TableDensity | undefined>;
     readonly defaults: InputSignal<(Partial<TableQueryParams> & {
     extra?: ExtraFilters;
     }) | undefined>;
@@ -2038,6 +2039,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     ngOnInit(): void;
     // @internal
     protected readonly noResults: Signal<boolean>;
+    readonly onClearFilters: InputSignal<(() => void) | undefined>;
     protected onMenuContext(event: MouseEvent): void;
     protected onMenuKey(event: KeyboardEvent): void;
     protected onMenuPointerCancel(): void;
@@ -2045,8 +2047,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     protected onMenuPointerMove(event: PointerEvent): void;
     protected onMenuPointerUp(): void;
     readonly onRowClick: InputSignal<((row: TRow) => void) | undefined>;
+    readonly onRowsChange: InputSignal<((rows: readonly TRow[]) => void) | undefined>;
     readonly onViewChange: InputSignal<TableQueryHandler | undefined>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
+    readonly prefetch: InputSignal<((row: TRow) => void) | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
     readonly renderRowActions: InputSignal<RowActionsRenderer<TRow> | undefined>;
     // @internal
@@ -2056,6 +2060,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly rowKey: InputSignal<(row: TRow) => string>;
     // @internal
     protected readonly savedViewsSlot: FeatureSlotKey<SavedViewsSlotProps<unknown>>;
+    readonly scrollTopGap: InputSignal<number>;
+    readonly scrollToTopOnChange: InputSignal<boolean>;
     readonly searchable: InputSignal<boolean>;
     readonly searchDebounceMs: InputSignal<number | undefined>;
     // @internal
@@ -2092,6 +2098,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // @internal
     protected readonly statusBarSlot: FeatureSlotKey<Omit<StatusBarChromeProps<unknown>, "slots">>;
     readonly stickyHeader: InputSignal<boolean>;
+    readonly stickyToolbar: InputSignal<boolean | undefined>;
     readonly stickyTop: InputSignal<number>;
     readonly summaryRow: InputSignal<SummaryRowFn<TRow> | undefined>;
     // (undocumented)
@@ -2169,6 +2176,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             "required": false;
             "isSignal": true;
         };
+        "scrollToTopOnChange": {
+            "alias": "scrollToTopOnChange";
+            "required": false;
+            "isSignal": true;
+        };
+        "scrollTopGap": {
+            "alias": "scrollTopGap";
+            "required": false;
+            "isSignal": true;
+        };
+        "stickyToolbar": {
+            "alias": "stickyToolbar";
+            "required": false;
+            "isSignal": true;
+        };
         "mobileBreakpoint": {
             "alias": "mobileBreakpoint";
             "required": false;
@@ -2191,6 +2213,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "onRowClick": {
             "alias": "onRowClick";
+            "required": false;
+            "isSignal": true;
+        };
+        "onClearFilters": {
+            "alias": "onClearFilters";
+            "required": false;
+            "isSignal": true;
+        };
+        "onRowsChange": {
+            "alias": "onRowsChange";
+            "required": false;
+            "isSignal": true;
+        };
+        "prefetch": {
+            "alias": "prefetch";
             "required": false;
             "isSignal": true;
         };
@@ -2296,6 +2333,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "density": {
             "alias": "density";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultDensity": {
+            "alias": "defaultDensity";
             "required": false;
             "isSignal": true;
         };
@@ -6548,6 +6590,7 @@ export interface TableSurfaceHostOptions<TRow> {
     readonly injector?: Injector;
     readonly maxHeight?: MaybeSignalOptional<number | string>;
     readonly onRowClick?: MaybeSignalOptional<(row: TRow) => void>;
+    readonly prefetch?: MaybeSignalOptional<(row: TRow) => void>;
     readonly rowKey: (row: TRow) => string;
     readonly source?: MaybeSignalOptional<TableSource<TRow>>;
     readonly stickyHeader?: MaybeSignalOptional<boolean>;
@@ -6626,6 +6669,7 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
     readonly selectionRowId: (row: TRow) => string;
     readonly sortSelect: Signal<readonly SortByOption[]>;
+    readonly toolbarAttrs: Signal<Attrs>;
     readonly toolbarEntry: Signal<ToolbarEntrySlotProps>;
 }
 

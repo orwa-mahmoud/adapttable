@@ -40,6 +40,7 @@
       nzWrap="wrap"
       [nzGap]="8"
       data-adapttable-part="toolbar"
+      [adaptAttrs]="v.toolbarAttrs()"
     >
       @if (toolbarStart(); as start) {
         <ng-container [ngTemplateOutlet]="start" />

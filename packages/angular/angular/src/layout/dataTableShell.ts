@@ -124,6 +124,7 @@ import {
   type FindInTableState,
   flattenFeatures,
   GROUPING_PANEL,
+  measuredToolbarHeight,
   MOUNT_STAGGER,
   type observeTablePrint,
   printToolbarProps,
@@ -132,11 +133,13 @@ import {
   reportFailure,
   requestDensityChange,
   resolveDensity,
+  resolveStickyToolbar,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
   sameItems,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
+  scrollResetKeys,
   SEARCH_ICON,
   selectionResetKey,
   type SelectionState,
@@ -144,6 +147,8 @@ import {
   SIDE_PANEL,
   type SidePanelSide,
   STATUS_BAR,
+  stickyHeaderOffset,
+  stickyToolbarStyle,
   TABLE_ASSISTANT,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
@@ -195,8 +200,10 @@ import {
   filtersViewFor,
 } from "../filters/tableFilters";
 import { selectionStatsOf } from "../focus/selectionStats";
+import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import type { KitEnvironment } from "./kitEnvironment";
+import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
   buildSurfaceBody,
@@ -446,6 +453,11 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActionsLayout: RowActionsLayout | undefined;
   /** The toolbar sort select's options; empty while the select is hidden. */
   readonly sortSelect: Signal<readonly SortByOption[]>;
+  /**
+   * The toolbar element's style and measuring ref: it parks at `stickyTop`
+   * while it pins with a sticky header. Kits bind it with `[adaptAttrs]`.
+   */
+  readonly toolbarAttrs: Signal<Attrs>;
   /** Host-owned row additions and mutations, when row actions wire any. */
   readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
   /** Asks before an action that declares a `confirm`. */
@@ -515,6 +527,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * of an app bar it must clear. Inside a scroll box the header sticks at 0.
    */
   readonly stickyTop = input(0);
+  /** Scroll back to the table when search, sort, filters or the page change. Defaults to true. */
+  readonly scrollToTopOnChange = input(true);
+  /** Extra gap below sticky chrome when scrolling back. Defaults to 8. */
+  readonly scrollTopGap = input(8);
+  /**
+   * Keep the toolbar (search, page size) sticky with the header.
+   * Defaults to `stickyHeader` on page-scroll tables; pass `false` to
+   * let the toolbar scroll away. Has no effect when the table already
+   * scrolls in a box (`maxHeight`): the toolbar already sits outside that
+   * scroller.
+   */
+  readonly stickyToolbar = input<boolean>();
   /**
    * Viewport width, in pixels, at or below which the table shows cards.
    * Read when the table is created.
@@ -528,6 +552,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly renderRowActions = input<RowActionsRenderer<TRow>>();
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick = input<(row: TRow) => void>();
+  /**
+   * Called after the table clears its filters (chips, drawer, no-results
+   * view). The table always performs the clear itself.
+   */
+  readonly onClearFilters = input<() => void>();
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange = input<(rows: readonly TRow[]) => void>();
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch = input<(row: TRow) => void>();
   /** Live changed-cell reader, such as `injectChangedCellFlash().isFlashing`. */
   readonly isCellFlashing =
     input<(rowId: string, columnKey: string) => boolean>();
@@ -607,6 +640,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly animate = input(false);
   /** Controlled row density. Omit to use the composed chooser's state. */
   readonly density = input<TableDensity>();
+  /** The density an uncontrolled table starts at. Read once. Defaults to comfortable. */
+  readonly defaultDensity = input<TableDensity>();
   /** Every density request; a controlled table waits for its density input. */
   readonly densityChange = output<TableDensity>();
   /**
@@ -778,6 +813,67 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       tableFeaturesOf(this.injector, this.features())
     ).onCellCut as ((range: CellRange) => void) | undefined;
     cut?.(range);
+  }
+
+  /**
+   * The sticky toolbar: core's rule decides whether it pins, its measured
+   * height pushes a sticky header below it, and its ref keeps measuring
+   * while the toolbar resizes.
+   */
+  private stickyToolbarLayout(injector: Injector): {
+    readonly attrs: Signal<Attrs>;
+    readonly headerTop: Signal<number>;
+  } {
+    const pinned = computed(() =>
+      resolveStickyToolbar(
+        this.stickyHeader(),
+        this.stickyToolbar(),
+        this.maxHeight() != null
+      )
+    );
+    const height = signal(0);
+    // The server has no layout: it renders the pinned style and measures
+    // nothing, and the browser measures once it takes over.
+    const browser = onBrowser(injector);
+    let element: HTMLElement | null = null;
+    let observer: ResizeObserver | undefined;
+    const measure = (): void => {
+      height.set(
+        browser && element && untracked(pinned)
+          ? measuredToolbarHeight(element)
+          : 0
+      );
+    };
+    const release = (): void => {
+      observer?.disconnect();
+      observer = undefined;
+    };
+    const ref = (next: HTMLElement | null): void => {
+      release();
+      element = next;
+      measure();
+      if (browser && next && typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(measure);
+        observer.observe(next);
+      }
+    };
+    effect(
+      () => {
+        pinned();
+        untracked(measure);
+      },
+      { injector }
+    );
+    injector.get(DestroyRef).onDestroy(release);
+    return {
+      attrs: computed((): Attrs => ({
+        style: stickyToolbarStyle(pinned(), this.stickyTop()),
+        ref,
+      })),
+      headerTop: computed(() =>
+        stickyHeaderOffset(pinned(), this.stickyTop(), height())
+      ),
+    };
   }
 
   /** A right-click inside the table. */
@@ -1152,6 +1248,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         },
         features: this.features,
         activeFilterCount: computed(() => filtersRef()?.count() ?? 0),
+        onClearFilters: () => {
+          this.onClearFilters()?.();
+        },
         columnLayout: this.columnLayout,
         onColumnLayoutChange: (next) => {
           this.columnLayoutChange.emit(next);
@@ -1165,6 +1264,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         },
         injector,
       })
+    );
+    resources.use("rows-change", [], (injector) =>
+      effect(
+        () => {
+          // table.rows() changes only with the rows array, not with every
+          // new source object (loading, fetching, URL state).
+          const rows = table.rows();
+          untracked(() => this.onRowsChange()?.(rows));
+        },
+        { injector }
+      )
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
@@ -1341,8 +1451,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       }
     );
     const root = (): HTMLElement | null => this.root()?.nativeElement ?? null;
+    resources.use("scroll-reset", [], (injector) => {
+      wireScrollReset({
+        root,
+        keys: () => scrollResetKeys(table.source(), filtersRef()?.count() ?? 0),
+        enabled: () => this.scrollToTopOnChange(),
+        offset: () => this.stickyTop(),
+        gap: () => this.scrollTopGap(),
+        injector,
+      });
+    });
     resources.use("find-chrome", [find, grid], (injector) =>
       wireFindChrome({ implementation: findCode, find, grid, root, injector })
+    );
+    const defaultDensity = resources.use("default-density", [], () =>
+      this.defaultDensity()
     );
     const densityState = resources.use(
       "density",
@@ -1352,6 +1475,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           ? injectDensity({
               urlAdapter,
               urlKey: this.urlKey(),
+              defaultDensity,
               injector,
             })
           : undefined
@@ -1359,7 +1483,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const density = computed(() =>
       resolveDensity(
         this.density() ?? this.kitEnvironment().density,
-        densityState?.density()
+        densityState?.density() ?? defaultDensity
       )
     );
     const fullscreen = resources.use(
@@ -1846,6 +1970,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           injector,
         })
     );
+    const stickyToolbar = resources.use("sticky-toolbar", [], (injector) =>
+      this.stickyToolbarLayout(injector)
+    );
     const surface = buildSurfaceBody({
       table,
       bodyWindow,
@@ -1871,8 +1998,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       featureOptions,
       maxHeight: () => this.maxHeight(),
       stickyHeader: () => this.stickyHeader(),
-      stickyTop: () => this.stickyTop(),
+      stickyTop: () => stickyToolbar.headerTop(),
       onRowClick: () => this.onRowClick(),
+      prefetch: () => this.prefetch(),
       summaryRow: () => this.summaryRow(),
     });
     const {
@@ -2019,6 +2147,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columnIndex,
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
+      toolbarAttrs: stickyToolbar.attrs,
       sortSelect: computed(() =>
         toolbarSortOptions(
           this.sortByOptions(),

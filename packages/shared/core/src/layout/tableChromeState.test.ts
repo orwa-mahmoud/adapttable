@@ -28,6 +28,7 @@ import {
   scrollResetKeys,
   selectionObserverIds,
   sortedColumnName,
+  tableTopScrollDelta,
 } from "./tableChromeState";
 
 interface Row {
@@ -468,7 +469,33 @@ describe("scrollResetKeys", () => {
         },
         0
       )
-    ).toEqual(["", "", "", 0, 0]);
+    ).toEqual(["", "", "", 1, 0]);
+  });
+
+  it("reads an infinite list as its first page, so turning page one into cards does not scroll", () => {
+    const view = { search: "", sortBy: undefined, sortDir: undefined };
+    expect(
+      scrollResetKeys({ ...view, paginationMode: "infinite", page: 4 }, 0)
+    ).toEqual(
+      scrollResetKeys({ ...view, paginationMode: "paged", page: 1 }, 0)
+    );
+    expect(
+      scrollResetKeys({ ...view, paginationMode: "infinite", page: 1 }, 0)
+    ).not.toEqual(
+      scrollResetKeys({ ...view, paginationMode: "paged", page: 3 }, 0)
+    );
+  });
+});
+
+describe("tableTopScrollDelta", () => {
+  it("scrolls up to sit gap below the sticky chrome when the table top is above it", () => {
+    expect(tableTopScrollDelta(-300, 64, 8)).toBe(-372);
+    expect(tableTopScrollDelta(10, 64, 8)).toBe(-62);
+  });
+
+  it("leaves a table whose top is already in view", () => {
+    expect(tableTopScrollDelta(64, 64, 8)).toBeUndefined();
+    expect(tableTopScrollDelta(200, 0, 8)).toBeUndefined();
   });
 });
 

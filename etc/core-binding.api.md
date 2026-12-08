@@ -12258,6 +12258,9 @@ export interface TableStore {
 }
 
 // @public
+export function tableTopScrollDelta(top: number, offset: number, gap: number): number | undefined;
+
+// @public
 export interface TableViewState {
     readonly defaultLimit: number;
     readonly extra: ExtraFilters;

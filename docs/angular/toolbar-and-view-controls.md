@@ -125,7 +125,14 @@ not React's headless feature aggregate.
 - `[stickyHeader]="true"` keeps the desktop header in view. Inside a
   `maxHeight` box or a table that scrolls sideways it sticks at the top of the
   box; on a page-scrolling table it sticks at `[stickyTop]`, the height of any
-  app bar it must clear. Pinned rows sit below a sticky header
+  app bar it must clear. Pinned rows sit below a sticky header. The toolbar
+  pins with it and the header sits under the toolbar;
+  `[stickyToolbar]="false"` lets the toolbar scroll away. Inside a `maxHeight`
+  box the toolbar never pins, since it already sits outside the scroller
+- When search, sort, filters or a paged table's page change, the table scrolls
+  the page back so its top sits `[scrollTopGap]` (8 pixels) below
+  `[stickyTop]`. `[scrollToTopOnChange]="false"` turns it off; Load more on an
+  infinite list never scrolls
 
 `sidePanel()` from `/side-panel` accepts named panels and a controlled `open`
 key or `null`, plus `onOpenChange`. Panel content can be a template or plain
@@ -146,7 +153,8 @@ exercise density, fullscreen, export and Escape focus restoration.
 When `[density]` is supplied, it is a live controlled value. The chooser emits
 `(densityChange)` and waits for the host to update the input; without a supplied
 value it keeps its own URL/local state. A host can observe `(densityChange)` in
-either mode.
+either mode. `[defaultDensity]` sets where an uncontrolled table starts, with or
+without the chooser; it is read once, and the URL omits it.
 
 Your page can also draw its own filter, sort and search controls bound to the
 table ([host-drawn controls](./host-controls.md)), and its own list or grid in

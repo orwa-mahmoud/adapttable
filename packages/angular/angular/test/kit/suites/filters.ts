@@ -130,6 +130,7 @@ export function filtersTests(
           [features]="shown()"
           [labels]="labels()"
           [defaults]="defaults()"
+          [onClearFilters]="onClearFilters()"
         />
       `,
     })
@@ -146,6 +147,7 @@ export function filtersTests(
       readonly defaults = input<{ extra?: ExtraFilters } | undefined>(
         undefined
       );
+      readonly onClearFilters = input<(() => void) | undefined>();
       readonly custom =
         viewChild.required<TemplateRef<FilterWidgetRenderProps<Person>>>(
           "custom"
@@ -159,13 +161,15 @@ export function filtersTests(
       features = [filters(DEFS)],
       mode: FiltersMode = "popover",
       fields = true,
-      defaults?: { extra?: ExtraFilters }
+      defaults?: { extra?: ExtraFilters },
+      onClearFilters?: () => void
     ) {
       const fixture = TestBed.createComponent(Host);
       fixture.componentRef.setInput("features", features);
       fixture.componentRef.setInput("mode", mode);
       fixture.componentRef.setInput("fields", fields);
       fixture.componentRef.setInput("defaults", defaults);
+      fixture.componentRef.setInput("onClearFilters", onClearFilters);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -276,6 +280,26 @@ export function filtersTests(
         expect(chips.some((text) => text.includes("Based in Dubai"))).toBe(
           true
         );
+      });
+
+      it("tells the host after Clear all empties the filters", async () => {
+        const onClearFilters = vi.fn();
+        const { parts, settle } = await mount(
+          [filters(DEFS)],
+          "popover",
+          true,
+          { extra: { city: "Dubai" } },
+          onClearFilters
+        );
+        const clearAll = parts<HTMLButtonElement>("chip-remove").find(
+          (button) => /clear/i.test(button.textContent)
+        );
+        clearAll!.click();
+        await settle();
+        expect(onClearFilters).toHaveBeenCalledTimes(1);
+        expect(
+          parts("chip").some((chip) => chip.textContent.includes("Dubai"))
+        ).toBe(false);
       });
 
       it("offers header funnels without the Filters button", async () => {

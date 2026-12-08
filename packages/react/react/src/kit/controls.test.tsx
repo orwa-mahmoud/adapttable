@@ -6,7 +6,13 @@
  */
 
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { FindInTableState } from "../find/useFindInTable";
@@ -280,7 +286,7 @@ describe("createRowReorderHandle", () => {
     return { draw };
   }
 
-  it("asks before a confirmed move and moves on yes", () => {
+  it("asks before a confirmed move, moves on yes and returns focus to the row", async () => {
     const onRowMove = vi.fn();
     const { draw } = setup(onRowMove);
     const { rerender } = render(draw());
@@ -290,9 +296,11 @@ describe("createRowReorderHandle", () => {
     expect(screen.getByRole("alertdialog")).toHaveTextContent("Ada");
     fireEvent.click(screen.getByRole("button", { name: "Move" }));
     expect(onRowMove).toHaveBeenCalledExactlyOnceWith(request);
+    rerender(draw());
+    await waitFor(() => expect(part("row-move-menu-trigger")).toHaveFocus());
   });
 
-  it("drops the pending move on Escape", () => {
+  it("drops the pending move on Escape and returns focus to the row", async () => {
     const onRowMove = vi.fn();
     const { draw } = setup(onRowMove);
     const { rerender } = render(draw());
@@ -303,5 +311,6 @@ describe("createRowReorderHandle", () => {
     rerender(draw());
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(onRowMove).not.toHaveBeenCalled();
+    await waitFor(() => expect(part("row-move-menu-trigger")).toHaveFocus());
   });
 });

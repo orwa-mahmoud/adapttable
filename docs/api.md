@@ -1582,6 +1582,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `featureNoticesAttribute`, `applyFeatureNoticesAttribute`,
   `FilterTriggerToggleState`, `scrollResetKeys` and
   `sortedColumnName` — what the frame shows before a kit draws it.
+  `tableTopScrollDelta(top, offset, gap)` says how far a change scrolls the
+  page back so the table sits `gap` below the sticky chrome, or nothing when
+  its top is in view.
   `cardSetSize(source, windowStart)` counts the dataset. Use
   `cardPositionAttributes(setSize, rowIndex, partial)` to give a card its
   one-based position and dataset size when the list shows a slice.
