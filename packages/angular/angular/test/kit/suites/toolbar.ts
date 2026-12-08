@@ -2,6 +2,7 @@ import {
   type AdaptTableFeature,
   type ColumnDef,
   type SortByOption,
+  type TableDensity,
 } from "@adapttable/angular";
 import {
   collectConformanceTests,
@@ -59,6 +60,8 @@ export function toolbarTests(
           [forceMobile]="mobile()"
           [features]="features()"
           [sortByOptions]="sortByOptions()"
+          [defaultDensity]="defaultDensity()"
+          [density]="density()"
         />
       `,
     })
@@ -66,6 +69,8 @@ export function toolbarTests(
       readonly features = input<readonly AdaptTableFeature[]>([]);
       readonly mobile = input(false);
       readonly sortByOptions = input<readonly SortByOption[] | undefined>();
+      readonly defaultDensity = input<TableDensity | undefined>();
+      readonly density = input<TableDensity | undefined>();
       readonly data = CITIES;
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
@@ -144,12 +149,16 @@ export function toolbarTests(
       options: {
         readonly mobile?: boolean;
         readonly sortByOptions?: readonly SortByOption[];
+        readonly defaultDensity?: TableDensity;
+        readonly density?: TableDensity;
       } = {}
     ) {
       const fixture = TestBed.createComponent(Host);
       fixture.componentRef.setInput("features", features);
       fixture.componentRef.setInput("mobile", options.mobile ?? false);
       fixture.componentRef.setInput("sortByOptions", options.sortByOptions);
+      fixture.componentRef.setInput("defaultDensity", options.defaultDensity);
+      fixture.componentRef.setInput("density", options.density);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -196,6 +205,29 @@ export function toolbarTests(
       it("offers no density control without the feature", async () => {
         const { part } = await mount([]);
         expect(part("density-toggle")).toBeNull();
+        expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
+      });
+
+      it("starts at the host's default density and the chooser moves from it", async () => {
+        const { part, settle } = await mount([densityChooser()], {
+          defaultDensity: "compact",
+        });
+        expect(part("root")?.getAttribute("data-density")).toBe("compact");
+        part<HTMLButtonElement>("density-toggle")!.click();
+        await settle();
+        expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
+      });
+
+      it("starts at the host's default density without the chooser", async () => {
+        const { part } = await mount([], { defaultDensity: "compact" });
+        expect(part("root")?.getAttribute("data-density")).toBe("compact");
+      });
+
+      it("lets a controlled density win over the default", async () => {
+        const { part } = await mount([densityChooser()], {
+          defaultDensity: "compact",
+          density: "comfortable",
+        });
         expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
       });
 

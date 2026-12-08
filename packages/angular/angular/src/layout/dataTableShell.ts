@@ -616,6 +616,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly animate = input(false);
   /** Controlled row density. Omit to use the composed chooser's state. */
   readonly density = input<TableDensity>();
+  /** The density an uncontrolled table starts at. Read once. Defaults to comfortable. */
+  readonly defaultDensity = input<TableDensity>();
   /** Every density request; a controlled table waits for its density input. */
   readonly densityChange = output<TableDensity>();
   /**
@@ -1365,6 +1367,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources.use("find-chrome", [find, grid], (injector) =>
       wireFindChrome({ implementation: findCode, find, grid, root, injector })
     );
+    const defaultDensity = resources.use("default-density", [], () =>
+      this.defaultDensity()
+    );
     const densityState = resources.use(
       "density",
       [featureOptions.densityChooser, urlAdapter, this.urlKey()],
@@ -1373,6 +1378,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           ? injectDensity({
               urlAdapter,
               urlKey: this.urlKey(),
+              defaultDensity,
               injector,
             })
           : undefined
@@ -1380,7 +1386,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const density = computed(() =>
       resolveDensity(
         this.density() ?? this.kitEnvironment().density,
-        densityState?.density()
+        densityState?.density() ?? defaultDensity
       )
     );
     const fullscreen = resources.use(

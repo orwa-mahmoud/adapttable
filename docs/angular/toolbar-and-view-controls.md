@@ -146,7 +146,8 @@ exercise density, fullscreen, export and Escape focus restoration.
 When `[density]` is supplied, it is a live controlled value. The chooser emits
 `(densityChange)` and waits for the host to update the input; without a supplied
 value it keeps its own URL/local state. A host can observe `(densityChange)` in
-either mode.
+either mode. `[defaultDensity]` sets where an uncontrolled table starts, with or
+without the chooser; it is read once, and the URL omits it.
 
 Your page can also draw its own filter, sort and search controls bound to the
 table ([host-drawn controls](./host-controls.md)), and its own list or grid in

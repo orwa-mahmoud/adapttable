@@ -1998,6 +1998,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     }>;
     readonly data: InputSignal<readonly TRow[] | undefined>;
     readonly defaultColumnLayout: InputSignal<Partial<ColumnLayoutState> | undefined>;
+    readonly defaultDensity: InputSignal<TableDensity | undefined>;
     readonly defaults: InputSignal<(Partial<TableQueryParams> & {
     extra?: ExtraFilters;
     }) | undefined>;
@@ -2314,6 +2315,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "density": {
             "alias": "density";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultDensity": {
+            "alias": "defaultDensity";
             "required": false;
             "isSignal": true;
         };
