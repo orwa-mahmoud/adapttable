@@ -1,5 +1,13 @@
 # @adapttable/server
 
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies [d3bb936]
+- Updated dependencies [698b60d]
+  - @adapttable/core@4.5.0
+
 ## 0.6.4
 
 ### Patch Changes

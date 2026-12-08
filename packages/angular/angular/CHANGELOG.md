@@ -1,5 +1,23 @@
 # @adapttable/angular
 
+## 0.15.0
+
+### Minor Changes
+
+- ac3ed9f: An Angular table takes `[defaultDensity]`, as Vue's does: the density an uncontrolled table starts at, with or without `densityChooser()`. A controlled `[density]` still wins.
+- 71c78d4: An Angular table takes `[onClearFilters]`, as React's does: it is called after the table clears its filters from the chip strip, the drawer or the no-results view.
+- 3eec83f: An Angular table takes `[onRowsChange]`, as React's does: it receives the rows the table holds whenever they change, first load included.
+- ff8f6fb: An Angular table takes `[prefetch]`, as React's does: it is called with a desktop row when the pointer enters it. Cards and pinned summary rows do not prefetch.
+- f47cf91: An Angular table scrolls the page back to its top when search, sort, filters or a paged table's page change, as React's does, leaving `[scrollTopGap]` (8 pixels) below `[stickyTop]`. This is on by default: pass `[scrollToTopOnChange]="false"` to keep the old behaviour. Load more on an infinite list never scrolls.
+- f38c71c: An Angular table pins its toolbar with a sticky header, as React's does, and the header sits under the toolbar instead of sliding beneath it. This is on by default for a table with `[stickyHeader]`: pass `[stickyToolbar]="false"` to let the toolbar scroll away as before. Inside a `maxHeight` box the toolbar never pins, since it already sits outside the scroller. Every kit draws it.
+
+### Patch Changes
+
+- Updated dependencies [d3bb936]
+- Updated dependencies [698b60d]
+  - @adapttable/core@4.5.0
+  - @adapttable/i18n@4.0.5
+
 ## 0.14.0
 
 ### Minor Changes

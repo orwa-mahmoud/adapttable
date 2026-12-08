@@ -1,5 +1,15 @@
 # @adapttable/mantine
 
+## 4.1.1
+
+### Patch Changes
+
+- 76b61b7: Kit controls keep their element attached across re-renders. The Mantine Filters button no longer re-anchors its popover on every render, which could send the popover into a render loop; every kit's buttons and menus, and the Cards and Details views, keep their refs the same way.
+- Updated dependencies [d3bb936]
+- Updated dependencies [76b61b7]
+- Updated dependencies [698b60d]
+  - @adapttable/react@2.2.1
+
 ## 4.1.0
 
 ### Minor Changes

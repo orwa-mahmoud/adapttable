@@ -1,5 +1,21 @@
 # @adapttable/spartan
 
+## 0.9.0
+
+### Minor Changes
+
+- f38c71c: An Angular table pins its toolbar with a sticky header, as React's does, and the header sits under the toolbar instead of sliding beneath it. This is on by default for a table with `[stickyHeader]`: pass `[stickyToolbar]="false"` to let the toolbar scroll away as before. Inside a `maxHeight` box the toolbar never pins, since it already sits outside the scroller. Every kit draws it.
+
+### Patch Changes
+
+- Updated dependencies [ac3ed9f]
+- Updated dependencies [71c78d4]
+- Updated dependencies [3eec83f]
+- Updated dependencies [ff8f6fb]
+- Updated dependencies [f47cf91]
+- Updated dependencies [f38c71c]
+  - @adapttable/angular@0.15.0
+
 ## 0.8.0
 
 ### Minor Changes
