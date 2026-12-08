@@ -1,5 +1,14 @@
 # @adapttable/vue
 
+## 0.11.1
+
+### Patch Changes
+
+- Updated dependencies [d3bb936]
+- Updated dependencies [698b60d]
+  - @adapttable/core@4.5.0
+  - @adapttable/i18n@4.0.5
+
 ## 0.11.0
 
 ### Minor Changes

@@ -1,5 +1,14 @@
 # @adapttable/base-ui
 
+## 4.1.1
+
+### Patch Changes
+
+- Updated dependencies [d3bb936]
+- Updated dependencies [76b61b7]
+- Updated dependencies [698b60d]
+  - @adapttable/react@2.2.1
+
 ## 4.1.0
 
 ### Minor Changes

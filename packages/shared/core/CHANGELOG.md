@@ -1,5 +1,15 @@
 # @adapttable/core
 
+## 4.5.0
+
+### Minor Changes
+
+- 698b60d: React's and Angular's scroll-back follow one rule: `tableTopScrollDelta(top, offset, gap)` on `@adapttable/core/binding` returns how far to scroll so the table sits `gap` below the sticky chrome, or nothing when its top is in view. React's behaviour is unchanged.
+
+### Patch Changes
+
+- d3bb936: A table on its first page no longer scrolls the page back when it turns into cards. `scrollResetKeys` reads an infinite list as page one, so the switch from a paged desktop to cards that load more is not a view change; leaving a later page for cards still scrolls back, because the rows return to the start.
+
 ## 4.4.0
 
 ### Minor Changes
