@@ -950,6 +950,7 @@ export {
   scrollResetKeys,
   selectionObserverIds,
   sortedColumnName,
+  tableTopScrollDelta,
 } from "./layout/tableChromeState";
 export type { PivotField, PivotZone } from "./pivot/pivotConfigModel";
 export type { PivotConfig } from "./pivot/pivotModel";

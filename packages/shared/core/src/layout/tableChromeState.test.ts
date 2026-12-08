@@ -28,6 +28,7 @@ import {
   scrollResetKeys,
   selectionObserverIds,
   sortedColumnName,
+  tableTopScrollDelta,
 } from "./tableChromeState";
 
 interface Row {
@@ -469,6 +470,18 @@ describe("scrollResetKeys", () => {
         0
       )
     ).toEqual(["", "", "", 0, 0]);
+  });
+});
+
+describe("tableTopScrollDelta", () => {
+  it("scrolls up to sit gap below the sticky chrome when the table top is above it", () => {
+    expect(tableTopScrollDelta(-300, 64, 8)).toBe(-372);
+    expect(tableTopScrollDelta(10, 64, 8)).toBe(-62);
+  });
+
+  it("leaves a table whose top is already in view", () => {
+    expect(tableTopScrollDelta(64, 64, 8)).toBeUndefined();
+    expect(tableTopScrollDelta(200, 0, 8)).toBeUndefined();
   });
 });
 

@@ -7076,6 +7076,7 @@
       "TableSourceCapabilities",
       "TableStateMutators",
       "TableStore",
+      "tableTopScrollDelta",
       "TableVirtualization",
       "toggleCollapsedColumnGroup",
       "toggleRowSelected",

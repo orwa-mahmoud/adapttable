@@ -328,6 +328,25 @@ export function scrollResetKeys(
 }
 
 /**
+ * How far to scroll the page so the table sits `gap` below the sticky
+ * chrome, or `undefined` when its top is already in view.
+ *
+ * @param top - The table's top edge, relative to the viewport.
+ * @param offset - The sticky chrome's height (`stickyTop`).
+ * @param gap - The space to leave below the chrome.
+ * @returns The distance to scroll by, negative to scroll up.
+ *
+ * @public
+ */
+export function tableTopScrollDelta(
+  top: number,
+  offset: number,
+  gap: number
+): number | undefined {
+  return top < offset ? top - offset - gap : undefined;
+}
+
+/**
  * The rows in the whole dataset, for a card list's `aria-setsize`: a
  * windowed list states its size per item.
  *

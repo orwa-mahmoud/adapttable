@@ -1,3 +1,4 @@
+import { tableTopScrollDelta } from "@adapttable/core/binding";
 import { type RefObject, useEffect, useRef } from "react";
 
 /**
@@ -49,13 +50,12 @@ export function useScrollToTableTop({
     queueMicrotask(() => {
       const node = ref.current;
       if (!node) return;
-      const top = node.getBoundingClientRect().top;
-      if (top < offset) {
-        window.scrollBy({
-          top: top - offset - gap,
-          behavior,
-        });
-      }
+      const delta = tableTopScrollDelta(
+        node.getBoundingClientRect().top,
+        offset,
+        gap
+      );
+      if (delta !== undefined) window.scrollBy({ top: delta, behavior });
     });
   }, [behavior, depsKey, enabled, gap, offset, ref]);
 }
