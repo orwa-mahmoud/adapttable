@@ -212,6 +212,12 @@ export function CustomLayout<TRow>({
   // After every commit: rows, a mode or a width can each change the lines.
   useLayoutEffect(measure);
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  // One callback for every render: a new one would detach and reattach the
+  // container each time, setting the state above twice per render.
+  const containerElementRef = useCallback((node: HTMLElement | null) => {
+    containerRef.current = node;
+    setContainer(node);
+  }, []);
   useEffect(() => {
     if (container === null || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
@@ -314,10 +320,7 @@ export function CustomLayout<TRow>({
     rows,
     rowId,
     containerProps: {
-      ref: (node: HTMLElement | null) => {
-        containerRef.current = node;
-        setContainer(node);
-      },
+      ref: containerElementRef,
       role: "list",
       "aria-label":
         mobileCardRegionProps(
