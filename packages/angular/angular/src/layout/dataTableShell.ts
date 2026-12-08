@@ -200,6 +200,7 @@ import {
   filtersViewFor,
 } from "../filters/tableFilters";
 import { selectionStatsOf } from "../focus/selectionStats";
+import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import type { KitEnvironment } from "./kitEnvironment";
 import { wireScrollReset } from "./scrollReset";
@@ -831,11 +832,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       )
     );
     const height = signal(0);
+    // The server has no layout: it renders the pinned style and measures
+    // nothing, and the browser measures once it takes over.
+    const browser = onBrowser(injector);
     let element: HTMLElement | null = null;
     let observer: ResizeObserver | undefined;
     const measure = (): void => {
       height.set(
-        element && untracked(pinned) ? measuredToolbarHeight(element) : 0
+        browser && element && untracked(pinned)
+          ? measuredToolbarHeight(element)
+          : 0
       );
     };
     const release = (): void => {
@@ -846,7 +852,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       release();
       element = next;
       measure();
-      if (next && typeof ResizeObserver !== "undefined") {
+      if (browser && next && typeof ResizeObserver !== "undefined") {
         observer = new ResizeObserver(measure);
         observer.observe(next);
       }

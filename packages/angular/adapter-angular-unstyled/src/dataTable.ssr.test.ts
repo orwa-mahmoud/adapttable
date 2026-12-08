@@ -61,14 +61,37 @@ class App {
   ];
 }
 
+/** A page-scrolling table with a sticky header, whose toolbar pins with it. */
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [stickyHeader]="true"
+      [stickyTop]="12"
+    />
+  `,
+})
+class StickyApp {
+  readonly cities = CITIES;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+}
+
 const SHELL = "<html><head></head><body><app-root></app-root></body></html>";
 
 /** Render the app on the server, with hydration annotations. */
-function renderOnServer(url: string): Promise<string> {
+function renderOnServer(
+  url: string,
+  root: typeof App | typeof StickyApp = App
+): Promise<string> {
   return renderApplication(
     (context) =>
       bootstrapApplication(
-        App,
+        root,
         {
           providers: [
             provideZonelessChangeDetection(),
@@ -123,6 +146,15 @@ describe("the unstyled Angular table on the server", () => {
     expect(addEventListener).not.toHaveBeenCalled();
     expect(html).toContain('data-adapttable-part="table"');
     expect(html).not.toContain('data-adapttable-part="cards"');
+  });
+
+  it("renders a sticky header with its pinned toolbar, measuring nothing", async () => {
+    const html = await renderOnServer("/cities", StickyApp);
+    const toolbar =
+      /<div\b[^>]*data-adapttable-part="toolbar"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(toolbar).toContain("position: sticky");
+    expect(toolbar).toContain("top: 12px");
+    expect(html).toContain("Amman");
   });
 
   it("renders the page the request's URL asks for", async () => {
