@@ -65,6 +65,7 @@ export function dataTableTests(
           searchPlaceholder="Find a city"
           [features]="features"
           [onRowsChange]="onRows"
+          [prefetch]="prefetch"
         >
           <ng-template adaptCellTemplate="country" let-value="value">
             <b class="country">{{ value }}</b>
@@ -88,6 +89,7 @@ export function dataTableTests(
       ];
       readonly changes: string[][] = [];
       readonly rowsSeen: (readonly City[])[] = [];
+      readonly prefetch = vi.fn();
       readonly onRows = (rows: readonly City[]) => {
         this.rowsSeen.push(rows);
       };
@@ -141,6 +143,17 @@ export function dataTableTests(
           "9",
           "10",
         ]);
+      });
+
+      it("prefetches a desktop row the pointer enters, and never from a card", async () => {
+        const { fixture, parts, settle } = await mount();
+        const { prefetch } = fixture.componentInstance;
+        parts("row")[1]!.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(prefetch).toHaveBeenCalledExactlyOnceWith(CITIES[1]);
+        fixture.componentInstance.mobile.set(true);
+        await settle();
+        parts("card")[0]!.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(prefetch).toHaveBeenCalledTimes(1);
       });
 
       it("loads more rows on a phone instead of paging", async () => {

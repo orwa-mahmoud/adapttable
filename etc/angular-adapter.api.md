@@ -2049,6 +2049,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly onRowsChange: InputSignal<((rows: readonly TRow[]) => void) | undefined>;
     readonly onViewChange: InputSignal<TableQueryHandler | undefined>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
+    readonly prefetch: InputSignal<((row: TRow) => void) | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
     readonly renderRowActions: InputSignal<RowActionsRenderer<TRow> | undefined>;
     // @internal
@@ -2203,6 +2204,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "onRowsChange": {
             "alias": "onRowsChange";
+            "required": false;
+            "isSignal": true;
+        };
+        "prefetch": {
+            "alias": "prefetch";
             "required": false;
             "isSignal": true;
         };
@@ -6560,6 +6566,7 @@ export interface TableSurfaceHostOptions<TRow> {
     readonly injector?: Injector;
     readonly maxHeight?: MaybeSignalOptional<number | string>;
     readonly onRowClick?: MaybeSignalOptional<(row: TRow) => void>;
+    readonly prefetch?: MaybeSignalOptional<(row: TRow) => void>;
     readonly rowKey: (row: TRow) => string;
     readonly source?: MaybeSignalOptional<TableSource<TRow>>;
     readonly stickyHeader?: MaybeSignalOptional<boolean>;

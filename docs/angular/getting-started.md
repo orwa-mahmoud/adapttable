@@ -218,7 +218,8 @@ write; a renderer does not become your database. For remote data, build an
 signals, or any other source, and pass it through `[source]`.
 
 Callback inputs such as `onViewChange` and `onRowClick` use square brackets.
-`[onRowsChange]` receives the rows the table holds each time they change.
+`[onRowsChange]` receives the rows the table holds each time they change, and
+`[prefetch]` a desktop row the pointer enters.
 Outputs such as `(columnLayoutChange)` use parentheses. Row selection is
 `selection()` from the kit's `/selection` entry, including the ids the host
 holds and `onSelectionChange`. Keep callback functions stable on the component.

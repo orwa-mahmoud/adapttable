@@ -535,6 +535,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly onClearFilters = input<() => void>();
   /** Called with the rows the table holds whenever they change, first load included. */
   readonly onRowsChange = input<(rows: readonly TRow[]) => void>();
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch = input<(row: TRow) => void>();
   /** Live changed-cell reader, such as `injectChangedCellFlash().isFlashing`. */
   readonly isCellFlashing =
     input<(rowId: string, columnKey: string) => boolean>();
@@ -1892,6 +1894,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHeader: () => this.stickyHeader(),
       stickyTop: () => this.stickyTop(),
       onRowClick: () => this.onRowClick(),
+      prefetch: () => this.prefetch(),
       summaryRow: () => this.summaryRow(),
     });
     const {

@@ -530,6 +530,7 @@ interface SurfaceBodyInput<TRow> {
   readonly stickyHeader: () => boolean;
   readonly stickyTop: () => number;
   readonly onRowClick: () => ((row: TRow) => void) | undefined;
+  readonly prefetch: () => ((row: TRow) => void) | undefined;
   readonly summaryRow: () => SummaryRowFn<TRow> | undefined;
 }
 
@@ -749,6 +750,21 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     };
   };
+  // A desktop row warms what a click would load; cards and pinned
+  // summaries never prefetch, as core's desktop row rule says.
+  const prefetchAttrs = (
+    attrs: Attrs,
+    args: DesktopRowWiringArgs<TRow>
+  ): Attrs => {
+    const prefetch = input.prefetch();
+    if (!prefetch || args.summary === true) return attrs;
+    return {
+      ...attrs,
+      onMouseEnter: () => {
+        prefetch(args.row);
+      },
+    };
+  };
   const body = computed((): readonly BodySlot<TRow>[] => {
     const window = bodyWindow();
     const entries = window.groupingEntries;
@@ -802,26 +818,29 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
           ...args,
           rowAttrs: withRef(
             pinnedAttrs(
-              interactiveAttrs(
-                appearance(
-                  {
-                    ...(grid && args.summary !== true
-                      ? grid.rowAttrs(args.row, args.index)
-                      : table.rowAttrs(args.row, args.index)),
-                    ...(!grid && rowWindowed
-                      ? gridRowAttributes(
-                          { enabled: false, windowed: true },
-                          position
-                        )
-                      : {}),
-                    ...treeRowAria(
-                      args.summary === true ? undefined : args.treeEntry
-                    ),
-                  },
-                  args
+              prefetchAttrs(
+                interactiveAttrs(
+                  appearance(
+                    {
+                      ...(grid && args.summary !== true
+                        ? grid.rowAttrs(args.row, args.index)
+                        : table.rowAttrs(args.row, args.index)),
+                      ...(!grid && rowWindowed
+                        ? gridRowAttributes(
+                            { enabled: false, windowed: true },
+                            position
+                          )
+                        : {}),
+                      ...treeRowAria(
+                        args.summary === true ? undefined : args.treeEntry
+                      ),
+                    },
+                    args
+                  ),
+                  args,
+                  rowFocusIndex
                 ),
-                args,
-                rowFocusIndex
+                args
               ),
               args,
               false
@@ -1048,6 +1067,8 @@ export interface TableSurfaceHostOptions<TRow> {
   readonly stickyTop?: MaybeSignalOptional<number>;
   /** Called when a row is activated. */
   readonly onRowClick?: MaybeSignalOptional<(row: TRow) => void>;
+  /** Called when the pointer enters a desktop row. */
+  readonly prefetch?: MaybeSignalOptional<(row: TRow) => void>;
   /** Summary values for the trailing row. */
   readonly summaryRow?: MaybeSignalOptional<SummaryRowFn<TRow>>;
   /** The injector to run in. Omit inside an injection context. */
@@ -1144,6 +1165,7 @@ function surfaceViewFor<TRow>(
     stickyHeader: () => readMaybe(options.stickyHeader) ?? false,
     stickyTop: () => readMaybe(options.stickyTop) ?? 0,
     onRowClick: () => readMaybe(options.onRowClick),
+    prefetch: () => readMaybe(options.prefetch),
     summaryRow: () => readMaybe(options.summaryRow),
   });
   const classNames = computed((): DataTableClassNames => ({}));
