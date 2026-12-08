@@ -14208,6 +14208,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "tableTopScrollDelta",
+      "kind": "runtime",
+      "module": "layout/tableChromeState.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/tableChromeState.ts#tableTopScrollDelta",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "tabTrapTarget",
       "kind": "runtime",
       "module": "actions/commandListModel.ts",
