@@ -7,6 +7,7 @@ import {
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
   type KitToolbarSortProps,
+  mergeRefs,
 } from "@adapttable/react/adapter";
 import {
   Badge,
@@ -109,7 +110,7 @@ export function Button({
  * it anchors through the forwarded ref and adds its own ARIA (popup, controls,
  * id) on top of the button's.
  */
-const FiltersButton = forwardRef(function FiltersButton(
+export const FiltersButton = forwardRef(function FiltersButton(
   {
     elementRef,
     label,
@@ -128,10 +129,7 @@ const FiltersButton = forwardRef(function FiltersButton(
   "use no memo";
   return (
     <MantineButton
-      ref={(node: HTMLButtonElement | null) => {
-        assign(elementRef, node);
-        assign(ref, node);
-      }}
+      ref={mergeRefs(ref, elementRef)}
       variant="default"
       size="sm"
       aria-expanded={expanded}
@@ -153,11 +151,6 @@ const FiltersButton = forwardRef(function FiltersButton(
     </MantineButton>
   );
 });
-
-function assign<T>(ref: Ref<T> | undefined, node: T | null): void {
-  if (typeof ref === "function") ref(node);
-  else if (ref) (ref as { current: T | null }).current = node;
-}
 
 function RowsPerPage({
   label,
