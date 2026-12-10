@@ -213,10 +213,11 @@ async function github(token, path, body) {
 
 async function list(token, path) {
   const items = [];
+  const separator = path.includes("?") ? "&" : "?";
   for (let page = 1; ; page++) {
     const result = await github(
       token,
-      path + "?per_page=" + PAGE_SIZE + "&page=" + page
+      path + separator + "per_page=" + PAGE_SIZE + "&page=" + page
     );
     items.push(...result);
     if (result.length < PAGE_SIZE) return items;
@@ -275,6 +276,29 @@ async function readRosters() {
   return rosters;
 }
 
+/**
+ * The open pull requests into `base` whose head is `head`. GitHub's
+ * commit-to-pull lookup returns nothing for a commit that lives only in a
+ * fork, so open pull requests into `base` are matched by head commit when it
+ * comes back empty.
+ */
+export async function openPullsForHead({ head, base, repository, list }) {
+  const repo = "/repos/" + repository;
+  const matches = (pull) =>
+    pull.state === "open" &&
+    pull.head.sha === head &&
+    pull.base.ref === base &&
+    pull.base.repo.full_name === repository;
+  const linked = (await list(repo + "/commits/" + head + "/pulls")).filter(
+    matches
+  );
+  if (linked.length > 0) return linked;
+  const open = await list(
+    repo + "/pulls?state=open&base=" + encodeURIComponent(base)
+  );
+  return open.filter(matches);
+}
+
 /** Posts the authorization status on the commit the triggering run checked. */
 async function report(env) {
   const {
@@ -290,15 +314,22 @@ async function report(env) {
   const event = JSON.parse(await readFile(GITHUB_EVENT_PATH, "utf8"));
   const repo = "/repos/" + GITHUB_REPOSITORY;
   const head = event.workflow_run.head_sha;
-  const candidates = await list(GH_TOKEN, repo + "/commits/" + head + "/pulls");
-  const pulls = candidates.filter(
-    (pull) =>
-      pull.state === "open" &&
-      pull.head.sha === head &&
-      pull.base.ref === GITHUB_REF_NAME &&
-      pull.base.repo.full_name === GITHUB_REPOSITORY
-  );
-  if (pulls.length === 0) return;
+  const pulls = await openPullsForHead({
+    head,
+    base: GITHUB_REF_NAME,
+    repository: GITHUB_REPOSITORY,
+    list: (path) => list(GH_TOKEN, path),
+  });
+  if (pulls.length === 0) {
+    console.log(
+      "::notice::No open pull request into " +
+        GITHUB_REF_NAME +
+        " has head " +
+        head +
+        "; no status to report."
+    );
+    return;
+  }
   const readManifest = async (path, sha) => {
     const file = await github(
       GH_TOKEN,
