@@ -2,7 +2,6 @@
  * The strings every table draws: its name, paging, sorting, empty, loading and error states, and the announcements.
  */
 import type { TableLabels } from "../types";
-import { DECISION_LABELS } from "./proposalLabels";
 
 /**
  * The strings every table draws: its name, paging, sorting, empty, loading and error states, and the announcements.
@@ -146,7 +145,8 @@ export const BASE_LABELS: Pick<
   redoEdit: "Redo",
   editRow: "Edit row",
   saveRow: "Save row",
-  ...DECISION_LABELS,
+  approveProposal: "Approve",
+  rejectProposal: "Reject",
   addRow: "Add row",
   rowActionsMenu: "Row actions",
   reorderRow: "Reorder row",

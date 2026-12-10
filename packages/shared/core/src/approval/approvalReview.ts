@@ -11,10 +11,9 @@
  *
  * Nothing here renders. It is the model the surfaces read.
  */
-import {
-  DECISION_LABELS,
-  PROPOSAL_LABELS,
-} from "../labelGroups/proposalLabels";
+import { ASSISTANT_LABELS } from "../labelGroups/assistantLabels";
+import { BASE_LABELS } from "../labelGroups/baseLabels";
+import { resolveTableLabels } from "../labelGroups/tableLabels";
 import type { TableLabels } from "../types";
 import type {
   AgentApprovalDecision,
@@ -23,18 +22,7 @@ import type {
   AgentApprovalProposal,
 } from "./types";
 
-/** The proposal strings, each the host's own when it set one. */
-function proposalLabels(
-  labels: TableLabels | undefined
-): typeof PROPOSAL_LABELS {
-  return {
-    proposalChange: labels?.proposalChange ?? PROPOSAL_LABELS.proposalChange,
-    proposalValueUnavailable:
-      labels?.proposalValueUnavailable ??
-      PROPOSAL_LABELS.proposalValueUnavailable,
-    proposalSummary: labels?.proposalSummary ?? PROPOSAL_LABELS.proposalSummary,
-  };
-}
+const APPROVAL_LABELS = [ASSISTANT_LABELS];
 
 /** How many changes a review shows before asking to open the full list. */
 export const APPROVAL_PREVIEW_LIMIT = 3;
@@ -112,8 +100,7 @@ function approveWord(
       labels?.approveRemainingProposals ??
       ASSISTANT_LABELS.approveRemainingProposals
     );
-  if (count <= 1)
-    return labels?.approveProposal ?? DECISION_LABELS.approveProposal;
+  if (count <= 1) return labels?.approveProposal ?? BASE_LABELS.approveProposal;
   return labels?.approveAllProposals ?? ASSISTANT_LABELS.approveAllProposals;
 }
 
@@ -128,8 +115,7 @@ function rejectWord(
       labels?.rejectRemainingProposals ??
       ASSISTANT_LABELS.rejectRemainingProposals
     );
-  if (count <= 1)
-    return labels?.rejectProposal ?? DECISION_LABELS.rejectProposal;
+  if (count <= 1) return labels?.rejectProposal ?? BASE_LABELS.rejectProposal;
   return labels?.rejectAllProposals ?? ASSISTANT_LABELS.rejectAllProposals;
 }
 
@@ -154,7 +140,7 @@ export function approvalReview(
   const preview = items.slice(0, APPROVAL_PREVIEW_LIMIT);
   // Falling back to the built-in labels rather than restating them: a second
   // copy of the English is a second place for it to drift.
-  const text = proposalLabels(labels);
+  const text = resolveTableLabels(labels, APPROVAL_LABELS);
 
   return {
     changes: items.length,
@@ -237,7 +223,7 @@ export function approvalProposalText(
   proposal: AgentApprovalProposal,
   labels: TableLabels | undefined
 ): string {
-  const copy = proposalLabels(labels);
+  const copy = resolveTableLabels(labels, APPROVAL_LABELS);
   return copy.proposalChange({
     row: proposal.rowLabel ?? proposal.rowKey,
     ...(proposal.column === undefined

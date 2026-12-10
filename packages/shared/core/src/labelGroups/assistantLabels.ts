@@ -2,7 +2,6 @@
  * The strings the assistant and its proposals draw.
  */
 import type { TableLabels } from "../types";
-import { PROPOSAL_LABELS } from "./proposalLabels";
 import type { FeatureStrings } from "./tableLabels";
 
 /** Connection tokens the assistant badge shows, in English. */
@@ -207,7 +206,20 @@ export const ASSISTANT_LABELS: Pick<
   | "assistantReceiptChange"
   | "assistantReceiptProposed"
 > = {
-  ...PROPOSAL_LABELS,
+  proposalChange: ({ row, column, before, after }) => {
+    const field = column ? `${row} · ${column}` : row;
+    if (before === undefined && after === undefined) return field;
+    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
+  },
+  proposalValueUnavailable: "Unavailable",
+  proposalSummary: ({ changes, rows }) => {
+    const left =
+      changes === 1
+        ? "1 proposed change"
+        : `${String(changes)} proposed changes`;
+    if (rows <= 1) return left;
+    return `${left} across ${String(rows)} rows`;
+  },
   reviewAllProposals: (count) => `Review all ${String(count)} changes`,
   backToConversation: "Back to conversation",
   approveAllProposals: "Approve all",
