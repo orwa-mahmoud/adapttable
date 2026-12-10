@@ -208,15 +208,8 @@ export const ASSISTANT_LABELS: Pick<
   | "assistantReceiptProposed"
 > = {
   ...PROPOSAL_LABELS,
-  reviewAllProposals: (count) => `Review all ${String(count)} changes`,
   backToConversation: "Back to conversation",
-  approveAllProposals: "Approve all",
-  approveRemainingProposals: "Approve remaining",
-  rejectAllProposals: "Reject all",
-  rejectRemainingProposals: "Reject remaining",
   alwaysAllowProposal: "Always allow",
-  proposalTally: ({ pending, approved, rejected }) =>
-    `${String(approved)} approved · ${String(rejected)} rejected · ${String(pending)} left`,
   approvalWaitingElsewhere: "A change is waiting for your decision.",
   assistantTitle: "Table assistant",
   assistantOpen: "Ask AI",

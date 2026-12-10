@@ -26,7 +26,10 @@ import type {
 /** The proposal strings, each the host's own when it set one. */
 function proposalLabels(
   labels: TableLabels | undefined
-): typeof PROPOSAL_LABELS {
+): Pick<
+  typeof PROPOSAL_LABELS,
+  "proposalChange" | "proposalValueUnavailable" | "proposalSummary"
+> {
   return {
     proposalChange: labels?.proposalChange ?? PROPOSAL_LABELS.proposalChange,
     proposalValueUnavailable:
@@ -110,11 +113,11 @@ function approveWord(
   if (started)
     return (
       labels?.approveRemainingProposals ??
-      ASSISTANT_LABELS.approveRemainingProposals
+      PROPOSAL_LABELS.approveRemainingProposals
     );
   if (count <= 1)
     return labels?.approveProposal ?? DECISION_LABELS.approveProposal;
-  return labels?.approveAllProposals ?? ASSISTANT_LABELS.approveAllProposals;
+  return labels?.approveAllProposals ?? PROPOSAL_LABELS.approveAllProposals;
 }
 
 /** The same, for refusing it. */
@@ -126,11 +129,11 @@ function rejectWord(
   if (started)
     return (
       labels?.rejectRemainingProposals ??
-      ASSISTANT_LABELS.rejectRemainingProposals
+      PROPOSAL_LABELS.rejectRemainingProposals
     );
   if (count <= 1)
     return labels?.rejectProposal ?? DECISION_LABELS.rejectProposal;
-  return labels?.rejectAllProposals ?? ASSISTANT_LABELS.rejectAllProposals;
+  return labels?.rejectAllProposals ?? PROPOSAL_LABELS.rejectAllProposals;
 }
 
 export function approvalReview(
@@ -177,7 +180,7 @@ export function approvalReview(
       rows,
     }),
     tally: started
-      ? (labels?.proposalTally ?? ASSISTANT_LABELS.proposalTally)({
+      ? (labels?.proposalTally ?? PROPOSAL_LABELS.proposalTally)({
           pending: pendingCount,
           approved,
           rejected,
@@ -191,7 +194,7 @@ export function approvalReview(
     rejectLabel: rejectWord(labels, items.length, started),
     reviewAllLabel:
       items.length > preview.length
-        ? (labels?.reviewAllProposals ?? ASSISTANT_LABELS.reviewAllProposals)(
+        ? (labels?.reviewAllProposals ?? PROPOSAL_LABELS.reviewAllProposals)(
             items.length
           )
         : undefined,
