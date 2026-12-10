@@ -375,6 +375,7 @@ export {
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
+export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
   type ActionAiOptions,
   type ActiveFilterChip,

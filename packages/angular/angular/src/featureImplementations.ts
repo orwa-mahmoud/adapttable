@@ -180,6 +180,12 @@ export interface RowPinningImplementation {
  * @public
  */
 export interface VirtualizeImplementation {
+  /**
+   * Installs the row-window arithmetic before the table reads it. The
+   * virtualize feature supplies it, so a table without windowing never loads
+   * the arithmetic.
+   */
+  readonly ensureMath?: () => void;
   /** Windows the flat rows. */
   readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
     readonly virtualization: Signal<TableVirtualization<TRow>>;

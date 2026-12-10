@@ -3,6 +3,7 @@
  */
 import {
   type AdaptTableFeature,
+  ensureWindowMath,
   FEATURE_IMPLEMENTATIONS,
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
@@ -25,6 +26,7 @@ function virtualizeImplementation(
   runtime: VirtualizeRuntime
 ): VirtualizePrintImplementation {
   return {
+    ensureMath: runtime.ensureWindowMath,
     flat: runtime.injectTableVirtualizer,
     keyed: runtime.injectKeyedVirtualization,
     lines: runtime.injectKeyedVirtualizer,
@@ -33,6 +35,7 @@ function virtualizeImplementation(
 }
 
 interface VirtualizeRuntime {
+  readonly ensureWindowMath: typeof ensureWindowMath;
   readonly injectTableVirtualizer: typeof injectTableVirtualizer;
   readonly injectKeyedVirtualization: typeof injectKeyedVirtualization;
   readonly injectKeyedVirtualizer: typeof injectKeyedVirtualizer;
@@ -50,6 +53,7 @@ const DISABLED_VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
 };
 
 const ENABLED_VIRTUALIZE_RUNTIME: VirtualizeRuntime = {
+  ensureWindowMath,
   injectTableVirtualizer,
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
