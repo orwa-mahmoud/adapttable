@@ -16,15 +16,7 @@ export const DECISION_LABELS: Pick<
 /** The strings an approval review draws for one proposed change. */
 export const PROPOSAL_LABELS: Pick<
   Required<TableLabels>,
-  | "proposalChange"
-  | "proposalValueUnavailable"
-  | "proposalSummary"
-  | "proposalTally"
-  | "reviewAllProposals"
-  | "approveAllProposals"
-  | "approveRemainingProposals"
-  | "rejectAllProposals"
-  | "rejectRemainingProposals"
+  "proposalChange" | "proposalValueUnavailable" | "proposalSummary"
 > = {
   proposalChange: ({ row, column, before, after }) => {
     const field = column ? `${row} · ${column}` : row;
@@ -40,11 +32,4 @@ export const PROPOSAL_LABELS: Pick<
     if (rows <= 1) return left;
     return `${left} across ${String(rows)} rows`;
   },
-  proposalTally: ({ pending, approved, rejected }) =>
-    `${String(approved)} approved · ${String(rejected)} rejected · ${String(pending)} left`,
-  reviewAllProposals: (count) => `Review all ${String(count)} changes`,
-  approveAllProposals: "Approve all",
-  approveRemainingProposals: "Approve remaining",
-  rejectAllProposals: "Reject all",
-  rejectRemainingProposals: "Reject remaining",
 };
