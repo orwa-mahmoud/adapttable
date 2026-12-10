@@ -1,5 +1,12 @@
 # @adapttable/ai
 
+## 0.9.4
+
+### Patch Changes
+
+- Updated dependencies [cb94bea]
+  - @adapttable/core@4.5.1
+
 ## 0.9.3
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @adapttable/angular
 
+## 0.15.1
+
+### Patch Changes
+
+- Updated dependencies [cb94bea]
+  - @adapttable/core@4.5.1
+  - @adapttable/i18n@4.0.6
+
 ## 0.15.0
 
 ### Minor Changes

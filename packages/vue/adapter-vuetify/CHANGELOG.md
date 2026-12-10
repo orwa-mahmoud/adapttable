@@ -1,5 +1,11 @@
 # @adapttable/vuetify
 
+## 0.7.2
+
+### Patch Changes
+
+- @adapttable/vue@0.11.2
+
 ## 0.7.1
 
 ### Patch Changes

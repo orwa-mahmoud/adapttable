@@ -1,5 +1,11 @@
 # @adapttable/vue-headless-ui
 
+## 0.2.2
+
+### Patch Changes
+
+- @adapttable/vue@0.11.2
+
 ## 0.2.1
 
 ### Patch Changes

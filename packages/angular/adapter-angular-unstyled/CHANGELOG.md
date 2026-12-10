@@ -1,5 +1,11 @@
 # @adapttable/angular-unstyled
 
+## 0.8.1
+
+### Patch Changes
+
+- @adapttable/angular@0.15.1
+
 ## 0.8.0
 
 ### Minor Changes
