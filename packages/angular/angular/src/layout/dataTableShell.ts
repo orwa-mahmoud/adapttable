@@ -159,7 +159,6 @@ import {
   withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
-import { loadLabels } from "@adapttable/i18n";
 import {
   afterRenderEffect,
   ChangeDetectorRef,
@@ -980,6 +979,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       // settles the task, so server rendering does not wait on it.
       this.pendingTasks.run(async () => {
         try {
+          // The catalog loads with the first table that names a locale.
+          const { loadLabels } = await import("@adapttable/i18n");
           const labels = await loadLabels(locale);
           if (current) this.libraryLabels.set({ locale, labels });
         } catch (error: unknown) {
