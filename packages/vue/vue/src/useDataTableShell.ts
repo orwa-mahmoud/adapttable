@@ -67,7 +67,7 @@ import {
 } from "./actions/contracts";
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
-import { drawnRowEditing, sameDrawnView } from "./editing/editableUnitModel";
+import { sameDrawnView } from "./editing/editableUnitModel";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import {
   assertRequiredSlots,
@@ -91,6 +91,7 @@ import {
   COLUMN_RESIZE_MODEL,
   editableCellSlotKey,
   editingChromeModelKey,
+  editingDrawnKey,
   editingModelKey,
   filterViewKey,
   headerFilterModelKey,
@@ -548,6 +549,7 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingModelKey<TRow>());
+  const drawnEditing = state.get(editingDrawnKey<TRow>());
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
   const renderAgentApproval = (
@@ -880,8 +882,8 @@ export function useDataTableShell<TRow>(
         const next = editing.value;
         const row = rowTargets.get(rowId);
         const current =
-          next && row !== undefined
-            ? drawnRowEditing(next, {
+          next && row !== undefined && drawnEditing.value
+            ? drawnEditing.value(next, {
                 row,
                 rowId,
                 rows: rowInventory.value.visibleRows,

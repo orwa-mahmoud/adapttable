@@ -28,10 +28,12 @@ import {
   useTableEditing,
 } from "./editing/editingModels";
 import { toolbarEntry } from "./features/toolbarEntries";
+import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   editHistoryModelKey,
   type EditingChromeModel,
   editingChromeModelKey,
+  editingDrawnKey,
   editingModelKey,
 } from "./layout/modelChannels";
 export type EditingLifecycleExtras<TRow> = Omit<
@@ -117,6 +119,7 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
         : undefined,
     };
   });
+  context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
   watch(
     model.bundle,
     (value) => context.state.set(editingModelKey<TRow>(), value),
