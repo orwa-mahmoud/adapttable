@@ -1,5 +1,12 @@
 # @adapttable/shadcn
 
+## 4.1.2
+
+### Patch Changes
+
+- @adapttable/react@2.2.2
+  - @adapttable/unstyled@4.1.2
+
 ## 4.1.1
 
 ### Patch Changes

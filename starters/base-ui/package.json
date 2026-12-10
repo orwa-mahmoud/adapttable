@@ -8,8 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@adapttable/base-ui": "^4.1.1",
-    "@adapttable/core": "^4.5.0",
+    "@adapttable/base-ui": "^4.1.2",
+    "@adapttable/core": "^4.5.1",
     "@base-ui/react": "^1.6.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

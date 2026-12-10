@@ -1,5 +1,11 @@
 # @adapttable/shadcn-vue
 
+## 0.6.2
+
+### Patch Changes
+
+- @adapttable/vue@0.11.2
+
 ## 0.6.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @adapttable/ai-vue
 
+## 0.1.21
+
+### Patch Changes
+
+- @adapttable/ai@0.9.4
+  - @adapttable/vue@0.11.2
+
 ## 0.1.20
 
 ### Patch Changes

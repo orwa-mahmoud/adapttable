@@ -8,8 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@adapttable/chakra": "^4.1.1",
-    "@adapttable/core": "^4.5.0",
+    "@adapttable/chakra": "^4.1.2",
+    "@adapttable/core": "^4.5.1",
     "@chakra-ui/react": "^3.36.1",
     "@emotion/react": "^11.14.0",
     "react": "^19.2.8",
