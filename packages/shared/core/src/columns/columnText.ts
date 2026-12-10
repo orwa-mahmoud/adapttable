@@ -7,15 +7,16 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { dateDayText } from "../export/dateText";
 import { getPath } from "../utils/path";
 
-/** Primitives read as themselves; a date reads as its ISO day. */
+/** Primitives read as themselves; a date reads as the day a reader sees. */
 function asText(value: unknown): string | undefined {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) return dateDayText(value);
   return undefined;
 }
 

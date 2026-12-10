@@ -3,8 +3,11 @@
  *
  * The PDF writer loads on demand, so this module imports nothing from the
  * table: a lazy chunk that reached into the table's own modules would make a
- * bundler split them out to share.
+ * bundler split them out to share. Date text comes from `./dateText`, which
+ * imports nothing either.
  */
+
+import { dateDayText, dateTimeText, isDateOnly } from "./dateText";
 
 /**
  * The direction the print document should use.
@@ -21,20 +24,6 @@ export function resolvePrintDirection(
     ?.documentElement;
   if (root === undefined) return "ltr";
   return root.getAttribute("dir") === "rtl" ? "rtl" : "ltr";
-}
-
-/** A date with no clock is a day; anything else is a day-and-time. */
-function isDateOnly(date: Date): boolean {
-  return (
-    (date.getUTCHours() === 0 &&
-      date.getUTCMinutes() === 0 &&
-      date.getUTCSeconds() === 0 &&
-      date.getUTCMilliseconds() === 0) ||
-    (date.getHours() === 0 &&
-      date.getMinutes() === 0 &&
-      date.getSeconds() === 0 &&
-      date.getMilliseconds() === 0)
-  );
 }
 
 /**
@@ -58,8 +47,7 @@ export function exportCellText(value: unknown): string {
   }
   if (typeof value === "boolean") return value ? "true" : "false";
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    if (isDateOnly(value)) return value.toISOString().slice(0, 10);
-    return value.toISOString().slice(0, 16).replace("T", " ");
+    return isDateOnly(value) ? dateDayText(value) : dateTimeText(value);
   }
   return "";
 }

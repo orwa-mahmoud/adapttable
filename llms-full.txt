@@ -12341,7 +12341,11 @@ Two consequences follow from typing by value:
   bare-key column whose field is a `Date` still exports the date.
 
 A `Date` counts as midnight when its UTC or its local clock reads
-00:00:00.000. Other date-and-time values are written from their UTC instant.
+00:00:00.000. A local midnight is written as that local day, and a UTC
+midnight that is not also a local midnight as that UTC day. Other
+date-and-time values are written in the reader's local time, since a
+spreadsheet cell carries no time zone. CSV, print and PDF write dates by the
+same rule.
 
 Formula escaping does not apply. XLSX stores formulas in their own element
 and the writer never emits one, so a cell reading `=CMD()` is text that is
@@ -23602,18 +23606,18 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-05 with React and the UI kit external.
+on 2026-12-10 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | ~48 KiB    |
+| every core export                          | ~49 KiB    |
 | `DataTable` from an adapter                | ~64–72 KiB |
 
 The first row is the one to read: a headless table costs well under half of
 the full core, because the parts you never import never arrive. The
 every-export row imports the whole public surface at once and measures
-48.1 KiB. It includes the composed session with one committed state and a
+48.7 KiB. It includes the composed session with one committed state and a
 staged row-model evaluator, the shell operations, the snapshot guard, the
 grouped-snapshot cache, and the shared behaviours the bindings used to copy.
 Binding and kit machinery lives on `@adapttable/core/binding`, and each

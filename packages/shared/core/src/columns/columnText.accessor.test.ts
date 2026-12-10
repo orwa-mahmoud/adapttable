@@ -49,7 +49,7 @@ describe("Find text from a primitive accessor", () => {
     ["", ""],
     [0, "0"],
     [false, "false"],
-    [new Date("2026-08-12T09:30:00.000Z"), "2026-08-12"],
+    [new Date(2026, 7, 12, 9, 30), "2026-08-12"],
   ])(
     "uses the existing text conversion for accessor value %s",
     (value, expected) => {

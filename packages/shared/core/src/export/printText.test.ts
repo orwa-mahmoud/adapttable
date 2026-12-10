@@ -28,15 +28,15 @@ describe("exportCellText", () => {
     );
   });
 
-  it("writes a date-and-time without the T separator", () => {
-    expect(exportCellText(new Date("2026-08-15T13:45:00.000Z"))).toBe(
+  it("writes a date-and-time in local time, without the T separator", () => {
+    expect(exportCellText(new Date(2026, 7, 15, 13, 45))).toBe(
       "2026-08-15 13:45"
     );
   });
 
-  it("treats a local midnight as a day even when UTC is not", () => {
+  it("treats a local midnight as that local day even when UTC is not", () => {
     const local = new Date(2026, 7, 15, 0, 0, 0, 0);
-    expect(exportCellText(local)).toBe(local.toISOString().slice(0, 10));
+    expect(exportCellText(local)).toBe("2026-08-15");
   });
 
   it("drops an invalid date rather than writing Invalid Date", () => {

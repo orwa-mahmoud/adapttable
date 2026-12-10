@@ -16,6 +16,7 @@
  * of exporting to a spreadsheet rather than a CSV.
  */
 
+import { isDateOnly, wallClockMs } from "./dateText";
 import type { ExportTable, ExportWriter } from "./exportWriter";
 import { columnLetter, safeSheetName, safeText } from "./sheetText";
 import { buildZip, deflateRaw, utf8, type ZipEntry } from "./zip";
@@ -43,27 +44,12 @@ const STYLE = {
 /** Excel's day-zero, including the 1900 leap-year bug it still ships. */
 const EXCEL_EPOCH_MS = /* @__PURE__ */ Date.UTC(1899, 11, 30);
 
-/** A date with no clock is a day; anything else is a day-and-time. */
-function isDateOnly(date: Date): boolean {
-  return (
-    (date.getUTCHours() === 0 &&
-      date.getUTCMinutes() === 0 &&
-      date.getUTCSeconds() === 0 &&
-      date.getUTCMilliseconds() === 0) ||
-    (date.getHours() === 0 &&
-      date.getMinutes() === 0 &&
-      date.getSeconds() === 0 &&
-      date.getMilliseconds() === 0)
-  );
-}
-
-/** Excel serial: days (and a fraction) since 1899-12-30. */
+/**
+ * Excel serial: days (and a fraction) since 1899-12-30. A serial carries no
+ * time zone, so it is the wall clock a reader sees, not the UTC instant.
+ */
 function excelSerial(date: Date): number {
-  if (isDateOnly(date) && date.getHours() === 0 && date.getUTCHours() !== 0) {
-    const local = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-    return (local - EXCEL_EPOCH_MS) / 86_400_000;
-  }
-  return (date.getTime() - EXCEL_EPOCH_MS) / 86_400_000;
+  return (wallClockMs(date) - EXCEL_EPOCH_MS) / 86_400_000;
 }
 
 function styleAttr(style: number): string {
