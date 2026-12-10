@@ -177,8 +177,8 @@ describe("buildTableXlsx", () => {
     expect(files.get("xl/workbook.xml")).toContain('name="Q1 Q2  draft"');
   });
 
-  it("writes a date-and-time as an Excel serial with the datetime style", () => {
-    const due = new Date("2026-08-15T13:45:00.000Z");
+  it("writes a date-and-time as a local-time Excel serial with the datetime style", () => {
+    const due = new Date(2026, 7, 15, 13, 45);
     const sheet = unzip(
       buildTableXlsx({
         rows: [{ due }],
@@ -191,8 +191,7 @@ describe("buildTableXlsx", () => {
         ],
       })
     ).get("xl/worksheets/sheet1.xml");
-    const serial = (due.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000;
-    expect(sheet).toContain(`<c r="A2" s="3"><v>${String(serial)}</v></c>`);
+    expect(sheet).toContain('<c r="A2" s="3"><v>46249.572916666664</v></c>');
   });
 
   it("writes a Date as an Excel serial with a date style", () => {

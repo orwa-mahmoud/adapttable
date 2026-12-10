@@ -177,11 +177,11 @@ describe("downloadCsv", () => {
 });
 
 describe("cell value edge cases", () => {
-  it("writes a Date as its ISO day", () => {
+  it("writes a Date as the local day a reader sees", () => {
     // `rowsToCsv` resolves through `accessor` / `sortValue`, and neither can
     // carry a Date by type — a typed value reaches a file through the writer,
     // which is what hands a matrix down to here.
-    const due = new Date("2026-08-15T13:45:00.000Z");
+    const due = new Date(2026, 7, 15, 13, 45);
     const csv = matrixToCsv({ headers: ["Due"], rows: [[due]] });
     expect(csv.split("\r\n")[1]).toBe("2026-08-15");
   });

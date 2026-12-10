@@ -1,5 +1,6 @@
 import type { ColumnMetadata } from "../contracts/columns";
 import { isBrowser } from "../utils/env";
+import { dateDayText } from "./dateText";
 
 /**
  * Options for {@link rowsToCsv}.
@@ -26,14 +27,14 @@ export interface RowsToCsvOptions<TRow> {
   escapeFormulas?: boolean;
 }
 
-/** A cell value as text: primitives stringify, a date is its ISO day, anything else is empty. */
+/** A cell value as text: primitives stringify, a date is the day a reader sees, anything else is empty. */
 function cellText(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return value.toISOString().slice(0, 10);
+    return dateDayText(value);
   }
   return "";
 }

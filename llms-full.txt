@@ -12341,7 +12341,11 @@ Two consequences follow from typing by value:
   bare-key column whose field is a `Date` still exports the date.
 
 A `Date` counts as midnight when its UTC or its local clock reads
-00:00:00.000. Other date-and-time values are written from their UTC instant.
+00:00:00.000. A local midnight is written as that local day, and a UTC
+midnight that is not also a local midnight as that UTC day. Other
+date-and-time values are written in the reader's local time, since a
+spreadsheet cell carries no time zone. CSV, print and PDF write dates by the
+same rule.
 
 Formula escaping does not apply. XLSX stores formulas in their own element
 and the writer never emits one, so a cell reading `=CMD()` is text that is

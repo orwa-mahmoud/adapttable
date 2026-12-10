@@ -172,10 +172,10 @@ describe("buildTablePdf", () => {
     expect(text).toContain("(2026-08-15)");
   });
 
-  it("writes a date-and-time without the T separator", () => {
+  it("writes a date-and-time in local time, without the T separator", () => {
     const text = latin1(
       buildTablePdf({
-        rows: [{ due: new Date("2026-08-15T13:45:00.000Z") }],
+        rows: [{ due: new Date(2026, 7, 15, 13, 45) }],
         columns: [
           {
             key: "due",
