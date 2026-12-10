@@ -2,10 +2,10 @@ import { type DataTable, filterChipsFor } from "@adapttable/angular";
 import {
   type ActiveFilterChip,
   type Direction,
-  filterDefForColumn,
   type FilterRuntime,
   type TableSource,
 } from "@adapttable/core";
+import { filterDefForColumn } from "@adapttable/core/binding";
 import {
   type ActiveFilterChipsSlotProps,
   drawnFilterDefs,

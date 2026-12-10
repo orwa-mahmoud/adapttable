@@ -1,10 +1,12 @@
 import {
   type ExportContext,
   type ExportCsvOptions,
-  makeExportCsvHandler,
-  resolveExportCsv,
   type TreeShape,
 } from "@adapttable/core";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import {
   chromeFeatureNotices,
   composeMounts,

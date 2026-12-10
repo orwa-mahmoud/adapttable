@@ -16,7 +16,8 @@ import {
   type ViewsStateInput,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import { devWarn, type KeyedVirtualization } from "@adapttable/core";
+import { type KeyedVirtualization } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   activeRowSlice,
   activeViewMode,

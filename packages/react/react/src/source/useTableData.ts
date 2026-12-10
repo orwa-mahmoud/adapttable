@@ -16,7 +16,7 @@ export type {
   UseTableDataOptions,
   UseTableDataResult,
 } from "./useTableDataImpl";
-export { isDeclarativeFilters } from "@adapttable/core";
+export { isDeclarativeFilters } from "@adapttable/core/binding";
 
 import { FILTER_ENGINE_IMPL } from "@adapttable/core/binding";
 

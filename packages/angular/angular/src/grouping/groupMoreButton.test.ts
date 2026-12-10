@@ -1,7 +1,7 @@
 /**
  * The "show more" offer: its wording, and what pressing it asks for.
  */
-import { resolveLabels } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   ChangeDetectionStrategy,
   Component,

@@ -6,10 +6,10 @@
 import {
   ACTIONS_COLUMN_KEY,
   type FilterRuntime,
-  REORDER_COLUMN_KEY,
   resolveFilterMode,
   type VirtualTableRow,
 } from "@adapttable/core";
+import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 import {
   type AssemblyFns,
   cardSetSize,

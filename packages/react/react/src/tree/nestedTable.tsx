@@ -16,9 +16,9 @@
  */
 import {
   type NestedTableDefaults,
-  nestedTableDefaults,
   type NestedTableParent,
 } from "@adapttable/core";
+import { nestedTableDefaults } from "@adapttable/core/binding";
 import type { ReactElement, ReactNode } from "react";
 
 /**
@@ -33,9 +33,9 @@ import type { ReactElement, ReactNode } from "react";
 export type { Density } from "../url/useDensityUrlState";
 export {
   type NestedTableDefaults,
-  nestedTableDefaults,
   type NestedTableParent,
 } from "@adapttable/core";
+export { nestedTableDefaults } from "@adapttable/core/binding";
 
 import { nestedTableLabel } from "@adapttable/core/binding";
 

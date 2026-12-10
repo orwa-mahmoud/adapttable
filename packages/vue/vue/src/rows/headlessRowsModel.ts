@@ -4,13 +4,13 @@ import {
   type CssProperties,
   type ExtraRow as NeutralExtraRow,
   type GetCellSpan,
-  partitionPinnedRows,
   type PinnedRows,
   pinnedSummaryPart,
   resolvePinnedRows,
   type RowHeight,
   type RowStyle,
 } from "@adapttable/core";
+import { partitionPinnedRows } from "@adapttable/core/binding";
 import {
   type BodyCell,
   buildBodyCells,

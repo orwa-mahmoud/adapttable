@@ -479,8 +479,8 @@ export {
   defaultFilterRegistry,
   filterLabel,
   filterWidgetKind,
-  resolveLabels,
 } from "@adapttable/core";
+export { resolveLabels } from "@adapttable/core/locale";
 export type {
   ActionApprovalPolicy,
   ActiveFilterChipsSlotProps,

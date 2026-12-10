@@ -1,9 +1,9 @@
 import {
   type ConfirmHandler,
-  resolveLabels,
   type RowAction,
   type TableDensity,
 } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   DENSITY_STATE,
   type HeaderGroupCell,

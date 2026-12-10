@@ -9,7 +9,6 @@ import {
 } from "@adapttable/angular";
 import {
   declaredAggregates,
-  devWarn,
   type ExtraRow,
   type GroupAggregatesFn,
   type GroupByInput,
@@ -17,6 +16,7 @@ import {
   type GroupingRuntimeSource,
   type TableSource,
 } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import { type GroupCollapseState, sameItems } from "@adapttable/core/binding";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
 import {

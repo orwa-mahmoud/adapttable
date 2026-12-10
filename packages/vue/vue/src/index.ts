@@ -353,19 +353,21 @@ export type {
 export type { QueryCondition } from "@adapttable/core";
 export {
   applyRowPin,
-  DELETE_ROW_ACTION_KEY,
   URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS,
+  SAVED_VIEW_VERSION,
+  type ServerFilterKeys,
+  serverFilterKeys,
+  type ServerFilterKeysInput,
+} from "@adapttable/core";
+export {
+  DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
   EMPTY_ROW_PIN_STATE,
   partitionPinnedRows,
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
-  SAVED_VIEW_VERSION,
-  type ServerFilterKeys,
-  serverFilterKeys,
-  type ServerFilterKeysInput,
   UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export type {
   AgentApprovalPending,
   AgentProgress,

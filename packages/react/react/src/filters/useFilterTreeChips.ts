@@ -11,7 +11,7 @@ import { useMemo } from "react";
 
 import type { ActiveFilterChip } from "./useActiveFilterChips";
 
-export { filterTreeChipLabel } from "@adapttable/core";
+export { filterTreeChipLabel } from "@adapttable/core/binding";
 
 import {
   filterTreeConditionChips,

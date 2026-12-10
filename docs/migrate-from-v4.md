@@ -1,0 +1,31 @@
+# Upgrading from v4
+
+v5 keeps `@adapttable/core`'s main entry to the vocabulary an application
+uses: tables, engines, sources, columns, sorting, filtering, paging and their
+types. The values only a framework binding calls, and the export writers, now
+live on the entries that own them. Every type stays on `@adapttable/core`, so
+type imports do not change. Saved views and links written by v4 open the same
+view in v5.
+
+## Run the codemod
+
+The import moves are mechanical, and the CLI applies them:
+
+```bash
+npx @adapttable/cli migrate-v5 src
+```
+
+It moves each named value import to the entry that serves it now and leaves
+type imports where they are. `--check` reports without writing and exits
+non-zero when a file would change.
+
+## Moved imports
+
+| v4 import from `@adapttable/core`                                                                                                                 | v5 import                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| CSV and export values: `buildTableCsv`, `downloadTableCsv`, `makeExportCsvHandler`, `rowsToCsv`, `csvWriter`, `deferredPdfWriter`, `deferredXlsxWriter` and the rest of the export helpers | `@adapttable/core/export`  |
+| `resolveLabels`                                                                                                                                   | `@adapttable/core/locale`  |
+| Binding machinery: the grouping panel controller and projection, row-pin and row-action keys, context-menu and filter-chrome helpers, sparkline and panel helpers, `approvalReview` and the other approval helpers | `@adapttable/core/binding` |
+
+The full list is the codemod's table in
+`packages/shared/cli/src/migrateV5Moves.ts`.

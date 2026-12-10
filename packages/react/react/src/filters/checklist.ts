@@ -5,11 +5,11 @@
  * omits both does not offer the widget.
  */
 import {
-  CHECKLIST_VIRTUALIZE_AT,
   type FilterDef,
   listFilterValues,
   type TableSource,
 } from "@adapttable/core";
+import { CHECKLIST_VIRTUALIZE_AT } from "@adapttable/core/binding";
 import {
   checklistActions,
   type ChecklistFilterState,
@@ -22,7 +22,7 @@ export {
   CHECKLIST_ITEM_HEIGHT,
   CHECKLIST_LIST_HEIGHT,
   CHECKLIST_VIRTUALIZE_AT,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export { collectChecklistValues } from "@adapttable/core";
 export type { ChecklistFilterState } from "@adapttable/core/binding";
 

@@ -3,7 +3,7 @@ import {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
 import type { ColumnDef } from "./columnDef";
@@ -11,7 +11,7 @@ export {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export interface SparklineProps {
   readonly values: readonly number[];
   readonly kind?: SparklineKind;

@@ -1,4 +1,4 @@
-import { resolveLabels } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it, vi } from "vitest";
 import { createSSRApp, effectScope, h } from "vue";
 import { renderToString } from "vue/server-renderer";

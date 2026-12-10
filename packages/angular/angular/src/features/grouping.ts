@@ -14,7 +14,7 @@ import {
   groupingProjectionBundle,
   groupingSourceOf,
   projectGrouping,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import {
   coreGrouping,
   projectedGroupingSource,

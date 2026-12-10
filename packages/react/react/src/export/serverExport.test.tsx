@@ -12,11 +12,13 @@ import {
   type ExportAllQuery,
   type ExportAllResult,
   type ExportRequest,
-  fetchAllExportRows,
-  makeExportCsvHandler,
   type TableSource,
   type TableSourceCapabilities,
 } from "@adapttable/core";
+import {
+  fetchAllExportRows,
+  makeExportCsvHandler,
+} from "@adapttable/core/export";
 import { defaultLabels, resetDevWarnings } from "@adapttable/core/binding";
 import {
   act,

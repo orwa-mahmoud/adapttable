@@ -6,10 +6,8 @@
  * keyboard handling or its announcements. Nothing in the base graph reaches
  * this module.
  */
-import {
-  type RowReorderOptions,
-  rowReorderRuntimeOptions,
-} from "@adapttable/core";
+import { type RowReorderOptions } from "@adapttable/core";
+import { rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import { ROW_LABELS } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 

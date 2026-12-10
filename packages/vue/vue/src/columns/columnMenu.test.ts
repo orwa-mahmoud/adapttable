@@ -1,4 +1,5 @@
-import { type ColumnLayoutState, resolveLabels } from "@adapttable/core";
+import { type ColumnLayoutState } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   type ColumnDragEvent,
   LiveFeatureHost,

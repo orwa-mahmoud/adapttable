@@ -1,9 +1,6 @@
 /** Delayed row confirmation cannot outlive the mutation controller's owner. */
-import {
-  type ConfirmRequest,
-  resolveLabels,
-  runRowAction,
-} from "@adapttable/core";
+import { type ConfirmRequest, runRowAction } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { Component, Injector } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";

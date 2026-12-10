@@ -4,7 +4,8 @@ import {
   type Renderer,
   type RowDetailContext,
 } from "@adapttable/angular";
-import { nestedTableDefaults, type NestedTableParent } from "@adapttable/core";
+import { type NestedTableParent } from "@adapttable/core";
+import { nestedTableDefaults } from "@adapttable/core/binding";
 import { nestedTableLabel } from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {

@@ -4,7 +4,8 @@
  * The parser lives in core. This binds a list of chords to a DOM target for
  * as long as the caller is alive.
  */
-import { DEFAULT_SHORTCUTS, type Shortcut } from "@adapttable/core";
+import { type Shortcut } from "@adapttable/core";
+import { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 import { createShortcutHandler } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,

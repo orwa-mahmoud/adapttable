@@ -10,7 +10,7 @@ import {
 import {
   createGroupingPanelController,
   groupingPanelAggregations,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import {
   coreGroupingPanel,
   groupingPanelState,

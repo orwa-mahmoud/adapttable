@@ -1,7 +1,8 @@
 /**
  * XLSX export — the export feature with core's XLSX writer.
  */
-import { deferredXlsxWriter, type ExportCsvOptions } from "@adapttable/core";
+import { type ExportCsvOptions } from "@adapttable/core";
+import { deferredXlsxWriter } from "@adapttable/core/export";
 
 import { exportCsv } from "./export-csv";
 import type { TableFeature } from "./tableFeature";

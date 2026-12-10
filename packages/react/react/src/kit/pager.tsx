@@ -10,10 +10,10 @@
 import {
   pageSizeOptions,
   type PaginationInfo,
-  paginationSlots,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import { paginationSlots } from "@adapttable/core/binding";
 import type {
   ComponentType,
   CSSProperties,

@@ -1,5 +1,5 @@
 /** One inventory distinguishes loaded row liveness from rendered hierarchy order. */
-import { partitionPinnedRows } from "@adapttable/core";
+import { partitionPinnedRows } from "@adapttable/core/binding";
 import type { RowPinningState } from "@adapttable/core/binding";
 
 import type { TableGrouping, TableTree } from "./models";

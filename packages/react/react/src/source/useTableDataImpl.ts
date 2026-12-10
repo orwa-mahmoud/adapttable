@@ -5,12 +5,12 @@ import {
   type FilterEngine,
   type FilterRuntime,
   type FilterTypeSpec,
-  isDeclarativeFilters,
   type PaginationMode,
   type QueryFilterGroup,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
+import { isDeclarativeFilters } from "@adapttable/core/binding";
 import {
   activeTierValue,
   createTableData,

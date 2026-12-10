@@ -1,14 +1,16 @@
 /** Grouping uses core's capability, aggregation and flattened-entry pipelines. */
 import {
-  devWarn,
   type ExtraRow,
+  type GroupNode,
+  type GroupSort,
+} from "@adapttable/core";
+import {
+  devWarn,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
-  type GroupNode,
-  type GroupSort,
   projectGrouping,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { coreGrouping } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";

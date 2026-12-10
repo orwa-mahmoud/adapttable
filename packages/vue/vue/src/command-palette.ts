@@ -1,4 +1,4 @@
-import { DEFAULT_SHORTCUTS } from "@adapttable/core";
+import { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 import {
   commandPaletteCommands,
   coreCommandPalette,

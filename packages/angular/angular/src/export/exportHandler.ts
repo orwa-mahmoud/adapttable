@@ -10,12 +10,14 @@ import {
   type DisplayValue,
   type ExportContext as CoreExportContext,
   type ExportCsvOptions,
-  makeExportCsvHandler,
-  resolveExportCsv,
   type SummaryRowFn,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import {
   chromeFeatureNotices,
   createExportController,

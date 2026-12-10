@@ -1,4 +1,5 @@
-import { aggregate, resolveLabels } from "@adapttable/core";
+import { aggregate } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { slotRender } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

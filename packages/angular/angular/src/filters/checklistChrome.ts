@@ -5,14 +5,16 @@
  * components in `slots`.
  */
 import {
-  CHECKLIST_LIST_HEIGHT,
-  CHECKLIST_VIRTUALIZE_AT,
   type FilterDef,
   filterLabel,
   listFilterValues,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import {
+  CHECKLIST_LIST_HEIGHT,
+  CHECKLIST_VIRTUALIZE_AT,
+} from "@adapttable/core/binding";
 import {
   CHECKLIST_ITEM_WIDTH,
   CHECKLIST_OPTION_GAP,

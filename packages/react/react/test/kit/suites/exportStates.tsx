@@ -1,4 +1,4 @@
-import { csvWriter, deferredExportWriter } from "@adapttable/core";
+import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
 import { type ExportWriter } from "@adapttable/core/binding";
 import {
   collectConformanceTests,

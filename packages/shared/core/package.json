@@ -1,7 +1,7 @@
 {
   "name": "@adapttable/core",
   "version": "4.5.1",
-  "description": "Framework-neutral AdaptTable engine — models, state, URL sync, and a unified client/server TableSource. Zero UI-kit or React imports.",
+  "description": "Framework-neutral AdaptTable engine \u2014 models, state, URL sync, and a unified client/server TableSource. Zero UI-kit or React imports.",
   "keywords": [
     "data-table",
     "table",
@@ -119,6 +119,18 @@
         "types": "./dist/incrementalFlat.d.cts",
         "development": "./dist/dev/incrementalFlat.cjs",
         "default": "./dist/incrementalFlat.cjs"
+      }
+    },
+    "./export": {
+      "import": {
+        "types": "./dist/export.d.ts",
+        "development": "./dist/dev/export.js",
+        "default": "./dist/export.js"
+      },
+      "require": {
+        "types": "./dist/export.d.cts",
+        "development": "./dist/dev/export.cjs",
+        "default": "./dist/export.cjs"
       }
     },
     "./query": {

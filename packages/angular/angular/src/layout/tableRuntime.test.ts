@@ -3,13 +3,15 @@
  * reorder / grouping controllers that read it.
  */
 import {
-  createGroupingPanelController,
   createMemoryAdapter,
   createRowReorderController,
-  resolveLabels,
-  rowReorderRuntimeOptions,
   type TableSource,
 } from "@adapttable/core";
+import {
+  createGroupingPanelController,
+  rowReorderRuntimeOptions,
+} from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { createTableEngine } from "@adapttable/core/engine";
 import { Component, computed, type Signal, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";

@@ -8,7 +8,6 @@ import {
   type BooleanChoice,
   defaultFilterRegistry,
   type FilterDef,
-  filterDefForColumn,
   type FilterFormSource,
   type FilterOption,
   type FilterTypeRegistry,
@@ -16,6 +15,7 @@ import {
   type TableLabels,
   type TextOp,
 } from "@adapttable/core";
+import { filterDefForColumn } from "@adapttable/core/binding";
 import {
   booleanFilterWidget,
   drawnFilterDefs,

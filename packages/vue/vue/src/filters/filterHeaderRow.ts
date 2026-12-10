@@ -1,4 +1,4 @@
-import { filterDefForColumn } from "@adapttable/core";
+import { filterDefForColumn } from "@adapttable/core/binding";
 import {
   drawnFilterDefs,
   type FilterHeaderRowProps as NeutralFilterHeaderRowProps,

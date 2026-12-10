@@ -1,4 +1,5 @@
-import { devWarn, type FilterDef, type FilterOption } from "@adapttable/core";
+import { type FilterDef, type FilterOption } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import { useEffect, useState } from "react";
 
 import { useEventCallback } from "../hooks/useEventCallback";

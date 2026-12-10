@@ -9,8 +9,8 @@ import {
   type ColumnMenuChoice,
   type ColumnMenuItem,
   type ColumnMenuRow,
-  REORDER_COLUMN_KEY,
 } from "@adapttable/core";
+import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 import {
   columnMenuActions,
   columnMenuRows,

@@ -1,9 +1,6 @@
 /** Retired Angular runners cannot start writes; in-flight writes still finish. */
-import {
-  type BulkAction,
-  type ConfirmRequest,
-  resolveLabels,
-} from "@adapttable/core";
+import { type BulkAction, type ConfirmRequest } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import type {
   BulkBarSlotProps,
   SelectionState,

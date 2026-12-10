@@ -1,11 +1,10 @@
 /** Exports preserve selected data, column scope and current source capabilities. */
 import {
-  csvWriter,
-  deferredExportWriter,
   type ExportCsvOptions,
   sourceCapabilities,
   type TableSource,
 } from "@adapttable/core";
+import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
 import { defaultLabels, type ExportWriter } from "@adapttable/core/binding";
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";

@@ -1,4 +1,4 @@
-import { deferredXlsxWriter } from "@adapttable/core";
+import { deferredXlsxWriter } from "@adapttable/core/export";
 import { Suspense } from "react";
 
 import { DemoScenarioProvider } from "./Demo";

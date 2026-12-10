@@ -7,11 +7,11 @@ import {
   type RowPinningImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
+import { type RowPinState } from "@adapttable/core";
 import {
   partitionPinnedRows,
   rowPinningControl,
-  type RowPinState,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 
 /** Pinning's code, filed by {@link rowPinning}. */
 const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {

@@ -9,7 +9,8 @@
  * here rather than in any adapter — the slots still render whatever their
  * kit renders, there are just fewer of them at a time.
  */
-import { CHECKLIST_LIST_HEIGHT, filterLabel } from "@adapttable/core";
+import { filterLabel } from "@adapttable/core";
+import { CHECKLIST_LIST_HEIGHT } from "@adapttable/core/binding";
 import {
   CHECKLIST_ITEM_WIDTH,
   CHECKLIST_OPTION_GAP,

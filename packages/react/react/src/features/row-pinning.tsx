@@ -5,11 +5,8 @@
  * that never imports it never carries those hooks. They mount in-tree
  * through `PINNING_LIVE`.
  */
-import {
-  ACTIONS_COLUMN_KEY,
-  devWarn,
-  rowPinningControl,
-} from "@adapttable/core";
+import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
+import { devWarn, rowPinningControl } from "@adapttable/core/binding";
 import {
   coreRowPinning,
   rowPinningBlockedWarning,

@@ -15,6 +15,7 @@ import { migrateVueScripts, type MigrationResult } from "./importMigration";
 import { InitError, type InitIO, runInit } from "./init";
 import { migrateV3Source } from "./migrateV3";
 import { migrateV4File, migrateV4Source } from "./migrateV4";
+import { migrateV5Source } from "./migrateV5";
 
 /** Each migrate command and the transform it applies. */
 const MIGRATIONS: Readonly<
@@ -22,6 +23,7 @@ const MIGRATIONS: Readonly<
 > = {
   "migrate-v3": migrateV3Source,
   "migrate-v4": migrateV4Source,
+  "migrate-v5": migrateV5Source,
 };
 
 const SOURCE_EXTENSIONS = new Set([
@@ -191,14 +193,14 @@ function main(argv: readonly string[], cwd: string): number {
     command === "help"
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n\nScaffold a table or migrate the provably safe parts of v2 or v3 source."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
     );
     return 0;
   }
   const migrate = MIGRATIONS[command];
   if (command !== "init" && migrate === undefined) {
     console.error(
-      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3 or adapttable migrate-v4`
+      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4 or adapttable migrate-v5`
     );
     return 1;
   }

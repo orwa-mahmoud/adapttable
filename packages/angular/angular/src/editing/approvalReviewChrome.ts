@@ -3,11 +3,11 @@
  * owns its structure and every control is supplied by the kit.
  */
 import {
-  approvalArgumentPairs,
   type ApprovalReview,
   type ApprovalReviewItem,
   type TableLabels,
 } from "@adapttable/core";
+import { approvalArgumentPairs } from "@adapttable/core/binding";
 import {
   type AgentApprovalButtonProps,
   type AgentApprovalListProps as NeutralAgentApprovalListProps,

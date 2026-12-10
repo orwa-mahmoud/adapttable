@@ -1,10 +1,9 @@
+import { buildTreeEntries, treeColumnKey } from "@adapttable/core";
 import {
-  buildTreeEntries,
   closeFailedTreeNode,
   toggleTreeNode,
-  treeColumnKey,
   treeExportExpandedIds,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { coreTree, hasLoadedChildren } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
 import { computed, onScopeDispose, watchEffect } from "vue";

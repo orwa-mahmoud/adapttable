@@ -35,7 +35,7 @@ export { type FormulaColumnSpec } from "@adapttable/core";
 export {
   deserializeFormulaColumns,
   serializeFormulaColumns,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export {
   type BinaryOp,
   type FormulaNode,

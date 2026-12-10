@@ -93,6 +93,7 @@ export const DOCS = [
   "migrate-from-material-table.md",
   "migrate-from-ag-grid.md",
   "migrate-from-v3.md",
+  "migrate-from-v4.md",
   "migrate-from-v2.md",
   "migrate-from-v1.md",
   "versioning.md",

@@ -10,11 +10,11 @@
  * Structure and part names live here; every visible control is a kit slot.
  */
 import {
-  approvalArgumentPairs,
   type ApprovalReview,
   type ApprovalReviewItem,
   type TableLabels,
 } from "@adapttable/core";
+import { approvalArgumentPairs } from "@adapttable/core/binding";
 import {
   approvalProposalText,
   type ApprovalReviewSlots as NeutralApprovalReviewSlots,

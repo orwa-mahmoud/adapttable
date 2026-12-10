@@ -1,8 +1,5 @@
-import {
-  createMemoryAdapter,
-  resolveLabels,
-  type TableDensity,
-} from "@adapttable/core";
+import { createMemoryAdapter, type TableDensity } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,

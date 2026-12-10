@@ -13,8 +13,8 @@ import {
   type RowReorderHandler,
   type RowReorderOptions,
   rowReorderRowAttributes,
-  rowReorderRuntimeOptions,
 } from "@adapttable/core";
+import { rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import { ROW_LABELS } from "@adapttable/core/binding";
 
 import type { RowReorderFeature } from "./rowReorderContracts";

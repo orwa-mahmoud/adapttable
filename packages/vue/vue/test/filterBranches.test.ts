@@ -4,8 +4,8 @@ import {
   type FilterDef,
   type FilterFormSource,
   type QueryFilterGroup,
-  resolveLabels,
 } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   ACTIVE_FILTER_CHIPS,
   type FilterTreeButtonProps,

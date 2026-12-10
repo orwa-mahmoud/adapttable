@@ -11,15 +11,17 @@ import {
   pageSizeOptions,
   type PaginationInfo,
   type PaginationSlot,
-  paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
   type SortByOption,
   type SortDirection,
   type TableLabels,
   type TableSource,
   visibleColumns,
 } from "@adapttable/core";
+import {
+  paginationSlots,
+  PIN_Z,
+  pinnedCellStyle,
+} from "@adapttable/core/binding";
 import {
   bodyCanLoadMore,
   cardPositionAttributes,

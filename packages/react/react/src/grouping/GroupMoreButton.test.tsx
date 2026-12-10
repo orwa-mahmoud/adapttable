@@ -1,7 +1,7 @@
 /**
  * The offer at the end of a page of groups, or of a group's rows.
  */
-import { resolveLabels } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 

@@ -1,5 +1,5 @@
+import { type FilterValue } from "@adapttable/core";
 import {
-  type FilterValue,
   isEmptyFilterValue,
   readColumnLayout,
   readExtra,
@@ -12,7 +12,7 @@ import {
   writeExtra,
   writeFilterTreeParam,
   writeRowPins,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import type { ColumnLayoutState } from "../columns/useColumnLayout";

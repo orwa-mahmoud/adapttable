@@ -1,4 +1,5 @@
-import { type GroupingPanelState, resolveLabels } from "@adapttable/core";
+import { type GroupingPanelState } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   fireEvent,
   render,

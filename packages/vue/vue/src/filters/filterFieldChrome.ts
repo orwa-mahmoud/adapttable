@@ -2,13 +2,13 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
   type FilterTypeRegistry,
   type FilterWidgetKind,
   filterWidgetKind,
   listFilterValues,
   type TableLabels,
 } from "@adapttable/core";
+import { filterOpLabel } from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,

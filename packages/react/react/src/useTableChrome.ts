@@ -1,4 +1,5 @@
-import { devWarn, resolvePinnedRows } from "@adapttable/core";
+import { resolvePinnedRows } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   applyFeatureNoticesAttribute,
   chromeBodyRegion,

@@ -1,6 +1,5 @@
 /** Vue lifecycle over the neutral filter widgets. No control renders here. */
 import {
-  CHECKLIST_VIRTUALIZE_AT,
   type ChecklistSource,
   defaultFilterRegistry,
   type FilterDef,
@@ -13,6 +12,7 @@ import {
   type TextFieldWidget,
   type TextOp,
 } from "@adapttable/core";
+import { CHECKLIST_VIRTUALIZE_AT } from "@adapttable/core/binding";
 import {
   checklistActions,
   checklistItems,

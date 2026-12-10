@@ -48,13 +48,13 @@ export {
   type PivotRow,
   type PivotRowKind,
 } from "@adapttable/core";
+export { type PivotUrlState } from "@adapttable/core";
 export {
   deserializePivot,
   deserializePivotState,
-  type PivotUrlState,
   serializePivot,
   serializePivotState,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export {
   type QueryPivotPage,
   type QueryPivotRow,

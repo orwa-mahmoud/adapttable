@@ -9,7 +9,7 @@ import {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 import type { ColumnDef } from "../columnDef";
@@ -19,7 +19,7 @@ export {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 
 /**
  * Props for {@link Sparkline}.

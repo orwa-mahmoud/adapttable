@@ -5,11 +5,11 @@
  * reach this file.
  */
 import {
-  devWarn,
   type KeyedVirtualization,
   type TableVirtualization,
   windowGroupedEntries,
 } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   bodyCanLoadMore,
   entryKeys,

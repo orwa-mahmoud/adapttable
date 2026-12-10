@@ -3,13 +3,15 @@ import {
   autoSizeColumns,
   type Direction,
   pageSizeOptions,
-  paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
   type TableLabels,
   type TableSource,
   visibleColumns,
 } from "@adapttable/core";
+import {
+  paginationSlots,
+  PIN_Z,
+  pinnedCellStyle,
+} from "@adapttable/core/binding";
 import {
   bodyCanLoadMore,
   cardPositionAttributes,

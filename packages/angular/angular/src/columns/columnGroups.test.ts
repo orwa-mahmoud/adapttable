@@ -2,7 +2,8 @@
  * Column groups: flattening, the grouped header plan, collapsing a group to
  * its summary column, and the toggle's wording.
  */
-import { createMemoryAdapter, resolveLabels } from "@adapttable/core";
+import { createMemoryAdapter } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   ChangeDetectionStrategy,
   Component,

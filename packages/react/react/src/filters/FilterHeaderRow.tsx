@@ -6,12 +6,12 @@
 import {
   defaultFilterRegistry,
   type FilterDef,
-  filterDefForColumn,
   type FilterFormSource,
   type FilterTypeRegistry,
   renderRegisteredFilter,
   type TableLabels,
 } from "@adapttable/core";
+import { filterDefForColumn } from "@adapttable/core/binding";
 import {
   drawnFilterDefs,
   type FilterHeaderControlProps,
@@ -35,7 +35,7 @@ import {
 import { useFilterOptions } from "./useFilterOptions";
 
 export type { FilterFormSource, FilterTypeRegistry };
-export { filterDefForColumn } from "@adapttable/core";
+export { filterDefForColumn } from "@adapttable/core/binding";
 export type {
   FilterHeaderClassNames,
   FilterHeaderControlProps,

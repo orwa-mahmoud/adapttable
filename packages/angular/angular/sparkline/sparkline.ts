@@ -10,7 +10,7 @@ import {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { Component, computed, input } from "@angular/core";
 
 export type { ColumnDef };
@@ -18,7 +18,7 @@ export {
   finiteSparklineValues,
   sparklineExportValue,
   sparklineSummary,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 
 import {
   SPARKLINE_DEFAULT_HEIGHT,

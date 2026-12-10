@@ -3,8 +3,8 @@ import {
   type FilterDef,
   type FilterFormSource,
   type FilterWidgetRenderProps,
-  resolveLabels,
 } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { withFilterType } from "@adapttable/core/binding";
 import { describe, expect, it, vi } from "vitest";
 import { computed, createSSRApp, effectScope, h, shallowRef } from "vue";

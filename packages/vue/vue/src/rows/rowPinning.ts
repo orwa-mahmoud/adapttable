@@ -1,10 +1,10 @@
 /** Vue lifetime and reactivity for the neutral controllable pin store. */
 import {
-  EMPTY_ROW_PIN_STATE,
   type RowPinLabels,
   type RowPinSide,
   type RowPinState,
 } from "@adapttable/core";
+import { EMPTY_ROW_PIN_STATE } from "@adapttable/core/binding";
 import {
   commitRowPin,
   createControllableStore,
@@ -34,14 +34,14 @@ export type {
   RowPinSide,
   RowPinState,
 } from "@adapttable/core";
+export { applyRowPin } from "@adapttable/core";
 export {
-  applyRowPin,
   EMPTY_ROW_PIN_STATE,
   partitionPinnedRows,
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { followRowRekeys, injectTableStore } from "../tableStore";
 export type { RowPinningState } from "@adapttable/core/binding";
 export { rowPinSignature } from "@adapttable/core/binding";

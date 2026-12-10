@@ -1,4 +1,4 @@
-import { buildTableCsv } from "@adapttable/core";
+import { buildTableCsv } from "@adapttable/core/export";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { act, render, renderHook } from "@testing-library/react";
 import { useState } from "react";

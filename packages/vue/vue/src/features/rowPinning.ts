@@ -1,5 +1,6 @@
 /** Lift data rows through the shared row-pin state machine. */
-import { devWarn, rowPinningControl, type RowPinState } from "@adapttable/core";
+import { type RowPinState } from "@adapttable/core";
+import { devWarn, rowPinningControl } from "@adapttable/core/binding";
 import {
   coreRowPinning,
   rowPinningBlockedWarning,

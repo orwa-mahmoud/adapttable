@@ -2,8 +2,8 @@ import {
   type EditableColumnLike,
   type FilterDef,
   type FilterFormSource,
-  resolveLabels,
 } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   ACTIVE_FILTER_CHIPS,
   loadEditConflictStore,

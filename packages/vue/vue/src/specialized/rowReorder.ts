@@ -11,13 +11,13 @@ import {
   type RowReorderHandler,
   type RowReorderOptions,
   rowReorderRowAttributes,
-  rowReorderRuntimeOptions,
   type RowReorderSlot,
   type RowReorderSnapshot,
   stableKey,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import { rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import {
   isRtlElement,
   ROW_LABELS,

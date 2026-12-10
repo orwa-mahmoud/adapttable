@@ -27,12 +27,12 @@ export type {
   TextFieldWidget,
   TextOp,
 } from "@adapttable/core";
+export { listFilterValues } from "@adapttable/core";
 export {
   filterOpLabel,
-  listFilterValues,
   parseBooleanChoice,
   scalarFilterText,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 export type {
   FilterFormSource,
   FiltersFormSlotProps,

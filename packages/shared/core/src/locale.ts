@@ -9,3 +9,4 @@
  * @packageDocumentation
  */
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
+export { resolveLabels } from "./labels";

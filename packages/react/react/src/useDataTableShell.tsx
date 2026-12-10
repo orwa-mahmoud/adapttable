@@ -1,11 +1,13 @@
 import {
-  bindFeatureHostFn,
   type FilterDef,
   type FilterTypeRegistry,
-  isDeclarativeFilters,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import {
+  bindFeatureHostFn,
+  isDeclarativeFilters,
+} from "@adapttable/core/binding";
 import {
   createTableStore,
   drawnFilterDefs,

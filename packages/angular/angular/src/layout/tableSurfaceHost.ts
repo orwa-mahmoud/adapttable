@@ -38,7 +38,6 @@ import {
 import {
   type CellSpanAppearance,
   type CssProperties,
-  devWarn,
   type ExtraRow,
   type FrontendEngineFactory,
   type GetCellSpan,
@@ -54,6 +53,7 @@ import {
   type TableVirtualization,
   type TreeEntry,
 } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   type AssemblyFns,
   type BodyCell,

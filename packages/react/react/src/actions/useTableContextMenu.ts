@@ -16,12 +16,12 @@
 import {
   type ContextMenuActions,
   type ContextMenuItem,
-  contextMenuItems,
   type ContextMenuTarget,
   type FeatureHostState,
   type RowAction,
   type TableLabels,
 } from "@adapttable/core";
+import { contextMenuItems } from "@adapttable/core/binding";
 import {
   composeContextMenuExtra,
   isContextMenuArmed,

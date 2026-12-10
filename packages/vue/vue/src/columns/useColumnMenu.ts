@@ -4,9 +4,9 @@ import {
   type ColumnMenuItem,
   type ColumnMenuRow,
   type PinnedSide,
-  REORDER_COLUMN_KEY,
   type UseColumnLayoutResult,
 } from "@adapttable/core";
+import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 import {
   applyColumnNames,
   type ColumnDragEvent,

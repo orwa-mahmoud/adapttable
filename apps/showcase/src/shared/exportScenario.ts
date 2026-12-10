@@ -6,12 +6,14 @@
  */
 import {
   type ColumnMetadata,
-  deferredPdfWriter,
   type ExportAllControls,
   type ExportAllResult,
   type ExportCsvOptions,
-  viewFromGroupedEntries,
 } from "@adapttable/core";
+import {
+  deferredPdfWriter,
+  viewFromGroupedEntries,
+} from "@adapttable/core/export";
 import { buildGroupedFlatModel } from "@adapttable/core/grouping";
 import { printTable } from "@adapttable/core/pdf";
 

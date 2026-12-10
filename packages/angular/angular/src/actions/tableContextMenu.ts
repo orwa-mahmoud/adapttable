@@ -4,13 +4,13 @@ import {
   type ColumnMetadata,
   type ContextMenuActions,
   type ContextMenuItem,
-  contextMenuItems,
   type ContextMenuPoint,
   type ContextMenuRegionHandlers,
   type FeatureHostState,
   type RowAction,
   type TableLabels,
 } from "@adapttable/core";
+import { contextMenuItems } from "@adapttable/core/binding";
 import {
   composeContextMenuExtra,
   createContextMenuOpenController,

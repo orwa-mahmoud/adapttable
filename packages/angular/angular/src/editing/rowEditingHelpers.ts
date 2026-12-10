@@ -1,5 +1,5 @@
 import type { EditableCellEditing } from "@adapttable/angular";
-import { rowIsDirty as coreRowIsDirty } from "@adapttable/core";
+import { rowIsDirty as coreRowIsDirty } from "@adapttable/core/binding";
 import { rowEditingSignature as coreRowEditingSignature } from "@adapttable/core/binding";
 
 /**

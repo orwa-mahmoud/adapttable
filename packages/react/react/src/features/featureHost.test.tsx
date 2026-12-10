@@ -1,14 +1,14 @@
 import {
   aggregate,
   type AggregateSpec,
-  bindFeatureHostFn,
   defaultFilterRegistry,
   type FeatureHostState,
   filterTypeDefaultOp,
   type FilterTypeSpec,
-  resolveExportCsv,
   resolveFilterRegistry,
 } from "@adapttable/core";
+import { bindFeatureHostFn } from "@adapttable/core/binding";
+import { resolveExportCsv } from "@adapttable/core/export";
 import {
   applyFilterExtends,
   columnMenuActions,

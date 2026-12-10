@@ -5,11 +5,11 @@
  * refuse it: a nested list is not a flat pin stack.
  */
 import {
-  EMPTY_ROW_PIN_STATE,
   type RowPinLabels,
   type RowPinSide,
   type RowPinState,
 } from "@adapttable/core";
+import { EMPTY_ROW_PIN_STATE } from "@adapttable/core/binding";
 import {
   commitRowPin,
   createControllableStore,

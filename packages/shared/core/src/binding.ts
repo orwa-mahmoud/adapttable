@@ -36,7 +36,12 @@ export {
 } from "./approval/agentApprovalContract";
 export {
   type ApprovalArgumentPair,
+  approvalArgumentPairs,
   approvalProposalText,
+  type ApprovalReview,
+  approvalReview,
+  type ApprovalReviewItem,
+  approvalValueText,
 } from "./approval/approvalReview";
 export {
   assistantActionsName,
@@ -2405,3 +2410,10 @@ export type {
 } from "./url/viewStateStore";
 export type { Props } from "./utils/mergeProps";
 export type { ElementRef } from "./virtual/mobileCardList";
+
+// Binding plumbing: controllers, models and helpers the framework bindings
+// import, which an application does not.
+export * from "./bindingExports";
+export * from "./columnFilterExports";
+export * from "./rowFeatureExports";
+export * from "./panelFeatureExports";

@@ -2,11 +2,8 @@
  * The row-pinning feature and its live state: the lists in the URL unless
  * the host holds them, and refused while grouping or a tree is armed.
  */
-import {
-  createMemoryAdapter,
-  resolveLabels,
-  type RowPinState,
-} from "@adapttable/core";
+import { createMemoryAdapter, type RowPinState } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";

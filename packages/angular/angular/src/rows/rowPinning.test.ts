@@ -2,12 +2,12 @@
  * Row pinning as a signal: pin, move and unpin; the pin entries for the
  * actions menu; a host that holds the lists; and nothing while disabled.
  */
+import { type RowPinState } from "@adapttable/core";
 import {
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
-  type RowPinState,
   UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";

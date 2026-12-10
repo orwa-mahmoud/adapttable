@@ -9,7 +9,6 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
-  filterOpLabel,
   type FilterTypeRegistry,
   filterWidgetKind,
   type FilterWidgetRenderProps,
@@ -24,6 +23,7 @@ import {
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import { filterOpLabel } from "@adapttable/core/binding";
 import {
   computed,
   Directive,

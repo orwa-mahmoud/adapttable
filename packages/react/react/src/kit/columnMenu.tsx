@@ -12,8 +12,8 @@ import {
   type ColumnMenuLabels,
   type ColumnMenuRow,
   type ColumnMenuSlotProps,
-  REORDER_COLUMN_KEY,
 } from "@adapttable/core";
+import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 import {
   columnMenuActions,
   columnMenuRows,
