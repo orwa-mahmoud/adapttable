@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import {
   mergeAuthorization,
+  openPullsForHead,
   parseRoster,
   requiredRank,
 } from "./release-merge-gate.mjs";
@@ -214,6 +215,73 @@ test("owner-level changes pass only for the owner", () => {
     state: "success",
     description: "Opened by OWNER (owner)",
   });
+});
+
+function openPull(
+  number,
+  sha,
+  { base = "main", repo = "o/r", state = "open" } = {}
+) {
+  return {
+    number,
+    state,
+    head: { sha },
+    base: { ref: base, repo: { full_name: repo } },
+  };
+}
+
+function lookup(responses) {
+  const asked = [];
+  return {
+    asked,
+    find: (head) =>
+      openPullsForHead({
+        head,
+        base: "main",
+        repository: "o/r",
+        list: async (path) => {
+          asked.push(path);
+          return responses[path] ?? [];
+        },
+      }),
+  };
+}
+
+test("a same-repository pull request is found from its head commit", async () => {
+  const { asked, find } = lookup({
+    "/repos/o/r/commits/abc/pulls": [
+      openPull(7, "abc"),
+      openPull(8, "abc", { state: "closed" }),
+      openPull(9, "abc", { base: "next" }),
+    ],
+  });
+  assert.deepEqual(
+    (await find("abc")).map((pull) => pull.number),
+    [7]
+  );
+  assert.deepEqual(asked, ["/repos/o/r/commits/abc/pulls"]);
+});
+
+test("a fork's pull request is found among the open pull requests into the base", async () => {
+  const { asked, find } = lookup({
+    "/repos/o/r/pulls?state=open&base=main": [
+      openPull(5, "other"),
+      openPull(6, "fork"),
+      openPull(7, "fork", { repo: "someone/r" }),
+    ],
+  });
+  assert.deepEqual(
+    (await find("fork")).map((pull) => pull.number),
+    [6]
+  );
+  assert.deepEqual(asked, [
+    "/repos/o/r/commits/fork/pulls",
+    "/repos/o/r/pulls?state=open&base=main",
+  ]);
+});
+
+test("a head no open pull request carries finds nothing", async () => {
+  assert.deepEqual(await lookup({}).find("gone"), []);
 });
 
 test("a roster lists its logins lowercased, skipping comments and an optional @", () => {
