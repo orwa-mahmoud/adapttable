@@ -104,7 +104,7 @@ declare function save(row: Person, key: string, value: unknown): Promise<void>;
 const features = [editingFamily<Person>(save), columnLayoutFamily()];
 ```
 
-`/features` gathers the kit's factory exports. Individual subpaths give you
+Individual kit subpaths export each factory; `/preset` gathers the standard set. Individual subpaths give you
 a smaller dependency graph and make feature cost easier to inspect. A preset
 imports its members; configuring behavior is not a promise that all unused
 members disappear from a bundle.

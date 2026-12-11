@@ -53,7 +53,7 @@ describe("Spartan package boundary", () => {
 
   it("owns styles without global resets or unprefixed global tokens", () => {
     const css = readFileSync(path.join(directory, "styles.css"), "utf8");
-    expect(css).toContain('@reference "tailwindcss"');
+    expect(css).not.toMatch(/@apply|@reference|@layer/);
     expect(css).not.toMatch(/@import\s+["']tailwindcss|:root/);
     const trimmedLines = css
       .split("\n")

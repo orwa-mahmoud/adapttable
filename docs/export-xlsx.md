@@ -348,3 +348,5 @@ use: `ExportWriter`, `ExportViewEntry`, `ExportPayload`, `ExportWriteContext`,
   every time in the same browser — convenient for tests and caching.
 - For CSV and the full export flow, see [Browser and server exports](./exporting.md);
   for PDF and print, see [PDF export and print layout](./export-pdf.md).
+
+> Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one button — the last format wins. Compose a single export feature.

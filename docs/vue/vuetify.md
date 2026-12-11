@@ -56,12 +56,16 @@ const columns: readonly ColumnDef<Person>[] = [
 </script>
 
 <template>
-  <DataTable
-    :data="people"
-    :columns="columns"
-    :row-key="(person) => person.id"
-    :url-sync="false"
-  />
+  <!-- Wrap the app in <VApp> (Vuetify's layout root); without it field
+       labels and overlays can misalign. -->
+  <VApp>
+    <DataTable
+      :data="people"
+      :columns="columns"
+      :row-key="(person) => person.id"
+      :url-sync="false"
+    />
+  </VApp>
 </template>
 ```
 

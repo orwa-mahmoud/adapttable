@@ -130,8 +130,8 @@ export class PeopleTable {
 }
 ```
 
-Import only needed feature entries, or use `/features` and `/preset` for the
-aggregated factories and `standardFeatures()`. Omitting a feature renders no
+Import only needed feature entries, or use `/preset` for
+`standardFeatures()`. Omitting a feature renders no
 controls for it. All edits, row operations and assistant actions remain host
 callbacks; the table never owns or mutates the application data.
 

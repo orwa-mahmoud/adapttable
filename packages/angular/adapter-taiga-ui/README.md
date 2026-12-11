@@ -32,6 +32,7 @@ are required peers. Build tools must support Less.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options without
+
 writing theme attributes to `document.body`, disabling scrollbars globally, or
 adding document metadata. Use `AdaptTaigaRoot` for the scoped theme instead.
 
@@ -90,7 +91,7 @@ page selector.
 
 ## Features
 
-- **Feature composition** through individual kit subpaths, `/features` and
+- **Feature composition** through individual kit subpaths and
   `standardFeatures()`; import only the behavior you need
 - **Global search, sorting and pagination** for in-memory or host-fetched rows,
   with URL-synced state and mobile infinite scrolling
@@ -142,3 +143,6 @@ coverage, entry parity, and theme isolation. The package also carries Angular
 behavior/conformance and SSR fixtures. Full Angular compilation, interaction,
 coverage, browser, theme, mobile, and RTL acceptance must pass on the final
 integrated release commit; source-level checks alone do not establish release readiness.
+
+> Register Taiga providers at bootstrap only. Route- or component-level
+> providers fail with a cryptic NG0201 error and a blank page.

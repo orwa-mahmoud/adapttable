@@ -43,6 +43,17 @@ global stylesheet:
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
 ```
 
+Register NG-ZORRO's i18n in your bootstrap providers, or its pagination and
+widget text falls back to Chinese (`zh_CN`):
+
+```ts
+import { en_US, provideNzI18n } from "ng-zorro-antd/i18n";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNzI18n(en_US)],
+};
+```
+
 The native kit does not supply a theme stylesheet.
 
 ## Production builds

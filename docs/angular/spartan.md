@@ -8,7 +8,7 @@ Keep the kit and binding releases compatible with their declared dependencies.
 
 The Angular binding provides signals, controllers and structural Chrome. The
 Spartan adapter fills interactive slots with Brain-backed controls and supplies
-Tailwind styling. It does not import the React or Angular unstyled adapters.
+its own plain-CSS styling. It does not import the React or Angular unstyled adapters.
 
 Verified on 2026-10-02: `@spartan-ng/brain@1.5.0` declares Angular, Forms, Common
 and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
@@ -26,18 +26,17 @@ Keep the host's Angular Common and Core packages on compatible Angular 22
 versions. Brain's Luxon peer is optional and is not needed for this kit's native
 date input. No kit-specific application provider is required.
 
-Use the application's Tailwind 4 CSS processing:
+Import the kit stylesheet (plain CSS — no Tailwind pipeline, cascade layer,
+or host theme variables required, so it also works from an SCSS entry):
 
 ```css
-@import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
 @import "@adapttable/spartan/styles.css";
 ```
 
-The kit uses a Tailwind reference and scoped utility application. It does not
-add a global reset or change another adapter's tokens. Apps already processing
-Tailwind do not need a second Tailwind entry. CDK's overlay stylesheet supplies
-positioning for Brain popovers and dialogs.
+The kit stylesheet is kit-scoped; it does not add a global reset or change
+another adapter's tokens. CDK's overlay stylesheet supplies positioning for
+Brain popovers and dialogs.
 
 ```ts
 import { Component } from "@angular/core";

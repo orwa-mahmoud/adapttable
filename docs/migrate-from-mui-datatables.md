@@ -41,7 +41,7 @@ overview](./getting-started.md).
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Works with your existing MUI theme — and lets you upgrade `@mui/material`

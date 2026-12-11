@@ -61,7 +61,7 @@ tables with remote data — is the majority use case, and it maps cleanly.
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Same Material look, on a current MUI — and your rows stay untouched.

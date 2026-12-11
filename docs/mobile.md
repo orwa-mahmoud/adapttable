@@ -28,6 +28,8 @@ on a phone it renders the card list. Everything below is tuning.
 | Row actions                                                         | Trailing icon buttons               | Card buttons                                          |
 | Long lists                                                          | Row virtualization (`virtualize()`) | Card virtualization through the same feature          |
 | Filters, chips, search, selection, bulk bar, saved views, URL state | identical                           | identical                                             |
+| Header filter funnels                                               | In column headers                   | Absent on cards; use the Filters panel                |
+| Column menu                                                         | Toolbar button                      | Absent on cards (React)                               |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —

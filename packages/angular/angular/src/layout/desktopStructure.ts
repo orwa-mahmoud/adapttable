@@ -101,12 +101,22 @@ class AdaptRailProbe {
       this.adaptRail();
       const element = this.host.nativeElement;
       if (typeof ResizeObserver === "undefined") return;
+      // Publishing writes layout custom properties on the table, which can
+      // resize the observed rail. Doing that inside ResizeObserver delivery
+      // makes the browser report a ResizeObserver loop, so coalesce the
+      // publish into the next animation frame instead.
+      let frame = 0;
       const observer = new ResizeObserver(() => {
-        publishRailLead(element);
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          publishRailLead(element);
+        });
       });
       observer.observe(element);
       onCleanup(() => {
         observer.disconnect();
+        if (frame) cancelAnimationFrame(frame);
       });
     });
   }

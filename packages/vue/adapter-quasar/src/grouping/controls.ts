@@ -97,7 +97,7 @@ export function quasarGroupingSlots(
         control: {
           label,
           value,
-          options: [{ value: "", label }, ...options],
+          options: [{ value: "", label: "" }, ...options],
           onChange,
           attrs: {
             ...attrs,

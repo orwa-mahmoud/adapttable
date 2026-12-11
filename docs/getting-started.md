@@ -31,7 +31,7 @@ kit's own packages (peer dependencies — skip what you already have).
 pnpm add @adapttable/core @adapttable/mantine @mantine/core @mantine/hooks
 
 # Material UI
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 
 # Chakra UI (v3)
 pnpm add @adapttable/core @adapttable/chakra @chakra-ui/react @emotion/react
@@ -156,7 +156,15 @@ minimal chrome CSS) or `@adapttable/base-ui/styles.css` once at the app entry.
 
 **shadcn/ui** — no provider. `@adapttable/shadcn` is the unstyled adapter
 pre-wired with the shadcn class preset, so it inherits your app's existing
-shadcn/ui theme (its CSS variables + Tailwind config) automatically.
+shadcn/ui theme (its CSS variables + Tailwind config) automatically. Tailwind
+must scan the adapter's classes, so add this to your CSS entry (the path is
+relative to that CSS file):
+
+```css
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+```
+
+Without it the table renders cramped and unstyled.
 
 **Unstyled** — no provider. It renders semantic HTML with `data-*` and
 `className` hooks for your own CSS or Tailwind.

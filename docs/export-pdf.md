@@ -132,3 +132,5 @@ A grouped or tree-shaped table exports that structure, not a
 denormalised leaf list — the same `ExportViewEntry` rows XLSX writes as
 outline levels. Omit the import and nothing is drawn and nothing is
 downloaded.
+
+> Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one button — the last format wins. Compose a single export feature.

@@ -139,7 +139,7 @@ The feature entries cover:
 - **Optional assistant and approval controls** on `/assistant`, backed by the
   separately imported AI bindings
 
-`/features` gathers the feature factories. `/preset` exports
+Individual kit subpaths export each feature factory. `/preset` exports
 `standardFeatures()`: columns menu, resizing, fitting, density, CSV export, keyboard Find,
 fullscreen, multi-sort, header filters and status bar, with grouping, bulk actions, filters and saved views
 included when their options are supplied. Import individual entries when

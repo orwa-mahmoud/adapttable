@@ -47,6 +47,9 @@ export function showSimpleFilterFields(
   headerFiltersOn: boolean,
   filterFields?: boolean
 ): boolean {
-  if (headerFiltersOn) return false;
-  return filterFields !== false;
+  // An explicit filterFields choice wins: a host that asks for the fields
+  // (for example because header funnels do not render on mobile cards)
+  // gets them even while header filters are on.
+  if (filterFields !== undefined) return filterFields;
+  return !headerFiltersOn;
 }

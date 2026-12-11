@@ -258,7 +258,9 @@ export function resolveFeatureIds<TFeature extends { readonly id: string }>(
     if (seen.has(feature.id)) {
       duplicated = true;
       devWarn(
-        `Two features share the id "${feature.id}". The last declaration replaces the earlier one everywhere: its options, labels, registrations and slot fills.`
+        feature.id === "export-csv"
+          ? "exportCsv, exportXlsx and exportPdf are one export feature with one button: composing more than one keeps only the last format. Compose a single export feature with the writer you want."
+          : `Two features share the id "${feature.id}". The last declaration replaces the earlier one everywhere: its options, labels, registrations and slot fills.`
       );
     }
     seen.add(feature.id);

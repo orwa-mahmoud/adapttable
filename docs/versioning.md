@@ -57,15 +57,15 @@ Each adapter declares a wide peer range for its kit, and a weekly, non-blocking
 peer-matrix workflow typechecks each adapter against the **oldest and newest**
 supported major — so a claimed-but-broken version is caught before you hit it:
 
-| Adapter                                       | Kit peer range                                   |
-| --------------------------------------------- | ------------------------------------------------ |
-| `@adapttable/mantine`                         | `@mantine/core` + `@mantine/hooks` 7.2+ – 9      |
-| `@adapttable/mui`                             | `@mui/material` 6.1.2+ – 9                       |
-| `@adapttable/chakra`                          | `@chakra-ui/react` 3.13+ and `@emotion/react` 11 |
-| `@adapttable/antd`                            | `antd` 6                                         |
-| `@adapttable/radix`                           | `@radix-ui/themes` 3                             |
-| `@adapttable/base-ui`                         | `@base-ui/react` ^1.6                            |
-| `@adapttable/unstyled` / `@adapttable/shadcn` | no UI-kit dependency                             |
+| Adapter                                       | Kit peer range                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| `@adapttable/mantine`                         | `@mantine/core` + `@mantine/hooks` 7.2+ – 9                        |
+| `@adapttable/mui`                             | `@mui/material` 6.1.2+ – 9 + `@emotion/react`/`@emotion/styled` 11 |
+| `@adapttable/chakra`                          | `@chakra-ui/react` 3.13+ and `@emotion/react` 11                   |
+| `@adapttable/antd`                            | `antd` 6                                                           |
+| `@adapttable/radix`                           | `@radix-ui/themes` 3                                               |
+| `@adapttable/base-ui`                         | `@base-ui/react` ^1.6                                              |
+| `@adapttable/unstyled` / `@adapttable/shadcn` | no UI-kit dependency                                               |
 
 `react` / `react-dom` 18 and 19 are supported across every package.
 

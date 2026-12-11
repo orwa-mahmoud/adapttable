@@ -9,7 +9,7 @@ feature lifetimes, query ownership, and structural Chrome belong to
 ## Features
 
 - Feature composition with 41 canonical factories, focused imports, an optional
-  `/features` barrel, and the `standardFeatures()` preset.
+  individual feature entries, and the `standardFeatures()` preset.
 - Global search, sorting, multi-sort, pagination, controlled selection, and mobile cards.
 - Filtering, custom filter types, header filters, active chips, and AND/OR filter trees.
 - Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
@@ -225,5 +225,5 @@ controlled `PivotPanel` with NativeSelect and Button controls.
 
 `standardFeatures` from `/preset` composes the ordinary toolbar and navigation
 features, with optional filters, saved views, grouping, and bulk actions. The
-`/features` barrel is an explicit convenience import; individual entries remain
+`/preset` entry is an explicit convenience import; individual entries remain
 available for smaller bundles. Every feature stays absent until requested.

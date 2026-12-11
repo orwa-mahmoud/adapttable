@@ -63,7 +63,7 @@ by side.
 
 ```bash
 # pick the adapter for your UI kit
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 No module registration, no theme objects, no CSS imports — the adapter

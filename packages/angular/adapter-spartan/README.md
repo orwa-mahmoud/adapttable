@@ -49,18 +49,17 @@ versions are independent; the adapter resolves its exact binding/core dependenci
 
 ## Styles
 
-Import the stylesheet through Tailwind 4 after the application's Tailwind entry:
+Import the kit stylesheet:
 
 ```css
-@import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
 @import "@adapttable/spartan/styles.css";
 ```
 
-The kit's stylesheet uses `@reference "tailwindcss"` and scoped `@apply` rules;
-it emits neither Tailwind Preflight nor global element resets. If the app does
-not already use Tailwind, configure its official PostCSS or Vite integration.
-Do not load a second global Spartan theme stylesheet just for the table.
+The kit's stylesheet is plain, kit-scoped CSS: no Tailwind pipeline, cascade
+layer, or host theme variables required (an SCSS entry works too), and it
+emits no global element resets. Do not load a second global Spartan theme
+stylesheet just for the table.
 
 Each table and portal surface owns `data-adapttable-kit="spartan"`. Theme rules
 are scoped to that marker and class names are prefixed `at-spartan-`.
@@ -99,7 +98,7 @@ export class PeopleTable {
 
 ## Features
 
-- **Feature composition** through individual kit subpaths, `/features` and
+- **Feature composition** through individual kit subpaths and
   `standardFeatures()`; import only the behavior you need
 - **Global search, sorting and pagination** for in-memory or host-fetched rows,
   with URL-synced state and mobile infinite scrolling

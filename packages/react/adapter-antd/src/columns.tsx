@@ -52,6 +52,8 @@ import {
   type TreeEntry,
 } from "@adapttable/react/adapter";
 import { type TableColumnsType, Typography } from "antd";
+
+import { SR_ONLY } from "./components/srOnly";
 import type {
   CSSProperties,
   HTMLAttributes,
@@ -779,6 +781,14 @@ export function buildColumns<TRow>({
         // anchors to the (positioned) header cell, so the layout is unchanged.
         title: (
           <span title={column.headerTooltip}>
+            {column.sortable ? (
+              // antd overwrites the header cell's aria-label with the title's
+              // string form (empty for element titles), so the sort action
+              // is named with visually-hidden text instead.
+              <span style={SR_ONLY}>
+                {`${labels.sortBy}: ${columnLabel(column)}`}
+              </span>
+            ) : null}
             {column.renameable === true && onRenameColumn ? (
               <OptionalColumnHeaderRename
                 columnKey={column.key}

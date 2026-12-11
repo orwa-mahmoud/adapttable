@@ -1,7 +1,7 @@
 # Vue actions and exports
 
-The Vue binding, Unstyled kit and seven styled adapters are public
-`0.1.0` packages on npm. Install your chosen kit using
+The Vue binding, Unstyled kit and nine styled adapters are public
+current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,
 `sidePanel`, `undoRedoButtons`, `exportCsv` and `print` are available through each
@@ -38,7 +38,7 @@ XLSX. The `export-csv-button` part and `exportCsvButton` class hook stay stable
 across formats. The command palette uses the same current export action.
 
 The base table and `/export` do not import PDF or XLSX writers. `/preset`,
-where exported, also keeps those writers optional. Import a format entry only when needed. The optional `/features` barrel
+where exported, also keeps those writers optional. Import a format entry only when needed. The kit `/preset` entry
 exposes all three factories and is broader; individual entries provide the
 smallest import graph.
 
