@@ -258,6 +258,14 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         body.value.desktop.attrs.role === "treegrid")
   );
   const enabled = computed(() => context.active.value && requested.value);
+  const columnsWindowed = computed(
+    () => options.value.virtualizeColumns === true && !mobile.value
+  );
+  // The scroll box geometry feeds the row window's scroll margin and the
+  // column window. A table that windows neither does not read layout for it.
+  const measuring = computed(
+    () => context.active.value && (enabled.value || columnsWindowed.value)
+  );
   const elementMode = computed(() => options.value.maxHeight !== undefined);
   const element = computed(
     () =>
@@ -286,9 +294,9 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const measuredMargin = shallowRef(0);
   const injectedWidths = shallowRef({ leadingWidth: 0, trailingWidth: 0 });
   watch(
-    [element, context.active, mobile, () => context.table.columns.value],
-    ([node, active], _old, cleanup) => {
-      if (!node || !active || typeof window === "undefined") return;
+    [element, measuring, mobile, () => context.table.columns.value],
+    ([node, measure], _old, cleanup) => {
+      if (!node || !measure || typeof window === "undefined") return;
       const read = () => {
         if (disposed) return;
         const next = readColumnViewport(node);
@@ -542,9 +550,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       },
       {
         enabled:
-          !printing.value &&
-          options.value.virtualizeColumns === true &&
-          !mobile.value,
+          !printing.value && columnsWindowed.value,
         viewport: viewport.value,
         widths: context.table.columnWidths.value,
         pinnedKeys: new Set(
