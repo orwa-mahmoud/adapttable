@@ -531,20 +531,24 @@ export function desktopScrollBoxStyle(
  * @param leads - Injected-column insets.
  * @param rowPinSide - Row pin side, if any.
  * @param rowPinOffset - Sticky header offset for a pinned row.
+ * @param anyPinned - A column is pinned, so an unpinned cell isolates its
+ *   content beneath the pinned ones.
  */
 export function desktopBodyPinStyle(
   key: string,
   pinOffset: ((key: string) => PinOffset | undefined) | undefined,
   leads: PinLeads,
   rowPinSide: RowPinSide | undefined,
-  rowPinOffset: number
+  rowPinOffset: number,
+  anyPinned = false
 ): CSSProperties | undefined {
   return neutralDesktopBodyPinStyle(
     key,
     pinOffset,
     leads,
     rowPinSide,
-    rowPinOffset
+    rowPinOffset,
+    anyPinned
   );
 }
 
@@ -562,6 +566,8 @@ export function desktopHeadCellStyle(
     columnWidths?: Readonly<Record<string, number>>;
     setWidth?: (key: string, width: number) => void;
     stickyStyle?: CSSProperties;
+    /** A column is pinned, so an unpinned cell isolates its content. */
+    anyPinned?: boolean;
   }
 ): CSSProperties | undefined {
   return neutralDesktopHeadCellStyle(column, options);
@@ -873,6 +879,7 @@ export function useDesktopTableAssembly<TRow>(
       columnWidths,
       setWidth,
       stickyStyle,
+      anyPinned: hasStartPin || hasEndPin,
     });
   const edgeHeadStyle = (side: "start" | "end", active: boolean) =>
     desktopEdgeHeadStyle(side, active, stickyStyle);

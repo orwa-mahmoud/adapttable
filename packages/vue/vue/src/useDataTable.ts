@@ -35,6 +35,7 @@ import {
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
+  SCROLLED_CELL_STYLE,
   resolveTableLabels,
   resolveTableStatus,
   rowAttributes,
@@ -355,7 +356,10 @@ export function useDataTable<TRow>(
       layout.value.pinOffset(key),
       header ? PIN_Z.headerPinned : PIN_Z.body,
       { start: leadStart.value, end: leadEnd.value }
-    );
+    ) ??
+    (Object.keys(layout.value.state.pinned).length > 0
+      ? SCROLLED_CELL_STYLE
+      : undefined);
   /** A header cell's sticky-header style, when the header sticks. */
   const headerStickyStyle = () =>
     toValue(options.value.stickyHeader) === true

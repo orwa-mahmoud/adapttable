@@ -626,7 +626,14 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
       treeEntry: summary ? undefined : treeEntry,
     }),
     bodyPinStyle: (key: string) =>
-      desktopBodyPinStyle(key, pinOffset, leads, rowPinSide, rowPinOffset),
+      desktopBodyPinStyle(
+        key,
+        pinOffset,
+        leads,
+        rowPinSide,
+        rowPinOffset,
+        ctx.hasStartPin || ctx.hasEndPin
+      ),
     bodyPinSide: (key: string) => pinOffset?.(key)?.side,
   };
 }

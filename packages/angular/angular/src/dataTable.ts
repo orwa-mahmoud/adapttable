@@ -50,6 +50,7 @@ import {
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
+  SCROLLED_CELL_STYLE,
   resolveTableLabels,
   rowAttributes,
   SEARCH_DEBOUNCE_MS,
@@ -442,10 +443,13 @@ export function injectDataTable<TRow>(
   }));
   /** A pinned column's sticky style, at the header's layer or the body's. */
   const pinStyle = (key: string, header: boolean): CssProperties => ({
-    ...pinnedCellStyle(
+    ...(pinnedCellStyle(
       layout().pinOffset(key),
       header ? PIN_Z.headerPinned : PIN_Z.body
-    ),
+    ) ??
+      (Object.keys(layout().state.pinned).length > 0
+        ? SCROLLED_CELL_STYLE
+        : undefined)),
   });
 
   const search = computed(() => source().search);

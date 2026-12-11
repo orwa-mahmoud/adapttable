@@ -17,6 +17,7 @@ import {
   type PinnedCellStyle,
   pinnedCellStyle,
   type PinOffset,
+  SCROLLED_CELL_STYLE,
 } from "../columns/columnLayoutModel";
 import { columnSizeStyle } from "../columns/columnSizing";
 import { pinnedColumnWidth } from "../columns/columnWidths";
@@ -553,6 +554,7 @@ export function desktopDetailMeasureRef(
 export type DesktopBodyPinStyle = Partial<PinnedCellStyle> & {
   top?: number;
   bottom?: number;
+  isolation?: "isolate";
 };
 
 /**
@@ -563,6 +565,8 @@ export type DesktopBodyPinStyle = Partial<PinnedCellStyle> & {
  * @param leads - Injected-column insets.
  * @param rowPinSide - Row pin side, if any.
  * @param rowPinOffset - Sticky header offset for a pinned row.
+ * @param anyPinned - A column is pinned, so an unpinned cell isolates its
+ *   content beneath the pinned ones.
  *
  * @public
  */
@@ -571,9 +575,12 @@ export function desktopBodyPinStyle(
   pinOffset: ((key: string) => PinOffset | undefined) | undefined,
   leads: PinLeads,
   rowPinSide: RowPinSide | undefined,
-  rowPinOffset: number
+  rowPinOffset: number,
+  anyPinned = false
 ): DesktopBodyPinStyle | undefined {
-  const column = pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads);
+  const column =
+    pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads) ??
+    (anyPinned ? SCROLLED_CELL_STYLE : undefined);
   const rowPin = pinnedRowCellStyle(
     rowPinSide,
     rowPinOffset,

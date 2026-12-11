@@ -177,6 +177,17 @@ function insetProp(side: PinSide): "insetInlineStart" | "insetInlineEnd" {
 }
 
 /**
+ * A scrolled cell's style while any column is pinned: a stacking context of
+ * its own, so a kit control inside it that sets a z-index (a button label, a
+ * chip) cannot paint over the sticky pinned cells as it scrolls under them.
+ *
+ * @public
+ */
+export const SCROLLED_CELL_STYLE: Readonly<{ isolation: "isolate" }> = {
+  isolation: "isolate",
+};
+
+/**
  * Build the sticky style for a pinned header/body cell from its pin offset.
  *
  * @public

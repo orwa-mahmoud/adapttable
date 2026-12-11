@@ -19,6 +19,7 @@ export {
   edgePinStyle,
   PIN_Z,
   pinnedCellStyle,
+  SCROLLED_CELL_STYLE,
 } from "./columns/columnLayoutModel";
 export type {
   ColumnMenuChromeProps,
