@@ -1,7 +1,15 @@
 {
   "$comment": "Names one binding exports on a shared entry point that the others do not, each with its reason. Read by scripts/check-binding-parity.mjs; `node scripts/check-binding-parity.mjs --write-allow-list` keeps existing reasons and lists new divergences as pending.",
   "frameworkOnlyEntries": {
-    "angular": ["router", "toolbar"]
+    "angular": ["router", "toolbar", "virtualize"],
+    "react": ["window"],
+    "vue": [
+      "adapter-grouping-mount",
+      "adapter-grouping-panel",
+      "adapter-headless-rows",
+      "adapter-row-reorder",
+      "nested-table"
+    ]
   },
   "names": {
     "react": {
@@ -1006,7 +1014,9 @@
         "ColumnSizingState": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
         "StaticFeatureMountContext": "pending: shared-surface decision",
         "TableFeatureMountContext": "pending: shared-surface decision",
-        "PublishTableRuntime": "pending: shared-surface decision"
+        "PublishTableRuntime": "pending: shared-surface decision",
+        "rangeFilterSpecs": "pending: shared-surface decision",
+        "textFilterSpecs": "pending: shared-surface decision"
       },
       "features": {
         "BatchRowEdit": "pending: shared-surface decision",
@@ -1842,7 +1852,21 @@
         "FILTERS_PANEL": "Vue features add their toolbar entries and draw each kit control through these; React kits fill the toolbar slot with the binding's button factories, and Angular kits with their own components",
         "toolbarEntry": "Vue features add their toolbar entries and draw each kit control through these; React kits fill the toolbar slot with the binding's button factories, and Angular kits with their own components",
         "ToolbarEntryProps": "Vue features add their toolbar entries and draw each kit control through these; React kits fill the toolbar slot with the binding's button factories, and Angular kits with their own components",
-        "UndoRedoControlProps": "Vue features add their toolbar entries and draw each kit control through these; React kits fill the toolbar slot with the binding's button factories, and Angular kits with their own components"
+        "UndoRedoControlProps": "Vue features add their toolbar entries and draw each kit control through these; React kits fill the toolbar slot with the binding's button factories, and Angular kits with their own components",
+        "ActionApprovalPolicy": "pending: shared-surface decision",
+        "AgentApprovalDecision": "pending: shared-surface decision",
+        "AgentApprovalOperation": "pending: shared-surface decision",
+        "AgentApprovalPending": "pending: shared-surface decision",
+        "AgentApprovalProposal": "pending: shared-surface decision",
+        "ApprovalPresentation": "pending: shared-surface decision",
+        "KitAssistantEntryOptions": "pending: shared-surface decision",
+        "TableLabels": "pending: shared-surface decision",
+        "assistantExampleIds": "pending: shared-surface decision",
+        "createKitAssistantEntry": "pending: shared-surface decision",
+        "filterEngineForDeclared": "pending: shared-surface decision",
+        "filtersOn": "Vue builds its filters feature on a caller-supplied engine with filtersOn. React kits use createAdapterFiltersFeatureOn, and Angular uses coreFiltersOn.",
+        "rangeFilterSpecs": "pending: shared-surface decision",
+        "textFilterSpecs": "pending: shared-surface decision"
       },
       "features": {
         "Attrs": "pending: shared-surface decision",
@@ -1861,7 +1885,6 @@
         "FeatureMountContext": "pending: shared-surface decision",
         "FeatureState": "pending: shared-surface decision",
         "FiltersOptions": "pending: shared-surface decision",
-        "filtersOn": "Vue builds its filters feature on a caller-supplied engine with filtersOn. React kits use createAdapterFiltersFeatureOn, and Angular uses coreFiltersOn.",
         "FooterContext": "pending: shared-surface decision",
         "GroupCollapseOptions": "pending: shared-surface decision",
         "GroupRowModel": "pending: shared-surface decision",
@@ -2693,7 +2716,19 @@
         "watchClickedOpener": "Angular kits record the button that opened a dialog or drawer; React and Vue kits return focus through their overlay primitives.",
         "withFilterWidgets": "Angular kits publish their composed widgets as feature state and draw the form from these models; React kits draw one field with FilterWidgetField, and Vue kits look the component up with filterWidgetComponent",
         "withRowMutationActions": "pending: shared-surface decision",
-        "ViewBodyOutlet": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state"
+        "ViewBodyOutlet": "Angular's shell runs a feature's code and publishes a host view body through these; React and Vue draw the body through a feature slot and feature state",
+        "AdaptBootstrapApprovalAction": "pending: shared-surface decision",
+        "AdaptBootstrapApprovalButton": "pending: shared-surface decision",
+        "AdaptBootstrapApprovalList": "pending: shared-surface decision",
+        "AdaptCommandEmpty": "pending: shared-surface decision",
+        "BOOTSTRAP_AGENT_APPROVAL_SLOTS": "pending: shared-surface decision",
+        "accentTableAssistantProps": "pending: shared-surface decision",
+        "assistantExamplesSelect": "pending: shared-surface decision",
+        "assistantSelectValue": "pending: shared-surface decision",
+        "assistantTextareaValue": "pending: shared-surface decision",
+        "closeDialogOnEscape": "pending: shared-surface decision",
+        "commandPaletteInputValue": "pending: shared-surface decision",
+        "tableAssistantButtonInlineStyle": "pending: shared-surface decision"
       },
       "features": {
         "BatchEditHandler": "pending: shared-surface decision",
