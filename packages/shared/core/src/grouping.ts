@@ -217,3 +217,9 @@ export type {
   TableRowScope,
   TableSnapshot,
 } from "./index";
+
+// The grouped incremental view: patches re-evaluate rows, groups and totals.
+export {
+  createIncrementalView,
+  type IncrementalView,
+} from "./rows/incremental";

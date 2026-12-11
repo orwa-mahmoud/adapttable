@@ -30523,14 +30523,6 @@
       "behavior": ""
     },
     {
-      "export": "createIncrementalView",
-      "currentImport": "@adapttable/core/engine",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core/engine",
-      "behavior": ""
-    },
-    {
       "export": "createNeutralTable",
       "currentImport": "@adapttable/core/engine",
       "kind": "value",
@@ -30972,14 +30964,6 @@
     },
     {
       "export": "GroupSort",
-      "currentImport": "@adapttable/core/engine",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/engine",
-      "behavior": ""
-    },
-    {
-      "export": "IncrementalView",
       "currentImport": "@adapttable/core/engine",
       "kind": "type",
       "class": "neutral-model",
@@ -33291,6 +33275,14 @@
       "behavior": ""
     },
     {
+      "export": "createIncrementalView",
+      "currentImport": "@adapttable/core/grouping",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/grouping",
+      "behavior": ""
+    },
+    {
       "export": "CustomAggregateOperation",
       "currentImport": "@adapttable/core/grouping",
       "kind": "type",
@@ -33852,6 +33844,14 @@
     },
     {
       "export": "HeaderSelectionState",
+      "currentImport": "@adapttable/core/grouping",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/grouping",
+      "behavior": ""
+    },
+    {
+      "export": "IncrementalView",
       "currentImport": "@adapttable/core/grouping",
       "kind": "type",
       "class": "neutral-model",

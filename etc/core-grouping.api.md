@@ -349,6 +349,9 @@ export type ContextMenuTarget<TRow> = {
 };
 
 // @public
+export function createIncrementalView<TRow>(rows: readonly TRow[], config: IncrementalViewConfig<TRow>): IncrementalView<TRow>;
+
+// @public
 export interface CustomAggregateOperation<TValue = AggregateOrderedValue> {
     readonly calculate?: Aggregator<TValue>;
     readonly description?: string;
@@ -824,6 +827,15 @@ export function groupValueKey(value: unknown): string;
 
 // @public
 export type HeaderSelectionState = "all" | "some" | "none";
+
+// @public
+export interface IncrementalView<TRow> {
+    readonly aggregates: Partial<Record<string, DisplayValue>> | undefined;
+    readonly filtered: readonly TRow[];
+    readonly groups: readonly GroupedFlatEntry<TRow>[] | undefined;
+    readonly rows: readonly TRow[];
+    readonly sorted: readonly TRow[];
+}
 
 // @public
 export interface IncrementalViewConfig<TRow> {

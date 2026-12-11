@@ -305,9 +305,6 @@ export type ContextMenuTarget<TRow> = {
 export function createBasicTableEngine<TRow>(options: CreateTableEngineOptions<TRow>): TableEngine<TRow>;
 
 // @public
-export function createIncrementalView<TRow>(rows: readonly TRow[], config: IncrementalViewConfig<TRow>): IncrementalView<TRow>;
-
-// @public
 export function createNeutralTable<TRow>(engine: TableEngine<TRow>, tableId: string, binding?: NeutralTableBinding<TRow>): NeutralTable<TRow>;
 
 // @public
@@ -724,15 +721,6 @@ export interface GroupPaging {
 
 // @public
 export type GroupSort<TRow> = "label" | "label-desc" | "count" | "count-desc" | ((a: GroupNode<TRow>, b: GroupNode<TRow>) => number);
-
-// @public
-export interface IncrementalView<TRow> {
-    readonly aggregates: Partial<Record<string, DisplayValue>> | undefined;
-    readonly filtered: readonly TRow[];
-    readonly groups: readonly GroupedFlatEntry<TRow>[] | undefined;
-    readonly rows: readonly TRow[];
-    readonly sorted: readonly TRow[];
-}
 
 // @public
 export interface IncrementalViewConfig<TRow> {

@@ -97,7 +97,6 @@ const CORE_V5_GROUPS = {
     writeSortLevels: true,
   },
   "@adapttable/core/engine": {
-    createIncrementalView: true,
     createTableEngine: true,
   },
   "@adapttable/core/export": {
@@ -121,6 +120,7 @@ const CORE_V5_GROUPS = {
     viewFromGroupedEntries: true,
   },
   "@adapttable/core/grouping": {
+    createIncrementalView: true,
     aggregate: true,
     AGGREGATE_SUPPRESSED: true,
     aggregationModel: true,

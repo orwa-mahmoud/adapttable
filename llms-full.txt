@@ -18870,8 +18870,9 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
 - `createBasicTableEngine(options: CreateTableEngineOptions): TableEngine`
   (`@adapttable/core` and `@adapttable/core/engine`) — the same session with
   the basic evaluator: filter, sort, search and page. Grouping and aggregate
-  code stay out of that graph. `createTableEngine` and `createIncrementalView`
-  are served from `@adapttable/core/engine`.
+  code stay out of that graph. `createTableEngine` is served from
+  `@adapttable/core/engine`, and `createIncrementalView` from
+  `@adapttable/core/grouping`.
 - `TableEngine` — the handle: `snapshot()`, `rows(scope)`, `dispatch(op)`,
   `configure(patch)`, `invalidate(axes, next)`, `subscribe(axes, listener)`,
   `cellValue`, `rowByKey`, `rowKey`, `getColumn`, `dispose()`.
@@ -25464,8 +25465,8 @@ non-zero when a file would change.
 | v4 import from `@adapttable/core`                                                                                                                                                                                  | v5 import                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
 | CSV and export values: `buildTableCsv`, `downloadTableCsv`, `makeExportCsvHandler`, `rowsToCsv`, `csvWriter`, `deferredPdfWriter`, `deferredXlsxWriter` and the rest of the export helpers                         | `@adapttable/core/export`   |
-| `createTableEngine`, `createIncrementalView`                                                                                                                                                                       | `@adapttable/core/engine`   |
-| Aggregation values: `aggregate`, `aggregationModel`, `declaredAggregates`, `resolveAggregatable`, `resolveEffectiveAggregation` and the rest                                                                       | `@adapttable/core/grouping` |
+| `createTableEngine`                                                                                                                                                                                                | `@adapttable/core/engine`   |
+| `createIncrementalView` and the aggregation values: `aggregate`, `aggregationModel`, `declaredAggregates`, `resolveAggregatable`, `resolveEffectiveAggregation` and the rest                                       | `@adapttable/core/grouping` |
 | `resolveLabels`                                                                                                                                                                                                    | `@adapttable/core/locale`   |
 | Binding machinery: the grouping panel controller and projection, row-pin and row-action keys, context-menu and filter-chrome helpers, sparkline and panel helpers, `approvalReview` and the other approval helpers | `@adapttable/core/binding`  |
 

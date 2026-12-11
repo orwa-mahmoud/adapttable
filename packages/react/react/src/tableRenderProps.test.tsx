@@ -7,7 +7,7 @@ import {
   insertExtraRows,
   insertExtrasBeforeRows,
 } from "@adapttable/core/binding";
-import { createIncrementalView } from "@adapttable/core/engine";
+import { createIncrementalView } from "@adapttable/core/grouping";
 import { act, render, renderHook } from "@testing-library/react";
 import { type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";

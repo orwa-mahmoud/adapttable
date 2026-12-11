@@ -167,10 +167,6 @@ export type {
   GroupSort,
 } from "./grouping/groupRows";
 export type { IncrementalViewConfig } from "./rows/incremental";
-export {
-  createIncrementalView,
-  type IncrementalView,
-} from "./rows/incremental";
 export type { SortLevel } from "./sort/compare";
 export type {
   ExportScopeCapability,

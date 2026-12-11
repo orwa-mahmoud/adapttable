@@ -776,8 +776,9 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
 - `createBasicTableEngine(options: CreateTableEngineOptions): TableEngine`
   (`@adapttable/core` and `@adapttable/core/engine`) — the same session with
   the basic evaluator: filter, sort, search and page. Grouping and aggregate
-  code stay out of that graph. `createTableEngine` and `createIncrementalView`
-  are served from `@adapttable/core/engine`.
+  code stay out of that graph. `createTableEngine` is served from
+  `@adapttable/core/engine`, and `createIncrementalView` from
+  `@adapttable/core/grouping`.
 - `TableEngine` — the handle: `snapshot()`, `rows(scope)`, `dispatch(op)`,
   `configure(patch)`, `invalidate(axes, next)`, `subscribe(axes, listener)`,
   `cellValue`, `rowByKey`, `rowKey`, `getColumn`, `dispose()`.

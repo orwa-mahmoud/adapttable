@@ -129,9 +129,9 @@ describe("the focused domain entries", () => {
     expect(engine.createNeutralTable).toBe(main.createNeutralTable);
   });
 
-  it("serves the grouping engines from the engine entry only", () => {
+  it("serves the grouped engine and the grouped incremental view off the main entry", () => {
     expect(typeof engine.createTableEngine).toBe("function");
-    expect(typeof engine.createIncrementalView).toBe("function");
+    expect(typeof grouping.createIncrementalView).toBe("function");
     expect("createTableEngine" in main).toBe(false);
     expect("createIncrementalView" in main).toBe(false);
   });
