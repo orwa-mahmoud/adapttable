@@ -177,6 +177,7 @@ const CORE_FIXTURES = [
     name: "core · simple table",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     initialKB: 20,
     totalKB: 20,
     code: `export { createTableEngine } from "PKG";`,
@@ -263,6 +264,7 @@ const CORE_FIXTURES = [
     name: "core · engine + lazy pdf",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     alsoEntryFile: "pdf.js",
     // The engine's own initial ceiling. The writer arrives through a dynamic
     // import: 20.8 KiB total on 2026-11-05, held with ~15% headroom.
@@ -275,6 +277,7 @@ const CORE_FIXTURES = [
     name: "core · engine + lazy xlsx",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     alsoEntryFile: "xlsx.js",
     initialKB: XLSX_LAZY_CEILINGS.initialKB,
     totalKB: XLSX_LAZY_CEILINGS.totalKB,
