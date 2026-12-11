@@ -40,7 +40,7 @@ kit's own packages (peer dependencies — skip what you already have).
 pnpm add @adapttable/core @adapttable/mantine @mantine/core @mantine/hooks
 
 # Material UI
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 
 # Chakra UI (v3)
 pnpm add @adapttable/core @adapttable/chakra @chakra-ui/react @emotion/react
@@ -165,7 +165,15 @@ minimal chrome CSS) or `@adapttable/base-ui/styles.css` once at the app entry.
 
 **shadcn/ui** — no provider. `@adapttable/shadcn` is the unstyled adapter
 pre-wired with the shadcn class preset, so it inherits your app's existing
-shadcn/ui theme (its CSS variables + Tailwind config) automatically.
+shadcn/ui theme (its CSS variables + Tailwind config) automatically. Tailwind
+must scan the adapter's classes, so add this to your CSS entry (the path is
+relative to that CSS file):
+
+```css
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+```
+
+Without it the table renders cramped and unstyled.
 
 **Unstyled** — no provider. It renders semantic HTML with `data-*` and
 `className` hooks for your own CSS or Tailwind.
@@ -695,6 +703,7 @@ control of its own.
 | `@adapttable/<kit>/saved-views`         | `savedViews`                                                                                                  | kit      |
 | `@adapttable/<kit>/export`              | `exportCsv`                                                                                                   | kit      |
 | `@adapttable/<kit>/cell-navigation`     | `cellNavigation`                                                                                              | kit      |
+| `@adapttable/<kit>/selection`           | `selection`                                                                                                   | kit      |
 | `@adapttable/<kit>/selection-stats`     | `selectionStats`                                                                                              | kit      |
 | `@adapttable/<kit>/status-bar`          | `statusBar`, `selectionStats`                                                                                 | kit      |
 | `@adapttable/<kit>/find-in-table`       | `findInTable`                                                                                                 | kit      |
@@ -11487,6 +11496,8 @@ on a phone it renders the card list. Everything below is tuning.
 | Row actions                                                         | Trailing icon buttons               | Card buttons                                          |
 | Long lists                                                          | Row virtualization (`virtualize()`) | Card virtualization through the same feature          |
 | Filters, chips, search, selection, bulk bar, saved views, URL state | identical                           | identical                                             |
+| Header filter funnels                                               | In column headers                   | Absent on cards; use the Filters panel                |
+| Column menu                                                         | Toolbar button                      | Absent on cards (React)                               |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —
@@ -12051,7 +12062,9 @@ when there is no `window`, so nothing crashes under SSR either way.
 # React table exports — browser files and server-built jobs
 
 AdaptTable uses one `exportCsv()` feature for CSV, XLSX, PDF, and custom
-writers. Small and medium exports can be built in the browser. Large
+writers. Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together
+yields ONE button — the last format wins. Compose a single export feature
+with the writer you want. Small and medium exports can be built in the browser. Large
 server-backed exports can stay beside the data while the table shows progress,
 offers cancellation, and returns the finished download to the reader.
 
@@ -12566,6 +12579,8 @@ use: `ExportWriter`, `ExportViewEntry`, `ExportPayload`, `ExportWriteContext`,
 - For CSV and the full export flow, see [Browser and server exports](./exporting.md);
   for PDF and print, see [PDF export and print layout](./export-pdf.md).
 
+> Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one button — the last format wins. Compose a single export feature.
+
 ---
 
 # React table PDF export and print layout
@@ -12702,6 +12717,8 @@ A grouped or tree-shaped table exports that structure, not a
 denormalised leaf list — the same `ExportViewEntry` rows XLSX writes as
 outline levels. Omit the import and nothing is drawn and nothing is
 downloaded.
+
+> Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one button — the last format wins. Compose a single export feature.
 
 ---
 
@@ -24271,7 +24288,7 @@ Plus things DataGrid has no built-in answer for at any tier:
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Works with the default theme; wrap in `<ThemeProvider>` to customize, exactly as
@@ -24667,7 +24684,7 @@ overview](./getting-started.md).
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Works with your existing MUI theme — and lets you upgrade `@mui/material`
@@ -24894,7 +24911,7 @@ tables with remote data — is the majority use case, and it maps cleanly.
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Same Material look, on a current MUI — and your rows stay untouched.
@@ -25132,7 +25149,7 @@ by side.
 
 ```bash
 # pick the adapter for your UI kit
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 No module registration, no theme objects, no CSS imports — the adapter
@@ -26156,15 +26173,15 @@ Each adapter declares a wide peer range for its kit, and a weekly, non-blocking
 peer-matrix workflow typechecks each adapter against the **oldest and newest**
 supported major — so a claimed-but-broken version is caught before you hit it:
 
-| Adapter                                       | Kit peer range                                   |
-| --------------------------------------------- | ------------------------------------------------ |
-| `@adapttable/mantine`                         | `@mantine/core` + `@mantine/hooks` 7.2+ – 9      |
-| `@adapttable/mui`                             | `@mui/material` 6.1.2+ – 9                       |
-| `@adapttable/chakra`                          | `@chakra-ui/react` 3.13+ and `@emotion/react` 11 |
-| `@adapttable/antd`                            | `antd` 6                                         |
-| `@adapttable/radix`                           | `@radix-ui/themes` 3                             |
-| `@adapttable/base-ui`                         | `@base-ui/react` ^1.6                            |
-| `@adapttable/unstyled` / `@adapttable/shadcn` | no UI-kit dependency                             |
+| Adapter                                       | Kit peer range                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| `@adapttable/mantine`                         | `@mantine/core` + `@mantine/hooks` 7.2+ – 9                        |
+| `@adapttable/mui`                             | `@mui/material` 6.1.2+ – 9 + `@emotion/react`/`@emotion/styled` 11 |
+| `@adapttable/chakra`                          | `@chakra-ui/react` 3.13+ and `@emotion/react` 11                   |
+| `@adapttable/antd`                            | `antd` 6                                                           |
+| `@adapttable/radix`                           | `@radix-ui/themes` 3                                               |
+| `@adapttable/base-ui`                         | `@base-ui/react` ^1.6                                              |
+| `@adapttable/unstyled` / `@adapttable/shadcn` | no UI-kit dependency                                               |
 
 `react` / `react-dom` 18 and 19 are supported across every package.
 
@@ -26418,6 +26435,17 @@ global stylesheet:
 
 ```css
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
+```
+
+Register NG-ZORRO's i18n in your bootstrap providers, or its pagination and
+widget text falls back to Chinese (`zh_CN`):
+
+```ts
+import { en_US, provideNzI18n } from "ng-zorro-antd/i18n";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNzI18n(en_US)],
+};
 ```
 
 The native kit does not supply a theme stylesheet.
@@ -26864,8 +26892,8 @@ export class PeopleTable {
 }
 ```
 
-Import only needed feature entries, or use `/features` and `/preset` for the
-aggregated factories and `standardFeatures()`. Omitting a feature renders no
+Import only needed feature entries, or use `/preset` for
+`standardFeatures()`. Omitting a feature renders no
 controls for it. All edits, row operations and assistant actions remain host
 callbacks; the table never owns or mutates the application data.
 
@@ -27058,7 +27086,7 @@ Keep the kit and binding releases compatible with their declared dependencies.
 
 The Angular binding provides signals, controllers and structural Chrome. The
 Spartan adapter fills interactive slots with Brain-backed controls and supplies
-Tailwind styling. It does not import the React or Angular unstyled adapters.
+its own plain-CSS styling. It does not import the React or Angular unstyled adapters.
 
 Verified on 2026-10-02: `@spartan-ng/brain@1.5.0` declares Angular, Forms, Common
 and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
@@ -27076,18 +27104,17 @@ Keep the host's Angular Common and Core packages on compatible Angular 22
 versions. Brain's Luxon peer is optional and is not needed for this kit's native
 date input. No kit-specific application provider is required.
 
-Use the application's Tailwind 4 CSS processing:
+Import the kit stylesheet (plain CSS — no Tailwind pipeline, cascade layer,
+or host theme variables required, so it also works from an SCSS entry):
 
 ```css
-@import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
 @import "@adapttable/spartan/styles.css";
 ```
 
-The kit uses a Tailwind reference and scoped utility application. It does not
-add a global reset or change another adapter's tokens. Apps already processing
-Tailwind do not need a second Tailwind entry. CDK's overlay stylesheet supplies
-positioning for Brain popovers and dialogs.
+The kit stylesheet is kit-scoped; it does not add a global reset or change
+another adapter's tokens. CDK's overlay stylesheet supplies positioning for
+Brain popovers and dialogs.
 
 ```ts
 import { Component } from "@angular/core";
@@ -27193,6 +27220,7 @@ Your build must support Less.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options, and
+
 keeps component styles in the document while Taiga's dropdowns animate closed,
 without writing theme attributes to `document.body`, disabling scrollbars
 globally, or adding document metadata. Use `AdaptTaigaRoot` for the scoped theme
@@ -27304,6 +27332,9 @@ coverage and browser acceptance checks.
 
 See the [package README](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/angular/adapter-taiga-ui)
 for the full entry inventory and application setup.
+
+> Register Taiga providers at bootstrap only. Route- or component-level
+> providers fail with a cryptic NG0201 error and a blank page.
 
 ---
 
@@ -27736,7 +27767,7 @@ declare function save(row: Person, key: string, value: unknown): Promise<void>;
 const features = [editingFamily<Person>(save), columnLayoutFamily()];
 ```
 
-`/features` gathers the kit's factory exports. Individual subpaths give you
+Individual kit subpaths export each factory; `/preset` gathers the standard set. Individual subpaths give you
 a smaller dependency graph and make feature cost easier to inspect. A preset
 imports its members; configuring behavior is not a promise that all unused
 members disappear from a bundle.
@@ -31257,6 +31288,11 @@ The [editing factory](../../packages/angular/angular/src/features/editing.ts)
 and [editable-cell controller](../../packages/angular/angular/src/editing/editableCellController.ts)
 define the lifecycle and validation contract.
 
+Built-in editors are bare strings in every framework (`editor: "text"`,
+`"number"`, `"boolean"`, `"date"`, `"datetime"`, `"time"`); objects are only
+for `select`, `multi-select` and `custom` editors. The object spelling of a
+built-in (`{ type: "number" }`) is accepted and normalized.
+
 ---
 
 # Angular row reordering
@@ -34556,7 +34592,7 @@ editing, virtualization, a command palette or every separately available
 feature.
 
 The result is an ordinary array. Import individual entries when a small import
-graph matters. Angular's kit `/features` entry aggregates kit factories; it is
+graph matters. Angular kits expose individual feature entries and a `/preset`; there is no kit `/preset` entry, and it is
 not React's headless feature aggregate.
 
 ## State, focus and browser support
@@ -35110,7 +35146,7 @@ Each adapter supplies its own controls; the binding owns the table model.
 
 ## Availability and scope
 
-The Vue binding, Unstyled adapter and all seven styled adapters are public
+The Vue binding, Unstyled adapter and all nine styled adapters are public
 packages. Install the native kit in your Vue application:
 
 ```sh
@@ -35138,11 +35174,10 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The seven styled adapters expose the same 41 canonical feature factories, with
+The nine styled adapters expose the same 41 canonical feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
-`PivotPanel` from `/pivot`. Every Vue kit exports an optional `/features` barrel
-with its own native factories. See the [adapter entry map](./features.md#styled-adapter-feature-entries)
+`PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
 for writer and presentation boundaries. Compose standard Unstyled controls with `standardFeatures()`
 from `@adapttable/vue-unstyled/preset`, or choose individual feature entries.
 
@@ -35243,7 +35278,7 @@ Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 | Headless UI    | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0` | [Headless UI](./headless-ui.md)       |
 | shadcn-vue     | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`              | [shadcn-vue](./shadcn-vue.md)         |
 | Nuxt UI        | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`               | [Nuxt UI](./nuxt-ui.md)               |
-| Quasar         | `pnpm add @adapttable/quasar quasar@2.34.0 vue@^3.5.0`                    | [Quasar](./quasar.md)                 |
+| Quasar         | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                   | [Quasar](./quasar.md)                 |
 
 Each package README also contains its peer versions and complete host setup.
 Use a Vue version compatible with every UI kit in your application.
@@ -35859,7 +35894,7 @@ Naive UI supplies the visible controls and their styling.
 
 ## Availability and versions
 
-This is a public `0.1.0` package. Install `@adapttable/naive-ui`
+This is a public package. Install `@adapttable/naive-ui`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
@@ -36091,7 +36126,7 @@ components.
 
 ## Availability and versions
 
-This is a public `0.1.0` package. Install `@adapttable/quasar`
+This is a public package. Install `@adapttable/quasar`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
@@ -36185,7 +36220,7 @@ menu primitives.
 
 ## Availability and versions
 
-This is a public `0.1.0` package. Install `@adapttable/reka-ui`
+This is a public package. Install `@adapttable/reka-ui`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
@@ -36263,7 +36298,7 @@ shadcn-vue controls built on Reka UI.
 
 ## Availability and versions
 
-This is a public `0.1.0` package. Install `@adapttable/shadcn-vue`
+This is a public package. Install `@adapttable/shadcn-vue`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
@@ -36389,12 +36424,16 @@ const columns: readonly ColumnDef<Person>[] = [
 </script>
 
 <template>
-  <DataTable
-    :data="people"
-    :columns="columns"
-    :row-key="(person) => person.id"
-    :url-sync="false"
-  />
+  <!-- Wrap the app in <VApp> (Vuetify's layout root); without it field
+       labels and overlays can misalign. -->
+  <VApp>
+    <DataTable
+      :data="people"
+      :columns="columns"
+      :row-key="(person) => person.id"
+      :url-sync="false"
+    />
+  </VApp>
 </template>
 ```
 
@@ -36428,7 +36467,7 @@ README lists every feature entry point and its Vuetify control.
 The Vue adapters share the `@adapttable/vue` table model. Add
 optional behavior through the chosen kit's feature factories: the adapter
 contributes its own controls while the binding owns state, validation, row
-projection and lifecycle. The binding, Unstyled kit and seven styled adapters
+projection and lifecycle. The binding, Unstyled kit and nine styled adapters
 are published on npm with independent package versions. See [getting started](./getting-started.md)
 for installation and UI-kit providers.
 
@@ -36519,7 +36558,7 @@ second feature or require a migration of saved state.
 
 ### Optional helpers differ by adapter
 
-Every Vue kit offers a `/features` barrel for combined native factory imports.
+Every Vue kit offers a `/preset` entry (`standardFeatures()`) plus individual feature entries; kits do not export a `/features` barrel (that entry belongs to the `@adapttable/vue` binding).
 For example, `import { editing } from "@adapttable/element-plus/editing";
 import { filters } from "@adapttable/element-plus/filters";`
 uses the same Element Plus controls and factory signatures as the individual
@@ -36527,15 +36566,15 @@ entries. The barrel is optional and is never imported by the base table.
 
 | Adapter                       | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
 | ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`  | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`    | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`        | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/ant-design-vue`  | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/element-plus`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/vuetify`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/naive-ui`        | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/reka-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
 | `@adapttable/vue-headless-ui` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/shadcn-vue`      | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`          | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/shadcn-vue`      | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/nuxt-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/quasar`          | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -36592,7 +36631,7 @@ does not provide.
 `@adapttable/reka-ui` renders the Vue table with Reka primitives and its own
 stylesheet. Its 41 canonical feature factories use the same table model and
 host-owned callbacks as the binding. Import factories from their focused kit
-entries, or opt into the `/features` barrel. The root `DataTable` entry does not
+entries, or the kit `/preset`. The root `DataTable` entry does not
 import that barrel, optional writer integrations or assistant controls.
 
 The kit includes filtering and header filters; cell, row and batch editing;
@@ -36775,7 +36814,7 @@ URL seed and responsive settings for deterministic hydration.
 
 The optional native `/assistant` entry exports `TableAssistant`, `AgentApproval`,
 `tableAssistant()` and `agentApproval()`, plus `TableAssistantProps` and
-`AgentApprovalProps`. The native `/features` barrel also forwards these exports.
+`AgentApprovalProps`. The kit entries also forward these exports.
 These UI entries have no dependency on `@adapttable/ai`. Use
 `@adapttable/ai-vue` separately for `tableAgent`, `useTableAssistant` and
 `useSpeechInput`. Read [assistant and approvals](./assistant.md) for the full
@@ -38230,6 +38269,11 @@ adapters and the [Vue Feature Lab](https://adapttable.orwamahmoud.com/vue/demo/a
 to compose features. The [feature index](./features.md) lists native imports and
 [API reference](./api.md) documents the binding and controlled contracts.
 
+Built-in editors are bare strings in every framework (`editor: "text"`,
+`"number"`, `"boolean"`, `"date"`, `"datetime"`, `"time"`); objects are only
+for `select`, `multi-select` and `custom` editors. The object spelling of a
+built-in (`{ type: "number" }`) is accepted and normalized.
+
 ---
 
 # Vue row grouping and tree data
@@ -38761,7 +38805,7 @@ to compose features. The [feature index](./features.md) lists native imports and
 
 # Vue API reference
 
-This reference describes the `0.1.0` public packages.
+This reference describes the public packages.
 They require Vue `^3.5.0` and are published on npm. See
 [getting started](./getting-started.md) for scope, installation and a first
 native table. Identically named APIs in the React and Angular references do
@@ -38856,7 +38900,7 @@ importing the binding root never installs controls, optional features or AI.
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
 `@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
 `@adapttable/quasar` export their own `DataTable` and 41 canonical feature
-factories through focused entries. All are `0.1.0` packages on npm.
+factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
 import another framework binding or replace the table engine.
 
@@ -38867,7 +38911,7 @@ binding factory alone does not do so. Use `/column-selection` for
 Older aliases remain available where they were already exported.
 
 Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
-documented `/features` barrel, `/assistant` and controlled `/pivot` panel. Quasar additionally
+documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
 provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
 Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
 `pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
@@ -39709,7 +39753,7 @@ use Vue render nodes over neutral models and load no AI runtime.
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
 types, and `tableAssistant()` / `agentApproval()` feature factories. These
-factories and components are also forwarded by the native `/features` entry.
+factories and components are also forwarded by the native kit entries.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and
@@ -40485,8 +40529,8 @@ for the same `extendFeature` and `slotRender` pattern.
 
 # Vue actions and exports
 
-The Vue binding, Unstyled kit and seven styled adapters are public
-`0.1.0` packages on npm. Install your chosen kit using
+The Vue binding, Unstyled kit and nine styled adapters are public
+current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,
 `sidePanel`, `undoRedoButtons`, `exportCsv` and `print` are available through each
@@ -40523,7 +40567,7 @@ XLSX. The `export-csv-button` part and `exportCsvButton` class hook stay stable
 across formats. The command palette uses the same current export action.
 
 The base table and `/export` do not import PDF or XLSX writers. `/preset`,
-where exported, also keeps those writers optional. Import a format entry only when needed. The optional `/features` barrel
+where exported, also keeps those writers optional. Import a format entry only when needed. The kit `/preset` entry
 exposes all three factories and is broader; individual entries provide the
 smallest import graph.
 

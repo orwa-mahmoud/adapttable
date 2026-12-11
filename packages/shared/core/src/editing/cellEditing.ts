@@ -340,26 +340,33 @@ function resolveEditorValue(
   editor: ColumnModelEditor,
   host?: FeatureHostState
 ): CellEditor {
+  let resolved: CellEditor;
   if (typeof editor === "string" && BUILTIN_EDITORS.has(editor)) {
-    return editor as CellEditor;
-  }
-  if (typeof editor !== "string") {
+    resolved = editor as CellEditor;
+  } else if (typeof editor !== "string") {
     // Accept the object spelling of a built-in editor ({ type: "number" })
     // the way the bare string ("number") is accepted, so porting a column
     // between frameworks cannot silently degrade the editor to text.
     const type = (editor as { readonly type?: unknown }).type;
-    if (typeof type === "string" && BUILTIN_EDITORS.has(type))
-      return type as CellEditor;
-    if (type !== "select" && type !== "multi-select" && type !== "custom") {
+    if (typeof type === "string" && BUILTIN_EDITORS.has(type)) {
+      resolved = type as CellEditor;
+    } else if (
+      type !== "select" &&
+      type !== "multi-select" &&
+      type !== "custom"
+    ) {
       devWarn(
         `Unknown cell editor type "${String(type)}". Built-in editors are bare strings ("text", "number", "boolean", "date", "datetime", "time"); objects are only for select, multi-select and custom editors. Falling back to "text".`
       );
-      return "text";
+      resolved = "text";
+    } else {
+      resolved = editor as CellEditor;
     }
-    return editor as CellEditor;
+  } else {
+    const render = (host ?? currentFeatureHost())?.editors.get(editor);
+    resolved = render ? { type: "custom", render } : (editor as CellEditor);
   }
-  const render = (host ?? currentFeatureHost())?.editors.get(editor);
-  return render ? { type: "custom", render } : (editor as CellEditor);
+  return resolved;
 }
 
 /**
