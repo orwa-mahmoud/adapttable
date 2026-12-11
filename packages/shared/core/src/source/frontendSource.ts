@@ -325,7 +325,9 @@ export function createFrontendSourceWith<TRow>(
   let getRowId: (row: TRow) => string = defaultFrontendRowId;
   let getSearchText: (row: TRow) => string = defaultSearchText;
   /**
-   * Search text by row id, for the rows of {@link searchCacheData}. An entry
+   * Lowercased search text by row id, for the rows of {@link searchCacheData}.
+   * Matching lowercases the text anyway; holding it lowercased spares every
+   * keystroke a new string per row. An entry
    * answers only for the row object it was read from and the reader that
    * read it, so text read from rows another dataset held — a patch, an
    * update that threw, a candidate that was dropped — or by a reader the
@@ -341,7 +343,7 @@ export function createFrontendSourceWith<TRow>(
     const cached = searchCache.get(id);
     if (cached?.row === row && cached.read === getSearchText)
       return cached.text;
-    const text = getSearchText(row);
+    const text = getSearchText(row).toLowerCase();
     searchCache.set(id, { row, read: getSearchText, text });
     return text;
   };
@@ -484,9 +486,7 @@ export function createFrontendSourceWith<TRow>(
     }
     const term = search.trim().toLowerCase();
     const next = term
-      ? rows.filter((row) =>
-          projectSearchText(row).toLowerCase().includes(term)
-        )
+      ? rows.filter((row) => projectSearchText(row).includes(term))
       : rows;
     searched = { data: rows, search, read: getSearchText, rows: next };
     return next;
