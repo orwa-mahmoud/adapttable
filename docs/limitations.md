@@ -92,8 +92,8 @@ consumer fixtures in `scripts/bundle-budget.mjs`.
 - `@adapttable/ai` is a separate package. Eleven base graphs contain none
   of `createAgentSession`, `tableAgent`, `adapttable.agent.v1` or
   `@adapttable/ai` (`scripts/ai-isolation.mjs`).
-- Importing every core export measured 47.6 KiB gzip on 2026-11-24. The
-  fixture ceiling is 55 KiB. The figure is the whole public surface, not a
+- Importing every core export measured 29.2 KiB gzip on 2026-12-11. The
+  fixture ceiling is 34 KiB. The figure is the whole public surface, not a
   table's download. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Published FAQ figures are the measurements the budget script checks, not

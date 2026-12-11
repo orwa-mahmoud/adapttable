@@ -174,22 +174,23 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-10 with React and the UI kit external.
+on 2026-12-11 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | ~49 KiB    |
+| every core export                          | ~29 KiB    |
 | `DataTable` from an adapter                | ~64–72 KiB |
 
 The first row is the one to read: a headless table costs well under half of
 the full core, because the parts you never import never arrive. The
-every-export row imports the whole public surface at once and measures
-48.7 KiB. It includes the composed session with one committed state and a
-staged row-model evaluator, the shell operations, the snapshot guard, the
-grouped-snapshot cache, and the shared behaviours the bindings used to copy.
-Binding and kit machinery lives on `@adapttable/core/binding`, and each
-specialty engine (pivot, formula, grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
+every-export row imports the whole main entry at once and measures 29.2 KiB.
+It includes the composed session with one committed state and a staged
+row-model evaluator, the sources, the store and the filter, sort and paging
+models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
+the export writers on `@adapttable/core/export`, label resolution on
+`@adapttable/core/locale`, and each specialty engine (pivot, formula,
+grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
 land within ~8 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
 a package still installs that package.

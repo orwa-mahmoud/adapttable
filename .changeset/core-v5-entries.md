@@ -1,0 +1,12 @@
+---
+"@adapttable/core": major
+"@adapttable/cli": minor
+---
+
+`@adapttable/core`'s main entry now carries only what an application uses, and importing all of it
+costs 29.2 KiB gzip instead of 48.7 KiB. CSV building and the export writers moved to
+`@adapttable/core/export`, `resolveLabels` to `@adapttable/core/locale`, and binding machinery
+(grouping panel controller, row-action keys, approval helpers and the rest) to
+`@adapttable/core/binding`. Types stay on the main entry. `npx @adapttable/cli migrate-v5 src`
+rewrites the imports; [Upgrading from v4](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+lists every move.

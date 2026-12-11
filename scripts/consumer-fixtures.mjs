@@ -141,11 +141,7 @@ function adapterOf(kit) {
  * table engine, pivot, formula, the export writers and the filter-tree codec.
  */
 /** Engines on core's main entry. */
-const ROOT_CORE_ENGINES = [
-  "createTableEngine",
-  "buildExportTable",
-  "parseFilterTree",
-];
+const ROOT_CORE_ENGINES = ["createTableEngine", "parseFilterTree"];
 
 /** Engines only their own entries serve (`/pivot`, `/formula`). */
 const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
@@ -156,6 +152,7 @@ const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
 const UNRELATED_CORE_ENGINES = [
   ...ROOT_CORE_ENGINES,
   ...SPECIALTY_CORE_ENGINES,
+  "buildExportTable",
   "xlsxWriter",
 ];
 
@@ -319,21 +316,21 @@ const CORE_FIXTURES = [
     name: "core · every export",
     kind: "core",
     pkg: "core",
-    // Every core export at once: the table store and its slices, the
-    // controllers and state machines every binding drives, and the shared
-    // behaviours the bindings would otherwise copy. A table bundles only the
-    // names it imports, so this row tracks the surface, not a table's cost.
-    // The total also holds the PDF and Excel builders, which the main entry
-    // reaches only lazily through `deferredPdfWriter` / `deferredXlsxWriter`.
-    // Packed 2026-11-22: 47.2 KiB initial, 58.5 KiB total.
-    initialKB: 55,
-    totalKB: 68,
+    // Every value on core's main entry at once: the engines, sources,
+    // columns, sorting, filtering, paging and the table store. Binding
+    // machinery, export and label resolution live on their own entries. A
+    // table bundles only the names it imports, so this row tracks the
+    // surface, not a table's cost. Packed 2026-12-11: 29.2 KiB.
+    initialKB: 34,
+    totalKB: 34,
     code: `export * from "PKG";`,
     // The engines a named primitive must not carry are real identifiers of
     // the full graph, so their absence there is a finding, not a typo.
-    present: [...ROOT_CORE_ENGINES, "defaultLabels", "resolveLabels"],
+    present: [...ROOT_CORE_ENGINES],
     absent: [
       ...SPECIALTY_CORE_ENGINES,
+      "buildExportTable",
+      "resolveLabels",
       "useRowPatchStream",
       "grouping-drop-zone",
     ],

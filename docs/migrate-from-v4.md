@@ -21,10 +21,10 @@ non-zero when a file would change.
 
 ## Moved imports
 
-| v4 import from `@adapttable/core`                                                                                                                 | v5 import                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| CSV and export values: `buildTableCsv`, `downloadTableCsv`, `makeExportCsvHandler`, `rowsToCsv`, `csvWriter`, `deferredPdfWriter`, `deferredXlsxWriter` and the rest of the export helpers | `@adapttable/core/export`  |
-| `resolveLabels`                                                                                                                                   | `@adapttable/core/locale`  |
+| v4 import from `@adapttable/core`                                                                                                                                                                                  | v5 import                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| CSV and export values: `buildTableCsv`, `downloadTableCsv`, `makeExportCsvHandler`, `rowsToCsv`, `csvWriter`, `deferredPdfWriter`, `deferredXlsxWriter` and the rest of the export helpers                         | `@adapttable/core/export`  |
+| `resolveLabels`                                                                                                                                                                                                    | `@adapttable/core/locale`  |
 | Binding machinery: the grouping panel controller and projection, row-pin and row-action keys, context-menu and filter-chrome helpers, sparkline and panel helpers, `approvalReview` and the other approval helpers | `@adapttable/core/binding` |
 
 The full list is the codemod's table in
