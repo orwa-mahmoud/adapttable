@@ -227,7 +227,7 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
       ? null
       : new URLSearchParams(window.location.search).get("pageSize")
   );
-  const options = scaleParams();
+  const options = scaleParams("react");
   const {
     total,
     all,

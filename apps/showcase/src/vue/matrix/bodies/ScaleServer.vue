@@ -20,7 +20,7 @@ import { scaleColumns } from "../scaleColumns";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
-const params = scaleParams();
+const params = scaleParams("vue");
 const columns = scaleColumns(params.cols);
 const slice = shallowRef({ from: 0, limit: SCALE_SLICE });
 const rows = computed(() =>

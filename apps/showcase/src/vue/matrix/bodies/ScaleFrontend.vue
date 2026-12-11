@@ -12,7 +12,7 @@ import { scaleColumns } from "../scaleColumns";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
-const params = scaleParams();
+const params = scaleParams("vue");
 const columns = scaleColumns(params.cols);
 const rows = makeBigList(params.total);
 const limit = scaleRowLimit(params);

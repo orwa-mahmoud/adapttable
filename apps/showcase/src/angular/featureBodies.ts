@@ -892,7 +892,7 @@ function scaleTier(): ScaleTier {
 class ScaleFrontendTable {
   private readonly kit = inject(SHOWCASE_KIT);
   readonly presentation = SHOWCASE_PRESENTATION;
-  private readonly params = scaleParams();
+  private readonly params = scaleParams("angular");
   readonly limit = scaleRowLimit(this.params);
   readonly pagination = this.params.paged ? "paged" : "infinite";
   readonly rows = makeBigList(this.params.total);
@@ -943,7 +943,7 @@ class ScaleFrontendTable {
 class ScaleServerTable {
   private readonly kit = inject(SHOWCASE_KIT);
   readonly presentation = SHOWCASE_PRESENTATION;
-  private readonly params = scaleParams();
+  private readonly params = scaleParams("angular");
   private readonly slice = signal({ from: 0, limit: SCALE_SLICE });
   readonly source = injectServerData<BigPerson>({
     rows: computed(() =>

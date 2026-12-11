@@ -5,6 +5,7 @@
  * adds its person cell (name over email), its table and its window.
  */
 import type { ColumnMetadata } from "@adapttable/core";
+import { type WindowBinding, windowByDefault } from "@adapttable/core/binding";
 
 /** One row of the scale dataset. */
 export interface BigPerson {
@@ -157,7 +158,12 @@ export function variableRowHeight(row: BigPerson): number {
 export interface ScaleParams {
   /** `?rows=N`: how many people. */
   readonly total: number;
-  /** `?virtualize=0` turns windowing off. `?virtualize=auto` leaves the choice to the table. */
+  /**
+   * `?virtualize=0` turns windowing off. `?virtualize=auto` leaves the choice
+   * to the table. Read for a binding, `?virtualize=0` composes the opt-out
+   * only at a row count that binding would window by itself; below it the page
+   * composes nothing, the table a host writes without the feature.
+   */
   readonly virtual: boolean | undefined;
   /** `?virtualizeColumns=1` windows the columns too. */
   readonly virtualCols: boolean;
@@ -191,12 +197,21 @@ export interface ScaleParams {
   readonly nav: boolean;
 }
 
+/** Whether `binding` would window `rows` by itself on either layout. */
+function windowsByItself(binding: WindowBinding, rows: number): boolean {
+  return (["desktop", "mobile"] as const).some((layout) =>
+    windowByDefault({ binding, layout, rowCount: rows })
+  );
+}
+
 /**
  * The knobs the current URL sets.
  *
+ * @param binding - The binding drawing the page. With it, `?virtualize=0`
+ *   composes the opt-out only where that binding would window by itself.
  * @returns The page's knobs, defaults where the URL names none.
  */
-export function scaleParams(): ScaleParams {
+export function scaleParams(binding?: WindowBinding): ScaleParams {
   const search = typeof window === "undefined" ? "" : window.location.search;
   const params = new URLSearchParams(search);
   const count = (key: string) => {
@@ -204,12 +219,15 @@ export function scaleParams(): ScaleParams {
     return Number.isInteger(value) && value > 0 ? value : 0;
   };
   const overscan = Number(params.get("overscan"));
+  const total = count("rows") || SCALE_DEFAULT_ROWS;
+  const off = params.get("virtualize") === "0";
   return {
-    total: count("rows") || SCALE_DEFAULT_ROWS,
+    total,
     virtual:
-      params.get("virtualize") === "auto"
+      params.get("virtualize") === "auto" ||
+      (off && binding !== undefined && !windowsByItself(binding, total))
         ? undefined
-        : params.get("virtualize") !== "0",
+        : !off,
     virtualCols: params.get("virtualizeColumns") === "1",
     all: params.get("all") === "1",
     cols: count("cols"),
