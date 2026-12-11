@@ -122,7 +122,7 @@ export function injectServerData<TRow>(
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectServerData);
   const injector = options.injector ?? inject(Injector);
-  const mode = injectSourceMode(options, injector);
+  const mode = injectSourceMode(options, { injector: injector });
   const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createLazyServerSource<TRow>();
   // The source's own state — an append, the cursor trail, a refetch, the

@@ -1,3 +1,4 @@
+import type { InjectorOptions } from "../injectorOptions";
 import {
   type ContextMenuState,
   type ContextMenuTarget,
@@ -45,7 +46,7 @@ export interface ContextMenuController<TRow> {
  */
 export function injectContextMenu<TRow>(
   enabled: Signal<boolean>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<ContextMenuController<TRow>> {
   if (injector === undefined) assertInInjectionContext(injectContextMenu);
   const resolved = injector ?? inject(Injector);

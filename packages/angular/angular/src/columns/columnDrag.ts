@@ -1,3 +1,4 @@
+import type { InjectorOptions } from "../injectorOptions";
 import {
   columnReorderKeyDown,
   createColumnDragController,
@@ -44,7 +45,7 @@ export interface ColumnDrag {
  *
  * @public
  */
-export function injectColumnDrag(injector?: Injector): ColumnDrag {
+export function injectColumnDrag({ injector }: InjectorOptions = {}): ColumnDrag {
   if (!injector) assertInInjectionContext(injectColumnDrag);
   const context = injector ?? inject(Injector);
   const controller = createColumnDragController();

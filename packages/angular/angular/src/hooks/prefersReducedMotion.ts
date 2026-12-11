@@ -2,12 +2,12 @@
  * Whether motion should stay off: the operating system, or a UI library
  * that turned its own animation off.
  */
+import type { InjectorOptions } from "../injectorOptions";
 import {
   assertInInjectionContext,
   computed,
   inject,
   InjectionToken,
-  type Injector,
   runInInjectionContext,
   type Signal,
 } from "@angular/core";
@@ -41,11 +41,11 @@ export const ADAPTTABLE_KIT_MOTION_OFF = new InjectionToken<Signal<boolean>>(
  * @public
  */
 export function injectPrefersReducedMotion(
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<boolean> {
   const read = (): Signal<boolean> => {
     const kitOff = inject(ADAPTTABLE_KIT_MOTION_OFF, { optional: true });
-    const os = injectMediaQuery(REDUCED_MOTION_QUERY, injector);
+    const os = injectMediaQuery(REDUCED_MOTION_QUERY, { injector: injector });
     if (kitOff == null) return os;
     return computed(() => kitOff() || os());
   };

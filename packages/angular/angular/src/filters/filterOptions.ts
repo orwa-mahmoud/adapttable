@@ -41,7 +41,7 @@ const NO_OPTIONS: readonly FilterOption[] = [];
  */
 export function filterOptionsFor<TRow>(
   def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>,
-  injector: Injector
+  { injector }: { readonly injector: Injector }
 ): Signal<FilterOptionsState> {
   const state = signal<FilterOptionsState>({
     options: NO_OPTIONS,

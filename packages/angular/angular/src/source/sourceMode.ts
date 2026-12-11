@@ -26,7 +26,7 @@ export interface SourceModeOptions {
  */
 export function injectSourceMode(
   options: SourceModeOptions,
-  injector: Injector
+  { injector }: { readonly injector: Injector }
 ): Signal<ResolvedPaginationMode> {
   const viewportMobile = injectIsMobile({
     breakpoint: options.mobileBreakpoint,

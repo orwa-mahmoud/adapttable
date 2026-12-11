@@ -183,7 +183,7 @@ describe("filterOptionsFor", () => {
       type: "select",
       options: load,
     });
-    const choices = filterOptionsFor(def, injector());
+    const choices = filterOptionsFor(def, { injector: injector() });
     TestBed.tick();
     def.update((value) => ({ ...value, label: "Renamed" }));
     TestBed.tick();
@@ -213,7 +213,7 @@ describe("filterOptionsFor", () => {
       type: "multiSelect",
       options: () => stale.promise,
     });
-    const choices = filterOptionsFor(def, injector());
+    const choices = filterOptionsFor(def, { injector: injector() });
     TestBed.tick();
     def.update((value) => ({ ...value, options: () => current.promise }));
     TestBed.tick();
@@ -234,7 +234,7 @@ describe("filterOptionsFor", () => {
 
   it("hands a static list straight over", () => {
     const options = [{ value: "a", label: "A" }];
-    expect(filterOptionsFor({ key: "k", options }, injector())()).toEqual({
+    expect(filterOptionsFor({ key: "k", options }, { injector: injector() })()).toEqual({
       options,
       loading: false,
     });
@@ -243,9 +243,9 @@ describe("filterOptionsFor", () => {
   it("has none for auto, with a warning, or for no options", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(
-      filterOptionsFor({ key: "k", options: "auto" }, injector())().options
+      filterOptionsFor({ key: "k", options: "auto" }, { injector: injector() })().options
     ).toEqual([]);
-    expect(filterOptionsFor({ key: "k" }, injector())().options).toEqual([]);
+    expect(filterOptionsFor({ key: "k" }, { injector: injector() })().options).toEqual([]);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
@@ -255,13 +255,9 @@ describe("filterOptionsFor", () => {
       {
         key: "k",
         options: () => Promise.resolve([{ value: "a", label: "A" }]),
-      },
-      injector()
-    );
+      }, { injector: injector() });
     const failed = filterOptionsFor(
-      { key: "f", options: () => Promise.reject(new Error("down")) },
-      injector()
-    );
+      { key: "f", options: () => Promise.reject(new Error("down")) }, { injector: injector() });
     expect(loaded().loading).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(loaded()).toEqual({
@@ -276,13 +272,9 @@ describe("filterOptionsFor", () => {
     const late = deferred();
     const failing = deferred();
     const kept = filterOptionsFor(
-      { key: "k", options: () => late.promise },
-      injector()
-    );
+      { key: "k", options: () => late.promise }, { injector: injector() });
     const lost = filterOptionsFor(
-      { key: "l", options: () => failing.promise },
-      injector()
-    );
+      { key: "l", options: () => failing.promise }, { injector: injector() });
     TestBed.resetTestingModule();
     late.resolve([{ value: "a", label: "A" }]);
     failing.reject(new Error("late"));

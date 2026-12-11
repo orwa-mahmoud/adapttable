@@ -1,4 +1,5 @@
 /** Edit history adapts core's gesture stack to Angular signals and host callbacks. */
+import type { InjectorOptions } from "../injectorOptions";
 import { type EditHistoryState } from "@adapttable/core";
 import {
   createEditHistory,
@@ -55,7 +56,7 @@ export interface TableEditHistoryProps<TRow> {
 /** Signals over core history, plus the recording inline commit channel. @public */
 export function injectTableEditHistory<TRow>(
   options: MaybeSignal<TableEditHistoryProps<TRow>>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<{
   readonly history: EditHistoryState<TRow>;
   readonly onCellEdit: TableEditHistoryProps<TRow>["onCellEdit"];

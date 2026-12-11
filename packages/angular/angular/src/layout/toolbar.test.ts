@@ -99,8 +99,7 @@ describe("injectFullscreen", () => {
     stubFullscreen(false);
     const state = injectFullscreen(
       signal(document.createElement("div")),
-      TestBed.inject(Injector)
-    );
+      { injector: TestBed.inject(Injector) });
     TestBed.tick();
     state().toggle();
     expect(state()).toMatchObject({ active: false, supported: false });

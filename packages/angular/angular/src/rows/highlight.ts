@@ -2,6 +2,7 @@
  * Marking a row or a cell for a moment — after an edit, a patch, a jump to
  * it — over `@adapttable/core`'s highlight store.
  */
+import type { InjectorOptions } from "../injectorOptions";
 import { type HighlightedCell } from "@adapttable/core";
 import {
   createHighlightStore,
@@ -55,11 +56,11 @@ export interface Highlight {
  */
 export function injectHighlight(
   enabled: MaybeSignal<boolean>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Highlight {
   if (!injector) assertInInjectionContext(injectHighlight);
   const context = injector ?? inject(Injector);
-  const reduced = injectPrefersReducedMotion(context);
+  const reduced = injectPrefersReducedMotion({ injector: context });
   const options = computed(() => ({
     enabled: readMaybe(enabled),
     durationMs: highlightDuration(reduced()),

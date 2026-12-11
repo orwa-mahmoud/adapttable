@@ -48,6 +48,7 @@ option is an added field rather than a new argument:
 | --- | --- |
 | `print(onPrint, true)` | `print(onPrint, { button: true })` |
 | `cellSpan(getCellSpan, "plain")` | `cellSpan(getCellSpan, { appearance: "plain" })` |
+| Angular `injectFullscreen`, `injectHighlight`, `injectMediaQuery`, `injectPrefersReducedMotion`, `injectCommandPalette`, `injectShortcuts`, `injectColumnDrag`, `injectContextMenu`, `injectFeatureState`, `injectRowMutations`, `injectTableEditHistory`, `filterOptionsFor`: `…, injector)` | `…, { injector })`, the `InjectorOptions` every other `inject*` already takes |
 | `rowDetail(render, ids)`, `nestedTable(nested, ids)` | `rowDetail(render, { defaultExpandedRowIds: ids })`, `nestedTable(nested, { defaultExpandedRowIds: ids })` |
 | Vue `rowDetail(render, ids, options)` | `rowDetail(render, { defaultExpandedRowIds: ids, ...options })` |
 

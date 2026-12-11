@@ -4,6 +4,7 @@
  * The parser lives in core. This binds a list of chords to a DOM target for
  * as long as the caller is alive.
  */
+import type { InjectorOptions } from "../injectorOptions";
 import { type Shortcut } from "@adapttable/core";
 import {
   createShortcutHandler,
@@ -52,7 +53,7 @@ export interface UseShortcutsOptions {
  */
 export function injectShortcuts(
   options: Signal<UseShortcutsOptions>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): void {
   if (injector === undefined) assertInInjectionContext(injectShortcuts);
   const resolved = injector ?? inject(Injector);

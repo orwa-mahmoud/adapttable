@@ -117,7 +117,7 @@ export function injectFrontendData<TRow>(
     options,
     injectTableUrlStateFor(
       { ...options, injector },
-      injectSourceMode(options, injector)
+      injectSourceMode(options, { injector: injector })
     ),
     injector
   );
@@ -140,7 +140,7 @@ export function frontendDataWith<TRow>(
   url: TableUrlState,
   injector: Injector
 ): Signal<TableSource<TRow>> {
-  const mode = injectSourceMode(options, injector);
+  const mode = injectSourceMode(options, { injector: injector });
   const factory = computed(
     (): FrontendEngineFactory<TRow> =>
       readMaybe(options.createEngine) ?? createBasicTableEngine

@@ -1,3 +1,4 @@
+import type { InjectorOptions } from "../injectorOptions";
 import { notifyLayoutChange } from "@adapttable/core/binding";
 /**
  * Whether a CSS media query matches, as a signal that follows the viewport.
@@ -25,7 +26,7 @@ import { onBrowser } from "./platform";
  */
 export function injectMediaQuery(
   query: string,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<boolean> {
   if (!injector) assertInInjectionContext(injectMediaQuery);
   const context = injector ?? inject(Injector);

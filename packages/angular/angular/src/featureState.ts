@@ -1,9 +1,9 @@
 /** Typed, per-table signals published by mounted features. */
+import type { InjectorOptions } from "./injectorOptions";
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import {
   inject,
   InjectionToken,
-  type Injector,
   type Signal,
   signal,
   type WritableSignal,
@@ -72,7 +72,7 @@ export const ADAPTTABLE_FEATURE_STATE = new InjectionToken<FeatureState>(
  */
 export function injectFeatureState<T>(
   key: FeatureStateKey<T>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<T | undefined> {
   const state = injector
     ? injector.get(ADAPTTABLE_FEATURE_STATE, null)

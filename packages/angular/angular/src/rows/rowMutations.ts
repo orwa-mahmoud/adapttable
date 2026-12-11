@@ -1,4 +1,5 @@
 /** Adding, duplicating and deleting rows asks the host; core builds the actions. */
+import type { InjectorOptions } from "../injectorOptions";
 import { type TableLabels } from "@adapttable/core";
 import {
   rowMutationActions,
@@ -9,7 +10,6 @@ import {
   computed,
   DestroyRef,
   inject,
-  type Injector,
   type Signal,
 } from "@angular/core";
 
@@ -39,7 +39,7 @@ export interface RowMutationsOptions<TRow> extends RowMutationHandlers<TRow> {
 /** Adapt core's row actions to changing Angular options. @public */
 export function injectRowMutations<TRow>(
   options: MaybeSignal<RowMutationsOptions<TRow>>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<RowMutationsState<TRow>> {
   if (!injector) assertInInjectionContext(injectRowMutations);
   const destroyRef = injector?.get(DestroyRef) ?? inject(DestroyRef);

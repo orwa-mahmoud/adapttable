@@ -248,8 +248,7 @@ function historyFor<TRow>(
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
     })),
-    injector
-  );
+    { injector: injector });
 }
 
 /** Record inline and batch writes as their respective core gestures. */
@@ -374,8 +373,7 @@ function rowMutationsFor<TRow>(
           confirmDeleteRow: confirmDeleteRow as boolean | undefined,
           labels: labels(),
         })),
-        injector
-      )
+        { injector: injector })
   );
 }
 
@@ -1493,9 +1491,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (injector) =>
         featureOptions.fullscreen === true
           ? injectFullscreen(
-              computed(() => this.root()?.nativeElement),
-              injector
-            )
+              computed(() => this.root()?.nativeElement), { injector: injector })
           : undefined
     );
     const savedViewsOption = featureOptions.savedViews as

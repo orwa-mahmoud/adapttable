@@ -39,7 +39,7 @@ function scope() {
 describe("injectHighlight", () => {
   it("marks a row and a cell, and lets the marks fade", () => {
     const injector = scope();
-    const highlight = injectHighlight(true, injector);
+    const highlight = injectHighlight(true, { injector: injector });
     const rowLit = computed(() => highlight.isRowHighlighted("7"));
     highlight.flashRow("7");
     highlight.flashCell({ rowId: "7", columnKey: "budget" });
@@ -55,7 +55,7 @@ describe("injectHighlight", () => {
   it("keeps the mark still, and brief, for a reader who asked for reduced motion", () => {
     reducedMotion = true;
     const injector = scope();
-    const highlight = injectHighlight(true, injector);
+    const highlight = injectHighlight(true, { injector: injector });
     highlight.flashRow("7");
     expect(highlight.isRowHighlighted("7")).toBe(true);
     expect(highlight.animated()).toBe(false);
@@ -67,7 +67,7 @@ describe("injectHighlight", () => {
   it("makes no mark while disabled, and clears on request", () => {
     const enabled = signal(false);
     const injector = scope();
-    const highlight = injectHighlight(enabled, injector);
+    const highlight = injectHighlight(enabled, { injector: injector });
     highlight.flashRow("7");
     expect(highlight.isRowHighlighted("7")).toBe(false);
     enabled.set(true);

@@ -313,7 +313,7 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
 
   /** Follow the definition's choices once its input is bound. */
   ngOnInit(): void {
-    const state = filterOptionsFor(this.def, this.injector);
+    const state = filterOptionsFor(this.def, { injector: this.injector });
     this.options.set(state().options);
     effect(
       () => {

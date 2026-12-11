@@ -4118,7 +4118,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   It checks full-export capabilities at click time and disables unsupported
   all-row exports with the table's localized reason. The native kit supplies
   the current context automatically.
-- `injectRowMutations(options, injector?)` exposes host-owned add, duplicate and delete
+- `injectRowMutations(options, { injector }?)` exposes host-owned add, duplicate and delete
   actions as a signal. `RowMutationHandlers`, `RowMutationsOptions` and
   `RowMutationsState` describe the callbacks, localized labels and result.
   Deletion confirms by default. The native kit accepts these handlers through

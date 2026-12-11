@@ -51,7 +51,7 @@ describe("injectColumnDrag", () => {
   });
 
   it("moves a column with the arrow keys from its grip", () => {
-    const drag = injectColumnDrag(TestBed.inject(Injector));
+    const drag = injectColumnDrag({ injector: TestBed.inject(Injector) });
     const moves: [string, number][] = [];
     const grip = drag.gripAttrs(
       "a",
