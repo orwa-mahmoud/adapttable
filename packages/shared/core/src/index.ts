@@ -779,9 +779,8 @@ export type {
   FeatureNoticeAppearance,
   FeatureNoticeKind,
 } from "./state/featureNotices";
-// Adapter machinery on the main entry, each name deprecated where it is
-// declared. These shadow the same names from the barrel above, so
-// `@adapttable/core/binding` and `@adapttable/react/adapter` carry no notice.
+// Types of the machinery `@adapttable/core/binding` serves, kept here
+// because main-entry signatures name them.
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,

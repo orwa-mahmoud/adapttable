@@ -1297,7 +1297,7 @@ export type {
 export type { RowPatchStreamStatus } from "./stream/status";
 export type { TableDensity } from "./url/viewStateSlices";
 
-/* ── Machinery the main entry serves only as deprecated aliases ── */
+/* ── Machinery the bindings call ── */
 export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
