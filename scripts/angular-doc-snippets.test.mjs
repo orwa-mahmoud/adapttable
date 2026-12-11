@@ -168,7 +168,13 @@ it("compiles every Angular guide's TypeScript examples and strict component temp
           source += urlStateHost(templateFile);
         } else if (!/@(Component|Injectable)\s*\(/.test(snippet.code)) {
           const exported = FRAGMENT_EXPORTS.get(page);
-          if (exported) source += `\nexport { ${exported} };\n`;
+          if (
+            exported &&
+            new RegExp(`\\b(?:const|let|var)\\s+${exported}\\b`).test(
+              snippet.code
+            )
+          )
+            source += `\nexport { ${exported} };\n`;
         }
         writeFileSync(join(scratch, file), source);
         files.push(file);

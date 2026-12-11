@@ -149,9 +149,15 @@ function tableScopedHeader(root: ReturnType<typeof demo>, adapter: string) {
  * of "Starts with". Exact caption, last match — the overlay, not a leftover.
  */
 function headerFilterPanel(page: Page, field: string): Locator {
+  // Some kits name the single-field popover only through aria-label (the
+  // visible heading would duplicate the dialog name), so match either.
   return page
     .locator('[data-adapttable-part="filter-header-cell"]')
-    .filter({ has: page.getByText(field, { exact: true }) })
+    .filter({
+      has: page
+        .getByText(field, { exact: true })
+        .or(page.locator(`[aria-label="${field}"]`)),
+    })
     .last();
 }
 
