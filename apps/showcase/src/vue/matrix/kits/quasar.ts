@@ -38,6 +38,7 @@ import { selection } from "@adapttable/quasar/selection";
 import { selectionStats } from "@adapttable/quasar/selection-stats";
 import { statusBar } from "@adapttable/quasar/status-bar";
 import { tree } from "@adapttable/quasar/tree";
+import { rowAppearance } from "@adapttable/quasar/row-appearance";
 import { virtualize } from "@adapttable/quasar/virtualize";
 import {
   Dark,
@@ -184,5 +185,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

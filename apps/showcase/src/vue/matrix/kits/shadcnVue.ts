@@ -45,6 +45,7 @@ import { selection } from "@adapttable/shadcn-vue/selection";
 import { selectionStats } from "@adapttable/shadcn-vue/selection-stats";
 import { statusBar } from "@adapttable/shadcn-vue/status-bar";
 import { tree } from "@adapttable/shadcn-vue/tree";
+import { rowAppearance } from "@adapttable/shadcn-vue/row-appearance";
 import { virtualize } from "@adapttable/shadcn-vue/virtualize";
 import {
   AvatarFallback,
@@ -192,5 +193,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

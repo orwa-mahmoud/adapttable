@@ -38,6 +38,7 @@ import { selection } from "@adapttable/reka-ui/selection";
 import { selectionStats } from "@adapttable/reka-ui/selection-stats";
 import { statusBar } from "@adapttable/reka-ui/status-bar";
 import { tree } from "@adapttable/reka-ui/tree";
+import { rowAppearance } from "@adapttable/reka-ui/row-appearance";
 import { virtualize } from "@adapttable/reka-ui/virtualize";
 import {
   AvatarFallback,
@@ -180,5 +181,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

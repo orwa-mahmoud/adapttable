@@ -44,6 +44,7 @@ import { selection } from "@adapttable/vue-headless-ui/selection";
 import { selectionStats } from "@adapttable/vue-headless-ui/selection-stats";
 import { statusBar } from "@adapttable/vue-headless-ui/status-bar";
 import { tree } from "@adapttable/vue-headless-ui/tree";
+import { rowAppearance } from "@adapttable/vue-headless-ui/row-appearance";
 import { virtualize } from "@adapttable/vue-headless-ui/virtualize";
 import { RadioGroup, RadioGroupOption } from "@headlessui/vue";
 import { h } from "vue";
@@ -157,5 +158,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

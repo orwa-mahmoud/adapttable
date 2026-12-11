@@ -45,6 +45,7 @@ import { selection } from "@adapttable/element-plus/selection";
 import { selectionStats } from "@adapttable/element-plus/selection-stats";
 import { statusBar } from "@adapttable/element-plus/status-bar";
 import { tree } from "@adapttable/element-plus/tree";
+import { rowAppearance } from "@adapttable/element-plus/row-appearance";
 import { virtualize } from "@adapttable/element-plus/virtualize";
 import {
   ElAvatar,
@@ -193,5 +194,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

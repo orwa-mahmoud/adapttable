@@ -36,6 +36,7 @@ import { selection } from "@adapttable/naive-ui/selection";
 import { selectionStats } from "@adapttable/naive-ui/selection-stats";
 import { statusBar } from "@adapttable/naive-ui/status-bar";
 import { tree } from "@adapttable/naive-ui/tree";
+import { rowAppearance } from "@adapttable/naive-ui/row-appearance";
 import { virtualize } from "@adapttable/naive-ui/virtualize";
 import {
   arDZ,
@@ -212,5 +213,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

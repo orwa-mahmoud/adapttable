@@ -198,8 +198,11 @@ import {
 import {
   type BigPerson,
   makeBigList,
+  SCALE_DEFAULT_MAX_HEIGHT,
   SCALE_SLICE,
+  type ScaleParams,
   scaleParams,
+  scaleRowHeight,
   scaleRowKey,
   scaleRowLimit,
   serverSlice,
@@ -228,7 +231,7 @@ import { AdaptShowcasePivotPanel, AdaptShowcaseTable } from "./kitComponents";
 import { pageChromeFeatures } from "./pageChrome";
 import { withRowActionIcons } from "./rowActionIcons";
 import { scaleColumns } from "./scaleColumns";
-import { SHOWCASE_KIT } from "./showcaseKit";
+import { SHOWCASE_KIT, type ShowcaseKit } from "./showcaseKit";
 
 /** The people columns, shared by every page that does not edit them. */
 const COLUMNS = peopleColumns();
@@ -868,6 +871,35 @@ function scaleTier(): ScaleTier {
   return tier === "server" || tier === "query" ? tier : "frontend";
 }
 
+/**
+ * The scale page's window choice and declared row height, as the React page
+ * composes them, so a benchmark's knobs mean the same on every binding.
+ */
+function scaleWindowFeatures(
+  kit: ShowcaseKit,
+  params: ScaleParams
+): AdaptTableFeature[] {
+  const rowHeight = scaleRowHeight(params);
+  return [
+    ...(params.virtual === undefined
+      ? []
+      : [
+          kit.virtualize(
+            params.virtual
+              ? {
+                  estimateRowSize: 48,
+                  virtualizeColumns: params.virtualCols,
+                  virtualOverscan: params.overscan,
+                }
+              : false
+          ),
+        ]),
+    ...(rowHeight === undefined
+      ? []
+      : [kit.rowAppearance<BigPerson>({ rowHeight })]),
+  ];
+}
+
 /** The frontend tier: every row in memory, windowed. */
 @Component({
   selector: "adapt-showcase-scale-frontend",
@@ -880,7 +912,7 @@ function scaleTier(): ScaleTier {
       tableLabel="People"
       [urlSync]="false"
       [paginationMode]="pagination"
-      [maxHeight]="480"
+      [maxHeight]="maxHeight"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -902,19 +934,9 @@ class ScaleFrontendTable {
     ...(this.params.nav
       ? [this.kit.cellNavigation(), this.kit.findInTable({ button: true })]
       : []),
-    ...(this.params.virtual === undefined
-      ? []
-      : [
-          this.kit.virtualize(
-            this.params.virtual
-              ? {
-                  estimateRowSize: 48,
-                  virtualizeColumns: this.params.virtualCols,
-                }
-              : false
-          ),
-        ]),
+    ...scaleWindowFeatures(this.kit, this.params),
   ];
+  readonly maxHeight = this.params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT;
 }
 
 /**
@@ -932,7 +954,7 @@ class ScaleFrontendTable {
       [attr.lang]="presentation.locale"
       tableLabel="People"
       [urlSync]="false"
-      [maxHeight]="480"
+      [maxHeight]="maxHeight"
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -962,19 +984,11 @@ class ScaleServerTable {
   });
   readonly columns = scaleColumns(this.params.cols);
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] =
-    this.params.virtual === undefined
-      ? []
-      : [
-          this.kit.virtualize(
-            this.params.virtual
-              ? {
-                  estimateRowSize: 48,
-                  virtualizeColumns: this.params.virtualCols,
-                }
-              : false
-          ),
-        ];
+  readonly features: readonly AdaptTableFeature[] = scaleWindowFeatures(
+    this.kit,
+    this.params
+  );
+  readonly maxHeight = this.params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT;
 }
 
 /** The people endpoint as an infinite query, keyed on the table's params. */

@@ -38,6 +38,7 @@ import { selection } from "@adapttable/vuetify/selection";
 import { selectionStats } from "@adapttable/vuetify/selection-stats";
 import { statusBar } from "@adapttable/vuetify/status-bar";
 import { tree } from "@adapttable/vuetify/tree";
+import { rowAppearance } from "@adapttable/vuetify/row-appearance";
 import { virtualize } from "@adapttable/vuetify/virtualize";
 import { defineComponent, h } from "vue";
 import { VApp } from "vuetify/components/VApp";
@@ -188,5 +189,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

@@ -87,7 +87,7 @@ const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
       fixedRowHeight: FIXED_HEIGHTS[layout],
       threshold: true,
       // Phone cards scroll inside the bounded box; wheel input does not move
-      // every binding's scroll root (React Unstyled stalls at trial 1).
+      // every binding's scroll root (Angular's phone list stalls at trial 1).
       ...(layout === "mobile" && { touch: true, overscan: 4 }),
     }))
   )
@@ -406,13 +406,16 @@ async function scrollTarget(page, scenario) {
       return { root: first, bounded: true };
     }
   }
-  return {
-    root:
-      scenario.layout === "mobile"
-        ? page.locator(part("cards")).first()
-        : box.first(),
-    bounded: false,
-  };
+  if (scenario.layout === "mobile") {
+    // A binding may bound the card list itself rather than a scroll box
+    // around it (Angular's phone list is its own scroller).
+    const cards = page.locator(part("cards")).first();
+    const scrolls = await cards.evaluate(
+      (node) => node.scrollHeight > node.clientHeight + 1
+    );
+    return { root: cards, bounded: scrolls };
+  }
+  return { root: box.first(), bounded: false };
 }
 
 async function scroll(page, cdp, selector, scenario, data) {

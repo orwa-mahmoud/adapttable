@@ -154,6 +154,19 @@ export function variableRowHeight(row: BigPerson): number {
   return 40 + (row.id % 4) * 12;
 }
 
+/**
+ * The row height the scale page declares: varying for `?rowHeight=1`, fixed
+ * for `?fixedRowHeight=N`, otherwise none.
+ */
+export function scaleRowHeight(
+  params: Pick<ScaleParams, "variableHeight" | "fixedRowHeight">
+): ((row: BigPerson) => number) | number | undefined {
+  return params.variableHeight ? variableRowHeight : params.fixedRowHeight;
+}
+
+/** The scroll box a visitor sees when the URL bounds none. */
+export const SCALE_DEFAULT_MAX_HEIGHT = 480;
+
 /** The page's URL knobs; every default is the page a visitor sees. */
 export interface ScaleParams {
   /** `?rows=N`: how many people. */

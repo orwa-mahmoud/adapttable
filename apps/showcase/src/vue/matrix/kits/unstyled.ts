@@ -44,6 +44,7 @@ import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats } from "@adapttable/vue-unstyled/selection-stats";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { tree } from "@adapttable/vue-unstyled/tree";
+import { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { h } from "vue";
 
@@ -138,5 +139,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

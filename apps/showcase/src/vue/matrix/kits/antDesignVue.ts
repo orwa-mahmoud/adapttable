@@ -45,6 +45,7 @@ import { selection } from "@adapttable/ant-design-vue/selection";
 import { selectionStats } from "@adapttable/ant-design-vue/selection-stats";
 import { statusBar } from "@adapttable/ant-design-vue/status-bar";
 import { tree } from "@adapttable/ant-design-vue/tree";
+import { rowAppearance } from "@adapttable/ant-design-vue/row-appearance";
 import { virtualize } from "@adapttable/ant-design-vue/virtualize";
 import {
   Avatar,
@@ -209,5 +210,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

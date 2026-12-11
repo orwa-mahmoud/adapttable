@@ -38,6 +38,7 @@ import { selection } from "@adapttable/nuxt-ui/selection";
 import { selectionStats } from "@adapttable/nuxt-ui/selection-stats";
 import { statusBar } from "@adapttable/nuxt-ui/status-bar";
 import { tree } from "@adapttable/nuxt-ui/tree";
+import { rowAppearance } from "@adapttable/nuxt-ui/row-appearance";
 import { virtualize } from "@adapttable/nuxt-ui/virtualize";
 import UApp from "@nuxt/ui/components/App.vue";
 import UAvatar from "@nuxt/ui/components/Avatar.vue";
@@ -165,5 +166,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };
