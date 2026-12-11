@@ -22,7 +22,7 @@ they are not available in the published 0.4 binding.
 
 Import application types from their canonical owner rather than relying on a
 feature entry to re-export them. For example, `ColumnDef`, `AdaptTableFeature`,
-`FeatureMountContext`, `SlotTable` and `RowSelectionOptions` belong at the root.
+`FeatureMountContext`, `SlotTable` and `SelectionInjectOptions` belong at the root.
 
 ## Update a headless renderer
 

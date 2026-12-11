@@ -44,7 +44,7 @@ export type {
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
+  FeatureMountContext,
 } from "./features/tableFeature";
 export {
   type ChecklistFilterState,

@@ -9,7 +9,7 @@ import {
   createFeatureState,
   injectDataTable,
   injectFrontendData,
-  injectRowSelection,
+  injectSelection,
   mountTableFeatures,
 } from "@adapttable/angular";
 import { tableRuntimeFor } from "@adapttable/angular/adapter";
@@ -55,7 +55,7 @@ class Host {
     urlSync: false,
     paginationMode: "paged",
   });
-  readonly selection = injectRowSelection({
+  readonly selection = injectSelection({
     rows: computed(() => this.source().rows),
     rowKey: (row: Row) => row.id,
     acrossPages: inject(ACROSS_PAGES),

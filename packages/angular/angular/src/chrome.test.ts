@@ -8,7 +8,7 @@ import { AdaptCell } from "./cell";
 import type { ColumnDef } from "./columnDef";
 import { injectDataTable } from "./dataTable";
 import { injectGridFocus } from "./focus/gridFocus";
-import { injectRowSelection } from "./selection/selection";
+import { injectSelection } from "./selection/selection";
 import { injectFrontendData } from "./source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "./url/tableUrlState";
 
@@ -105,7 +105,7 @@ class ChromeTable {
     paginationMode: "paged",
     defaults: { limit: 2 },
   });
-  readonly selection = injectRowSelection({
+  readonly selection = injectSelection({
     rows: computed(() => this.source().rows),
     rowKey: (row: Person) => row.id,
     selectedIds: this.controlled,

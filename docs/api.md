@@ -226,7 +226,7 @@ Types: `TableFeature` · `TableFeatureHost` · `FeaturePatch` ·
 `extendFilterType`, `registerEditor`, `registerAggregator`, `registerWriter`,
 `registerColumnMenuAction`, `registerPanel`, `registerCommand`,
 `registerContextMenuItems`; resources go in `mount(context)`
-(`TableFeatureMountContext`, `StaticFeatureMountContext`), kept by id and
+(`FeatureMountContext`, `StaticFeatureMountContext`), kept by id and
 `dependencies`. `PublishTableRuntime` publishes a chrome's reader and
 commits it in a layout effect. The merge `applyTableFeatures` is imported
 from `@adapttable/react/features`. Adapters run the hook `useTableFeatures`

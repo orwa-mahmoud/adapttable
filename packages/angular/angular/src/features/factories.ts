@@ -317,7 +317,7 @@ export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
  *
  * @public
  */
-export interface SelectionOptions<TRow = unknown> {
+export interface SelectionFeatureOptions<TRow = unknown> {
   /** The id a row is selected by. Defaults to the row key. */
   readonly getId?: (row: TRow) => string;
   /** Controlled selection. Omit it and the table keeps its own. */
@@ -334,13 +334,13 @@ export interface SelectionOptions<TRow = unknown> {
  * Bulk actions, column selection and selection stats select rows too; this
  * carries the selection's options to all of them.
  *
- * @param options - See {@link SelectionOptions}.
+ * @param options - See {@link SelectionFeatureOptions}.
  * @returns The feature.
  *
  * @public
  */
 export function selection<TRow = unknown>(
-  options: SelectionOptions<TRow> = {}
+  options: SelectionFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
   const { getId, selectedIds, defaultSelectedIds, onSelectionChange } = options;
   return coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({

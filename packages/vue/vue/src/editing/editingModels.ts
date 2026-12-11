@@ -1,24 +1,24 @@
 /** Thin, scope-owned projections of the shared editing stores. */
 import {
-  type BatchEditStoreOptions,
+  type BatchEditStoreOptions as UseBatchEditingOptions,
   type BatchRowEdit,
   type CellEditHandler,
   type CellEditingState,
-  type CellEditSessionOptions,
-  type CellSaveStoreOptions,
+  type CellEditSessionOptions as UseCellEditingOptions,
+  type CellSaveStoreOptions as UseCellSaveStateOptions,
   type DirtyCellState,
   type DirtyCellStoreOptions,
   type EditableCellController,
   type EditableColumnLike,
   type EditConflictHandler,
   type EditConflictPolicy,
-  type EditHistoryControllerOptions,
+  type EditHistoryControllerOptions as UseEditHistoryOptions,
   type EditHistoryState,
   type EditingBundle,
   type EditLifecycle,
-  type EditValidationStoreOptions,
+  type EditValidationStoreOptions as UseEditValidationOptions,
   type FeatureHostState,
-  type RowEditStoreOptions,
+  type RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
 import {
   asBatchGesture,
@@ -64,7 +64,7 @@ import {
 import { followRowRekeyMoves, injectTableStore } from "../tableStore";
 
 export function useCellEditing<TRow>(
-  input: MaybeRefOrGetter<CellEditSessionOptions<TRow>> = {},
+  input: MaybeRefOrGetter<UseCellEditingOptions<TRow>> = {},
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useCellEditing");
@@ -84,7 +84,7 @@ export function useCellEditing<TRow>(
   return computed(() => cellEditingView(session, snapshot.value));
 }
 export function useCellSaveState<TRow>(
-  input: MaybeRefOrGetter<CellSaveStoreOptions<TRow>> = {},
+  input: MaybeRefOrGetter<UseCellSaveStateOptions<TRow>> = {},
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useCellSaveState");
@@ -103,7 +103,7 @@ export function useCellSaveState<TRow>(
   );
 }
 export function useEditValidation<TRow>(
-  input: MaybeRefOrGetter<EditValidationStoreOptions<TRow>> = {},
+  input: MaybeRefOrGetter<UseEditValidationOptions<TRow>> = {},
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useEditValidation");
@@ -156,11 +156,11 @@ export function useEditValidation<TRow>(
 export type DirtyEdits = Readonly<
   Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">
 >;
-export interface DirtyCellsOptions extends DirtyCellStoreOptions {
+export interface UseDirtyCellsOptions extends DirtyCellStoreOptions {
   readonly onDirtyChange?: (dirty: DirtyEdits) => void;
 }
 export function useDirtyCells(
-  input: MaybeRefOrGetter<DirtyCellsOptions> = {},
+  input: MaybeRefOrGetter<UseDirtyCellsOptions> = {},
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useDirtyCells");
@@ -193,7 +193,7 @@ export function useDirtyCells(
   return view;
 }
 export function useRowEditing<TRow>(
-  input: MaybeRefOrGetter<RowEditStoreOptions<TRow>>,
+  input: MaybeRefOrGetter<UseRowEditingOptions<TRow>>,
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useRowEditing");
@@ -234,7 +234,7 @@ export function useRowEditing<TRow>(
   );
 }
 export function useBatchEditing<TRow>(
-  input: MaybeRefOrGetter<BatchEditStoreOptions<TRow>>,
+  input: MaybeRefOrGetter<UseBatchEditingOptions<TRow>>,
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useBatchEditing");
@@ -277,7 +277,7 @@ export function useBatchEditing<TRow>(
   );
 }
 export function useEditHistory<TRow>(
-  input: MaybeRefOrGetter<EditHistoryControllerOptions<TRow>>,
+  input: MaybeRefOrGetter<UseEditHistoryOptions<TRow>>,
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useEditHistory");
@@ -325,22 +325,22 @@ export function useEditHistory<TRow>(
   }));
 }
 export interface TableEditingOptions<TRow>
-  extends EditLifecycle<TRow>, EditValidationStoreOptions<TRow> {
+  extends EditLifecycle<TRow>, UseEditValidationOptions<TRow> {
   readonly rows: readonly TRow[];
   readonly columns: readonly EditableColumnLike<TRow>[];
   readonly rowKey: (row: TRow) => string;
   readonly onCellEdit?: CellEditHandler<TRow>;
   readonly rowEditing?: boolean;
-  readonly onRowEdit?: NonNullable<RowEditStoreOptions<TRow>["onRowEdit"]>;
+  readonly onRowEdit?: NonNullable<UseRowEditingOptions<TRow>["onRowEdit"]>;
   readonly batchEditing?: boolean;
   readonly onBatchEdit?: NonNullable<
-    BatchEditStoreOptions<TRow>["onBatchEdit"]
+    UseBatchEditingOptions<TRow>["onBatchEdit"]
   >;
   readonly onEditRollback?: NonNullable<
-    CellSaveStoreOptions<TRow>["onRollback"]
+    UseCellSaveStateOptions<TRow>["onRollback"]
   >;
   readonly formatEditError?: NonNullable<
-    CellSaveStoreOptions<TRow>["formatError"]
+    UseCellSaveStateOptions<TRow>["formatError"]
   >;
   readonly dirtyIndicators?: boolean;
   readonly onDirtyChange?: (dirty: DirtyEdits) => void;
@@ -447,7 +447,7 @@ export function useTableEditing<TRow>(
   };
   const rowHandler = computed(() => options.value.onRowEdit);
   const onRowEdit = computed<
-    NonNullable<RowEditStoreOptions<TRow>["onRowEdit"]>
+    NonNullable<UseRowEditingOptions<TRow>["onRowEdit"]>
   >(() => {
     const handler = rowHandler.value;
     const commit = asBatchGesture<TRow>((edits) => {

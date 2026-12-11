@@ -25,7 +25,7 @@ export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export { grouping } from "./features/grouping";
 export type {
   RowAppearanceOptions,
-  VueSelectionOptions,
+  SelectionFeatureOptions,
 } from "./features/headlessFactories";
 export {
   cellSpan,

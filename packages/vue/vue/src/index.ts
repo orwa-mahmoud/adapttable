@@ -39,7 +39,7 @@ export type {
 } from "./columns/useColumnLayoutStorageState";
 export { useColumnLayoutStorageState } from "./columns/useColumnLayoutStorageState";
 export type {
-  DirtyCellsOptions,
+  UseDirtyCellsOptions,
   DirtyEdits,
   TableEditingModel,
   TableEditingOptions,
@@ -164,7 +164,7 @@ export type { VueRowReorderModel } from "./specialized/rowReorder";
 export { useRowReorder } from "./specialized/rowReorder";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
-export type { LazyChildrenVueOptions } from "./tree/lazyChildren";
+export type { UseLazyChildrenOptions } from "./tree/lazyChildren";
 export { useLazyChildren } from "./tree/lazyChildren";
 export type { NestedTable, NestedTableFor } from "./tree/nestedTable";
 export type { TreeExpansionOptions } from "./tree/treeExpansion";
@@ -225,7 +225,7 @@ export type {
   AggregateOperationId,
   AggregateOrderedValue,
   BatchEditingState,
-  BatchEditStoreOptions,
+  BatchEditStoreOptions as UseBatchEditingOptions,
   BatchRowEdit,
   BulkAction,
   BulkActionContext,
@@ -235,10 +235,10 @@ export type {
   CellEditingState,
   CellEditor,
   CellEditorOption,
-  CellEditSessionOptions,
+  CellEditSessionOptions as UseCellEditingOptions,
   CellProps,
   CellSaveState,
-  CellSaveStoreOptions,
+  CellSaveStoreOptions as UseCellSaveStateOptions,
   CellSpanAppearance,
   CellSpanRequest,
   ColumnAiOptions,
@@ -270,11 +270,11 @@ export type {
   EditableColumnLike,
   EditCommitSnapshot,
   EditCommitValidationFailure,
-  EditHistoryControllerOptions,
+  EditHistoryControllerOptions as UseEditHistoryOptions,
   EditHistoryState,
   EditingBundle,
   EditValidationState,
-  EditValidationStoreOptions,
+  EditValidationStoreOptions as UseEditValidationOptions,
   ExportAllControls,
   ExportAllResult,
   ExportContext,
@@ -319,7 +319,7 @@ export type {
   RowAction,
   RowDragEvent,
   RowEditingState,
-  RowEditStoreOptions,
+  RowEditStoreOptions as UseRowEditingOptions,
   RowHeight,
   RowKeyEvent,
   RowPinLabels,

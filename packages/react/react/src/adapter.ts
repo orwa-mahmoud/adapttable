@@ -422,7 +422,7 @@ export type {
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
+  FeatureMountContext,
 } from "./features/tableFeature";
 export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";

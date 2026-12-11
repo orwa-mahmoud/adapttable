@@ -17,7 +17,7 @@ import {
   coreResizableColumns,
   coreRowAppearance,
   coreSelection,
-  type SelectionFeatureOptions,
+  type SelectionFeatureOptions as CoreSelectionFeatureOptions,
 } from "@adapttable/core/binding";
 
 import { mountColumnResize } from "../columns/columnResize";
@@ -67,7 +67,7 @@ export function multiSort(): StaticTableFeature {
  *
  * @public
  */
-export type VueSelectionOptions<TRow = unknown> = SelectionFeatureOptions<
+export type SelectionFeatureOptions<TRow = unknown> = CoreSelectionFeatureOptions<
   TRow,
   MaybeRefOrGetterOptional<readonly string[]>
 >;
@@ -78,7 +78,7 @@ export type VueSelectionOptions<TRow = unknown> = SelectionFeatureOptions<
  * @public
  */
 export function selection(
-  options?: Omit<VueSelectionOptions, "getId">
+  options?: Omit<SelectionFeatureOptions, "getId">
 ): StaticTableFeature;
 /**
  * Let rows be selected by an id other than the row key.
@@ -86,12 +86,12 @@ export function selection(
  * @public
  */
 export function selection<TRow>(
-  options: VueSelectionOptions<TRow> & {
+  options: SelectionFeatureOptions<TRow> & {
     readonly getId: (row: TRow) => string;
   }
 ): TableFeature<TRow>;
 export function selection<TRow>(
-  options: VueSelectionOptions<TRow> = {}
+  options: SelectionFeatureOptions<TRow> = {}
 ): TableFeature<TRow> | StaticTableFeature {
   if (options.getId) return rowAware(coreSelection(options));
   const { selectedIds, defaultSelectedIds, onSelectionChange } = options;

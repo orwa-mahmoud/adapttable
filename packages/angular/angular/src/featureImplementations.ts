@@ -32,7 +32,7 @@ import type { asBatchGesture } from "@adapttable/core/editing";
 import type { Signal } from "@angular/core";
 
 import type { editableCellController } from "./editing/editableCellController";
-import type { injectTableEditHistory } from "./editing/editHistory";
+import type { injectEditHistory } from "./editing/editHistory";
 import type { editingBundleFor } from "./editing/editingBundle";
 import type { injectExportCsv } from "./export/exportHandler";
 import type { injectFindInTable } from "./find/findInTable";
@@ -43,7 +43,7 @@ import type {
   injectFindShortcut,
   injectFindWindowScroll,
 } from "./find/findMarks";
-import type { GridFocus, GridFocusOptions } from "./focus/gridFocus";
+import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { injectRowPinning } from "./rows/rowPinning";
@@ -63,7 +63,7 @@ import type {
  */
 export interface EditHistoryImplementation {
   /** Builds the history the toolbar and the grid record into. */
-  readonly inject: typeof injectTableEditHistory;
+  readonly inject: typeof injectEditHistory;
   /** Records a batch save as one undo step. */
   readonly batchGesture: typeof asBatchGesture;
 }
@@ -234,7 +234,7 @@ export const FEATURE_IMPLEMENTATIONS = {
   views: featureStateKey<ViewsImplementation>("views"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
-    featureStateKey<<TRow>(options: GridFocusOptions<TRow>) => GridFocus<TRow>>(
+    featureStateKey<<TRow>(options: GridFocusInjectOptions<TRow>) => GridFocus<TRow>>(
       "grid-focus"
     ),
 } as const;

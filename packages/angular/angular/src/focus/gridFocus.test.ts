@@ -16,7 +16,7 @@ import type { AdaptTableFeature } from "../featureHost";
 import { cellNavigation } from "../features/cellNavigation";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
-import { type GridFocusOptions, injectGridFocus } from "./gridFocus";
+import { type GridFocusInjectOptions, injectGridFocus } from "./gridFocus";
 
 interface Pair {
   id: string;
@@ -35,9 +35,9 @@ const COLUMNS: ColumnDef<Pair>[] = [
 ];
 
 let editHost: CellNavigationChannelsOptions<Pair>["host"] | undefined;
-let recordEdits: GridFocusOptions<Pair>["recordEdits"];
-let undo: GridFocusOptions<Pair>["onUndo"];
-let redo: GridFocusOptions<Pair>["onRedo"];
+let recordEdits: GridFocusInjectOptions<Pair>["recordEdits"];
+let undo: GridFocusInjectOptions<Pair>["onUndo"];
+let redo: GridFocusInjectOptions<Pair>["onRedo"];
 let features:
   readonly AdaptTableFeature[] | Signal<readonly AdaptTableFeature[]> = [];
 let explicit: ((range: unknown) => void) | undefined;

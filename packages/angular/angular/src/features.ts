@@ -33,7 +33,7 @@ export {
   type RowAppearanceOptions,
   savedViews,
   selection,
-  type SelectionOptions,
+  type SelectionFeatureOptions,
   sidePanel,
   type SidePanelOptions,
   type SidePanelPanel,

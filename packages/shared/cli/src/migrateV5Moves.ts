@@ -150,6 +150,78 @@ export const V5_RENAMES: Readonly<
     >
   >
 > = {
+  "@adapttable/angular": {
+    DEFAULT_SHORTCUTS: {
+      to: "@adapttable/angular/adapter",
+      name: "DEFAULT_SHORTCUTS",
+    },
+    featureStateKey: {
+      to: "@adapttable/angular/adapter",
+      name: "featureStateKey",
+    },
+    slotRender: { to: "@adapttable/angular/adapter", name: "slotRender" },
+    DirtyCellsOptions: "DirtyCellsInjectOptions",
+    CellEditingOptions: "CellEditingInjectOptions",
+    GridFocusOptions: "GridFocusInjectOptions",
+    injectRowSelection: "injectSelection",
+    RowSelectionOptions: "SelectionInjectOptions",
+    injectTableEditHistory: "injectEditHistory",
+  },
+  "@adapttable/angular-aria/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-aria/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/angular-cdk/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-cdk/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/angular-material/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-material/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/angular-unstyled/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-unstyled/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/angular/features": {
+    EditingLifecycleExtras: "EditingOptions",
+    SelectionOptions: "SelectionFeatureOptions",
+  },
+  "@adapttable/angular/formula": {
+    FORMULA_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/angular/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/ant-design-vue/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/core": {
     AggregateFn: "AggregateName",
     computed: "computedColumn",
@@ -173,6 +245,45 @@ export const V5_RENAMES: Readonly<
   },
   "@adapttable/core/query": {
     AggregateFn: "AggregateName",
+  },
+  "@adapttable/element-plus/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/naive-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ng-bootstrap/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ng-bootstrap/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/ng-zorro/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ng-zorro/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/ngx-bootstrap/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ngx-bootstrap/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/nuxt-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/quasar/editing": {
+    EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/react": {
     CHECKLIST_ITEM_HEIGHT: {
@@ -253,6 +364,7 @@ export const V5_RENAMES: Readonly<
     computed: "computedColumn",
     Density: "TableDensity",
     FIND_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+    TableFeatureMountContext: "FeatureMountContext",
   },
   "@adapttable/react/adapter": {
     AggregateFn: "AggregateName",
@@ -262,9 +374,11 @@ export const V5_RENAMES: Readonly<
       to: "@adapttable/react",
       name: "URL_WRITE_DEBOUNCE_MS",
     },
+    TableFeatureMountContext: "FeatureMountContext",
   },
   "@adapttable/react/features": {
     Density: "TableDensity",
+    TableFeatureMountContext: "FeatureMountContext",
   },
   "@adapttable/react/formula": {
     FORMULA_URL_WRITE_DEBOUNCE_MS: {
@@ -272,9 +386,39 @@ export const V5_RENAMES: Readonly<
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
+  "@adapttable/react/pdf": {
+    TableFeatureMountContext: "FeatureMountContext",
+  },
   "@adapttable/react/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
       to: "@adapttable/react",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/react/xlsx": {
+    TableFeatureMountContext: "FeatureMountContext",
+  },
+  "@adapttable/reka-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/shadcn-vue/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/spartan/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/spartan/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
+  },
+  "@adapttable/taiga-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/taiga-ui/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
@@ -315,127 +459,28 @@ export const V5_RENAMES: Readonly<
     Density: "TableDensity",
     DENSITY_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
     LAYOUT_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
-  },
-  "@adapttable/angular": {
-    DEFAULT_SHORTCUTS: {
-      to: "@adapttable/angular/adapter",
-      name: "DEFAULT_SHORTCUTS",
-    },
-    featureStateKey: {
-      to: "@adapttable/angular/adapter",
-      name: "featureStateKey",
-    },
-    slotRender: { to: "@adapttable/angular/adapter", name: "slotRender" },
-  },
-  "@adapttable/angular/formula": {
-    FORMULA_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/angular/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/angular-unstyled/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/angular-aria/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/angular-cdk/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/angular-material/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/ng-bootstrap/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/ngx-bootstrap/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/ng-zorro/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/spartan/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/taiga-ui/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: {
-      to: "@adapttable/angular",
-      name: "URL_WRITE_DEBOUNCE_MS",
-    },
-  },
-  "@adapttable/vue/features": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/angular/features": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/vue-unstyled/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    LazyChildrenVueOptions: "UseLazyChildrenOptions",
+    BatchEditStoreOptions: "UseBatchEditingOptions",
+    CellEditSessionOptions: "UseCellEditingOptions",
+    CellSaveStoreOptions: "UseCellSaveStateOptions",
+    RowEditStoreOptions: "UseRowEditingOptions",
+    DirtyCellsOptions: "UseDirtyCellsOptions",
+    EditHistoryControllerOptions: "UseEditHistoryOptions",
+    EditValidationStoreOptions: "UseEditValidationOptions",
   },
   "@adapttable/vue-headless-ui/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
-  "@adapttable/ant-design-vue/editing": {
+  "@adapttable/vue-unstyled/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
-  "@adapttable/element-plus/editing": {
+  "@adapttable/vue/features": {
+    EditingLifecycleExtras: "EditingOptions",
+    VueSelectionOptions: "SelectionFeatureOptions",
+  },
+  "@adapttable/vuetify/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
-  "@adapttable/naive-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/nuxt-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/quasar/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/reka-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/shadcn-vue/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/vuetify/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/angular-unstyled/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/angular-aria/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/angular-cdk/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/angular-material/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/ng-bootstrap/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/ngx-bootstrap/editing": {
-    EditingLifecycleExtras: "EditingOptions",
-  },
-  "@adapttable/ng-zorro/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/spartan/editing": { EditingLifecycleExtras: "EditingOptions" },
-  "@adapttable/taiga-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
 };
 
 export const CORE_V5_MOVES: Readonly<Record<string, readonly string[]>> =

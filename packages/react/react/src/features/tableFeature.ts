@@ -83,7 +83,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
    * only removing the feature, changing its `dependencies` or unmounting the
    * table releases it, exactly once.
    */
-  mount?(context: TableFeatureMountContext<TRow>): void | (() => void);
+  mount?(context: FeatureMountContext<TRow>): void | (() => void);
   /** Values that, when any changes, replace the feature's mounted resource. */
   readonly dependencies?: readonly unknown[];
   /**
@@ -110,7 +110,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
  *
  * @public
  */
-export interface TableFeatureMountContext<TRow = unknown> {
+export interface FeatureMountContext<TRow = unknown> {
   /** The feature's current declaration, with its latest options. */
   feature(): TableFeature<TRow>;
 }

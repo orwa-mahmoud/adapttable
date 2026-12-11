@@ -232,15 +232,15 @@ export type {
   RowEditingState,
 } from "@adapttable/core";
 export type {
-  BatchEditStoreOptions,
+  BatchEditStoreOptions as UseBatchEditingOptions,
   CellConflictAsk,
-  CellEditSessionOptions,
-  CellSaveStoreOptions,
+  CellEditSessionOptions as UseCellEditingOptions,
+  CellSaveStoreOptions as UseCellSaveStateOptions,
   EditCommitSnapshot,
   EditCommitValidationFailure,
-  EditHistoryControllerOptions,
-  EditValidationStoreOptions,
-  RowEditStoreOptions,
+  EditHistoryControllerOptions as UseEditHistoryOptions,
+  EditValidationStoreOptions as UseEditValidationOptions,
+  RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
 export type {
   CustomCellEditorConflict,

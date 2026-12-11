@@ -14,6 +14,6 @@ export type {
 export type {
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
+  FeatureMountContext,
 } from "./features/tableFeature";
 export type { SidePanelEntry } from "./layout/SidePanelChrome";

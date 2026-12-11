@@ -35,9 +35,9 @@ import {
   injectIsMobile,
   injectPrefersReducedMotion,
   injectRowMutations,
-  injectRowSelection,
+  injectSelection,
   injectTableData,
-  type injectTableEditHistory,
+  type injectEditHistory,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -234,7 +234,7 @@ function historyFor<TRow>(
   featureOptions: Readonly<Record<string, unknown>>,
   columns: Signal<readonly ColumnDef<TRow>[]>,
   injector: Injector
-): ReturnType<typeof injectTableEditHistory<TRow>> | undefined {
+): ReturnType<typeof injectEditHistory<TRow>> | undefined {
   if (
     implementation === undefined ||
     featureOptions.editHistory === undefined ||
@@ -254,7 +254,7 @@ function historyFor<TRow>(
 /** Record inline and batch writes as their respective core gestures. */
 function editingOptionsFor<TRow>(
   featureOptions: Readonly<Record<string, unknown>>,
-  history: ReturnType<typeof injectTableEditHistory<TRow>> | undefined,
+  history: ReturnType<typeof injectEditHistory<TRow>> | undefined,
   implementation: EditHistoryImplementation | undefined
 ): Readonly<Record<string, unknown>> {
   if (!history || !implementation) return featureOptions;
@@ -1186,7 +1186,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const selectionController =
       selectable || selectionState.controller !== undefined
         ? resources.use("selection", [], (injector) =>
-            injectRowSelection<TRow>({
+            injectSelection<TRow>({
               rows: computed(() => source().rows),
               rowKey: (row) => {
                 const getId = liveOptions().selectionGetId as

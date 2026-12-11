@@ -13,7 +13,7 @@ import type * as TableStoreModule from "../../../shared/core/src/state/tableStor
 import { AdaptAttrs } from "./attrs";
 import type { ColumnDef } from "./columnDef";
 import { injectDataTable } from "./dataTable";
-import { injectRowSelection } from "./selection/selection";
+import { injectSelection } from "./selection/selection";
 import { injectFrontendData } from "./source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "./url/tableUrlState";
 
@@ -80,7 +80,7 @@ class Table {
     paginationMode: "paged",
     defaults: this.defaults,
   });
-  readonly selection = injectRowSelection({
+  readonly selection = injectSelection({
     rows: computed(() => this.source().rows),
     rowKey: (row: Person) => row.id,
     selectedIds: this.controlled,

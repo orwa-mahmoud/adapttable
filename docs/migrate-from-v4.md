@@ -70,6 +70,12 @@ A binding's main entry serves what a table uses; kit machinery lives on its
 | v4 name                                                              | v5 name          |
 | -------------------------------------------------------------------- | ---------------- |
 | `computed` from `@adapttable/core`, `@adapttable/react` and `@adapttable/vue` | `computedColumn` |
+| Vue `LazyChildrenVueOptions`, `BatchEditStoreOptions`, `CellEditSessionOptions`, `CellSaveStoreOptions`, `RowEditStoreOptions`, `DirtyCellsOptions`, `EditHistoryControllerOptions`, `EditValidationStoreOptions` | `UseLazyChildrenOptions`, `UseBatchEditingOptions`, `UseCellEditingOptions`, `UseCellSaveStateOptions`, `UseRowEditingOptions`, `UseDirtyCellsOptions`, `UseEditHistoryOptions`, `UseEditValidationOptions` (a hook `useX` takes `UseXOptions`, as in React) |
+| Vue `VueSelectionOptions`, Angular `SelectionOptions` | `SelectionFeatureOptions`, the name React uses |
+| Angular `CellEditingOptions`, `DirtyCellsOptions`, `GridFocusOptions` | `CellEditingInjectOptions`, `DirtyCellsInjectOptions`, `GridFocusInjectOptions` (an `injectX` takes `XInjectOptions`) |
+| Angular `injectRowSelection`, `RowSelectionOptions` | `injectSelection`, `SelectionInjectOptions` |
+| Angular `injectTableEditHistory` | `injectEditHistory` |
+| React `TableFeatureMountContext` | `FeatureMountContext`, the name Vue and Angular use |
 | `AggregateFn` (type) from `@adapttable/core` and its entries | `AggregateName` |
 | `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue` | `TableDensity` |
 | `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter` | `EditableCellActivateProps` |

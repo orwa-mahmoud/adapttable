@@ -48,7 +48,7 @@ export {
   injectDataTable,
 } from "./dataTable";
 export {
-  type DirtyCellsOptions,
+  type DirtyCellsInjectOptions,
   type DirtyCellState,
   type DirtyEdits,
   injectDirtyCells,
@@ -78,7 +78,7 @@ export {
 export {
   type EditHistoryHandle,
   type EditHistoryOptions,
-  injectTableEditHistory,
+  injectEditHistory,
   type TableEditHistoryProps,
 } from "./editing/editHistory";
 export { EDIT_HISTORY_IMPLEMENTATION } from "./editing/editHistoryImplementation";
@@ -86,7 +86,7 @@ export {
   type BatchEditHandler,
   type BatchEditingInjectOptions,
   type CellEditHandler,
-  type CellEditingOptions,
+  type CellEditingInjectOptions,
   injectBatchEditing,
   injectCellEditing,
   injectRowEditing,
@@ -168,7 +168,7 @@ export {
 export { ADAPTTABLE_FIND_STATE } from "./find/findState";
 export {
   type GridFocus,
-  type GridFocusOptions,
+  type GridFocusInjectOptions,
   injectGridFocus,
 } from "./focus/gridFocus";
 export {
@@ -256,9 +256,9 @@ export {
   type RowPinSide,
 } from "./rows/rowPinning";
 export {
-  injectRowSelection,
+  injectSelection,
   type RowSelection,
-  type RowSelectionOptions,
+  type SelectionInjectOptions,
 } from "./selection/selection";
 export {
   ADAPTTABLE_SLOT_TABLE,

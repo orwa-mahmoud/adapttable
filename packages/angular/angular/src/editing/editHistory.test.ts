@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  injectTableEditHistory,
+  injectEditHistory,
   type TableEditHistoryProps,
 } from "./editHistory";
 
@@ -20,10 +20,10 @@ class Host {
     columns: [{ key: "name" }],
     onCellEdit: this.saved,
   });
-  readonly state = injectTableEditHistory(this.options);
+  readonly state = injectEditHistory(this.options);
 }
 
-describe("injectTableEditHistory", () => {
+describe("injectEditHistory", () => {
   it("does not offer undo for a rejected inline save", async () => {
     const fixture = TestBed.createComponent(Host);
     const host = fixture.componentInstance;

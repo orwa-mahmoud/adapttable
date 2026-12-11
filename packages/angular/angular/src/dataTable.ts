@@ -139,7 +139,7 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
    */
   readonly cellTemplates?: Signal<readonly AdaptCellTemplate[]>;
   /**
-   * Row selection from `injectRowSelection`. With it, every row states
+   * Row selection from `injectSelection`. With it, every row states
    * whether it is selected.
    */
   readonly selection?: RowSelection;
