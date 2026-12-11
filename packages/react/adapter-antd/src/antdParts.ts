@@ -45,16 +45,19 @@ function nameSummaryParts(footer: HTMLTableSectionElement): void {
   }
 }
 
+/**
+ * Select only the elements Ant marks for expansion and summary, so naming
+ * after a row insert touches those few and not every cell in the table.
+ */
 function nameTableParts(root: HTMLElement, prefix: string): void {
-  for (const footer of root.querySelectorAll("tfoot")) {
-    if (
-      footer.classList.contains(`${prefix}-summary`) &&
-      ownsTablePart(root, footer, prefix)
-    ) {
-      nameSummaryParts(footer);
-    }
+  for (const footer of root.querySelectorAll<HTMLTableSectionElement>(
+    `tfoot.${prefix}-summary`
+  )) {
+    if (ownsTablePart(root, footer, prefix)) nameSummaryParts(footer);
   }
-  for (const element of root.querySelectorAll<HTMLElement>("th, td, tr, div")) {
+  for (const element of root.querySelectorAll<HTMLElement>(
+    `.${prefix}-row-expand-icon-cell, .${prefix}-expanded-row`
+  )) {
     if (ownsTablePart(root, element, prefix))
       nameExpansionParts(element, prefix);
   }
