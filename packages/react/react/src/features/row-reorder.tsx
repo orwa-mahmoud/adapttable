@@ -7,7 +7,7 @@
  * this module.
  */
 import { type RowReorderOptions } from "@adapttable/core";
-import { ROW_LABELS,rowReorderRuntimeOptions } from "@adapttable/core/binding";
+import { ROW_LABELS, rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 import { type RowReorderHandler, useRowReorder } from "../rows/rowReorder";

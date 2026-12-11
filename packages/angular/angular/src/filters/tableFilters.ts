@@ -5,14 +5,16 @@ import {
   type FilterRuntime,
   type TableSource,
 } from "@adapttable/core";
-import {   type ActiveFilterChipsSlotProps,
+import {
+  type ActiveFilterChipsSlotProps,
   drawnFilterDefs,
-filterDefForColumn,
+  filterDefForColumn,
   type FilterHeaderControlProps,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
   FilterTriggerToggleState,
-  showSimpleFilterFields } from "@adapttable/core/binding";
+  showSimpleFilterFields,
+} from "@adapttable/core/binding";
 import { computed, type Signal, signal, type TemplateRef } from "@angular/core";
 
 /** Where the Filters button's panel opens. @public */

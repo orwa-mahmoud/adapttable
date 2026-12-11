@@ -11,7 +11,7 @@ import {
   coreGroupingPanel,
   createGroupingPanelController,
   groupingPanelAggregations,
-  groupingPanelState
+  groupingPanelState,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 

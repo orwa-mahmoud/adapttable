@@ -17,11 +17,12 @@ import {
   withFeatureImplementation,
 } from "@adapttable/angular";
 import { type KeyedVirtualization } from "@adapttable/core";
-import {   activeRowSlice,
+import {
+  activeRowSlice,
   activeViewMode,
   DEFAULT_LINE_SIZE,
   defaultViewMode,
-devWarn,
+  devWarn,
   isRtlElement,
   itemsPerLineByWidth,
   lineCount,
@@ -36,7 +37,8 @@ devWarn,
   VIEWS_FEATURE,
   type ViewsContribution,
   type ViewsFeatureState,
-  type ViewsOptions } from "@adapttable/core/binding";
+  type ViewsOptions,
+} from "@adapttable/core/binding";
 import {
   afterEveryRender,
   computed,

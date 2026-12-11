@@ -7,13 +7,15 @@ import {
   type ApprovalReviewItem,
   type TableLabels,
 } from "@adapttable/core";
-import {   type AgentApprovalButtonProps,
+import {
+  type AgentApprovalButtonProps,
   type AgentApprovalListProps as NeutralAgentApprovalListProps,
-approvalArgumentPairs,
+  approvalArgumentPairs,
   approvalProposalText,
   ASSISTANT_LABELS,
   type AssistantStrings,
-  resolveFeatureLabels } from "@adapttable/core/binding";
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
 import {
   ChangeDetectionStrategy,
   Component,

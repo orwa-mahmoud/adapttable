@@ -5,12 +5,13 @@ import {
   type GroupSort,
 } from "@adapttable/core";
 import {
-coreGrouping,
+  coreGrouping,
   devWarn,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
-  projectGrouping} from "@adapttable/core/binding";
+  projectGrouping,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
 import type {

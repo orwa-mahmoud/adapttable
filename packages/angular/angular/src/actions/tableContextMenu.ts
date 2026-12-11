@@ -10,11 +10,13 @@ import {
   type RowAction,
   type TableLabels,
 } from "@adapttable/core";
-import {   composeContextMenuExtra,
-contextMenuItems,
+import {
+  composeContextMenuExtra,
+  contextMenuItems,
   createContextMenuOpenController,
   isContextMenuArmed,
-  withContextMenuCellCopy } from "@adapttable/core/binding";
+  withContextMenuCellCopy,
+} from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,

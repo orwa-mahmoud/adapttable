@@ -46,7 +46,7 @@ import {
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
-  warnDuplicateColumnKeys
+  warnDuplicateColumnKeys,
 } from "@adapttable/core/binding";
 import {
   computed,

@@ -5,7 +5,7 @@
  * table injects.
  */
 import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
-import { defaultLabels,REORDER_COLUMN_KEY } from "@adapttable/core/binding";
+import { defaultLabels, REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 

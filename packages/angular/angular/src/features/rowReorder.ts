@@ -14,7 +14,7 @@ import {
   type RowReorderOptions,
   rowReorderRowAttributes,
 } from "@adapttable/core";
-import { ROW_LABELS,rowReorderRuntimeOptions } from "@adapttable/core/binding";
+import { ROW_LABELS, rowReorderRuntimeOptions } from "@adapttable/core/binding";
 
 import type { RowReorderFeature } from "./rowReorderContracts";
 

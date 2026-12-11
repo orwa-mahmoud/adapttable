@@ -5,7 +5,7 @@ import {
   approvalProposalText,
   approvalReview,
   ASSISTANT_LABELS,
-  resolveFeatureLabels
+  resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
   defineComponent,

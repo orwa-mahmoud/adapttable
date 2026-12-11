@@ -7,11 +7,13 @@ import {
 } from "@adapttable/angular";
 import type { RowPinningFeatureOptions } from "@adapttable/angular/features";
 import { type TableLabels, type UrlStateAdapter } from "@adapttable/core";
-import { devWarn,
+import {
+  devWarn,
   rowPinningBlockedWarning,
   rowPinningRequested,
   type RowPinningState,
-  rowPinningUrlSync } from "@adapttable/core/binding";
+  rowPinningUrlSync,
+} from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,

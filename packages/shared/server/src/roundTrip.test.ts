@@ -24,10 +24,12 @@ import {
   type TableViewStore,
   TEXT_OPS,
 } from "@adapttable/core";
-import {   createTableViewStore,
+import {
+  createTableViewStore,
   createUrlSliceStore,
-MAX_LIMIT,
-  pivotSlice } from "@adapttable/core/binding";
+  MAX_LIMIT,
+  pivotSlice,
+} from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import {

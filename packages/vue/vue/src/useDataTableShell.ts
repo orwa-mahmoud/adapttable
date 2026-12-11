@@ -7,7 +7,8 @@ import {
   stableKey,
   type TableDensity,
 } from "@adapttable/core";
-import {   ACTIVE_FILTER_CHIPS,
+import {
+  ACTIVE_FILTER_CHIPS,
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
   COLUMN_SELECT,
@@ -25,7 +26,7 @@ import {   ACTIVE_FILTER_CHIPS,
   projectedGroupingSource,
   rekeyedIds,
   rekeyIdSet,
-REORDER_COLUMN_KEY,
+  REORDER_COLUMN_KEY,
   resolveUrlAdapter,
   type RuntimeChromeInput,
   sameFilterTree,
@@ -35,7 +36,8 @@ REORDER_COLUMN_KEY,
   type TableRuntime,
   TableRuntimePublisher,
   type TableRuntimeView,
-  withRowPinActions } from "@adapttable/core/binding";
+  withRowPinActions,
+} from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
   computed,

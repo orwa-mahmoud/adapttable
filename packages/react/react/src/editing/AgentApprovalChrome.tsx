@@ -5,7 +5,12 @@
  * required kit slot — core never draws a button. Invisible live-region
  * announcements are the one thing this chrome owns itself.
  */
-import { type AgentApprovalListProps as NeutralAgentApprovalListProps, type AgentApprovalProps, type AgentApprovalSlots as NeutralAgentApprovalSlots, approvalReview } from "@adapttable/core/binding";
+import {
+  type AgentApprovalListProps as NeutralAgentApprovalListProps,
+  type AgentApprovalProps,
+  type AgentApprovalSlots as NeutralAgentApprovalSlots,
+  approvalReview,
+} from "@adapttable/core/binding";
 import {
   type ReactElement,
   type ReactNode,

@@ -15,7 +15,8 @@ import {
   groupingProjectionBundle,
   groupingSourceOf,
   projectedGroupingSource,
-  projectGrouping} from "@adapttable/core/binding";
+  projectGrouping,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 
 import { withFrontendRowModel } from "../source/rowModel";

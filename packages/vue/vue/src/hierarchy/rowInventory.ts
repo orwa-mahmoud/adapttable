@@ -1,5 +1,8 @@
 /** One inventory distinguishes loaded row liveness from rendered hierarchy order. */
-import { partitionPinnedRows, type RowPinningState } from "@adapttable/core/binding";
+import {
+  partitionPinnedRows,
+  type RowPinningState,
+} from "@adapttable/core/binding";
 
 import type { TableGrouping, TableTree } from "./models";
 export interface TableRowInventory<TRow> {

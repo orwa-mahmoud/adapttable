@@ -1,5 +1,19 @@
 /** One grouping controller with required Vue adapter slots. */
-import { coreGroupingPanel, createGroupingPanelController, deferGroupingDropToInner, focusAfterAggregationRemoval, groupingAggregationOptions, groupingAvailableColumns, groupingColumnName, groupingDropPlan, groupingPanelAggregations, type GroupingPanelSlotProps as NeutralGroupingPanelSlotProps, type GroupingPanelSlots as NeutralGroupingPanelSlots, groupingPanelState, INERT_GROUPING_DROP_HANDLERS } from "@adapttable/core/binding";
+import {
+  coreGroupingPanel,
+  createGroupingPanelController,
+  deferGroupingDropToInner,
+  focusAfterAggregationRemoval,
+  groupingAggregationOptions,
+  groupingAvailableColumns,
+  groupingColumnName,
+  groupingDropPlan,
+  groupingPanelAggregations,
+  type GroupingPanelSlotProps as NeutralGroupingPanelSlotProps,
+  type GroupingPanelSlots as NeutralGroupingPanelSlots,
+  groupingPanelState,
+  INERT_GROUPING_DROP_HANDLERS,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
 import {

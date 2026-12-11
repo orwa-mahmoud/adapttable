@@ -12,13 +12,15 @@ import {
   type TextFieldWidget,
   type TextOp,
 } from "@adapttable/core";
-import { CHECKLIST_VIRTUALIZE_AT,
+import {
+  CHECKLIST_VIRTUALIZE_AT,
   checklistActions,
   checklistItems,
   filterTreeEditorActions,
   initialTextFilterOp,
   searchChecklistItems,
-  textFilterWidget } from "@adapttable/core/binding";
+  textFilterWidget,
+} from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,

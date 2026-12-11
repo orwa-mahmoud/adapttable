@@ -15,8 +15,16 @@ import {
   type GroupingRuntimeSource,
   type TableSource,
 } from "@adapttable/core";
-import { devWarn, type GroupCollapseState, sameItems } from "@adapttable/core/binding";
-import { declaredAggregates, formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
+import {
+  devWarn,
+  type GroupCollapseState,
+  sameItems,
+} from "@adapttable/core/binding";
+import {
+  declaredAggregates,
+  formatGroupBy,
+  parseGroupBy,
+} from "@adapttable/core/grouping";
 import {
   assertInInjectionContext,
   computed,

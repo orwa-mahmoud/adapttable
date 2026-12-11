@@ -12,7 +12,7 @@ import {
   isDeclarativeFilters,
   resolveTableLabels,
   rowReorderEnablement,
-  sortedColumnName
+  sortedColumnName,
 } from "@adapttable/core/binding";
 import {
   type ReactNode,

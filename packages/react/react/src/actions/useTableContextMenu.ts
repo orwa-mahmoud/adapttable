@@ -21,9 +21,11 @@ import {
   type RowAction,
   type TableLabels,
 } from "@adapttable/core";
-import {   composeContextMenuExtra,
-contextMenuItems,
-  isContextMenuArmed } from "@adapttable/core/binding";
+import {
+  composeContextMenuExtra,
+  contextMenuItems,
+  isContextMenuArmed,
+} from "@adapttable/core/binding";
 import { useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";

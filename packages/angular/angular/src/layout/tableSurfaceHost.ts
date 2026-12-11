@@ -53,7 +53,8 @@ import {
   type TableVirtualization,
   type TreeEntry,
 } from "@adapttable/core";
-import {   type AssemblyFns,
+import {
+  type AssemblyFns,
   type BodyCell,
   cardPositionAttributes,
   cardSetSize,
@@ -65,7 +66,7 @@ import {   type AssemblyFns,
   desktopRowMeasureRef,
   type DesktopRowWiringArgs,
   desktopStickyPlan,
-devWarn,
+  devWarn,
   type EditableCellSlotProps,
   type ExpandToggleSlotProps,
   extraHostFillStyle,
@@ -83,7 +84,8 @@ devWarn,
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
-  treeRowAria } from "@adapttable/core/binding";
+  treeRowAria,
+} from "@adapttable/core/binding";
 import {
   resolveRowEditTrigger,
   rowEditConflict,

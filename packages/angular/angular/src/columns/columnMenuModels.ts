@@ -10,7 +10,8 @@ import {
   type ColumnMenuItem,
   type ColumnMenuRow,
 } from "@adapttable/core";
-import {   columnMenuActions,
+import {
+  columnMenuActions,
   columnMenuRows,
   type ColumnMenuSlotProps,
   eyeIcon,
@@ -21,9 +22,10 @@ import {   columnMenuActions,
   PIN_ICON,
   pinActionLabel,
   type PinSide,
-REORDER_COLUMN_KEY,
+  REORDER_COLUMN_KEY,
   showAllColumns,
-  unpinAllColumns } from "@adapttable/core/binding";
+  unpinAllColumns,
+} from "@adapttable/core/binding";
 import { computed, Directive, inject, input, signal } from "@angular/core";
 
 import { injectColumnRenameEditor } from "./columnMenu";

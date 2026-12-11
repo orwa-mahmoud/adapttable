@@ -17,13 +17,15 @@ import {
   type RowPinSide,
   type RowPinState,
 } from "@adapttable/core";
-import {   commitRowPin,
-EMPTY_ROW_PIN_STATE,
+import {
+  commitRowPin,
+  EMPTY_ROW_PIN_STATE,
   rekeyRowPins,
   ROW_PIN_STORE_OPTIONS,
   rowPinActions,
   type RowPinningState,
-  rowPinSideOf } from "@adapttable/core/binding";
+  rowPinSideOf,
+} from "@adapttable/core/binding";
 import { useCallback, useMemo } from "react";
 
 import { useControllableStore } from "../hooks/useControllableStore";

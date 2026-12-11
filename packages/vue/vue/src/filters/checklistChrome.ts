@@ -1,4 +1,5 @@
-import { CHECKLIST_LIST_HEIGHT,
+import {
+  CHECKLIST_LIST_HEIGHT,
   type ChecklistClassNames,
   type ChecklistFilterProps,
   type ChecklistFilterState,
@@ -7,7 +8,8 @@ import { CHECKLIST_LIST_HEIGHT,
   type ChecklistWindow,
   FILTER_LABELS,
   type FilterStrings,
-  resolveFeatureLabels } from "@adapttable/core/binding";
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
 import {
   computed,
   h,

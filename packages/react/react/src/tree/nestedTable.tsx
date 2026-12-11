@@ -18,7 +18,10 @@ import {
   type NestedTableDefaults,
   type NestedTableParent,
 } from "@adapttable/core";
-import { nestedTableDefaults, nestedTableLabel } from "@adapttable/core/binding";
+import {
+  nestedTableDefaults,
+  nestedTableLabel,
+} from "@adapttable/core/binding";
 import type { ReactElement, ReactNode } from "react";
 
 /**
@@ -36,7 +39,6 @@ export {
   type NestedTableParent,
 } from "@adapttable/core";
 export { nestedTableDefaults } from "@adapttable/core/binding";
-
 
 /**
  * A row's nested table.

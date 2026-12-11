@@ -16,7 +16,8 @@ import {
   type SparklineKind,
   sparklineLinePath,
   sparklineSortValue,
-  sparklineSummary} from "@adapttable/core/binding";
+  sparklineSummary,
+} from "@adapttable/core/binding";
 import { Component, computed, input } from "@angular/core";
 
 export type { ColumnDef };

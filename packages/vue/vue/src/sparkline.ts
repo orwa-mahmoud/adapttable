@@ -1,5 +1,16 @@
 /** Accessible SVG sparklines reuse the neutral geometry and numeric output. */
-import { finiteSparklineValues, SPARKLINE_DEFAULT_HEIGHT, SPARKLINE_DEFAULT_WIDTH, sparklineAreaPath, sparklineBars, sparklineExportValue, type SparklineKind, sparklineLinePath, sparklineSortValue, sparklineSummary } from "@adapttable/core/binding";
+import {
+  finiteSparklineValues,
+  SPARKLINE_DEFAULT_HEIGHT,
+  SPARKLINE_DEFAULT_WIDTH,
+  sparklineAreaPath,
+  sparklineBars,
+  sparklineExportValue,
+  type SparklineKind,
+  sparklineLinePath,
+  sparklineSortValue,
+  sparklineSummary,
+} from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
 import type { ColumnDef } from "./columnDef";

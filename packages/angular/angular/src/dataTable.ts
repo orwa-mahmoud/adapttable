@@ -58,7 +58,7 @@ import {
   sourceWindowStart,
   tableAttributes,
   tableErrorState,
-  warnDuplicateColumnKeys
+  warnDuplicateColumnKeys,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,

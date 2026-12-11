@@ -13,7 +13,8 @@
  * to nothing.
  */
 import { type ApprovalReview, type TableLabels } from "@adapttable/core";
-import { approvalReview,
+import {
+  approvalReview,
   ASSISTANT_LABELS,
   assistantBadgeTone,
   assistantComposerState,
@@ -22,7 +23,8 @@ import { approvalReview,
   assistantRejoinable,
   assistantWithGreeting,
   resolveFeatureLabels,
-  type TableAssistantProps as NeutralTableAssistantProps } from "@adapttable/core/binding";
+  type TableAssistantProps as NeutralTableAssistantProps,
+} from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,

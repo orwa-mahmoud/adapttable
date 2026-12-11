@@ -19,7 +19,8 @@ import {
   type GroupingRuntimeSource,
   groupingSourceOf,
   projectedGroupingSource,
-  projectGrouping} from "@adapttable/core/binding";
+  projectGrouping,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
 import {

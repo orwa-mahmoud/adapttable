@@ -9,10 +9,12 @@ import {
   resolveFilterMode,
   type VirtualTableRow,
 } from "@adapttable/core";
-import {   type AssemblyFns,
+import {
+  type AssemblyFns,
   cardSetSize,
-REORDER_COLUMN_KEY,
-  sourceWindowStart } from "@adapttable/core/binding";
+  REORDER_COLUMN_KEY,
+  sourceWindowStart,
+} from "@adapttable/core/binding";
 import type { RefCallback } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";

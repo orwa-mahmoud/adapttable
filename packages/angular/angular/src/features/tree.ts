@@ -10,9 +10,10 @@ import {
 import { buildTreeEntries } from "@adapttable/core";
 import {
   closeFailedTreeNode,
-coreTree,
+  coreTree,
   toggleTreeNode,
-  treeExportExpandedIds} from "@adapttable/core/binding";
+  treeExportExpandedIds,
+} from "@adapttable/core/binding";
 
 /** The tree's code, filed by {@link tree}. */
 const TREE_IMPLEMENTATION: TreeImplementation = {

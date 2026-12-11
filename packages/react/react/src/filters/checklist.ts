@@ -9,11 +9,13 @@ import {
   listFilterValues,
   type TableSource,
 } from "@adapttable/core";
-import { CHECKLIST_VIRTUALIZE_AT,
+import {
+  CHECKLIST_VIRTUALIZE_AT,
   checklistActions,
   type ChecklistFilterState,
   checklistItems,
-  searchChecklistItems } from "@adapttable/core/binding";
+  searchChecklistItems,
+} from "@adapttable/core/binding";
 import { useMemo, useState } from "react";
 export type { ChecklistValue } from "@adapttable/core";
 export { collectChecklistValues } from "@adapttable/core";

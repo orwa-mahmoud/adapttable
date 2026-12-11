@@ -15,9 +15,10 @@ import {
   type TableLabels,
   type TextOp,
 } from "@adapttable/core";
-import {   booleanFilterWidget,
+import {
+  booleanFilterWidget,
   drawnFilterDefs,
-filterDefForColumn,
+  filterDefForColumn,
   type FilterHeaderClassNames,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
@@ -31,7 +32,8 @@ filterDefForColumn,
   initialRangeFilterOp,
   initialTextFilterOp,
   rangeFilterWidget,
-  textFilterWidget } from "@adapttable/core/binding";
+  textFilterWidget,
+} from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,

@@ -24,7 +24,7 @@ import {
   FILTER_LABELS,
   nextChecklistViewport,
   resolveFeatureLabels,
-  searchChecklistItems
+  searchChecklistItems,
 } from "@adapttable/core/binding";
 import {
   afterRenderEffect,

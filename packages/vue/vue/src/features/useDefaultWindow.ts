@@ -6,7 +6,12 @@
  * stay up while the module is pending and after it fails. A failed module
  * URL is not retried in the same document.
  */
-import { devWarn, explicitWindowChoice, flattenFeatures, windowByDefault } from "@adapttable/core/binding";
+import {
+  devWarn,
+  explicitWindowChoice,
+  flattenFeatures,
+  windowByDefault,
+} from "@adapttable/core/binding";
 import {
   computed,
   type MaybeRefOrGetter,
