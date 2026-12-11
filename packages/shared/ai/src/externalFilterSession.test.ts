@@ -1,9 +1,9 @@
 import {
   buildFilterRuntime,
   createMemoryAdapter,
-  createTableEngine,
   defaultFilterRegistry,
 } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import {
   createTableViewStore,
   type TableRuntimeView,

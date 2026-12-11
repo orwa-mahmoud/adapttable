@@ -7,7 +7,8 @@
  * on it: an agent receives JSON, so an unserializable value has to arrive as an
  * explicit marker rather than as an invented string or a thrown request.
  */
-import { createNeutralTable, createTableEngine } from "@adapttable/core";
+import { createNeutralTable } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it } from "vitest";
 
 import {

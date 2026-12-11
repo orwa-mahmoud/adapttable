@@ -141,7 +141,7 @@ function adapterOf(kit) {
  * table engine, pivot, formula, the export writers and the filter-tree codec.
  */
 /** Engines on core's main entry. */
-const ROOT_CORE_ENGINES = ["createTableEngine", "parseFilterTree"];
+const ROOT_CORE_ENGINES = ["createBasicTableEngine", "parseFilterTree"];
 
 /** Engines only their own entries serve (`/pivot`, `/formula`). */
 const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
@@ -153,6 +153,7 @@ const UNRELATED_CORE_ENGINES = [
   ...ROOT_CORE_ENGINES,
   ...SPECIALTY_CORE_ENGINES,
   "buildExportTable",
+  "createTableEngine",
   "xlsxWriter",
 ];
 
@@ -316,13 +317,14 @@ const CORE_FIXTURES = [
     name: "core · every export",
     kind: "core",
     pkg: "core",
-    // Every value on core's main entry at once: the engines, sources,
+    // Every value on core's main entry at once: the basic engine, sources,
     // columns, sorting, filtering, paging and the table store. Binding
-    // machinery, export and label resolution live on their own entries. A
-    // table bundles only the names it imports, so this row tracks the
-    // surface, not a table's cost. Packed 2026-12-11: 27.8 KiB.
-    initialKB: 34,
-    totalKB: 34,
+    // machinery, export, label resolution, aggregation and the grouping
+    // engines live on their own entries. A table bundles only the names it
+    // imports, so this row tracks the surface, not a table's cost. Packed
+    // 2026-12-11: 24.0 KiB.
+    initialKB: 28,
+    totalKB: 28,
     code: `export * from "PKG";`,
     // The engines a named primitive must not carry are real identifiers of
     // the full graph, so their absence there is a finding, not a typo.
@@ -330,6 +332,7 @@ const CORE_FIXTURES = [
     absent: [
       ...SPECIALTY_CORE_ENGINES,
       "buildExportTable",
+      "createTableEngine",
       "resolveLabels",
       "useRowPatchStream",
       "grouping-drop-zone",

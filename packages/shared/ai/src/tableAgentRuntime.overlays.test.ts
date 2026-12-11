@@ -1,10 +1,10 @@
 import {
   createNeutralTable,
-  createTableEngine,
   type NeutralTable,
   type TableEngine,
   type TableRevisionAxis,
 } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import type { TableRuntimeView } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it } from "vitest";
 

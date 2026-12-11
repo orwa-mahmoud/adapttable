@@ -11,18 +11,17 @@
 /* ── Types ─────────────────────────────────────────────────────────── */
 export { createBasicTableEngine } from "./engine/basicTableEngine";
 export { cellValue } from "./engine/cellValue";
-export {
-  createTableEngine,
-  type CreateTableEngineOptions,
-  type TableCallbackRefresh,
-  type TableEngine,
-  type TableEngineConfigPatch,
-  type TableEngineReader,
-  type TableOperation,
-  type TableRevisionAxis,
-  type TableRevisions,
-  type TableRowScope,
-  type TableSnapshot,
+export type {
+  CreateTableEngineOptions,
+  TableCallbackRefresh,
+  TableEngine,
+  TableEngineConfigPatch,
+  TableEngineReader,
+  TableOperation,
+  TableRevisionAxis,
+  TableRevisions,
+  TableRowScope,
+  TableSnapshot,
 } from "./engine/createTableEngine";
 export {
   createNeutralTable,
@@ -578,7 +577,6 @@ export { type ExtraRow, type ExtraRowKind } from "./rows/extraRows";
 export {
   applyRowPatchesToView,
   applyRowPatchLogToView,
-  createIncrementalView,
   type IncrementalView,
   type IncrementalViewConfig,
 } from "./rows/incremental";

@@ -1,4 +1,4 @@
-import { createIncrementalView } from "@adapttable/core";
+import { createIncrementalView } from "@adapttable/core/engine";
 import {
   buildBodyCells,
   columnResizeHandleProps,

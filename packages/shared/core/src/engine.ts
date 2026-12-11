@@ -184,3 +184,8 @@ export type { QueryGroupRow } from "./source/queryGroups";
 export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";
 export type { ResolvedPaginationMode, TableLabels } from "./types";
+
+export {
+  createIncrementalView,
+  type IncrementalView,
+} from "./rows/incremental";

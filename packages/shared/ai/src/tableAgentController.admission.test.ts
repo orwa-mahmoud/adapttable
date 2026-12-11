@@ -1,4 +1,5 @@
-import { createNeutralTable, createTableEngine } from "@adapttable/core";
+import { createNeutralTable } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import type { TableRuntimeView } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

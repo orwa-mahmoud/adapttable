@@ -7,10 +7,10 @@
  */
 import {
   createNeutralTable,
-  createTableEngine,
   type NeutralTable,
   revisionToken,
 } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
 import { describe, expect, it, type Mock, vi } from "vitest";
 

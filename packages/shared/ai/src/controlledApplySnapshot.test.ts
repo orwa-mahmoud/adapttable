@@ -1,8 +1,5 @@
-import {
-  createNeutralTable,
-  createTableEngine,
-  type TableRevisionAxis,
-} from "@adapttable/core";
+import { createNeutralTable, type TableRevisionAxis } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import {
   initialColumnLayout,
   type TableRuntimeView,

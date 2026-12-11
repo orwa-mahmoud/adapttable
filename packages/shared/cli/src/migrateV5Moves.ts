@@ -96,6 +96,10 @@ const CORE_V5_GROUPS = {
     writeRowPins: true,
     writeSortLevels: true,
   },
+  "@adapttable/core/engine": {
+    createIncrementalView: true,
+    createTableEngine: true,
+  },
   "@adapttable/core/export": {
     buildExportTable: true,
     buildTableCsv: true,

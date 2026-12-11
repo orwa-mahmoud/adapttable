@@ -1,8 +1,5 @@
-import {
-  createNeutralTable,
-  createTableEngine,
-  type TableEngine,
-} from "@adapttable/core";
+import { createNeutralTable, type TableEngine } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import {
   initialColumnLayout,
   type TableRuntime,
