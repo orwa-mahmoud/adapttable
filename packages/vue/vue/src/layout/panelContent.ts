@@ -8,7 +8,7 @@ import {
 } from "vue";
 
 /** Bound structural content before the kit measures and places its native surface. */
-export const PanelContent = defineComponent({
+export const PanelContent = /*#__PURE__*/ defineComponent({
   name: "PanelContent",
   props: {
     modal: Boolean,
