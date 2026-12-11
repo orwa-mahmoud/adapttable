@@ -1,5 +1,14 @@
 # @adapttable/react
 
+## 2.2.3
+
+### Patch Changes
+
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/core@5.0.0
+  - @adapttable/i18n@4.0.7
+
 ## 2.2.2
 
 ### Patch Changes

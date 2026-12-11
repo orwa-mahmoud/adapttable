@@ -1,5 +1,14 @@
 # @adapttable/reka-ui
 
+## 0.6.3
+
+### Patch Changes
+
+- 6b3c64a: Spartan's stylesheet works without a Tailwind build, Angular tables no longer report a ResizeObserver loop, and Vue header filter triggers show an icon instead of label text. MUI sort headers are real buttons. `filterFields: true` shows the filter fields even with header filters on, and an editor written as `{ type: "number" }` resolves to the built-in editor. Exact peer pins on Angular Aria, ngx-bootstrap, Taiga UI and Quasar are now caret ranges.
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/vue@0.12.0
+
 ## 0.6.2
 
 ### Patch Changes

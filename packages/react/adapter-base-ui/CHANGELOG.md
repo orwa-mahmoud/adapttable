@@ -1,5 +1,11 @@
 # @adapttable/base-ui
 
+## 4.1.3
+
+### Patch Changes
+
+- @adapttable/react@2.2.3
+
 ## 4.1.2
 
 ### Patch Changes

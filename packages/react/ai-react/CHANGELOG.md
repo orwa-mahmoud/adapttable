@@ -1,5 +1,12 @@
 # @adapttable/ai-react
 
+## 0.2.32
+
+### Patch Changes
+
+- @adapttable/react@2.2.3
+  - @adapttable/ai@0.9.5
+
 ## 0.2.31
 
 ### Patch Changes

@@ -1,5 +1,22 @@
 # @adapttable/vue
 
+## 0.12.0
+
+### Minor Changes
+
+- 9c97e3d: A Vue table loads the cell-editing model only with the editing feature, and the cell-span and
+  extra-row assembly only with `cellSpan` and `extraRows`: a plain Vue Unstyled table starts about
+  4 KiB gzip smaller. Grouped and detail tables now follow the spanning contract: column `colSpan` /
+  `rowSpan` apply only when `cellSpan` is composed, as in every other layout.
+
+### Patch Changes
+
+- 6b3c64a: Spartan's stylesheet works without a Tailwind build, Angular tables no longer report a ResizeObserver loop, and Vue header filter triggers show an icon instead of label text. MUI sort headers are real buttons. `filterFields: true` shows the filter fields even with header filters on, and an editor written as `{ type: "number" }` resolves to the built-in editor. Exact peer pins on Angular Aria, ngx-bootstrap, Taiga UI and Quasar are now caret ranges.
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/core@5.0.0
+  - @adapttable/i18n@4.0.7
+
 ## 0.11.2
 
 ### Patch Changes
