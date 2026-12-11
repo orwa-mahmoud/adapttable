@@ -65,6 +65,13 @@ A binding's main entry serves what a table uses; kit machinery lives on its
 | From `@adapttable/vue`: `createTableEngine` | `@adapttable/core/engine` |
 | From `@adapttable/angular`: `DEFAULT_SHORTCUTS`, `featureStateKey`, `slotRender` | `@adapttable/angular/adapter` |
 
+## AI session machinery
+
+`@adapttable/ai` serves what an application composes: the agent session, the adapters, the
+catalog, the errors it throws and the types it writes against. The transaction, approval, undo,
+receipt, stream and view-stamp machinery its own entries and the AI bindings compose lives on
+`@adapttable/ai/runtime`, an internal entry. The codemod moves those imports.
+
 ## Renamed
 
 | v4 name                                                              | v5 name          |

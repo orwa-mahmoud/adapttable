@@ -11,29 +11,19 @@
 export { TABLE_AGENT_STATE } from "./agentStateKey";
 export {
   type AggregationInputs,
-  aggregationsFor,
   type AggregationState,
-  applyAggregations,
 } from "./aggregationCommands";
 export {
-  resolveApproval,
   type ResolvedApproval,
   type SharedApproval,
-  sharedApproval,
 } from "./approvalConfig";
 export {
   type AlwaysAllowInput,
   ApprovalAlwaysAllowError,
   type ApprovalMemory,
   type ApprovalTransaction,
-  assertAlwaysAllow,
-  closeTransaction,
   createApprovalMemory,
-  mayAlwaysAllow,
-  openTransaction,
   type PendingApproval,
-  recordDecision,
-  settleDecisions,
 } from "./approvalTransaction";
 export {
   type AssistantBindingOptions,
@@ -45,7 +35,6 @@ export {
   tableAssistantInputs,
 } from "./assistantBinding";
 export {
-  assertUniqueSuggestions,
   type AssistantAction,
   type AssistantAnswer,
   type AssistantAudio,
@@ -68,7 +57,6 @@ export {
   type AssistantTurnInput,
   type AssistantUnresolved,
   type CapabilityPresentation,
-  eligibleSuggestions,
 } from "./assistantContracts";
 export {
   type AssistantReceipt,
@@ -77,8 +65,6 @@ export {
   type AssistantReceiptTerm,
   type AssistantTurnStatus,
   receiptFromResult,
-  receiptsFromResults,
-  turnStatus,
 } from "./assistantReceipts";
 export {
   type AssistantAllowance,
@@ -94,27 +80,18 @@ export {
 export { subjectFor } from "./assistantSubjects";
 export {
   type AssistantUndo,
-  isUndoBlock,
-  planUndo,
-  runUndo,
   type UndoBlock,
-  undoBlocked,
   type UndoCall,
 } from "./assistantUndo";
 export {
   type AlwaysAllowedState,
-  contractFingerprint,
-  displayProposals,
   type ProposalResolver,
   type TableAgentBridge,
 } from "./binding";
 export {
   type DeclaredTableActions,
-  tableActionCapabilities,
-  tableActionSignature,
   type TableActionSource,
 } from "./capabilities/actions";
-export { openAiToolNameMap } from "./capabilities/toolNames";
 export {
   type AgentContext,
   type AgentContextContract,
@@ -129,58 +106,42 @@ export {
   type ContextColumn,
   ContextIncludeError,
   contractVersion,
-  DEFAULT_COMPACT_TOKENS,
-  rowProvenance,
 } from "./context";
 export {
   discover,
   type DiscoveryRequest,
   type DiscoveryResult,
   type DiscoverySource,
-  familyOf,
-  MAX_FAMILY_GUIDES,
 } from "./discovery";
 export {
   createDiscoveryCache,
-  DEFAULT_CACHE_GUIDES,
-  DEFAULT_CACHE_VERSIONS,
   type DiscoveryCache,
 } from "./discoveryCache";
 export {
-  agentFiltersFromDefs,
   type FilterCatalogColumnPatch,
 } from "./filterCatalog";
-export { guideOf, summaryOf } from "./guides";
 export {
   AgentStreamError,
   type AgentStreamEvent,
   type AgentStreamEventKind,
-  createStreamReply,
-  MAX_STREAM_EVENTS,
-  parseStreamRecord,
-  splitRecords,
 } from "./httpStream";
 export {
   AGENT_SCHEMA_VERSION,
   type ApprovalPolicy,
-  CAPABILITY_KEYS,
   type CapabilityKey,
   type CommitPolicy,
   type RowAddressScope,
   type WritePolicy,
 } from "./keys";
 export {
-  agentColumnsFromNeutral,
   type LiveObservationOptions,
-  monotonicRevision,
   type NeutralQueryOverlay,
-  observationFromNeutral,
-  readRowsFromNeutral,
-  resolveRowFromNeutral,
   revisionToken,
   type TableAgentColumnPatch,
 } from "./liveTable";
-export { buildManifest, enabledKeys } from "./manifest";
+export {
+  buildManifest,
+} from "./manifest";
 export {
   agentObservation,
   type ObservationInputs,
@@ -190,9 +151,6 @@ export {
 } from "./observation";
 export {
   type AgentPagination,
-  agentPagination,
-  pageRefusal,
-  pageSizeRefusal,
   type PaginationInput,
 } from "./pagination";
 export { createAgentSession, type CreateAgentSessionOptions } from "./session";
@@ -206,19 +164,10 @@ export {
   type TableAgentWebMcpOptions,
 } from "./tableAgentController";
 export {
-  alwaysAllowFor,
-  bindLiveSession,
-  capabilityKind,
-  createRevisionCounter,
-  exclusionKey,
   type LiveSessionInputs,
-  perItemRefusal,
-  readerResolver,
   type RevisionCounter,
   sampledColumns,
   type TableAgentRuntimeOptions,
-  viewInputsFromRuntime,
-  viewRevisionStamp,
 } from "./tableAgentRuntime";
 export type {
   AgentAggregateOperation,
@@ -267,7 +216,6 @@ export type {
   WriteProposal,
   WriteRowResult,
 } from "./types";
-export { validateSchema } from "./validate";
 export {
   createSpeechInput,
   createSpeechSession,

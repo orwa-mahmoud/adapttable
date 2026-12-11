@@ -150,6 +150,145 @@ export const V5_RENAMES: Readonly<
     >
   >
 > = {
+  "@adapttable/ai": {
+    aggregationsFor: { to: "@adapttable/ai/runtime", name: "aggregationsFor" },
+    applyAggregations: {
+      to: "@adapttable/ai/runtime",
+      name: "applyAggregations",
+    },
+    resolveApproval: { to: "@adapttable/ai/runtime", name: "resolveApproval" },
+    sharedApproval: { to: "@adapttable/ai/runtime", name: "sharedApproval" },
+    assertAlwaysAllow: {
+      to: "@adapttable/ai/runtime",
+      name: "assertAlwaysAllow",
+    },
+    closeTransaction: {
+      to: "@adapttable/ai/runtime",
+      name: "closeTransaction",
+    },
+    mayAlwaysAllow: { to: "@adapttable/ai/runtime", name: "mayAlwaysAllow" },
+    openTransaction: { to: "@adapttable/ai/runtime", name: "openTransaction" },
+    recordDecision: { to: "@adapttable/ai/runtime", name: "recordDecision" },
+    settleDecisions: { to: "@adapttable/ai/runtime", name: "settleDecisions" },
+    assertUniqueSuggestions: {
+      to: "@adapttable/ai/runtime",
+      name: "assertUniqueSuggestions",
+    },
+    eligibleSuggestions: {
+      to: "@adapttable/ai/runtime",
+      name: "eligibleSuggestions",
+    },
+    receiptsFromResults: {
+      to: "@adapttable/ai/runtime",
+      name: "receiptsFromResults",
+    },
+    turnStatus: { to: "@adapttable/ai/runtime", name: "turnStatus" },
+    isUndoBlock: { to: "@adapttable/ai/runtime", name: "isUndoBlock" },
+    planUndo: { to: "@adapttable/ai/runtime", name: "planUndo" },
+    runUndo: { to: "@adapttable/ai/runtime", name: "runUndo" },
+    undoBlocked: { to: "@adapttable/ai/runtime", name: "undoBlocked" },
+    contractFingerprint: {
+      to: "@adapttable/ai/runtime",
+      name: "contractFingerprint",
+    },
+    displayProposals: {
+      to: "@adapttable/ai/runtime",
+      name: "displayProposals",
+    },
+    tableActionCapabilities: {
+      to: "@adapttable/ai/runtime",
+      name: "tableActionCapabilities",
+    },
+    tableActionSignature: {
+      to: "@adapttable/ai/runtime",
+      name: "tableActionSignature",
+    },
+    openAiToolNameMap: {
+      to: "@adapttable/ai/runtime",
+      name: "openAiToolNameMap",
+    },
+    DEFAULT_COMPACT_TOKENS: {
+      to: "@adapttable/ai/runtime",
+      name: "DEFAULT_COMPACT_TOKENS",
+    },
+    rowProvenance: { to: "@adapttable/ai/runtime", name: "rowProvenance" },
+    familyOf: { to: "@adapttable/ai/runtime", name: "familyOf" },
+    MAX_FAMILY_GUIDES: {
+      to: "@adapttable/ai/runtime",
+      name: "MAX_FAMILY_GUIDES",
+    },
+    DEFAULT_CACHE_GUIDES: {
+      to: "@adapttable/ai/runtime",
+      name: "DEFAULT_CACHE_GUIDES",
+    },
+    DEFAULT_CACHE_VERSIONS: {
+      to: "@adapttable/ai/runtime",
+      name: "DEFAULT_CACHE_VERSIONS",
+    },
+    agentFiltersFromDefs: {
+      to: "@adapttable/ai/runtime",
+      name: "agentFiltersFromDefs",
+    },
+    guideOf: { to: "@adapttable/ai/runtime", name: "guideOf" },
+    summaryOf: { to: "@adapttable/ai/runtime", name: "summaryOf" },
+    createStreamReply: {
+      to: "@adapttable/ai/runtime",
+      name: "createStreamReply",
+    },
+    MAX_STREAM_EVENTS: {
+      to: "@adapttable/ai/runtime",
+      name: "MAX_STREAM_EVENTS",
+    },
+    parseStreamRecord: {
+      to: "@adapttable/ai/runtime",
+      name: "parseStreamRecord",
+    },
+    splitRecords: { to: "@adapttable/ai/runtime", name: "splitRecords" },
+    CAPABILITY_KEYS: { to: "@adapttable/ai/runtime", name: "CAPABILITY_KEYS" },
+    agentColumnsFromNeutral: {
+      to: "@adapttable/ai/runtime",
+      name: "agentColumnsFromNeutral",
+    },
+    monotonicRevision: {
+      to: "@adapttable/ai/runtime",
+      name: "monotonicRevision",
+    },
+    observationFromNeutral: {
+      to: "@adapttable/ai/runtime",
+      name: "observationFromNeutral",
+    },
+    readRowsFromNeutral: {
+      to: "@adapttable/ai/runtime",
+      name: "readRowsFromNeutral",
+    },
+    resolveRowFromNeutral: {
+      to: "@adapttable/ai/runtime",
+      name: "resolveRowFromNeutral",
+    },
+    enabledKeys: { to: "@adapttable/ai/runtime", name: "enabledKeys" },
+    agentPagination: { to: "@adapttable/ai/runtime", name: "agentPagination" },
+    pageRefusal: { to: "@adapttable/ai/runtime", name: "pageRefusal" },
+    pageSizeRefusal: { to: "@adapttable/ai/runtime", name: "pageSizeRefusal" },
+    alwaysAllowFor: { to: "@adapttable/ai/runtime", name: "alwaysAllowFor" },
+    bindLiveSession: { to: "@adapttable/ai/runtime", name: "bindLiveSession" },
+    capabilityKind: { to: "@adapttable/ai/runtime", name: "capabilityKind" },
+    createRevisionCounter: {
+      to: "@adapttable/ai/runtime",
+      name: "createRevisionCounter",
+    },
+    exclusionKey: { to: "@adapttable/ai/runtime", name: "exclusionKey" },
+    perItemRefusal: { to: "@adapttable/ai/runtime", name: "perItemRefusal" },
+    readerResolver: { to: "@adapttable/ai/runtime", name: "readerResolver" },
+    viewInputsFromRuntime: {
+      to: "@adapttable/ai/runtime",
+      name: "viewInputsFromRuntime",
+    },
+    viewRevisionStamp: {
+      to: "@adapttable/ai/runtime",
+      name: "viewRevisionStamp",
+    },
+    validateSchema: { to: "@adapttable/ai/runtime", name: "validateSchema" },
+  },
   "@adapttable/angular": {
     DEFAULT_SHORTCUTS: {
       to: "@adapttable/angular/adapter",
