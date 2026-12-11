@@ -1,6 +1,6 @@
 import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it } from "vitest";
-import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
+import { createApp, defineComponent, h, nextTick, shallowRef, toValue } from "vue";
 
 import { useColumnLayout } from "../src/columns/columnLayout";
 import {
@@ -79,7 +79,7 @@ it.each(["native", "compound"] as const)(
       defineComponent({
         setup() {
           const columns = [{ key: "name", header: "Name" }];
-          const layout = useColumnLayout<Row>(columns, () => ({}));
+          const layout = useColumnLayout<Row>(() => ({ columns: toValue(columns) }));
           const model = useColumnMenu(() => ({
             allColumns: columns,
             layout: layout.value,

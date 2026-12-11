@@ -8,6 +8,7 @@ import {
   KeepAlive,
   nextTick,
   shallowRef,
+  toValue,
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
@@ -60,11 +61,9 @@ function fixture(
   const onAutoSize = vi.fn();
   const Component = defineComponent({
     setup() {
-      const layout = useColumnLayout(columns, () => ({
-        columnLayout: state,
+      const layout = useColumnLayout(() => ({ columnLayout: state,
         onColumnLayoutChange: changed,
-        onColumnRename: renamed,
-      }));
+        onColumnRename: renamed, columns: toValue(columns) }));
       return () =>
         h(TestColumnMenu<Row>, {
           allColumns: columns,
@@ -496,7 +495,7 @@ describe("Vue column-menu Chrome", () => {
       const app = createApp(
         defineComponent({
           setup() {
-            const layout = useColumnLayout(columns, {});
+            const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
             const model = useColumnMenu(() => ({
               allColumns: columns,
               layout: layout.value,
@@ -602,7 +601,7 @@ describe("Vue column-menu Chrome", () => {
     };
     const Component = defineComponent({
       setup() {
-        const layout = useColumnLayout(columns, {});
+        const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
         const model = useColumnMenu(() => ({
           allColumns: columns,
           layout: layout.value,
@@ -678,7 +677,7 @@ describe("Vue column-menu Chrome", () => {
     const app = createSSRApp(
       defineComponent({
         setup() {
-          const layout = useColumnLayout(columns, {});
+          const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
           return () =>
             h(TestColumnMenu<Row>, {
               allColumns: columns,

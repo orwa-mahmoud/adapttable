@@ -41,23 +41,45 @@ export type ColumnLayout<TRow> = Omit<
 > & {
   readonly visibleColumns: readonly ColumnDef<TRow>[];
 };
+/**
+ * What `useColumnLayout` reads: the columns, the layout options, and the
+ * column groups with whether they collapse.
+ *
+ * @public
+ */
+export interface UseColumnLayoutOptions<TRow> extends ColumnLayoutOptions {
+  /** Every declared column. */
+  readonly columns: readonly ColumnDef<TRow>[];
+  /** The column groups, by group key. */
+  readonly columnGroups?: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
+  /** Group headers collapse. */
+  readonly collapsibleColumnGroups?: boolean;
+}
+/**
+ * The table's column layout: hidden, pinned, ordered, sized and renamed
+ * columns, kept in the table's store.
+ *
+ * @public
+ */
 export function useColumnLayout<TRow>(
-  columns: MaybeRefOrGetter<readonly ColumnDef<TRow>[]>,
-  options: MaybeRefOrGetter<ColumnLayoutOptions>,
-  groups?: MaybeRefOrGetter<ReadonlyMap<string, ColumnGroupRecord<TRow>>>,
-  collapsible?: MaybeRefOrGetter<boolean>
+  input: MaybeRefOrGetter<UseColumnLayoutOptions<TRow>>
 ): ComputedRef<ColumnLayout<TRow>> {
+  const options = (): UseColumnLayoutOptions<TRow> => toValue(input);
+  const columns = (): readonly ColumnDef<TRow>[] => options().columns;
+  const groups = (): ReadonlyMap<string, ColumnGroupRecord<TRow>> | undefined =>
+    options().columnGroups;
+  const collapsible = (): boolean => options().collapsibleColumnGroups === true;
   const controller = createColumnLayoutController<TRow, ColumnDef<TRow>>(
-    toValue(options).defaultColumnLayout,
-    { store: toValue(options).store ?? injectTableStore() }
+    options().defaultColumnLayout,
+    { store: options().store ?? injectTableStore() }
   );
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
   });
-  const controlled = computed(() => toValue(toValue(options).columnLayout));
+  const controlled = computed(() => toValue(options().columnLayout));
   const reconcile = (): void => {
-    const current = toValue(options);
+    const current = options();
     controller.store.control({
       value: controlled.value,
       onChange: (next) => {
@@ -68,19 +90,19 @@ export function useColumnLayout<TRow>(
       },
     });
     controller.configure({
-      columns: toValue(columns),
+      columns: columns(),
       onColumnRename: current.onColumnRename,
-      columnGroups: groups ? toValue(groups) : undefined,
-      collapsibleColumnGroups: collapsible ? toValue(collapsible) : false,
+      columnGroups: groups(),
+      collapsibleColumnGroups: collapsible(),
     });
   };
   watchEffect(reconcile, { flush: "sync" });
   const own = useExternalStore(controller.store);
   const state = computed(() => controlled.value ?? own.value);
   const visibleColumns = computed(() =>
-    columnLayoutVisibleColumns(toValue(columns), state.value, {
-      columnGroups: groups ? toValue(groups) : undefined,
-      collapsibleColumnGroups: collapsible ? toValue(collapsible) : false,
+    columnLayoutVisibleColumns(columns(), state.value, {
+      columnGroups: groups(),
+      collapsibleColumnGroups: collapsible(),
     })
   );
   return computed(() => {

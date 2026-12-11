@@ -153,12 +153,12 @@ export function useDataTable<TRow>(
   const collapsed = computed(
     () => toValue(options.value.collapsibleColumnGroups) ?? false
   );
-  const authoredLayout = useColumnLayout(
-    allColumns,
-    options,
-    columnGroups,
-    collapsed
-  );
+  const authoredLayout = useColumnLayout(() => ({
+    ...options.value,
+    columns: toValue(allColumns),
+    columnGroups: toValue(columnGroups),
+    collapsibleColumnGroups: collapsed.value,
+  }));
   const effectiveColumns = computed(() => {
     const authored = authoredLayout.value;
     const columns = visibleColumns(

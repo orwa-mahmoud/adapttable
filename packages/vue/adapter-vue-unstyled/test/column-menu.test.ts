@@ -25,6 +25,7 @@ import {
   KeepAlive,
   nextTick,
   shallowRef,
+  toValue,
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
@@ -66,11 +67,9 @@ function fixture(
   const onAutoSize = vi.fn();
   const Component = defineComponent({
     setup() {
-      const layout = useColumnLayout(columns, () => ({
-        columnLayout: state,
+      const layout = useColumnLayout(() => ({ columnLayout: state,
         onColumnLayoutChange: changed,
-        onColumnRename: renamed,
-      }));
+        onColumnRename: renamed, columns: toValue(columns) }));
       return () =>
         h(ColumnMenu<Row>, {
           allColumns: columns,
@@ -317,7 +316,7 @@ describe("native column manager", () => {
     const rename = vi.fn();
     const Component = defineComponent({
       setup() {
-        const layout = useColumnLayout(columns, {});
+        const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
         return () =>
           h("section", [
             ...renderFeatureSlot(columnMenuSlotKey<Row>(), fills, {
@@ -429,7 +428,7 @@ describe("native column manager", () => {
       const app = createApp(
         defineComponent({
           setup() {
-            const layout = useColumnLayout(columns, {});
+            const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
             const model = useColumnMenu(() => ({
               allColumns: columns,
               layout: layout.value,
@@ -535,7 +534,7 @@ describe("native column manager", () => {
     };
     const Component = defineComponent({
       setup() {
-        const layout = useColumnLayout(columns, {});
+        const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
         const model = useColumnMenu(() => ({
           allColumns: columns,
           layout: layout.value,
@@ -694,7 +693,7 @@ describe("native column manager", () => {
     const app = createSSRApp(
       defineComponent({
         setup() {
-          const layout = useColumnLayout(columns, {});
+          const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
           return () =>
             h(ColumnMenu<Row>, {
               allColumns: columns,

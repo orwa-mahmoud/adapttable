@@ -5,7 +5,7 @@ import {
 } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
-import { effectScope, nextTick, shallowRef } from "vue";
+import { effectScope, nextTick, shallowRef, toValue } from "vue";
 
 import type { ColumnDef } from "../columnDef";
 import { columnMenu } from "../features/columnMenu";
@@ -54,13 +54,11 @@ describe("Vue column menu model", () => {
       const parentKeys = vi.fn();
       host.addEventListener("keydown", parentKeys);
       const fixture = scopeValue(() => {
-        const layout = useColumnLayout(columns, {
-          onColumnLayoutChange: () => {
+        const layout = useColumnLayout(() => ({ onColumnLayoutChange: () => {
             grip.remove();
             host.append(grip);
             if (redirect) other.focus();
-          },
-        });
+          }, columns: toValue(columns) }));
         return useColumnMenu(() => ({
           allColumns: columns,
           layout: layout.value,
@@ -119,10 +117,8 @@ describe("Vue column menu model", () => {
       if (accept.value) current.value = next;
     });
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(columns, () => ({
-        columnLayout: current,
-        onColumnLayoutChange: change,
-      }));
+      const layout = useColumnLayout(() => ({ columnLayout: current,
+        onColumnLayoutChange: change, columns: toValue(columns) }));
       return useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,
@@ -152,7 +148,7 @@ describe("Vue column menu model", () => {
     const sort = shallowRef(vi.fn());
     const declared = shallowRef(columns);
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(declared, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(declared) }));
       return useColumnMenu(() => ({
         allColumns: declared.value,
         layout: layout.value,
@@ -193,7 +189,7 @@ describe("Vue column menu model", () => {
       onChange: callback,
     }));
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(columns, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
       return useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,
@@ -223,7 +219,7 @@ describe("Vue column menu model", () => {
   });
   it("filters bulk actions, honors locks, manages reserved edge rows and resets", () => {
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(columns, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
       const model = useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,
@@ -260,7 +256,7 @@ describe("Vue column menu model", () => {
     const declared = shallowRef(columns);
     const resize = vi.fn();
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(declared, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(declared) }));
       const model = useColumnMenu(() => ({
         allColumns: declared.value,
         layout: layout.value,
@@ -334,7 +330,7 @@ describe("Vue column menu model", () => {
   });
   it("uses neutral drag and RTL keyboard ordering with full unfiltered indices", () => {
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(columns, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
       return {
         layout,
         model: useColumnMenu(() => ({

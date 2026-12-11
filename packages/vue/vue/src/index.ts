@@ -25,7 +25,11 @@ export {
   primitiveText,
   resolveColumns,
 } from "./columnDef";
-export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+export type {
+  ColumnLayout,
+  ColumnLayoutOptions,
+  UseColumnLayoutOptions,
+} from "./columns/columnLayout";
 export { useColumnLayout } from "./columns/columnLayout";
 export type { VueComputedColumnSpec } from "./columns/computed";
 export { computedColumn } from "./columns/computed";

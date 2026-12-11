@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
+import { createApp, defineComponent, h, nextTick, shallowRef, toValue } from "vue";
 
 import { resolveLabels } from "../src/adapter";
 import type { Attrs, ElementRef } from "../src/attrs";
@@ -63,7 +63,7 @@ it("keeps managed column-menu target callbacks stable while its anchor is render
   const Host = defineComponent({
     setup() {
       const columns = [{ key: "name" }];
-      const layout = useColumnLayout(columns, {});
+      const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
       const model = useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,

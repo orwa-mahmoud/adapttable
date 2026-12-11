@@ -4,7 +4,7 @@ import {
   DESKTOP_SELECTION_WIDTH,
 } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
-import { createApp, effectScope, h, nextTick, shallowRef } from "vue";
+import { createApp, effectScope, h, nextTick, shallowRef, toValue } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
 import { useColumnLayout } from "../src/columns/columnLayout";
@@ -41,9 +41,7 @@ it("keeps standalone layout pin geometry reactive to resizing and visibility", (
   const scope = effectScope();
   releases.push(() => scope.stop());
   const layout = scope.run(() =>
-    useColumnLayout(columns, {
-      defaultColumnLayout: { pinned: { a: "start", b: "start" } },
-    })
+    useColumnLayout(() => ({ defaultColumnLayout: { pinned: { a: "start", b: "start" } }, columns: toValue(columns) }))
   );
   if (!layout) throw new Error("missing layout");
   const initial = layout.value;

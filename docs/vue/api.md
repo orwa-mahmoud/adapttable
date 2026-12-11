@@ -430,7 +430,7 @@ column projection. Responsive hiding does not discard persistent column order,
 widths or visibility settings. Explicit `columnWidths` override the stored
 widths for that projection.
 
-`useColumnLayout(columns, options, groups?, collapsible?)` returns
+`useColumnLayout(() => ({ columns, ...options, columnGroups?, collapsibleColumnGroups? }))` returns
 `ComputedRef<ColumnLayout<TRow>>`. `ColumnLayoutOptions` accepts controlled
 `columnLayout`, initial `defaultColumnLayout`, `onColumnLayoutChange(next)`
 and `onColumnRename(key, name)`. `ColumnLayout` includes `state`, resolved

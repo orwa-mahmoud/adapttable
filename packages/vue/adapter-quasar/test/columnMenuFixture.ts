@@ -1,6 +1,6 @@
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, toValue } from "vue";
 
 import { ColumnMenu } from "../src/column-menu";
 
@@ -15,9 +15,7 @@ export const columnDefinitions: readonly ColumnDef<ColumnRow>[] = [
 ];
 export const ColumnMenuFixture = defineComponent({
   setup() {
-    const layout = useColumnLayout(columnDefinitions, () => ({
-      onColumnRename: () => undefined,
-    }));
+    const layout = useColumnLayout(() => ({ onColumnRename: () => undefined, columns: toValue(columnDefinitions) }));
     return () =>
       h(ColumnMenu<ColumnRow>, {
         allColumns: columnDefinitions,

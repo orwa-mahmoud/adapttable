@@ -7,7 +7,7 @@ import {
   type ColumnMenuSlotProps,
   resolveLabels,
 } from "@adapttable/vue/adapter";
-import { createApp, createSSRApp, h, nextTick, shallowRef } from "vue";
+import { createApp, createSSRApp, h, nextTick, shallowRef, toValue } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
@@ -93,11 +93,9 @@ function fixture(
   document.body.append(host);
   const app = createApp({
     setup() {
-      const layout = useColumnLayout(columns, () => ({
-        columnLayout: state,
+      const layout = useColumnLayout(() => ({ columnLayout: state,
         onColumnLayoutChange: change,
-        onColumnRename: renamed,
-      }));
+        onColumnRename: renamed, columns: toValue(columns) }));
       return () =>
         h(ColumnMenu<Person>, {
           allColumns: columns,

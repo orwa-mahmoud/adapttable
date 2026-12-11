@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
+import { toValue } from "vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { DataTable } from "@adapttable/vue-unstyled";
 import { ColumnMenu, columnMenu } from "@adapttable/vue-unstyled/column-menu";
@@ -16,7 +17,7 @@ const columns: readonly ColumnDef<Person>[] = [
     renameable: true,
   },
 ];
-const layout = useColumnLayout(columns, {});
+const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
 const labels = resolveLabels(undefined);
 const features = [columnMenu()];
 const autoSize = (): void => undefined;

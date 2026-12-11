@@ -11,7 +11,7 @@ interface Row {
 const data: Row[] = [{ id: "a", name: "Ada" }];
 const columns: ColumnInput<Row>[] = [{ key: "name", renameable: true }];
 const flat = [{ key: "name", renameable: true }];
-const layout = useColumnLayout<Row>(flat, () => ({}));
+const layout = useColumnLayout<Row>(() => ({ columns: flat }));
 const labels = resolveLabels(undefined);
 const features = [columnMenu()];
 </script>
