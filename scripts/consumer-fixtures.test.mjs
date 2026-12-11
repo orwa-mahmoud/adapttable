@@ -127,8 +127,8 @@ describe("consumer fixtures", () => {
       (entry) => entry.name === "core · every export"
     );
     assert.ok(everything);
-    for (const marker of ["defaultLabels", "resolveLabels"])
-      assert.ok(everything.present.includes(marker), marker);
+    // Label resolution is served by @adapttable/core/locale, not the main entry.
+    assert.ok(everything.absent.includes("resolveLabels"), "resolveLabels");
     for (const name of [
       "react · simple table",
       "angular · headless table",

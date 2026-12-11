@@ -62,7 +62,8 @@ describe("focused core entries from a tarball", { skip: UNBUILT }, () => {
     const selection = await import(
       pathToFileURL(join(root, "dist/selection.js")).href
     );
-    assert.equal(engine.createTableEngine, main.createTableEngine);
+    assert.equal(typeof engine.createTableEngine, "function");
+    assert.equal(main.createTableEngine, undefined);
     assert.equal(engine.createBasicTableEngine, main.createBasicTableEngine);
     assert.equal(typeof grouping.buildGroupedFlatModel, "function");
     assert.equal(typeof editing.createCellEditSession, "function");
@@ -82,8 +83,8 @@ describe("focused core entries from a tarball", { skip: UNBUILT }, () => {
       assert.ok(Object.keys(loaded).length > 0, subpath);
     }
     assert.equal(
-      require("@adapttable/core/engine").createTableEngine,
-      require("@adapttable/core").createTableEngine
+      require("@adapttable/core/engine").createBasicTableEngine,
+      require("@adapttable/core").createBasicTableEngine
     );
   });
 
@@ -154,9 +155,8 @@ describe("focused core entries from a tarball", { skip: UNBUILT }, () => {
 
   it("runs the documented constructors and a feature plan from the tarball", () => {
     const source = [
-      `import { createTableEngine } from "@adapttable/core";`,
       `import { planFeatureRegistration } from "@adapttable/core/binding";`,
-      `import { createBasicTableEngine } from "@adapttable/core/engine";`,
+      `import { createBasicTableEngine, createTableEngine } from "@adapttable/core/engine";`,
       `import assert from "node:assert/strict";`,
       ``,
       `const rows = [`,

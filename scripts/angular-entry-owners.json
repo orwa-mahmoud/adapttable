@@ -353,6 +353,7 @@
     "COLUMN_MENU_TOOLBAR_STATE",
     "DENSITY_TOOLBAR_STATE",
     "DensityToolbar",
+    "ensureWindowMath",
     "EXPORT_TOOLBAR_STATE",
     "ExportToolbar",
     "FULLSCREEN_TOOLBAR_STATE",

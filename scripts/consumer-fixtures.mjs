@@ -152,7 +152,6 @@ const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
 const UNRELATED_CORE_ENGINES = [
   ...ROOT_CORE_ENGINES,
   ...SPECIALTY_CORE_ENGINES,
-  "buildExportTable",
   "createTableEngine",
   "xlsxWriter",
 ];
