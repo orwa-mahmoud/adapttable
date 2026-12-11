@@ -1,11 +1,5 @@
-import {
-  filterOpLabel,
-  listFilterValues,
-  useBooleanFilterWidget,
-  useFilterOptions,
-  useRangeFilterWidget,
-  useTextFilterWidget,
-} from "@adapttable/react";
+import { listFilterValues, useBooleanFilterWidget, useFilterOptions, useRangeFilterWidget, useTextFilterWidget } from "@adapttable/react";
+import { filterOpLabel } from "@adapttable/react/adapter";
 import {
   defaultFilterRegistry,
   type FilterDef,

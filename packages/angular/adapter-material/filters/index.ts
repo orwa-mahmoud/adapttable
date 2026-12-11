@@ -3,13 +3,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  type FilterDef,
-  type FilterTypeSpec,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature, type FilterDef, type FilterTypeSpec } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import {
   ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,

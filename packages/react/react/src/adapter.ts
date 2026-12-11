@@ -1459,3 +1459,33 @@ export { useScrollToTableTop } from "./hooks/useScrollToTableTop";
 export type { HorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useTableChrome } from "./useTableChrome";
+
+export {
+  DEFAULT_SHORTCUTS,
+} from "./actions/useShortcuts";
+export {
+  CHECKLIST_ITEM_HEIGHT,
+  CHECKLIST_LIST_HEIGHT,
+  CHECKLIST_VIRTUALIZE_AT,
+} from "./filters/checklist";
+export {
+  filterOpLabel,
+  parseBooleanChoice,
+  scalarFilterText,
+} from "./filters/filterForm";
+export {
+  filterDefForColumn,
+} from "./filters/FilterHeaderRow";
+export {
+  filterTreeChipLabel,
+} from "./filters/useFilterTreeChips";
+export {
+  DELETE_ROW_ACTION_KEY,
+  DUPLICATE_ROW_ACTION_KEY,
+} from "./rows/rowMutations";
+export {
+  EMPTY_ROW_PIN_STATE,
+  PIN_BOTTOM_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+  UNPIN_ROW_ACTION_KEY,
+} from "./rows/rowPinning";

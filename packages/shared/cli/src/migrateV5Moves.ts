@@ -145,7 +145,9 @@ const CORE_V5_GROUPS = {
 export const V5_RENAMES: Readonly<
   Record<
     string,
-    Readonly<Record<string, string | { readonly to: string; readonly name: string }>>
+    Readonly<
+      Record<string, string | { readonly to: string; readonly name: string }>
+    >
   >
 > = {
   "@adapttable/core": {
@@ -173,6 +175,81 @@ export const V5_RENAMES: Readonly<
     AggregateFn: "AggregateName",
   },
   "@adapttable/react": {
+    CHECKLIST_ITEM_HEIGHT: {
+      to: "@adapttable/react/adapter",
+      name: "CHECKLIST_ITEM_HEIGHT",
+    },
+    CHECKLIST_LIST_HEIGHT: {
+      to: "@adapttable/react/adapter",
+      name: "CHECKLIST_LIST_HEIGHT",
+    },
+    CHECKLIST_VIRTUALIZE_AT: {
+      to: "@adapttable/react/adapter",
+      name: "CHECKLIST_VIRTUALIZE_AT",
+    },
+    DEFAULT_SHORTCUTS: {
+      to: "@adapttable/react/adapter",
+      name: "DEFAULT_SHORTCUTS",
+    },
+    DELETE_ROW_ACTION_KEY: {
+      to: "@adapttable/react/adapter",
+      name: "DELETE_ROW_ACTION_KEY",
+    },
+    DUPLICATE_ROW_ACTION_KEY: {
+      to: "@adapttable/react/adapter",
+      name: "DUPLICATE_ROW_ACTION_KEY",
+    },
+    edgePinStyle: { to: "@adapttable/react/adapter", name: "edgePinStyle" },
+    EMPTY_ROW_PIN_STATE: {
+      to: "@adapttable/react/adapter",
+      name: "EMPTY_ROW_PIN_STATE",
+    },
+    filterDefForColumn: {
+      to: "@adapttable/react/adapter",
+      name: "filterDefForColumn",
+    },
+    filterOpLabel: { to: "@adapttable/react/adapter", name: "filterOpLabel" },
+    filterTreeChipLabel: {
+      to: "@adapttable/react/adapter",
+      name: "filterTreeChipLabel",
+    },
+    isDeclarativeFilters: {
+      to: "@adapttable/react/adapter",
+      name: "isDeclarativeFilters",
+    },
+    parseBooleanChoice: {
+      to: "@adapttable/react/adapter",
+      name: "parseBooleanChoice",
+    },
+    partitionPinnedRows: {
+      to: "@adapttable/react/adapter",
+      name: "partitionPinnedRows",
+    },
+    PIN_BOTTOM_ACTION_KEY: {
+      to: "@adapttable/react/adapter",
+      name: "PIN_BOTTOM_ACTION_KEY",
+    },
+    PIN_TOP_ACTION_KEY: {
+      to: "@adapttable/react/adapter",
+      name: "PIN_TOP_ACTION_KEY",
+    },
+    PIN_Z: { to: "@adapttable/react/adapter", name: "PIN_Z" },
+    pinnedCellStyle: {
+      to: "@adapttable/react/adapter",
+      name: "pinnedCellStyle",
+    },
+    scalarFilterText: {
+      to: "@adapttable/react/adapter",
+      name: "scalarFilterText",
+    },
+    UNPIN_ROW_ACTION_KEY: {
+      to: "@adapttable/react/adapter",
+      name: "UNPIN_ROW_ACTION_KEY",
+    },
+    withKitEnvironment: {
+      to: "@adapttable/react/adapter",
+      name: "withKitEnvironment",
+    },
     computed: "computedColumn",
     Density: "TableDensity",
     FIND_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
@@ -181,55 +258,140 @@ export const V5_RENAMES: Readonly<
     AggregateFn: "AggregateName",
     Density: "TableDensity",
     EditableCellActivateControlProps: "EditableCellActivateProps",
-    FIND_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+    FIND_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/react",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/react/features": {
     Density: "TableDensity",
   },
   "@adapttable/react/formula": {
-    FORMULA_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+    FORMULA_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/react",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/react/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/react",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/vue": {
+    DELETE_ROW_ACTION_KEY: {
+      to: "@adapttable/vue/adapter",
+      name: "DELETE_ROW_ACTION_KEY",
+    },
+    DUPLICATE_ROW_ACTION_KEY: {
+      to: "@adapttable/vue/adapter",
+      name: "DUPLICATE_ROW_ACTION_KEY",
+    },
+    EMPTY_ROW_PIN_STATE: {
+      to: "@adapttable/vue/adapter",
+      name: "EMPTY_ROW_PIN_STATE",
+    },
+    partitionPinnedRows: {
+      to: "@adapttable/vue/adapter",
+      name: "partitionPinnedRows",
+    },
+    PIN_BOTTOM_ACTION_KEY: {
+      to: "@adapttable/vue/adapter",
+      name: "PIN_BOTTOM_ACTION_KEY",
+    },
+    PIN_TOP_ACTION_KEY: {
+      to: "@adapttable/vue/adapter",
+      name: "PIN_TOP_ACTION_KEY",
+    },
+    UNPIN_ROW_ACTION_KEY: {
+      to: "@adapttable/vue/adapter",
+      name: "UNPIN_ROW_ACTION_KEY",
+    },
+    createTableEngine: {
+      to: "@adapttable/core/engine",
+      name: "createTableEngine",
+    },
     computed: "computedColumn",
     Density: "TableDensity",
     DENSITY_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
     LAYOUT_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
   },
+  "@adapttable/angular": {
+    DEFAULT_SHORTCUTS: {
+      to: "@adapttable/angular/adapter",
+      name: "DEFAULT_SHORTCUTS",
+    },
+    featureStateKey: {
+      to: "@adapttable/angular/adapter",
+      name: "featureStateKey",
+    },
+    slotRender: { to: "@adapttable/angular/adapter", name: "slotRender" },
+  },
   "@adapttable/angular/formula": {
-    FORMULA_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    FORMULA_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/angular/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/angular-unstyled/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/angular-aria/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/angular-cdk/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/angular-material/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/ng-bootstrap/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/ngx-bootstrap/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/ng-zorro/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/spartan/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
   "@adapttable/taiga-ui/pivot": {
-    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+    PIVOT_URL_WRITE_DEBOUNCE_MS: {
+      to: "@adapttable/angular",
+      name: "URL_WRITE_DEBOUNCE_MS",
+    },
   },
 };
 

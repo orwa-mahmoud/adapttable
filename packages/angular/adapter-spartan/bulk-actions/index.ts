@@ -3,12 +3,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  type BulkAction,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, type BulkAction, extendFeature } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import { BULK_BAR, coreBulkActions } from "@adapttable/angular/adapter";
 import { AdaptBulkBar } from "@adapttable/spartan";
 

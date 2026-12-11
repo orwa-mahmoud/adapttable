@@ -689,3 +689,11 @@ export {
   rangeFilterSpecs,
   textFilterSpecs,
 } from "@adapttable/core/binding";
+
+export {
+  DEFAULT_SHORTCUTS,
+} from "./actions/shortcuts";
+export {
+  featureStateKey,
+  slotRender,
+} from "@adapttable/core/binding";

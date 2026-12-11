@@ -1,9 +1,4 @@
-import {
-  aggregate,
-  type ColumnDef,
-  computed,
-  type TableFeature,
-} from "@adapttable/vue";
+import { aggregate, type ColumnDef, computedColumn as computed, type TableFeature } from "@adapttable/vue";
 import {
   cellSpan,
   pinnedSummaryRows,

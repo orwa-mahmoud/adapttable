@@ -1,10 +1,5 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  type RowReorderHandler,
-  type RowReorderOptions,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature, type RowReorderHandler, type RowReorderOptions } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import {
   AdaptRowReorderAnnouncer,
   ROW_REORDER_ANNOUNCER,

@@ -3,11 +3,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import { TREE_CELL, TREE_TOGGLE } from "@adapttable/angular/adapter";
 import {
   tree as bindingTree,

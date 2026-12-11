@@ -1,8 +1,5 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import { TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
 import { print as bindingPrint } from "@adapttable/angular/features";
 import { AdaptPrintButton } from "@adapttable/taiga-ui";

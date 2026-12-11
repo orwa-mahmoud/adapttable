@@ -3,14 +3,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  type NestedTableFor,
-  type Renderer,
-  type RowDetailContext,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature, type NestedTableFor, type Renderer, type RowDetailContext } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import { EXPAND_TOGGLE } from "@adapttable/angular/adapter";
 import {
   nestedTable as bindingNestedTable,

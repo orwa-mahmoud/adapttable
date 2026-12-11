@@ -10,7 +10,9 @@ export {
   type UseBulkActionRunnerOptions,
 } from "./actions/useBulkActionRunner";
 export type { CommandPaletteOptions } from "./actions/useCommandPalette";
-export { DEFAULT_SHORTCUTS, type Shortcut } from "./actions/useShortcuts";
+export {
+  type Shortcut,
+} from "./actions/useShortcuts";
 export type { ContextMenuOptions } from "./actions/useTableContextMenu";
 export { aggregate } from "./aggregate/aggregate";
 export { type TableChrome } from "./chrome/tableChromeContract";
@@ -45,9 +47,6 @@ export type {
   TableFeatureMountContext,
 } from "./features/tableFeature";
 export {
-  CHECKLIST_ITEM_HEIGHT,
-  CHECKLIST_LIST_HEIGHT,
-  CHECKLIST_VIRTUALIZE_AT,
   type ChecklistFilterState,
   type ChecklistValue,
   collectChecklistValues,
@@ -58,14 +57,11 @@ export {
   type BooleanFieldWidget,
   type DateOp,
   type FilterFormSource,
-  filterOpLabel,
   listFilterValues,
   type NumberOp,
-  parseBooleanChoice,
   type RangeFieldWidget,
   type RangeOpArity,
   type RangeOpLabelKeys,
-  scalarFilterText,
   type TextFieldWidget,
   type TextOp,
   useBooleanFilterWidget,
@@ -73,7 +69,6 @@ export {
   useTextFilterWidget,
 } from "./filters/filterForm";
 export {
-  filterDefForColumn,
   headerFilterStickTop,
 } from "./filters/FilterHeaderRow";
 export {
@@ -91,7 +86,6 @@ export {
   useFilterOptions,
 } from "./filters/useFilterOptions";
 export {
-  filterTreeChipLabel,
   useFilterTreeChips,
   type UseFilterTreeChipsOptions,
 } from "./filters/useFilterTreeChips";
@@ -134,7 +128,6 @@ export {
   type UseServerDataOptions,
 } from "./source/useServerData";
 export {
-  isDeclarativeFilters,
   type TableQueryHandler,
   useTableData,
   type UseTableDataOptions,
@@ -207,9 +200,6 @@ export {
 /* ── Selection ─────────────────────────────────────────────────────── */
 export {
   type ColumnLayoutState,
-  edgePinStyle,
-  PIN_Z,
-  pinnedCellStyle,
   type PinSide,
   type ReactUseColumnLayoutResult,
   useColumnLayout,
@@ -231,7 +221,6 @@ export {
 /* ── Hooks ─────────────────────────────────────────────────────────── */
 export {
   type KitEnvironment,
-  withKitEnvironment,
 } from "./hooks/kitEnvironment";
 export {
   useInfiniteScroll,
@@ -272,8 +261,6 @@ export type {
   EditableCellSlots as EditableCellControls,
 } from "./editing/EditableCellGate";
 export {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
   type RowMutationHandlers,
   type RowMutationsState,
   useRowMutations,
@@ -281,15 +268,10 @@ export {
 } from "./rows/rowMutations";
 export {
   applyRowPin,
-  EMPTY_ROW_PIN_STATE,
-  partitionPinnedRows,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
   type RowPinLabels,
   type RowPinningState,
   type RowPinSide,
   type RowPinState,
-  UNPIN_ROW_ACTION_KEY,
   useRowPinning,
 } from "./rows/rowPinning";
 export type { RowReorderState as TableRowReorderState } from "./rows/rowReorder";

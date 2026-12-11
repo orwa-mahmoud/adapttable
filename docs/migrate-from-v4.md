@@ -32,6 +32,18 @@ non-zero when a file would change.
 The full list is the codemod's table in
 `packages/shared/cli/src/migrateV5Moves.ts`.
 
+## Kit machinery off the binding main entries
+
+A binding's main entry serves what a table uses; kit machinery lives on its
+`/adapter` entry. The codemod moves these imports:
+
+| v4 import | v5 import |
+| --- | --- |
+| From `@adapttable/react`: `PIN_Z`, `edgePinStyle`, `pinnedCellStyle`, `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE`, the row-action keys (`DELETE_`, `DUPLICATE_`, `PIN_TOP_`, `PIN_BOTTOM_`, `UNPIN_ROW_ACTION_KEY`), `DEFAULT_SHORTCUTS`, the `CHECKLIST_*` sizes, `filterDefForColumn`, `filterOpLabel`, `filterTreeChipLabel`, `parseBooleanChoice`, `scalarFilterText`, `isDeclarativeFilters`, `withKitEnvironment` | `@adapttable/react/adapter` |
+| From `@adapttable/vue`: `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE` and the row-action keys | `@adapttable/vue/adapter` |
+| From `@adapttable/vue`: `createTableEngine` | `@adapttable/core/engine` |
+| From `@adapttable/angular`: `DEFAULT_SHORTCUTS`, `featureStateKey`, `slotRender` | `@adapttable/angular/adapter` |
+
 ## Renamed
 
 | v4 name                                                              | v5 name          |

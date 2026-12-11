@@ -1,9 +1,5 @@
-import {
-  type CellElementProps,
-  type ColumnDef,
-  type EditableCellEditing,
-  filterDefForColumn,
-} from "@adapttable/react";
+import { type CellElementProps, type ColumnDef, type EditableCellEditing } from "@adapttable/react";
+import { filterDefForColumn } from "@adapttable/react/adapter";
 import {
   ACTIONS_COLUMN_KEY,
   type BodyCell,

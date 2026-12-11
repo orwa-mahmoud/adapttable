@@ -5,11 +5,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 import { STATUS_BAR } from "@adapttable/angular/adapter";
 import { selectionStats as bindingSelectionStats } from "@adapttable/angular/features";
 import { AdaptStatusBarLive } from "@adapttable/ng-zorro/status-bar";

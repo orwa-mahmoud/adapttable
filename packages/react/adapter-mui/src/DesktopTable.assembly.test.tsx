@@ -3,10 +3,7 @@
  * expansion/reorder/selection leads, and the exported muiColor / ExpandChevron
  * helpers. `useStableToggle` is already covered in DataTable.expansion.test.
  */
-import {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
-} from "@adapttable/react";
+import { DELETE_ROW_ACTION_KEY, DUPLICATE_ROW_ACTION_KEY } from "@adapttable/react/adapter";
 import { defaultLabels } from "@adapttable/react/adapter";
 import { createTheme, ThemeProvider } from "@mui/material";
 import {

@@ -382,13 +382,3 @@ export type {
   TableRuntime,
   TableRuntimeView,
 } from "@adapttable/core/binding";
-export {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
-  EMPTY_ROW_PIN_STATE,
-  partitionPinnedRows,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
-  UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core/binding";
-export { createTableEngine } from "@adapttable/core/engine";

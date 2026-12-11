@@ -9,7 +9,6 @@ export {
   injectContextMenu,
 } from "./actions/contextMenu";
 export {
-  DEFAULT_SHORTCUTS,
   injectShortcuts,
   type UseShortcutsOptions,
 } from "./actions/shortcuts";
@@ -472,7 +471,6 @@ export {
   type FeatureRender,
   type FeatureSlotKey,
   type FeatureStateKey,
-  featureStateKey,
   type FindInTableState,
   type FullscreenState,
   type HeaderSelectionState,
@@ -481,7 +479,6 @@ export {
   type RowPinState,
   type SelectionState,
   type SidePanelEntry,
-  slotRender,
   type TableAssistantBoundary,
   type TableAssistantPresentation,
   type TableRuntime,

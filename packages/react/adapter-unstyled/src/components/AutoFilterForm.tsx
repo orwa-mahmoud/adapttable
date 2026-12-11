@@ -1,11 +1,5 @@
-import {
-  CHECKLIST_LIST_HEIGHT,
-  filterOpLabel,
-  useBooleanFilterWidget,
-  useFilterOptions,
-  useRangeFilterWidget,
-  useTextFilterWidget,
-} from "@adapttable/react";
+import { useBooleanFilterWidget, useFilterOptions, useRangeFilterWidget, useTextFilterWidget } from "@adapttable/react";
+import { CHECKLIST_LIST_HEIGHT, filterOpLabel } from "@adapttable/react/adapter";
 import {
   booleanFilterSpecs,
   checklistFilterSpecs,
