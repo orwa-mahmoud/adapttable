@@ -24,7 +24,8 @@ const REPRESENTATIVE_DESTINATIONS = [
   ["@adapttable/react/features", "TableFeature"],
   ["@adapttable/react/sparkline", "SparklineColumnSpec"],
   ["@adapttable/core", "TableSource"],
-  ["@adapttable/core", "createTableEngine"],
+  ["@adapttable/core", "createBasicTableEngine"],
+  ["@adapttable/core/engine", "createTableEngine"],
   ["@adapttable/core/pivot", "pivot"],
 ];
 
