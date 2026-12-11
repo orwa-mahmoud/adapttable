@@ -6,27 +6,27 @@
  */
 import type {
   buildTreeEntries,
-  closeFailedTreeNode,
-  createGroupingPanelController,
   createRowReorderController,
-  groupingIgnoredWarning,
-  groupingPanelAggregations,
-  groupingProjectionBundle,
-  groupingSourceOf,
   isRowMovePending,
   KeyedVirtualization,
-  partitionPinnedRows,
-  projectGrouping,
-  rowPinningControl,
   rowReorderRowAttributes,
-  rowReorderRuntimeOptions,
   TableVirtualization,
-  toggleTreeNode,
-  treeExportExpandedIds,
 } from "@adapttable/core";
 import {
   featureStateKey,
+  type closeFailedTreeNode,
+  type createGroupingPanelController,
+  type groupingIgnoredWarning,
+  type groupingPanelAggregations,
   type groupingPanelState,
+  type groupingProjectionBundle,
+  type groupingSourceOf,
+  type partitionPinnedRows,
+  type projectGrouping,
+  type rowPinningControl,
+  type rowReorderRuntimeOptions,
+  type toggleTreeNode,
+  type treeExportExpandedIds,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
 import type { Signal } from "@angular/core";

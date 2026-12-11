@@ -732,8 +732,73 @@ export type {
  * runtime shape; the rest are types.
  */
 export type { TableCommandOptions } from "./actions/commandRegistry";
-export type * from "./bindingExports";
-export type * from "./columnFilterExports";
+export type {
+  BinaryOp,
+  ColumnLayoutState,
+  ColumnMenuChromeProps,
+  ColumnMenuSlotProps,
+  ColumnModelEditor,
+  ColumnModelFilter,
+  ContextMenuModelOptions,
+  DateOp,
+  EditableCellEditing,
+  ElementRef,
+  FilterEngine,
+  FormulaColumnSpec,
+  FormulaColumnsResult,
+  FormulaErrorCode,
+  FormulaNode,
+  FormulaScope,
+  FormulaValue,
+  HeaderSelectionState,
+  KeyedVirtualization,
+  NumberOp,
+  OpenRowPatchStreamOptions,
+  PaginationItem,
+  PaginationSlot,
+  ParseResult,
+  PinLeads,
+  PinnedCellStyle,
+  PinOffset,
+  PinSide,
+  PivotColumnLeaf,
+  PivotColumnNode,
+  PivotConfig,
+  PivotField,
+  PivotMeasure,
+  PivotOptions,
+  PivotResult,
+  PivotRow,
+  PivotRowKind,
+  PivotUrlState,
+  PivotZone,
+  QueryPivotPage,
+  QueryPivotRow,
+  ResolvedContextTarget,
+  RowPairMeasurer,
+  RowPatchStreamHandle,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  RowPinSide,
+  RowPinState,
+  ServerPivotOptions,
+  SidePanelEntry,
+  StreamSocket,
+  StreamSocketEvent,
+  TableQuery,
+  TextOp,
+  UseColumnLayoutResult,
+} from "./bindingExports";
+export type {
+  BooleanChoice,
+  BooleanFieldWidget,
+  ChecklistSource,
+  ColumnDragRowAttrs,
+  RangeFieldWidget,
+  RangeOpArity,
+  RangeOpLabelKeys,
+  TextFieldWidget,
+} from "./columnFilterExports";
 export type {
   ColumnMenuChoice,
   ColumnMenuChoiceOption,
@@ -759,7 +824,32 @@ export {
   type PrintContribution,
 } from "./features/shellOperations";
 export type { BuildGroupedFlatModelOptions } from "./grouping/groupRows";
-export type * from "./rowFeatureExports";
+export type {
+  CellNavigationChannelsOptions,
+  ColumnLayoutContribution,
+  ContextMenuCopyFocus,
+  ContextMenuCopyTarget,
+  EditingContribution,
+  GroupCollapseActions,
+  GroupedRowModel,
+  GroupingAggregates,
+  GroupingContribution,
+  GroupingDragEventLike,
+  GroupingKeyEventLike,
+  GroupingPanelController,
+  GroupingPanelControllerOptions,
+  GroupingPanelSnapshot,
+  GroupingProjection,
+  GroupingProjectionInput,
+  GroupingRuntimeSource,
+  GroupingShowMoreTarget,
+  LazyChildrenOptions,
+  PinningContribution,
+  RowPinLabels,
+  TableRuntime,
+  TableRuntimeView,
+  TreeContribution,
+} from "./rowFeatureExports";
 export type {
   FeatureNotice,
   FeatureNoticeAppearance,
@@ -778,4 +868,14 @@ export type {
 } from "./export/deferredWriter";
 export type { PdfWriterOptions } from "./export/pdf";
 export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
-export type * from "./panelFeatureExports";
+export type {
+  AllMatchingScope,
+  BulkActionOutcome,
+  BulkActionRunnerOptions,
+  ChangedCellFlashOptions,
+  HighlightedCell,
+  NestedTableDefaults,
+  NestedTableParent,
+  SavedViewControlKey,
+  Shortcut,
+} from "./panelFeatureExports";
