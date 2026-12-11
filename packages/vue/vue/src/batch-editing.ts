@@ -6,7 +6,7 @@ export type {
   EditingActionSlots,
 } from "./editing";
 export type {
-  EditingLifecycleExtras,
+  EditingOptions,
   ExternalStoreOptions,
   TableEditingOptions,
 } from "./editing";

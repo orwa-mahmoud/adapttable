@@ -9,8 +9,8 @@ import {
   filteringFamilyList,
 } from "@adapttable/core/binding";
 
+import type { EditingOptions } from "../features/editing";
 import type {
-  FeaturePatch,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -36,7 +36,7 @@ export type AdapterEditingFamilyFactories = Pick<
  */
 export type EditingFamilyFactory = <TRow>(
   onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ) => readonly TableFeature<TRow>[];
 
 /**
@@ -54,12 +54,12 @@ export function createAdapterEditingFamily(
 ): EditingFamilyFactory {
   return <TRow>(
     onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
-    extras?: FeaturePatch<TRow>
+    extras?: EditingOptions<TRow>
   ): readonly TableFeature<TRow>[] =>
     editingFamilyList<
       TableFeature<TRow>,
       typeof onCellEdit,
-      FeaturePatch<TRow> | undefined
+      EditingOptions<TRow> | undefined
     >(
       {
         editing: (save, more) => factories.editing(save, more),

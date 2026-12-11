@@ -32,6 +32,13 @@ non-zero when a file would change.
 The full list is the codemod's table in
 `packages/shared/cli/src/migrateV5Moves.ts`.
 
+## Typed editing options
+
+`editing`, `rowEditing` and `batchEditing` take an `EditingOptions<TRow>` second argument in
+every binding, the same fields everywhere (core's `EditingOptions` plus the binding's
+`onDirtyChange`). React's and Angular's took an untyped object, so a misspelled option was
+ignored; the compiler now names it. Code that compiled and passed real options keeps working.
+
 ## Kit machinery off the binding main entries
 
 A binding's main entry serves what a table uses; kit machinery lives on its
@@ -52,6 +59,7 @@ A binding's main entry serves what a table uses; kit machinery lives on its
 | `AggregateFn` (type) from `@adapttable/core` and its entries | `AggregateName` |
 | `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue` | `TableDensity` |
 | `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter` | `EditableCellActivateProps` |
+| `EditingLifecycleExtras` (type) from `@adapttable/vue`, `@adapttable/angular` and their kits' `/editing` entries | `EditingOptions` |
 | `FIND_URL_WRITE_DEBOUNCE_MS`, `URL_SLICE_WRITE_DEBOUNCE_MS`, `DENSITY_URL_WRITE_DEBOUNCE_MS`, `LAYOUT_URL_WRITE_DEBOUNCE_MS`, `FORMULA_URL_WRITE_DEBOUNCE_MS`, `PIVOT_URL_WRITE_DEBOUNCE_MS` | `URL_WRITE_DEBOUNCE_MS` on `@adapttable/core` and each binding's main entry |
 
 Each renamed type was a second name for the same type. The column helper no longer shares its name with Vue's and Angular's own

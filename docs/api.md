@@ -4508,7 +4508,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   wrap the table's own with the grid's roles, indices, roving tab stop and
   handlers. Off, they are the table's attributes unchanged.
 - Editing: `editing` / `injectCellEditing` (`CellEditHandler`,
-  `CellEditingOptions`, `EditingLifecycleExtras`) edit one cell in place;
+  `CellEditingOptions`, `EditingOptions`) edit one cell in place;
   `injectEditValidation` (`EditValidationInjectOptions`) and
   `injectCellSaveState` (`CellSaveStateInjectOptions`) track validators and
   rejected saves. `AdaptEditableCellGate` draws the activate control and the

@@ -54,7 +54,7 @@ A double-click, Enter or F2 opens a cell's editor. Pass
 `editing(onCellEdit, { editActivation: "click" })` to open it on the first
 click instead, the way a form field does; Enter and F2 still work.
 
-`EditingLifecycleExtras<TRow>` includes validation/application hooks, edit
+`EditingOptions<TRow>` includes validation/application hooks, edit
 lifecycle/error callbacks, rollback, dirty tracking, history, row versions,
 conflict policy/handler, the `editActivation` gesture and optional
 `rowEditIcons`. It omits rows, columns,

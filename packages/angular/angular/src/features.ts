@@ -8,7 +8,7 @@ export {
   batchEditing,
   dirtyIndicators,
   editing,
-  type EditingLifecycleExtras,
+  type EditingOptions,
   rowEditing,
 } from "./features/editing";
 export {

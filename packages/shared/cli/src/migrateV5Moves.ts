@@ -393,6 +393,49 @@ export const V5_RENAMES: Readonly<
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
+  "@adapttable/vue/features": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/angular/features": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/vue-unstyled/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/vue-headless-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ant-design-vue/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/element-plus/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/naive-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/nuxt-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/quasar/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/reka-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/shadcn-vue/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/vuetify/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/angular-unstyled/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-aria/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-cdk/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/angular-material/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ng-bootstrap/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ngx-bootstrap/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/ng-zorro/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/spartan/editing": { EditingLifecycleExtras: "EditingOptions" },
+  "@adapttable/taiga-ui/editing": { EditingLifecycleExtras: "EditingOptions" },
 };
 
 export const CORE_V5_MOVES: Readonly<Record<string, readonly string[]>> =

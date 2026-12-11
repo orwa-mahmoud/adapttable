@@ -30,6 +30,7 @@ export {
   batchEditing,
   dirtyIndicators,
   editing,
+  type EditingOptions,
   rowEditing,
 } from "./features/editing";
 export { exportCsv } from "./features/export-csv";

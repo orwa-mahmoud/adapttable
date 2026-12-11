@@ -11,6 +11,7 @@
 import {
   type EditableColumnLike,
   type EditConflictState,
+  type EditingOptions as CoreEditingOptions,
 } from "@adapttable/core";
 import {
   coreBatchEditing,
@@ -33,7 +34,11 @@ import type { RowEditingState } from "../editing/rowEditing";
 import { useCellSaveState } from "../editing/saveState";
 import { useCellEditing } from "../editing/useCellEditing";
 import { useEditValidation } from "../editing/validation";
-import type { ComposedTableProps } from "../props";
+import type {
+  ComposedTableProps,
+  DirtyEdits,
+  EditHistoryOptions,
+} from "../props";
 import { BATCH_EDIT_BAR_RENDER } from "./barRegions";
 import { BATCH_EDITING_RENDERS } from "./batchEditingStage";
 import { BATCH_EDITING_STAGE, ROW_EDITING_STAGE } from "./editingStageKeys";
@@ -48,7 +53,6 @@ import {
 } from "./slotKeys";
 import { EDITING_STATE, GROUPING_STATE, type GroupingState } from "./stateKeys";
 import type {
-  FeaturePatch,
   StaticTableFeature,
   TableFeature,
 } from "./tableFeature";
@@ -296,6 +300,21 @@ function LiveEditing<TRow>({
   );
 }
 
+/**
+ * What `editing`, `rowEditing` and `batchEditing` take beside their write
+ * handler: core's editing options and React's dirty-edit observer.
+ *
+ * @public
+ */
+export type EditingOptions<TRow> = CoreEditingOptions<TRow> & {
+  /** Unsaved-edit count and confirmation operations, on mount and on change. */
+  readonly onDirtyChange?: (dirty: DirtyEdits) => void;
+  /** Mark unsaved rows and cells. */
+  readonly dirtyIndicators?: boolean;
+  /** Track edits for undo and redo. */
+  readonly editHistory?: boolean | EditHistoryOptions;
+};
+
 const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
   <LiveEditing {...props} />
 ));
@@ -307,7 +326,7 @@ const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
  */
 export function editing<TRow>(
   onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreEditing(onCellEdit, extras),
@@ -322,7 +341,7 @@ export function editing<TRow>(
  */
 export function rowEditing<TRow>(
   onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreRowEditing(onRowEdit, extras),
@@ -337,7 +356,7 @@ export function rowEditing<TRow>(
  */
 export function batchEditing<TRow>(
   onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreBatchEditing(onBatchEdit, extras),

@@ -1,6 +1,6 @@
 export type {
   BatchEditingState,
   BatchRowEdit,
-  EditingLifecycleExtras,
+  EditingOptions,
 } from "./editing";
 export { AntdBatchEditBar, batchEditing } from "./editing";

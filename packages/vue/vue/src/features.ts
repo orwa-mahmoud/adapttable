@@ -8,7 +8,7 @@ export { bulkActions } from "./bulk-actions";
 export { commandPalette } from "./command-palette";
 export type { ContextMenuOptions } from "./context-menu";
 export { contextMenu } from "./context-menu";
-export type { EditingLifecycleExtras } from "./editing";
+export type { EditingOptions } from "./editing";
 export {
   batchEditing,
   dirtyIndicators,

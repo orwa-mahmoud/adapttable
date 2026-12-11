@@ -4,7 +4,7 @@ import {
   type BatchRowEdit,
   type CellEditHandler,
   editing,
-  type EditingLifecycleExtras,
+  type EditingOptions,
   rowEditing,
 } from "@adapttable/vue-unstyled/editing";
 import {
@@ -19,7 +19,7 @@ interface Item {
 const callback: CellEditHandler<Item> = (row, column, value) => {
   return [row.value.toFixed(), column.toUpperCase(), String(value)];
 };
-const extras: EditingLifecycleExtras<Item> = {
+const extras: EditingOptions<Item> = {
   onEditError: (event) => {
     return [
       String(event.error),

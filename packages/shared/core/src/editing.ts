@@ -105,6 +105,7 @@ export type {
   EditConflictPolicy,
   EditEvent,
   EditEventHandler,
+  EditingOptions,
   EditLifecycle,
   EditUnit,
   RowValidator,
