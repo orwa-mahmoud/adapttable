@@ -99,7 +99,7 @@ describe("feature factories", () => {
 
   it("cellSpan writes the getter and appearance", () => {
     const getCellSpan = vi.fn();
-    expect(patch(cellSpan(getCellSpan, "plain"))).toEqual(
+    expect(patch(cellSpan(getCellSpan, { appearance: "plain" }))).toEqual(
       expect.objectContaining({
         getCellSpan,
         cellSpanAppearance: "plain",

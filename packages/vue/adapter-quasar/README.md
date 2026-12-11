@@ -343,7 +343,7 @@ import { virtualize } from "@adapttable/quasar/virtualize";
   authoritative. Tree and grouped tables refuse data-row pins.
 - `pinnedSummaryRows({ top, bottom })` renders independent summary objects outside
   data-row selection, sorting and filtering.
-- `cellSpan(callback, appearance)` merges desktop cells. Mobile cards display
+- `cellSpan(callback, { appearance })` merges desktop cells. Mobile cards display
   each field separately. `extraRows` inserts host content or separators;
   `rowAppearance` supplies host row classes, styles and heights.
 - `virtualize({ maxHeight, estimateRowSize, estimateCardSize, virtualOverscan })`

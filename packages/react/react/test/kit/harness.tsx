@@ -338,7 +338,9 @@ function bridgeRowShapeProps<TRow>(
     next.push(features.extraRows(props.extraRows));
   }
   if (props.getCellSpan && !hasId(next, "cell-span")) {
-    next.push(features.cellSpan(props.getCellSpan, props.cellSpanAppearance));
+    next.push(features.cellSpan(props.getCellSpan, {
+        appearance: props.cellSpanAppearance,
+      }));
   }
   if (
     (props.rowClassName || props.rowStyle || props.rowHeight) &&

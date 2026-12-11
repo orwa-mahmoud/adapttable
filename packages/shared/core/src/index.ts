@@ -883,3 +883,4 @@ export type {
 } from "./panelFeatureExports";
 export type { PrintOptions } from "./features/coreFeatures";
 export type { RowDetailOptions } from "./features/coreFeatures";
+export type { CellSpanOptions } from "./features/coreFeatures";

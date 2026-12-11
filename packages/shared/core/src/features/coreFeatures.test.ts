@@ -161,7 +161,7 @@ describe("coreFeatures — configured features", () => {
 
   it("cellSpan writes the getter, the appearance and its assembly", () => {
     const getCellSpan = vi.fn();
-    const made = coreCellSpan(getCellSpan, "plain");
+    const made = coreCellSpan(getCellSpan, { appearance: "plain" });
     expect(made.id).toBe("cell-span");
     expect(patch(made)).toEqual({
       getCellSpan,

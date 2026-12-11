@@ -5,6 +5,7 @@
  * Each factory is a {@link TableFeature}: host plugins are the same type
  * in the same `features` array.
  */
+import type { CellSpanOptions } from "@adapttable/core";
 import type { PrintOptions } from "@adapttable/core";
 import {
   type BulkAction,
@@ -125,9 +126,9 @@ export function feature<TRow>(
  */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): TableFeature<TRow> {
-  return rowAware(coreCellSpan(getCellSpan, cellSpanAppearance));
+  return rowAware(coreCellSpan(getCellSpan, options));
 }
 
 /**

@@ -5,6 +5,7 @@
  * components that fill its slots; a host plugin is the same type through
  * {@link feature}.
  */
+import type { CellSpanOptions } from "@adapttable/core";
 import type { PrintOptions } from "@adapttable/core";
 import {
   type AdaptTableFeature,
@@ -13,7 +14,6 @@ import {
 } from "@adapttable/angular";
 import {
   type BulkAction,
-  type CellSpanAppearance,
   type Command,
   type ContextMenuItem,
   type ContextMenuTarget,
@@ -177,9 +177,9 @@ export function feature(
  */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): AdaptTableFeature {
-  return coreCellSpan(getCellSpan, cellSpanAppearance);
+  return coreCellSpan(getCellSpan, options);
 }
 
 /**

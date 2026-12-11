@@ -162,17 +162,27 @@ export function coreFeature<TRow>(
 }
 
 /**
+ * What `cellSpan` takes beside its span callback.
+ *
+ * @public
+ */
+export interface CellSpanOptions {
+  /** `"merged"` (default) paints a spanned cell as one; `"plain"` keeps the geometry only. */
+  readonly appearance?: CellSpanAppearance;
+}
+
+/**
  * Merge cells that share a value across rows or columns.
  *
  * @public
  */
 export function coreCellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): CoreFeature<TRow> {
   return define("cell-span", {
     getCellSpan,
-    cellSpanAppearance,
+    cellSpanAppearance: options?.appearance,
     assembly: { buildBodyCells },
   });
 }

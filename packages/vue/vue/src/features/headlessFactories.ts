@@ -1,6 +1,6 @@
 /** Optional, UI-free feature declarations over the shared neutral patches. */
+import type { CellSpanOptions } from "@adapttable/core";
 import type {
-  CellSpanAppearance,
   GetCellSpan,
   PinnedRows,
   RowHeight,
@@ -116,9 +116,9 @@ export function collapsibleColumnGroups(): StaticTableFeature {
 /** Merge the cells selected by the host's span callback. @public */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): TableFeature<TRow> {
-  const base = rowAware(coreCellSpan<TRow>(getCellSpan, cellSpanAppearance));
+  const base = rowAware(coreCellSpan<TRow>(getCellSpan, options));
   return {
     ...base,
     apply: (input) => ({

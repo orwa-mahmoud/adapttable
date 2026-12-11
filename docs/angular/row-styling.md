@@ -97,7 +97,7 @@ renderers can make the measured height larger. See
 
 Full-width extras placed before a record can reuse its fill to keep a note
 visually connected. A merged cell's appearance comes from the span pipeline;
-use `cellSpan(..., "plain")` when you need its geometry without merged paint.
+use `cellSpan(..., { appearance: "plain" })` when you need its geometry without merged paint.
 These callbacks are presentation derived from data and are not stored in URL
 state or saved views.
 

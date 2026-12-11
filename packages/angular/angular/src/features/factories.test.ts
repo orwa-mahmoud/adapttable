@@ -42,7 +42,7 @@ const patch = (built: AdaptTableFeature) => featureOptionsOf([built]);
 describe("feature factories", () => {
   it("cellSpan writes the getter and appearance", () => {
     const getCellSpan = vi.fn();
-    expect(patch(cellSpan<Row>(getCellSpan, "plain"))).toEqual(
+    expect(patch(cellSpan<Row>(getCellSpan, { appearance: "plain" }))).toEqual(
       expect.objectContaining({ getCellSpan, cellSpanAppearance: "plain" })
     );
   });
