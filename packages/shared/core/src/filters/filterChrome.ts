@@ -38,8 +38,9 @@ export function toolbarShowsFilters(
 }
 
 /**
- * Whether the per-field form mounts inside Filters. Header icons own those
- * fields; `filterFields={false}` keeps only the AND/OR tree.
+ * Whether the per-field form mounts inside Filters. By default header icons own
+ * those fields; `filterFields={true}` mounts them anyway (mobile cards have no
+ * header icons) and `filterFields={false}` keeps only the AND/OR tree.
  *
  * @public
  */

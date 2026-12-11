@@ -40,8 +40,6 @@ export interface AutoFilterFormProps<TRow> {
   labels: RangeFilterLabels;
   /** Type registry; defaults to the built-ins. */
   registry?: FilterTypeRegistry;
-  /** Hide per-field headings (single-field popovers name themselves). */
-  hideLabel?: boolean;
 }
 
 /**
@@ -407,8 +405,6 @@ export interface FilterFieldsProps {
   readonly registry: FilterTypeRegistry;
   /** The widgets the fields are drawn with. */
   readonly widgets: readonly FilterWidget[];
-  /** Hide the per-field heading (single-field popovers name themselves). */
-  readonly hideLabel?: boolean;
 }
 
 /** One labelled field per definition, drawn with the given widgets. */
@@ -418,7 +414,6 @@ export function FilterFields({
   labels,
   registry,
   widgets,
-  hideLabel,
 }: Readonly<FilterFieldsProps>) {
   // Every field reads the live source, so a cache would miss on each change.
   "use no memo";
@@ -432,11 +427,9 @@ export function FilterFields({
           size={16}
           style={{ width: "100%" }}
         >
-          {hideLabel ? null : (
-            <Typography.Text strong style={{ fontSize: 12 }}>
-              {filterLabel(def)}
-            </Typography.Text>
-          )}
+          <Typography.Text strong style={{ fontSize: 12 }}>
+            {filterLabel(def)}
+          </Typography.Text>
           <FilterWidgetField
             field={{ def, source, labels }}
             registry={registry}
@@ -459,7 +452,6 @@ export function AutoFilterForm<TRow>({
   source,
   labels,
   registry = defaultFilterRegistry,
-  hideLabel,
 }: Readonly<AutoFilterFormProps<TRow>>) {
   "use no memo";
   return (
@@ -469,7 +461,6 @@ export function AutoFilterForm<TRow>({
       labels={labels}
       registry={registry}
       widgets={FILTER_WIDGETS}
-      hideLabel={hideLabel}
     />
   );
 }
