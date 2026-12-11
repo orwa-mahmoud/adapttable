@@ -221,3 +221,8 @@ See [Cell navigation](./cell-navigation.md), [Realtime](./realtime.md),
 The [editing factory](../../packages/angular/angular/src/features/editing.ts)
 and [editable-cell controller](../../packages/angular/angular/src/editing/editableCellController.ts)
 define the lifecycle and validation contract.
+
+Built-in editors are bare strings in every framework (`editor: "text"`,
+`"number"`, `"boolean"`, `"date"`, `"datetime"`, `"time"`); objects are only
+for `select`, `multi-select` and `custom` editors. The object spelling of a
+built-in (`{ type: "number" }`) is accepted and normalized.

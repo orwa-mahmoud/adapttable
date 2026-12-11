@@ -44,7 +44,7 @@ Plus things DataGrid has no built-in answer for at any tier:
 ## Install
 
 ```bash
-pnpm add @adapttable/core @adapttable/mui @mui/material
+pnpm add @adapttable/core @adapttable/mui @mui/material @emotion/react @emotion/styled
 ```
 
 Works with the default theme; wrap in `<ThemeProvider>` to customize, exactly as

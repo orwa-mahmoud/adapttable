@@ -14,6 +14,7 @@ Your build must support Less.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options, and
+
 keeps component styles in the document while Taiga's dropdowns animate closed,
 without writing theme attributes to `document.body`, disabling scrollbars
 globally, or adding document metadata. Use `AdaptTaigaRoot` for the scoped theme
@@ -125,3 +126,6 @@ coverage and browser acceptance checks.
 
 See the [package README](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/angular/adapter-taiga-ui)
 for the full entry inventory and application setup.
+
+> Register Taiga providers at bootstrap only. Route- or component-level
+> providers fail with a cryptic NG0201 error and a blank page.

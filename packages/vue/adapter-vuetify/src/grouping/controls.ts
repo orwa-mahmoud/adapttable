@@ -90,7 +90,7 @@ export function vuetifyGroupingSlots(
     Select: ({ label, value, options, onChange, disabled, ...attrs }) =>
       h(VuetifySelect, {
         value,
-        options: [{ value: "", label }, ...options],
+        options: [{ value: "", label: "" }, ...options],
         onChange,
         attrs: {
           ...attrs,

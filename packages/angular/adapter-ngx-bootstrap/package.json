@@ -226,7 +226,7 @@
     "@angular/core": "^22.0.0",
     "@angular/forms": "^22.0.0",
     "rxjs": "^7.4.0",
-    "ngx-bootstrap": "22.0.0"
+    "ngx-bootstrap": "^22.0.0"
   },
   "dependencies": {
     "@adapttable/angular": "0.15.1",

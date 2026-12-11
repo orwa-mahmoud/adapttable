@@ -105,7 +105,7 @@ editing, virtualization, a command palette or every separately available
 feature.
 
 The result is an ordinary array. Import individual entries when a small import
-graph matters. Angular's kit `/features` entry aggregates kit factories; it is
+graph matters. Angular kits expose individual feature entries and a `/preset`; there is no kit `/preset` entry, and it is
 not React's headless feature aggregate.
 
 ## State, focus and browser support

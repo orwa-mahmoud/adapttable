@@ -79,8 +79,8 @@
   opacity: var(--v-medium-emphasis-opacity);
   pointer-events: none;
 }
-.adapttable-vuetify [data-adapttable-part="search-field"] .v-field {
-  --v-field-padding-start: 40px;
+.adapttable-vuetify [data-adapttable-part="search-field"] .v-field__input {
+  padding-inline-start: 40px;
 }
 
 .adapttable-vuetify [data-adapttable-part="search-field"] .v-input {
@@ -89,6 +89,7 @@
 
 .adapttable-vuetify [data-adapttable-part="rows-per-page"] {
   flex: 0 0 110px;
+  min-inline-size: 110px;
 }
 
 .adapttable-vuetify [data-adapttable-part="pager"] {

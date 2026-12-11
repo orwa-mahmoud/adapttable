@@ -8,7 +8,7 @@ Each adapter supplies its own controls; the binding owns the table model.
 
 ## Availability and scope
 
-The Vue binding, Unstyled adapter and all seven styled adapters are public
+The Vue binding, Unstyled adapter and all nine styled adapters are public
 packages. Install the native kit in your Vue application:
 
 ```sh
@@ -36,11 +36,10 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The seven styled adapters expose the same 41 canonical feature factories, with
+The nine styled adapters expose the same 41 canonical feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
-`PivotPanel` from `/pivot`. Every Vue kit exports an optional `/features` barrel
-with its own native factories. See the [adapter entry map](./features.md#styled-adapter-feature-entries)
+`PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
 for writer and presentation boundaries. Compose standard Unstyled controls with `standardFeatures()`
 from `@adapttable/vue-unstyled/preset`, or choose individual feature entries.
 
@@ -141,7 +140,7 @@ Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 | Headless UI    | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0` | [Headless UI](./headless-ui.md)       |
 | shadcn-vue     | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`              | [shadcn-vue](./shadcn-vue.md)         |
 | Nuxt UI        | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`               | [Nuxt UI](./nuxt-ui.md)               |
-| Quasar         | `pnpm add @adapttable/quasar quasar@2.34.0 vue@^3.5.0`                    | [Quasar](./quasar.md)                 |
+| Quasar         | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                   | [Quasar](./quasar.md)                 |
 
 Each package README also contains its peer versions and complete host setup.
 Use a Vue version compatible with every UI kit in your application.

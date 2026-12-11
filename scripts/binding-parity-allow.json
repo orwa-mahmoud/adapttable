@@ -1755,7 +1755,7 @@
         "filterWidgetComponent": "Vue kits build a field model from per-kind parts and look a field's component up for their panel; React kits draw one field with FilterWidgetField, and Angular kits read their widgets through AdaptFilterWidgetFormModel",
         "filterWidgetKind": "pending: shared-surface decision",
         "filteringFamilyList": "Vue and Angular publish the core filtering family list from the adapter. React composes that list inside the adapter.",
-        "filtersOn": "pending: shared-surface decision",
+        "filtersOn": "Vue builds its filters feature on a caller-supplied engine with filtersOn. React kits use createAdapterFiltersFeatureOn, and Angular uses coreFiltersOn.",
         "flattenColumnTree": "pending: shared-surface decision",
         "formatMultiDraft": "pending: shared-surface decision",
         "groupedHeaderAlign": "pending: shared-surface decision",

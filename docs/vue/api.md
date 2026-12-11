@@ -1,6 +1,6 @@
 # Vue API reference
 
-This reference describes the `0.1.0` public packages.
+This reference describes the public packages.
 They require Vue `^3.5.0` and are published on npm. See
 [getting started](./getting-started.md) for scope, installation and a first
 native table. Identically named APIs in the React and Angular references do
@@ -95,7 +95,7 @@ importing the binding root never installs controls, optional features or AI.
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
 `@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
 `@adapttable/quasar` export their own `DataTable` and 41 canonical feature
-factories through focused entries. All are `0.1.0` packages on npm.
+factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
 import another framework binding or replace the table engine.
 
@@ -106,7 +106,7 @@ binding factory alone does not do so. Use `/column-selection` for
 Older aliases remain available where they were already exported.
 
 Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
-documented `/features` barrel, `/assistant` and controlled `/pivot` panel. Quasar additionally
+documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
 provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
 Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
 `pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
@@ -948,7 +948,7 @@ use Vue render nodes over neutral models and load no AI runtime.
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
 types, and `tableAssistant()` / `agentApproval()` feature factories. These
-factories and components are also forwarded by the native `/features` entry.
+factories and components are also forwarded by the native kit entries.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and

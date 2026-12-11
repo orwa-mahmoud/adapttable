@@ -78,6 +78,7 @@ control of its own.
 | `@adapttable/<kit>/saved-views`         | `savedViews`                                                                                                  | kit      |
 | `@adapttable/<kit>/export`              | `exportCsv`                                                                                                   | kit      |
 | `@adapttable/<kit>/cell-navigation`     | `cellNavigation`                                                                                              | kit      |
+| `@adapttable/<kit>/selection`           | `selection`                                                                                                   | kit      |
 | `@adapttable/<kit>/selection-stats`     | `selectionStats`                                                                                              | kit      |
 | `@adapttable/<kit>/status-bar`          | `statusBar`, `selectionStats`                                                                                 | kit      |
 | `@adapttable/<kit>/find-in-table`       | `findInTable`                                                                                                 | kit      |

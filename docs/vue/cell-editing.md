@@ -122,3 +122,8 @@ Use the [Vue live demo](https://adapttable.orwamahmoud.com/vue/demo/) to switch
 adapters and the [Vue Feature Lab](https://adapttable.orwamahmoud.com/vue/demo/all-options/)
 to compose features. The [feature index](./features.md) lists native imports and
 [API reference](./api.md) documents the binding and controlled contracts.
+
+Built-in editors are bare strings in every framework (`editor: "text"`,
+`"number"`, `"boolean"`, `"date"`, `"datetime"`, `"time"`); objects are only
+for `select`, `multi-select` and `custom` editors. The object spelling of a
+built-in (`{ type: "number" }`) is accepted and normalized.

@@ -38,8 +38,9 @@ export function toolbarShowsFilters(
 }
 
 /**
- * Whether the per-field form mounts inside Filters. Header icons own those
- * fields; `filterFields={false}` keeps only the AND/OR tree.
+ * Whether the per-field form mounts inside Filters. By default header icons own
+ * those fields; `filterFields={true}` mounts them anyway (mobile cards have no
+ * header icons) and `filterFields={false}` keeps only the AND/OR tree.
  *
  * @public
  */
@@ -47,6 +48,9 @@ export function showSimpleFilterFields(
   headerFiltersOn: boolean,
   filterFields?: boolean
 ): boolean {
-  if (headerFiltersOn) return false;
-  return filterFields !== false;
+  // An explicit filterFields choice wins: a host that asks for the fields
+  // (for example because header funnels do not render on mobile cards)
+  // gets them even while header filters are on.
+  if (filterFields !== undefined) return filterFields;
+  return !headerFiltersOn;
 }

@@ -39,10 +39,10 @@ describe("toolbarShowsFilters", () => {
 });
 
 describe("showSimpleFilterFields", () => {
-  it("mounts the field list unless header mode or the host turned it off", () => {
+  it("mounts the field list unless header mode, and honours an explicit choice", () => {
     expect(showSimpleFilterFields(false)).toBe(true);
     expect(showSimpleFilterFields(false, true)).toBe(true);
     expect(showSimpleFilterFields(false, false)).toBe(false);
-    expect(showSimpleFilterFields(true, true)).toBe(false);
+    expect(showSimpleFilterFields(true, true)).toBe(true);
   });
 });

@@ -32,7 +32,17 @@ const controls: HeaderFilterChromeSlots<TRow> = {
         onPointerdown: control.onPointerDown,
         onClick: control.onClick,
       }),
-      control.label
+      h(
+        "svg",
+        {
+          width: 16,
+          height: 16,
+          viewBox: "0 0 24 24",
+          fill: "currentColor",
+          "aria-hidden": true,
+        },
+        [h("path", { d: "M3 4h18l-7 8v7l-4 2v-9z" })]
+      )
     ),
   Field: (field) => h(NativeFilterField<TRow>, { ...field }),
   Popover: (surface) =>

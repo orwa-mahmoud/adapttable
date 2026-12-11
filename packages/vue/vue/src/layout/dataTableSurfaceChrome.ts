@@ -228,7 +228,7 @@ function toolbarContent<TRow>(
                   label: labels.sortBy,
                   value: table.sortBy.value ?? "",
                   options: [
-                    { value: "", label: labels.sortBy },
+                    { value: "", label: "" },
                     ...table.sortByOptions.value,
                   ],
                   onChange: (value) =>

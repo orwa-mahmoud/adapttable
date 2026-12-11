@@ -3,7 +3,7 @@
 The Vue adapters share the `@adapttable/vue` table model. Add
 optional behavior through the chosen kit's feature factories: the adapter
 contributes its own controls while the binding owns state, validation, row
-projection and lifecycle. The binding, Unstyled kit and seven styled adapters
+projection and lifecycle. The binding, Unstyled kit and nine styled adapters
 are published on npm with independent package versions. See [getting started](./getting-started.md)
 for installation and UI-kit providers.
 
@@ -94,7 +94,7 @@ second feature or require a migration of saved state.
 
 ### Optional helpers differ by adapter
 
-Every Vue kit offers a `/features` barrel for combined native factory imports.
+Every Vue kit offers a `/preset` entry (`standardFeatures()`) plus individual feature entries; kits do not export a `/features` barrel (that entry belongs to the `@adapttable/vue` binding).
 For example, `import { editing } from "@adapttable/element-plus/editing";
 import { filters } from "@adapttable/element-plus/filters";`
 uses the same Element Plus controls and factory signatures as the individual
@@ -102,15 +102,15 @@ entries. The barrel is optional and is never imported by the base table.
 
 | Adapter                       | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
 | ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`  | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`    | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`        | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/ant-design-vue`  | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/element-plus`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/vuetify`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/naive-ui`        | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/reka-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
 | `@adapttable/vue-headless-ui` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/shadcn-vue`      | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`         | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`          | `/features`, `/preset`    | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/shadcn-vue`      | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/nuxt-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/quasar`          | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -167,7 +167,7 @@ does not provide.
 `@adapttable/reka-ui` renders the Vue table with Reka primitives and its own
 stylesheet. Its 41 canonical feature factories use the same table model and
 host-owned callbacks as the binding. Import factories from their focused kit
-entries, or opt into the `/features` barrel. The root `DataTable` entry does not
+entries, or the kit `/preset`. The root `DataTable` entry does not
 import that barrel, optional writer integrations or assistant controls.
 
 The kit includes filtering and header filters; cell, row and batch editing;
@@ -350,7 +350,7 @@ URL seed and responsive settings for deterministic hydration.
 
 The optional native `/assistant` entry exports `TableAssistant`, `AgentApproval`,
 `tableAssistant()` and `agentApproval()`, plus `TableAssistantProps` and
-`AgentApprovalProps`. The native `/features` barrel also forwards these exports.
+`AgentApprovalProps`. The kit entries also forward these exports.
 These UI entries have no dependency on `@adapttable/ai`. Use
 `@adapttable/ai-vue` separately for `tableAgent`, `useTableAssistant` and
 `useSpeechInput`. Read [assistant and approvals](./assistant.md) for the full

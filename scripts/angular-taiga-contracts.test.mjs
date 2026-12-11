@@ -109,6 +109,6 @@ test("release package is public with compatible native peers", () => {
   assert.equal(manifest.publishConfig?.access, "public");
   // Changesets owns the initial bump and subsequent release versions.
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(manifest.peerDependencies["@taiga-ui/core"], "5.26.0");
-  assert.equal(manifest.peerDependencies["@taiga-ui/kit"], "5.26.0");
+  assert.equal(manifest.peerDependencies["@taiga-ui/core"], "^5.26.0");
+  assert.equal(manifest.peerDependencies["@taiga-ui/kit"], "^5.26.0");
 });

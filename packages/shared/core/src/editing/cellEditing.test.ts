@@ -82,6 +82,21 @@ describe("resolveCellEditor / normalizeEditorOptions", () => {
     expect(resolveCellEditor(COLS[4]!)).toBeNull();
   });
 
+  it("accepts the object spelling of a built-in editor", () => {
+    const column = {
+      key: "age",
+      editable: true,
+      editor: { type: "number" },
+    } as never;
+    expect(resolveCellEditor(column)).toBe("number");
+    const unknown = {
+      key: "age",
+      editable: true,
+      editor: { type: "nope" },
+    } as never;
+    expect(resolveCellEditor(unknown)).toBe("text");
+  });
+
   it("normalizes string select options", () => {
     expect(normalizeEditorOptions(["a", "b"])).toEqual([
       { value: "a", label: "a" },

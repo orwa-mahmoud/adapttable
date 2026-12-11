@@ -244,10 +244,11 @@ function SortLabel({
   "use no memo";
   return (
     <TableSortLabel
+      {...buttonProps}
+      component="button"
+      type="button"
       active={active}
       direction={dir === "desc" ? "desc" : "asc"}
-      aria-label={buttonProps["aria-label"]}
-      onClick={buttonProps.onClick}
       title={title}
     >
       {children}

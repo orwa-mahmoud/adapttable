@@ -13,7 +13,7 @@ pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0
 ## Features
 
 - Feature composition with 41 canonical factories, focused imports, an optional
-  `/features` barrel and the `standardFeatures()` preset.
+  individual feature entries and the `standardFeatures()` preset.
 - Sorting, multi-sort, pagination, global search and selection with controlled
   updates; keyboard navigation, range selection, Find and selection statistics.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
