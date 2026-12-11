@@ -1,5 +1,13 @@
 # @adapttable/angular-cdk
 
+## 0.9.2
+
+### Patch Changes
+
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/angular@0.16.0
+
 ## 0.9.1
 
 ### Patch Changes

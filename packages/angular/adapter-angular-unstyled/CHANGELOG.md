@@ -1,5 +1,13 @@
 # @adapttable/angular-unstyled
 
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/angular@0.16.0
+
 ## 0.8.1
 
 ### Patch Changes

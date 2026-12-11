@@ -8,8 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@adapttable/core": "^4.5.1",
-    "@adapttable/mantine": "^4.1.2",
+    "@adapttable/core": "^5.0.0",
+    "@adapttable/mantine": "^4.1.3",
     "@mantine/core": "^9.5.2",
     "@mantine/hooks": "^9.5.2",
     "react": "^19.2.8",

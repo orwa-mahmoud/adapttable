@@ -1,5 +1,22 @@
 # @adapttable/angular
 
+## 0.16.0
+
+### Minor Changes
+
+- 9c97e3d: An Angular table downloads the row-window arithmetic only when it composes `virtualize()`, and the
+  label catalog only when it names a locale: every Angular table starts 0.4–1.7 KiB gzip smaller, and
+  phone cards reach first rows as fast as 4.3.0 again. The virtualize feature installs the arithmetic
+  through `ensureWindowMath`, exported from `@adapttable/angular`.
+
+### Patch Changes
+
+- 6b3c64a: Spartan's stylesheet works without a Tailwind build, Angular tables no longer report a ResizeObserver loop, and Vue header filter triggers show an icon instead of label text. MUI sort headers are real buttons. `filterFields: true` shows the filter fields even with header filters on, and an editor written as `{ type: "number" }` resolves to the built-in editor. Exact peer pins on Angular Aria, ngx-bootstrap, Taiga UI and Quasar are now caret ranges.
+- Updated dependencies [6b3c64a]
+- Updated dependencies [9c97e3d]
+  - @adapttable/core@5.0.0
+  - @adapttable/i18n@4.0.7
+
 ## 0.15.1
 
 ### Patch Changes
