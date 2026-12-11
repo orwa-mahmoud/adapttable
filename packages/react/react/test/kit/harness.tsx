@@ -379,7 +379,7 @@ function bridgeOutputProps<TRow>(
     next.push(features.exportCsv(props.exportCsv));
   }
   if (props.onPrint && !hasId(next, "print")) {
-    next.push(features.print(props.onPrint, Boolean(props.printButton)));
+    next.push(features.print(props.onPrint, { button: props.printButton === true }));
   }
 }
 

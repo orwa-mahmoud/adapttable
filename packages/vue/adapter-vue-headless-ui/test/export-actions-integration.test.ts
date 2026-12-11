@@ -64,7 +64,7 @@ it("exports the current controlled selection and keeps print host-owned", async 
   const selected = shallowRef<readonly string[]>(["b"]);
   const features = [
     exportCsv<Row>({ scope: "selected", request }),
-    print(printed, true),
+    print(printed, { button: true }),
   ];
   const host = mount(() => ({
     features: [selection({ selectedIds: selected.value }), ...features],

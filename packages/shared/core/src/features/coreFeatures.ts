@@ -477,15 +477,25 @@ export function coreSavedViews<TOptions extends object>(
 }
 
 /**
+ * What `print` takes beside its print callback.
+ *
+ * @public
+ */
+export interface PrintOptions {
+  /** Draw a toolbar button for the action. Off by default. */
+  readonly button?: boolean;
+}
+
+/**
  * A print action that lays the table out for paper.
  *
  * @public
  */
 export function corePrint(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): CoreFeature {
-  return define("print", { onPrint, printButton });
+  return define("print", { onPrint, printButton: options.button === true });
 }
 
 /**

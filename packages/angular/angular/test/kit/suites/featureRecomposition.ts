@@ -290,7 +290,7 @@ export function featureRecompositionTests(
                 reports: [{ id: "child", name: "Child", team: "Core" }],
               },
             ]);
-            return [hierarchy, print(initialPrint, true)];
+            return [hierarchy, print(initialPrint, { button: true })];
           };
           const first = await mount(makeFeatures, mobile);
           const second = await mount(makeFeatures, mobile);
@@ -298,7 +298,7 @@ export function featureRecompositionTests(
           await first.settle();
           expect(ids(first.root, mobile)).toEqual(["parent", "child"]);
           expect(ids(second.root, mobile)).toEqual(["parent"]);
-          await first.replace([hierarchy, print(replacementPrint, true)]);
+          await first.replace([hierarchy, print(replacementPrint, { button: true })]);
           expect(ids(first.root, mobile)).toEqual(["parent", "child"]);
           expect(
             one(first.root, part("tree-toggle")).getAttribute("aria-expanded")

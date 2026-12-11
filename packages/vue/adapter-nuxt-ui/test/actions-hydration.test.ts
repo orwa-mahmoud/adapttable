@@ -16,7 +16,7 @@ it("hydrates the real action buttons in place and invokes the current host callb
     searchable: false,
     forceMobile: false,
     features: [
-      print(printed, true),
+      print(printed, { button: true }),
       exportCsv<{ id: string; name: string }>({ request: vi.fn() }),
     ],
   };

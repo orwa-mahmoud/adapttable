@@ -17,7 +17,7 @@ export function actionsFixture(onPrint: () => void = () => undefined) {
     dir: "rtl",
     features: [
       selection({ defaultSelectedIds: ["a"] }),
-      print(onPrint, true),
+      print(onPrint, { button: true }),
       bulkActions([{ key: "run", label: "Run", onClick: () => undefined }]),
       findInTable({ button: true }),
       statusBar(),

@@ -256,7 +256,7 @@ setup below; arbitrary per-instance portal containers are not supported.
 
 The optional `print`, `bulk-actions`, `find-in-table`, `status-bar`, and
 `selection-stats` entries supply native QBtn, QInput, QBar, and QBadge fills.
-Use `print(callback, true)` for a print toolbar button and
+Use `print(callback, { button: true })` for a print toolbar button and
 `findInTable({ button: true })` for a find toolbar button. Without these
 flags, the binding keeps the corresponding behavior available without
 adding the optional toolbar control.

@@ -75,7 +75,7 @@ it("exports selected rows and invokes the host print handler", async () => {
       features: [
         selection({ selectedIds: ["g"] }),
         exportCsv<Row>({ scope: "selected", request }),
-        print(printed, true),
+        print(printed, { button: true }),
       ],
     })
   );

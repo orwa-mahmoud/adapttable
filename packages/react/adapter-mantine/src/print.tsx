@@ -1,3 +1,4 @@
+import type { PrintOptions } from "@adapttable/react";
 import {
   extendFeature,
   slotRender,
@@ -15,9 +16,9 @@ import { PrintButton } from "./components/toolbarExtras";
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
-  return extendFeature(core(onPrint, printButton), [
+  return extendFeature(core(onPrint, options), [
     slotRender(TOOLBAR_EXTRAS, (props) => <PrintButton {...props} />),
   ]);
 }

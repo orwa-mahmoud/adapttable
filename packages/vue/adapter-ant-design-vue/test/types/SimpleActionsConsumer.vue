@@ -23,9 +23,12 @@ const actions: BulkAction[] = [
 ];
 const features = [
   bulkActions(actions),
-  print(() => {
-    last.value = "printed";
-  }, true),
+  print(
+    () => {
+      last.value = "printed";
+    },
+    { button: true }
+  ),
 ];
 </script>
 <template>

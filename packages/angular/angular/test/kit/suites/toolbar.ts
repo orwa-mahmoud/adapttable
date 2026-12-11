@@ -398,7 +398,7 @@ export function toolbarTests(
         const { part, settle } = await mount([
           print(() => {
             printed.push("print");
-          }, true),
+          }, { button: true }),
         ]);
         const button = part<HTMLButtonElement>("print-button");
         expect(button?.textContent?.trim()).toBe("Print");

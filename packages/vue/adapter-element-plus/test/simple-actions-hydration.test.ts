@@ -28,7 +28,7 @@ it("hydrates the same bulk and print buttons without running their commands", as
         features: [
           selection({ selectedIds: ["a"] }),
           bulkActions([{ key: "archive", label: "Archive", onClick: action }]),
-          print(printed, true),
+          print(printed, { button: true }),
         ],
       })
     );

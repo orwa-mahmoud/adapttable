@@ -127,7 +127,7 @@ describe("feature factories", () => {
   it("print writes the handler and the optional button", () => {
     const onPrint = vi.fn();
     expect(patch(print(onPrint))).toEqual({ onPrint, printButton: false });
-    expect(patch(print(onPrint, true))).toEqual({ onPrint, printButton: true });
+    expect(patch(print(onPrint, { button: true }))).toEqual({ onPrint, printButton: true });
   });
 
   it("commandPalette writes its options and registers its commands", () => {

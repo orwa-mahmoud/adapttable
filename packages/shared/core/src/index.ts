@@ -881,3 +881,4 @@ export type {
   SavedViewControlKey,
   Shortcut,
 } from "./panelFeatureExports";
+export type { PrintOptions } from "./features/coreFeatures";

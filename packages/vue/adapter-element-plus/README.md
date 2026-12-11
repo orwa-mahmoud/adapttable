@@ -461,7 +461,7 @@ import { print } from "@adapttable/element-plus/print";
 
 const features = [
   bulkActions([{ key: "archive", label: "Archive", onClick: archiveRows }]),
-  print(printTable, true),
+  print(printTable, { button: true }),
 ];
 ```
 

@@ -5,6 +5,7 @@
  * components that fill its slots; a host plugin is the same type through
  * {@link feature}.
  */
+import type { PrintOptions } from "@adapttable/core";
 import {
   type AdaptTableFeature,
   type MaybeSignalOptional,
@@ -392,9 +393,9 @@ export function savedViews(
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): AdaptTableFeature {
-  return corePrint(onPrint, printButton);
+  return corePrint(onPrint, options);
 }
 
 /**

@@ -37,9 +37,12 @@ const features = [
     },
   }),
   findInTable({ button: true }),
-  print(() => {
-    observed.push("print");
-  }, true),
+  print(
+    () => {
+      observed.push("print");
+    },
+    { button: true }
+  ),
   statusBar(),
   selectionStats(),
 ];

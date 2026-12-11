@@ -707,6 +707,7 @@ export {
   coreNestedTable,
   corePinnedSummaryRows,
   corePrint,
+  type PrintOptions,
   coreResizableColumns,
   coreRowActions,
   coreRowAppearance,

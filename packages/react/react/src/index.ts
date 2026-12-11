@@ -417,3 +417,4 @@ export type { SearchInputState } from "./useDataTable/useSearchInput";
 export type { RowPairMeasurer } from "./virtual/measureRowPair";
 export type { TableDensity, TableErrorState } from "@adapttable/core";
 export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+export type { PrintOptions } from "@adapttable/core";

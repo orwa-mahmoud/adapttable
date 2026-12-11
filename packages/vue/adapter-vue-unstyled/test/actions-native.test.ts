@@ -469,7 +469,7 @@ describe("native action controls in the real DataTable", () => {
         features: [
           selection({ selectedIds: selected.value }),
           exportCsv<Row>({ scope: "selected", request }),
-          print(printed, true),
+          print(printed, { button: true }),
         ],
       })
     );

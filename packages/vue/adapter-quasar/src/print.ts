@@ -1,3 +1,4 @@
+import type { PrintOptions } from "@adapttable/vue";
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
   extendFeature,
@@ -11,9 +12,9 @@ import { quasarActionButton } from "./actions/button";
 
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
-  return extendFeature(bindingPrint(onPrint, printButton), [
+  return extendFeature(bindingPrint(onPrint, options), [
     slotRender(PRINT_CONTROL, (props) =>
       PrintChrome({ ...props, slots: { Button: quasarActionButton } })
     ),

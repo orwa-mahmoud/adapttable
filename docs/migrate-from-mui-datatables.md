@@ -66,7 +66,7 @@ whenever you want.
 | `options.viewColumns` / `draggableColumns`            | `columnMenu()`                                                                | Show/hide, reorder, and pin in one menu.                                                                                                 |
 | `options.resizableColumns`                            | `resizableColumns()`                                                          | Drag + keyboard resize.                                                                                                                  |
 | `options.responsive` (`'vertical'`, …)                | automatic mobile cards                                                        | Cards render below the breakpoint — no mode to configure.                                                                                |
-| `options.download` / `print`                          | `exportCsv()` / `rowsToCsv` + `downloadCsv`                                   | Compose `exportCsv()` for a toolbar button, or headless helpers on a custom `toolbar` button; `print(onPrint, true)` for a print button. |
+| `options.download` / `print`                          | `exportCsv()` / `rowsToCsv` + `downloadCsv`                                   | Compose `exportCsv()` for a toolbar button, or headless helpers on a custom `toolbar` button; `print(onPrint, { button: true })` for a print button. |
 | `options.textLabels`                                  | `labels`                                                                      | Same idea; English defaults fill missing keys.                                                                                           |
 | `options.storageKey`                                  | `savedViews({ storageKey })` / URL state                                      | Views are named, shareable snapshots instead of one implicit save.                                                                       |
 
@@ -189,7 +189,7 @@ function PeopleTable({ people }: { people: Person[] }) {
   `"numberRange"` / `"dateRange"` with operator widgets and chips included.
 - **CSV export composes with `exportCsv()`.** Compose it (options: `filename`,
   `scope`, `writer`) for a toolbar button, or wire `rowsToCsv` / `downloadCsv`
-  yourself via the `toolbar` slot; `print(onPrint, true)` adds a print button.
+  yourself via the `toolbar` slot; `print(onPrint, { button: true })` adds a print button.
 - **`textLabels` → `labels`**, and locale presets (incl. RTL languages) come
   from [`@adapttable/i18n`](./i18n-rtl.md).
 - **Features compose in `features`.** Import each factory from its kit subpath;

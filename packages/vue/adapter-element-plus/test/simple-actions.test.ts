@@ -214,7 +214,7 @@ for (const mobile of [false, true])
       const active = ref(true);
       const printed = vi.fn();
       const title = ref("Team");
-      const features = [print(printed, true)];
+      const features = [print(printed, { button: true })];
       const view = mount(() =>
         h(KeepAlive, null, {
           default: () =>

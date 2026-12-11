@@ -39,7 +39,7 @@ describe("action SSR requests", () => {
                 contextMenu<Row>(),
                 sidePanel({ panels: [], open: null, onOpenChange: run }),
                 exportCsv<Row>({ scope: "all", onExportAll: request }),
-                print(run, true),
+                print(run, { button: true }),
               ],
             }),
         })

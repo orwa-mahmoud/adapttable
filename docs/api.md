@@ -4389,7 +4389,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   and `injectExportCsv` is that run for a CSV file. `exportXlsx()` and
   `exportPdf()` arm the workbook and PDF writers. `AdaptExportProgressChrome`
   lays out a server export's progress; `ExportProgressSlots` names the kit's
-  surface. `AdaptExportAnnouncer` says how the file ended. `print(onPrint, true)`
+  surface. `AdaptExportAnnouncer` says how the file ended. `print(onPrint, { button: true })`
   adds the toolbar's print button.
 - Pivot: `pivot` and `pivotTableModel` (`@adapttable/angular/pivot`) turn rows
   into table props — a row-header column, one column per leaf, and the grand

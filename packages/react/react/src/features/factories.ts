@@ -5,6 +5,7 @@
  * Each factory is a {@link TableFeature}: host plugins are the same type
  * in the same `features` array.
  */
+import type { PrintOptions } from "@adapttable/core";
 import {
   type BulkAction,
   type CellSpanAppearance,
@@ -337,9 +338,9 @@ export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
-  return rowFree(corePrint(onPrint, printButton));
+  return rowFree(corePrint(onPrint, options));
 }
 
 /**

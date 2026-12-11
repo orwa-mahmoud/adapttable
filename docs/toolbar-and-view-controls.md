@@ -4,7 +4,7 @@
 
 The toolbar above the table carries search and the controls of the features
 you compose. Every view control is opt-in: `densityChooser()`, `fullscreen()`,
-`print(onPrint, true)`, `statusBar()`, `selectionStats()`, `sidePanel({...})`,
+`print(onPrint, { button: true })`, `statusBar()`, `selectionStats()`, `sidePanel({...})`,
 `undoRedoButtons()` and `exportCsv()` are factories in `features={[...]}`, each
 imported from its own `@adapttable/<kit>/<subpath>`. Omit one and its control
 is not drawn and its code is not bundled. Each control is drawn with the kit's
@@ -54,7 +54,7 @@ export function People() {
         densityChooser(),
         exportCsv(),
         fullscreen(),
-        print(() => printTable({ rows: people, columns }), true),
+        print(() => printTable({ rows: people, columns }), { button: true }),
         statusBar(),
       ]}
     />
@@ -108,7 +108,7 @@ Each entry appears only when its source is present:
 | Export             | `exportCsv()` is composed. See [exporting](./exporting.md).                                                                  |
 | Find               | `findInTable({ button: true })` is composed. See [find in table](./cell-navigation.md#find-in-table).                        |
 | Fullscreen         | `fullscreen()` is composed and the browser allows fullscreen.                                                                |
-| Print              | `print(onPrint, true)` is composed.                                                                                          |
+| Print              | `print(onPrint, { button: true })` is composed.                                                                                          |
 | Undo/Redo          | `undoRedoButtons()` and `editHistory()` are both composed.                                                                   |
 | Add row            | `rowActions(actions, { onAddRow })` is composed. See [cell editing](./cell-editing.md#adding-duplicating-and-deleting-rows). |
 | Rows per page      | The table loads more rows on scroll (infinite mode) and is not grouped. Paged tables show it in the footer.                  |

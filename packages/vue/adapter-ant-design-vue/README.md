@@ -464,7 +464,7 @@ import { print } from "@adapttable/ant-design-vue/print";
 
 const features = [
   bulkActions([{ key: "archive", label: "Archive", onClick: archiveRows }]),
-  print(printTable, true),
+  print(printTable, { button: true }),
 ];
 ```
 

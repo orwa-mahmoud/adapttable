@@ -26,7 +26,7 @@ it.each([false, true])(
           features: [
             selection({ defaultSelectedIds: ["a"] }),
             bulkActions([{ key: "run", label: "Run", onClick: run }]),
-            print(run, true),
+            print(run, { button: true }),
             exportCsv<{ id: string; name: string }>({ request: run }),
           ],
         }),

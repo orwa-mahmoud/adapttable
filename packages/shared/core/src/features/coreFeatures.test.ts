@@ -242,7 +242,7 @@ describe("coreFeatures — configured features", () => {
     const made = corePrint(onPrint);
     expect(made.id).toBe("print");
     expect(patch(made)).toEqual({ onPrint, printButton: false });
-    expect(patch(corePrint(onPrint, true))).toEqual({
+    expect(patch(corePrint(onPrint, { button: true }))).toEqual({
       onPrint,
       printButton: true,
     });

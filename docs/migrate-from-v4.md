@@ -39,6 +39,15 @@ every binding, the same fields everywhere (core's `EditingOptions` plus the bind
 `onDirtyChange`). React's and Angular's took an untyped object, so a misspelled option was
 ignored; the compiler now names it. Code that compiled and passed real options keeps working.
 
+## Options objects
+
+These feature factories take an options object where they took a positional flag, so a later
+option is an added field rather than a new argument:
+
+| v4 | v5 |
+| --- | --- |
+| `print(onPrint, true)` | `print(onPrint, { button: true })` |
+
 ## Kit machinery off the binding main entries
 
 A binding's main entry serves what a table uses; kit machinery lives on its
