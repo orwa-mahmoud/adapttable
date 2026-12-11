@@ -6,15 +6,13 @@ import {
 } from "@adapttable/core";
 import {
   bindFeatureHostFn,
-  isDeclarativeFilters,
-} from "@adapttable/core/binding";
-import {
   createTableStore,
   drawnFilterDefs,
   finishShellBody,
+  isDeclarativeFilters,
   resolveTableLabels,
   rowReorderEnablement,
-  sortedColumnName,
+  sortedColumnName
 } from "@adapttable/core/binding";
 import {
   type ReactNode,

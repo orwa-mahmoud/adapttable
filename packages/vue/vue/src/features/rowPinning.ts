@@ -1,11 +1,9 @@
 /** Lift data rows through the shared row-pin state machine. */
 import { type RowPinState } from "@adapttable/core";
-import { devWarn, rowPinningControl } from "@adapttable/core/binding";
-import {
-  coreRowPinning,
-  rowPinningBlockedWarning,
-  rowPinningUrlSync,
-} from "@adapttable/core/binding";
+import {   coreRowPinning,
+devWarn,   rowPinningBlockedWarning,
+rowPinningControl,
+  rowPinningUrlSync } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, toValue, watchEffect } from "vue";
 

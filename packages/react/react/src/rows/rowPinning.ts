@@ -17,30 +17,28 @@ import {
   type RowPinSide,
   type RowPinState,
 } from "@adapttable/core";
-import { EMPTY_ROW_PIN_STATE } from "@adapttable/core/binding";
-import {
-  commitRowPin,
+import {   commitRowPin,
+EMPTY_ROW_PIN_STATE,
   rekeyRowPins,
   ROW_PIN_STORE_OPTIONS,
   rowPinActions,
   type RowPinningState,
-  rowPinSideOf,
-} from "@adapttable/core/binding";
+  rowPinSideOf } from "@adapttable/core/binding";
 import { useCallback, useMemo } from "react";
 
 import { useControllableStore } from "../hooks/useControllableStore";
 import { useEventCallback } from "../hooks/useEventCallback";
 export type { RowPinSide, RowPinState } from "@adapttable/core";
 export { applyRowPin } from "@adapttable/core";
-export { partitionPinnedRows } from "@adapttable/core/binding";
 export { type RowPinLabels } from "@adapttable/core";
+export type { RowPinningState } from "@adapttable/core/binding";
+export { partitionPinnedRows } from "@adapttable/core/binding";
 export {
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core/binding";
 export { EMPTY_ROW_PIN_STATE } from "@adapttable/core/binding";
-export type { RowPinningState } from "@adapttable/core/binding";
 export { rowPinSignature } from "@adapttable/core/binding";
 
 /**

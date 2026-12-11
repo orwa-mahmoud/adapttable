@@ -10,15 +10,12 @@ import {
   withFeatureImplementation,
 } from "@adapttable/angular";
 import {
+  coreGrouping,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
-  projectGrouping,
-} from "@adapttable/core/binding";
-import {
-  coreGrouping,
   projectedGroupingSource,
-} from "@adapttable/core/binding";
+  projectGrouping} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 
 import { withFrontendRowModel } from "../source/rowModel";

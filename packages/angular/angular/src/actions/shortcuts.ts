@@ -5,8 +5,7 @@
  * as long as the caller is alive.
  */
 import { type Shortcut } from "@adapttable/core";
-import { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
-import { createShortcutHandler } from "@adapttable/core/binding";
+import { createShortcutHandler,DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   effect,

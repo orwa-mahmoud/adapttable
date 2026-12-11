@@ -3,11 +3,11 @@ import {
   createMemoryAdapter,
   defaultFilterRegistry,
 } from "@adapttable/core";
-import { createTableEngine } from "@adapttable/core/engine";
 import {
   createTableViewStore,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it } from "vitest";
 
 import { agentFiltersFromDefs } from "./filterCatalog";

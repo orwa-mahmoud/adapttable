@@ -1,9 +1,8 @@
 /** The assistant's structure, keyboard behavior and announcements; controls belong to the kit. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import { type AgentApprovalPending } from "@adapttable/core";
-import { approvalReview } from "@adapttable/core/binding";
-import {
-  type AgentApprovalButtonProps,
+import {   type AgentApprovalButtonProps,
+approvalReview,
   ASSISTANT_LABELS,
   assistantBadgeTone,
   assistantComposerState,
@@ -12,8 +11,7 @@ import {
   assistantRejoinable,
   type AssistantStrings,
   assistantWithGreeting,
-  resolveFeatureLabels,
-} from "@adapttable/core/binding";
+  resolveFeatureLabels } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterRenderEffect,

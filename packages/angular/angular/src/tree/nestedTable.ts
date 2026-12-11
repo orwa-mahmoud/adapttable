@@ -5,8 +5,7 @@ import {
   type RowDetailContext,
 } from "@adapttable/angular";
 import { type NestedTableParent } from "@adapttable/core";
-import { nestedTableDefaults } from "@adapttable/core/binding";
-import { nestedTableLabel } from "@adapttable/core/binding";
+import { nestedTableDefaults, nestedTableLabel } from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,

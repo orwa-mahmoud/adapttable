@@ -1,6 +1,6 @@
+import { slotRender } from "@adapttable/core/binding";
 import { aggregate } from "@adapttable/core/grouping";
 import { resolveLabels } from "@adapttable/core/locale";
-import { slotRender } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,

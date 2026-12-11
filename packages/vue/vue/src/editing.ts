@@ -23,12 +23,12 @@ import type {
 import { computed, watch } from "vue";
 
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
+import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   type TableEditingOptions,
   useTableEditing,
 } from "./editing/editingModels";
 import { toolbarEntry } from "./features/toolbarEntries";
-import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   editHistoryModelKey,
   type EditingChromeModel,

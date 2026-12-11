@@ -15,10 +15,6 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
-  makeExportCsvHandler,
-  resolveExportCsv,
-} from "@adapttable/core/export";
-import {
   chromeFeatureNotices,
   createExportController,
   exportButtonLabel,
@@ -31,6 +27,10 @@ import {
   resolveExportProgressState,
   summaryExportValues,
 } from "@adapttable/core/binding";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import {
   assertInInjectionContext,
   computed,

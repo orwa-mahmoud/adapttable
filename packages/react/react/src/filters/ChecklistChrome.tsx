@@ -10,15 +10,13 @@
  * kit renders, there are just fewer of them at a time.
  */
 import { filterLabel } from "@adapttable/core";
-import { CHECKLIST_LIST_HEIGHT } from "@adapttable/core/binding";
-import {
-  CHECKLIST_ITEM_WIDTH,
+import {   CHECKLIST_ITEM_WIDTH,
+CHECKLIST_LIST_HEIGHT,
   CHECKLIST_OPTION_GAP,
   type ChecklistFilterProps,
   type ChecklistSlots as NeutralChecklistSlots,
   FILTER_LABELS,
-  resolveFeatureLabels,
-} from "@adapttable/core/binding";
+  resolveFeatureLabels } from "@adapttable/core/binding";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { useChecklistFilter } from "./checklist";

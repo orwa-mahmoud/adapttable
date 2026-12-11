@@ -8,12 +8,10 @@ import {
   withFeatureImplementation,
 } from "@adapttable/angular";
 import {
+  coreGroupingPanel,
   createGroupingPanelController,
   groupingPanelAggregations,
-} from "@adapttable/core/binding";
-import {
-  coreGroupingPanel,
-  groupingPanelState,
+  groupingPanelState
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 

@@ -1,9 +1,9 @@
-import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
 import { type ExportWriter } from "@adapttable/core/binding";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
 import { type ColumnDef } from "@adapttable/react";
 import { act, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";

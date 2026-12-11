@@ -9,9 +9,9 @@ import {
 } from "@adapttable/angular";
 import { type RowPinState } from "@adapttable/core";
 import {
+coreRowPinning,
   partitionPinnedRows,
-  rowPinningControl,
-} from "@adapttable/core/binding";
+  rowPinningControl} from "@adapttable/core/binding";
 
 /** Pinning's code, filed by {@link rowPinning}. */
 const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {
@@ -20,7 +20,6 @@ const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {
   state: injectRowPinning,
   partition: partitionPinnedRows,
 };
-import { coreRowPinning } from "@adapttable/core/binding";
 
 /**
  * Options for {@link rowPinning}.

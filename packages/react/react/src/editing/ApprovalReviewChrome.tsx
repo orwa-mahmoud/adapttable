@@ -14,13 +14,11 @@ import {
   type ApprovalReviewItem,
   type TableLabels,
 } from "@adapttable/core";
-import { approvalArgumentPairs } from "@adapttable/core/binding";
-import {
+import { approvalArgumentPairs,
   approvalProposalText,
   type ApprovalReviewSlots as NeutralApprovalReviewSlots,
   ASSISTANT_LABELS,
-  resolveFeatureLabels,
-} from "@adapttable/core/binding";
+  resolveFeatureLabels } from "@adapttable/core/binding";
 import { Fragment, type ReactElement, type ReactNode, useId } from "react";
 
 import type { AgentApprovalButtonProps } from "./AgentApprovalChrome";

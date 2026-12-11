@@ -10,8 +10,8 @@ import {
   type NeutralTable,
   revisionToken,
 } from "@adapttable/core";
-import { createTableEngine } from "@adapttable/core/engine";
 import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it, type Mock, vi } from "vitest";
 
 import { openTransaction, recordDecision } from "./approvalTransaction";

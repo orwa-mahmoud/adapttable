@@ -1,5 +1,5 @@
-import { resolveLabels } from "@adapttable/core/locale";
 import type { RowSlotKey } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { h, isVNode } from "vue";
 

@@ -7,10 +7,9 @@
 import { buildTreeEntries, treeColumnKey } from "@adapttable/core";
 import {
   closeFailedTreeNode,
+coreTree,
   toggleTreeNode,
-  treeExportExpandedIds,
-} from "@adapttable/core/binding";
-import { coreTree } from "@adapttable/core/binding";
+  treeExportExpandedIds} from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
 import { useLazyChildren } from "../tree/useLazyChildren";

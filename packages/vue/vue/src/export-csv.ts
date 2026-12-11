@@ -4,10 +4,6 @@ import {
   type TreeShape,
 } from "@adapttable/core";
 import {
-  makeExportCsvHandler,
-  resolveExportCsv,
-} from "@adapttable/core/export";
-import {
   chromeFeatureNotices,
   composeMounts,
   coreExportCsv,
@@ -21,6 +17,10 @@ import {
   resolveExportDisabledReason,
   resolveExportProgressState,
 } from "@adapttable/core/binding";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import type {
   FeatureMountContext,
   StaticTableFeature,

@@ -9,7 +9,7 @@ import {
   type EditableCellController,
   type EditingBundle,
 } from "@adapttable/core";
-import { rowIsDirty as coreRowIsDirty } from "@adapttable/core/binding";
+import { rowEditingSignature as coreRowEditingSignature,rowIsDirty as coreRowIsDirty } from "@adapttable/core/binding";
 import { editableCellController as coreEditableCellController } from "@adapttable/core/editing";
 
 import type { ColumnDef } from "../columnDef";
@@ -24,7 +24,6 @@ export {
   stopCellEditKeyboard,
 } from "@adapttable/core/editing";
 
-import { rowEditingSignature as coreRowEditingSignature } from "@adapttable/core/binding";
 
 /**
  * The opt-in editing bundle the editing feature publishes as `EDITING_STATE`.

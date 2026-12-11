@@ -28,14 +28,14 @@ export type {
   TextOp,
 } from "@adapttable/core";
 export { listFilterValues } from "@adapttable/core";
+export type {
+  FilterFormSource,
+  FiltersFormSlotProps,
+} from "@adapttable/core/binding";
 export {
   filterOpLabel,
   parseBooleanChoice,
   scalarFilterText,
-} from "@adapttable/core/binding";
-export type {
-  FilterFormSource,
-  FiltersFormSlotProps,
 } from "@adapttable/core/binding";
 
 /**

@@ -15,11 +15,11 @@ import {
   type TableSource,
   type TableSourceCapabilities,
 } from "@adapttable/core";
+import { defaultLabels, resetDevWarnings } from "@adapttable/core/binding";
 import {
   fetchAllExportRows,
   makeExportCsvHandler,
 } from "@adapttable/core/export";
-import { defaultLabels, resetDevWarnings } from "@adapttable/core/binding";
 import {
   act,
   fireEvent,

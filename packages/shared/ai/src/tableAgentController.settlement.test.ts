@@ -1,11 +1,11 @@
 import { createNeutralTable, type TableEngine } from "@adapttable/core";
-import { createTableEngine } from "@adapttable/core/engine";
 import {
   initialColumnLayout,
   type TableRuntime,
   type TableRuntimeView,
   withColumnMoved,
 } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

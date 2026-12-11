@@ -3,19 +3,7 @@
  * keyboard, selection, the active row, the states and the cells — and, when
  * the table composes `virtualize()`, a window over lines of items.
  */
-import { devWarn } from "@adapttable/core/binding";
-import {
-  DEFAULT_LINE_SIZE,
-  isRtlElement,
-  itemsPerLineByWidth,
-  lineCount,
-  lineItems,
-  lineOfIndex,
-  measureItemsPerLine,
-  measureWindowScrollMargin,
-  moveItemFocus,
-  type ViewModeDef,
-} from "@adapttable/core/binding";
+import { DEFAULT_LINE_SIZE, devWarn, isRtlElement, itemsPerLineByWidth, lineCount, lineItems, lineOfIndex, measureItemsPerLine, measureWindowScrollMargin, moveItemFocus, type ViewModeDef } from "@adapttable/core/binding";
 import type { FeatureMountContext } from "@adapttable/vue";
 import {
   computed,

@@ -4,13 +4,9 @@
  * This entry owns its drag state, announcements, and the ordinary grouping
  * engine. Importing plain `grouping()` never reaches this module.
  */
-import { declaredAggregates } from "@adapttable/core/grouping";
-import {
-  createGroupingPanelController,
-  groupingPanelAggregations,
-} from "@adapttable/core/binding";
-import { coreGroupingPanel } from "@adapttable/core/binding";
+import { coreGroupingPanel, createGroupingPanelController, groupingPanelAggregations } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
+import { declaredAggregates } from "@adapttable/core/grouping";
 import {
   type ReactNode,
   useEffect,

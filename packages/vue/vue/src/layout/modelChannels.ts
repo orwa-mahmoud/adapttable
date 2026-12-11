@@ -1,8 +1,8 @@
 import type {
   ConfirmHandler,
   Direction,
-  EditHistoryState,
   EditableColumnLike,
+  EditHistoryState,
   EditingBundle,
   RowAction,
 } from "@adapttable/core";

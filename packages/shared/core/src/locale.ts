@@ -8,8 +8,8 @@
  *
  * @packageDocumentation
  */
-export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { resolveLabels } from "./labels";
+export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 
 // Types this entry's own signatures hand back.
 export type { TableLabels } from "./index";

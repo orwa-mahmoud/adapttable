@@ -1,9 +1,9 @@
 import { type ColumnLayoutState } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import {
   type ColumnDragEvent,
   LiveFeatureHost,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 

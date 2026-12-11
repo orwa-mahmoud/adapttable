@@ -3,12 +3,12 @@ import {
   type FilterDef,
   type FilterFormSource,
 } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import {
   ACTIVE_FILTER_CHIPS,
   loadEditConflictStore,
   slotRender,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createSSRApp,

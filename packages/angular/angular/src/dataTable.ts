@@ -18,11 +18,6 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
-  paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
-} from "@adapttable/core/binding";
-import {
   bodyCanLoadMore,
   cardPositionAttributes,
   cardSetSize,
@@ -52,6 +47,9 @@ import {
   type HtmlGroupedHeaderCell,
   htmlGroupedHeaderPlan,
   nextSort,
+  paginationSlots,
+  PIN_Z,
+  pinnedCellStyle,
   resolveTableLabels,
   rowAttributes,
   SEARCH_DEBOUNCE_MS,
@@ -60,7 +58,7 @@ import {
   sourceWindowStart,
   tableAttributes,
   tableErrorState,
-  warnDuplicateColumnKeys,
+  warnDuplicateColumnKeys
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,

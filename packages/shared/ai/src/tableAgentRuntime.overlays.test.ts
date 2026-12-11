@@ -4,8 +4,8 @@ import {
   type TableEngine,
   type TableRevisionAxis,
 } from "@adapttable/core";
-import { createTableEngine } from "@adapttable/core/engine";
 import type { TableRuntimeView } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTableAgentController } from "./tableAgentController";

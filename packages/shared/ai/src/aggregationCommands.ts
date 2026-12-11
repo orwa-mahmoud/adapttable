@@ -21,10 +21,6 @@ import {
   type QueryAggregate,
 } from "@adapttable/core";
 import {
-  resolveAggregatable,
-  restoreAggregationDefaults,
-} from "@adapttable/core/grouping";
-import {
   addAggregation,
   BUILTIN_AGGREGATE_LABELS,
   declaredByDeveloper,
@@ -32,6 +28,10 @@ import {
   readerControlAllowed,
   removeAggregation,
 } from "@adapttable/core/binding";
+import {
+  resolveAggregatable,
+  restoreAggregationDefaults,
+} from "@adapttable/core/grouping";
 
 import type {
   AgentAggregationColumn,

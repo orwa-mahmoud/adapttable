@@ -10,22 +10,20 @@ import {
   type RowHeight,
   type RowStyle,
 } from "@adapttable/core";
-import { partitionPinnedRows } from "@adapttable/core/binding";
-import {
-  type AssemblyFns,
+import {   type AssemblyFns,
   type BodyCell,
   cellSpanMark,
   desktopBodySlots,
   type DesktopRowWiringArgs,
   mergedCellStyle,
+partitionPinnedRows,
   pinnedRowCellStyle,
   pinnedRowPart,
   resolveAssembly,
   resolveCellSpan,
   resolveRowHeight,
   resolveRowStyle,
-  treeTableAria,
-} from "@adapttable/core/binding";
+  treeTableAria } from "@adapttable/core/binding";
 import { toValue, type VNodeChild } from "vue";
 
 import { mergeVueAttrs } from "../attrs";

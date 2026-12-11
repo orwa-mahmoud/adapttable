@@ -1,14 +1,12 @@
 import { type ContextMenuItem, type ContextMenuTarget } from "@adapttable/core";
-import { contextMenuItems } from "@adapttable/core/binding";
-import {
-  composeContextMenuExtra,
+import {   composeContextMenuExtra,
+contextMenuItems,
   copyContextMenuSelection,
   copyContextMenuTargetCell,
   coreContextMenu,
   createContextMenuOpenController,
   featureStateKey,
-  type GridFocusState,
-} from "@adapttable/core/binding";
+  type GridFocusState } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
 import { computed, onScopeDispose, watch } from "vue";
 

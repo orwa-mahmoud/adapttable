@@ -3,20 +3,7 @@
  * keyboard, selection, the active row, the states and the cells — and, when
  * the table composes `virtualize()`, a window over lines of items.
  */
-import { devWarn } from "@adapttable/core/binding";
-import {
-  DEFAULT_LINE_SIZE,
-  fetchNextBodyPage,
-  isRtlElement,
-  itemsPerLineByWidth,
-  lineCount,
-  lineItems,
-  lineOfIndex,
-  measureItemsPerLine,
-  moveItemFocus,
-  type ViewModeDef,
-  type ViewsFeatureState,
-} from "@adapttable/core/binding";
+import { DEFAULT_LINE_SIZE, devWarn, fetchNextBodyPage, isRtlElement, itemsPerLineByWidth, lineCount, lineItems, lineOfIndex, measureItemsPerLine, moveItemFocus, type ViewModeDef, type ViewsFeatureState } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type KeyboardEvent,

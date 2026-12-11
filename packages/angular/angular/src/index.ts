@@ -189,6 +189,7 @@ export {
   injectPrefersReducedMotion,
 } from "./hooks/prefersReducedMotion";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
+export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
   SURFACE_EDITING,
   SURFACE_GRID,
@@ -375,7 +376,6 @@ export {
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
-export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
   type ActionAiOptions,
   type ActiveFilterChip,

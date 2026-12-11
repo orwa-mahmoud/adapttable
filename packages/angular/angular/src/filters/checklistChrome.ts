@@ -12,12 +12,10 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
-  CHECKLIST_LIST_HEIGHT,
-  CHECKLIST_VIRTUALIZE_AT,
-} from "@adapttable/core/binding";
-import {
   CHECKLIST_ITEM_WIDTH,
+  CHECKLIST_LIST_HEIGHT,
   CHECKLIST_OPTION_GAP,
+  CHECKLIST_VIRTUALIZE_AT,
   checklistActions,
   type ChecklistButtonProps,
   checklistItems,
@@ -26,7 +24,7 @@ import {
   FILTER_LABELS,
   nextChecklistViewport,
   resolveFeatureLabels,
-  searchChecklistItems,
+  searchChecklistItems
 } from "@adapttable/core/binding";
 import {
   afterRenderEffect,

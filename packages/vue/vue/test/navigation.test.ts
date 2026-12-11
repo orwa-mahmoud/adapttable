@@ -1,11 +1,11 @@
 import { createMemoryAdapter } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import {
   COLUMN_SELECT,
   FIND_BAR,
   slotRender,
   STATUS_BAR,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createApp,

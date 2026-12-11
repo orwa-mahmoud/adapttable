@@ -1,8 +1,6 @@
-import { filterDefForColumn } from "@adapttable/core/binding";
-import {
-  drawnFilterDefs,
-  type FilterHeaderRowProps as NeutralFilterHeaderRowProps,
-} from "@adapttable/core/binding";
+import {   drawnFilterDefs,
+filterDefForColumn,
+  type FilterHeaderRowProps as NeutralFilterHeaderRowProps } from "@adapttable/core/binding";
 import { type CSSProperties, h, type VNodeChild } from "vue";
 
 import type { ColumnDef } from "../columnDef";

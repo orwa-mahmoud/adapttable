@@ -11,18 +11,15 @@ import {
   type GroupSort,
 } from "@adapttable/core";
 import {
+  computePagination,
+  coreGrouping,
   devWarn,
   groupingIgnoredWarning,
   groupingProjectionBundle,
-  groupingSourceOf,
-  projectGrouping,
-} from "@adapttable/core/binding";
-import {
-  computePagination,
-  coreGrouping,
   type GroupingRuntimeSource,
+  groupingSourceOf,
   projectedGroupingSource,
-} from "@adapttable/core/binding";
+  projectGrouping} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
 import {

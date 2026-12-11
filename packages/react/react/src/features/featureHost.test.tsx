@@ -6,17 +6,15 @@ import {
   type FilterTypeSpec,
   resolveFilterRegistry,
 } from "@adapttable/core";
-import { aggregate } from "@adapttable/core/grouping";
-import { bindFeatureHostFn } from "@adapttable/core/binding";
-import { resolveExportCsv } from "@adapttable/core/export";
-import {
-  applyFilterExtends,
+import {   applyFilterExtends,
+bindFeatureHostFn,
   columnMenuActions,
   currentFeatureHost,
   defaultLabels,
-  runWithFeatureHost,
-} from "@adapttable/core/binding";
+  runWithFeatureHost } from "@adapttable/core/binding";
 import { resolveCellEditor } from "@adapttable/core/editing";
+import { resolveExportCsv } from "@adapttable/core/export";
+import { aggregate } from "@adapttable/core/grouping";
 import { pivot } from "@adapttable/core/pivot";
 import {
   act,

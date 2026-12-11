@@ -33,14 +33,14 @@ export {
 } from "@adapttable/core";
 export { type FormulaColumnSpec } from "@adapttable/core";
 export {
-  deserializeFormulaColumns,
-  serializeFormulaColumns,
-} from "@adapttable/core/binding";
-export {
   type BinaryOp,
   type FormulaNode,
   type ParseResult,
 } from "@adapttable/core";
+export {
+  deserializeFormulaColumns,
+  serializeFormulaColumns,
+} from "@adapttable/core/binding";
 export {
   evaluateFormula,
   FORMULA_BLANK,

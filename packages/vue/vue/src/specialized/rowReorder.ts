@@ -17,14 +17,11 @@ import {
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
-import { rowReorderRuntimeOptions } from "@adapttable/core/binding";
-import {
-  isRtlElement,
+import {   isRtlElement,
   ROW_LABELS,
   type RowMoveMenuSlotProps,
   type RowReorderHandleSlotProps,
-  type RowReorderMoveButtonProps,
-} from "@adapttable/core/binding";
+  type RowReorderMoveButtonProps,rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
 import {
   computed,

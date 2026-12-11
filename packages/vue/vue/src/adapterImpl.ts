@@ -480,7 +480,6 @@ export {
   filterLabel,
   filterWidgetKind,
 } from "@adapttable/core";
-export { resolveLabels } from "@adapttable/core/locale";
 export type {
   ActionApprovalPolicy,
   ActiveFilterChipsSlotProps,
@@ -638,6 +637,7 @@ export {
   formatMultiDraft,
   readMultiDraft,
 } from "@adapttable/core/editing";
+export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back.
 export type { SidePanelOptions, SidePanelPanel } from "./actions/contracts";

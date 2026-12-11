@@ -167,6 +167,10 @@ export type {
   GroupSort,
 } from "./grouping/groupRows";
 export type { IncrementalViewConfig } from "./rows/incremental";
+export {
+  createIncrementalView,
+  type IncrementalView,
+} from "./rows/incremental";
 export type { SortLevel } from "./sort/compare";
 export type {
   ExportScopeCapability,
@@ -185,13 +189,8 @@ export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";
 export type { ResolvedPaginationMode, TableLabels } from "./types";
 
-export {
-  createIncrementalView,
-  type IncrementalView,
-} from "./rows/incremental";
-
 // Types this entry's own signatures hand back.
+export type { ExtraEntry } from "./binding";
 export type { GroupedFlatEntry } from "./index";
 export type { RowGroupRef } from "./index";
-export type { ExtraEntry } from "./binding";
 export type { RowGroupLevel } from "./index";

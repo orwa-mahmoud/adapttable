@@ -9,6 +9,13 @@ export {
   type RowsToCsvOptions,
 } from "./export/csv";
 export {
+  type DeferredExportWriter,
+  deferredExportWriter,
+  deferredPdfWriter,
+  deferredXlsxWriter,
+  type ExportWriterOption,
+} from "./export/deferredWriter";
+export {
   type ExportProgressState,
   type ExportStatus,
 } from "./export/exportController";
@@ -25,6 +32,9 @@ export {
   type ExportWriteContext,
   type ExportWriter,
 } from "./export/exportWriter";
+export type { PdfWriterOptions } from "./export/pdf";
+export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
+export type { ExportCsvProp } from "./export/tableCsv";
 export {
   buildTableCsv,
   downloadTableCsv,
@@ -46,18 +56,9 @@ export {
   resolveExportColumns,
   resolveExportCsv,
 } from "./export/tableCsv";
-export type { ExportCsvProp } from "./export/tableCsv";
-export {
-  type DeferredExportWriter,
-  deferredExportWriter,
-  deferredPdfWriter,
-  deferredXlsxWriter,
-  type ExportWriterOption,
-} from "./export/deferredWriter";
-export type { PdfWriterOptions } from "./export/pdf";
-export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
 
 // Types this entry's own signatures hand back.
+export type { ExtraEntry } from "./binding";
 export type {
   CellRange,
   ColumnMetadata,
@@ -99,7 +100,6 @@ export type {
   TableSourceCapabilities,
   TableStateMutators,
 } from "./index";
-export type { ExtraEntry } from "./binding";
 export type {
   Aggregatable,
   AggregateFn,
@@ -165,10 +165,10 @@ export type {
   FILTER_TYPES,
   FilterOption,
   GroupAggregatesFn,
+  GroupingPanelInteractions,
   GroupNode,
   GroupPaging,
   GroupSort,
-  GroupingPanelInteractions,
   PinOffset,
   PinSide,
 } from "./index";

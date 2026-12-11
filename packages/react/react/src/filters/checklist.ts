@@ -9,22 +9,20 @@ import {
   listFilterValues,
   type TableSource,
 } from "@adapttable/core";
-import { CHECKLIST_VIRTUALIZE_AT } from "@adapttable/core/binding";
-import {
+import { CHECKLIST_VIRTUALIZE_AT,
   checklistActions,
   type ChecklistFilterState,
   checklistItems,
-  searchChecklistItems,
-} from "@adapttable/core/binding";
+  searchChecklistItems } from "@adapttable/core/binding";
 import { useMemo, useState } from "react";
 export type { ChecklistValue } from "@adapttable/core";
+export { collectChecklistValues } from "@adapttable/core";
+export type { ChecklistFilterState } from "@adapttable/core/binding";
 export {
   CHECKLIST_ITEM_HEIGHT,
   CHECKLIST_LIST_HEIGHT,
   CHECKLIST_VIRTUALIZE_AT,
 } from "@adapttable/core/binding";
-export { collectChecklistValues } from "@adapttable/core";
-export type { ChecklistFilterState } from "@adapttable/core/binding";
 
 /**
  * Derive the checklist from `source.facets` or `source.allFilteredRows`.

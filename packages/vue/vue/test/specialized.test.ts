@@ -1,6 +1,6 @@
 import { createMemoryAdapter } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import { slotRender } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,

@@ -4,8 +4,7 @@ import {
   type AgentApprovalProposal,
   type TableLabels,
 } from "@adapttable/core";
-import { approvalReview } from "@adapttable/core/binding";
-import type { AgentApprovalButtonProps } from "@adapttable/core/binding";
+import { type AgentApprovalButtonProps, approvalReview } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";

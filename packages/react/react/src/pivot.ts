@@ -50,16 +50,16 @@ export {
 } from "@adapttable/core";
 export { type PivotUrlState } from "@adapttable/core";
 export {
+  type QueryPivotPage,
+  type QueryPivotRow,
+  type ServerPivotOptions,
+} from "@adapttable/core";
+export {
   deserializePivot,
   deserializePivotState,
   serializePivot,
   serializePivotState,
 } from "@adapttable/core/binding";
-export {
-  type QueryPivotPage,
-  type QueryPivotRow,
-  type ServerPivotOptions,
-} from "@adapttable/core";
 export {
   assignField,
   availableFields,

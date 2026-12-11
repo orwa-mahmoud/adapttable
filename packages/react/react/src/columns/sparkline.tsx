@@ -5,11 +5,7 @@
  * library. The entry is a separate package path: a table that does not
  * import this file never pays for it.
  */
-import {
-  finiteSparklineValues,
-  sparklineExportValue,
-  sparklineSummary,
-} from "@adapttable/core/binding";
+import { finiteSparklineValues, SPARKLINE_DEFAULT_HEIGHT, SPARKLINE_DEFAULT_WIDTH, sparklineAreaPath, sparklineBars, sparklineExportValue, type SparklineKind, sparklineLinePath, sparklineSortValue, sparklineSummary } from "@adapttable/core/binding";
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 import type { ColumnDef } from "../columnDef";
@@ -183,15 +179,4 @@ export type {
   ColumnHeaderContext,
   SortableValue,
 } from "@adapttable/core";
-
-import {
-  SPARKLINE_DEFAULT_HEIGHT,
-  SPARKLINE_DEFAULT_WIDTH,
-  sparklineAreaPath,
-  sparklineBars,
-  type SparklineKind,
-  sparklineLinePath,
-  sparklineSortValue,
-} from "@adapttable/core/binding";
-
 export { type SparklineKind } from "@adapttable/core/binding";

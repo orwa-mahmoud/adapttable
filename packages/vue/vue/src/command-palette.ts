@@ -1,11 +1,9 @@
-import { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
-import {
-  commandPaletteCommands,
+import {   commandPaletteCommands,
   coreCommandPalette,
   createCommandPaletteController,
   createShortcutHandler,
-  OPEN_PALETTE_COMMAND,
-} from "@adapttable/core/binding";
+DEFAULT_SHORTCUTS,
+  OPEN_PALETTE_COMMAND } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, toValue, watch } from "vue";
 

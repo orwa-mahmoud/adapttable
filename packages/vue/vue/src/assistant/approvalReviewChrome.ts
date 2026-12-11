@@ -2,12 +2,10 @@
 import { type AgentApprovalPending, type TableLabels } from "@adapttable/core";
 import {
   approvalArgumentPairs,
-  approvalReview,
-} from "@adapttable/core/binding";
-import {
   approvalProposalText,
+  approvalReview,
   ASSISTANT_LABELS,
-  resolveFeatureLabels,
+  resolveFeatureLabels
 } from "@adapttable/core/binding";
 import {
   defineComponent,

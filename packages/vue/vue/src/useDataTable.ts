@@ -8,11 +8,6 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
-  paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
-} from "@adapttable/core/binding";
-import {
   bodyCanLoadMore,
   cardPositionAttributes,
   cardSetSize,
@@ -37,6 +32,9 @@ import {
   type MeasuredRailWidths,
   nextSort,
   observeRailWidths,
+  paginationSlots,
+  PIN_Z,
+  pinnedCellStyle,
   resolveTableLabels,
   resolveTableStatus,
   rowAttributes,
@@ -48,7 +46,7 @@ import {
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
-  warnDuplicateColumnKeys,
+  warnDuplicateColumnKeys
 } from "@adapttable/core/binding";
 import {
   computed,

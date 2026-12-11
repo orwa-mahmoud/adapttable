@@ -1,7 +1,5 @@
 import { resolvePinnedRows } from "@adapttable/core";
-import { devWarn } from "@adapttable/core/binding";
-import {
-  applyFeatureNoticesAttribute,
+import {   applyFeatureNoticesAttribute,
   chromeBodyRegion,
   chromeEmptyVariant,
   chromeFeatureNotices,
@@ -10,12 +8,12 @@ import {
   clearChromeFilters,
   clearSearchAndFilters as clearSearchAndFiltersOf,
   defaultConfirm,
+devWarn,
   responsiveColumns,
   selectionObserverIds,
   showsCards,
   tableErrorState,
-  VIEWS_STATE,
-} from "@adapttable/core/binding";
+  VIEWS_STATE } from "@adapttable/core/binding";
 import { parseGroupBy } from "@adapttable/core/grouping";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 

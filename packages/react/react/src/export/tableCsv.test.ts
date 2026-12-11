@@ -1,11 +1,11 @@
 import { type TableSource } from "@adapttable/core";
+import { resetDevWarnings } from "@adapttable/core/binding";
 import {
   buildTableCsv,
   exportableColumns,
   makeExportCsvHandler,
   resolveExportCsv,
 } from "@adapttable/core/export";
-import { resetDevWarnings } from "@adapttable/core/binding";
 import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

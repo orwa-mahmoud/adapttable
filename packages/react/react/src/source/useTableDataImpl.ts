@@ -10,15 +10,13 @@ import {
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
-import { isDeclarativeFilters } from "@adapttable/core/binding";
-import {
-  activeTierValue,
+import {   activeTierValue,
   createTableData,
+isDeclarativeFilters,
   type TableData,
   type TableDataPlan,
   tierRows,
-  type UseTableDataResult,
-} from "@adapttable/core/binding";
+  type UseTableDataResult } from "@adapttable/core/binding";
 import {
   type ReactNode,
   useCallback,

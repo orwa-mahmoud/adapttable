@@ -1,5 +1,5 @@
-import { buildTableCsv } from "@adapttable/core/export";
 import { resetDevWarnings } from "@adapttable/core/binding";
+import { buildTableCsv } from "@adapttable/core/export";
 import { act, render, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";

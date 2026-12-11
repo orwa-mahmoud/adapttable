@@ -13,17 +13,15 @@ import {
   type ColumnMenuRow,
   type ColumnMenuSlotProps,
 } from "@adapttable/core";
-import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
-import {
-  columnMenuActions,
+import {   columnMenuActions,
   columnMenuRows,
   filterColumnMenuRows,
   hideAllColumns,
   nextPinSide,
   pinActionLabel,
+REORDER_COLUMN_KEY,
   showAllColumns,
-  unpinAllColumns,
-} from "@adapttable/core/binding";
+  unpinAllColumns } from "@adapttable/core/binding";
 import { type CSSProperties, type ReactElement, useRef, useState } from "react";
 
 import { LiveRegion } from "../a11y/LiveRegion";

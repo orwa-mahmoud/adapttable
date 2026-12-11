@@ -6,9 +6,7 @@ import {
   type PinnedSide,
   type UseColumnLayoutResult,
 } from "@adapttable/core";
-import { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
-import {
-  applyColumnNames,
+import {   applyColumnNames,
   type ColumnDragEvent,
   columnDragRowAttrs,
   columnMenuActions,
@@ -21,9 +19,9 @@ import {
   isRtlElement,
   nextPinSide,
   pinActionLabel,
+REORDER_COLUMN_KEY,
   showAllColumns,
-  unpinAllColumns,
-} from "@adapttable/core/binding";
+  unpinAllColumns } from "@adapttable/core/binding";
 import {
   computed,
   type MaybeRefOrGetter,

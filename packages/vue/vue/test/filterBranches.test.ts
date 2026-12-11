@@ -5,7 +5,6 @@ import {
   type FilterFormSource,
   type QueryFilterGroup,
 } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import {
   ACTIVE_FILTER_CHIPS,
   type FilterTreeButtonProps,
@@ -13,6 +12,7 @@ import {
   type FilterTreeSelectProps,
   slotRender,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   computed,

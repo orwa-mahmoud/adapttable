@@ -11,9 +11,8 @@ import {
   renderRegisteredFilter,
   type TableLabels,
 } from "@adapttable/core";
-import { filterDefForColumn } from "@adapttable/core/binding";
-import {
-  drawnFilterDefs,
+import {   drawnFilterDefs,
+filterDefForColumn,
   type FilterHeaderControlProps,
   type FilterHeaderRowProps as NeutralFilterHeaderRowProps,
   type FilterHeaderSlots as NeutralFilterHeaderSlots,
@@ -21,8 +20,7 @@ import {
   headerFilterCellKind,
   headerFilterMultiModel,
   headerFilterRangeModel,
-  headerFilterSelectModel,
-} from "@adapttable/core/binding";
+  headerFilterSelectModel } from "@adapttable/core/binding";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 import type { ColumnDef } from "../columnDef";
@@ -35,7 +33,6 @@ import {
 import { useFilterOptions } from "./useFilterOptions";
 
 export type { FilterFormSource, FilterTypeRegistry };
-export { filterDefForColumn } from "@adapttable/core/binding";
 export type {
   FilterHeaderClassNames,
   FilterHeaderControlProps,
@@ -45,6 +42,7 @@ export type {
   FilterHeaderSearchProps,
   FilterHeaderSelectProps,
 } from "@adapttable/core/binding";
+export { filterDefForColumn } from "@adapttable/core/binding";
 export { hasActiveHeaderFilter } from "@adapttable/core/binding";
 
 /**

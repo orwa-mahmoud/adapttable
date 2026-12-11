@@ -11,8 +11,8 @@ import {
   createGroupingPanelController,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
-import { resolveLabels } from "@adapttable/core/locale";
 import { createTableEngine } from "@adapttable/core/engine";
+import { resolveLabels } from "@adapttable/core/locale";
 import { Component, computed, type Signal, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";

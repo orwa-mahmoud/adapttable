@@ -1,5 +1,5 @@
-import type * as binding from "@adapttable/core/binding";
 import { createMemoryAdapter } from "@adapttable/core";
+import type * as binding from "@adapttable/core/binding";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";

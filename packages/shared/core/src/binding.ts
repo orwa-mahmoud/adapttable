@@ -2415,8 +2415,8 @@ export type { ElementRef } from "./virtual/mobileCardList";
 // import, which an application does not.
 export * from "./bindingExports";
 export * from "./columnFilterExports";
-export * from "./rowFeatureExports";
 export * from "./panelFeatureExports";
+export * from "./rowFeatureExports";
 
 // Types this entry's own signatures hand back.
 export type { RowReorderControllerOptions, RowReorderHandler } from "./index";

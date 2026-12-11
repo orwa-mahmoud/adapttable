@@ -15,12 +15,11 @@ import {
   type SortLevel,
 } from "@adapttable/core";
 import {
+filterPredicate,
   serializePivotState,
   writeExtra,
   writeFilterTreeParam,
-  writeSortLevels,
-} from "@adapttable/core/binding";
-import { filterPredicate } from "@adapttable/core/binding";
+  writeSortLevels} from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import {

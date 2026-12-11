@@ -9,9 +9,8 @@ import {
   type TableVirtualization,
   windowGroupedEntries,
 } from "@adapttable/core";
-import { devWarn } from "@adapttable/core/binding";
-import {
-  bodyCanLoadMore,
+import {   bodyCanLoadMore,
+devWarn,
   entryKeys,
   estimateBodyItemSize,
   isBodyEligible,
@@ -21,8 +20,7 @@ import {
   resolveBodyVirtualization,
   rowScrollTarget,
   virtualizeIgnoredOnPage,
-  withSourceIndices,
-} from "@adapttable/core/binding";
+  withSourceIndices } from "@adapttable/core/binding";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 

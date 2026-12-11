@@ -398,7 +398,6 @@ export {
   partitionPinnedRows,
   REORDER_COLUMN_KEY,
 } from "@adapttable/core/binding";
-export { resolveLabels } from "@adapttable/core/locale";
 export {
   ACTIVE_FILTER_CHIPS,
   type ActiveFilterChipsSlotProps,
@@ -626,6 +625,7 @@ export {
   groupRowLayout,
   groupSelectionState,
 } from "@adapttable/core/grouping";
+export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";

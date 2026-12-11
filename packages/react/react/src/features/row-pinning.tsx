@@ -6,14 +6,12 @@
  * through `PINNING_LIVE`.
  */
 import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
-import { devWarn, rowPinningControl } from "@adapttable/core/binding";
-import {
-  coreRowPinning,
-  rowPinningBlockedWarning,
+import {   coreRowPinning,
+devWarn,   rowPinningBlockedWarning,
+rowPinningControl,
   rowPinningRequested,
   rowPinningUrlSync,
-  withRowPinActions,
-} from "@adapttable/core/binding";
+  withRowPinActions } from "@adapttable/core/binding";
 import { type ReactNode, useEffect, useMemo } from "react";
 
 import { NO_ROW_MUTATIONS, type RowMutationsState } from "../rows/rowMutations";

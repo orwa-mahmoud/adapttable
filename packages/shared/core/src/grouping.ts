@@ -109,11 +109,23 @@ export type { GroupingCapability } from "./source/capabilities";
 export type { AggregateFn, QueryAggregate } from "./source/queryContract";
 
 // Aggregation values: summaries, group totals and their declared operations.
+export type { ResolvedAggregatable } from "./aggregate/aggregatable";
 export {
   resolveAggregatable,
   resolveAggregatableColumns,
 } from "./aggregate/aggregatable";
+export type {
+  AggregateOptions,
+  AggregateSpec,
+  GroupAggregatesMapper,
+} from "./aggregate/aggregate";
 export { aggregate, declaredAggregates } from "./aggregate/aggregate";
+export type {
+  AggregationModelInput,
+  EffectiveAggregation,
+  EffectiveAggregationInput,
+  EffectiveAggregationKind,
+} from "./aggregate/aggregationModel";
 export {
   AGGREGATE_SUPPRESSED,
   aggregationModel,
@@ -122,18 +134,6 @@ export {
   serializeAggregationDerivedKey,
 } from "./aggregate/aggregationModel";
 export { computedAggregateKeys } from "./aggregate/computedAggregateKeys";
-export type { ResolvedAggregatable } from "./aggregate/aggregatable";
-export type {
-  AggregateOptions,
-  AggregateSpec,
-  GroupAggregatesMapper,
-} from "./aggregate/aggregate";
-export type {
-  AggregationModelInput,
-  EffectiveAggregation,
-  EffectiveAggregationInput,
-  EffectiveAggregationKind,
-} from "./aggregate/aggregationModel";
 
 // Types this entry's own signatures hand back.
 export type { FeatureHostState } from "./index";

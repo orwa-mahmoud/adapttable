@@ -15,13 +15,12 @@
  * binds them to a DOM target for the life of the component.
  */
 import { type Shortcut } from "@adapttable/core";
-import { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
+import { createShortcutHandler,DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 import { useEffect } from "react";
 
 export type { Shortcut } from "@adapttable/core";
 export { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 
-import { createShortcutHandler } from "@adapttable/core/binding";
 
 /**
  * What {@link useShortcuts} needs.

@@ -963,9 +963,7 @@ export type {
 } from "@adapttable/core";
 export type { Props } from "@adapttable/core";
 export { type ApprovalReview, type ApprovalReviewItem } from "@adapttable/core";
-export { approvalReview } from "@adapttable/core/binding";
 export { type ResolvedContextTarget } from "@adapttable/core";
-export { resolveContextTarget } from "@adapttable/core/binding";
 export {
   type ColumnMenuAction,
   type ColumnMenuActionContext,
@@ -980,9 +978,7 @@ export {
 } from "@adapttable/core";
 export { type ColumnResizeHandleProps } from "@adapttable/core";
 export { type ColumnGroupDef, type ColumnInput } from "@adapttable/core";
-export { bindFeatureHostFn } from "@adapttable/core/binding";
 export { type PaginationItem, type PaginationSlot } from "@adapttable/core";
-export { paginationSlots } from "@adapttable/core/binding";
 export {
   type TableBodyCell as BodyCell,
   type CellSpanAppearance,
@@ -1004,6 +1000,10 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
+export { approvalReview } from "@adapttable/core/binding";
+export { resolveContextTarget } from "@adapttable/core/binding";
+export { bindFeatureHostFn } from "@adapttable/core/binding";
+export { paginationSlots } from "@adapttable/core/binding";
 export {
   type FeatureListEntry,
   flattenFeatures,
@@ -1398,7 +1398,6 @@ export {
   pinnedCellStyle,
   REORDER_COLUMN_KEY,
 } from "@adapttable/core/binding";
-export { resolveLabels } from "@adapttable/core/locale";
 export {
   editorInputType,
   formatMultiDraft,
@@ -1415,6 +1414,7 @@ export {
   groupRowLayout,
   groupSelectionState,
 } from "@adapttable/core/grouping";
+export { resolveLabels } from "@adapttable/core/locale";
 
 // What a live runtime offers, for a binding projecting it into the neutral
 // AI contracts. Nothing here decides what an operation means — that is
