@@ -1,5 +1,4 @@
 import {
-  aggregate,
   type AggregateSpec,
   defaultFilterRegistry,
   type FeatureHostState,
@@ -7,6 +6,7 @@ import {
   type FilterTypeSpec,
   resolveFilterRegistry,
 } from "@adapttable/core";
+import { aggregate } from "@adapttable/core/grouping";
 import { bindFeatureHostFn } from "@adapttable/core/binding";
 import { resolveExportCsv } from "@adapttable/core/export";
 import {

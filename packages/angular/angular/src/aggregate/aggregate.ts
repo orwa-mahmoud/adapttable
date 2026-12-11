@@ -2,11 +2,11 @@
  * The Angular face of core's `aggregate` helper.
  */
 import {
-  aggregate as neutralAggregate,
   type AggregateOptions,
   type AggregateSpec,
   type SummaryRowFn,
 } from "@adapttable/core";
+import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 
 export type {
   AggregateOptions,

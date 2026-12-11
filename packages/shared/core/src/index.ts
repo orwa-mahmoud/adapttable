@@ -101,40 +101,31 @@ export {
   type AggregationSourceSupport,
   type CustomAggregateOperation,
   impliedOperations,
-  resolveAggregatable,
-  resolveAggregatableColumns,
   type ResolvedAggregatable,
   type ResolvedAggregateOperation,
 } from "./aggregate/aggregatable";
-export {
-  aggregate,
-  type AggregateFormatContext,
-  type AggregateName,
-  type AggregateOperationId,
-  type AggregateOptions,
-  type AggregateOrderedValue,
-  type AggregateSpec,
-  type Aggregator,
-  type DeclaredAggregates,
-  declaredAggregates,
-  type GroupAggregatesMapper,
+export type {
+  AggregateFormatContext,
+  AggregateName,
+  AggregateOperationId,
+  AggregateOptions,
+  AggregateOrderedValue,
+  AggregateSpec,
+  Aggregator,
+  DeclaredAggregates,
+  GroupAggregatesMapper,
 } from "./aggregate/aggregate";
-export {
-  AGGREGATE_SUPPRESSED,
-  type AggregationCandidate,
-  type AggregationItem,
-  type AggregationModel,
-  aggregationModel,
-  type AggregationModelInput,
-  type AggregationOrigin,
-  type EffectiveAggregation,
-  type EffectiveAggregationInput,
-  type EffectiveAggregationKind,
-  resolveEffectiveAggregation,
-  restoreAggregationDefaults,
-  serializeAggregationDerivedKey,
+export type {
+  AggregationCandidate,
+  AggregationItem,
+  AggregationModel,
+  AggregationModelInput,
+  AggregationOrigin,
+  EffectiveAggregation,
+  EffectiveAggregationInput,
+  EffectiveAggregationKind,
 } from "./aggregate/aggregationModel";
-export { computedAggregateKeys } from "./aggregate/computedAggregateKeys";
+
 export type {
   ApprovalArgumentPair,
   ApprovalReview,
@@ -675,10 +666,9 @@ export {
   type TreeShape,
 } from "./tree/treeRows";
 /* ── Row grouping ──────────────────────────────────────────────────── */
-export {
-  type GroupAggregateOverride,
-  type GroupAggregateOverrides,
-  parseGroupAggregateOverrides,
+export type {
+  GroupAggregateOverride,
+  GroupAggregateOverrides,
 } from "./grouping/groupAggregateOverrides";
 export type {
   GroupingChipKeyboardProps,

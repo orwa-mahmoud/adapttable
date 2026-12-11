@@ -1,5 +1,5 @@
 /** One grouping controller with required Vue adapter slots. */
-import { declaredAggregates } from "@adapttable/core";
+import { declaredAggregates } from "@adapttable/core/grouping";
 import {
   createGroupingPanelController,
   groupingPanelAggregations,

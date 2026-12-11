@@ -4,7 +4,7 @@
  * This entry owns its drag state, announcements, and the ordinary grouping
  * engine. Importing plain `grouping()` never reaches this module.
  */
-import { declaredAggregates } from "@adapttable/core";
+import { declaredAggregates } from "@adapttable/core/grouping";
 import {
   createGroupingPanelController,
   groupingPanelAggregations,

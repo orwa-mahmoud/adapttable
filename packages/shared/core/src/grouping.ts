@@ -107,3 +107,30 @@ export type { ExtraEntry, ExtraRow, ExtraRowKind } from "./rows/extraRows";
 export type { HeaderSelectionState } from "./selection/selectionState";
 export type { GroupingCapability } from "./source/capabilities";
 export type { AggregateFn, QueryAggregate } from "./source/queryContract";
+
+// Aggregation values: summaries, group totals and their declared operations.
+export {
+  resolveAggregatable,
+  resolveAggregatableColumns,
+} from "./aggregate/aggregatable";
+export { aggregate, declaredAggregates } from "./aggregate/aggregate";
+export {
+  AGGREGATE_SUPPRESSED,
+  aggregationModel,
+  resolveEffectiveAggregation,
+  restoreAggregationDefaults,
+  serializeAggregationDerivedKey,
+} from "./aggregate/aggregationModel";
+export { computedAggregateKeys } from "./aggregate/computedAggregateKeys";
+export type { ResolvedAggregatable } from "./aggregate/aggregatable";
+export type {
+  AggregateOptions,
+  AggregateSpec,
+  GroupAggregatesMapper,
+} from "./aggregate/aggregate";
+export type {
+  AggregationModelInput,
+  EffectiveAggregation,
+  EffectiveAggregationInput,
+  EffectiveAggregationKind,
+} from "./aggregate/aggregationModel";

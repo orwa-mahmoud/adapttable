@@ -19,9 +19,11 @@ import {
   type ColumnMetadata,
   type GroupAggregateOverrides,
   type QueryAggregate,
+} from "@adapttable/core";
+import {
   resolveAggregatable,
   restoreAggregationDefaults,
-} from "@adapttable/core";
+} from "@adapttable/core/grouping";
 import {
   addAggregation,
   BUILTIN_AGGREGATE_LABELS,

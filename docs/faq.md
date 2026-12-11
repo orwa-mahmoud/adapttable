@@ -179,17 +179,17 @@ on 2026-12-11 with React and the UI kit external.
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | ~29 KiB    |
+| every core export                          | ~28 KiB    |
 | `DataTable` from an adapter                | ~64–72 KiB |
 
 The first row is the one to read: a headless table costs well under half of
 the full core, because the parts you never import never arrive. The
-every-export row imports the whole main entry at once and measures 29.2 KiB.
+every-export row imports the whole main entry at once and measures 27.8 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
 the export writers on `@adapttable/core/export`, label resolution on
-`@adapttable/core/locale`, and each specialty engine (pivot, formula,
+`@adapttable/core/locale`, aggregation on `@adapttable/core/grouping`, and each specialty engine (pivot, formula,
 grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
 land within ~8 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
