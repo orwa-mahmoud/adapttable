@@ -55,7 +55,7 @@ it.each([false, true])(
         expandedIds: expanded,
         onExpandedIdsChange: onTree,
       }),
-      rowDetail<HierarchyRow>((row) => h("p", `Panel ${row.name}`), undefined, {
+      rowDetail<HierarchyRow>((row) => h("p", `Panel ${row.name}`), {
         expandedRowIds: details,
         onExpandedRowIdsChange: onDetail,
       }),
@@ -251,7 +251,7 @@ it("retires captured hierarchy and row actions during KeepAlive and on unmount",
       expandedIds: [],
       onExpandedIdsChange: treeRequest,
     }),
-    rowDetail<HierarchyRow>((row) => row.name, undefined, {
+    rowDetail<HierarchyRow>((row) => row.name, {
       expandedRowIds: [],
       onExpandedRowIdsChange: detailRequest,
     }),

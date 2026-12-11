@@ -227,7 +227,7 @@ Return `undefined` for a row with no nested table. With `rowDetail(render)`
 composed beside it, those rows fall back to that panel, so master/detail and
 nested tables can live in one table. The region carries
 `data-adapttable-part="nested-table"` and is announced with the label you gave
-it. The second argument, `nestedTable(nested, defaultExpandedRowIds)`, opens
+it. The second argument, `nestedTable(nested, { defaultExpandedRowIds })`, opens
 those rows on the first render so the inner table is visible without a click.
 
 ## Reorder siblings or change parent

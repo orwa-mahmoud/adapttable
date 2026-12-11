@@ -213,7 +213,7 @@ Saved Views as usual.
 
 ## Options
 
-`nestedTable(nested, defaultExpandedRowIds?)`:
+`nestedTable(nested, { defaultExpandedRowIds? })`:
 
 | Argument                | Type                   | Default | Description                                                   |
 | ----------------------- | ---------------------- | ------- | ------------------------------------------------------------- |

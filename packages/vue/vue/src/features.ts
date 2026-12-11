@@ -39,7 +39,11 @@ export {
   selection,
 } from "./features/headlessFactories";
 export { rowActions } from "./features/rowActions";
-export { nestedTable, rowDetail } from "./features/rowDetail";
+export {
+  nestedTable,
+  rowDetail,
+  type RowDetailFeatureOptions,
+} from "./features/rowDetail";
 export type { RowPinningFeatureOptions } from "./features/rowPinning";
 export { rowPinning } from "./features/rowPinning";
 export { savedViews } from "./features/savedViews";

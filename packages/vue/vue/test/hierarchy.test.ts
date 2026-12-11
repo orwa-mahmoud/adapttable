@@ -397,7 +397,9 @@ describe("tree and detail", () => {
   it("retains detail by row id and composes it with a tree and extras", () => {
     const { scope, shell } = withShell([
       tree<Row>({ getParentId: (row) => row.parent }),
-      rowDetail<Row>((row) => h("aside", `Details for ${row.name}`), ["a"]),
+      rowDetail<Row>((row) => h("aside", `Details for ${row.name}`), {
+        defaultExpandedRowIds: ["a"],
+      }),
       extraRows([{ key: "separator", kind: "separator", beforeRowId: "a" }]),
     ]);
     const a = shell.desktop.value.bodySlots!.find((slot) => slot.key === "a");
@@ -419,7 +421,7 @@ describe("tree and detail", () => {
           row.id === "a"
             ? { label: "Orders for Ada", table: child }
             : undefined,
-        ["a"]
+        { defaultExpandedRowIds: ["a"] }
       ),
     ]);
     const vnode = shell.detail.value!.render(required(rows[0]));
@@ -452,7 +454,9 @@ describe("tree and detail", () => {
   });
   it("requires kit toggles and renders the same detail on cards", async () => {
     const { scope, shell } = withShell([
-      rowDetail<Row>((row) => h("aside", row.name), ["a"]),
+      rowDetail<Row>((row) => h("aside", row.name), {
+        defaultExpandedRowIds: ["a"],
+      }),
     ]);
     const missing = controls();
     delete (missing as { RowDetailToggle?: unknown }).RowDetailToggle;
@@ -543,7 +547,7 @@ describe("tree and detail", () => {
                   defaultExpandedIds: ids,
                   onLoadChildren: load,
                 }),
-                rowDetail<Row>((row) => row.name, ids),
+                rowDetail<Row>((row) => row.name, { defaultExpandedRowIds: ids }),
               ],
             });
             return () =>

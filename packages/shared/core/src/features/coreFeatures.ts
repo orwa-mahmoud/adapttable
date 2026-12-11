@@ -825,6 +825,16 @@ export function coreRowActions<TRow, TConfirm = boolean>(
 }
 
 /**
+ * What `rowDetail` and `nestedTable` take beside what they draw.
+ *
+ * @public
+ */
+export interface RowDetailOptions {
+  /** Rows whose panel starts open. */
+  readonly defaultExpandedRowIds?: readonly string[];
+}
+
+/**
  * A panel under an expanded row.
  *
  * @typeParam TRender - How the binding draws the panel for a row.
@@ -835,9 +845,12 @@ export function coreRowDetail<
   TRender extends object = (row: TRow) => unknown,
 >(
   renderRowDetail: TRender,
-  defaultExpandedRowIds?: readonly string[]
+  options?: RowDetailOptions
 ): CoreFeature<TRow> {
-  return define("row-detail", { renderRowDetail, defaultExpandedRowIds });
+  return define("row-detail", {
+    renderRowDetail,
+    defaultExpandedRowIds: options?.defaultExpandedRowIds,
+  });
 }
 
 /**
@@ -848,11 +861,11 @@ export function coreRowDetail<
  */
 export function coreNestedTable<TRow, TNested extends object = object>(
   nested: TNested,
-  defaultExpandedRowIds?: readonly string[]
+  options?: RowDetailOptions
 ): CoreFeature<TRow> {
   return define("nested-table", {
     nestedTable: nested,
-    defaultExpandedRowIds,
+    defaultExpandedRowIds: options?.defaultExpandedRowIds,
   });
 }
 

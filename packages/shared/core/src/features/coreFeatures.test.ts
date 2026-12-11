@@ -355,7 +355,7 @@ describe("coreFeatures — configured features", () => {
 
   it("rowDetail writes the renderer and the expanded ids", () => {
     const renderRowDetail = vi.fn();
-    const made = coreRowDetail(renderRowDetail, ["a"]);
+    const made = coreRowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] });
     expect(made.id).toBe("row-detail");
     expect(patch(made)).toEqual({
       renderRowDetail,
@@ -365,7 +365,7 @@ describe("coreFeatures — configured features", () => {
 
   it("nestedTable writes the nested table and the expanded ids", () => {
     const nested = vi.fn();
-    const made = coreNestedTable(nested, ["a"]);
+    const made = coreNestedTable(nested, { defaultExpandedRowIds: ["a"] });
     expect(made.id).toBe("nested-table");
     expect(patch(made)).toEqual({
       nestedTable: nested,

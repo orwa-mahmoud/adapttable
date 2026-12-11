@@ -281,7 +281,7 @@ it("clips cell spans at group and open detail boundaries", () => {
       ...base,
       features: [
         grouping<Row>("team"),
-        rowDetail<Row>((row) => row.id, ["a"]),
+        rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["a"] }),
         cellSpan<Row>(() => ({ rowSpan: 20 })),
       ],
     })
@@ -358,7 +358,7 @@ it("removes empty tree/detail models and supports nested fallback content", asyn
   const shell = scope.run(() => useDataTableShell({ ...base, features }))!;
   expect(shell.tree.value).toBeUndefined();
   features.value = [
-    rowDetail<Row>((row) => row.id, [], { expandedRowIds: ["b"] }),
+    rowDetail<Row>((row) => row.id, { expandedRowIds: ["b"] }),
   ];
   expect(shell.detail.value!.expansion.isExpanded("b")).toBe(true);
   features.value = [];
@@ -437,7 +437,7 @@ it("ignores unrelated tree keys and uses treegrid cell semantics", () => {
   scope.stop();
 });
 it("keeps a composed detail renderer alive when the nested-table feature is removed", () => {
-  const plain = rowDetail<Row>((row) => row.id, ["a"]);
+  const plain = rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["a"] });
   const nested = nestedTable<Row>(() => ({ table: () => h("div", "Nested") }));
   const features = shallowRef<readonly ComposedFeature<Row>[]>([plain, nested]);
   const scope = effectScope();

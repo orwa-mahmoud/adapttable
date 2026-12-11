@@ -882,3 +882,4 @@ export type {
   Shortcut,
 } from "./panelFeatureExports";
 export type { PrintOptions } from "./features/coreFeatures";
+export type { RowDetailOptions } from "./features/coreFeatures";

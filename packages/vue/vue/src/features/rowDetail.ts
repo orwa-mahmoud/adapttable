@@ -1,3 +1,4 @@
+import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
 import { computed, toValue, type VNodeChild, watchEffect } from "vue";
@@ -37,19 +38,27 @@ function useRowDetail<TRow>(context: FeatureMountContext<TRow>): void {
     { flush: "sync" }
   );
 }
+/**
+ * What Vue's `rowDetail` and `nestedTable` take: core's options and the row
+ * expansion's controlled state.
+ *
+ * @public
+ */
+export type RowDetailFeatureOptions = RowDetailOptions &
+  Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled">;
 /** Render a host-owned panel under stable row ids. @public */
 export function rowDetail<TRow>(
   render: (row: TRow) => VNodeChild,
-  defaultExpandedRowIds?: readonly string[],
-  options: Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled"> = {}
+  options: RowDetailFeatureOptions = {}
 ): TableFeature<TRow> {
-  const base = coreRowDetail<TRow>(render, defaultExpandedRowIds);
+  const { defaultExpandedRowIds, ...expansion } = options;
+  const base = coreRowDetail<TRow>(render, { defaultExpandedRowIds });
   return {
     id: base.id,
     labels: base.labels,
     apply: (input) => ({
       ...base.apply?.(input),
-      ...options,
+      ...expansion,
       bodyModel: projectHeadlessRows,
     }),
     mount: useRowDetail,
@@ -58,16 +67,16 @@ export function rowDetail<TRow>(
 /** The child table stays in the host's kit and retains its own row type. @public */
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
-  defaultExpandedRowIds?: readonly string[],
-  options: Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled"> = {}
+  options: RowDetailFeatureOptions = {}
 ): TableFeature<TRow> {
-  const base = coreNestedTable<TRow>(nested, defaultExpandedRowIds);
+  const { defaultExpandedRowIds, ...expansion } = options;
+  const base = coreNestedTable<TRow>(nested, { defaultExpandedRowIds });
   return {
     id: base.id,
     labels: base.labels,
     apply: (input) => ({
       ...base.apply?.(input),
-      ...options,
+      ...expansion,
       bodyModel: projectHeadlessRows,
     }),
     mount: useRowDetail,

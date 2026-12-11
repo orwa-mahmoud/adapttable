@@ -131,7 +131,7 @@ describe("feature factories", () => {
 
   it("rowDetail writes the renderer", () => {
     const renderRowDetail = vi.fn();
-    expect(patch(rowDetail(renderRowDetail, ["a"]))).toEqual({
+    expect(patch(rowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] }))).toEqual({
       renderRowDetail,
       defaultExpandedRowIds: ["a"],
     });

@@ -29,7 +29,7 @@ it("server-renders independent grouped requests and host detail content", async 
             features: [
               selection(),
               grouping("team"),
-              rowDetail<Row>((row) => h("p", `Detail ${row.name}`), [name]),
+              rowDetail<Row>((row) => h("p", `Detail ${row.name}`), { defaultExpandedRowIds: [name] }),
             ],
           }),
       }).use(ui)

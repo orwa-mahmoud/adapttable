@@ -708,6 +708,7 @@ export {
   corePinnedSummaryRows,
   corePrint,
   type PrintOptions,
+  type RowDetailOptions,
   coreResizableColumns,
   coreRowActions,
   coreRowAppearance,

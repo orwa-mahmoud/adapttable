@@ -77,7 +77,7 @@ const features = [
       onClick: () => undefined,
     },
   ]),
-  rowDetail<Row>((row) => h("p", `Details for ${row.name}`), [], {
+  rowDetail<Row>((row) => h("p", `Details for ${row.name}`), {
     expandedRowIds: expanded,
     onExpandedRowIdsChange: (ids) => {
       expansionRequests.value = ids;

@@ -272,7 +272,7 @@ describe("native hierarchy contributions", () => {
           expandedIds: expanded,
           onExpandedIdsChange: treeChange,
         }),
-        rowDetail<Row>((row) => h("p", `Details for ${row.name}`), undefined, {
+        rowDetail<Row>((row) => h("p", `Details for ${row.name}`), {
           expandedRowIds: detailIds,
           onExpandedRowIdsChange: detailChange,
         }),
@@ -309,7 +309,7 @@ describe("native hierarchy contributions", () => {
                 searchable: false,
               }),
           }),
-          ["a"]
+          { defaultExpandedRowIds: ["a"] }
         ),
       ],
     });

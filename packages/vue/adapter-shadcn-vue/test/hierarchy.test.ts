@@ -171,7 +171,7 @@ describe("shadcn hierarchy feature fills", () => {
                 searchable: false,
               }),
           }),
-          ["a"]
+          { defaultExpandedRowIds: ["a"] }
         ),
       ],
       { density: "compact" }

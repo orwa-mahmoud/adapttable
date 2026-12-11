@@ -47,6 +47,8 @@ option is an added field rather than a new argument:
 | v4 | v5 |
 | --- | --- |
 | `print(onPrint, true)` | `print(onPrint, { button: true })` |
+| `rowDetail(render, ids)`, `nestedTable(nested, ids)` | `rowDetail(render, { defaultExpandedRowIds: ids })`, `nestedTable(nested, { defaultExpandedRowIds: ids })` |
+| Vue `rowDetail(render, ids, options)` | `rowDetail(render, { defaultExpandedRowIds: ids, ...options })` |
 
 ## Kit machinery off the binding main entries
 

@@ -193,7 +193,7 @@ describe("dedicated expansion column", () => {
     const request = vi.fn();
     const shown = shallowRef(true);
     const features = shallowRef([
-      rowDetail<Row>((row) => row.id, [], {
+      rowDetail<Row>((row) => row.id, {
         expandedRowIds: ids,
         onExpandedRowIdsChange: request,
       }),
@@ -275,7 +275,7 @@ describe("dedicated expansion column", () => {
         defaults: { limit: 50 },
         paginationMode: "infinite",
         features: [
-          rowDetail<Row>((row) => row.id, ["0"]),
+          rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["0"] }),
           virtualize({
             maxHeight: 160,
             virtualizeColumns: true,

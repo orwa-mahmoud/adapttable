@@ -383,3 +383,4 @@ export type {
   TableRuntimeView,
 } from "@adapttable/core/binding";
 export type { PrintOptions } from "@adapttable/core";
+export type { RowDetailOptions } from "@adapttable/core";

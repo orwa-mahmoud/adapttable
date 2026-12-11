@@ -114,7 +114,7 @@ it.each([false, true])(
                           ],
                         }),
                     }),
-                    ["a"]
+                    { defaultExpandedRowIds: ["a"] }
                   ),
                 ]
               : [

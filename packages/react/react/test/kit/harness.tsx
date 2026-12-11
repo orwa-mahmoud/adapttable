@@ -272,7 +272,9 @@ function bridgeRowTreeProps<TRow>(
   }
   if (props.renderRowDetail && !hasId(next, "row-detail")) {
     next.push(
-      features.rowDetail(props.renderRowDetail, props.defaultExpandedRowIds)
+      features.rowDetail(props.renderRowDetail, {
+        defaultExpandedRowIds: props.defaultExpandedRowIds,
+      })
     );
   }
   if (props.nestedTable && !hasId(next, "nested-table")) {
