@@ -6,14 +6,14 @@
 
 import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
-import { finiteSparklineValues } from '@adapttable/core';
+import { finiteSparklineValues } from '@adapttable/core/binding';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
 import { SparklineBar } from '@adapttable/core/binding';
-import { sparklineExportValue } from '@adapttable/core';
+import { sparklineExportValue } from '@adapttable/core/binding';
 import { SparklineKind } from '@adapttable/core/binding';
-import { sparklineSummary } from '@adapttable/core';
+import { sparklineSummary } from '@adapttable/core/binding';
 import { TemplateRef } from '@angular/core';
 import { Type } from '@angular/core';
 

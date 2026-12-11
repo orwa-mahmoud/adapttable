@@ -1,11 +1,8 @@
 /**
  * The React face of the neutral `aggregate` helper.
  */
-import {
-  aggregate as neutralAggregate,
-  type AggregateOptions,
-  type AggregateSpec,
-} from "@adapttable/core";
+import { type AggregateOptions, type AggregateSpec } from "@adapttable/core";
+import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 
 import type { SummaryRowFn } from "../props";
 

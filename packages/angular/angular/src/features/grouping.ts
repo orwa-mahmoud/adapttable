@@ -10,14 +10,12 @@ import {
   withFeatureImplementation,
 } from "@adapttable/angular";
 import {
+  coreGrouping,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
-  projectGrouping,
-} from "@adapttable/core";
-import {
-  coreGrouping,
   projectedGroupingSource,
+  projectGrouping,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 

@@ -23,9 +23,9 @@ import {
   type PivotField,
   type PivotResult,
   type PivotRow,
-  resolveLabels,
   type TableLabels,
 } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { PIVOT_ROW_COLUMN_KEY, pivotRowCaption } from "@adapttable/core/pivot";
 
 import { AdaptPivotRowHeader } from "./rowHeader";

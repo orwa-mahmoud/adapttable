@@ -95,6 +95,10 @@ const primarySidebar = [
     label: "Migrating",
     items: [
       {
+        label: "From AdaptTable v4",
+        slug: "migrate-from-v4",
+      },
+      {
         label: "From AdaptTable v3",
         slug: "migrate-from-v3",
       },

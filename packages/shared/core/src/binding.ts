@@ -36,7 +36,12 @@ export {
 } from "./approval/agentApprovalContract";
 export {
   type ApprovalArgumentPair,
+  approvalArgumentPairs,
   approvalProposalText,
+  type ApprovalReview,
+  approvalReview,
+  type ApprovalReviewItem,
+  approvalValueText,
 } from "./approval/approvalReview";
 export {
   assistantActionsName,
@@ -1292,7 +1297,7 @@ export type {
 export type { RowPatchStreamStatus } from "./stream/status";
 export type { TableDensity } from "./url/viewStateSlices";
 
-/* ── Machinery the main entry serves only as deprecated aliases ── */
+/* ── Machinery the bindings call ── */
 export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
@@ -2405,3 +2410,13 @@ export type {
 } from "./url/viewStateStore";
 export type { Props } from "./utils/mergeProps";
 export type { ElementRef } from "./virtual/mobileCardList";
+
+// Binding plumbing: controllers, models and helpers the framework bindings
+// import, which an application does not.
+export * from "./bindingExports";
+export * from "./columnFilterExports";
+export * from "./panelFeatureExports";
+export * from "./rowFeatureExports";
+
+// Types this entry's own signatures hand back.
+export type { RowReorderControllerOptions, RowReorderHandler } from "./index";

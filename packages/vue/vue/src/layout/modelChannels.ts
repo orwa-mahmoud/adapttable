@@ -1,6 +1,7 @@
 import type {
   ConfirmHandler,
   Direction,
+  EditableColumnLike,
   EditHistoryState,
   EditingBundle,
   RowAction,
@@ -69,6 +70,28 @@ export const EDITING_MODEL =
   featureStateKey<EditingBundle<unknown>>("vue-editing-model");
 export function editingModelKey<TRow>(): FeatureStateKey<EditingBundle<TRow>> {
   return featureStateKey<EditingBundle<TRow>>(EDITING_MODEL.id);
+}
+/**
+ * What a row's cells draw from the editing bundle, as a list compared item by
+ * item. The editing feature publishes it with the bundle, so the row path
+ * loads the cell-editing model only when a table composes editing.
+ */
+export type DrawnRowEditing<TRow> = (
+  editing: EditingBundle<TRow>,
+  target: {
+    readonly row: TRow;
+    readonly rowId: string;
+    readonly rows: readonly TRow[];
+    readonly columns: readonly EditableColumnLike<TRow>[];
+    readonly rowKey: (row: TRow) => string;
+  }
+) => readonly unknown[];
+export const EDITING_DRAWN =
+  featureStateKey<DrawnRowEditing<unknown>>("vue-editing-drawn");
+export function editingDrawnKey<TRow>(): FeatureStateKey<
+  DrawnRowEditing<TRow>
+> {
+  return featureStateKey<DrawnRowEditing<TRow>>(EDITING_DRAWN.id);
 }
 export function editableCellSlotKey<TRow>(): FeatureSlotKey<
   EditableCellSlotProps<TRow, EditingBundle<TRow>, ColumnDef<TRow>, VNodeChild>

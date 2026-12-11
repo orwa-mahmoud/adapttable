@@ -1,7 +1,8 @@
 /**
  * A definition's choices: a static list, an async loader, or nothing.
  */
-import { devWarn, type FilterDef, type FilterOption } from "@adapttable/core";
+import { type FilterDef, type FilterOption } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   DestroyRef,
   effect,

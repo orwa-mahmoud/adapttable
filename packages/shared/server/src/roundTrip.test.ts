@@ -16,7 +16,6 @@ import {
   type ExtraFilters,
   type FilterDef,
   type GroupAggregateOverrides,
-  MAX_LIMIT,
   NUMBER_OPS,
   type PivotUrlState,
   type QueryCondition,
@@ -28,6 +27,7 @@ import {
 import {
   createTableViewStore,
   createUrlSliceStore,
+  MAX_LIMIT,
   pivotSlice,
 } from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";

@@ -5,7 +5,8 @@
  * that is easy to get wrong: the region is in the DOM from the first paint, it
  * starts empty, and it does not claim a second `role="status"`.
  */
-import { createMemoryAdapter, resolveLabels } from "@adapttable/core";
+import { createMemoryAdapter } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { Component, inject, Injector, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";

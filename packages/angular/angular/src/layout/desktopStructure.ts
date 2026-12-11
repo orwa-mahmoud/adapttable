@@ -8,7 +8,7 @@
  * and forwards them here.
  */
 import type { Attrs } from "@adapttable/angular";
-import { PIN_Z } from "@adapttable/core";
+import { PIN_Z } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,

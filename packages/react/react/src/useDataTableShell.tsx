@@ -1,15 +1,15 @@
 import {
-  bindFeatureHostFn,
   type FilterDef,
   type FilterTypeRegistry,
-  isDeclarativeFilters,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
 import {
+  bindFeatureHostFn,
   createTableStore,
   drawnFilterDefs,
   finishShellBody,
+  isDeclarativeFilters,
   resolveTableLabels,
   rowReorderEnablement,
   sortedColumnName,

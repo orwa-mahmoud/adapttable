@@ -1,4 +1,4 @@
-import { resolveLabels } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 

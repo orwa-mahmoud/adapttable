@@ -244,7 +244,8 @@ function resolutionManifest(packs) {
 }
 
 const ESM_PROBE = `import { DataTable } from "@adapttable/unstyled";
-import { createTableEngine, tableQueryKey } from "@adapttable/core";
+import { tableQueryKey } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import { useQuerySource } from "@adapttable/react";
 import { useDataTableShell } from "@adapttable/react/adapter";
 import { pivot } from "@adapttable/core/pivot";
@@ -278,7 +279,8 @@ function resolutionCase(packs) {
   writeFileSync(
     join(resDir, "cjs.cjs"),
     `const { DataTable } = require("@adapttable/unstyled");
-const { createTableEngine, tableQueryKey } = require("@adapttable/core");
+const { tableQueryKey } = require("@adapttable/core");
+const { createTableEngine } = require("@adapttable/core/engine");
 const { useQuerySource } = require("@adapttable/react");
 const { useDataTableShell } = require("@adapttable/react/adapter");
 const { pivot } = require("@adapttable/core/pivot");
@@ -303,7 +305,7 @@ console.log("cjs ok");
     join(resDir, "probe.ts"),
     `import type { TableSource } from "@adapttable/core";
 import type { ColumnDef } from "@adapttable/react";
-import { createTableEngine } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import { useQuerySource } from "@adapttable/react";
 import { useDataTableShell } from "@adapttable/react/adapter";
 import { DataTable } from "@adapttable/unstyled";
@@ -563,7 +565,7 @@ if (wrong.length > 0)
 
   writeFileSync(
     join(nodeDir, "core-neutral.mjs"),
-    `import { createTableEngine } from "@adapttable/core";
+    `import { createTableEngine } from "@adapttable/core/engine";
 import { parseFilterTree } from "@adapttable/core/query";
 const engine = createTableEngine({
   data: [{ id: "1", name: "Ada" }],

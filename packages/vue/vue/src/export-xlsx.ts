@@ -1,4 +1,4 @@
-import { deferredXlsxWriter } from "@adapttable/core";
+import { deferredXlsxWriter } from "@adapttable/core/export";
 /** Optional XLSX export; the writer stays outside the base and CSV entries. */
 import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
 

@@ -1,13 +1,10 @@
 /** Retired Angular runners cannot start writes; in-flight writes still finish. */
-import {
-  type BulkAction,
-  type ConfirmRequest,
-  resolveLabels,
-} from "@adapttable/core";
+import { type BulkAction, type ConfirmRequest } from "@adapttable/core";
 import type {
   BulkBarSlotProps,
   SelectionState,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";

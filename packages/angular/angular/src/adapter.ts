@@ -365,38 +365,39 @@ export {
 } from "./virtual/windowScrollMargin";
 export {
   ACTIONS_COLUMN_KEY,
-  approvalReview,
   bindHeaderFilterDismiss,
-  CHECKLIST_LIST_HEIGHT,
   type ColumnMenuChoice,
   type ColumnMenuItem,
   type ColumnMenuLabels,
   type ColumnMenuRow,
   defaultFilterRegistry,
-  devWarn,
   type ExportProgressState,
   type ExportRequest,
   type ExportTable,
-  filterDefForColumn,
   filterLabel,
-  filterOpLabel,
   filterWidgetKind,
   type FilterWidgetRenderProps,
   joinRelativeToken,
   listFilterValues,
   offersAllMatching,
-  partitionPinnedRows,
   pinnedSummaryPart,
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
   renderRegisteredFilter,
-  REORDER_COLUMN_KEY,
-  resolveLabels,
   runRowAction,
   splitRelativeToken,
   treeCardStyle,
   windowGroupedEntries,
 } from "@adapttable/core";
+export {
+  approvalReview,
+  CHECKLIST_LIST_HEIGHT,
+  devWarn,
+  filterDefForColumn,
+  filterOpLabel,
+  partitionPinnedRows,
+  REORDER_COLUMN_KEY,
+} from "@adapttable/core/binding";
 export {
   ACTIVE_FILTER_CHIPS,
   type ActiveFilterChipsSlotProps,
@@ -624,6 +625,7 @@ export {
   groupRowLayout,
   groupSelectionState,
 } from "@adapttable/core/grouping";
+export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";

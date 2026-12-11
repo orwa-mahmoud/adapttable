@@ -107,3 +107,119 @@ export type { ExtraEntry, ExtraRow, ExtraRowKind } from "./rows/extraRows";
 export type { HeaderSelectionState } from "./selection/selectionState";
 export type { GroupingCapability } from "./source/capabilities";
 export type { AggregateFn, QueryAggregate } from "./source/queryContract";
+
+// Aggregation values: summaries, group totals and their declared operations.
+export type { ResolvedAggregatable } from "./aggregate/aggregatable";
+export {
+  resolveAggregatable,
+  resolveAggregatableColumns,
+} from "./aggregate/aggregatable";
+export type {
+  AggregateOptions,
+  AggregateSpec,
+  GroupAggregatesMapper,
+} from "./aggregate/aggregate";
+export { aggregate, declaredAggregates } from "./aggregate/aggregate";
+export type {
+  AggregationModelInput,
+  EffectiveAggregation,
+  EffectiveAggregationInput,
+  EffectiveAggregationKind,
+} from "./aggregate/aggregationModel";
+export {
+  AGGREGATE_SUPPRESSED,
+  aggregationModel,
+  resolveEffectiveAggregation,
+  restoreAggregationDefaults,
+  serializeAggregationDerivedKey,
+} from "./aggregate/aggregationModel";
+export { computedAggregateKeys } from "./aggregate/computedAggregateKeys";
+
+// Types this entry's own signatures hand back.
+export type { FeatureHostState } from "./index";
+export type {
+  ColumnMenuActionFactory,
+  Command,
+  ContextMenuItemsFactory,
+  CustomCellEditorRender,
+  ExportWriterOption,
+  FilterTypeExtend,
+  FilterTypeSpec,
+  SidePanelEntry,
+} from "./index";
+export type {
+  ColumnMenuActionContext,
+  ColumnMenuRow,
+  ContextMenuItem,
+  CustomCellEditorCtrl,
+  DeferredExportWriter,
+  ExportWriter,
+} from "./index";
+export type {
+  ChipLabelResolver,
+  ColumnMenuItem,
+  ColumnMenuLabels,
+  ContextMenuTarget,
+  CustomCellEditorConflict,
+  ExportPayload,
+  ExportWriteContext,
+  ExtraFilters,
+  FilterDef,
+  FilterWidgetKind,
+  FilterWidgetRenderProps,
+  PinnedSide,
+  QueryCondition,
+  UseColumnLayoutResult,
+} from "./index";
+export type {
+  ColumnLayoutState,
+  ColumnMenuAction,
+  ColumnMenuChoice,
+  ExportTable,
+  FilterAiOptions,
+  FilterFormSource,
+  FilterOptionsSource,
+  FilterType,
+  FilterValue,
+  PinOffset,
+  PinSide,
+  TableLabels,
+} from "./index";
+export type {
+  ColumnMenuChoiceOption,
+  ExportRowMeta,
+  FILTER_TYPES,
+  FilterOption,
+  TableSource,
+} from "./index";
+export type {
+  ExportRowRole,
+  FacetMap,
+  QueryFilterGroup,
+  ResolvedPaginationMode,
+  SortDirection,
+  TableEngine,
+  TableStateMutators,
+} from "./index";
+export type {
+  FacetCounts,
+  SortLevel,
+  TableCallbackRefresh,
+  TableEngineConfigPatch,
+  TableEngineReader,
+  TableOperation,
+  TableRevisionAxis,
+  TableRevisions,
+} from "./index";
+export type {
+  ChecklistValue,
+  IncrementalViewConfig,
+  TableRowScope,
+  TableSnapshot,
+} from "./index";
+
+// The grouped incremental view: patches re-evaluate rows, groups and totals.
+export {
+  createIncrementalView,
+  type IncrementalView,
+} from "./rows/incremental";

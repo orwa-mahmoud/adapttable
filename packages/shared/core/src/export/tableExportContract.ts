@@ -50,7 +50,7 @@ export interface ExportCsvOptions<TRow = unknown> {
    *
    * `"page"` (default) — current page / loaded slice.
    * `"all"` — full filtered+sorted set when the source exposes
-   * {@link TableSource.allFilteredRows}. A server source instead needs
+   * `TableSource.allFilteredRows`. A server source instead needs
    * {@link ExportCsvOptions.onExportAll}, {@link ExportCsvOptions.request}, or
    * {@link ExportCsvOptions.fetchAll}; without an executable route the export
    * stays disabled.

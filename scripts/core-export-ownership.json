@@ -40,39 +40,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "aggregate",
-      "kind": "runtime",
-      "module": "aggregate/aggregate.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregate.ts#aggregate",
-      "subpaths": ["."]
-    },
-    {
-      "name": "AGGREGATE_SUPPRESSED",
-      "kind": "runtime",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#AGGREGATE_SUPPRESSED",
-      "subpaths": ["."]
-    },
-    {
-      "name": "aggregationModel",
-      "kind": "runtime",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#aggregationModel",
-      "subpaths": ["."]
-    },
-    {
       "name": "allPinnedSummaryEntries",
       "kind": "runtime",
       "module": "rows/pinnedSummaryRows.ts",
@@ -158,40 +125,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlStateCodec.ts#applyTableUrlState",
-      "subpaths": ["."]
-    },
-    {
-      "name": "approvalArgumentPairs",
-      "kind": "runtime",
-      "module": "approval/approvalReview.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "approval/approvalReview.ts#approvalArgumentPairs",
-      "subpaths": ["."]
-    },
-    {
-      "name": "approvalReview",
-      "kind": "runtime",
-      "module": "approval/approvalReview.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "approval/approvalReview.ts#approvalReview",
-      "subpaths": ["."]
-    },
-    {
-      "name": "approvalValueText",
-      "kind": "runtime",
-      "module": "approval/approvalReview.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "approval/approvalReview.ts#approvalValueText",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "AUTO_OPTIONS_LIMIT",
@@ -224,7 +158,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#bindFeatureHostFn",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "bindHeaderFilterDismiss",
@@ -249,17 +183,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "buildExportTable",
-      "kind": "runtime",
-      "module": "export/exportWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportWriter.ts#buildExportTable",
-      "subpaths": ["."]
-    },
-    {
       "name": "buildFilterRuntime",
       "kind": "runtime",
       "module": "filters/filterDefs.ts",
@@ -268,17 +191,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterDefs.ts#buildFilterRuntime",
-      "subpaths": ["."]
-    },
-    {
-      "name": "buildTableCsv",
-      "kind": "runtime",
-      "module": "export/tableCsv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/tableCsv.ts#buildTableCsv",
       "subpaths": ["."]
     },
     {
@@ -323,7 +235,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlStateCodec.ts#captureTableUrlState",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "cellRangeBounds",
@@ -367,7 +279,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/checklistModel.ts#CHECKLIST_ITEM_HEIGHT",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "CHECKLIST_LIST_HEIGHT",
@@ -378,7 +290,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/checklistModel.ts#CHECKLIST_LIST_HEIGHT",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "CHECKLIST_VIRTUALIZE_AT",
@@ -389,7 +301,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/checklistModel.ts#CHECKLIST_VIRTUALIZE_AT",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "clearCountFilterExtra",
@@ -422,7 +334,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/treeRuntime.ts#closeFailedTreeNode",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "collectChecklistValues",
@@ -469,17 +381,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "computedAggregateKeys",
-      "kind": "runtime",
-      "module": "aggregate/computedAggregateKeys.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/computedAggregateKeys.ts#computedAggregateKeys",
-      "subpaths": ["."]
-    },
-    {
       "name": "computeFilterFacets",
       "kind": "runtime",
       "module": "filters/facets.ts",
@@ -510,7 +411,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "focus/contextMenuCopy.ts#contextMenuCopyTarget",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "contextMenuItems",
@@ -609,7 +510,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingPanelController.ts#createGroupingPanelController",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "createHistoryAdapter",
@@ -620,17 +521,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/historyAdapter.ts#createHistoryAdapter",
-      "subpaths": ["."]
-    },
-    {
-      "name": "createIncrementalView",
-      "kind": "runtime",
-      "module": "rows/incremental.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/incremental.ts#createIncrementalView",
       "subpaths": ["."]
     },
     {
@@ -656,17 +546,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "csvWriter",
-      "kind": "runtime",
-      "module": "export/csvWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/csvWriter.ts#csvWriter",
-      "subpaths": ["."]
-    },
-    {
       "name": "datasetIndex",
       "kind": "runtime",
       "module": "rows/rowReorderPolicy.ts",
@@ -689,17 +568,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "declaredAggregates",
-      "kind": "runtime",
-      "module": "aggregate/aggregate.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregate.ts#declaredAggregates",
-      "subpaths": ["."]
-    },
-    {
       "name": "DEFAULT_SHORTCUTS",
       "kind": "runtime",
       "module": "actions/shortcuts.ts",
@@ -708,7 +576,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/shortcuts.ts#DEFAULT_SHORTCUTS",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "defaultFilterRegistry",
@@ -744,39 +612,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "deferredExportWriter",
-      "kind": "runtime",
-      "module": "export/deferredWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/deferredWriter.ts#deferredExportWriter",
-      "subpaths": ["."]
-    },
-    {
-      "name": "deferredPdfWriter",
-      "kind": "runtime",
-      "module": "export/deferredWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/deferredWriter.ts#deferredPdfWriter",
-      "subpaths": ["."]
-    },
-    {
-      "name": "deferredXlsxWriter",
-      "kind": "runtime",
-      "module": "export/deferredWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/deferredWriter.ts#deferredXlsxWriter",
-      "subpaths": ["."]
-    },
-    {
       "name": "DELETE_ROW_ACTION_KEY",
       "kind": "runtime",
       "module": "rows/rowActionsRuntime.ts",
@@ -785,7 +620,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#DELETE_ROW_ACTION_KEY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "devWarn",
@@ -796,40 +631,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "utils/devWarn.ts#devWarn",
-      "subpaths": ["."]
-    },
-    {
-      "name": "downloadCsv",
-      "kind": "runtime",
-      "module": "export/csv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/csv.ts#downloadCsv",
-      "subpaths": ["."]
-    },
-    {
-      "name": "downloadExportFile",
-      "kind": "runtime",
-      "module": "export/exportWriter.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportWriter.ts#downloadExportFile",
-      "subpaths": ["."]
-    },
-    {
-      "name": "downloadTableCsv",
-      "kind": "runtime",
-      "module": "export/tableCsv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/tableCsv.ts#downloadTableCsv",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "DUPLICATE_ROW_ACTION_KEY",
@@ -840,7 +642,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#DUPLICATE_ROW_ACTION_KEY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "edgePinStyle",
@@ -851,7 +653,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#edgePinStyle",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "EMPTY_ROW_PIN_STATE",
@@ -862,7 +664,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowPinModel.ts#EMPTY_ROW_PIN_STATE",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "emptyFilterRegistry",
@@ -887,28 +689,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "EXPORT_FETCH_ALL_MAX_ROWS",
-      "kind": "runtime",
-      "module": "export/tableExportContract.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/tableExportContract.ts#EXPORT_FETCH_ALL_MAX_ROWS",
-      "subpaths": ["."]
-    },
-    {
-      "name": "exportableColumns",
-      "kind": "runtime",
-      "module": "export/exportRows.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportRows.ts#exportableColumns",
-      "subpaths": ["."]
-    },
-    {
       "name": "extendCellRange",
       "kind": "runtime",
       "module": "focus/cellRange.ts",
@@ -917,17 +697,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "focus/cellRange.ts#extendCellRange",
-      "subpaths": ["."]
-    },
-    {
-      "name": "fetchAllExportRows",
-      "kind": "runtime",
-      "module": "export/exportRows.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportRows.ts#fetchAllExportRows",
       "subpaths": ["."]
     },
     {
@@ -994,7 +763,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "layout/leanAssembly.ts#filterDefForColumn",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "filterLabel",
@@ -1027,7 +796,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterWidgets.ts#filterOpLabel",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "filterStateKeys",
@@ -1049,7 +818,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterTreeEditor.ts#filterTreeChipLabel",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "filterTreeRows",
@@ -1137,7 +906,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/sparklineGeometry.ts#finiteSparklineValues",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "formatFilterChip",
@@ -1214,7 +983,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingRuntime.ts#groupingIgnoredWarning",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "groupingPanelAggregations",
@@ -1225,7 +994,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingRuntime.ts#groupingPanelAggregations",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "groupingProjectionBundle",
@@ -1236,7 +1005,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingProjection.ts#groupingProjectionBundle",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "groupingSourceOf",
@@ -1247,7 +1016,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingProjection.ts#groupingSourceOf",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "HEADER_FILTER_SESSION_ATTR",
@@ -1346,7 +1115,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/isDeclarativeFilters.ts#isDeclarativeFilters",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "isEmptyFilterValue",
@@ -1357,7 +1126,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/isEmptyFilterValue.ts#isEmptyFilterValue",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "isEmptyRowValue",
@@ -1459,17 +1228,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "makeExportCsvHandler",
-      "kind": "runtime",
-      "module": "export/tableCsv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/tableCsv.ts#makeExportCsvHandler",
-      "subpaths": ["."]
-    },
-    {
       "name": "marriedOrderHolds",
       "kind": "runtime",
       "module": "columns/columnTree.ts",
@@ -1489,17 +1247,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "find/findMatches.ts#matchKeySet",
-      "subpaths": ["."]
-    },
-    {
-      "name": "matrixToCsv",
-      "kind": "runtime",
-      "module": "export/csv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/csv.ts#matrixToCsv",
       "subpaths": ["."]
     },
     {
@@ -1533,7 +1280,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/nestedTableDefaults.ts#nestedTableDefaults",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "NUMBER_OP_LABEL_KEYS",
@@ -1588,7 +1335,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pagination/paginationMath.ts#paginationSlots",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PARAM_COL_HIDDEN",
@@ -1599,7 +1346,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_COL_HIDDEN",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PARAM_DENSITY",
@@ -1610,7 +1357,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_DENSITY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PARAM_FIND",
@@ -1621,7 +1368,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_FIND",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PARAM_FORMULA",
@@ -1632,7 +1379,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_FORMULA",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PARAM_GROUP_CLOSED",
@@ -1643,7 +1390,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_GROUP_CLOSED",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "parseBooleanChoice",
@@ -1654,7 +1401,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterWidgets.ts#parseBooleanChoice",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "parseClipboardTable",
@@ -1709,7 +1456,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlStateCodec.ts#parseTableUrlState",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "parseTextOp",
@@ -1731,7 +1478,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowPresentation.ts#partitionPinnedRows",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "pasteRangeEdits",
@@ -1753,7 +1500,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#PIN_BOTTOM_ACTION_KEY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PIN_TOP_ACTION_KEY",
@@ -1764,7 +1511,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#PIN_TOP_ACTION_KEY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PIN_Z",
@@ -1775,7 +1522,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#PIN_Z",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PINNED_SUMMARY_BOTTOM_PART",
@@ -1808,7 +1555,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#pinnedCellStyle",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "pinnedSummaryEntries",
@@ -1863,7 +1610,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingProjection.ts#projectGrouping",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "RANGE_OP_LABEL_KEYS",
@@ -1907,7 +1654,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readCollapsedGroups",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readColumnLayout",
@@ -1918,7 +1665,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readColumnLayout",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readExtra",
@@ -1929,7 +1676,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readExtra",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readFilterOp",
@@ -1951,7 +1698,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readFilterTreeParam",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readLimit",
@@ -1962,7 +1709,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readLimit",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readPage",
@@ -1973,7 +1720,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readPage",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readRowPins",
@@ -1984,7 +1731,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readRowPins",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readSortDir",
@@ -1995,7 +1742,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readSortDir",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "readSortLevels",
@@ -2006,7 +1753,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#readSortLevels",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "rekeyRow",
@@ -2083,29 +1830,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#REORDER_COLUMN_KEY",
-      "subpaths": ["."]
-    },
-    {
-      "name": "resolveAggregatable",
-      "kind": "runtime",
-      "module": "aggregate/aggregatable.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregatable.ts#resolveAggregatable",
-      "subpaths": ["."]
-    },
-    {
-      "name": "resolveAggregatableColumns",
-      "kind": "runtime",
-      "module": "aggregate/aggregatable.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregatable.ts#resolveAggregatableColumns",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "resolveCommitValue",
@@ -2116,7 +1841,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "editing/cellEditing.ts#resolveCommitValue",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "resolveContextTarget",
@@ -2127,40 +1852,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/contextMenuRegion.ts#resolveContextTarget",
-      "subpaths": ["."]
-    },
-    {
-      "name": "resolveEffectiveAggregation",
-      "kind": "runtime",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#resolveEffectiveAggregation",
-      "subpaths": ["."]
-    },
-    {
-      "name": "resolveExportColumns",
-      "kind": "runtime",
-      "module": "export/exportRows.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportRows.ts#resolveExportColumns",
-      "subpaths": ["."]
-    },
-    {
-      "name": "resolveExportCsv",
-      "kind": "runtime",
-      "module": "export/exportRows.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportRows.ts#resolveExportCsv",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "resolveFilterDefs",
@@ -2196,17 +1888,6 @@
       "subpaths": ["."]
     },
     {
-      "name": "resolveLabels",
-      "kind": "runtime",
-      "module": "labels.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "labels.ts#resolveLabels",
-      "subpaths": ["."]
-    },
-    {
       "name": "resolvePinnedRows",
       "kind": "runtime",
       "module": "rows/pinnedSummaryRows.ts",
@@ -2226,17 +1907,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/relativeDates.ts#resolveRelativeRange",
-      "subpaths": ["."]
-    },
-    {
-      "name": "restoreAggregationDefaults",
-      "kind": "runtime",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#restoreAggregationDefaults",
       "subpaths": ["."]
     },
     {
@@ -2281,7 +1951,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowPresentation.ts#rowIsDirty",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "rowPatchLog",
@@ -2303,7 +1973,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#rowPinningControl",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "rowRekeys",
@@ -2336,7 +2006,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowReorderRuntime.ts#rowReorderRuntimeOptions",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "rowsExcludingFilter",
@@ -2347,17 +2017,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/facets.ts#rowsExcludingFilter",
-      "subpaths": ["."]
-    },
-    {
-      "name": "rowsToCsv",
-      "kind": "runtime",
-      "module": "export/csv.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/csv.ts#rowsToCsv",
       "subpaths": ["."]
     },
     {
@@ -2413,7 +2072,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterWidgets.ts#scalarFilterText",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "selectionStats",
@@ -2424,17 +2083,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "focus/selectionStats.ts#selectionStats",
-      "subpaths": ["."]
-    },
-    {
-      "name": "serializeAggregationDerivedKey",
-      "kind": "runtime",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#serializeAggregationDerivedKey",
       "subpaths": ["."]
     },
     {
@@ -2479,7 +2127,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/sparklineGeometry.ts#sparklineExportValue",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "sparklineSummary",
@@ -2490,7 +2138,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/sparklineGeometry.ts#sparklineSummary",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "splitRelativeToken",
@@ -2578,7 +2226,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/treeRuntime.ts#toggleTreeNode",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "toolbarShowsFilters",
@@ -2622,7 +2270,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/treeRuntime.ts#treeExportExpandedIds",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "treeIndentStyle",
@@ -2655,7 +2303,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowActionsRuntime.ts#UNPIN_ROW_ACTION_KEY",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "updateRow",
@@ -2677,7 +2325,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlStateCodec.ts#updateTableUrlState",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "upsertRow",
@@ -2699,17 +2347,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/viewStateSlices.ts#URL_SLICE_WRITE_DEBOUNCE_MS",
-      "subpaths": ["."]
-    },
-    {
-      "name": "viewFromGroupedEntries",
-      "kind": "runtime",
-      "module": "export/exportView.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "export/exportView.ts#viewFromGroupedEntries",
       "subpaths": ["."]
     },
     {
@@ -2765,7 +2402,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeCollapsedGroups",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "writeColumnLayout",
@@ -2776,7 +2413,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeColumnLayout",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "writeExtra",
@@ -2787,7 +2424,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeExtra",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "writeFilterTreeParam",
@@ -2798,7 +2435,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeFilterTreeParam",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "writeRangeFilter",
@@ -2820,7 +2457,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeRowPins",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "writeSortLevels",
@@ -2831,7 +2468,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/serialize.ts#writeSortLevels",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "ActiveFilterChip",
@@ -2900,17 +2537,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "AggregationModelInput",
-      "kind": "type",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#AggregationModelInput",
-      "subpaths": [".", "./binding"]
-    },
-    {
       "name": "ApprovalArgumentPair",
       "kind": "type",
       "module": "approval/approvalReview.ts",
@@ -2930,7 +2556,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "approval/approvalReview.ts#ApprovalReview",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "ApprovalReviewItem",
@@ -2941,7 +2567,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "approval/approvalReview.ts#ApprovalReviewItem",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "BodyCell",
@@ -3359,7 +2985,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "focus/contextMenuCopy.ts#ContextMenuCopyTarget",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "ContextMenuKeyEvent",
@@ -3536,39 +3162,6 @@
       "deprecated": false,
       "identity": "features/featureContribution.ts#EditingContribution",
       "subpaths": [".", "./binding"]
-    },
-    {
-      "name": "EffectiveAggregation",
-      "kind": "type",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#EffectiveAggregation",
-      "subpaths": ["."]
-    },
-    {
-      "name": "EffectiveAggregationInput",
-      "kind": "type",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#EffectiveAggregationInput",
-      "subpaths": ["."]
-    },
-    {
-      "name": "EffectiveAggregationKind",
-      "kind": "type",
-      "module": "aggregate/aggregationModel.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregationModel.ts#EffectiveAggregationKind",
-      "subpaths": ["."]
     },
     {
       "name": "ElementRef",
@@ -3978,17 +3571,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "GroupAggregatesMapper",
-      "kind": "type",
-      "module": "aggregate/aggregate.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregate.ts#GroupAggregatesMapper",
-      "subpaths": [".", "./binding"]
-    },
-    {
       "name": "GroupCollapseActions",
       "kind": "type",
       "module": "grouping/groupCollapse.ts",
@@ -4052,7 +3634,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingPanelController.ts#GroupingPanelController",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "GroupingPanelControllerOptions",
@@ -4063,7 +3645,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingPanelController.ts#GroupingPanelControllerOptions",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "GroupingPanelSnapshot",
@@ -4074,7 +3656,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingPanelController.ts#GroupingPanelSnapshot",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "GroupingProjection",
@@ -4085,7 +3667,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingProjection.ts#GroupingProjection",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "GroupingProjectionInput",
@@ -4096,7 +3678,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingProjection.ts#GroupingProjectionInput",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "GroupingRuntimeSource",
@@ -4151,17 +3733,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/highlightStore.ts#HighlightedCell",
-      "subpaths": [".", "./binding"]
-    },
-    {
-      "name": "IncrementalView",
-      "kind": "type",
-      "module": "rows/incremental.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/incremental.ts#IncrementalView",
       "subpaths": [".", "./binding"]
     },
     {
@@ -4250,7 +3821,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/nestedTableDefaults.ts#NestedTableDefaults",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "NestedTableParent",
@@ -4261,7 +3832,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/nestedTableDefaults.ts#NestedTableParent",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "NeutralFeatureHost",
@@ -4360,7 +3931,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pagination/paginationMath.ts#PaginationSlot",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "PasteRangeOptions",
@@ -4594,17 +4165,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "ResolvedAggregatable",
-      "kind": "type",
-      "module": "aggregate/aggregatable.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "aggregate/aggregatable.ts#ResolvedAggregatable",
-      "subpaths": [".", "./binding"]
-    },
-    {
       "name": "ResolvedContextTarget",
       "kind": "type",
       "module": "actions/contextMenuRegion.ts",
@@ -4613,7 +4173,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/contextMenuRegion.ts#ResolvedContextTarget",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "RouterUrlAdapterOptions",
@@ -4855,7 +4415,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowReorderController.ts#RowReorderControllerOptions",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "RowReorderDecision",
@@ -4877,7 +4437,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowReorderPolicy.ts#RowReorderHandler",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "RowReorderLabels",
@@ -5804,6 +5364,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "approvalArgumentPairs",
+      "kind": "runtime",
+      "module": "approval/approvalReview.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "approval/approvalReview.ts#approvalArgumentPairs",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "approvalProposalText",
       "kind": "runtime",
       "module": "approval/approvalReview.ts",
@@ -5812,6 +5383,28 @@
       "forward": true,
       "deprecated": false,
       "identity": "approval/approvalReview.ts#approvalProposalText",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "approvalReview",
+      "kind": "runtime",
+      "module": "approval/approvalReview.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "approval/approvalReview.ts#approvalReview",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "approvalValueText",
+      "kind": "runtime",
+      "module": "approval/approvalReview.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "approval/approvalReview.ts#approvalValueText",
       "subpaths": ["./binding"]
     },
     {
@@ -21256,7 +20849,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterMetadata.ts#FILTER_TYPES",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "focusEditorOnMount",
@@ -21945,7 +21545,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "aggregate/aggregate.ts#AggregateOptions",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "AggregateOrderedValue",
@@ -21978,7 +21585,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "aggregate/aggregate.ts#AggregateSpec",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "AggregationCandidate",
@@ -22413,7 +22027,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#ChecklistValue",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ChipLabelResolver",
@@ -22424,7 +22045,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterDefs.ts#ChipLabelResolver",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnAiOptions",
@@ -22479,7 +22107,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#ColumnLayoutState",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuAction",
@@ -22490,7 +22125,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuAction",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuActionContext",
@@ -22501,7 +22143,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuActionContext",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuActionFactory",
@@ -22512,7 +22161,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#ColumnMenuActionFactory",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuChoice",
@@ -22523,7 +22179,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuChoice",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuChoiceOption",
@@ -22534,7 +22197,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuChoiceOption",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuItem",
@@ -22545,7 +22215,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuItem",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuLabels",
@@ -22556,7 +22233,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuLabels",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMenuRow",
@@ -22567,7 +22251,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#ColumnMenuRow",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ColumnMetadata",
@@ -22665,7 +22356,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/commandRegistry.ts#Command",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ContestedEditCell",
@@ -22687,7 +22385,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/contextMenuModel.ts#ContextMenuItem",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ContextMenuItemsFactory",
@@ -22698,7 +22403,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#ContextMenuItemsFactory",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ContextMenuTarget",
@@ -22709,7 +22421,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/contextMenuModel.ts#ContextMenuTarget",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "CustomAggregateOperation",
@@ -22747,6 +22466,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -22766,6 +22486,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -22785,6 +22506,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -22817,7 +22539,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "export/deferredWriter.ts#DeferredExportWriter",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "DirtyCellSnapshot",
@@ -23317,6 +23046,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23336,6 +23066,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23355,6 +23086,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23392,6 +23124,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23411,6 +23144,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23430,6 +23164,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23444,7 +23179,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "export/deferredWriter.ts#ExportWriterOption",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ExtraFilters",
@@ -23455,7 +23197,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/columns.ts#ExtraFilters",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FacetCounts",
@@ -23466,7 +23215,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#FacetCounts",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FacetMap",
@@ -23477,7 +23233,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#FacetMap",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FailedCellSave",
@@ -23499,7 +23262,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#FeatureHostState",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterAiOptions",
@@ -23515,6 +23285,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23534,6 +23305,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23548,7 +23320,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterFormModel.ts#FilterFormSource",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterOption",
@@ -23564,6 +23343,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23583,6 +23363,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23602,6 +23383,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pdf",
         "./query",
         "./xlsx"
@@ -23616,7 +23398,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#FilterTypeExtend",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterTypeSpec",
@@ -23627,7 +23416,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterRegistry.ts#FilterTypeSpec",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterValue",
@@ -23638,7 +23434,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/columns.ts#FilterValue",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterWidgetKind",
@@ -23649,7 +23452,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterRegistry.ts#FilterWidgetKind",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "FilterWidgetRenderProps",
@@ -23660,7 +23470,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/filterRegistry.ts#FilterWidgetRenderProps",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "GroupAggregateOps",
@@ -24013,7 +23830,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/incremental.ts#IncrementalViewConfig",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "PinnedSide",
@@ -24024,7 +23848,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#PinnedSide",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "PinOffset",
@@ -24035,7 +23866,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#PinOffset",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "PinSide",
@@ -24046,7 +23884,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#PinSide",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "QueryAggregate",
@@ -24075,7 +23920,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#QueryCondition",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "QueryFilterGroup",
@@ -24086,7 +23938,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#QueryFilterGroup",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "QueryGroupRow",
@@ -24166,7 +24025,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "types.ts#ResolvedPaginationMode",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "RowAction",
@@ -24353,7 +24219,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/currentHost.ts#SidePanelEntry",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "SliceCell",
@@ -24419,7 +24292,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/columns.ts#SortDirection",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "SortLevel",
@@ -24430,7 +24310,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/query.ts#SortLevel",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "StoreReader",
@@ -24474,7 +24361,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#TableCallbackRefresh",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableEngine",
@@ -24485,7 +24379,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#TableEngine",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableEngineConfigPatch",
@@ -24496,7 +24397,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#TableEngineConfigPatch",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableEngineReader",
@@ -24507,7 +24415,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#TableEngineReader",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableLabels",
@@ -24523,6 +24438,7 @@
         "./binding",
         "./editing",
         "./engine",
+        "./grouping",
         "./pivot",
         "./query"
       ]
@@ -24536,7 +24452,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/lifecycle.ts#TableOperation",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableRevisionAxis",
@@ -24547,7 +24470,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/lifecycle.ts#TableRevisionAxis",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableRevisions",
@@ -24558,7 +24488,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/lifecycle.ts#TableRevisions",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableRowScope",
@@ -24569,7 +24506,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "contracts/lifecycle.ts#TableRowScope",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableSnapshot",
@@ -24580,7 +24524,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#TableSnapshot",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableSource",
@@ -24591,7 +24542,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/TableSource.ts#TableSource",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableSourceCapabilities",
@@ -24620,7 +24578,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "tableStateMutators.ts#TableStateMutators",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "TableStore",
@@ -24660,7 +24625,14 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnLayoutModel.ts#UseColumnLayoutResult",
-      "subpaths": [".", "./binding", "./editing", "./engine", "./query"]
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
     },
     {
       "name": "ValidationCheckResult",
@@ -24737,7 +24709,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "engine/createTableEngine.ts#createTableEngine",
-      "subpaths": [".", "./engine"]
+      "subpaths": ["./engine"]
     },
     {
       "name": "engineSearchText",
@@ -24784,6 +24756,28 @@
       "subpaths": [".", "./binding", "./engine"]
     },
     {
+      "name": "ExtraEntry",
+      "kind": "type",
+      "module": "rows/extraRows.ts",
+      "audience": "app",
+      "path": "./engine",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/extraRows.ts#ExtraEntry",
+      "subpaths": [".", "./binding", "./engine", "./grouping"]
+    },
+    {
+      "name": "GroupedFlatEntry",
+      "kind": "type",
+      "module": "grouping/groupRows.ts",
+      "audience": "app",
+      "path": "./engine",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupRows.ts#GroupedFlatEntry",
+      "subpaths": [".", "./binding", "./engine", "./grouping"]
+    },
+    {
       "name": "NeutralTable",
       "kind": "type",
       "module": "engine/neutralTable.ts",
@@ -24806,6 +24800,39 @@
       "subpaths": [".", "./engine"]
     },
     {
+      "name": "RowGroupLevel",
+      "kind": "type",
+      "module": "grouping/groupRows.ts",
+      "audience": "app",
+      "path": "./engine",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupRows.ts#RowGroupLevel",
+      "subpaths": [".", "./binding", "./engine", "./grouping"]
+    },
+    {
+      "name": "RowGroupRef",
+      "kind": "type",
+      "module": "grouping/groupRows.ts",
+      "audience": "app",
+      "path": "./engine",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupRows.ts#RowGroupRef",
+      "subpaths": [".", "./binding", "./engine", "./grouping"]
+    },
+    {
+      "name": "TableExtraEntry",
+      "kind": "type",
+      "module": "rows/extraRows.ts",
+      "audience": "app",
+      "path": "./engine",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/extraRows.ts#ExtraEntry",
+      "subpaths": [".", "./binding", "./engine", "./grouping"]
+    },
+    {
       "name": "buildFormulaColumns",
       "kind": "runtime",
       "module": "formula/formulaColumn.ts",
@@ -24825,7 +24852,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/formulaUrlCodec.ts#deserializeFormulaColumns",
-      "subpaths": [".", "./formula", "./query"]
+      "subpaths": [".", "./binding", "./formula", "./query"]
     },
     {
       "name": "evaluateFormula",
@@ -24979,7 +25006,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/formulaUrlCodec.ts#serializeFormulaColumns",
-      "subpaths": [".", "./formula", "./query"]
+      "subpaths": [".", "./binding", "./formula", "./query"]
     },
     {
       "name": "toFormulaValue",
@@ -25001,7 +25028,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/parse.ts#BinaryOp",
-      "subpaths": [".", "./formula"]
+      "subpaths": [".", "./binding", "./formula"]
     },
     {
       "name": "FormulaColumnSpec",
@@ -25023,7 +25050,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/formulaColumn.ts#FormulaColumnsResult",
-      "subpaths": [".", "./formula"]
+      "subpaths": [".", "./binding", "./formula"]
     },
     {
       "name": "FormulaErrorCode",
@@ -25045,7 +25072,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/parse.ts#FormulaNode",
-      "subpaths": [".", "./formula"]
+      "subpaths": [".", "./binding", "./formula"]
     },
     {
       "name": "FormulaScope",
@@ -25056,7 +25083,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/evaluate.ts#FormulaScope",
-      "subpaths": [".", "./formula"]
+      "subpaths": [".", "./binding", "./formula"]
     },
     {
       "name": "FormulaValue",
@@ -25078,7 +25105,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "formula/parse.ts#ParseResult",
-      "subpaths": [".", "./formula"]
+      "subpaths": [".", "./binding", "./formula"]
     },
     {
       "name": "UseFormulaUrlStateResult",
@@ -25092,6 +25119,39 @@
       "subpaths": ["./formula"]
     },
     {
+      "name": "aggregate",
+      "kind": "runtime",
+      "module": "aggregate/aggregate.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregate.ts#aggregate",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "AGGREGATE_SUPPRESSED",
+      "kind": "runtime",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#AGGREGATE_SUPPRESSED",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "aggregationModel",
+      "kind": "runtime",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#aggregationModel",
+      "subpaths": ["./grouping"]
+    },
+    {
       "name": "buildGroupedFlatModel",
       "kind": "runtime",
       "module": "grouping/groupRows.ts",
@@ -25100,6 +25160,39 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupRows.ts#buildGroupedFlatModel",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "computedAggregateKeys",
+      "kind": "runtime",
+      "module": "aggregate/computedAggregateKeys.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/computedAggregateKeys.ts#computedAggregateKeys",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "createIncrementalView",
+      "kind": "runtime",
+      "module": "rows/incremental.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/incremental.ts#createIncrementalView",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "declaredAggregates",
+      "kind": "runtime",
+      "module": "aggregate/aggregate.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregate.ts#declaredAggregates",
       "subpaths": ["./grouping"]
     },
     {
@@ -25199,7 +25292,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupAggregateUrlCodec.ts#parseGroupAggregateOverrides",
-      "subpaths": [".", "./grouping", "./query"]
+      "subpaths": ["./grouping", "./query"]
     },
     {
       "name": "parseGroupBy",
@@ -25222,6 +25315,61 @@
       "deprecated": false,
       "identity": "grouping/groupAggregateOverrides.ts#queryAggregateOps",
       "subpaths": ["./binding", "./grouping"]
+    },
+    {
+      "name": "resolveAggregatable",
+      "kind": "runtime",
+      "module": "aggregate/aggregatable.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregatable.ts#resolveAggregatable",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "resolveAggregatableColumns",
+      "kind": "runtime",
+      "module": "aggregate/aggregatable.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregatable.ts#resolveAggregatableColumns",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "resolveEffectiveAggregation",
+      "kind": "runtime",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#resolveEffectiveAggregation",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "restoreAggregationDefaults",
+      "kind": "runtime",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#restoreAggregationDefaults",
+      "subpaths": ["./grouping"]
+    },
+    {
+      "name": "serializeAggregationDerivedKey",
+      "kind": "runtime",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#serializeAggregationDerivedKey",
+      "subpaths": ["./grouping"]
     },
     {
       "name": "serializeGroupAggregateOverrides",
@@ -25257,6 +25405,17 @@
       "subpaths": ["./grouping"]
     },
     {
+      "name": "AggregationModelInput",
+      "kind": "type",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#AggregationModelInput",
+      "subpaths": [".", "./binding", "./grouping"]
+    },
+    {
       "name": "AggregationSourceSupport",
       "kind": "type",
       "module": "aggregate/aggregatable.ts",
@@ -25279,15 +25438,37 @@
       "subpaths": [".", "./grouping"]
     },
     {
-      "name": "ExtraEntry",
+      "name": "EffectiveAggregation",
       "kind": "type",
-      "module": "rows/extraRows.ts",
+      "module": "aggregate/aggregationModel.ts",
       "audience": "app",
       "path": "./grouping",
       "forward": true,
       "deprecated": false,
-      "identity": "rows/extraRows.ts#ExtraEntry",
-      "subpaths": [".", "./binding", "./grouping"]
+      "identity": "aggregate/aggregationModel.ts#EffectiveAggregation",
+      "subpaths": [".", "./grouping"]
+    },
+    {
+      "name": "EffectiveAggregationInput",
+      "kind": "type",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#EffectiveAggregationInput",
+      "subpaths": [".", "./grouping"]
+    },
+    {
+      "name": "EffectiveAggregationKind",
+      "kind": "type",
+      "module": "aggregate/aggregationModel.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregationModel.ts#EffectiveAggregationKind",
+      "subpaths": [".", "./grouping"]
     },
     {
       "name": "ExtraRow",
@@ -25312,6 +25493,17 @@
       "subpaths": [".", "./binding", "./grouping"]
     },
     {
+      "name": "GroupAggregatesMapper",
+      "kind": "type",
+      "module": "aggregate/aggregate.ts",
+      "audience": "app",
+      "path": "./grouping",
+      "forward": true,
+      "deprecated": false,
+      "identity": "aggregate/aggregate.ts#GroupAggregatesMapper",
+      "subpaths": [".", "./binding", "./grouping"]
+    },
+    {
       "name": "GroupByInput",
       "kind": "type",
       "module": "grouping/groupKeys.ts",
@@ -25320,17 +25512,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupKeys.ts#GroupByInput",
-      "subpaths": [".", "./binding", "./grouping"]
-    },
-    {
-      "name": "GroupedFlatEntry",
-      "kind": "type",
-      "module": "grouping/groupRows.ts",
-      "audience": "app",
-      "path": "./grouping",
-      "forward": true,
-      "deprecated": false,
-      "identity": "grouping/groupRows.ts#GroupedFlatEntry",
       "subpaths": [".", "./binding", "./grouping"]
     },
     {
@@ -25367,36 +25548,25 @@
       "subpaths": [".", "./binding", "./grouping", "./selection"]
     },
     {
-      "name": "RowGroupLevel",
+      "name": "IncrementalView",
       "kind": "type",
-      "module": "grouping/groupRows.ts",
+      "module": "rows/incremental.ts",
       "audience": "app",
       "path": "./grouping",
       "forward": true,
       "deprecated": false,
-      "identity": "grouping/groupRows.ts#RowGroupLevel",
+      "identity": "rows/incremental.ts#IncrementalView",
       "subpaths": [".", "./binding", "./grouping"]
     },
     {
-      "name": "RowGroupRef",
+      "name": "ResolvedAggregatable",
       "kind": "type",
-      "module": "grouping/groupRows.ts",
+      "module": "aggregate/aggregatable.ts",
       "audience": "app",
       "path": "./grouping",
       "forward": true,
       "deprecated": false,
-      "identity": "grouping/groupRows.ts#RowGroupRef",
-      "subpaths": [".", "./binding", "./grouping"]
-    },
-    {
-      "name": "TableExtraEntry",
-      "kind": "type",
-      "module": "rows/extraRows.ts",
-      "audience": "app",
-      "path": "./grouping",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/extraRows.ts#ExtraEntry",
+      "identity": "aggregate/aggregatable.ts#ResolvedAggregatable",
       "subpaths": [".", "./binding", "./grouping"]
     },
     {
@@ -25617,7 +25787,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/pivotUrlCodec.ts#deserializePivot",
-      "subpaths": [".", "./pivot", "./query"]
+      "subpaths": [".", "./binding", "./pivot", "./query"]
     },
     {
       "name": "deserializePivotState",
@@ -25628,7 +25798,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/pivotUrlCodec.ts#deserializePivotState",
-      "subpaths": [".", "./pivot", "./query"]
+      "subpaths": [".", "./binding", "./pivot", "./query"]
     },
     {
       "name": "EMPTY_PIVOT_CONFIG",
@@ -25859,7 +26029,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/pivotUrlCodec.ts#serializePivot",
-      "subpaths": [".", "./pivot", "./query"]
+      "subpaths": [".", "./binding", "./pivot", "./query"]
     },
     {
       "name": "serializePivotState",
@@ -25870,7 +26040,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/pivotUrlCodec.ts#serializePivotState",
-      "subpaths": [".", "./pivot", "./query"]
+      "subpaths": [".", "./binding", "./pivot", "./query"]
     },
     {
       "name": "serverPivotResult",
@@ -26068,7 +26238,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/serverPivot.ts#QueryPivotPage",
-      "subpaths": [".", "./pivot"]
+      "subpaths": [".", "./binding", "./pivot"]
     },
     {
       "name": "QueryPivotRow",
@@ -26079,7 +26249,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/serverPivot.ts#QueryPivotRow",
-      "subpaths": [".", "./pivot"]
+      "subpaths": [".", "./binding", "./pivot"]
     },
     {
       "name": "ServerPivotOptions",
@@ -26090,7 +26260,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/serverPivot.ts#ServerPivotOptions",
-      "subpaths": [".", "./pivot"]
+      "subpaths": [".", "./binding", "./pivot"]
     },
     {
       "name": "DATE_OPS",
@@ -26134,7 +26304,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#FILTER_PREFIX",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "FILTER_TREE_PARAM",
@@ -26233,7 +26403,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "constants.ts#MAX_LIMIT",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "NUMBER_OPS",
@@ -26255,7 +26425,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_GROUP_AGGREGATES",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_GROUP_BY",
@@ -26266,7 +26436,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_GROUP_BY",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_LIMIT",
@@ -26277,7 +26447,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_LIMIT",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_PAGE",
@@ -26288,7 +26458,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_PAGE",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_PIVOT",
@@ -26299,7 +26469,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_PIVOT",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_SEARCH",
@@ -26310,7 +26480,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_SEARCH",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_SORT",
@@ -26332,7 +26502,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_SORT_BY",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "PARAM_SORT_DIR",
@@ -26343,7 +26513,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "url/urlParams.ts#PARAM_SORT_DIR",
-      "subpaths": [".", "./query"]
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "parseDateOp",
@@ -26519,7 +26689,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "selection/allMatchingScope.ts#AllMatchingScope",
-      "subpaths": [".", "./selection"]
+      "subpaths": [".", "./binding", "./selection"]
     },
     {
       "name": "SelectionContribution",
@@ -26607,7 +26777,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "stream/connect.ts#OpenRowPatchStreamOptions",
-      "subpaths": [".", "./stream"]
+      "subpaths": [".", "./binding", "./stream"]
     },
     {
       "name": "RekeyPatch",
@@ -26673,7 +26843,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "stream/connect.ts#RowPatchStreamHandle",
-      "subpaths": [".", "./stream"]
+      "subpaths": [".", "./binding", "./stream"]
     },
     {
       "name": "RowPatchStreamReconnect",
@@ -26684,7 +26854,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "stream/connect.ts#RowPatchStreamReconnect",
-      "subpaths": [".", "./stream"]
+      "subpaths": [".", "./binding", "./stream"]
     },
     {
       "name": "RowPatchStreamStatus",

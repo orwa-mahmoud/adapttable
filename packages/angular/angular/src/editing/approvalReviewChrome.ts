@@ -3,7 +3,6 @@
  * owns its structure and every control is supplied by the kit.
  */
 import {
-  approvalArgumentPairs,
   type ApprovalReview,
   type ApprovalReviewItem,
   type TableLabels,
@@ -11,6 +10,7 @@ import {
 import {
   type AgentApprovalButtonProps,
   type AgentApprovalListProps as NeutralAgentApprovalListProps,
+  approvalArgumentPairs,
   approvalProposalText,
   ASSISTANT_LABELS,
   type AssistantStrings,

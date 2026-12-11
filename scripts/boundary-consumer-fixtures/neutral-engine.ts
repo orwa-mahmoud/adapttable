@@ -1,7 +1,8 @@
 /**
  * Neutral consumer: engine operations without React installed.
  */
-import { type ColumnMetadata, createTableEngine } from "@adapttable/core";
+import type { ColumnMetadata } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 
 interface Row {
   id: string;

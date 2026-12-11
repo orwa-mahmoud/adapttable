@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+
+import { migrateV5Source } from "./migrateV5";
+
+describe("migrateV5Source", () => {
+  it("moves each value to the entry that serves it and keeps table names", () => {
+    const result = migrateV5Source(
+      'import { createBasicTableEngine, createTableEngine, rowsToCsv, aggregate, resolveLabels, approvalReview } from "@adapttable/core";\n'
+    );
+    expect(result.code).toBe(
+      'import { createBasicTableEngine } from "@adapttable/core";\n' +
+        'import { approvalReview } from "@adapttable/core/binding";\n' +
+        'import { createTableEngine } from "@adapttable/core/engine";\n' +
+        'import { rowsToCsv } from "@adapttable/core/export";\n' +
+        'import { aggregate } from "@adapttable/core/grouping";\n' +
+        'import { resolveLabels } from "@adapttable/core/locale";\n'
+    );
+    expect(result.changed).toBe(true);
+    expect(result.movedImports).toBe(5);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("leaves type imports on the main entry", () => {
+    const source =
+      'import type { TableEngine, RowsToCsvOptions } from "@adapttable/core";\n';
+    const result = migrateV5Source(source);
+    expect(result.code).toBe(source);
+    expect(result.changed).toBe(false);
+    expect(result.movedImports).toBe(0);
+  });
+
+  it("leaves a file with nothing to move untouched", () => {
+    const source =
+      'import { createBasicTableEngine } from "@adapttable/core";\nconst x = 1;\n';
+    const result = migrateV5Source(source);
+    expect(result.code).toBe(source);
+    expect(result.changed).toBe(false);
+  });
+});

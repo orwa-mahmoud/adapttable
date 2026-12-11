@@ -8,8 +8,6 @@ import {
   readMaybe,
 } from "@adapttable/angular";
 import {
-  declaredAggregates,
-  devWarn,
   type ExtraRow,
   type GroupAggregatesFn,
   type GroupByInput,
@@ -17,8 +15,16 @@ import {
   type GroupingRuntimeSource,
   type TableSource,
 } from "@adapttable/core";
-import { type GroupCollapseState, sameItems } from "@adapttable/core/binding";
-import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
+import {
+  devWarn,
+  type GroupCollapseState,
+  sameItems,
+} from "@adapttable/core/binding";
+import {
+  declaredAggregates,
+  formatGroupBy,
+  parseGroupBy,
+} from "@adapttable/core/grouping";
 import {
   assertInInjectionContext,
   computed,

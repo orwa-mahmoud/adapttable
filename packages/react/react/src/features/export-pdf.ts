@@ -1,7 +1,8 @@
 /**
  * PDF export — the export feature with core's PDF writer.
  */
-import { deferredPdfWriter, type ExportCsvOptions } from "@adapttable/core";
+import { type ExportCsvOptions } from "@adapttable/core";
+import { deferredPdfWriter } from "@adapttable/core/export";
 
 import { exportCsv } from "./export-csv";
 import type { TableFeature } from "./tableFeature";

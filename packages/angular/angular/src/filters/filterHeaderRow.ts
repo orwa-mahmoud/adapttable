@@ -8,7 +8,6 @@ import {
   type BooleanChoice,
   defaultFilterRegistry,
   type FilterDef,
-  filterDefForColumn,
   type FilterFormSource,
   type FilterOption,
   type FilterTypeRegistry,
@@ -19,6 +18,7 @@ import {
 import {
   booleanFilterWidget,
   drawnFilterDefs,
+  filterDefForColumn,
   type FilterHeaderClassNames,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,

@@ -1,8 +1,5 @@
-import {
-  type ConfirmRequest,
-  createMemoryAdapter,
-  resolveLabels,
-} from "@adapttable/core";
+import { type ConfirmRequest, createMemoryAdapter } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,

@@ -90,7 +90,7 @@ export interface EffectiveAggregation {
   readonly readerControl: boolean;
 }
 
-/** Inputs {@link resolveEffectiveAggregation} needs for one column. */
+/** Inputs `resolveEffectiveAggregation` needs for one column. */
 export interface EffectiveAggregationInput<TRow> {
   /** The column being resolved. */
   readonly column: ColumnMetadata<TRow>;

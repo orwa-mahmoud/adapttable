@@ -1,8 +1,9 @@
 /** The assistant's structure, keyboard behavior and announcements; controls belong to the kit. */
 import type { TableAssistantProps } from "@adapttable/angular";
-import { type AgentApprovalPending, approvalReview } from "@adapttable/core";
+import { type AgentApprovalPending } from "@adapttable/core";
 import {
   type AgentApprovalButtonProps,
+  approvalReview,
   ASSISTANT_LABELS,
   assistantBadgeTone,
   assistantComposerState,

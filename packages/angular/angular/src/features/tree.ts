@@ -7,13 +7,13 @@ import {
   type TreeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
+import { buildTreeEntries } from "@adapttable/core";
 import {
-  buildTreeEntries,
   closeFailedTreeNode,
+  coreTree,
   toggleTreeNode,
   treeExportExpandedIds,
-} from "@adapttable/core";
-import { coreTree } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
 
 /** The tree's code, filed by {@link tree}. */
 const TREE_IMPLEMENTATION: TreeImplementation = {

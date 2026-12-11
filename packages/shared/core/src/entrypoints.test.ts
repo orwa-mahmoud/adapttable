@@ -125,9 +125,15 @@ describe("@adapttable/core/binding", () => {
 
 describe("the focused domain entries", () => {
   it("serves the same engine the root serves", () => {
-    expect(engine.createTableEngine).toBe(main.createTableEngine);
     expect(engine.createBasicTableEngine).toBe(main.createBasicTableEngine);
     expect(engine.createNeutralTable).toBe(main.createNeutralTable);
+  });
+
+  it("serves the grouped engine and the grouped incremental view off the main entry", () => {
+    expect(typeof engine.createTableEngine).toBe("function");
+    expect(typeof grouping.createIncrementalView).toBe("function");
+    expect("createTableEngine" in main).toBe(false);
+    expect("createIncrementalView" in main).toBe(false);
   });
 
   // Names a specialty entry owns. The root keeps the query and engine names.

@@ -5,7 +5,6 @@ import {
   type FilterEngine,
   type FilterRuntime,
   type FilterTypeSpec,
-  isDeclarativeFilters,
   type PaginationMode,
   type QueryFilterGroup,
   type SortableValue,
@@ -14,6 +13,7 @@ import {
 import {
   activeTierValue,
   createTableData,
+  isDeclarativeFilters,
   type TableData,
   type TableDataPlan,
   tierRows,

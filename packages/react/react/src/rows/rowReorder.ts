@@ -35,11 +35,11 @@ import {
 export {
   applyRowReorder,
   datasetIndex,
-  REORDER_COLUMN_KEY,
   type RowReorderDecision,
   type RowReorderHandler,
   type RowReorderLabels,
 } from "@adapttable/core";
+export { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 export { REORDER_COLUMN_WIDTH } from "@adapttable/core/binding";
 export { ROW_DND_MIME } from "@adapttable/core/binding";
 

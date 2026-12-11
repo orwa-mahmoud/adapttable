@@ -1,22 +1,22 @@
 import {
-  aggregate,
   type AggregateSpec,
-  bindFeatureHostFn,
   defaultFilterRegistry,
   type FeatureHostState,
   filterTypeDefaultOp,
   type FilterTypeSpec,
-  resolveExportCsv,
   resolveFilterRegistry,
 } from "@adapttable/core";
 import {
   applyFilterExtends,
+  bindFeatureHostFn,
   columnMenuActions,
   currentFeatureHost,
   defaultLabels,
   runWithFeatureHost,
 } from "@adapttable/core/binding";
 import { resolveCellEditor } from "@adapttable/core/editing";
+import { resolveExportCsv } from "@adapttable/core/export";
+import { aggregate } from "@adapttable/core/grouping";
 import { pivot } from "@adapttable/core/pivot";
 import {
   act,

@@ -6,20 +6,20 @@
  * through `GROUPING_LIVE`.
  */
 import {
-  devWarn,
   type GroupByInput,
-  groupingIgnoredWarning,
-  groupingProjectionBundle,
-  groupingSourceOf,
   type GroupNode,
   type GroupSort,
-  projectGrouping,
 } from "@adapttable/core";
 import {
   computePagination,
   coreGrouping,
+  devWarn,
+  groupingIgnoredWarning,
+  groupingProjectionBundle,
   type GroupingRuntimeSource,
+  groupingSourceOf,
   projectedGroupingSource,
+  projectGrouping,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";

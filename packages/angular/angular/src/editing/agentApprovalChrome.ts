@@ -1,10 +1,9 @@
 /** The table-owned approval strip, using the shared review body. */
+import { type AgentApprovalPending, type TableLabels } from "@adapttable/core";
 import {
-  type AgentApprovalPending,
+  type AgentApprovalProps,
   approvalReview,
-  type TableLabels,
-} from "@adapttable/core";
-import type { AgentApprovalProps } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
 import {
   afterEveryRender,
   ChangeDetectionStrategy,

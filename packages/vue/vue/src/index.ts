@@ -353,18 +353,11 @@ export type {
 export type { QueryCondition } from "@adapttable/core";
 export {
   applyRowPin,
-  DELETE_ROW_ACTION_KEY,
   URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS,
-  DUPLICATE_ROW_ACTION_KEY,
-  EMPTY_ROW_PIN_STATE,
-  partitionPinnedRows,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
   SAVED_VIEW_VERSION,
   type ServerFilterKeys,
   serverFilterKeys,
   type ServerFilterKeysInput,
-  UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core";
 export type {
   AgentApprovalPending,
@@ -390,5 +383,14 @@ export type {
   TableDensity,
   TableRuntime,
   TableRuntimeView,
+} from "@adapttable/core/binding";
+export {
+  DELETE_ROW_ACTION_KEY,
+  DUPLICATE_ROW_ACTION_KEY,
+  EMPTY_ROW_PIN_STATE,
+  partitionPinnedRows,
+  PIN_BOTTOM_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+  UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core/binding";
 export { createTableEngine } from "@adapttable/core/engine";

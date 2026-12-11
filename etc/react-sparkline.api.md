@@ -22,13 +22,13 @@ import { FilterDef } from '@adapttable/core';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
 import { FilterType } from '@adapttable/core';
-import { finiteSparklineValues } from '@adapttable/core';
+import { finiteSparklineValues } from '@adapttable/core/binding';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
 import { SortableValue } from '@adapttable/core';
-import { sparklineExportValue } from '@adapttable/core';
+import { sparklineExportValue } from '@adapttable/core/binding';
 import { SparklineKind } from '@adapttable/core/binding';
-import { sparklineSummary } from '@adapttable/core';
+import { sparklineSummary } from '@adapttable/core/binding';
 
 export { CellEditor }
 

@@ -1,11 +1,11 @@
 /** Vue-renderable aggregation without a second aggregation implementation. */
 import {
-  aggregate as neutralAggregate,
   type AggregateOperationId,
   type AggregateOptions as NeutralAggregateOptions,
   type AggregateOrderedValue,
   type AggregateSpec as NeutralAggregateSpec,
 } from "@adapttable/core";
+import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 import type { VNodeChild } from "vue";
 export type {
   AggregateFormatContext,

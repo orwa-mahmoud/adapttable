@@ -259,4 +259,4 @@ export {
   filterLabel,
   filterWidgetKind,
 } from "@adapttable/core";
-export { resolveLabels } from "@adapttable/core";
+export { resolveLabels } from "@adapttable/core/locale";

@@ -88,12 +88,6 @@ export interface AggregatableConfig<TValue = AggregateOrderedValue> {
 }
 
 // @public
-export function aggregate<TRow>(spec: AggregateSpec, options?: AggregateOptions<TRow>): GroupAggregatesMapper<TRow>;
-
-// @public
-export const AGGREGATE_SUPPRESSED = "none";
-
-// @public
 export type AggregateFn = "sum" | "avg" | "count" | "min" | "max";
 
 // @public
@@ -147,9 +141,6 @@ export interface AggregationModel {
     readonly hasDefaults: boolean;
     readonly items: readonly AggregationItem[];
 }
-
-// @public
-export function aggregationModel<TRow>(input: AggregationModelInput<TRow>): AggregationModel;
 
 // @public
 export interface AggregationModelInput<TRow> {
@@ -212,9 +203,6 @@ export interface ApprovalArgumentPair {
 }
 
 // @public
-export function approvalArgumentPairs(args: unknown): readonly ApprovalArgumentPair[];
-
-// @public
 export type ApprovalPresentation = "widget" | "table" | "modal";
 
 // @public
@@ -237,9 +225,6 @@ export interface ApprovalReview {
     readonly truncated: boolean;
 }
 
-// @public (undocumented)
-export function approvalReview(pending: AgentApprovalPending | null | undefined, labels: TableLabels | undefined): ApprovalReview | null;
-
 // @public
 export interface ApprovalReviewItem {
     readonly decision: AgentApprovalDecision;
@@ -247,9 +232,6 @@ export interface ApprovalReviewItem {
     readonly index: number;
     readonly proposal: AgentApprovalProposal;
 }
-
-// @public
-export function approvalValueText(value: unknown): string | undefined;
 
 // @public
 export const AUTO_OPTIONS_LIMIT = 50;
@@ -383,14 +365,6 @@ export interface BooleanFieldWidget {
 }
 
 // @public
-export function buildExportTable<TRow>(rows: readonly TRow[], columns: readonly ColumnMetadata<TRow>[], span?: {
-    getCellSpan?: GetCellSpan<TRow>;
-    firstRowIndex?: number;
-    view?: readonly ExportViewEntry<TRow>[];
-    summary?: Readonly<Partial<Record<string, unknown>>>;
-}): ExportTable;
-
-// @public
 export function buildFilterRuntime<TRow>(defs: readonly FilterDef<TRow>[], registry: FilterTypeRegistry): FilterRuntime<TRow>;
 
 // @public
@@ -411,16 +385,6 @@ export interface BuildGroupedFlatModelOptions<TRow> {
     rows: readonly TRow[];
     sort?: GroupSort<TRow>;
 }
-
-// @public
-export function buildTableCsv<TRow>(options: {
-    source: TableSource<TRow>;
-    columns: readonly ColumnMetadata<TRow>[];
-    scope?: ExportRowScope;
-    columnScope?: ExportColumnScope;
-    escapeFormulas?: boolean;
-    context?: ExportContext<TRow>;
-}): string;
 
 // @public
 export function buildTreeEntries<TRow>(options: BuildTreeEntriesOptions<TRow>): TreeEntry<TRow>[];
@@ -1083,12 +1047,6 @@ export interface CommandPaletteContribution {
 export function computed<TRow extends object, TValue = SortableValue>(spec: ComputedColumnSpec<TRow, TValue>): ColumnModel<TRow>;
 
 // @public
-export function computedAggregateKeys(entries: readonly {
-    readonly kind: string;
-    readonly aggregateCells?: Readonly<Record<string, unknown>>;
-}[]): readonly string[];
-
-// @public
 export interface ComputedColumnSpec<TRow, TValue> {
     column?: Omit<ColumnModel<TRow>, "key" | "header" | "sortValue" | "exportValue" | "formatValue">;
     deps: (row: TRow) => readonly unknown[];
@@ -1324,9 +1282,6 @@ export function createGroupingPanelController<TRow = unknown>(initial: GroupingP
 export function createHistoryAdapter(): UrlStateAdapter;
 
 // @public
-export function createIncrementalView<TRow>(rows: readonly TRow[], config: IncrementalViewConfig<TRow>): IncrementalView<TRow>;
-
-// @public
 export function createMemoryAdapter(initialSearch?: string): UrlStateAdapter;
 
 // @public
@@ -1334,9 +1289,6 @@ export function createNeutralTable<TRow>(engine: TableEngine<TRow>, tableId: str
 
 // @public
 export function createRowReorderController<TRow>(initial: RowReorderControllerOptions<TRow>): RowReorderController<TRow>;
-
-// @public
-export function createTableEngine<TRow>(options: CreateTableEngineOptions<TRow>): TableEngine<TRow>;
 
 // @public
 export interface CreateTableEngineOptions<TRow> {
@@ -1361,9 +1313,6 @@ export interface CreateTableEngineOptions<TRow> {
 
 // @public
 export type CssProperties = Record<string, string | number | undefined>;
-
-// @public
-export const csvWriter: ExportWriter;
 
 // @public
 export interface CustomAggregateOperation<TValue = AggregateOrderedValue> {
@@ -1430,9 +1379,6 @@ export type DateOp = (typeof DATE_OPS)[number];
 export type DeclaredAggregates = Readonly<Record<string, string>>;
 
 // @public
-export function declaredAggregates(mapper: unknown): DeclaredAggregates | undefined;
-
-// @public
 export const DEFAULT_LIMIT = 25;
 
 // @public
@@ -1453,17 +1399,6 @@ export interface DeferredExportWriter {
     readonly load: () => Promise<ExportWriter>;
     readonly preload: () => () => void;
 }
-
-// @public
-export function deferredExportWriter(extension: string, loader: () => Promise<ExportWriter>): DeferredExportWriter;
-
-// @public
-export function deferredPdfWriter(options?: PdfWriterOptions): DeferredExportWriter;
-
-// @public
-export function deferredXlsxWriter(options?: {
-    sheetName?: string;
-}): DeferredExportWriter;
 
 // @public
 export const DELETE_ROW_ACTION_KEY = "adapttable:delete-row";
@@ -1509,26 +1444,6 @@ export interface DirtyCellStoreOptions {
 
 // @public
 export type DisplayValue = string | number | boolean | bigint | object | null;
-
-// @public
-export function downloadCsv(filename: string, csv: string): void;
-
-// @public
-export function downloadExportFile(filename: string, payload: ExportPayload): void;
-
-// @public
-export function downloadTableCsv<TRow>(options: {
-    source: TableSource<TRow>;
-    columns: readonly ColumnMetadata<TRow>[];
-    filename?: string;
-    scope?: ExportRowScope;
-    columnScope?: ExportColumnScope;
-    escapeFormulas?: boolean;
-    context?: ExportContext<TRow>;
-    writer?: ExportWriter;
-    onBeforeExport?: NonNullable<ExportCsvOptions<TRow>["onBeforeExport"]>;
-    onAfterExport?: NonNullable<ExportCsvOptions<TRow>["onAfterExport"]>;
-}): void | Promise<void>;
 
 // @public
 export const DUPLICATE_ROW_ACTION_KEY = "adapttable:duplicate-row";
@@ -1911,12 +1826,6 @@ export function emptyFilterRegistry(): FilterTypeRegistry;
 export function evaluateFilterTree<TRow>(tree: QueryFilterGroup | undefined, row: TRow, defs: readonly FilterDef<TRow>[], registry: FilterTypeRegistry): boolean;
 
 // @public
-export const EXPORT_FETCH_ALL_MAX_ROWS = 50000;
-
-// @public
-export function exportableColumns<TRow>(columns: readonly ColumnMetadata<TRow>[]): ColumnMetadata<TRow>[];
-
-// @public
 export interface ExportAllControls {
     readonly setMessage?: (message: string) => void;
     readonly setProgress?: (progress: number) => void;
@@ -2157,9 +2066,6 @@ export interface FetchAllExport<TRow> {
     }) => void;
     pageSize?: number;
 }
-
-// @public
-export function fetchAllExportRows<TRow>(source: TableSource<TRow>, config: FetchAllExport<TRow>): Promise<readonly TRow[]>;
 
 // @public
 export type FillDirection = "down" | "up" | "right" | "left";
@@ -3081,22 +2987,10 @@ export interface LazyChildrenOptions<TRow> {
 export function listFilterValues(value: FilterValue): string[];
 
 // @public
-export function makeExportCsvHandler<TRow>(exportCsv: boolean | ExportCsvOptions<TRow> | undefined, source: TableSource<TRow>, columns: readonly ColumnMetadata<TRow>[], context?: ExportContext<TRow>, host?: FeatureHostState): ((controls?: ExportAllControls) => ExportAllResult | Promise<ExportAllResult>) | undefined;
-
-// @public
 export function marriedOrderHolds<TRow>(nextOrder: readonly string[], groups: ReadonlyMap<string, ColumnGroupRecord<TRow>>): boolean;
 
 // @public
 export function matchKeySet(matches: readonly GridCell[]): ReadonlySet<string>;
-
-// @public
-export function matrixToCsv(table: {
-    headers: readonly string[];
-    rows: readonly (readonly unknown[])[];
-}, options?: {
-    delimiter?: string;
-    escapeFormulas?: boolean;
-}): string;
 
 // @public
 export const MAX_LIMIT = 500;
@@ -3323,9 +3217,6 @@ export function parseDateOp(raw: FilterValue | undefined): DateOp | undefined;
 
 // @public
 export function parseFilterTree(raw: string | null | undefined): QueryFilterGroup | undefined;
-
-// @public
-export function parseGroupAggregateOverrides(value: string | null | undefined): GroupAggregateOverrides;
 
 // @public
 export function parseListOperand(value: FilterValue | undefined): string[];
@@ -3886,12 +3777,6 @@ export interface ResizePointerEventLike extends ResizeHandleEventLike {
 }
 
 // @public
-export function resolveAggregatable<TRow>(column: ColumnMetadata<TRow>): ResolvedAggregatable | undefined;
-
-// @public
-export function resolveAggregatableColumns<TRow>(columns: readonly ColumnMetadata<TRow>[]): ReadonlyMap<string, ResolvedAggregatable>;
-
-// @public
 export function resolveCommitValue<TRow>(options: {
     commit: CellEditCommit;
     rows: readonly TRow[];
@@ -3933,15 +3818,6 @@ export interface ResolvedContextTarget<TRow> {
 export type ResolvedPaginationMode = "infinite" | "paged";
 
 // @public
-export function resolveEffectiveAggregation<TRow>(input: EffectiveAggregationInput<TRow>): EffectiveAggregation;
-
-// @public
-export function resolveExportColumns<TRow>(scope: ExportColumnScope | undefined, visible: readonly ColumnMetadata<TRow>[], all: readonly ColumnMetadata<TRow>[] | undefined): ColumnMetadata<TRow>[];
-
-// @public
-export function resolveExportCsv<TRow = unknown>(value: ExportCsvProp<TRow>, host?: FeatureHostState): ExportCsvOptions<TRow> | null;
-
-// @public
 export function resolveFilterDefs<TRow>(columns: readonly ColumnMetadata<TRow>[], filters: readonly FilterDef<TRow>[] | undefined, locale?: string): FilterDef<TRow>[];
 
 // @public
@@ -3951,9 +3827,6 @@ export function resolveFilterMode(mode?: FilterChromeMode, headerFilters?: boole
 export function resolveFilterRegistry(extras?: readonly FilterTypeSpec[]): FilterTypeRegistry;
 
 // @public
-export function resolveLabels(overrides: TableLabels | undefined): Required<TableLabels>;
-
-// @public
 export function resolvePinnedRows<TRow>(pinnedRows: PinnedRows<TRow> | undefined): {
     top: readonly TRow[];
     bottom: readonly TRow[];
@@ -3961,9 +3834,6 @@ export function resolvePinnedRows<TRow>(pinnedRows: PinnedRows<TRow> | undefined
 
 // @public
 export function resolveRelativeRange(raw: string | undefined, now?: number | Date): RelativeDateRange | undefined;
-
-// @public
-export function restoreAggregationDefaults(): Readonly<Partial<Record<string, string>>>;
 
 // @public
 export function revisionToken(revisions: TableRevisions): string;
@@ -4430,9 +4300,6 @@ export interface RowReorderSnapshot<TRow> {
 export function rowsExcludingFilter<TRow>(rows: readonly TRow[], extra: ExtraFilters, key: string, filterFn: (row: TRow, extra: ExtraFilters) => boolean): readonly TRow[];
 
 // @public
-export function rowsToCsv<TRow>(rows: readonly TRow[], columns: readonly ColumnMetadata<TRow>[], options?: RowsToCsvOptions<TRow>): string;
-
-// @public
 export interface RowsToCsvOptions<TRow> {
     delimiter?: string;
     escapeFormulas?: boolean;
@@ -4546,9 +4413,6 @@ export interface SelectionStatsOptions<TRow> {
     range: CellRange | null;
     rows: readonly TRow[];
 }
-
-// @public
-export function serializeAggregationDerivedKey<TRow>(input: AggregationModelInput<TRow>): string | undefined;
 
 // @public
 export function serializeFilterTree(tree: QueryFilterGroup | undefined): string | undefined;
@@ -5700,9 +5564,6 @@ export interface ValidationTarget {
     columnKey: string;
     rowId: string;
 }
-
-// @public
-export function viewFromGroupedEntries<TRow>(entries: readonly GroupedFlatEntry<TRow>[], groupTotal?: (label: string) => string, includeHiddenLeaves?: boolean): ExportViewEntry<TRow>[];
 
 // @public
 export interface ViewsContribution {

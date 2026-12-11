@@ -1,8 +1,4 @@
-import {
-  createNeutralTable,
-  createTableEngine,
-  type TableRevisionAxis,
-} from "@adapttable/core";
+import { createNeutralTable, type TableRevisionAxis } from "@adapttable/core";
 import {
   initialColumnLayout,
   type TableRuntimeView,
@@ -11,6 +7,7 @@ import {
   withColumnOrder,
   withColumnPinned,
 } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

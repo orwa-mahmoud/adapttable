@@ -23,6 +23,7 @@ import type {
 import { computed, watch } from "vue";
 
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
+import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   type TableEditingOptions,
   useTableEditing,
@@ -32,6 +33,7 @@ import {
   editHistoryModelKey,
   type EditingChromeModel,
   editingChromeModelKey,
+  editingDrawnKey,
   editingModelKey,
 } from "./layout/modelChannels";
 export type EditingLifecycleExtras<TRow> = Omit<
@@ -117,6 +119,7 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
         : undefined,
     };
   });
+  context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
   watch(
     model.bundle,
     (value) => context.state.set(editingModelKey<TRow>(), value),

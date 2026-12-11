@@ -1,5 +1,5 @@
-import { CHECKLIST_LIST_HEIGHT } from "@adapttable/core";
 import {
+  CHECKLIST_LIST_HEIGHT,
   type ChecklistClassNames,
   type ChecklistFilterProps,
   type ChecklistFilterState,

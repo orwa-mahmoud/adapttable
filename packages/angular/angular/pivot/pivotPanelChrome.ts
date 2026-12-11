@@ -22,10 +22,10 @@ import {
   type PivotConfig,
   type PivotField,
   type PivotZone,
-  resolveLabels,
   type TableLabels,
 } from "@adapttable/core";
 import { PIVOT_AGGREGATIONS, pivotPanelZones } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import {
   assignField,
   moveField,

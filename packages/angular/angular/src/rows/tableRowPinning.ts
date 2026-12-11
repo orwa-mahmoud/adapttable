@@ -6,12 +6,9 @@ import {
   readMaybe,
 } from "@adapttable/angular";
 import type { RowPinningFeatureOptions } from "@adapttable/angular/features";
+import { type TableLabels, type UrlStateAdapter } from "@adapttable/core";
 import {
   devWarn,
-  type TableLabels,
-  type UrlStateAdapter,
-} from "@adapttable/core";
-import {
   rowPinningBlockedWarning,
   rowPinningRequested,
   type RowPinningState,

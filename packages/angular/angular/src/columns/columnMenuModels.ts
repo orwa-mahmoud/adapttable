@@ -9,7 +9,6 @@ import {
   type ColumnMenuChoice,
   type ColumnMenuItem,
   type ColumnMenuRow,
-  REORDER_COLUMN_KEY,
 } from "@adapttable/core";
 import {
   columnMenuActions,
@@ -23,6 +22,7 @@ import {
   PIN_ICON,
   pinActionLabel,
   type PinSide,
+  REORDER_COLUMN_KEY,
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";

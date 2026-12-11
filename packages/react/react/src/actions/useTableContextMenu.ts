@@ -16,7 +16,6 @@
 import {
   type ContextMenuActions,
   type ContextMenuItem,
-  contextMenuItems,
   type ContextMenuTarget,
   type FeatureHostState,
   type RowAction,
@@ -24,6 +23,7 @@ import {
 } from "@adapttable/core";
 import {
   composeContextMenuExtra,
+  contextMenuItems,
   isContextMenuArmed,
 } from "@adapttable/core/binding";
 import { useMemo } from "react";

@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { CellEdit } from '@adapttable/core';
@@ -314,6 +315,7 @@ export type HeadlessBodySlot<TRow> = TableBodySlot<TRow>;
 
 // @public (undocumented)
 export interface HeadlessRowsOptions<TRow> {
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly cellSpanAppearance?: CellSpanAppearance;
     // (undocumented)

@@ -110,6 +110,7 @@ const library = (flavor: Flavor) =>
       "src/selection.ts",
       "src/locale.ts",
       "src/incrementalFlat.ts",
+      "src/export.ts",
     ],
     format: ["esm", "cjs"],
     // Both builds share the production build's declarations.

@@ -1,4 +1,4 @@
-import { devWarn, resolvePinnedRows } from "@adapttable/core";
+import { resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,
   chromeBodyRegion,
@@ -9,6 +9,7 @@ import {
   clearChromeFilters,
   clearSearchAndFilters as clearSearchAndFiltersOf,
   defaultConfirm,
+  devWarn,
   responsiveColumns,
   selectionObserverIds,
   showsCards,

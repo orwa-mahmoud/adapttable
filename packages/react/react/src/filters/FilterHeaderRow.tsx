@@ -6,7 +6,6 @@
 import {
   defaultFilterRegistry,
   type FilterDef,
-  filterDefForColumn,
   type FilterFormSource,
   type FilterTypeRegistry,
   renderRegisteredFilter,
@@ -14,6 +13,7 @@ import {
 } from "@adapttable/core";
 import {
   drawnFilterDefs,
+  filterDefForColumn,
   type FilterHeaderControlProps,
   type FilterHeaderRowProps as NeutralFilterHeaderRowProps,
   type FilterHeaderSlots as NeutralFilterHeaderSlots,
@@ -35,7 +35,6 @@ import {
 import { useFilterOptions } from "./useFilterOptions";
 
 export type { FilterFormSource, FilterTypeRegistry };
-export { filterDefForColumn } from "@adapttable/core";
 export type {
   FilterHeaderClassNames,
   FilterHeaderControlProps,
@@ -45,6 +44,7 @@ export type {
   FilterHeaderSearchProps,
   FilterHeaderSelectProps,
 } from "@adapttable/core/binding";
+export { filterDefForColumn } from "@adapttable/core/binding";
 export { hasActiveHeaderFilter } from "@adapttable/core/binding";
 
 /**

@@ -4,14 +4,13 @@
  * Expansion, lazy children and the walked hierarchy live on this entry.
  * The hooks mount in-tree through `TREE_LIVE`.
  */
+import { buildTreeEntries, treeColumnKey } from "@adapttable/core";
 import {
-  buildTreeEntries,
   closeFailedTreeNode,
+  coreTree,
   toggleTreeNode,
-  treeColumnKey,
   treeExportExpandedIds,
-} from "@adapttable/core";
-import { coreTree } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
 import { useLazyChildren } from "../tree/useLazyChildren";

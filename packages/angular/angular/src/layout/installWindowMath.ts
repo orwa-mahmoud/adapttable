@@ -18,6 +18,18 @@ import {
 
 import { installWindowMath } from "./windowMathSlot";
 
+let angularWindowMathInstalled = false;
+
+/**
+ * Install row-window arithmetic once something on the table needs it.
+ * Plain tables that never compose `virtualize()` do not call this.
+ */
+export function ensureAngularWindowMath(): void {
+  if (angularWindowMathInstalled) return;
+  installAngularWindowMath();
+  angularWindowMathInstalled = true;
+}
+
 /** Fill the shell's slot with the real arithmetic. */
 export function installAngularWindowMath(): void {
   installWindowMath({

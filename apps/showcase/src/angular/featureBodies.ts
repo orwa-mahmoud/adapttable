@@ -37,10 +37,10 @@ import {
 } from "@adapttable/angular/stream";
 import {
   applyRowPatchesWithLog,
-  deferredXlsxWriter,
   type RowPatchEvent,
   rowPatchLog,
 } from "@adapttable/core";
+import { deferredXlsxWriter } from "@adapttable/core/export";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   afterNextRender,

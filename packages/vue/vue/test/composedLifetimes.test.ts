@@ -1,8 +1,5 @@
-import {
-  type FilterDef,
-  type FilterFormSource,
-  resolveLabels,
-} from "@adapttable/core";
+import { type FilterDef, type FilterFormSource } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,

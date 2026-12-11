@@ -1,5 +1,5 @@
-import { resolveLabels } from "@adapttable/core";
 import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,

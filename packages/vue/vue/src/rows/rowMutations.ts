@@ -13,7 +13,7 @@ export type { ActionConfirm, RowAction, TableLabels } from "@adapttable/core";
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
-} from "@adapttable/core";
+} from "@adapttable/core/binding";
 import { rowMutationActions } from "@adapttable/core/binding";
 
 /** Authoritative host persistence callbacks. @public */

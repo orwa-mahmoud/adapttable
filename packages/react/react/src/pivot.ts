@@ -48,18 +48,18 @@ export {
   type PivotRow,
   type PivotRowKind,
 } from "@adapttable/core";
-export {
-  deserializePivot,
-  deserializePivotState,
-  type PivotUrlState,
-  serializePivot,
-  serializePivotState,
-} from "@adapttable/core";
+export { type PivotUrlState } from "@adapttable/core";
 export {
   type QueryPivotPage,
   type QueryPivotRow,
   type ServerPivotOptions,
 } from "@adapttable/core";
+export {
+  deserializePivot,
+  deserializePivotState,
+  serializePivot,
+  serializePivotState,
+} from "@adapttable/core/binding";
 export {
   assignField,
   availableFields,

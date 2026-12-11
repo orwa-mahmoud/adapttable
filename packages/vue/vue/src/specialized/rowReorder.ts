@@ -11,7 +11,6 @@ import {
   type RowReorderHandler,
   type RowReorderOptions,
   rowReorderRowAttributes,
-  rowReorderRuntimeOptions,
   type RowReorderSlot,
   type RowReorderSnapshot,
   stableKey,
@@ -24,6 +23,7 @@ import {
   type RowMoveMenuSlotProps,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
+  rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
 import {

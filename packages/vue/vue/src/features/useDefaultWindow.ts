@@ -6,8 +6,8 @@
  * stay up while the module is pending and after it fails. A failed module
  * URL is not retried in the same document.
  */
-import { devWarn } from "@adapttable/core";
 import {
+  devWarn,
   explicitWindowChoice,
   flattenFeatures,
   windowByDefault,

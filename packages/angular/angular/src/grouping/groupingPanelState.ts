@@ -12,9 +12,9 @@ import {
   fromStore,
 } from "@adapttable/angular";
 import type { GroupingPanelExtras } from "@adapttable/angular/features";
-import { declaredAggregates, type TableSource } from "@adapttable/core";
+import { type TableSource } from "@adapttable/core";
 import { type GroupingPanelSlotProps } from "@adapttable/core/binding";
-import { parseGroupBy } from "@adapttable/core/grouping";
+import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
 import {
   computed,
   effect,

@@ -1,13 +1,13 @@
 import {
   buildFilterRuntime,
   createMemoryAdapter,
-  createTableEngine,
   defaultFilterRegistry,
 } from "@adapttable/core";
 import {
   createTableViewStore,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it } from "vitest";
 
 import { agentFiltersFromDefs } from "./filterCatalog";

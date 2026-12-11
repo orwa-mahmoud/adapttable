@@ -4,7 +4,6 @@ import {
   type ColumnMetadata,
   type ContextMenuActions,
   type ContextMenuItem,
-  contextMenuItems,
   type ContextMenuPoint,
   type ContextMenuRegionHandlers,
   type FeatureHostState,
@@ -13,6 +12,7 @@ import {
 } from "@adapttable/core";
 import {
   composeContextMenuExtra,
+  contextMenuItems,
   createContextMenuOpenController,
   isContextMenuArmed,
   withContextMenuCellCopy,

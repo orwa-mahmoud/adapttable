@@ -5,7 +5,6 @@
  * refuse it: a nested list is not a flat pin stack.
  */
 import {
-  EMPTY_ROW_PIN_STATE,
   type RowPinLabels,
   type RowPinSide,
   type RowPinState,
@@ -13,6 +12,7 @@ import {
 import {
   commitRowPin,
   createControllableStore,
+  EMPTY_ROW_PIN_STATE,
   rekeyRowPins,
   ROW_PIN_STORE_OPTIONS,
   rowPinActions,

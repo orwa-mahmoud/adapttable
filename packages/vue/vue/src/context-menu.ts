@@ -1,10 +1,7 @@
-import {
-  type ContextMenuItem,
-  contextMenuItems,
-  type ContextMenuTarget,
-} from "@adapttable/core";
+import { type ContextMenuItem, type ContextMenuTarget } from "@adapttable/core";
 import {
   composeContextMenuExtra,
+  contextMenuItems,
   copyContextMenuSelection,
   copyContextMenuTargetCell,
   coreContextMenu,

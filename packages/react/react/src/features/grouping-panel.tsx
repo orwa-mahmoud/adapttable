@@ -5,12 +5,12 @@
  * engine. Importing plain `grouping()` never reaches this module.
  */
 import {
+  coreGroupingPanel,
   createGroupingPanelController,
-  declaredAggregates,
   groupingPanelAggregations,
-} from "@adapttable/core";
-import { coreGroupingPanel } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
+import { declaredAggregates } from "@adapttable/core/grouping";
 import {
   type ReactNode,
   useEffect,

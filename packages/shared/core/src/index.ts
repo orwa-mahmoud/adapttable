@@ -11,18 +11,17 @@
 /* ── Types ─────────────────────────────────────────────────────────── */
 export { createBasicTableEngine } from "./engine/basicTableEngine";
 export { cellValue } from "./engine/cellValue";
-export {
-  createTableEngine,
-  type CreateTableEngineOptions,
-  type TableCallbackRefresh,
-  type TableEngine,
-  type TableEngineConfigPatch,
-  type TableEngineReader,
-  type TableOperation,
-  type TableRevisionAxis,
-  type TableRevisions,
-  type TableRowScope,
-  type TableSnapshot,
+export type {
+  CreateTableEngineOptions,
+  TableCallbackRefresh,
+  TableEngine,
+  TableEngineConfigPatch,
+  TableEngineReader,
+  TableOperation,
+  TableRevisionAxis,
+  TableRevisions,
+  TableRowScope,
+  TableSnapshot,
 } from "./engine/createTableEngine";
 export {
   createNeutralTable,
@@ -101,47 +100,34 @@ export {
   type AggregationSourceSupport,
   type CustomAggregateOperation,
   impliedOperations,
-  resolveAggregatable,
-  resolveAggregatableColumns,
   type ResolvedAggregatable,
   type ResolvedAggregateOperation,
 } from "./aggregate/aggregatable";
-export {
-  aggregate,
-  type AggregateFormatContext,
-  type AggregateName,
-  type AggregateOperationId,
-  type AggregateOptions,
-  type AggregateOrderedValue,
-  type AggregateSpec,
-  type Aggregator,
-  type DeclaredAggregates,
-  declaredAggregates,
-  type GroupAggregatesMapper,
+export type {
+  AggregateFormatContext,
+  AggregateName,
+  AggregateOperationId,
+  AggregateOptions,
+  AggregateOrderedValue,
+  AggregateSpec,
+  Aggregator,
+  DeclaredAggregates,
+  GroupAggregatesMapper,
 } from "./aggregate/aggregate";
-export {
-  AGGREGATE_SUPPRESSED,
-  type AggregationCandidate,
-  type AggregationItem,
-  type AggregationModel,
-  aggregationModel,
-  type AggregationModelInput,
-  type AggregationOrigin,
-  type EffectiveAggregation,
-  type EffectiveAggregationInput,
-  type EffectiveAggregationKind,
-  resolveEffectiveAggregation,
-  restoreAggregationDefaults,
-  serializeAggregationDerivedKey,
+export type {
+  AggregationCandidate,
+  AggregationItem,
+  AggregationModel,
+  AggregationModelInput,
+  AggregationOrigin,
+  EffectiveAggregation,
+  EffectiveAggregationInput,
+  EffectiveAggregationKind,
 } from "./aggregate/aggregationModel";
-export { computedAggregateKeys } from "./aggregate/computedAggregateKeys";
-export {
-  type ApprovalArgumentPair,
-  approvalArgumentPairs,
-  type ApprovalReview,
-  approvalReview,
-  type ApprovalReviewItem,
-  approvalValueText,
+export type {
+  ApprovalArgumentPair,
+  ApprovalReview,
+  ApprovalReviewItem,
 } from "./approval/approvalReview";
 export { columnText } from "./columns/columnText";
 export { computed, type ComputedColumnSpec } from "./columns/computed";
@@ -444,7 +430,7 @@ export { humanizeKey } from "./utils/humanizeKey";
 export { splitListParam } from "./utils/listParam";
 export { getPath } from "./utils/path";
 /* ── Labels ────────────────────────────────────────────────────────── */
-export { resolveLabels } from "./labels";
+
 /* ── Constants ─────────────────────────────────────────────────────── */
 export { DEFAULT_LIMIT, PAGE_SIZE_OPTIONS, pageSizeOptions } from "./constants";
 export type { DisplayValue } from "./display";
@@ -590,7 +576,6 @@ export { type ExtraRow, type ExtraRowKind } from "./rows/extraRows";
 export {
   applyRowPatchesToView,
   applyRowPatchLogToView,
-  createIncrementalView,
   type IncrementalView,
   type IncrementalViewConfig,
 } from "./rows/incremental";
@@ -678,10 +663,9 @@ export {
   type TreeShape,
 } from "./tree/treeRows";
 /* ── Row grouping ──────────────────────────────────────────────────── */
-export {
-  type GroupAggregateOverride,
-  type GroupAggregateOverrides,
-  parseGroupAggregateOverrides,
+export type {
+  GroupAggregateOverride,
+  GroupAggregateOverrides,
 } from "./grouping/groupAggregateOverrides";
 export type {
   GroupingChipKeyboardProps,
@@ -715,49 +699,32 @@ export type { SelectionContribution } from "./selection/selectionBindingState";
 export { type QueryGroupRow } from "./source/queryGroups";
 export type { ViewsContribution } from "./views/viewModes";
 /* ── Export (CSV, and any format a writer adds) ────────────────────── */
-export {
-  downloadCsv,
-  matrixToCsv,
-  rowsToCsv,
-  type RowsToCsvOptions,
-} from "./export/csv";
-export {
-  type ExportProgressState,
-  type ExportStatus,
+export type { RowsToCsvOptions } from "./export/csv";
+export type {
+  ExportProgressState,
+  ExportStatus,
 } from "./export/exportController";
-export { viewFromGroupedEntries } from "./export/exportView";
-export {
-  buildExportTable,
-  csvWriter,
-  downloadExportFile,
-  type ExportPayload,
-  type ExportRowMeta,
-  type ExportRowRole,
-  type ExportTable,
-  type ExportViewEntry,
-  type ExportWriteContext,
-  type ExportWriter,
+export type {
+  ExportPayload,
+  ExportRowMeta,
+  ExportRowRole,
+  ExportTable,
+  ExportViewEntry,
+  ExportWriteContext,
+  ExportWriter,
 } from "./export/exportWriter";
-export {
-  buildTableCsv,
-  downloadTableCsv,
-  EXPORT_FETCH_ALL_MAX_ROWS,
-  exportableColumns,
-  type ExportAllControls,
-  type ExportAllQuery,
-  type ExportAllResult,
-  type ExportColumnScope,
-  type ExportContext,
-  type ExportCsvOptions,
-  type ExportInfo,
-  type ExportQuery,
-  type ExportRequest,
-  type ExportRowScope,
-  type FetchAllExport,
-  fetchAllExportRows,
-  makeExportCsvHandler,
-  resolveExportColumns,
-  resolveExportCsv,
+export type {
+  ExportAllControls,
+  ExportAllQuery,
+  ExportAllResult,
+  ExportColumnScope,
+  ExportContext,
+  ExportCsvOptions,
+  ExportInfo,
+  ExportQuery,
+  ExportRequest,
+  ExportRowScope,
+  FetchAllExport,
 } from "./export/tableCsv";
 /* ── Types the entry's own signatures hand back ────────────────────────
  * A caller of `@adapttable/core` receives these from exported functions, so
@@ -765,8 +732,8 @@ export {
  * runtime shape; the rest are types.
  */
 export type { TableCommandOptions } from "./actions/commandRegistry";
-export * from "./bindingExports";
-export * from "./columnFilterExports";
+export type * from "./bindingExports";
+export type * from "./columnFilterExports";
 export type {
   ColumnMenuChoice,
   ColumnMenuChoiceOption,
@@ -792,27 +759,23 @@ export {
   type PrintContribution,
 } from "./features/shellOperations";
 export type { BuildGroupedFlatModelOptions } from "./grouping/groupRows";
-export * from "./rowFeatureExports";
+export type * from "./rowFeatureExports";
 export type {
   FeatureNotice,
   FeatureNoticeAppearance,
   FeatureNoticeKind,
 } from "./state/featureNotices";
-// Adapter machinery on the main entry, each name deprecated where it is
-// declared. These shadow the same names from the barrel above, so
-// `@adapttable/core/binding` and `@adapttable/react/adapter` carry no notice.
+// Types of the machinery `@adapttable/core/binding` serves, kept here
+// because main-entry signatures name them.
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,
   EditCommitValidationOptions,
 } from "./editing/editCommitLifecycle";
-export {
-  type DeferredExportWriter,
-  deferredExportWriter,
-  deferredPdfWriter,
-  deferredXlsxWriter,
-  type ExportWriterOption,
+export type {
+  DeferredExportWriter,
+  ExportWriterOption,
 } from "./export/deferredWriter";
 export type { PdfWriterOptions } from "./export/pdf";
 export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
-export * from "./panelFeatureExports";
+export type * from "./panelFeatureExports";

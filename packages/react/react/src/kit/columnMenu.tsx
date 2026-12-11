@@ -12,7 +12,6 @@ import {
   type ColumnMenuLabels,
   type ColumnMenuRow,
   type ColumnMenuSlotProps,
-  REORDER_COLUMN_KEY,
 } from "@adapttable/core";
 import {
   columnMenuActions,
@@ -21,6 +20,7 @@ import {
   hideAllColumns,
   nextPinSide,
   pinActionLabel,
+  REORDER_COLUMN_KEY,
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";

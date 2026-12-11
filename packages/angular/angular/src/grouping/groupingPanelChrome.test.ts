@@ -1,4 +1,4 @@
-import { type GroupingPanelState, resolveLabels } from "@adapttable/core";
+import { type GroupingPanelState } from "@adapttable/core";
 import type {
   GroupingPanelAggregationRemoveProps,
   GroupingPanelChecklistProps,
@@ -8,6 +8,7 @@ import type {
   GroupingPanelRestoreProps,
   GroupingPanelSelectProps,
 } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";

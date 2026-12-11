@@ -5,17 +5,17 @@
  * table that never imports it never carries export. The hook mounts in-tree
  * as its live stage.
  */
-import {
-  type ExportCsvOptions,
-  makeExportCsvHandler,
-  resolveExportCsv,
-} from "@adapttable/core";
+import { type ExportCsvOptions } from "@adapttable/core";
 import {
   coreExportCsv,
   exportPageOnly,
   liveStageKey,
   sourceWindowStart,
 } from "@adapttable/core/binding";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import type { ReactNode } from "react";
 
 import { useExportHandler } from "../export/useExportHandler";

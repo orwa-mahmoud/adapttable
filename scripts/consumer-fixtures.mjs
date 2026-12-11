@@ -141,11 +141,7 @@ function adapterOf(kit) {
  * table engine, pivot, formula, the export writers and the filter-tree codec.
  */
 /** Engines on core's main entry. */
-const ROOT_CORE_ENGINES = [
-  "createTableEngine",
-  "buildExportTable",
-  "parseFilterTree",
-];
+const ROOT_CORE_ENGINES = ["createBasicTableEngine", "parseFilterTree"];
 
 /** Engines only their own entries serve (`/pivot`, `/formula`). */
 const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
@@ -156,6 +152,7 @@ const SPECIALTY_CORE_ENGINES = ["columnTreeOf", "parseFormula"];
 const UNRELATED_CORE_ENGINES = [
   ...ROOT_CORE_ENGINES,
   ...SPECIALTY_CORE_ENGINES,
+  "createTableEngine",
   "xlsxWriter",
 ];
 
@@ -180,6 +177,7 @@ const CORE_FIXTURES = [
     name: "core · simple table",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     initialKB: 20,
     totalKB: 20,
     code: `export { createTableEngine } from "PKG";`,
@@ -266,6 +264,7 @@ const CORE_FIXTURES = [
     name: "core · engine + lazy pdf",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     alsoEntryFile: "pdf.js",
     // The engine's own initial ceiling. The writer arrives through a dynamic
     // import: 20.8 KiB total on 2026-11-05, held with ~15% headroom.
@@ -278,6 +277,7 @@ const CORE_FIXTURES = [
     name: "core · engine + lazy xlsx",
     kind: "core",
     pkg: "core",
+    entryFile: "engine.js",
     alsoEntryFile: "xlsx.js",
     initialKB: XLSX_LAZY_CEILINGS.initialKB,
     totalKB: XLSX_LAZY_CEILINGS.totalKB,
@@ -319,21 +319,23 @@ const CORE_FIXTURES = [
     name: "core · every export",
     kind: "core",
     pkg: "core",
-    // Every core export at once: the table store and its slices, the
-    // controllers and state machines every binding drives, and the shared
-    // behaviours the bindings would otherwise copy. A table bundles only the
-    // names it imports, so this row tracks the surface, not a table's cost.
-    // The total also holds the PDF and Excel builders, which the main entry
-    // reaches only lazily through `deferredPdfWriter` / `deferredXlsxWriter`.
-    // Packed 2026-11-22: 47.2 KiB initial, 58.5 KiB total.
-    initialKB: 55,
-    totalKB: 68,
+    // Every value on core's main entry at once: the basic engine, sources,
+    // columns, sorting, filtering, paging and the table store. Binding
+    // machinery, export, label resolution, aggregation and the grouping
+    // engines live on their own entries. A table bundles only the names it
+    // imports, so this row tracks the surface, not a table's cost. Packed
+    // 2026-12-11: 24.0 KiB.
+    initialKB: 28,
+    totalKB: 28,
     code: `export * from "PKG";`,
     // The engines a named primitive must not carry are real identifiers of
     // the full graph, so their absence there is a finding, not a typo.
-    present: [...ROOT_CORE_ENGINES, "defaultLabels", "resolveLabels"],
+    present: [...ROOT_CORE_ENGINES],
     absent: [
       ...SPECIALTY_CORE_ENGINES,
+      "buildExportTable",
+      "createTableEngine",
+      "resolveLabels",
       "useRowPatchStream",
       "grouping-drop-zone",
     ],

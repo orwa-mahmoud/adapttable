@@ -38,7 +38,6 @@ import {
 import {
   type CellSpanAppearance,
   type CssProperties,
-  devWarn,
   type ExtraRow,
   type FrontendEngineFactory,
   type GetCellSpan,
@@ -67,6 +66,7 @@ import {
   desktopRowMeasureRef,
   type DesktopRowWiringArgs,
   desktopStickyPlan,
+  devWarn,
   type EditableCellSlotProps,
   type ExpandToggleSlotProps,
   extraHostFillStyle,
@@ -392,6 +392,7 @@ export function bodyWindowFor<TRow>(options: {
       isMobile: table.isMobile(),
     };
   });
+  if (wantVirtualize) virtualizer.ensureMath?.();
   const math = wantVirtualize ? readWindowMath() : undefined;
   if (ngDevMode && math?.virtualizeIgnoredOnPage(true, bodyChrome())) {
     devWarn(

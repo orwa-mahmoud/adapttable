@@ -962,15 +962,8 @@ export type {
   TableLabels,
 } from "@adapttable/core";
 export type { Props } from "@adapttable/core";
-export {
-  type ApprovalReview,
-  approvalReview,
-  type ApprovalReviewItem,
-} from "@adapttable/core";
-export {
-  resolveContextTarget,
-  type ResolvedContextTarget,
-} from "@adapttable/core";
+export { type ApprovalReview, type ApprovalReviewItem } from "@adapttable/core";
+export { type ResolvedContextTarget } from "@adapttable/core";
 export {
   type ColumnMenuAction,
   type ColumnMenuActionContext,
@@ -985,12 +978,7 @@ export {
 } from "@adapttable/core";
 export { type ColumnResizeHandleProps } from "@adapttable/core";
 export { type ColumnGroupDef, type ColumnInput } from "@adapttable/core";
-export { bindFeatureHostFn } from "@adapttable/core";
-export {
-  type PaginationItem,
-  type PaginationSlot,
-  paginationSlots,
-} from "@adapttable/core";
+export { type PaginationItem, type PaginationSlot } from "@adapttable/core";
 export {
   type TableBodyCell as BodyCell,
   type CellSpanAppearance,
@@ -1012,6 +1000,10 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
+export { approvalReview } from "@adapttable/core/binding";
+export { resolveContextTarget } from "@adapttable/core/binding";
+export { bindFeatureHostFn } from "@adapttable/core/binding";
+export { paginationSlots } from "@adapttable/core/binding";
 export {
   type FeatureListEntry,
   flattenFeatures,
@@ -1380,31 +1372,32 @@ export {
   type ColorScheme,
   createFilterRegistry,
   defaultFilterRegistry,
-  edgePinStyle,
   FILTER_TYPES,
   filterLabel,
   filterStateKeys,
   filterWidgetKind,
   type GroupAggregateOps,
-  isDeclarativeFilters,
   joinRelativeToken,
   pageSizeOptions,
   type PaginatedResponse,
-  partitionPinnedRows,
-  PIN_Z,
-  pinnedCellStyle,
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
   renderRegisteredFilter,
-  REORDER_COLUMN_KEY,
   resolveFilterMode,
   resolveFilterRegistry,
-  resolveLabels,
   runRowAction,
   splitRelativeToken,
   toolbarShowsFilters,
   treeCardStyle,
 } from "@adapttable/core";
+export {
+  edgePinStyle,
+  isDeclarativeFilters,
+  partitionPinnedRows,
+  PIN_Z,
+  pinnedCellStyle,
+  REORDER_COLUMN_KEY,
+} from "@adapttable/core/binding";
 export {
   editorInputType,
   formatMultiDraft,
@@ -1421,6 +1414,7 @@ export {
   groupRowLayout,
   groupSelectionState,
 } from "@adapttable/core/grouping";
+export { resolveLabels } from "@adapttable/core/locale";
 
 // What a live runtime offers, for a binding projecting it into the neutral
 // AI contracts. Nothing here decides what an operation means — that is

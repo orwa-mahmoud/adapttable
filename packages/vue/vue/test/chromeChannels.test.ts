@@ -1,6 +1,5 @@
 import {
   type ConfirmHandler,
-  resolveLabels,
   type RowAction,
   type TableDensity,
 } from "@adapttable/core";
@@ -13,6 +12,7 @@ import {
   cellEditingView,
   createCellEditSession,
 } from "@adapttable/core/editing";
+import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it, vi } from "vitest";
 import {
   createApp,

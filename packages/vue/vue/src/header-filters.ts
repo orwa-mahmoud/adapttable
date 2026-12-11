@@ -1,8 +1,8 @@
-import { filterDefForColumn } from "@adapttable/core";
 import {
   coreHeaderFilters,
   FILTER_ENGINE_IMPL,
   FILTER_HEADER,
+  filterDefForColumn,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, watch } from "vue";

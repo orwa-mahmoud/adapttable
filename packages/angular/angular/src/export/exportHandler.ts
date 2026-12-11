@@ -10,8 +10,6 @@ import {
   type DisplayValue,
   type ExportContext as CoreExportContext,
   type ExportCsvOptions,
-  makeExportCsvHandler,
-  resolveExportCsv,
   type SummaryRowFn,
   type TableLabels,
   type TableSource,
@@ -29,6 +27,10 @@ import {
   resolveExportProgressState,
   summaryExportValues,
 } from "@adapttable/core/binding";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import {
   assertInInjectionContext,
   computed,

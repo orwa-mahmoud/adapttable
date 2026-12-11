@@ -3,9 +3,9 @@ import {
   type FilterDef,
   type FilterFormSource,
   type FilterWidgetRenderProps,
-  resolveLabels,
 } from "@adapttable/core";
 import { withFilterType } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import { computed, createSSRApp, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";

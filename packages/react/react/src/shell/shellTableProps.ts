@@ -6,13 +6,13 @@
 import {
   ACTIONS_COLUMN_KEY,
   type FilterRuntime,
-  REORDER_COLUMN_KEY,
   resolveFilterMode,
   type VirtualTableRow,
 } from "@adapttable/core";
 import {
   type AssemblyFns,
   cardSetSize,
+  REORDER_COLUMN_KEY,
   sourceWindowStart,
 } from "@adapttable/core/binding";
 import type { RefCallback } from "react";

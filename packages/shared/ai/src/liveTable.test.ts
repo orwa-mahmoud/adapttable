@@ -1,8 +1,5 @@
-import {
-  createNeutralTable,
-  createTableEngine,
-  revisionToken,
-} from "@adapttable/core";
+import { createNeutralTable, revisionToken } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it, vi } from "vitest";
 
 import {

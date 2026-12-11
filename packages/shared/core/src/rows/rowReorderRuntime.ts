@@ -1,6 +1,6 @@
 /**
  * Row reorder wired to a live table: the controller options a binding hands
- * {@link createRowReorderController} when the feature sits above the table
+ * `createRowReorderController` when the feature sits above the table
  * and reads it through {@link TableRuntime}.
  *
  * The move menu and grouped or tree drops are resolved against the view at
@@ -78,7 +78,7 @@ export function dispatchRowMove<TRow>(
  * @param runtime - The live table.
  * @param onRowReorder - The host's write for a reorder.
  * @param options - The host's move policy and cross-boundary handlers.
- * @returns Options for {@link createRowReorderController}.
+ * @returns Options for `createRowReorderController`.
  *
  * @public
  */

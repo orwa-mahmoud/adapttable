@@ -1,9 +1,6 @@
-import {
-  buildTableCsv,
-  type FilterDef,
-  type RowAction,
-} from "@adapttable/core";
+import { type FilterDef, type RowAction } from "@adapttable/core";
 import { resetDevWarnings } from "@adapttable/core/binding";
+import { buildTableCsv } from "@adapttable/core/export";
 import { act, render, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";

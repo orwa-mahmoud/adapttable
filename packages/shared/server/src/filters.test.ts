@@ -7,12 +7,8 @@
  * lands. Every URL is written by the table's own writers, except where a test
  * pins a link the table never writes.
  */
-import {
-  type ExtraFilters,
-  type QueryFilterGroup,
-  writeExtra,
-  writeFilterTreeParam,
-} from "@adapttable/core";
+import { type ExtraFilters, type QueryFilterGroup } from "@adapttable/core";
+import { writeExtra, writeFilterTreeParam } from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import {

@@ -16,12 +16,13 @@ import {
   type ViewsStateInput,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import { devWarn, type KeyedVirtualization } from "@adapttable/core";
+import { type KeyedVirtualization } from "@adapttable/core";
 import {
   activeRowSlice,
   activeViewMode,
   DEFAULT_LINE_SIZE,
   defaultViewMode,
+  devWarn,
   isRtlElement,
   itemsPerLineByWidth,
   lineCount,

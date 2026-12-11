@@ -10,10 +10,10 @@
 import {
   type AgentApprovalPending,
   createNeutralTable,
-  createTableEngine,
   type NeutralTable,
 } from "@adapttable/core";
 import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
+import { createTableEngine } from "@adapttable/core/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

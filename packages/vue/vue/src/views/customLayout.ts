@@ -3,9 +3,9 @@
  * keyboard, selection, the active row, the states and the cells — and, when
  * the table composes `virtualize()`, a window over lines of items.
  */
-import { devWarn } from "@adapttable/core";
 import {
   DEFAULT_LINE_SIZE,
+  devWarn,
   isRtlElement,
   itemsPerLineByWidth,
   lineCount,

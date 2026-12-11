@@ -776,8 +776,9 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
 - `createBasicTableEngine(options: CreateTableEngineOptions): TableEngine`
   (`@adapttable/core` and `@adapttable/core/engine`) — the same session with
   the basic evaluator: filter, sort, search and page. Grouping and aggregate
-  code stay out of that graph. An existing root import of `createTableEngine`
-  keeps working.
+  code stay out of that graph. `createTableEngine` is served from
+  `@adapttable/core/engine`, and `createIncrementalView` from
+  `@adapttable/core/grouping`.
 - `TableEngine` — the handle: `snapshot()`, `rows(scope)`, `dispatch(op)`,
   `configure(patch)`, `invalidate(axes, next)`, `subscribe(axes, listener)`,
   `cellValue`, `rowByKey`, `rowKey`, `getColumn`, `dispose()`.
@@ -4436,8 +4437,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   through `@tanstack/angular-virtual`. `injectTableVirtualization` /
   `injectKeyedVirtualization` (with `TableVirtualizationOptions` /
   `KeyedVirtualizationOptions`) and the `injectTableVirtualizer` /
-  `injectKeyedVirtualizer` scroll helpers window rows and keyed entries. A
-  virtualized row or card hands itself to the window's `measureElement`, so
+  `injectKeyedVirtualizer` scroll helpers window rows and keyed entries.
+  `ensureWindowMath()` installs the row-window arithmetic those helpers read;
+  `virtualize()` calls it, so a table that never windows does not download
+  the arithmetic. A virtualized row or card hands itself to the window's `measureElement`, so
   rows taller than their estimate keep the true scroll height;
   `injectRowPairMeasurer` (`RowPairMeasurerOptions`, with
   `ResizableVirtualizer` and `RowPairMeasurer`) measures a row together with

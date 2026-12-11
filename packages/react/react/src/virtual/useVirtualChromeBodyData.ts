@@ -5,13 +5,13 @@
  * reach this file.
  */
 import {
-  devWarn,
   type KeyedVirtualization,
   type TableVirtualization,
   windowGroupedEntries,
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  devWarn,
   entryKeys,
   estimateBodyItemSize,
   isBodyEligible,

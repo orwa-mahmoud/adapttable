@@ -433,6 +433,16 @@ export interface ExportWriter {
 export type ExportWriterOption = ExportWriter | DeferredExportWriter;
 
 // @public
+export type ExtraEntry = {
+    kind: "separator";
+    key: string;
+} | {
+    kind: "fullWidth";
+    key: string;
+    render?: () => DisplayValue;
+};
+
+// @public
 export type ExtraFilters = Record<string, FilterValue>;
 
 // @public
@@ -536,6 +546,53 @@ export type GroupAggregateOverrides = Readonly<Partial<Record<string, GroupAggre
 
 // @public
 export type GroupAggregatesFn<TRow> = (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
+
+// @public
+export type GroupedFlatEntry<TRow> = {
+    kind: "group";
+    key: string;
+    value: unknown;
+    label: string;
+    level: number;
+    groupBy: string;
+    path: readonly string[];
+    group?: RowGroupRef;
+    leafRows: readonly TRow[];
+    leafIds: readonly string[];
+    serverCount?: number;
+    aggregateCells?: Partial<Record<string, DisplayValue>>;
+    aggregateOps?: GroupAggregateOps;
+    collapsed: boolean;
+} | {
+    kind: "groupFooter";
+    key: string;
+    groupKey: string;
+    level: number;
+    groupBy: string;
+    label: string;
+    leafRows: readonly TRow[];
+    leafIds: readonly string[];
+    aggregateCells?: Partial<Record<string, DisplayValue>>;
+    aggregateOps?: GroupAggregateOps;
+} | {
+    kind: "groupMore";
+    key: string;
+    groupKey?: string;
+    level: number;
+    scope: "groups" | "rows";
+    remaining: number;
+    leafRows: readonly TRow[];
+    leafIds: readonly string[];
+    label: string;
+} | {
+    kind: "row";
+    key: string;
+    row: TRow;
+    index: number;
+    groupKey: string;
+    groupPosition?: number;
+    group?: RowGroupRef;
+} | ExtraEntry;
 
 // @public
 export type GroupingCapability = "client" | "server" | false;
@@ -792,6 +849,20 @@ export function revisionToken(revisions: TableRevisions): string;
 export type RowCallback<TArgs extends readonly unknown[], TResult> = {
     bivarianceHack(...args: TArgs): TResult;
 }["bivarianceHack"];
+
+// @public
+export interface RowGroupLevel {
+    readonly key: string;
+    readonly label: string;
+    readonly value: unknown;
+}
+
+// @public
+export interface RowGroupRef {
+    readonly id: string;
+    readonly label: string;
+    readonly levels: readonly RowGroupLevel[];
+}
 
 // @public
 export interface SidePanelEntry {

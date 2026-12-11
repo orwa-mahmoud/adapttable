@@ -19,8 +19,6 @@ import {
   type ColumnMetadata,
   type GroupAggregateOverrides,
   type QueryAggregate,
-  resolveAggregatable,
-  restoreAggregationDefaults,
 } from "@adapttable/core";
 import {
   addAggregation,
@@ -30,6 +28,10 @@ import {
   readerControlAllowed,
   removeAggregation,
 } from "@adapttable/core/binding";
+import {
+  resolveAggregatable,
+  restoreAggregationDefaults,
+} from "@adapttable/core/grouping";
 
 import type {
   AgentAggregationColumn,

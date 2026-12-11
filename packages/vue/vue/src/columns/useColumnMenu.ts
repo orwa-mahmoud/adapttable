@@ -4,7 +4,6 @@ import {
   type ColumnMenuItem,
   type ColumnMenuRow,
   type PinnedSide,
-  REORDER_COLUMN_KEY,
   type UseColumnLayoutResult,
 } from "@adapttable/core";
 import {
@@ -21,6 +20,7 @@ import {
   isRtlElement,
   nextPinSide,
   pinActionLabel,
+  REORDER_COLUMN_KEY,
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";

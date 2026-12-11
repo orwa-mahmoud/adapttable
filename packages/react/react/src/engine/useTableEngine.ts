@@ -4,10 +4,9 @@
  */
 import {
   type CreateTableEngineOptions,
-  devWarn,
   type TableEngine,
 } from "@adapttable/core";
-import { sameItems } from "@adapttable/core/binding";
+import { devWarn, sameItems } from "@adapttable/core/binding";
 import { createTableEngine, revisionToken } from "@adapttable/core/engine";
 import {
   useDebugValue,

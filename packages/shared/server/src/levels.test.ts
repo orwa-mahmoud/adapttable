@@ -12,13 +12,15 @@ import {
   type FilterDef,
   type PivotUrlState,
   type QueryFilterGroup,
-  serializePivotState,
   type SortLevel,
+} from "@adapttable/core";
+import {
+  filterPredicate,
+  serializePivotState,
   writeExtra,
   writeFilterTreeParam,
   writeSortLevels,
-} from "@adapttable/core";
-import { filterPredicate } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import {

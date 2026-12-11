@@ -1,4 +1,4 @@
-import { csvWriter, deferredExportWriter } from "@adapttable/core";
+import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";

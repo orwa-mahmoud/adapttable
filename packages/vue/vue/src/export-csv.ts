@@ -1,8 +1,6 @@
 import {
   type ExportContext,
   type ExportCsvOptions,
-  makeExportCsvHandler,
-  resolveExportCsv,
   type TreeShape,
 } from "@adapttable/core";
 import {
@@ -19,6 +17,10 @@ import {
   resolveExportDisabledReason,
   resolveExportProgressState,
 } from "@adapttable/core/binding";
+import {
+  makeExportCsvHandler,
+  resolveExportCsv,
+} from "@adapttable/core/export";
 import type {
   FeatureMountContext,
   StaticTableFeature,

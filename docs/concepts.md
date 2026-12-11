@@ -194,7 +194,7 @@ framework in its import graph. `@adapttable/react` connects it to React hooks,
 and component lifecycles.
 
 ```ts
-import { createTableEngine } from "@adapttable/core";
+import { createTableEngine } from "@adapttable/core/engine";
 
 const engine = createTableEngine({
   data: people,

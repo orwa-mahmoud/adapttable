@@ -184,3 +184,9 @@ export type { QueryGroupRow } from "./source/queryGroups";
 export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";
 export type { ResolvedPaginationMode, TableLabels } from "./types";
+
+// Types this entry's own signatures hand back.
+export type { ExtraEntry } from "./binding";
+export type { GroupedFlatEntry } from "./index";
+export type { RowGroupRef } from "./index";
+export type { RowGroupLevel } from "./index";

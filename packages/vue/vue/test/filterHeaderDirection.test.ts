@@ -1,4 +1,5 @@
-import { type FilterFormSource, resolveLabels } from "@adapttable/core";
+import { type FilterFormSource } from "@adapttable/core";
+import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 

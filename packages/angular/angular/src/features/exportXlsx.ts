@@ -1,5 +1,6 @@
 import type { AdaptTableFeature } from "@adapttable/angular";
-import { deferredXlsxWriter, type ExportCsvOptions } from "@adapttable/core";
+import { type ExportCsvOptions } from "@adapttable/core";
+import { deferredXlsxWriter } from "@adapttable/core/export";
 
 import { exportWith } from "./exportWith";
 

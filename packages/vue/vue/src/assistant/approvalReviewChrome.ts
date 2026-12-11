@@ -1,12 +1,9 @@
 /** Shared approval structure. All decisions and list surfaces are kit slots. */
+import { type AgentApprovalPending, type TableLabels } from "@adapttable/core";
 import {
-  type AgentApprovalPending,
   approvalArgumentPairs,
-  approvalReview,
-  type TableLabels,
-} from "@adapttable/core";
-import {
   approvalProposalText,
+  approvalReview,
   ASSISTANT_LABELS,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";

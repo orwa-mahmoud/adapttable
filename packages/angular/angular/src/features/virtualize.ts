@@ -3,7 +3,11 @@
  */
 import {
   type AdaptTableFeature,
+  ensureWindowMath,
   FEATURE_IMPLEMENTATIONS,
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+  injectTableVirtualizer,
   type VirtualizeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -12,16 +16,52 @@ import {
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 
-import {
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualizer,
-} from "../virtual/tableVirtualization";
 import { coreVirtualize } from "./virtualizeFeature";
 
 type VirtualizePrintImplementation = VirtualizeImplementation & {
   readonly observePrint?: typeof observeTablePrint;
 };
+
+function virtualizeImplementation(
+  runtime: VirtualizeRuntime
+): VirtualizePrintImplementation {
+  return {
+    ensureMath: runtime.ensureWindowMath,
+    flat: runtime.injectTableVirtualizer,
+    keyed: runtime.injectKeyedVirtualization,
+    lines: runtime.injectKeyedVirtualizer,
+    observePrint: observeTablePrint,
+  };
+}
+
+interface VirtualizeRuntime {
+  readonly ensureWindowMath: typeof ensureWindowMath;
+  readonly injectTableVirtualizer: typeof injectTableVirtualizer;
+  readonly injectKeyedVirtualization: typeof injectKeyedVirtualization;
+  readonly injectKeyedVirtualizer: typeof injectKeyedVirtualizer;
+}
+
+function neverVirtualize(): never {
+  throw new Error("virtualize is off for this table");
+}
+
+/** Filed when `virtualize(false)` — injectors are not wired. */
+const DISABLED_VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
+  flat: neverVirtualize,
+  keyed: neverVirtualize,
+  lines: neverVirtualize,
+};
+
+const ENABLED_VIRTUALIZE_RUNTIME: VirtualizeRuntime = {
+  ensureWindowMath,
+  injectTableVirtualizer,
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+};
+
+function isVirtualizeDisabled(options: VirtualizeInput): boolean {
+  return options === false;
+}
 
 /**
  * Options the factory accepts — a boolean or the windowing knobs.
@@ -29,14 +69,6 @@ type VirtualizePrintImplementation = VirtualizeImplementation & {
  * @public
  */
 export type VirtualizeOptions = VirtualizeInput;
-
-/** The windowing code, filed by {@link virtualize}. */
-const VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
-  flat: injectTableVirtualizer,
-  keyed: injectKeyedVirtualization,
-  lines: injectKeyedVirtualizer,
-  observePrint: observeTablePrint,
-};
 
 /**
  * Render only the rows in view.
@@ -55,9 +87,17 @@ const VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
 export function virtualize(
   options: VirtualizeOptions = true
 ): AdaptTableFeature {
+  const feature = coreVirtualize(options);
+  if (isVirtualizeDisabled(options)) {
+    return withFeatureImplementation(
+      feature,
+      FEATURE_IMPLEMENTATIONS.virtualize,
+      DISABLED_VIRTUALIZE_IMPLEMENTATION
+    );
+  }
   return withFeatureImplementation(
-    coreVirtualize(options),
+    feature,
     FEATURE_IMPLEMENTATIONS.virtualize,
-    VIRTUALIZE_IMPLEMENTATION
+    virtualizeImplementation(ENABLED_VIRTUALIZE_RUNTIME)
   );
 }

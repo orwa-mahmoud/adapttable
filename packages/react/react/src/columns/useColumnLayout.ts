@@ -30,7 +30,7 @@ export interface ReactUseColumnLayoutResult<TRow> extends Omit<
 > {
   visibleColumns: ColumnDef<TRow>[];
 }
-export { edgePinStyle, PIN_Z, pinnedCellStyle } from "@adapttable/core";
+export { edgePinStyle, PIN_Z, pinnedCellStyle } from "@adapttable/core/binding";
 
 import {
   columnLayoutVisibleColumns,

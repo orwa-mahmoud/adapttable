@@ -12,7 +12,6 @@
  * first and bottom pins last.
  */
 import {
-  EMPTY_ROW_PIN_STATE,
   type RowAction,
   type RowPinLabels,
   type RowPinSide,
@@ -20,6 +19,7 @@ import {
 } from "@adapttable/core";
 import {
   commitRowPin,
+  EMPTY_ROW_PIN_STATE,
   rekeyRowPins,
   ROW_PIN_STORE_OPTIONS,
   rowPinActions,
@@ -31,15 +31,16 @@ import { useCallback, useMemo } from "react";
 import { useControllableStore } from "../hooks/useControllableStore";
 import { useEventCallback } from "../hooks/useEventCallback";
 export type { RowPinSide, RowPinState } from "@adapttable/core";
-export { applyRowPin, partitionPinnedRows } from "@adapttable/core";
+export { applyRowPin } from "@adapttable/core";
+export { type RowPinLabels } from "@adapttable/core";
+export type { RowPinningState } from "@adapttable/core/binding";
+export { partitionPinnedRows } from "@adapttable/core/binding";
 export {
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
-  type RowPinLabels,
   UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core";
-export { EMPTY_ROW_PIN_STATE } from "@adapttable/core";
-export type { RowPinningState } from "@adapttable/core/binding";
+} from "@adapttable/core/binding";
+export { EMPTY_ROW_PIN_STATE } from "@adapttable/core/binding";
 export { rowPinSignature } from "@adapttable/core/binding";
 
 /**

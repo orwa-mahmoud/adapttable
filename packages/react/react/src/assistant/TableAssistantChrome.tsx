@@ -12,12 +12,9 @@
  * for both, it becomes the kit's own modal sheet instead of a panel squeezed
  * to nothing.
  */
+import { type ApprovalReview, type TableLabels } from "@adapttable/core";
 import {
-  type ApprovalReview,
   approvalReview,
-  type TableLabels,
-} from "@adapttable/core";
-import {
   ASSISTANT_LABELS,
   assistantBadgeTone,
   assistantComposerState,
