@@ -394,10 +394,10 @@ const score: ColumnDef<Person, number> = {
 };
 ```
 
-`computed<TRow extends object, TValue>(spec: VueComputedColumnSpec<TRow, TValue>)`
+`computedColumn<TRow extends object, TValue>(spec: VueComputedColumnSpec<TRow, TValue>)`
 from the binding root creates a derived `ColumnDef`. The spec supplies key,
 header, dependency projection, value calculation, formatting and optional Vue
-column options. Import it as `computedColumn` when also using Vue's `computed`.
+column options.
 It delegates caching/value semantics to the [computed-column contract](../columns.md).
 
 ## Headless table, layout and selection

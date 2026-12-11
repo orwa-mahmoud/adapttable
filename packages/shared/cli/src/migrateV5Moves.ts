@@ -138,6 +138,15 @@ const CORE_V5_GROUPS = {
   },
 } as const;
 
+/** Names v5 renamed, by the package that exports them, old name to new. */
+export const V5_RENAMES: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  "@adapttable/core": { computed: "computedColumn" },
+  "@adapttable/react": { computed: "computedColumn" },
+  "@adapttable/vue": { computed: "computedColumn" },
+};
+
 export const CORE_V5_MOVES: Readonly<Record<string, readonly string[]>> =
   Object.fromEntries(
     Object.entries(CORE_V5_GROUPS).map(([entry, group]) => [

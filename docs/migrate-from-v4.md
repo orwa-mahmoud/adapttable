@@ -31,3 +31,19 @@ non-zero when a file would change.
 
 The full list is the codemod's table in
 `packages/shared/cli/src/migrateV5Moves.ts`.
+
+## Renamed
+
+| v4 name                                                              | v5 name          |
+| -------------------------------------------------------------------- | ---------------- |
+| `computed` from `@adapttable/core`, `@adapttable/react` and `@adapttable/vue` | `computedColumn` |
+
+The column helper no longer shares its name with Vue's and Angular's own
+`computed`. The codemod imports the new name under the old local name, so call
+sites keep working until you rename them.
+
+## Stability tiers
+
+v5 states what each entry promises; see [Stability tiers](./versioning.md#stability-tiers).
+Application code that imports only from the application tier upgrades across
+v5 minors without changes.

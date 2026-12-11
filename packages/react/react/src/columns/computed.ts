@@ -3,7 +3,7 @@
  * a `ColumnDef[]` beside hand-written React columns.
  */
 import {
-  computed as neutralComputed,
+  computedColumn as neutralComputed,
   type ComputedColumnSpec,
   type SortableValue,
 } from "@adapttable/core";
@@ -50,7 +50,7 @@ export interface ReactComputedColumnSpec<TRow, TValue> extends Omit<
  *
  * @public
  */
-export function computed<TRow extends object, TValue = SortableValue>(
+export function computedColumn<TRow extends object, TValue = SortableValue>(
   spec: ReactComputedColumnSpec<TRow, TValue>
 ): ColumnDef<TRow> {
   // The neutral helper copies `spec.column` onto the column it returns and

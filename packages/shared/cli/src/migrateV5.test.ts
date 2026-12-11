@@ -20,6 +20,16 @@ describe("migrateV5Source", () => {
     expect(result.issues).toEqual([]);
   });
 
+  it("renames the column helper and keeps the local name", () => {
+    for (const pkg of ["@adapttable/core", "@adapttable/react", "@adapttable/vue"]) {
+      const result = migrateV5Source(`import { computed } from "${pkg}";\n`);
+      expect(result.code).toBe(
+        `import { computedColumn as computed } from "${pkg}";\n`
+      );
+      expect(result.changed).toBe(true);
+    }
+  });
+
   it("leaves type imports on the main entry", () => {
     const source =
       'import type { TableEngine, RowsToCsvOptions } from "@adapttable/core";\n';

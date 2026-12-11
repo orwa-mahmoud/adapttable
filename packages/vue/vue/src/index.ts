@@ -28,7 +28,7 @@ export {
 export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 export { useColumnLayout } from "./columns/columnLayout";
 export type { VueComputedColumnSpec } from "./columns/computed";
-export { computed } from "./columns/computed";
+export { computedColumn } from "./columns/computed";
 export type {
   UseColumnLayoutStorageStateOptions,
   UseColumnLayoutStorageStateResult,

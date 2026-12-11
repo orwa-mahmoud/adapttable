@@ -23,7 +23,10 @@ export type {
   ColumnInput,
   ReactColumnGroupDef,
 } from "./columnDef";
-export { computed, type ReactComputedColumnSpec } from "./columns/computed";
+export {
+  computedColumn,
+  type ReactComputedColumnSpec,
+} from "./columns/computed";
 export { resolveColumns } from "./columns/resolveColumns";
 export type {
   FeatureProviderContribution,

@@ -181,15 +181,15 @@ column has to do anything else: sorting then compares the formatted string, so
 export carries the formatting; and the function runs again for every cell on
 every render.
 
-`computed` declares the derivation once and wires all four surfaces from it:
+`computedColumn` declares the derivation once and wires all four surfaces from it:
 
 ```tsx
-import { computed } from "@adapttable/react";
+import { computedColumn } from "@adapttable/react";
 
 const columns = [
   { key: "quantity" },
   { key: "unitPrice" },
-  computed<Order, number>({
+  computedColumn<Order, number>({
     key: "total",
     deps: (row) => [row.quantity, row.unitPrice],
     value: (row) => row.quantity * row.unitPrice,
@@ -215,7 +215,7 @@ The screen shows `$1,240.00`; sorting, filtering and export all see `1240`.
   what keeps the four surfaces from disagreeing.
 
 **Define the columns at module level, or memoise them.** The cache lives
-inside the column `computed` returns, so rebuilding the column on every
+inside the column `computedColumn` returns, so rebuilding the column on every
 render throws the cache away with it — values stay correct, nothing is
 reused. It is the same rule `Cell` already asks for.
 

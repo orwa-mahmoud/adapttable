@@ -130,7 +130,10 @@ export type {
   ApprovalReviewItem,
 } from "./approval/approvalReview";
 export { columnText } from "./columns/columnText";
-export { computed, type ComputedColumnSpec } from "./columns/computed";
+export {
+  computedColumn,
+  type ComputedColumnSpec,
+} from "./columns/computed";
 export {
   type BatchEditEntry,
   type BatchEditHandler,
