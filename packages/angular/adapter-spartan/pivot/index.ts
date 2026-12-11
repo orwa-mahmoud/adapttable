@@ -14,7 +14,6 @@ export {
   injectPivotUrlState,
   pivot,
   PIVOT_ROW_COLUMN_KEY,
-  PIVOT_URL_WRITE_DEBOUNCE_MS,
   type PivotConfig,
   type PivotField,
   type PivotPanelSlots,

@@ -102,7 +102,6 @@ export type {
 } from "./index";
 export type {
   Aggregatable,
-  AggregateFn,
   AggregateFormatContext,
   AggregateOperationId,
   AggregateOrderedValue,

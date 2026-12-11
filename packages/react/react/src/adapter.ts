@@ -482,7 +482,6 @@ export type {
   FindInTableState,
   UseFindInTableOptions,
 } from "./find/useFindInTable";
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "./find/useFindInTable";
 export {
   ColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxChromeProps,
@@ -863,7 +862,7 @@ export {
   type SavedViewsPanelSlots,
   type SavedViewsPanelSurfaceProps,
 } from "./url/SavedViewsPanelChrome";
-export type { Density } from "./url/useDensityUrlState";
+export type { TableDensity } from "@adapttable/core";
 export type { SavedView } from "./url/useSavedViews";
 export type {
   CellElementProps,
@@ -1265,7 +1264,6 @@ export {
 } from "./assistant/TableAssistantChrome";
 export { editableCellController } from "./editing/editableCellController";
 export type { ExportRowRole } from "@adapttable/core";
-export type { AggregateFn } from "@adapttable/core";
 export {
   applyCollapsedColumnGroups,
   APPROVAL_PREVIEW_LIMIT,

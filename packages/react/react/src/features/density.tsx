@@ -1,5 +1,5 @@
 /**
- * Density chooser — `@adapttable/<kit>/density`.
+ * TableDensity chooser — `@adapttable/<kit>/density`.
  *
  * The provider owns the chooser's uncontrolled value. A table that never
  * imports this feature never mounts or bundles that state.
@@ -8,7 +8,7 @@
 import { coreDensityChooser, DEFAULT_DENSITY } from "@adapttable/core/binding";
 import { type ReactNode, useMemo, useState } from "react";
 
-import type { Density } from "../url/useDensityUrlState";
+import type { TableDensity } from "@adapttable/core";
 import { DENSITY_STATE } from "./densityStateKey";
 import { type FeatureProviderProps, FeatureStateScope } from "./providers";
 import type { StaticTableFeature } from "./tableFeature";
@@ -16,7 +16,7 @@ import type { StaticTableFeature } from "./tableFeature";
 function DensityProvider({
   children,
 }: Readonly<FeatureProviderProps>): ReactNode {
-  const [density, setDensity] = useState<Density>(DEFAULT_DENSITY);
+  const [density, setDensity] = useState<TableDensity>(DEFAULT_DENSITY);
   const state = useMemo(() => ({ density, setDensity }), [density]);
   return (
     <FeatureStateScope stateKey={DENSITY_STATE} value={state}>

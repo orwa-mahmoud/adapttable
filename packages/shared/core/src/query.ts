@@ -253,7 +253,7 @@ export type {
   TableSourceCapabilities,
   TotalCountCapability,
 } from "./source/capabilities";
-export type { AggregateFn, QueryAggregate } from "./source/queryContract";
+export type { QueryAggregate } from "./source/queryContract";
 export type { QueryGroupRow } from "./source/queryGroups";
 export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";

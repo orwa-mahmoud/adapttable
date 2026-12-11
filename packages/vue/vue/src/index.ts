@@ -170,9 +170,7 @@ export type {
   UseColumnLayoutUrlStateResult,
 } from "./url/useColumnLayoutUrlState";
 export { useColumnLayoutUrlState } from "./url/useColumnLayoutUrlState";
-export { LAYOUT_URL_WRITE_DEBOUNCE_MS } from "./url/useColumnLayoutUrlState";
 export type {
-  Density,
   UseDensityUrlStateOptions,
   UseDensityUrlStateResult,
 } from "./url/useDensityUrlState";
@@ -353,7 +351,7 @@ export type {
 export type { QueryCondition } from "@adapttable/core";
 export {
   applyRowPin,
-  URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS,
+  URL_WRITE_DEBOUNCE_MS,
   SAVED_VIEW_VERSION,
   type ServerFilterKeys,
   serverFilterKeys,

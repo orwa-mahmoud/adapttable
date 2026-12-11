@@ -7,13 +7,13 @@
  * it shares with the other URL hooks.
  */
 import type { FormulaColumnSpec } from "@adapttable/core";
+import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "../url/adapter";
 import {
-  FORMULA_URL_WRITE_DEBOUNCE_MS,
   useFormulaUrlState,
 } from "./useFormulaUrlState";
 
@@ -28,7 +28,7 @@ const TOTAL: FormulaColumnSpec[] = [
 
 function flushUrl() {
   act(() => {
-    vi.advanceTimersByTime(FORMULA_URL_WRITE_DEBOUNCE_MS + 10);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS + 10);
   });
 }
 

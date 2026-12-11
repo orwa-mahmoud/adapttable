@@ -3,12 +3,12 @@
  * debounced URL write, and adopting a query the URL brings in.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 
 import { createMemoryAdapter } from "../url/historyAdapter";
 import {
   clampMatchIndex,
   createFindController,
-  FIND_URL_WRITE_DEBOUNCE_MS,
   readFindQuery,
 } from "./findController";
 
@@ -54,7 +54,7 @@ describe("createFindController", () => {
     const find = createFindController({ enabled: false, adapter });
     expect(find.getSnapshot()).toMatchObject({ open: false, query: "" });
     find.setQuery("bea");
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(adapter.getSearch()).toBe("find=ada");
     find.syncFromUrl();
     expect(find.getSnapshot().query).toBe("bea");
@@ -74,7 +74,7 @@ describe("createFindController", () => {
       pending: "ada",
     });
     expect(setSearch).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(setSearch).toHaveBeenCalledTimes(1);
     expect(setSearch).toHaveBeenCalledWith(expect.any(String), { push: false });
     expect(readFindQuery(adapter.getSearch())).toBe("ada");
@@ -90,7 +90,7 @@ describe("createFindController", () => {
     });
     find.openBar();
     find.setQuery("ada");
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(readFindQuery(adapter.getSearch(), "lab")).toBe("ada");
     expect(readFindQuery(adapter.getSearch())).toBe("");
   });
@@ -99,7 +99,7 @@ describe("createFindController", () => {
     const adapter = createMemoryAdapter("");
     const find = createFindController({ enabled: true, adapter });
     find.setQuery("ada");
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(adapter.getSearch()).toBe("");
     expect(find.getSnapshot().pending).toBeNull();
   });
@@ -113,7 +113,7 @@ describe("createFindController", () => {
       query: "",
       index: -1,
     });
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(readFindQuery(adapter.getSearch())).toBe("");
   });
 
@@ -161,7 +161,7 @@ describe("createFindController", () => {
     find.syncFromUrl();
     expect(find.getSnapshot()).toBe(snapshot);
     find.setOpen(false);
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     adapter.setSearch("find=ada");
     find.syncFromUrl();
     expect(find.getSnapshot().open).toBe(true);
@@ -175,7 +175,7 @@ describe("createFindController", () => {
     const adapter = createMemoryAdapter("");
     const find = createFindController({ enabled: true, adapter });
     find.setQuery("ada");
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     adapter.setSearch("find=ada");
     find.syncFromUrl();
     expect(find.getSnapshot()).toMatchObject({ open: true, query: "ada" });
@@ -203,7 +203,7 @@ describe("createFindController", () => {
     again();
     expect(readFindQuery(adapter.getSearch())).toBe("ada");
     const written = adapter.getSearch();
-    vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
     expect(adapter.getSearch()).toBe(written);
   });
 

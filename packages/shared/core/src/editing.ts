@@ -360,7 +360,6 @@ export type {
   TotalCountCapability,
 } from "./source/capabilities";
 export type {
-  AggregateFn,
   QueryAggregate,
   QueryCondition,
   QueryFilterGroup,

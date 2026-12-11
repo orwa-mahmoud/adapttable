@@ -275,7 +275,7 @@ export type {
  * public on `@adapttable/core`; this is the same declaration, reachable
  * from the entry that returns it.
  */
-export type { Density } from "./url/useDensityUrlState";
+export type { TableDensity } from "@adapttable/core";
 export type { CellEditorOption } from "@adapttable/core";
 export type { ExportRowMeta } from "@adapttable/core";
 export type {

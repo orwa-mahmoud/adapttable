@@ -13,7 +13,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { aggregate } from "../src/aggregate/aggregate";
-import { computed as computedColumn } from "../src/columns/computed";
+import { computedColumn } from "../src/columns/computed";
 import {
   cellSpan,
   collapsibleColumnGroups,

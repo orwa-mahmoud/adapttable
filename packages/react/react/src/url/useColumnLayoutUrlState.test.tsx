@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
+import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "./adapter";
 import {
-  LAYOUT_URL_WRITE_DEBOUNCE_MS,
   useColumnLayoutUrlState,
 } from "./useColumnLayoutUrlState";
 
@@ -15,7 +15,7 @@ afterEach(() => vi.useRealTimers());
 
 function flushUrl() {
   act(() => {
-    vi.advanceTimersByTime(LAYOUT_URL_WRITE_DEBOUNCE_MS + 10);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS + 10);
   });
 }
 

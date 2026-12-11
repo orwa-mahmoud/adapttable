@@ -22,7 +22,6 @@ import type {
 } from "../contracts/query";
 import { devWarn } from "../utils/devWarn";
 export type {
-  AggregateFn,
   QueryAggregate,
   QueryCondition,
   QueryExtensions,

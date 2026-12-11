@@ -138,13 +138,99 @@ const CORE_V5_GROUPS = {
   },
 } as const;
 
-/** Names v5 renamed, by the package that exports them, old name to new. */
+/**
+ * Names v5 renamed, by the entry that exported them: the new name in the same
+ * entry, or the entry and name that serve it now.
+ */
 export const V5_RENAMES: Readonly<
-  Record<string, Readonly<Record<string, string>>>
+  Record<
+    string,
+    Readonly<Record<string, string | { readonly to: string; readonly name: string }>>
+  >
 > = {
-  "@adapttable/core": { computed: "computedColumn" },
-  "@adapttable/react": { computed: "computedColumn" },
-  "@adapttable/vue": { computed: "computedColumn" },
+  "@adapttable/core": {
+    AggregateFn: "AggregateName",
+    computed: "computedColumn",
+    FIND_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+    URL_SLICE_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+  },
+  "@adapttable/core/binding": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/core/editing": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/core/engine": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/core/export": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/core/grouping": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/core/query": {
+    AggregateFn: "AggregateName",
+  },
+  "@adapttable/react": {
+    computed: "computedColumn",
+    Density: "TableDensity",
+    FIND_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+  },
+  "@adapttable/react/adapter": {
+    AggregateFn: "AggregateName",
+    Density: "TableDensity",
+    EditableCellActivateControlProps: "EditableCellActivateProps",
+    FIND_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/react/features": {
+    Density: "TableDensity",
+  },
+  "@adapttable/react/formula": {
+    FORMULA_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/react/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/react", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/vue": {
+    computed: "computedColumn",
+    Density: "TableDensity",
+    DENSITY_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+    LAYOUT_URL_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
+  },
+  "@adapttable/angular/formula": {
+    FORMULA_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/angular/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/angular-unstyled/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/angular-aria/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/angular-cdk/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/angular-material/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/ng-bootstrap/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/ngx-bootstrap/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/ng-zorro/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/spartan/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
+  "@adapttable/taiga-ui/pivot": {
+    PIVOT_URL_WRITE_DEBOUNCE_MS: { to: "@adapttable/angular", name: "URL_WRITE_DEBOUNCE_MS" },
+  },
 };
 
 export const CORE_V5_MOVES: Readonly<Record<string, readonly string[]>> =

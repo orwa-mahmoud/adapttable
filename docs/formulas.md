@@ -175,7 +175,7 @@ The parameter is `formula=total:%3D%5BUnit%20Price%5D%20*%20Quantity:Total`
 per column, `;`-separated, every field percent-encoded so a formula may contain
 the delimiters. One URL carries at most 24 formula columns, and a `format`
 function stays in memory rather than in the link. Writes are debounced
-(`FORMULA_URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react/formula`), so a bar that writes while someone types
+(`URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react/formula`), so a bar that writes while someone types
 does not out-run Safari's `replaceState` limit; reads stay instant.
 
 [Saved views](./saved-views.md) capture the parameter with the rest of the

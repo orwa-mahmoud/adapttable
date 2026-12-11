@@ -13,9 +13,9 @@ import { CORE_V5_MOVES, V5_RENAMES } from "./migrateV5Moves";
 /** A renamed name stays in its package under its new name. */
 function renameRoutes(pkg: string): Record<string, ImportRoute> {
   return Object.fromEntries(
-    Object.entries(V5_RENAMES[pkg] ?? {}).map(([from, name]) => [
+    Object.entries(V5_RENAMES[pkg] ?? {}).map(([from, route]) => [
       from,
-      { to: pkg, name },
+      typeof route === "string" ? { to: pkg, name: route } : route,
     ])
   );
 }
@@ -31,8 +31,11 @@ const V5_MOVES: ImportMoves = {
       ),
       ...renameRoutes("@adapttable/core"),
     },
-    "@adapttable/react": renameRoutes("@adapttable/react"),
-    "@adapttable/vue": renameRoutes("@adapttable/vue"),
+    ...Object.fromEntries(
+      Object.keys(V5_RENAMES)
+        .filter((pkg) => pkg !== "@adapttable/core")
+        .map((pkg) => [pkg, renameRoutes(pkg)])
+    ),
   },
 };
 

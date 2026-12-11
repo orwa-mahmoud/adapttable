@@ -335,7 +335,6 @@ export {
   serverFilterKeys,
   type ServerFilterKeysInput,
 } from "./filters/serverFilterKeys";
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "./find/findController";
 export {
   findMatches,
   type FindMatchesOptions,
@@ -399,7 +398,6 @@ export type {
   MobileCardRenderer,
 } from "./rows/mobileCard";
 export {
-  type AggregateFn,
   isFilterGroup,
   type QueryAggregate,
   type QueryCondition,
@@ -468,7 +466,7 @@ export {
 export type { UrlStateAdapter } from "./url/urlStateAdapter";
 export {
   type TableDensity,
-  URL_SLICE_WRITE_DEBOUNCE_MS,
+  URL_WRITE_DEBOUNCE_MS,
 } from "./url/viewStateSlices";
 export {
   type TableViewState,

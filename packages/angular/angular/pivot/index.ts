@@ -32,7 +32,6 @@ export {
 } from "./pivotTableModel";
 export {
   injectPivotUrlState,
-  PIVOT_URL_WRITE_DEBOUNCE_MS,
   type PivotUrlBinding,
   type PivotUrlStateOptions,
 } from "./pivotUrlState";

@@ -1,4 +1,4 @@
-import type { Density } from "@adapttable/react";
+import type { TableDensity } from "@adapttable/react";
 import { ConfigProvider, theme } from "antd";
 import { useContext } from "react";
 
@@ -8,7 +8,7 @@ type AntdSize = NonNullable<DataTableProps<unknown>["size"]>;
 
 function sizeFromConfig(size: string | undefined): {
   size?: AntdSize;
-  density?: Density;
+  density?: TableDensity;
 } {
   if (size === "small") return { size: "small", density: "compact" };
   if (size === "middle" || size === "medium") {
@@ -28,7 +28,7 @@ function sizeFromConfig(size: string | undefined): {
 export function useAntdLibrary(): {
   dir?: "ltr" | "rtl";
   locale?: string;
-  density?: Density;
+  density?: TableDensity;
   size?: AntdSize;
   motionOff: boolean;
 } {

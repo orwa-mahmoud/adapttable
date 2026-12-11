@@ -27,7 +27,6 @@ export interface UseColumnLayoutUrlStateOptions {
   urlKey?: string;
 }
 
-export { URL_SLICE_WRITE_DEBOUNCE_MS as LAYOUT_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 
 /**
  * Headless URL-synced column layout. Mirrors `useTableUrlState` for the

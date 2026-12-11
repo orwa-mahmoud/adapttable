@@ -15,16 +15,8 @@
 import { PARAM_FIND } from "../url/serialize";
 import type { UrlStateAdapter } from "../url/urlStateAdapter";
 import { parseTableUrlState, updateTableUrlState } from "../url/urlStateCodec";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import { stepMatch } from "./findMatches";
-
-/**
- * Trailing debounce for writing the find query to the URL. Typing must not
- * spam `history.replaceState` (Safari caps ~100 calls / 30s); the bar itself
- * stays instant because the query lives in the controller.
- *
- * @public
- */
-export const FIND_URL_WRITE_DEBOUNCE_MS = 150;
 
 /**
  * The find query a URL carries for one table, trimmed; empty when there is
@@ -235,7 +227,7 @@ export function createFindController(
     pendingDestination = { adapter: options.adapter, urlKey: options.urlKey };
     write({ pending: next.trim() });
     if (timer) clearTimeout(timer);
-    timer = setTimeout(flushPending, FIND_URL_WRITE_DEBOUNCE_MS);
+    timer = setTimeout(flushPending, URL_WRITE_DEBOUNCE_MS);
   };
 
   const setQuery = (next: string): void => {

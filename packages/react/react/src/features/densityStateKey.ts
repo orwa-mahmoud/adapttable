@@ -13,7 +13,7 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback } from "react";
 
-import type { Density } from "../url/useDensityUrlState";
+import type { TableDensity } from "@adapttable/core";
 import { useFeatureState } from "./providers";
 
 export {
@@ -31,8 +31,8 @@ export {
  * @public
  */
 export function useResolvedDensity(input: {
-  readonly density?: Density;
-  readonly onDensityChange?: (next: Density) => void;
+  readonly density?: TableDensity;
+  readonly onDensityChange?: (next: TableDensity) => void;
 }): ResolvedDensity {
   const state = useFeatureState(DENSITY_STATE);
   const controlledDensity = input.density;
@@ -41,7 +41,7 @@ export function useResolvedDensity(input: {
   const setFeatureDensity = state?.setDensity;
   const notify = input.onDensityChange;
   const onDensityChange = useCallback(
-    (next: Density) => {
+    (next: TableDensity) => {
       requestDensityChange(next, {
         controlled,
         setFeatureDensity,

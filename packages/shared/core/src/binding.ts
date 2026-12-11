@@ -993,7 +993,6 @@ export {
   type ServerTierFrame,
 } from "./source/lazyServerSource";
 export type {
-  AggregateFn,
   QueryAggregate,
   QueryCondition,
   QueryContribution,

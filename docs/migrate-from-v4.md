@@ -37,8 +37,12 @@ The full list is the codemod's table in
 | v4 name                                                              | v5 name          |
 | -------------------------------------------------------------------- | ---------------- |
 | `computed` from `@adapttable/core`, `@adapttable/react` and `@adapttable/vue` | `computedColumn` |
+| `AggregateFn` (type) from `@adapttable/core` and its entries | `AggregateName` |
+| `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue` | `TableDensity` |
+| `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter` | `EditableCellActivateProps` |
+| `FIND_URL_WRITE_DEBOUNCE_MS`, `URL_SLICE_WRITE_DEBOUNCE_MS`, `DENSITY_URL_WRITE_DEBOUNCE_MS`, `LAYOUT_URL_WRITE_DEBOUNCE_MS`, `FORMULA_URL_WRITE_DEBOUNCE_MS`, `PIVOT_URL_WRITE_DEBOUNCE_MS` | `URL_WRITE_DEBOUNCE_MS` on `@adapttable/core` and each binding's main entry |
 
-The column helper no longer shares its name with Vue's and Angular's own
+Each renamed type was a second name for the same type. The column helper no longer shares its name with Vue's and Angular's own
 `computed`. The codemod imports the new name under the old local name, so call
 sites keep working until you rename them.
 

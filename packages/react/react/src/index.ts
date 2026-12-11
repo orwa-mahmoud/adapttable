@@ -96,7 +96,6 @@ export {
   type UseFilterTreeChipsOptions,
 } from "./filters/useFilterTreeChips";
 export {
-  FIND_URL_WRITE_DEBOUNCE_MS,
   type FindInTableState,
   useFindInTable,
   type UseFindInTableOptions,
@@ -142,7 +141,6 @@ export {
   type UseTableDataResult,
 } from "./source/useTableData";
 export {
-  type Density,
   useDensityUrlState,
   type UseDensityUrlStateOptions,
   type UseDensityUrlStateResult,
@@ -435,4 +433,5 @@ export {
 } from "./url/useRowPinningUrlState";
 export type { SearchInputState } from "./useDataTable/useSearchInput";
 export type { RowPairMeasurer } from "./virtual/measureRowPair";
-export type { TableErrorState } from "@adapttable/core";
+export type { TableDensity, TableErrorState } from "@adapttable/core";
+export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";

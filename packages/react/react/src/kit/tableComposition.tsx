@@ -33,7 +33,7 @@ import type {
   DataTableShellToolbarProps,
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
-import type { Density } from "../url/useDensityUrlState";
+import type { TableDensity } from "@adapttable/core";
 import { useDataTableShell } from "../useDataTableShell";
 import {
   ANNOUNCERS_AREA,
@@ -172,7 +172,7 @@ export interface KitTableFrameProps {
   /** Whether the body is the mobile cards. */
   readonly mobile: boolean;
   /** The row density the table is drawn at. */
-  readonly density: Density;
+  readonly density: TableDensity;
   /** Whether the rows stagger in when they mount. */
   readonly animate: boolean;
 }

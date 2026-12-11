@@ -30,6 +30,22 @@ describe("migrateV5Source", () => {
     }
   });
 
+  it("renames the v5 aliases, type imports included", () => {
+    expect(
+      migrateV5Source(
+        'import type { AggregateFn } from "@adapttable/core/query";\n'
+      ).code
+    ).toBe(
+      'import type { AggregateName as AggregateFn } from "@adapttable/core/query";\n'
+    );
+    expect(
+      migrateV5Source('import { type Density } from "@adapttable/react";\n')
+        .code
+    ).toBe(
+      'import { type TableDensity as Density } from "@adapttable/react";\n'
+    );
+  });
+
   it("leaves type imports on the main entry", () => {
     const source =
       'import type { TableEngine, RowsToCsvOptions } from "@adapttable/core";\n';

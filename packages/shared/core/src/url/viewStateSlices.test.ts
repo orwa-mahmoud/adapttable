@@ -9,7 +9,7 @@ import {
   densitySlice,
   groupCollapseSlice,
   rowPinningSlice,
-  URL_SLICE_WRITE_DEBOUNCE_MS,
+  URL_WRITE_DEBOUNCE_MS,
   viewModeSlice,
 } from "./viewStateSlices";
 
@@ -59,7 +59,7 @@ describe("columnLayoutSlice", () => {
         )
       )
     ).toBe("t.colHide=age");
-    expect(columnLayoutSlice.writeDebounceMs).toBe(URL_SLICE_WRITE_DEBOUNCE_MS);
+    expect(columnLayoutSlice.writeDebounceMs).toBe(URL_WRITE_DEBOUNCE_MS);
   });
 });
 
@@ -160,8 +160,8 @@ describe("viewModeSlice and activeRowSlice", () => {
         activeRowSlice.write(p, "r2", "t.", {});
       })
     ).toBe("t.view=board&t.active=r2");
-    expect(viewModeSlice.writeDebounceMs).toBe(URL_SLICE_WRITE_DEBOUNCE_MS);
-    expect(activeRowSlice.writeDebounceMs).toBe(URL_SLICE_WRITE_DEBOUNCE_MS);
+    expect(viewModeSlice.writeDebounceMs).toBe(URL_WRITE_DEBOUNCE_MS);
+    expect(activeRowSlice.writeDebounceMs).toBe(URL_WRITE_DEBOUNCE_MS);
   });
 
   it("are captured by a saved view and restored by applying it", () => {

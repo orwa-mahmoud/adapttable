@@ -7,13 +7,14 @@
  * it shares with the other URL hooks.
  */
 import { type PivotConfig } from "@adapttable/core";
+import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { EMPTY_PIVOT_CONFIG, pivot } from "@adapttable/core/pivot";
 import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter, type UrlStateAdapter } from "../url/adapter";
-import { PIVOT_URL_WRITE_DEBOUNCE_MS, usePivotUrlState } from "./pivotUrlState";
+import { usePivotUrlState } from "./pivotUrlState";
 
 /** Rows whose region/team paths give two subtotal lines to fold. */
 const ROWS = [
@@ -28,7 +29,7 @@ afterEach(() => vi.useRealTimers());
 
 function flushUrl() {
   act(() => {
-    vi.advanceTimersByTime(PIVOT_URL_WRITE_DEBOUNCE_MS + 10);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS + 10);
   });
 }
 

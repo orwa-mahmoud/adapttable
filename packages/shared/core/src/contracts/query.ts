@@ -4,7 +4,7 @@
  * Leaf types only. Predicate engines and query codecs stay with their owners.
  * `queryContract`, `tableQuery` and `sort/compare` forward these names.
  */
-import type { ExtraFilters, SortDirection } from "./columns";
+import type { AggregateName, ExtraFilters, SortDirection } from "./columns";
 
 /**
  * What a server source can answer, beyond the baseline every source handles
@@ -45,13 +45,6 @@ export interface QuerySupport {
 }
 
 /**
- * The aggregate functions every implementation is expected to understand.
- *
- * @public
- */
-export type AggregateFn = "sum" | "avg" | "count" | "min" | "max";
-
-/**
  * One aggregate the table wants computed for a column.
  *
  * `fn` accepts any string so a backend can expose its own aggregations
@@ -64,7 +57,7 @@ export interface QueryAggregate {
   /** Column key to aggregate. */
   key: string;
   /** Aggregate function name. */
-  fn: AggregateFn | (string & {});
+  fn: AggregateName | (string & {});
 }
 
 /**

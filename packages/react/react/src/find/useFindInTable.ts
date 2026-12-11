@@ -30,7 +30,6 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { type UrlStateAdapter, useResolvedAdapter } from "../url/adapter";
 
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 
 /**
  * What `useFindInTable` needs.
