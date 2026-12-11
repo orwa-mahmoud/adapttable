@@ -12,19 +12,15 @@ import {
 } from "@adapttable/core";
 import { partitionPinnedRows } from "@adapttable/core/binding";
 import {
+  type AssemblyFns,
   type BodyCell,
-  buildBodyCells,
   cellSpanMark,
   desktopBodySlots,
   type DesktopRowWiringArgs,
-  extraCoveredTableSlots,
-  extraHostFillStyle,
-  inflateBodyCellRowSpans,
-  insertExtraRows,
-  insertExtrasBeforeRows,
   mergedCellStyle,
   pinnedRowCellStyle,
   pinnedRowPart,
+  resolveAssembly,
   resolveCellSpan,
   resolveRowHeight,
   resolveRowStyle,
@@ -60,6 +56,11 @@ export interface HeadlessRowsOptions<TRow> {
   readonly rowStyle?: RowStyle<TRow>;
   readonly rowHeight?: RowHeight<TRow>;
   readonly rowPinOffset?: number;
+  /**
+   * Full row assembly from the features that need it (`cellSpan`,
+   * `extraRows`); without them the lean assembly draws one cell per column.
+   */
+  readonly assembly?: Partial<AssemblyFns<TRow>>;
 }
 /**
  * Whether a projected row has a cell spanning more than one row, known from
@@ -130,6 +131,7 @@ export function projectHeadlessRows<TRow>(
   const { table, desktop, mobile, grouping, tree, detail, selection } = input;
   const pinning = grouping || tree ? undefined : input.pinning;
   const options = input.options as HeadlessRowsOptions<TRow>;
+  const assembly = resolveAssembly<TRow>(options.assembly);
   const rows = table.rows.value;
   const columns = table.columns.value;
   // The models the table built before this projection, read only for a row
@@ -177,12 +179,12 @@ export function projectHeadlessRows<TRow>(
         ? 1 + (runs[index + 1] ?? 0)
         : 1;
   }
-  const rawCells = buildBodyCells({
+  const rawCells = assembly.buildBodyCells({
     rows: visual,
     columns,
     getRowId: rowKey,
     getCellSpan:
-      grouping || detail
+      options.getCellSpan && (grouping || detail)
         ? (args) =>
             resolveCellSpan(
               args,
@@ -194,7 +196,7 @@ export function projectHeadlessRows<TRow>(
     firstRowIndex: table.windowStart.value,
     pinOffset: table.layout.value.pinOffset,
   });
-  const cells = inflateBodyCellRowSpans(rawCells, visualIds, extras);
+  const cells = assembly.inflateBodyCellRowSpans(rawCells, visualIds, extras);
   const dataIndex = new Map(rows.map((row, index) => [rowKey(row), index]));
   // A card and a pinned summary show every column once: one list for all.
   const plainCells: readonly BodyCell<TRow>[] = Object.freeze(
@@ -364,9 +366,15 @@ export function projectHeadlessRows<TRow>(
       pinnedSummaryBottom: summary.bottom,
       extraRows: extras,
       extraFill: (key) =>
-        extraHostFillStyle(key, extras, rows, rowKey, options.rowStyle),
-      insertExtraRows,
-      insertExtrasBeforeRows,
+        assembly.extraHostFillStyle(
+          key,
+          extras,
+          rows,
+          rowKey,
+          options.rowStyle
+        ),
+      insertExtraRows: assembly.insertExtraRows,
+      insertExtrasBeforeRows: assembly.insertExtrasBeforeRows,
       paddingTop: 0,
       paddingBottom: 0,
       grouping,
@@ -399,7 +407,7 @@ export function projectHeadlessRows<TRow>(
       return beforeId
         ? {
             ...slot,
-            coveredSlots: extraCoveredTableSlots(beforeId, {
+            coveredSlots: assembly.extraCoveredTableSlots(beforeId, {
               visualIds,
               cellsByRow: cells,
               extraRows: extras,
