@@ -50,7 +50,7 @@ import { ContrastRules } from '@adapttable/core/binding';
 import { createGroupingPanelController } from '@adapttable/core';
 import { createMemoryAdapter } from '@adapttable/core';
 import { createRowReorderController } from '@adapttable/core';
-import { DEFAULT_SHORTCUTS } from '@adapttable/core';
+import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { EditableCellController } from '@adapttable/core';
@@ -725,6 +725,9 @@ export interface EditValidationInjectOptions<TRow> {
     readonly injector?: Injector;
     readonly validateRow?: RowValidator<TRow>;
 }
+
+// @public
+export function ensureWindowMath(): void;
 
 // @public
 export const EXPORT_TOOLBAR_STATE: FeatureStateKey<Signal<ExportToolbar>>;
@@ -1996,6 +1999,7 @@ export interface ViewsStateInput {
 
 // @public
 export interface VirtualizeImplementation {
+    readonly ensureMath?: () => void;
     readonly flat: <TRow>(options: TableVirtualizationOptions<TRow>) => {
         readonly virtualization: Signal<TableVirtualization<TRow>>;
         readonly scrollToIndex: (index: number) => void;

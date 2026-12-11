@@ -4436,8 +4436,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   through `@tanstack/angular-virtual`. `injectTableVirtualization` /
   `injectKeyedVirtualization` (with `TableVirtualizationOptions` /
   `KeyedVirtualizationOptions`) and the `injectTableVirtualizer` /
-  `injectKeyedVirtualizer` scroll helpers window rows and keyed entries. A
-  virtualized row or card hands itself to the window's `measureElement`, so
+  `injectKeyedVirtualizer` scroll helpers window rows and keyed entries.
+  `ensureWindowMath()` installs the row-window arithmetic those helpers read;
+  `virtualize()` calls it, so a table that never windows does not download
+  the arithmetic. A virtualized row or card hands itself to the window's `measureElement`, so
   rows taller than their estimate keep the true scroll height;
   `injectRowPairMeasurer` (`RowPairMeasurerOptions`, with
   `ResizableVirtualizer` and `RowPairMeasurer`) measures a row together with

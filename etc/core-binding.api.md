@@ -295,6 +295,14 @@ export interface AggregationSourceSupport {
 export type Aggregator<TValue = AggregateOrderedValue> = (values: readonly TValue[]) => DisplayValue | undefined;
 
 // @public
+export interface AllMatchingScope {
+    readonly getSnapshot: () => boolean;
+    readonly narrow: () => void;
+    readonly select: (acrossPages: boolean) => boolean;
+    readonly subscribe: (listener: () => void) => () => void;
+}
+
+// @public
 export function allowsOperation(resolved: ResolvedAggregatable | undefined, operationId: string): boolean;
 
 // @public
@@ -355,6 +363,9 @@ export function applyQuerySupport(extensions: QueryExtensions, support: QuerySup
 export function applyTableFeatures<P extends object>(options: P): P;
 
 // @public
+export function applyTableUrlState(search: string, savedSearch: string, namespace: string): string;
+
+// @public
 export const APPROVAL_PREVIEW_LIMIT = 3;
 
 // @public
@@ -364,10 +375,44 @@ export interface ApprovalArgumentPair {
 }
 
 // @public
+export function approvalArgumentPairs(args: unknown): readonly ApprovalArgumentPair[];
+
+// @public
 export type ApprovalPresentation = "widget" | "table" | "modal";
 
 // @public
 export function approvalProposalText(proposal: AgentApprovalProposal, labels: TableLabels | undefined): string;
+
+// @public
+export interface ApprovalReview {
+    readonly approved: number;
+    readonly approveLabel: string;
+    readonly changes: number;
+    readonly items: readonly ApprovalReviewItem[];
+    readonly operation?: AgentApprovalOperation;
+    readonly pending: number;
+    readonly perItem: boolean;
+    readonly preview: readonly ApprovalReviewItem[];
+    readonly rejected: number;
+    readonly rejectLabel: string;
+    readonly reviewAllLabel: string | undefined;
+    readonly rows: number;
+    readonly started: boolean;
+    readonly summary: string;
+    readonly tally: string | undefined;
+    readonly truncated: boolean;
+}
+
+// @public (undocumented)
+export function approvalReview(pending: AgentApprovalPending | null | undefined, labels: TableLabels | undefined): ApprovalReview | null;
+
+// @public
+export interface ApprovalReviewItem {
+    readonly decision: AgentApprovalDecision;
+    readonly id: string;
+    readonly index: number;
+    readonly proposal: AgentApprovalProposal;
+}
 
 // @public
 export interface ApprovalReviewSlots<TNode = unknown> {
@@ -376,6 +421,9 @@ export interface ApprovalReviewSlots<TNode = unknown> {
     readonly List: (props: AgentApprovalListProps<TNode>) => TNode;
     readonly Reject: (props: AgentApprovalButtonProps) => TNode;
 }
+
+// @public
+export function approvalValueText(value: unknown): string | undefined;
 
 // @public
 export interface AssemblyFns<TRow = unknown> {
@@ -673,6 +721,12 @@ export interface BatchRowEdit<TRow> {
 export function beginCellEdit<TRow>(editing: Pick<CellEditingState, "begin">, row: TRow, column: EditableColumnLike<TRow>, rowKey: (row: TRow) => string): boolean;
 
 // @public
+export type BinaryOp = "+" | "-" | "*" | "/" | "&" | "=" | "<>" | "<" | "<=" | ">" | ">=";
+
+// @public
+export function bindFeatureHostFn<Args extends unknown[], R>(host: FeatureHostState | undefined, fn: ((...args: Args) => R) | undefined): ((...args: Args) => R) | undefined;
+
+// @public
 export function bindMobileCardList(virtualScrollRef: ((node: HTMLElement | null) => void) | undefined, extra?: ElementRef<HTMLElement>): (node: HTMLElement | null) => void;
 
 // @public
@@ -903,6 +957,9 @@ export interface CapabilitySource {
     readonly groups?: unknown;
     readonly total?: number;
 }
+
+// @public
+export function captureTableUrlState(search: string, namespace: string): string;
 
 // @public
 export function cardPositionAttributes(setSize: number, rowIndex: number, partial: boolean): {
@@ -1276,10 +1333,19 @@ export interface ChangedCellFlashStore {
 export function changedRowFields(prev: unknown, next: unknown): readonly string[];
 
 // @public
+export const CHECKLIST_ITEM_HEIGHT = 28;
+
+// @public
 export const CHECKLIST_ITEM_WIDTH = 200;
 
 // @public
+export const CHECKLIST_LIST_HEIGHT = 240;
+
+// @public
 export const CHECKLIST_OPTION_GAP = 8;
+
+// @public
+export const CHECKLIST_VIRTUALIZE_AT = 40;
 
 // @public
 export interface ChecklistActions {
@@ -1654,6 +1720,12 @@ export interface ClickedOpener {
     current(ignore?: HTMLElement | null): HTMLElement | null;
     stop(): void;
 }
+
+// @public
+export function closeFailedTreeNode(expansion: {
+    readonly isExpanded: (id: string) => boolean;
+    readonly toggle: (id: string) => void;
+}, id: string): void;
 
 // @public
 export function coerceBooleanValue(value: unknown): boolean | undefined;
@@ -2547,6 +2619,19 @@ export interface ContextMenuCopyFocus {
 }
 
 // @public
+export interface ContextMenuCopyTarget {
+    readonly available: boolean;
+    readonly cell?: GridCell;
+}
+
+// @public
+export function contextMenuCopyTarget(focus: ContextMenuCopyFocus, target: {
+    kind: string;
+    rowId?: string;
+    columnKey?: string;
+}): ContextMenuCopyTarget;
+
+// @public
 export interface ContextMenuItem {
     danger?: boolean;
     disabled?: boolean;
@@ -3092,6 +3177,9 @@ export function createGridNavigation<TRow>(initial: GridFocusControllerOptions<T
 }): GridFocusController<TRow>;
 
 // @public
+export function createGroupingPanelController<TRow = unknown>(initial: GroupingPanelControllerOptions<TRow>): GroupingPanelController<TRow>;
+
+// @public
 export function createGroupPagingController(): GroupPagingController;
 
 // @public
@@ -3305,6 +3393,9 @@ export const DEFAULT_LINE_SIZE = 120;
 export const DEFAULT_ROW_SIZE_PX = 56;
 
 // @public
+export const DEFAULT_SHORTCUTS: readonly Shortcut[];
+
+// @public
 export const DEFAULT_SIDE_PANEL_ID_PREFIX = "adapttable-side-panel";
 
 // @public
@@ -3358,6 +3449,9 @@ export function defineFeature<TRow = unknown, TSlices extends FeatureSliceMap = 
 export function defineSlice<T>(name: string, initial: () => T, equals?: (a: T, b: T) => boolean): SliceKey<T>;
 
 // @public
+export const DELETE_ROW_ACTION_KEY = "adapttable:delete-row";
+
+// @public
 export const DENSITY_STATE: FeatureStateKey<DensityFeatureState>;
 
 // @public
@@ -3382,6 +3476,15 @@ export function deriveRuntimeOperations<TRow>(view: TableRuntimeView<TRow> | und
 
 // @public
 export function deriveSortByOptions<TRow>(columns: readonly ColumnMetadata<TRow>[]): SortByOption[];
+
+// @public
+export function deserializeFormulaColumns(raw: string | null): FormulaColumnSpec[];
+
+// @public
+export function deserializePivot(raw: string | null): PivotConfig;
+
+// @public
+export function deserializePivotState(raw: string | null): PivotUrlState;
 
 // @public
 export const DESKTOP_ACTIONS_WIDTH = 120;
@@ -3933,6 +4036,9 @@ export interface DetailContribution<TRender = unknown> {
 }
 
 // @public
+export function devWarn(message: string): void;
+
+// @public
 export type Direction = "ltr" | "rtl";
 
 // @public
@@ -4001,6 +4107,12 @@ export function drawnSlotFills<TNode>(slot: {
 
 // @public
 export function dropColumn(event: ColumnDragEvent, index: number, move: (key: string, toIndex: number) => void): void;
+
+// @public
+export const DUPLICATE_ROW_ACTION_KEY = "adapttable:duplicate-row";
+
+// @public
+export function edgePinStyle(side: PinSide, active: boolean, zIndex?: number): PinnedCellStyle | undefined;
 
 // @public
 export const EDIT_HISTORY_STAGE: ChromeStageKey;
@@ -4537,6 +4649,9 @@ export const EMPTY_FEATURE_HOST: FeatureHostState;
 
 // @public
 export const EMPTY_PINNED_ROWS: PinnedRows<never>;
+
+// @public
+export const EMPTY_ROW_PIN_STATE: RowPinState;
 
 // @public
 export function emptyFilterTree(): QueryFilterGroup;
@@ -5225,6 +5340,9 @@ export const FILTER_LABELS: Pick<Required<TableLabels>, "operator" | "from" | "t
 export const FILTER_POPOVER: FeatureSlotKey<FilterOverlaySlotProps<unknown>>;
 
 // @public
+export const FILTER_PREFIX = "f_";
+
+// @public
 export const FILTER_TYPE_OPS: Readonly<Record<FilterType, FilterTypeOps>>;
 
 // @public
@@ -5281,6 +5399,9 @@ export interface FilterDef<TRow = unknown> {
     placeholder?: string;
     type: string;
 }
+
+// @public
+export function filterDefForColumn<TRow>(defs: readonly FilterDef<TRow>[], key: string): FilterDef<TRow> | undefined;
 
 // @public
 export interface FilterEngine {
@@ -5442,6 +5563,9 @@ export type FilterOperandSnapshot = {
 };
 
 // @public
+export function filterOpLabel(labels: Readonly<Partial<TableLabels>>, key: keyof TableLabels): string;
+
+// @public
 export interface FilterOption {
     label: string;
     value: string;
@@ -5539,6 +5663,9 @@ export interface FilterTreeButtonProps {
     readonly onClick: () => void;
     readonly part?: string;
 }
+
+// @public
+export function filterTreeChipLabel<TRow>(condition: QueryCondition, defs: readonly FilterDef<TRow>[], labels: Required<TableLabels>, registry?: FilterTypeRegistry): string;
 
 // @public
 export interface FilterTreeClassNames {
@@ -5946,6 +6073,9 @@ export function finishShellLive<TShell extends PipelineShell, TLive extends {
 }>(shell: TShell, live: TLive): TShell;
 
 // @public
+export function finiteSparklineValues(values: readonly number[]): number[];
+
+// @public
 export interface FirstLoadLatch {
     readonly isLoading: (loading: boolean, rowsPresent: boolean) => boolean;
     readonly observe: (loading: boolean, rowsPresent: boolean) => void;
@@ -6001,7 +6131,41 @@ export interface FormulaColumnSpec {
 }
 
 // @public
+export interface FormulaColumnsResult<TRow> {
+    columns: readonly ColumnMetadata<TRow>[];
+    cycles: readonly string[];
+    errors: Readonly<Record<string, string>>;
+}
+
+// @public
 export type FormulaErrorCode = "#NAME?" | "#VALUE!" | "#DIV/0!" | "#CYCLE!" | "#ERROR!";
+
+// @public
+export type FormulaNode = {
+    readonly kind: "number";
+    readonly value: number;
+} | {
+    readonly kind: "string";
+    readonly value: string;
+} | {
+    readonly kind: "ref";
+    readonly key: string;
+} | {
+    readonly kind: "unary";
+    readonly operand: FormulaNode;
+} | {
+    readonly kind: "binary";
+    readonly op: BinaryOp;
+    readonly left: FormulaNode;
+    readonly right: FormulaNode;
+} | {
+    readonly kind: "call";
+    readonly name: string;
+    readonly args: readonly FormulaNode[];
+};
+
+// @public
+export type FormulaScope = (key: string) => FormulaValue | undefined;
 
 // @public
 export const formulaSlice: UrlSliceSpec<readonly FormulaColumnSpec[], {
@@ -6726,6 +6890,9 @@ export interface GroupingDropProps<TDragEvent = DragEvent> {
 }
 
 // @public
+export function groupingIgnoredWarning<TRow>(groupByKeys: readonly string[], source: Pick<GroupingRuntimeSource<TRow>, "allFilteredRows" | "groups" | "capabilities">): string | undefined;
+
+// @public
 export interface GroupingKeyEventLike {
     readonly currentTarget: EventTarget | null;
     readonly key: string;
@@ -6752,6 +6919,17 @@ export interface GroupingPanelAggregationRemoveProps {
 }
 
 // @public
+export function groupingPanelAggregations<TRow>(options: {
+    readonly source: GroupingRuntimeSource<TRow>;
+    readonly columns: readonly ColumnMetadata<TRow>[];
+    readonly declared?: DeclaredAggregates;
+    readonly entries?: readonly {
+        readonly kind: string;
+        readonly aggregateCells?: Readonly<Record<string, unknown>>;
+    }[];
+}): AggregationModel;
+
+// @public
 export interface GroupingPanelChecklistOption {
     checked: boolean;
     label: string;
@@ -6776,6 +6954,42 @@ export interface GroupingPanelChipProps<TKeyboardEvent = KeyboardEvent, TDragEve
     level: number;
     onRemove: () => void;
     removeLabel: string;
+}
+
+// @public
+export interface GroupingPanelController<TRow = unknown> {
+    readonly add: (key: string) => void;
+    readonly addAggregate: (key: string) => void;
+    readonly chipKeyDown: (key: string, event: GroupingKeyEventLike) => void;
+    readonly chipLabel: (label: string) => string;
+    readonly configure: (options: GroupingPanelControllerOptions<TRow>) => void;
+    readonly dragEnter: (index: number, event: GroupingDragEventLike) => void;
+    readonly dragOver: (index: number, event: GroupingDragEventLike) => void;
+    readonly drop: (index: number, event: GroupingDragEventLike) => void;
+    readonly finishDrag: () => void;
+    readonly getSnapshot: () => GroupingPanelSnapshot;
+    readonly getTableSnapshot: () => GroupingPanelSnapshot;
+    readonly initialize: (initialGroupBy?: string | readonly string[]) => void;
+    readonly interactions: (snapshot: GroupingPanelSnapshot, declared: DeclaredAggregates | undefined) => GroupingPanelInteractions;
+    readonly moveBy: (key: string, delta: -1 | 1) => void;
+    readonly reconcile: () => void;
+    readonly reconcileKey: () => string;
+    readonly remove: (key: string) => void;
+    readonly removeAggregate: (key: string) => void;
+    readonly removeDragEnter: (event: GroupingDragEventLike) => void;
+    readonly removeDragOver: (event: GroupingDragEventLike) => void;
+    readonly removeDrop: (event: GroupingDragEventLike) => void;
+    readonly restoreAggregateDefaults: () => void;
+    readonly setAggregate: (key: string, value: GroupAggregateOverride | undefined) => void;
+    readonly setAggregateOperation: (key: string, operationId: string) => void;
+    readonly startDrag: (key: string, source: GroupingDragSource, event: GroupingDragEventLike) => void;
+    readonly subscribe: (listener: () => void) => () => void;
+}
+
+// @public
+export interface GroupingPanelControllerOptions<TRow = unknown> {
+    readonly groupAggregates?: unknown;
+    readonly runtime: TableRuntime<TRow>;
 }
 
 // @public
@@ -6871,6 +7085,12 @@ export interface GroupingPanelSlots<TNode = unknown, TKeyboardEvent = KeyboardEv
 }
 
 // @public
+export interface GroupingPanelSnapshot {
+    readonly announcement: string;
+    readonly drag: GroupingDragState | undefined;
+}
+
+// @public
 export interface GroupingPanelSource<TRow> {
     readonly aggregateOperations?: readonly string[];
     readonly allFilteredRows?: readonly TRow[];
@@ -6916,6 +7136,58 @@ export interface GroupingPanelSurfaceProps<TNode = unknown, TDragEvent = DragEve
 }
 
 // @public
+export interface GroupingProjection<TRow> {
+    readonly aggregates: GroupingAggregates<TRow>;
+    readonly ignoredWarning: string | undefined;
+    readonly model: GroupedRowModel<TRow> | undefined;
+}
+
+// @public
+export function groupingProjectionBundle<TRow, TCollapsed extends Pick<GroupCollapseActions, "expandAll" | "collapseToDepth">>(input: {
+    readonly groupBy: readonly string[];
+    readonly projection: GroupingProjection<TRow>;
+    readonly collapsed: TCollapsed;
+    readonly setGroupBy: (key: GroupByInput) => void;
+    readonly paging: GroupingShowMoreTarget;
+    readonly groupPageSize?: number;
+    readonly groupRowPageSize?: number;
+    readonly onGroupLoadMore?: (groupKey: string) => void;
+    readonly whenActive?: () => boolean;
+}): {
+    readonly groupBy: readonly string[];
+    readonly collapsed: TCollapsed;
+    readonly aggregates: GroupingAggregates<TRow>["aggregates"];
+    readonly entries: GroupedRowModel<TRow>["entries"];
+    readonly setGroupBy: (key: GroupByInput) => void;
+    readonly showMore: (entry: {
+        readonly scope: "groups" | "rows";
+        readonly groupKey?: string;
+    }) => void;
+    readonly expandAll: () => void;
+    readonly collapseAll: () => void;
+    readonly collapseToDepth: (depth: number) => void;
+} | undefined;
+
+// @public
+export interface GroupingProjectionInput<TRow> {
+    readonly collapsedGroupIds: ReadonlySet<string>;
+    readonly columns: readonly ColumnMetadata<TRow>[];
+    readonly extraRows?: readonly ExtraRow[];
+    readonly getRowId: (row: TRow) => string;
+    readonly groupAggregates?: (rows: readonly TRow[]) => unknown;
+    readonly groupByKeys: readonly string[];
+    readonly groupFilter?: (group: GroupNode<TRow>) => boolean;
+    readonly groupFooters?: boolean;
+    readonly groupPageSize?: number;
+    readonly groupRowPageSize?: number;
+    readonly groupSort?: GroupSort<TRow>;
+    readonly locale?: string;
+    readonly paging?: GroupPaging;
+    readonly panelDeclared?: DeclaredAggregates;
+    readonly source: GroupingRuntimeSource<TRow>;
+}
+
+// @public
 export type GroupingRuntimeSource<TRow> = Pick<TableSource<TRow>, "allFilteredRows" | "groups" | "capabilities" | "honorsAggregates" | "aggregateOperations" | "groupAggregateOverrides" | "queryAggregates" | "groupAggregations">;
 
 // @public
@@ -6931,6 +7203,9 @@ export function groupingShowMoreAction(entry: {
 export interface GroupingShowMoreTarget {
     showMore(pageSize: number, groupKey?: string): void;
 }
+
+// @public
+export function groupingSourceOf<TRow>(source: GroupingRuntimeSource<TRow>): GroupingRuntimeSource<TRow>;
 
 // @public
 export type GroupKeys<TGroups extends readonly Partial<TableLabels>[]> = Extract<{ [I in keyof TGroups]: keyof TGroups[I]; }[number], keyof TableLabels>;
@@ -7480,6 +7755,9 @@ export function isCustomEditor(editor: CellEditor | null): editor is {
 };
 
 // @public
+export function isDeclarativeFilters<TRow>(filters: DisplayValue | undefined): filters is readonly FilterDef<TRow>[];
+
+// @public
 export function isDeferredExportWriter(writer: ExportWriterOption): writer is DeferredExportWriter;
 
 // @public
@@ -7493,6 +7771,9 @@ export function isEditActivateKey(key: string): boolean;
 
 // @public
 export function isElementShowing(element: Element): boolean;
+
+// @public
+export function isEmptyFilterValue(value: FilterValue): boolean;
 
 // @public
 export function isExtraEntry(entry: object): entry is ExtraEntry;
@@ -7781,6 +8062,9 @@ export function materializeWindowRows<TRow>(rows: readonly TRow[], rowKey: (row:
 export const MAX_COLUMN_WIDTH = 4000;
 
 // @public
+export const MAX_LIMIT = 500;
+
+// @public
 export interface MeasuredRailWidths {
     readonly actions?: number;
     readonly edgeEnd?: number;
@@ -7942,7 +8226,25 @@ export function multiSelectFilterSpecs(): readonly FilterTypeSpec[];
 export const NESTED_TABLE_DEFAULT_LABEL = "Row details";
 
 // @public
+export interface NestedTableDefaults {
+    density: TableDensity | undefined;
+    labels: TableLabels | undefined;
+    searchable: boolean;
+    tableLabel: string;
+    urlSync: false;
+}
+
+// @public
+export function nestedTableDefaults(label: string, parent?: NestedTableParent): NestedTableDefaults;
+
+// @public
 export function nestedTableLabel(label: string | undefined): string;
+
+// @public
+export interface NestedTableParent {
+    density?: TableDensity;
+    labels?: TableLabels;
+}
 
 // @public
 export interface NeutralTable<TRow = unknown> {
@@ -8046,6 +8348,19 @@ export function onRowRekeys<TRow>(store: TableStore, handler: RowRekeyHandler<TR
 
 // @public
 export const OPEN_PALETTE_COMMAND = "command-palette";
+
+// @public
+export interface OpenRowPatchStreamOptions {
+    createEventSource?: (url: string) => StreamSocket | undefined;
+    createWebSocket?: (url: string, protocols?: string | string[]) => StreamSocket | undefined;
+    event?: string;
+    eventSource?: string;
+    onMessage: (frame: string) => void;
+    onStatus: (status: RowPatchStreamStatus, error: Error | null) => void;
+    protocols?: string | string[];
+    reconnect?: RowPatchStreamReconnect;
+    websocket?: string;
+}
 
 // @public
 export function orderedCardEntries<TRow>(rows: readonly TRow[], getRowId: (row: TRow) => string, rowEntries: readonly VirtualTableRow<TRow>[] | undefined, pinnedTop: readonly TRow[], pinnedBottom: readonly TRow[], summaryTop?: readonly TRow[], summaryBottom?: readonly TRow[]): readonly VirtualTableRow<TRow>[];
@@ -8184,7 +8499,58 @@ export function paginationItems(page: number, totalPages: number, siblings?: num
 export type PaginationMode = "infinite" | "paged" | "auto";
 
 // @public
+export interface PaginationSlot {
+    item: PaginationItem;
+    key: string;
+}
+
+// @public
+export function paginationSlots(page: number, totalPages: number, siblings?: number): PaginationSlot[];
+
+// @public (undocumented)
+export const PARAM_COL_HIDDEN = "colHide";
+
+// @public
+export const PARAM_DENSITY = "density";
+
+// @public
+export const PARAM_FIND = "find";
+
+// @public
+export const PARAM_FORMULA = "formula";
+
+// @public
+export const PARAM_GROUP_AGGREGATES = "groupAgg";
+
+// @public
+export const PARAM_GROUP_BY = "groupBy";
+
+// @public
+export const PARAM_GROUP_CLOSED = "groupClosed";
+
+// @public (undocumented)
+export const PARAM_LIMIT = "limit";
+
+// @public
+export const PARAM_PAGE = "page";
+
+// @public
+export const PARAM_PIVOT = "pivot";
+
+// @public (undocumented)
+export const PARAM_SEARCH = "q";
+
+// @public
 export const PARAM_SORT = "sort";
+
+// @public (undocumented)
+export const PARAM_SORT_BY = "sortBy";
+
+// @public (undocumented)
+export const PARAM_SORT_DIR = "sortDir";
+
+// @public
+export function parseBooleanChoice(value: FilterValue): BooleanChoice;
 
 // @public
 export function parseChord(chord: string): ParsedChord;
@@ -8209,6 +8575,23 @@ export function parseGroupBy(value: GroupByInput): string[];
 export function parsePxWidth(width: number | string | undefined): number | undefined;
 
 // @public
+export interface ParseResult {
+    readonly message?: string;
+    readonly node?: FormulaNode;
+    readonly ok: boolean;
+}
+
+// @public
+export function parseTableUrlState(search: string, namespace: string): URLSearchParams;
+
+// @public
+export function partitionPinnedRows<TRow>(rows: readonly TRow[], state: RowPinState, getRowId: (row: TRow) => string): {
+    top: TRow[];
+    scroll: TRow[];
+    bottom: TRow[];
+};
+
+// @public
 export interface PatchFeature<TRow = unknown> extends FeatureRegistration<TRow> {
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly contrast?: ContrastRules;
@@ -8226,7 +8609,22 @@ export function pendingListSize(count: number, measured: number, estimateSize: n
 export const PERSON_AVATAR_ICON: IconDescriptor;
 
 // @public
+export const PIN_BOTTOM_ACTION_KEY = "adapttable:pin-row-bottom";
+
+// @public
 export const PIN_ICON: IconDescriptor;
+
+// @public
+export const PIN_TOP_ACTION_KEY = "adapttable:pin-row-top";
+
+// @public
+export const PIN_Z: {
+    readonly body: 1;
+    readonly rowPinned: 2;
+    readonly rowPinnedColumn: 3;
+    readonly header: 4;
+    readonly headerPinned: 5;
+};
 
 // @public
 export function pinActionLabel(current: PinnedSide, labels: {
@@ -8256,6 +8654,9 @@ export interface PinnedCellStyle {
     position: "sticky";
     zIndex: number;
 }
+
+// @public
+export function pinnedCellStyle(offset: PinOffset | undefined, zIndex?: number, leads?: PinLeads): PinnedCellStyle | undefined;
 
 // @public
 export function pinnedColumnWidth(column: WidthColumn, widths?: Readonly<Record<string, number>>): number;
@@ -8609,6 +9010,9 @@ export function projectedGroupingSource<TSource extends {
 export function projectFeatureHosts<TRow>(hosts: readonly FeatureHostState<TRow>[]): LiveFeatureHost<TRow>;
 
 // @public
+export function projectGrouping<TRow>(input: GroupingProjectionInput<TRow>): GroupingProjection<TRow>;
+
+// @public
 export function projectGroupingContribution<TRow>(input: {
     readonly host: GroupingContribution<TRow> | undefined;
     readonly feature: GroupingContribution<TRow> | undefined;
@@ -8701,6 +9105,22 @@ export interface QueryGroupRow<TRow = unknown> {
 export interface QueryGroupsPage<TRow = unknown> {
     groups: readonly QueryGroupRow<TRow>[];
     total?: number;
+}
+
+// @public
+export interface QueryPivotPage {
+    columns: readonly (readonly string[])[];
+    rows: readonly QueryPivotRow[];
+    total?: QueryPivotRow;
+}
+
+// @public
+export interface QueryPivotRow {
+    cells: readonly unknown[];
+    count?: number;
+    path: readonly string[];
+    subtotal?: boolean;
+    totals?: readonly unknown[];
 }
 
 // @public
@@ -8805,6 +9225,12 @@ export interface RangeWidgetState {
 export function readableRowLabel<TRow>(chrome: Pick<RuntimeChromeInput<TRow>, "columnLayout" | "getRowId">, row: TRow): string;
 
 // @public
+export function readCollapsedGroups(params: URLSearchParams, prefix?: string): string[] | undefined;
+
+// @public
+export function readColumnLayout(params: URLSearchParams, prefix?: string): ColumnLayoutState | undefined;
+
+// @public
 export function readColumnViewport(element: {
     readonly scrollLeft: number;
     readonly clientWidth: number;
@@ -8817,16 +9243,40 @@ export function readEditableCellValue<TRow>(row: TRow, column: EditableColumnLik
 export function readerControlAllowed(resolved: ResolvedAggregatable | undefined, source?: AggregationSourceSupport): boolean;
 
 // @public
+export function readExtra(params: URLSearchParams, numberKeys: readonly string[], arrayKeys: readonly string[], prefix?: string): ExtraFilters;
+
+// @public
+export function readFilterTreeParam(params: URLSearchParams, prefix?: string): QueryFilterGroup | undefined;
+
+// @public
 export function readFindQuery(search: string, urlKey?: string): string;
 
 // @public
+export function readLimit(params: URLSearchParams, fallback: number, prefix?: string): number;
+
+// @public
 export function readMultiDraft(draft: string): string[];
+
+// @public
+export function readPage(params: URLSearchParams, fallback: number, prefix?: string): number;
 
 // @public
 export function readRailWidths(head: ParentNode): MeasuredRailWidths;
 
 // @public
 export function readRangeWidget(extra: ExtraFilters, lowKey: string, highKey: string, opKey?: string, listKey?: string, flavour?: "number" | "date"): RangeWidgetState;
+
+// @public
+export function readRowPins(params: URLSearchParams, prefix?: string): RowPinState | undefined;
+
+// @public
+export function readSortDir(params: URLSearchParams, prefix?: string): SortDirection | undefined;
+
+// @public
+export function readSortLevels(params: URLSearchParams, prefix?: string): {
+    key: string;
+    dir: SortDirection;
+}[];
 
 // @public
 export function readStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string): ColumnLayoutState | null;
@@ -8958,6 +9408,9 @@ export function renderedRowsOf<TRow>(chrome: {
 }): readonly TRow[];
 
 // @public
+export const REORDER_COLUMN_KEY = "reorder";
+
+// @public
 export const REORDER_COLUMN_WIDTH = 64;
 
 // @public
@@ -9046,7 +9499,23 @@ export function resolveColumnPath<TRow>(column: ColumnMetadata<TRow>, locale?: s
 export function resolveColumnWidth(column: WidthColumn, widths?: Readonly<Record<string, number>>): number | undefined;
 
 // @public
+export function resolveCommitValue<TRow>(options: {
+    commit: CellEditCommit;
+    rows: readonly TRow[];
+    columns: readonly EditableColumnLike<TRow>[];
+    rowKey: (row: TRow) => string;
+    featureHost?: FeatureHostState;
+}): {
+    row: TRow;
+    column: EditableColumnLike<TRow>;
+    value: unknown;
+} | null;
+
+// @public
 export function resolveConflictChoice<TRow>(handler: EditConflictHandler<TRow> | undefined, conflict: EditConflict<TRow>, policy: EditConflictPolicy): EditConflictChoice | "ask";
+
+// @public
+export function resolveContextTarget<TRow>(from: Element, rowFor: (rowId: string) => TRow | undefined): ResolvedContextTarget<TRow> | null;
 
 // @public
 export interface ResolvedAggregatable {
@@ -9066,6 +9535,12 @@ export interface ResolvedAggregateOperation {
 
 // @public
 export function resolveDataTier(source: unknown): DataTier;
+
+// @public
+export interface ResolvedContextTarget<TRow> {
+    element: HTMLElement;
+    target: ContextMenuTarget<TRow>;
+}
 
 // @public
 export interface ResolvedDensity {
@@ -9497,6 +9972,9 @@ export function rowHasValidationError(snapshot: EditValidationSnapshot, rowId: s
 export type RowHeight<TRow> = number | ((row: TRow, index: number) => number);
 
 // @public
+export function rowIsDirty<TRow>(editing: EditableCellEditing<TRow> | undefined, rowId: string): boolean;
+
+// @public
 export interface RowMoveConfirmationProps {
     readonly cancelLabel: string;
     readonly confirmLabel: string;
@@ -9652,6 +10130,18 @@ export interface RowPatchLog<TRow> {
 }
 
 // @public
+export interface RowPatchStreamHandle {
+    close: () => void;
+    readonly status: RowPatchStreamStatus;
+}
+
+// @public
+export interface RowPatchStreamReconnect {
+    delayMs?: number;
+    maxAttempts?: number;
+}
+
+// @public
 export interface RowPatchStreamState {
     close: () => void;
     error: Error | null;
@@ -9703,6 +10193,18 @@ export interface RowPinningContribution {
     readonly state: RowPinState;
     readonly unpin: (rowKey: string) => void;
 }
+
+// @public
+export function rowPinningControl(options: {
+    readonly requested: boolean;
+    readonly pinnedRowIds?: RowPinState;
+    readonly onPinnedRowIdsChange?: (next: RowPinState) => void;
+    readonly urlPinnedRowIds?: RowPinState;
+    readonly writeUrl: (next: RowPinState) => void;
+}): {
+    readonly pinnedRowIds: RowPinState | undefined;
+    readonly onPinnedRowIdsChange: ((next: RowPinState) => void) | undefined;
+};
 
 // @public
 export function rowPinningRequested(props: {
@@ -9788,6 +10290,23 @@ export interface RowReorderButtonsSlots<TNode = unknown> {
 }
 
 // @public
+export interface RowReorderControllerOptions<TRow> {
+    confirmMove?: RowMoveConfirmHandler<TRow>;
+    enabled: boolean;
+    getMoveMenu?: (row: TRow, view?: TableRuntimeView<TRow>) => RowMoveMenuModel<TRow> | undefined;
+    getRowId?: (row: TRow) => string;
+    readonly getRowIndex?: (row: TRow) => number | undefined;
+    isRtl?: (element: HTMLElement | null) => boolean;
+    labels: Pick<RowReorderLabels, "rowLifted" | "rowMoved" | "rowReorderCancelled"> & Partial<Pick<RowReorderLabels, "rowMovedToGroup" | "rowMovedUnder" | "moveRejectedPolicyNever">>;
+    movePolicy?: RowMovePolicy;
+    onRowMove?: (request: RowMoveRequest<TRow>) => unknown;
+    onRowReorder?: RowReorderHandler<TRow>;
+    resolveMove?: (row: TRow, target: TRow, position: RowDropPosition) => RowReorderDecision<TRow> | undefined;
+    rowAt: (localIndex: number) => TRow | undefined;
+    readonly session?: unknown;
+}
+
+// @public
 export type RowReorderDecision<TRow> = {
     readonly kind: "reorder";
     readonly from: number;
@@ -9834,6 +10353,9 @@ export interface RowReorderHandleProps<TRow, TReorder = unknown> {
     rowId: string;
     windowStart: number;
 }
+
+// @public
+export type RowReorderHandler<TRow> = (from: number, to: number, row: TRow) => void;
 
 // @public
 export interface RowReorderHandleSlotProps<TKeyboardEvent = KeyboardEvent, TDragEvent = DragEvent> {
@@ -9895,6 +10417,9 @@ export interface RowReorderOptions<TRow> {
     readonly onGroupMove?: RowGroupMoveHandler<TRow>;
     readonly onTreeMove?: RowTreeMoveHandler<TRow>;
 }
+
+// @public
+export function rowReorderRuntimeOptions<TRow>(runtime: TableRuntime<TRow>, onRowReorder: RowReorderHandler<TRow>, options?: RowReorderOptions<TRow>): RowReorderControllerOptions<TRow>;
 
 // @public
 export function rowReorderSignature(reorder: RowReorderDigest | undefined, rowId: string, localIndex: number): string | null;
@@ -10288,6 +10813,9 @@ export interface SavedViewsStore {
 export type SavedViewVisibility = "private" | "team";
 
 // @public
+export function scalarFilterText(value: FilterValue): string;
+
+// @public
 export function scrollCurrentMatchIntoView(root: Pick<ParentNode, "querySelector"> | null): boolean;
 
 // @public
@@ -10449,6 +10977,15 @@ export interface SelectionStatsSlots<TNode = unknown> {
 }
 
 // @public
+export function serializeFormulaColumns(specs: readonly FormulaColumnSpec[]): string;
+
+// @public
+export function serializePivot(config: PivotConfig): string;
+
+// @public
+export function serializePivotState(state: PivotUrlState): string;
+
+// @public
 export type ServerEnginePhase = "pending" | "ready" | "failed";
 
 // @public
@@ -10463,6 +11000,12 @@ export interface ServerGroupEntriesOptions<TRow> {
     getRowId: (row: TRow) => string;
     groupBy: readonly string[];
     groups: readonly QueryGroupRow<TRow>[];
+}
+
+// @public
+export interface ServerPivotOptions {
+    config: PivotConfig;
+    format?: (value: DisplayValue, measure: PivotConfig["measures"][number]) => DisplayValue;
 }
 
 // @public
@@ -10929,6 +11472,9 @@ export interface SparklineBar {
 export function sparklineBars(series: readonly number[], width: number, height: number): SparklineBar[];
 
 // @public
+export function sparklineExportValue(values: readonly number[]): string;
+
+// @public
 export type SparklineKind = "bar" | "line" | "area";
 
 // @public
@@ -10945,6 +11491,9 @@ export function sparklinePoints(series: readonly number[], width: number, height
 
 // @public
 export function sparklineSortValue(values: readonly number[]): number | undefined;
+
+// @public
+export function sparklineSummary(values: readonly number[]): string;
 
 // @public
 export interface SpeechInputHandle {
@@ -12371,6 +12920,12 @@ export const toggleRowSelected: ActionDefinition<string>;
 export const toggleRowsSelected: ActionDefinition<readonly string[]>;
 
 // @public
+export function toggleTreeNode<TRow>(entries: readonly TreeEntry<TRow>[], id: string, actions: {
+    readonly loadIfNeeded: (row: TRow) => void;
+    readonly toggle: (id: string) => void;
+}): void;
+
+// @public
 export const TOOLBAR_EXTRAS: FeatureSlotKey<ToolbarEntrySlotProps>;
 
 // @public
@@ -12449,6 +13004,9 @@ export interface TreeExpansionState {
 }
 
 // @public
+export function treeExportExpandedIds<TRow>(entries: readonly TreeEntry<TRow>[]): Set<string>;
+
+// @public
 export function treeRowAria<TRow>(entry: TreeEntry<TRow> | undefined): {
     readonly "aria-level"?: number;
     readonly "aria-expanded"?: boolean;
@@ -12511,7 +13069,13 @@ export function undoRedoToolbarProps(wanted: boolean | undefined, history: {
 }, labels: Pick<TableLabels, "undoEdit" | "redoEdit">): UndoRedoToolbarProps;
 
 // @public
+export const UNPIN_ROW_ACTION_KEY = "adapttable:unpin-row";
+
+// @public
 export function unpinAllColumns<TRow>(rows: readonly ColumnMenuRow<TRow>[], layout: UseColumnLayoutResult<TRow>): void;
+
+// @public (undocumented)
+export function updateTableUrlState(search: string, namespace: string, mutate: (table: URLSearchParams) => void): string;
 
 // @public
 export interface UrlSliceSpec<T, TConfig extends object> {
@@ -12942,7 +13506,28 @@ export function withShellOperations<TRow>(view: TableRuntimeView<TRow>, input: S
 export function withSourceIndices<TRow>(virtualization: TableVirtualization<TRow>, sourceRows: readonly TRow[], rowKey: (row: TRow) => string): TableVirtualization<TRow>;
 
 // @public
+export function writeCollapsedGroups(params: URLSearchParams, keys: readonly string[], prefix?: string): void;
+
+// @public
+export function writeColumnLayout(params: URLSearchParams, layout: ColumnLayoutState, prefix?: string): void;
+
+// @public
+export function writeExtra(params: URLSearchParams, extra: ExtraFilters, prefix?: string): void;
+
+// @public
+export function writeFilterTreeParam(params: URLSearchParams, tree: QueryFilterGroup | undefined, prefix?: string): void;
+
+// @public
 export function writeRangeWidget(op: RangeOp | undefined, a: string, b: string, lowKey: string, highKey: string): ExtraFilters;
+
+// @public
+export function writeRowPins(params: URLSearchParams, state: RowPinState, prefix?: string): void;
+
+// @public
+export function writeSortLevels(params: URLSearchParams, levels: readonly {
+    key: string;
+    dir: SortDirection;
+}[], prefix?: string): void;
 
 // @public
 export function writeStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string, next: ColumnLayoutState, fallback: ColumnLayoutState): void;

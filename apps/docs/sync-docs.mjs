@@ -177,6 +177,7 @@ export const TITLES = {
   "faq.md": "FAQ — the free MUI X & ag-Grid alternative",
   "limitations.md": "Limitations — what AdaptTable does not do",
   "comparison.md": "React table comparison — AG Grid, TanStack, MUI",
+  "migrate-from-v4.md": "AdaptTable v4 to v5 migration guide",
   "migrate-from-v3.md": "AdaptTable v3 to v4 migration guide",
   "migrate-from-v2.md": "AdaptTable v2 to v3 migration guide",
   "migrate-from-v1.md": "Migrate from AdaptTable v1 to v2 — every rename",
@@ -505,6 +506,8 @@ export const DESCRIPTIONS = {
     "Connect a live AdaptTable to your backend: optional HTTP bridge, the request/response protocol, and a runnable OpenAI/Anthropic/Gemini/DeepSeek example.",
   "tree-data.md":
     "Render hierarchical rows in a React data table — compose tree({ getChildren }) for expandable data with keyboard access and announcements.",
+  "migrate-from-v4.md":
+    "Upgrade AdaptTable v4 to v5: run the migrate-v5 codemod and import export, label, aggregation, engine and binding values from their entries.",
   "migrate-from-v3.md":
     "Upgrade AdaptTable v3 to v4: run the migrate-v4 codemod, move machinery imports to their entries, and replace the removed compatibility paths.",
   "migrate-from-v2.md":

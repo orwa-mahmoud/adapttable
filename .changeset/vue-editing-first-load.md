@@ -1,5 +1,5 @@
 ---
-"@adapttable/vue": patch
+"@adapttable/vue": minor
 ---
 
 A Vue table loads the cell-editing model only with the editing feature, and the cell-span and

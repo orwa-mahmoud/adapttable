@@ -2417,3 +2417,6 @@ export * from "./bindingExports";
 export * from "./columnFilterExports";
 export * from "./rowFeatureExports";
 export * from "./panelFeatureExports";
+
+// Types this entry's own signatures hand back.
+export type { RowReorderControllerOptions, RowReorderHandler } from "./index";

@@ -3,7 +3,7 @@ import { isBrowser } from "../utils/env";
 import { dateDayText } from "./dateText";
 
 /**
- * Options for {@link rowsToCsv}.
+ * Options for `rowsToCsv`.
  *
  * @public
  */

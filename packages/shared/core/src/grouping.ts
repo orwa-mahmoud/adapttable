@@ -134,3 +134,86 @@ export type {
   EffectiveAggregationInput,
   EffectiveAggregationKind,
 } from "./aggregate/aggregationModel";
+
+// Types this entry's own signatures hand back.
+export type { FeatureHostState } from "./index";
+export type {
+  ColumnMenuActionFactory,
+  Command,
+  ContextMenuItemsFactory,
+  CustomCellEditorRender,
+  ExportWriterOption,
+  FilterTypeExtend,
+  FilterTypeSpec,
+  SidePanelEntry,
+} from "./index";
+export type {
+  ColumnMenuActionContext,
+  ColumnMenuRow,
+  ContextMenuItem,
+  CustomCellEditorCtrl,
+  DeferredExportWriter,
+  ExportWriter,
+} from "./index";
+export type {
+  ChipLabelResolver,
+  ColumnMenuItem,
+  ColumnMenuLabels,
+  ContextMenuTarget,
+  CustomCellEditorConflict,
+  ExportPayload,
+  ExportWriteContext,
+  ExtraFilters,
+  FilterDef,
+  FilterWidgetKind,
+  FilterWidgetRenderProps,
+  PinnedSide,
+  QueryCondition,
+  UseColumnLayoutResult,
+} from "./index";
+export type {
+  ColumnLayoutState,
+  ColumnMenuAction,
+  ColumnMenuChoice,
+  ExportTable,
+  FilterAiOptions,
+  FilterFormSource,
+  FilterOptionsSource,
+  FilterType,
+  FilterValue,
+  PinOffset,
+  PinSide,
+  TableLabels,
+} from "./index";
+export type {
+  ColumnMenuChoiceOption,
+  ExportRowMeta,
+  FILTER_TYPES,
+  FilterOption,
+  TableSource,
+} from "./index";
+export type {
+  ExportRowRole,
+  FacetMap,
+  QueryFilterGroup,
+  ResolvedPaginationMode,
+  SortDirection,
+  TableEngine,
+  TableStateMutators,
+} from "./index";
+export type {
+  FacetCounts,
+  SortLevel,
+  TableCallbackRefresh,
+  TableEngineConfigPatch,
+  TableEngineReader,
+  TableOperation,
+  TableRevisionAxis,
+  TableRevisions,
+} from "./index";
+export type {
+  ChecklistValue,
+  IncrementalViewConfig,
+  TableRowScope,
+  TableSnapshot,
+} from "./index";

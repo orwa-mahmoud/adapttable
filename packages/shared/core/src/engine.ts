@@ -189,3 +189,9 @@ export {
   createIncrementalView,
   type IncrementalView,
 } from "./rows/incremental";
+
+// Types this entry's own signatures hand back.
+export type { GroupedFlatEntry } from "./index";
+export type { RowGroupRef } from "./index";
+export type { ExtraEntry } from "./binding";
+export type { RowGroupLevel } from "./index";

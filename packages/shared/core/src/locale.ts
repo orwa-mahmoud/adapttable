@@ -10,3 +10,6 @@
  */
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { resolveLabels } from "./labels";
+
+// Types this entry's own signatures hand back.
+export type { TableLabels } from "./index";

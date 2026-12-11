@@ -6,11 +6,11 @@
 
 import { ColumnMetadata } from '@adapttable/core';
 import { Component } from 'vue';
-import { finiteSparklineValues } from '@adapttable/core';
+import { finiteSparklineValues } from '@adapttable/core/binding';
 import { SortDirection } from '@adapttable/core';
-import { sparklineExportValue } from '@adapttable/core';
+import { sparklineExportValue } from '@adapttable/core/binding';
 import { SparklineKind } from '@adapttable/core/binding';
-import { sparklineSummary } from '@adapttable/core';
+import { sparklineSummary } from '@adapttable/core/binding';
 import { VNodeChild } from 'vue';
 
 // @public

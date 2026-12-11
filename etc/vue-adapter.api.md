@@ -24,6 +24,7 @@ import { AggregateName } from '@adapttable/core';
 import { applyCollapsedColumnGroups } from '@adapttable/core/binding';
 import { ApprovalPresentation } from '@adapttable/core/binding';
 import { ApprovalReviewSlots as ApprovalReviewSlots_2 } from '@adapttable/core/binding';
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BASE_LABELS } from '@adapttable/core/binding';
 import { BatchEditBarProps as BatchEditBarProps_2 } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
@@ -250,7 +251,7 @@ import { Ref } from 'vue';
 import { REORDER_COLUMN_WIDTH } from '@adapttable/core/binding';
 import { resetColumnLayout } from '@adapttable/core/binding';
 import { resolveCellSpan } from '@adapttable/core/binding';
-import { resolveLabels } from '@adapttable/core';
+import { resolveLabels } from '@adapttable/core/locale';
 import { resolveRowHeight } from '@adapttable/core/binding';
 import { resolveRowStyle } from '@adapttable/core/binding';
 import { RowAction } from '@adapttable/core';
@@ -2826,6 +2827,7 @@ export type HeadlessBodySlot<TRow> = TableBodySlot<TRow>;
 
 // @public (undocumented)
 export interface HeadlessRowsOptions<TRow> {
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly cellSpanAppearance?: CellSpanAppearance;
     // (undocumented)
