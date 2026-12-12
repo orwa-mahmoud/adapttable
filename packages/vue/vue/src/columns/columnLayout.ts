@@ -65,10 +65,17 @@ export function useColumnLayout<TRow>(
   input: MaybeRefOrGetter<UseColumnLayoutOptions<TRow>>
 ): ComputedRef<ColumnLayout<TRow>> {
   const options = (): UseColumnLayoutOptions<TRow> => toValue(input);
-  const columns = (): readonly ColumnDef<TRow>[] => options().columns;
+  // One computed per field: a caller that builds a fresh input object on
+  // every read wakes only what reads the field that actually changed.
+  const columnsRef = computed(() => options().columns);
+  const groupsRef = computed(() => options().columnGroups);
+  const collapsibleRef = computed(
+    () => options().collapsibleColumnGroups === true
+  );
+  const columns = (): readonly ColumnDef<TRow>[] => columnsRef.value;
   const groups = (): ReadonlyMap<string, ColumnGroupRecord<TRow>> | undefined =>
-    options().columnGroups;
-  const collapsible = (): boolean => options().collapsibleColumnGroups === true;
+    groupsRef.value;
+  const collapsible = (): boolean => collapsibleRef.value;
   const controller = createColumnLayoutController<TRow, ColumnDef<TRow>>(
     options().defaultColumnLayout,
     { store: options().store ?? injectTableStore() }
