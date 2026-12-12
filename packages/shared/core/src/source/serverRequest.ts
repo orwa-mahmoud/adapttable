@@ -25,7 +25,6 @@ import {
   type GroupAggregateOverrides,
   withQueryAggregateOverrides,
 } from "../grouping/groupAggregateOverrides";
-import { parseGroupBy } from "../grouping/groupKeys";
 import { stableKey } from "../utils/stableKey";
 import { applyQuerySupport } from "./queryContract";
 /* ── The query ─────────────────────────────────────────────────────── */
@@ -81,11 +80,8 @@ export function effectiveQueryAggregates<TRow>(
  *
  * @public
  */
-export function queryGroupBy(
-  groupBy: string | undefined
-): string[] | undefined {
-  const keys = parseGroupBy(groupBy);
-  return keys.length > 0 ? keys : undefined;
+export function queryGroupBy(groupBy: readonly string[]): string[] | undefined {
+  return groupBy.length > 0 ? [...groupBy] : undefined;
 }
 
 /**
@@ -168,7 +164,7 @@ export interface ServerQueryInput {
     readonly sortBy: string | undefined;
     readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
-    readonly groupBy: string | undefined;
+    readonly groupBy: readonly string[];
     readonly extra: ExtraFilters;
     readonly filterTree: QueryFilterGroup | undefined;
   };
@@ -368,14 +364,14 @@ export function cursorTrailKey(query: {
   readonly sortBy: string | undefined;
   readonly sortDir: SortDirection | undefined;
   readonly sortLevels: readonly SortLevel[];
-  readonly groupBy: string | undefined;
+  readonly groupBy: readonly string[];
   readonly groupAggregateOverrides: GroupAggregateOverrides;
   readonly filters: ExtraFilters;
   readonly filterTree: QueryFilterGroup | undefined;
 }): string {
   return stableKey([
     appendBaseKey(query),
-    query.groupBy ?? null,
+    query.groupBy.length > 0 ? query.groupBy : null,
     query.groupAggregateOverrides,
     query.filterTree ?? null,
   ]);

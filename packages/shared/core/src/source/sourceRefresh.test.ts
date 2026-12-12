@@ -13,7 +13,7 @@ const view: SourceViewKeyInput = {
   search: "",
   sortBy: undefined,
   sortDir: undefined,
-  groupBy: undefined,
+  groupBy: [],
   extra: {},
   filterTree: undefined,
   sortLevels: [],

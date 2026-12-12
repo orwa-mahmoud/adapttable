@@ -13,7 +13,7 @@ import {
 import { GROUPING_COLUMN_DND_MIME } from "./groupingPanelModel";
 
 interface HarnessOptions {
-  groupBy?: string;
+  groupBy?: readonly string[];
   overrides?: GroupAggregateOverrides;
   columns?: ColumnMetadata<unknown>[];
   labels?: Record<string, unknown>;
@@ -44,17 +44,17 @@ const COLUMNS: ColumnMetadata<unknown>[] = [
 
 function harness(options: HarnessOptions = {}) {
   const state = {
-    groupBy: options.groupBy,
+    groupBy: options.groupBy ?? [],
     overrides: options.overrides ?? {},
   };
-  const setGroupBy = vi.fn((key: string | undefined) => {
-    state.groupBy = key;
+  const setGroupBy = vi.fn((keys: readonly string[]) => {
+    state.groupBy = keys;
   });
   const setAggregateOverrides = vi.fn((next: GroupAggregateOverrides) => {
     state.overrides = next;
   });
-  const initializeGroupBy = vi.fn((key: string) => {
-    state.groupBy ??= key;
+  const initializeGroupBy = vi.fn((keys: readonly string[]) => {
+    if (state.groupBy.length === 0) state.groupBy = keys;
   });
   const runtime: TableRuntime = {
     rowAt: () => undefined,
@@ -138,35 +138,35 @@ function keyEvent(
 
 describe("grouping panel controller: keys", () => {
   it("adds, removes and moves fields, announcing each", () => {
-    const { controller, state } = harness({ groupBy: "team" });
+    const { controller, state } = harness({ groupBy: ["team"] });
     const listener = vi.fn();
     const stop = controller.subscribe(listener);
 
     controller.add("status");
-    expect(state.groupBy).toBe("team,status");
+    expect(state.groupBy).toEqual(["team", "status"]);
     expect(controller.getSnapshot().announcement).toBe(
       "Status added to grouping"
     );
 
     controller.add("status");
     controller.add("");
-    expect(state.groupBy).toBe("team,status");
+    expect(state.groupBy).toEqual(["team", "status"]);
 
     controller.moveBy("status", -1);
-    expect(state.groupBy).toBe("status,team");
+    expect(state.groupBy).toEqual(["status", "team"]);
     expect(controller.getSnapshot().announcement).toBe(
       "Status moved to grouping position 1"
     );
     controller.moveBy("status", -1);
-    expect(state.groupBy).toBe("status,team");
+    expect(state.groupBy).toEqual(["status", "team"]);
 
     controller.remove("team");
-    expect(state.groupBy).toBe("status");
+    expect(state.groupBy).toEqual(["status"]);
     expect(controller.getSnapshot().announcement).toBe(
       "Team removed from grouping"
     );
     controller.remove("team");
-    expect(state.groupBy).toBe("status");
+    expect(state.groupBy).toEqual(["status"]);
 
     stop();
     controller.add("team");
@@ -175,7 +175,7 @@ describe("grouping panel controller: keys", () => {
 
   it("reads the live grouping first and localizes announcements", () => {
     const { controller, state } = harness({
-      groupBy: "ignored",
+      groupBy: ["ignored"],
       liveGroupBy: ["team"],
       labels: {
         groupingAdded: (name: string) => `+${name}`,
@@ -183,7 +183,7 @@ describe("grouping panel controller: keys", () => {
       },
     });
     controller.add("budget");
-    expect(state.groupBy).toBe("team,budget");
+    expect(state.groupBy).toEqual(["team", "budget"]);
     expect(controller.getSnapshot().announcement).toBe("+Budget");
     expect(controller.chipLabel("Team")).toBe("drag Team");
   });
@@ -208,13 +208,13 @@ describe("grouping panel controller: keys", () => {
     seeded.controller.initialize(["team", "status"]);
     seeded.controller.initialize("budget");
     expect(seeded.initializeGroupBy).toHaveBeenCalledTimes(1);
-    expect(seeded.state.groupBy).toBe("team,status");
+    expect(seeded.state.groupBy).toEqual(["team", "status"]);
 
     const plain = harness();
     plain.controller.initialize("team");
-    expect(plain.setGroupBy).toHaveBeenCalledWith("team");
+    expect(plain.setGroupBy).toHaveBeenCalledWith(["team"]);
 
-    const kept = harness({ groupBy: "status" });
+    const kept = harness({ groupBy: ["status"] });
     kept.controller.initialize("team");
     expect(kept.setGroupBy).not.toHaveBeenCalled();
 
@@ -226,7 +226,7 @@ describe("grouping panel controller: keys", () => {
 
 describe("grouping panel controller: drag", () => {
   it("starts a drag with the native payload and marks the dragged element", () => {
-    const { controller } = harness({ groupBy: "team" });
+    const { controller } = harness({ groupBy: ["team"] });
     const event = dragEvent();
     controller.startDrag("status", "header", event);
     expect(event.dataTransfer?.getData(GROUPING_COLUMN_DND_MIME)).toBe(
@@ -298,7 +298,7 @@ describe("grouping panel controller: drag", () => {
   });
 
   it("tracks the hovered boundary and ignores foreign drags", () => {
-    const { controller } = harness({ groupBy: "team" });
+    const { controller } = harness({ groupBy: ["team"] });
     controller.dragEnter(0, dragEvent("status"));
     expect(controller.getSnapshot().drag).toBeUndefined();
 
@@ -330,7 +330,7 @@ describe("grouping panel controller: drag", () => {
   });
 
   it("changes the table snapshot when a header drag starts or ends, not while it hovers or for a chip", () => {
-    const { controller } = harness({ groupBy: "team" });
+    const { controller } = harness({ groupBy: ["team"] });
     const atRest = controller.getTableSnapshot();
 
     controller.startDrag("status", "header", dragEvent());
@@ -366,10 +366,10 @@ describe("grouping panel controller: drag", () => {
   });
 
   it("drops a new field at a boundary and moves an existing one", () => {
-    const { controller, state } = harness({ groupBy: "team,status" });
+    const { controller, state } = harness({ groupBy: ["team", "status"] });
     controller.startDrag("budget", "header", dragEvent());
     controller.drop(0, dragEvent("budget"));
-    expect(state.groupBy).toBe("budget,team,status");
+    expect(state.groupBy).toEqual(["budget", "team", "status"]);
     expect(controller.getSnapshot().announcement).toBe(
       "Budget added to grouping"
     );
@@ -379,14 +379,14 @@ describe("grouping panel controller: drag", () => {
     const payload = transfer();
     payload.setData(GROUPING_COLUMN_DND_MIME, "");
     controller.drop(0, dragEvent(undefined, { dataTransfer: payload }));
-    expect(state.groupBy).toBe("status,budget,team");
+    expect(state.groupBy).toEqual(["status", "budget", "team"]);
     expect(controller.getSnapshot().announcement).toBe(
       "Status moved to grouping position 1"
     );
   });
 
   it("ignores a drop without the payload or a known key", () => {
-    const { controller, state } = harness({ groupBy: "team" });
+    const { controller, state } = harness({ groupBy: ["team"] });
     const foreign = dragEvent();
     controller.drop(0, foreign);
     expect(foreign.preventDefault).not.toHaveBeenCalled();
@@ -396,15 +396,15 @@ describe("grouping panel controller: drag", () => {
     const nothing = dragEvent(undefined, { dataTransfer: payload });
     controller.drop(0, nothing);
     expect(nothing.preventDefault).toHaveBeenCalled();
-    expect(state.groupBy).toBe("team");
+    expect(state.groupBy).toEqual(["team"]);
   });
 
   it("ungroups a chip dropped on the remove target, and only a chip", () => {
-    const { controller, state } = harness({ groupBy: "team,status" });
+    const { controller, state } = harness({ groupBy: ["team", "status"] });
     controller.removeDragEnter(dragEvent("team"));
     controller.removeDragOver(dragEvent("team"));
     controller.removeDrop(dragEvent("team"));
-    expect(state.groupBy).toBe("team,status");
+    expect(state.groupBy).toEqual(["team", "status"]);
 
     controller.startDrag("budget", "header", dragEvent());
     controller.removeDragEnter(dragEvent("budget"));
@@ -431,7 +431,7 @@ describe("grouping panel controller: drag", () => {
     const payload = transfer();
     payload.setData(GROUPING_COLUMN_DND_MIME, "");
     controller.removeDrop(dragEvent(undefined, { dataTransfer: payload }));
-    expect(state.groupBy).toBe("status");
+    expect(state.groupBy).toEqual(["status"]);
     expect(controller.getSnapshot().drag).toBeUndefined();
     expect(controller.getSnapshot().announcement).toBe(
       "Team removed from grouping"
@@ -439,7 +439,7 @@ describe("grouping panel controller: drag", () => {
   });
 
   it("consumes a bubbling chip dragenter before ancestor grouping boundaries", () => {
-    const { controller } = harness({ groupBy: "team,status" });
+    const { controller } = harness({ groupBy: ["team", "status"] });
     controller.startDrag("team", "chip", dragEvent());
     controller.dragEnter(2, dragEvent("team"));
     const boundary = document.createElement("div");
@@ -482,7 +482,7 @@ describe("grouping panel controller: drag", () => {
   ] as const)(
     "leaves $name unconsumed when entering remove",
     ({ source, payload }) => {
-      const { controller } = harness({ groupBy: "team,status" });
+      const { controller } = harness({ groupBy: ["team", "status"] });
       if (source) controller.startDrag("team", source, dragEvent());
       const boundary = document.createElement("div");
       const removeTarget = document.createElement("div");
@@ -510,7 +510,7 @@ describe("grouping panel controller: drag", () => {
   );
 
   it("routes the prop getters to the same transitions", () => {
-    const { controller, state } = harness({ groupBy: "team" });
+    const { controller, state } = harness({ groupBy: ["team"] });
     const ui = controller.interactions(controller.getSnapshot(), undefined);
     ui.headerDragProps("status").onDragStart?.(dragEvent());
     const live = controller.interactions(controller.getSnapshot(), undefined);
@@ -519,7 +519,7 @@ describe("grouping panel controller: drag", () => {
     drop.onDragOver?.(dragEvent("status"));
     expect(drop.onDragLeave?.(dragEvent() as never)).toBeUndefined();
     drop.onDrop?.(dragEvent("status"));
-    expect(state.groupBy).toBe("status,team");
+    expect(state.groupBy).toEqual(["status", "team"]);
 
     ui.chipDragProps("team").onDragStart?.(dragEvent());
     const removal = controller
@@ -527,7 +527,7 @@ describe("grouping panel controller: drag", () => {
       .removeDropProps();
     expect(removal.onDragLeave?.(dragEvent() as never)).toBeUndefined();
     removal.onDrop?.(dragEvent("team"));
-    expect(state.groupBy).toBe("status");
+    expect(state.groupBy).toEqual(["status"]);
     ui.chipDragProps("status").onDragEnd?.(dragEvent());
     expect(controller.getSnapshot().drag).toBeUndefined();
   });
@@ -550,7 +550,9 @@ describe("grouping panel controller: drag", () => {
 
 describe("grouping panel controller: chip keys", () => {
   it("moves a chip with the arrows, flipping left and right under RTL", () => {
-    const { controller, state } = harness({ groupBy: "team,status,budget" });
+    const { controller, state } = harness({
+      groupBy: ["team", "status", "budget"],
+    });
     const ltr = document.createElement("span");
     const rtlRoot = document.createElement("div");
     rtlRoot.setAttribute("dir", "rtl");
@@ -560,17 +562,17 @@ describe("grouping panel controller: chip keys", () => {
     const up = keyEvent("ArrowUp");
     controller.chipKeyDown("status", up);
     expect(up.preventDefault).toHaveBeenCalled();
-    expect(state.groupBy).toBe("status,team,budget");
+    expect(state.groupBy).toEqual(["status", "team", "budget"]);
     controller.chipKeyDown("status", keyEvent("ArrowDown"));
-    expect(state.groupBy).toBe("team,status,budget");
+    expect(state.groupBy).toEqual(["team", "status", "budget"]);
     controller.chipKeyDown("status", keyEvent("ArrowRight", ltr));
-    expect(state.groupBy).toBe("team,budget,status");
+    expect(state.groupBy).toEqual(["team", "budget", "status"]);
     controller.chipKeyDown("status", keyEvent("ArrowLeft", ltr));
-    expect(state.groupBy).toBe("team,status,budget");
+    expect(state.groupBy).toEqual(["team", "status", "budget"]);
     controller.chipKeyDown("status", keyEvent("ArrowLeft", rtl));
-    expect(state.groupBy).toBe("team,budget,status");
+    expect(state.groupBy).toEqual(["team", "budget", "status"]);
     controller.chipKeyDown("status", keyEvent("ArrowRight", rtl));
-    expect(state.groupBy).toBe("team,status,budget");
+    expect(state.groupBy).toEqual(["team", "status", "budget"]);
 
     const other = keyEvent("Enter");
     controller.chipKeyDown("status", other);
@@ -585,7 +587,7 @@ describe("grouping panel controller: chip keys", () => {
       "aria-label": "Move Team grouping",
     });
     props.onKeyDown(keyEvent("ArrowDown"));
-    expect(state.groupBy).toBe("status,team,budget");
+    expect(state.groupBy).toEqual(["status", "team", "budget"]);
   });
 });
 

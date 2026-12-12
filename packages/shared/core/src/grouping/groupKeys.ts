@@ -1,12 +1,27 @@
 /**
  * The grouping keys, as a prop, as URL text, and as the list the model walks.
  *
- * Grouping travels as a comma-separated STRING — `?groupBy=team,status` — for
- * one reason: the URL and the source contract already carried a single key,
- * and a list that reads the same way keeps every link, saved view and
- * `source.setGroupBy` call ever written working. The array is what the model
- * and the adapters see; the string is what state is stored as.
+ * The URL writes the keys as one list param — `?groupBy=team,status` — with
+ * each key percent-encoded, so a key may hold a comma. Everything past the
+ * URL reads them as a list.
  */
+import { joinListParam, splitListParam } from "../utils/listParam";
+import { sameItems } from "../utils/sameItems";
+
+/** No grouping keys: one shared empty list, so an ungrouped view stays equal to itself. */
+export const NO_GROUP_KEYS: readonly string[] = [];
+
+/**
+ * Whether two stored groupings are the same: both unset, or the same keys in
+ * the same order. An empty list is a cleared grouping, not an unset one.
+ */
+export function sameGroupBy(
+  a: readonly string[] | undefined,
+  b: readonly string[] | undefined
+): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return sameItems(a, b);
+}
 
 /**
  * How the grouping keys are written down: one key, a list, or nothing.
@@ -28,8 +43,8 @@ export type GroupByInput = string | readonly string[] | null | undefined;
  */
 export function parseGroupBy(value: GroupByInput): string[] {
   if (value === null || value === undefined) return [];
-  const list = typeof value === "string" ? value.split(",") : value;
-  return list.map((key) => key.trim()).filter((key) => key.length > 0);
+  if (typeof value === "string") return splitListParam(value);
+  return value.map((key) => key.trim()).filter((key) => key.length > 0);
 }
 
 /**
@@ -52,14 +67,14 @@ export function groupsOrTotalsRequested(
 }
 
 /**
- * The grouping keys as the single string state is stored as.
+ * The grouping keys as the URL param writes them.
  *
  * @param value - The keys.
- * @returns The joined string, or `undefined` when nothing is grouped.
+ * @returns The list param, or `undefined` when nothing is grouped.
  *
  * @public
  */
 export function formatGroupBy(value: GroupByInput): string | undefined {
   const keys = parseGroupBy(value);
-  return keys.length === 0 ? undefined : keys.join(",");
+  return keys.length === 0 ? undefined : joinListParam(keys);
 }

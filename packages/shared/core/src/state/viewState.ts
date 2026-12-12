@@ -20,6 +20,7 @@ import type {
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import { isEmptyFilterValue } from "../filters/isEmptyFilterValue";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
+import { NO_GROUP_KEYS, sameGroupBy } from "../grouping/groupKeys";
 import type { ResolvedPaginationMode, TableQueryParams } from "../types";
 import { readExtra, writeExtra } from "../url/serialize";
 import { memoLast } from "../utils/memoLast";
@@ -75,8 +76,8 @@ export interface TableViewState {
   readonly sortDir: SortDirection | undefined;
   /** The multi-column sort chain, empty when a single sort (or none) applies. */
   readonly sortLevels: readonly SortLevel[];
-  /** Active row-grouping keys, comma-separated, if any. */
-  readonly groupBy: string | undefined;
+  /** Active row-grouping keys, outermost first; empty when not grouped. */
+  readonly groupBy: readonly string[];
   /** Session-level group aggregation choices keyed by column. */
   readonly groupAggregateOverrides: GroupAggregateOverrides;
   /** The extra-filter bag. */
@@ -98,7 +99,8 @@ export interface ViewOverrides {
   readonly sortBy?: string;
   readonly sortDir?: SortDirection;
   readonly sortLevels?: readonly SortLevel[];
-  readonly groupBy?: string;
+  /** The reader's grouping keys; an empty list clears a defaulted grouping. */
+  readonly groupBy?: readonly string[];
   readonly groupAggregateOverrides?: GroupAggregateOverrides;
   /** The whole bag once the reader wrote one, cleared defaults as empties. */
   readonly extra?: ExtraFilters;
@@ -147,7 +149,7 @@ function sameOverrides(a: ViewOverrides, b: ViewOverrides): boolean {
       a.sortBy === b.sortBy &&
       a.sortDir === b.sortDir &&
       sameSortLevels(a.sortLevels, b.sortLevels) &&
-      a.groupBy === b.groupBy &&
+      sameGroupBy(a.groupBy, b.groupBy) &&
       shallowEqual(a.groupAggregateOverrides, b.groupAggregateOverrides) &&
       shallowEqual(a.extra, b.extra) &&
       a.filterTree === b.filterTree)
@@ -266,10 +268,7 @@ export function viewStateReader(): (
       sortBy,
       sortDir,
       sortLevels: overrides.sortLevels ?? NO_LEVELS,
-      groupBy:
-        overrides.groupBy === undefined
-          ? defaults.groupBy
-          : overrides.groupBy || undefined,
+      groupBy: overrides.groupBy ?? defaults.groupBy ?? NO_GROUP_KEYS,
       groupAggregateOverrides:
         overrides.groupAggregateOverrides ?? NO_OVERRIDES,
       extra: extraOf(overrides.extra, defaults.extra),
@@ -433,25 +432,23 @@ export const toggleSortLevel: ActionDefinition<string> = defineAction(
     })
 );
 
-/** Group by these keys (comma-separated), or by nothing; back to page 1. */
-export const setGroupBy: ActionDefinition<string | undefined> = defineAction(
+/** Group by these keys, outermost first, or by nothing; back to page 1. */
+export const setGroupBy: ActionDefinition<readonly string[]> = defineAction(
   "view/setGroupBy",
-  (store, key) =>
+  (store, keys) =>
     edit(store, (draft) => {
-      draft.groupBy = key ?? "";
+      draft.groupBy = keys;
     })
 );
 
 /** Group by these keys unless the reader has already chosen; back to page 1. */
-export const initializeGroupBy: ActionDefinition<string> = defineAction(
-  "view/initializeGroupBy",
-  (store, key) => {
+export const initializeGroupBy: ActionDefinition<readonly string[]> =
+  defineAction("view/initializeGroupBy", (store, keys) => {
     if (store.read(VIEW_OVERRIDES).groupBy !== undefined) return;
     edit(store, (draft) => {
-      draft.groupBy = key;
+      draft.groupBy = keys;
     });
-  }
-);
+  });
 
 /** Choose each column's group aggregation; back to page 1. */
 export const setGroupAggregateOverrides: ActionDefinition<GroupAggregateOverrides> =
@@ -525,7 +522,8 @@ export const clearAll: ActionDefinition<void> = defineAction(
       draft.sortLevels = undefined;
       draft.sortBy = cleared(defaults.sortBy);
       draft.sortDir = undefined;
-      draft.groupBy = cleared(defaults.groupBy);
+      draft.groupBy =
+        (defaults.groupBy?.length ?? 0) > 0 ? NO_GROUP_KEYS : undefined;
       draft.groupAggregateOverrides = undefined;
       draft.extra = keptExtra({}, config);
       draft.filterTree = undefined;

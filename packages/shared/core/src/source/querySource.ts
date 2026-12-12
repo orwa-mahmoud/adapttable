@@ -294,7 +294,7 @@ export function createQuerySource<
     merged.search = nextView.search || undefined;
     merged.sortBy = nextView.sortBy;
     merged.sortDir = nextView.sortDir;
-    merged.groupBy = nextView.groupBy;
+    merged.groupBy = groupBy;
     merged.filters = nextView.extra;
     // Everything past the baseline is gated on what the source declared. The
     // grouping keys travel as a LIST even when there is one.

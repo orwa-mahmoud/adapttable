@@ -159,10 +159,10 @@ describe("createTableEngine", () => {
     expect(engine.snapshot().sortBy).toBeUndefined();
     expect(engine.snapshot().sortDir).toBeUndefined();
 
-    engine.configure({ groupBy: "team" });
-    expect(engine.snapshot().groupBy).toBe("team");
+    engine.configure({ groupBy: ["team"] });
+    expect(engine.snapshot().groupBy).toEqual(["team"]);
     engine.configure({ groupBy: undefined });
-    expect(engine.snapshot().groupBy).toBeUndefined();
+    expect(engine.snapshot().groupBy).toEqual([]);
     engine.dispose();
   });
 

@@ -31,7 +31,7 @@ function viewOf(
     sortBy: undefined,
     sortDir: undefined,
     sortLevels: [],
-    groupBy: undefined,
+    groupBy: [],
     groupAggregateOverrides: {},
     extra: {},
     filterTree: undefined,

@@ -51,7 +51,7 @@ function view(): TableRuntimeView {
     },
     pinning: { columns: {}, rows: { top: [], bottom: [] } },
     groupingState: {
-      groupBy: undefined,
+      groupBy: [],
       aggregateOverrides: {},
       columnLabel: (key) => key,
       setGroupBy: vi.fn(),
@@ -293,7 +293,7 @@ const foreignChanges: readonly [
     (before) => ({
       ...before,
       groupingState: before.groupingState
-        ? { ...before.groupingState, groupBy: "a" }
+        ? { ...before.groupingState, groupBy: ["a"] }
         : undefined,
     }),
   ],

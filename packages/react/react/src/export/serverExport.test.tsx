@@ -75,7 +75,7 @@ function source(): TableSource<Row> {
     search: "ada",
     sortBy: "name",
     sortDir: "desc",
-    groupBy: undefined,
+    groupBy: [],
     extra: { team: "Core" },
     setPage: () => undefined,
     setLimit: () => undefined,
@@ -110,7 +110,7 @@ describe('scope "all" over a server source', () => {
         combinator: "and",
         conditions: [{ key: "team", op: "eq", value: "Core" }],
       },
-      groupBy: "team,status",
+      groupBy: ["team", "status"],
     });
     const handler = makeExportCsvHandler(
       {
@@ -377,7 +377,7 @@ describe("exportCsv.request", () => {
       sortBy: "name",
       sortDir: "desc",
       filters: { team: "Core" },
-      groupBy: undefined,
+      groupBy: [],
     });
     expect(seen?.scope).toBe("page");
     expect(seen?.columns.map((column) => column.key)).toEqual(["name"]);

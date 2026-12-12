@@ -138,7 +138,7 @@ describe("semantic selection control projection", () => {
           combinator: "and",
           conditions: [{ key: "name", op: "eq", value: "Bea" }],
         });
-      if (query === "group") source.setGroupBy?.("name");
+      if (query === "group") source.setGroupBy?.(["name"]);
       await nextTick();
       expect(view.shell.selection.value!.allMatching.value).toBe(false);
       expect(view.shell.selection.value!.selectedCount.value).toBe(0);

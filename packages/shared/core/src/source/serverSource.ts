@@ -112,8 +112,8 @@ export interface ServerSourceViewState {
   readonly sortDir: SortDirection | undefined;
   /** The multi-column sort chain. */
   readonly sortLevels: readonly SortLevel[];
-  /** Active row-grouping keys, comma-separated, if any. */
-  readonly groupBy: string | undefined;
+  /** Active row-grouping keys, outermost first; empty when not grouped. */
+  readonly groupBy: readonly string[];
   /** The reader's aggregate overrides per column. */
   readonly groupAggregateOverrides: GroupAggregateOverrides;
   /** The extra-filter bag. */

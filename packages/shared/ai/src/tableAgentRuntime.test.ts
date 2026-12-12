@@ -136,7 +136,7 @@ function wiredView(patch: Partial<TableRuntimeView> = {}): TableRuntimeView {
       totalCount: "exact",
     },
     groupingState: {
-      groupBy: "team",
+      groupBy: ["team"],
       aggregateOverrides: {},
       columnLabel: (key) => key,
       columns: [
@@ -501,7 +501,7 @@ describe("the observation a session reads", () => {
       search: "ada",
       sortBy: "name",
       sortDir: "desc",
-      groupBy: "team",
+      groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
       pinnedRows: { top: ["1"], bottom: [] },
@@ -666,7 +666,7 @@ describe("the observation a session reads", () => {
       search: "ada",
       sortBy: "name",
       sortDir: "desc",
-      groupBy: "team",
+      groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
       hiddenColumns: ["salary"],
@@ -905,7 +905,7 @@ describe("view operations through the runtime's own setters", () => {
     const view = wiredView();
     const { session, flush } = probed({}, view);
 
-    await callApply(session, "setGroupBy", "name");
+    await callApply(session, "setGroupBy", ["name"]);
     await callApply(session, "pinColumn", "name", "end");
     await callApply(session, "hideColumn", "name", true);
     await callApply(session, "moveColumn", "name", 2);
@@ -914,7 +914,7 @@ describe("view operations through the runtime's own setters", () => {
     await callApply(session, "setAggregations", { restoreDefaults: true });
     await callApply(session, "setSelection", ["1", "3"]);
 
-    expect(view.groupingState?.setGroupBy).toHaveBeenCalledWith("name");
+    expect(view.groupingState?.setGroupBy).toHaveBeenCalledWith(["name"]);
     expect(view.pinning?.setColumnPin).toHaveBeenCalledWith("name", "end");
     expect(view.columnLayout?.setHidden).toHaveBeenCalledWith("name", true);
     expect(view.columnLayout?.move).toHaveBeenCalledWith("name", 2);
@@ -937,7 +937,7 @@ describe("view operations through the runtime's own setters", () => {
       })
     );
     const refusals: Record<string, unknown[]> = {
-      setGroupBy: ["name"],
+      setGroupBy: [["name"]],
       pinColumn: ["name", "start"],
       hideColumn: ["name", true],
       moveColumn: ["name", 0],
@@ -1549,7 +1549,7 @@ describe("viewInputsFromRuntime", () => {
       search: "ada",
       sortBy: "name",
       sortDir: "desc",
-      groupBy: "team",
+      groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
       pinnedRows: { top: ["1"], bottom: [] },

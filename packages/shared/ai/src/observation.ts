@@ -50,7 +50,7 @@ export interface ObservedView {
   readonly search?: string;
   readonly sortBy?: string;
   readonly sortDir?: "asc" | "desc";
-  readonly groupBy?: string;
+  readonly groupBy?: readonly string[];
   readonly filters?: unknown;
   readonly pinnedColumns?: Readonly<Record<string, "start" | "end">>;
   readonly pinnedRows?: {
@@ -154,9 +154,7 @@ export function agentObservation(inputs: ObservationInputs): AgentObservation {
     ...(inputs.view.sortDir === undefined
       ? {}
       : { sortDir: inputs.view.sortDir }),
-    ...(inputs.view.groupBy === undefined
-      ? {}
-      : { groupBy: inputs.view.groupBy }),
+    ...(inputs.view.groupBy?.length ? { groupBy: inputs.view.groupBy } : {}),
     ...(inputs.view.pinnedColumns
       ? { pinnedColumns: inputs.view.pinnedColumns }
       : {}),

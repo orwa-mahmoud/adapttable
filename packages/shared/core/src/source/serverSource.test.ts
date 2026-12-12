@@ -28,7 +28,7 @@ function viewStore(overrides: Partial<ServerSourceViewState> = {}) {
       sortBy: undefined,
       sortDir: undefined,
       sortLevels: [],
-      groupBy: undefined,
+      groupBy: [],
       groupAggregateOverrides: {},
       extra: {},
       filterTree: undefined,
@@ -147,7 +147,7 @@ describe("createServerSource", () => {
 
   it("gates capabilities on what the source declares", () => {
     const source = createServerSource<Row>();
-    const store = viewStore({ groupBy: "amount" });
+    const store = viewStore({ groupBy: ["amount"] });
     const bare = render(
       source,
       config({ expandedIds: ["a"], facetKeys: ["amount"] }),
@@ -468,7 +468,7 @@ describe("createServerSource", () => {
 
     it("describes the rows on screen by the response they answer", () => {
       const source = createServerSource<Row>();
-      const store = viewStore({ groupBy: "amount" });
+      const store = viewStore({ groupBy: ["amount"] });
       const onChange = vi.fn();
       source.subscribe(onChange);
       const sum = config({

@@ -149,7 +149,7 @@ function restoreCall(
         },
       };
     case "groupBy":
-      return { key: "view.setGroupBy", args: { key: before.groupBy ?? null } };
+      return { key: "view.setGroupBy", args: { keys: before.groupBy ?? [] } };
     case "filters":
       return {
         key: "view.setFilters",

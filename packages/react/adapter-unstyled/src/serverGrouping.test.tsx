@@ -33,7 +33,7 @@ const serverSource = (): TableSource<Row> => ({
   sortDir: undefined,
   sortLevels: [],
   toggleSortLevel: () => undefined,
-  groupBy: "team",
+  groupBy: ["team"],
   extra: {},
   isLoading: false,
   isFetching: false,

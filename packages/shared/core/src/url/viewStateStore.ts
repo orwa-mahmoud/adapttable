@@ -19,6 +19,7 @@ import {
   parseGroupAggregateOverrides,
   serializeGroupAggregateOverrides,
 } from "../grouping/groupAggregateUrlCodec";
+import { sameGroupBy } from "../grouping/groupKeys";
 import { viewStoreActions } from "../state/localViewStore";
 import {
   createTableStore,
@@ -42,6 +43,7 @@ import {
 } from "../state/viewState";
 import type { TableStateMutators } from "../tableStateMutators";
 import { devWarn } from "../utils/devWarn";
+import { joinListParam, splitListParam } from "../utils/listParam";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
 import {
@@ -131,7 +133,7 @@ export interface TableViewStore
   /** Narrowed from the optional mutator every view-state store has. */
   setFilterTree: (tree: QueryFilterGroup | undefined) => void;
   /** Narrowed from the optional mutator every view-state store has. */
-  initializeGroupBy: (key: string) => void;
+  initializeGroupBy: (keys: readonly string[]) => void;
   /** Narrowed from the optional mutator every view-state store has. */
   setGroupAggregateOverrides: (overrides: GroupAggregateOverrides) => void;
 }
@@ -201,7 +203,7 @@ function overridesFromParams(
   const sortLevels = readSortLevels(params, ns);
   if (sortLevels.length > 0) out.sortLevels = sortLevels;
   const groupBy = params.get(ns + PARAM_GROUP_BY);
-  if (groupBy !== null) out.groupBy = groupBy;
+  if (groupBy !== null) out.groupBy = splitListParam(groupBy);
   const aggregates = parseGroupAggregateOverrides(
     params.get(ns + PARAM_GROUP_AGGREGATES)
   );
@@ -270,8 +272,12 @@ function writeOverrides(
   if (pages && touched("limit", before.limit === after.limit)) {
     setParam(params, ns + PARAM_LIMIT, after.limit);
   }
-  if (touched("groupBy", before.groupBy === after.groupBy)) {
-    setParam(params, ns + PARAM_GROUP_BY, after.groupBy);
+  if (touched("groupBy", sameGroupBy(before.groupBy, after.groupBy))) {
+    setParam(
+      params,
+      ns + PARAM_GROUP_BY,
+      after.groupBy === undefined ? undefined : joinListParam(after.groupBy)
+    );
   }
   if (
     touched(

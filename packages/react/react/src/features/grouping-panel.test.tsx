@@ -166,7 +166,7 @@ describe("groupingPanel feature", () => {
   });
 });
 
-function mockGroupingState(initialGroupBy?: string) {
+function mockGroupingState(initialGroupBy: readonly string[] = []) {
   let groupBy = initialGroupBy;
   let aggregateOverrides: GroupAggregateOverrides = {};
   return {
@@ -198,12 +198,13 @@ function mockGroupingState(initialGroupBy?: string) {
       if (key === "load") return "Load";
       return key;
     },
-    setGroupBy: vi.fn((next?: string) => {
+    setGroupBy: vi.fn((next: readonly string[]) => {
       groupBy = next;
     }),
-    initializeGroupBy: vi.fn((encoded: string) => {
-      groupBy = encoded;
-    }) as ReturnType<typeof vi.fn<(encoded: string) => void>> | undefined,
+    initializeGroupBy: vi.fn((keys: readonly string[]) => {
+      groupBy = keys;
+    }) as
+      ReturnType<typeof vi.fn<(keys: readonly string[]) => void>> | undefined,
     setAggregateOverrides: vi.fn((next: GroupAggregateOverrides) => {
       aggregateOverrides = next;
     }) as
@@ -334,11 +335,11 @@ describe("groupingPanel provider", () => {
       undefined,
       runtimeView(groupingState)
     );
-    expect(groupingState.initializeGroupBy).toHaveBeenCalledWith("budget");
+    expect(groupingState.initializeGroupBy).toHaveBeenCalledWith(["budget"]);
   });
 
   it("adds, moves, removes, and announces grouping changes", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -352,7 +353,7 @@ describe("groupingPanel provider", () => {
     act(() => {
       screen.getByTestId("add-budget").click();
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("team,budget");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["team", "budget"]);
     expect(screen.getByTestId("announcement")).toHaveTextContent(
       "Budget added to grouping"
     );
@@ -360,7 +361,7 @@ describe("groupingPanel provider", () => {
     act(() => {
       panel!.moveBy("budget", -1);
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget,team");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget", "team"]);
     expect(screen.getByTestId("announcement")).toHaveTextContent(
       "Budget moved to grouping position 1"
     );
@@ -368,14 +369,14 @@ describe("groupingPanel provider", () => {
     act(() => {
       panel!.remove("team");
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget"]);
     expect(screen.getByTestId("announcement")).toHaveTextContent(
       "Team removed from grouping"
     );
   });
 
   it("handles header and chip drag/drop and the chip-only ungroup target", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -399,7 +400,7 @@ describe("groupingPanel provider", () => {
         preventDefault: () => undefined,
       } as never);
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("team,budget");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["team", "budget"]);
 
     const chipTransfer = dragTransfer("team");
     act(() => {
@@ -416,11 +417,11 @@ describe("groupingPanel provider", () => {
         preventDefault: () => undefined,
       } as never);
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget"]);
   });
 
   it("starts a header drag from the sort control inside the header", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -446,7 +447,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("ignores header drags that start on interactive controls", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -470,7 +471,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("moves chips with keyboard arrows and writes aggregate overrides", () => {
-    const groupingState = mockGroupingState("team,budget");
+    const groupingState = mockGroupingState(["team", "budget"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -484,7 +485,7 @@ describe("groupingPanel provider", () => {
     act(() => {
       fireEvent.keyDown(screen.getByTestId("chip-team"), { key: "ArrowRight" });
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget,team");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget", "team"]);
 
     act(() => {
       panel!.setAggregateOperation("budget", "avg");
@@ -511,11 +512,11 @@ describe("groupingPanel provider", () => {
       undefined,
       runtimeView(groupingState)
     );
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("team");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["team"]);
   });
 
   it("covers drag hover, reorder announcements, and duplicate adds", () => {
-    const groupingState = mockGroupingState("team,budget");
+    const groupingState = mockGroupingState(["team", "budget"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -559,7 +560,7 @@ describe("groupingPanel provider", () => {
       panel!.headerDragProps("team").onDragEnd?.({} as never);
       screen.getByTestId("add-budget").click();
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget,team");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget", "team"]);
     expect(screen.getByTestId("announcement")).toHaveTextContent(
       "Team moved to grouping position 2"
     );
@@ -567,7 +568,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("redraws the table when a header drag starts or ends, never while a drag hovers", () => {
-    const groupingState = mockGroupingState("team,budget");
+    const groupingState = mockGroupingState(["team", "budget"]);
     let panel: GroupingPanelInteractions | undefined;
     let renders = 0;
     mountProvider(
@@ -634,7 +635,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("supports vertical and rtl keyboard moves and no-op edge moves", () => {
-    const groupingState = mockGroupingState("team,budget");
+    const groupingState = mockGroupingState(["team", "budget"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -654,11 +655,11 @@ describe("groupingPanel provider", () => {
       panel!.moveBy("team", -1);
       panel!.add("team");
     });
-    expect(groupingState.setGroupBy).toHaveBeenCalledWith("budget,team");
+    expect(groupingState.setGroupBy).toHaveBeenCalledWith(["budget", "team"]);
   });
 
   it("adds, removes and restores aggregations without replacing another column", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -702,7 +703,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("refuses suppression on a column the reader cannot control", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -720,7 +721,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("refuses a disallowed operation at the panel, not only in the picker", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(
       groupingPanel(),
@@ -739,7 +740,7 @@ describe("groupingPanel provider", () => {
   });
 
   it("skips aggregate writes when the source exposes no mutator", () => {
-    const groupingState = mockGroupingState("team");
+    const groupingState = mockGroupingState(["team"]);
     groupingState.setAggregateOverrides = undefined;
     let panel: GroupingPanelInteractions | undefined;
     mountProvider(

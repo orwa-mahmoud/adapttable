@@ -97,11 +97,14 @@ function groupSubject(
   payload: Record<string, unknown>,
   columns: readonly AgentColumn[]
 ): AssistantReceiptSubject {
-  const groupBy = payload.groupBy;
-  if (typeof groupBy !== "string" || groupBy === "") {
-    return { kind: "group", cleared: true };
-  }
-  return { kind: "group", terms: [{ column: labelOf(columns, groupBy) }] };
+  const keys = Array.isArray(payload.groupBy)
+    ? payload.groupBy.filter((key): key is string => typeof key === "string")
+    : [];
+  if (keys.length === 0) return { kind: "group", cleared: true };
+  return {
+    kind: "group",
+    terms: keys.map((key) => ({ column: labelOf(columns, key) })),
+  };
 }
 
 function pinSubject(

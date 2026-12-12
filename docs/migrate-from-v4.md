@@ -44,26 +44,45 @@ ignored; the compiler now names it. Code that compiled and passed real options k
 These feature factories take an options object where they took a positional flag, so a later
 option is an added field rather than a new argument:
 
-| v4 | v5 |
-| --- | --- |
-| `print(onPrint, true)` | `print(onPrint, { button: true })` |
-| Vue `useColumnLayout(columns, options, groups, collapsible)` | `useColumnLayout(() => ({ columns, ...options, columnGroups: groups, collapsibleColumnGroups: collapsible }))` |
-| `cellSpan(getCellSpan, "plain")` | `cellSpan(getCellSpan, { appearance: "plain" })` |
-| Angular `injectFullscreen`, `injectHighlight`, `injectMediaQuery`, `injectPrefersReducedMotion`, `injectCommandPalette`, `injectShortcuts`, `injectColumnDrag`, `injectContextMenu`, `injectFeatureState`, `injectRowMutations`, `injectTableEditHistory`, `filterOptionsFor`: `…, injector)` | `…, { injector })`, the `InjectorOptions` every other `inject*` already takes |
-| `rowDetail(render, ids)`, `nestedTable(nested, ids)` | `rowDetail(render, { defaultExpandedRowIds: ids })`, `nestedTable(nested, { defaultExpandedRowIds: ids })` |
-| Vue `rowDetail(render, ids, options)` | `rowDetail(render, { defaultExpandedRowIds: ids, ...options })` |
+| v4                                                                                                                                                                                                                                                                                            | v5                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `print(onPrint, true)`                                                                                                                                                                                                                                                                        | `print(onPrint, { button: true })`                                                                             |
+| Vue `useColumnLayout(columns, options, groups, collapsible)`                                                                                                                                                                                                                                  | `useColumnLayout(() => ({ columns, ...options, columnGroups: groups, collapsibleColumnGroups: collapsible }))` |
+| `cellSpan(getCellSpan, "plain")`                                                                                                                                                                                                                                                              | `cellSpan(getCellSpan, { appearance: "plain" })`                                                               |
+| Angular `injectFullscreen`, `injectHighlight`, `injectMediaQuery`, `injectPrefersReducedMotion`, `injectCommandPalette`, `injectShortcuts`, `injectColumnDrag`, `injectContextMenu`, `injectFeatureState`, `injectRowMutations`, `injectTableEditHistory`, `filterOptionsFor`: `…, injector)` | `…, { injector })`, the `InjectorOptions` every other `inject*` already takes                                  |
+| `rowDetail(render, ids)`, `nestedTable(nested, ids)`                                                                                                                                                                                                                                          | `rowDetail(render, { defaultExpandedRowIds: ids })`, `nestedTable(nested, { defaultExpandedRowIds: ids })`     |
+| Vue `rowDetail(render, ids, options)`                                                                                                                                                                                                                                                         | `rowDetail(render, { defaultExpandedRowIds: ids, ...options })`                                                |
 
 ## Kit machinery off the binding main entries
 
 A binding's main entry serves what a table uses; kit machinery lives on its
 `/adapter` entry. The codemod moves these imports:
 
-| v4 import | v5 import |
-| --- | --- |
-| From `@adapttable/react`: `PIN_Z`, `edgePinStyle`, `pinnedCellStyle`, `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE`, the row-action keys (`DELETE_`, `DUPLICATE_`, `PIN_TOP_`, `PIN_BOTTOM_`, `UNPIN_ROW_ACTION_KEY`), `DEFAULT_SHORTCUTS`, the `CHECKLIST_*` sizes, `filterDefForColumn`, `filterOpLabel`, `filterTreeChipLabel`, `parseBooleanChoice`, `scalarFilterText`, `isDeclarativeFilters`, `withKitEnvironment` | `@adapttable/react/adapter` |
-| From `@adapttable/vue`: `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE` and the row-action keys | `@adapttable/vue/adapter` |
-| From `@adapttable/vue`: `createTableEngine` | `@adapttable/core/engine` |
-| From `@adapttable/angular`: `DEFAULT_SHORTCUTS`, `featureStateKey`, `slotRender` | `@adapttable/angular/adapter` |
+| v4 import                                                                                                                                                                                                                                                                                                                                                                                                                | v5 import                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| From `@adapttable/react`: `PIN_Z`, `edgePinStyle`, `pinnedCellStyle`, `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE`, the row-action keys (`DELETE_`, `DUPLICATE_`, `PIN_TOP_`, `PIN_BOTTOM_`, `UNPIN_ROW_ACTION_KEY`), `DEFAULT_SHORTCUTS`, the `CHECKLIST_*` sizes, `filterDefForColumn`, `filterOpLabel`, `filterTreeChipLabel`, `parseBooleanChoice`, `scalarFilterText`, `isDeclarativeFilters`, `withKitEnvironment` | `@adapttable/react/adapter`   |
+| From `@adapttable/vue`: `partitionPinnedRows`, `EMPTY_ROW_PIN_STATE` and the row-action keys                                                                                                                                                                                                                                                                                                                             | `@adapttable/vue/adapter`     |
+| From `@adapttable/vue`: `createTableEngine`                                                                                                                                                                                                                                                                                                                                                                              | `@adapttable/core/engine`     |
+| From `@adapttable/angular`: `DEFAULT_SHORTCUTS`, `featureStateKey`, `slotRender`                                                                                                                                                                                                                                                                                                                                         | `@adapttable/angular/adapter` |
+
+## Grouping keys are a list
+
+`groupBy` is a list of keys, outermost first, everywhere past the URL: the source
+(`source.groupBy`), `setGroupBy(keys)`, `initializeGroupBy(keys)`, the view state, the
+`TableQueryParams` a query handler receives, `defaults.groupBy` and the engine's
+`{ type: "setGroupBy", keys }` operation. An empty list is no grouping. The URL still reads
+`?groupBy=team,status`; each key is percent-encoded, so a key may hold a comma. The `groupBy`
+prop and `grouping(…)` still take one key or a list.
+
+| v4                                                    | v5                                                 |
+| ----------------------------------------------------- | -------------------------------------------------- |
+| `source.groupBy === "team,status"`                    | `source.groupBy` is `["team", "status"]`           |
+| `source.setGroupBy("team")` / `setGroupBy(undefined)` | `source.setGroupBy(["team"])` / `setGroupBy([])`   |
+| `defaults: { groupBy: "team" }`                       | `defaults: { groupBy: ["team"] }`                  |
+| server `groupByKeys: true` and `query.groupByKeys`    | `query.groupBy`, always a list                     |
+| AI table `setGroupBy?(key)`, `groupBy?: string`       | `setGroupBy?(keys)`, `groupBy?: readonly string[]` |
+
+The codemod cannot rewrite values, so these call sites are changed by hand; the compiler names each one.
 
 ## AI session machinery
 
@@ -74,20 +93,20 @@ receipt, stream and view-stamp machinery its own entries and the AI bindings com
 
 ## Renamed
 
-| v4 name                                                              | v5 name          |
-| -------------------------------------------------------------------- | ---------------- |
-| `computed` from `@adapttable/core`, `@adapttable/react` and `@adapttable/vue` | `computedColumn` |
+| v4 name                                                                                                                                                                                                           | v5 name                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `computed` from `@adapttable/core`, `@adapttable/react` and `@adapttable/vue`                                                                                                                                     | `computedColumn`                                                                                                                                                                                                                                             |
 | Vue `LazyChildrenVueOptions`, `BatchEditStoreOptions`, `CellEditSessionOptions`, `CellSaveStoreOptions`, `RowEditStoreOptions`, `DirtyCellsOptions`, `EditHistoryControllerOptions`, `EditValidationStoreOptions` | `UseLazyChildrenOptions`, `UseBatchEditingOptions`, `UseCellEditingOptions`, `UseCellSaveStateOptions`, `UseRowEditingOptions`, `UseDirtyCellsOptions`, `UseEditHistoryOptions`, `UseEditValidationOptions` (a hook `useX` takes `UseXOptions`, as in React) |
-| Vue `VueSelectionOptions`, Angular `SelectionOptions` | `SelectionFeatureOptions`, the name React uses |
-| Angular `CellEditingOptions`, `DirtyCellsOptions`, `GridFocusOptions` | `CellEditingInjectOptions`, `DirtyCellsInjectOptions`, `GridFocusInjectOptions` (an `injectX` takes `XInjectOptions`) |
-| Angular `injectRowSelection`, `RowSelectionOptions` | `injectSelection`, `SelectionInjectOptions` |
-| Angular `injectTableEditHistory` | `injectEditHistory` |
-| React `TableFeatureMountContext` | `FeatureMountContext`, the name Vue and Angular use |
-| `AggregateFn` (type) from `@adapttable/core` and its entries | `AggregateName` |
-| `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue` | `TableDensity` |
-| `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter` | `EditableCellActivateProps` |
-| `EditingLifecycleExtras` (type) from `@adapttable/vue`, `@adapttable/angular` and their kits' `/editing` entries | `EditingOptions` |
-| `FIND_URL_WRITE_DEBOUNCE_MS`, `URL_SLICE_WRITE_DEBOUNCE_MS`, `DENSITY_URL_WRITE_DEBOUNCE_MS`, `LAYOUT_URL_WRITE_DEBOUNCE_MS`, `FORMULA_URL_WRITE_DEBOUNCE_MS`, `PIVOT_URL_WRITE_DEBOUNCE_MS` | `URL_WRITE_DEBOUNCE_MS` on `@adapttable/core` and each binding's main entry |
+| Vue `VueSelectionOptions`, Angular `SelectionOptions`                                                                                                                                                             | `SelectionFeatureOptions`, the name React uses                                                                                                                                                                                                               |
+| Angular `CellEditingOptions`, `DirtyCellsOptions`, `GridFocusOptions`                                                                                                                                             | `CellEditingInjectOptions`, `DirtyCellsInjectOptions`, `GridFocusInjectOptions` (an `injectX` takes `XInjectOptions`)                                                                                                                                        |
+| Angular `injectRowSelection`, `RowSelectionOptions`                                                                                                                                                               | `injectSelection`, `SelectionInjectOptions`                                                                                                                                                                                                                  |
+| Angular `injectTableEditHistory`                                                                                                                                                                                  | `injectEditHistory`                                                                                                                                                                                                                                          |
+| React `TableFeatureMountContext`                                                                                                                                                                                  | `FeatureMountContext`, the name Vue and Angular use                                                                                                                                                                                                          |
+| `AggregateFn` (type) from `@adapttable/core` and its entries                                                                                                                                                      | `AggregateName`                                                                                                                                                                                                                                              |
+| `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue`                                                                                                                          | `TableDensity`                                                                                                                                                                                                                                               |
+| `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter`                                                                                                                                        | `EditableCellActivateProps`                                                                                                                                                                                                                                  |
+| `EditingLifecycleExtras` (type) from `@adapttable/vue`, `@adapttable/angular` and their kits' `/editing` entries                                                                                                  | `EditingOptions`                                                                                                                                                                                                                                             |
+| `FIND_URL_WRITE_DEBOUNCE_MS`, `URL_SLICE_WRITE_DEBOUNCE_MS`, `DENSITY_URL_WRITE_DEBOUNCE_MS`, `LAYOUT_URL_WRITE_DEBOUNCE_MS`, `FORMULA_URL_WRITE_DEBOUNCE_MS`, `PIVOT_URL_WRITE_DEBOUNCE_MS`                      | `URL_WRITE_DEBOUNCE_MS` on `@adapttable/core` and each binding's main entry                                                                                                                                                                                  |
 
 Each renamed type was a second name for the same type. The column helper no longer shares its name with Vue's and Angular's own
 `computed`. The codemod imports the new name under the old local name, so call

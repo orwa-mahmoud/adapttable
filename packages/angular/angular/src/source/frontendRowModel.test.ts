@@ -56,7 +56,7 @@ describe("frontend row model", () => {
     fixture.detectChanges();
     const source = fixture.componentInstance.source;
     source().setSearch("core");
-    source().setGroupBy("team");
+    source().setGroupBy(["team"]);
     await fixture.whenStable();
     expect(groupsOf(source().tableEngine)).toBeUndefined();
     expect(source().search).toBe("core");
@@ -71,7 +71,7 @@ describe("frontend row model", () => {
     expect(source().tableEngine).toBe(engine);
     expect(groupsOf(source().tableEngine)).toBeDefined();
     expect(source().search).toBe("core");
-    expect(source().groupBy).toBe("team");
+    expect(source().groupBy).toEqual(["team"]);
     // The grouped rows are news to the table's own subscribers.
     expect(woken).toHaveBeenCalledTimes(1);
 
@@ -81,7 +81,7 @@ describe("frontend row model", () => {
     expect(source().tableEngine).toBe(engine);
     expect(groupsOf(source().tableEngine)).toBeUndefined();
     expect(source().search).toBe("core");
-    expect(source().groupBy).toBe("team");
+    expect(source().groupBy).toEqual(["team"]);
   });
 
   it("reads the full evaluator from grouping and the panel, including after a kit extends the feature", () => {

@@ -63,8 +63,8 @@ export interface TableSnapshot<TRow = unknown> {
   readonly sortDir: SortDirection | undefined;
   /** The filter values, by key. */
   readonly extra: ExtraFilters;
-  /** The grouping column, when rows are grouped. */
-  readonly groupBy: string | undefined;
+  /** The grouping keys, outermost first; empty when not grouped. */
+  readonly groupBy: readonly string[];
   /** The selected row keys. */
   readonly selectedIds: readonly string[];
   /** Rows matching the search and filters. */
@@ -93,7 +93,7 @@ export interface CreateTableEngineOptions<TRow> {
     readonly sortBy?: string;
     readonly sortDir?: SortDirection;
     readonly extra?: ExtraFilters;
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
   };
   /** Client filter over the extra bag. Omit and extras are stored only. */
   readonly filterFn?: RowCallback<

@@ -177,10 +177,10 @@ describe("injectGrouping", () => {
     const onGroupByChange = vi.fn();
     const host = mount([groupingPanel(["team"], { onGroupByChange })]);
     expect(host.grouping!()).toBeUndefined();
-    host.source().setGroupBy("team");
+    host.source().setGroupBy(["team"]);
     expect(outline(host.grouping!())[0]).toBe("Core@0");
     host.grouping!()!.setGroupBy(["status"]);
-    expect(host.source().groupBy).toBe("status");
+    expect(host.source().groupBy).toEqual(["status"]);
     expect(onGroupByChange).toHaveBeenCalledExactlyOnceWith(["status"]);
     expect(outline(host.grouping!())[0]).toBe("open@0");
   });

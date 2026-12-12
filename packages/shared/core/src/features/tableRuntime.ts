@@ -69,7 +69,7 @@ export interface TableRuntimeView<TRow = unknown> {
   readonly grouping?: GroupingContribution<TRow>;
   /** URL/source-backed grouping state used by optional interaction chrome. */
   readonly groupingState?: {
-    readonly groupBy: string | undefined;
+    readonly groupBy: readonly string[];
     readonly aggregateOverrides: GroupAggregateOverrides;
     readonly columnLabel: (key: string) => string;
     /**
@@ -89,8 +89,8 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly aggregateOperations?: readonly string[];
     /** Whether a server source will honour aggregate requests. */
     readonly honorsAggregates?: boolean;
-    readonly setGroupBy: (key: string | undefined) => void;
-    readonly initializeGroupBy?: (key: string) => void;
+    readonly setGroupBy: (keys: readonly string[]) => void;
+    readonly initializeGroupBy?: (keys: readonly string[]) => void;
     readonly setAggregateOverrides?: (
       overrides: GroupAggregateOverrides
     ) => void;

@@ -49,7 +49,7 @@ import {
   removeGroupingKey,
 } from "./groupingPanelModel";
 import { panelStateOf } from "./groupingPanelState";
-import { formatGroupBy, parseGroupBy } from "./groupKeys";
+import { parseGroupBy } from "./groupKeys";
 
 export type { GroupingDragEventLike, GroupingKeyEventLike };
 
@@ -286,7 +286,7 @@ export function createGroupingPanelController<TRow = unknown>(
     const live = current?.grouping;
     return live?.groupBy
       ? [...live.groupBy]
-      : parseGroupBy(current?.groupingState?.groupBy);
+      : [...(current?.groupingState?.groupBy ?? [])];
   };
   const labelText = (key: string): string =>
     groupingState()?.columnLabel(key) ?? key;
@@ -313,7 +313,7 @@ export function createGroupingPanelController<TRow = unknown>(
   };
 
   const writeKeys = (next: readonly string[]): void => {
-    groupingState()?.setGroupBy(formatGroupBy(next));
+    groupingState()?.setGroupBy(next);
   };
   const announceAdded = (key: string): void => {
     announce(
@@ -611,11 +611,11 @@ export function createGroupingPanelController<TRow = unknown>(
   const initialize = (initialGroupBy?: string | readonly string[]): void => {
     if (initialized) return;
     initialized = true;
-    const encoded = formatGroupBy(parseGroupBy(initialGroupBy));
+    const keys = parseGroupBy(initialGroupBy);
     const state = groupingState();
-    if (!state || !encoded) return;
-    if (state.initializeGroupBy) state.initializeGroupBy(encoded);
-    else if (state.groupBy === undefined) state.setGroupBy(encoded);
+    if (!state || keys.length === 0) return;
+    if (state.initializeGroupBy) state.initializeGroupBy(keys);
+    else if (state.groupBy.length === 0) state.setGroupBy(keys);
   };
 
   const dragFlag = (key: string, source: GroupingDragSource) =>

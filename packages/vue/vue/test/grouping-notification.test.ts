@@ -52,8 +52,8 @@ function fixture(ordinary = false) {
   );
   if (!source) throw new Error("Missing source");
   let afterWrite: (() => void) | undefined;
-  const write = vi.fn((key: string | undefined) => {
-    if (accept.value) source.value.setGroupBy(key);
+  const write = vi.fn((keys: readonly string[]) => {
+    if (accept.value) source.value.setGroupBy(keys);
     afterWrite?.();
   });
   const shell = scope.run(() =>
@@ -89,28 +89,28 @@ function fixture(ordinary = false) {
 it("notifies once for accepted add, reorder and remove writes", () => {
   const f = fixture();
   f.state().add("team");
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("team");
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["team"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["team"]);
-  expect(f.source.value.groupBy).toBe("team");
+  expect(f.source.value.groupBy).toEqual(["team"]);
   f.state().add("status");
   f.write.mockClear();
   f.notify.mockClear();
   f.state().moveBy("team", 1);
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("status,team");
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["status", "team"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["status", "team"]);
   f.write.mockClear();
   f.notify.mockClear();
   f.state().remove("status");
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("team");
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["team"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["team"]);
-  expect(f.source.value.groupBy).toBe("team");
+  expect(f.source.value.groupBy).toEqual(["team"]);
 });
 
 it("matches ordinary Vue grouping notification semantics when the source rejects a request", () => {
   const ordinary = fixture(true);
   ordinary.accept.value = false;
   ordinary.shell.grouping.value!.setGroupBy("status");
-  expect(ordinary.write).toHaveBeenCalledExactlyOnceWith("status");
+  expect(ordinary.write).toHaveBeenCalledExactlyOnceWith(["status"]);
   expect(ordinary.notify).toHaveBeenCalledExactlyOnceWith(["status"]);
   expect(ordinary.shell.grouping.value!.groupBy).toEqual(["team"]);
   const f = fixture();
@@ -123,7 +123,7 @@ it("matches ordinary Vue grouping notification semantics when the source rejects
   expect(f.write).toHaveBeenCalledTimes(2);
   expect(f.notify.mock.calls).toEqual([[["team"]], [["team"]]]);
   expect(f.state().groupBy).toEqual([]);
-  expect(f.source.value.groupBy).toBeUndefined();
+  expect(f.source.value.groupBy).toEqual([]);
   f.accept.value = true;
   f.state().add("team");
   expect(f.write).toHaveBeenCalledTimes(3);
@@ -138,7 +138,7 @@ it("keeps the panel across a callback change and notifies only the current callb
   f.features.value = [panel(next)];
   await nextTick();
   kept.add("team");
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("team");
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["team"]);
   expect(next).toHaveBeenCalledExactlyOnceWith(["team"]);
   expect(f.notify).not.toHaveBeenCalled();
   const retained = f.state();
@@ -155,7 +155,7 @@ it("does not notify a disposed feature when a source setter synchronously tears 
   const f = fixture();
   f.setAfterWrite(() => f.scope.stop());
   f.state().add("team");
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("team");
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["team"]);
   expect(f.notify).not.toHaveBeenCalled();
 });
 

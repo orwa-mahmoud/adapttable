@@ -20,11 +20,7 @@ import {
   type GroupCollapseState,
   sameItems,
 } from "@adapttable/core/binding";
-import {
-  declaredAggregates,
-  formatGroupBy,
-  parseGroupBy,
-} from "@adapttable/core/grouping";
+import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
 import {
   assertInInjectionContext,
   computed,
@@ -153,8 +149,9 @@ export function injectGrouping<TRow>(
   }
 
   const setGroupBy = (key: GroupByInput): void => {
-    options.source().setGroupBy(formatGroupBy(key));
-    extras.onGroupByChange?.(parseGroupBy(key));
+    const keys = parseGroupBy(key);
+    options.source().setGroupBy(keys);
+    extras.onGroupByChange?.(keys);
   };
   const projected = computed(() => {
     const collapsed = collapse();

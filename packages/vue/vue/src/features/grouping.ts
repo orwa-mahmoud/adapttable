@@ -13,7 +13,7 @@ import {
   projectGrouping,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
-import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
+import { parseGroupBy } from "@adapttable/core/grouping";
 import type {
   FeatureMountContext,
   StaticTableFeature,
@@ -99,8 +99,9 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       projection: projected.value,
       collapsed: collapse.value,
       setGroupBy: (key) => {
-        context.source.value.setGroupBy(formatGroupBy(key));
-        options.value.onGroupByChange?.(parseGroupBy(key));
+        const keys = parseGroupBy(key);
+        context.source.value.setGroupBy(keys);
+        options.value.onGroupByChange?.(keys);
       },
       paging: paging.value,
       groupPageSize: options.value.groupPageSize,

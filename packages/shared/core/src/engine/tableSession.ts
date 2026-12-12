@@ -9,7 +9,7 @@ import type {
   SortDirection,
 } from "../contracts/columns";
 import type { TableRevisionAxis, TableRevisions } from "../contracts/lifecycle";
-import { formatGroupBy } from "../grouping/groupKeys";
+import { NO_GROUP_KEYS, parseGroupBy } from "../grouping/groupKeys";
 import type {
   IncrementalView,
   IncrementalViewConfig,
@@ -114,7 +114,7 @@ interface EngineView<TRow> {
   sortBy: string | undefined;
   sortDir: SortDirection | undefined;
   extra: ExtraFilters;
-  groupBy: string | undefined;
+  groupBy: readonly string[];
   selectedIds: readonly string[];
   data: readonly TRow[];
   columns: readonly ColumnMetadata<TRow>[];
@@ -218,15 +218,17 @@ function bump(
 }
 
 /**
- * One stored form for every grouping input: the comma-joined keys, outermost
- * first, which the incremental view reads back as the same levels. A list
- * keeps all of its levels; an empty one is no grouping.
+ * One stored form for every grouping input: the keys, outermost first. The
+ * stored list is kept when the keys are the same, so an equal grouping is
+ * never a change.
  */
 function normalizeGroupBy(
-  groupBy: string | readonly string[] | undefined
-): string | undefined {
-  if (groupBy === undefined) return undefined;
-  return formatGroupBy(groupBy);
+  groupBy: string | readonly string[] | undefined,
+  current: readonly string[] = NO_GROUP_KEYS
+): readonly string[] {
+  const keys = parseGroupBy(groupBy);
+  if (keys.length === 0) return NO_GROUP_KEYS;
+  return sameItems(keys, current) ? current : keys;
 }
 
 function defaultSearchText<TRow>(row: TRow): string {
@@ -354,7 +356,7 @@ export function createTableSession<TRow>(
     sortBy: defaults.sortBy,
     sortDir: defaults.sortBy ? (defaults.sortDir ?? "asc") : undefined,
     extra: defaults.extra ?? EMPTY_EXTRA,
-    groupBy: defaults.groupBy,
+    groupBy: normalizeGroupBy(defaults.groupBy),
     selectedIds: [],
     data: options.data,
     columns: options.columns,
@@ -747,7 +749,8 @@ export function createTableSession<TRow>(
       assign("limit", Math.max(1, Math.round(patch.limit)));
     }
     if ("search" in patch) assign("search", patch.search ?? "");
-    if ("groupBy" in patch) assign("groupBy", normalizeGroupBy(patch.groupBy));
+    if ("groupBy" in patch)
+      assign("groupBy", normalizeGroupBy(patch.groupBy, current.groupBy));
     if ("extra" in patch) assign("extra", patch.extra ?? EMPTY_EXTRA);
     // Replacing columns, row identity or the paging strategy with nothing is
     // never meaningful, so an empty value is ignored rather than applied.
@@ -915,7 +918,11 @@ export function createTableSession<TRow>(
           return;
         case "setGroupBy":
           writeCommitted(
-            viewWrite((view) => ({ ...view, groupBy: operation.key, page: 1 }))
+            viewWrite((view) => ({
+              ...view,
+              groupBy: normalizeGroupBy(operation.keys, view.groupBy),
+              page: 1,
+            }))
           );
           return;
         case "setSelection":

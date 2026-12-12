@@ -15,7 +15,7 @@ import {
   recheck,
   type TableCommand,
 } from "./command";
-import { objectSchema, okWith } from "./schema";
+import { objectSchema, okWith, STRING_LIST } from "./schema";
 
 /**
  * Whether the agent may change how the table is grouped.
@@ -49,16 +49,20 @@ function canAggregate(observation: AgentObservation): boolean {
   return (observation.aggregations?.columns.length ?? 0) > 0;
 }
 
-/** Group by a column, or clear it, and say which the table is holding. */
+/** Group by one or more columns, or clear grouping, and say what the table holds. */
 export const setGroupByCommand: TableCommand<"view.setGroupBy"> = {
   key: "view.setGroupBy",
   summary: "Change or clear grouping.",
   guide:
     "Group rows by a column id. The parameter is named `key`, NOT " +
-    "`column`. Pass null to clear grouping. The result carries the column " +
-    "the table is now grouped by, or null.",
-  input: objectSchema({ key: { type: ["string", "null"] } }),
-  output: okWith({ groupBy: { type: ["string", "null"] } }),
+    "`column`. Pass null to clear grouping. For nested groups pass `keys`, " +
+    "column ids outermost first; an empty list clears grouping. The result " +
+    "carries the keys the table is now grouped by.",
+  input: objectSchema({
+    key: { type: ["string", "null"] },
+    keys: STRING_LIST,
+  }),
+  output: okWith({ groupBy: STRING_LIST }),
   kind: "view",
   staging: "unsupported",
   partial: "unsupported",
@@ -71,22 +75,31 @@ export const setGroupByCommand: TableCommand<"view.setGroupBy"> = {
     renameArg(columnAsKey(record), "groupBy", "key", isStringOrNull),
   describe: describeColumnChoice("key", () => true, true),
   apply: ({ context: { apply, observation }, body }) => {
-    const asked = body.key as string | null | undefined;
     assertApply(apply, "setGroupBy");
     // Resolved where the table published the column, passed through where it
     // did not: grouping publishes no per-column permission, so a key this
     // contract does not name is the host's business rather than a mistake.
-    const groupKey = asked
-      ? (findColumn(observation.columns, asked)?.id ?? asked)
-      : undefined;
-    apply.setGroupBy(groupKey);
+    const keys = askedGroupKeys(body).map(
+      (asked) => findColumn(observation.columns, asked)?.id ?? asked
+    );
+    apply.setGroupBy(keys);
     return {
       ok: true,
       revision: observation.viewRevision + 1,
-      groupBy: groupKey ?? null,
+      groupBy: keys,
     };
   },
 };
+
+/** The keys a call asks for: `keys` when given, else the one `key`. */
+function askedGroupKeys(body: Record<string, unknown>): string[] {
+  if (Array.isArray(body.keys)) {
+    return body.keys.filter(
+      (key): key is string => typeof key === "string" && key !== ""
+    );
+  }
+  return typeof body.key === "string" && body.key !== "" ? [body.key] : [];
+}
 
 /** Spoken names a caller writes when the table takes the short id. */
 const AGGREGATION_IDS: Readonly<Record<string, string>> = {

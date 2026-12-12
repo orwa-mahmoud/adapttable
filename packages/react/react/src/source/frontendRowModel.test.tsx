@@ -86,7 +86,7 @@ describe("plain-table row model", () => {
     const grouped = grouping("team");
     const density = densityChooser();
     const view = render(<Table features={[]} adapter={adapter} box={box} />);
-    act(() => box.current?.source.setGroupBy("team"));
+    act(() => box.current?.source.setGroupBy(["team"]));
     expect(groupsOf(box.current?.source)).toBeUndefined();
     act(() => box.current?.source.setSearch("ada"));
     const searched = box.current?.source.rows.map((row) => row.id);
@@ -107,7 +107,7 @@ describe("plain-table row model", () => {
 
     view.rerender(<Table features={[density]} adapter={adapter} box={box} />);
     expect(box.current?.source.search).toBe("ada");
-    expect(box.current?.source.groupBy).toBe("team");
+    expect(box.current?.source.groupBy).toEqual(["team"]);
     expect(groupsOf(box.current?.source)).toBeUndefined();
   });
 
@@ -158,7 +158,7 @@ describe("plain-table row model", () => {
     const engine = source?.tableEngine;
     if (!engine) throw new Error("no engine");
     engine.subscribe("all", woken);
-    act(() => source?.setGroupBy("team"));
+    act(() => source?.setGroupBy(["team"]));
     expect(groupsOf(source)).toBeUndefined();
     woken.mockClear();
 

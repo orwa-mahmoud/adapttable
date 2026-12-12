@@ -36,7 +36,6 @@ const SCHEMAS: Record<string, QuerySchema> = {
       { key: "score", type: "stars" },
     ],
     filterTypes: [{ type: "stars", ops: ["atLeast"], defaultOp: "atLeast" }],
-    groupByKeys: true,
     urlKey: "t",
   },
   record: { columns: ["name", "team"], filters: { team: "multiSelect" } },

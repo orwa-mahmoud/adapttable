@@ -106,11 +106,12 @@ export interface TableSource<TRow> extends TableStateMutators {
   /** Nested AND/OR filter tree, when one is active. */
   readonly filterTree?: QueryFilterGroup;
   /**
-   * Active row-grouping keys, comma-separated, if any. Frontend chrome
-   * builds the grouped flat model when set; server sources may echo the URL
-   * param but grouping stays dormant without `allFilteredRows`.
+   * Active row-grouping keys, outermost first; empty when not grouped.
+   * Frontend chrome builds the grouped flat model when set; server sources
+   * may echo the URL param but grouping stays dormant without
+   * `allFilteredRows`.
    */
-  readonly groupBy: string | undefined;
+  readonly groupBy: readonly string[];
   /**
    * Session choices layered over the developer's group aggregate mapper.
    * An absent key preserves the developer default; `"none"` hides it.

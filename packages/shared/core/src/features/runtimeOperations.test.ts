@@ -48,7 +48,7 @@ describe("deriveRuntimeOperations", () => {
       view({
         query: query({ setExtras: noop, clearExtras: noop }),
         groupingState: {
-          groupBy: undefined,
+          groupBy: [],
           aggregateOverrides: {},
           columnLabel: (key) => key,
           setGroupBy: noop,

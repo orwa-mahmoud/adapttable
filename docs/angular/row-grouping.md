@@ -194,7 +194,7 @@ export class ServerGroupedWork {
     onQueryChange: this.load,
     paginationMode: "paged",
     urlKey: "server-work-groups",
-    defaults: { groupBy: "team" },
+    defaults: { groupBy: ["team"] },
   });
   readonly source = computed<TableSource<Work>>(() => ({
     ...this.server(),

@@ -75,13 +75,11 @@ const panel = computed({
   get: () => session.state.value.desk.panel,
   set: (value: string | null) => session.updateDesk({ panel: value }),
 });
-const sourceGroup = shallowRef<string>();
+const sourceGroup = shallowRef<readonly string[]>([]);
 const grouped = computed({
-  get: () => Boolean(sourceGroup.value),
+  get: () => sourceGroup.value.length > 0,
   set: (value: boolean) =>
-    table.value
-      ?.getView()
-      ?.groupingState?.setGroupBy(value ? "region" : undefined),
+    table.value?.getView()?.groupingState?.setGroupBy(value ? ["region"] : []),
 });
 const message = shallowRef("");
 const mobileView = shallowRef(props.mobile === true);

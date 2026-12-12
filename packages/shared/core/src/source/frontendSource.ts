@@ -134,8 +134,8 @@ export interface FrontendSourceViewState {
   readonly sortDir: SortDirection | undefined;
   /** The multi-column sort chain, empty when a single sort (or none) applies. */
   readonly sortLevels: readonly SortLevel[];
-  /** Active row-grouping keys, comma-separated, if any. */
-  readonly groupBy: string | undefined;
+  /** Active row-grouping keys, outermost first; empty when not grouped. */
+  readonly groupBy: readonly string[];
   /** The extra-filter bag. */
   readonly extra: ExtraFilters;
   /** Nested AND/OR filter tree, if any. */
@@ -224,7 +224,7 @@ function viewFingerprint<TRow>(
       key: level.key,
       dir: level.dir,
     })),
-    groupBy: view.groupBy ?? null,
+    groupBy: view.groupBy,
     columns: columnValueInputs(config.columns),
     hasFilterFn: config.filterFn !== undefined,
     hasFilterTreeFn: config.filterTreeFn !== undefined,

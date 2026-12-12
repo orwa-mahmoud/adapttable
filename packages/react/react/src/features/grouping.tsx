@@ -22,7 +22,7 @@ import {
   projectGrouping,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
-import { formatGroupBy, parseGroupBy } from "@adapttable/core/grouping";
+import { parseGroupBy } from "@adapttable/core/grouping";
 import {
   type ComponentType,
   type ReactNode,
@@ -142,8 +142,9 @@ export function LiveGrouping<TRow>({
   const { setGroupBy: sourceSetGroupBy } = source;
   const setGroupBy = useCallback(
     (key: GroupByInput) => {
-      sourceSetGroupBy(formatGroupBy(key));
-      onGroupByChange?.(parseGroupBy(key));
+      const keys = parseGroupBy(key);
+      sourceSetGroupBy(keys);
+      onGroupByChange?.(keys);
     },
     [onGroupByChange, sourceSetGroupBy]
   );
