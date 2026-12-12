@@ -578,13 +578,12 @@ export function desktopBodyPinStyle(
   rowPinOffset: number,
   anyPinned = false
 ): DesktopBodyPinStyle | undefined {
-  const column =
-    pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads) ??
-    (anyPinned ? SCROLLED_CELL_STYLE : undefined);
+  const pinned = pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads);
+  const column = pinned ?? (anyPinned ? SCROLLED_CELL_STYLE : undefined);
   const rowPin = pinnedRowCellStyle(
     rowPinSide,
     rowPinOffset,
-    column !== undefined
+    pinned !== undefined
   );
   if (!column && !rowPin.position) return undefined;
   return { ...column, ...rowPin };
