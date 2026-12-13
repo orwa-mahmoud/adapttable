@@ -61,6 +61,7 @@ import {
   tableAttributes,
   tableErrorState,
   warnDuplicateColumnKeys,
+  type PaginationControl,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
@@ -118,6 +119,8 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly tableLabel?: MaybeSignalOptional<string>;
   /** Translated labels, merged over the English defaults. */
   readonly labels?: MaybeSignalOptional<TableLabels>;
+  /** `false` leaves the built-in pager out; the table keeps paging. */
+  readonly pager?: MaybeSignalOptional<boolean>;
   /** Text direction. Defaults to `"ltr"`. */
   readonly dir?: MaybeSignal<Direction>;
   /** Show the mobile layout's columns. Defaults to `false`. */
@@ -228,6 +231,11 @@ export interface DataTable<TRow> {
   readonly showFooter: Signal<boolean>;
   /** The numbered pager's pages and gaps, keyed. */
   readonly pagerSlots: Signal<PaginationSlot[]>;
+  /**
+   * The table's paging as the kits' pager components take it: the same
+   * shape `injectPagination` reads through a link.
+   */
+  readonly paging: Signal<PaginationControl>;
   /** The page sizes a rows-per-page control offers. */
   readonly pageSizeOptions: Signal<readonly number[]>;
   /**
@@ -562,7 +570,9 @@ export function injectDataTable<TRow>(
         search: source().search,
       })
     ),
-    showFooter: computed(() => chromeShowFooter(source())),
+    showFooter: computed(() =>
+      chromeShowFooter(source(), options.pager && readMaybe(options.pager))
+    ),
     pagerSlots: computed(() => {
       const { safePage, totalPages } = computePagination(source());
       return paginationSlots(safePage, totalPages);
@@ -570,6 +580,24 @@ export function injectDataTable<TRow>(
     pageSizeOptions: computed(() =>
       pageSizeOptions([source().limit, source().defaultLimit])
     ),
+    paging: computed((): PaginationControl => {
+      const current = source();
+      const { safePage, totalPages, fromIndex, toIndex } =
+        computePagination(current);
+      return {
+        ready: true,
+        page: safePage,
+        totalPages,
+        limit: current.limit,
+        defaultLimit: current.defaultLimit,
+        pageSizeOptions: pageSizeOptions([current.limit, current.defaultLimit]),
+        total: current.total,
+        fromIndex,
+        toIndex,
+        onPageChange: (page) => current.setPage(page),
+        onLimitChange: (limit) => current.setLimit(limit),
+      };
+    }),
     canLoadMore,
     windowStart,
     statusAnnouncement,

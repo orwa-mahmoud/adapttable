@@ -248,7 +248,8 @@ function historyFor<TRow>(
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
     })),
-    { injector: injector });
+    { injector: injector }
+  );
 }
 
 /** Record inline and batch writes as their respective core gestures. */
@@ -373,7 +374,8 @@ function rowMutationsFor<TRow>(
           confirmDeleteRow: confirmDeleteRow as boolean | undefined,
           labels: labels(),
         })),
-        { injector: injector })
+        { injector: injector }
+      )
   );
 }
 
@@ -575,6 +577,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * second search box inside a row reads as chrome rather than as a feature.
    */
   readonly searchable = input(true);
+  /**
+   * Draw the built-in pager. `false` leaves it out while the table keeps
+   * paging the same source, so the app can draw its own pager.
+   */
+  readonly pager = input(true);
   /**
    * How long the search box waits after the last keystroke before it
    * searches, in milliseconds. Read when the table is created.
@@ -1237,6 +1244,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         rowKey: (row) => this.rowKey()(row),
         tableLabel: this.tableLabel,
         labels,
+        pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
         locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
         searchDebounceMs: this.searchDebounceMs(),
@@ -1491,7 +1499,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (injector) =>
         featureOptions.fullscreen === true
           ? injectFullscreen(
-              computed(() => this.root()?.nativeElement), { injector: injector })
+              computed(() => this.root()?.nativeElement),
+              { injector: injector }
+            )
           : undefined
     );
     const savedViewsOption = featureOptions.savedViews as

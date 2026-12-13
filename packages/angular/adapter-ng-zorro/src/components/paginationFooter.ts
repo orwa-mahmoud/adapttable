@@ -6,6 +6,10 @@ import {
   AdaptIcon,
   expandChevronIcon,
   type IconDescriptor,
+  type PaginationControl,
+  paginationSlots,
+  resolveTableLabels,
+  type TableLabels,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -25,13 +29,12 @@ import { NzI18nService } from "ng-zorro-antd/i18n";
 import { NzPaginationModule } from "ng-zorro-antd/pagination";
 import { NzSelectModule } from "ng-zorro-antd/select";
 
-import type { TableView } from "../dataTable";
 import { AdaptOverlayOrigin } from "./overlayPlacement";
 
 /**
  * Prev/next pager with a rows-per-page select.
  *
- * @internal
+ * @public
  */
 @Component({
   selector: "adapt-pagination-footer",
@@ -49,7 +52,8 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let v = view();
+    @let p = pagination();
+    @let l = resolvedLabels();
     <div
       nz-flex
       nzAlign="center"
@@ -59,42 +63,42 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
       data-adapttable-part="footer"
     >
       <span>
-        {{ v.table.labels().rowsPerPage }}
+        {{ l.rowsPerPage }}
         <nz-select
           adaptOverlayOrigin
           #pageSize
-          [attr.aria-label]="v.table.labels().rowsPerPage"
-          [adaptAttrs]="{ 'aria-label': v.table.labels().rowsPerPage }"
+          [attr.aria-label]="l.rowsPerPage"
+          [adaptAttrs]="{ 'aria-label': l.rowsPerPage }"
           [adaptAttrsTarget]="selectInput"
-          [ngModel]="v.table.source().limit"
+          [ngModel]="p.limit"
           [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="v.table.setLimit($event)"
+          (ngModelChange)="p.onLimitChange($event)"
         >
-          @for (size of v.table.pageSizeOptions(); track size) {
+          @for (size of p.pageSizeOptions; track size) {
             <nz-option [nzValue]="size" [nzLabel]="size.toString()" />
           }
         </nz-select>
       </span>
-      @if (v.table.source().total > 0) {
+      @if ((p.total ?? 0) > 0) {
         <span>{{
-          v.table.labels().showing({
-            from: v.table.pagination().fromIndex,
-            to: v.table.pagination().toIndex,
-            total: v.table.source().total,
+          l.showing({
+            from: p.fromIndex,
+            to: p.toIndex,
+            total: p.total ?? 0,
           })
         }}</span>
       }
       <div nz-flex nzAlign="center" [nzGap]="4">
         <span>{{
-          v.table.labels().pageOf({
-            page: v.table.pagination().safePage,
-            total: v.table.pagination().totalPages,
+          l.pageOf({
+            page: p.page,
+            total: p.totalPages,
           })
         }}</span>
         <nz-pagination
-          [nzPageIndex]="v.table.pagination().safePage"
-          [nzPageSize]="v.table.source().limit"
-          [nzTotal]="v.table.source().total"
+          [nzPageIndex]="p.page"
+          [nzPageSize]="p.limit"
+          [nzTotal]="p.total ?? 0"
           [nzShowSizeChanger]="false"
           [nzShowQuickJumper]="false"
           [nzItemRender]="paginationItem"
@@ -107,10 +111,8 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
-                [attr.aria-label]="v.table.labels().goToPage(page)"
-                [attr.aria-current]="
-                  page === v.table.pagination().safePage ? 'page' : null
-                "
+                [attr.aria-label]="l.goToPage(page)"
+                [attr.aria-current]="page === p.page ? 'page' : null"
               >
                 <span>{{ page }}</span>
               </button>
@@ -120,8 +122,8 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
-                [attr.aria-label]="v.table.labels().previousPage"
-                [disabled]="v.table.pagination().safePage <= 1"
+                [attr.aria-label]="l.previousPage"
+                [disabled]="p.page <= 1"
               >
                 <svg [adaptIcon]="previousIcon()"></svg>
               </button>
@@ -131,11 +133,8 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
-                [attr.aria-label]="v.table.labels().nextPage"
-                [disabled]="
-                  v.table.pagination().safePage >=
-                  v.table.pagination().totalPages
-                "
+                [attr.aria-label]="l.nextPage"
+                [disabled]="p.page >= p.totalPages"
               >
                 <svg [adaptIcon]="nextIcon()"></svg>
               </button>
@@ -145,7 +144,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
-                [attr.aria-label]="v.table.labels().goToPage(jumpPage(kind))"
+                [attr.aria-label]="l.goToPage(jumpPage(kind))"
               >
                 <span>…</span>
               </button>
@@ -156,7 +155,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
     </div>
   `,
 })
-export class AdaptPaginationFooter<TRow> {
+export class AdaptPaginationFooter {
   private readonly pageSize = viewChild<
     ElementRef<HTMLElement>,
     ElementRef<HTMLElement>
@@ -164,8 +163,20 @@ export class AdaptPaginationFooter<TRow> {
   protected readonly selectInput = (): HTMLElement | null =>
     this.pageSize()?.nativeElement.querySelector("input") ?? null;
 
-  /** What the table renders from. */
-  readonly view = input.required<TableView<TRow>>();
+  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
+  readonly pagination = input.required<PaginationControl>();
+  /** The table's labels; the built-in strings when omitted. */
+  readonly labels = input<TableLabels>();
+  /** Reading direction, which turns the previous and next arrows. */
+  readonly dir = input<"ltr" | "rtl">("ltr");
+
+  protected readonly resolvedLabels = computed(() =>
+    resolveTableLabels(this.labels())
+  );
+  /** The numbered pages and gaps. */
+  protected readonly slots = computed(() =>
+    paginationSlots(this.pagination().page, this.pagination().totalPages)
+  );
 
   private readonly kitLabels = inject(NzI18nService);
   private readonly baseLocale = this.kitLabels.getLocale();
@@ -173,7 +184,7 @@ export class AdaptPaginationFooter<TRow> {
 
   constructor() {
     effect(() => {
-      const labels = this.view().table.labels();
+      const labels = this.resolvedLabels();
       // NG-ZORRO deduplicates by locale id; custom labels can change within
       // the same language. This service is scoped to this footer only.
       this.kitLabels.setLocale({
@@ -193,19 +204,19 @@ export class AdaptPaginationFooter<TRow> {
 
   /** NG-ZORRO also emits when a changed total clamps its controlled input. */
   protected changePage(page: number): void {
-    const table = this.view().table;
+    const pagination = this.pagination();
     // A pending query can temporarily report total 0. Echoing that rendered
     // page back would cancel the requested page before its response arrives.
     // The source owns clamping once the host's total has settled.
-    if (page !== table.pagination().safePage) table.setPage(page);
+    if (page !== pagination.page) pagination.onPageChange(page);
   }
 
   /** The kit's five-page jump still announces the binding's bounded destination. */
   protected jumpPage(kind: string): number {
-    const pagination = this.view().table.pagination();
+    const pagination = this.pagination();
     return Math.min(
       pagination.totalPages,
-      Math.max(1, pagination.safePage + (kind === "prev_5" ? -5 : 5))
+      Math.max(1, pagination.page + (kind === "prev_5" ? -5 : 5))
     );
   }
 
@@ -213,10 +224,10 @@ export class AdaptPaginationFooter<TRow> {
   protected readonly previousIcon: Signal<IconDescriptor> = computed(() =>
     expandChevronIcon({
       open: false,
-      dir: this.view().table.dir() === "rtl" ? "ltr" : "rtl",
+      dir: this.dir() === "rtl" ? "ltr" : "rtl",
     })
   );
   protected readonly nextIcon: Signal<IconDescriptor> = computed(() =>
-    expandChevronIcon({ open: false, dir: this.view().table.dir() })
+    expandChevronIcon({ open: false, dir: this.dir() })
   );
 }

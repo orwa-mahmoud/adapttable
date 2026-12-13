@@ -6,6 +6,10 @@ import {
   AdaptIcon,
   expandChevronIcon,
   type IconDescriptor,
+  type PaginationControl,
+  paginationSlots,
+  resolveTableLabels,
+  type TableLabels,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -19,12 +23,10 @@ import {
   NgbPaginationPages,
 } from "@ng-bootstrap/ng-bootstrap/pagination";
 
-import type { TableView } from "../dataTable";
-
 /**
  * Prev/next pager with a rows-per-page select.
  *
- * @internal
+ * @public
  */
 @Component({
   selector: "adapt-pagination-footer",
@@ -32,54 +34,55 @@ import type { TableView } from "../dataTable";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let v = view();
+    @let p = pagination();
+    @let l = resolvedLabels();
     <div data-adapttable-part="footer">
       <label>
-        {{ v.table.labels().rowsPerPage }}
+        {{ l.rowsPerPage }}
         <select
           class="form-select form-select-sm"
           data-ng-bootstrap-part="rows-per-page"
-          [attr.aria-label]="v.table.labels().rowsPerPage"
-          [adaptAttrs]="{ value: v.table.source().limit }"
-          (change)="v.table.setLimit(+$any($event.target).value)"
+          [attr.aria-label]="l.rowsPerPage"
+          [adaptAttrs]="{ value: p.limit }"
+          (change)="p.onLimitChange(+$any($event.target).value)"
         >
-          @for (size of v.table.pageSizeOptions(); track size) {
+          @for (size of p.pageSizeOptions; track size) {
             <option
               [value]="size"
-              [attr.selected]="size === v.table.source().limit ? '' : null"
+              [attr.selected]="size === p.limit ? '' : null"
             >
               {{ size }}
             </option>
           }
         </select>
       </label>
-      @if (v.table.source().total > 0) {
+      @if ((p.total ?? 0) > 0) {
         <span>{{
-          v.table.labels().showing({
-            from: v.table.pagination().fromIndex,
-            to: v.table.pagination().toIndex,
-            total: v.table.source().total,
+          l.showing({
+            from: p.fromIndex,
+            to: p.toIndex,
+            total: p.total ?? 0,
           })
         }}</span>
       }
       <div data-ng-bootstrap-part="pager">
         <span>{{
-          v.table.labels().pageOf({
-            page: v.table.pagination().safePage,
-            total: v.table.pagination().totalPages,
+          l.pageOf({
+            page: p.page,
+            total: p.totalPages,
           })
         }}</span>
         <ngb-pagination
-          [collectionSize]="v.table.source().total"
-          [pageSize]="v.table.source().limit"
-          [page]="v.table.pagination().safePage"
+          [collectionSize]="p.total ?? 0"
+          [pageSize]="p.limit"
+          [page]="p.page"
           [directionLinks]="false"
           [boundaryLinks]="false"
           size="sm"
           [attr.aria-label]="
-            v.table.labels().pageOf({
-              page: v.table.pagination().safePage,
-              total: v.table.pagination().totalPages,
+            l.pageOf({
+              page: p.page,
+              total: p.totalPages,
             })
           "
         >
@@ -89,14 +92,14 @@ import type { TableView } from "../dataTable";
                 class="page-link"
                 type="button"
                 data-ng-bootstrap-part="page-prev"
-                [attr.aria-label]="v.table.labels().previousPage"
-                [disabled]="v.table.pagination().safePage <= 1"
-                (click)="v.table.setPage(v.table.pagination().safePage - 1)"
+                [attr.aria-label]="l.previousPage"
+                [disabled]="p.page <= 1"
+                (click)="p.onPageChange(p.page - 1)"
               >
                 <svg [adaptIcon]="previousIcon()"></svg>
               </button>
             </li>
-            @for (slot of v.table.pagerSlots(); track slot.key) {
+            @for (slot of slots(); track slot.key) {
               @if (slot.item === "ellipsis") {
                 <li class="page-item disabled">
                   <span
@@ -112,13 +115,9 @@ import type { TableView } from "../dataTable";
                     class="page-link"
                     type="button"
                     data-ng-bootstrap-part="page-number"
-                    [attr.aria-label]="v.table.labels().goToPage(+slot.item)"
-                    [attr.aria-current]="
-                      slot.item === v.table.pagination().safePage
-                        ? 'page'
-                        : null
-                    "
-                    (click)="v.table.setPage(+slot.item)"
+                    [attr.aria-label]="l.goToPage(+slot.item)"
+                    [attr.aria-current]="slot.item === p.page ? 'page' : null"
+                    (click)="p.onPageChange(+slot.item)"
                   >
                     {{ slot.item }}
                   </button>
@@ -130,12 +129,9 @@ import type { TableView } from "../dataTable";
                 class="page-link"
                 type="button"
                 data-ng-bootstrap-part="page-next"
-                [attr.aria-label]="v.table.labels().nextPage"
-                [disabled]="
-                  v.table.pagination().safePage >=
-                  v.table.pagination().totalPages
-                "
-                (click)="v.table.setPage(v.table.pagination().safePage + 1)"
+                [attr.aria-label]="l.nextPage"
+                [disabled]="p.page >= p.totalPages"
+                (click)="p.onPageChange(p.page + 1)"
               >
                 <svg [adaptIcon]="nextIcon()"></svg>
               </button>
@@ -146,18 +142,30 @@ import type { TableView } from "../dataTable";
     </div>
   `,
 })
-export class AdaptPaginationFooter<TRow> {
-  /** What the table renders from. */
-  readonly view = input.required<TableView<TRow>>();
+export class AdaptPaginationFooter {
+  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
+  readonly pagination = input.required<PaginationControl>();
+  /** The table's labels; the built-in strings when omitted. */
+  readonly labels = input<TableLabels>();
+  /** Reading direction, which turns the previous and next arrows. */
+  readonly dir = input<"ltr" | "rtl">("ltr");
+
+  protected readonly resolvedLabels = computed(() =>
+    resolveTableLabels(this.labels())
+  );
+  /** The numbered pages and gaps. */
+  protected readonly slots = computed(() =>
+    paginationSlots(this.pagination().page, this.pagination().totalPages)
+  );
 
   /** Pagination follows reading order, including live direction changes. */
   protected readonly previousIcon: Signal<IconDescriptor> = computed(() =>
     expandChevronIcon({
       open: false,
-      dir: this.view().table.dir() === "rtl" ? "ltr" : "rtl",
+      dir: this.dir() === "rtl" ? "ltr" : "rtl",
     })
   );
   protected readonly nextIcon: Signal<IconDescriptor> = computed(() =>
-    expandChevronIcon({ open: false, dir: this.view().table.dir() })
+    expandChevronIcon({ open: false, dir: this.dir() })
   );
 }

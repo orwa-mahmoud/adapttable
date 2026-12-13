@@ -1,3 +1,4 @@
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { batchEditing } from "@adapttable/taiga-ui/batch-editing";
 import { bulkActions } from "@adapttable/taiga-ui/bulk-actions";
 import { cellNavigation } from "@adapttable/taiga-ui/cell-navigation";
@@ -140,6 +141,7 @@ export const kit: AngularKitUnderTest = {
     virtualize,
   },
   components: {
+    AdaptPaginationFooter,
     AdaptAutoFilterForm,
     AdaptCheckboxCellEditor,
     AdaptCommandPaletteButton,

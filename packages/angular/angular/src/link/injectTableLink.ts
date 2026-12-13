@@ -6,6 +6,7 @@ import type { FilterValue, SortDirection } from "@adapttable/core";
 import {
   createTableLink,
   filterControlOf,
+  paginationControlOf,
   SEARCH_DEBOUNCE_MS,
   searchControlOf,
   sortControlOf,
@@ -28,6 +29,7 @@ import { createSearchInput } from "../searchInput";
 export type {
   FilterControl,
   FilterRangeControl,
+  PaginationControl,
   SearchControl,
   SortControl,
   TableLink,
@@ -135,6 +137,34 @@ export function injectSort<TRow>(link: TableLink<TRow>) {
       control().set(key, direction),
     toggleDirection: () => control().toggleDirection(),
     clear: () => control().clear(),
+  };
+}
+
+/**
+ * The linked table's paging as signals, for a pager the app draws: the page,
+ * the page count, the page size and the sizes to offer, the row range and
+ * total, and the setters. Pair it with `[pager]="false"` to leave the table's
+ * pager out, and feed each kit's pager component from it.
+ *
+ * @public
+ */
+export function injectPagination<TRow>(link: TableLink<TRow>) {
+  const view = injectLinkedView(link);
+  const control = computed(() => paginationControlOf(view()));
+  return {
+    ready: field(control, (value) => value.ready),
+    page: field(control, (value) => value.page),
+    totalPages: field(control, (value) => value.totalPages),
+    limit: field(control, (value) => value.limit),
+    defaultLimit: field(control, (value) => value.defaultLimit),
+    pageSizeOptions: field(control, (value) => value.pageSizeOptions),
+    total: field(control, (value) => value.total),
+    fromIndex: field(control, (value) => value.fromIndex),
+    toIndex: field(control, (value) => value.toIndex),
+    onPageChange: (page: number) => control().onPageChange(page),
+    onLimitChange: (limit: number) => control().onLimitChange(limit),
+    /** The whole control, for a kit pager component's `pagination` input. */
+    control,
   };
 }
 

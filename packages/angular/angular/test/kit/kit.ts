@@ -136,6 +136,7 @@ export interface AngularKitComponents {
   readonly AdaptNativeCellEditor: Type<unknown>;
   readonly AdaptExportButton: Type<unknown>;
   readonly AdaptPrintButton: Type<unknown>;
+  readonly AdaptPaginationFooter: Type<unknown>;
   readonly AdaptAutoFilterForm: Type<unknown>;
   readonly AdaptFilterPopover: Type<unknown>;
   readonly AdaptGroupingPanel: Type<unknown>;

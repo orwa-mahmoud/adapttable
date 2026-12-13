@@ -1,3 +1,4 @@
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { batchEditing } from "@adapttable/angular-aria/batch-editing";
 import { bulkActions } from "@adapttable/angular-aria/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-aria/cell-navigation";
@@ -143,6 +144,7 @@ export const kit: AngularKitUnderTest = {
     virtualize,
   },
   components: {
+    AdaptPaginationFooter,
     AdaptAutoFilterForm,
     AdaptCheckboxCellEditor,
     AdaptCommandPaletteButton,

@@ -693,3 +693,11 @@ export {
 
 export { DEFAULT_SHORTCUTS } from "./actions/shortcuts";
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
+
+/* ── The pager kits draw, fed by the table or by injectPagination ── */
+export {
+  type PaginationControl,
+  paginationSlots,
+  resolveTableLabels,
+} from "@adapttable/core/binding";
+export type { TableLabels } from "@adapttable/core";

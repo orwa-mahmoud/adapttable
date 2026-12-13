@@ -6,6 +6,10 @@ import {
   AdaptIcon,
   expandChevronIcon,
   type IconDescriptor,
+  type PaginationControl,
+  paginationSlots,
+  resolveTableLabels,
+  type TableLabels,
 } from "@adapttable/angular/adapter";
 import {
   afterNextRender,
@@ -25,8 +29,6 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { PaginationComponent } from "ngx-bootstrap/pagination";
-
-import type { TableView } from "../dataTable";
 
 /**
  * Put semantics on ngx-bootstrap's actionable anchor, not its template span.
@@ -95,7 +97,7 @@ export class AdaptPaginationLink {
 /**
  * Prev/next pager with a rows-per-page select.
  *
- * @internal
+ * @public
  */
 @Component({
   selector: "adapt-pagination-footer",
@@ -109,54 +111,55 @@ export class AdaptPaginationLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let v = view();
+    @let p = pagination();
+    @let l = resolvedLabels();
     <div data-adapttable-part="footer">
       <label>
-        {{ v.table.labels().rowsPerPage }}
+        {{ l.rowsPerPage }}
         <select
           class="form-select form-select-sm"
           data-ngx-bootstrap-part="rows-per-page"
-          [attr.aria-label]="v.table.labels().rowsPerPage"
-          [adaptAttrs]="{ value: v.table.source().limit }"
-          (change)="v.table.setLimit(+$any($event.target).value)"
+          [attr.aria-label]="l.rowsPerPage"
+          [adaptAttrs]="{ value: p.limit }"
+          (change)="p.onLimitChange(+$any($event.target).value)"
         >
-          @for (size of v.table.pageSizeOptions(); track size) {
+          @for (size of p.pageSizeOptions; track size) {
             <option
               [value]="size"
-              [attr.selected]="size === v.table.source().limit ? '' : null"
+              [attr.selected]="size === p.limit ? '' : null"
             >
               {{ size }}
             </option>
           }
         </select>
       </label>
-      @if (v.table.source().total > 0) {
+      @if ((p.total ?? 0) > 0) {
         <span>{{
-          v.table.labels().showing({
-            from: v.table.pagination().fromIndex,
-            to: v.table.pagination().toIndex,
-            total: v.table.source().total,
+          l.showing({
+            from: p.fromIndex,
+            to: p.toIndex,
+            total: p.total ?? 0,
           })
         }}</span>
       }
       <div data-ngx-bootstrap-part="pager">
         <span>{{
-          v.table.labels().pageOf({
-            page: v.table.pagination().safePage,
-            total: v.table.pagination().totalPages,
+          l.pageOf({
+            page: p.page,
+            total: p.totalPages,
           })
         }}</span>
         <pagination
           class="pagination-sm"
-          [totalItems]="v.table.source().total"
-          [itemsPerPage]="v.table.source().limit"
-          [ngModel]="v.table.pagination().safePage"
+          [totalItems]="p.total ?? 0"
+          [itemsPerPage]="p.limit"
+          [ngModel]="p.page"
           [maxSize]="5"
           [rotate]="false"
           [directionLinks]="true"
           [boundaryLinks]="false"
-          [previousText]="v.table.labels().previousPage"
-          [nextText]="v.table.labels().nextPage"
+          [previousText]="l.previousPage"
+          [nextText]="l.nextPage"
           [customPreviousTemplate]="previous"
           [customNextTemplate]="next"
           [customPageTemplate]="page"
@@ -166,8 +169,8 @@ export class AdaptPaginationLink {
             (adaptPageSelect)="selectPage($event)"
             [adaptPaginationLink]="{
               part: 'page-prev',
-              page: v.table.pagination().safePage - 1,
-              label: v.table.labels().previousPage,
+              page: p.page - 1,
+              label: l.previousPage,
               disabled,
             }"
           >
@@ -179,8 +182,8 @@ export class AdaptPaginationLink {
             (adaptPageSelect)="selectPage($event)"
             [adaptPaginationLink]="{
               part: 'page-next',
-              page: v.table.pagination().safePage + 1,
-              label: v.table.labels().nextPage,
+              page: p.page + 1,
+              label: l.nextPage,
               disabled,
             }"
           >
@@ -193,7 +196,7 @@ export class AdaptPaginationLink {
             [adaptPaginationLink]="{
               part: page.text === '...' ? 'page-ellipsis' : 'page-number',
               page: page.number,
-              label: v.table.labels().goToPage(page.number),
+              label: l.goToPage(page.number),
               current: page.number === currentPage,
             }"
             >{{ page.text }}</span
@@ -203,23 +206,35 @@ export class AdaptPaginationLink {
     </div>
   `,
 })
-export class AdaptPaginationFooter<TRow> {
-  /** What the table renders from. */
-  readonly view = input.required<TableView<TRow>>();
+export class AdaptPaginationFooter {
+  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
+  readonly pagination = input.required<PaginationControl>();
+  /** The table's labels; the built-in strings when omitted. */
+  readonly labels = input<TableLabels>();
+  /** Reading direction, which turns the previous and next arrows. */
+  readonly dir = input<"ltr" | "rtl">("ltr");
+
+  protected readonly resolvedLabels = computed(() =>
+    resolveTableLabels(this.labels())
+  );
+  /** The numbered pages and gaps. */
+  protected readonly slots = computed(() =>
+    paginationSlots(this.pagination().page, this.pagination().totalPages)
+  );
 
   protected selectPage(page: number): void {
-    const table = this.view().table;
-    if (page !== table.pagination().safePage) table.setPage(page);
+    const pagination = this.pagination();
+    if (page !== pagination.page) pagination.onPageChange(page);
   }
 
   /** Pagination follows reading order, including live direction changes. */
   protected readonly previousIcon: Signal<IconDescriptor> = computed(() =>
     expandChevronIcon({
       open: false,
-      dir: this.view().table.dir() === "rtl" ? "ltr" : "rtl",
+      dir: this.dir() === "rtl" ? "ltr" : "rtl",
     })
   );
   protected readonly nextIcon: Signal<IconDescriptor> = computed(() =>
-    expandChevronIcon({ open: false, dir: this.view().table.dir() })
+    expandChevronIcon({ open: false, dir: this.dir() })
   );
 }
