@@ -5,6 +5,7 @@ import {
   columnLayoutVisibleColumns,
   columnPinInsets,
   createColumnLayoutController,
+  fittedPinOffset,
 } from "./columnLayoutController";
 import type { ColumnLayoutState } from "./columnLayoutModel";
 import { type ColumnGroupRecord, flattenColumnTree } from "./columnTree";
@@ -323,6 +324,47 @@ describe("columnLayoutVisibleColumns", () => {
         { collapsibleColumnGroups: true }
       ).map((c) => c.key)
     ).toEqual(["b", "a", "c"]);
+  });
+});
+
+describe("pins that do not fit the scroll box", () => {
+  const columns: Col[] = [
+    { key: "a", width: 200 },
+    { key: "b", width: 100 },
+    { key: "c", width: 200 },
+  ];
+  const state = { pinned: { a: "start", c: "end" } as const, widths: {} };
+
+  it("keeps every pin that leaves room for the narrowest scrolling column", () => {
+    const insets = columnPinInsets(columns, state, 600);
+    expect([...insets.keys()]).toEqual(["a", "c"]);
+  });
+
+  it("stands the end side down first, then the start side", () => {
+    expect([...columnPinInsets(columns, state, 450).keys()]).toEqual(["a"]);
+    expect(columnPinInsets(columns, state, 250).size).toBe(0);
+  });
+
+  it("needs no room when every column is pinned, and ignores an unmeasured box", () => {
+    const all = {
+      pinned: { a: "start", b: "start", c: "end" } as const,
+      widths: {},
+    };
+    expect(columnPinInsets(columns, all, 500).size).toBe(3);
+    expect(columnPinInsets(columns, state, 0).size).toBe(2);
+    expect(columnPinInsets(columns, state).size).toBe(2);
+  });
+
+  it("cuts a pin lookup to the box, and hands back the same lookup when nothing stands down", () => {
+    const insets = columnPinInsets(columns, state);
+    const lookup = (key: string) => insets.get(key);
+    expect(fittedPinOffset(columns, lookup, undefined, undefined)).toBe(lookup);
+    expect(fittedPinOffset(columns, lookup, undefined, 600)).toBe(lookup);
+    expect(fittedPinOffset(columns, () => undefined, {}, 100)).not.toBe(lookup);
+    const cut = fittedPinOffset(columns, lookup, { c: 300 }, 550);
+    expect(cut).not.toBe(lookup);
+    expect(cut("a")).toEqual({ side: "start", inset: 0 });
+    expect(cut("c")).toBeUndefined();
   });
 });
 

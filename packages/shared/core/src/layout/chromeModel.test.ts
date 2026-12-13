@@ -30,6 +30,7 @@ import {
   headerRowAttributes,
   type MeasuredRailWidths,
   observeRailWidths,
+  observeScrollBoxWidth,
   pinnedRowIds,
   readRailWidths,
   rowAttributes,
@@ -411,6 +412,60 @@ describe("desktop layout", () => {
     head.querySelector("tr")!.append(rail);
     await Promise.resolve();
     expect(seen).toHaveLength(3);
+  });
+
+  it("reports the scroll box's width when it changes, and stops when disposed", () => {
+    const observers: { fire(): void; off: boolean }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly entry = { fire: () => undefined as void, off: false };
+        constructor(read: () => void) {
+          this.entry.fire = read;
+          observers.push(this.entry);
+        }
+        observe() {
+          return undefined;
+        }
+        disconnect() {
+          this.entry.off = true;
+        }
+      }
+    );
+    const box = document.createElement("div");
+    box.dataset.adapttablePart = "scroll-box";
+    box.innerHTML = "<table><thead><tr><th></th></tr></thead></table>";
+    let width = 640;
+    Object.defineProperty(box, "clientWidth", { get: () => width });
+    const seen: number[] = [];
+    const stop = observeScrollBoxWidth(box.querySelector("thead")!, (next) =>
+      seen.push(next)
+    );
+    expect(seen).toEqual([640]);
+    observers[0]!.fire();
+    expect(seen).toEqual([640]);
+    width = 480;
+    observers[0]!.fire();
+    expect(seen).toEqual([640, 480]);
+    stop();
+    expect(observers[0]!.off).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it("observes no scroll box outside one, or where nothing observes resizes", () => {
+    const seen: number[] = [];
+    observeScrollBoxWidth(document.createElement("thead"), (next) =>
+      seen.push(next)
+    )();
+    vi.stubGlobal("ResizeObserver", undefined);
+    const box = document.createElement("div");
+    box.dataset.adapttablePart = "scroll-box";
+    box.innerHTML = "<span></span>";
+    observeScrollBoxWidth(box.querySelector("span")!, (next) =>
+      seen.push(next)
+    )();
+    expect(seen).toEqual([]);
+    vi.unstubAllGlobals();
   });
 
   it("measures once where nothing observes resizes", () => {
