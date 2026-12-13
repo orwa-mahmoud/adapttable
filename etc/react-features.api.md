@@ -108,6 +108,7 @@ import { LayoutStorage } from '@adapttable/core';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PatchFeature } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
 import { PinnedSide } from '@adapttable/core';
@@ -724,6 +725,8 @@ export { NestedTableDefaults }
 // @public
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 
+export { PaginationControl }
+
 export { PinnedRows }
 
 export { PinnedSide }
@@ -969,6 +972,9 @@ export { UseColumnLayoutResult }
 
 // @public
 export function useFilter<TRow>(link: TableLink<TRow>, key: string): FilterControl;
+
+// @public
+export function usePagination<TRow>(link: TableLink<TRow>): PaginationControl;
 
 // @public
 export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, "storage"> {

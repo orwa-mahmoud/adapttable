@@ -297,9 +297,11 @@ import { OnInit } from '@angular/core';
 import { OPEN_PALETTE_COMMAND } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { OutputEmitterRef } from '@angular/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
+import { paginationSlots } from '@adapttable/core/binding';
 import { partitionPinnedRows } from '@adapttable/core/binding';
 import { PIN_ICON } from '@adapttable/core/binding';
 import { pinActionLabel } from '@adapttable/core/binding';
@@ -330,6 +332,7 @@ import { resolveLabels } from '@adapttable/core/locale';
 import { resolveMobileLabel } from '@adapttable/core/binding';
 import { resolveRowEditTrigger } from '@adapttable/core/editing';
 import { resolveRowStyle } from '@adapttable/core/binding';
+import { resolveTableLabels } from '@adapttable/core/binding';
 import { restoreFocusSoon } from '@adapttable/core/binding';
 import { ROW_EDIT_ACTIONS } from '@adapttable/core/binding';
 import { ROW_REORDER_ANNOUNCER } from '@adapttable/core/binding';
@@ -2052,6 +2055,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly onRowClick: InputSignal<((row: TRow) => void) | undefined>;
     readonly onRowsChange: InputSignal<((rows: readonly TRow[]) => void) | undefined>;
     readonly onViewChange: InputSignal<TableQueryHandler | undefined>;
+    readonly pager: InputSignal<boolean>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
     readonly prefetch: InputSignal<((row: TRow) => void) | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
@@ -2256,6 +2260,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "searchable": {
             "alias": "searchable";
+            "required": false;
+            "isSignal": true;
+        };
+        "pager": {
+            "alias": "pager";
             "required": false;
             "isSignal": true;
         };
@@ -5453,6 +5462,7 @@ export interface DataTable<TRow> {
     readonly pagerSlots: Signal<PaginationSlot[]>;
     readonly pageSizeOptions: Signal<readonly number[]>;
     readonly pagination: Signal<PaginationInfo>;
+    readonly paging: Signal<PaginationControl>;
     readonly rowAttrs: (row: TRow, index: number) => Attrs;
     readonly rowKey: (row: TRow) => string;
     readonly rows: Signal<readonly TRow[]>;
@@ -6118,6 +6128,10 @@ export { OPEN_PALETTE_COMMAND }
 
 export { orderedCardEntries }
 
+export { PaginationControl }
+
+export { paginationSlots }
+
 // @public
 export interface PaletteOpenState {
     readonly open: boolean;
@@ -6189,6 +6203,8 @@ export function resolveRenderer<TContext extends object>(renderer: Renderer<TCon
 export { resolveRowEditTrigger }
 
 export { resolveRowStyle }
+
+export { resolveTableLabels }
 
 export { restoreFocusSoon }
 
@@ -6568,6 +6584,8 @@ export interface TableGrouping<TRow> {
         groupKey?: string;
     }) => void;
 }
+
+export { TableLabels }
 
 // @public
 export type TableQueryHandler = (query: TableQuery, info: {

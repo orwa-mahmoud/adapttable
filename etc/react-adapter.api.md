@@ -1705,6 +1705,9 @@ export function createPageButtons(kit: KitPrimitivesOf<"Button" | "Text">, look:
 export function createPager(kit: KitPager): (view: KitPagerView) => ReactElement;
 
 // @public
+export function createPaginationFooter(footer: (view: KitPagerView) => ReactElement): (props: Readonly<PaginationFooterProps>) => ReactElement;
+
+// @public
 export function createPrintButton(Button: ComponentType<KitButtonProps>): (props: Readonly<ToolbarEntrySlotProps>) => ReactElement | null;
 
 // @public
@@ -4099,6 +4102,21 @@ export interface OverlayTransition {
 export { pageSizeOptions }
 
 export { PaginatedResponse }
+
+// @public
+export interface PaginationFooterProps {
+    readonly defaultLimit?: number;
+    readonly fromIndex: number;
+    readonly labels?: TableLabels;
+    readonly limit: number;
+    readonly onLimitChange: (limit: number) => void;
+    readonly onPageChange: (page: number) => void;
+    readonly page: number;
+    readonly showRowsPerPage?: boolean;
+    readonly toIndex: number;
+    readonly total?: number;
+    readonly totalPages: number;
+}
 
 export { PaginationInfo }
 

@@ -1961,6 +1961,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly pager?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
     // (undocumented)

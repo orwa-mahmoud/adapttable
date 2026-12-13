@@ -1680,7 +1680,7 @@ export interface ChromeRowSlot<TWiring> {
 }
 
 // @public
-export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "isLoading" | "isFetching">): boolean;
+export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "isLoading" | "isFetching">, pager?: boolean | undefined): boolean;
 
 // @public
 export interface ChromeSortState {
@@ -8510,6 +8510,24 @@ export interface PaginatedResponse<TRow> {
     rows?: TRow[];
     total: number;
 }
+
+// @public
+export interface PaginationControl {
+    readonly defaultLimit: number | undefined;
+    readonly fromIndex: number;
+    readonly limit: number;
+    readonly onLimitChange: (limit: number) => void;
+    readonly onPageChange: (page: number) => void;
+    readonly page: number;
+    readonly pageSizeOptions: readonly number[];
+    readonly ready: boolean;
+    readonly toIndex: number;
+    readonly total: number | undefined;
+    readonly totalPages: number;
+}
+
+// @public
+export function paginationControlOf<TRow>(view: TableRuntimeView<TRow> | undefined): PaginationControl;
 
 // @public
 export interface PaginationInfo {

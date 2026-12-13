@@ -62,6 +62,8 @@ import { multiDraftFromSelect } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnInit } from '@angular/core';
 import { Options } from '@popperjs/core';
+import { PaginationControl } from '@adapttable/angular/adapter';
+import { PaginationSlot } from '@adapttable/core';
 import { PivotConfig } from '@adapttable/angular/pivot';
 import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
@@ -76,6 +78,7 @@ import { SavedViewsState } from '@adapttable/angular';
 import { SelectionState } from '@adapttable/angular';
 import { Signal } from '@angular/core';
 import { TableLabels } from '@adapttable/angular';
+import { TableLabels as TableLabels_2 } from '@adapttable/angular/adapter';
 import { TableView } from '@adapttable/angular/adapter';
 import { TemplateRef } from '@angular/core';
 import { ToolbarEntrySlotProps } from '@adapttable/angular/adapter';
@@ -628,22 +631,37 @@ export class AdaptNativeCellEditor {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptNativeCellEditor, never>;
 }
 
-// @internal
-export class AdaptPaginationFooter<TRow> {
+// @public
+export class AdaptPaginationFooter {
+    readonly dir: InputSignal<"ltr" | "rtl">;
+    readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
-    readonly view: InputSignal<TableView<TRow>>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter<any>, "adapt-pagination-footer", never, {
-        "view": {
-            "alias": "view";
+    protected readonly resolvedLabels: Signal<Required<TableLabels_2>>;
+    protected readonly slots: Signal<PaginationSlot[]>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter, "adapt-pagination-footer", never, {
+        "pagination": {
+            "alias": "pagination";
             "required": true;
+            "isSignal": true;
+        };
+        "labels": {
+            "alias": "labels";
+            "required": false;
+            "isSignal": true;
+        };
+        "dir": {
+            "alias": "dir";
+            "required": false;
             "isSignal": true;
         };
     }, {}, never, never, true, never>;
     // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter<any>, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter, never>;
 }
 
 // @public

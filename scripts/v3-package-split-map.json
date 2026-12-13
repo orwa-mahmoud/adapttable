@@ -10459,6 +10459,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationFooter",
+      "currentImport": "@adapttable/antd",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd",
+      "behavior": ""
+    },
+    {
       "export": "PivotPanel",
       "currentImport": "@adapttable/antd",
       "kind": "value",
@@ -11171,6 +11179,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationFooter",
+      "currentImport": "@adapttable/base-ui",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui",
+      "behavior": ""
+    },
+    {
       "export": "PivotPanel",
       "currentImport": "@adapttable/base-ui",
       "kind": "value",
@@ -11868,6 +11884,14 @@
     },
     {
       "export": "GroupMoreButton",
+      "currentImport": "@adapttable/chakra",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationFooter",
       "currentImport": "@adapttable/chakra",
       "kind": "value",
       "class": "kit-rendering",
@@ -22535,6 +22559,22 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationControl",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "paginationControlOf",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -45027,6 +45067,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationFooter",
+      "currentImport": "@adapttable/mui",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui",
+      "behavior": ""
+    },
+    {
       "export": "PivotPanel",
       "currentImport": "@adapttable/mui",
       "kind": "value",
@@ -45732,6 +45780,14 @@
     },
     {
       "export": "GroupMoreButton",
+      "currentImport": "@adapttable/radix",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationFooter",
       "currentImport": "@adapttable/radix",
       "kind": "value",
       "class": "kit-rendering",
@@ -48068,6 +48124,14 @@
     },
     {
       "export": "createPager",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createPaginationFooter",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "react-chrome",
@@ -51964,6 +52028,14 @@
     },
     {
       "export": "PaginatedResponse",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationFooterProps",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -56491,6 +56563,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationControl",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "PinnedRows",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -57052,6 +57132,14 @@
     },
     {
       "export": "useFilter",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "usePagination",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
       "class": "react-binding",
@@ -63334,6 +63422,14 @@
       "export": "IconProps",
       "currentImport": "@adapttable/unstyled",
       "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationFooter",
+      "currentImport": "@adapttable/unstyled",
+      "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/unstyled",
       "behavior": ""

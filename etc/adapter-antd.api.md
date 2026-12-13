@@ -72,6 +72,7 @@ import { KitChecklistFilter } from '@adapttable/react/adapter';
 import { MobileCardRenderer } from '@adapttable/react/adapter';
 import { PageSelector } from '@adapttable/react';
 import { PaginatedResponse } from '@adapttable/react/adapter';
+import { PaginationFooterProps } from '@adapttable/react/adapter';
 import { PaginationMode } from '@adapttable/react/adapter';
 import { PivotPanelChromeProps } from '@adapttable/react/adapter';
 import { ReactElement } from 'react';
@@ -303,6 +304,11 @@ export { MobileCardRenderer }
 export { PageSelector }
 
 export { PaginatedResponse }
+
+// @public
+export const PaginationFooter: (props: Readonly<PaginationFooterProps>) => ReactElement;
+
+export { PaginationFooterProps }
 
 export { PaginationMode }
 

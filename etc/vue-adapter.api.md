@@ -972,6 +972,9 @@ export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
 export { createMenuNavigation }
 
 // @public
+export function createPaginationFooter(controls: PaginationFooterControls): DefineSetupFnComponent<PaginationFooterProps, {}, {}, PaginationFooterProps & {}, PublicProps>;
+
+// @public
 export interface DataTableClassNames {
     // (undocumented)
     readonly actionButton?: string;
@@ -1573,6 +1576,7 @@ export interface DataTableProps<TRow> {
     readonly onDensityChange?: (density: TableDensity_2) => void;
     readonly onRowClick?: (row: TRow) => void;
     readonly onViewChange?: TableQueryListener;
+    readonly pager?: boolean;
     // (undocumented)
     readonly paginationMode?: PaginationMode;
     // (undocumented)
@@ -3045,6 +3049,43 @@ export interface OwnedFeatureState extends FeatureState {
     dispose(this: void): void;
 }
 
+// @public
+export interface PaginationFooterControls {
+    // (undocumented)
+    readonly Button: (props: {
+        readonly attrs: Attrs;
+        readonly content: VNodeChild;
+    }) => VNodeChild;
+    // (undocumented)
+    readonly Select: (props: {
+        readonly attrs: Attrs;
+        readonly label: string;
+        readonly value: string;
+        readonly options: readonly {
+            readonly value: string;
+            readonly label: string;
+        }[];
+        readonly onChange: (value: string) => void;
+    }) => VNodeChild;
+}
+
+// @public
+export interface PaginationFooterProps {
+    readonly classNames?: DataTableClassNames;
+    readonly defaultLimit?: number;
+    readonly fromIndex: number;
+    readonly labels?: TableLabels_2;
+    readonly limit: number;
+    readonly onLimitChange: (limit: number) => void;
+    readonly onPageChange: (page: number) => void;
+    readonly page: number;
+    readonly pageSizeOptions?: readonly number[];
+    readonly ready?: boolean;
+    readonly toIndex: number;
+    readonly total?: number;
+    readonly totalPages: number;
+}
+
 export { partitionPinnedRows }
 
 export { PIN_BOTTOM_ACTION_KEY }
@@ -3138,6 +3179,11 @@ export type RenderFunction<TContext> = {
 
 // @public (undocumented)
 export function renderHeader<TRow, TValue>(context: HeaderContext<TRow, TValue>, slot?: RenderFunction<HeaderContext<TRow, TValue>>): VNodeChild;
+
+// @public
+export function renderPaginationFooter(props: PaginationFooterProps & {
+    readonly labels: Required<TableLabels_2>;
+}, controls: PaginationFooterControls): VNode;
 
 export { REORDER_COLUMN_WIDTH }
 
@@ -4492,6 +4538,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly pager?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
     // (undocumented)

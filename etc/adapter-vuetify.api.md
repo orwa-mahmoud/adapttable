@@ -16,11 +16,13 @@ import { DataTableClassNames } from '@adapttable/vue/adapter';
 import { DataTableHandle } from '@adapttable/vue';
 import { DataTableProps } from '@adapttable/vue/adapter';
 import { DataTableSlots } from '@adapttable/vue/adapter';
+import { DefineSetupFnComponent } from 'vue';
 import { FilterHeaderControlOptions } from '@adapttable/vue/adapter';
 import { FilterHeaderControlProps } from '@adapttable/vue/adapter';
 import { FilterHeaderRowProps } from '@adapttable/vue/adapter';
 import { FooterContext } from '@adapttable/vue';
 import { HeaderContext } from '@adapttable/vue';
+import { PaginationFooterProps } from '@adapttable/vue/adapter';
 import { PublicProps } from 'vue';
 import { ShallowUnwrapRef } from 'vue';
 import { SummaryRowFn } from '@adapttable/vue';
@@ -120,6 +122,11 @@ export { FilterHeaderRowProps }
 export { FooterContext }
 
 export { HeaderContext }
+
+// @public
+export const PaginationFooter: DefineSetupFnComponent<PaginationFooterProps, {}, {}, PaginationFooterProps, PublicProps>;
+
+export { PaginationFooterProps }
 
 export { SummaryRowFn }
 

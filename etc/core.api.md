@@ -4846,6 +4846,7 @@ export interface TableOptions<TRow, TNode = unknown> {
     onRowsChange?: (rows: readonly TRow[]) => void;
     onValidationFail?: EditEventHandler<TRow>;
     onViewChange?: TableQueryListener;
+    pager?: boolean;
     paginationMode?: PaginationMode;
     prefetch?: (row: TRow) => void;
     renderRowActions?: RowActionsRenderer<TRow>;

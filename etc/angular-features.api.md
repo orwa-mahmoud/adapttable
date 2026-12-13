@@ -37,6 +37,7 @@ import * as i0 from '@angular/core';
 import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { NestedTableDefaults } from '@adapttable/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
 import { PrintOptions } from '@adapttable/core';
 import { RowCallback } from '@adapttable/core';
@@ -462,6 +463,22 @@ export function injectFilter<TRow>(link: TableLink<TRow>, key: string): {
 };
 
 // @public
+export function injectPagination<TRow>(link: TableLink<TRow>): {
+    ready: Signal<boolean>;
+    page: Signal<number>;
+    totalPages: Signal<number>;
+    limit: Signal<number>;
+    defaultLimit: Signal<number | undefined>;
+    pageSizeOptions: Signal<readonly number[]>;
+    total: Signal<number | undefined>;
+    fromIndex: Signal<number>;
+    toIndex: Signal<number>;
+    onPageChange: (page: number) => void;
+    onLimitChange: (limit: number) => void;
+    control: Signal<PaginationControl>;
+};
+
+// @public
 export function injectSearch<TRow>(link: TableLink<TRow>, options?: InjectSearchOptions): {
     ready: Signal<boolean>;
     value: Signal<string>;
@@ -527,6 +544,8 @@ export interface NestedTableContext<TRow = unknown> {
 
 // @public
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable<TRow> | undefined;
+
+export { PaginationControl }
 
 // @public
 export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): AdaptTableFeature;

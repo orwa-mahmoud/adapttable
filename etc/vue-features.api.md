@@ -72,6 +72,7 @@ import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
 import { LiveFeatureHost } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
 import { NestedTableDefaults } from '@adapttable/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
@@ -628,6 +629,8 @@ export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDet
 
 // @public (undocumented)
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
+
+export { PaginationControl }
 
 // @public
 export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): TableFeature<TRow>;
@@ -1329,6 +1332,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly pager?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
     // (undocumented)
@@ -1427,6 +1431,21 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
     // (undocumented)
     readonly refetch?: () => Promise<unknown> | void;
 }
+
+// @public
+export function usePagination<TRow>(link: TableLink<TRow>): {
+    readonly ready: boolean;
+    page: number;
+    readonly totalPages: number;
+    limit: number;
+    readonly defaultLimit: number | undefined;
+    readonly pageSizeOptions: readonly number[];
+    readonly total: number | undefined;
+    readonly fromIndex: number;
+    readonly toIndex: number;
+    onPageChange: (page: number) => void;
+    onLimitChange: (limit: number) => void;
+};
 
 // @public
 export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
