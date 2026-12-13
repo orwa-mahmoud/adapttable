@@ -3,20 +3,34 @@
  * in its own footer, fed through the table's link.
  */
 import type { ColumnDef } from "@adapttable/react";
-import { usePagination, useTableLink } from "@adapttable/react/features";
+import {
+  resizableColumns,
+  usePagination,
+  useTableLink,
+} from "@adapttable/react/features";
 import { DataTable, PaginationFooter } from "@adapttable/unstyled";
 
 import type { HostInvoice } from "./hostControls";
 import {
+  PAGER_BALANCE,
+  PAGER_BALANCES,
   PAGER_COLUMN_KEYS,
   PAGER_INVOICES,
   PAGER_PAGE_SIZE,
   PAGER_URL_KEY,
+  pagerColumnLayout,
+  pagerDirection,
 } from "./hostPager";
 
-const COLUMNS: ColumnDef<HostInvoice>[] = PAGER_COLUMN_KEYS.map((key) => ({
-  key,
-}));
+const COLUMNS: ColumnDef<HostInvoice>[] = [
+  ...PAGER_COLUMN_KEYS.map((key) => ({ key })),
+  { ...PAGER_BALANCE, accessor: (row) => PAGER_BALANCES.get(row.id) },
+];
+const SEARCH = globalThis.location?.search ?? "";
+const DIR = pagerDirection(SEARCH);
+const LAYOUT = pagerColumnLayout(SEARCH);
+// A React table honours a column layout once a layout feature is composed.
+const LAYOUT_FEATURES = LAYOUT ? [resizableColumns()] : [];
 
 /** The React host-drawn pager page. */
 export function HostPagerDemo() {
@@ -36,11 +50,13 @@ export function HostPagerDemo() {
           data={PAGER_INVOICES}
           columns={COLUMNS}
           rowKey={(row) => row.id}
+          dir={DIR}
+          defaultColumnLayout={LAYOUT}
           paginationMode="paged"
           pager={false}
           urlKey={PAGER_URL_KEY}
           defaults={{ limit: PAGER_PAGE_SIZE }}
-          features={[link.feature]}
+          features={[link.feature, ...LAYOUT_FEATURES]}
         />
         <footer data-testid="host-pager">
           <PaginationFooter {...pagination} />

@@ -10,13 +10,26 @@ import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled";
 
 import type { HostInvoice } from "../hostControls";
 import {
+  PAGER_BALANCE,
+  PAGER_BALANCES,
   PAGER_COLUMN_KEYS,
   PAGER_INVOICES,
   PAGER_PAGE_SIZE,
   PAGER_URL_KEY,
+  pagerColumnLayout,
+  pagerDirection,
 } from "../hostPager";
 
-const columns = PAGER_COLUMN_KEYS.map((key) => ({ key }));
+const columns = [
+  ...PAGER_COLUMN_KEYS.map((key) => ({ key })),
+  {
+    ...PAGER_BALANCE,
+    accessor: (row: HostInvoice) => PAGER_BALANCES.get(row.id),
+  },
+];
+const search = globalThis.location?.search ?? "";
+const dir = pagerDirection(search);
+const columnLayout = pagerColumnLayout(search);
 const rowKey = (row: HostInvoice) => row.id;
 const defaults = { limit: PAGER_PAGE_SIZE };
 const link = useTableLink<HostInvoice>();
@@ -29,8 +42,8 @@ const features = [link.feature];
     <header>
       <h1>Host-drawn pager</h1>
       <p>
-        The table leaves its own pager out; the pager below is the kit's,
-        placed by the page and fed through the table's link.
+        The table leaves its own pager out; the pager below is the kit's, placed
+        by the page and fed through the table's link.
       </p>
     </header>
     <main>
@@ -38,6 +51,8 @@ const features = [link.feature];
         :data="PAGER_INVOICES"
         :columns="columns"
         :row-key="rowKey"
+        :dir="dir"
+        :default-column-layout="columnLayout"
         pagination-mode="paged"
         :pager="false"
         :url-key="PAGER_URL_KEY"

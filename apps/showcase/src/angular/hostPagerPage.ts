@@ -15,10 +15,14 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import type { HostInvoice } from "../hostControls";
 import {
+  PAGER_BALANCE,
+  PAGER_BALANCES,
   PAGER_COLUMN_KEYS,
   PAGER_INVOICES,
   PAGER_PAGE_SIZE,
   PAGER_URL_KEY,
+  pagerColumnLayout,
+  pagerDirection,
 } from "../hostPager";
 
 /** The Angular host-drawn pager page. */
@@ -40,6 +44,8 @@ import {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
+          [dir]="dir"
+          [defaultColumnLayout]="columnLayout"
           paginationMode="paged"
           [pager]="false"
           [urlKey]="urlKey"
@@ -55,9 +61,12 @@ import {
 })
 export class AdaptHostPagerPage {
   readonly rows = PAGER_INVOICES;
-  readonly columns: ColumnDef<HostInvoice>[] = PAGER_COLUMN_KEYS.map(
-    (key) => ({ key })
-  );
+  readonly columns: ColumnDef<HostInvoice>[] = [
+    ...PAGER_COLUMN_KEYS.map((key) => ({ key })),
+    { ...PAGER_BALANCE, accessor: (row) => PAGER_BALANCES.get(row.id) },
+  ];
+  readonly dir = pagerDirection(globalThis.location?.search ?? "");
+  readonly columnLayout = pagerColumnLayout(globalThis.location?.search ?? "");
   readonly rowKey = (row: HostInvoice) => row.id;
   readonly urlKey = PAGER_URL_KEY;
   readonly defaults = { limit: PAGER_PAGE_SIZE };
