@@ -115,11 +115,9 @@ describe("createPaginationFooter", () => {
     const onLimitChange = vi.fn<(limit: number) => void>();
     render(
       <PaginationFooter
-        ready
         page={2}
         totalPages={4}
         limit={10}
-        pageSizeOptions={[10, 25]}
         total={35}
         fromIndex={11}
         toIndex={20}
