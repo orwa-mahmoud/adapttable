@@ -231,11 +231,6 @@ export interface DataTable<TRow> {
   readonly showFooter: Signal<boolean>;
   /** The numbered pager's pages and gaps, keyed. */
   readonly pagerSlots: Signal<PaginationSlot[]>;
-  /**
-   * The table's paging as the kits' pager components take it: the same
-   * shape `injectPagination` reads through a link.
-   */
-  readonly paging: Signal<PaginationControl>;
   /** The page sizes a rows-per-page control offers. */
   readonly pageSizeOptions: Signal<readonly number[]>;
   /**
@@ -580,24 +575,6 @@ export function injectDataTable<TRow>(
     pageSizeOptions: computed(() =>
       pageSizeOptions([source().limit, source().defaultLimit])
     ),
-    paging: computed((): PaginationControl => {
-      const current = source();
-      const { safePage, totalPages, fromIndex, toIndex } =
-        computePagination(current);
-      return {
-        ready: true,
-        page: safePage,
-        totalPages,
-        limit: current.limit,
-        defaultLimit: current.defaultLimit,
-        pageSizeOptions: pageSizeOptions([current.limit, current.defaultLimit]),
-        total: current.total,
-        fromIndex,
-        toIndex,
-        onPageChange: (page) => current.setPage(page),
-        onLimitChange: (limit) => current.setLimit(limit),
-      };
-    }),
     canLoadMore,
     windowStart,
     statusAnnouncement,
@@ -791,5 +768,32 @@ function watchLoadMore(
   );
   return (target) => {
     element.set(target);
+  };
+}
+
+/**
+ * A table's paging as the kits' pager components take it: the same shape
+ * `injectPagination` reads through a link. Read inside a reactive context.
+ *
+ * @param table - The table.
+ * @returns The paging control.
+ *
+ * @public
+ */
+export function pagingOf<TRow>(table: DataTable<TRow>): PaginationControl {
+  const { safePage, totalPages, fromIndex, toIndex } = table.pagination();
+  const current = table.source();
+  return {
+    ready: true,
+    page: safePage,
+    totalPages,
+    limit: current.limit,
+    defaultLimit: current.defaultLimit,
+    pageSizeOptions: table.pageSizeOptions(),
+    total: current.total,
+    fromIndex,
+    toIndex,
+    onPageChange: table.setPage,
+    onLimitChange: table.setLimit,
   };
 }

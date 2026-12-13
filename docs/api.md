@@ -4597,7 +4597,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `AdaptTableSkeleton` is the first-load
+`AdaptPaginationFooter` is the kit's pager: `[pagination]` from `injectPagination(link).control()` when the page draws it, or `[table]` when the table does, plus `[labels]` and `[dir]`. `pagingOf(table)` builds the same paging from a table. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders under the pager, and `#toolbarStart`,

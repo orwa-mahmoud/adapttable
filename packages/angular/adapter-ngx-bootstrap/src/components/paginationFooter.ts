@@ -10,6 +10,8 @@ import {
   paginationSlots,
   resolveTableLabels,
   type TableLabels,
+  type DataTable,
+  pagingOf,
 } from "@adapttable/angular/adapter";
 import {
   afterNextRender,
@@ -111,7 +113,7 @@ export class AdaptPaginationLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let p = pagination();
+    @let p = control();
     @let l = resolvedLabels();
     <div data-adapttable-part="footer">
       <label>
@@ -206,9 +208,21 @@ export class AdaptPaginationLink {
     </div>
   `,
 })
-export class AdaptPaginationFooter {
-  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
-  readonly pagination = input.required<PaginationControl>();
+export class AdaptPaginationFooter<TRow = unknown> {
+  /** The paging, from `injectPagination(link).control()` when the page draws the pager. */
+  readonly pagination = input<PaginationControl>();
+  /** The table, when the table draws its own pager. */
+  readonly table = input<DataTable<TRow>>();
+  protected readonly control = computed((): PaginationControl => {
+    const pagination = this.pagination();
+    if (pagination) return pagination;
+    const table = this.table();
+    if (!table)
+      throw new Error(
+        "adapt-pagination-footer needs [pagination] or [table] to draw a pager."
+      );
+    return pagingOf(table);
+  });
   /** The table's labels; the built-in strings when omitted. */
   readonly labels = input<TableLabels>();
   /** Reading direction, which turns the previous and next arrows. */
@@ -219,11 +233,11 @@ export class AdaptPaginationFooter {
   );
   /** The numbered pages and gaps. */
   protected readonly slots = computed(() =>
-    paginationSlots(this.pagination().page, this.pagination().totalPages)
+    paginationSlots(this.control().page, this.control().totalPages)
   );
 
   protected selectPage(page: number): void {
-    const pagination = this.pagination();
+    const pagination = this.control();
     if (page !== pagination.page) pagination.onPageChange(page);
   }
 

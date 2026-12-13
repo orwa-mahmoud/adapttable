@@ -10,6 +10,8 @@ import {
   paginationSlots,
   resolveTableLabels,
   type TableLabels,
+  type DataTable,
+  pagingOf,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -52,7 +54,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let p = pagination();
+    @let p = control();
     @let l = resolvedLabels();
     <div
       nz-flex
@@ -155,7 +157,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
     </div>
   `,
 })
-export class AdaptPaginationFooter {
+export class AdaptPaginationFooter<TRow = unknown> {
   private readonly pageSize = viewChild<
     ElementRef<HTMLElement>,
     ElementRef<HTMLElement>
@@ -163,8 +165,20 @@ export class AdaptPaginationFooter {
   protected readonly selectInput = (): HTMLElement | null =>
     this.pageSize()?.nativeElement.querySelector("input") ?? null;
 
-  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
-  readonly pagination = input.required<PaginationControl>();
+  /** The paging, from `injectPagination(link).control()` when the page draws the pager. */
+  readonly pagination = input<PaginationControl>();
+  /** The table, when the table draws its own pager. */
+  readonly table = input<DataTable<TRow>>();
+  protected readonly control = computed((): PaginationControl => {
+    const pagination = this.pagination();
+    if (pagination) return pagination;
+    const table = this.table();
+    if (!table)
+      throw new Error(
+        "adapt-pagination-footer needs [pagination] or [table] to draw a pager."
+      );
+    return pagingOf(table);
+  });
   /** The table's labels; the built-in strings when omitted. */
   readonly labels = input<TableLabels>();
   /** Reading direction, which turns the previous and next arrows. */
@@ -175,7 +189,7 @@ export class AdaptPaginationFooter {
   );
   /** The numbered pages and gaps. */
   protected readonly slots = computed(() =>
-    paginationSlots(this.pagination().page, this.pagination().totalPages)
+    paginationSlots(this.control().page, this.control().totalPages)
   );
 
   private readonly kitLabels = inject(NzI18nService);
@@ -204,7 +218,7 @@ export class AdaptPaginationFooter {
 
   /** NG-ZORRO also emits when a changed total clamps its controlled input. */
   protected changePage(page: number): void {
-    const pagination = this.pagination();
+    const pagination = this.control();
     // A pending query can temporarily report total 0. Echoing that rendered
     // page back would cancel the requested page before its response arrives.
     // The source owns clamping once the host's total has settled.
@@ -213,7 +227,7 @@ export class AdaptPaginationFooter {
 
   /** The kit's five-page jump still announces the binding's bounded destination. */
   protected jumpPage(kind: string): number {
-    const pagination = this.pagination();
+    const pagination = this.control();
     return Math.min(
       pagination.totalPages,
       Math.max(1, pagination.page + (kind === "prev_5" ? -5 : 5))

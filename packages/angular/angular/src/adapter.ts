@@ -701,3 +701,4 @@ export {
   resolveTableLabels,
 } from "@adapttable/core/binding";
 export type { TableLabels } from "@adapttable/core";
+export { pagingOf } from "./dataTable";
