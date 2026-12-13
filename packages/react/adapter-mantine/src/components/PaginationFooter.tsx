@@ -77,6 +77,7 @@ function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
       boundaries={1}
       // Only previous/next control buttons render (boundaries keep
       // first/last away), so a total ternary labels them both.
+      getItemProps={(item) => ({ "aria-label": labels.goToPage(item) })}
       getControlProps={(control) => ({
         "aria-label":
           control === "previous" ? labels.previousPage : labels.nextPage,

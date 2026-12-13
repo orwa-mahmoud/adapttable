@@ -66,7 +66,10 @@ function itemAttributes(
   labels: KitPagesProps["labels"]
 ): Record<string, unknown> | null {
   if (type === "page") {
-    return { "aria-current": item === page ? "page" : undefined };
+    return {
+      "aria-label": labels.goToPage(item),
+      "aria-current": item === page ? "page" : undefined,
+    };
   }
   if (type === "prev") return { "aria-label": labels.previousPage };
   if (type === "next") return { "aria-label": labels.nextPage };

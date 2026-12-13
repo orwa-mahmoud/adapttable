@@ -220,6 +220,7 @@ export function createPageButtons(
             <Button
               key={key}
               variant={item === page ? "filled" : "outlined"}
+              aria-label={labels.goToPage(item)}
               aria-current={item === page ? "page" : undefined}
               data-adapttable-part={PAGE_PARTS.number}
               onClick={() => onPageChange(item)}
