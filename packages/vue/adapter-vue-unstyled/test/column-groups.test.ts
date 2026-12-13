@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { type ColumnInput, DataTable, type DataTableProps } from "../src";
+import { collapsibleColumnGroups } from "../src/column-groups";
 
 interface Person {
   id: string;
@@ -37,6 +38,7 @@ function mount(
     rowKey: (row) => row.id,
     urlSync: false,
     collapsibleColumnGroups: true,
+    features: [collapsibleColumnGroups()],
     ...initial,
   });
   const root = document.createElement("div");
@@ -238,6 +240,7 @@ describe("column group host updates and hydration", () => {
           rowKey: (row) => row.id,
           urlSync: false,
           collapsibleColumnGroups: true,
+          features: [collapsibleColumnGroups()],
           defaultColumnLayout: { collapsedGroups: ["Person"] },
           "onUpdate:columnLayout": update,
         }),

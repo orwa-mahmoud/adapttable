@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { collapsibleColumnGroups } from "../src/column-groups";
 
 interface Person {
   id: string;
@@ -31,6 +32,7 @@ describe("native column group server rendering", () => {
               urlSync: false,
               dir: "rtl",
               collapsibleColumnGroups: true,
+              features: [collapsibleColumnGroups()],
               defaultColumnLayout: {
                 collapsedGroups: collapsed ? ["Person"] : [],
               },

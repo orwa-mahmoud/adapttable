@@ -4,6 +4,7 @@ import { h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
 import { cellSpan } from "../src/cell-span";
+import { columnGroups } from "../src/column-groups";
 import { extraRows } from "../src/extra-rows";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
@@ -57,6 +58,7 @@ describe("dedicated expansion column", () => {
     "accounts for grouped headers, data pins, summary pads and detail spans in %s",
     async (dir) => {
       const features = [
+        columnGroups(),
         selection(),
         rowDetail<Row>((row) => h("p", `Detail ${row.id}`)),
         rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
