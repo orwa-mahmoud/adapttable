@@ -472,6 +472,8 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                 fromIndex: pagination.fromIndex,
                 toIndex: pagination.toIndex,
                 onPageChange: (page) => table.setPage(page),
+                onPageStep: (delta) =>
+                  table.setPage(table.pagination.value.safePage + delta),
                 onLimitChange: (limit) => table.setLimit(limit),
                 labels,
                 classNames: names,

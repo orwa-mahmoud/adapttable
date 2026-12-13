@@ -39,6 +39,7 @@ export function createPaginationFooter(controls: PaginationFooterControls) {
         "fromIndex",
         "toIndex",
         "onPageChange",
+        "onPageStep",
         "onLimitChange",
         "labels",
         "classNames",

@@ -60,6 +60,12 @@ export interface PaginationFooterProps {
   readonly toIndex: number;
   /** Moves to a page. */
   readonly onPageChange: (page: number) => void;
+  /**
+   * Moves by `delta` pages from the page the table is on when the button is
+   * pressed, so two presses before a redraw move two pages. Without it,
+   * previous and next move from the drawn page.
+   */
+  readonly onPageStep?: (delta: number) => void;
   /** Changes the page size. */
   readonly onLimitChange: (limit: number) => void;
   /** The table's labels; the built-in strings when omitted. */
@@ -93,6 +99,10 @@ export function renderPaginationFooter(
   const { labels } = props;
   const pages = Math.max(props.totalPages, 1);
   const page = Math.min(Math.max(props.page, 1), pages);
+  const step = (delta: number): void => {
+    if (props.onPageStep) props.onPageStep(delta);
+    else props.onPageChange(page + delta);
+  };
   const sizes = props.pageSizeOptions;
   const button = (attrs: Attrs, child: VNodeChild) =>
     controls.Button({ attrs, content: child });
@@ -140,7 +150,7 @@ export function renderPaginationFooter(
             disabled: page <= 1,
             "data-adapttable-part": "page-prev",
             class: names.pagePrev,
-            onClick: () => props.onPageChange(page - 1),
+            onClick: () => step(-1),
           },
           labels.previousPage
         ),
@@ -177,7 +187,7 @@ export function renderPaginationFooter(
             disabled: page >= pages,
             "data-adapttable-part": "page-next",
             class: names.pageNext,
-            onClick: () => props.onPageChange(page + 1),
+            onClick: () => step(1),
           },
           labels.nextPage
         ),
