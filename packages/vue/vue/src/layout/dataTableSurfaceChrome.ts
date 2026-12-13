@@ -1,3 +1,4 @@
+import { desktopScrollBoxStyle } from "@adapttable/core/binding";
 import {
   createCommentVNode,
   createTextVNode,
@@ -26,6 +27,22 @@ import { NO_CLASS_NAMES } from "./tableChrome";
 import { TableFooterChrome } from "./tableSummaryChrome";
 
 /** Required kit paint for the shared table surface. */
+
+/**
+ * The scroll box's style: core's rule, with a numeric height in px for Vue's
+ * style binding and a string height kept in the host's own unit.
+ */
+function scrollBoxStyle(
+  maxHeight: number | string | undefined,
+  anyPinned: boolean
+): Record<string, string> | undefined {
+  if (typeof maxHeight === "string") return { maxHeight, overflow: "auto" };
+  const box = desktopScrollBoxStyle(maxHeight, anyPinned);
+  if (!box) return undefined;
+  const { maxHeight: height, ...overflow } = box;
+  return height == null ? overflow : { ...overflow, maxHeight: `${height}px` };
+}
+
 export interface DataTableSurfaceSlots<TRow> {
   readonly Search: (props: {
     /** Includes native onInput; model-driven controls consume it when wiring onChange. */
@@ -312,16 +329,12 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
           ref: elementRef(props.scrollRef),
           tabindex: maxHeight == null ? "-1" : "0",
           "data-adapttable-part": "scroll-box",
-          style:
-            typeof maxHeight === "number" || typeof maxHeight === "string"
-              ? {
-                  maxHeight:
-                    typeof maxHeight === "number"
-                      ? `${maxHeight}px`
-                      : maxHeight,
-                  overflow: "auto",
-                }
-              : undefined,
+          // A pinned column sticks inside its own scroll box, as in every
+          // binding; a string height keeps the host's unit.
+          style: scrollBoxStyle(
+            maxHeight,
+            Object.keys(table.layout.value.state.pinned).length > 0
+          ),
           class: names.scroll,
           "aria-busy":
             source.isLoading || table.isRefreshing.value ? "true" : undefined,
