@@ -81,10 +81,9 @@ describe("createPager", () => {
       screen.getByText(defaultLabels.pageOf({ page: 5, total: 12 }))
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: "5" })).toHaveAttribute(
-      "aria-current",
-      "page"
-    );
+    expect(
+      screen.getByRole("button", { name: defaultLabels.goToPage(5) })
+    ).toHaveAttribute("aria-current", "page");
     expect(
       document.querySelectorAll('[data-adapttable-part="page-ellipsis"]')
     ).toHaveLength(2);
