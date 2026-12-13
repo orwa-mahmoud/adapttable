@@ -19,6 +19,25 @@ import { PopoverDirective } from "ngx-bootstrap/popover";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
 
+/** Room kept between the card and the viewport edge, in px. */
+const EDGE_RESERVE = 48;
+
+/** Below this much room under the trigger, the card opens above it. */
+const ROOM_BELOW = 160;
+
+/**
+ * Where the card opens: above the trigger when the room below runs short and
+ * more is above, otherwise below; aligned to the trigger's end. Decided here
+ * because ngx-bootstrap's own flip can pick a side placement it cannot draw.
+ */
+function cardPlacement(anchor: HTMLElement, dir: "ltr" | "rtl" | undefined) {
+  const viewport = anchor.ownerDocument.defaultView;
+  const rect = anchor.getBoundingClientRect();
+  const below = (viewport?.innerHeight ?? 0) - rect.bottom - EDGE_RESERVE;
+  const side = below < ROOM_BELOW && rect.top > below ? "top" : "bottom";
+  return `${side} ${dir === "rtl" ? "left" : "right"}` as const;
+}
+
 /** The kit owns placement, outside-click dismissal and Escape handling. */
 @Component({
   selector: "adapt-filter-popover",
@@ -33,9 +52,8 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
       [container]="overlayContainer()"
       triggers="manual"
       [outsideClick]="true"
-      [adaptivePosition]="true"
+      [adaptivePosition]="false"
       boundariesElement="viewport"
-      [placement]="p.dir === 'rtl' ? 'bottom left' : 'bottom right'"
       containerClass="adapttable-filter-popover"
       (onHidden)="closed()"
       (onShown)="shown()"
@@ -105,14 +123,10 @@ export class AdaptFilterPopover {
   private readonly viewportSpace = injectPopoverSpace({
     origin: () => this.anchor()?.nativeElement,
     open: () => this.props().open,
-    reserve: 48,
+    reserve: EDGE_RESERVE,
     allowAbove: () => {
       const origin = this.anchor()?.nativeElement;
-      const viewport = origin?.ownerDocument.defaultView;
-      return (
-        viewport != null &&
-        viewport.innerHeight - origin.getBoundingClientRect().bottom - 48 < 160
-      );
+      return origin !== undefined && cardPlacement(origin, "ltr").startsWith("top");
     },
   });
   protected readonly availableHeight = computed(() =>
@@ -153,7 +167,13 @@ export class AdaptFilterPopover {
     afterRenderEffect((cleanup) => {
       const { open } = this.props();
       const overlay = this.popover();
-      if (open && !overlay.isOpen()) overlay.show();
+      if (open && !overlay.isOpen()) {
+        overlay.placement = cardPlacement(
+          this.anchor().nativeElement,
+          this.props().dir
+        );
+        overlay.show();
+      }
       if (!open && overlay.isOpen()) overlay.hide();
       if (!open) return;
       const document = this.anchor().nativeElement.ownerDocument;
