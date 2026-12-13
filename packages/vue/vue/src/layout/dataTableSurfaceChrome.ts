@@ -33,14 +33,21 @@ import { TableFooterChrome } from "./tableSummaryChrome";
  * style binding and a string height kept in the host's own unit.
  */
 function scrollBoxStyle(
-  maxHeight: number | string | undefined,
+  maxHeight: unknown,
   anyPinned: boolean
 ): Record<string, string> | undefined {
   if (typeof maxHeight === "string") return { maxHeight, overflow: "auto" };
-  const box = desktopScrollBoxStyle(maxHeight, anyPinned);
+  const box = desktopScrollBoxStyle(
+    typeof maxHeight === "number" ? maxHeight : undefined,
+    anyPinned
+  );
   if (!box) return undefined;
-  const { maxHeight: height, ...overflow } = box;
-  return height == null ? overflow : { ...overflow, maxHeight: `${height}px` };
+  if (!("maxHeight" in box)) return { overflowX: box.overflowX };
+  return {
+    maxHeight: `${String(box.maxHeight)}px`,
+    overflowX: box.overflowX,
+    overflowY: box.overflowY,
+  };
 }
 
 export interface DataTableSurfaceSlots<TRow> {
