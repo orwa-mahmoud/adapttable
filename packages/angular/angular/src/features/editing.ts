@@ -78,12 +78,13 @@ export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
+  const extraValues: readonly unknown[] = Object.values(extras);
   return withEditingImplementation({
     ...coreEditing(onCellEdit, extras),
     onCellEdit,
     // The editing bundle is built from these: another save callback or
     // lifecycle replaces it, the same ones declared again keep it.
-    dependencies: [onCellEdit, ...Object.values(extras)],
+    dependencies: [onCellEdit, ...extraValues],
     mount(context) {
       const occupied = context.state.get(SURFACE_OCCUPIED)();
       if (occupied?.editing) return;

@@ -293,17 +293,21 @@ describe("coreFeatures — configured features", () => {
 
   it("editing writes onCellEdit and its extras", () => {
     const onCellEdit = vi.fn();
-    const made = coreEditing(onCellEdit, { dirtyIndicators: true });
+    const made = coreEditing(onCellEdit, { editActivation: "click" });
     expect(made.id).toBe("editing");
-    expect(patch(made)).toEqual({ onCellEdit, dirtyIndicators: true });
+    expect(patch(made)).toEqual({ onCellEdit, editActivation: "click" });
     expect(patch(coreEditing(onCellEdit))).toEqual({ onCellEdit });
   });
 
   it("rowEditing arms row editing with its handler and extras", () => {
     const onRowEdit = vi.fn();
-    const made = coreRowEditing(onRowEdit, { extra: 1 });
+    const made = coreRowEditing(onRowEdit, { editActivation: "click" });
     expect(made.id).toBe("row-editing");
-    expect(patch(made)).toEqual({ rowEditing: true, onRowEdit, extra: 1 });
+    expect(patch(made)).toEqual({
+      rowEditing: true,
+      onRowEdit,
+      editActivation: "click",
+    });
     expect(patch(coreRowEditing(onRowEdit))).toEqual({
       rowEditing: true,
       onRowEdit,
@@ -312,9 +316,13 @@ describe("coreFeatures — configured features", () => {
 
   it("batchEditing arms batch editing with its handler and extras", () => {
     const onBatchEdit = vi.fn();
-    const made = coreBatchEditing(onBatchEdit, { extra: 1 });
+    const made = coreBatchEditing(onBatchEdit, { editActivation: "click" });
     expect(made.id).toBe("batch-editing");
-    expect(patch(made)).toEqual({ batchEditing: true, onBatchEdit, extra: 1 });
+    expect(patch(made)).toEqual({
+      batchEditing: true,
+      onBatchEdit,
+      editActivation: "click",
+    });
     expect(patch(coreBatchEditing(onBatchEdit))).toEqual({
       batchEditing: true,
       onBatchEdit,

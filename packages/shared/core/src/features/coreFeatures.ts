@@ -28,6 +28,7 @@ import {
   htmlGroupedHeaderPlan,
 } from "../columns/headerGroups";
 import type { BatchEditHandler } from "../editing/batchEditing";
+import type { EditingOptions } from "../editing/editContracts";
 import type { CellEditHandler, EditHistoryInput } from "../editing/editHistory";
 import type { RowEditHandler } from "../editing/rowEditing";
 import type { ExportWriterOption } from "../export/deferredWriter";
@@ -639,7 +640,7 @@ export function coreEditHistory(options: EditHistoryInput = true): CoreFeature {
  */
 export function coreEditing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "editing",
@@ -656,7 +657,7 @@ export function coreEditing<TRow>(
  */
 export function coreRowEditing<TRow>(
   onRowEdit: RowEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "row-editing",
@@ -673,7 +674,7 @@ export function coreRowEditing<TRow>(
  */
 export function coreBatchEditing<TRow>(
   onBatchEdit: BatchEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "batch-editing",
