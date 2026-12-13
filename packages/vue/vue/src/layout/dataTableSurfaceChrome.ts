@@ -43,11 +43,7 @@ function scrollBoxStyle(
   );
   if (!box) return undefined;
   if (!("maxHeight" in box)) return { overflowX: box.overflowX };
-  return {
-    maxHeight: `${String(box.maxHeight)}px`,
-    overflowX: box.overflowX,
-    overflowY: box.overflowY,
-  };
+  return { maxHeight: `${String(box.maxHeight)}px`, overflow: "auto" };
 }
 
 export interface DataTableSurfaceSlots<TRow> {
