@@ -107,7 +107,7 @@ describe("Base UI gaps", () => {
 
   it("paginates to a numbered page button", () => {
     mount({}, "limit=1");
-    fireEvent.click(screen.getByRole("button", { name: "2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to page 2" }));
     expect(adapter.getSearch()).toContain("page=2");
   });
 
