@@ -204,6 +204,7 @@ import { NumberOp } from '@adapttable/core';
 import { OverlayDismissOptions } from '@adapttable/core';
 import { PageSelector } from '@adapttable/core';
 import { PaginatedResponse } from '@adapttable/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
@@ -727,6 +728,7 @@ export interface DataTable<TRow> {
     readonly pagerSlots: Signal<PaginationSlot[]>;
     readonly pageSizeOptions: Signal<readonly number[]>;
     readonly pagination: Signal<PaginationInfo>;
+    readonly paging: Signal<PaginationControl>;
     readonly rowAttrs: (row: TRow, index: number) => Attrs;
     readonly rowKey: (row: TRow) => string;
     readonly rows: Signal<readonly TRow[]>;

@@ -28,7 +28,6 @@ import { ColumnRenameEditorState } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxChromeProps } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxProps } from '@adapttable/angular/adapter';
 import { ColumnSelectSlots } from '@adapttable/angular/adapter';
-import { DataTable } from '@adapttable/angular/adapter';
 import { DataTableClassNames } from '@adapttable/angular';
 import { DensityToolbar } from '@adapttable/angular';
 import { Direction } from '@adapttable/angular';
@@ -665,34 +664,26 @@ export class AdaptOverlayOrigin {
 }
 
 // @public
-export class AdaptPaginationFooter<TRow = unknown> {
+export class AdaptPaginationFooter {
     constructor();
     protected changePage(page: number): void;
-    // (undocumented)
-    protected readonly control: Signal<PaginationControl>;
-    readonly dir: InputSignal<"rtl" | "ltr">;
+    readonly dir: InputSignal<"ltr" | "rtl">;
     protected jumpPage(kind: string): number;
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
-    readonly pagination: InputSignal<PaginationControl | undefined>;
+    readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
     protected readonly resolvedLabels: Signal<Required<TableLabels_2>>;
     // (undocumented)
     protected readonly selectInput: () => HTMLElement | null;
     protected readonly slots: Signal<PaginationSlot[]>;
-    readonly table: InputSignal<DataTable<TRow> | undefined>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter<any>, "adapt-pagination-footer", never, {
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter, "adapt-pagination-footer", never, {
         "pagination": {
             "alias": "pagination";
-            "required": false;
-            "isSignal": true;
-        };
-        "table": {
-            "alias": "table";
-            "required": false;
+            "required": true;
             "isSignal": true;
         };
         "labels": {
@@ -707,7 +698,7 @@ export class AdaptPaginationFooter<TRow = unknown> {
         };
     }, {}, never, never, true, never>;
     // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter<any>, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter, never>;
 }
 
 // @public
