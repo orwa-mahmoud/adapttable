@@ -126,7 +126,9 @@ export class AdaptFilterPopover {
     reserve: EDGE_RESERVE,
     allowAbove: () => {
       const origin = this.anchor()?.nativeElement;
-      return origin !== undefined && cardPlacement(origin, "ltr").startsWith("top");
+      return (
+        origin !== undefined && cardPlacement(origin, "ltr").startsWith("top")
+      );
     },
   });
   protected readonly availableHeight = computed(() =>
