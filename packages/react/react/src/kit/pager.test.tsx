@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { testPrimitives } from "../internal/testPrimitives";
 import {
   createPageButtons,
-  createPaginationFooter,
   createPager,
+  createPaginationFooter,
   type KitPagerFrameProps,
   type KitPagerView,
 } from "./pager";
