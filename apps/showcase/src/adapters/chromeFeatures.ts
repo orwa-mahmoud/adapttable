@@ -40,7 +40,7 @@ export interface KitChromeFactories {
   headerFilters: () => StaticTableFeature;
   nestedTable: <TRow>(
     nested: NestedTableFor<TRow>,
-    defaultExpandedRowIds?: readonly string[]
+    options?: { readonly defaultExpandedRowIds?: readonly string[] }
   ) => TableFeature<TRow>;
   print: (
     onPrint: () => void,
@@ -183,7 +183,11 @@ export function kitChromeFeatures(
     ...(rich ? [kit.savedViews(demoSavedViews(flags.urlKey))] : []),
     ...(flags.headerFilters ? [kit.headerFilters()] : []),
     ...(flags.nested
-      ? [kit.nestedTable<Person>(flags.nested, flags.nestedOpenIds)]
+      ? [
+          kit.nestedTable<Person>(flags.nested, {
+            defaultExpandedRowIds: flags.nestedOpenIds,
+          }),
+        ]
       : []),
     // Only when the page actually shows the trailing actions column: composing
     // it always would add a column, and every column index with it.
