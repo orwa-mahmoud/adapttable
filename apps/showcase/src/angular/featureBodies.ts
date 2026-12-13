@@ -1590,7 +1590,7 @@ class NestedTablesBody {
   private readonly pageFeatures: readonly AdaptTableFeature[] = [
     this.kit.nestedTable<Person>(
       (row) => ({ label: `Orders for ${row.name}`, table: OrdersTable }),
-      [this.rows[0]!.id]
+      { defaultExpandedRowIds: [this.rows[0]!.id] }
     ),
   ];
   readonly features: readonly AdaptTableFeature[] = [

@@ -346,7 +346,6 @@ const features = computed(() => [
           density: defaults.density,
         }),
     }),
-    undefined,
     {
       expandedRowIds: () => session.state.value.desk.expanded,
       onExpandedRowIdsChange: (ids) => session.updateDesk({ expanded: ids }),
