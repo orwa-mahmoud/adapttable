@@ -6,7 +6,7 @@ import type {
   ReactColumnGroupDef as RootReactColumnGroupDef,
 } from "@adapttable/react";
 import {
-  flattenReactColumnTree,
+  flattenColumns,
   type ReactColumnGroupDef,
   renderedRowsOf,
 } from "@adapttable/react/adapter";
@@ -54,9 +54,7 @@ const group: ReactColumnGroupDef<Row> = {
   children: columns,
 };
 export function groupedColumnKeys(): string[] {
-  return flattenReactColumnTree<Row>([group]).leaves.map(
-    (column) => column.key
-  );
+  return flattenColumns<Row>([group]).leaves.map((column) => column.key);
 }
 
 // Native renderers consume the same typed data-leaf inventory as row gestures.
