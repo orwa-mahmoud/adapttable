@@ -367,7 +367,7 @@ string `header`, a typed `accessor(row): TValue`, and Vue `cell`, `headerCell`,
 | `Renderer<TContext>`                        | Union of `RenderFunction` and `ComponentRenderer`.                                                                         |
 | `componentRenderer(component, propsMapper)` | Creates a component descriptor and checks required component props against `ComponentProps`.                               |
 | `renderContent(renderer, context)`          | Calls a render function or creates the component VNode using mapped props.                                                 |
-| `primitiveText(value): string \| null`      | Formats supported primitive/path values for display; unsupported structured values do not get stringified as cell content. |
+| `columnPathText(value): string \| null`     | Formats supported primitive/path values for display; unsupported structured values do not get stringified as cell content. |
 | `renderCell(context, slot?)`                | Column `cell`, then table slot, then `formatValue(row)`, then primitive text.                                              |
 | `renderHeader(context, slot?)`              | Column `headerCell`, then table slot, then the text label.                                                                 |
 | `renderFooter(context, slot?)`              | Column `footer`, then supplied slot, then Vue nodes or primitive aggregate text.                                           |

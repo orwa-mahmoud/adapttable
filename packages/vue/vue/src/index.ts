@@ -22,7 +22,7 @@ export type {
 export {
   componentRenderer,
   flattenColumns,
-  primitiveText,
+  columnPathText,
   resolveColumns,
 } from "./columnDef";
 export type {

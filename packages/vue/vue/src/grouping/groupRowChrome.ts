@@ -15,7 +15,7 @@ import {
 import { h, isVNode, type VNodeChild } from "vue";
 
 import { type Attrs, mergeVueAttrs } from "../attrs";
-import { type ColumnDef, primitiveText } from "../columnDef";
+import { type ColumnDef, columnPathText } from "../columnDef";
 import { withProps } from "../functionalProps";
 import type { GroupRowModel } from "../hierarchy/models";
 import {
@@ -232,7 +232,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
           class: names.groupAggregate,
           "data-column-key": key,
         },
-        [isVNode(value) ? value : primitiveText(value)]
+        [isVNode(value) ? value : columnPathText(value)]
       );
     if (mobile) {
       const entries = groupAggregateEntries<TRow, ColumnDef<TRow>>(
@@ -282,7 +282,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
               cell.node === undefined ? undefined : "group-aggregate",
             class: names.groupAggregate,
           },
-          [isVNode(cell.node) ? cell.node : primitiveText(cell.node)]
+          [isVNode(cell.node) ? cell.node : columnPathText(cell.node)]
         )
       ),
       ...(model.trailingColumns

@@ -13,7 +13,7 @@ import {
 } from "@angular/core";
 
 import { cellContext, resolveRenderer } from "./cellRendering";
-import { primitiveText } from "./primitiveText";
+import { columnPathText } from "./columnPathText";
 
 export { type ResolvedRenderer, resolveRenderer } from "./cellRendering";
 
@@ -66,7 +66,7 @@ export class AdaptCell<TRow> {
 
   /** The cell's text when the column has no renderer. */
   protected readonly text = computed(() => {
-    return primitiveText(this.context().value) ?? "";
+    return columnPathText(this.context().value) ?? "";
   });
 }
 
@@ -217,5 +217,5 @@ export class AdaptFooter<TRow> {
   );
 
   /** The value as text when the column has no footer renderer. */
-  protected readonly text = computed(() => primitiveText(this.value()) ?? "");
+  protected readonly text = computed(() => columnPathText(this.value()) ?? "");
 }

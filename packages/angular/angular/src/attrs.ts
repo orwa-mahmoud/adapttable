@@ -19,7 +19,7 @@ import {
   RendererStyleFlags2,
 } from "@angular/core";
 
-import { primitiveText } from "./primitiveText";
+import { columnPathText } from "./columnPathText";
 
 /** The DOM event each handler key listens to. */
 const EVENTS: Readonly<Record<string, string>> = {
@@ -123,7 +123,7 @@ function attributeText(name: string, value: unknown): string | null {
   if (typeof value === "boolean" && !name.startsWith("aria-")) {
     return value ? "" : null;
   }
-  return primitiveText(value);
+  return columnPathText(value);
 }
 
 /**

@@ -348,6 +348,10 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/angular/features": {
+    SelectionStatsOptions: {
+      to: "@adapttable/core",
+      name: "SelectionStatsOptions",
+    },
     EditingLifecycleExtras: "EditingOptions",
     SelectionOptions: "SelectionFeatureOptions",
   },
@@ -373,6 +377,7 @@ export const V5_RENAMES: Readonly<
     URL_SLICE_WRITE_DEBOUNCE_MS: "URL_WRITE_DEBOUNCE_MS",
   },
   "@adapttable/core/binding": {
+    primitiveText: "columnPathText",
     AggregateFn: "AggregateName",
   },
   "@adapttable/core/editing": {
@@ -568,6 +573,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/vue": {
+    primitiveText: "columnPathText",
     DELETE_ROW_ACTION_KEY: {
       to: "@adapttable/vue/adapter",
       name: "DELETE_ROW_ACTION_KEY",
@@ -620,6 +626,10 @@ export const V5_RENAMES: Readonly<
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/vue/features": {
+    SelectionStatsOptions: {
+      to: "@adapttable/core",
+      name: "SelectionStatsOptions",
+    },
     EditingLifecycleExtras: "EditingOptions",
     VueSelectionOptions: "SelectionFeatureOptions",
   },

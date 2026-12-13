@@ -13,7 +13,7 @@ import {
 } from "@angular/core";
 
 import { isComponentType } from "../componentType";
-import { primitiveText } from "../primitiveText";
+import { columnPathText } from "../columnPathText";
 
 /**
  * Renders a full-width extra row's content into the element it sits on:
@@ -58,5 +58,5 @@ export class AdaptExtraRowContent {
   });
 
   /** The text, otherwise. */
-  protected readonly text = computed(() => primitiveText(this.content()) ?? "");
+  protected readonly text = computed(() => columnPathText(this.content()) ?? "");
 }

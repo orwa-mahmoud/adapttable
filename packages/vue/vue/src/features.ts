@@ -91,7 +91,7 @@ export type {
   CustomLayoutVirtual,
 } from "./views/contracts";
 export { views } from "./views/views";
-export type { ExportCsvOptions, SelectionStatsOptions } from "@adapttable/core";
+export type { ExportCsvOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
 // Types this entry's own signatures hand back.

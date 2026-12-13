@@ -1166,7 +1166,6 @@ export type { ColumnSpacerSide } from "./virtual/windowMath";
 // test its table engine runs on each render.
 export {
   columnPathText,
-  primitiveText,
   type ResolvableColumn,
   resolveColumnDefaults,
   resolveColumnHeaders,

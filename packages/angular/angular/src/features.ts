@@ -90,7 +90,6 @@ export {
   virtualize,
   type VirtualizeOptions,
 } from "@adapttable/angular/virtualize";
-export { type SelectionStatsOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back, named from their owning entry.
