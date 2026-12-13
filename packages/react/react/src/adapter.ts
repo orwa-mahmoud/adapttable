@@ -43,6 +43,7 @@ export {
   type UseBulkBarStateOptions,
 } from "./actions/useBulkBarState";
 export type { UseCommandPaletteOptions } from "./actions/useCommandPalette";
+export type { EditingOptions } from "./features/editing";
 export {
   type TableCommandPalette,
   useCommandPalette,

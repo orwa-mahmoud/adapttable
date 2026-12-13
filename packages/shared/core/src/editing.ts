@@ -111,6 +111,7 @@ export type {
   RowValidator,
   ValidationTarget,
 } from "./editing/editContracts";
+export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   type CellEditHandler,
   createEditHistory,

@@ -178,6 +178,7 @@ export type {
   EditingOptions,
   EditLifecycle,
   EditUnit,
+export type { RowEditIcons } from "./editing/rowEditContract";
   RowValidator,
   ValidationTarget,
 } from "./editing/editContracts";
