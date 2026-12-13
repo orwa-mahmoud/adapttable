@@ -27,6 +27,7 @@ import { ColumnRenameEditorState } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxChromeProps } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxProps } from '@adapttable/angular/adapter';
 import { ColumnSelectSlots } from '@adapttable/angular/adapter';
+import { DataTable } from '@adapttable/angular/adapter';
 import { DataTableClassNames } from '@adapttable/angular';
 import { DensityToolbar } from '@adapttable/angular';
 import { EditableCellEditing } from '@adapttable/angular';
@@ -655,21 +656,29 @@ export class AdaptNativeCellEditor {
 }
 
 // @public
-export class AdaptPaginationFooter {
+export class AdaptPaginationFooter<TRow = unknown> {
+    // (undocumented)
+    protected readonly control: Signal<PaginationControl>;
     readonly dir: InputSignal<"ltr" | "rtl">;
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
-    readonly pagination: InputSignal<PaginationControl>;
+    readonly pagination: InputSignal<PaginationControl | undefined>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
     protected readonly resolvedLabels: Signal<Required<TableLabels_2>>;
     protected readonly slots: Signal<PaginationSlot[]>;
+    readonly table: InputSignal<DataTable<TRow> | undefined>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter, "adapt-pagination-footer", never, {
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter<any>, "adapt-pagination-footer", never, {
         "pagination": {
             "alias": "pagination";
-            "required": true;
+            "required": false;
+            "isSignal": true;
+        };
+        "table": {
+            "alias": "table";
+            "required": false;
             "isSignal": true;
         };
         "labels": {
@@ -684,7 +693,7 @@ export class AdaptPaginationFooter {
         };
     }, {}, never, never, true, never>;
     // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter<any>, never>;
 }
 
 // @public

@@ -13928,6 +13928,7 @@
       "orderedCardEntries",
       "PaginationControl",
       "paginationSlots",
+      "pagingOf",
       "partitionPinnedRows",
       "PIN_ICON",
       "pinActionLabel",

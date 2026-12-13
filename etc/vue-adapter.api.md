@@ -3079,7 +3079,7 @@ export interface PaginationFooterProps {
     readonly onLimitChange: (limit: number) => void;
     readonly onPageChange: (page: number) => void;
     readonly page: number;
-    readonly pageSizeOptions?: readonly number[];
+    readonly pageSizeOptions: readonly number[];
     readonly ready?: boolean;
     readonly toIndex: number;
     readonly total?: number;

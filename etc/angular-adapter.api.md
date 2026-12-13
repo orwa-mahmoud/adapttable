@@ -5079,6 +5079,9 @@ export function assistantSelectValue(event: Event): string;
 export function assistantTextareaValue(event: Event): string;
 
 // @public
+type Attrs$2 = Readonly<Record<string, unknown>>;
+
+// @public
 export type Attrs = Readonly<Record<string, unknown>>;
 
 export { BATCH_EDIT_BAR }
@@ -5145,6 +5148,15 @@ export interface CellConflictNoticeProps {
 }
 
 // @public
+interface CellContext$2<TRow> {
+    readonly $implicit: TRow;
+    readonly column: ColumnDef$2<TRow>;
+    readonly row: TRow;
+    readonly rowIndex: number;
+    readonly value: unknown;
+}
+
+// @public
 export interface CellContext<TRow> {
     readonly $implicit: TRow;
     readonly column: ColumnDef<TRow>;
@@ -5192,6 +5204,16 @@ export { COLUMN_MENU }
 export { COLUMN_SELECT }
 
 // @public
+interface ColumnDef$2<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "filter"> {
+    cell?: Renderer$2<CellContext$2<TRow>>;
+    filter?: ColumnModelFilter;
+    footer?: Renderer$2<FooterContext$2<TRow>>;
+    header?: string;
+    headerActions?: string | Renderer$2<HeaderContext$2<TRow>>;
+    headerCell?: Renderer$2<HeaderContext$2<TRow>>;
+}
+
+// @public
 export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "filter"> {
     cell?: Renderer<CellContext<TRow>>;
     filter?: ColumnModelFilter;
@@ -5225,6 +5247,9 @@ export interface ColumnGroupToggleSlots {
 
 // @public
 export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
+
+// @public
+type ColumnLayout$2<TRow> = UseColumnLayoutResult<TRow>;
 
 // @public
 export type ColumnLayout<TRow> = UseColumnLayoutResult<TRow>;
@@ -5420,6 +5445,72 @@ export function createAdapterTableAssistantFeature(component: Type<unknown>): Ad
 export function createFilterFieldId(): string;
 
 // @public
+interface DataTable$2<TRow> {
+    readonly allColumns: Signal<readonly ColumnDef$2<TRow>[]>;
+    readonly autoSizeColumn: (root: Element | null, key: string) => void;
+    readonly autoSizeColumns: (root: Element | null) => void;
+    readonly bodyRegion: Signal<ChromeBodyRegion>;
+    readonly canLoadMore: Signal<boolean>;
+    readonly canRenameColumns: boolean;
+    readonly cardAttrs: (row: TRow, index: number) => Attrs$2;
+    readonly cellAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
+    readonly cellValue: (column: ColumnDef$2<TRow>, row: TRow) => unknown;
+    readonly clearFilters: () => void;
+    readonly clearSearchAndFilters: () => void;
+    readonly columnGroups: Signal<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
+    readonly columns: Signal<readonly ColumnDef$2<TRow>[]>;
+    readonly dir: Signal<Direction>;
+    readonly emptyVariant: Signal<"noData" | "noResults">;
+    readonly errorState: Signal<{
+        readonly error: Error;
+        readonly retry?: () => void;
+        readonly retrying: boolean;
+    } | undefined>;
+    readonly featureHost: FeatureHostState_2;
+    readonly featureOptions: Readonly<Record<string, unknown>>;
+    readonly featureState: FeatureState$1;
+    readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
+    readonly hasSlot: (slot: {
+        readonly id: string;
+    }) => boolean;
+    readonly headerCellAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
+    readonly headerPlan: Signal<HtmlGroupedHeaderCell[][] | null>;
+    readonly headerRowAttrs: () => Attrs$2;
+    readonly isEmpty: Signal<boolean>;
+    readonly isMobile: Signal<boolean>;
+    readonly isRefreshing: Signal<boolean>;
+    readonly labels: Signal<Required<TableLabels>>;
+    readonly layout: Signal<ColumnLayout$2<TRow>>;
+    readonly loadMore: () => void;
+    readonly loadMoreAttrs: () => Attrs$2;
+    readonly loadMoreButtonAttrs: () => Attrs$2;
+    readonly pagerSlots: Signal<PaginationSlot[]>;
+    readonly pageSizeOptions: Signal<readonly number[]>;
+    readonly pagination: Signal<PaginationInfo>;
+    readonly rowAttrs: (row: TRow, index: number) => Attrs$2;
+    readonly rowKey: (row: TRow) => string;
+    readonly rows: Signal<readonly TRow[]>;
+    readonly search: Signal<string>;
+    readonly searchInputAttrs: () => Attrs$2;
+    readonly searchValue: Signal<string>;
+    readonly setLimit: (limit: number) => void;
+    readonly setPage: (page: number) => void;
+    readonly setSearch: (term: string) => void;
+    readonly setSearchValue: (text: string) => void;
+    readonly showFooter: Signal<boolean>;
+    readonly slotFills: SlotFills$1;
+    readonly sortButtonAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
+    readonly sortBy: Signal<string | undefined>;
+    readonly sortByOptions: Signal<SortByOption[]>;
+    readonly sortDir: Signal<SortDirection | undefined>;
+    readonly source: Signal<TableSource<TRow>>;
+    readonly statusAnnouncement: Signal<string>;
+    readonly tableAttrs: () => Attrs$2;
+    readonly toggleSort: (key: string) => void;
+    readonly windowStart: Signal<number>;
+}
+
+// @public
 export interface DataTable<TRow> {
     readonly allColumns: Signal<readonly ColumnDef<TRow>[]>;
     readonly autoSizeColumn: (root: Element | null, key: string) => void;
@@ -5462,7 +5553,6 @@ export interface DataTable<TRow> {
     readonly pagerSlots: Signal<PaginationSlot[]>;
     readonly pageSizeOptions: Signal<readonly number[]>;
     readonly pagination: Signal<PaginationInfo>;
-    readonly paging: Signal<PaginationControl>;
     readonly rowAttrs: (row: TRow, index: number) => Attrs;
     readonly rowKey: (row: TRow) => string;
     readonly rows: Signal<readonly TRow[]>;
@@ -5626,6 +5716,12 @@ export interface FeatureMountContext {
 }
 
 export { FeatureNotice }
+
+// @public
+interface FeatureState$1 {
+    get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
+    set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
+}
 
 // @public
 export interface FeatureState {
@@ -5816,6 +5912,11 @@ export function floatingStyle(boundary: TableAssistantBoundary): TableAssistantP
 export { focusEditorOnMount }
 
 // @public
+interface FooterContext$2<TRow> extends HeaderContext$2<TRow> {
+    readonly value: unknown;
+}
+
+// @public
 export interface FooterContext<TRow> extends HeaderContext<TRow> {
     readonly value: unknown;
 }
@@ -5941,6 +6042,12 @@ export { groupRowParts }
 export { groupSelectionState }
 
 export { hasActiveHeaderFilter }
+
+// @public
+interface HeaderContext$2<TRow> {
+    readonly $implicit: ColumnDef$2<TRow>;
+    readonly column: ColumnDef$2<TRow>;
+}
 
 // @public
 export interface HeaderContext<TRow> {
@@ -6133,6 +6240,9 @@ export { PaginationControl }
 export { paginationSlots }
 
 // @public
+export function pagingOf<TRow>(table: DataTable$2<TRow>): PaginationControl;
+
+// @public
 export interface PaletteOpenState {
     readonly open: boolean;
     readonly setOpen: (open: boolean) => void;
@@ -6164,6 +6274,9 @@ export { RELATIVE_PRESET_LABEL_KEYS }
 export { RELATIVE_PRESETS }
 
 export { renderedRowsOf }
+
+// @public
+type Renderer$2<TContext> = TemplateRef<TContext> | Type<unknown>;
 
 // @public
 export type Renderer<TContext> = TemplateRef<TContext> | Type<unknown>;
@@ -6415,7 +6528,13 @@ export interface SidePanelSlots {
 }
 
 // @public
+type SlotComponent$2 = Type<unknown>;
+
+// @public
 export type SlotComponent = Type<unknown>;
+
+// @public
+type SlotFills$1 = ReadonlyMap<string, readonly SlotFill<SlotComponent$2>[]>;
 
 // @public
 export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
