@@ -64,6 +64,7 @@ export interface AngularKitFeatures {
   readonly bulkActions: typeof bulkActionsModule.bulkActions;
   readonly cellSpan: typeof cellSpanModule.cellSpan;
   readonly collapsibleColumnGroups: typeof columnGroupsModule.collapsibleColumnGroups;
+  readonly columnGroups: typeof columnGroupsModule.columnGroups;
   readonly columnSelectionCheckbox: typeof columnSelectionModule.columnSelectionCheckbox;
   readonly densityChooser: typeof densityModule.densityChooser;
   readonly exportCsv: typeof exportModule.exportCsv;

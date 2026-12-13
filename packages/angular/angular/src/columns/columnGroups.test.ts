@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type ColumnInput, flattenColumns } from "../columnDef";
 import { injectDataTable } from "../dataTable";
-import { collapsibleColumnGroups } from "../features/factories";
+import { collapsibleColumnGroups, columnGroups } from "../features/factories";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
 import {
@@ -76,7 +76,7 @@ describe("a table's column groups", () => {
         source,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        features: collapsible ? [collapsibleColumnGroups()] : [],
+        features: collapsible ? [collapsibleColumnGroups()] : [columnGroups()],
       });
     });
   }

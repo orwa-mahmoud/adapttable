@@ -1,6 +1,7 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { columnGroups } from "@adapttable/mantine/column-groups";
 import { filters } from "@adapttable/mantine/filters";
 import { multiSort } from "@adapttable/mantine/multi-sort";
 import { rowDetail } from "@adapttable/mantine/row-detail";
@@ -70,7 +71,12 @@ export function MantinePowerExample() {
           },
         ]}
         rowKey={(o) => o.id}
-        features={[multiSort(), rowDetail((o: Order) => o.detail), filters([])]}
+        features={[
+          columnGroups(),
+          multiSort(),
+          rowDetail((o: Order) => o.detail),
+          filters([]),
+        ]}
         summaryRow={(rows) => ({
           amount: (
             <b>

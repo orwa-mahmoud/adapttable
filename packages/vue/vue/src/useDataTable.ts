@@ -28,7 +28,8 @@ import {
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
-  htmlGroupedHeaderPlan,
+  type AssemblyFns,
+  resolveAssembly,
   type MeasuredRailWidths,
   nextSort,
   observeRailWidths,
@@ -107,6 +108,8 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     Readonly<Record<string, number>>
   >;
   readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
+  /** Assembly the composed features supply, such as the column-group header planner. */
+  readonly assembly?: Partial<AssemblyFns<TRow>>;
   readonly selection?: RowSelection;
   readonly activeFilterCount?: MaybeRefOrGetter<number>;
   readonly onClearFilters?: () => void;
@@ -152,6 +155,9 @@ export function useDataTable<TRow>(
   );
   const collapsed = computed(
     () => toValue(options.value.collapsibleColumnGroups) ?? false
+  );
+  const groupedHeaderPlan = computed(
+    () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
   const authoredLayout = useColumnLayout(() => ({
     ...options.value,
@@ -393,8 +399,9 @@ export function useDataTable<TRow>(
     labels,
     dir,
     isMobile,
+    groupedHeaderPlan,
     headerPlan: computed(() =>
-      htmlGroupedHeaderPlan(
+      groupedHeaderPlan.value(
         columns.value,
         layout.value.state.collapsedGroups ?? [],
         collapsed.value,

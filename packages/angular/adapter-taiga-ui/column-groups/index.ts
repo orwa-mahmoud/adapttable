@@ -11,6 +11,7 @@ import { AdaptColumnGroupToggle } from "@adapttable/taiga-ui";
  */
 
 export type { ColumnGroup, ColumnInput } from "@adapttable/angular";
+export { columnGroups } from "@adapttable/angular/features";
 
 /**
  * Let a column group collapse to one column, with a native button on its

@@ -4,6 +4,7 @@ import type { Command } from "../actions/commandRegistry";
 import { columnResizeHandleProps } from "../columns/columnResize";
 import type { ExportWriter } from "../export/exportWriter";
 import type { FilterTypeSpec } from "../filters/filterRegistry";
+import type { AssemblyFns } from "../layout/leanAssembly";
 import { buildBodyCells } from "../rows/cellSpan";
 import {
   extraCoveredTableSlots,
@@ -19,6 +20,7 @@ import {
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -78,7 +80,6 @@ function mockHost() {
 
 const flagFactories = {
   columnMenu: coreColumnMenu,
-  collapsibleColumnGroups: coreCollapsibleColumnGroups,
   headerFilters: coreHeaderFilters,
   statusBar: coreStatusBar,
   undoRedoButtons: coreUndoRedoButtons,
@@ -97,11 +98,6 @@ const command: Command = { key: "go", label: "Go", onSelect: () => undefined };
 describe("coreFeatures — flag features", () => {
   it.each([
     ["columnMenu", "column-menu", { enableColumnMenu: true }],
-    [
-      "collapsibleColumnGroups",
-      "collapsible-column-groups",
-      { collapsibleColumnGroups: true },
-    ],
     ["headerFilters", "header-filters", { headerFilters: true }],
     ["statusBar", "status-bar", { statusBar: true }],
     ["undoRedoButtons", "undo-redo-buttons", { undoRedoButtons: true }],
@@ -126,6 +122,32 @@ describe("coreFeatures — flag features", () => {
     expect(made.id).toBe(id);
     expect(patch(made)).toEqual(expected);
     expect(made.setup).toBeUndefined();
+  });
+});
+
+describe("coreFeatures — column groups", () => {
+  const COLUMNS = [
+    { key: "name", group: "Contact" },
+    { key: "role", group: "Contact" },
+  ];
+
+  it("columnGroups supplies the header planners and nothing else", () => {
+    const made = coreColumnGroups();
+    expect(made.id).toBe("column-groups");
+    const written = patch(made);
+    expect(Object.keys(written)).toEqual(["assembly"]);
+    const assembly = written.assembly as Partial<AssemblyFns<unknown>>;
+    expect(assembly.groupedHeaderPlan?.(COLUMNS)).not.toBeNull();
+    expect(assembly.groupedHeaderRows?.(COLUMNS)).not.toBeNull();
+  });
+
+  it("collapsibleColumnGroups arms the toggle and draws the headers too", () => {
+    const made = coreCollapsibleColumnGroups();
+    expect(made.id).toBe("collapsible-column-groups");
+    const written = patch(made);
+    expect(written.collapsibleColumnGroups).toBe(true);
+    const assembly = written.assembly as Partial<AssemblyFns<unknown>>;
+    expect(assembly.groupedHeaderPlan?.(COLUMNS)).not.toBeNull();
   });
 });
 
@@ -355,7 +377,9 @@ describe("coreFeatures — configured features", () => {
 
   it("rowDetail writes the renderer and the expanded ids", () => {
     const renderRowDetail = vi.fn();
-    const made = coreRowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] });
+    const made = coreRowDetail(renderRowDetail, {
+      defaultExpandedRowIds: ["a"],
+    });
     expect(made.id).toBe("row-detail");
     expect(patch(made)).toEqual({
       renderRowDetail,

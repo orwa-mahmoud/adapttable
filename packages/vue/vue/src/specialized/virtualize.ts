@@ -20,7 +20,7 @@ import {
   EndReachedLatch,
   gridRowAttributes,
   gridRowCount,
-  htmlGroupedHeaderPlan,
+  type AssemblyFns,
   keyedWindow,
   measureWindowScrollMargin,
   observeTablePrint,
@@ -549,8 +549,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         bodySlots: desktopSlots,
       },
       {
-        enabled:
-          !printing.value && columnsWindowed.value,
+        enabled: !printing.value && columnsWindowed.value,
         viewport: viewport.value,
         widths: context.table.columnWidths.value,
         pinnedKeys: new Set(
@@ -559,6 +558,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         pinnedSides: context.table.layout.value.state.pinned,
         ...injectedWidths.value,
         collapsedGroups: context.table.layout.value.state.collapsedGroups,
+        groupedHeaderPlan: context.table.groupedHeaderPlan.value,
         collapsible: context.table.headerPlan.value?.some((level) =>
           level.some((cell) => cell.kind === "group" && cell.cell.collapsible)
         ),
@@ -820,6 +820,8 @@ export function windowBodyColumns<TRow>(
     readonly trailingWidth?: number;
     readonly collapsedGroups?: readonly string[];
     readonly collapsible?: boolean;
+    /** The planner the `columnGroups` feature supplies; absent, one flat header row. */
+    readonly groupedHeaderPlan?: AssemblyFns<TRow>["groupedHeaderPlan"];
   }
 ): DesktopTableModel<TRow> {
   // Only a column window needs to know about spans; asking every row for its
@@ -863,11 +865,12 @@ export function windowBodyColumns<TRow>(
     }),
     rows: desktop.rows.map(row),
     columnCount: count,
-    headerPlan: htmlGroupedHeaderPlan(
-      plan.columns,
-      options.collapsedGroups,
-      options.collapsible
-    ),
+    headerPlan:
+      options.groupedHeaderPlan?.(
+        plan.columns,
+        options.collapsedGroups,
+        options.collapsible
+      ) ?? null,
     columnSpacers: { start: plan.paddingStart, end: plan.paddingEnd },
     bodySlots: desktop.bodySlots?.map((slot) => {
       if (slot.kind === "row") return { ...slot, wiring: row(slot.wiring) };

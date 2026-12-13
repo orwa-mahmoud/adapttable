@@ -13,6 +13,7 @@ import {
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
+import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
@@ -110,6 +111,7 @@ const columns = computed<readonly ColumnInput<Order>[]>(() => [
   }),
 ]);
 const features = [
+  columnGroups(),
   selection(),
   editing<Order>((original, key, value) => {
     if (
@@ -262,7 +264,7 @@ const model = computed(() => {
         :data="model.rows"
         :columns="model.columns"
         :row-key="model.rowKey"
-        :features="[pinnedSummaryRows(model.pinnedRows ?? {})]"
+        :features="[columnGroups(), pinnedSummaryRows(model.pinnedRows ?? {})]"
         :labels="labels"
         :locale="locale"
         :dir="locale === 'ar' ? 'rtl' : 'ltr'"

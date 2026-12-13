@@ -3,7 +3,7 @@ import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { mergeVueAttrs } from "../src/attrs";
 import type { ColumnInput } from "../src/columnDef";
-import { selection } from "../src/features/headlessFactories";
+import { columnGroups, selection } from "../src/features/headlessFactories";
 import {
   DesktopTableChrome,
   MobileCardsChrome,
@@ -215,6 +215,7 @@ it("distinguishes spanning group bands from the leaf header row", () => {
   const app = createApp({
     setup() {
       const shell = useDataTableShell({
+        features: [columnGroups()],
         data,
         columns: grouped,
         rowKey: (row) => row.id,
@@ -248,6 +249,7 @@ it("aligns a single numeric group with its leaf header and values", () => {
   const app = createApp({
     setup() {
       const shell = useDataTableShell({
+        features: [columnGroups()],
         data,
         columns: [
           { key: "score", header: "Score", group: "Results", align: "end" },

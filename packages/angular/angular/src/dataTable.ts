@@ -44,8 +44,9 @@ import {
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
+  type AssemblyFns,
   type HtmlGroupedHeaderCell,
-  htmlGroupedHeaderPlan,
+  resolveAssembly,
   nextSort,
   paginationSlots,
   PIN_Z,
@@ -181,6 +182,11 @@ export interface DataTable<TRow> {
    * their columns, then the columns — or `null` for one plain header row.
    */
   readonly headerPlan: Signal<HtmlGroupedHeaderCell[][] | null>;
+  /**
+   * The header planner the `columnGroups` feature supplies; without it the
+   * planner returns `null`, one flat header row.
+   */
+  readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
   /**
    * The user's column layout: hidden, ordered, pinned, resized and renamed
    * columns, and every change a column menu makes.
@@ -350,6 +356,12 @@ export function injectDataTable<TRow>(
     tableFeaturesOf(injector, readMaybe(options.features))
   );
   const featureOptions = computed(() => featureOptionsOf(features()));
+  const groupedHeaderPlan = computed(
+    () =>
+      resolveAssembly<TRow>(
+        featureOptions().assembly as Partial<AssemblyFns<TRow>> | undefined
+      ).groupedHeaderPlan
+  );
   const labels = computed(() =>
     resolveTableLabels(
       options.labels && readMaybe(options.labels),
@@ -510,8 +522,9 @@ export function injectDataTable<TRow>(
     columns,
     allColumns,
     columnGroups,
+    groupedHeaderPlan,
     headerPlan: computed(() =>
-      htmlGroupedHeaderPlan(
+      groupedHeaderPlan()(
         columns(),
         layout().state.collapsedGroups ?? [],
         collapsibleGroups(),

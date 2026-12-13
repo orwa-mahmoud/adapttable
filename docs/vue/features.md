@@ -24,7 +24,7 @@ factory from its own entry, which is what states which behaviors a table needs.
 | `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                   |
 | `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                            |
 | `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                     |
-| `/column-groups`       | `collapsibleColumnGroups`: collapse controls for grouped column headings.                                                                                    |
+| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                 |
 | `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                        |
 | `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                         |
 | `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                           |

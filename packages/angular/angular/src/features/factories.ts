@@ -30,6 +30,7 @@ import {
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -254,6 +255,19 @@ export function resizableColumns(): AdaptTableFeature {
  */
 export function collapsibleColumnGroups(): AdaptTableFeature {
   return coreCollapsibleColumnGroups();
+}
+
+/**
+ * Spanning headers over grouped columns. A column with `children` puts one
+ * header over its leaves; without this feature the leaves share one flat
+ * header row. {@link collapsibleColumnGroups} draws them too.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function columnGroups(): AdaptTableFeature {
+  return coreColumnGroups();
 }
 
 /**

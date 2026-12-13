@@ -13,7 +13,11 @@ import { sidePanel as mantineSidePanel } from "@adapttable/mantine/side-panel";
 import { sidePanel as muiSidePanel } from "@adapttable/mui/side-panel";
 import { sidePanel as radixSidePanel } from "@adapttable/radix/side-panel";
 import type { FeatureProps, SidePanelOptions } from "@adapttable/react";
-import { rowAppearance, type TableFeature } from "@adapttable/react/features";
+import {
+  columnGroups,
+  rowAppearance,
+  type TableFeature,
+} from "@adapttable/react/features";
 import { pivotTableModel } from "@adapttable/react/pivot";
 import { sidePanel as shadcnSidePanel } from "@adapttable/shadcn/side-panel";
 import { sidePanel as unstyledSidePanel } from "@adapttable/unstyled/side-panel";
@@ -178,6 +182,7 @@ export function PivotTableView<TRow>({
           // it — and a panel is drawn by the kit, which means importing the
           // kit's own feature rather than passing a prop.
           features={[
+            columnGroups(),
             rowAppearance<PivotRow>({
               rowClassName: (row) => `pivot-line pivot-line--${row.kind}`,
             }),

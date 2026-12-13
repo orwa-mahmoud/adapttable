@@ -15,7 +15,6 @@ import {
   GROUP_HEADER_ROW,
   groupedHeaderCellStyle,
   groupedHeaderLabelStyle,
-  htmlGroupedHeaderPlan,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
@@ -124,7 +123,7 @@ export abstract class AdaptDesktopTableModel<
   protected readonly headerPlan = computed(() => {
     const view = this.view();
     const table = view.table;
-    return htmlGroupedHeaderPlan(
+    return table.groupedHeaderPlan()(
       view.columns(),
       table.layout().state.collapsedGroups ?? [],
       table.featureOptions.collapsibleColumnGroups === true,

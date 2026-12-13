@@ -6,6 +6,8 @@ import {
 } from "@adapttable/react/adapter";
 import { collapsibleColumnGroups as core } from "@adapttable/react/features";
 
+export { columnGroups } from "@adapttable/react/features";
+
 import { ColumnGroupToggle } from "./components/kitControls";
 
 /**

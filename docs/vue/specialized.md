@@ -97,7 +97,8 @@ Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and Quasar each build it fro
 controls. Pass `fields`, the current `config` and `onChange(next)`, plus optional
 labels and a class name. Accept a change by passing the new configuration back. Build the data with
 `pivotTableModel` from `@adapttable/vue/pivot`; the configuration panel does not
-own a second pivot model.
+own a second pivot model. Compose `columnGroups()` from the kit's `/column-groups`
+entry so the column axes draw spanning headers.
 
 Row-reorder controls share the move policy and current row identities, while
 menus and confirmations remain native to the adapter. Desktop drag and keyboard

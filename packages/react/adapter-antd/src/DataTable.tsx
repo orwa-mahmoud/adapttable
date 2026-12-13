@@ -57,6 +57,7 @@ import {
   TableComposition,
   type TableErrorState,
   type TableLabels,
+  resolveAssembly,
   tableMinWidth,
   tableRenderModel,
   type TableSource,
@@ -1874,6 +1875,7 @@ function AntdViewBody<TRow>({
   });
   const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
   const columns = buildColumns<TRow>({
+    groupedHeaderRows: resolveAssembly<TRow>(featureAssembly).groupedHeaderRows,
     gridFocus,
     getHeaderCellProps: table.getHeaderCellProps,
     columns: table.columns,

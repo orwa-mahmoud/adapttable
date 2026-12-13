@@ -209,9 +209,9 @@ describe("feature factories", () => {
     expect(patch(resizableColumns())).toEqual(
       expect.objectContaining({ resizableColumns: true })
     );
-    expect(patch(collapsibleColumnGroups())).toEqual({
-      collapsibleColumnGroups: true,
-    });
+    expect(patch(collapsibleColumnGroups())).toEqual(
+      expect.objectContaining({ collapsibleColumnGroups: true })
+    );
     expect(patch(cellNavigation())).toEqual({ cellNavigation: true });
     expect(patch(findInTable())).toEqual({ findInTable: true });
     expect(patch(fullscreen())).toEqual({ fullscreen: true });

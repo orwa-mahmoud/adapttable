@@ -9,6 +9,7 @@ import type {
 import {
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreExtraRows,
   type CoreFeature,
   coreFitColumns,
@@ -67,10 +68,11 @@ export function multiSort(): StaticTableFeature {
  *
  * @public
  */
-export type SelectionFeatureOptions<TRow = unknown> = CoreSelectionFeatureOptions<
-  TRow,
-  MaybeRefOrGetterOptional<readonly string[]>
->;
+export type SelectionFeatureOptions<TRow = unknown> =
+  CoreSelectionFeatureOptions<
+    TRow,
+    MaybeRefOrGetterOptional<readonly string[]>
+  >;
 /**
  * Let rows be selected. Bulk actions, column selection and selection stats
  * select rows too; this carries the selection's options to all of them.
@@ -109,7 +111,11 @@ export function fitColumns(): StaticTableFeature {
 export function resizableColumns(): StaticTableFeature {
   return { ...coreResizableColumns(), mount: mountColumnResize };
 }
-/** Enable collapsible grouped headers. @public */
+/** Draw spanning headers over grouped columns; without it the leaves share one flat header row. @public */
+export function columnGroups(): StaticTableFeature {
+  return coreColumnGroups();
+}
+/** Enable collapsible grouped headers; draws the spanning headers too. @public */
 export function collapsibleColumnGroups(): StaticTableFeature {
   return coreCollapsibleColumnGroups();
 }

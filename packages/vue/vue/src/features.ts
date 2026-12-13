@@ -30,6 +30,7 @@ export type {
 export {
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   extraRows,
   fitColumns,
   multiSort,

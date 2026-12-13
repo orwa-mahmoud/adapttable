@@ -252,8 +252,9 @@ column out of the middle of a group splits it into two spans rather than
 pretending the layout is something it is not. Reorder them back together and
 the group closes up again.
 
-Compose `collapsibleColumnGroups()` from `@adapttable/<kit>/column-groups` and
-each real group header gains a toggle. What
+Compose `columnGroups()` from `@adapttable/<kit>/column-groups` to draw the
+spanning headers, or `collapsibleColumnGroups()` from the same entry and
+each real group header also gains a toggle. What
 a collapsed group shows is that group's own options — an arrow stub by
 default, a kept child via `collapsedKey`, or a cell via `collapsedRender`.
 See [column groups](./column-groups.md). Collapse state lives on

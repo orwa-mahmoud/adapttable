@@ -1,1 +1,4 @@
-export { collapsibleColumnGroups } from "@adapttable/vue/features";
+export {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/vue/features";

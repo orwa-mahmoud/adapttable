@@ -38,6 +38,7 @@ export {
   bulkActions,
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,

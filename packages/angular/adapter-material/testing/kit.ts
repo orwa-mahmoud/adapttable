@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/angular-material/batch-editing";
 import { bulkActions } from "@adapttable/angular-material/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-material/cell-navigation";
 import { cellSpan } from "@adapttable/angular-material/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/angular-material/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/angular-material/column-groups";
 import { columnLayoutFamily } from "@adapttable/angular-material/column-layout";
 import { columnMenu } from "@adapttable/angular-material/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-material/column-selection";
@@ -97,6 +100,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,

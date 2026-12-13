@@ -676,12 +676,14 @@ export type {
 } from "./export/tableCsv";
 export type { ExportQuery } from "./export/tableCsv";
 export {
+  type CellSpanOptions,
   type ColumnMenuOptions,
   coreBatchEditing,
   coreBulkActions,
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -707,9 +709,6 @@ export {
   coreNestedTable,
   corePinnedSummaryRows,
   corePrint,
-  type CellSpanOptions,
-  type PrintOptions,
-  type RowDetailOptions,
   coreResizableColumns,
   coreRowActions,
   coreRowAppearance,
@@ -726,6 +725,8 @@ export {
   coreUndoRedoButtons,
   type FilterPanelOptions,
   type HeaderFilterOptions,
+  type PrintOptions,
+  type RowDetailOptions,
   type SelectionFeatureOptions,
   type VirtualizeInput,
 } from "./features/coreFeatures";

@@ -69,7 +69,7 @@ control of its own.
 | `@adapttable/<kit>/column-layout`       | `columnLayoutFamily`                                                                                          | kit      |
 | `@adapttable/<kit>/resizable-columns`   | `resizableColumns`                                                                                            | headless |
 | `@adapttable/<kit>/fit-columns`         | `fitColumns`                                                                                                  | headless |
-| `@adapttable/<kit>/column-groups`       | `collapsibleColumnGroups`                                                                                     | kit      |
+| `@adapttable/<kit>/column-groups`       | `columnGroups`, `collapsibleColumnGroups`                                                                     | kit      |
 | `@adapttable/<kit>/column-selection`    | `columnSelectionCheckbox`                                                                                     | kit      |
 | `@adapttable/<kit>/multi-sort`          | `multiSort`                                                                                                   | headless |
 | `@adapttable/<kit>/filters`             | `filters` (kit), `filterTypes` (headless)                                                                     | kit      |
@@ -436,7 +436,7 @@ registry to learn and nothing global to collide over.
 `rowDetail` · `nestedTable` · `editing` · `rowEditing` · `batchEditing` ·
 `editHistory` · `dirtyIndicators` · `grouping` · `groupingPanel` · `tree` ·
 `virtualize` ·
-`columnMenu` · `resizableColumns` · `collapsibleColumnGroups` · `exportCsv` ·
+`columnMenu` · `resizableColumns` · `columnGroups` · `collapsibleColumnGroups` · `exportCsv` ·
 `cellNavigation` · `findInTable` · `fullscreen` · `commandPalette` ·
 `contextMenu` · `sidePanel` · `bulkActions` · `filters` · `filterTypes` ·
 `headerFilters` · `savedViews` · `selectionStats` · `densityChooser` ·

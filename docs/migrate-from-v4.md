@@ -84,6 +84,23 @@ prop and `grouping(…)` still take one key or a list.
 
 The codemod cannot rewrite values, so these call sites are changed by hand; the compiler names each one.
 
+## Spanning column headers are a feature
+
+Grouped columns (a parent with `children`, or leaves sharing `group`) draw their
+spanning header rows only when the table composes `columnGroups()` or
+`collapsibleColumnGroups()`. Without either, the leaves sit under one flat header row,
+and a development build warns once. A table that already composes
+`collapsibleColumnGroups()` needs no change; a table with static groups, a pivot table
+included, adds `columnGroups()` from the kit's `/column-groups` entry. A table without
+groups no longer ships the header planner.
+
+| v4                                                      | v5                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------- |
+| Grouped columns draw spanning headers with no feature   | `features={[columnGroups()]}`, from `@adapttable/<kit>/column-groups` |
+| `pivotTableModel(result)` straight into the `DataTable` | the same, with `columnGroups()` in the table's `features`             |
+
+The codemod cannot tell which tables group their columns, so this one is added by hand.
+
 ## AI session machinery
 
 `@adapttable/ai` serves what an application composes: the agent session, the adapters, the

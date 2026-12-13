@@ -11,6 +11,11 @@
 
 import type { PinOffset } from "../columns/columnLayoutModel";
 import type { ColumnResizeHandleProps } from "../columns/columnResize";
+import type {
+  GroupedHeaderAlign,
+  HeaderGroupCell,
+  HtmlGroupedHeaderCell,
+} from "../columns/headerGroups";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import type { FilterDef } from "../filters/filterDefs";
@@ -19,6 +24,7 @@ import type { ExtraEntry, ExtraRow } from "../rows/extraRows";
 import type { RowPinSide } from "../rows/rowPinModel";
 import type { RowStyle } from "../rows/rowStyle";
 import type { CssProperties } from "../style/cssProperties";
+import { devWarn } from "../utils/devWarn";
 
 export { bodyRowEntries } from "../rows/bodyRowEntries";
 export {
@@ -101,6 +107,27 @@ export interface AssemblyFns<TRow = unknown> {
     setWidth: (key: string, width: number) => void,
     label: string
   ) => ColumnResizeHandleProps | undefined;
+  /**
+   * The spanning header rows for grouped columns, or `null` for one flat
+   * header row. Supplied by the `columnGroups` feature.
+   */
+  groupedHeaderPlan: (
+    columns: readonly ColumnMetadata<TRow>[],
+    collapsedIds?: readonly string[],
+    collapsible?: boolean,
+    groups?: ReadonlyMap<string, { readonly align?: GroupedHeaderAlign }>
+  ) => HtmlGroupedHeaderCell[][] | null;
+  /**
+   * The group rows above the leaf headers, for a kit that builds its own
+   * nested header (antd's grouped columns), or `null` for none. Supplied by
+   * the `columnGroups` feature.
+   */
+  groupedHeaderRows: (
+    columns: readonly ColumnMetadata<TRow>[],
+    collapsedIds?: readonly string[],
+    collapsible?: boolean,
+    groups?: ReadonlyMap<string, { readonly align?: GroupedHeaderAlign }>
+  ) => HeaderGroupCell[][] | null;
 }
 
 function leanBuildBodyCells<TRow>(options: {
@@ -155,6 +182,27 @@ function leanColumnResizeHandleProps(): undefined {
   return undefined;
 }
 
+/** Shown when a table declares column groups without the feature that draws them. */
+export const COLUMN_GROUPS_NEED_FEATURE =
+  "column groups render as flat headers until the table composes columnGroups().";
+
+function leanGroupedHeaderPlan<TRow>(
+  columns: readonly ColumnMetadata<TRow>[],
+  _collapsedIds?: readonly string[],
+  _collapsible?: boolean,
+  groups?: ReadonlyMap<string, unknown>
+): null {
+  if (
+    (groups !== undefined && groups.size > 0) ||
+    columns.some(
+      (column) => column.group !== undefined && column.group.length > 0
+    )
+  ) {
+    devWarn(COLUMN_GROUPS_NEED_FEATURE);
+  }
+  return null;
+}
+
 /** Lean defaults — identity / 1×1 / no-op. */
 export const LEAN_ASSEMBLY: AssemblyFns = {
   buildBodyCells: leanBuildBodyCells,
@@ -164,6 +212,8 @@ export const LEAN_ASSEMBLY: AssemblyFns = {
   inflateBodyCellRowSpans: leanInflateBodyCellRowSpans,
   extraCoveredTableSlots: leanExtraCoveredTableSlots,
   columnResizeHandleProps: leanColumnResizeHandleProps,
+  groupedHeaderPlan: leanGroupedHeaderPlan,
+  groupedHeaderRows: leanGroupedHeaderPlan,
 };
 
 /**

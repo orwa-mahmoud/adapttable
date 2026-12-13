@@ -57,6 +57,7 @@ import {
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -193,7 +194,19 @@ export function resizableColumns(): StaticTableFeature {
 }
 
 /**
- * Let grouped column headers collapse to a summary.
+ * Draw spanning headers over grouped columns. A column with `children` puts
+ * one header over its leaves; without this feature the leaves render under
+ * one flat header row.
+ *
+ * @public
+ */
+export function columnGroups(): StaticTableFeature {
+  return rowFree(coreColumnGroups());
+}
+
+/**
+ * Let grouped column headers collapse to a summary. Draws the spanning
+ * headers too.
  *
  * @public
  */

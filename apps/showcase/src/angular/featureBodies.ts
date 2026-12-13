@@ -26,6 +26,7 @@ import {
   type FormulaColumnSpec,
   injectFormulaUrlState,
 } from "@adapttable/angular/formula";
+import { columnGroups } from "@adapttable/angular/features";
 import {
   injectPivotUrlState,
   pivot,
@@ -1854,6 +1855,8 @@ class PivotBody {
   readonly fields = PIVOT_FIELDS;
   readonly rows = pivotRoster();
   readonly pageSize = PIVOT_PAGE_SIZE;
+  /** Pivot columns nest under their column-axis values. */
+  readonly features: readonly AdaptTableFeature[] = [columnGroups()];
   readonly state = injectPivotUrlState({
     urlKey: "pivot",
     defaultConfig: PIVOT_START,

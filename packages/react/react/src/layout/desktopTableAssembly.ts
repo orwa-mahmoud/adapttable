@@ -36,7 +36,6 @@ import {
   desktopStickyPlan,
   desktopTableStyle,
   type HtmlGroupedHeaderCell,
-  htmlGroupedHeaderPlan,
   type pinnedRowCellStyle,
   type pinnedRowPart,
   type pinnedRowSticky,
@@ -886,7 +885,7 @@ export function useDesktopTableAssembly<TRow>(
   const edgeBodyStyle = (side: "start" | "end", active: boolean) =>
     desktopEdgeBodyStyle(side, active);
 
-  const headerPlan = htmlGroupedHeaderPlan(
+  const headerPlan = assemblyFns.groupedHeaderPlan(
     columns,
     collapsedColumnGroups,
     collapsibleColumnGroups,

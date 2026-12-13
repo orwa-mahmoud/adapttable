@@ -13,6 +13,7 @@ or the [NG-ZORRO pivot demo](https://adapttable.orwamahmoud.com/angular/demo/ng-
 ```ts
 import { Component, computed } from "@angular/core";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { columnGroups } from "@adapttable/angular-unstyled/column-groups";
 import {
   AdaptPivotPanel,
   injectPivotUrlState,
@@ -37,10 +38,13 @@ import {
       [columns]="model().columns"
       [rowKey]="model().rowKey"
       [summaryRow]="model().summaryRow"
+      [features]="features"
     />
   `,
 })
 export class SalesPivot {
+  /** Spanning headers over the column axes. */
+  readonly features = [columnGroups()];
   readonly rows = [
     { region: "North", quarter: "Q1", amount: 120 },
     { region: "North", quarter: "Q2", amount: 80 },
@@ -112,6 +116,7 @@ names and aggregate operations before constructing a database query.
 ```ts
 import { Component, computed, effect, signal } from "@angular/core";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { columnGroups } from "@adapttable/angular-unstyled/column-groups";
 import {
   AdaptPivotPanel,
   injectPivotUrlState,
@@ -149,11 +154,14 @@ import {
         [columns]="table.columns"
         [rowKey]="table.rowKey"
         [summaryRow]="table.summaryRow"
+        [features]="features"
       />
     }
   `,
 })
 export class ServerSalesPivot {
+  /** Spanning headers over the column axes. */
+  readonly features = [columnGroups()];
   readonly fields: readonly PivotField[] = [
     { key: "region", label: "Region" },
     { key: "quarter", label: "Quarter" },

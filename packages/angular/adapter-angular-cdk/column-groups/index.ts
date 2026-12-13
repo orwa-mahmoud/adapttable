@@ -10,6 +10,7 @@ import { collapsibleColumnGroups as bindingCollapsibleColumnGroups } from "@adap
 import { AdaptColumnGroupToggle } from "@adapttable/angular-cdk";
 
 export type { ColumnGroup, ColumnInput } from "@adapttable/angular";
+export { columnGroups } from "@adapttable/angular/features";
 
 /**
  * Let a column group collapse to one column, with a native button on its

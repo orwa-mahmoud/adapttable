@@ -50,6 +50,7 @@ using:
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
+import { columnGroups } from "@adapttable/mantine/column-groups";
 import { pivot, pivotTableModel } from "@adapttable/react/pivot";
 
 const result = pivot(sales, config, { collapsed });
@@ -60,11 +61,13 @@ const model = pivotTableModel(result, { fields, labels });
   columns={model.columns}
   rowKey={model.rowKey}
   summaryRow={model.summaryRow}
+  features={[columnGroups()]}
 />;
 ```
 
 The table is your kit's, with its own header groups, footer and sticky header —
-nothing here draws a `<table>`:
+nothing here draws a `<table>`. `columnGroups()` draws the spanning headers over
+the column axes; without it every leaf sits in one flat header row:
 
 | What the engine returns | What it becomes                                         |
 | ----------------------- | ------------------------------------------------------- |

@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/ngx-bootstrap/batch-editing";
 import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
 import { cellNavigation } from "@adapttable/ngx-bootstrap/cell-navigation";
 import { cellSpan } from "@adapttable/ngx-bootstrap/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/ngx-bootstrap/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/ngx-bootstrap/column-groups";
 import { columnLayoutFamily } from "@adapttable/ngx-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
@@ -98,6 +101,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,

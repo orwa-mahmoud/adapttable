@@ -1424,6 +1424,7 @@ export type {
   FlattenedColumns,
   WidthColumn,
 } from "@adapttable/core/binding";
+export { resolveAssembly } from "@adapttable/core/binding";
 
 /* ── Kit machinery ── */
 export type { UseShortcutsOptions } from "./actions/useShortcuts";
@@ -1460,9 +1461,7 @@ export type { HorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useTableChrome } from "./useTableChrome";
 
-export {
-  DEFAULT_SHORTCUTS,
-} from "./actions/useShortcuts";
+export { DEFAULT_SHORTCUTS } from "./actions/useShortcuts";
 export {
   CHECKLIST_ITEM_HEIGHT,
   CHECKLIST_LIST_HEIGHT,
@@ -1473,12 +1472,8 @@ export {
   parseBooleanChoice,
   scalarFilterText,
 } from "./filters/filterForm";
-export {
-  filterDefForColumn,
-} from "./filters/FilterHeaderRow";
-export {
-  filterTreeChipLabel,
-} from "./filters/useFilterTreeChips";
+export { filterDefForColumn } from "./filters/FilterHeaderRow";
+export { filterTreeChipLabel } from "./filters/useFilterTreeChips";
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,

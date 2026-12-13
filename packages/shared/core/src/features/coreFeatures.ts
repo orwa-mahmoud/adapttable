@@ -23,6 +23,10 @@ import type {
   ContextMenuTarget,
 } from "../actions/contextMenuModel";
 import { columnResizeHandleProps } from "../columns/columnResize";
+import {
+  headerGroupRows,
+  htmlGroupedHeaderPlan,
+} from "../columns/headerGroups";
 import type { BatchEditHandler } from "../editing/batchEditing";
 import type { CellEditHandler, EditHistoryInput } from "../editing/editHistory";
 import type { RowEditHandler } from "../editing/rowEditing";
@@ -277,8 +281,28 @@ export function coreResizableColumns(): CoreFeature {
   );
 }
 
+/** The header planners both column-group features supply. */
+const COLUMN_GROUP_ASSEMBLY = {
+  groupedHeaderPlan: htmlGroupedHeaderPlan,
+  groupedHeaderRows: headerGroupRows,
+};
+
 /**
- * Grouped column headers that collapse to a summary.
+ * Spanning headers over grouped columns: a column with `children` draws one
+ * header over its leaves. Without it the leaves render under one flat header
+ * row.
+ *
+ * @public
+ */
+export function coreColumnGroups(): CoreFeature {
+  return define("column-groups", {
+    assembly: COLUMN_GROUP_ASSEMBLY,
+  });
+}
+
+/**
+ * Grouped column headers that collapse to a summary. Draws the spanning
+ * headers too, so it needs no {@link coreColumnGroups} beside it.
  *
  * @public
  */
@@ -287,6 +311,7 @@ export function coreCollapsibleColumnGroups(): CoreFeature {
     "collapsible-column-groups",
     {
       collapsibleColumnGroups: true,
+      assembly: COLUMN_GROUP_ASSEMBLY,
     },
     COLUMN_MENU_LABELS
   );
@@ -853,10 +878,7 @@ export interface RowDetailOptions {
 export function coreRowDetail<
   TRow,
   TRender extends object = (row: TRow) => unknown,
->(
-  renderRowDetail: TRender,
-  options?: RowDetailOptions
-): CoreFeature<TRow> {
+>(renderRowDetail: TRender, options?: RowDetailOptions): CoreFeature<TRow> {
   return define("row-detail", {
     renderRowDetail,
     defaultExpandedRowIds: options?.defaultExpandedRowIds,

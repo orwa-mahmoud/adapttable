@@ -67,8 +67,10 @@ not carry a tree group's keep-children-together policy.
 
 ## Collapse policies
 
-Grouped header structure needs no feature. `collapsibleColumnGroups()` adds
-the kit's disclosure buttons and arms layout changes. A group chooses what
+`columnGroups()` draws the spanning header rows; without it the leaves share
+one flat header row, and a development build warns once.
+`collapsibleColumnGroups()` draws the same rows and adds the kit's disclosure
+buttons and arms layout changes. A group chooses what
 remains when collapsed:
 
 - `collapsedKey` keeps a named child column

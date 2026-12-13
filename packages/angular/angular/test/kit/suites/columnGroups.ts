@@ -19,7 +19,7 @@ export function columnGroupsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { collapsibleColumnGroups } = kit.features;
+  const { collapsibleColumnGroups, columnGroups } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Column groups and column selection through the each kit table: a group
@@ -107,6 +107,7 @@ export function columnGroupsTests(
 
     describe(`the ${kit.name} table's column groups`, () => {
       it("draws a group row over its columns", async () => {
+        features = [columnGroups()];
         await mount();
         const groupRow = parts("header-group-row")[0]!;
         const [nameCell, placeCell] = [...groupRow.children] as HTMLElement[];

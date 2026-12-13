@@ -6,6 +6,7 @@ import {
   pivotTableModel,
   usePivotUrlState,
 } from "@adapttable/vue/pivot";
+import { columnGroups } from "@adapttable/vue/features";
 import { computed, h } from "vue";
 
 import { pivotRoster } from "../../../casts";
@@ -77,6 +78,7 @@ const model = computed(() =>
   )
 );
 const features = computed(() => [
+  columnGroups(),
   kit.pinnedSummaryRows(model.value.pinnedRows ?? {}),
 ]);
 </script>

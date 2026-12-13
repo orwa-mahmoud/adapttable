@@ -29,7 +29,10 @@ import {
 } from "../src/actions/contracts";
 import { ColumnGroupToggleChrome } from "../src/columns/columnGroupToggle";
 import { undoRedoButtons } from "../src/editing";
-import { selection } from "../src/features/headlessFactories";
+import {
+  collapsibleColumnGroups,
+  selection,
+} from "../src/features/headlessFactories";
 import {
   extendFeature,
   type FeatureMountContext,
@@ -344,11 +347,10 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
 });
 it("uses required adapter group buttons and keeps custom headers out of nested sort buttons", async () => {
   const current = fixture(() => ({
-    features: [selection()],
+    features: [selection(), collapsibleColumnGroups()],
     data,
     rowKey: (row) => row.id,
     urlSync: false,
-    collapsibleColumnGroups: true,
     columns: [
       {
         header: "Person",

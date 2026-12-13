@@ -384,8 +384,8 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` ·
 `extraRows` · `rowAppearance` · `rowDetail` · `nestedTable` · `editing` ·
 `rowEditing` · `batchEditing` · `editHistory` · `dirtyIndicators` ·
 `grouping` · `tree` · `virtualize` · `columnMenu` · `resizableColumns` ·
-`collapsibleColumnGroups` · `exportCsv` · `cellNavigation` · `findInTable` ·
-`fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
+`columnGroups` · `collapsibleColumnGroups` · `exportCsv` · `cellNavigation` ·
+`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
 `filters` · `filterTypes` · `headerFilters` · `savedViews` · `selectionStats` ·
 `densityChooser` · `print` · `statusBar` · `undoRedoButtons` · `multiSort` ·
 `fitColumns` · `columnSelectionCheckbox` · `rowActions` · `pinnedSummaryRows` ·
@@ -4242,8 +4242,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   the desktop body uses. `rowActionIcon` reads a row action's `icon` as a
   `RowActionIcon` — an `ng-template` or a standalone component — so the kit
   draws an icon-only button with the label as its accessible name.
-  `columnMenu`, `resizableColumns`, `collapsibleColumnGroups`, `multiSort`,
-  `fitColumns`, `columnSelectionCheckbox`, `headerFilters`, `bulkActions`,
+  `columnMenu`, `resizableColumns`, `columnGroups`, `collapsibleColumnGroups`,
+  `multiSort`, `fitColumns`, `columnSelectionCheckbox`, `headerFilters`, `bulkActions`,
   `savedViews`, `print`, `statusBar`, `undoRedoButtons`, `dirtyIndicators`,
   `commandPalette` (`CommandPaletteOptions`), `contextMenu`
   (`ContextMenuOptions`) and `sidePanel` (`SidePanelOptions`). Commands,
@@ -4607,7 +4607,7 @@ controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (`AdaptGroupHeaderRow` on desktop and `AdaptGroupHeaderCard` on phones draw
 group headers, footers and "show more" rows, the last with `AdaptGroupMore`),
 `groupingPanel`
-(`AdaptGroupingPanel`), `collapsibleColumnGroups`
+(`AdaptGroupingPanel`), `columnGroups` and `collapsibleColumnGroups`
 (`/column-groups`; `AdaptColumnGroupToggle` with `AdaptColumnGroupButton`
 fills `COLUMN_GROUP_TOGGLE`, and the desktop header draws each `ColumnGroup`
 as a spanning group row), `columnSelectionCheckbox` (`/column-selection`;
@@ -4757,7 +4757,7 @@ The matching feature entries are:
 - `/filters`: `filters`, `filterTypes`; `/header-filters`: `headerFilters`,
   `AdaptFilterHeaderRow`, `AdaptFilterHeaderControl`; `/saved-views`:
   `savedViews`, `AdaptSavedViewsPanel`
-- `/column-menu`: `columnMenu`; `/column-groups`: `collapsibleColumnGroups`,
+- `/column-menu`: `columnMenu`; `/column-groups`: `columnGroups`, `collapsibleColumnGroups`,
   `ColumnGroup`, `ColumnInput`; `/column-selection`:
   `columnSelectionCheckbox`; `/resizable-columns`: `resizableColumns`;
   `/multi-sort`: `multiSort`; `/fit-columns`: `fitColumns`

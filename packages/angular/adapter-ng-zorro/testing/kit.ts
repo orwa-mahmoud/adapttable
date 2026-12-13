@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/ng-zorro/batch-editing";
 import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
 import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
 import { cellSpan } from "@adapttable/ng-zorro/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/ng-zorro/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/ng-zorro/column-groups";
 import { columnLayoutFamily } from "@adapttable/ng-zorro/column-layout";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
@@ -96,6 +99,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,
