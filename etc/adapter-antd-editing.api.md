@@ -7,7 +7,7 @@
 import { BatchRowEdit } from '@adapttable/react';
 import { EditHistoryOptions } from '@adapttable/react';
 import { EditingFamilyFactory } from '@adapttable/react/adapter';
-import { FeaturePatch } from '@adapttable/react';
+import { EditingOptions } from '@adapttable/react/adapter';
 import { StaticTableFeature } from '@adapttable/react';
 import { TableFeature } from '@adapttable/react';
 
@@ -21,13 +21,13 @@ export const dirtyIndicators: () => StaticTableFeature;
 export const editHistory: (options?: boolean | EditHistoryOptions) => StaticTableFeature;
 
 // @public
-export const editing: <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: FeaturePatch<TRow>) => TableFeature<TRow>;
+export const editing: <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
 
 // @public
 export const editingFamily: EditingFamilyFactory;
 
 // @public
-export const rowEditing: <TRow>(onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown, extras?: FeaturePatch<TRow>) => TableFeature<TRow>;
+export const rowEditing: <TRow>(onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
 
 // @public
 export const undoRedoButtons: () => StaticTableFeature;

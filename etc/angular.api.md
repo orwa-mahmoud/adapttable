@@ -15,6 +15,7 @@ import { applyRowPatches } from '@adapttable/core';
 import { ApprovalReview } from '@adapttable/core';
 import { ApprovalReviewItem } from '@adapttable/core';
 import { asBatchGesture } from '@adapttable/core/editing';
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditHandler } from '@adapttable/core';
 import { BatchEditingState } from '@adapttable/core';
 import { BatchEditStoreOptions } from '@adapttable/core/editing';
@@ -31,8 +32,9 @@ import { CellNavigationChannelsOptions } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveState } from '@adapttable/core';
 import { CellSpanAppearance } from '@adapttable/core';
+import { CellSpanOptions } from '@adapttable/core';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
-import { closeFailedTreeNode } from '@adapttable/core';
+import { closeFailedTreeNode } from '@adapttable/core/binding';
 import { ColumnGroupDef } from '@adapttable/core';
 import { ColumnGroupRecord } from '@adapttable/core';
 import { ColumnLayoutState } from '@adapttable/core';
@@ -47,10 +49,9 @@ import { ContextMenuState } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContextMenuTriggerHandlers } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
-import { createGroupingPanelController } from '@adapttable/core';
+import { createGroupingPanelController } from '@adapttable/core/binding';
 import { createMemoryAdapter } from '@adapttable/core';
-import { createRowReorderController } from '@adapttable/core';
-import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
+import { createRowReorderController } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { EditableCellController } from '@adapttable/core';
@@ -85,7 +86,6 @@ import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
-import { featureStateKey } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core';
 import { FilterFormSource } from '@adapttable/core';
@@ -100,11 +100,11 @@ import { FullscreenState } from '@adapttable/core/binding';
 import { GetCellSpan } from '@adapttable/core';
 import { GridCell } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
-import { groupingIgnoredWarning } from '@adapttable/core';
-import { groupingPanelAggregations } from '@adapttable/core';
+import { groupingIgnoredWarning } from '@adapttable/core/binding';
+import { groupingPanelAggregations } from '@adapttable/core/binding';
 import { groupingPanelState } from '@adapttable/core/binding';
-import { groupingProjectionBundle } from '@adapttable/core';
-import { groupingSourceOf } from '@adapttable/core';
+import { groupingProjectionBundle } from '@adapttable/core/binding';
+import { groupingSourceOf } from '@adapttable/core/binding';
 import { GroupPagingState } from '@adapttable/core/binding';
 import { GroupSort } from '@adapttable/core';
 import { HeaderFilterOpenHost } from '@adapttable/core';
@@ -116,7 +116,7 @@ import { IconDescriptor } from '@adapttable/core/binding';
 import { InjectionToken } from '@angular/core';
 import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
-import { isRowMovePending } from '@adapttable/core';
+import { isRowMovePending } from '@adapttable/core/binding';
 import { KeyedVirtualization } from '@adapttable/core';
 import { LazyChildrenOptions } from '@adapttable/core';
 import { LazyChildrenState } from '@adapttable/core/binding';
@@ -129,11 +129,12 @@ import { PaginatedResponse } from '@adapttable/core';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
-import { partitionPinnedRows } from '@adapttable/core';
+import { partitionPinnedRows } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
 import { PinSide } from '@adapttable/core';
-import { projectGrouping } from '@adapttable/core';
+import { PrintOptions } from '@adapttable/core';
+import { projectGrouping } from '@adapttable/core/binding';
 import { QueryAggregate } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
 import { QuerySupport } from '@adapttable/core';
@@ -147,6 +148,7 @@ import { RelativePreset } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowActionsLayout } from '@adapttable/core';
 import { RowActionsRenderContext } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowEditHandler } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowEditingState } from '@adapttable/core';
@@ -158,15 +160,15 @@ import { RowMutationsState } from '@adapttable/core/binding';
 import { RowPairMeasurer } from '@adapttable/core/binding';
 import { RowPatchEvent } from '@adapttable/core';
 import { RowPinLabels } from '@adapttable/core';
-import { rowPinningControl } from '@adapttable/core';
+import { rowPinningControl } from '@adapttable/core/binding';
 import { RowPinningState } from '@adapttable/core/binding';
 import { RowPinSide } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
 import { RowPinState as RowPinState_2 } from '@adapttable/core';
 import { RowReorderHandler } from '@adapttable/core';
 import { RowReorderOptions } from '@adapttable/core';
-import { rowReorderRowAttributes } from '@adapttable/core';
-import { rowReorderRuntimeOptions } from '@adapttable/core';
+import { rowReorderRowAttributes } from '@adapttable/core/binding';
+import { rowReorderRuntimeOptions } from '@adapttable/core/binding';
 import { RowStyle } from '@adapttable/core';
 import { RowValidator } from '@adapttable/core';
 import { SavedView } from '@adapttable/core';
@@ -181,7 +183,6 @@ import { Shortcut } from '@adapttable/core';
 import { SidePanelEntry } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
 import { SlotFill } from '@adapttable/core/binding';
-import { slotRender } from '@adapttable/core/binding';
 import { SortableValue } from '@adapttable/core';
 import { SortByOption } from '@adapttable/core';
 import { SortDirection } from '@adapttable/core';
@@ -206,13 +207,14 @@ import { TableVirtualization } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { TextFieldWidget } from '@adapttable/core';
 import { TextOp } from '@adapttable/core';
-import { toggleTreeNode } from '@adapttable/core';
+import { toggleTreeNode } from '@adapttable/core/binding';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
-import { treeExportExpandedIds } from '@adapttable/core';
+import { treeExportExpandedIds } from '@adapttable/core/binding';
 import { Type } from '@angular/core';
 import { UndoRedoToolbarProps } from '@adapttable/core/binding';
 import { updateRow } from '@adapttable/core';
+import { URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { UrlSliceSpec } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
@@ -355,7 +357,7 @@ export interface CellContext<TRow> {
 export { CellEditHandler }
 
 // @public
-export interface CellEditingOptions<TRow = unknown> {
+export interface CellEditingInjectOptions<TRow = unknown> {
     readonly injector?: Injector;
     readonly onEditCancel?: EditEventHandler<TRow>;
     readonly onEditCommit?: EditEventHandler<TRow>;
@@ -377,6 +379,8 @@ export interface CellSaveStateInjectOptions<TRow> {
 }
 
 export { CellSpanAppearance }
+
+export { CellSpanOptions }
 
 // @public
 export interface ChangedCellFlash {
@@ -499,6 +503,7 @@ export interface DataTable<TRow> {
     readonly featureHost: FeatureHostState;
     readonly featureOptions: Readonly<Record<string, unknown>>;
     readonly featureState: FeatureState;
+    readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
     readonly hasSlot: (slot: {
         readonly id: string;
     }) => boolean;
@@ -587,8 +592,6 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly tableLabel?: MaybeSignalOptional<string>;
 }
 
-export { DEFAULT_SHORTCUTS }
-
 // @public
 export const DENSITY_TOOLBAR_STATE: FeatureStateKey<Signal<DensityToolbar>>;
 
@@ -628,7 +631,7 @@ export interface DensityUrlStateOptions extends UrlSliceOptions {
 export { Direction }
 
 // @public
-export interface DirtyCellsOptions {
+export interface DirtyCellsInjectOptions {
     readonly enabled?: MaybeSignal<boolean>;
     readonly injector?: Injector;
     readonly onDirtyChange?: (dirty: DirtyEdits) => void;
@@ -690,7 +693,7 @@ export interface EditHistoryHandle {
 // @public
 export interface EditHistoryImplementation {
     readonly batchGesture: typeof asBatchGesture;
-    readonly inject: typeof injectTableEditHistory;
+    readonly inject: typeof injectEditHistory;
 }
 
 // @public
@@ -786,7 +789,7 @@ export const FEATURE_IMPLEMENTATIONS: {
     readonly tree: FeatureStateKey<TreeImplementation>;
     readonly virtualize: FeatureStateKey<VirtualizeImplementation>;
     readonly views: FeatureStateKey<ViewsImplementation>;
-    readonly gridFocus: FeatureStateKey<(<TRow>(options: GridFocusOptions<TRow>) => GridFocus<TRow>)>;
+    readonly gridFocus: FeatureStateKey<(<TRow>(options: GridFocusInjectOptions<TRow>) => GridFocus<TRow>)>;
 };
 
 // @public
@@ -826,8 +829,6 @@ export interface FeatureState {
 
 export { FeatureStateKey }
 
-export { featureStateKey }
-
 // @public
 export function filterChipsFor<TRow>(source: Signal<TableSource<TRow>>, runtime: Signal<FilterRuntime<TRow>>, labels: Signal<Required<TableLabels>>, extraChips?: MaybeSignal<readonly ActiveFilterChip[]>): Signal<{
     readonly chips: readonly ActiveFilterChip[];
@@ -841,7 +842,9 @@ export { FilterFormSource }
 export { FilterOption }
 
 // @public
-export function filterOptionsFor<TRow>(def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>, injector: Injector): Signal<FilterOptionsState>;
+export function filterOptionsFor<TRow>(def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>, input: {
+    readonly injector: Injector;
+}): Signal<FilterOptionsState>;
 
 // @public
 export interface FilterOptionsState {
@@ -983,7 +986,7 @@ export interface GridFocus<TRow> {
 }
 
 // @public
-export interface GridFocusOptions<TRow> {
+export interface GridFocusInjectOptions<TRow> {
     readonly enabled: MaybeSignal<boolean>;
     readonly find?: Signal<FindInTableState>;
     readonly host?: MaybeSignal<CellNavigationChannelsOptions<TRow>["host"]>;
@@ -1086,7 +1089,7 @@ export function injectBatchEditing<TRow>(options: BatchEditingInjectOptions<TRow
 export function injectBulkActionRunner(options: BulkActionRunnerOptions): BulkActionRunnerState;
 
 // @public
-export function injectCellEditing<TRow = unknown>(options?: CellEditingOptions<TRow>): Signal<CellEditingState>;
+export function injectCellEditing<TRow = unknown>(options?: CellEditingInjectOptions<TRow>): Signal<CellEditingState>;
 
 // @public
 export function injectCellSaveState<TRow>(options?: CellSaveStateInjectOptions<TRow>): Signal<CellSaveState<TRow>>;
@@ -1095,13 +1098,13 @@ export function injectCellSaveState<TRow>(options?: CellSaveStateInjectOptions<T
 export function injectChangedCellFlash(options?: ChangedCellFlashOptions): ChangedCellFlash;
 
 // @public
-export function injectColumnDrag(injector?: Injector): ColumnDrag;
+export function injectColumnDrag(input?: InjectorOptions): ColumnDrag;
 
 // @public
 export function injectColumnLayoutUrlState(options?: ColumnLayoutUrlStateOptions): ColumnLayoutUrlState;
 
 // @public
-export function injectContextMenu<TRow>(enabled: Signal<boolean>, injector?: Injector): Signal<ContextMenuController<TRow>>;
+export function injectContextMenu<TRow>(enabled: Signal<boolean>, input?: InjectorOptions): Signal<ContextMenuController<TRow>>;
 
 // @public
 export function injectDataTable<TRow>(options: DataTableOptions<TRow>): DataTable<TRow>;
@@ -1116,10 +1119,16 @@ export function injectDensityToolbar(): Signal<DensityToolbar | undefined>;
 export function injectDensityUrlState(options?: DensityUrlStateOptions): DensityUrlState;
 
 // @public
-export function injectDirtyCells(options?: DirtyCellsOptions): Signal<DirtyCellState>;
+export function injectDirtyCells(options?: DirtyCellsInjectOptions): Signal<DirtyCellState>;
 
 // @public
 export function injectEditConflict<TRow>(options?: FromStoreOptions): Signal<EditConflictState<TRow>>;
+
+// @public
+export function injectEditHistory<TRow>(options: MaybeSignal<TableEditHistoryProps<TRow>>, input?: InjectorOptions): Signal<{
+    readonly history: EditHistoryState<TRow>;
+    readonly onCellEdit: TableEditHistoryProps<TRow>["onCellEdit"];
+}>;
 
 // @public
 export function injectEditValidation<TRow>(options?: EditValidationInjectOptions<TRow>): Signal<EditValidationState<TRow>>;
@@ -1134,7 +1143,7 @@ export function injectExportHandler<TRow>(options: ExportCsvHandlerOptions<TRow>
 export function injectExportToolbar(): Signal<ExportToolbar | undefined>;
 
 // @public
-export function injectFeatureState<T>(key: FeatureStateKey<T>, injector?: Injector): Signal<T | undefined>;
+export function injectFeatureState<T>(key: FeatureStateKey<T>, input?: InjectorOptions): Signal<T | undefined>;
 
 // @public
 export function injectFindFocus(options: {
@@ -1176,13 +1185,13 @@ export function injectFindWindowScroll<TRow>(options: {
 export function injectFrontendData<TRow>(options: FrontendDataOptions<TRow>): Signal<TableSource<TRow>>;
 
 // @public
-export function injectFullscreen(element: Signal<HTMLElement | undefined>, injector?: Injector): Signal<FullscreenState>;
+export function injectFullscreen(element: Signal<HTMLElement | undefined>, input?: InjectorOptions): Signal<FullscreenState>;
 
 // @public
 export function injectFullscreenToolbar(): Signal<FullscreenToolbar | undefined>;
 
 // @public
-export function injectGridFocus<TRow>(options: GridFocusOptions<TRow>): GridFocus<TRow>;
+export function injectGridFocus<TRow>(options: GridFocusInjectOptions<TRow>): GridFocus<TRow>;
 
 // @public
 export function injectGroupCollapse(options?: GroupCollapseOptions): Signal<GroupCollapseState>;
@@ -1213,7 +1222,7 @@ export function injectHeaderFilterOverlay<TRow>(props: {
 };
 
 // @public
-export function injectHighlight(enabled: MaybeSignal<boolean>, injector?: Injector): Highlight_2;
+export function injectHighlight(enabled: MaybeSignal<boolean>, input?: InjectorOptions): Highlight_2;
 
 // @public
 export function injectIsMobile(options?: IsMobileOptions): Signal<boolean>;
@@ -1240,10 +1249,15 @@ export function injectLocalFrontendData<TRow>(options: LocalFrontendDataOptions<
 export function injectLocalTableViewState(options?: LocalTableViewStateOptions): TableUrlState;
 
 // @public
-export function injectMediaQuery(query: string, injector?: Injector): Signal<boolean>;
+export function injectMediaQuery(query: string, input?: InjectorOptions): Signal<boolean>;
 
 // @public
-export function injectPrefersReducedMotion(injector?: Injector): Signal<boolean>;
+export interface InjectorOptions {
+    readonly injector?: Injector;
+}
+
+// @public
+export function injectPrefersReducedMotion(input?: InjectorOptions): Signal<boolean>;
 
 // @public
 export function injectPrintToolbar(): Signal<PrintToolbar | undefined>;
@@ -1258,7 +1272,7 @@ export function injectRowEditing<TRow>(options: RowEditingInjectOptions<TRow>): 
 export function injectRowExpansion(options?: RowExpansionOptions): Signal<RowExpansionState>;
 
 // @public
-export function injectRowMutations<TRow>(options: MaybeSignal<RowMutationsOptions<TRow>>, injector?: Injector): Signal<RowMutationsState<TRow>>;
+export function injectRowMutations<TRow>(options: MaybeSignal<RowMutationsOptions<TRow>>, input?: InjectorOptions): Signal<RowMutationsState<TRow>>;
 
 // @public
 export function injectRowPairMeasurer(options: RowPairMeasurerOptions): RowPairMeasurer;
@@ -1270,25 +1284,19 @@ export function injectRowPinning<TRow>(options: RowPinningOptions<TRow>): Signal
 export function injectRowPinningUrlState(options?: UrlSliceOptions): RowPinningUrlState;
 
 // @public
-export function injectRowSelection<TRow>(options: RowSelectionOptions<TRow>): RowSelection;
+export function injectSavedViews(options: MaybeSignal<SavedViewsOptions>): SavedViewsState;
 
 // @public
-export function injectSavedViews(options: MaybeSignal<SavedViewsOptions>): SavedViewsState;
+export function injectSelection<TRow>(options: SelectionInjectOptions<TRow>): RowSelection;
 
 // @public
 export function injectServerData<TRow>(options: ServerDataOptions<TRow>): Signal<TableSource<TRow>>;
 
 // @public
-export function injectShortcuts(options: Signal<UseShortcutsOptions>, injector?: Injector): void;
+export function injectShortcuts(options: Signal<UseShortcutsOptions>, input?: InjectorOptions): void;
 
 // @public
 export function injectTableData<TRow>(options: TableDataOptions<TRow>): TableDataResult<TRow>;
-
-// @public
-export function injectTableEditHistory<TRow>(options: MaybeSignal<TableEditHistoryProps<TRow>>, injector?: Injector): Signal<{
-    readonly history: EditHistoryState<TRow>;
-    readonly onCellEdit: TableEditHistoryProps<TRow>["onCellEdit"];
-}>;
 
 // @public
 export function injectTableUrlState(options?: TableUrlStateOptions): TableUrlState;
@@ -1430,6 +1438,8 @@ export { PinSide }
 // @public
 export const PRINT_TOOLBAR_STATE: FeatureStateKey<Signal<PrintToolbar>>;
 
+export { PrintOptions }
+
 // @public
 export interface PrintToolbar {
     readonly onPrint?: () => void;
@@ -1508,6 +1518,8 @@ export interface RowDetailContext<TRow> {
     readonly $implicit: TRow;
     readonly row: TRow;
 }
+
+export { RowDetailOptions }
 
 export { RowEditHandler }
 
@@ -1625,19 +1637,6 @@ export interface RowSelection {
     readonly toggleGroupLeaves: (ids: readonly string[]) => void;
 }
 
-// @public
-export interface RowSelectionOptions<TRow> {
-    readonly acrossPages?: MaybeSignal<boolean>;
-    readonly defaultSelectedIds?: readonly string[];
-    readonly injector?: Injector;
-    readonly labels?: MaybeSignalOptional<TableLabels>;
-    readonly onSelectionChange?: (ids: string[]) => void;
-    readonly resetKey?: MaybeSignal<unknown>;
-    readonly rowKey: (row: TRow) => string;
-    readonly rows: Signal<readonly TRow[]>;
-    readonly selectedIds?: MaybeSignalOptional<readonly string[]>;
-}
-
 export { RowStyle }
 
 // @public
@@ -1656,6 +1655,19 @@ export interface SavedViewsOptions extends SavedViewsControllerOptions {
 export interface SavedViewsState extends Omit<UseSavedViewsResult, "views" | "defaultView"> {
     readonly defaultView: Signal<SavedView | undefined>;
     readonly views: Signal<readonly SavedView[]>;
+}
+
+// @public
+export interface SelectionInjectOptions<TRow> {
+    readonly acrossPages?: MaybeSignal<boolean>;
+    readonly defaultSelectedIds?: readonly string[];
+    readonly injector?: Injector;
+    readonly labels?: MaybeSignalOptional<TableLabels>;
+    readonly onSelectionChange?: (ids: string[]) => void;
+    readonly resetKey?: MaybeSignal<unknown>;
+    readonly rowKey: (row: TRow) => string;
+    readonly rows: Signal<readonly TRow[]>;
+    readonly selectedIds?: MaybeSignalOptional<readonly string[]>;
 }
 
 export { SelectionState }
@@ -1698,8 +1710,6 @@ export type SlotComponent = Type<unknown>;
 
 // @public
 export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
-
-export { slotRender }
 
 // @public
 export interface SlotTable {
@@ -1908,6 +1918,8 @@ export interface UndoRedoToolbar extends UndoRedoToolbarProps {
 }
 
 export { updateRow }
+
+export { URL_WRITE_DEBOUNCE_MS }
 
 // @public
 export function urlAdapterFor(options: Pick<TableUrlStateOptions, "urlAdapter" | "urlSync">, injector: Injector): UrlStateAdapter;

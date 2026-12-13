@@ -12,7 +12,6 @@ import { injectPivotUrlState } from '@adapttable/angular/pivot';
 import { InputSignal } from '@angular/core';
 import { pivot } from '@adapttable/angular/pivot';
 import { PIVOT_ROW_COLUMN_KEY } from '@adapttable/angular/pivot';
-import { PIVOT_URL_WRITE_DEBOUNCE_MS } from '@adapttable/angular/pivot';
 import { PivotConfig } from '@adapttable/angular/pivot';
 import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
@@ -76,8 +75,6 @@ export { injectPivotUrlState }
 export { pivot }
 
 export { PIVOT_ROW_COLUMN_KEY }
-
-export { PIVOT_URL_WRITE_DEBOUNCE_MS }
 
 export { PivotConfig }
 

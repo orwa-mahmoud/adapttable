@@ -111,6 +111,7 @@ import { coreGroupingPanel } from '@adapttable/core/binding';
 import { coreRowActions } from '@adapttable/core/binding';
 import { coreSavedViews } from '@adapttable/core/binding';
 import { CssProperties } from '@adapttable/core';
+import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
 import { defaultLabels } from '@adapttable/core/binding';
@@ -163,6 +164,7 @@ import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
+import { featureStateKey } from '@adapttable/core/binding';
 import { FILL_HANDLE } from '@adapttable/core/binding';
 import { FillHandleCellSlotProps } from '@adapttable/core/binding';
 import { FillHandleSlotProps } from '@adapttable/core/binding';
@@ -290,7 +292,7 @@ import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
 import { nextChecklistViewport } from '@adapttable/core/binding';
 import { nextPinSide } from '@adapttable/core/binding';
-import { offersAllMatching } from '@adapttable/core';
+import { offersAllMatching } from '@adapttable/core/binding';
 import { OnInit } from '@angular/core';
 import { OPEN_PALETTE_COMMAND } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
@@ -381,6 +383,7 @@ import { SidePanelModel } from '@adapttable/core/binding';
 import { SidePanelSide } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
 import { SlotFill } from '@adapttable/core/binding';
+import { slotRender } from '@adapttable/core/binding';
 import { SortByOption } from '@adapttable/core';
 import { SortDirection } from '@adapttable/core';
 import { SpeechInputHandle } from '@adapttable/core/binding';
@@ -5432,6 +5435,7 @@ export interface DataTable<TRow> {
     readonly featureHost: FeatureHostState_2;
     readonly featureOptions: Readonly<Record<string, unknown>>;
     readonly featureState: FeatureState;
+    readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
     readonly hasSlot: (slot: {
         readonly id: string;
     }) => boolean;
@@ -5503,6 +5507,8 @@ export interface DataTableSurface {
     // (undocumented)
     readonly scrollElement: () => HTMLElement | null | undefined;
 }
+
+export { DEFAULT_SHORTCUTS }
 
 export { defaultConfirm }
 
@@ -5616,6 +5622,8 @@ export interface FeatureState {
     get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
+
+export { featureStateKey }
 
 export { FILL_HANDLE }
 
@@ -5960,7 +5968,7 @@ export function injectColumnResize(key: string, setWidth: (key: string, width: n
 export function injectColumnWindow<TRow>(options: ColumnWindowOptions<TRow>): Signal<ColumnWindow<TRow>>;
 
 // @public
-export function injectCommandPalette(options: Signal<CommandPaletteInjectOptions>, injector?: Injector): Signal<TableCommandPalette>;
+export function injectCommandPalette(options: Signal<CommandPaletteInjectOptions>, input?: InjectorOptions): Signal<TableCommandPalette>;
 
 // @public
 export function injectConversationScroll(count: Signal<number>, element: Signal<HTMLElement | undefined>): ConversationScroll;
@@ -5973,6 +5981,11 @@ export function injectGroupingPanelState<TRow>(options: GroupingPanelStateOption
 
 // @public
 export function injectMeasuredWindowScrollMargin(options: MeasuredWindowScrollMarginOptions): Signal<number>;
+
+// @public
+export interface InjectorOptions {
+    readonly injector?: Injector;
+}
 
 // @public
 export function injectPopoverSpace(options: {
@@ -6390,6 +6403,8 @@ export type SlotComponent = Type<unknown>;
 
 // @public
 export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
+
+export { slotRender }
 
 // @public
 export interface SlotTable {

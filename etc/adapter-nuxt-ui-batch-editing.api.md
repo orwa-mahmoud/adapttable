@@ -6,18 +6,18 @@
 
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
-import { EditingLifecycleExtras } from '@adapttable/vue/features';
+import { EditingOptions } from '@adapttable/vue/features';
 import { TableEditingOptions } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 
 // @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 export { BatchEditingState }
 
 export { BatchRowEdit }
 
-export { EditingLifecycleExtras }
+export { EditingOptions }
 
 // (No @packageDocumentation comment for this package)
 

@@ -64,7 +64,7 @@ export interface AgentApply {
     setAggregations?(patch: AgentAggregationsPatch): void;
     setColumnOrder?(order: readonly string[]): void;
     setFilters?(filters: unknown): void;
-    setGroupBy?(key: string | undefined): void;
+    setGroupBy?(keys: readonly string[]): void;
     setLimit?(limit: number): void;
     setPage?(page: number): void;
     setSearch?(search: string): void;
@@ -185,7 +185,7 @@ export interface AgentContextInputs {
         readonly search?: string;
         readonly sortBy?: string;
         readonly sortDir?: "asc" | "desc";
-        readonly groupBy?: string;
+        readonly groupBy?: readonly string[];
         readonly filters?: Readonly<Record<string, unknown>>;
         readonly pinnedColumns?: Readonly<Record<string, unknown>>;
         readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
@@ -235,8 +235,7 @@ export interface AgentContextView {
     // (undocumented)
     readonly columnOrder?: readonly string[];
     readonly filters?: Readonly<Record<string, unknown>>;
-    // (undocumented)
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     // (undocumented)
     readonly hiddenColumns?: readonly string[];
     // (undocumented)
@@ -480,7 +479,7 @@ export interface AgentObservation {
     readonly commit?: CommitPolicy;
     readonly featureIds: readonly string[];
     readonly filters?: unknown;
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     readonly hasAdd?: boolean;
     readonly hasColumnHide?: boolean;
     readonly hasColumnOrder?: boolean;

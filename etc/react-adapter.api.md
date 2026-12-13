@@ -25,7 +25,6 @@ import { AgentApprovalProps } from '@adapttable/core/binding';
 import { AgentApprovalSlots as AgentApprovalSlots_2 } from '@adapttable/core/binding';
 import { AgentProgress } from '@adapttable/core';
 import { AgentViewState } from '@adapttable/core/binding';
-import { AggregateFn } from '@adapttable/core';
 import { AggregateFormatContext } from '@adapttable/core';
 import { AggregateName } from '@adapttable/core';
 import { Aggregator } from '@adapttable/core';
@@ -79,6 +78,9 @@ import { CellSpanAppearance as CellSpanAppearance_2 } from '@adapttable/core/bin
 import { cellSpanMark } from '@adapttable/core/binding';
 import { CellSpanRequest } from '@adapttable/core';
 import { CellValidator } from '@adapttable/core';
+import { CHECKLIST_ITEM_HEIGHT } from '@adapttable/core/binding';
+import { CHECKLIST_LIST_HEIGHT } from '@adapttable/core/binding';
+import { CHECKLIST_VIRTUALIZE_AT } from '@adapttable/core/binding';
 import { ChecklistButtonProps } from '@adapttable/core/binding';
 import { ChecklistCheckboxProps } from '@adapttable/core/binding';
 import { ChecklistClassNames } from '@adapttable/core/binding';
@@ -178,9 +180,11 @@ import { CustomCellEditorConflict } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { CustomCellEditorRender } from '@adapttable/core';
 import { DEFAULT_CARD_SIZE_PX } from '@adapttable/core/binding';
+import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
 import { defaultLabels } from '@adapttable/core/binding';
+import { DELETE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { DependencyList } from 'react';
 import { deriveRuntimeOperations } from '@adapttable/core/binding';
 import { deriveSortByOptions } from '@adapttable/core/binding';
@@ -192,6 +196,7 @@ import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { DisplayValue } from '@adapttable/core';
 import { DragEvent as DragEvent_2 } from 'react';
+import { DUPLICATE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { edgePinStyle } from '@adapttable/core/binding';
 import { EditableCellActivateProps as EditableCellActivateProps_2 } from '@adapttable/core/binding';
 import { EditableCellButtonProps } from '@adapttable/core/binding';
@@ -212,6 +217,7 @@ import { EditEventHandler } from '@adapttable/core';
 import { EditHistoryState } from '@adapttable/core';
 import { EDITING_LIVE } from '@adapttable/core/binding';
 import { EditingBundle } from '@adapttable/core';
+import { EditingOptions as EditingOptions_2 } from '@adapttable/core';
 import { EditLifecycle } from '@adapttable/core';
 import { editorBusyProps } from '@adapttable/core/editing';
 import { editorInputType } from '@adapttable/core/editing';
@@ -219,6 +225,7 @@ import { editorValidationProps } from '@adapttable/core/editing';
 import { EditUnit } from '@adapttable/core';
 import { EditValidationState } from '@adapttable/core';
 import { ElementType } from 'react';
+import { EMPTY_ROW_PIN_STATE } from '@adapttable/core/binding';
 import { EXPAND_TOGGLE } from '@adapttable/core/binding';
 import { ExpandToggleSlotProps } from '@adapttable/core/binding';
 import { EXPANSION_LIVE } from '@adapttable/core/binding';
@@ -287,6 +294,7 @@ import { FILTER_LABELS } from '@adapttable/core/binding';
 import { FILTER_TYPES } from '@adapttable/core';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
+import { filterDefForColumn } from '@adapttable/core/binding';
 import { FilterEngine } from '@adapttable/core/binding';
 import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { filterEngineForWidgets } from '@adapttable/core/binding';
@@ -302,6 +310,7 @@ import { FilterHeaderSearchProps } from '@adapttable/core/binding';
 import { FilterHeaderSelectProps } from '@adapttable/core/binding';
 import { FilterHeaderSlots as FilterHeaderSlots_2 } from '@adapttable/core/binding';
 import { filterLabel } from '@adapttable/core';
+import { filterOpLabel } from '@adapttable/core/binding';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
 import { FilterOverlaySlotProps as FilterOverlaySlotProps_2 } from '@adapttable/core/binding';
@@ -312,6 +321,7 @@ import { FiltersFormSlotProps } from '@adapttable/core/binding';
 import { filterStateKeys } from '@adapttable/core';
 import { FilterTreeBuilderProps as FilterTreeBuilderProps_2 } from '@adapttable/core/binding';
 import { FilterTreeButtonProps } from '@adapttable/core/binding';
+import { filterTreeChipLabel } from '@adapttable/core/binding';
 import { FilterTreeClassNames } from '@adapttable/core/binding';
 import { FilterTreeDisclosureProps as FilterTreeDisclosureProps_2 } from '@adapttable/core/binding';
 import { FilterTreeInputProps } from '@adapttable/core/binding';
@@ -328,7 +338,6 @@ import { filterWidgetKind } from '@adapttable/core';
 import { FilterWidgetOf } from '@adapttable/core/binding';
 import { FilterWidgetRenderProps } from '@adapttable/core';
 import { FIND_BAR } from '@adapttable/core/binding';
-import { FIND_URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { FindBarProps } from '@adapttable/core/binding';
 import { FindBarSlots as FindBarSlots_2 } from '@adapttable/core/binding';
 import { FindButtonKind } from '@adapttable/core/binding';
@@ -453,8 +462,11 @@ import { paginationItems } from '@adapttable/core/binding';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
 import { paginationSlots } from '@adapttable/core/binding';
+import { parseBooleanChoice } from '@adapttable/core/binding';
 import { partitionPinnedRows } from '@adapttable/core/binding';
 import { PatchFeature } from '@adapttable/core/binding';
+import { PIN_BOTTOM_ACTION_KEY } from '@adapttable/core/binding';
+import { PIN_TOP_ACTION_KEY } from '@adapttable/core/binding';
 import { PIN_Z } from '@adapttable/core/binding';
 import { pinActionLabel } from '@adapttable/core/binding';
 import { PinLeads } from '@adapttable/core';
@@ -518,6 +530,7 @@ import { renderRegisteredFilter } from '@adapttable/core';
 import { REORDER_COLUMN_KEY } from '@adapttable/core/binding';
 import { REORDER_COLUMN_WIDTH } from '@adapttable/core/binding';
 import { resetColumnLayout } from '@adapttable/core/binding';
+import { resolveAssembly } from '@adapttable/core/binding';
 import { resolveContextTarget } from '@adapttable/core/binding';
 import { ResolvedContextTarget } from '@adapttable/core';
 import { ResolvedDensity } from '@adapttable/core/binding';
@@ -543,6 +556,7 @@ import { RowAction } from '@adapttable/core';
 import { RowActionsLayout } from '@adapttable/core';
 import { RowActionsRenderContext } from '@adapttable/core';
 import { RowActionsRenderer } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowDropPosition } from '@adapttable/core';
 import { RowEditActionsProps } from '@adapttable/core/binding';
 import { RowEditActionsSlots as RowEditActionsSlots_2 } from '@adapttable/core/binding';
@@ -609,6 +623,7 @@ import { SavedViewsPanelSurfaceProps as SavedViewsPanelSurfaceProps_2 } from '@a
 import { SavedViewsSlotProps as SavedViewsSlotProps_2 } from '@adapttable/core/binding';
 import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
+import { scalarFilterText } from '@adapttable/core/binding';
 import { SearchInputState } from '@adapttable/core/binding';
 import { selectFilterSpecs } from '@adapttable/core/binding';
 import { SELECTION_LIVE } from '@adapttable/core/binding';
@@ -708,6 +723,7 @@ import { TreeToggleButtonProps } from '@adapttable/core/binding';
 import { TreeToggleProps } from '@adapttable/core/binding';
 import { TreeToggleSlots as TreeToggleSlots_2 } from '@adapttable/core/binding';
 import { UndoRedoToolbarProps } from '@adapttable/core/binding';
+import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { unpinAllColumns } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
@@ -770,8 +786,8 @@ export interface AdapterEditingFeatures {
     readonly batchEditing: <TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown) => TableFeature<TRow>;
     readonly dirtyIndicators: () => StaticTableFeature;
     readonly editHistory: (options?: boolean | EditHistoryOptions) => StaticTableFeature;
-    readonly editing: <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: FeaturePatch<TRow>) => TableFeature<TRow>;
-    readonly rowEditing: <TRow>(onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown, extras?: FeaturePatch<TRow>) => TableFeature<TRow>;
+    readonly editing: <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
+    readonly rowEditing: <TRow>(onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
     readonly undoRedoButtons: () => StaticTableFeature;
 }
 
@@ -833,8 +849,8 @@ export interface AdapterRowDetailComponents {
 
 // @public
 export interface AdapterRowDetailFeatures {
-    readonly nestedTable: <TRow>(nested: NestedTableFor<TRow>, defaultExpandedRowIds?: readonly string[]) => TableFeature<TRow>;
-    readonly rowDetail: <TRow>(renderRowDetail: (row: TRow) => unknown, defaultExpandedRowIds?: readonly string[]) => TableFeature<TRow>;
+    readonly nestedTable: <TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions) => TableFeature<TRow>;
+    readonly rowDetail: <TRow>(renderRowDetail: (row: TRow) => unknown, options?: RowDetailOptions) => TableFeature<TRow>;
 }
 
 // @public
@@ -907,8 +923,6 @@ export type AgentApprovalSlots = AgentApprovalSlots_2<ReactNode>;
 export { AgentProgress }
 
 export { AgentViewState }
-
-export { AggregateFn }
 
 export { AggregateName }
 
@@ -1103,6 +1117,12 @@ export { cellSpanMark }
 export { CellSpanRequest }
 
 export { CellValidator }
+
+export { CHECKLIST_ITEM_HEIGHT }
+
+export { CHECKLIST_LIST_HEIGHT }
+
+export { CHECKLIST_VIRTUALIZE_AT }
 
 export { ChecklistButtonProps }
 
@@ -1731,8 +1751,8 @@ export { CustomCellEditorRender }
 
 // @public
 export type DataTableShellChromeProps<TRow> = DataTableShellProps<TRow> & {
-    density: Density;
-    onDensityChange: (next: Density) => void;
+    density: TableDensity;
+    onDensityChange: (next: TableDensity) => void;
     urlAdapter: UrlStateAdapter;
     source: TableSource<TRow>;
     filters: ReactNode;
@@ -1759,7 +1779,7 @@ export interface DataTableShellResult<TRow> {
     canLoadMore: boolean;
     chrome: TableChrome<TRow>;
     chromeProps: DataTableShellChromeProps<TRow>;
-    density: Density;
+    density: TableDensity;
     editHistory: EditHistoryState<TRow>;
     featureHost: FeatureHostState | undefined;
     filtersNode: ReactNode;
@@ -1820,14 +1840,15 @@ export function DataTableShellView<TRow>(input: {
 
 export { DEFAULT_CARD_SIZE_PX }
 
+export { DEFAULT_SHORTCUTS }
+
 export { defaultConfirm }
 
 export { defaultFilterRegistry }
 
 export { defaultLabels }
 
-// @public
-export type Density = TableDensity;
+export { DELETE_ROW_ACTION_KEY }
 
 export { deriveRuntimeOperations }
 
@@ -2115,6 +2136,8 @@ export const DISABLED_FIND: FindInTableState;
 // @public
 export function disabledHistory<TRow>(): EditHistoryState<TRow>;
 
+export { DUPLICATE_ROW_ACTION_KEY }
+
 export { edgePinStyle }
 
 // @public
@@ -2223,7 +2246,14 @@ export { EDITING_LIVE }
 export const EDITING_STATE: FeatureStateKey<EditableCellEditing<unknown>>;
 
 // @public
-export type EditingFamilyFactory = <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: FeaturePatch<TRow>) => readonly TableFeature<TRow>[];
+export type EditingFamilyFactory = <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: EditingOptions<TRow>) => readonly TableFeature<TRow>[];
+
+// @public
+export type EditingOptions<TRow> = EditingOptions_2<TRow> & {
+    readonly onDirtyChange?: (dirty: DirtyEdits) => void;
+    readonly dirtyIndicators?: boolean;
+    readonly editHistory?: boolean | EditHistoryOptions;
+};
 
 export { EditLifecycle }
 
@@ -2236,6 +2266,8 @@ export { editorValidationProps }
 export { EditUnit }
 
 export { EditValidationState }
+
+export { EMPTY_ROW_PIN_STATE }
 
 // @public
 export interface EscapeCloseOptions {
@@ -2384,6 +2416,11 @@ export function featureLabelsFor(props: {
 }): readonly Partial<TableLabels>[];
 
 export { FeatureListEntry }
+
+// @public
+export interface FeatureMountContext<TRow = unknown> {
+    feature(): TableFeature<TRow>;
+}
 
 export { FeatureNotice }
 
@@ -2571,6 +2608,8 @@ export { filterColumnMenuRows }
 
 export { FilterDef }
 
+export { filterDefForColumn }
+
 export { filterEngineForDeclared }
 
 export { filterEngineForWidgets }
@@ -2618,6 +2657,8 @@ export type FilteringFamilyFactory = <TRow>(defs: readonly FilterDef<TRow>[]) =>
 
 export { filterLabel }
 
+export { filterOpLabel }
+
 export { FilterOption }
 
 export { FilterOptionsSource }
@@ -2642,6 +2683,8 @@ export interface FilterTreeBuilderProps<TRow> extends Omit<FilterTreeBuilderProp
 }
 
 export { FilterTreeButtonProps }
+
+export { filterTreeChipLabel }
 
 // @public
 export function FilterTreeChrome<TRow>(input: Readonly<FilterTreeChromeProps<TRow>>): JSX.Element | null;
@@ -2708,8 +2751,6 @@ export interface FilterWidgetProps<TRow = unknown> {
 export { FilterWidgetRenderProps }
 
 export { FIND_BAR }
-
-export { FIND_URL_WRITE_DEBOUNCE_MS }
 
 // @public
 export function FindBarChrome(input: Readonly<FindBarChromeProps>): ReactElement | null;
@@ -3672,7 +3713,7 @@ export interface KitTableFrameProps {
     readonly animate: boolean;
     readonly announcers: ReactNode;
     readonly bars: ReactNode;
-    readonly density: Density;
+    readonly density: TableDensity;
     readonly footers: ReactNode;
     readonly fullscreenContainer: HTMLElement | undefined;
     readonly labels: Required<TableLabels>;
@@ -4068,7 +4109,13 @@ export { PaginationSlot }
 
 export { paginationSlots }
 
+export { parseBooleanChoice }
+
 export { partitionPinnedRows }
+
+export { PIN_BOTTOM_ACTION_KEY }
+
+export { PIN_TOP_ACTION_KEY }
 
 export { PIN_Z }
 
@@ -4254,6 +4301,8 @@ export { resetColumnLayout }
 export interface ResizableVirtualizer {
     resizeItem: (index: number, size: number) => void;
 }
+
+export { resolveAssembly }
 
 // @public
 export function resolveColumnFooter<TRow>(column: ColumnDef<TRow>, value: ReactNode): ReactNode;
@@ -4589,6 +4638,8 @@ export type SavedViewsSlotProps = SavedViewsSlotProps_2<UseSavedViewsOptions>;
 export { SavedViewsStore }
 
 export { SavedViewVisibility }
+
+export { scalarFilterText }
 
 // @public
 export function SearchIcon(): ReactElement;
@@ -5033,6 +5084,8 @@ export interface TableContextMenuOptions<TRow> {
     sortDir?: "asc" | "desc";
 }
 
+export { TableDensity }
+
 // @public
 export interface TableEditHistoryProps<TRow> {
     columns: readonly ColumnDef<TRow>[];
@@ -5056,7 +5109,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
-    mount?(context: TableFeatureMountContext<TRow>): void | (() => void);
+    mount?(context: FeatureMountContext<TRow>): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
@@ -5074,11 +5127,6 @@ export interface TableFeatureHost<TRow = unknown> extends NeutralFeatureHost<TRo
     registerFilterType(spec: FilterTypeSpec): void;
     registerPanel(panel: SidePanelEntry): void;
     registerWriter(writer: ExportWriter): void;
-}
-
-// @public
-export interface TableFeatureMountContext<TRow = unknown> {
-    feature(): TableFeature<TRow>;
 }
 
 export { TableLabels }
@@ -5221,6 +5269,8 @@ export type TreeToggleSlots = TreeToggleSlots_2<ReactNode>;
 
 // @public
 export function undoRedoToolbar<TRow>(wanted: boolean | undefined, history: EditHistoryState<TRow>, labels: TableLabels): UndoRedoToolbarProps;
+
+export { UNPIN_ROW_ACTION_KEY }
 
 export { unpinAllColumns }
 
@@ -5433,8 +5483,8 @@ export function useResolvedAdapter(adapter: UrlStateAdapter | undefined, enabled
 
 // @public
 export function useResolvedDensity(input: {
-    readonly density?: Density;
-    readonly onDensityChange?: (next: Density) => void;
+    readonly density?: TableDensity;
+    readonly onDensityChange?: (next: TableDensity) => void;
 }): ResolvedDensity;
 
 // @public

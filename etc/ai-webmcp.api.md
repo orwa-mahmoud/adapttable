@@ -54,7 +54,7 @@ export interface AgentApply {
     setAggregations?(patch: AgentAggregationsPatch): void;
     setColumnOrder?(order: readonly string[]): void;
     setFilters?(filters: unknown): void;
-    setGroupBy?(key: string | undefined): void;
+    setGroupBy?(keys: readonly string[]): void;
     setLimit?(limit: number): void;
     setPage?(page: number): void;
     setSearch?(search: string): void;
@@ -190,7 +190,7 @@ export interface AgentObservation {
     readonly commit?: CommitPolicy;
     readonly featureIds: readonly string[];
     readonly filters?: unknown;
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     readonly hasAdd?: boolean;
     readonly hasColumnHide?: boolean;
     readonly hasColumnOrder?: boolean;

@@ -7,7 +7,6 @@
 import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
 import { ExtraFilters } from '@adapttable/core';
-import { URL_SLICE_WRITE_DEBOUNCE_MS as FORMULA_URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { FormulaColumnSpec } from '@adapttable/core';
 import { FormulaColumnsResult } from '@adapttable/core';
 import { Injector } from '@angular/core';
@@ -48,8 +47,6 @@ export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "
 export interface FooterContext<TRow> extends HeaderContext<TRow> {
     readonly value: unknown;
 }
-
-export { FORMULA_URL_WRITE_DEBOUNCE_MS }
 
 export { FormulaColumnSpec }
 

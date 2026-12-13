@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { buildPrintDocument } from '@adapttable/core/pdf';
 import { buildPrintTableHtml } from '@adapttable/core/pdf';
@@ -55,6 +56,7 @@ import { GroupAggregatesFn } from '@adapttable/core';
 import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
+import { GroupedHeaderAlign } from '@adapttable/core';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { HeaderSelectionState } from '@adapttable/core/binding';
 import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
@@ -805,6 +807,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     labels: ComputedRef<Required<TableLabels>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
+    groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+        readonly align?: GroupedHeaderAlign;
+    }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
@@ -867,6 +872,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly activeFilterCount?: MaybeRefOrGetter<number>;
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
     // (undocumented)

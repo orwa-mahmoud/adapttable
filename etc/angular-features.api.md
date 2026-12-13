@@ -8,7 +8,7 @@ import { BatchEditHandler } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { CellEditHandler } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
-import { CellSpanAppearance } from '@adapttable/core';
+import { CellSpanOptions } from '@adapttable/core';
 import { ColumnMenuOptions } from '@adapttable/core/binding';
 import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
@@ -17,9 +17,7 @@ import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
 import { DirtyCellState } from '@adapttable/core';
-import { EditConflictHandler } from '@adapttable/core';
-import { EditConflictPolicy } from '@adapttable/core';
-import { EditEventHandler } from '@adapttable/core';
+import { EditingOptions as EditingOptions_2 } from '@adapttable/core';
 import { ExtraRow } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
@@ -40,14 +38,15 @@ import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { NestedTableDefaults } from '@adapttable/core';
 import { PinnedRows } from '@adapttable/core';
+import { PrintOptions } from '@adapttable/core';
 import { RowCallback } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowEditHandler } from '@adapttable/core';
 import { RowHeight } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core';
 import { RowReorderHandler } from '@adapttable/core';
 import { RowReorderOptions } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
-import { RowValidator } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SearchControl } from '@adapttable/core/binding';
 import { SelectionStatsOptions } from '@adapttable/core';
@@ -173,7 +172,7 @@ export class AdaptViewLine {
 export { BatchEditHandler }
 
 // @public
-export function batchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: Record<string, unknown>): AdaptTableFeature;
+export function batchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // @public
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature;
@@ -201,7 +200,7 @@ export interface CellNavigationOptions {
 }
 
 // @public
-export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, cellSpanAppearance?: CellSpanAppearance): AdaptTableFeature;
+export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, options?: CellSpanOptions): AdaptTableFeature;
 
 // @public
 export function collapsibleColumnGroups(): AdaptTableFeature;
@@ -215,6 +214,9 @@ export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "
     headerActions?: string | Renderer<HeaderContext<TRow>>;
     headerCell?: Renderer<HeaderContext<TRow>>;
 }
+
+// @public
+export function columnGroups(): AdaptTableFeature;
 
 // @public
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature;
@@ -365,26 +367,12 @@ export interface EditHistoryOptions {
 }
 
 // @public
-export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): AdaptTableFeature;
+export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // @public
-export interface EditingLifecycleExtras<TRow = unknown> {
-    readonly [key: string]: unknown;
-    readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
-    readonly editActivation?: "doubleClick" | "click";
-    readonly editConflictPolicy?: EditConflictPolicy;
-    readonly formatEditError?: (error: unknown) => string;
+export type EditingOptions<TRow = unknown> = EditingOptions_2<TRow> & {
     readonly onDirtyChange?: (dirty: DirtyEdits) => void;
-    readonly onEditCancel?: EditEventHandler<TRow>;
-    readonly onEditCommit?: EditEventHandler<TRow>;
-    readonly onEditConflict?: EditConflictHandler<TRow>;
-    readonly onEditError?: EditEventHandler<TRow>;
-    readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
-    readonly onEditStart?: EditEventHandler<TRow>;
-    readonly onValidationFail?: EditEventHandler<TRow>;
-    readonly rowVersion?: (row: TRow) => string | number;
-    readonly validateRow?: RowValidator<TRow>;
-}
+};
 
 // @public
 export function extraRows(rows: readonly ExtraRow[]): AdaptTableFeature;
@@ -529,7 +517,7 @@ export interface NestedTable<TRow = unknown> {
 }
 
 // @public
-export function nestedTable<TRow>(nested: NestedTableFor<TRow>, defaultExpandedRowIds?: readonly string[]): AdaptTableFeature;
+export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions): AdaptTableFeature;
 
 // @public
 export interface NestedTableContext<TRow = unknown> {
@@ -545,7 +533,7 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable<TRow> | undefined;
 export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): AdaptTableFeature;
 
 // @public
-function print_2(onPrint: () => void, printButton?: boolean): AdaptTableFeature;
+function print_2(onPrint: () => void, options?: PrintOptions): AdaptTableFeature;
 export { print_2 as print }
 
 // @public
@@ -565,7 +553,7 @@ export interface RowAppearanceOptions<TRow> {
 }
 
 // @public
-export function rowDetail<TRow>(renderRowDetail: Renderer<RowDetailContext<TRow>>, defaultExpandedRowIds?: readonly string[]): AdaptTableFeature;
+export function rowDetail<TRow>(renderRowDetail: Renderer<RowDetailContext<TRow>>, options?: RowDetailOptions): AdaptTableFeature;
 
 // @public
 export interface RowDetailContext<TRow> {
@@ -576,7 +564,7 @@ export interface RowDetailContext<TRow> {
 export { RowEditHandler }
 
 // @public
-export function rowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: Record<string, unknown>): AdaptTableFeature;
+export function rowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // @public
 export function rowPinning(options?: RowPinningFeatureOptions): AdaptTableFeature;
@@ -596,10 +584,10 @@ export function savedViews(options: SavedViewsControllerOptions): AdaptTableFeat
 export { SearchControl }
 
 // @public
-export function selection<TRow = unknown>(options?: SelectionOptions<TRow>): AdaptTableFeature;
+export function selection<TRow = unknown>(options?: SelectionFeatureOptions<TRow>): AdaptTableFeature;
 
 // @public
-export interface SelectionOptions<TRow = unknown> {
+export interface SelectionFeatureOptions<TRow = unknown> {
     readonly defaultSelectedIds?: readonly string[];
     readonly getId?: (row: TRow) => string;
     readonly onSelectionChange?: (selectedIds: string[]) => void;

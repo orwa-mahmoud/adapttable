@@ -7,7 +7,7 @@
 import { BatchEditBarProps } from '@adapttable/vue/adapter';
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
-import { EditingLifecycleExtras } from '@adapttable/vue/features';
+import { EditingOptions } from '@adapttable/vue/features';
 import { PublicProps } from 'vue';
 import { TableEditingOptions } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
@@ -30,13 +30,13 @@ const __VLS_export$1: <TRow>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup
 type __VLS_PrettifyLocal$1<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [K in keyof T as K]: T[K]; }) & {};
 
 // @public
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 export { BatchEditingState }
 
 export { BatchRowEdit }
 
-export { EditingLifecycleExtras }
+export { EditingOptions }
 
 // @public (undocumented)
 export const NativeBatchEditBar: typeof __VLS_export$1;

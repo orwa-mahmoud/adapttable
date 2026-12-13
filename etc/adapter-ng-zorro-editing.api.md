@@ -10,7 +10,7 @@ import { dirtyIndicators } from '@adapttable/angular/features';
 import { editHistory } from '@adapttable/angular/features';
 import { EditHistoryHandle } from '@adapttable/angular';
 import { EditHistoryOptions } from '@adapttable/angular';
-import { EditingLifecycleExtras } from '@adapttable/angular/features';
+import { EditingOptions } from '@adapttable/angular/features';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { RowEditActionsProps } from '@adapttable/angular/adapter';
@@ -42,13 +42,13 @@ export { EditHistoryHandle }
 export { EditHistoryOptions }
 
 // @public
-export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): AdaptTableFeature;
+export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // @public
-export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): readonly AdaptTableFeature[];
+export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): readonly AdaptTableFeature[];
 
 // @public
-export function rowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): AdaptTableFeature;
+export function rowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // @public
 export function undoRedoButtons(): AdaptTableFeature;

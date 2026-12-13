@@ -11,7 +11,6 @@ import * as i0 from '@angular/core';
 import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { PIVOT_ROW_COLUMN_KEY } from '@adapttable/core/pivot';
-import { URL_SLICE_WRITE_DEBOUNCE_MS as PIVOT_URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { PivotConfig } from '@adapttable/core';
 import { PivotField } from '@adapttable/core';
 import { PivotResult } from '@adapttable/core';
@@ -143,8 +142,6 @@ export function injectPivotUrlState(options?: PivotUrlStateOptions): PivotUrlBin
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
 
 export { PIVOT_ROW_COLUMN_KEY }
-
-export { PIVOT_URL_WRITE_DEBOUNCE_MS }
 
 // @public
 export interface PivotPanelSlots {

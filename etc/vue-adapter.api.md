@@ -102,9 +102,11 @@ import { CustomCellEditorCtrl } from '@adapttable/core';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
 import { DefineSetupFnComponent } from 'vue';
+import { DELETE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { DisplayValue } from '@adapttable/core';
+import { DUPLICATE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { EditableCellActivateProps } from '@adapttable/core/binding';
 import { EditableCellButtonProps } from '@adapttable/core/binding';
 import { EditableCellController } from '@adapttable/core';
@@ -120,6 +122,7 @@ import { EditLifecycle } from '@adapttable/core';
 import { editorInputType } from '@adapttable/core/editing';
 import { EditValidationStoreOptions } from '@adapttable/core';
 import { EffectScope } from 'vue';
+import { EMPTY_ROW_PIN_STATE } from '@adapttable/core/binding';
 import { ExportHandlerState } from '@adapttable/core/binding';
 import { ExportProgressChromeProps as ExportProgressChromeProps_2 } from '@adapttable/core/binding';
 import { ExportProgressSlots as ExportProgressSlots_2 } from '@adapttable/core/binding';
@@ -197,6 +200,7 @@ import { GroupAggregatesFn } from '@adapttable/core';
 import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
+import { GroupedHeaderAlign } from '@adapttable/core';
 import { groupedHeaderAlign } from '@adapttable/core/binding';
 import { groupedHeaderCellStyle } from '@adapttable/core/binding';
 import { groupedHeaderChildRule } from '@adapttable/core/binding';
@@ -230,6 +234,9 @@ import { orderedCardEntries } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
+import { partitionPinnedRows } from '@adapttable/core/binding';
+import { PIN_BOTTOM_ACTION_KEY } from '@adapttable/core/binding';
+import { PIN_TOP_ACTION_KEY } from '@adapttable/core/binding';
 import { PINNED_BOTTOM_PART } from '@adapttable/core/binding';
 import { PINNED_TOP_PART } from '@adapttable/core/binding';
 import { pinnedRowCellStyle } from '@adapttable/core/binding';
@@ -338,6 +345,7 @@ import { toggleCollapsedColumnGroup } from '@adapttable/core/binding';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
 import { UndoRedoToolbarProps } from '@adapttable/core/binding';
+import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { unpinAllColumns } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
@@ -1705,6 +1713,8 @@ export { defaultConfirm }
 
 export { defaultFilterRegistry }
 
+export { DELETE_ROW_ACTION_KEY }
+
 // @public (undocumented)
 export const DENSITY_CONTROL: FeatureSlotKey<DensityControlProps>;
 
@@ -1782,6 +1792,8 @@ export interface DesktopTableModel<TRow> {
 
 // @public (undocumented)
 export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">>;
+
+export { DUPLICATE_ROW_ACTION_KEY }
 
 // @public (undocumented)
 export const EDIT_HISTORY_MODEL: FeatureStateKey<EditHistoryState<unknown>>;
@@ -1920,6 +1932,8 @@ export type ElementRef<TElement extends Element = HTMLElement> = (element: TElem
 
 // @public
 export function elementRef<TElement extends Element>(set: ElementRef<TElement>, target?: (component: ComponentPublicInstance) => TElement | null): VNodeProps["ref"];
+
+export { EMPTY_ROW_PIN_STATE }
 
 // @public
 export function eraseTableRuntime<TRow>(runtime: TableRuntime<TRow>): TableRuntime<unknown>;
@@ -3030,6 +3044,12 @@ export interface OwnedFeatureState extends FeatureState {
     // (undocumented)
     dispose(this: void): void;
 }
+
+export { partitionPinnedRows }
+
+export { PIN_BOTTOM_ACTION_KEY }
+
+export { PIN_TOP_ACTION_KEY }
 
 export { PINNED_BOTTOM_PART }
 
@@ -4266,7 +4286,7 @@ export function toVueAttrs(attrs: Attrs, options?: {
     readonly changeEvent?: "input" | "change";
 }): Record<string, unknown>;
 
-// @public (undocumented)
+// @public
 export function toVueStyle(style: unknown): unknown;
 
 // @public (undocumented)
@@ -4290,6 +4310,8 @@ export interface UndoRedoControlProps extends UndoRedoToolbarProps {
     readonly classNames?: Readonly<Record<string, string | undefined>>;
     readonly labels: Required<TableLabels_2>;
 }
+
+export { UNPIN_ROW_ACTION_KEY }
 
 export { unpinAllColumns }
 
@@ -4376,6 +4398,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     labels: ComputedRef<Required<TableLabels_2>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
+    groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+        readonly align?: GroupedHeaderAlign;
+    }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
@@ -4441,6 +4466,7 @@ export function useDataTableClassNames(): ComputedRef<DataTableClassNames>;
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly activeFilterCount?: MaybeRefOrGetter<number>;
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
     // (undocumented)
@@ -4497,6 +4523,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         labels: ComputedRef<Required<TableLabels_2>>;
         dir: ComputedRef<Direction>;
         isMobile: Readonly<ShallowRef<boolean>>;
+        groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+            readonly align?: GroupedHeaderAlign;
+        }>) => HtmlGroupedHeaderCell[][] | null>;
         headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
         canRenameColumns: ComputedRef<boolean>;
         pagination: ComputedRef<PaginationInfo>;

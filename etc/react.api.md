@@ -31,14 +31,12 @@ import { CellRange } from '@adapttable/core';
 import { CellSaveState } from '@adapttable/core';
 import { CellSaveStatus } from '@adapttable/core';
 import { CellSpanAppearance } from '@adapttable/core';
+import { CellSpanOptions } from '@adapttable/core';
 import { CellValidator } from '@adapttable/core';
-import { CHECKLIST_ITEM_HEIGHT } from '@adapttable/core/binding';
-import { CHECKLIST_LIST_HEIGHT } from '@adapttable/core/binding';
-import { CHECKLIST_VIRTUALIZE_AT } from '@adapttable/core/binding';
 import { ChecklistFilterState } from '@adapttable/core/binding';
 import { ChecklistValue } from '@adapttable/core';
 import { ChipLabelResolver } from '@adapttable/core';
-import { collectChecklistValues } from '@adapttable/core';
+import { collectChecklistValues } from '@adapttable/core/binding';
 import { ColumnDragRowAttrs } from '@adapttable/core';
 import { ColumnFilter } from '@adapttable/core';
 import { ColumnGroupDef } from '@adapttable/core';
@@ -62,16 +60,12 @@ import { CSSProperties } from 'react';
 import { CustomCellEditorRender } from '@adapttable/core';
 import { datasetIndex } from '@adapttable/core';
 import { DateOp } from '@adapttable/core';
-import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { defaultFrontendRowId } from '@adapttable/core';
 import { defaultSearchText } from '@adapttable/core';
-import { DELETE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { DisplayValue } from '@adapttable/core';
 import { DragEvent as DragEvent_2 } from 'react';
-import { DUPLICATE_ROW_ACTION_KEY } from '@adapttable/core/binding';
-import { edgePinStyle } from '@adapttable/core/binding';
 import { EditableCellActivateProps } from '@adapttable/core/binding';
 import { EditableCellButtonProps as EditableCellConflictButtonProps } from '@adapttable/core/binding';
 import { EditableCellController } from '@adapttable/core';
@@ -93,7 +87,6 @@ import { EditingBundle } from '@adapttable/core';
 import { EditLifecycle } from '@adapttable/core';
 import { EditUnit } from '@adapttable/core';
 import { EditValidationState } from '@adapttable/core';
-import { EMPTY_ROW_PIN_STATE } from '@adapttable/core/binding';
 import { ExportCsvOptions } from '@adapttable/core';
 import { ExportWriter } from '@adapttable/core';
 import { ExtraFilters } from '@adapttable/core';
@@ -110,14 +103,10 @@ import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
-import { filterDefForColumn } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core/binding';
-import { filterOpLabel } from '@adapttable/core/binding';
 import { FilterOption } from '@adapttable/core';
-import { filterTreeChipLabel } from '@adapttable/core/binding';
 import { FilterTypeRegistry } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
-import { FIND_URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { FindInTableState } from '@adapttable/core/binding';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { GetCellSpan } from '@adapttable/core';
@@ -134,7 +123,6 @@ import { HeaderSelectionState } from '@adapttable/core/binding';
 import { HighlightedCell } from '@adapttable/core';
 import { HighlightState } from '@adapttable/core/binding';
 import { InfiniteQueryLike } from '@adapttable/core';
-import { isDeclarativeFilters } from '@adapttable/core/binding';
 import { KeyboardEvent as KeyboardEvent_2 } from 'react';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LayoutStorage } from '@adapttable/core';
@@ -153,18 +141,13 @@ import { PageSelector } from '@adapttable/core';
 import { PaginatedResponse } from '@adapttable/core';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
-import { parseBooleanChoice } from '@adapttable/core/binding';
-import { partitionPinnedRows } from '@adapttable/core/binding';
 import { PatchFeature } from '@adapttable/core/binding';
-import { PIN_BOTTOM_ACTION_KEY } from '@adapttable/core/binding';
-import { PIN_TOP_ACTION_KEY } from '@adapttable/core/binding';
-import { PIN_Z } from '@adapttable/core/binding';
 import { PinLeads } from '@adapttable/core';
 import { PinnedCellStyle } from '@adapttable/core';
-import { pinnedCellStyle } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
 import { PinSide } from '@adapttable/core';
+import { PrintOptions } from '@adapttable/core';
 import { Props } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
@@ -179,6 +162,7 @@ import { ReconcileLiveEdit } from '@adapttable/core';
 import { ReconcileLiveRowEdit } from '@adapttable/core';
 import { RefObject } from 'react';
 import { RowAction } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowEditDrafts } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowEditingState } from '@adapttable/core';
@@ -204,13 +188,12 @@ import { SavedViewMigration } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
-import { scalarFilterText } from '@adapttable/core/binding';
 import { SearchInputState } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { ServerFilterKeys } from '@adapttable/core';
 import { serverFilterKeys } from '@adapttable/core';
 import { ServerFilterKeysInput } from '@adapttable/core';
-import { HEADER_FILTER_SESSION_ATTR as SESSION_ATTR } from '@adapttable/core';
+import { HEADER_FILTER_SESSION_ATTR as SESSION_ATTR } from '@adapttable/core/binding';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
 import { SortByOption } from '@adapttable/core';
@@ -229,7 +212,7 @@ import { TableVirtualization } from '@adapttable/core';
 import { TextFieldWidget } from '@adapttable/core';
 import { TextOp } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
-import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
+import { URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { UseColumnLayoutStorageStateResult } from '@adapttable/core/binding';
@@ -243,7 +226,6 @@ import { UseTableUrlStateResult } from '@adapttable/core/binding';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
 import { ViewsContribution } from '@adapttable/core';
-import { withKitEnvironment } from '@adapttable/core/binding';
 
 export { ActionAiOptions }
 
@@ -318,13 +300,9 @@ export { CellSaveState }
 
 export { CellSaveStatus }
 
+export { CellSpanOptions }
+
 export { CellValidator }
-
-export { CHECKLIST_ITEM_HEIGHT }
-
-export { CHECKLIST_LIST_HEIGHT }
-
-export { CHECKLIST_VIRTUALIZE_AT }
 
 export { ChecklistFilterState }
 
@@ -386,7 +364,7 @@ export interface CommandPaletteOptions {
 }
 
 // @public
-export function computed<TRow extends object, TValue = SortableValue>(spec: ReactComputedColumnSpec<TRow, TValue>): ColumnDef<TRow>;
+export function computedColumn<TRow extends object, TValue = SortableValue>(spec: ReactComputedColumnSpec<TRow, TValue>): ColumnDef<TRow>;
 
 // @public
 export interface ContextMenuOptions<TRow> {
@@ -401,16 +379,9 @@ export { datasetIndex }
 
 export { DateOp }
 
-export { DEFAULT_SHORTCUTS }
-
 export { defaultFrontendRowId }
 
 export { defaultSearchText }
-
-export { DELETE_ROW_ACTION_KEY }
-
-// @public
-export type Density = TableDensity;
 
 export { DirtyCellState }
 
@@ -421,10 +392,6 @@ export interface DirtyEdits {
     readonly confirmRow: (rowId: string) => void;
     readonly count: number;
 }
-
-export { DUPLICATE_ROW_ACTION_KEY }
-
-export { edgePinStyle }
 
 // @public
 export type EditableCellActivateControlProps = EditableCellActivateProps<ReactNode>;
@@ -521,11 +488,14 @@ export { EditUnit }
 
 export { EditValidationState }
 
-export { EMPTY_ROW_PIN_STATE }
-
 export { FailedCellSave }
 
 export { FeatureApplyInput }
+
+// @public
+export interface FeatureMountContext<TRow = unknown> {
+    feature(): TableFeature<TRow>;
+}
 
 export { FeatureNotice }
 
@@ -622,15 +592,7 @@ export type FeatureRender<TProps> = FeatureRender_2<TProps, ReactNode>;
 
 export { FeatureSlotKey }
 
-export { filterDefForColumn }
-
 export { FilterFormSource }
-
-export { filterOpLabel }
-
-export { filterTreeChipLabel }
-
-export { FIND_URL_WRITE_DEBOUNCE_MS }
 
 export { FindInTableState }
 
@@ -673,8 +635,6 @@ export { HighlightedCell }
 export { HighlightState }
 
 export { InfiniteQueryLike }
-
-export { isDeclarativeFilters }
 
 export { KitEnvironment }
 
@@ -720,25 +680,15 @@ export { OverlayDismissOptions }
 
 export { PageSelector }
 
-export { parseBooleanChoice }
-
-export { partitionPinnedRows }
-
-export { PIN_BOTTOM_ACTION_KEY }
-
-export { PIN_TOP_ACTION_KEY }
-
-export { PIN_Z }
-
 export { PinLeads }
 
 export { PinnedCellStyle }
 
-export { pinnedCellStyle }
-
 export { PinOffset }
 
 export { PinSide }
+
+export { PrintOptions }
 
 export { RangeFieldWidget }
 
@@ -791,6 +741,8 @@ export interface ResolvedFilterOptions {
     loading: boolean;
     options: readonly FilterOption[];
 }
+
+export { RowDetailOptions }
 
 export { RowEditDrafts }
 
@@ -846,8 +798,6 @@ export { SavedViewMigration }
 export { SavedViewsStore }
 
 export { SavedViewVisibility }
-
-export { scalarFilterText }
 
 // @public
 export interface SearchInputElementProps extends Props {
@@ -960,6 +910,8 @@ export interface TableChrome<TRow> {
     views?: ViewsContribution;
 }
 
+export { TableDensity }
+
 // @public
 export interface TableElementProps extends Props {
     "aria-label": string;
@@ -974,7 +926,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
-    mount?(context: TableFeatureMountContext<TRow>): void | (() => void);
+    mount?(context: FeatureMountContext<TRow>): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
@@ -992,11 +944,6 @@ export interface TableFeatureHost<TRow = unknown> extends NeutralFeatureHost<TRo
     registerFilterType(spec: FilterTypeSpec): void;
     registerPanel(panel: SidePanelEntry): void;
     registerWriter(writer: ExportWriter): void;
-}
-
-// @public
-export interface TableFeatureMountContext<TRow = unknown> {
-    feature(): TableFeature<TRow>;
 }
 
 export { TableQuery }
@@ -1019,7 +966,7 @@ export type ToolbarSlots = TableToolbarSlots<ReactNode>;
 
 export { TreeExpansionState }
 
-export { UNPIN_ROW_ACTION_KEY }
+export { URL_WRITE_DEBOUNCE_MS }
 
 export { UrlStateAdapter }
 
@@ -1173,7 +1120,7 @@ export function useDensityUrlState(options?: UseDensityUrlStateOptions): UseDens
 
 // @public
 export interface UseDensityUrlStateOptions {
-    defaultDensity?: Density;
+    defaultDensity?: TableDensity;
     urlAdapter?: UrlStateAdapter;
     urlKey?: string;
     urlSync?: boolean;
@@ -1554,8 +1501,6 @@ export function useTreeExpansion(controlled?: {
 export { ValidationCheckResult }
 
 export { ValidationTarget }
-
-export { withKitEnvironment }
 
 // (No @packageDocumentation comment for this package)
 

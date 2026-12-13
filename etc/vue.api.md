@@ -17,8 +17,8 @@ import { AggregateOperationId } from '@adapttable/core';
 import { AggregateOptions as AggregateOptions_2 } from '@adapttable/core';
 import { AggregateOrderedValue } from '@adapttable/core';
 import { applyRowPin } from '@adapttable/core';
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditingState } from '@adapttable/core';
-import { BatchEditStoreOptions } from '@adapttable/core';
 import { BatchRowEdit } from '@adapttable/core';
 import { BodyCell } from '@adapttable/core/binding';
 import { BooleanFieldWidget } from '@adapttable/core';
@@ -30,13 +30,12 @@ import { CellEditHandler } from '@adapttable/core';
 import { CellEditingState } from '@adapttable/core';
 import { CellEditor } from '@adapttable/core';
 import { CellEditorOption } from '@adapttable/core';
-import { CellEditSessionOptions } from '@adapttable/core';
 import { CellProps } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveState } from '@adapttable/core';
 import { CellSaveStatus } from '@adapttable/core';
-import { CellSaveStoreOptions } from '@adapttable/core';
 import { CellSpanAppearance } from '@adapttable/core';
+import { CellSpanOptions } from '@adapttable/core';
 import { CellSpanRequest } from '@adapttable/core';
 import { CellValidator } from '@adapttable/core';
 import { ChecklistSource } from '@adapttable/core';
@@ -68,19 +67,16 @@ import { ConfirmRequest } from '@adapttable/core';
 import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
-import { createTableEngine } from '@adapttable/core/engine';
 import { CssProperties } from '@adapttable/core';
 import { CssProperties as CssProperties_2 } from '@adapttable/core/binding';
 import { CustomAggregateOperation } from '@adapttable/core';
 import { CustomCellEditorConflict } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { CustomCellEditorRender } from '@adapttable/core';
-import { DELETE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { DirtyCellStoreOptions } from '@adapttable/core';
 import { DisplayValue } from '@adapttable/core';
-import { DUPLICATE_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { EditableCellController } from '@adapttable/core';
 import { editableCellController } from '@adapttable/core/editing';
 import { EditableCellMode } from '@adapttable/core';
@@ -91,14 +87,11 @@ import { EditConflict } from '@adapttable/core';
 import { EditConflictHandler } from '@adapttable/core';
 import { EditConflictLabels } from '@adapttable/core';
 import { EditConflictPolicy } from '@adapttable/core';
-import { EditHistoryControllerOptions } from '@adapttable/core';
 import { EditHistoryState } from '@adapttable/core';
 import { EditingBundle } from '@adapttable/core';
 import { EditLifecycle } from '@adapttable/core';
 import { EditValidationState } from '@adapttable/core';
-import { EditValidationStoreOptions } from '@adapttable/core';
 import { EffectScope } from 'vue';
-import { EMPTY_ROW_PIN_STATE } from '@adapttable/core/binding';
 import { ExportAllControls } from '@adapttable/core';
 import { ExportAllResult } from '@adapttable/core';
 import { ExportContext } from '@adapttable/core';
@@ -146,6 +139,7 @@ import { GroupAggregatesFn } from '@adapttable/core';
 import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
+import { GroupedHeaderAlign } from '@adapttable/core';
 import { GroupingPanelSlotProps } from '@adapttable/core/binding';
 import { GroupNode } from '@adapttable/core';
 import { GroupPagingState } from '@adapttable/core/binding';
@@ -165,14 +159,12 @@ import { PaginatedResponse } from '@adapttable/core';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
-import { partitionPinnedRows } from '@adapttable/core/binding';
-import { PIN_BOTTOM_ACTION_KEY } from '@adapttable/core/binding';
-import { PIN_TOP_ACTION_KEY } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
 import { PinnedSummaryEntry } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
 import { PinSide } from '@adapttable/core';
 import { primitiveText } from '@adapttable/core/binding';
+import { PrintOptions } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
 import { QueryCondition } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
@@ -182,9 +174,9 @@ import { RangeFieldWidget } from '@adapttable/core';
 import { Ref } from 'vue';
 import { ResolvedPaginationMode } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowDragEvent } from '@adapttable/core';
 import { RowEditingState } from '@adapttable/core';
-import { RowEditStoreOptions } from '@adapttable/core';
 import { RowExpansionState } from '@adapttable/core/binding';
 import { RowHeight } from '@adapttable/core';
 import { RowKeyEvent } from '@adapttable/core';
@@ -239,11 +231,16 @@ import { TableViewStore } from '@adapttable/core';
 import { TextFieldWidget } from '@adapttable/core';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
-import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
-import { URL_SLICE_WRITE_DEBOUNCE_MS } from '@adapttable/core';
+import { URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { UrlSliceSpec } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
+import { BatchEditStoreOptions as UseBatchEditingOptions } from '@adapttable/core';
+import { CellEditSessionOptions as UseCellEditingOptions } from '@adapttable/core';
+import { CellSaveStoreOptions as UseCellSaveStateOptions } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
+import { EditHistoryControllerOptions as UseEditHistoryOptions } from '@adapttable/core';
+import { EditValidationStoreOptions as UseEditValidationOptions } from '@adapttable/core';
+import { RowEditStoreOptions as UseRowEditingOptions } from '@adapttable/core';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
 import { VNodeChild } from 'vue';
@@ -293,8 +290,6 @@ export type Attrs = Readonly<Record<string, unknown>>;
 
 export { BatchEditingState }
 
-export { BatchEditStoreOptions }
-
 export { BatchRowEdit }
 
 export { BodyCell }
@@ -339,15 +334,13 @@ export { CellEditor }
 
 export { CellEditorOption }
 
-export { CellEditSessionOptions }
-
 export { CellProps }
 
 export { CellSaveState }
 
-export { CellSaveStoreOptions }
-
 export { CellSpanAppearance }
+
+export { CellSpanOptions }
 
 export { CellSpanRequest }
 
@@ -445,7 +438,7 @@ export function componentRenderer<TContext, TComponent extends Component>(compon
 export type ComposedFeature<TRow> = TableFeature<TRow>;
 
 // @public
-export function computed<TRow extends object, TValue = SortableValue>(spec: VueComputedColumnSpec<TRow, TValue>): ColumnDef<TRow, TValue>;
+export function computedColumn<TRow extends object, TValue = SortableValue>(spec: VueComputedColumnSpec<TRow, TValue>): ColumnDef<TRow, TValue>;
 
 export { ConfirmHandler }
 
@@ -454,8 +447,6 @@ export { ConfirmRequest }
 export { ContextMenuItem }
 
 export { ContextMenuTarget }
-
-export { createTableEngine }
 
 export { CssProperties }
 
@@ -484,11 +475,6 @@ export interface DataTableSurface {
     // (undocumented)
     scrollElement(): HTMLElement | null;
 }
-
-export { DELETE_ROW_ACTION_KEY }
-
-// @public (undocumented)
-export type Density = TableDensity_2;
 
 // @public (undocumented)
 export interface DesktopTableModel<TRow> {
@@ -528,20 +514,12 @@ export interface DesktopTableModel<TRow> {
 
 export { Direction }
 
-// @public (undocumented)
-export interface DirtyCellsOptions extends DirtyCellStoreOptions {
-    // (undocumented)
-    readonly onDirtyChange?: (dirty: DirtyEdits) => void;
-}
-
 export { DirtyCellState }
 
 // @public (undocumented)
 export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">>;
 
 export { DisplayValue }
-
-export { DUPLICATE_ROW_ACTION_KEY }
 
 export { EditableCellController }
 
@@ -551,20 +529,14 @@ export { EditCommitSnapshot }
 
 export { EditCommitValidationFailure }
 
-export { EditHistoryControllerOptions }
-
 export { EditHistoryState }
 
 export { EditingBundle }
 
 export { EditValidationState }
 
-export { EditValidationStoreOptions }
-
 // @public (undocumented)
 export type ElementRef<TElement extends Element = HTMLElement> = (element: TElement | null) => void;
-
-export { EMPTY_ROW_PIN_STATE }
 
 export { ExportAllControls }
 
@@ -817,12 +789,6 @@ export interface InfiniteQueryState<TPage> {
 
 export { LayoutStorage }
 
-// @public (undocumented)
-export interface LazyChildrenVueOptions<TRow> extends LazyChildrenOptions<TRow> {
-    // (undocumented)
-    readonly enabled?: MaybeRefOrGetter<boolean>;
-}
-
 export { LiveFeatureHost }
 
 // @public
@@ -857,12 +823,6 @@ export { PaginationMode }
 
 export { PaginationSlot }
 
-export { partitionPinnedRows }
-
-export { PIN_BOTTOM_ACTION_KEY }
-
-export { PIN_TOP_ACTION_KEY }
-
 export { PinnedRows }
 
 export { PinnedSummaryEntry }
@@ -872,6 +832,8 @@ export { PinOffset }
 export { PinSide }
 
 export { primitiveText }
+
+export { PrintOptions }
 
 export { QueryCondition }
 
@@ -991,11 +953,11 @@ export interface RowDetailModel {
     readonly toggleAttrs: Attrs;
 }
 
+export { RowDetailOptions }
+
 export { RowDragEvent }
 
 export { RowEditingState }
-
-export { RowEditStoreOptions }
 
 // @public (undocumented)
 export interface RowExpansionOptions {
@@ -1264,7 +1226,7 @@ export interface TableEditingModel<TRow> {
 }
 
 // @public (undocumented)
-export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, EditValidationStoreOptions<TRow> {
+export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, UseEditValidationOptions<TRow> {
     // (undocumented)
     readonly batchEditing?: boolean;
     // (undocumented)
@@ -1283,9 +1245,9 @@ export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, EditVali
     // (undocumented)
     readonly featureHost?: FeatureHostState_2;
     // (undocumented)
-    readonly formatEditError?: NonNullable<CellSaveStoreOptions<TRow>["formatError"]>;
+    readonly formatEditError?: NonNullable<UseCellSaveStateOptions<TRow>["formatError"]>;
     // (undocumented)
-    readonly onBatchEdit?: NonNullable<BatchEditStoreOptions<TRow>["onBatchEdit"]>;
+    readonly onBatchEdit?: NonNullable<UseBatchEditingOptions<TRow>["onBatchEdit"]>;
     // (undocumented)
     readonly onCellEdit?: CellEditHandler<TRow>;
     // (undocumented)
@@ -1293,9 +1255,9 @@ export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, EditVali
     // (undocumented)
     readonly onEditConflict?: EditConflictHandler<TRow>;
     // (undocumented)
-    readonly onEditRollback?: NonNullable<CellSaveStoreOptions<TRow>["onRollback"]>;
+    readonly onEditRollback?: NonNullable<UseCellSaveStateOptions<TRow>["onRollback"]>;
     // (undocumented)
-    readonly onRowEdit?: NonNullable<RowEditStoreOptions<TRow>["onRowEdit"]>;
+    readonly onRowEdit?: NonNullable<UseRowEditingOptions<TRow>["onRowEdit"]>;
     // (undocumented)
     readonly rowEditing?: boolean;
     // (undocumented)
@@ -1517,10 +1479,7 @@ export interface TreeExpansionOptions {
     readonly onExpandedIdsChange?: (ids: string[]) => void;
 }
 
-export { UNPIN_ROW_ACTION_KEY }
-
-export { URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS }
-export { URL_SLICE_WRITE_DEBOUNCE_MS as LAYOUT_URL_WRITE_DEBOUNCE_MS }
+export { URL_WRITE_DEBOUNCE_MS }
 
 // @public (undocumented)
 export interface UrlSliceOptions {
@@ -1536,16 +1495,22 @@ export interface UrlSliceOptions {
 export { UrlStateAdapter }
 
 // @public (undocumented)
-export function useBatchEditing<TRow>(input: MaybeRefOrGetter<BatchEditStoreOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<BatchEditingState<TRow>>;
+export function useBatchEditing<TRow>(input: MaybeRefOrGetter<UseBatchEditingOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<BatchEditingState<TRow>>;
+
+export { UseBatchEditingOptions }
 
 // @public (undocumented)
 export function useBooleanFilterWidget<TRow>(definition: MaybeRefOrGetter<FilterDef<TRow>>, input: MaybeRefOrGetter<FilterFormSource<TRow>>): ComputedRef<BooleanFieldWidget>;
 
 // @public (undocumented)
-export function useCellEditing<TRow>(input?: MaybeRefOrGetter<CellEditSessionOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<CellEditingState>;
+export function useCellEditing<TRow>(input?: MaybeRefOrGetter<UseCellEditingOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<CellEditingState>;
+
+export { UseCellEditingOptions }
 
 // @public (undocumented)
-export function useCellSaveState<TRow>(input?: MaybeRefOrGetter<CellSaveStoreOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<CellSaveState<TRow>>;
+export function useCellSaveState<TRow>(input?: MaybeRefOrGetter<UseCellSaveStateOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<CellSaveState<TRow>>;
+
+export { UseCellSaveStateOptions }
 
 // @public (undocumented)
 export function useChecklistFilter<TRow>(definition: MaybeRefOrGetter<FilterDef<TRow>>, input: MaybeRefOrGetter<ChecklistSource<TRow>>): ComputedRef<{
@@ -1561,8 +1526,15 @@ export function useChecklistFilter<TRow>(definition: MaybeRefOrGetter<FilterDef<
     setQuery: (value: string) => void;
 }>;
 
-// @public (undocumented)
-export function useColumnLayout<TRow>(columns: MaybeRefOrGetter<readonly ColumnDef<TRow>[]>, options: MaybeRefOrGetter<ColumnLayoutOptions>, groups?: MaybeRefOrGetter<ReadonlyMap<string, ColumnGroupRecord<TRow>>>, collapsible?: MaybeRefOrGetter<boolean>): ComputedRef<ColumnLayout<TRow>>;
+// @public
+export function useColumnLayout<TRow>(input: MaybeRefOrGetter<UseColumnLayoutOptions<TRow>>): ComputedRef<ColumnLayout<TRow>>;
+
+// @public
+export interface UseColumnLayoutOptions<TRow> extends ColumnLayoutOptions {
+    readonly collapsibleColumnGroups?: boolean;
+    readonly columnGroups?: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
+    readonly columns: readonly ColumnDef<TRow>[];
+}
 
 export { UseColumnLayoutResult }
 
@@ -1614,6 +1586,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     labels: ComputedRef<Required<TableLabels>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
+    groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+        readonly align?: GroupedHeaderAlign;
+    }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
@@ -1676,6 +1651,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly activeFilterCount?: MaybeRefOrGetter<number>;
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
     // (undocumented)
@@ -1762,7 +1738,13 @@ export interface UseDensityUrlStateOptions extends UrlSliceOptions {
 export type UseDensityUrlStateResult = ReturnType<typeof useDensityUrlState>;
 
 // @public (undocumented)
-export function useDirtyCells(input?: MaybeRefOrGetter<DirtyCellsOptions>, activity?: ExternalStoreOptions): ComputedRef<DirtyCellState>;
+export function useDirtyCells(input?: MaybeRefOrGetter<UseDirtyCellsOptions>, activity?: ExternalStoreOptions): ComputedRef<DirtyCellState>;
+
+// @public (undocumented)
+export interface UseDirtyCellsOptions extends DirtyCellStoreOptions {
+    // (undocumented)
+    readonly onDirtyChange?: (dirty: DirtyEdits) => void;
+}
 
 // @public (undocumented)
 export function useEditableCell<TRow>(input: MaybeRefOrGetter<Parameters<typeof editableCellController<TRow>>[0]>): ComputedRef<{
@@ -1791,7 +1773,7 @@ export function useEditableCell<TRow>(input: MaybeRefOrGetter<Parameters<typeof 
 }>;
 
 // @public (undocumented)
-export function useEditHistory<TRow>(input: MaybeRefOrGetter<EditHistoryControllerOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<{
+export function useEditHistory<TRow>(input: MaybeRefOrGetter<UseEditHistoryOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<{
     undo: () => number;
     redo: () => number;
     enabled: boolean;
@@ -1801,8 +1783,10 @@ export function useEditHistory<TRow>(input: MaybeRefOrGetter<EditHistoryControll
     record: (edits: readonly CellEdit<TRow>[]) => void;
 }>;
 
+export { UseEditHistoryOptions }
+
 // @public (undocumented)
-export function useEditValidation<TRow>(input?: MaybeRefOrGetter<EditValidationStoreOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<{
+export function useEditValidation<TRow>(input?: MaybeRefOrGetter<UseEditValidationOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<{
     check: (input: {
         target: ValidationTarget;
         value: unknown;
@@ -1818,6 +1802,8 @@ export function useEditValidation<TRow>(input?: MaybeRefOrGetter<EditValidationS
     signature: string;
     hasRowValidator: boolean;
 }>;
+
+export { UseEditValidationOptions }
 
 // @public
 export function useFilterOptions<TRow>(definition: MaybeRefOrGetter<FilterDef<TRow>>): ComputedRef<ResolvedFilterOptions>;
@@ -1933,7 +1919,13 @@ export interface UseGroupCollapseUrlStateResult {
 export function useGroupPaging(enabled?: MaybeRefOrGetter<boolean>): ComputedRef<GroupPagingState>;
 
 // @public (undocumented)
-export function useLazyChildren<TRow>(input: MaybeRefOrGetter<LazyChildrenVueOptions<TRow>>): ComputedRef<LazyChildrenState<TRow>>;
+export function useLazyChildren<TRow>(input: MaybeRefOrGetter<UseLazyChildrenOptions<TRow>>): ComputedRef<LazyChildrenState<TRow>>;
+
+// @public (undocumented)
+export interface UseLazyChildrenOptions<TRow> extends LazyChildrenOptions<TRow> {
+    // (undocumented)
+    readonly enabled?: MaybeRefOrGetter<boolean>;
+}
 
 // @public
 export function useLocalFrontendData<TRow>(input: MaybeRefOrGetter<UseLocalFrontendDataOptions<TRow>>): FrontendDataState<TRow>;
@@ -1979,7 +1971,9 @@ export interface UseQuerySourceOptions<TRow, TParams extends TableQueryParams = 
 export function useRangeFilterWidget<TRow>(definition: MaybeRefOrGetter<FilterDef<TRow>>, input: MaybeRefOrGetter<FilterFormSource<TRow>>): ComputedRef<RangeFieldWidget>;
 
 // @public (undocumented)
-export function useRowEditing<TRow>(input: MaybeRefOrGetter<RowEditStoreOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<RowEditingState<TRow>>;
+export function useRowEditing<TRow>(input: MaybeRefOrGetter<UseRowEditingOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<RowEditingState<TRow>>;
+
+export { UseRowEditingOptions }
 
 // @public
 export function useRowExpansion(input?: MaybeRefOrGetter<RowExpansionOptions>): ComputedRef<RowExpansionState>;
