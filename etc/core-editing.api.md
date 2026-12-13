@@ -1114,22 +1114,22 @@ export interface EditingBundle<TRow> {
 }
 
 // @public
-export type EditingOptions<TRow> = {
-    readonly onEditStart?: EditEventHandler<TRow>;
+export interface EditingOptions<TRow> {
+    readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
+    readonly editActivation?: "doubleClick" | "click";
+    readonly editConflictPolicy?: EditConflictPolicy;
+    readonly formatEditError?: (error: unknown) => string;
     readonly onEditCancel?: EditEventHandler<TRow>;
     readonly onEditCommit?: EditEventHandler<TRow>;
-    readonly onValidationFail?: EditEventHandler<TRow>;
-    readonly onEditError?: EditEventHandler<TRow>;
-    readonly formatEditError?: (error: unknown) => string;
-    readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
-    readonly validateRow?: RowValidator<TRow>;
-    readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
-    readonly rowVersion?: (row: TRow) => string | number;
-    readonly editConflictPolicy?: EditConflictPolicy;
     readonly onEditConflict?: EditConflictHandler<TRow>;
-    readonly editActivation?: "doubleClick" | "click";
+    readonly onEditError?: EditEventHandler<TRow>;
+    readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
+    readonly onEditStart?: EditEventHandler<TRow>;
+    readonly onValidationFail?: EditEventHandler<TRow>;
     readonly rowEditIcons?: RowEditIcons;
-};
+    readonly rowVersion?: (row: TRow) => string | number;
+    readonly validateRow?: RowValidator<TRow>;
+}
 
 // @public
 export interface EditLifecycle<TRow> {

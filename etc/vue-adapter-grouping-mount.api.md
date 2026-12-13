@@ -782,7 +782,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
-    headerRowAttrs: () => Record<string, unknown>;
+    headerRowAttrs: () => {
+        ref: VNodeRef | undefined;
+    };
     headerCellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
     railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
     sortButtonAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;

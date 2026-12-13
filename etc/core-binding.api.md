@@ -1191,6 +1191,9 @@ export interface CellNavLiveSlotProps<TOptions = unknown, THostProps = unknown, 
 }
 
 // @public
+export function cellPaintText(value: unknown): string | null;
+
+// @public
 export function cellPasteHandler<TRow>(options: CellPasteHandlerOptions<TRow>): ((edits: CellEdit<TRow>[]) => unknown) | undefined;
 
 // @public
@@ -2234,7 +2237,7 @@ export type ColumnModelFilter = string | Readonly<Record<string, unknown>>;
 export function columnPathText(value: unknown): string | null;
 
 // @public
-export function columnPinInsets(visibleColumns: readonly ColumnMetadata<never>[], state: Pick<ColumnLayoutState, "pinned" | "widths">): ReadonlyMap<string, PinOffset>;
+export function columnPinInsets(visibleColumns: readonly ColumnMetadata<never>[], state: Pick<ColumnLayoutState, "pinned" | "widths">, boxWidth?: number): ReadonlyMap<string, PinOffset>;
 
 // @public
 export interface ColumnRenameEditor {
@@ -2864,7 +2867,7 @@ export function copyContextMenuSelection(focus: ContextMenuCopyFocus & {
 export function copyContextMenuTargetCell<TRow>(columns: readonly ColumnMetadata<TRow>[], target: ContextMenuTarget<TRow>): void;
 
 // @public
-export function coreBatchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: FeaturePatch<TRow>): CoreFeature<TRow>;
+export function coreBatchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: EditingOptions<TRow>): CoreFeature<TRow>;
 
 // @public
 export function coreBulkActions(actions: readonly BulkAction[]): CoreFeature;
@@ -2919,7 +2922,7 @@ export function coreDirtyIndicators(): CoreFeature;
 export function coreEditHistory(options?: EditHistoryInput): CoreFeature;
 
 // @public
-export function coreEditing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: FeaturePatch<TRow>): CoreFeature<TRow>;
+export function coreEditing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): CoreFeature<TRow>;
 
 // @public
 export interface CoreEditingFamilyFactories<TFeature, TEdit, TExtras> {
@@ -3017,7 +3020,7 @@ export function coreRowAppearance<TRow>(options: FeaturePatch<TRow>): CoreFeatur
 export function coreRowDetail<TRow, TRender extends object = (row: TRow) => unknown>(renderRowDetail: TRender, options?: RowDetailOptions): CoreFeature<TRow>;
 
 // @public
-export function coreRowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: FeaturePatch<TRow>): CoreFeature<TRow>;
+export function coreRowEditing<TRow>(onRowEdit: RowEditHandler<TRow>, extras?: EditingOptions<TRow>): CoreFeature<TRow>;
 
 // @public
 export interface CoreRowFeatureRegistrar<TRow = unknown, TPanel extends SidePanelEntry = SidePanelEntry> extends CoreFeatureRegistrar<TPanel> {
@@ -4543,6 +4546,24 @@ export interface EditingContribution<TRow> {
 
 // @public
 export function editingFamilyList<TFeature, TEdit, TExtras>(factories: CoreEditingFamilyFactories<TFeature, TEdit, TExtras>, onCellEdit: TEdit, extras?: TExtras): TFeature[];
+
+// @public
+export interface EditingOptions<TRow> {
+    readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
+    readonly editActivation?: "doubleClick" | "click";
+    readonly editConflictPolicy?: EditConflictPolicy;
+    readonly formatEditError?: (error: unknown) => string;
+    readonly onEditCancel?: EditEventHandler<TRow>;
+    readonly onEditCommit?: EditEventHandler<TRow>;
+    readonly onEditConflict?: EditConflictHandler<TRow>;
+    readonly onEditError?: EditEventHandler<TRow>;
+    readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
+    readonly onEditStart?: EditEventHandler<TRow>;
+    readonly onValidationFail?: EditEventHandler<TRow>;
+    readonly rowEditIcons?: RowEditIcons;
+    readonly rowVersion?: (row: TRow) => string | number;
+    readonly validateRow?: RowValidator<TRow>;
+}
 
 // @public
 export interface EditLifecycle<TRow> {
@@ -6097,6 +6118,9 @@ export interface FirstLoadLatch {
     readonly isLoading: (loading: boolean, rowsPresent: boolean) => boolean;
     readonly observe: (loading: boolean, rowsPresent: boolean) => void;
 }
+
+// @public
+export function fittedPinOffset(visibleColumns: readonly ColumnMetadata<never>[], pinOffset: (key: string) => PinOffset | undefined, widths: Readonly<Record<string, number>> | undefined, boxWidth: number | undefined): (key: string) => PinOffset | undefined;
 
 // @public
 export function fittedTableStyle(fitColumns?: boolean): CssProperties | undefined;
@@ -8349,6 +8373,9 @@ export const NUMBER_OP_LABEL_KEYS: {
 export const NUMBER_OPS: readonly ["eq", "neq", "gt", "gte", "lt", "lte", "between", "in", "notIn"];
 
 // @public
+export function numberCellText(value: number | bigint): string;
+
+// @public
 export type NumberOp = (typeof NUMBER_OPS)[number];
 
 // @public
@@ -8356,6 +8383,9 @@ export function observeEdit<TRow>(handler: EditEventHandler<TRow> | undefined, e
 
 // @public
 export function observeRailWidths(head: Element, onChange: (widths: MeasuredRailWidths) => void): () => void;
+
+// @public
+export function observeScrollBoxWidth(head: Element, onChange: (width: number) => void): () => void;
 
 // @internal
 export function observeTablePrint(owner: Window, scrollBox: () => HTMLElement | null, setPrinting: (printing: boolean) => void): () => void;

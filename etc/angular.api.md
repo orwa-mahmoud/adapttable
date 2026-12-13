@@ -729,6 +729,7 @@ export interface DataTable<TRow> {
     readonly pageSizeOptions: Signal<readonly number[]>;
     readonly pagination: Signal<PaginationInfo>;
     readonly paging: Signal<PaginationControl>;
+    readonly reportPinBoxWidth: (px: number) => void;
     readonly rowAttrs: (row: TRow, index: number) => Attrs;
     readonly rowKey: (row: TRow) => string;
     readonly rows: Signal<readonly TRow[]>;

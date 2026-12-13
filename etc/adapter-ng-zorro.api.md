@@ -667,7 +667,7 @@ export class AdaptOverlayOrigin {
 export class AdaptPaginationFooter {
     constructor();
     protected changePage(page: number): void;
-    readonly dir: InputSignal<"ltr" | "rtl">;
+    readonly dir: InputSignal<"rtl" | "ltr">;
     protected jumpPage(kind: string): number;
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)

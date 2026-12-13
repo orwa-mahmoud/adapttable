@@ -3016,6 +3016,7 @@ export { hideAllColumns }
 
 // @public
 export interface HorizontalOverflow<E extends HTMLElement> {
+    boxWidth: number | undefined;
     overflowing: boolean;
     ref: (node: E | null) => void;
 }

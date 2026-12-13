@@ -1668,7 +1668,7 @@ export interface DataTableSurfaceChromeProps<TRow> {
     readonly slots: DataTableSurfaceSlots<TRow>;
 }
 
-// @public
+// @public (undocumented)
 export interface DataTableSurfaceSlots<TRow> {
     // (undocumented)
     readonly Button: (props: {
@@ -3078,6 +3078,7 @@ export interface PaginationFooterProps {
     readonly limit: number;
     readonly onLimitChange: (limit: number) => void;
     readonly onPageChange: (page: number) => void;
+    readonly onPageStep?: (delta: number) => void;
     readonly page: number;
     readonly pageSizeOptions: readonly number[];
     readonly ready?: boolean;
@@ -4482,7 +4483,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
-    headerRowAttrs: () => Record<string, unknown>;
+    headerRowAttrs: () => {
+        ref: VNodeRef | undefined;
+    };
     headerCellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
     railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
     sortButtonAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
@@ -4608,7 +4611,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         railWidth: ComputedRef<number>;
         autoSizeColumn: (root: HTMLElement | null, key: string) => void;
         tableAttrs: () => Record<string, unknown>;
-        headerRowAttrs: () => Record<string, unknown>;
+        headerRowAttrs: () => {
+            ref: VNodeRef | undefined;
+        };
         headerCellAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
         railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
         sortButtonAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
