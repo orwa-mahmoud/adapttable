@@ -1,14 +1,8 @@
 {
   "$comment": "Names one binding exports on a shared entry point that the others do not, each with its reason. Read by scripts/check-binding-parity.mjs; `node scripts/check-binding-parity.mjs --write-allow-list` keeps existing reasons and lists new divergences as pending.",
   "frameworkOnlyEntries": {
-    "angular": [
-      "router",
-      "toolbar",
-      "virtualize"
-    ],
-    "react": [
-      "window"
-    ],
+    "angular": ["router", "toolbar", "virtualize"],
+    "react": ["window"],
     "vue": [
       "adapter-grouping-mount",
       "adapter-grouping-panel",
