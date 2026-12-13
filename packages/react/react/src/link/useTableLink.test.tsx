@@ -13,7 +13,13 @@ import type { ColumnDef } from "../columnDef";
 import { filters } from "../features/filters";
 import { TestTable } from "../internal/testTable";
 import { createMemoryAdapter } from "../url/adapter";
-import { useFilter, useSearch, useSort, useTableLink } from "./useTableLink";
+import {
+  useFilter,
+  usePagination,
+  useSearch,
+  useSort,
+  useTableLink,
+} from "./useTableLink";
 
 interface Invoice {
   id: string;
@@ -221,6 +227,70 @@ describe("host-drawn controls through a table link", () => {
     act(() => rerender(<Page adapter={adapter} mounted={false} />));
     await waitFor(() =>
       expect(state()).toMatchObject({ ready: [false, false, false] })
+    );
+  });
+});
+
+function PagedPage() {
+  const link = useTableLink<Invoice>();
+  const pagination = usePagination(link);
+  return (
+    <>
+      <output data-testid="paging">
+        {JSON.stringify({
+          ready: pagination.ready,
+          page: pagination.page,
+          totalPages: pagination.totalPages,
+          limit: pagination.limit,
+          from: pagination.fromIndex,
+          to: pagination.toIndex,
+        })}
+      </output>
+      <button type="button" onClick={() => pagination.onPageChange(3)}>
+        last page
+      </button>
+      <button type="button" onClick={() => pagination.onLimitChange(3)}>
+        three a page
+      </button>
+      <TestTable
+        data={ROWS}
+        columns={COLUMNS}
+        rowKey={(row) => row.id}
+        urlSync={false}
+        forceMobile={false}
+        paginationMode="paged"
+        pager={false}
+        defaults={{ limit: 2 }}
+        features={[link.feature]}
+      />
+    </>
+  );
+}
+
+describe("usePagination", () => {
+  const paging = () =>
+    JSON.parse(screen.getByTestId("paging").textContent ?? "{}") as Record<
+      string,
+      unknown
+    >;
+
+  it("reads the linked table's pages and moves the page and its size", async () => {
+    render(<PagedPage />);
+    await waitFor(() =>
+      expect(paging()).toMatchObject({
+        ready: true,
+        page: 1,
+        totalPages: 3,
+        limit: 2,
+        from: 1,
+        to: 2,
+      })
+    );
+    fireEvent.click(screen.getByRole("button", { name: "last page" }));
+    await waitFor(() => expect(paging()).toMatchObject({ page: 3, from: 5 }));
+    fireEvent.click(screen.getByRole("button", { name: "three a page" }));
+    await waitFor(() =>
+      expect(paging()).toMatchObject({ limit: 3, totalPages: 2 })
     );
   });
 });

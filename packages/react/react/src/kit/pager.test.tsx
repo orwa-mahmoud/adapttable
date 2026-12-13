@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { testPrimitives } from "../internal/testPrimitives";
 import {
   createPageButtons,
+  createPaginationFooter,
   createPager,
   type KitPagerFrameProps,
   type KitPagerView,
@@ -103,5 +104,46 @@ describe("createPager", () => {
     expect(
       screen.getByRole("button", { name: defaultLabels.nextPage })
     ).toBeDisabled();
+  });
+});
+
+describe("createPaginationFooter", () => {
+  const PaginationFooter = createPaginationFooter(footer);
+
+  it("draws the kit's pager from a host's pagination and moves through it", () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const onLimitChange = vi.fn<(limit: number) => void>();
+    render(
+      <PaginationFooter
+        ready
+        page={2}
+        totalPages={4}
+        limit={10}
+        pageSizeOptions={[10, 25]}
+        total={35}
+        fromIndex={11}
+        toIndex={20}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: defaultLabels.goToPage(2) })
+    ).toHaveAttribute("aria-current", "page");
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.nextPage })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.previousPage })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.goToPage(4) })
+    );
+    expect(onPageChange.mock.calls).toEqual([[3], [1], [4]]);
+    fireEvent.change(
+      screen.getByRole("combobox", { name: defaultLabels.rowsPerPage }),
+      { target: { value: "25" } }
+    );
+    expect(onLimitChange).toHaveBeenCalledWith(25);
   });
 });
