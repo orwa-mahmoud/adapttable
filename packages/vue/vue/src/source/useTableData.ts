@@ -24,6 +24,7 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   onScopeDispose,
+  shallowRef,
   toValue,
   watch,
 } from "vue";
@@ -121,10 +122,9 @@ export function useTableData<TRow>(
     () => flattenColumns(toValue(options.value.columns)).leaves
   );
   const data = computed(() => toValue(options.value.data));
-  const plan = computed(() => {
-    void revision.value;
+  const planInput = computed(() => {
     const current = options.value;
-    return controller.plan({
+    return {
       engine: current.engine,
       source: toValue(current.source),
       data: data.value,
@@ -135,8 +135,17 @@ export function useTableData<TRow>(
       featureHost: toValue(current.featureHost),
       locale: locale.value,
       filterFn: current.filterFn,
-    });
+    };
   });
+  // Plans again when an input moves or the controller's own state does.
+  const plan = shallowRef(controller.plan(planInput.value));
+  watch(
+    [planInput, revision],
+    ([input]) => {
+      plan.value = controller.plan(input);
+    },
+    { flush: "sync" }
+  );
   // The frontend tier owns the URL while it serves the table.
   const onFrontend = computed(() => plan.value.tier === "frontend");
   const frontend = useFrontendData<TRow>(() => {
