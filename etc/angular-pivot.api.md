@@ -4,18 +4,48 @@
 
 ```ts
 
+import { assignField } from '@adapttable/core/pivot';
+import { availableFields } from '@adapttable/core/pivot';
 import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
+import { deserializePivot } from '@adapttable/core/pivot';
+import { deserializePivotState } from '@adapttable/core/pivot';
+import { EMPTY_PIVOT_CONFIG } from '@adapttable/core/pivot';
 import { ExtraFilters } from '@adapttable/core';
 import * as i0 from '@angular/core';
 import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
+import { isPivotReady } from '@adapttable/core/pivot';
+import { measureLabel } from '@adapttable/core/pivot';
+import { moveField } from '@adapttable/core/pivot';
+import { pivot } from '@adapttable/core/pivot';
+import { PIVOT_AGGREGATIONS } from '@adapttable/core/pivot';
+import { PIVOT_BLANK } from '@adapttable/core/pivot';
+import { PIVOT_GRAND_TOTAL_KEY } from '@adapttable/core/pivot';
 import { PIVOT_ROW_COLUMN_KEY } from '@adapttable/core/pivot';
+import { PIVOT_ROW_INDENT } from '@adapttable/core/pivot';
+import { PIVOT_ZONES } from '@adapttable/core/pivot';
 import { PivotConfig } from '@adapttable/core';
 import { PivotField } from '@adapttable/core';
+import { pivotLeafColumnKey } from '@adapttable/core/pivot';
+import { PivotLeafColumnLayout } from '@adapttable/core/pivot';
+import { pivotLeafGroup } from '@adapttable/core/pivot';
+import { pivotMeasureAggName } from '@adapttable/core/pivot';
+import { pivotPanelZones } from '@adapttable/core/pivot';
 import { PivotResult } from '@adapttable/core';
 import { PivotRow } from '@adapttable/core';
+import { pivotRowCaption } from '@adapttable/core/pivot';
+import { pivotRowIndentStyle } from '@adapttable/core/pivot';
+import { PivotTableLayout } from '@adapttable/core/pivot';
+import { pivotTableLayout } from '@adapttable/core/pivot';
+import { PivotZoneEntry } from '@adapttable/core/pivot';
+import { pivotZoneLabel } from '@adapttable/core/pivot';
 import { PivotZoneModel } from '@adapttable/core/pivot';
+import { removeField } from '@adapttable/core/pivot';
+import { serializePivot } from '@adapttable/core/pivot';
+import { serializePivotState } from '@adapttable/core/pivot';
+import { serverPivotResult } from '@adapttable/core/pivot';
+import { setMeasureAgg } from '@adapttable/core/pivot';
 import { Signal } from '@angular/core';
 import { TableLabels } from '@adapttable/core';
 import { TableQueryParams } from '@adapttable/core';
@@ -105,6 +135,10 @@ export class AdaptPivotRowHeader {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPivotRowHeader, never>;
 }
 
+export { assignField }
+
+export { availableFields }
+
 // @public
 export interface CellContext<TRow> {
     readonly $implicit: TRow;
@@ -124,6 +158,12 @@ export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "
     headerCell?: Renderer<HeaderContext<TRow>>;
 }
 
+export { deserializePivot }
+
+export { deserializePivotState }
+
+export { EMPTY_PIVOT_CONFIG }
+
 // @public
 export interface FooterContext<TRow> extends HeaderContext<TRow> {
     readonly value: unknown;
@@ -138,10 +178,36 @@ export interface HeaderContext<TRow> {
 // @public
 export function injectPivotUrlState(options?: PivotUrlStateOptions): PivotUrlBinding;
 
+export { isPivotReady }
+
 // @public
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
 
+export { measureLabel }
+
+export { moveField }
+
+export { pivot }
+
+export { PIVOT_AGGREGATIONS }
+
+export { PIVOT_BLANK }
+
+export { PIVOT_GRAND_TOTAL_KEY }
+
 export { PIVOT_ROW_COLUMN_KEY }
+
+export { PIVOT_ROW_INDENT }
+
+export { PIVOT_ZONES }
+
+export { pivotLeafColumnKey }
+
+export { PivotLeafColumnLayout }
+
+export { pivotLeafGroup }
+
+export { pivotMeasureAggName }
 
 // @public
 export interface PivotPanelSlots {
@@ -151,6 +217,16 @@ export interface PivotPanelSlots {
     readonly Surface: Type<unknown>;
     readonly Zone: Type<unknown>;
 }
+
+export { pivotPanelZones }
+
+export { pivotRowCaption }
+
+export { pivotRowIndentStyle }
+
+export { PivotTableLayout }
+
+export { pivotTableLayout }
 
 // @public
 export interface PivotTableModel {
@@ -185,8 +261,24 @@ export interface PivotUrlStateOptions extends UrlSliceOptions {
     readonly defaultConfig?: MaybeSignalOptional<PivotConfig>;
 }
 
+export { PivotZoneEntry }
+
+export { pivotZoneLabel }
+
+export { PivotZoneModel }
+
+export { removeField }
+
 // @public
 export type Renderer<TContext> = TemplateRef<TContext> | Type<unknown>;
+
+export { serializePivot }
+
+export { serializePivotState }
+
+export { serverPivotResult }
+
+export { setMeasureAgg }
 
 // @public
 export interface TableUrlStateOptions {

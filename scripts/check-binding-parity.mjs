@@ -9,12 +9,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { bindingEntries, parityProblems } from "./binding-parity.mjs";
+import { bindingEntries, PENDING, parityProblems } from "./binding-parity.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTRACT = join(ROOT, "etc", "api-contract.json");
 const ALLOW = join(ROOT, "scripts", "binding-parity-allow.json");
-const PENDING = "pending: shared-surface decision";
 
 const contract = JSON.parse(readFileSync(CONTRACT, "utf8"));
 const allow = JSON.parse(readFileSync(ALLOW, "utf8"));

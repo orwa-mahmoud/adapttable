@@ -6,13 +6,29 @@
 
 import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
+import { deserializeFormulaColumns } from '@adapttable/core/formula';
+import { evaluateFormula } from '@adapttable/core/formula';
 import { ExtraFilters } from '@adapttable/core';
+import { FORMULA_BLANK } from '@adapttable/core/formula';
+import { FORMULA_ERRORS } from '@adapttable/core/formula';
+import { FORMULA_FUNCTIONS } from '@adapttable/core/formula';
+import { formulaBoolean } from '@adapttable/core/formula';
 import { FormulaColumnSpec } from '@adapttable/core';
 import { FormulaColumnsResult } from '@adapttable/core';
+import { formulaDisplay } from '@adapttable/core/formula';
+import { formulaError } from '@adapttable/core/formula';
+import { formulaNumber } from '@adapttable/core/formula';
+import { formulaRefs } from '@adapttable/core/formula';
+import { formulaSortValue } from '@adapttable/core/formula';
+import { formulaText } from '@adapttable/core/formula';
 import { Injector } from '@angular/core';
+import { isFormulaError } from '@adapttable/core/formula';
+import { parseFormula } from '@adapttable/core/formula';
+import { serializeFormulaColumns } from '@adapttable/core/formula';
 import { Signal } from '@angular/core';
 import { TableQueryParams } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
+import { toFormulaValue } from '@adapttable/core/formula';
 import { Type } from '@angular/core';
 import { UrlStateAdapter } from '@adapttable/core';
 
@@ -43,12 +59,36 @@ export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "
     headerCell?: Renderer<HeaderContext<TRow>>;
 }
 
+export { deserializeFormulaColumns }
+
+export { evaluateFormula }
+
 // @public
 export interface FooterContext<TRow> extends HeaderContext<TRow> {
     readonly value: unknown;
 }
 
+export { FORMULA_BLANK }
+
+export { FORMULA_ERRORS }
+
+export { FORMULA_FUNCTIONS }
+
+export { formulaBoolean }
+
 export { FormulaColumnSpec }
+
+export { formulaDisplay }
+
+export { formulaError }
+
+export { formulaNumber }
+
+export { formulaRefs }
+
+export { formulaSortValue }
+
+export { formulaText }
 
 // @public
 export interface FormulaUrlState {
@@ -70,11 +110,17 @@ export interface HeaderContext<TRow> {
 // @public
 export function injectFormulaUrlState(options?: FormulaUrlStateOptions): FormulaUrlState;
 
+export { isFormulaError }
+
 // @public
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
 
+export { parseFormula }
+
 // @public
 export type Renderer<TContext> = TemplateRef<TContext> | Type<unknown>;
+
+export { serializeFormulaColumns }
 
 // @public
 export interface TableUrlStateOptions {
@@ -88,6 +134,8 @@ export interface TableUrlStateOptions {
     readonly urlKey?: MaybeSignalOptional<string>;
     readonly urlSync?: MaybeSignalOptional<boolean>;
 }
+
+export { toFormulaValue }
 
 // @public
 export interface UrlSliceOptions {

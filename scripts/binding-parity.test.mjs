@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   bindingEntries,
   comparableName,
+  PENDING,
   parityProblems,
 } from "./binding-parity.mjs";
 
@@ -55,6 +56,22 @@ describe("binding parity", () => {
       names: { react: { ".": { useExtra: "React-only hook" } } },
     };
     assert.deepEqual(parityProblems(entries, listed).problems, []);
+  });
+
+  it("fails a divergence the allow-list records with no decision", () => {
+    const entries = {
+      react: { ".": ["useDataTable", "useExtra"] },
+      vue: { ".": ["useDataTable"] },
+      angular: { ".": ["injectDataTable"] },
+    };
+    const pending = {
+      ...NONE,
+      names: { react: { ".": { useExtra: PENDING } } },
+    };
+    assert.match(
+      parityProblems(entries, pending).problems.join("\n"),
+      /react \.: useExtra differs between bindings with no decision/
+    );
   });
 
   it("fails a listed name that every binding now exports, or none does", () => {

@@ -19,7 +19,7 @@ import { VNode } from 'vue';
 export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "className" | "buttonClassName" | "batch" | "contested")[];
+    props: ("labels" | "className" | "batch" | "buttonClassName" | "contested")[];
 };
 
 // @public (undocumented)

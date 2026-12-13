@@ -76,6 +76,7 @@ import { ColumnMetadata } from '@adapttable/core';
 import { ColumnModel } from '@adapttable/core';
 import { ColumnModelEditor } from '@adapttable/core';
 import { ColumnModelFilter } from '@adapttable/core';
+import { columnPathText } from '@adapttable/core/binding';
 import { Command } from '@adapttable/core';
 import { Component } from 'vue';
 import { ComputedColumnSpec } from '@adapttable/core';
@@ -215,7 +216,6 @@ import { PinnedRows } from '@adapttable/core';
 import { PinnedSummaryEntry } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
 import { PinSide } from '@adapttable/core';
-import { primitiveText } from '@adapttable/core/binding';
 import { PrintOptions } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
 import { QueryCondition } from '@adapttable/core';
@@ -538,6 +538,8 @@ export { ColumnModel }
 export { ColumnModelEditor }
 
 export { ColumnModelFilter }
+
+export { columnPathText }
 
 export { Command }
 
@@ -1052,8 +1054,6 @@ export { PinnedSummaryEntry }
 export { PinOffset }
 
 export { PinSide }
-
-export { primitiveText }
 
 export { PrintOptions }
 

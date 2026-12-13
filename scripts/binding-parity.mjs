@@ -6,6 +6,9 @@
 /** The frameworks whose bindings are compared. */
 export const BINDINGS = ["react", "vue", "angular"];
 
+/** The reason `--write-allow-list` records for a divergence nobody decided. */
+export const PENDING = "pending: shared-surface decision";
+
 /**
  * A name as the other bindings would spell it: Angular's `inject` functions
  * are React's and Vue's `use` hooks, and its `Adapt` component classes are
@@ -69,6 +72,10 @@ function entryProblems(fw, entry, names, comparable, listed) {
     if (!(name in listed))
       problems.push(
         `${fw} ${entry}: ${name} is not in every binding and not allow-listed`
+      );
+    else if (listed[name] === PENDING)
+      problems.push(
+        `${fw} ${entry}: ${name} differs between bindings with no decision; give every binding the name or record why the difference stays`
       );
   }
   for (const name of Object.keys(listed))

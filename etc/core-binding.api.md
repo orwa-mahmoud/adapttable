@@ -2231,9 +2231,7 @@ export type ColumnModelEditor = string | Readonly<Record<string, unknown>>;
 export type ColumnModelFilter = string | Readonly<Record<string, unknown>>;
 
 // @public
-function columnPathText(value: unknown): string | null;
-export { columnPathText }
-export { columnPathText as primitiveText }
+export function columnPathText(value: unknown): string | null;
 
 // @public
 export function columnPinInsets(visibleColumns: readonly ColumnMetadata<never>[], state: Pick<ColumnLayoutState, "pinned" | "widths">): ReadonlyMap<string, PinOffset>;

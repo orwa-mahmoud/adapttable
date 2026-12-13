@@ -96,7 +96,6 @@ import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SearchControl } from '@adapttable/core/binding';
 import { SelectionFeatureOptions as SelectionFeatureOptions_2 } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
-import { SelectionStatsOptions } from '@adapttable/core';
 import { ShallowRef } from 'vue';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
@@ -857,8 +856,6 @@ export type SelectionFeatureOptions<TRow = unknown> = SelectionFeatureOptions_2<
 
 // @public (undocumented)
 export function selectionStats(): StaticTableFeature;
-
-export { SelectionStatsOptions }
 
 // @public (undocumented)
 export function sidePanel(options: SidePanelOptions): StaticTableFeature;

@@ -49,7 +49,6 @@ import { RowReorderOptions } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SearchControl } from '@adapttable/core/binding';
-import { SelectionStatsOptions } from '@adapttable/core';
 import { Shortcut } from '@adapttable/core';
 import { SidePanelEntry } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
@@ -596,8 +595,6 @@ export interface SelectionFeatureOptions<TRow = unknown> {
 
 // @public
 export function selectionStats(): AdaptTableFeature;
-
-export { SelectionStatsOptions }
 
 // @public
 export function sidePanel(options: SidePanelOptions): AdaptTableFeature;
