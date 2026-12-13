@@ -2782,17 +2782,17 @@ export function finishDataTableShell<TRow>(shell: DataTableShellResult<TRow>, bo
 
 export { fittedTableStyle }
 
+// @public
+export function flattenColumns<TRow>(columns: readonly ColumnInput_2<TRow>[]): {
+    readonly leaves: ColumnDef<TRow>[];
+    readonly groups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
+};
+
 export { flattenColumnTree }
 
 export { FlattenedColumns }
 
 export { flattenFeatures }
-
-// @public
-export function flattenReactColumnTree<TRow>(columns: readonly ColumnInput_2<TRow>[]): {
-    readonly leaves: ColumnDef<TRow>[];
-    readonly groups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
-};
 
 export { focusEditorOnMount }
 
@@ -3309,14 +3309,7 @@ export interface KitDesktopTable<TExtra> {
     }>;
     readonly HeaderCell: ComponentType<KitDesktopHeaderCellProps>;
     readonly Row: ComponentType<KitDesktopRowProps>;
-    readonly RowActions: <TRow>(props: {
-        readonly row: TRow;
-        readonly actions: ReturnType<typeof resolveRowEditTrigger<TRow>>["actions"];
-        readonly confirm: DesktopRowWiring<TRow>["confirm"];
-        readonly labels: DesktopRowWiring<TRow>["labels"];
-        readonly layout: DesktopRowWiring<TRow>["rowActionsLayout"];
-        readonly render: DesktopRowWiring<TRow>["renderRowActions"];
-    }) => ReactNode;
+    readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
     readonly SortLabel: ComponentType<KitSortLabelProps>;
     readonly useChrome: <TRow>(props: KitDesktopTableProps<TRow, TExtra>, assembly: DesktopTableAssembly<TRow>) => Omit<DesktopTableChromeProps<TRow>, "assembly" | "renderLeading" | "renderTrailing" | "renderPlanCell" | "renderLeaf" | "renderRow" | "renderGroup" | "renderExtra" | "renderVirtualPad" | "renderSummary">;
     readonly usePaint: (stickyHeader: boolean) => KitDesktopPaint;
@@ -3631,6 +3624,16 @@ export interface KitRowActions {
     readonly Strip: ComponentType<{
         readonly children: ReactNode;
     }>;
+}
+
+// @public
+export interface KitRowActionsProps<TRow> {
+    readonly actions: readonly RowAction<TRow>[];
+    readonly confirm: DesktopRowWiring<TRow>["confirm"];
+    readonly labels: DesktopRowWiring<TRow>["labels"];
+    readonly layout: DesktopRowWiring<TRow>["rowActionsLayout"];
+    readonly render: DesktopRowWiring<TRow>["renderRowActions"];
+    readonly row: TRow;
 }
 
 // @public

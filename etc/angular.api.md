@@ -1101,11 +1101,6 @@ export { FilterFormSource }
 
 export { FilterOption }
 
-// @public
-export function filterOptionsFor<TRow>(def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>, input: {
-    readonly injector: Injector;
-}): Signal<FilterOptionsState>;
-
 export { FilterOptionsSource }
 
 // @public
@@ -1430,6 +1425,9 @@ export function injectExportToolbar(): Signal<ExportToolbar | undefined>;
 
 // @public
 export function injectFeatureState<T>(key: FeatureStateKey<T>, input?: InjectorOptions): Signal<T | undefined>;
+
+// @public
+export function injectFilterOptions<TRow>(def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>, input?: InjectorOptions): Signal<FilterOptionsState>;
 
 // @public
 export function injectFindFocus(options: {

@@ -298,6 +298,7 @@ import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
 import { updateRow } from '@adapttable/core';
 import { URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
+import { UrlSliceSpec } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { UseColumnLayoutStorageStateResult } from '@adapttable/core/binding';
@@ -840,6 +841,12 @@ export { FilterValue }
 
 export { FindInTableState }
 
+// @public
+export function flattenColumns<TRow>(columns: readonly ColumnInput<TRow>[]): {
+    readonly leaves: ColumnDef<TRow>[];
+    readonly groups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
+};
+
 export { GetCellSpan }
 
 export { GetCellSpanArgs }
@@ -1320,6 +1327,13 @@ export { updateRow }
 
 export { URL_WRITE_DEBOUNCE_MS }
 
+// @public
+export interface UrlSliceOptions {
+    urlAdapter?: UrlStateAdapter;
+    urlKey?: string;
+    urlSync?: boolean;
+}
+
 export { UrlStateAdapter }
 
 // @public
@@ -1500,6 +1514,15 @@ export interface UseEditHistoryOptions<TRow> {
     depth?: number;
     enabled: boolean;
     onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
+}
+
+// @public
+export function useEditValidation<TRow>(options?: UseEditValidationOptions<TRow>): EditValidationState<TRow>;
+
+// @public
+export interface UseEditValidationOptions<TRow> {
+    applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
+    validateRow?: RowValidator<TRow>;
 }
 
 // @public
@@ -1849,6 +1872,9 @@ export function useTreeExpansion(controlled?: {
     expandedIds?: readonly string[];
     onExpandedIdsChange?: (ids: string[]) => void;
 }): TreeExpansionState;
+
+// @public
+export function useUrlSlice<T, TConfig extends object>(options: UrlSliceOptions, spec: UrlSliceSpec<T, TConfig>, config: TConfig): readonly [value: T, set: (value: T) => void, latest: () => T];
 
 export { ValidationCheckResult }
 

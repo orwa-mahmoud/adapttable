@@ -155,6 +155,7 @@ import { FeatureStateKey } from '@adapttable/core/binding';
 import { FilterAiOptions } from '@adapttable/core';
 import { FilterDef } from '@adapttable/core';
 import { FilterEngine } from '@adapttable/core/binding';
+import { FilterEngine as FilterEngine_2 } from '@adapttable/core';
 import { FilterFormSource } from '@adapttable/core';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
@@ -406,6 +407,13 @@ export { BulkAction }
 export { BulkActionContext }
 
 export { BulkActionOutcome }
+
+// @public
+export interface BulkActionRunner {
+    readonly error: Readonly<Ref<unknown>>;
+    readonly pending: Readonly<Ref<string | null>>;
+    readonly run: (action: BulkAction, ids: string[], context?: BulkActionContext) => void;
+}
 
 export { CellConflictAsk }
 
@@ -941,6 +949,17 @@ export { HeaderFilterOpenHost }
 export { HeaderGroupCell }
 
 export { HeaderSelectionState }
+
+// @public
+interface Highlight_2 {
+    readonly animated: Readonly<Ref<boolean>>;
+    readonly clear: () => void;
+    readonly flashCell: (cell: HighlightedCell) => void;
+    readonly flashRow: (rowId: string) => void;
+    readonly isCellHighlighted: (rowId: string, columnKey: string) => boolean;
+    readonly isRowHighlighted: (rowId: string) => boolean;
+}
+export { Highlight_2 as Highlight }
 
 export { HighlightedCell }
 
@@ -1757,6 +1776,16 @@ export { UseBatchEditingOptions }
 // @public (undocumented)
 export function useBooleanFilterWidget<TRow>(definition: MaybeRefOrGetter<FilterDef<TRow>>, input: MaybeRefOrGetter<FilterFormSource<TRow>>): ComputedRef<BooleanFieldWidget>;
 
+// @public
+export function useBulkActionRunner(options: MaybeRefOrGetter<UseBulkActionRunnerOptions>): BulkActionRunner;
+
+// @public
+export interface UseBulkActionRunnerOptions {
+    readonly cancelLabel: string;
+    readonly confirm: ConfirmHandler;
+    readonly onComplete?: (outcome: BulkActionOutcome) => void;
+}
+
 // @public (undocumented)
 export function useCellEditing<TRow>(input?: MaybeRefOrGetter<UseCellEditingOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<CellEditingState>;
 
@@ -2027,6 +2056,9 @@ export function useEditableCell<TRow>(input: MaybeRefOrGetter<Parameters<typeof 
     conflictLabels?: EditConflictLabels;
 }>;
 
+// @public
+export function useEditConflict<TRow>(): ComputedRef<EditConflictState<TRow>>;
+
 // @public (undocumented)
 export function useEditHistory<TRow>(input: MaybeRefOrGetter<UseEditHistoryOptions<TRow>>, activity?: ExternalStoreOptions): ComputedRef<{
     undo: () => number;
@@ -2173,6 +2205,12 @@ export interface UseGroupCollapseUrlStateResult {
 // @public (undocumented)
 export function useGroupPaging(enabled?: MaybeRefOrGetter<boolean>): ComputedRef<GroupPagingState>;
 
+// @public
+export function useHighlight(enabled: MaybeRefOrGetter<boolean>): Highlight_2;
+
+// @public
+export function useIsMobile(px?: MaybeRefOrGetter<number>): Readonly<ShallowRef<boolean>>;
+
 // @public (undocumented)
 export function useLazyChildren<TRow>(input: MaybeRefOrGetter<UseLazyChildrenOptions<TRow>>): ComputedRef<LazyChildrenState<TRow>>;
 
@@ -2193,6 +2231,12 @@ export function useLocalTableViewState(input?: MaybeRefOrGetter<UseLocalTableVie
 
 // @public
 export type UseLocalTableViewStateOptions = Pick<UseTableUrlStateOptions, "defaults" | "numberExtraKeys" | "arrayExtraKeys" | "store">;
+
+// @public
+export function useMediaQuery(query: MaybeRefOrGetter<string>, defaultValue?: boolean): Readonly<ShallowRef<boolean>>;
+
+// @public
+export function usePrefersReducedMotion(): Readonly<ShallowRef<boolean>>;
 
 // @public
 export function useQuerySource<TRow, TParams extends TableQueryParams = TableQueryParams, TPage = PaginatedResponse<TRow>>(input: MaybeRefOrGetter<UseQuerySourceOptions<TRow, TParams, TPage>>): QuerySourceState<TRow>;
@@ -2358,6 +2402,35 @@ export interface UseServerDataOptions<TRow> extends UseTableUrlStateOptions, Sou
 }
 
 // @public
+export function useTableData<TRow>(input: MaybeRefOrGetter<UseTableDataOptions<TRow>>): UseTableDataResult<TRow>;
+
+// @public
+export interface UseTableDataOptions<TRow> extends Pick<UseTableUrlStateOptions, "urlAdapter" | "urlSync" | "defaults" | "urlKey">, SourceViewportOptions {
+    readonly columns: MaybeRefOrGetter<readonly ColumnInput<TRow>[]>;
+    readonly createEngine?: FrontendEngineFactory<TRow>;
+    readonly data?: MaybeRefOrGetterOptional<readonly TRow[]>;
+    readonly engine?: FilterEngine_2;
+    readonly error?: MaybeRefOrGetterOptional<Error | null>;
+    readonly featureHost?: MaybeRefOrGetterOptional<FeatureHostState<TRow>>;
+    readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+    readonly filters?: readonly FilterDef<TRow>[];
+    readonly filterTypes?: readonly FilterTypeSpec[];
+    readonly getRowId?: (row: TRow) => string;
+    readonly getSearchText?: (row: TRow) => string;
+    readonly getSortValue?: (row: TRow, columnKey: string) => SortableValue;
+    readonly loading?: MaybeRefOrGetterOptional<boolean>;
+    readonly locale?: MaybeRefOrGetterOptional<string>;
+    readonly onViewChange?: TableQueryHandler;
+    readonly source?: MaybeRefOrGetterOptional<TableSource<TRow>>;
+}
+
+// @public
+export interface UseTableDataResult<TRow> {
+    readonly runtime: ComputedRef<FilterRuntime<TRow>>;
+    readonly source: ComputedRef<TableSource<TRow>>;
+}
+
+// @public
 export function useTableEditing<TRow>(input: MaybeRefOrGetter<TableEditingOptions<TRow>>, activity?: ExternalStoreOptions): TableEditingModel<TRow>;
 
 // @public
@@ -2384,6 +2457,22 @@ export interface UseTableUrlStateOptions {
 export interface UseTableUrlStateResult extends TableUrlActions {
     // (undocumented)
     readonly state: Readonly<ShallowRef<TableViewState>>;
+}
+
+// @public
+export function useTableVirtualization<TRow>(options: UseTableVirtualizationOptions<TRow>): ComputedRef<TableVirtualization<TRow>>;
+
+// @public
+export interface UseTableVirtualizationOptions<TRow> {
+    readonly enabled?: MaybeRefOrGetter<boolean>;
+    readonly estimateSize?: MaybeRefOrGetter<number | ((index: number) => number)>;
+    readonly expandable?: MaybeRefOrGetter<boolean>;
+    readonly getScrollElement?: () => HTMLElement | null;
+    readonly onEndReached?: () => void;
+    readonly overscan?: MaybeRefOrGetter<number>;
+    readonly rowKey: (row: TRow) => string;
+    readonly rows: MaybeRefOrGetter<readonly TRow[]>;
+    readonly scrollMargin?: MaybeRefOrGetter<number>;
 }
 
 // @public (undocumented)
