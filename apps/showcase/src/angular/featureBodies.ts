@@ -2161,13 +2161,12 @@ class AccessibilityBody {
     afterNextRender(() => {
       const root = this.tableRoot()?.nativeElement;
       if (!root) return;
-      let last = "";
+      const seen = new Map<Element, string>();
       const read = (): void => {
-        const next = readAnnouncements(root, last);
-        last = next.last;
-        if (next.lines.length === 0) return;
+        const next = readAnnouncements(root, seen);
+        if (next.length === 0) return;
         this.announcements.update((lines) =>
-          [...next.lines, ...lines].slice(0, TRANSCRIPT_LENGTH)
+          [...next, ...lines].slice(0, TRANSCRIPT_LENGTH)
         );
       };
       observer = new MutationObserver(read);

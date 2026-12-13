@@ -28,12 +28,11 @@ let observer: MutationObserver | undefined;
 onMounted(() => {
   const root = tableRoot.value;
   if (!root) return;
-  let last = "";
+  const seen = new Map<Element, string>();
   const read = (): void => {
-    const next = readAnnouncements(root, last);
-    last = next.last;
-    if (next.lines.length === 0) return;
-    announcements.value = [...next.lines, ...announcements.value].slice(
+    const next = readAnnouncements(root, seen);
+    if (next.length === 0) return;
+    announcements.value = [...next, ...announcements.value].slice(
       0,
       TRANSCRIPT_LENGTH
     );
