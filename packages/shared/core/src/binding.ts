@@ -978,6 +978,12 @@ export {
   createRowReorderController,
   isRowMovePending,
   ROW_DND_MIME,
+  type RowDragEvent,
+  type RowKeyEvent,
+  type RowReorderActions,
+  type RowReorderController,
+  type RowReorderSlot,
+  type RowReorderSnapshot,
   rowReorderRowAttributes,
 } from "./rows/rowReorderEngine";
 export { collectChecklistValues } from "./filters/checklistValues";
