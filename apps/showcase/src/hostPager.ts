@@ -28,8 +28,8 @@ export function pagerBalance(row: HostInvoice, index: number): number {
   return index % CREDIT_EVERY === 0 ? -row.amount : row.amount;
 }
 
-/** The balance column's key and caption. */
-export const PAGER_BALANCE = { key: "balance", header: "Balance" } as const;
+/** The balance column, captioned from its key. */
+export const PAGER_BALANCE = { key: "balance" } as const;
 
 /** Each invoice's balance, by id. */
 export const PAGER_BALANCES: ReadonlyMap<string, number> = new Map(
