@@ -130,10 +130,7 @@ export type {
   ApprovalReviewItem,
 } from "./approval/approvalReview";
 export { columnText } from "./columns/columnText";
-export {
-  computedColumn,
-  type ComputedColumnSpec,
-} from "./columns/computed";
+export { computedColumn, type ComputedColumnSpec } from "./columns/computed";
 export {
   type BatchEditEntry,
   type BatchEditHandler,
@@ -178,10 +175,10 @@ export type {
   EditingOptions,
   EditLifecycle,
   EditUnit,
-export type { RowEditIcons } from "./editing/rowEditContract";
   RowValidator,
   ValidationTarget,
 } from "./editing/editContracts";
+export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   type CellEditHandler,
   type EditHistoryController,
@@ -281,7 +278,6 @@ export {
 } from "./filters/filterTree";
 export {
   bindHeaderFilterDismiss,
-  HEADER_FILTER_SESSION_ATTR,
   headerFilterFieldIsComplete,
   type HeaderFilterOpenHost,
   type HeaderFilterWrites,
@@ -424,11 +420,7 @@ export type {
   TableAction,
   TableStore,
 } from "./state/tableStore";
-export {
-  applyRowPin,
-  type LayoutStorage,
-  offersAllMatching,
-} from "./state/tableStores";
+export { applyRowPin, type LayoutStorage } from "./state/tableStores";
 export { humanizeKey } from "./utils/humanizeKey";
 export { splitListParam } from "./utils/listParam";
 export { getPath } from "./utils/path";
@@ -437,10 +429,7 @@ export { getPath } from "./utils/path";
 /* ── Constants ─────────────────────────────────────────────────────── */
 export { DEFAULT_LIMIT, PAGE_SIZE_OPTIONS, pageSizeOptions } from "./constants";
 export type { DisplayValue } from "./display";
-export {
-  type ChecklistValue,
-  collectChecklistValues,
-} from "./filters/checklistValues";
+export type { ChecklistValue } from "./filters/checklistValues";
 export type { ChipLabelResolver } from "./filters/filterDefs";
 export {
   type FilterFormSource,
@@ -637,9 +626,7 @@ export {
 } from "./rows/rowMove";
 export {
   applyRowReorder,
-  createRowReorderController,
   datasetIndex,
-  isRowMovePending,
   type RowDragEvent,
   type RowKeyEvent,
   type RowReorderActions,
@@ -648,7 +635,6 @@ export {
   type RowReorderDecision,
   type RowReorderHandler,
   type RowReorderLabels,
-  rowReorderRowAttributes,
   type RowReorderSlot,
   type RowReorderSnapshot,
 } from "./rows/rowReorderEngine";

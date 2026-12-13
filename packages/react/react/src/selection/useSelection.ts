@@ -1,7 +1,5 @@
-import {
-  offersAllMatching as neutralOffersAllMatching,
-  type RowPatchLog,
-} from "@adapttable/core";
+import { type RowPatchLog } from "@adapttable/core";
+import { offersAllMatching as neutralOffersAllMatching } from "@adapttable/core/binding";
 import {
   headerSelectionOf,
   idSetReader,

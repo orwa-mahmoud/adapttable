@@ -11,10 +11,10 @@ import {
   bindHeaderFilterDismiss as bindNeutralDismiss,
   type FilterDef,
   type FilterTypeRegistry,
-  HEADER_FILTER_SESSION_ATTR,
   type HeaderFilterOpenHost,
   type OverlayDismissOptions,
 } from "@adapttable/core";
+import { HEADER_FILTER_SESSION_ATTR } from "@adapttable/core/binding";
 import {
   createContext,
   createElement,
@@ -34,8 +34,8 @@ import type { FilterFormSource } from "./filterForm";
 export {
   headerFilterFieldIsComplete,
   type HeaderFilterOpenHost,
-  HEADER_FILTER_SESSION_ATTR as SESSION_ATTR,
 } from "@adapttable/core";
+export { HEADER_FILTER_SESSION_ATTR as SESSION_ATTR } from "@adapttable/core/binding";
 
 import {
   createHeaderFilterOverlay,

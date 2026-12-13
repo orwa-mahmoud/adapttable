@@ -380,7 +380,6 @@ export {
   type FilterWidgetRenderProps,
   joinRelativeToken,
   listFilterValues,
-  offersAllMatching,
   pinnedSummaryPart,
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
@@ -390,6 +389,7 @@ export {
   treeCardStyle,
   windowGroupedEntries,
 } from "@adapttable/core";
+export { offersAllMatching } from "@adapttable/core/binding";
 export {
   approvalReview,
   CHECKLIST_LIST_HEIGHT,
@@ -691,10 +691,5 @@ export {
   textFilterSpecs,
 } from "@adapttable/core/binding";
 
-export {
-  DEFAULT_SHORTCUTS,
-} from "./actions/shortcuts";
-export {
-  featureStateKey,
-  slotRender,
-} from "@adapttable/core/binding";
+export { DEFAULT_SHORTCUTS } from "./actions/shortcuts";
+export { featureStateKey, slotRender } from "@adapttable/core/binding";

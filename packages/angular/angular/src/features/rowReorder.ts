@@ -8,12 +8,14 @@ import {
   withFeatureImplementation,
 } from "@adapttable/angular";
 import {
-  createRowReorderController,
-  isRowMovePending,
   type RowReorderHandler,
   type RowReorderOptions,
-  rowReorderRowAttributes,
 } from "@adapttable/core";
+import {
+  createRowReorderController,
+  isRowMovePending,
+  rowReorderRowAttributes,
+} from "@adapttable/core/binding";
 import { ROW_LABELS, rowReorderRuntimeOptions } from "@adapttable/core/binding";
 
 import type { RowReorderFeature } from "./rowReorderContracts";

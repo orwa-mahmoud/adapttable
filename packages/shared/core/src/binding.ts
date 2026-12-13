@@ -974,7 +974,15 @@ export type {
 } from "./rows/rowPinModel";
 export type { RowPinState } from "./rows/rowPinModel";
 export type { RowReorderLabels } from "./rows/rowReorderEngine";
-export { ROW_DND_MIME } from "./rows/rowReorderEngine";
+export {
+  createRowReorderController,
+  isRowMovePending,
+  ROW_DND_MIME,
+  rowReorderRowAttributes,
+} from "./rows/rowReorderEngine";
+export { collectChecklistValues } from "./filters/checklistValues";
+export { HEADER_FILTER_SESSION_ATTR } from "./filters/headerFilterOverlay";
+export { offersAllMatching } from "./state/tableStores";
 export type { RowReorderDigest } from "./rows/rowReorderModel";
 export type { RowHeight, RowStyle } from "./rows/rowStyle";
 export type { SortLevel } from "./sort/compare";

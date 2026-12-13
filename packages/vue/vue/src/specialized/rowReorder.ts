@@ -2,21 +2,23 @@ import { rowReorderControlKey, rowReorderModelKey } from "./contracts";
 export { rowReorderControlKey, rowReorderModelKey } from "./contracts";
 /** Vue resource ownership and controls over core's one reorder controller. */
 import {
-  createRowReorderController,
-  isRowMovePending,
   type RowDragEvent,
   type RowKeyEvent,
   type RowReorderActions,
   type RowReorderControllerOptions,
   type RowReorderHandler,
   type RowReorderOptions,
-  rowReorderRowAttributes,
   type RowReorderSlot,
   type RowReorderSnapshot,
   stableKey,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
+import {
+  createRowReorderController,
+  isRowMovePending,
+  rowReorderRowAttributes,
+} from "@adapttable/core/binding";
 import {
   isRtlElement,
   ROW_LABELS,

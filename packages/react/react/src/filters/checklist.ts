@@ -18,7 +18,7 @@ import {
 } from "@adapttable/core/binding";
 import { useMemo, useState } from "react";
 export type { ChecklistValue } from "@adapttable/core";
-export { collectChecklistValues } from "@adapttable/core";
+export { collectChecklistValues } from "@adapttable/core/binding";
 export type { ChecklistFilterState } from "@adapttable/core/binding";
 export {
   CHECKLIST_ITEM_HEIGHT,
