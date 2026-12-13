@@ -6,8 +6,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { type ColumnInput, DataTable } from "../src";
-import { savedViews } from "../src/saved-views";
 import { collapsibleColumnGroups } from "../src/column-groups";
+import { savedViews } from "../src/saved-views";
 import {
   clickControl,
   findControl,
