@@ -143,7 +143,7 @@ export { activeFilterChipsFor } from "./filters/activeFilterChips";
 export {
   booleanFilterFor,
   filterChipsFor,
-  filterOptionsFor,
+  injectFilterOptions,
   type FilterOptionsState,
   filterRuntimeFor,
   type FilterRuntimeOptions,
