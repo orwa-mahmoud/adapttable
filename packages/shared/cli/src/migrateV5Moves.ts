@@ -244,7 +244,6 @@ export const V5_RENAMES: Readonly<
       name: "parseStreamRecord",
     },
     splitRecords: { to: "@adapttable/ai/runtime", name: "splitRecords" },
-    CAPABILITY_KEYS: { to: "@adapttable/ai/runtime", name: "CAPABILITY_KEYS" },
     agentColumnsFromNeutral: {
       to: "@adapttable/ai/runtime",
       name: "agentColumnsFromNeutral",

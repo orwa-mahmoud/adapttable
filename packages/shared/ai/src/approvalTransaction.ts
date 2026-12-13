@@ -213,7 +213,7 @@ export class ApprovalAlwaysAllowError extends Error {
  *
  * @param alwaysAllow - The keys the developer opted in.
  * @param available - Every capability key the session permits right now.
- * @throws {@link ApprovalAlwaysAllowError} when a key is not one of them.
+ * @throws `ApprovalAlwaysAllowError` when a key is not one of them.
  *
  * @public
  */

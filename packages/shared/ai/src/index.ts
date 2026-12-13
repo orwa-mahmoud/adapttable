@@ -13,10 +13,7 @@ export {
   type AggregationInputs,
   type AggregationState,
 } from "./aggregationCommands";
-export {
-  type ResolvedApproval,
-  type SharedApproval,
-} from "./approvalConfig";
+export { type ResolvedApproval, type SharedApproval } from "./approvalConfig";
 export {
   type AlwaysAllowInput,
   ApprovalAlwaysAllowError,
@@ -113,13 +110,8 @@ export {
   type DiscoveryResult,
   type DiscoverySource,
 } from "./discovery";
-export {
-  createDiscoveryCache,
-  type DiscoveryCache,
-} from "./discoveryCache";
-export {
-  type FilterCatalogColumnPatch,
-} from "./filterCatalog";
+export { createDiscoveryCache, type DiscoveryCache } from "./discoveryCache";
+export { type FilterCatalogColumnPatch } from "./filterCatalog";
 export {
   AgentStreamError,
   type AgentStreamEvent,
@@ -128,6 +120,7 @@ export {
 export {
   AGENT_SCHEMA_VERSION,
   type ApprovalPolicy,
+  CAPABILITY_KEYS,
   type CapabilityKey,
   type CommitPolicy,
   type RowAddressScope,
@@ -139,9 +132,7 @@ export {
   revisionToken,
   type TableAgentColumnPatch,
 } from "./liveTable";
-export {
-  buildManifest,
-} from "./manifest";
+export { buildManifest } from "./manifest";
 export {
   agentObservation,
   type ObservationInputs,
@@ -149,10 +140,7 @@ export {
   type ObservedView,
   type RuntimeOperations,
 } from "./observation";
-export {
-  type AgentPagination,
-  type PaginationInput,
-} from "./pagination";
+export { type AgentPagination, type PaginationInput } from "./pagination";
 export { createAgentSession, type CreateAgentSessionOptions } from "./session";
 export {
   createTableAgentController,

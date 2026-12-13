@@ -83,7 +83,7 @@ export function currentApply(
 }
 
 /**
- * What {@link bindLiveSession} reads, each at the moment it needs it.
+ * What `bindLiveSession` reads, each at the moment it needs it.
  *
  * The references are read at call time rather than captured, so a session
  * built once follows a binding whose options, runtime and handlers change
