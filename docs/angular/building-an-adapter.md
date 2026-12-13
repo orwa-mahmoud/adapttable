@@ -39,7 +39,8 @@ import {
   type ColumnGroupToggleSlots,
 } from "@adapttable/angular/adapter";
 import { collapsibleColumnGroups } from "@adapttable/angular/features";
-import { extendFeature, slotRender } from "@adapttable/angular";
+import { extendFeature } from "@adapttable/angular";
+import { slotRender } from "@adapttable/angular/adapter";
 
 @Component({
   selector: "example-group-button",
