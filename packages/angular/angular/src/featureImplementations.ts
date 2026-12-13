@@ -6,24 +6,24 @@
  */
 import type {
   buildTreeEntries,
-  createRowReorderController,
-  isRowMovePending,
   KeyedVirtualization,
-  rowReorderRowAttributes,
   TableVirtualization,
 } from "@adapttable/core";
 import {
   featureStateKey,
   type closeFailedTreeNode,
   type createGroupingPanelController,
+  type createRowReorderController,
   type groupingIgnoredWarning,
   type groupingPanelAggregations,
   type groupingPanelState,
   type groupingProjectionBundle,
   type groupingSourceOf,
+  type isRowMovePending,
   type partitionPinnedRows,
   type projectGrouping,
   type rowPinningControl,
+  type rowReorderRowAttributes,
   type rowReorderRuntimeOptions,
   type toggleTreeNode,
   type treeExportExpandedIds,
@@ -234,7 +234,7 @@ export const FEATURE_IMPLEMENTATIONS = {
   views: featureStateKey<ViewsImplementation>("views"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
-    featureStateKey<<TRow>(options: GridFocusInjectOptions<TRow>) => GridFocus<TRow>>(
-      "grid-focus"
-    ),
+    featureStateKey<
+      <TRow>(options: GridFocusInjectOptions<TRow>) => GridFocus<TRow>
+    >("grid-focus"),
 } as const;
