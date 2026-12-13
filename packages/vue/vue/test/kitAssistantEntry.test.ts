@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createApp, h } from "vue";
+import { type Component, createApp, h } from "vue";
 
 import {
   createKitAssistantEntry,
@@ -47,7 +47,8 @@ describe("createKitAssistantEntry", () => {
   it("lets a kit wrap the assistant chrome", () => {
     const wrap = vi.fn(() => () => h("aside", "wrapped"));
     const kit = entry({ wrapTableChrome: wrap });
-    const release = mount(() => h(kit.TableAssistant, {}));
+    // The wrapper decides what draws, so no assistant is needed to reach it.
+    const release = mount(() => h(kit.TableAssistant as Component));
     expect(wrap).toHaveBeenCalled();
     expect(document.body.textContent).toContain("wrapped");
     release();
