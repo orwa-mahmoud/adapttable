@@ -7,22 +7,25 @@ import { numberCellText } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 /**
- * A cell's node with raw numbers turned into their painted text.
+ * A cell's node with a raw negative number turned into its painted text.
+ * Every other node, other numbers included, is handed back as it came, so a
+ * kit that reads a value's type still sees a number.
  *
  * @param node - What the column returned.
- * @returns The node, or the number's text.
+ * @returns The node, or the negative number's text.
  */
 export function paintNode(node: ReactNode): ReactNode {
-  return typeof node === "number" || typeof node === "bigint"
+  return (typeof node === "number" || typeof node === "bigint") && node < 0
     ? numberCellText(node)
     : node;
 }
 
 /**
- * Summary cells with raw numbers turned into their painted text.
+ * Summary cells with raw negative numbers turned into their painted text.
  *
  * @param cells - The summary row's cells.
- * @returns The same object when no cell is a raw number, otherwise a copy.
+ * @returns The same object when no cell is a raw negative number, otherwise
+ *   a copy.
  */
 export function paintCells(
   cells: Partial<Record<string, ReactNode>> | undefined
