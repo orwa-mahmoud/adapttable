@@ -64,6 +64,7 @@ column's accepted display name.
 | ------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
 | `onClearFilters`    | `() => void` | —       | Clear-filters handler used by the panel + chip strip (built-in `clearExtras` fallback otherwise). |
 | `searchable`        | `boolean`    | `true`  | Render the built-in search box; pass `false` to hide it.                                          |
+| `pager`             | `boolean`    | `true`  | Render the built-in pager; `false` leaves it out while the table keeps paging.                    |
 | `searchPlaceholder` | `string`     | —       | Placeholder for the search input.                                                                 |
 | `searchDebounceMs`  | `number`     | `300`   | Debounce in ms for committing the search input to the source.                                     |
 
@@ -4596,7 +4597,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the internal pager. `AdaptTableSkeleton` is the first-load
+`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders under the pager, and `#toolbarStart`,

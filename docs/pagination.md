@@ -180,11 +180,51 @@ it already receives — nothing else about the hook changes.
   page size stay shareable; an opaque token would be meaningless to whoever
   opened the link, and stale by the time they did.
 
+## Draw your own pager
+
+`pager={false}` leaves the built-in pager out. The table keeps paging the
+same source: the page, the page size, the total, the `page` and `limit` URL
+keys and the agent's paging commands are unchanged. To place the kit's own
+pager elsewhere, such as in the page's footer, link the table and feed the
+kit's `PaginationFooter` from `usePagination`:
+
+```tsx
+import { DataTable, PaginationFooter } from "@adapttable/mantine"; // every kit exports its pager
+import { usePagination, useTableLink } from "@adapttable/react/features";
+
+function Invoices() {
+  const link = useTableLink<Invoice>();
+  const pagination = usePagination(link);
+  return (
+    <>
+      <DataTable
+        data={invoices}
+        columns={columns}
+        rowKey={(row) => row.id}
+        pager={false}
+        features={[link.feature]}
+      />
+      <footer>
+        <PaginationFooter {...pagination} />
+      </footer>
+    </>
+  );
+}
+```
+
+`usePagination(link)` hands back `ready`, `page`, `totalPages`, `limit`,
+`defaultLimit`, `pageSizeOptions`, `total` (`undefined` when the source cannot
+count rows, which hides the range), `fromIndex`, `toIndex`, `onPageChange`
+and `onLimitChange`: exactly the props `PaginationFooter` takes. Pass the
+table's `labels` to the pager too when the table is translated. Any other
+control can drive the same fields; see [host-drawn controls](./host-controls.md).
+
 ## Options
 
 | Prop               | Type                                   | Default                  | Description                                                                      |
 | ------------------ | -------------------------------------- | ------------------------ | -------------------------------------------------------------------------------- |
 | `paginationMode`   | `"paged" \| "infinite" \| "auto"`      | `"auto"`                 | Pagination behaviour; `"auto"` = infinite on mobile, paged on desktop.           |
+| `pager`            | `boolean`                              | `true`                   | `false` leaves the built-in pager out; the table keeps paging.                   |
 | `defaults`         | `{ page?: number; limit?: number; … }` | `{ page: 1, limit: 25 }` | Initial page/page-size, used while the URL has no value.                         |
 | `labels`           | `TableLabels`                          | English                  | Override `rowsPerPage`, `loadMore`, and the `showing` range builder.             |
 | `skeletonRows`     | `number`                               | page size                | Number of skeleton rows shown while loading.                                     |
