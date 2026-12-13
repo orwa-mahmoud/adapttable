@@ -368,6 +368,27 @@ function bridgeColumnProps<TRow>(
   ) {
     next.push(features.collapsibleColumnGroups());
   }
+  // Grouped columns draw their spanning headers through the feature.
+  if (
+    declaresColumnGroups(props.columns) &&
+    !hasId(next, "column-groups") &&
+    !hasId(next, "collapsible-column-groups")
+  ) {
+    next.push(features.columnGroups());
+  }
+}
+
+/** Whether any column sits in a group, by tree or by `group` name. */
+function declaresColumnGroups(columns: readonly unknown[]): boolean {
+  return columns.some((column) => {
+    if (typeof column !== "object" || column === null) return false;
+    if ("children" in column && Array.isArray(column.children)) return true;
+    return (
+      "group" in column &&
+      typeof column.group === "string" &&
+      column.group !== ""
+    );
+  });
 }
 
 /** Taking the view somewhere else — export, print. */

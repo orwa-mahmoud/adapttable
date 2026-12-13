@@ -23,6 +23,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { collapsibleColumnGroups } from "../src/column-groups";
 import QuasarButton from "../src/controls/QuasarButton.vue";
 import { grouping } from "../src/grouping";
 import { rowActions } from "../src/row-actions";
@@ -858,6 +859,7 @@ describe("Quasar prepared table renderer", () => {
         urlSync: false,
         forceMobile: false,
         collapsibleColumnGroups: true,
+        features: [collapsibleColumnGroups()],
       },
     });
     await settle();

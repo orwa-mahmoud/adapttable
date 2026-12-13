@@ -67,6 +67,7 @@ type FactoryName =
   | "cellNavigation"
   | "cellSpan"
   | "collapsibleColumnGroups"
+  | "columnGroups"
   | "columnMenu"
   | "columnSelectionCheckbox"
   | "commandPalette"
