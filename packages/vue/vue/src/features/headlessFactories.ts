@@ -1,6 +1,6 @@
 /** Optional, UI-free feature declarations over the shared neutral patches. */
-import type { CellSpanOptions } from "@adapttable/core";
 import type {
+  CellSpanOptions,
   GetCellSpan,
   PinnedRows,
   RowHeight,
