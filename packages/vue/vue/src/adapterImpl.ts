@@ -736,8 +736,8 @@ export {
   UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core/binding";
 
+export { createPaginationFooter } from "./layout/paginationFooter";
 export {
-  createPaginationFooter,
   type PaginationFooterControls,
   type PaginationFooterProps,
   renderPaginationFooter,

@@ -3,12 +3,9 @@
  * buttons. The table surface draws it, and each kit's `PaginationFooter` draws
  * the same footer with the same kit controls, fed by props.
  */
-import {
-  pageSizeOptions as standardPageSizes,
-  type TableLabels,
-} from "@adapttable/core";
-import { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
-import { defineComponent, Fragment, h, type VNode, type VNodeChild } from "vue";
+import type { TableLabels } from "@adapttable/core";
+import { paginationSlots } from "@adapttable/core/binding";
+import { Fragment, h, type VNode, type VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 import type { DataTableClassNames } from "../tableAdapterContracts";
@@ -51,10 +48,10 @@ export interface PaginationFooterProps {
   readonly totalPages: number;
   /** Rows per page. */
   readonly limit: number;
-  /** The table's own page size, kept in the size list after another is picked. */
+  /** The table's own page size, which `pageSizeOptions` already holds. */
   readonly defaultLimit?: number;
-  /** The page sizes to offer; the standard ones with `limit` and `defaultLimit` when omitted. */
-  readonly pageSizeOptions?: readonly number[];
+  /** The page sizes to offer. */
+  readonly pageSizeOptions: readonly number[];
   /** Rows in the whole matching set; omitted when the source cannot count, which hides the range. */
   readonly total?: number;
   /** 1-based index of the first row on this page. */
@@ -96,13 +93,7 @@ export function renderPaginationFooter(
   const { labels } = props;
   const pages = Math.max(props.totalPages, 1);
   const page = Math.min(Math.max(props.page, 1), pages);
-  const sizes =
-    props.pageSizeOptions ??
-    standardPageSizes(
-      props.defaultLimit === undefined
-        ? [props.limit]
-        : [props.limit, props.defaultLimit]
-    );
+  const sizes = props.pageSizeOptions;
   const button = (attrs: Attrs, child: VNodeChild) =>
     controls.Button({ attrs, content: child });
   return h("div", { "data-adapttable-part": "footer", class: names.footer }, [
@@ -193,40 +184,4 @@ export function renderPaginationFooter(
       ]
     ),
   ]);
-}
-
-/**
- * A kit's public pager component, from the controls its table draws with.
- *
- * @param controls - The kit's select and button.
- * @returns The `PaginationFooter` component.
- *
- * @public
- */
-export function createPaginationFooter(controls: PaginationFooterControls) {
-  return defineComponent(
-    (props: PaginationFooterProps) => () =>
-      renderPaginationFooter(
-        { ...props, labels: resolveTableLabels(props.labels) },
-        controls
-      ),
-    {
-      name: "PaginationFooter",
-      props: [
-        "ready",
-        "defaultLimit",
-        "page",
-        "totalPages",
-        "limit",
-        "pageSizeOptions",
-        "total",
-        "fromIndex",
-        "toIndex",
-        "onPageChange",
-        "onLimitChange",
-        "labels",
-        "classNames",
-      ],
-    }
-  );
 }
