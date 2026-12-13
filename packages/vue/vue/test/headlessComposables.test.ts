@@ -131,7 +131,7 @@ describe("useBulkActionRunner", () => {
   it("runs an action on the ids, reports it pending and its outcome", async () => {
     const onComplete = vi.fn();
     let finish: () => void = () => undefined;
-    const onClick = vi.fn(
+    const onClick = vi.fn<(ids: string[]) => Promise<void>>(
       () =>
         new Promise<void>((resolve) => {
           finish = resolve;
