@@ -6,8 +6,6 @@ import {
   paginationSlots,
   resolveTableLabels,
   type TableLabels,
-  type DataTable,
-  pagingOf,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -34,7 +32,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    @let p = control();
+    @let p = pagination();
     @let l = resolvedLabels();
     <div data-adapttable-part="footer">
       <label>
@@ -117,21 +115,9 @@ import { TAIGA_CONTROLS } from "../taigaControls";
     </div>
   `,
 })
-export class AdaptPaginationFooter<TRow = unknown> {
-  /** The paging, from `injectPagination(link).control()` when the page draws the pager. */
-  readonly pagination = input<PaginationControl>();
-  /** The table, when the table draws its own pager. */
-  readonly table = input<DataTable<TRow>>();
-  protected readonly control = computed((): PaginationControl => {
-    const pagination = this.pagination();
-    if (pagination) return pagination;
-    const table = this.table();
-    if (!table)
-      throw new Error(
-        "adapt-pagination-footer needs [pagination] or [table] to draw a pager."
-      );
-    return pagingOf(table);
-  });
+export class AdaptPaginationFooter {
+  /** The paging, from the table's `paging()` or `injectPagination(link).control()`. */
+  readonly pagination = input.required<PaginationControl>();
   /** The table's labels; the built-in strings when omitted. */
   readonly labels = input<TableLabels>();
   /** Reading direction, which turns the previous and next arrows. */
@@ -142,7 +128,7 @@ export class AdaptPaginationFooter<TRow = unknown> {
   );
   /** The numbered pages and gaps. */
   protected readonly slots = computed(() =>
-    paginationSlots(this.control().page, this.control().totalPages)
+    paginationSlots(this.pagination().page, this.pagination().totalPages)
   );
 
   /** Pagination follows reading order, including live direction changes. */

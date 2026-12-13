@@ -308,7 +308,7 @@
 
     @if (v.table.showFooter()) {
       <adapt-pagination-footer
-        [table]="v.table"
+        [pagination]="v.table.paging()"
         [labels]="v.table.labels()"
         [dir]="v.table.dir()"
       />
