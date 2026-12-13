@@ -119,7 +119,17 @@ cached until `deps` change:
 ```ts
 import { computedColumn, type ColumnDef } from "@adapttable/angular";
 
-const columns: ColumnDef<Order>[] = [
+interface Order {
+  quantity: number;
+  unitPrice: number;
+}
+
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+export const columns: ColumnDef<Order>[] = [
   { key: "quantity" },
   { key: "unitPrice" },
   computedColumn<Order, number>({
