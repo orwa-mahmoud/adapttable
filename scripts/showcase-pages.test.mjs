@@ -76,6 +76,9 @@ const LAB_ENTRIES = new Map([
   ["vue-declared-filters", "src/vue/entry-declared-filters.ts"],
   ["angular-host-controls", "src/angular/entry-host-controls.ts"],
   ["angular-declared-filters", "src/angular/entry-declared-filters.ts"],
+  ["host-pager", "src/entry-host-pager.tsx"],
+  ["vue-host-pager", "src/vue/entry-host-pager.ts"],
+  ["angular-host-pager", "src/angular/entry-host-pager.ts"],
 ]);
 
 const STANDALONE_ENTRIES = new Map([
@@ -543,6 +546,7 @@ describe("the kit stylesheets every showcase page loads", () => {
       "src/angular/entry-declared-filters.ts",
       "src/angular/entry-demo.ts",
       "src/angular/entry-host-controls.ts",
+      "src/angular/entry-host-pager.ts",
       "src/angular/entry-matrix.ts",
     ]);
     for (const { module, source } of angular) {
@@ -556,6 +560,7 @@ describe("the kit stylesheets every showcase page loads", () => {
         ],
         "src/angular/entry-declared-filters.ts": ["../hostControls.css"],
         "src/angular/entry-host-controls.ts": ["../hostControls.css"],
+        "src/angular/entry-host-pager.ts": ["../hostControls.css"],
       };
       assert.deepEqual(
         sheets,

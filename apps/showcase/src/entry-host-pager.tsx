@@ -1,6 +1,5 @@
 import "./kitStyles";
 import "./styles.css";
-import "./hostControls.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

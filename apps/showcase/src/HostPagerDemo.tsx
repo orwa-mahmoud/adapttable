@@ -2,6 +2,8 @@
  * A table that leaves its own pager out, and the kit's pager drawn by the page
  * in its own footer, fed through the table's link.
  */
+import "./hostControls.css";
+
 import type { ColumnDef } from "@adapttable/react";
 import {
   resizableColumns,
