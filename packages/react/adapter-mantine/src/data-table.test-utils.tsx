@@ -7,6 +7,7 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { Table as MantineTable } from "@mantine/core";
 import { axe } from "vitest-axe";
 
@@ -142,6 +143,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     AgentApproval,
     ChecklistFilter,
     ColumnHeaderRename,

@@ -13,7 +13,7 @@ import {
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
-import { paginationSlots } from "@adapttable/core/binding";
+import { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
 import type {
   ComponentType,
   CSSProperties,
@@ -238,5 +238,85 @@ export function createPageButtons(
         </Button>
       </span>
     );
+  };
+}
+
+/**
+ * Props for a kit's `PaginationFooter`: the fields `usePagination` hands
+ * back, so a host-drawn pager is `<PaginationFooter {...pagination} />`.
+ *
+ * @public
+ */
+export interface PaginationFooterProps {
+  /** 1-based current page. */
+  readonly page: number;
+  /** Pages in the whole matching set. */
+  readonly totalPages: number;
+  /** Rows per page. */
+  readonly limit: number;
+  /** Page size offered alongside the standard ones when it is not one of them. */
+  readonly defaultLimit?: number;
+  /** Rows in the whole matching set; omitted when the source cannot count, which hides the range. */
+  readonly total?: number;
+  /** 1-based index of the first row on this page. */
+  readonly fromIndex: number;
+  /** 1-based index of the last row on this page. */
+  readonly toIndex: number;
+  /** Moves to a page. */
+  readonly onPageChange: (page: number) => void;
+  /** Changes the page size. */
+  readonly onLimitChange: (limit: number) => void;
+  /** The table's labels; the built-in strings when omitted. */
+  readonly labels?: TableLabels;
+  /** Hides the page-size choice, as the grouped full-set view does. */
+  readonly showRowsPerPage?: boolean;
+}
+
+/**
+ * A kit's public pager component, from the footer its table draws: the same
+ * controls, fed by props rather than by the table.
+ *
+ * @param footer - The kit's footer, from {@link createPager}.
+ * @returns The `PaginationFooter` component.
+ *
+ * @public
+ */
+export function createPaginationFooter(
+  footer: (view: KitPagerView) => ReactElement
+): (props: Readonly<PaginationFooterProps>) => ReactElement {
+  return function PaginationFooter({
+    page,
+    totalPages,
+    limit,
+    defaultLimit = limit,
+    total,
+    fromIndex,
+    toIndex,
+    onPageChange,
+    onLimitChange,
+    labels,
+    showRowsPerPage = true,
+  }: Readonly<PaginationFooterProps>): ReactElement {
+    const pages = Math.max(totalPages, 1);
+    return footer({
+      table: {
+        pagination: {
+          safePage: Math.min(Math.max(page, 1), pages),
+          totalPages: pages,
+          fromIndex,
+          toIndex,
+        },
+      },
+      source: {
+        limit,
+        defaultLimit,
+        // An uncounted total draws no range: the pager shows pages only.
+        total: total ?? 0,
+        setLimit: onLimitChange,
+        setPage: onPageChange,
+      },
+      labels: resolveTableLabels(labels),
+      tableProps: { grouping: showRowsPerPage ? undefined : true },
+    });
   };
 }

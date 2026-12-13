@@ -7,6 +7,7 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { axe } from "vitest-axe";
 
 import { reactKitUnderTest } from "../../react/test/kit/harness";
@@ -142,6 +143,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     AgentApproval,
     AutoFilterForm,
     ChecklistFilter,

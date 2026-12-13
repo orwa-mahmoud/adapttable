@@ -7,6 +7,7 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { Table as ChakraTable } from "@chakra-ui/react";
 import { axe } from "vitest-axe";
 
@@ -148,6 +149,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     AgentApproval,
     AutoFilterForm,
     ChecklistFilter,

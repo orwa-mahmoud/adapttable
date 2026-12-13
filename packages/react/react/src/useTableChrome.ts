@@ -237,7 +237,7 @@ export function useTableChrome<TRow>(
       ? resolvedPinnedRows
       : undefined;
 
-  const showFooter = chromeShowFooter(viewSource);
+  const showFooter = chromeShowFooter(viewSource, props.pager);
 
   // What the host asked to group by, whatever composes the grouping engine.
   // The notice is the chrome's to raise: a table told to group by a key its

@@ -1,6 +1,7 @@
 /** Row count and the pager, drawn by the binding with MUI's controls. */
 import {
   createPager,
+  createPaginationFooter,
   type KitPagerFrameProps,
   type KitPagesProps,
   type KitRowsPerPageProps,
@@ -100,3 +101,11 @@ export const footer = /* @__PURE__ */ createPager({
   Caption,
   Pages,
 });
+
+/**
+ * The kit's pager as a component the app places itself. Takes what
+ * `usePagination` hands back.
+ *
+ * @public
+ */
+export const PaginationFooter = /* @__PURE__ */ createPaginationFooter(footer);

@@ -634,11 +634,13 @@ export { MobileTarget, useMobileTarget } from "./kit/mobileTarget";
 export {
   createPageButtons,
   createPager,
+  createPaginationFooter,
   type KitPageButtonsLook,
   type KitPager,
   type KitPagerFrameProps,
   type KitPagerView,
   type KitPagesProps,
+  type PaginationFooterProps,
 } from "./kit/pager";
 export type { KitUsePartClass } from "./kit/partClass";
 export type {

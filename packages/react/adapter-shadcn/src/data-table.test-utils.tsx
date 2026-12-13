@@ -7,6 +7,7 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
+import { PaginationFooter } from "@adapttable/unstyled";
 import type { DataTableProps } from "@adapttable/unstyled";
 import { render } from "@testing-library/react";
 import { axe } from "vitest-axe";
@@ -106,6 +107,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     TableAssistant,
     agentApproval,
     standardFeatures,

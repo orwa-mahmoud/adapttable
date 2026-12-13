@@ -21,6 +21,7 @@ import type {
   createExportCsvButton,
   createFullscreenButton,
   createGroupHeader,
+  createPaginationFooter,
   createPrintButton,
   createRowReorderHandle,
   createUndoRedoButtons,
@@ -206,6 +207,7 @@ export interface KitComponents {
   readonly ExportCsvButton: ReturnType<typeof createExportCsvButton>;
   readonly FullscreenButton: ReturnType<typeof createFullscreenButton>;
   readonly PrintButton: ReturnType<typeof createPrintButton>;
+  readonly PaginationFooter: ReturnType<typeof createPaginationFooter>;
   readonly UndoRedoButtons: ReturnType<typeof createUndoRedoButtons>;
   readonly agentApproval: () => ReturnType<
     typeof createAdapterAgentApprovalFeature

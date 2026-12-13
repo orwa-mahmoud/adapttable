@@ -163,3 +163,6 @@ export {
   FILTER_TYPES,
 } from "@adapttable/react/adapter";
 export { type TableQueryHandler } from "@adapttable/react/adapter";
+
+export { PaginationFooter } from "./components/PaginationFooter";
+export type { PaginationFooterProps } from "@adapttable/react/adapter";
