@@ -4501,7 +4501,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
   `NestedTableDefaults` (no URL writes, no search box, the parent's density
-  and labels, an accessible name). `injectRowDetail` (`RowDetailOptions`) is
+  and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.
   `AdaptRowDetail` draws a row's detail: its nested table inside a region
@@ -4538,7 +4538,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `injectCellSaveState` (`CellSaveStateInjectOptions`) track validators and
   rejected saves. `AdaptEditableCellGate` draws the activate control and the
   editor (`EDITABLE_CELL`, `EditableCellSlotProps`, `EditableCellSlots`,
-  `EditableCellEditorCtrl`, `EditableCellActivateProps`,
+  `LabeledEditableCellEditorCtrl` — core's `EditableCellEditorCtrl` with the
+  field's label — `EditableCellActivateProps`,
   `EditableCellButtonProps`): Enter or F2 opens a cell, the editor takes
   focus, and focus returns to the cell after a commit or cancel.
   `AdaptCellConflictNotice` (`CellConflictNoticeProps`) is the keep/take
