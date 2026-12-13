@@ -10,6 +10,8 @@ export interface HorizontalOverflow<E extends HTMLElement> {
   ref: (node: E | null) => void;
   /** True while the wrapper's content is wider than the wrapper. */
   overflowing: boolean;
+  /** The wrapper's inner width in px, `undefined` until measured. */
+  boxWidth: number | undefined;
 }
 
 /**
@@ -26,6 +28,7 @@ export function useHorizontalOverflow<
   E extends HTMLElement,
 >(): HorizontalOverflow<E> {
   const [overflowing, setOverflowing] = useState(false);
+  const [boxWidth, setBoxWidth] = useState<number | undefined>(undefined);
   const observerRef = useRef<ResizeObserver | null>(null);
   const ref = useCallback((node: E | null) => {
     observerRef.current?.disconnect();
@@ -34,6 +37,7 @@ export function useHorizontalOverflow<
     const measure = (): void => {
       // +1 absorbs sub-pixel rounding so the scroller never flickers on.
       setOverflowing(node.scrollWidth > node.clientWidth + 1);
+      setBoxWidth(node.clientWidth);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(node);
@@ -43,5 +47,5 @@ export function useHorizontalOverflow<
     observerRef.current = observer;
     measure();
   }, []);
-  return { ref, overflowing };
+  return { ref, overflowing, boxWidth };
 }

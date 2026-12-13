@@ -38,6 +38,7 @@ import {
   featureLabelsOf,
   type FeatureListEntry,
   fetchNextBodyPage,
+  fittedPinOffset,
   gridCellAttributes,
   gridColumnHeaderAttributes,
   gridContainerAttributes,
@@ -312,6 +313,11 @@ export interface DataTable<TRow> {
   readonly cellValue: (column: ColumnDef<TRow>, row: TRow) => unknown;
   /** The `<table>` element's attributes. */
   readonly tableAttrs: () => Attrs;
+  /**
+   * A desktop table reports its scroll box's width while a column is pinned,
+   * so pins that do not fit the box stand down.
+   */
+  readonly reportPinBoxWidth: (px: number) => void;
   /** The header row's attributes. */
   readonly headerRowAttrs: () => Attrs;
   /** A header cell's attributes: scope, sort state, alignment and size. */
@@ -461,10 +467,15 @@ export function injectDataTable<TRow>(
     flexShares: flexShares(),
     columnWidths: widths(),
   }));
+  // Pins that would cover each other in the scroll box stand down.
+  const pinBoxWidth = signal<number | undefined>(undefined);
+  const pinOffset = computed(() =>
+    fittedPinOffset(columns(), layout().pinOffset, widths(), pinBoxWidth())
+  );
   /** A pinned column's sticky style, at the header's layer or the body's. */
   const pinStyle = (key: string, header: boolean): CssProperties => ({
     ...(pinnedCellStyle(
-      layout().pinOffset(key),
+      pinOffset()(key),
       header ? PIN_Z.headerPinned : PIN_Z.body
     ) ??
       (Object.keys(layout().state.pinned).length > 0
@@ -646,6 +657,9 @@ export function injectDataTable<TRow>(
     },
     rowKey,
     cellValue: (column, row) => column.accessor?.(row) ?? null,
+    reportPinBoxWidth: (px) => {
+      pinBoxWidth.set(px);
+    },
     tableAttrs: () => ({
       ...tableAttributes(
         dir(),
@@ -677,7 +691,7 @@ export function injectDataTable<TRow>(
           },
           columnIndices().get(column.key) ?? -1
         ),
-        "data-pinned": layout().pinOffset(column.key)?.side,
+        "data-pinned": pinOffset()(column.key)?.side,
         style: { ...attributes.style, ...pinStyle(column.key, true) },
       };
     },
@@ -721,7 +735,7 @@ export function injectDataTable<TRow>(
             col: columnIndices().get(column.key) ?? -1,
           }
         ),
-        "data-pinned": layout().pinOffset(column.key)?.side,
+        "data-pinned": pinOffset()(column.key)?.side,
         style: { ...attributes.style, ...pinStyle(column.key, false) },
       };
     },

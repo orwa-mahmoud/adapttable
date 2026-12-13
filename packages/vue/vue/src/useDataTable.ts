@@ -33,6 +33,7 @@ import {
   type MeasuredRailWidths,
   nextSort,
   observeRailWidths,
+  observeScrollBoxWidth,
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
@@ -167,6 +168,9 @@ export function useDataTable<TRow>(
     columnGroups: toValue(columnGroups),
     collapsibleColumnGroups: collapsed.value,
   }));
+  // The scroll box's width while anything is pinned: pins that do not fit it
+  // stand down.
+  const pinBoxWidth = shallowRef<number | undefined>(undefined);
   const effectiveColumns = computed(() => {
     const authored = authoredLayout.value;
     const columns = visibleColumns(
@@ -177,10 +181,11 @@ export function useDataTable<TRow>(
       ...authored.state.widths,
       ...toValue(options.value.columnWidths),
     };
-    const insets = columnPinInsets(columns, {
-      pinned: authored.state.pinned,
-      widths: columnWidths,
-    });
+    const insets = columnPinInsets(
+      columns,
+      { pinned: authored.state.pinned, widths: columnWidths },
+      pinBoxWidth.value
+    );
     const layout: ColumnLayout<TRow> = {
       ...authored,
       visibleColumns: columns,
@@ -328,6 +333,30 @@ export function useDataTable<TRow>(
       onCleanup(
         observeRailWidths(head, (widths) => {
           railWidths.value = widths;
+        })
+      );
+    },
+    { flush: "post", immediate: true }
+  );
+  // The header row is drawn by every desktop table, rails or not: while a
+  // column is pinned, the scroll box around it decides which pins fit.
+  const headerRow = shallowRef<Element | null>(null);
+  const holdHeaderRow = elementRef<Element>(
+    (row) => {
+      headerRow.value = row;
+    },
+    (component) => (component.$el instanceof Element ? component.$el : null)
+  );
+  watch(
+    [headerRow, () => pinnedSides.start.value || pinnedSides.end.value],
+    ([row, pinned], _previous, onCleanup) => {
+      if (!row || !pinned) {
+        pinBoxWidth.value = undefined;
+        return;
+      }
+      onCleanup(
+        observeScrollBoxWidth(row, (width) => {
+          pinBoxWidth.value = width;
         })
       );
     },
@@ -499,7 +528,10 @@ export function useDataTable<TRow>(
           colCount: columns.value.length,
         }),
       }),
-    headerRowAttrs: () => toVueAttrs(headerRowAttributes()),
+    headerRowAttrs: () => ({
+      ...toVueAttrs(headerRowAttributes()),
+      ref: holdHeaderRow,
+    }),
     headerCellAttrs: (column: ColumnDef<TRow>) => {
       const attrs = headerCellAttributes(column, source.value, sizing.value);
       const stickyStyle = headerStickyStyle();

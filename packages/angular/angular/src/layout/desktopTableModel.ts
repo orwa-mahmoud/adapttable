@@ -19,6 +19,7 @@ import {
   isMatchedCell,
   isSelectedCell,
   mergedCellStyle,
+  observeScrollBoxWidth,
   ROW_EDIT_ACTIONS,
   ROW_REORDER_HANDLE,
   TREE_CELL,
@@ -80,6 +81,14 @@ export abstract class AdaptDesktopTableModel<
       onCleanup(() => {
         observer.disconnect();
       });
+    });
+    // While a column is pinned, the scroll box's width decides which pins fit.
+    afterRenderEffect((onCleanup) => {
+      const table = this.view().table;
+      if (Object.keys(table.layout().state.pinned).length === 0) return;
+      const head = this.host.nativeElement.querySelector("thead");
+      if (!head) return;
+      onCleanup(observeScrollBoxWidth(head, table.reportPinBoxWidth));
     });
   }
 

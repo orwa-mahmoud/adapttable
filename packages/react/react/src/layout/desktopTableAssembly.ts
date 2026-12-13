@@ -35,6 +35,7 @@ import {
   desktopScrollBoxStyle as neutralDesktopScrollBoxStyle,
   desktopStickyPlan,
   desktopTableStyle,
+  fittedPinOffset,
   type HtmlGroupedHeaderCell,
   type pinnedRowCellStyle,
   type pinnedRowPart,
@@ -702,7 +703,7 @@ export function useDesktopTableAssembly<TRow>(
     measureRowPair,
     stickyHeader = false,
     stickyTop = 0,
-    pinOffset,
+    pinOffset: layoutPinOffset,
     maxHeight,
     virtualScrollRef,
     setWidth,
@@ -730,6 +731,19 @@ export function useDesktopTableAssembly<TRow>(
     assembly,
   } = props;
   const assemblyFns = resolveAssembly(assembly);
+  const {
+    ref: overflowRef,
+    overflowing,
+    boxWidth,
+  } = useHorizontalOverflow<HTMLDivElement>();
+  // Pins that would cover each other in this box stand down before anything
+  // reads them.
+  const pinOffset = useMemo(
+    () =>
+      layoutPinOffset &&
+      fittedPinOffset(table.columns, layoutPinOffset, columnWidths, boxWidth),
+    [table.columns, layoutPinOffset, columnWidths, boxWidth]
+  );
 
   const model = tableRenderModel({
     table,
@@ -813,9 +827,6 @@ export function useDesktopTableAssembly<TRow>(
     (row: TRow) => live.current.renderRowDetail?.(row),
     []
   );
-
-  const { ref: overflowRef, overflowing } =
-    useHorizontalOverflow<HTMLDivElement>();
 
   const hasPinned = desktopHasPinned(
     columns,

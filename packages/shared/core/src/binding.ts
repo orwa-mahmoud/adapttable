@@ -429,6 +429,7 @@ export {
   headerRowAttributes,
   type MeasuredRailWidths,
   observeRailWidths,
+  observeScrollBoxWidth,
   pinnedRowIds,
   type RailInsets,
   readRailWidths,
@@ -1414,6 +1415,7 @@ export {
   columnLayoutVisibleColumns,
   columnPinInsets,
   createColumnLayoutController,
+  fittedPinOffset,
 } from "./columns/columnLayoutController";
 export {
   applyColumnOrder,

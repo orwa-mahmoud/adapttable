@@ -414,15 +414,21 @@ export function columnLayoutVisibleColumns<
  * pinned set on wide tables. A hidden pinned column has no entry and reads
  * back as unpinned.
  *
+ * Given the scroll box's width, pins that would cover each other or leave no
+ * room for the narrowest scrolling column stand down: the end side first, then
+ * the start side. The layout keeps its pins, so they return when the box grows.
+ *
  * @param visibleColumns - The columns rendered, in order.
  * @param state - The layout (its pins and width overrides).
+ * @param boxWidth - The scroll box's width in px, when measured.
  * @returns Each pinned column's side and inset, by key.
  *
  * @public
  */
 export function columnPinInsets(
   visibleColumns: readonly ColumnMetadata<never>[],
-  state: Pick<ColumnLayoutState, "pinned" | "widths">
+  state: Pick<ColumnLayoutState, "pinned" | "widths">,
+  boxWidth?: number
 ): ReadonlyMap<string, PinOffset> {
   const resolveWidth = (column: ColumnMetadata<never>): number => {
     const override = state.widths[column.key];
@@ -431,12 +437,25 @@ export function columnPinInsets(
     // have no px value here, so fall back to a sane default instead.
     return parsePxWidth(column.width) ?? FALLBACK_PIN_WIDTH;
   };
+  const pinnedOn = (side: "start" | "end") =>
+    visibleColumns.filter((c) => state.pinned[c.key] === side);
+  const widthOf = (columns: readonly ColumnMetadata<never>[]) =>
+    columns.reduce((sum, column) => sum + resolveWidth(column), 0);
+  const start = pinnedOn("start");
+  const end = pinnedOn("end");
+  const sides = { start, end };
+  if (boxWidth !== undefined && boxWidth > 0) {
+    const scrolling = visibleColumns.filter((c) => !state.pinned[c.key]);
+    const room =
+      scrolling.length === 0 ? 0 : Math.min(...scrolling.map(resolveWidth));
+    const fits = (width: number) => width + room <= boxWidth;
+    if (!fits(widthOf(start) + widthOf(end))) sides.end = [];
+    if (!fits(widthOf(start))) sides.start = [];
+  }
   const insets = new Map<string, PinOffset>();
   for (const side of ["start", "end"] as const) {
-    const samePinned = visibleColumns.filter(
-      (c) => state.pinned[c.key] === side
-    );
     // Start: sum widths before each column; end: sum widths after it.
+    const samePinned = sides[side];
     const ordered = side === "start" ? samePinned : [...samePinned].reverse();
     let inset = 0;
     for (const column of ordered) {
@@ -445,4 +464,38 @@ export function columnPinInsets(
     }
   }
   return insets;
+}
+
+/**
+ * A `pinOffset` cut to the scroll box: {@link columnPinInsets} over the pins
+ * the lookup reports, so pins that do not fit the box stand down.
+ *
+ * @param visibleColumns - The columns rendered, in order.
+ * @param pinOffset - The layout's pin lookup.
+ * @param widths - Width overrides by column key.
+ * @param boxWidth - The scroll box's width in px, when measured.
+ * @returns The lookup itself when nothing stands down, otherwise a cut one.
+ *
+ * @public
+ */
+export function fittedPinOffset(
+  visibleColumns: readonly ColumnMetadata<never>[],
+  pinOffset: (key: string) => PinOffset | undefined,
+  widths: Readonly<Record<string, number>> | undefined,
+  boxWidth: number | undefined
+): (key: string) => PinOffset | undefined {
+  if (boxWidth === undefined || boxWidth <= 0) return pinOffset;
+  const pinned: Record<string, "start" | "end"> = {};
+  for (const column of visibleColumns) {
+    const side = pinOffset(column.key)?.side;
+    if (side) pinned[column.key] = side;
+  }
+  const pinnedCount = Object.keys(pinned).length;
+  if (pinnedCount === 0) return pinOffset;
+  const fitted = columnPinInsets(
+    visibleColumns,
+    { pinned, widths: widths ?? {} },
+    boxWidth
+  );
+  return fitted.size === pinnedCount ? pinOffset : (key) => fitted.get(key);
 }
