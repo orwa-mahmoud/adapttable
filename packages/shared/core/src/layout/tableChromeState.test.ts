@@ -153,6 +153,8 @@ describe("chromeShowFooter", () => {
     expect(
       chromeShowFooter({ ...base, total: 12, paginationMode: "infinite" })
     ).toBe(false);
+    expect(chromeShowFooter({ ...base, total: 12 }, false)).toBe(false);
+    expect(chromeShowFooter({ ...base, total: 12 }, undefined)).toBe(true);
   });
 });
 

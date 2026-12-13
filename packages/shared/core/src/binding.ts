@@ -1912,6 +1912,8 @@ export {
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  type PaginationControl,
+  paginationControlOf,
   type SearchControl,
   searchControlOf,
   type SortControl,
