@@ -21,7 +21,7 @@ import { clipboardRangeText, writeClipboardText } from "./clipboardRange";
 import type { GridCell } from "./gridFocus";
 
 /**
- * What {@link contextMenuCopyTarget} decided.
+ * What `contextMenuCopyTarget` decided.
  *
  * @public
  */

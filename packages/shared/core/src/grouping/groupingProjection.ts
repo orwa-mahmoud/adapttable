@@ -50,7 +50,7 @@ export function groupingSourceOf<TRow>(
 }
 
 /**
- * What {@link projectGrouping} needs, besides the collapse and paging
+ * What `projectGrouping` needs, besides the collapse and paging
  * snapshots the binding supplies.
  *
  * @public
@@ -58,7 +58,7 @@ export function groupingSourceOf<TRow>(
 export interface GroupingProjectionInput<TRow> {
   /** The grouping keys, outermost first. */
   readonly groupByKeys: readonly string[];
-  /** The source fields {@link groupingSourceOf} picked. */
+  /** The source fields `groupingSourceOf` picked. */
   readonly source: GroupingRuntimeSource<TRow>;
   /** Every table column — the schema, never the visible subset. */
   readonly columns: readonly ColumnMetadata<TRow>[];
