@@ -13843,6 +13843,14 @@
       "behavior": ""
     },
     {
+      "export": "cellPaintText",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "cellPasteHandler",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -17867,6 +17875,14 @@
       "behavior": ""
     },
     {
+      "export": "EditingOptions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "EditLifecycle",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -19735,6 +19751,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "fittedPinOffset",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -22403,6 +22427,14 @@
       "behavior": ""
     },
     {
+      "export": "numberCellText",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "NumberOp",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -22420,6 +22452,14 @@
     },
     {
       "export": "observeRailWidths",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "observeScrollBoxWidth",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
