@@ -239,6 +239,30 @@ function writeExtraParams(
   }
 }
 
+/** Whether an override needs its params written: set by the action, or moved. */
+type OverrideTouched = (key: keyof ViewOverrides, same: boolean) => boolean;
+
+/** Rewrite the sort params an action wrote or changed. */
+function writeSortOverrides(
+  params: URLSearchParams,
+  before: ViewOverrides,
+  after: ViewOverrides,
+  touched: OverrideTouched,
+  ns: string
+): void {
+  if (
+    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
+  ) {
+    writeSortLevels(params, after.sortLevels ?? [], ns);
+  }
+  if (touched("sortBy", before.sortBy === after.sortBy)) {
+    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
+  }
+  if (touched("sortDir", before.sortDir === after.sortDir)) {
+    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
+  }
+}
+
 /**
  * Rewrite, in place, the params of every override an action wrote or changed:
  * exactly the params the action set, as the view state has always written
@@ -253,19 +277,8 @@ function writeOverrides(
   config: TableViewStateConfig
 ): void {
   const pages = pagesInUrl(config);
-  const touched = (key: keyof ViewOverrides, same: boolean) =>
-    written.has(key) || !same;
-  if (
-    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
-  ) {
-    writeSortLevels(params, after.sortLevels ?? [], ns);
-  }
-  if (touched("sortBy", before.sortBy === after.sortBy)) {
-    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
-  }
-  if (touched("sortDir", before.sortDir === after.sortDir)) {
-    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
-  }
+  const touched: OverrideTouched = (key, same) => written.has(key) || !same;
+  writeSortOverrides(params, before, after, touched, ns);
   if (touched("search", before.search === after.search)) {
     setParam(params, ns + PARAM_SEARCH, after.search);
   }
