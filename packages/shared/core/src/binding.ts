@@ -1165,7 +1165,9 @@ export type { ColumnSpacerSide } from "./virtual/windowMath";
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.
 export {
+  cellPaintText,
   columnPathText,
+  numberCellText,
   type ResolvableColumn,
   resolveColumnDefaults,
   resolveColumnHeaders,

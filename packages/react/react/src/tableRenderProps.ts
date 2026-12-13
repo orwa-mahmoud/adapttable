@@ -38,13 +38,14 @@ import {
   chromeRenderModel,
   SummaryCellsCache,
 } from "@adapttable/core/binding";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import type { ColumnDef } from "./columnDef";
 import type { PinOffset } from "./columns/useColumnLayout";
 import type { EditableCellEditing } from "./editing/editableCellController";
 import type { GridFocusState } from "./focus/useGridFocus";
 import type { GroupCollapseState } from "./grouping/useGroupCollapse";
+import { paintCells } from "./paintText";
 import type { ReactMobileCardRenderer } from "./rows/mobileCard";
 import type { RowPinningState } from "./rows/rowPinning";
 import type { RowReorderState } from "./rows/rowReorder";
@@ -383,5 +384,6 @@ export function useSummaryCells<TRow>(
   const [cache] = useState(
     () => new SummaryCellsCache<Partial<Record<string, ReactNode>>>()
   );
-  return cache.read(summaryRow, rows);
+  const cells = cache.read(summaryRow, rows);
+  return useMemo(() => paintCells(cells), [cells]);
 }

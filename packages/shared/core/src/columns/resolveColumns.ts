@@ -35,6 +35,39 @@ export function columnPathText(value: unknown): string | null {
   }
 }
 
+/** U+200E, the invisible mark that starts a run left to right. */
+const LEFT_TO_RIGHT_MARK = "\u200E";
+
+/**
+ * A number as the text a cell paints. A negative number opens with a
+ * left-to-right mark, as `Intl.NumberFormat` output does: in a right-to-left
+ * table a bare `-1` takes the row's direction and paints as `1-`.
+ *
+ * @param value - The number.
+ * @returns The text, unchanged for zero and positive numbers.
+ *
+ * @public
+ */
+export function numberCellText(value: number | bigint): string {
+  const text = String(value);
+  return text.startsWith("-") ? LEFT_TO_RIGHT_MARK + text : text;
+}
+
+/**
+ * A value as the text a cell paints: {@link columnPathText}, with numbers
+ * through {@link numberCellText}.
+ *
+ * @param value - The cell's value.
+ * @returns The text, or `null` for a value that is not text.
+ *
+ * @public
+ */
+export function cellPaintText(value: unknown): string | null {
+  return typeof value === "number" || typeof value === "bigint"
+    ? numberCellText(value)
+    : columnPathText(value);
+}
+
 /**
  * What {@link resolveColumnDefaults} reads from a binding's column type.
  *

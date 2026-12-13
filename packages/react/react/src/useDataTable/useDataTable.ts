@@ -43,6 +43,7 @@ import {
   type ChipLabelResolver,
 } from "../filters/useActiveFilterChips";
 import { useExtraChips } from "../filters/useExtraChips";
+import { paintNode } from "../paintText";
 import { type SelectionState, useSelection } from "../selection/useSelection";
 import { useSearchInput } from "./useSearchInput";
 
@@ -458,7 +459,7 @@ export function useDataTable<TRow>(
     (column: ColumnDef<TRow>, row: TRow, rowIndex: number): ReactNode =>
       column.Cell
         ? createElement(column.Cell, { row, rowIndex })
-        : (column.accessor?.(row) ?? null),
+        : (paintNode(column.accessor?.(row)) ?? null),
     []
   );
 

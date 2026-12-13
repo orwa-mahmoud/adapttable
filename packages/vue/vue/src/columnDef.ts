@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/core";
 import {
   flattenColumnTree,
+  cellPaintText,
   columnPathText,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
@@ -105,8 +106,7 @@ export function renderCell<TRow, TValue>(
   else if (slot) content = slot(context);
   else
     content =
-      context.column.formatValue?.(context.row) ??
-      columnPathText(context.value);
+      context.column.formatValue?.(context.row) ?? cellPaintText(context.value);
   return content;
 }
 export function renderHeader<TRow, TValue>(
