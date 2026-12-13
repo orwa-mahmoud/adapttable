@@ -8,8 +8,8 @@ import {
   injectCellEditing,
 } from "@adapttable/angular";
 import type {
-  EditableCellEditorCtrl,
   EditableCellSlotProps,
+  LabeledEditableCellEditorCtrl,
 } from "@adapttable/angular/adapter";
 import { editing } from "@adapttable/angular-material/editing";
 import { Component, computed, input } from "@angular/core";
@@ -276,7 +276,7 @@ describe("AdaptMaterialCellEditor validation attributes", () => {
     { value: "core", label: "Core" },
     { value: "web", label: "Web" },
   ];
-  const kinds: EditableCellEditorCtrl["editor"][] = [
+  const kinds: LabeledEditableCellEditorCtrl["editor"][] = [
     "text",
     "number",
     "date",
@@ -289,7 +289,7 @@ describe("AdaptMaterialCellEditor validation attributes", () => {
     "reflects and clears busy and conflict state for %j",
     async (kind) => {
       const fixture = TestBed.createComponent(AdaptMaterialCellEditor);
-      const props: EditableCellEditorCtrl = {
+      const props: LabeledEditableCellEditorCtrl = {
         editor: kind,
         draft: "",
         setDraft: vi.fn(),
@@ -432,7 +432,7 @@ describe("AdaptCheckboxCellEditor", () => {
 
   it("keeps ordinary text editors native and forwards their draft", async () => {
     const fixture = TestBed.createComponent(AdaptCheckboxCellEditor);
-    const props: EditableCellEditorCtrl = {
+    const props: LabeledEditableCellEditorCtrl = {
       editor: "text",
       draft: "Ada",
       setDraft: vi.fn(),

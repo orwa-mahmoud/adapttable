@@ -5,9 +5,9 @@ import {
   injectCellEditing,
 } from "@adapttable/angular";
 import {
-  type EditableCellEditorCtrl,
   type EditableCellSlotProps,
   formatMultiDraft,
+  type LabeledEditableCellEditorCtrl,
 } from "@adapttable/angular/adapter";
 import { editing } from "@adapttable/taiga-ui/editing";
 import { Component, computed, input } from "@angular/core";
@@ -423,7 +423,7 @@ describe("AdaptCheckboxCellEditor", () => {
 
   it("keeps ordinary text editors native and forwards their draft", async () => {
     const fixture = TestBed.createComponent(AdaptCheckboxCellEditor);
-    const props: EditableCellEditorCtrl = {
+    const props: LabeledEditableCellEditorCtrl = {
       editor: "text",
       draft: "Ada",
       setDraft: vi.fn(),
@@ -493,7 +493,7 @@ describe("AdaptNativeCellEditor multi-select drafts", () => {
       { value: "ops, research", label: "Operations and research" },
       { value: "internal", label: "Internal" },
     ];
-    const props: EditableCellEditorCtrl = {
+    const props: LabeledEditableCellEditorCtrl = {
       editor: { type: "multi-select", options: choices },
       draft: formatMultiDraft(["internal"]),
       setDraft: vi.fn((draft: string) => {

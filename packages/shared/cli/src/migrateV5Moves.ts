@@ -311,6 +311,10 @@ export const V5_RENAMES: Readonly<
     RowSelectionOptions: "SelectionInjectOptions",
     injectTableEditHistory: "injectEditHistory",
   },
+  "@adapttable/angular/adapter": {
+    RowDetailOptions: "RowDetailInjectOptions",
+    EditableCellEditorCtrl: "LabeledEditableCellEditorCtrl",
+  },
   "@adapttable/angular-aria/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },

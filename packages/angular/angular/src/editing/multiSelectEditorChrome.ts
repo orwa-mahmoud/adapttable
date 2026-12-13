@@ -17,7 +17,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import type { EditableCellEditorCtrl } from "./editableCellShared";
+import type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 
 /**
  * Props passed to each kit checkbox through its `props` input.
@@ -73,7 +73,7 @@ export interface MultiSelectEditorSlots {
 })
 export class AdaptMultiSelectEditorChrome {
   /** The active cell's editor controller. */
-  readonly ctrl = input.required<EditableCellEditorCtrl>();
+  readonly ctrl = input.required<LabeledEditableCellEditorCtrl>();
   /** Localized accessible name for the group. */
   readonly label = input.required<string>();
   /** Kit key handling, already wired to the editor controller. */

@@ -2,7 +2,12 @@
  * The command palette, armed: open state, the shortcut that opens it, and
  * the commands it lists.
  */
-import { fromStore, injectShortcuts, readMaybe } from "@adapttable/angular";
+import {
+  fromStore,
+  type InjectorOptions,
+  injectShortcuts,
+  readMaybe,
+} from "@adapttable/angular";
 import type { CommandPaletteOptions } from "@adapttable/angular/features";
 import {
   type Command,
@@ -26,7 +31,6 @@ import {
   type Signal,
 } from "@angular/core";
 
-import type { InjectorOptions } from "../injectorOptions";
 import { ADAPTTABLE_PALETTE_OPEN } from "./paletteState";
 
 export { OPEN_PALETTE_COMMAND };

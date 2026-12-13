@@ -8,8 +8,8 @@ import {
   injectCellEditing,
 } from "@adapttable/angular";
 import type {
-  EditableCellEditorCtrl,
   EditableCellSlotProps,
+  LabeledEditableCellEditorCtrl,
 } from "@adapttable/angular/adapter";
 import { editing } from "@adapttable/ng-zorro/editing";
 import { Component, computed, input } from "@angular/core";
@@ -359,7 +359,7 @@ describe("AdaptCheckboxCellEditor", () => {
 
   it("uses the NG-ZORRO text input and forwards its draft", async () => {
     const fixture = TestBed.createComponent(AdaptCheckboxCellEditor);
-    const props: EditableCellEditorCtrl = {
+    const props: LabeledEditableCellEditorCtrl = {
       editor: "text",
       draft: "Ada",
       setDraft: vi.fn(),

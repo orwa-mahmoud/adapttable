@@ -8,8 +8,8 @@ import {
   injectCellEditing,
 } from "@adapttable/angular";
 import type {
-  EditableCellEditorCtrl,
   EditableCellSlotProps,
+  LabeledEditableCellEditorCtrl,
 } from "@adapttable/angular/adapter";
 import { editing } from "@adapttable/angular-cdk/editing";
 import { Component, computed, input } from "@angular/core";
@@ -327,7 +327,7 @@ describe("AdaptCheckboxCellEditor", () => {
 
   it("keeps ordinary text editors native and forwards their draft", async () => {
     const fixture = TestBed.createComponent(AdaptCheckboxCellEditor);
-    const props: EditableCellEditorCtrl = {
+    const props: LabeledEditableCellEditorCtrl = {
       editor: "text",
       draft: "Ada",
       setDraft: vi.fn(),
