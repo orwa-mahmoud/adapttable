@@ -10,7 +10,11 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
 
-/** Where a slice lives: the options every URL hook shares. */
+/**
+ * Where a slice lives: the options every URL hook shares.
+ *
+ * @public
+ */
 export interface UrlSliceOptions {
   /** URL backend; defaults to the History API. */
   urlAdapter?: UrlStateAdapter;
@@ -23,8 +27,13 @@ export interface UrlSliceOptions {
 /**
  * Subscribe to one slice of URL state.
  *
+ * @param options - The URL backend, whether to sync, and the namespace.
+ * @param spec - How the slice reads and writes its URL keys.
+ * @param config - The slice's own configuration, handed to `spec`.
  * @returns The value, its setter, and a reader for the latest value — a
  * change not yet written included — for a setter that composes on it.
+ *
+ * @public
  */
 export function useUrlSlice<T, TConfig extends object>(
   options: UrlSliceOptions,

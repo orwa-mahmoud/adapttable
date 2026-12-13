@@ -602,6 +602,7 @@ export {
   type KitDesktopLeafState,
   type KitDesktopPaint,
   type KitDesktopRowProps,
+  type KitRowActionsProps,
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,

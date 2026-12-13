@@ -697,6 +697,10 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `setExtras`, `setFilterTree`, `setGroupBy`,
   `setGroupAggregateOverrides`, `initializeGroupBy`, `clearExtras`, `clearAll`). Group keys use
   `groupBy`; overrides use `groupAgg`.
+- `useUrlSlice(options, spec, config)` — one slice of URL state for a host's
+  own control: `UrlSliceOptions` (`urlAdapter`, `urlSync`, `urlKey`) say where
+  it lives, `spec` how it reads and writes its keys. Returns
+  `[value, set, latest]`, `latest` reading a change not yet written.
 - `useLocalTableViewState(options?): UseTableUrlStateResult` — the same state
   and setters held in memory, with no URL code; `UseLocalTableViewStateOptions`
   takes `defaults`, `numberExtraKeys`, `arrayExtraKeys` and `store`. In Vue the
@@ -1735,6 +1739,9 @@ tracks it, exposing a `CellSaveStatus` per cell and a `FailedCellSave<TRow>` —
 the previous row, the attempted value and the message — for one that rejected.
 `onEditRollback` puts the row back and `formatEditError` words the failure;
 `labels.undoEdit` names the control the failed cell offers.
+`useEditValidation(options)` (`UseEditValidationOptions` in, `EditValidationState`
+out) is the headless validation behind it: `validateRow` checks the row an edit
+would produce, and `applyEdit` builds that row.
 
 **Editing a row as one unit.** `rowEditing` + `onRowEdit` change the commit unit
 from a cell to a row: `useRowEditing(options)` (`UseRowEditingOptions` in,

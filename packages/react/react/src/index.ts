@@ -415,6 +415,13 @@ export type { PrintOptions } from "@adapttable/core";
 export type { RowDetailOptions } from "@adapttable/core";
 export type { CellSpanOptions } from "@adapttable/core";
 
+export { flattenColumns } from "./columns/flattenColumnTree";
+export {
+  useEditValidation,
+  type UseEditValidationOptions,
+} from "./editing/validation";
+export { type UrlSliceOptions, useUrlSlice } from "./url/useUrlSlice";
+
 /* ── The core vocabulary every binding main entry serves ── */
 export {
   applyRowPatches,
