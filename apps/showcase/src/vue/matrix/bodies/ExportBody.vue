@@ -57,9 +57,12 @@ const pageFeatures = computed(() => [
     : []),
   kit.exportCsv(exportScenarioOptions(mode.value, locale, font.value, scope)),
   ...(exportNavigatesCells(mode.value, scope) ? [kit.cellNavigation()] : []),
-  kit.print(() => {
-    printGroupedPeople(locale, font.value);
-  }, true),
+  kit.print(
+    () => {
+      printGroupedPeople(locale, font.value);
+    },
+    { button: true }
+  ),
 ]);
 const chrome = pageChromeFeatures(kit, { urlKey: "pdf" });
 const features = computed(() => [

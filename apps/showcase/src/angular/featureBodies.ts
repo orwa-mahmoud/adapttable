@@ -840,9 +840,12 @@ class ExportBody implements OnInit {
       ...(exportNavigatesCells(mode, this.scope)
         ? [this.kit.cellNavigation()]
         : []),
-      this.kit.print(() => {
-        printGroupedPeople(this.locale, font);
-      }, true),
+      this.kit.print(
+        () => {
+          printGroupedPeople(this.locale, font);
+        },
+        { button: true }
+      ),
     ];
   });
   private readonly chrome = pageChromeFeatures(this.kit, { urlKey: "pdf" });

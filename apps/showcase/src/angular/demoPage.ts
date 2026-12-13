@@ -568,7 +568,9 @@ export class AdaptShowcaseDemoPage {
     ...(this.availableEnabled("status-bar") ? [this.kit.statusBar()] : []),
     ...(this.availableEnabled("context-menu") ? [this.kit.contextMenu()] : []),
     ...(this.availableEnabled("palette") ? [this.kit.commandPalette()] : []),
-    this.kit.print(() => window.print(), this.availableEnabled("print")),
+    this.kit.print(() => window.print(), {
+      button: this.availableEnabled("print"),
+    }),
     ...(this.availableEnabled("column-selection") && this.editing
       ? [this.kit.columnSelectionCheckbox()]
       : []),

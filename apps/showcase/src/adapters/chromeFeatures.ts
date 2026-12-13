@@ -42,7 +42,10 @@ export interface KitChromeFactories {
     nested: NestedTableFor<TRow>,
     defaultExpandedRowIds?: readonly string[]
   ) => TableFeature<TRow>;
-  print: (onPrint: () => void, printButton?: boolean) => StaticTableFeature;
+  print: (
+    onPrint: () => void,
+    options?: { readonly button?: boolean }
+  ) => StaticTableFeature;
   resizableColumns: () => StaticTableFeature;
   rowActions: <TRow>(
     actions?: readonly RowAction<TRow>[]
@@ -169,7 +172,9 @@ export function kitChromeFeatures(
     ...(flags.columnSelectionCheckbox ? [kit.columnSelectionCheckbox()] : []),
     ...(flags.densityChooser ? [kit.densityChooser()] : []),
     ...(flags.fullscreen ? [kit.fullscreen()] : []),
-    ...(flags.onPrint ? [kit.print(flags.onPrint, flags.printButton)] : []),
+    ...(flags.onPrint
+      ? [kit.print(flags.onPrint, { button: flags.printButton })]
+      : []),
     ...(flags.undoRedoButtons ? [kit.undoRedoButtons()] : []),
     ...(flags.editing ? [kit.editHistory()] : []),
     ...((flags.exportCsv ?? rich)
