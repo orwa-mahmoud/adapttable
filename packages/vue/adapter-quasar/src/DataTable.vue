@@ -33,6 +33,7 @@ import { quasarSurfaceControls } from "./table/surface";
 defineOptions({ inheritAttrs: false });
 const {
   searchable = true,
+  pager = true,
   forceMobile = undefined,
   urlSync = undefined,
   multiSort = undefined,
@@ -59,6 +60,7 @@ const shell = useDataTableShell<TRow>(() =>
     {
       ...props,
       searchable,
+      pager,
       forceMobile,
       urlSync,
       multiSort,

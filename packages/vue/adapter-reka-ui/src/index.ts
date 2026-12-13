@@ -22,3 +22,5 @@ export type {
   CellRange,
   TableLabels,
 } from "@adapttable/vue/adapter";
+export { PaginationFooter } from "./surfaceControls";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

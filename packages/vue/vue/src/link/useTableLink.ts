@@ -6,6 +6,7 @@ import {
   createTableLink,
   type FilterControl,
   filterControlOf,
+  paginationControlOf,
   SEARCH_DEBOUNCE_MS,
   searchControlOf,
   type SortControl,
@@ -31,6 +32,7 @@ import { useScopeActivity } from "../store";
 export type {
   FilterControl,
   FilterRangeControl,
+  PaginationControl,
   SearchControl,
   SortControl,
   TableLink,
@@ -144,6 +146,62 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
     },
     get range() {
       return control.value.range;
+    },
+  });
+}
+
+/**
+ * The linked table's paging, for a pager the app draws: the page, the page
+ * count, the page size and the sizes to offer, the row range and total, and
+ * the setters. `page` and `limit` are writable, so `v-model` binds them. Its
+ * fields are the props of each kit's `PaginationFooter`, so
+ * `<PaginationFooter v-bind="pagination" />` draws the kit's own pager. Pair
+ * it with `:pager="false"` to leave the table's pager out.
+ *
+ * @public
+ */
+export function usePagination<TRow>(link: TableLink<TRow>) {
+  const view = useLinkedView(link);
+  const control = computed(() => paginationControlOf(view.value));
+  return reactive({
+    get ready() {
+      return control.value.ready;
+    },
+    get page() {
+      return control.value.page;
+    },
+    set page(next: number) {
+      control.value.onPageChange(next);
+    },
+    get totalPages() {
+      return control.value.totalPages;
+    },
+    get limit() {
+      return control.value.limit;
+    },
+    set limit(next: number) {
+      control.value.onLimitChange(next);
+    },
+    get defaultLimit() {
+      return control.value.defaultLimit;
+    },
+    get pageSizeOptions() {
+      return control.value.pageSizeOptions;
+    },
+    get total() {
+      return control.value.total;
+    },
+    get fromIndex() {
+      return control.value.fromIndex;
+    },
+    get toIndex() {
+      return control.value.toIndex;
+    },
+    onPageChange(page: number) {
+      control.value.onPageChange(page);
+    },
+    onLimitChange(limit: number) {
+      control.value.onLimitChange(limit);
     },
   });
 }

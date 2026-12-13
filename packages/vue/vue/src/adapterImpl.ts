@@ -735,3 +735,10 @@ export {
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core/binding";
+
+export {
+  createPaginationFooter,
+  type PaginationFooterControls,
+  type PaginationFooterProps,
+  renderPaginationFooter,
+} from "./layout/paginationFooterChrome";

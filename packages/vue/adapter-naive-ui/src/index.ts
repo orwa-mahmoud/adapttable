@@ -18,3 +18,5 @@ export type {
   TableSource,
 } from "@adapttable/vue";
 export type { CellRange } from "@adapttable/vue/adapter";
+export { PaginationFooter } from "./surface";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

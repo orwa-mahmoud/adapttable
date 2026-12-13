@@ -27,3 +27,5 @@ export type {
   FilterHeaderRowProps,
   TableLabels,
 } from "@adapttable/vue/adapter";
+export { PaginationFooter } from "./pagination";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

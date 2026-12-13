@@ -1,3 +1,7 @@
+import {
+  createPaginationFooter,
+  type PaginationFooterControls,
+} from "@adapttable/vue/adapter";
 import type {
   DataTableSurfaceSlots,
   TableChromeSlots,
@@ -61,10 +65,29 @@ export function nuxtSurface<TRow>(
         ]
       );
     },
-    Select: (control) => h(NuxtSelect, { control }),
-    Button: ({ attrs, content }) => h(NuxtButton, { attrs }, () => content),
+    ...pagerControls,
     Loading: nuxtLoading,
     Desktop: (props) => h(NuxtDesktopTable<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(NuxtMobileCards<TRow>, { ...props, slots: table }),
   };
 }
+
+/**
+ * The select and button the paged footer draws with, shared by the table's
+ * own footer and {@link PaginationFooter}.
+ *
+ * @public
+ */
+export const pagerControls: PaginationFooterControls = {
+  Select: (control) => h(NuxtSelect, { control }),
+  Button: ({ attrs, content }) => h(NuxtButton, { attrs }, () => content),
+};
+
+/**
+ * The kit's pager as a component the app places itself. Takes what
+ * `usePagination` hands back.
+ *
+ * @public
+ */
+export const PaginationFooter =
+  /* @__PURE__ */ createPaginationFooter(pagerControls);

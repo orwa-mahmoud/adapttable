@@ -1,3 +1,7 @@
+import {
+  createPaginationFooter,
+  type PaginationFooterControls,
+} from "@adapttable/vue/adapter";
 import type {
   DataTableSurfaceSlots,
   TableChromeSlots,
@@ -61,11 +65,30 @@ export function antdSurfaceControls<TRow>(
         ]
       );
     },
-    Select: ({ attrs, value, options, onChange }) =>
-      h(AntdSelect, { ...attrs, value, options, onChange }),
-    Button: ({ attrs, content }) => antdButton(attrs, content),
+    ...pagerControls,
     Loading: (props) => h(AntdLoadingState, props),
     Desktop: (props) => h(AntdDesktopTable<TRow>, { ...props, controls }),
     Mobile: (props) => h(AntdMobileCards<TRow>, { ...props, controls }),
   };
 }
+
+/**
+ * The select and button the paged footer draws with, shared by the table's
+ * own footer and {@link PaginationFooter}.
+ *
+ * @public
+ */
+export const pagerControls: PaginationFooterControls = {
+  Select: ({ attrs, value, options, onChange }) =>
+    h(AntdSelect, { ...attrs, value, options, onChange }),
+  Button: ({ attrs, content }) => antdButton(attrs, content),
+};
+
+/**
+ * The kit's pager as a component the app places itself. Takes what
+ * `usePagination` hands back.
+ *
+ * @public
+ */
+export const PaginationFooter =
+  /* @__PURE__ */ createPaginationFooter(pagerControls);

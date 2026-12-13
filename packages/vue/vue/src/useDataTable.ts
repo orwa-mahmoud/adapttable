@@ -89,6 +89,8 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly rowKey: (row: TRow) => string;
   readonly tableLabel?: MaybeRefOrGetterOptional<string>;
   readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
+  /** `false` leaves the built-in pager out; the table keeps paging. */
+  readonly pager?: MaybeRefOrGetterOptional<boolean>;
   /** The strings the composed features draw, merged over the base strings. */
   readonly featureLabels?: readonly Partial<TableLabels>[];
   readonly dir?: MaybeRefOrGetter<Direction>;
@@ -440,7 +442,9 @@ export function useDataTable<TRow>(
         search: search.value,
       })
     ),
-    showFooter: computed(() => chromeShowFooter(source.value)),
+    showFooter: computed(() =>
+      chromeShowFooter(source.value, toValue(options.value.pager))
+    ),
     canLoadMore,
     windowStart,
     statusAnnouncement: readonlyStatusAnnouncement,

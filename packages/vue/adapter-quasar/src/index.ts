@@ -20,3 +20,5 @@ export type {
   DataTableSlots,
 } from "@adapttable/vue/adapter";
 export type { CellRange } from "@adapttable/vue/adapter";
+export { PaginationFooter } from "./table/surface";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

@@ -25,3 +25,5 @@ export type {
   FilterHeaderControlProps,
   FilterHeaderRowProps,
 } from "@adapttable/vue/adapter";
+export { PaginationFooter } from "./antdSurfaceControls";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

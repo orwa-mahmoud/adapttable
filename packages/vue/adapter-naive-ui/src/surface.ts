@@ -1,3 +1,7 @@
+import {
+  createPaginationFooter,
+  type PaginationFooterControls,
+} from "@adapttable/vue/adapter";
 import type { TableDensity } from "@adapttable/vue";
 import type {
   DataTableSurfaceSlots,
@@ -55,8 +59,7 @@ export function naiveSurfaceControls<TRow>(
           }),
         ]
       ),
-    Select: naiveSelect,
-    Button: ({ attrs, content }) => naiveButton(attrs, content),
+    ...pagerControls,
     Loading: naiveLoadingState,
     Desktop: ({ model, classNames }) =>
       h(NaiveDesktopTable<TRow>, {
@@ -73,3 +76,23 @@ export function naiveSurfaceControls<TRow>(
       }),
   };
 }
+
+/**
+ * The select and button the paged footer draws with, shared by the table's
+ * own footer and {@link PaginationFooter}.
+ *
+ * @public
+ */
+export const pagerControls: PaginationFooterControls = {
+  Select: naiveSelect,
+  Button: ({ attrs, content }) => naiveButton(attrs, content),
+};
+
+/**
+ * The kit's pager as a component the app places itself. Takes what
+ * `usePagination` hands back.
+ *
+ * @public
+ */
+export const PaginationFooter =
+  /* @__PURE__ */ createPaginationFooter(pagerControls);
