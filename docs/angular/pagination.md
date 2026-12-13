@@ -106,6 +106,7 @@ from `injectPagination`:
 
 ```ts
 import { Component } from "@angular/core";
+import type { ColumnDef } from "@adapttable/angular";
 import {
   injectPagination,
   injectTableLink,
@@ -114,6 +115,12 @@ import {
   AdaptDataTable,
   AdaptPaginationFooter, // every kit exports its pager
 } from "@adapttable/angular-unstyled";
+
+interface Invoice {
+  id: string;
+  customer: string;
+  amount: number;
+}
 
 @Component({
   selector: "app-invoices",
@@ -132,9 +139,17 @@ import {
   `,
 })
 export class Invoices {
+  readonly invoices: Invoice[] = [
+    { id: "INV-1", customer: "Atelier North", amount: 1250 },
+    { id: "INV-2", customer: "Common Ground", amount: 810 },
+  ];
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "customer" },
+    { key: "amount" },
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
   readonly link = injectTableLink<Invoice>();
   readonly pagination = injectPagination(this.link);
-  // invoices, columns and rowKey as in the examples above
 }
 ```
 

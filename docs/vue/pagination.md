@@ -52,9 +52,22 @@ pager elsewhere, link the table and bind the kit's `PaginationFooter` to
 
 ```vue
 <script setup lang="ts">
+import type { ColumnDef } from "@adapttable/vue";
 import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled"; // every kit exports its pager
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 
+interface Invoice {
+  id: string;
+  customer: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  { id: "INV-1", customer: "Atelier North", amount: 1250 },
+  { id: "INV-2", customer: "Common Ground", amount: 810 },
+];
+const columns: ColumnDef<Invoice>[] = [{ key: "customer" }, { key: "amount" }];
+const rowKey = (row: Invoice) => row.id;
 const link = useTableLink<Invoice>();
 const pagination = usePagination(link);
 </script>
@@ -63,7 +76,7 @@ const pagination = usePagination(link);
   <DataTable
     :data="invoices"
     :columns="columns"
-    :row-key="(row) => row.id"
+    :row-key="rowKey"
     :pager="false"
     :features="[link.feature]"
   />
