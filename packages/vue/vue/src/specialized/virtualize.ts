@@ -29,22 +29,12 @@ import {
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
-import {
-  elementScroll,
-  observeElementOffset,
-  observeElementRect,
-  observeWindowOffset,
-  observeWindowRect,
-  type VirtualItem,
-  Virtualizer,
-  windowScroll,
-} from "@tanstack/virtual-core";
+import { type VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,
   type ComputedRef,
   nextTick,
   onScopeDispose,
-  type Ref,
   shallowRef,
   triggerRef,
   watch,
@@ -59,6 +49,7 @@ import {
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
 import { VirtualRowRefs } from "./virtualRowRefs";
+import { useVirtualizerPair } from "./virtualizerPair";
 export type VirtualizeOptions = VirtualizeInput &
   (boolean | { readonly maxHeight?: number });
 export interface BodyWindowModel<TRow> {
@@ -620,115 +611,6 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     refs.dispose();
     pair.dispose();
   });
-}
-
-/** What {@link useVirtualizerPair} keeps in step. */
-interface VirtualizerPairInput {
-  readonly settings: () => {
-    readonly count: number;
-    readonly estimateSize: (index: number) => number;
-    readonly getItemKey: (index: number) => string | number;
-    readonly overscan: number;
-  };
-  readonly enabled: () => boolean;
-  /** Scroll inside a box rather than the page. */
-  readonly elementMode: () => boolean;
-  readonly scrollElement: () => HTMLElement | null;
-  readonly scrollMargin: () => number;
-  readonly active: Readonly<Ref<boolean>>;
-  readonly isDisposed: () => boolean;
-  /** The virtualizer moved its window. */
-  readonly onChange: () => void;
-  /** Its options were brought up to date. */
-  readonly afterUpdate: () => void;
-  /** What else attaches while the table is live. */
-  readonly connect?: () => () => void;
-}
-
-/**
- * The page and box virtualizers a window switches between, kept in step:
- * one is enabled, by whether the list scrolls inside a box.
- */
-function useVirtualizerPair(input: VirtualizerPairInput): {
-  readonly current: () =>
-    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element>;
-  readonly dispose: () => void;
-} {
-  const common = () => ({
-    ...input.settings(),
-    enabled: input.enabled(),
-    onChange: input.onChange,
-  });
-  const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: input.scrollElement,
-    observeElementRect,
-    observeElementOffset,
-    scrollToFn: elementScroll,
-  });
-  const pageVirtualizer = new Virtualizer<Window, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: () => (typeof window === "undefined" ? null : window),
-    observeElementRect: observeWindowRect,
-    observeElementOffset: observeWindowOffset,
-    scrollToFn: windowScroll,
-  });
-  const current = ():
-    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element> =>
-    input.elementMode() ? elementVirtualizer : pageVirtualizer;
-  watchEffect(
-    () => {
-      if (input.isDisposed()) return;
-      const settings = common();
-      elementVirtualizer.setOptions({
-        ...elementVirtualizer.options,
-        ...settings,
-        enabled: input.enabled() && input.elementMode(),
-      });
-      pageVirtualizer.setOptions({
-        ...pageVirtualizer.options,
-        ...settings,
-        enabled: input.enabled() && !input.elementMode(),
-        scrollMargin: input.scrollMargin(),
-      });
-      elementVirtualizer._willUpdate();
-      pageVirtualizer._willUpdate();
-      input.afterUpdate();
-    },
-    { flush: "post" }
-  );
-  watch(
-    input.active,
-    (active, _previous, cleanup) => {
-      if (!active) return;
-      const stopElement = elementVirtualizer._didMount();
-      const stopPage = pageVirtualizer._didMount();
-      const stopConnected = input.connect?.();
-      cleanup(() => {
-        stopConnected?.();
-        stopElement();
-        stopPage();
-      });
-    },
-    { immediate: true, flush: "sync" }
-  );
-  return {
-    current,
-    dispose: () => {
-      elementVirtualizer.setOptions({
-        ...elementVirtualizer.options,
-        enabled: false,
-      });
-      pageVirtualizer.setOptions({
-        ...pageVirtualizer.options,
-        enabled: false,
-      });
-      elementVirtualizer._willUpdate();
-      pageVirtualizer._willUpdate();
-    },
-  };
 }
 
 /**

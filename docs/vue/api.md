@@ -466,6 +466,37 @@ preserve ownership, and accepted requests use the current host callback. IDs
 outside the visible row scope remain selected until the host or a live action
 changes them.
 
+### Headless data, window and helpers
+
+`useTableData(input: MaybeRefOrGetter<UseTableDataOptions<TRow>>)` returns
+`UseTableDataResult<TRow>`: a computed `source` and the declarative-filter
+`runtime`. Pass `source` for a tier that serves its own rows (`useServerData`,
+`useQuerySource`, any `TableSource`), or `data` for rows the frontend tier
+pages, sorts, searches and filters. Required: reactive `columns`. Optional:
+`engine`, `filters` and `filterTypes` for declarative filters, `filterFn`,
+`onViewChange`, `getRowId`, `getSearchText`, `getSortValue`, `locale`,
+`loading`, `error`, the URL options and the viewport options. While a source
+serves the table, the frontend tier is handed no rows and no URL.
+
+`useTableVirtualization(options: UseTableVirtualizationOptions<TRow>)` returns
+a computed `TableVirtualization<TRow>` over the virtualizers the table body
+uses: the visible `rows` with `paddingTop` and `paddingBottom`,
+`measureElement`, and `measureRowPair` when `expandable` is set. Options:
+reactive `rows`, `rowKey`, `enabled` (default `false`), `estimateSize`,
+`overscan`, `scrollMargin`, `getScrollElement` for a scroll box (omit to follow
+the page) and `onEndReached`.
+
+`useHighlight(enabled)` returns a `Highlight`: `flashRow`, `flashCell`,
+`clear`, `isRowHighlighted`, `isCellHighlighted` and an `animated` ref that is
+false under reduced motion. `useEditConflict<TRow>()` returns a computed
+`EditConflictState<TRow>`, inert until `reconcile` sees a live row that
+disagrees with the open editor. `useBulkActionRunner(options)` returns a
+`BulkActionRunner` with `pending` and `error` refs and `run(action, ids,
+context?)`; `UseBulkActionRunnerOptions` takes `confirm`, `cancelLabel` and
+`onComplete`. `useMediaQuery(query, defaultValue?)`, `useIsMobile(px?)` and
+`usePrefersReducedMotion()` return read-only refs that follow the viewport
+once the owning scope is live, and hold their default on the server.
+
 ## Native table
 
 `DataTable<TRow>` from `@adapttable/vue-unstyled` uses `DataTableProps<TRow>`:

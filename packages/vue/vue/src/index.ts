@@ -390,6 +390,28 @@ export type { PrintOptions } from "@adapttable/core";
 export type { RowDetailOptions } from "@adapttable/core";
 export type { CellSpanOptions } from "@adapttable/core";
 
+export {
+  useIsMobile,
+  useMediaQuery,
+  usePrefersReducedMotion,
+} from "./hooks/media";
+export {
+  type BulkActionRunner,
+  useBulkActionRunner,
+  type UseBulkActionRunnerOptions,
+} from "./actions/useBulkActionRunner";
+export { useEditConflict } from "./editing/useEditConflict";
+export { type Highlight, useHighlight } from "./rows/useHighlight";
+export {
+  useTableVirtualization,
+  type UseTableVirtualizationOptions,
+} from "./specialized/tableVirtualization";
+export {
+  useTableData,
+  type UseTableDataOptions,
+  type UseTableDataResult,
+} from "./source/useTableData";
+
 /* ── The core vocabulary every binding main entry serves ── */
 export {
   applyRowPatches,
