@@ -354,6 +354,7 @@ describe("paginationControlOf", () => {
     const control = paginationControlOf<Row>(undefined);
     expect(control.ready).toBe(false);
     control.onPageChange(2);
+    expect(() => control.onLimitChange(50)).not.toThrow();
     expect(warn.mock.calls[0]?.[0]).toContain(
       "paginationControlOf: the linked table has not mounted"
     );
