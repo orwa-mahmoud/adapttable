@@ -71,7 +71,7 @@ export function pagerStandDownTests(
         expect(tableFooters()).toHaveLength(1);
       });
 
-      it("pages through the kit's own pager, fed by usePagination", async () => {
+      it("pages through the kit's own pager, fed by usePagination", () => {
         const PaginationFooter = kitComponent(kit, "PaginationFooter");
         function Host() {
           const link = useTableLink<Row>();
@@ -101,7 +101,7 @@ export function pagerStandDownTests(
           "button",
           { name: /next page/i }
         );
-        await act(async () => {
+        act(() => {
           next.click();
         });
         expect(names()[0]).toBe("Name 10");
