@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h } from "vue";
 
 import { createPaginationFooter } from "../src/layout/paginationFooter";
-import type { PaginationFooterControls } from "../src/layout/paginationFooterChrome";
+import type {
+  PaginationFooterControls,
+  PaginationFooterProps,
+} from "../src/layout/paginationFooterChrome";
 
 /** Native controls, as the unstyled kit draws them. */
 const CONTROLS: PaginationFooterControls = {
@@ -30,7 +33,7 @@ afterEach(() => {
   for (const release of releases.splice(0)) release();
 });
 
-function mount(props: Record<string, unknown>): HTMLElement {
+function mount(props: PaginationFooterProps): HTMLElement {
   const root = document.createElement("div");
   document.body.append(root);
   const app = createApp({ render: () => h(PaginationFooter, props) });
