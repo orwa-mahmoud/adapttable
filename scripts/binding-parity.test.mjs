@@ -4,8 +4,8 @@ import { describe, it } from "node:test";
 import {
   bindingEntries,
   comparableName,
-  PENDING,
   parityProblems,
+  PENDING,
 } from "./binding-parity.mjs";
 
 const NONE = { frameworkOnlyEntries: {}, names: {} };

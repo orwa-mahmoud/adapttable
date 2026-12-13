@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/shadcn-vue/pivot";
 import { print } from "@adapttable/shadcn-vue/print";
 import { resizableColumns } from "@adapttable/shadcn-vue/resizable-columns";
 import { rowActions } from "@adapttable/shadcn-vue/row-actions";
+import { rowAppearance } from "@adapttable/shadcn-vue/row-appearance";
 import { rowPinning } from "@adapttable/shadcn-vue/row-pinning";
 import { rowReorder } from "@adapttable/shadcn-vue/row-reorder";
 import {
@@ -45,7 +46,6 @@ import { selection } from "@adapttable/shadcn-vue/selection";
 import { selectionStats } from "@adapttable/shadcn-vue/selection-stats";
 import { statusBar } from "@adapttable/shadcn-vue/status-bar";
 import { tree } from "@adapttable/shadcn-vue/tree";
-import { rowAppearance } from "@adapttable/shadcn-vue/row-appearance";
 import { virtualize } from "@adapttable/shadcn-vue/virtualize";
 import {
   AvatarFallback,

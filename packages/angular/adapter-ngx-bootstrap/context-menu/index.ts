@@ -4,9 +4,9 @@
  * @packageDocumentation
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
 import {
   CONTEXT_MENU_LIVE,
+  slotRender,
   withContextMenuView,
 } from "@adapttable/angular/adapter";
 import {

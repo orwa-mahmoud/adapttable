@@ -15,7 +15,10 @@ export const columnDefinitions: readonly ColumnDef<ColumnRow>[] = [
 ];
 export const ColumnMenuFixture = defineComponent({
   setup() {
-    const layout = useColumnLayout(() => ({ onColumnRename: () => undefined, columns: toValue(columnDefinitions) }));
+    const layout = useColumnLayout(() => ({
+      onColumnRename: () => undefined,
+      columns: toValue(columnDefinitions),
+    }));
     return () =>
       h(ColumnMenu<ColumnRow>, {
         allColumns: columnDefinitions,

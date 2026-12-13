@@ -8,8 +8,8 @@ import { injectFrontendData } from "../source/frontendData";
 import {
   booleanFilterFor,
   filterChipsFor,
-  injectFilterOptions,
   filterRuntimeFor,
+  injectFilterOptions,
   rangeFilterFor,
   textFilterFor,
 } from "./filters";

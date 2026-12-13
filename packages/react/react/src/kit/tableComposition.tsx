@@ -8,7 +8,11 @@
  * ({@link KitTable}) and one frame that lays the finished regions out in its
  * library's surface and spacing.
  */
-import { type TableErrorState, type TableLabels } from "@adapttable/core";
+import {
+  type TableDensity,
+  type TableErrorState,
+  type TableLabels,
+} from "@adapttable/core";
 import {
   type FiltersFormSlotProps,
   showSimpleFilterFields,
@@ -33,7 +37,6 @@ import type {
   DataTableShellToolbarProps,
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
-import type { TableDensity } from "@adapttable/core";
 import { useDataTableShell } from "../useDataTableShell";
 import {
   ANNOUNCERS_AREA,

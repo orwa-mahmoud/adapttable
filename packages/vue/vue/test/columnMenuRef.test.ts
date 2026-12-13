@@ -1,5 +1,12 @@
 import { afterEach, expect, it } from "vitest";
-import { createApp, defineComponent, h, nextTick, shallowRef, toValue } from "vue";
+import {
+  createApp,
+  defineComponent,
+  h,
+  nextTick,
+  shallowRef,
+  toValue,
+} from "vue";
 
 import { resolveLabels } from "../src/adapter";
 import type { Attrs, ElementRef } from "../src/attrs";

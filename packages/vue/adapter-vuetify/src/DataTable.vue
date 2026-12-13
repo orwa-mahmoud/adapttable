@@ -31,10 +31,10 @@ import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
 import { provideClassNames } from "./classNamesContext";
 import VuetifyInput from "./controls/VuetifyInput.vue";
-import { pagerControls } from "./pagination";
 import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
+import { pagerControls } from "./pagination";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";

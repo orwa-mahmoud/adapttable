@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /** Pivot axes, measures and folded groups: the shared pivot page. */
+import { columnGroups } from "@adapttable/vue/features";
 import {
   pivot,
   type PivotRow,
   pivotTableModel,
   usePivotUrlState,
 } from "@adapttable/vue/pivot";
-import { columnGroups } from "@adapttable/vue/features";
 import { computed, h } from "vue";
 
 import { pivotRoster } from "../../../casts";

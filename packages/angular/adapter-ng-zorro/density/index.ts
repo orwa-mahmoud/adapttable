@@ -4,9 +4,9 @@
  * @packageDocumentation
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
 import {
   coreDensityChooser,
+  slotRender,
   TOOLBAR_EXTRAS,
 } from "@adapttable/angular/adapter";
 import { AdaptDensityButton } from "@adapttable/ng-zorro";

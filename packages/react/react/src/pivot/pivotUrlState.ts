@@ -28,7 +28,6 @@ export type { UsePivotUrlStateResult } from "@adapttable/core/binding";
 
 export type { UrlStateAdapter };
 
-
 /**
  * What {@link usePivotUrlState} needs.
  *

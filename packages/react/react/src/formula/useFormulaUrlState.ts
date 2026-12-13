@@ -18,7 +18,6 @@ export type { UseFormulaUrlStateResult } from "@adapttable/core/formula";
 
 export type { UrlStateAdapter };
 
-
 import { formulaSlice } from "@adapttable/core/binding";
 
 /**

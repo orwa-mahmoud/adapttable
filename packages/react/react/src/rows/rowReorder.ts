@@ -15,11 +15,9 @@ import {
 import {
   createRowReorderController,
   isRowMovePending,
-  rowReorderRowAttributes,
-} from "@adapttable/core/binding";
-import {
   isRtlElement,
   rowReorderDropStyle as coreRowReorderDropStyle,
+  rowReorderRowAttributes,
   rowReorderSignature as coreRowReorderSignature,
   type RowReorderState as NeutralRowReorderState,
 } from "@adapttable/core/binding";

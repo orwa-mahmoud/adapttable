@@ -133,6 +133,7 @@ export type { DataTablePropsBase } from "./types";
 /* Completed public surface (v2): every type a consumer's own code
    needs — CSV options, column layout, cell editors, tier props —
    without ever depending on @adapttable/core directly. */
+export { PaginationFooter } from "./components/PaginationFooter";
 export {
   type BaseDataTableProps,
   type ColumnLayoutState,
@@ -148,6 +149,7 @@ export {
   type UseServerDataOptions,
   type UseTableDataOptions,
 } from "@adapttable/react";
+export type { PaginationFooterProps } from "@adapttable/react/adapter";
 export {
   type BulkActionContext,
   type CellEditor,
@@ -157,6 +159,3 @@ export {
   type ExportCsvOptions,
   FILTER_TYPES,
 } from "@adapttable/react/adapter";
-
-export { PaginationFooter } from "./components/PaginationFooter";
-export type { PaginationFooterProps } from "@adapttable/react/adapter";

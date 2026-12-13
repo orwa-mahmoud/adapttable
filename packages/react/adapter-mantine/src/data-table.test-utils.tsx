@@ -7,7 +7,6 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
-import { PaginationFooter } from "./components/PaginationFooter";
 import { Table as MantineTable } from "@mantine/core";
 import { axe } from "vitest-axe";
 
@@ -27,6 +26,7 @@ import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 import { GroupHeaderCard, GroupHeaderRow } from "./components/GroupHeader";
 import { AgentApproval, RowReorderHandle } from "./components/kitControls";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { PivotPanel } from "./components/PivotPanel";
 import {
   Checkbox as KitCheckbox,

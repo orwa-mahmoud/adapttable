@@ -1,4 +1,10 @@
-import { DELETE_ROW_ACTION_KEY, DUPLICATE_ROW_ACTION_KEY, PIN_BOTTOM_ACTION_KEY, PIN_TOP_ACTION_KEY, UNPIN_ROW_ACTION_KEY } from "@adapttable/react/adapter";
+import {
+  DELETE_ROW_ACTION_KEY,
+  DUPLICATE_ROW_ACTION_KEY,
+  PIN_BOTTOM_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+  UNPIN_ROW_ACTION_KEY,
+} from "@adapttable/react/adapter";
 import type { CSSProperties, ReactNode } from "react";
 
 interface IconProps {

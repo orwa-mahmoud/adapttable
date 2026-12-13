@@ -3,10 +3,7 @@ import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  injectEditHistory,
-  type TableEditHistoryProps,
-} from "./editHistory";
+import { injectEditHistory, type TableEditHistoryProps } from "./editHistory";
 
 interface Row {
   name: string;

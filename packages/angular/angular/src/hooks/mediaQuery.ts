@@ -1,4 +1,3 @@
-import type { InjectorOptions } from "../injectorOptions";
 import { notifyLayoutChange } from "@adapttable/core/binding";
 /**
  * Whether a CSS media query matches, as a signal that follows the viewport.
@@ -12,6 +11,7 @@ import {
   signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { onBrowser } from "./platform";
 
 /**

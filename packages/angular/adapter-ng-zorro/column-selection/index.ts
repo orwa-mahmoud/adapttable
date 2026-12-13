@@ -4,8 +4,7 @@
  * @packageDocumentation
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
-import { COLUMN_SELECT } from "@adapttable/angular/adapter";
+import { COLUMN_SELECT, slotRender } from "@adapttable/angular/adapter";
 import { columnSelectionCheckbox as bindingColumnSelectionCheckbox } from "@adapttable/angular/features";
 import { AdaptColumnSelectCheckbox } from "@adapttable/ng-zorro";
 

@@ -1,9 +1,13 @@
-import { type AdaptTableFeature, extendFeature, type TableLabels } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
+import {
+  type AdaptTableFeature,
+  extendFeature,
+  type TableLabels,
+} from "@adapttable/angular";
 import {
   AdaptSidePanelChrome,
   SIDE_PANEL,
   type SidePanelSlots,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import {
   sidePanel as bindingSidePanel,

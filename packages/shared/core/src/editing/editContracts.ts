@@ -143,7 +143,7 @@ export interface EditLifecycle<TRow> {
  *
  * @public
  */
-export type EditingOptions<TRow> = {
+export interface EditingOptions<TRow> {
   /** An editor opened. */
   readonly onEditStart?: EditEventHandler<TRow>;
   /** The reader threw the draft away. */
@@ -172,7 +172,7 @@ export type EditingOptions<TRow> = {
   readonly editActivation?: "doubleClick" | "click";
   /** Icons for the row edit, save and cancel controls. */
   readonly rowEditIcons?: RowEditIcons;
-};
+}
 
 /**
  * Validate one edited value. Return a message to reject it, nothing to allow.

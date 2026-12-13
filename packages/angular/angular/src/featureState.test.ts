@@ -49,7 +49,9 @@ describe("feature state", () => {
       providers: [{ provide: ADAPTTABLE_FEATURE_STATE, useValue: state }],
       parent: TestBed.inject(Injector),
     });
-    expect(injectFeatureState(COUNT, { injector: injector })).toBe(state.get(COUNT));
+    expect(injectFeatureState(COUNT, { injector: injector })).toBe(
+      state.get(COUNT)
+    );
     expect(
       TestBed.runInInjectionContext(() => injectFeatureState(COUNT))()
     ).toBeUndefined();

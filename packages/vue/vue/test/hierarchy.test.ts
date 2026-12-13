@@ -547,7 +547,9 @@ describe("tree and detail", () => {
                   defaultExpandedIds: ids,
                   onLoadChildren: load,
                 }),
-                rowDetail<Row>((row) => row.name, { defaultExpandedRowIds: ids }),
+                rowDetail<Row>((row) => row.name, {
+                  defaultExpandedRowIds: ids,
+                }),
               ],
             });
             return () =>

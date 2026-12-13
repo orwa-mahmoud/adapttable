@@ -6,16 +6,16 @@
  * overlay that covers the gap between a keystroke and the URL, and the SSR rule
  * it shares with the other URL hooks.
  */
-import type { FormulaColumnSpec } from "@adapttable/core";
-import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+import {
+  type FormulaColumnSpec,
+  URL_WRITE_DEBOUNCE_MS,
+} from "@adapttable/core";
 import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "../url/adapter";
-import {
-  useFormulaUrlState,
-} from "./useFormulaUrlState";
+import { useFormulaUrlState } from "./useFormulaUrlState";
 
 // The URL write is debounced — a formula bar that writes as it is typed commits
 // one list per keystroke — so advance past it to observe a URL.

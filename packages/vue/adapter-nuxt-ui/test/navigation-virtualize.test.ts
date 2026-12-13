@@ -87,7 +87,9 @@ it("keeps one virtual scroll owner through measured details, reorder, and mobile
       }),
       cellNavigation(),
       statusBar(),
-      rowDetail<Row>((row) => h("p", "Detail " + row.name), { defaultExpandedRowIds: ["0"] }),
+      rowDetail<Row>((row) => h("p", "Detail " + row.name), {
+        defaultExpandedRowIds: ["0"],
+      }),
     ],
   });
   const root = document.createElement("div");

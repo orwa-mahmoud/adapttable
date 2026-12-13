@@ -1,7 +1,7 @@
 import {
   booleanFilterFor,
-  injectFilterOptions,
   type FilterOptionsState,
+  injectFilterOptions,
   rangeFilterFor,
   textFilterFor,
 } from "@adapttable/angular";

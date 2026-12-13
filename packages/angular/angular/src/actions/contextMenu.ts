@@ -1,4 +1,3 @@
-import type { InjectorOptions } from "../injectorOptions";
 import {
   type ContextMenuState,
   type ContextMenuTarget,
@@ -14,6 +13,7 @@ import {
   type Signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore } from "../store";
 
 /**

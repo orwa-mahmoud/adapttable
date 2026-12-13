@@ -12,7 +12,14 @@ import {
 import { mount } from "@vue/test-utils";
 import { QCard, QInput, QMenu, QSelect, Quasar } from "quasar";
 import { afterEach, expect, it, vi } from "vitest";
-import { defineComponent, h, KeepAlive, nextTick, shallowRef, toValue } from "vue";
+import {
+  defineComponent,
+  h,
+  KeepAlive,
+  nextTick,
+  shallowRef,
+  toValue,
+} from "vue";
 
 import { DataTable } from "../src";
 import { ColumnMenu, columnMenu } from "../src/column-menu";
@@ -105,9 +112,12 @@ function fixture(
   const renamed = vi.fn();
   const Owner = defineComponent({
     setup() {
-      const layout = useColumnLayout(() => ({ columnLayout: state,
+      const layout = useColumnLayout(() => ({
+        columnLayout: state,
         onColumnLayoutChange: changed,
-        onColumnRename: renamed, columns: toValue(columnDefinitions) }));
+        onColumnRename: renamed,
+        columns: toValue(columnDefinitions),
+      }));
       const props = () => ({
         allColumns: columnDefinitions,
         layout: layout.value,

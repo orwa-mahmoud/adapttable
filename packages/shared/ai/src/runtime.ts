@@ -65,7 +65,6 @@ export { validateSchema } from "./validate";
 /** The application types this entry's signatures name, so one import reaches both. */
 export type {
   AGENT_SCHEMA_VERSION,
-  CAPABILITY_KEYS,
   AgentAggregateOperation,
   AgentAggregationColumn,
   AgentAggregations,
@@ -111,6 +110,7 @@ export type {
   AssistantSuggestion,
   AssistantTurnStatus,
   AssistantUndo,
+  CAPABILITY_KEYS,
   CapabilityFamily,
   CapabilityGuide,
   CapabilityKey,

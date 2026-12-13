@@ -10,10 +10,10 @@ import type {
   TableVirtualization,
 } from "@adapttable/core";
 import {
-  featureStateKey,
   type closeFailedTreeNode,
   type createGroupingPanelController,
   type createRowReorderController,
+  featureStateKey,
   type groupingIgnoredWarning,
   type groupingPanelAggregations,
   type groupingPanelState,

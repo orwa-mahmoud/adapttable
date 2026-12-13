@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/ant-design-vue/pivot";
 import { print } from "@adapttable/ant-design-vue/print";
 import { resizableColumns } from "@adapttable/ant-design-vue/resizable-columns";
 import { rowActions } from "@adapttable/ant-design-vue/row-actions";
+import { rowAppearance } from "@adapttable/ant-design-vue/row-appearance";
 import { rowPinning } from "@adapttable/ant-design-vue/row-pinning";
 import { rowReorder } from "@adapttable/ant-design-vue/row-reorder";
 import {
@@ -45,7 +46,6 @@ import { selection } from "@adapttable/ant-design-vue/selection";
 import { selectionStats } from "@adapttable/ant-design-vue/selection-stats";
 import { statusBar } from "@adapttable/ant-design-vue/status-bar";
 import { tree } from "@adapttable/ant-design-vue/tree";
-import { rowAppearance } from "@adapttable/ant-design-vue/row-appearance";
 import { virtualize } from "@adapttable/ant-design-vue/virtualize";
 import {
   Avatar,

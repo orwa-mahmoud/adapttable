@@ -171,7 +171,9 @@ export function rowDetailTests(
       });
 
       it("opens the rows it is told from the start", async () => {
-        build = (host) => [rowDetail<Person>(host.detail(), { defaultExpandedRowIds: ["2"] })];
+        build = (host) => [
+          rowDetail<Person>(host.detail(), { defaultExpandedRowIds: ["2"] }),
+        ];
         await mount();
         expect(parts("detail-cell").map((c) => c.textContent.trim())).toEqual([
           "About Grace",

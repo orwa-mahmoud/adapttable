@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/naive-ui";
-import { toValue } from "vue";
 import { ColumnMenu, columnMenu } from "@adapttable/naive-ui/column-menu";
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
+import { toValue } from "vue";
 
 interface Person {
   id: string;

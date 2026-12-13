@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/element-plus/pivot";
 import { print } from "@adapttable/element-plus/print";
 import { resizableColumns } from "@adapttable/element-plus/resizable-columns";
 import { rowActions } from "@adapttable/element-plus/row-actions";
+import { rowAppearance } from "@adapttable/element-plus/row-appearance";
 import { rowPinning } from "@adapttable/element-plus/row-pinning";
 import { rowReorder } from "@adapttable/element-plus/row-reorder";
 import {
@@ -45,7 +46,6 @@ import { selection } from "@adapttable/element-plus/selection";
 import { selectionStats } from "@adapttable/element-plus/selection-stats";
 import { statusBar } from "@adapttable/element-plus/status-bar";
 import { tree } from "@adapttable/element-plus/tree";
-import { rowAppearance } from "@adapttable/element-plus/row-appearance";
 import { virtualize } from "@adapttable/element-plus/virtualize";
 import {
   ElAvatar,

@@ -1,6 +1,7 @@
 export { default as DataTable } from "./DataTable.vue";
 export { default as FilterHeaderControl } from "./filters/NativeFilterHeaderControl.vue";
 export { default as FilterHeaderRow } from "./filters/NativeFilterHeaderRow.vue";
+export { PaginationFooter } from "./nativeSurfaceControls";
 export type {
   DataTableClassNames,
   DataTableProps,
@@ -25,5 +26,4 @@ export type {
   FilterHeaderControlProps,
   FilterHeaderRowProps,
 } from "@adapttable/vue/adapter";
-export { PaginationFooter } from "./nativeSurfaceControls";
 export type { PaginationFooterProps } from "@adapttable/vue/adapter";

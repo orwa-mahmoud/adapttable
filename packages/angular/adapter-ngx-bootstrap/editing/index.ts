@@ -3,12 +3,17 @@
  *
  * @packageDocumentation
  */
-import { type AdaptTableFeature, type CellEditHandler, extendFeature, type RowEditHandler } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
+import {
+  type AdaptTableFeature,
+  type CellEditHandler,
+  extendFeature,
+  type RowEditHandler,
+} from "@adapttable/angular";
 import {
   EDITABLE_CELL,
   editingFamilyList,
   ROW_EDIT_ACTIONS,
+  slotRender,
   TOOLBAR_EXTRAS,
 } from "@adapttable/angular/adapter";
 import {

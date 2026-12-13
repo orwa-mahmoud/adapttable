@@ -684,6 +684,12 @@ export type {
   TableBodyProjectionInput,
   TableBodyProjector,
 } from "./layout/modelChannels";
+export { createPaginationFooter } from "./layout/paginationFooter";
+export {
+  type PaginationFooterControls,
+  type PaginationFooterProps,
+  renderPaginationFooter,
+} from "./layout/paginationFooterChrome";
 export type {
   DesktopTableModel,
   MobileCardsModel,
@@ -725,7 +731,6 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./useDataTableShell";
-
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
@@ -735,10 +740,3 @@ export {
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/core/binding";
-
-export { createPaginationFooter } from "./layout/paginationFooter";
-export {
-  type PaginationFooterControls,
-  type PaginationFooterProps,
-  renderPaginationFooter,
-} from "./layout/paginationFooterChrome";

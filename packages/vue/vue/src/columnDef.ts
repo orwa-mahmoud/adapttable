@@ -7,9 +7,9 @@ import type {
   SortDirection,
 } from "@adapttable/core";
 import {
-  flattenColumnTree,
   cellPaintText,
   columnPathText,
+  flattenColumnTree,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
 import {

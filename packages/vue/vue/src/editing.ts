@@ -232,12 +232,12 @@ export type {
   RowEditingState,
 } from "@adapttable/core";
 export type {
-  BatchEditStoreOptions as UseBatchEditingOptions,
   CellConflictAsk,
-  CellEditSessionOptions as UseCellEditingOptions,
-  CellSaveStoreOptions as UseCellSaveStateOptions,
   EditCommitSnapshot,
   EditCommitValidationFailure,
+  BatchEditStoreOptions as UseBatchEditingOptions,
+  CellEditSessionOptions as UseCellEditingOptions,
+  CellSaveStoreOptions as UseCellSaveStateOptions,
   EditHistoryControllerOptions as UseEditHistoryOptions,
   EditValidationStoreOptions as UseEditValidationOptions,
   RowEditStoreOptions as UseRowEditingOptions,

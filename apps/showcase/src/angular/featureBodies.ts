@@ -21,12 +21,12 @@ import {
   injectServerData,
   type NestedTableDefaults,
 } from "@adapttable/angular";
+import { columnGroups } from "@adapttable/angular/features";
 import {
   buildFormulaColumns,
   type FormulaColumnSpec,
   injectFormulaUrlState,
 } from "@adapttable/angular/formula";
-import { columnGroups } from "@adapttable/angular/features";
 import {
   injectPivotUrlState,
   pivot,

@@ -1,6 +1,13 @@
-import { type AdaptTableFeature, type ExportCsvOptions, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
-import { coreExportCsv, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+import {
+  type AdaptTableFeature,
+  type ExportCsvOptions,
+  extendFeature,
+} from "@adapttable/angular";
+import {
+  coreExportCsv,
+  slotRender,
+  TOOLBAR_EXTRAS,
+} from "@adapttable/angular/adapter";
 import { exportPdf as bindingExportPdf } from "@adapttable/angular/pdf";
 import { exportXlsx as bindingExportXlsx } from "@adapttable/angular/xlsx";
 import { AdaptExportButton } from "@adapttable/taiga-ui";

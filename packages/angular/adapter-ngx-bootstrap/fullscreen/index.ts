@@ -4,8 +4,11 @@
  * @packageDocumentation
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
-import { coreFullscreen, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+import {
+  coreFullscreen,
+  slotRender,
+  TOOLBAR_EXTRAS,
+} from "@adapttable/angular/adapter";
 import { AdaptFullscreenButton } from "@adapttable/ngx-bootstrap";
 
 /**

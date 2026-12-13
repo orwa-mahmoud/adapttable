@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
-import { toValue } from "vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
+import { toValue } from "vue";
 
 import { DataTable } from "../../src";
 import { ColumnMenu, columnMenu } from "../../src/column-menu";

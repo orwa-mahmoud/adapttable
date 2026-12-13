@@ -1,11 +1,27 @@
-import { AdaptCellTemplate, ADAPTTABLE_FEATURE_STATE, ADAPTTABLE_FIND_STATE, ADAPTTABLE_SLOT_TABLE, type AdaptTableFeature, type ColumnDef, type ContextMenuRegionHandlers, type FeatureMountContext, type FindInTableState, injectDataTable, injectFeatureState, injectFrontendData, mountTableFeatures, type SlotTable } from "@adapttable/angular";
-import { featureStateKey, slotRender } from "@adapttable/angular/adapter";
+import {
+  AdaptCellTemplate,
+  ADAPTTABLE_FEATURE_STATE,
+  ADAPTTABLE_FIND_STATE,
+  ADAPTTABLE_SLOT_TABLE,
+  type AdaptTableFeature,
+  type ColumnDef,
+  type ContextMenuRegionHandlers,
+  type FeatureMountContext,
+  type FindInTableState,
+  injectDataTable,
+  injectFeatureState,
+  injectFrontendData,
+  mountTableFeatures,
+  type SlotTable,
+} from "@adapttable/angular";
 import {
   AdaptDataTableShell,
   AdaptSlot,
   ADAPTTABLE_CONTEXT_MENU,
   ADAPTTABLE_PALETTE_OPEN,
+  featureStateKey,
   type PaletteOpenState,
+  slotRender,
   tableRuntimeFor,
 } from "@adapttable/angular/adapter";
 import { featureSlotKey } from "@adapttable/core/binding";

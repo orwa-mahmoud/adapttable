@@ -5,10 +5,10 @@
  * imports this feature never mounts or bundles that state.
  */
 
+import type { TableDensity } from "@adapttable/core";
 import { coreDensityChooser, DEFAULT_DENSITY } from "@adapttable/core/binding";
 import { type ReactNode, useMemo, useState } from "react";
 
-import type { TableDensity } from "@adapttable/core";
 import { DENSITY_STATE } from "./densityStateKey";
 import { type FeatureProviderProps, FeatureStateScope } from "./providers";
 import type { StaticTableFeature } from "./tableFeature";

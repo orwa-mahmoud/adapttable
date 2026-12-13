@@ -1,5 +1,4 @@
-import type { PrintOptions } from "@adapttable/vue";
-import { type StaticTableFeature } from "@adapttable/vue";
+import { type PrintOptions, type StaticTableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   PRINT_CONTROL,

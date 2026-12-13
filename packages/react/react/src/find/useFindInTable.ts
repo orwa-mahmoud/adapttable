@@ -30,7 +30,6 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { type UrlStateAdapter, useResolvedAdapter } from "../url/adapter";
 
-
 /**
  * What `useFindInTable` needs.
  *

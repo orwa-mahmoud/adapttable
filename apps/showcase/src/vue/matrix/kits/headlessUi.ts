@@ -34,6 +34,7 @@ import { PivotPanel } from "@adapttable/vue-headless-ui/pivot";
 import { print } from "@adapttable/vue-headless-ui/print";
 import { resizableColumns } from "@adapttable/vue-headless-ui/resizable-columns";
 import { rowActions } from "@adapttable/vue-headless-ui/row-actions";
+import { rowAppearance } from "@adapttable/vue-headless-ui/row-appearance";
 import { rowPinning } from "@adapttable/vue-headless-ui/row-pinning";
 import { rowReorder } from "@adapttable/vue-headless-ui/row-reorder";
 import {
@@ -44,7 +45,6 @@ import { selection } from "@adapttable/vue-headless-ui/selection";
 import { selectionStats } from "@adapttable/vue-headless-ui/selection-stats";
 import { statusBar } from "@adapttable/vue-headless-ui/status-bar";
 import { tree } from "@adapttable/vue-headless-ui/tree";
-import { rowAppearance } from "@adapttable/vue-headless-ui/row-appearance";
 import { virtualize } from "@adapttable/vue-headless-ui/virtualize";
 import { RadioGroup, RadioGroupOption } from "@headlessui/vue";
 import { h } from "vue";

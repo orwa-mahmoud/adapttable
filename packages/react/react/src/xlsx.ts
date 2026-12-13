@@ -12,8 +12,8 @@ export type {
   FeatureRender,
 } from "./features/providers";
 export type {
+  FeatureMountContext,
   TableFeature,
   TableFeatureHost,
-  FeatureMountContext,
 } from "./features/tableFeature";
 export type { SidePanelEntry } from "./layout/SidePanelChrome";

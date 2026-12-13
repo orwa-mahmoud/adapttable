@@ -54,11 +54,14 @@ describe("Vue column menu model", () => {
       const parentKeys = vi.fn();
       host.addEventListener("keydown", parentKeys);
       const fixture = scopeValue(() => {
-        const layout = useColumnLayout(() => ({ onColumnLayoutChange: () => {
+        const layout = useColumnLayout(() => ({
+          onColumnLayoutChange: () => {
             grip.remove();
             host.append(grip);
             if (redirect) other.focus();
-          }, columns: toValue(columns) }));
+          },
+          columns: toValue(columns),
+        }));
         return useColumnMenu(() => ({
           allColumns: columns,
           layout: layout.value,
@@ -117,8 +120,11 @@ describe("Vue column menu model", () => {
       if (accept.value) current.value = next;
     });
     const fixture = scopeValue(() => {
-      const layout = useColumnLayout(() => ({ columnLayout: current,
-        onColumnLayoutChange: change, columns: toValue(columns) }));
+      const layout = useColumnLayout(() => ({
+        columnLayout: current,
+        onColumnLayoutChange: change,
+        columns: toValue(columns),
+      }));
       return useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,

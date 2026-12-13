@@ -52,10 +52,7 @@ import {
   EDITING_LIVE,
 } from "./slotKeys";
 import { EDITING_STATE, GROUPING_STATE, type GroupingState } from "./stateKeys";
-import type {
-  StaticTableFeature,
-  TableFeature,
-} from "./tableFeature";
+import type { StaticTableFeature, TableFeature } from "./tableFeature";
 
 /**
  * Hand the host the unsaved-edit state on mount and whenever a mark moves.

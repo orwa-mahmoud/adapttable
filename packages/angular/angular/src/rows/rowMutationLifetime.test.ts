@@ -47,7 +47,9 @@ describe("row mutation lifetime", () => {
     const add = vi.fn();
     const remove = vi.fn();
     const state = injectRowMutations(
-      { labels: resolveLabels(undefined), onAddRow: add, onDeleteRow: remove }, { injector: injector })();
+      { labels: resolveLabels(undefined), onAddRow: add, onDeleteRow: remove },
+      { injector: injector }
+    )();
     state.addRow();
     const confirm = vi.fn<(request: ConfirmRequest) => void>();
     runRowAction(state.actions[0]!, { id: "one" }, confirm, "Cancel");

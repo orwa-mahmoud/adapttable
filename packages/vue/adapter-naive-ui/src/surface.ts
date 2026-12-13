@@ -1,11 +1,9 @@
+import type { TableDensity } from "@adapttable/vue";
 import {
   createPaginationFooter,
+  type DataTableSurfaceSlots,
   type PaginationFooterControls,
-} from "@adapttable/vue/adapter";
-import type { TableDensity } from "@adapttable/vue";
-import type {
-  DataTableSurfaceSlots,
-  TableChromeSlots,
+  type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { NIcon } from "naive-ui";
 import { h } from "vue";

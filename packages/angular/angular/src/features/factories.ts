@@ -5,8 +5,6 @@
  * components that fill its slots; a host plugin is the same type through
  * {@link feature}.
  */
-import type { CellSpanOptions } from "@adapttable/core";
-import type { PrintOptions } from "@adapttable/core";
 import {
   type AdaptTableFeature,
   type MaybeSignalOptional,
@@ -14,12 +12,14 @@ import {
 } from "@adapttable/angular";
 import {
   type BulkAction,
+  type CellSpanOptions,
   type Command,
   type ContextMenuItem,
   type ContextMenuTarget,
   type ExtraRow,
   type GetCellSpan,
   type PinnedRows,
+  type PrintOptions,
   type RowHeight,
   type RowStyle,
   type SavedViewsControllerOptions,

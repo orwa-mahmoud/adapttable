@@ -17,14 +17,12 @@ import {
 import {
   createRowReorderController,
   isRowMovePending,
-  rowReorderRowAttributes,
-} from "@adapttable/core/binding";
-import {
   isRtlElement,
   ROW_LABELS,
   type RowMoveMenuSlotProps,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
+  rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, TableFeature } from "@adapttable/vue";

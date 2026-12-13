@@ -36,13 +36,13 @@ export type {
 } from "./features/providers";
 export type {
   FeatureApplyInput,
+  FeatureMountContext,
   FeaturePatch,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  FeatureMountContext,
 } from "./features/tableFeature";
 export {
   type ChecklistFilterState,
@@ -299,6 +299,7 @@ export {
 /* ── Inline cell editing ───────────────────────────────────────────── */
 export type { TableBodyRegion } from "./chrome/tableChromeContract";
 export type { ColumnDragRowAttrs } from "./columns/columnReorder";
+export { flattenColumns } from "./columns/flattenColumnTree";
 export type {
   PinLeads,
   PinnedCellStyle,
@@ -387,6 +388,10 @@ export type {
   ValidationCheckResult,
   ValidationTarget,
 } from "./editing/validation";
+export {
+  useEditValidation,
+  type UseEditValidationOptions,
+} from "./editing/validation";
 export { SESSION_ATTR } from "./filters/headerFilterOverlay";
 export {
   type GroupCollapseState,
@@ -407,28 +412,16 @@ export {
   type UseRowPinningUrlStateOptions,
   type UseRowPinningUrlStateResult,
 } from "./url/useRowPinningUrlState";
+export { type UrlSliceOptions, useUrlSlice } from "./url/useUrlSlice";
 export type { SearchInputState } from "./useDataTable/useSearchInput";
 export type { RowPairMeasurer } from "./virtual/measureRowPair";
 export type { TableDensity, TableErrorState } from "@adapttable/core";
-export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 export type { PrintOptions } from "@adapttable/core";
 export type { RowDetailOptions } from "@adapttable/core";
 export type { CellSpanOptions } from "@adapttable/core";
-
-export { flattenColumns } from "./columns/flattenColumnTree";
-export {
-  useEditValidation,
-  type UseEditValidationOptions,
-} from "./editing/validation";
-export { type UrlSliceOptions, useUrlSlice } from "./url/useUrlSlice";
+export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 
 /* ── The core vocabulary every binding main entry serves ── */
-export {
-  applyRowPatches,
-  rekeyRow,
-  RowIdConflictError,
-  updateRow,
-} from "@adapttable/core";
 export type {
   ActionConfirm,
   AgentApprovalDecision,
@@ -560,4 +553,10 @@ export type {
   TableVirtualization,
   TreeEntry,
   VirtualTableRow,
+} from "@adapttable/core";
+export {
+  applyRowPatches,
+  rekeyRow,
+  RowIdConflictError,
+  updateRow,
 } from "@adapttable/core";

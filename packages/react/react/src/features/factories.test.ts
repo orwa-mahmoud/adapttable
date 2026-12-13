@@ -131,7 +131,9 @@ describe("feature factories", () => {
 
   it("rowDetail writes the renderer", () => {
     const renderRowDetail = vi.fn();
-    expect(patch(rowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] }))).toEqual({
+    expect(
+      patch(rowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] }))
+    ).toEqual({
       renderRowDetail,
       defaultExpandedRowIds: ["a"],
     });
@@ -290,7 +292,10 @@ describe("feature factories", () => {
   it("print writes the handler and optional button", () => {
     const onPrint = vi.fn();
     expect(patch(print(onPrint))).toEqual({ onPrint, printButton: false });
-    expect(patch(print(onPrint, { button: true }))).toEqual({ onPrint, printButton: true });
+    expect(patch(print(onPrint, { button: true }))).toEqual({
+      onPrint,
+      printButton: true,
+    });
   });
 
   it("feature writes an ad-hoc patch under the given id", () => {

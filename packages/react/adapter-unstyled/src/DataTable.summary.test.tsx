@@ -1,8 +1,5 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
-import {
-  flattenColumns,
-  type TableSource,
-} from "@adapttable/react/adapter";
+import { flattenColumns, type TableSource } from "@adapttable/react/adapter";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

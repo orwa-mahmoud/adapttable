@@ -3,6 +3,7 @@
  *
  * Bindings wrap these. They do not keep a second copy of the rules.
  */
+import { DEFAULT_LIMIT, pageSizeOptions } from "../constants";
 import type {
   ExtraFilters,
   FilterValue,
@@ -21,7 +22,6 @@ import type { FilterFormSource } from "../filters/filterFormModel";
 import { hasActiveHeaderFilter } from "../filters/headerFilterCells";
 import { deriveSortByOptions } from "../sort/sortByOptions";
 import type { SortByOption } from "../types";
-import { DEFAULT_LIMIT, pageSizeOptions } from "../constants";
 import { devWarn } from "../utils/devWarn";
 import type { ViewsContribution } from "../views/viewModes";
 

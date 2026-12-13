@@ -1,8 +1,8 @@
 import { type RowPatchLog } from "@adapttable/core";
-import { offersAllMatching as neutralOffersAllMatching } from "@adapttable/core/binding";
 import {
   headerSelectionOf,
   idSetReader,
+  offersAllMatching as neutralOffersAllMatching,
   rekeyedIds,
   rekeyIdSet,
   type SelectionState,

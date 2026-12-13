@@ -79,13 +79,13 @@ export { rowReorder } from "./features/row-reorder";
 export { selectionStats } from "./features/selection-stats";
 export type {
   FeatureApplyInput,
+  FeatureMountContext,
   FeaturePatch,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  FeatureMountContext,
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
 export { tree } from "./features/tree";

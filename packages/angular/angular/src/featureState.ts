@@ -1,5 +1,4 @@
 /** Typed, per-table signals published by mounted features. */
-import type { InjectorOptions } from "./injectorOptions";
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import {
   inject,
@@ -8,6 +7,8 @@ import {
   signal,
   type WritableSignal,
 } from "@angular/core";
+
+import type { InjectorOptions } from "./injectorOptions";
 
 /**
  * The state channel shared by a table's mounted features and slot components.

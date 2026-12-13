@@ -1,5 +1,4 @@
 /** Adding, duplicating and deleting rows asks the host; core builds the actions. */
-import type { InjectorOptions } from "../injectorOptions";
 import { type TableLabels } from "@adapttable/core";
 import {
   rowMutationActions,
@@ -13,6 +12,7 @@ import {
   type Signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { type MaybeSignal, readMaybe } from "../store";
 
 /** Host-owned row writes. @public */

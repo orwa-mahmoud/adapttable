@@ -41,7 +41,10 @@ it("keeps standalone layout pin geometry reactive to resizing and visibility", (
   const scope = effectScope();
   releases.push(() => scope.stop());
   const layout = scope.run(() =>
-    useColumnLayout(() => ({ defaultColumnLayout: { pinned: { a: "start", b: "start" } }, columns: toValue(columns) }))
+    useColumnLayout(() => ({
+      defaultColumnLayout: { pinned: { a: "start", b: "start" } },
+      columns: toValue(columns),
+    }))
   );
   if (!layout) throw new Error("missing layout");
   const initial = layout.value;

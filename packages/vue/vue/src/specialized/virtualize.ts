@@ -13,6 +13,7 @@ export { bodyWindowModelKey } from "./contracts";
 /** A final window over the single logical body projection. */
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
+  type AssemblyFns,
   cardPositionAttributes,
   columnScrollTarget,
   columnWindowPlan,
@@ -20,7 +21,6 @@ import {
   EndReachedLatch,
   gridRowAttributes,
   gridRowCount,
-  type AssemblyFns,
   keyedWindow,
   measureWindowScrollMargin,
   observeTablePrint,
@@ -48,8 +48,8 @@ import {
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
-import { VirtualRowRefs } from "./virtualRowRefs";
 import { useVirtualizerPair } from "./virtualizerPair";
+import { VirtualRowRefs } from "./virtualRowRefs";
 export type VirtualizeOptions = VirtualizeInput &
   (boolean | { readonly maxHeight?: number });
 export interface BodyWindowModel<TRow> {

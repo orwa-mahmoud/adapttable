@@ -1,10 +1,9 @@
 import { type TableDensity } from "@adapttable/core";
+import { densitySlice } from "@adapttable/core/binding";
 import { type MaybeRefOrGetter, toValue } from "vue";
 
 import type { MaybeRefOrGetterOptional } from "../store";
 import { type UrlSliceOptions, useUrlSlice } from "./useUrlSlice";
-
-import { densitySlice } from "@adapttable/core/binding";
 
 export interface UseDensityUrlStateOptions extends UrlSliceOptions {
   readonly defaultDensity?: MaybeRefOrGetterOptional<TableDensity>;

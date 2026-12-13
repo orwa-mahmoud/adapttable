@@ -21,8 +21,6 @@ import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseDensityUrlStateResult } from "@adapttable/core/binding";
 
-
-
 /**
  * What {@link useDensityUrlState} needs.
  *

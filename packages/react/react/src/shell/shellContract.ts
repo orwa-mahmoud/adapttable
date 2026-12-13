@@ -6,6 +6,7 @@ import {
   type FilterTypeRegistry,
   type SelectionStats,
   type SortByOption,
+  type TableDensity,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
@@ -22,7 +23,6 @@ import type { FullscreenState } from "../layout/useFullscreen";
 import type { ComposedTableProps, ToolbarSlots } from "../props";
 import type { SharedTableRenderProps } from "../tableRenderProps";
 import { type UrlStateAdapter } from "../url/adapter";
-import type { TableDensity } from "@adapttable/core";
 import type { UseDataTableResult } from "../useDataTable/useDataTable";
 import type { ColumnWindow } from "../virtual/useColumnWindow";
 

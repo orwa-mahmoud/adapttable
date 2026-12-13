@@ -21,7 +21,11 @@ describe("migrateV5Source", () => {
   });
 
   it("renames the column helper and keeps the local name", () => {
-    for (const pkg of ["@adapttable/core", "@adapttable/react", "@adapttable/vue"]) {
+    for (const pkg of [
+      "@adapttable/core",
+      "@adapttable/react",
+      "@adapttable/vue",
+    ]) {
       const result = migrateV5Source(`import { computed } from "${pkg}";\n`);
       expect(result.code).toBe(
         `import { computedColumn as computed } from "${pkg}";\n`

@@ -97,9 +97,9 @@ describe("injectFullscreen", () => {
 
   it("does nothing where the browser does not allow it", () => {
     stubFullscreen(false);
-    const state = injectFullscreen(
-      signal(document.createElement("div")),
-      { injector: TestBed.inject(Injector) });
+    const state = injectFullscreen(signal(document.createElement("div")), {
+      injector: TestBed.inject(Injector),
+    });
     TestBed.tick();
     state().toggle();
     expect(state()).toMatchObject({ active: false, supported: false });

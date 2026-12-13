@@ -798,6 +798,7 @@ export {
   standardFeatureList,
 } from "./features/standardPreset";
 export type { ChecklistValue } from "./filters/checklistValues";
+export { collectChecklistValues } from "./filters/checklistValues";
 export type { FacetCounts, FacetMap } from "./filters/facets";
 export type { FilterRuntime } from "./filters/filterDefs";
 export {
@@ -831,6 +832,7 @@ export {
   type FilterTreeSnapshotNode,
   sameFilterTree,
 } from "./filters/filterTreeSnapshot";
+export { HEADER_FILTER_SESSION_ATTR } from "./filters/headerFilterOverlay";
 export type { CellRange } from "./focus/cellRange";
 export type { GridCell } from "./focus/gridFocus";
 export type { SelectionStats } from "./focus/selectionStats";
@@ -983,13 +985,10 @@ export {
   type RowKeyEvent,
   type RowReorderActions,
   type RowReorderController,
+  rowReorderRowAttributes,
   type RowReorderSlot,
   type RowReorderSnapshot,
-  rowReorderRowAttributes,
 } from "./rows/rowReorderEngine";
-export { collectChecklistValues } from "./filters/checklistValues";
-export { HEADER_FILTER_SESSION_ATTR } from "./filters/headerFilterOverlay";
-export { offersAllMatching } from "./state/tableStores";
 export type { RowReorderDigest } from "./rows/rowReorderModel";
 export type { RowHeight, RowStyle } from "./rows/rowStyle";
 export type { SortLevel } from "./sort/compare";
@@ -1038,6 +1037,7 @@ export type {
   CollectFeatureNoticesInput,
   FeatureNoticeLabels,
 } from "./state/featureNotices";
+export { offersAllMatching } from "./state/tableStores";
 export {
   cellHighlightKind,
   cellHighlightStyle,

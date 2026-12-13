@@ -2,7 +2,6 @@
  * Marking a row or a cell for a moment — after an edit, a patch, a jump to
  * it — over `@adapttable/core`'s highlight store.
  */
-import type { InjectorOptions } from "../injectorOptions";
 import { type HighlightedCell } from "@adapttable/core";
 import {
   createHighlightStore,
@@ -19,6 +18,7 @@ import {
 } from "@angular/core";
 
 import { injectPrefersReducedMotion } from "../hooks/prefersReducedMotion";
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
 
 /**

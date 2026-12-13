@@ -2,7 +2,6 @@
  * The command palette, armed: open state, the shortcut that opens it, and
  * the commands it lists.
  */
-import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, injectShortcuts, readMaybe } from "@adapttable/angular";
 import type { CommandPaletteOptions } from "@adapttable/angular/features";
 import {
@@ -27,6 +26,7 @@ import {
   type Signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { ADAPTTABLE_PALETTE_OPEN } from "./paletteState";
 
 export { OPEN_PALETTE_COMMAND };
@@ -134,7 +134,8 @@ export function injectCommandPalette(
         },
       };
     }),
-    { injector: resolved });
+    { injector: resolved }
+  );
   return computed(() => {
     const current = options();
     const config = paletteConfig(current.commandPalette);

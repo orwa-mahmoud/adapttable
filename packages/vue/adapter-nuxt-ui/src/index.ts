@@ -3,6 +3,7 @@
 import "./actions/nuxtWorkspace.css";
 
 export { default as DataTable } from "./DataTable.vue";
+export { PaginationFooter } from "./surface";
 export type {
   CellContext,
   CellEdit,
@@ -22,5 +23,4 @@ export type {
   DataTableSlots,
 } from "@adapttable/vue/adapter";
 export type { CellRange } from "@adapttable/vue/adapter";
-export { PaginationFooter } from "./surface";
 export type { PaginationFooterProps } from "@adapttable/vue/adapter";

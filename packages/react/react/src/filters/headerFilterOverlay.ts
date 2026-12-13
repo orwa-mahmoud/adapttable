@@ -14,7 +14,13 @@ import {
   type HeaderFilterOpenHost,
   type OverlayDismissOptions,
 } from "@adapttable/core";
-import { HEADER_FILTER_SESSION_ATTR } from "@adapttable/core/binding";
+import {
+  createHeaderFilterOverlay,
+  HEADER_FILTER_SESSION_ATTR,
+  headerFilterInsideSelector,
+  isHeaderFilterOpen,
+  watchOverlayDismiss,
+} from "@adapttable/core/binding";
 import {
   createContext,
   createElement,
@@ -36,13 +42,6 @@ export {
   type HeaderFilterOpenHost,
 } from "@adapttable/core";
 export { HEADER_FILTER_SESSION_ATTR as SESSION_ATTR } from "@adapttable/core/binding";
-
-import {
-  createHeaderFilterOverlay,
-  headerFilterInsideSelector,
-  isHeaderFilterOpen,
-  watchOverlayDismiss,
-} from "@adapttable/core/binding";
 
 /**
  * Props that keep one header filter's overlay session together.

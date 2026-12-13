@@ -2,7 +2,6 @@
  * The toolbar's optional controls, as signals: row density kept in the URL,
  * the fullscreen toggle, and CSV export — each over core's model.
  */
-import type { InjectorOptions } from "../injectorOptions";
 import { type TableDensity, type UrlStateAdapter } from "@adapttable/core";
 import { densitySlice, type FullscreenState } from "@adapttable/core/binding";
 import { DOCUMENT } from "@angular/common";
@@ -17,6 +16,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
+import type { InjectorOptions } from "../injectorOptions";
 import { injectUrlSlice } from "../url/urlSlice";
 
 /**

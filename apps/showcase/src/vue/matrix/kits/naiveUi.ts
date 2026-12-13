@@ -29,6 +29,7 @@ import { PivotPanel } from "@adapttable/naive-ui/pivot";
 import { print } from "@adapttable/naive-ui/print";
 import { resizableColumns } from "@adapttable/naive-ui/resizable-columns";
 import { rowActions } from "@adapttable/naive-ui/row-actions";
+import { rowAppearance } from "@adapttable/naive-ui/row-appearance";
 import { rowPinning } from "@adapttable/naive-ui/row-pinning";
 import { rowReorder } from "@adapttable/naive-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/naive-ui/saved-views";
@@ -36,7 +37,6 @@ import { selection } from "@adapttable/naive-ui/selection";
 import { selectionStats } from "@adapttable/naive-ui/selection-stats";
 import { statusBar } from "@adapttable/naive-ui/status-bar";
 import { tree } from "@adapttable/naive-ui/tree";
-import { rowAppearance } from "@adapttable/naive-ui/row-appearance";
 import { virtualize } from "@adapttable/naive-ui/virtualize";
 import {
   arDZ,

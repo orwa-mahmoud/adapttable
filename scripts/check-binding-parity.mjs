@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { bindingEntries, PENDING, parityProblems } from "./binding-parity.mjs";
+import { bindingEntries, parityProblems, PENDING } from "./binding-parity.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTRACT = join(ROOT, "etc", "api-contract.json");

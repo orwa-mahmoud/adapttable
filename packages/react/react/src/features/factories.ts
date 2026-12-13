@@ -5,15 +5,15 @@
  * Each factory is a {@link TableFeature}: host plugins are the same type
  * in the same `features` array.
  */
-import type { CellSpanOptions } from "@adapttable/core";
-import type { PrintOptions } from "@adapttable/core";
 import {
   type BulkAction,
   type CellSpanAppearance,
+  type CellSpanOptions,
   type ExtraRow,
   type FilterTypeSpec,
   type GetCellSpan,
   type PinnedRows,
+  type PrintOptions,
   type RowHeight,
   type RowStyle,
 } from "@adapttable/core";

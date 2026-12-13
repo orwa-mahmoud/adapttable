@@ -4,11 +4,8 @@ import {
   type EditableCellEditing,
 } from "@adapttable/react";
 import {
-  type AssemblyFns,
-  filterDefForColumn,
-} from "@adapttable/react/adapter";
-import {
   ACTIONS_COLUMN_KEY,
+  type AssemblyFns,
   type BodyCell,
   cellFlashAttr,
   cellHighlightStyle,
@@ -25,6 +22,7 @@ import {
   EXTRA_OVER_SPAN_STYLE,
   EXTRA_ROW_PARTS,
   type FilterDef,
+  filterDefForColumn,
   type FilterFormSource,
   type FilterTypeRegistry,
   type GridFocusState,

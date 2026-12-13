@@ -70,7 +70,6 @@ export {
   type TreeToggleProps,
 } from "./components/kitControls";
 export { PaginationFooter } from "./components/PaginationFooter";
-export type { PaginationFooterProps } from "@adapttable/react/adapter";
 export {
   type SavedViewsLabels,
   SavedViewsMenu,
@@ -81,6 +80,7 @@ export {
   TableSkeleton,
   type TableSkeletonProps,
 } from "./components/TableSkeleton";
+export type { PaginationFooterProps } from "@adapttable/react/adapter";
 
 /* Animation helper. */
 export {

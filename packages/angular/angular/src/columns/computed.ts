@@ -49,5 +49,5 @@ export function computedColumn<TRow extends object, TValue = SortableValue>(
   // The neutral helper copies `spec.column` onto the column it returns and
   // adds only derived fields, so an Angular `column` in yields an Angular
   // column out. Only the declared type is widened on the way through.
-  return neutralComputed<TRow, TValue>(spec) as ColumnDef<TRow>;
+  return neutralComputed<TRow, TValue>(spec);
 }

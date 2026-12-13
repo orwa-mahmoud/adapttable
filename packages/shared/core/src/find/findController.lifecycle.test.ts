@@ -1,10 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 
 import { createMemoryAdapter } from "../url/historyAdapter";
-import {
-  createFindController,
-} from "./findController";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
+import { createFindController } from "./findController";
 afterEach(() => vi.useRealTimers());
 it("clears pending on disconnect so a reconnect can adopt a Saved View", () => {
   vi.useFakeTimers();

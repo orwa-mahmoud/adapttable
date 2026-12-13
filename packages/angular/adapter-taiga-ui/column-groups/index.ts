@@ -1,6 +1,5 @@
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
-import { COLUMN_GROUP_TOGGLE } from "@adapttable/angular/adapter";
+import { COLUMN_GROUP_TOGGLE, slotRender } from "@adapttable/angular/adapter";
 import { collapsibleColumnGroups as bindingCollapsibleColumnGroups } from "@adapttable/angular/features";
 import { AdaptColumnGroupToggle } from "@adapttable/taiga-ui";
 

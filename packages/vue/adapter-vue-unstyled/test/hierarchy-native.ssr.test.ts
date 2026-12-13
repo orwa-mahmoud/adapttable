@@ -44,7 +44,9 @@ describe("native optional rendering without browser globals", () => {
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
                   }),
-                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), { defaultExpandedRowIds: ["a"] }),
+                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), {
+                    defaultExpandedRowIds: ["a"],
+                  }),
                   rowActions<Row>([
                     { key: "open", label: "Open", onClick: () => undefined },
                   ]),

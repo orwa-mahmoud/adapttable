@@ -1,16 +1,13 @@
 /**
  * The find bar's state.
  */
-import { act, renderHook } from "@testing-library/react";
 import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { createMemoryAdapter } from "../url/adapter";
-import {
-  useFindFocus,
-  useFindInTable,
-} from "./useFindInTable";
+import { useFindFocus, useFindInTable } from "./useFindInTable";
 
 interface Row {
   id: string;

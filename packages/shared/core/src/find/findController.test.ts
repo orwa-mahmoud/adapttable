@@ -3,9 +3,9 @@
  * debounced URL write, and adopting a query the URL brings in.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 
 import { createMemoryAdapter } from "../url/historyAdapter";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import {
   clampMatchIndex,
   createFindController,

@@ -7,7 +7,6 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
-import { PaginationFooter } from "./components/PaginationFooter";
 import { axe } from "vitest-axe";
 
 import { reactKitUnderTest } from "../../react/test/kit/harness";
@@ -29,6 +28,7 @@ import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 import { GroupHeaderCard, GroupHeaderRow } from "./components/GroupHeader";
 import { AgentApproval, RowReorderHandle } from "./components/kitControls";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { PivotPanel } from "./components/PivotPanel";
 import {
   Button as KitButton,

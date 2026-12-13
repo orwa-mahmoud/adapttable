@@ -1,10 +1,10 @@
-import type { RowDetailOptions } from "@adapttable/core";
 import {
   type AdaptTableFeature,
   type NestedTableFor,
   type Renderer,
   type RowDetailContext,
 } from "@adapttable/angular";
+import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
 
 /**

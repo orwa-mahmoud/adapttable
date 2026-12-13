@@ -1,12 +1,10 @@
-import { act, renderHook } from "@testing-library/react";
 import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "./adapter";
-import {
-  useColumnLayoutUrlState,
-} from "./useColumnLayoutUrlState";
+import { useColumnLayoutUrlState } from "./useColumnLayoutUrlState";
 
 // URL persistence is debounced (resize drags commit per animation frame and
 // Safari rate-limits history.replaceState) — advance past it to observe URLs.

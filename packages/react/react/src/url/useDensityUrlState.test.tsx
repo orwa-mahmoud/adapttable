@@ -9,14 +9,12 @@
  * deferral buys is the render in between: the overlay covers the gap while a
  * router's navigation is still in flight.
  */
-import { act, renderHook } from "@testing-library/react";
 import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { UrlStateAdapter } from "./adapter";
-import {
-  useDensityUrlState,
-} from "./useDensityUrlState";
+import { useDensityUrlState } from "./useDensityUrlState";
 
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());

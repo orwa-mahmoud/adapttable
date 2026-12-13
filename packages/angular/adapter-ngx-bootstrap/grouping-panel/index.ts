@@ -4,11 +4,11 @@
  * @packageDocumentation
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
 import {
   GROUP_HEADER_CARD,
   GROUP_HEADER_ROW,
   GROUPING_PANEL,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import {
   groupingPanel as coreAngularGroupingPanel,

@@ -1,9 +1,9 @@
 import {
+  createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
-  type TableChromeSlots,
-  createPaginationFooter,
   type PaginationFooterControls,
+  type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { Search } from "@lucide/vue";
 import { h } from "vue";

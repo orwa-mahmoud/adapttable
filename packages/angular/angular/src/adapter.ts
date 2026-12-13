@@ -266,6 +266,7 @@ export {
   type TableGrouping,
 } from "./grouping/tableGrouping";
 export { AdaptIcon } from "./icon";
+export type { InjectorOptions } from "./injectorOptions";
 export {
   AdaptDataTableShell,
   type BodyCellView,
@@ -285,7 +286,6 @@ export {
   AdaptHeaderTemplateSlot,
 } from "./layout/headerTemplate";
 export type { KitEnvironment } from "./layout/kitEnvironment";
-export type { InjectorOptions } from "./injectorOptions";
 export {
   AdaptDesktopTableHost,
   AdaptMobileCardsHost,
@@ -629,6 +629,7 @@ export {
 export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back, named from their owning entry.
+export { DEFAULT_SHORTCUTS } from "./actions/shortcuts";
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
   coreExportCsv,
@@ -690,14 +691,12 @@ export {
   rangeFilterSpecs,
   textFilterSpecs,
 } from "@adapttable/core/binding";
-
-export { DEFAULT_SHORTCUTS } from "./actions/shortcuts";
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
 
 /* ── The pager kits draw, fed by the table or by injectPagination ── */
+export type { TableLabels } from "@adapttable/core";
 export {
   type PaginationControl,
   paginationSlots,
   resolveTableLabels,
 } from "@adapttable/core/binding";
-export type { TableLabels } from "@adapttable/core";

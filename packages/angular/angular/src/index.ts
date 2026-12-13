@@ -143,10 +143,10 @@ export { activeFilterChipsFor } from "./filters/activeFilterChips";
 export {
   booleanFilterFor,
   filterChipsFor,
-  injectFilterOptions,
   type FilterOptionsState,
   filterRuntimeFor,
   type FilterRuntimeOptions,
+  injectFilterOptions,
   rangeFilterFor,
   type TableFilters,
   textFilterFor,
@@ -184,6 +184,7 @@ export {
   ADAPTTABLE_KIT_MOTION_OFF,
   injectPrefersReducedMotion,
 } from "./hooks/prefersReducedMotion";
+export type { InjectorOptions } from "./injectorOptions";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
 export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
@@ -372,6 +373,9 @@ export {
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
+export type { PrintOptions } from "@adapttable/core";
+export type { RowDetailOptions } from "@adapttable/core";
+export type { CellSpanOptions } from "@adapttable/core";
 export {
   type ActionAiOptions,
   type ActiveFilterChip,
@@ -481,27 +485,12 @@ export {
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
-export type { PrintOptions } from "@adapttable/core";
-export type { RowDetailOptions } from "@adapttable/core";
-export type { CellSpanOptions } from "@adapttable/core";
-export type { InjectorOptions } from "./injectorOptions";
 
 /* ── The core vocabulary every binding main entry serves ── */
 export {
-  applyRowPin,
-  applyRowReorder,
-  bindHeaderFilterDismiss,
-  createHistoryAdapter,
-  datasetIndex,
-  defaultFrontendRowId,
-  defaultSearchText,
-  getHistoryAdapter,
-  GRID_CELL_ATTR,
-  gridCellAttr,
-  headerFilterFieldIsComplete,
-  listFilterValues,
-  SAVED_VIEW_VERSION,
-} from "@adapttable/core";
+  type AngularComputedColumnSpec,
+  computedColumn,
+} from "./columns/computed";
 export type {
   ActionConfirm,
   AgentApprovalPending,
@@ -617,6 +606,17 @@ export type {
   ValidationTarget,
 } from "@adapttable/core";
 export {
-  type AngularComputedColumnSpec,
-  computedColumn,
-} from "./columns/computed";
+  applyRowPin,
+  applyRowReorder,
+  bindHeaderFilterDismiss,
+  createHistoryAdapter,
+  datasetIndex,
+  defaultFrontendRowId,
+  defaultSearchText,
+  getHistoryAdapter,
+  GRID_CELL_ATTR,
+  gridCellAttr,
+  headerFilterFieldIsComplete,
+  listFilterValues,
+  SAVED_VIEW_VERSION,
+} from "@adapttable/core";

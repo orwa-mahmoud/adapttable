@@ -1,4 +1,3 @@
-import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { batchEditing } from "@adapttable/angular-material/batch-editing";
 import { bulkActions } from "@adapttable/angular-material/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-material/cell-navigation";
@@ -72,6 +71,7 @@ import {
 } from "../src/components/editableCell";
 import { AdaptFilterPopover } from "../src/components/filterPopover";
 import { AdaptGroupingPanel } from "../src/components/groupingPanel";
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { AdaptPivotPanel } from "../src/components/pivotPanel";
 import { AdaptSavedViewsPanel } from "../src/components/savedViewsPanel";
 import { AdaptTableSkeleton } from "../src/components/tableSkeleton";

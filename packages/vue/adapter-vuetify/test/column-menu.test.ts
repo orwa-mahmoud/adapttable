@@ -93,9 +93,12 @@ function fixture(
   document.body.append(host);
   const app = createApp({
     setup() {
-      const layout = useColumnLayout(() => ({ columnLayout: state,
+      const layout = useColumnLayout(() => ({
+        columnLayout: state,
         onColumnLayoutChange: change,
-        onColumnRename: renamed, columns: toValue(columns) }));
+        onColumnRename: renamed,
+        columns: toValue(columns),
+      }));
       return () =>
         h(ColumnMenu<Person>, {
           allColumns: columns,

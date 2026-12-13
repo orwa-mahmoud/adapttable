@@ -1,10 +1,10 @@
 import {
+  createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
   MobileCardsChrome,
-  type TableChromeSlots,
-  createPaginationFooter,
   type PaginationFooterControls,
+  type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { Label } from "reka-ui";
 import { h } from "vue";

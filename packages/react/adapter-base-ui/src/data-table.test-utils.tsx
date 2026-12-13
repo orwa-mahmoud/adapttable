@@ -7,7 +7,6 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
-import { PaginationFooter } from "./components/PaginationFooter";
 import { axe } from "vitest-axe";
 
 import { reactKitUnderTest } from "../../react/test/kit/harness";
@@ -38,6 +37,7 @@ import {
   Text as KitText,
   TextInput as KitTextInput,
 } from "./components/kitPrimitives";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { PivotPanel } from "./components/PivotPanel";
 import { SavedViewsPanel } from "./components/SavedViewsPanel";
 import { SelectionStatsBar } from "./components/SelectionStatsBar";

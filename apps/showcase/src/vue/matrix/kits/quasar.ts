@@ -31,6 +31,7 @@ import { PivotPanel } from "@adapttable/quasar/pivot";
 import { print } from "@adapttable/quasar/print";
 import { resizableColumns } from "@adapttable/quasar/resizable-columns";
 import { rowActions } from "@adapttable/quasar/row-actions";
+import { rowAppearance } from "@adapttable/quasar/row-appearance";
 import { rowPinning } from "@adapttable/quasar/row-pinning";
 import { rowReorder } from "@adapttable/quasar/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/quasar/saved-views";
@@ -38,7 +39,6 @@ import { selection } from "@adapttable/quasar/selection";
 import { selectionStats } from "@adapttable/quasar/selection-stats";
 import { statusBar } from "@adapttable/quasar/status-bar";
 import { tree } from "@adapttable/quasar/tree";
-import { rowAppearance } from "@adapttable/quasar/row-appearance";
 import { virtualize } from "@adapttable/quasar/virtualize";
 import {
   Dark,

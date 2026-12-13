@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
-import { toValue } from "vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { ColumnMenu } from "@adapttable/vue-unstyled/column-menu";
+import { toValue } from "vue";
 interface Person {
   readonly name: string;
 }

@@ -18,6 +18,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
   cardSetSize,
@@ -45,16 +46,16 @@ import {
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
-  type AssemblyFns,
   type HtmlGroupedHeaderCell,
-  resolveAssembly,
   nextSort,
+  type PaginationControl,
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
-  SCROLLED_CELL_STYLE,
+  resolveAssembly,
   resolveTableLabels,
   rowAttributes,
+  SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
   searchInputAttributes,
   sortButtonAttributes,
@@ -62,7 +63,6 @@ import {
   tableAttributes,
   tableErrorState,
   warnDuplicateColumnKeys,
-  type PaginationControl,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,

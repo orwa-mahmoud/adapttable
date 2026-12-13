@@ -34,6 +34,7 @@ import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
 import { print } from "@adapttable/vue-unstyled/print";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
+import { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import { rowPinning } from "@adapttable/vue-unstyled/row-pinning";
 import { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
 import {
@@ -44,7 +45,6 @@ import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats } from "@adapttable/vue-unstyled/selection-stats";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { tree } from "@adapttable/vue-unstyled/tree";
-import { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { h } from "vue";
 

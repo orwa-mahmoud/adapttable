@@ -1,6 +1,9 @@
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
-import { FIND_BAR, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+import {
+  FIND_BAR,
+  slotRender,
+  TOOLBAR_EXTRAS,
+} from "@adapttable/angular/adapter";
 import { findInTable as bindingFindInTable } from "@adapttable/angular/features";
 
 import { AdaptFindBar, AdaptFindToolbarButton } from "./findBar";

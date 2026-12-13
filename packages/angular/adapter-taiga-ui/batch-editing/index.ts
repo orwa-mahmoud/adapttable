@@ -1,9 +1,13 @@
-import { type AdaptTableFeature, type BatchEditHandler, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
+import {
+  type AdaptTableFeature,
+  type BatchEditHandler,
+  extendFeature,
+} from "@adapttable/angular";
 import {
   BATCH_EDIT_BAR,
   EDITABLE_CELL,
   ROW_EDIT_ACTIONS,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import { batchEditing as coreAngularBatchEditing } from "@adapttable/angular/features";
 import { AdaptEditableCell } from "@adapttable/taiga-ui";

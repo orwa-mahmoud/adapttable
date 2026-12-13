@@ -43,7 +43,9 @@ describe("Element Plus hierarchy Node SSR", () => {
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
                   }),
-                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), { defaultExpandedRowIds: ["a"] }),
+                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), {
+                    defaultExpandedRowIds: ["a"],
+                  }),
                 ],
               })
             )

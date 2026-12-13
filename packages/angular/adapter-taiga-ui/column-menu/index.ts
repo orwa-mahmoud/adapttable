@@ -1,9 +1,9 @@
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
-import { slotRender } from "@adapttable/angular/adapter";
 import {
   COLUMN_MENU,
   type ColumnMenuOptions,
   coreColumnMenu,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import { COLUMN_MENU_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptColumnMenu } from "@adapttable/taiga-ui";

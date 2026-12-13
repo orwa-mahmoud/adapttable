@@ -27,7 +27,6 @@ export interface UseColumnLayoutUrlStateOptions {
   urlKey?: string;
 }
 
-
 /**
  * Headless URL-synced column layout. Mirrors `useTableUrlState` for the
  * column dimension: which columns are hidden, pinned, reordered, or resized is

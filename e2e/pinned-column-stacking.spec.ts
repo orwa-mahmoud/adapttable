@@ -45,7 +45,10 @@ for (const route of DEMOS) {
     await page.goto(route);
     const rows = page.locator('[data-adapttable-part="row"]');
     await expect(rows.first()).toBeVisible();
-    await page.locator('[data-adapttable-part="column-menu-button"]').first().click();
+    await page
+      .locator('[data-adapttable-part="column-menu-button"]')
+      .first()
+      .click();
     await page
       .getByRole("button", { name: "Pin to start: Person" })
       .first()
@@ -100,9 +103,9 @@ for (const route of DEMOS) {
               hit.closest('[data-adapttable-part="row"]')
             )
               misses.push(
-                hit.closest("[data-adapttable-part]")?.getAttribute(
-                  "data-adapttable-part"
-                ) ?? hit.tagName
+                hit
+                  .closest("[data-adapttable-part]")
+                  ?.getAttribute("data-adapttable-part") ?? hit.tagName
               );
           }
       }

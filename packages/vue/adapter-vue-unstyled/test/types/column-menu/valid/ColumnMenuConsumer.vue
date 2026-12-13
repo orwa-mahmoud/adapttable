@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { type ColumnDef, useColumnLayout } from "@adapttable/vue";
-import { toValue } from "vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { DataTable } from "@adapttable/vue-unstyled";
 import { ColumnMenu, columnMenu } from "@adapttable/vue-unstyled/column-menu";
+import { toValue } from "vue";
 interface Person {
   readonly id: string;
   readonly name: string;

@@ -3,9 +3,9 @@
  * reorder / grouping controllers that read it.
  */
 import { createMemoryAdapter, type TableSource } from "@adapttable/core";
-import { createRowReorderController } from "@adapttable/core/binding";
 import {
   createGroupingPanelController,
+  createRowReorderController,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";

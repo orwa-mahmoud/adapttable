@@ -6,8 +6,7 @@
  * back, the overlay that covers the gap until the write lands, and the SSR rule
  * it shares with the other URL hooks.
  */
-import { type PivotConfig } from "@adapttable/core";
-import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+import { type PivotConfig, URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { EMPTY_PIVOT_CONFIG, pivot } from "@adapttable/core/pivot";
 import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";

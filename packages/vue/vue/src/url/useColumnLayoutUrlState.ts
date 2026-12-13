@@ -1,12 +1,10 @@
 /** Explicit URL persistence for the host-controlled column layout. */
 import { type ColumnLayoutState } from "@adapttable/core";
+import { columnLayoutSlice } from "@adapttable/core/binding";
 import { type MaybeRefOrGetter, toValue } from "vue";
 
 import type { MaybeRefOrGetterOptional } from "../store";
 import { type UrlSliceOptions, useUrlSlice } from "./useUrlSlice";
-
-
-import { columnLayoutSlice } from "@adapttable/core/binding";
 
 /** Reactive destination and default for a table's column layout. @public */
 export interface UseColumnLayoutUrlStateOptions extends UrlSliceOptions {

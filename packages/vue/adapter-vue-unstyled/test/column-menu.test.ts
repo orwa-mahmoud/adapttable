@@ -67,9 +67,12 @@ function fixture(
   const onAutoSize = vi.fn();
   const Component = defineComponent({
     setup() {
-      const layout = useColumnLayout(() => ({ columnLayout: state,
+      const layout = useColumnLayout(() => ({
+        columnLayout: state,
         onColumnLayoutChange: changed,
-        onColumnRename: renamed, columns: toValue(columns) }));
+        onColumnRename: renamed,
+        columns: toValue(columns),
+      }));
       return () =>
         h(ColumnMenu<Row>, {
           allColumns: columns,
@@ -428,7 +431,9 @@ describe("native column manager", () => {
       const app = createApp(
         defineComponent({
           setup() {
-            const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
+            const layout = useColumnLayout(() => ({
+              columns: toValue(columns),
+            }));
             const model = useColumnMenu(() => ({
               allColumns: columns,
               layout: layout.value,

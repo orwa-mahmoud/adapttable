@@ -60,20 +60,14 @@ export function createAdapterRowDetailFeatures(
     renderRowDetail: (row: TRow) => unknown,
     options?: RowDetailOptions
   ): TableFeature<TRow> {
-    return extendFeature(
-      coreRowDetail(renderRowDetail, options),
-      renders
-    );
+    return extendFeature(coreRowDetail(renderRowDetail, options), renders);
   }
 
   function nestedTable<TRow>(
     nested: NestedTableFor<TRow>,
     options?: RowDetailOptions
   ): TableFeature<TRow> {
-    return extendFeature(
-      coreNestedTable(nested, options),
-      renders
-    );
+    return extendFeature(coreNestedTable(nested, options), renders);
   }
 
   return { rowDetail, nestedTable };

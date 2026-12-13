@@ -5,6 +5,7 @@
  * composed chooser without importing its provider or state hook.
  */
 
+import type { TableDensity } from "@adapttable/core";
 import {
   DENSITY_STATE,
   requestDensityChange,
@@ -13,7 +14,6 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback } from "react";
 
-import type { TableDensity } from "@adapttable/core";
 import { useFeatureState } from "./providers";
 
 export {

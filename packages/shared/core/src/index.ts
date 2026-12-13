@@ -178,7 +178,6 @@ export type {
   RowValidator,
   ValidationTarget,
 } from "./editing/editContracts";
-export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   type CellEditHandler,
   type EditHistoryController,
@@ -210,6 +209,7 @@ export {
   type RowEditControlsOptions,
   type RowEditTrigger,
 } from "./editing/editingGate";
+export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   type RowEditDrafts,
   type RowEditHandler,
@@ -857,6 +857,9 @@ export type {
 } from "./export/deferredWriter";
 export type { PdfWriterOptions } from "./export/pdf";
 export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
+export type { PrintOptions } from "./features/coreFeatures";
+export type { RowDetailOptions } from "./features/coreFeatures";
+export type { CellSpanOptions } from "./features/coreFeatures";
 export type {
   AllMatchingScope,
   BulkActionOutcome,
@@ -868,6 +871,3 @@ export type {
   SavedViewControlKey,
   Shortcut,
 } from "./panelFeatureExports";
-export type { PrintOptions } from "./features/coreFeatures";
-export type { RowDetailOptions } from "./features/coreFeatures";
-export type { CellSpanOptions } from "./features/coreFeatures";

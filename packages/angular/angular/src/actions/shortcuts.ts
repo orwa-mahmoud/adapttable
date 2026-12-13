@@ -4,7 +4,6 @@
  * The parser lives in core. This binds a list of chords to a DOM target for
  * as long as the caller is alive.
  */
-import type { InjectorOptions } from "../injectorOptions";
 import { type Shortcut } from "@adapttable/core";
 import {
   createShortcutHandler,
@@ -19,6 +18,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
+import type { InjectorOptions } from "../injectorOptions";
 
 export type { Shortcut };
 export { DEFAULT_SHORTCUTS };

@@ -298,7 +298,10 @@ export function featureRecompositionTests(
           await first.settle();
           expect(ids(first.root, mobile)).toEqual(["parent", "child"]);
           expect(ids(second.root, mobile)).toEqual(["parent"]);
-          await first.replace([hierarchy, print(replacementPrint, { button: true })]);
+          await first.replace([
+            hierarchy,
+            print(replacementPrint, { button: true }),
+          ]);
           expect(ids(first.root, mobile)).toEqual(["parent", "child"]);
           expect(
             one(first.root, part("tree-toggle")).getAttribute("aria-expanded")

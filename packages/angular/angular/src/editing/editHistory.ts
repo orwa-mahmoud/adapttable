@@ -1,5 +1,4 @@
 /** Edit history adapts core's gesture stack to Angular signals and host callbacks. */
-import type { InjectorOptions } from "../injectorOptions";
 import { type EditHistoryState } from "@adapttable/core";
 import {
   createEditHistory,
@@ -18,6 +17,7 @@ import {
 } from "@angular/core";
 
 import type { ColumnDef } from "../columnDef";
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
 import { tableStoreOf } from "../tableStore";
 

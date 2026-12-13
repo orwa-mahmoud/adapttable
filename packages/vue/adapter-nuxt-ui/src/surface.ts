@@ -1,10 +1,8 @@
 import {
   createPaginationFooter,
+  type DataTableSurfaceSlots,
   type PaginationFooterControls,
-} from "@adapttable/vue/adapter";
-import type {
-  DataTableSurfaceSlots,
-  TableChromeSlots,
+  type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 

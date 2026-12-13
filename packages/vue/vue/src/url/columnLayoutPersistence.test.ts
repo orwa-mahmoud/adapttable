@@ -146,11 +146,14 @@ it("persists only accepted controlled layout requests", async () => {
   const changed = vi.fn();
   const state = inScope(() => useColumnLayoutUrlState({ urlAdapter: adapter }));
   const columns = inScope(() =>
-    useColumnLayout(() => ({ columnLayout: state.layout,
+    useColumnLayout(() => ({
+      columnLayout: state.layout,
       onColumnLayoutChange(next) {
         changed(next);
         if (accept.value) state.onLayoutChange(next);
-      }, columns: toValue([{ key: "name" }, { key: "email" }]) }))
+      },
+      columns: toValue([{ key: "name" }, { key: "email" }]),
+    }))
   );
   columns.value.setHidden("email", true);
   await nextTick();

@@ -51,6 +51,12 @@ export type {
 export * from "@adapttable/core/pivot";
 
 /* ── The core names every binding's /pivot entry serves ── */
+export type {
+  PivotLeafColumnLayout,
+  PivotTableLayout,
+  PivotZoneEntry,
+  PivotZoneModel,
+} from "@adapttable/core/pivot";
 export {
   assignField,
   availableFields,
@@ -79,10 +85,4 @@ export {
   serializePivotState,
   serverPivotResult,
   setMeasureAgg,
-} from "@adapttable/core/pivot";
-export type {
-  PivotLeafColumnLayout,
-  PivotTableLayout,
-  PivotZoneEntry,
-  PivotZoneModel,
 } from "@adapttable/core/pivot";

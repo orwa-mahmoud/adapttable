@@ -4,7 +4,14 @@ import {
   type RowAction,
 } from "@adapttable/core";
 import { formatMultiDraft } from "@adapttable/core/editing";
-import { aggregate, type ColumnDef, type ColumnInput, computedColumn as computed, type SummaryRowFn, type UseSavedViewsOptions } from "@adapttable/react";
+import {
+  aggregate,
+  type ColumnDef,
+  type ColumnInput,
+  computedColumn as computed,
+  type SummaryRowFn,
+  type UseSavedViewsOptions,
+} from "@adapttable/react";
 import { sparklineColumn } from "@adapttable/react/sparkline";
 import type { CSSProperties, ReactNode } from "react";
 

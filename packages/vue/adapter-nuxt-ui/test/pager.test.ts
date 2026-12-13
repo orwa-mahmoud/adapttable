@@ -1,5 +1,5 @@
-import { describe, it } from "vitest";
 import ui from "@nuxt/ui/vue-plugin";
+import { describe, it } from "vitest";
 
 import { pagerConformanceTests } from "../../vue/test/pagerConformance";
 import { DataTable, PaginationFooter } from "../src";

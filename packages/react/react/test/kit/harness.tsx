@@ -11,10 +11,7 @@ import {
   serverFilterKeys,
   useServerData,
 } from "@adapttable/react";
-import {
-  flattenFeatures,
-  flattenColumns,
-} from "@adapttable/react/adapter";
+import { flattenColumns, flattenFeatures } from "@adapttable/react/adapter";
 import type { TableFeature } from "@adapttable/react/features";
 
 import type {
@@ -141,9 +138,7 @@ function bridgeFilterProps<TRow>(
       Boolean(props.filterLabels) ||
       Boolean(props.extraChips) ||
       props.onClearFilters != null ||
-      flattenColumns(props.columns).leaves.some(
-        (column) => column.filter
-      )
+      flattenColumns(props.columns).leaves.some((column) => column.filter)
     ) {
       next.push({ ...features.filters([]), apply: () => ({}) });
     }
@@ -338,9 +333,11 @@ function bridgeRowShapeProps<TRow>(
     next.push(features.extraRows(props.extraRows));
   }
   if (props.getCellSpan && !hasId(next, "cell-span")) {
-    next.push(features.cellSpan(props.getCellSpan, {
+    next.push(
+      features.cellSpan(props.getCellSpan, {
         appearance: props.cellSpanAppearance,
-      }));
+      })
+    );
   }
   if (
     (props.rowClassName || props.rowStyle || props.rowHeight) &&
@@ -383,7 +380,9 @@ function bridgeOutputProps<TRow>(
     next.push(features.exportCsv(props.exportCsv));
   }
   if (props.onPrint && !hasId(next, "print")) {
-    next.push(features.print(props.onPrint, { button: props.printButton === true }));
+    next.push(
+      features.print(props.onPrint, { button: props.printButton === true })
+    );
   }
 }
 
