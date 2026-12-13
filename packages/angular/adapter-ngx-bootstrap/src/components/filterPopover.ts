@@ -124,12 +124,9 @@ export class AdaptFilterPopover {
     origin: () => this.anchor()?.nativeElement,
     open: () => this.props().open,
     reserve: EDGE_RESERVE,
-    allowAbove: () => {
-      const origin = this.anchor()?.nativeElement;
-      return (
-        origin !== undefined && cardPlacement(origin, "ltr").startsWith("top")
-      );
-    },
+    // Asked only once the origin is there to measure.
+    allowAbove: () =>
+      cardPlacement(this.anchor().nativeElement, "ltr").startsWith("top"),
   });
   protected readonly availableHeight = computed(() =>
     Math.min(560, this.viewportSpace())
