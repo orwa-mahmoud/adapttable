@@ -6531,6 +6531,1166 @@
       "behavior": ""
     },
     {
+      "export": "AGENT_SCHEMA_VERSION",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentAggregateOperation",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentAggregationColumn",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentAggregations",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentAggregationsPatch",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentApply",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentCapabilityContext",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentCapabilityDefinition",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentCapabilityKind",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentCellEdit",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentColumn",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentColumnAuthoring",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "agentColumnsFromNeutral",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentContextContract",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentContextInputs",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentContextView",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentFilter",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentFilterOption",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "agentFiltersFromDefs",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentHttpPinAck",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentHttpResponse",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentHttpToolCall",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentLimits",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentManifest",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentManifestAggregation",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentObservation",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "agentPagination",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentPagination",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentPolicy",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentRowAddressing",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentSession",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentStreamEvent",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AgentStreamEventKind",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AggregationInputs",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "aggregationsFor",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AggregationState",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "alwaysAllowFor",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AlwaysAllowInput",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "applyAggregations",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ApprovalPolicy",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ApprovalResult",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ApprovalSubject",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ApprovalTransaction",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "assertAlwaysAllow",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "assertUniqueSuggestions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantQuestion",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantQuestionOption",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantReceipt",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantReceiptStatus",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantReceiptSubject",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantReceiptTerm",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantSuggestion",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantTurnStatus",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantUndo",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "bindLiveSession",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CAPABILITY_KEYS",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityFamily",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityGuide",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityKey",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "capabilityKind",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityPartial",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityPlan",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityPresentation",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityProgress",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CapabilityStaging",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CatalogEntry",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "closeTransaction",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "CommitPolicy",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ContextCapability",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ContextColumn",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "contractFingerprint",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "createRevisionCounter",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "createStreamReply",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "DeclaredTableActions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "DEFAULT_CACHE_GUIDES",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "DEFAULT_CACHE_VERSIONS",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "DEFAULT_COMPACT_TOKENS",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "displayProposals",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "eligibleSuggestions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "enabledKeys",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "exclusionKey",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ExecuteError",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ExecuteResult",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "familyOf",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "FilterCatalogColumnPatch",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "guideOf",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "isUndoBlock",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "JsonSchema",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "LiveObservationOptions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "LiveSessionInputs",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "MAX_FAMILY_GUIDES",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "MAX_STREAM_EVENTS",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "mayAlwaysAllow",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "monotonicRevision",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "NeutralQueryOverlay",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "observationFromNeutral",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "openAiToolNameMap",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "openTransaction",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "pageRefusal",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "pageSizeRefusal",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationInput",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "parseStreamRecord",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "PendingApproval",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "perItemRefusal",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "PinStatus",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "planUndo",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ProposalResolver",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "readerResolver",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "readRowsFromNeutral",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "receiptsFromResults",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "recordDecision",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "resolveApproval",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ResolvedApproval",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "ResolvedRow",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "resolveRowFromNeutral",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RevisionCounter",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowAddressScope",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowKeyRef",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowPositionRef",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "rowProvenance",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowProvenanceEnvelope",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowReadQuery",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowRef",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowWindow",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "RowWindowRow",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "runUndo",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "settleDecisions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "sharedApproval",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "SharedApproval",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "splitRecords",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "summaryOf",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "tableActionCapabilities",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "tableActionSignature",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "TableActionSource",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "TableAgentColumnPatch",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "TableAgentRuntimeOptions",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "turnStatus",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "UndoBlock",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "undoBlocked",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "UndoCall",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "validateSchema",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "viewInputsFromRuntime",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "viewRevisionStamp",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "WritePolicy",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
+      "export": "WriteProposal",
+      "currentImport": "@adapttable/ai/runtime",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/runtime",
+      "behavior": ""
+    },
+    {
       "export": "createSpeechInput",
       "currentImport": "@adapttable/ai/voice",
       "kind": "value",
@@ -7235,14 +8395,6 @@
       "behavior": ""
     },
     {
-      "export": "agentColumnsFromNeutral",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "AgentContext",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -7315,14 +8467,6 @@
       "behavior": ""
     },
     {
-      "export": "agentFiltersFromDefs",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "AgentHttpPinAck",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -7382,14 +8526,6 @@
       "export": "AgentObservation",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "agentPagination",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -7459,14 +8595,6 @@
       "behavior": ""
     },
     {
-      "export": "aggregationsFor",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "AggregationState",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -7483,25 +8611,9 @@
       "behavior": ""
     },
     {
-      "export": "alwaysAllowFor",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "AlwaysAllowInput",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "applyAggregations",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -7558,22 +8670,6 @@
       "export": "ApprovalTransaction",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "assertAlwaysAllow",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "assertUniqueSuggestions",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -7867,14 +8963,6 @@
       "behavior": ""
     },
     {
-      "export": "bindLiveSession",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "buildAgentContext",
       "currentImport": "@adapttable/ai",
       "kind": "value",
@@ -7918,14 +9006,6 @@
       "export": "CapabilityKey",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "capabilityKind",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -7979,14 +9059,6 @@
       "behavior": ""
     },
     {
-      "export": "closeTransaction",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "CommitPolicy",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8022,14 +9094,6 @@
       "export": "ContextIncludeError",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "contractFingerprint",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8075,14 +9139,6 @@
       "behavior": ""
     },
     {
-      "export": "createRevisionCounter",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "createSpeechInput",
       "currentImport": "@adapttable/ai",
       "kind": "value",
@@ -8092,14 +9148,6 @@
     },
     {
       "export": "createSpeechSession",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "createStreamReply",
       "currentImport": "@adapttable/ai",
       "kind": "value",
       "class": "neutral-operation",
@@ -8126,30 +9174,6 @@
       "export": "DeclaredTableActions",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "DEFAULT_CACHE_GUIDES",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "DEFAULT_CACHE_VERSIONS",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "DEFAULT_COMPACT_TOKENS",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8211,38 +9235,6 @@
       "behavior": ""
     },
     {
-      "export": "displayProposals",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "eligibleSuggestions",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "enabledKeys",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "exclusionKey",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "ExecuteError",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8259,33 +9251,9 @@
       "behavior": ""
     },
     {
-      "export": "familyOf",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "FilterCatalogColumnPatch",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "guideOf",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "isUndoBlock",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8315,30 +9283,6 @@
       "behavior": ""
     },
     {
-      "export": "MAX_FAMILY_GUIDES",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "MAX_STREAM_EVENTS",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "mayAlwaysAllow",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "ModelContextLike",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8347,25 +9291,9 @@
       "behavior": ""
     },
     {
-      "export": "monotonicRevision",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "NeutralQueryOverlay",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "observationFromNeutral",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8395,38 +9323,6 @@
       "behavior": ""
     },
     {
-      "export": "openAiToolNameMap",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "openTransaction",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "pageRefusal",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "pageSizeRefusal",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "PaginationInput",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8435,25 +9331,9 @@
       "behavior": ""
     },
     {
-      "export": "parseStreamRecord",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "PendingApproval",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "perItemRefusal",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8467,25 +9347,9 @@
       "behavior": ""
     },
     {
-      "export": "planUndo",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "ProposalResolver",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "readerResolver",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8499,31 +9363,7 @@
       "behavior": ""
     },
     {
-      "export": "readRowsFromNeutral",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "receiptFromResult",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "receiptsFromResults",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "recordDecision",
       "currentImport": "@adapttable/ai",
       "kind": "value",
       "class": "neutral-model",
@@ -8547,14 +9387,6 @@
       "behavior": ""
     },
     {
-      "export": "resolveApproval",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "ResolvedApproval",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8566,14 +9398,6 @@
       "export": "ResolvedRow",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "resolveRowFromNeutral",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8606,14 +9430,6 @@
       "export": "RowPositionRef",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "rowProvenance",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -8667,31 +9483,7 @@
       "behavior": ""
     },
     {
-      "export": "runUndo",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "sampledColumns",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "settleDecisions",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "sharedApproval",
       "currentImport": "@adapttable/ai",
       "kind": "value",
       "class": "neutral-model",
@@ -8803,14 +9595,6 @@
       "behavior": ""
     },
     {
-      "export": "splitRecords",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "subjectFor",
       "currentImport": "@adapttable/ai",
       "kind": "value",
@@ -8819,31 +9603,7 @@
       "behavior": ""
     },
     {
-      "export": "summaryOf",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "TABLE_AGENT_STATE",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "tableActionCapabilities",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "tableActionSignature",
       "currentImport": "@adapttable/ai",
       "kind": "value",
       "class": "neutral-model",
@@ -8979,14 +9739,6 @@
       "behavior": ""
     },
     {
-      "export": "turnStatus",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "UndoBlock",
       "currentImport": "@adapttable/ai",
       "kind": "type",
@@ -8995,41 +9747,9 @@
       "behavior": ""
     },
     {
-      "export": "undoBlocked",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
       "export": "UndoCall",
       "currentImport": "@adapttable/ai",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "validateSchema",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "viewInputsFromRuntime",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/ai",
-      "behavior": ""
-    },
-    {
-      "export": "viewRevisionStamp",
-      "currentImport": "@adapttable/ai",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/ai",
       "behavior": ""
@@ -11739,14 +12459,6 @@
       "behavior": ""
     },
     {
-      "export": "AggregateFn",
-      "currentImport": "@adapttable/core/binding",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/binding",
-      "behavior": ""
-    },
-    {
       "export": "AggregateFormatContext",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -13259,6 +13971,14 @@
       "behavior": ""
     },
     {
+      "export": "CellSpanOptions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "CellSpanRequest",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -13820,6 +14540,14 @@
     },
     {
       "export": "coerceBooleanValue",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "collectChecklistValues",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -15147,6 +15875,14 @@
       "behavior": ""
     },
     {
+      "export": "coreColumnGroups",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "CoreColumnLayoutFamilyFactories",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -15812,6 +16548,14 @@
     },
     {
       "export": "createResponseAggregateOps",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "createRowReorderController",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -20251,6 +20995,14 @@
       "behavior": ""
     },
     {
+      "export": "HEADER_FILTER_SESSION_ATTR",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "headerCellAttributes",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -20932,6 +21684,14 @@
     },
     {
       "export": "isRowContested",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "isRowMovePending",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -21644,6 +22404,14 @@
     },
     {
       "export": "offerableOperations",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "offersAllMatching",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -22588,6 +23356,14 @@
     },
     {
       "export": "PrintContribution",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "PrintOptions",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -23811,6 +24587,22 @@
       "behavior": ""
     },
     {
+      "export": "RowDetailOptions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowDragEvent",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "RowDropPosition",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -24047,6 +24839,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowKeyEvent",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -24387,6 +25187,14 @@
       "behavior": ""
     },
     {
+      "export": "RowReorderActions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "rowReorderAnnouncements",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -24412,6 +25220,14 @@
     },
     {
       "export": "RowReorderButtonsSlots",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowReorderController",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -24515,6 +25331,14 @@
       "behavior": ""
     },
     {
+      "export": "rowReorderRowAttributes",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "rowReorderRuntimeOptions",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -24527,6 +25351,22 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowReorderSlot",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowReorderSnapshot",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -24959,6 +25799,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "SCROLLED_CELL_STYLE",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -27771,14 +28619,6 @@
       "behavior": ""
     },
     {
-      "export": "AggregateFn",
-      "currentImport": "@adapttable/core/editing",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/editing",
-      "behavior": ""
-    },
-    {
       "export": "AggregateFormatContext",
       "currentImport": "@adapttable/core/editing",
       "kind": "type",
@@ -28939,6 +29779,14 @@
       "behavior": ""
     },
     {
+      "export": "EditingOptions",
+      "currentImport": "@adapttable/core/editing",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/editing",
+      "behavior": ""
+    },
+    {
       "export": "EditLifecycle",
       "currentImport": "@adapttable/core/editing",
       "kind": "type",
@@ -29851,6 +30699,14 @@
       "behavior": ""
     },
     {
+      "export": "RowEditIcons",
+      "currentImport": "@adapttable/core/editing",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/editing",
+      "behavior": ""
+    },
+    {
       "export": "RowEditingState",
       "currentImport": "@adapttable/core/editing",
       "kind": "type",
@@ -30220,14 +31076,6 @@
     },
     {
       "export": "AggregatableConfig",
-      "currentImport": "@adapttable/core/engine",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/engine",
-      "behavior": ""
-    },
-    {
-      "export": "AggregateFn",
       "currentImport": "@adapttable/core/engine",
       "kind": "type",
       "class": "neutral-model",
@@ -31268,14 +32116,6 @@
     },
     {
       "export": "AggregatableConfig",
-      "currentImport": "@adapttable/core/export",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/export",
-      "behavior": ""
-    },
-    {
-      "export": "AggregateFn",
       "currentImport": "@adapttable/core/export",
       "kind": "type",
       "class": "neutral-model",
@@ -32950,14 +33790,6 @@
       "export": "AGGREGATE_SUPPRESSED",
       "currentImport": "@adapttable/core/grouping",
       "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/grouping",
-      "behavior": ""
-    },
-    {
-      "export": "AggregateFn",
-      "currentImport": "@adapttable/core/grouping",
-      "kind": "type",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core/grouping",
       "behavior": ""
@@ -35267,14 +36099,6 @@
       "behavior": ""
     },
     {
-      "export": "AggregateFn",
-      "currentImport": "@adapttable/core/query",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/query",
-      "behavior": ""
-    },
-    {
       "export": "AggregateFormatContext",
       "currentImport": "@adapttable/core/query",
       "kind": "type",
@@ -37195,14 +38019,6 @@
       "behavior": ""
     },
     {
-      "export": "AggregateFn",
-      "currentImport": "@adapttable/core",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "AggregateFormatContext",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -37379,14 +38195,6 @@
       "behavior": ""
     },
     {
-      "export": "applyTableUrlState",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "ApprovalArgumentPair",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -37503,14 +38311,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "bindFeatureHostFn",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -37639,14 +38439,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "captureTableUrlState",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -37867,6 +38659,14 @@
       "behavior": ""
     },
     {
+      "export": "CellSpanOptions",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "CellSpanRequest",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -37894,30 +38694,6 @@
       "export": "ChangedCellFlashOptions",
       "currentImport": "@adapttable/core",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "CHECKLIST_ITEM_HEIGHT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "CHECKLIST_LIST_HEIGHT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "CHECKLIST_VIRTUALIZE_AT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core",
       "behavior": ""
@@ -37964,22 +38740,6 @@
     },
     {
       "export": "clipboardRangeText",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "closeFailedTreeNode",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "collectChecklistValues",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -38251,7 +39011,7 @@
       "behavior": ""
     },
     {
-      "export": "computed",
+      "export": "computedColumn",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -38331,14 +39091,6 @@
       "behavior": ""
     },
     {
-      "export": "contextMenuCopyTarget",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "ContextMenuCopyTarget",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -38351,14 +39103,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "contextMenuItems",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -38531,14 +39275,6 @@
       "behavior": ""
     },
     {
-      "export": "createGroupingPanelController",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "createHistoryAdapter",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -38556,14 +39292,6 @@
     },
     {
       "export": "createNeutralTable",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "createRowReorderController",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -38667,14 +39395,6 @@
       "behavior": ""
     },
     {
-      "export": "DEFAULT_SHORTCUTS",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "defaultFilterRegistry",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -38707,50 +39427,10 @@
       "behavior": ""
     },
     {
-      "export": "DELETE_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "DensityContribution",
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "deserializeFormulaColumns",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "deserializePivot",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "deserializePivotState",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "devWarn",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -38783,22 +39463,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "DUPLICATE_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "edgePinStyle",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -39011,6 +39675,14 @@
       "behavior": ""
     },
     {
+      "export": "EditingOptions",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "EditLifecycle",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -39086,14 +39758,6 @@
       "export": "ElementRef",
       "currentImport": "@adapttable/core",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "EMPTY_ROW_PIN_STATE",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core",
       "behavior": ""
@@ -39443,14 +40107,6 @@
       "behavior": ""
     },
     {
-      "export": "FILTER_PREFIX",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "FILTER_TREE_PARAM",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -39507,14 +40163,6 @@
       "behavior": ""
     },
     {
-      "export": "filterDefForColumn",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "FilterEngine",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -39563,14 +40211,6 @@
       "behavior": ""
     },
     {
-      "export": "filterOpLabel",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "FilterOption",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -39596,14 +40236,6 @@
     },
     {
       "export": "filterStateKeys",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "filterTreeChipLabel",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -39707,14 +40339,6 @@
       "behavior": ""
     },
     {
-      "export": "FIND_URL_WRITE_DEBOUNCE_MS",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "FindContribution",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -39735,14 +40359,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "finiteSparklineValues",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -40067,26 +40683,10 @@
       "behavior": ""
     },
     {
-      "export": "groupingIgnoredWarning",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "GroupingKeyEventLike",
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "groupingPanelAggregations",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -40155,14 +40755,6 @@
       "behavior": ""
     },
     {
-      "export": "groupingProjectionBundle",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "GroupingProjectionInput",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -40183,14 +40775,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "groupingSourceOf",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -40230,14 +40814,6 @@
       "export": "GroupSort",
       "currentImport": "@adapttable/core",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "HEADER_FILTER_SESSION_ATTR",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core",
       "behavior": ""
@@ -40371,22 +40947,6 @@
       "behavior": ""
     },
     {
-      "export": "isDeclarativeFilters",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "isEmptyFilterValue",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "isEmptyRowValue",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -40436,14 +40996,6 @@
     },
     {
       "export": "isRelativeDateToken",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "isRowMovePending",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -40523,14 +41075,6 @@
       "behavior": ""
     },
     {
-      "export": "MAX_LIMIT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "measureColumnWidth",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -40564,14 +41108,6 @@
     },
     {
       "export": "moveGridFocus",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "nestedTableDefaults",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -40639,14 +41175,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "offersAllMatching",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -40731,126 +41259,6 @@
       "behavior": ""
     },
     {
-      "export": "paginationSlots",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_COL_HIDDEN",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_DENSITY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_FIND",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_FORMULA",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_GROUP_AGGREGATES",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_GROUP_BY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_GROUP_CLOSED",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_LIMIT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_PAGE",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_PIVOT",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_SEARCH",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_SORT_BY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_SORT_DIR",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "parseBooleanChoice",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "parseClipboardTable",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -40915,23 +41323,7 @@
       "behavior": ""
     },
     {
-      "export": "parseTableUrlState",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "parseTextOp",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "partitionPinnedRows",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -40963,30 +41355,6 @@
       "behavior": ""
     },
     {
-      "export": "PIN_BOTTOM_ACTION_KEY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PIN_TOP_ACTION_KEY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "PIN_Z",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "PinLeads",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -41007,14 +41375,6 @@
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "pinnedCellStyle",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -41203,6 +41563,14 @@
       "behavior": ""
     },
     {
+      "export": "PrintOptions",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "PrintPageBreak",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -41215,14 +41583,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "projectGrouping",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -41379,79 +41739,7 @@
       "behavior": ""
     },
     {
-      "export": "readCollapsedGroups",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readColumnLayout",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readExtra",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "readFilterOp",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readFilterTreeParam",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readLimit",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readPage",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readRowPins",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readSortDir",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "readSortLevels",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -41611,22 +41899,6 @@
       "behavior": ""
     },
     {
-      "export": "resolveCommitValue",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "resolveContextTarget",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "ResolvedAggregatable",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -41763,6 +42035,14 @@
       "behavior": ""
     },
     {
+      "export": "RowDetailOptions",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "RowDragEvent",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -41820,6 +42100,14 @@
     },
     {
       "export": "RowEditHandler",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
+      "export": "RowEditIcons",
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
@@ -41903,14 +42191,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "rowIsDirty",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -42043,14 +42323,6 @@
       "behavior": ""
     },
     {
-      "export": "rowPinningControl",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "RowPinSide",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -42135,22 +42407,6 @@
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "rowReorderRowAttributes",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "rowReorderRuntimeOptions",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/core",
       "behavior": ""
     },
@@ -42299,14 +42555,6 @@
       "behavior": ""
     },
     {
-      "export": "scalarFilterText",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "SelectionContribution",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -42348,30 +42596,6 @@
     },
     {
       "export": "serializeFilterTree",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "serializeFormulaColumns",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "serializePivot",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "serializePivotState",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -42500,22 +42724,6 @@
     },
     {
       "export": "sourceCapabilities",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "sparklineExportValue",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "sparklineSummary",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -42915,14 +43123,6 @@
       "behavior": ""
     },
     {
-      "export": "toggleTreeNode",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "toolbarShowsFilters",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -42971,14 +43171,6 @@
       "behavior": ""
     },
     {
-      "export": "treeExportExpandedIds",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "treeIndentStyle",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -43003,14 +43195,6 @@
       "behavior": ""
     },
     {
-      "export": "UNPIN_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "UpdatePatch",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -43020,14 +43204,6 @@
     },
     {
       "export": "updateRow",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "updateTableUrlState",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -43051,7 +43227,7 @@
       "behavior": ""
     },
     {
-      "export": "URL_SLICE_WRITE_DEBOUNCE_MS",
+      "export": "URL_WRITE_DEBOUNCE_MS",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-model",
@@ -43115,14 +43291,6 @@
       "behavior": ""
     },
     {
-      "export": "virtualItemMeta",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "VirtualItemMeta",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -43163,55 +43331,7 @@
       "behavior": ""
     },
     {
-      "export": "writeCollapsedGroups",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "writeColumnLayout",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "writeExtra",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "writeFilterTreeParam",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
       "export": "writeRangeFilter",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "writeRowPins",
-      "currentImport": "@adapttable/core",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core",
-      "behavior": ""
-    },
-    {
-      "export": "writeSortLevels",
       "currentImport": "@adapttable/core",
       "kind": "value",
       "class": "neutral-operation",
@@ -47443,14 +47563,6 @@
       "behavior": ""
     },
     {
-      "export": "Density",
-      "currentImport": "@adapttable/react/adapter",
-      "kind": "type",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
-      "behavior": ""
-    },
-    {
       "export": "deriveRuntimeOperations",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -47883,6 +47995,14 @@
       "behavior": ""
     },
     {
+      "export": "EditingOptions",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "EditLifecycle",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -48116,6 +48236,14 @@
     },
     {
       "export": "FeatureListEntry",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureMountContext",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -48612,14 +48740,6 @@
     },
     {
       "export": "FIND_BAR",
-      "currentImport": "@adapttable/react/adapter",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
-      "behavior": ""
-    },
-    {
-      "export": "FIND_URL_WRITE_DEBOUNCE_MS",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -51763,14 +51883,6 @@
       "behavior": ""
     },
     {
-      "export": "TableFeatureMountContext",
-      "currentImport": "@adapttable/react/adapter",
-      "kind": "type",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
-      "behavior": ""
-    },
-    {
       "export": "TableQueryHandler",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -52635,6 +52747,14 @@
       "behavior": ""
     },
     {
+      "export": "columnGroups",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "columnMenu",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
@@ -52731,14 +52851,6 @@
       "behavior": ""
     },
     {
-      "export": "Density",
-      "currentImport": "@adapttable/react/features",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react/features",
-      "behavior": ""
-    },
-    {
       "export": "densityChooser",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
@@ -52795,6 +52907,14 @@
       "behavior": ""
     },
     {
+      "export": "EditingOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "exportCsv",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
@@ -52820,6 +52940,14 @@
     },
     {
       "export": "FeatureApplyInput",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureMountContext",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
       "class": "neutral-model",
@@ -53291,14 +53419,6 @@
       "behavior": ""
     },
     {
-      "export": "TableFeatureMountContext",
-      "currentImport": "@adapttable/react/features",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react/features",
-      "behavior": ""
-    },
-    {
       "export": "TableLink",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -53443,14 +53563,6 @@
       "behavior": ""
     },
     {
-      "export": "FORMULA_URL_WRITE_DEBOUNCE_MS",
-      "currentImport": "@adapttable/react/formula",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react/formula",
-      "behavior": ""
-    },
-    {
       "export": "ReactFormulaColumnsResult",
       "currentImport": "@adapttable/react/formula",
       "kind": "type",
@@ -53516,6 +53628,14 @@
     },
     {
       "export": "ExportPdfOptions",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureMountContext",
       "currentImport": "@adapttable/react/pdf",
       "kind": "type",
       "class": "neutral-model",
@@ -53628,14 +53748,6 @@
     },
     {
       "export": "TableFeatureHost",
-      "currentImport": "@adapttable/react/pdf",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react/pdf",
-      "behavior": ""
-    },
-    {
-      "export": "TableFeatureMountContext",
       "currentImport": "@adapttable/react/pdf",
       "kind": "type",
       "class": "neutral-model",
@@ -53915,6 +54027,14 @@
       "behavior": ""
     },
     {
+      "export": "FeatureMountContext",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
       "export": "FeatureProviderContribution",
       "currentImport": "@adapttable/react/xlsx",
       "kind": "type",
@@ -53956,14 +54076,6 @@
     },
     {
       "export": "TableFeatureHost",
-      "currentImport": "@adapttable/react/xlsx",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react/xlsx",
-      "behavior": ""
-    },
-    {
-      "export": "TableFeatureMountContext",
       "currentImport": "@adapttable/react/xlsx",
       "kind": "type",
       "class": "neutral-model",
@@ -54171,30 +54283,6 @@
       "behavior": ""
     },
     {
-      "export": "CHECKLIST_ITEM_HEIGHT",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "CHECKLIST_LIST_HEIGHT",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "CHECKLIST_VIRTUALIZE_AT",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "ChecklistFilterState",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -54275,7 +54363,7 @@
       "behavior": ""
     },
     {
-      "export": "computed",
+      "export": "computedColumn",
       "currentImport": "@adapttable/react",
       "kind": "value",
       "class": "neutral-operation",
@@ -54315,14 +54403,6 @@
       "behavior": ""
     },
     {
-      "export": "DEFAULT_SHORTCUTS",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "defaultFrontendRowId",
       "currentImport": "@adapttable/react",
       "kind": "value",
@@ -54339,22 +54419,6 @@
       "behavior": ""
     },
     {
-      "export": "DELETE_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "Density",
-      "currentImport": "@adapttable/react",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "DirtyCellState",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -54366,14 +54430,6 @@
       "export": "DirtyEdits",
       "currentImport": "@adapttable/react",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "DUPLICATE_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/react",
       "behavior": ""
@@ -54579,14 +54635,6 @@
       "behavior": ""
     },
     {
-      "export": "EMPTY_ROW_PIN_STATE",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "FailedCellSave",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -54596,6 +54644,14 @@
     },
     {
       "export": "FeatureApplyInput",
+      "currentImport": "@adapttable/react",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureMountContext",
       "currentImport": "@adapttable/react",
       "kind": "type",
       "class": "neutral-model",
@@ -54651,41 +54707,9 @@
       "behavior": ""
     },
     {
-      "export": "filterDefForColumn",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "FilterFormSource",
       "currentImport": "@adapttable/react",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "filterOpLabel",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "filterTreeChipLabel",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "FIND_URL_WRITE_DEBOUNCE_MS",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/react",
       "behavior": ""
@@ -54934,30 +54958,6 @@
       "export": "PageSelector",
       "currentImport": "@adapttable/react",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "parseBooleanChoice",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "PIN_BOTTOM_ACTION_KEY",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "PIN_TOP_ACTION_KEY",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/react",
       "behavior": ""
@@ -55243,14 +55243,6 @@
       "behavior": ""
     },
     {
-      "export": "scalarFilterText",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "SearchInputElementProps",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -55419,14 +55411,6 @@
       "behavior": ""
     },
     {
-      "export": "TableFeatureMountContext",
-      "currentImport": "@adapttable/react",
-      "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
       "export": "TableQueryHandler",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -55462,14 +55446,6 @@
       "export": "TreeExpansionState",
       "currentImport": "@adapttable/react",
       "kind": "type",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "UNPIN_ROW_ACTION_KEY",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/react",
       "behavior": ""
@@ -56191,14 +56167,6 @@
       "currentImport": "@adapttable/react",
       "kind": "type",
       "class": "neutral-model",
-      "proposedImport": "@adapttable/react",
-      "behavior": ""
-    },
-    {
-      "export": "withKitEnvironment",
-      "currentImport": "@adapttable/react",
-      "kind": "value",
-      "class": "neutral-operation",
       "proposedImport": "@adapttable/react",
       "behavior": ""
     },
