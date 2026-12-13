@@ -285,6 +285,7 @@ export {
   AdaptHeaderTemplateSlot,
 } from "./layout/headerTemplate";
 export type { KitEnvironment } from "./layout/kitEnvironment";
+export type { InjectorOptions } from "./injectorOptions";
 export {
   AdaptDesktopTableHost,
   AdaptMobileCardsHost,
