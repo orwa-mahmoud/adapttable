@@ -49,3 +49,40 @@ export type {
 // Everything `@adapttable/core/pivot` exports, so a kit's pivot entry passes
 // this binding on and never imports core itself.
 export * from "@adapttable/core/pivot";
+
+/* ── The core names every binding's /pivot entry serves ── */
+export {
+  assignField,
+  availableFields,
+  deserializePivot,
+  deserializePivotState,
+  EMPTY_PIVOT_CONFIG,
+  isPivotReady,
+  measureLabel,
+  moveField,
+  pivot,
+  PIVOT_AGGREGATIONS,
+  PIVOT_BLANK,
+  PIVOT_GRAND_TOTAL_KEY,
+  PIVOT_ROW_INDENT,
+  PIVOT_ZONES,
+  pivotLeafColumnKey,
+  pivotLeafGroup,
+  pivotMeasureAggName,
+  pivotPanelZones,
+  pivotRowCaption,
+  pivotRowIndentStyle,
+  pivotTableLayout,
+  pivotZoneLabel,
+  removeField,
+  serializePivot,
+  serializePivotState,
+  serverPivotResult,
+  setMeasureAgg,
+} from "@adapttable/core/pivot";
+export type {
+  PivotLeafColumnLayout,
+  PivotTableLayout,
+  PivotZoneEntry,
+  PivotZoneModel,
+} from "@adapttable/core/pivot";

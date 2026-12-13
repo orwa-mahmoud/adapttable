@@ -130,3 +130,23 @@ export type { FilterOptionsSource } from "@adapttable/core";
  */
 export type { FilterOption } from "@adapttable/core";
 export { PIVOT_GRAND_TOTAL_KEY, PIVOT_ZONES } from "@adapttable/core/binding";
+
+/* ── The core names every binding's /pivot entry serves ── */
+export {
+  PIVOT_AGGREGATIONS,
+  PIVOT_ROW_INDENT,
+  pivotLeafColumnKey,
+  pivotLeafGroup,
+  pivotMeasureAggName,
+  pivotPanelZones,
+  pivotRowCaption,
+  pivotRowIndentStyle,
+  pivotTableLayout,
+  pivotZoneLabel,
+} from "@adapttable/core/pivot";
+export type {
+  PivotLeafColumnLayout,
+  PivotTableLayout,
+  PivotZoneEntry,
+  PivotZoneModel,
+} from "@adapttable/core/pivot";
