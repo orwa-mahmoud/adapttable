@@ -4,15 +4,18 @@
 import { type FilterDef, type FilterOption } from "@adapttable/core";
 import { devWarn } from "@adapttable/core/binding";
 import {
+  assertInInjectionContext,
   DestroyRef,
   effect,
-  type Injector,
+  inject,
+  Injector,
   isSignal,
   type Signal,
   signal,
   untracked,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { type MaybeSignal, readMaybe } from "../store";
 
 /**
@@ -34,15 +37,18 @@ const NO_OPTIONS: readonly FilterOption[] = [];
  * loader.
  *
  * @param def - The definition, or its live signal.
- * @param injector - Ends a load in flight when the caller is destroyed.
+ * @param injector - The injector whose destruction ends a load in flight.
+ *   Omit inside an injection context.
  * @returns The choices and whether they are loading.
  *
  * @public
  */
-export function filterOptionsFor<TRow>(
+export function injectFilterOptions<TRow>(
   def: MaybeSignal<Pick<FilterDef<TRow>, "key" | "options">>,
-  { injector }: { readonly injector: Injector }
+  { injector: given }: InjectorOptions = {}
 ): Signal<FilterOptionsState> {
+  if (!given) assertInInjectionContext(injectFilterOptions);
+  const injector = given ?? inject(Injector);
   const state = signal<FilterOptionsState>({
     options: NO_OPTIONS,
     loading: false,

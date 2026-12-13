@@ -157,7 +157,7 @@ export function filterChipsFor<TRow>(
  * @public
  */
 export type { FilterOptionsState } from "./filterOptions";
-export { filterOptionsFor } from "./filterOptions";
+export { injectFilterOptions } from "./filterOptions";
 
 /**
  * A text filter's field: its operator, kept while the value is empty, and

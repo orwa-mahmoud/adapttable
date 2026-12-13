@@ -1,6 +1,6 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import {
-  flattenReactColumnTree,
+  flattenColumns,
   type TableSource,
 } from "@adapttable/react/adapter";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -39,7 +39,7 @@ function Harness(props: {
   const source = useFrontendData<Row>({
     data: ROWS,
     urlAdapter: adapter,
-    columns: flattenReactColumnTree(cols).leaves,
+    columns: flattenColumns(cols).leaves,
   });
   lastSource = source;
   return (

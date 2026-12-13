@@ -27,7 +27,7 @@ import {
 import { useTableStatusAnnouncement } from "./a11y/useTableStatusAnnouncement";
 import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
-import { flattenReactColumnTree } from "./columns/flattenColumnTree";
+import { flattenColumns } from "./columns/flattenColumnTree";
 import { applyReactColumnNames } from "./columns/reactColumns";
 import { useResolvedDensity } from "./features/densityStateKey";
 import {
@@ -118,7 +118,7 @@ export function useDataTableShell<TRow>(
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(
-        flattenReactColumnTree(props.columns).leaves,
+        flattenColumns(props.columns).leaves,
         persistedColumnNames
       ),
     [props.columns, persistedColumnNames]

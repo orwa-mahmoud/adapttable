@@ -13,7 +13,7 @@ import {
 } from "@adapttable/react";
 import {
   flattenFeatures,
-  flattenReactColumnTree,
+  flattenColumns,
 } from "@adapttable/react/adapter";
 import type { TableFeature } from "@adapttable/react/features";
 
@@ -141,7 +141,7 @@ function bridgeFilterProps<TRow>(
       Boolean(props.filterLabels) ||
       Boolean(props.extraChips) ||
       props.onClearFilters != null ||
-      flattenReactColumnTree(props.columns).leaves.some(
+      flattenColumns(props.columns).leaves.some(
         (column) => column.filter
       )
     ) {

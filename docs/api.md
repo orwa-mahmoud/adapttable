@@ -1646,7 +1646,7 @@ an adapter or a plugin genuinely needs it.
 | `EMPTY_COLUMN_LAYOUT` / `applyColumnOrder` / `applyColumnNames` / `declaredColumnLayout` / `declaredColumnName`                          | The column-layout value and the pure functions that move it.                                                                                                                       |
 | `MIN_COLUMN_WIDTH` / `MAX_COLUMN_WIDTH` / `FALLBACK_PIN_WIDTH`                                                                           | Resize clamps, and the width a pin assumes when a column declares none.                                                                                                            |
 | `responsiveColumns(...)` / `ResponsiveColumns` / `ResponsiveFit`                                                                         | Which columns survive at a given width, and what had to be dropped.                                                                                                                |
-| `flattenReactColumnTree` / `resolveNeutralColumnHeaders` / `columnLetter`                                                                | Flatten a grouped column tree, resolve neutral headers, and the spreadsheet letter for an index.                                                                                   |
+| `flattenColumns` / `resolveNeutralColumnHeaders` / `columnLetter`                                                                        | Flatten a grouped column tree, resolve neutral headers, and the spreadsheet letter for an index.                                                                                   |
 | `resolveAssembly(...)`                                                                                                                   | The desktop table assembly a kit renders from.                                                                                                                                     |
 | `readEditableCellValue` / `stepEditableCell`                                                                                             | Read the value under an editable cell, and step the editor to the next one.                                                                                                        |
 | `contextMenuItems(...)` / `ContextMenuModelOptions`                                                                                      | The context-menu model, before a kit draws it.                                                                                                                                     |
@@ -4308,7 +4308,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `TableFilters` runtime from the definitions — the predicates and the URL
   keys; `filterChipsFor` and `activeFilterChipsFor` the active chips and
   their count, `filterTreeChips` one chip per tree condition;
-  `filterOptionsFor` a definition's choices as a `FilterOptionsState`; and
+  `injectFilterOptions` a definition's choices as a `FilterOptionsState`; and
   `textFilterFor`, `rangeFilterFor` and `booleanFilterFor` the per-field
   widgets a kit's form draws. `checklistSlice` and `nextChecklistViewport`
   window a long checklist. `AdaptFilterHeaderChrome` and

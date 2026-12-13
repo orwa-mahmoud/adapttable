@@ -132,7 +132,7 @@ is `hideOnMobile`, so a collapsed Delivery does not become an empty card field.
 
 ## Helpers
 
-React adapter authors can import `flattenReactColumnTree` and the
+React adapter authors can import `flattenColumns` and the
 `ReactColumnGroupDef<TRow>` type from `@adapttable/react/adapter`.
 `ReactColumnGroupDef` is the same type exported by `@adapttable/react`;
 its children keep React column render callbacks when passed to the flattener.

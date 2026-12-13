@@ -162,7 +162,7 @@ export {
   type ColumnReorderKeyProps,
   type ColumnRowDragProps,
 } from "./columns/columnReorder";
-export { flattenReactColumnTree } from "./columns/flattenColumnTree";
+export { flattenColumns } from "./columns/flattenColumnTree";
 export { EyeIcon, GripIcon, PinIcon } from "./columns/icons";
 export {
   type ReactColumnResizeHandleProps,

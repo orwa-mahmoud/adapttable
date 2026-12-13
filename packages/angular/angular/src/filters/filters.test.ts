@@ -8,7 +8,7 @@ import { injectFrontendData } from "../source/frontendData";
 import {
   booleanFilterFor,
   filterChipsFor,
-  filterOptionsFor,
+  injectFilterOptions,
   filterRuntimeFor,
   rangeFilterFor,
   textFilterFor,
@@ -172,7 +172,7 @@ function deferred() {
   };
 }
 
-describe("filterOptionsFor", () => {
+describe("injectFilterOptions", () => {
   const injector = () => TestBed.inject(Injector);
 
   it("follows same-key replacements without restarting unchanged loaders", async () => {
@@ -183,7 +183,7 @@ describe("filterOptionsFor", () => {
       type: "select",
       options: load,
     });
-    const choices = filterOptionsFor(def, { injector: injector() });
+    const choices = injectFilterOptions(def, { injector: injector() });
     TestBed.tick();
     def.update((value) => ({ ...value, label: "Renamed" }));
     TestBed.tick();
@@ -213,7 +213,7 @@ describe("filterOptionsFor", () => {
       type: "multiSelect",
       options: () => stale.promise,
     });
-    const choices = filterOptionsFor(def, { injector: injector() });
+    const choices = injectFilterOptions(def, { injector: injector() });
     TestBed.tick();
     def.update((value) => ({ ...value, options: () => current.promise }));
     TestBed.tick();
@@ -234,7 +234,9 @@ describe("filterOptionsFor", () => {
 
   it("hands a static list straight over", () => {
     const options = [{ value: "a", label: "A" }];
-    expect(filterOptionsFor({ key: "k", options }, { injector: injector() })()).toEqual({
+    expect(
+      injectFilterOptions({ key: "k", options }, { injector: injector() })()
+    ).toEqual({
       options,
       loading: false,
     });
@@ -243,21 +245,30 @@ describe("filterOptionsFor", () => {
   it("has none for auto, with a warning, or for no options", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(
-      filterOptionsFor({ key: "k", options: "auto" }, { injector: injector() })().options
+      injectFilterOptions(
+        { key: "k", options: "auto" },
+        { injector: injector() }
+      )().options
     ).toEqual([]);
-    expect(filterOptionsFor({ key: "k" }, { injector: injector() })().options).toEqual([]);
+    expect(
+      injectFilterOptions({ key: "k" }, { injector: injector() })().options
+    ).toEqual([]);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("loads a loader's options, and survives one that fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const loaded = filterOptionsFor(
+    const loaded = injectFilterOptions(
       {
         key: "k",
         options: () => Promise.resolve([{ value: "a", label: "A" }]),
-      }, { injector: injector() });
-    const failed = filterOptionsFor(
-      { key: "f", options: () => Promise.reject(new Error("down")) }, { injector: injector() });
+      },
+      { injector: injector() }
+    );
+    const failed = injectFilterOptions(
+      { key: "f", options: () => Promise.reject(new Error("down")) },
+      { injector: injector() }
+    );
     expect(loaded().loading).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(loaded()).toEqual({
@@ -271,10 +282,14 @@ describe("filterOptionsFor", () => {
   it("drops a load that settles after its owner is gone", async () => {
     const late = deferred();
     const failing = deferred();
-    const kept = filterOptionsFor(
-      { key: "k", options: () => late.promise }, { injector: injector() });
-    const lost = filterOptionsFor(
-      { key: "l", options: () => failing.promise }, { injector: injector() });
+    const kept = injectFilterOptions(
+      { key: "k", options: () => late.promise },
+      { injector: injector() }
+    );
+    const lost = injectFilterOptions(
+      { key: "l", options: () => failing.promise },
+      { injector: injector() }
+    );
     TestBed.resetTestingModule();
     late.resolve([{ value: "a", label: "A" }]);
     failing.reject(new Error("late"));

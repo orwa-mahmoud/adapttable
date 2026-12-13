@@ -8,7 +8,7 @@
 import { autoSizeColumns as autoSizeAllColumns } from "@adapttable/core";
 import { type ReactNode, useCallback, useMemo } from "react";
 
-import { flattenReactColumnTree } from "../columns/flattenColumnTree";
+import { flattenColumns } from "../columns/flattenColumnTree";
 import { applyReactColumnNames } from "../columns/reactColumns";
 import { resolveColumns } from "../columns/resolveColumns";
 import { useColumnLayout } from "../columns/useColumnLayout";
@@ -30,7 +30,7 @@ function LiveColumnLayout<TRow>({
   // compiler does not memoize across one, so a render would otherwise hand
   // every row new columns.
   const flattened = useMemo(
-    () => flattenReactColumnTree(props.columns),
+    () => flattenColumns(props.columns),
     [props.columns]
   );
   const declaredColumns = useMemo(

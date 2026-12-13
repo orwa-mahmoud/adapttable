@@ -1,6 +1,6 @@
 import {
   booleanFilterFor,
-  filterOptionsFor,
+  injectFilterOptions,
   type FilterOptionsState,
   rangeFilterFor,
   textFilterFor,
@@ -57,7 +57,9 @@ export abstract class AdaptFilterOptionsModel<TRow> implements OnInit {
     () => this.choices()?.() ?? { options: [], loading: false }
   );
   ngOnInit(): void {
-    this.choices.set(filterOptionsFor(this.def, { injector: this.injector }));
+    this.choices.set(
+      injectFilterOptions(this.def, { injector: this.injector })
+    );
   }
 }
 /** Shared AdaptTextFilterField signals; adapters supply native templates and controls. @public */

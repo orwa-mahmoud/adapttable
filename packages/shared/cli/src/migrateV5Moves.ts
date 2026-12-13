@@ -294,6 +294,7 @@ export const V5_RENAMES: Readonly<
     validateSchema: { to: "@adapttable/ai/runtime", name: "validateSchema" },
   },
   "@adapttable/angular": {
+    filterOptionsFor: "injectFilterOptions",
     DEFAULT_SHORTCUTS: {
       to: "@adapttable/angular/adapter",
       name: "DEFAULT_SHORTCUTS",
@@ -510,6 +511,7 @@ export const V5_RENAMES: Readonly<
     TableFeatureMountContext: "FeatureMountContext",
   },
   "@adapttable/react/adapter": {
+    flattenReactColumnTree: "flattenColumns",
     AggregateFn: "AggregateName",
     Density: "TableDensity",
     EditableCellActivateControlProps: "EditableCellActivateProps",
