@@ -179,7 +179,7 @@ on 2026-12-11 with React and the UI kit external.
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | ~24 KiB    |
+| every core export                          | ~22 KiB    |
 | `DataTable` from an adapter                | ~64–72 KiB |
 
 The first row is the one to read: a headless table costs well under half of
