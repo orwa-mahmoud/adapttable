@@ -70,3 +70,29 @@ for (const { framework, path } of PAGES) {
     });
   });
 }
+
+/** Every page button says where it goes, in every binding and kit pager. */
+const NAMED_PAGER_PAGES = [
+  ...PAGES.map(({ framework, path }) => ({ name: framework, path })),
+  ...[
+    "mantine",
+    "mui",
+    "chakra",
+    "antd",
+    "radix",
+    "base-ui",
+    "shadcn",
+    "tailwind",
+  ].map((kit) => ({ name: `React ${kit}`, path: `/${kit}/filtering/` })),
+];
+for (const { name, path } of NAMED_PAGER_PAGES) {
+  test(`${name}: page buttons are named for the page they open`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(path);
+    await expect(
+      page.getByLabel("Go to page 2", { exact: true }).first()
+    ).toBeVisible();
+  });
+}
