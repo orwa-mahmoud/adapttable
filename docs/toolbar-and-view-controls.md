@@ -108,7 +108,7 @@ Each entry appears only when its source is present:
 | Export             | `exportCsv()` is composed. See [exporting](./exporting.md).                                                                  |
 | Find               | `findInTable({ button: true })` is composed. See [find in table](./cell-navigation.md#find-in-table).                        |
 | Fullscreen         | `fullscreen()` is composed and the browser allows fullscreen.                                                                |
-| Print              | `print(onPrint, { button: true })` is composed.                                                                                          |
+| Print              | `print(onPrint, { button: true })` is composed.                                                                              |
 | Undo/Redo          | `undoRedoButtons()` and `editHistory()` are both composed.                                                                   |
 | Add row            | `rowActions(actions, { onAddRow })` is composed. See [cell editing](./cell-editing.md#adding-duplicating-and-deleting-rows). |
 | Rows per page      | The table loads more rows on scroll (infinite mode) and is not grouped. Paged tables show it in the footer.                  |

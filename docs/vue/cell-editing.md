@@ -79,13 +79,13 @@ a `MaybeRefOrGetter` options object; the optional second argument is
 | API                 | Input and result                                                                                                                        |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `useTableEditing`   | `TableEditingOptions<TRow>` to `TableEditingModel<TRow>`: computed `bundle: EditingBundle<TRow>` and `history: EditHistoryState<TRow>`. |
-| `useCellEditing`    | Optional `UseCellEditingOptions<TRow>` to a computed `CellEditingState<TRow>`.                                                         |
-| `useCellSaveState`  | Optional `UseCellSaveStateOptions<TRow>` to computed save/error/rollback state.                                                            |
-| `useEditValidation` | Optional `UseEditValidationOptions<TRow>` to computed validation state and async `check`; obsolete checks are invalidated.            |
-| `useDirtyCells`     | Optional `UseDirtyCellsOptions`, extending the neutral dirty-store options with `onDirtyChange`, to computed dirty-cell state.             |
-| `useRowEditing`     | `UseRowEditingOptions<TRow>` to computed row drafts, active row and save/cancel actions.                                                 |
-| `useBatchEditing`   | `UseBatchEditingOptions<TRow>` to computed batch drafts and save/cancel actions.                                                         |
-| `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                        |
+| `useCellEditing`    | Optional `UseCellEditingOptions<TRow>` to a computed `CellEditingState<TRow>`.                                                          |
+| `useCellSaveState`  | Optional `UseCellSaveStateOptions<TRow>` to computed save/error/rollback state.                                                         |
+| `useEditValidation` | Optional `UseEditValidationOptions<TRow>` to computed validation state and async `check`; obsolete checks are invalidated.              |
+| `useDirtyCells`     | Optional `UseDirtyCellsOptions`, extending the neutral dirty-store options with `onDirtyChange`, to computed dirty-cell state.          |
+| `useRowEditing`     | `UseRowEditingOptions<TRow>` to computed row drafts, active row and save/cancel actions.                                                |
+| `useBatchEditing`   | `UseBatchEditingOptions<TRow>` to computed batch drafts and save/cancel actions.                                                        |
+| `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                               |
 
 `useEditableCell(input)` adapts the neutral `editableCellController` input into
 a computed controller. `useEditableCellModel(input)` takes

@@ -15959,13 +15959,13 @@ as the configuration strip; when it is dormant these parts are never mounted.
 
 ### View controls
 
-| Part                                 | Element                                                    |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `densityToggle` / `fullscreenToggle` | The `densityChooser()` and `fullscreen()` toolbar buttons. |
-| `printButton`                        | The Print button drawn by `print(onPrint, { button: true })`.          |
-| `commandPaletteButton`               | The control drawn by `commandPalette({ button: true })`.   |
-| `undoButton` / `redoButton`          | The Undo and Redo buttons from `undoRedoButtons()`.        |
-| `addRow`                             | The Add-row toolbar button.                                |
+| Part                                 | Element                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `densityToggle` / `fullscreenToggle` | The `densityChooser()` and `fullscreen()` toolbar buttons.    |
+| `printButton`                        | The Print button drawn by `print(onPrint, { button: true })`. |
+| `commandPaletteButton`               | The control drawn by `commandPalette({ button: true })`.      |
+| `undoButton` / `redoButton`          | The Undo and Redo buttons from `undoRedoButtons()`.           |
+| `addRow`                             | The Add-row toolbar button.                                   |
 
 ### Export progress
 
@@ -16963,7 +16963,7 @@ Each entry appears only when its source is present:
 | Export             | `exportCsv()` is composed. See [exporting](./exporting.md).                                                                  |
 | Find               | `findInTable({ button: true })` is composed. See [find in table](./cell-navigation.md#find-in-table).                        |
 | Fullscreen         | `fullscreen()` is composed and the browser allows fullscreen.                                                                |
-| Print              | `print(onPrint, { button: true })` is composed.                                                                                          |
+| Print              | `print(onPrint, { button: true })` is composed.                                                                              |
 | Undo/Redo          | `undoRedoButtons()` and `editHistory()` are both composed.                                                                   |
 | Add row            | `rowActions(actions, { onAddRow })` is composed. See [cell editing](./cell-editing.md#adding-duplicating-and-deleting-rows). |
 | Rows per page      | The table loads more rows on scroll (infinite mode) and is not grouped. Paged tables show it in the footer.                  |
@@ -24778,24 +24778,24 @@ whenever you want.
 
 `<MUIDataTable>` → `<DataTable>`:
 
-| mui-datatables                                        | `@adapttable/mui`                                                             | Notes                                                                                                                                    |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `data` (objects)                                      | `data`                                                                        | Array-of-objects only; no array-of-arrays mode.                                                                                          |
-| `data` (arrays)                                       | convert to objects                                                            | One `map()` at the boundary — see Gotchas.                                                                                               |
-| `columns` (`name`, `label`, `options`)                | `columns` (`key`, `header`, …)                                                | Field-by-field below.                                                                                                                    |
-| `options.serverSide` + `count` + `onTableChange`      | `useServerData({ rows, total, onQueryChange })`                               | One consolidated query object replaces the action-string switch.                                                                         |
-| `options.page` / `rowsPerPage` / `rowsPerPageOptions` | automatic                                                                     | Built-in pager; page size control included.                                                                                              |
-| `options.sortOrder` / `onColumnSortChange`            | per-column `sortable` (+ `multiSort()`)                                       | AdaptTable owns and applies sort state.                                                                                                  |
-| `options.filterType` / `onFilterChange`               | column `filter` shorthand + `filters([…])`                                    | Kit-native widgets + removable chips, derived for you.                                                                                   |
-| `options.search` / `searchText` / `onSearchChange`    | built-in search (`searchPlaceholder`, `searchable`)                           | Debounced and URL-synced.                                                                                                                |
-| `options.selectableRows` + `onRowSelectionChange`     | `selection({ selectedIds, onSelectionChange })`, `bulkActions([…])` for a bar | Compose `bulkActions()` to enable selection + the bulk bar.                                                                              |
-| `options.expandableRows` + `renderExpandableRow`      | `rowDetail(fn)`                                                               | `(row) => ReactNode` — no separate flag, no colSpan markup.                                                                              |
-| `options.viewColumns` / `draggableColumns`            | `columnMenu()`                                                                | Show/hide, reorder, and pin in one menu.                                                                                                 |
-| `options.resizableColumns`                            | `resizableColumns()`                                                          | Drag + keyboard resize.                                                                                                                  |
-| `options.responsive` (`'vertical'`, …)                | automatic mobile cards                                                        | Cards render below the breakpoint — no mode to configure.                                                                                |
+| mui-datatables                                        | `@adapttable/mui`                                                             | Notes                                                                                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data` (objects)                                      | `data`                                                                        | Array-of-objects only; no array-of-arrays mode.                                                                                                      |
+| `data` (arrays)                                       | convert to objects                                                            | One `map()` at the boundary — see Gotchas.                                                                                                           |
+| `columns` (`name`, `label`, `options`)                | `columns` (`key`, `header`, …)                                                | Field-by-field below.                                                                                                                                |
+| `options.serverSide` + `count` + `onTableChange`      | `useServerData({ rows, total, onQueryChange })`                               | One consolidated query object replaces the action-string switch.                                                                                     |
+| `options.page` / `rowsPerPage` / `rowsPerPageOptions` | automatic                                                                     | Built-in pager; page size control included.                                                                                                          |
+| `options.sortOrder` / `onColumnSortChange`            | per-column `sortable` (+ `multiSort()`)                                       | AdaptTable owns and applies sort state.                                                                                                              |
+| `options.filterType` / `onFilterChange`               | column `filter` shorthand + `filters([…])`                                    | Kit-native widgets + removable chips, derived for you.                                                                                               |
+| `options.search` / `searchText` / `onSearchChange`    | built-in search (`searchPlaceholder`, `searchable`)                           | Debounced and URL-synced.                                                                                                                            |
+| `options.selectableRows` + `onRowSelectionChange`     | `selection({ selectedIds, onSelectionChange })`, `bulkActions([…])` for a bar | Compose `bulkActions()` to enable selection + the bulk bar.                                                                                          |
+| `options.expandableRows` + `renderExpandableRow`      | `rowDetail(fn)`                                                               | `(row) => ReactNode` — no separate flag, no colSpan markup.                                                                                          |
+| `options.viewColumns` / `draggableColumns`            | `columnMenu()`                                                                | Show/hide, reorder, and pin in one menu.                                                                                                             |
+| `options.resizableColumns`                            | `resizableColumns()`                                                          | Drag + keyboard resize.                                                                                                                              |
+| `options.responsive` (`'vertical'`, …)                | automatic mobile cards                                                        | Cards render below the breakpoint — no mode to configure.                                                                                            |
 | `options.download` / `print`                          | `exportCsv()` / `rowsToCsv` + `downloadCsv`                                   | Compose `exportCsv()` for a toolbar button, or headless helpers on a custom `toolbar` button; `print(onPrint, { button: true })` for a print button. |
-| `options.textLabels`                                  | `labels`                                                                      | Same idea; English defaults fill missing keys.                                                                                           |
-| `options.storageKey`                                  | `savedViews({ storageKey })` / URL state                                      | Views are named, shareable snapshots instead of one implicit save.                                                                       |
+| `options.textLabels`                                  | `labels`                                                                      | Same idea; English defaults fill missing keys.                                                                                                       |
+| `options.storageKey`                                  | `savedViews({ storageKey })` / URL state                                      | Views are named, shareable snapshots instead of one implicit save.                                                                                   |
 
 Column options → `ColumnDef`:
 
@@ -31180,7 +31180,9 @@ export class ExpandPeople {
   ];
   readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [rowDetail<Person>(PersonDetail, { defaultExpandedRowIds: ["ada"] })];
+  readonly features = [
+    rowDetail<Person>(PersonDetail, { defaultExpandedRowIds: ["ada"] }),
+  ];
 }
 ```
 
@@ -38547,13 +38549,13 @@ a `MaybeRefOrGetter` options object; the optional second argument is
 | API                 | Input and result                                                                                                                        |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `useTableEditing`   | `TableEditingOptions<TRow>` to `TableEditingModel<TRow>`: computed `bundle: EditingBundle<TRow>` and `history: EditHistoryState<TRow>`. |
-| `useCellEditing`    | Optional `UseCellEditingOptions<TRow>` to a computed `CellEditingState<TRow>`.                                                         |
-| `useCellSaveState`  | Optional `UseCellSaveStateOptions<TRow>` to computed save/error/rollback state.                                                            |
-| `useEditValidation` | Optional `UseEditValidationOptions<TRow>` to computed validation state and async `check`; obsolete checks are invalidated.            |
-| `useDirtyCells`     | Optional `UseDirtyCellsOptions`, extending the neutral dirty-store options with `onDirtyChange`, to computed dirty-cell state.             |
-| `useRowEditing`     | `UseRowEditingOptions<TRow>` to computed row drafts, active row and save/cancel actions.                                                 |
-| `useBatchEditing`   | `UseBatchEditingOptions<TRow>` to computed batch drafts and save/cancel actions.                                                         |
-| `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                        |
+| `useCellEditing`    | Optional `UseCellEditingOptions<TRow>` to a computed `CellEditingState<TRow>`.                                                          |
+| `useCellSaveState`  | Optional `UseCellSaveStateOptions<TRow>` to computed save/error/rollback state.                                                         |
+| `useEditValidation` | Optional `UseEditValidationOptions<TRow>` to computed validation state and async `check`; obsolete checks are invalidated.              |
+| `useDirtyCells`     | Optional `UseDirtyCellsOptions`, extending the neutral dirty-store options with `onDirtyChange`, to computed dirty-cell state.          |
+| `useRowEditing`     | `UseRowEditingOptions<TRow>` to computed row drafts, active row and save/cancel actions.                                                |
+| `useBatchEditing`   | `UseBatchEditingOptions<TRow>` to computed batch drafts and save/cancel actions.                                                        |
+| `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                               |
 
 `useEditableCell(input)` adapts the neutral `editableCellController` input into
 a computed controller. `useEditableCellModel(input)` takes
