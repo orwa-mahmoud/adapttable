@@ -6,7 +6,11 @@
 
 import { ActionAiOptions } from '@adapttable/core';
 import { ActionConfirm } from '@adapttable/core';
+import { ActiveFilterChip } from '@adapttable/core';
+import { AgentApprovalDecision } from '@adapttable/core';
+import { AgentApprovalOperation } from '@adapttable/core';
 import { AgentApprovalPending } from '@adapttable/core/binding';
+import { AgentApprovalProposal } from '@adapttable/core';
 import { AgentProgress } from '@adapttable/core/binding';
 import { Aggregatable } from '@adapttable/core';
 import { AggregatableConfig } from '@adapttable/core';
@@ -16,20 +20,32 @@ import { AggregateOperation } from '@adapttable/core';
 import { AggregateOperationId } from '@adapttable/core';
 import { AggregateOptions as AggregateOptions_2 } from '@adapttable/core';
 import { AggregateOrderedValue } from '@adapttable/core';
+import { applyRowPatches } from '@adapttable/core';
 import { applyRowPin } from '@adapttable/core';
+import { applyRowReorder } from '@adapttable/core';
+import { ApprovalReview } from '@adapttable/core';
+import { ApprovalReviewItem } from '@adapttable/core';
 import { AssemblyFns } from '@adapttable/core/binding';
+import { BatchEditHandler } from '@adapttable/core';
 import { BatchEditingState } from '@adapttable/core';
 import { BatchRowEdit } from '@adapttable/core';
+import { bindHeaderFilterDismiss } from '@adapttable/core';
 import { BodyCell } from '@adapttable/core/binding';
+import { BooleanChoice } from '@adapttable/core';
 import { BooleanFieldWidget } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { BulkActionContext } from '@adapttable/core';
+import { BulkActionOutcome } from '@adapttable/core';
 import { CellConflictAsk } from '@adapttable/core';
 import { CellEdit } from '@adapttable/core';
 import { CellEditHandler } from '@adapttable/core';
 import { CellEditingState } from '@adapttable/core';
+import { CellEditKeyAction } from '@adapttable/core';
+import { CellEditKeyOutcome } from '@adapttable/core';
+import { CellEditNavigation } from '@adapttable/core';
 import { CellEditor } from '@adapttable/core';
 import { CellEditorOption } from '@adapttable/core';
+import { CellNavigationChannelsOptions } from '@adapttable/core';
 import { CellProps } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveState } from '@adapttable/core';
@@ -40,11 +56,13 @@ import { CellSpanRequest } from '@adapttable/core';
 import { CellValidator } from '@adapttable/core';
 import { ChecklistSource } from '@adapttable/core';
 import { ChecklistValue } from '@adapttable/core';
+import { ChipLabelResolver } from '@adapttable/core';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
 import { ChromeBodySlot } from '@adapttable/core/binding';
 import { ChromeExtraSlot } from '@adapttable/core/binding';
 import { ChromeGroupSlot } from '@adapttable/core/binding';
 import { ColumnAiOptions } from '@adapttable/core';
+import { ColumnDragRowAttrs } from '@adapttable/core';
 import { ColumnFilter } from '@adapttable/core';
 import { ColumnFooterContext } from '@adapttable/core';
 import { ColumnGroupDef } from '@adapttable/core';
@@ -65,36 +83,52 @@ import { ComputedRef } from 'vue';
 import { ConfirmHandler } from '@adapttable/core';
 import { ConfirmRequest } from '@adapttable/core';
 import { ContextMenuItem } from '@adapttable/core';
+import { ContextMenuRegionHandlers } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { createHistoryAdapter } from '@adapttable/core';
+import { createMemoryAdapter } from '@adapttable/core';
 import { CssProperties } from '@adapttable/core';
 import { CssProperties as CssProperties_2 } from '@adapttable/core/binding';
 import { CustomAggregateOperation } from '@adapttable/core';
 import { CustomCellEditorConflict } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { CustomCellEditorRender } from '@adapttable/core';
+import { datasetIndex } from '@adapttable/core';
+import { DateOp } from '@adapttable/core';
+import { defaultFrontendRowId } from '@adapttable/core';
+import { defaultSearchText } from '@adapttable/core';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { DirtyCellStoreOptions } from '@adapttable/core';
 import { DisplayValue } from '@adapttable/core';
 import { EditableCellController } from '@adapttable/core';
 import { editableCellController } from '@adapttable/core/editing';
+import { EditableCellEditorCtrl } from '@adapttable/core';
 import { EditableCellMode } from '@adapttable/core';
 import { EditableColumnLike } from '@adapttable/core';
 import { EditCommitSnapshot } from '@adapttable/core';
 import { EditCommitValidationFailure } from '@adapttable/core';
 import { EditConflict } from '@adapttable/core';
+import { EditConflictChange } from '@adapttable/core';
+import { EditConflictChoice } from '@adapttable/core';
 import { EditConflictHandler } from '@adapttable/core';
 import { EditConflictLabels } from '@adapttable/core';
 import { EditConflictPolicy } from '@adapttable/core';
+import { EditConflictState } from '@adapttable/core';
+import { EditEvent } from '@adapttable/core';
+import { EditEventHandler } from '@adapttable/core';
+import { EditHistoryEntry } from '@adapttable/core';
 import { EditHistoryState } from '@adapttable/core';
 import { EditingBundle } from '@adapttable/core';
 import { EditLifecycle } from '@adapttable/core';
+import { EditUnit } from '@adapttable/core';
 import { EditValidationState } from '@adapttable/core';
 import { EffectScope } from 'vue';
 import { ExportAllControls } from '@adapttable/core';
 import { ExportAllResult } from '@adapttable/core';
 import { ExportContext } from '@adapttable/core';
+import { ExportCsvOptions } from '@adapttable/core';
 import { ExportPayload } from '@adapttable/core';
 import { ExportProgressState } from '@adapttable/core';
 import { ExportRowMeta } from '@adapttable/core';
@@ -104,6 +138,7 @@ import { ExportViewEntry } from '@adapttable/core';
 import { ExportWriteContext } from '@adapttable/core';
 import { ExportWriter } from '@adapttable/core';
 import { ExtraFilters } from '@adapttable/core';
+import { ExtraRow } from '@adapttable/core';
 import { ExtraRowKind } from '@adapttable/core';
 import { FacetMap } from '@adapttable/core';
 import { FailedCellSave } from '@adapttable/core';
@@ -111,6 +146,8 @@ import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core/binding';
 import { FeatureHostState as FeatureHostState_2 } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureNotice } from '@adapttable/core';
+import { FeatureNoticeKind } from '@adapttable/core';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
@@ -126,12 +163,16 @@ import { FilterRuntime as FilterRuntime_2 } from '@adapttable/core/binding';
 import { FilterType } from '@adapttable/core';
 import { FilterTypeRegistry } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
+import { FilterValue } from '@adapttable/core';
 import { FindInTableState } from '@adapttable/core/binding';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { FunctionalComponent } from 'vue';
 import { GetCellSpan } from '@adapttable/core';
 import { GetCellSpanArgs } from '@adapttable/core';
+import { getHistoryAdapter } from '@adapttable/core';
+import { GRID_CELL_ATTR } from '@adapttable/core';
 import { GridCell } from '@adapttable/core';
+import { gridCellAttr } from '@adapttable/core';
 import { GridFocusControllerOptions } from '@adapttable/core';
 import { GridFocusState } from '@adapttable/core/binding';
 import { GroupAggregateOps } from '@adapttable/core';
@@ -144,21 +185,31 @@ import { GroupingPanelSlotProps } from '@adapttable/core/binding';
 import { GroupNode } from '@adapttable/core';
 import { GroupPagingState } from '@adapttable/core/binding';
 import { GroupSort } from '@adapttable/core';
+import { headerFilterFieldIsComplete } from '@adapttable/core';
+import { HeaderFilterOpenHost } from '@adapttable/core';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { HeaderSelectionState } from '@adapttable/core/binding';
+import { HighlightedCell } from '@adapttable/core';
 import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
 import { InfiniteQueryLike } from '@adapttable/core';
+import { KeyedVirtualization } from '@adapttable/core';
 import { LayoutStorage } from '@adapttable/core';
 import { LazyChildrenOptions } from '@adapttable/core';
 import { LazyChildrenState } from '@adapttable/core/binding';
+import { listFilterValues } from '@adapttable/core';
 import { LiveFeatureHost } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
 import { NestedTableDefaults } from '@adapttable/core';
+import { NestedTableParent } from '@adapttable/core';
+import { NumberOp } from '@adapttable/core';
+import { OverlayDismissOptions } from '@adapttable/core';
 import { PageSelector } from '@adapttable/core';
 import { PaginatedResponse } from '@adapttable/core';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
+import { PinLeads } from '@adapttable/core';
+import { PinnedCellStyle } from '@adapttable/core';
 import { PinnedRows } from '@adapttable/core';
 import { PinnedSummaryEntry } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
@@ -171,14 +222,27 @@ import { QueryFilterGroup } from '@adapttable/core';
 import { QueryGroupRow } from '@adapttable/core';
 import { QuerySupport } from '@adapttable/core';
 import { RangeFieldWidget } from '@adapttable/core';
+import { RangeOp } from '@adapttable/core';
+import { RangeOpArity } from '@adapttable/core';
+import { RangeOpLabelKeys } from '@adapttable/core';
+import { ReconcileLiveBatchEdit } from '@adapttable/core';
+import { ReconcileLiveEdit } from '@adapttable/core';
+import { ReconcileLiveRowEdit } from '@adapttable/core';
 import { Ref } from 'vue';
+import { rekeyRow } from '@adapttable/core';
+import { RelativePreset } from '@adapttable/core';
 import { ResolvedPaginationMode } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
+import { RowActionsLayout } from '@adapttable/core';
 import { RowDetailOptions } from '@adapttable/core';
 import { RowDragEvent } from '@adapttable/core';
+import { RowEditDrafts } from '@adapttable/core';
+import { RowEditHandler } from '@adapttable/core';
+import { RowEditIcons } from '@adapttable/core';
 import { RowEditingState } from '@adapttable/core';
 import { RowExpansionState } from '@adapttable/core/binding';
 import { RowHeight } from '@adapttable/core';
+import { RowIdConflictError } from '@adapttable/core';
 import { RowKeyEvent } from '@adapttable/core';
 import { RowPairMeasurer } from '@adapttable/core/binding';
 import { RowPinLabels } from '@adapttable/core';
@@ -187,11 +251,14 @@ import { RowPinSide } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core';
 import { RowReorderActions } from '@adapttable/core';
 import { RowReorderControllerOptions } from '@adapttable/core';
+import { RowReorderDecision } from '@adapttable/core';
 import { RowReorderHandler } from '@adapttable/core';
+import { RowReorderLabels } from '@adapttable/core';
 import { RowReorderOptions } from '@adapttable/core';
 import { RowReorderSlot } from '@adapttable/core';
 import { RowReorderSnapshot } from '@adapttable/core';
 import { RowStyle } from '@adapttable/core';
+import { RowValidator } from '@adapttable/core';
 import { RuntimeChromeInput } from '@adapttable/core/binding';
 import { SAVED_VIEW_VERSION } from '@adapttable/core';
 import { SavedView } from '@adapttable/core';
@@ -228,9 +295,12 @@ import { TableStore } from '@adapttable/core/binding';
 import { TableViewState } from '@adapttable/core';
 import { TableViewStateConfig } from '@adapttable/core';
 import { TableViewStore } from '@adapttable/core';
+import { TableVirtualization } from '@adapttable/core';
 import { TextFieldWidget } from '@adapttable/core';
+import { TextOp } from '@adapttable/core';
 import { TreeEntry } from '@adapttable/core';
 import { TreeExpansionState } from '@adapttable/core/binding';
+import { updateRow } from '@adapttable/core';
 import { URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { UrlSliceSpec } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
@@ -243,6 +313,7 @@ import { EditValidationStoreOptions as UseEditValidationOptions } from '@adaptta
 import { RowEditStoreOptions as UseRowEditingOptions } from '@adapttable/core';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
+import { VirtualTableRow } from '@adapttable/core';
 import { VNodeChild } from 'vue';
 import { VNodeRef } from 'vue';
 
@@ -250,7 +321,15 @@ export { ActionAiOptions }
 
 export { ActionConfirm }
 
+export { ActiveFilterChip }
+
+export { AgentApprovalDecision }
+
+export { AgentApprovalOperation }
+
 export { AgentApprovalPending }
+
+export { AgentApprovalProposal }
 
 export { AgentProgress }
 
@@ -283,14 +362,26 @@ export type AggregateSpec = Partial<Record<string, AggregateOperationId | Aggreg
 // @public (undocumented)
 export type Aggregator<TValue = AggregateOrderedValue> = (values: readonly TValue[]) => VNodeChild;
 
+export { applyRowPatches }
+
 export { applyRowPin }
+
+export { applyRowReorder }
+
+export { ApprovalReview }
+
+export { ApprovalReviewItem }
 
 // @public (undocumented)
 export type Attrs = Readonly<Record<string, unknown>>;
 
+export { BatchEditHandler }
+
 export { BatchEditingState }
 
 export { BatchRowEdit }
+
+export { bindHeaderFilterDismiss }
 
 export { BodyCell }
 
@@ -306,9 +397,15 @@ export interface BodyWindowModel<TRow> {
     readonly scrollToRow: (rowId: string) => void;
 }
 
+export { BooleanChoice }
+
+export { BooleanFieldWidget }
+
 export { BulkAction }
 
 export { BulkActionContext }
+
+export { BulkActionOutcome }
 
 export { CellConflictAsk }
 
@@ -330,19 +427,37 @@ export { CellEditHandler }
 
 export { CellEditingState }
 
+export { CellEditKeyAction }
+
+export { CellEditKeyOutcome }
+
+export { CellEditNavigation }
+
 export { CellEditor }
 
 export { CellEditorOption }
 
+export { CellNavigationChannelsOptions }
+
 export { CellProps }
 
+export { CellRange }
+
 export { CellSaveState }
+
+export { CellSaveStatus }
 
 export { CellSpanAppearance }
 
 export { CellSpanOptions }
 
 export { CellSpanRequest }
+
+export { CellValidator }
+
+export { ChecklistValue }
+
+export { ChipLabelResolver }
 
 export { ChromeBodySlot }
 
@@ -362,6 +477,8 @@ export interface ColumnDef<TRow, TValue = unknown> extends Omit<ColumnMetadata<T
     // (undocumented)
     readonly headerCell?: Renderer<HeaderContext<TRow, TValue>>;
 }
+
+export { ColumnDragRowAttrs }
 
 export { ColumnFilter }
 
@@ -446,7 +563,13 @@ export { ConfirmRequest }
 
 export { ContextMenuItem }
 
+export { ContextMenuRegionHandlers }
+
 export { ContextMenuTarget }
+
+export { createHistoryAdapter }
+
+export { createMemoryAdapter }
 
 export { CssProperties }
 
@@ -457,6 +580,8 @@ export { CustomCellEditorConflict }
 export { CustomCellEditorCtrl }
 
 export { CustomCellEditorRender }
+
+export { datasetIndex }
 
 // @public (undocumented)
 export interface DataTableHandle<TRow> {
@@ -475,6 +600,12 @@ export interface DataTableSurface {
     // (undocumented)
     scrollElement(): HTMLElement | null;
 }
+
+export { DateOp }
+
+export { defaultFrontendRowId }
+
+export { defaultSearchText }
 
 // @public (undocumented)
 export interface DesktopTableModel<TRow> {
@@ -523,15 +654,41 @@ export { DisplayValue }
 
 export { EditableCellController }
 
+export { EditableCellEditorCtrl }
+
+export { EditableCellMode }
+
 export { EditableColumnLike }
 
 export { EditCommitSnapshot }
 
 export { EditCommitValidationFailure }
 
+export { EditConflict }
+
+export { EditConflictChange }
+
+export { EditConflictChoice }
+
+export { EditConflictHandler }
+
+export { EditConflictPolicy }
+
+export { EditConflictState }
+
+export { EditEvent }
+
+export { EditEventHandler }
+
+export { EditHistoryEntry }
+
 export { EditHistoryState }
 
 export { EditingBundle }
+
+export { EditLifecycle }
+
+export { EditUnit }
 
 export { EditValidationState }
 
@@ -543,6 +700,8 @@ export { ExportAllControls }
 export { ExportAllResult }
 
 export { ExportContext }
+
+export { ExportCsvOptions }
 
 export { ExportPayload }
 
@@ -568,9 +727,13 @@ export interface ExternalStoreOptions {
 
 export { ExtraFilters }
 
+export { ExtraRow }
+
 export { ExtraRowKind }
 
 export { FacetMap }
+
+export { FailedCellSave }
 
 export { FeatureApplyInput }
 
@@ -627,6 +790,10 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly urlAdapter: Readonly<ShallowRef<UrlStateAdapter>>;
 }
 
+export { FeatureNotice }
+
+export { FeatureNoticeKind }
+
 export { FeaturePatch }
 
 export { FeatureRender }
@@ -675,6 +842,8 @@ export { FilterTypeRegistry }
 
 export { FilterTypeSpec }
 
+export { FilterValue }
+
 export { FindInTableState }
 
 // @public (undocumented)
@@ -698,7 +867,13 @@ export { GetCellSpan }
 
 export { GetCellSpanArgs }
 
+export { getHistoryAdapter }
+
+export { GRID_CELL_ATTR }
+
 export { GridCell }
+
+export { gridCellAttr }
 
 export { GridFocusControllerOptions }
 
@@ -759,11 +934,19 @@ export interface HeaderContext<TRow, TValue = unknown> {
     }) => void;
 }
 
+export { headerFilterFieldIsComplete }
+
+export { HeaderFilterOpenHost }
+
 export { HeaderGroupCell }
 
 export { HeaderSelectionState }
 
+export { HighlightedCell }
+
 export { HtmlGroupedHeaderCell }
+
+export { InfiniteQueryLike }
 
 // @public
 export interface InfiniteQueryState<TPage> {
@@ -787,7 +970,11 @@ export interface InfiniteQueryState<TPage> {
     readonly refetch: () => Promise<unknown> | void;
 }
 
+export { KeyedVirtualization }
+
 export { LayoutStorage }
+
+export { listFilterValues }
 
 export { LiveFeatureHost }
 
@@ -814,14 +1001,30 @@ export interface NestedTable {
     readonly table: (defaults: NestedTableDefaults) => VNodeChild;
 }
 
+export { NestedTableDefaults }
+
 // @public (undocumented)
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
+
+export { NestedTableParent }
+
+export { NumberOp }
+
+export { OverlayDismissOptions }
+
+export { PageSelector }
+
+export { PaginatedResponse }
 
 export { PaginationInfo }
 
 export { PaginationMode }
 
 export { PaginationSlot }
+
+export { PinLeads }
+
+export { PinnedCellStyle }
 
 export { PinnedRows }
 
@@ -835,6 +1038,8 @@ export { primitiveText }
 
 export { PrintOptions }
 
+export { QueryAggregate }
+
 export { QueryCondition }
 
 export { QueryFilterGroup }
@@ -843,6 +1048,26 @@ export { QueryGroupRow }
 
 // @public
 export type QuerySourceState<TRow> = Readonly<ShallowRef<TableSource<TRow>>>;
+
+export { QuerySupport }
+
+export { RangeFieldWidget }
+
+export { RangeOp }
+
+export { RangeOpArity }
+
+export { RangeOpLabelKeys }
+
+export { ReconcileLiveBatchEdit }
+
+export { ReconcileLiveEdit }
+
+export { ReconcileLiveRowEdit }
+
+export { rekeyRow }
+
+export { RelativePreset }
 
 // @public (undocumented)
 export type Renderer<TContext> = RenderFunction<TContext> | ComponentRenderer<TContext>;
@@ -941,6 +1166,8 @@ export interface RowActionControlsInput<TRow> {
 // @public (undocumented)
 export type RowActionControlsProjector<TRow> = (input: RowActionControlsInput<TRow>) => readonly RowActionControl<TRow>[];
 
+export { RowActionsLayout }
+
 // @public (undocumented)
 export interface RowDetailModel {
     // (undocumented)
@@ -957,6 +1184,12 @@ export { RowDetailOptions }
 
 export { RowDragEvent }
 
+export { RowEditDrafts }
+
+export { RowEditHandler }
+
+export { RowEditIcons }
+
 export { RowEditingState }
 
 // @public (undocumented)
@@ -972,6 +1205,8 @@ export interface RowExpansionOptions {
 }
 
 export { RowHeight }
+
+export { RowIdConflictError }
 
 export { RowKeyEvent }
 
@@ -1027,7 +1262,11 @@ export { RowPinSide }
 
 export { RowPinState }
 
+export { RowReorderDecision }
+
 export { RowReorderHandler }
+
+export { RowReorderLabels }
 
 export { RowReorderOptions }
 
@@ -1071,6 +1310,8 @@ export interface RowSelection {
 
 export { RowStyle }
 
+export { RowValidator }
+
 export { RuntimeChromeInput }
 
 export { SAVED_VIEW_VERSION }
@@ -1078,6 +1319,8 @@ export { SAVED_VIEW_VERSION }
 export { SavedView }
 
 export { SavedViewMigration }
+
+export { SavedViewsControllerOptions }
 
 export { SavedViewsStore }
 
@@ -1359,6 +1602,8 @@ export interface TableQueryInfo {
     readonly signal: AbortSignal;
 }
 
+export { TableQueryParams }
+
 // @public
 export type TableRail = "expand" | "reorder" | "selection" | "actions";
 
@@ -1457,6 +1702,12 @@ export { TableViewState }
 
 export { TableViewStateConfig }
 
+export { TableVirtualization }
+
+export { TextFieldWidget }
+
+export { TextOp }
+
 // @public (undocumented)
 export interface TreeCellModel<TRow> {
     // (undocumented)
@@ -1466,6 +1717,8 @@ export interface TreeCellModel<TRow> {
     // (undocumented)
     readonly toggleAttrs?: Attrs;
 }
+
+export { TreeEntry }
 
 // @public (undocumented)
 export interface TreeExpansionOptions {
@@ -1478,6 +1731,8 @@ export interface TreeExpansionOptions {
     // (undocumented)
     readonly onExpandedIdsChange?: (ids: string[]) => void;
 }
+
+export { updateRow }
 
 export { URL_WRITE_DEBOUNCE_MS }
 
@@ -2143,6 +2398,12 @@ export function useUrlSlice<T, TConfig extends object>(input: MaybeRefOrGetter<U
     readonly set: (next: T) => void;
     readonly flush: () => void;
 };
+
+export { ValidationCheckResult }
+
+export { ValidationTarget }
+
+export { VirtualTableRow }
 
 // @public (undocumented)
 export interface VueComputedColumnSpec<TRow, TValue> extends Omit<ComputedColumnSpec<TRow, TValue>, "column"> {
