@@ -185,7 +185,8 @@ it("rejects removed move destinations, disabled choices, and allows the current 
   current.focus();
   await key(current, "Enter");
   expect(next).toHaveBeenCalledTimes(1);
-  expect(document.activeElement).toBe(trigger);
+  // Reka returns focus to the menu trigger one task after the menu unmounts.
+  await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
 });
 it("keeps an outside click's focus and handles a filter-trigger click as one close", async () => {
   const host = mount(() =>
