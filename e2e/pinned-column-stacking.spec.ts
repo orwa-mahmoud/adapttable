@@ -49,34 +49,10 @@ for (const route of DEMOS) {
       .locator('[data-adapttable-part="column-menu-button"]')
       .first()
       .click();
-    const pin = page
+    await page
       .getByRole("button", { name: "Pin to start: Person" })
-      .first();
-    await pin.waitFor();
-    console.log(
-      "pin-diag",
-      route,
-      await pin.evaluate((el) => {
-        const rects: string[] = [];
-        for (
-          let node: Element | null = el;
-          node && rects.length < 7;
-          node = node.parentElement
-        ) {
-          const r = node.getBoundingClientRect();
-          rects.push(
-            `${node.tagName.toLowerCase()} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`
-          );
-        }
-        return JSON.stringify({
-          vw: innerWidth,
-          vh: innerHeight,
-          sy: scrollY,
-          rects,
-        });
-      })
-    );
-    await pin.click();
+      .first()
+      .click();
     // Close the menu so its items do not sit over the table being probed.
     const menuItem = page
       .locator('[data-adapttable-part="column-menu-item"]')
@@ -101,36 +77,37 @@ for (const route of DEMOS) {
         ),
       ].filter((cell) => getComputedStyle(cell).position === "sticky");
       let box = cells[0]?.parentElement ?? null;
-      while (box && !(box.scrollWidth > box.clientWidth + 1))
+      while (box && box.scrollWidth <= box.clientWidth + 1)
         box = box.parentElement;
       if (!box) return ["no horizontal scroller"];
       box.scrollLeft = 10_000;
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       );
+      // Only another cell painting over the pinned one is the defect; a
+      // sticky toolbar above the rows is the page's own layer.
+      const coveringPart = (cell: HTMLElement, x: number, y: number) => {
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || hit === cell || cell.contains(hit)) return null;
+        if (!hit.closest('[data-adapttable-part="row"]')) return null;
+        return (
+          hit
+            .closest("[data-adapttable-part]")
+            ?.getAttribute("data-adapttable-part") ?? hit.tagName
+        );
+      };
       const misses: string[] = [];
       for (const cell of cells) {
         const r = cell.getBoundingClientRect();
         if (r.bottom <= 0 || r.top >= innerHeight) continue;
         for (const fx of [0.2, 0.5, 0.8])
           for (const fy of [0.3, 0.5, 0.7]) {
-            const hit = document.elementFromPoint(
+            const part = coveringPart(
+              cell,
               r.left + r.width * fx,
               r.top + r.height * fy
             );
-            // Only another cell painting over the pinned one is the defect;
-            // a sticky toolbar above the rows is the page's own layer.
-            if (
-              hit &&
-              hit !== cell &&
-              !cell.contains(hit) &&
-              hit.closest('[data-adapttable-part="row"]')
-            )
-              misses.push(
-                hit
-                  .closest("[data-adapttable-part]")
-                  ?.getAttribute("data-adapttable-part") ?? hit.tagName
-              );
+            if (part) misses.push(part);
           }
       }
       return misses;
