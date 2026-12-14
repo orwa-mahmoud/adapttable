@@ -147,11 +147,22 @@ function tableScopedHeader(root: ReturnType<typeof demo>, adapter: string) {
 /**
  * Open overlay cells stay in the DOM when closed, and "Start" is a substring
  * of "Starts with". Exact caption, last match — the overlay, not a leftover.
+ * Some kits name the single-field popover only through aria-label (the
+ * visible heading would duplicate the dialog name), so match either. The
+ * aria-label can sit on the cell itself (range fields have no inner
+ * control carrying the bare field name), and `has` only sees descendants,
+ * so the cell's own aria-label needs its own branch.
  */
 function headerFilterPanel(page: Page, field: string): Locator {
+  const cell = '[data-adapttable-part="filter-header-cell"]';
   return page
-    .locator('[data-adapttable-part="filter-header-cell"]')
-    .filter({ has: page.getByText(field, { exact: true }) })
+    .locator(cell)
+    .filter({
+      has: page
+        .getByText(field, { exact: true })
+        .or(page.locator(`[aria-label="${field}"]`)),
+    })
+    .or(page.locator(`${cell}[aria-label="${field}"]`))
     .last();
 }
 
