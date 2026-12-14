@@ -1,5 +1,20 @@
 # @adapttable/cli
 
+## 3.7.0
+
+### Minor Changes
+
+- 9c97e3d: `@adapttable/core`'s main entry now carries only what an application uses, and importing all of it
+  costs 21.8 KiB gzip instead of 48.7 KiB. CSV building and the export writers moved to
+  `@adapttable/core/export`, `resolveLabels` to `@adapttable/core/locale`, `createTableEngine` to `@adapttable/core/engine`, `createIncrementalView` and the aggregation values (`aggregate`, `aggregationModel`, `resolveAggregatable` and the rest) to `@adapttable/core/grouping`, and binding machinery
+  (grouping panel controller, row-action keys, approval helpers and the rest) to
+  `@adapttable/core/binding`. Types stay on the main entry. `npx @adapttable/cli migrate-v5 src`
+  rewrites the imports; [Upgrading from v4](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+  lists every move.
+- c3ebaac: One API across React, Vue and Angular. Feature factories take an options object: `cellSpan(getCellSpan, { appearance })`, `print(onPrint, { button })`, `rowDetail(render, { defaultExpandedRowIds })` and `nestedTable(nested, { defaultExpandedRowIds })`. Spanning column headers draw when the table composes `columnGroups()` or `collapsibleColumnGroups()`, which every kit exports from its `/column-groups` entry; without either, the leaves share one header row. `EditingOptions` types the options of `editing`, `rowEditing` and `batchEditing` in every binding.
+  
+  Names follow one rule: a hook `useX` takes `UseXOptions`, an Angular `injectX` takes `XInjectOptions`. React's `flattenReactColumnTree` is `flattenColumns`; Angular's `injectRowSelection` is `injectSelection`, `injectTableEditHistory` is `injectEditHistory`, `filterOptionsFor` is `injectFilterOptions`, and every `inject*` takes `{ injector }`. Kit machinery (pin styles, row-pin and row-action keys, shortcuts, filter-chrome helpers) lives on each binding's `/adapter` entry. Every binding's main entry serves the same core names, and Vue gains `useTableData`, `useTableVirtualization`, `useHighlight`, `useEditConflict`, `useBulkActionRunner` and the media composables. `npx @adapttable/cli migrate-v5 src` rewrites the renamed and moved imports.
+
 ## 3.6.1
 
 ### Patch Changes
