@@ -1,6 +1,7 @@
 import "./styles.css";
 
 export { default as DataTable } from "./DataTable.vue";
+export { PaginationFooter } from "./table/surface";
 export type {
   CellContext,
   CellEdit,
@@ -20,3 +21,4 @@ export type {
   DataTableSlots,
 } from "@adapttable/vue/adapter";
 export type { CellRange } from "@adapttable/vue/adapter";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

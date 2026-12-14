@@ -10,6 +10,7 @@ import {
   type PinLeads,
   type PinnedCellStyle,
   type PinOffset,
+  SCROLLED_CELL_STYLE,
 } from "../columns/columnLayoutModel";
 import { fittedTableStyle } from "../columns/columnSizing";
 import { tableMinWidth } from "../columns/columnWidths";
@@ -115,17 +116,28 @@ export function desktopHeadCellStyle(
     columnWidths?: Readonly<Record<string, number>>;
     setWidth?: (key: string, width: number) => void;
     stickyStyle?: object;
+    /** A column is pinned, so an unpinned cell isolates its content. */
+    anyPinned?: boolean;
   }
 ): CssProperties | undefined {
   const { pin, width, anchorsResize } = desktopHeadCellGeometry(
     column,
     options
   );
-  if (!options.stickyStyle && !pin && width == null && !anchorsResize) {
+  const scrolled =
+    !pin && options.anyPinned === true ? SCROLLED_CELL_STYLE : undefined;
+  if (
+    !options.stickyStyle &&
+    !pin &&
+    !scrolled &&
+    width == null &&
+    !anchorsResize
+  ) {
     return undefined;
   }
   const merged: CssProperties = {
     ...options.stickyStyle,
+    ...scrolled,
     ...pin,
     ...(width != null && { width }),
   };

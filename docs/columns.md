@@ -181,15 +181,15 @@ column has to do anything else: sorting then compares the formatted string, so
 export carries the formatting; and the function runs again for every cell on
 every render.
 
-`computed` declares the derivation once and wires all four surfaces from it:
+`computedColumn` declares the derivation once and wires all four surfaces from it:
 
 ```tsx
-import { computed } from "@adapttable/react";
+import { computedColumn } from "@adapttable/react";
 
 const columns = [
   { key: "quantity" },
   { key: "unitPrice" },
-  computed<Order, number>({
+  computedColumn<Order, number>({
     key: "total",
     deps: (row) => [row.quantity, row.unitPrice],
     value: (row) => row.quantity * row.unitPrice,
@@ -215,7 +215,7 @@ The screen shows `$1,240.00`; sorting, filtering and export all see `1240`.
   what keeps the four surfaces from disagreeing.
 
 **Define the columns at module level, or memoise them.** The cache lives
-inside the column `computed` returns, so rebuilding the column on every
+inside the column `computedColumn` returns, so rebuilding the column on every
 render throws the cache away with it — values stay correct, nothing is
 reused. It is the same rule `Cell` already asks for.
 
@@ -252,8 +252,9 @@ column out of the middle of a group splits it into two spans rather than
 pretending the layout is something it is not. Reorder them back together and
 the group closes up again.
 
-Compose `collapsibleColumnGroups()` from `@adapttable/<kit>/column-groups` and
-each real group header gains a toggle. What
+Compose `columnGroups()` from `@adapttable/<kit>/column-groups` to draw the
+spanning headers, or `collapsibleColumnGroups()` from the same entry and
+each real group header also gains a toggle. What
 a collapsed group shows is that group's own options — an arrow stub by
 default, a kept child via `collapsedKey`, or a cell via `collapsedRender`.
 See [column groups](./column-groups.md). Collapse state lives on

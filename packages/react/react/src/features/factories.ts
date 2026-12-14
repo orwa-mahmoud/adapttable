@@ -7,11 +7,12 @@
  */
 import {
   type BulkAction,
-  type CellSpanAppearance,
+  type CellSpanOptions,
   type ExtraRow,
   type FilterTypeSpec,
   type GetCellSpan,
   type PinnedRows,
+  type PrintOptions,
   type RowHeight,
   type RowStyle,
 } from "@adapttable/core";
@@ -31,9 +32,9 @@ import type {
 } from "./tableFeature";
 import { COLUMN_MENU_ENTRY, SAVED_VIEWS_ENTRY } from "./toolbarRegions";
 
+export type { CellSpanAppearance } from "@adapttable/core";
 export type {
   BulkAction,
-  CellSpanAppearance,
   CommandPaletteOptions,
   ContextMenuOptions,
   ExtraRow,
@@ -55,6 +56,7 @@ import {
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -124,9 +126,9 @@ export function feature<TRow>(
  */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): TableFeature<TRow> {
-  return rowAware(coreCellSpan(getCellSpan, cellSpanAppearance));
+  return rowAware(coreCellSpan(getCellSpan, options));
 }
 
 /**
@@ -191,7 +193,19 @@ export function resizableColumns(): StaticTableFeature {
 }
 
 /**
- * Let grouped column headers collapse to a summary.
+ * Draw spanning headers over grouped columns. A column with `children` puts
+ * one header over its leaves; without this feature the leaves render under
+ * one flat header row.
+ *
+ * @public
+ */
+export function columnGroups(): StaticTableFeature {
+  return rowFree(coreColumnGroups());
+}
+
+/**
+ * Let grouped column headers collapse to a summary. Draws the spanning
+ * headers too.
  *
  * @public
  */
@@ -337,9 +351,9 @@ export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
-  return rowFree(corePrint(onPrint, printButton));
+  return rowFree(corePrint(onPrint, options));
 }
 
 /**

@@ -1,12 +1,9 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   coreHeaderFilters,
   FILTER_HEADER,
   type HeaderFilterOptions,
+  slotRender,
 } from "@adapttable/angular/adapter";
 
 import { AdaptHeaderFilterTrigger } from "./headerFilterTrigger";

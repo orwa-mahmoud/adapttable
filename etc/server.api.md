@@ -89,7 +89,6 @@ export interface QuerySchema {
     defaultLimit?: number;
     filters?: Readonly<Record<string, string>> | readonly ServerFilterDef[];
     filterTypes?: readonly ServerFilterType[];
-    groupByKeys?: boolean;
     maxLimit?: number;
     urlKey?: string;
 }
@@ -118,8 +117,7 @@ export interface ServerTableQuery {
     filters: Readonly<Record<string, ServerFilterValue>>;
     filterTree?: QueryFilterGroup;
     groupAggregates?: GroupAggregateOverrides;
-    groupBy?: string;
-    groupByKeys?: readonly string[];
+    groupBy: readonly string[];
     limit: number;
     offset: number;
     page: number;

@@ -7,6 +7,7 @@
  * state machines that honour them live beside the binding that renders the
  * editors.
  */
+import type { RowEditIcons } from "./rowEditContract";
 
 /**
  * How an unhandled conflict is resolved.
@@ -133,6 +134,44 @@ export interface EditLifecycle<TRow> {
   onValidationFail?: EditEventHandler<TRow>;
   /** A save promise rejected. */
   onEditError?: EditEventHandler<TRow>;
+}
+
+/**
+ * What every editing feature takes beside its write handler: lifecycle
+ * observers, validation, rollback, conflict handling and activation. A
+ * binding adds its own `onDirtyChange`.
+ *
+ * @public
+ */
+export interface EditingOptions<TRow> {
+  /** An editor opened. */
+  readonly onEditStart?: EditEventHandler<TRow>;
+  /** The reader threw the draft away. */
+  readonly onEditCancel?: EditEventHandler<TRow>;
+  /** The host received the value. */
+  readonly onEditCommit?: EditEventHandler<TRow>;
+  /** A validator refused the value; the editor stayed open. */
+  readonly onValidationFail?: EditEventHandler<TRow>;
+  /** A save promise rejected. */
+  readonly onEditError?: EditEventHandler<TRow>;
+  /** Localized explanation of a rejected save. */
+  readonly formatEditError?: (error: unknown) => string;
+  /** Restore the previous row value after a rejected save. */
+  readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
+  /** Validate the proposed whole row before committing. */
+  readonly validateRow?: RowValidator<TRow>;
+  /** Build the proposed row for whole-row validation without mutating it. */
+  readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
+  /** A whole-row version used to detect incoming changes. */
+  readonly rowVersion?: (row: TRow) => string | number;
+  /** Default resolution for an incoming change under a draft. */
+  readonly editConflictPolicy?: EditConflictPolicy;
+  /** Host resolution, taking precedence over the default policy. */
+  readonly onEditConflict?: EditConflictHandler<TRow>;
+  /** The pointer gesture that opens a cell's editor; `"doubleClick"` by default. */
+  readonly editActivation?: "doubleClick" | "click";
+  /** Icons for the row edit, save and cancel controls. */
+  readonly rowEditIcons?: RowEditIcons;
 }
 
 /**

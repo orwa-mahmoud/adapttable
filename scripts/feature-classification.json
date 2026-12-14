@@ -261,6 +261,20 @@
       "note": "Pointer-driven widths applied to header cells the kit already renders.",
       "requiresConfig": false
     },
+    "columnGroups": {
+      "id": "column-groups",
+      "replacesProps": [],
+      "classification": "headless",
+      "subpath": "column-groups",
+      "implementation": [
+        "core/src/columns/headerGroups.ts",
+        "core/src/columns/columnTree.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": false,
+      "note": "Spanning column headers drawn from the column tree's groups.",
+      "requiresConfig": false
+    },
     "collapsibleColumnGroups": {
       "id": "collapsible-column-groups",
       "replacesProps": ["collapsibleColumnGroups"],

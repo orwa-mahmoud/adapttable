@@ -170,6 +170,18 @@ export const SHOWCASE_PAGES = [
     framework: "angular",
     path: "declared-filters",
   }),
+  // A paged table without its own pager, the kit's pager drawn by the page.
+  demo("host-pager", { indexable: false }),
+  demo("vue-host-pager", {
+    indexable: false,
+    framework: "vue",
+    path: "host-pager",
+  }),
+  demo("angular-host-pager", {
+    indexable: false,
+    framework: "angular",
+    path: "host-pager",
+  }),
   // The view an MCP host embeds in an iframe. Built so the handshake and the
   // tools/call path are exercisable; not a page anybody browses to.
   demo("mcp-app", { indexable: false }),

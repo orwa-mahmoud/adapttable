@@ -24,9 +24,12 @@ const action: BulkAction = {
   },
 };
 export const features: TableFeature<Row>[] = [
-  print(() => {
-    requests.push("print");
-  }, true),
+  print(
+    () => {
+      requests.push("print");
+    },
+    { button: true }
+  ),
   bulkActions([action]),
   findInTable({ button: true }),
   statusBar(),

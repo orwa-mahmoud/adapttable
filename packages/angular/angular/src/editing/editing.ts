@@ -48,7 +48,7 @@ export type {
  *
  * @public
  */
-export interface CellEditingOptions<TRow = unknown> {
+export interface CellEditingInjectOptions<TRow = unknown> {
   /** An editor opened. */
   readonly onEditStart?: EditEventHandler<TRow>;
   /** The reader threw the draft away (Escape, or switching cells). */
@@ -135,7 +135,7 @@ export interface BatchEditingInjectOptions<TRow> extends Pick<
  * @public
  */
 export function injectCellEditing<TRow = unknown>(
-  options: CellEditingOptions<TRow> = {}
+  options: CellEditingInjectOptions<TRow> = {}
 ): Signal<CellEditingState> {
   if (!options.injector) assertInInjectionContext(injectCellEditing);
   const injector = options.injector ?? inject(Injector);

@@ -2,12 +2,12 @@ import {
   type AdaptTableFeature,
   extendFeature,
   type SelectionStats,
-  slotRender,
   type TableLabels,
 } from "@adapttable/angular";
 import {
   AdaptStatusBarChrome,
   type FeatureNotice,
+  slotRender,
   STATUS_BAR,
   type StatusBarSlots,
 } from "@adapttable/angular/adapter";

@@ -38,7 +38,7 @@ const features = [
   palette.commandPalette({ button: true }),
   panel.sidePanel({ panels: [], open: null, onOpenChange: () => undefined }),
   csv.exportCsv<Person>({ writer: pdf.pdfWriter() }),
-  printFeature.print(() => undefined, true),
+  printFeature.print(() => undefined, { button: true }),
 ];
 const spreadsheet = csv.exportCsv<Person>({ writer: xlsx.xlsxWriter() });
 const tableProps = {

@@ -166,7 +166,9 @@ function viewLines(view: AgentContextView): readonly string[] {
   if (view.sortBy) {
     lines.push(`sorted by ${view.sortBy} ${view.sortDir ?? "asc"}`);
   }
-  if (view.groupBy) lines.push(`grouped by ${view.groupBy}`);
+  if (view.groupBy?.length) {
+    lines.push(`grouped by ${view.groupBy.join(", ")}`);
+  }
   if (view.filters) lines.push(`filters ${JSON.stringify(view.filters)}`);
   if (view.hiddenColumns?.length) {
     lines.push(`hidden columns ${view.hiddenColumns.join(", ")}`);

@@ -454,8 +454,7 @@ describe("grouping keys with declared filters", () => {
   it("refuses a grouping key outside the columns once, and groups by none", () => {
     const query = parseTableQuery("?groupBy=secret", schema);
 
-    expect(query.groupBy).toBeUndefined();
-    expect(query.groupByKeys).toBeUndefined();
+    expect(query.groupBy).toEqual([]);
     expect(query.rejected).toEqual([
       { param: "groupBy", value: "secret", reason: "not a groupable column" },
     ]);
@@ -464,11 +463,9 @@ describe("grouping keys with declared filters", () => {
   it("refuses it once when the schema reports grouping keys too", () => {
     const query = parseTableQuery("?groupBy=secret", {
       ...schema,
-      groupByKeys: true,
     });
 
-    expect(query.groupBy).toBeUndefined();
-    expect(query.groupByKeys).toBeUndefined();
+    expect(query.groupBy).toEqual([]);
     expect(query.rejected).toEqual([
       { param: "groupBy", value: "secret", reason: "not a groupable column" },
     ]);

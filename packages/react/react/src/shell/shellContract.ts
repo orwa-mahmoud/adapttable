@@ -6,6 +6,7 @@ import {
   type FilterTypeRegistry,
   type SelectionStats,
   type SortByOption,
+  type TableDensity,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
@@ -22,7 +23,6 @@ import type { FullscreenState } from "../layout/useFullscreen";
 import type { ComposedTableProps, ToolbarSlots } from "../props";
 import type { SharedTableRenderProps } from "../tableRenderProps";
 import { type UrlStateAdapter } from "../url/adapter";
-import type { Density } from "../url/useDensityUrlState";
 import type { UseDataTableResult } from "../useDataTable/useDataTable";
 import type { ColumnWindow } from "../virtual/useColumnWindow";
 
@@ -64,9 +64,9 @@ export type DataTableShellProps<TRow> = Omit<
  */
 export type DataTableShellChromeProps<TRow> = DataTableShellProps<TRow> & {
   /** Resolved density every adapter renders. */
-  density: Density;
+  density: TableDensity;
   /** Request a density change. */
-  onDensityChange: (next: Density) => void;
+  onDensityChange: (next: TableDensity) => void;
   /** The table's resolved URL backend. */
   urlAdapter: UrlStateAdapter;
   /** The resolved data source. */
@@ -174,7 +174,7 @@ export interface DataTableShellResult<TRow> {
   /** Resolved labels. */
   labels: Required<TableLabels>;
   /** Density every adapter renders. */
-  density: Density;
+  density: TableDensity;
   /** Filter form node. */
   filtersNode: ReactNode;
   /** Whether the filter container is open. */

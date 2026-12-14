@@ -386,7 +386,7 @@ describe("host callbacks in place of the live table's", () => {
       "x-group"
     );
 
-    expect(apply.setGroupBy).toHaveBeenCalledWith("team");
+    expect(apply.setGroupBy).toHaveBeenCalledWith(["team"]);
   });
 
   it("runs the host's view callbacks exactly once, and not the table's", async () => {
@@ -1730,7 +1730,7 @@ describe("what the card says, and what the host is told", () => {
       rowLabel: (row: Paid) => row.name,
       editing: { onCellEdit: () => undefined },
       groupingState: {
-        groupBy: undefined,
+        groupBy: [],
         aggregateOverrides: {},
         columnLabel: (key: string) => key,
         setGroupBy: () => undefined,

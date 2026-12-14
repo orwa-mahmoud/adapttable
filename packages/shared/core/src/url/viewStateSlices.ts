@@ -35,7 +35,7 @@ import type { UrlSliceSpec } from "./viewStateStore";
  *
  * @public
  */
-export const URL_SLICE_WRITE_DEBOUNCE_MS = 150;
+export const URL_WRITE_DEBOUNCE_MS = 150;
 
 /** The layout a URL without one reads as, cached per default. */
 const columnLayoutFallback = memoLast(
@@ -72,7 +72,7 @@ export const columnLayoutSlice: UrlSliceSpec<
     if (!isDefault && readColumnLayout(params, ns) === undefined)
       params.set(ns + PARAM_COL_HIDDEN, "");
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };
 
 /**
@@ -105,7 +105,7 @@ export const densitySlice: UrlSliceSpec<
       params.set(`${ns}${PARAM_DENSITY}`, value);
     }
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };
 
 /**
@@ -128,7 +128,7 @@ export const viewModeSlice: UrlSliceSpec<
     if (value === defaultMode) params.delete(`${ns}${PARAM_VIEW}`);
     else params.set(`${ns}${PARAM_VIEW}`, value);
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };
 
 /**
@@ -145,7 +145,7 @@ export const activeRowSlice: UrlSliceSpec<string | undefined, object> = {
     if (value === undefined) params.delete(`${ns}${PARAM_ACTIVE_ROW}`);
     else params.set(`${ns}${PARAM_ACTIVE_ROW}`, value);
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };
 
 /**

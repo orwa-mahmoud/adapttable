@@ -4,6 +4,7 @@ import {
   type FooterContext,
   type HeaderContext,
 } from "@adapttable/angular";
+import { cellPaintText } from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -13,7 +14,6 @@ import {
 } from "@angular/core";
 
 import { cellContext, resolveRenderer } from "./cellRendering";
-import { primitiveText } from "./primitiveText";
 
 export { type ResolvedRenderer, resolveRenderer } from "./cellRendering";
 
@@ -66,7 +66,7 @@ export class AdaptCell<TRow> {
 
   /** The cell's text when the column has no renderer. */
   protected readonly text = computed(() => {
-    return primitiveText(this.context().value) ?? "";
+    return cellPaintText(this.context().value) ?? "";
   });
 }
 
@@ -217,5 +217,5 @@ export class AdaptFooter<TRow> {
   );
 
   /** The value as text when the column has no footer renderer. */
-  protected readonly text = computed(() => primitiveText(this.value()) ?? "");
+  protected readonly text = computed(() => cellPaintText(this.value()) ?? "");
 }

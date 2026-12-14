@@ -99,7 +99,7 @@ describe("feature factories", () => {
 
   it("cellSpan writes the getter and appearance", () => {
     const getCellSpan = vi.fn();
-    expect(patch(cellSpan(getCellSpan, "plain"))).toEqual(
+    expect(patch(cellSpan(getCellSpan, { appearance: "plain" }))).toEqual(
       expect.objectContaining({
         getCellSpan,
         cellSpanAppearance: "plain",
@@ -131,7 +131,9 @@ describe("feature factories", () => {
 
   it("rowDetail writes the renderer", () => {
     const renderRowDetail = vi.fn();
-    expect(patch(rowDetail(renderRowDetail, ["a"]))).toEqual({
+    expect(
+      patch(rowDetail(renderRowDetail, { defaultExpandedRowIds: ["a"] }))
+    ).toEqual({
       renderRowDetail,
       defaultExpandedRowIds: ["a"],
     });
@@ -209,9 +211,9 @@ describe("feature factories", () => {
     expect(patch(resizableColumns())).toEqual(
       expect.objectContaining({ resizableColumns: true })
     );
-    expect(patch(collapsibleColumnGroups())).toEqual({
-      collapsibleColumnGroups: true,
-    });
+    expect(patch(collapsibleColumnGroups())).toEqual(
+      expect.objectContaining({ collapsibleColumnGroups: true })
+    );
     expect(patch(cellNavigation())).toEqual({ cellNavigation: true });
     expect(patch(findInTable())).toEqual({ findInTable: true });
     expect(patch(fullscreen())).toEqual({ fullscreen: true });
@@ -290,7 +292,10 @@ describe("feature factories", () => {
   it("print writes the handler and optional button", () => {
     const onPrint = vi.fn();
     expect(patch(print(onPrint))).toEqual({ onPrint, printButton: false });
-    expect(patch(print(onPrint, true))).toEqual({ onPrint, printButton: true });
+    expect(patch(print(onPrint, { button: true }))).toEqual({
+      onPrint,
+      printButton: true,
+    });
   });
 
   it("feature writes an ad-hoc patch under the given id", () => {

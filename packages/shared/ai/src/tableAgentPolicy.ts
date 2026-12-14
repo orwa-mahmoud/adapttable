@@ -86,7 +86,7 @@ export function viewInputsFromRuntime(
       ...(query?.search === undefined ? {} : { search: query.search }),
       ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
       ...(query?.sortDir ? { sortDir: query.sortDir } : {}),
-      ...(view?.groupingState?.groupBy
+      ...(view?.groupingState?.groupBy.length
         ? { groupBy: view.groupingState.groupBy }
         : {}),
       ...(query?.extra ? { filters: query.extra } : {}),

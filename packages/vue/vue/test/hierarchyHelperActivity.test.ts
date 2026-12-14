@@ -90,7 +90,7 @@ describe("hierarchy helper activity", () => {
             expandedIds: treeIds,
             onExpandedIdsChange: treeChange,
           }),
-          rowDetail<Row>((row) => row.id, [], {
+          rowDetail<Row>((row) => row.id, {
             expandedRowIds: detailIds,
             onExpandedRowIdsChange: detailChange,
           }),

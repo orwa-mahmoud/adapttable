@@ -33,21 +33,35 @@ import { isPivotReady } from '@adapttable/core/pivot';
 import { measureLabel } from '@adapttable/core/pivot';
 import { moveField } from '@adapttable/core/pivot';
 import { pivot } from '@adapttable/core/pivot';
+import { PIVOT_AGGREGATIONS } from '@adapttable/core/pivot';
 import { PIVOT_BLANK } from '@adapttable/core/pivot';
 import { PIVOT_GRAND_TOTAL_KEY } from '@adapttable/core/binding';
 import { PIVOT_ROW_COLUMN_KEY } from '@adapttable/core/pivot';
+import { PIVOT_ROW_INDENT } from '@adapttable/core/pivot';
 import { PIVOT_ZONES } from '@adapttable/core/binding';
 import { PivotColumnLeaf } from '@adapttable/core';
 import { PivotColumnNode } from '@adapttable/core';
 import { PivotConfig } from '@adapttable/core';
 import { PivotField } from '@adapttable/core';
+import { pivotLeafColumnKey } from '@adapttable/core/pivot';
+import { PivotLeafColumnLayout } from '@adapttable/core/pivot';
+import { pivotLeafGroup } from '@adapttable/core/pivot';
 import { PivotMeasure } from '@adapttable/core';
+import { pivotMeasureAggName } from '@adapttable/core/pivot';
 import { PivotOptions } from '@adapttable/core';
+import { pivotPanelZones } from '@adapttable/core/pivot';
 import { PivotResult } from '@adapttable/core';
 import { PivotRow } from '@adapttable/core';
+import { pivotRowCaption } from '@adapttable/core/pivot';
+import { pivotRowIndentStyle } from '@adapttable/core/pivot';
 import { PivotRowKind } from '@adapttable/core';
+import { PivotTableLayout } from '@adapttable/core/pivot';
+import { pivotTableLayout } from '@adapttable/core/pivot';
 import { PivotUrlState } from '@adapttable/core';
 import { PivotZone } from '@adapttable/core';
+import { PivotZoneEntry } from '@adapttable/core/pivot';
+import { pivotZoneLabel } from '@adapttable/core/pivot';
+import { PivotZoneModel } from '@adapttable/core/pivot';
 import { QueryPivotPage } from '@adapttable/core';
 import { QueryPivotRow } from '@adapttable/core';
 import { ReactNode } from 'react';
@@ -153,11 +167,15 @@ export { moveField }
 
 export { pivot }
 
+export { PIVOT_AGGREGATIONS }
+
 export { PIVOT_BLANK }
 
 export { PIVOT_GRAND_TOTAL_KEY }
 
 export { PIVOT_ROW_COLUMN_KEY }
+
+export { PIVOT_ROW_INDENT }
 
 export { PIVOT_ZONES }
 
@@ -169,15 +187,33 @@ export { PivotConfig }
 
 export { PivotField }
 
+export { pivotLeafColumnKey }
+
+export { PivotLeafColumnLayout }
+
+export { pivotLeafGroup }
+
 export { PivotMeasure }
 
+export { pivotMeasureAggName }
+
 export { PivotOptions }
+
+export { pivotPanelZones }
 
 export { PivotResult }
 
 export { PivotRow }
 
+export { pivotRowCaption }
+
+export { pivotRowIndentStyle }
+
 export { PivotRowKind }
+
+export { PivotTableLayout }
+
+export { pivotTableLayout }
 
 // @public
 export interface PivotTableModel {
@@ -202,6 +238,12 @@ export interface PivotTableModelOptions {
 export { PivotUrlState }
 
 export { PivotZone }
+
+export { PivotZoneEntry }
+
+export { pivotZoneLabel }
+
+export { PivotZoneModel }
 
 export { QueryPivotPage }
 

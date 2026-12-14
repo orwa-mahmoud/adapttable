@@ -57,25 +57,26 @@ export const TRANSCRIPT_TEXT = {
 
 /**
  * The announcements a table has made since the last reading: each live
- * region's text, newest first, skipping a message repeated back to back.
+ * region whose text changed, newest first. A region keeps its last message
+ * until the next one, so a reading compares each region with its own last
+ * text; one shared "last" would report two settled regions forever.
  *
  * @param root - The element holding the table.
- * @param last - The message read last, so a repeat is not listed twice.
- * @returns The new messages, newest first, and the latest message.
+ * @param seen - Each region's text at the last reading; updated in place.
+ * @returns The new messages, newest first.
  */
 export function readAnnouncements(
   root: ParentNode,
-  last: string
-): { readonly lines: readonly string[]; readonly last: string } {
+  seen: Map<Element, string>
+): readonly string[] {
   const lines: string[] = [];
-  let latest = last;
   for (const region of root.querySelectorAll<HTMLElement>(
     ANNOUNCEMENT_REGIONS
   )) {
     const text = region.textContent?.trim() ?? "";
-    if (text === "" || text === latest) continue;
-    latest = text;
-    lines.unshift(text);
+    if (text === (seen.get(region) ?? "")) continue;
+    seen.set(region, text);
+    if (text !== "") lines.unshift(text);
   }
-  return { lines, last: latest };
+  return lines;
 }

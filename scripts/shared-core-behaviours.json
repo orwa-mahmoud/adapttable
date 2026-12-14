@@ -17,6 +17,10 @@
       "owner": "packages/shared/core/src/source/sourceRefresh.ts"
     },
     {
+      "name": "columnPathText",
+      "owner": "packages/shared/core/src/columns/resolveColumns.ts"
+    },
+    {
       "name": "columnSelectLabel",
       "owner": "packages/shared/core/src/layout/leanAssembly.ts"
     },
@@ -27,10 +31,6 @@
     {
       "name": "isRecord",
       "owner": "packages/shared/core/src/utils/isRecord.ts"
-    },
-    {
-      "name": "primitiveText",
-      "owner": "packages/shared/core/src/columns/resolveColumns.ts"
     },
     {
       "name": "retainItems",

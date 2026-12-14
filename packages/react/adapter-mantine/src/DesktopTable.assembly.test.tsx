@@ -5,10 +5,10 @@
  * already covered in DataTable.test.
  */
 import {
+  defaultLabels,
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
-} from "@adapttable/react";
-import { defaultLabels } from "@adapttable/react/adapter";
+} from "@adapttable/react/adapter";
 import { MantineProvider } from "@mantine/core";
 import {
   act,

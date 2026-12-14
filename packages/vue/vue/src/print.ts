@@ -1,3 +1,4 @@
+import type { PrintOptions } from "@adapttable/core";
 import { corePrint } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { watchEffect } from "vue";
@@ -20,10 +21,10 @@ function mountPrint<TRow>(context: FeatureMountContext<TRow>): void {
 }
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
   return {
-    ...corePrint(onPrint, printButton),
+    ...corePrint(onPrint, options),
     mount: mountPrint,
     renders: [
       toolbarEntry((entry) => {
@@ -33,7 +34,7 @@ export function print(
           : null;
       }),
     ],
-    requiredSlots: printButton ? [PRINT_CONTROL] : [],
+    requiredSlots: options.button === true ? [PRINT_CONTROL] : [],
   };
 }
 export { PRINT_CONTROL, PRINT_MODEL } from "./actions/contracts";

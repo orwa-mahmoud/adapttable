@@ -10,7 +10,7 @@ export {
   type UseBulkActionRunnerOptions,
 } from "./actions/useBulkActionRunner";
 export type { CommandPaletteOptions } from "./actions/useCommandPalette";
-export { DEFAULT_SHORTCUTS, type Shortcut } from "./actions/useShortcuts";
+export { type Shortcut } from "./actions/useShortcuts";
 export type { ContextMenuOptions } from "./actions/useTableContextMenu";
 export { aggregate } from "./aggregate/aggregate";
 export { type TableChrome } from "./chrome/tableChromeContract";
@@ -23,7 +23,10 @@ export type {
   ColumnInput,
   ReactColumnGroupDef,
 } from "./columnDef";
-export { computed, type ReactComputedColumnSpec } from "./columns/computed";
+export {
+  computedColumn,
+  type ReactComputedColumnSpec,
+} from "./columns/computed";
 export { resolveColumns } from "./columns/resolveColumns";
 export type {
   FeatureProviderContribution,
@@ -33,18 +36,15 @@ export type {
 } from "./features/providers";
 export type {
   FeatureApplyInput,
+  FeatureMountContext,
   FeaturePatch,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
 } from "./features/tableFeature";
 export {
-  CHECKLIST_ITEM_HEIGHT,
-  CHECKLIST_LIST_HEIGHT,
-  CHECKLIST_VIRTUALIZE_AT,
   type ChecklistFilterState,
   type ChecklistValue,
   collectChecklistValues,
@@ -55,24 +55,18 @@ export {
   type BooleanFieldWidget,
   type DateOp,
   type FilterFormSource,
-  filterOpLabel,
   listFilterValues,
   type NumberOp,
-  parseBooleanChoice,
   type RangeFieldWidget,
   type RangeOpArity,
   type RangeOpLabelKeys,
-  scalarFilterText,
   type TextFieldWidget,
   type TextOp,
   useBooleanFilterWidget,
   useRangeFilterWidget,
   useTextFilterWidget,
 } from "./filters/filterForm";
-export {
-  filterDefForColumn,
-  headerFilterStickTop,
-} from "./filters/FilterHeaderRow";
+export { headerFilterStickTop } from "./filters/FilterHeaderRow";
 export {
   bindHeaderFilterDismiss,
   headerFilterFieldIsComplete,
@@ -88,12 +82,10 @@ export {
   useFilterOptions,
 } from "./filters/useFilterOptions";
 export {
-  filterTreeChipLabel,
   useFilterTreeChips,
   type UseFilterTreeChipsOptions,
 } from "./filters/useFilterTreeChips";
 export {
-  FIND_URL_WRITE_DEBOUNCE_MS,
   type FindInTableState,
   useFindInTable,
   type UseFindInTableOptions,
@@ -132,14 +124,12 @@ export {
   type UseServerDataOptions,
 } from "./source/useServerData";
 export {
-  isDeclarativeFilters,
   type TableQueryHandler,
   useTableData,
   type UseTableDataOptions,
   type UseTableDataResult,
 } from "./source/useTableData";
 export {
-  type Density,
   useDensityUrlState,
   type UseDensityUrlStateOptions,
   type UseDensityUrlStateResult,
@@ -206,9 +196,6 @@ export {
 /* ── Selection ─────────────────────────────────────────────────────── */
 export {
   type ColumnLayoutState,
-  edgePinStyle,
-  PIN_Z,
-  pinnedCellStyle,
   type PinSide,
   type ReactUseColumnLayoutResult,
   useColumnLayout,
@@ -228,10 +215,7 @@ export {
   type UseSelectionOptions,
 } from "./selection/useSelection";
 /* ── Hooks ─────────────────────────────────────────────────────────── */
-export {
-  type KitEnvironment,
-  withKitEnvironment,
-} from "./hooks/kitEnvironment";
+export { type KitEnvironment } from "./hooks/kitEnvironment";
 export {
   useInfiniteScroll,
   type UseInfiniteScrollOptions,
@@ -271,8 +255,6 @@ export type {
   EditableCellSlots as EditableCellControls,
 } from "./editing/EditableCellGate";
 export {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
   type RowMutationHandlers,
   type RowMutationsState,
   useRowMutations,
@@ -280,15 +262,10 @@ export {
 } from "./rows/rowMutations";
 export {
   applyRowPin,
-  EMPTY_ROW_PIN_STATE,
-  partitionPinnedRows,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
   type RowPinLabels,
   type RowPinningState,
   type RowPinSide,
   type RowPinState,
-  UNPIN_ROW_ACTION_KEY,
   useRowPinning,
 } from "./rows/rowPinning";
 export type { RowReorderState as TableRowReorderState } from "./rows/rowReorder";
@@ -322,6 +299,7 @@ export {
 /* ── Inline cell editing ───────────────────────────────────────────── */
 export type { TableBodyRegion } from "./chrome/tableChromeContract";
 export type { ColumnDragRowAttrs } from "./columns/columnReorder";
+export { flattenColumns } from "./columns/flattenColumnTree";
 export type {
   PinLeads,
   PinnedCellStyle,
@@ -410,6 +388,10 @@ export type {
   ValidationCheckResult,
   ValidationTarget,
 } from "./editing/validation";
+export {
+  useEditValidation,
+  type UseEditValidationOptions,
+} from "./editing/validation";
 export { SESSION_ATTR } from "./filters/headerFilterOverlay";
 export {
   type GroupCollapseState,
@@ -430,6 +412,151 @@ export {
   type UseRowPinningUrlStateOptions,
   type UseRowPinningUrlStateResult,
 } from "./url/useRowPinningUrlState";
+export { type UrlSliceOptions, useUrlSlice } from "./url/useUrlSlice";
 export type { SearchInputState } from "./useDataTable/useSearchInput";
 export type { RowPairMeasurer } from "./virtual/measureRowPair";
-export type { TableErrorState } from "@adapttable/core";
+export type { TableDensity, TableErrorState } from "@adapttable/core";
+export type { PrintOptions } from "@adapttable/core";
+export type { RowDetailOptions } from "@adapttable/core";
+export type { CellSpanOptions } from "@adapttable/core";
+export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
+
+/* ── The core vocabulary every binding main entry serves ── */
+export type {
+  ActionConfirm,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
+  AgentProgress,
+  Aggregatable,
+  AggregatableConfig,
+  AggregateFormatContext,
+  AggregateName,
+  AggregateOperation,
+  AggregateOperationId,
+  AggregateOrderedValue,
+  ApprovalReview,
+  ApprovalReviewItem,
+  BatchEditHandler,
+  BulkAction,
+  BulkActionContext,
+  CellConflictAsk,
+  CellEdit,
+  CellEditHandler,
+  CellEditor,
+  CellEditorOption,
+  CellNavigationChannelsOptions,
+  CellRange,
+  CellSpanAppearance,
+  CellSpanRequest,
+  ColumnAiOptions,
+  ColumnFilter,
+  ColumnGroupRecord,
+  ColumnGroupShow,
+  ColumnMetadata,
+  ColumnModel,
+  ColumnModelEditor,
+  ColumnModelFilter,
+  Command,
+  ConfirmHandler,
+  ConfirmRequest,
+  ContextMenuItem,
+  ContextMenuRegionHandlers,
+  ContextMenuTarget,
+  CssProperties,
+  CustomAggregateOperation,
+  CustomCellEditorConflict,
+  CustomCellEditorCtrl,
+  CustomCellEditorRender,
+  Direction,
+  DisplayValue,
+  EditableColumnLike,
+  EditCommitSnapshot,
+  EditCommitValidationFailure,
+  EditingBundle,
+  ExportAllControls,
+  ExportAllResult,
+  ExportCsvOptions,
+  ExportPayload,
+  ExportProgressState,
+  ExportRowMeta,
+  ExportRowRole,
+  ExportTable,
+  ExportViewEntry,
+  ExportWriteContext,
+  ExportWriter,
+  ExtraFilters,
+  ExtraRow,
+  ExtraRowKind,
+  FacetMap,
+  FeatureHostState,
+  FilterAiOptions,
+  FilterDef,
+  FilterEngine,
+  FilterOption,
+  FilterOptionsSource,
+  FilterRuntime,
+  FilterType,
+  FilterTypeRegistry,
+  FilterTypeSpec,
+  FilterValue,
+  GetCellSpan,
+  GetCellSpanArgs,
+  GridCell,
+  GridFocusControllerOptions,
+  GroupAggregateOps,
+  GroupNode,
+  GroupSort,
+  KeyedVirtualization,
+  NestedTableParent,
+  PaginatedResponse,
+  PaginationInfo,
+  PaginationMode,
+  PaginationSlot,
+  PinnedRows,
+  PinnedSummaryEntry,
+  QueryAggregate,
+  QueryCondition,
+  QueryFilterGroup,
+  QueryGroupRow,
+  QuerySupport,
+  RangeOp,
+  RelativePreset,
+  ResolvedPaginationMode,
+  RowAction,
+  RowActionsLayout,
+  RowDragEvent,
+  RowEditHandler,
+  RowHeight,
+  RowKeyEvent,
+  RowReorderOptions,
+  RowReorderSlot,
+  RowReorderSnapshot,
+  RowStyle,
+  SavedViewsControllerOptions,
+  SelectionStats,
+  SortableValue,
+  SortByOption,
+  SortDirection,
+  SortLevel,
+  TableEngine,
+  TableLabels,
+  TableQueryParams,
+  TableRuntime,
+  TableRuntimeView,
+  TableSource,
+  TableSourceCapabilities,
+  TableStateMutators,
+  TableViewState,
+  TableViewStateConfig,
+  TableVirtualization,
+  TreeEntry,
+  VirtualTableRow,
+} from "@adapttable/core";
+export {
+  applyRowPatches,
+  rekeyRow,
+  RowIdConflictError,
+  updateRow,
+} from "@adapttable/core";

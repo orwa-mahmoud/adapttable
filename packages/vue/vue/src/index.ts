@@ -20,25 +20,29 @@ export type {
   RenderFunction,
 } from "./columnDef";
 export {
+  columnPathText,
   componentRenderer,
   flattenColumns,
-  primitiveText,
   resolveColumns,
 } from "./columnDef";
-export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+export type {
+  ColumnLayout,
+  ColumnLayoutOptions,
+  UseColumnLayoutOptions,
+} from "./columns/columnLayout";
 export { useColumnLayout } from "./columns/columnLayout";
 export type { VueComputedColumnSpec } from "./columns/computed";
-export { computed } from "./columns/computed";
+export { computedColumn } from "./columns/computed";
 export type {
   UseColumnLayoutStorageStateOptions,
   UseColumnLayoutStorageStateResult,
 } from "./columns/useColumnLayoutStorageState";
 export { useColumnLayoutStorageState } from "./columns/useColumnLayoutStorageState";
 export type {
-  DirtyCellsOptions,
   DirtyEdits,
   TableEditingModel,
   TableEditingOptions,
+  UseDirtyCellsOptions,
 } from "./editing/editingModels";
 export {
   useBatchEditing,
@@ -142,6 +146,18 @@ export {
   type UseLocalTableViewStateOptions,
 } from "./url/useLocalTableViewState";
 /** The full frontend evaluator, for `useFrontendData`'s `createEngine`. */
+export {
+  type BulkActionRunner,
+  useBulkActionRunner,
+  type UseBulkActionRunnerOptions,
+} from "./actions/useBulkActionRunner";
+export { useEditConflict } from "./editing/useEditConflict";
+export {
+  useIsMobile,
+  useMediaQuery,
+  usePrefersReducedMotion,
+} from "./hooks/media";
+export { type Highlight, useHighlight } from "./rows/useHighlight";
 export type {
   InfiniteQueryState,
   QuerySourceState,
@@ -155,12 +171,21 @@ export type {
   UseServerDataOptions,
 } from "./source/useServerData";
 export { useServerData } from "./source/useServerData";
+export {
+  useTableData,
+  type UseTableDataOptions,
+  type UseTableDataResult,
+} from "./source/useTableData";
 export type { GroupingPanelProps } from "./specialized/groupingPanel";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
 export { useRowReorder } from "./specialized/rowReorder";
+export {
+  useTableVirtualization,
+  type UseTableVirtualizationOptions,
+} from "./specialized/tableVirtualization";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
-export type { LazyChildrenVueOptions } from "./tree/lazyChildren";
+export type { UseLazyChildrenOptions } from "./tree/lazyChildren";
 export { useLazyChildren } from "./tree/lazyChildren";
 export type { NestedTable, NestedTableFor } from "./tree/nestedTable";
 export type { TreeExpansionOptions } from "./tree/treeExpansion";
@@ -170,9 +195,7 @@ export type {
   UseColumnLayoutUrlStateResult,
 } from "./url/useColumnLayoutUrlState";
 export { useColumnLayoutUrlState } from "./url/useColumnLayoutUrlState";
-export { LAYOUT_URL_WRITE_DEBOUNCE_MS } from "./url/useColumnLayoutUrlState";
 export type {
-  Density,
   UseDensityUrlStateOptions,
   UseDensityUrlStateResult,
 } from "./url/useDensityUrlState";
@@ -223,7 +246,6 @@ export type {
   AggregateOperationId,
   AggregateOrderedValue,
   BatchEditingState,
-  BatchEditStoreOptions,
   BatchRowEdit,
   BulkAction,
   BulkActionContext,
@@ -233,10 +255,8 @@ export type {
   CellEditingState,
   CellEditor,
   CellEditorOption,
-  CellEditSessionOptions,
   CellProps,
   CellSaveState,
-  CellSaveStoreOptions,
   CellSpanAppearance,
   CellSpanRequest,
   ColumnAiOptions,
@@ -268,11 +288,9 @@ export type {
   EditableColumnLike,
   EditCommitSnapshot,
   EditCommitValidationFailure,
-  EditHistoryControllerOptions,
   EditHistoryState,
   EditingBundle,
   EditValidationState,
-  EditValidationStoreOptions,
   ExportAllControls,
   ExportAllResult,
   ExportContext,
@@ -317,7 +335,6 @@ export type {
   RowAction,
   RowDragEvent,
   RowEditingState,
-  RowEditStoreOptions,
   RowHeight,
   RowKeyEvent,
   RowPinLabels,
@@ -348,16 +365,25 @@ export type {
   TableViewState,
   TableViewStateConfig,
   UrlStateAdapter,
+  BatchEditStoreOptions as UseBatchEditingOptions,
+  CellEditSessionOptions as UseCellEditingOptions,
+  CellSaveStoreOptions as UseCellSaveStateOptions,
   UseColumnLayoutResult,
+  EditHistoryControllerOptions as UseEditHistoryOptions,
+  EditValidationStoreOptions as UseEditValidationOptions,
+  RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
 export type { QueryCondition } from "@adapttable/core";
+export type { PrintOptions } from "@adapttable/core";
+export type { RowDetailOptions } from "@adapttable/core";
+export type { CellSpanOptions } from "@adapttable/core";
 export {
   applyRowPin,
-  URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS,
   SAVED_VIEW_VERSION,
   type ServerFilterKeys,
   serverFilterKeys,
   type ServerFilterKeysInput,
+  URL_WRITE_DEBOUNCE_MS,
 } from "@adapttable/core";
 export type {
   AgentApprovalPending,
@@ -384,13 +410,104 @@ export type {
   TableRuntime,
   TableRuntimeView,
 } from "@adapttable/core/binding";
+
+/* ── The core vocabulary every binding main entry serves ── */
+export type {
+  ActiveFilterChip,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalProposal,
+  ApprovalReview,
+  ApprovalReviewItem,
+  BatchEditHandler,
+  BooleanChoice,
+  BooleanFieldWidget,
+  BulkActionOutcome,
+  CellEditKeyAction,
+  CellEditKeyOutcome,
+  CellEditNavigation,
+  CellNavigationChannelsOptions,
+  CellRange,
+  CellSaveStatus,
+  CellValidator,
+  ChecklistValue,
+  ChipLabelResolver,
+  ColumnDragRowAttrs,
+  ContextMenuRegionHandlers,
+  DateOp,
+  EditableCellEditorCtrl,
+  EditableCellMode,
+  EditConflict,
+  EditConflictChange,
+  EditConflictChoice,
+  EditConflictHandler,
+  EditConflictPolicy,
+  EditConflictState,
+  EditEvent,
+  EditEventHandler,
+  EditHistoryEntry,
+  EditLifecycle,
+  EditUnit,
+  ExportCsvOptions,
+  ExtraRow,
+  FailedCellSave,
+  FeatureNotice,
+  FeatureNoticeKind,
+  FilterValue,
+  HeaderFilterOpenHost,
+  HighlightedCell,
+  InfiniteQueryLike,
+  KeyedVirtualization,
+  NestedTableDefaults,
+  NestedTableParent,
+  NumberOp,
+  OverlayDismissOptions,
+  PageSelector,
+  PaginatedResponse,
+  PinLeads,
+  PinnedCellStyle,
+  QueryAggregate,
+  QuerySupport,
+  RangeFieldWidget,
+  RangeOp,
+  RangeOpArity,
+  RangeOpLabelKeys,
+  ReconcileLiveBatchEdit,
+  ReconcileLiveEdit,
+  ReconcileLiveRowEdit,
+  RelativePreset,
+  RowActionsLayout,
+  RowEditDrafts,
+  RowEditHandler,
+  RowEditIcons,
+  RowReorderDecision,
+  RowReorderLabels,
+  RowValidator,
+  SavedViewsControllerOptions,
+  TableQueryParams,
+  TableVirtualization,
+  TextFieldWidget,
+  TextOp,
+  TreeEntry,
+  ValidationCheckResult,
+  ValidationTarget,
+  VirtualTableRow,
+} from "@adapttable/core";
 export {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
-  EMPTY_ROW_PIN_STATE,
-  partitionPinnedRows,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
-  UNPIN_ROW_ACTION_KEY,
-} from "@adapttable/core/binding";
-export { createTableEngine } from "@adapttable/core/engine";
+  applyRowPatches,
+  applyRowReorder,
+  bindHeaderFilterDismiss,
+  createHistoryAdapter,
+  createMemoryAdapter,
+  datasetIndex,
+  defaultFrontendRowId,
+  defaultSearchText,
+  getHistoryAdapter,
+  GRID_CELL_ATTR,
+  gridCellAttr,
+  headerFilterFieldIsComplete,
+  listFilterValues,
+  rekeyRow,
+  RowIdConflictError,
+  updateRow,
+} from "@adapttable/core";

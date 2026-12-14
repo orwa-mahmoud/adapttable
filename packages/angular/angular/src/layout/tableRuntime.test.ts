@@ -2,13 +2,10 @@
  * Behaviour of {@link tableRuntimeFor}: the view core publishes, and the
  * reorder / grouping controllers that read it.
  */
-import {
-  createMemoryAdapter,
-  createRowReorderController,
-  type TableSource,
-} from "@adapttable/core";
+import { createMemoryAdapter, type TableSource } from "@adapttable/core";
 import {
   createGroupingPanelController,
+  createRowReorderController,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";

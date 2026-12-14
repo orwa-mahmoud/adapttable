@@ -122,7 +122,7 @@ it("keeps a nested Reka table and its focused child control stable across parent
           }
         ),
     }),
-    ["a"]
+    { defaultExpandedRowIds: ["a"] }
   );
   const host = mount(() =>
     h(DataTable<Parent>, {

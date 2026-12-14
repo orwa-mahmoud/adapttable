@@ -79,7 +79,7 @@ export function injectChangedCellFlash(
 ): ChangedCellFlash {
   if (!options.injector) assertInInjectionContext(injectChangedCellFlash);
   const injector = options.injector ?? inject(Injector);
-  const reduced = injectPrefersReducedMotion(injector);
+  const reduced = injectPrefersReducedMotion({ injector: injector });
   const live = computed(
     () => readMaybe(options.enabled ?? false) && !reduced()
   );

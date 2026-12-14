@@ -106,7 +106,7 @@ export type { DisplayValue } from "./display";
 export type { ExtraEntry, ExtraRow, ExtraRowKind } from "./rows/extraRows";
 export type { HeaderSelectionState } from "./selection/selectionState";
 export type { GroupingCapability } from "./source/capabilities";
-export type { AggregateFn, QueryAggregate } from "./source/queryContract";
+export type { QueryAggregate } from "./source/queryContract";
 
 // Aggregation values: summaries, group totals and their declared operations.
 export type { ResolvedAggregatable } from "./aggregate/aggregatable";

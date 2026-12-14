@@ -64,6 +64,7 @@ column's accepted display name.
 | ------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
 | `onClearFilters`    | `() => void` | —       | Clear-filters handler used by the panel + chip strip (built-in `clearExtras` fallback otherwise). |
 | `searchable`        | `boolean`    | `true`  | Render the built-in search box; pass `false` to hide it.                                          |
+| `pager`             | `boolean`    | `true`  | Render the built-in pager; `false` leaves it out while the table keeps paging.                    |
 | `searchPlaceholder` | `string`     | —       | Placeholder for the search input.                                                                 |
 | `searchDebounceMs`  | `number`     | `300`   | Debounce in ms for committing the search input to the source.                                     |
 
@@ -226,7 +227,7 @@ Types: `TableFeature` · `TableFeatureHost` · `FeaturePatch` ·
 `extendFilterType`, `registerEditor`, `registerAggregator`, `registerWriter`,
 `registerColumnMenuAction`, `registerPanel`, `registerCommand`,
 `registerContextMenuItems`; resources go in `mount(context)`
-(`TableFeatureMountContext`, `StaticFeatureMountContext`), kept by id and
+(`FeatureMountContext`, `StaticFeatureMountContext`), kept by id and
 `dependencies`. `PublishTableRuntime` publishes a chrome's reader and
 commits it in a layout effect. The merge `applyTableFeatures` is imported
 from `@adapttable/react/features`. Adapters run the hook `useTableFeatures`
@@ -380,12 +381,12 @@ and the context menu are slots a kit fills with its own components:
 row-typed slot names its fill's type, which a fill names when it fills the
 slot: `ChromeExtraDraw` and `ChromeBodyDraw`.
 
-Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` ·
+Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`CellSpanOptions`) ·
 `extraRows` · `rowAppearance` · `rowDetail` · `nestedTable` · `editing` ·
 `rowEditing` · `batchEditing` · `editHistory` · `dirtyIndicators` ·
 `grouping` · `tree` · `virtualize` · `columnMenu` · `resizableColumns` ·
-`collapsibleColumnGroups` · `exportCsv` · `cellNavigation` · `findInTable` ·
-`fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
+`columnGroups` · `collapsibleColumnGroups` · `exportCsv` · `cellNavigation` ·
+`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
 `filters` · `filterTypes` · `headerFilters` · `savedViews` · `selectionStats` ·
 `densityChooser` · `print` · `statusBar` · `undoRedoButtons` · `multiSort` ·
 `fitColumns` · `columnSelectionCheckbox` · `rowActions` · `pinnedSummaryRows` ·
@@ -697,6 +698,10 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `setExtras`, `setFilterTree`, `setGroupBy`,
   `setGroupAggregateOverrides`, `initializeGroupBy`, `clearExtras`, `clearAll`). Group keys use
   `groupBy`; overrides use `groupAgg`.
+- `useUrlSlice(options, spec, config)` — one slice of URL state for a host's
+  own control: `UrlSliceOptions` (`urlAdapter`, `urlSync`, `urlKey`) say where
+  it lives, `spec` how it reads and writes its keys. Returns
+  `[value, set, latest]`, `latest` reading a change not yet written.
 - `useLocalTableViewState(options?): UseTableUrlStateResult` — the same state
   and setters held in memory, with no URL code; `UseLocalTableViewStateOptions`
   takes `defaults`, `numberExtraKeys`, `arrayExtraKeys` and `store`. In Vue the
@@ -935,7 +940,7 @@ explains which import a program changes. This list is the reference.
   held in memory, optionally scoped into the table's store (`options.store`),
   with no URL adapter and no URL code.
 - `createUrlSliceStore(source, spec, config)` — one debounced URL slice
-  (`URL_SLICE_WRITE_DEBOUNCE_MS`) described by a `UrlSliceSpec`, as a
+  (`URL_WRITE_DEBOUNCE_MS`) described by a `UrlSliceSpec`, as a
   `UrlSliceStore`. The slices the table ships: `columnLayoutSlice`,
   `densitySlice` (`TableDensity`), `groupCollapseSlice`, `rowPinningSlice`,
   `viewModeSlice` and `activeRowSlice` (the `views` feature's mode and active
@@ -1492,6 +1497,19 @@ table's own props; every binding re-exports them.
   header (and kept current as they resize, appear or go), so
   `desktopChromeMetrics({ measured })` places pinned columns and rails
   (`RailInsets`) exactly past them.
+- `observeScrollBoxWidth` reports the inner width of the scroll box around a
+  table's header, and again as it changes; `fittedPinOffset(columns,
+pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
+  the end pins and then the start pins that would cover each other or leave
+  no room for a scrolling column. `SCROLLED_CELL_STYLE` isolates an unpinned
+  cell's content beneath the pinned ones.
+- `numberCellText` is a number as a cell paints it, a negative one opening
+  with a left-to-right mark so it reads minus first in a right-to-left
+  table; `cellPaintText` applies it to any painted value and falls back to
+  `columnPathText`.
+- `paginationControlOf` builds the `PaginationControl` a host-drawn pager
+  reads: the page, the page count, the page size and its options, and the
+  actions that move them.
 - `observeTablePrint` expands a windowed body and its scroll container for browser print, then restores the window and reading position.
 - `desktopRowMeasureRef`, `desktopDetailMeasureRef`, `measureRowDetailAsPair`,
   `measureWindowScrollMargin`, `documentOffsetTop`, `virtualListElement`,
@@ -1542,7 +1560,7 @@ shares, so a new binding calls them rather than re-deriving them.
   over its features' patches, with the features' strings as `featureLabels`),
   `getAppliedFeatures` and `rememberAppliedFeatures` are its parts. `FeaturePatch`, `PatchFeature`, `CoreFeature`,
   `CoreFeatureRegistrar`, `CoreRowFeatureRegistrar` and `VirtualizeInput` are
-  the types. Each built-in factory's id and option normalization is its own export, named `core` plus the factory: `coreFeature`, `coreCellSpan`, `coreExtraRows`, `corePinnedSummaryRows`, `coreRowAppearance`, `coreColumnMenu`, `coreResizableColumns`, `coreCollapsibleColumnGroups`, `coreCommandPalette`, `coreContextMenu`, `coreSidePanel`, `coreBulkActions`, `coreFilterTypes`, `coreHeaderFilters`, `coreSavedViews`, `corePrint`, `coreStatusBar`, `coreUndoRedoButtons`, `coreMultiSort`, `coreFitColumns`, `coreColumnSelectionCheckbox`, `coreCellNavigation`, `coreDensityChooser`, `coreEditHistory`, `coreEditing`, `coreRowEditing`, `coreBatchEditing`, `coreDirtyIndicators`, `coreExportCsv`, `coreFilters`, `coreFindInTable`, `coreFullscreen`, `coreGrouping`, `coreGroupingPanel`, `coreRowActions`, `coreRowDetail`, `coreNestedTable`, `coreRowPinning`, `coreSelection` (`SelectionFeatureOptions`), `coreSelectionStats`, `coreTree`, `coreVirtualize`. They are separate functions so a table bundles only the features it uses; a binding spreads one and adds what it draws.
+  the types. Each built-in factory's id and option normalization is its own export, named `core` plus the factory: `coreFeature`, `coreCellSpan`, `coreExtraRows`, `corePinnedSummaryRows`, `coreRowAppearance`, `coreColumnMenu`, `coreResizableColumns`, `coreColumnGroups`, `coreCollapsibleColumnGroups`, `coreCommandPalette`, `coreContextMenu`, `coreSidePanel`, `coreBulkActions`, `coreFilterTypes`, `coreHeaderFilters`, `coreSavedViews`, `corePrint`, `coreStatusBar`, `coreUndoRedoButtons`, `coreMultiSort`, `coreFitColumns`, `coreColumnSelectionCheckbox`, `coreCellNavigation`, `coreDensityChooser`, `coreEditHistory`, `coreEditing`, `coreRowEditing`, `coreBatchEditing`, `coreDirtyIndicators`, `coreExportCsv`, `coreFilters`, `coreFindInTable`, `coreFullscreen`, `coreGrouping`, `coreGroupingPanel`, `coreRowActions`, `coreRowDetail`, `coreNestedTable`, `coreRowPinning`, `coreSelection` (`SelectionFeatureOptions`), `coreSelectionStats`, `coreTree`, `coreVirtualize`. They are separate functions so a table bundles only the features it uses; a binding spreads one and adds what it draws.
 - **Standard preset.** `standardFeatureList` (`CoreStandardFeatureFactories`,
   `CoreStandardFeatureOptions`) builds the preset's members in order from the
   binding's own factories: the column-layout family, the other fixed members,
@@ -1646,7 +1664,7 @@ an adapter or a plugin genuinely needs it.
 | `EMPTY_COLUMN_LAYOUT` / `applyColumnOrder` / `applyColumnNames` / `declaredColumnLayout` / `declaredColumnName`                          | The column-layout value and the pure functions that move it.                                                                                                                       |
 | `MIN_COLUMN_WIDTH` / `MAX_COLUMN_WIDTH` / `FALLBACK_PIN_WIDTH`                                                                           | Resize clamps, and the width a pin assumes when a column declares none.                                                                                                            |
 | `responsiveColumns(...)` / `ResponsiveColumns` / `ResponsiveFit`                                                                         | Which columns survive at a given width, and what had to be dropped.                                                                                                                |
-| `flattenReactColumnTree` / `resolveNeutralColumnHeaders` / `columnLetter`                                                                | Flatten a grouped column tree, resolve neutral headers, and the spreadsheet letter for an index.                                                                                   |
+| `flattenColumns` / `resolveNeutralColumnHeaders` / `columnLetter`                                                                        | Flatten a grouped column tree, resolve neutral headers, and the spreadsheet letter for an index.                                                                                   |
 | `resolveAssembly(...)`                                                                                                                   | The desktop table assembly a kit renders from.                                                                                                                                     |
 | `readEditableCellValue` / `stepEditableCell`                                                                                             | Read the value under an editable cell, and step the editor to the next one.                                                                                                        |
 | `contextMenuItems(...)` / `ContextMenuModelOptions`                                                                                      | The context-menu model, before a kit draws it.                                                                                                                                     |
@@ -1735,6 +1753,9 @@ tracks it, exposing a `CellSaveStatus` per cell and a `FailedCellSave<TRow>` —
 the previous row, the attempted value and the message — for one that rejected.
 `onEditRollback` puts the row back and `formatEditError` words the failure;
 `labels.undoEdit` names the control the failed cell offers.
+`useEditValidation(options)` (`UseEditValidationOptions` in, `EditValidationState`
+out) is the headless validation behind it: `validateRow` checks the row an edit
+would produce, and `applyEdit` builds that row.
 
 **Editing a row as one unit.** `rowEditing` + `onRowEdit` change the commit unit
 from a cell to a row: `useRowEditing(options)` (`UseRowEditingOptions` in,
@@ -2244,7 +2265,8 @@ report a row and its open panel as one height through the virtualizer's
 
 **Row grouping.** `groupBy` takes a key or an ordered list; `parseGroupBy(value)`
 turns any of its forms (`GroupByInput`) into the key list and `formatGroupBy`
-back into the single comma-separated value state is stored as.
+back into the URL's list param, each key percent-encoded so a key may hold a comma.
+The source and the view state hold the keys as a list.
 `groupingPanel(groupBy?, extras?)` from each kit's `/grouping-panel` subpath
 adds the interactive strip and still accepts every `GroupingExtras` option.
 It publishes `GroupingPanelState`: ordered `groupBy`, the `aggregations`
@@ -2371,7 +2393,7 @@ question and `stepMatch(index, total, step)` wraps the walk.
 `index`, `current`, `next`, `previous` (`UseFindInTableOptions` in,
 `FindInTableState` out). The query is shareable table state: pass the same
 `urlAdapter` / `urlSync` / `urlKey` the table already uses and a `find` param
-rides beside `q`. `FIND_URL_WRITE_DEBOUNCE_MS` is the trailing debounce on
+rides beside `q`. `URL_WRITE_DEBOUNCE_MS` is the trailing debounce on
 that write (replace-state only). Each adapter mounts `FindBar` / `FindBarProps`
 over `FindBarChrome` / `FindBarChromeProps` / `FindBarSlots` /
 `FindSearchProps` / `FindButtonProps` / `FindButtonKind`.
@@ -2570,8 +2592,7 @@ and `filters` — a shorthand record or the table's own `FilterDef[]`, read as
 `TypedFilter` per key: `TextFilter`, `SelectFilter`, `ListFilter`,
 `BooleanFilter`, `NumberRangeFilter`, `DateRangeFilter` or
 `CustomTypedFilter`), with `filterTypes` (`ServerFilterType`s) for registered
-types. `groupByKeys: true`
-lists every grouping key. `prepareQuerySchema(schema)` reads a schema's
+types. `groupBy` lists every grouping key. `prepareQuerySchema(schema)` reads a schema's
 lookups once for a route that checks every request against it; the
 `PreparedQuerySchema` it returns goes to `parseTableQuery` in place of the
 schema. `pickFilters(defs, keys)` scopes the declared
@@ -2622,7 +2643,7 @@ including `POWER` and `SQRT`. See [formulas](./formulas.md).
 defaultFormulas })` from `@adapttable/react/formula` returns a
 `UseFormulaUrlStateResult` — the `formulas` to hand `buildFormulaColumns`, and
 an `onFormulasChange` that persists them; `UseFormulaUrlStateOptions` names the
-options and `FORMULA_URL_WRITE_DEBOUNCE_MS` is the trailing debounce on the URL
+options and `URL_WRITE_DEBOUNCE_MS` is the trailing debounce on the URL
 write. `serializeFormulaColumns` and `deserializeFormulaColumns` are the
 encoding on its own, exported from `@adapttable/core/formula` and from the
 React-free `@adapttable/core/query`; reading produces `FormulaColumnSpec`s and
@@ -2832,8 +2853,8 @@ the table root carries the active kinds in `data-adapttable-notices`. See
 `undoRedoButtons` adds Undo and Redo, which render only when `editHistory` is
 armed and disable rather than disappear; `undoRedoToolbar(wanted, history,
 labels)` from `@adapttable/react/adapter` is the one rule both wiring paths
-resolve that with. Labels are `undoEdit` and `redoEdit`. `print(onPrint, printButton)` adds a
-Print button when `printButton` is set;
+resolve that with. Labels are `undoEdit` and `redoEdit`. `print(onPrint, { button: true })`
+(`PrintOptions`) adds a Print button;
 `printToolbar(wanted, onPrint, labels)` resolves that pair the same way
 (`PrintToolbar` is the resolved `{ onPrint, label }`), and
 the caption is `labels.print`. See
@@ -2991,7 +3012,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `QueryExtensions`                                                                                                                                                                                                                                                                                                        | The optional query fields those capabilities unlock, carried on `TableQuery`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `QueryAggregate`                                                                                                                                                                                                                                                                                                         | One aggregate to compute: `{ key, fn }` where `fn` is a `AggregateFn` or your backend's own name.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `QueryAggregate`                                                                                                                                                                                                                                                                                                         | One aggregate to compute: `{ key, fn }` where `fn` is an `AggregateName` or your backend's own name.                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `aggregate`                                                                                                                                                                                                                                                                                                              | Builds a `summaryRow` / `groupAggregates` mapper from a declaration — see [row grouping](./row-grouping.md).                                                                                                                                                                                                                                                                                                                                                                                         |
 | `AggregateName` / `AGGREGATE_NAMES`                                                                                                                                                                                                                                                                                      | The built-in aggregate names: `sum`, `avg`, `count`, `min`, `max`.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `Aggregator` / `AggregateSpec` / `AggregateOptions`                                                                                                                                                                                                                                                                      | A custom aggregate function, the per-column declaration, and `aggregate()`'s options (`columns`, `format`).                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -3005,7 +3026,6 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 | `addAggregation` / `removeAggregation` / `restoreAggregationDefaults` / `reconcileAggregations` / `initialOperation` / `declaredByDeveloper` / `AGGREGATE_SUPPRESSED`                                                                                                                                                    | Reader transitions and URL/saved-view cleanup. Removing a developer default writes `AGGREGATE_SUPPRESSED` (`"none"`) only while the reader may still choose that column.                                                                                                                                                                                                                                                                                                                             |
 | `computedAggregateKeys`                                                                                                                                                                                                                                                                                                  | Column keys that already have an aggregate cell in the current group rows — enough to show a read-only opaque mapper, not enough to name its operation.                                                                                                                                                                                                                                                                                                                                              |
 | `CUSTOM_AGGREGATE` / `DeclaredAggregates` / `declaredAggregates` / `withDeclaredAggregates` / `GroupAggregatesMapper`                                                                                                                                                                                                    | Metadata on `aggregate()`: a declared mapper's operation ids, or `CUSTOM_AGGREGATE` when the host supplied a function. `withDeclaredAggregates` tags a mapper so Restore defaults can name those ids.                                                                                                                                                                                                                                                                                                |
-| `AggregateFn`                                                                                                                                                                                                                                                                                                            | The standard aggregate names: `sum`, `avg`, `count`, `min`, `max`.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `QueryCondition` / `QueryFilterGroup`                                                                                                                                                                                                                                                                                    | A leaf condition (`key`, `op`, `value`) and a nestable AND/OR group of them.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `isFilterGroup`                                                                                                                                                                                                                                                                                                          | Narrows a filter-tree child to a nested group while walking the tree.                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `PaginatedResponse<TRow>`                                                                                                                                                                                                                                                                                                | Standard envelope: `items`, `total`, `page`, `limit`, `hasNext`.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -3040,6 +3060,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 | `DisplayValue`                                                                                                                                                                                                                                                                                                           | What a binding stores for a cell it will render — a primitive, or an object only that binding understands. The engine hands it back untouched and stringifies it only when it is already a primitive. React's faces of these say `ReactNode` instead.                                                                                                                                                                                                                                                |
 | `MobileCardRenderer<TRow>`                                                                                                                                                                                                                                                                                               | The neutral mobile-card renderer. A React table wants `ReactMobileCardRenderer`, whose field values are `ReactNode`.                                                                                                                                                                                                                                                                                                                                                                                 |
 | `SummaryRowFn<TRow>`                                                                                                                                                                                                                                                                                                     | Map a set of rows to per-column summary cells — one shape for `summaryRow` and `groupAggregates`. The React face of core's neutral `GroupAggregatesFn`, so its values are `ReactNode`.                                                                                                                                                                                                                                                                                                               |
+| `AngularComputedColumnSpec<TRow, TValue>`                                                                                                                                                                                                                                                                                | Input to `computedColumn` from `@adapttable/angular`: the neutral spec with an Angular `column`.                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `ReactComputedColumnSpec<TRow, TValue>`                                                                                                                                                                                                                                                                                  | Input to `computed` from `@adapttable/react`: the neutral spec with a React `column`.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `ReactFormulaColumnsResult<TRow>`                                                                                                                                                                                                                                                                                        | What `buildFormulaColumns` from `@adapttable/react/formula` returns — the neutral result with `ColumnDef` columns.                                                                                                                                                                                                                                                                                                                                                                                   |
 | `ReactColumnGroupDef<TRow>`                                                                                                                                                                                                                                                                                              | A parent header whose children are React `ColumnDef`s. Available from `@adapttable/react` and `@adapttable/react/adapter`.                                                                                                                                                                                                                                                                                                                                                                           |
@@ -3321,6 +3342,8 @@ the next one. A rule separates the list from that row while there is a list.
 The kit gives its button, icon button, text input, popover and divider, and
 the delete button's `deleteIcon`; `useLook` returns `KitSavedViewsLook`, the
 spacing of the panel, the rows, the rule, the save row and the name field. An optional `usePartClass` gives the host's class to the panel, rows and save row; the rule is `views-divider`, and the button carries `data-active` while the panel is open.
+
+`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
 
 `createPager(kit)` takes a `KitPager` and returns the table's footer (`KitTable.footer`): the
 page-size choice (none in a grouped table, where every row is on one page),
@@ -4119,14 +4142,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   It checks full-export capabilities at click time and disables unsupported
   all-row exports with the table's localized reason. The native kit supplies
   the current context automatically.
-- `injectRowMutations(options, injector?)` exposes host-owned add, duplicate and delete
+- `injectRowMutations(options, { injector }?)` exposes host-owned add, duplicate and delete
   actions as a signal. `RowMutationHandlers`, `RowMutationsOptions` and
   `RowMutationsState` describe the callbacks, localized labels and result.
   Deletion confirms by default. The native kit accepts these handlers through
   `rowActions(actions, options)` and renders Add in its toolbar.
 - `editHistory(options)` enables undo and redo for inline and batch edits.
   `EditHistoryOptions` sets depth and an `onChange` observer receiving an
-  `EditHistoryHandle`. `injectTableEditHistory` adapts `TableEditHistoryProps`
+  `EditHistoryHandle`; `injectEditHistory` reads that history in a host
+  component. `injectTableEditHistory` adapts `TableEditHistoryProps`
   to an `EditHistoryState` and a recording inline commit channel. Replays go
   through the original host callback. `undoRedoButtons()` from the native
   kit's `/editing` entry renders `AdaptUndoRedoButtons`; grid navigation
@@ -4146,7 +4170,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   a rejected host promise shows its message, reports the exact edit and offers
   rollback only when the host supplied it. `validateRow`, `applyEdit` and
   `onValidationFail` support whole-row validation without mutating host data.
-- `injectDirtyCells(options)` returns a signal of `DirtyCellState` over
+- `injectDirtyCells(options)` (`DirtyCellsInjectOptions`) returns a signal of `DirtyCellState` over
   core's dirty-cell store. `DirtyCellsOptions` accepts `enabled` as a value or
   signal, an optional `injector`, and `onDirtyChange`. The callback receives
   `DirtyEdits` on mount and when the dirty set changes: `count` plus stable
@@ -4243,8 +4267,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   the desktop body uses. `rowActionIcon` reads a row action's `icon` as a
   `RowActionIcon` — an `ng-template` or a standalone component — so the kit
   draws an icon-only button with the label as its accessible name.
-  `columnMenu`, `resizableColumns`, `collapsibleColumnGroups`, `multiSort`,
-  `fitColumns`, `columnSelectionCheckbox`, `headerFilters`, `bulkActions`,
+  `columnMenu`, `resizableColumns`, `columnGroups`, `collapsibleColumnGroups`,
+  `multiSort`, `fitColumns`, `columnSelectionCheckbox`, `headerFilters`, `bulkActions`,
   `savedViews`, `print`, `statusBar`, `undoRedoButtons`, `dirtyIndicators`,
   `commandPalette` (`CommandPaletteOptions`), `contextMenu`
   (`ContextMenuOptions`) and `sidePanel` (`SidePanelOptions`). Commands,
@@ -4309,7 +4333,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `TableFilters` runtime from the definitions — the predicates and the URL
   keys; `filterChipsFor` and `activeFilterChipsFor` the active chips and
   their count, `filterTreeChips` one chip per tree condition;
-  `filterOptionsFor` a definition's choices as a `FilterOptionsState`; and
+  `injectFilterOptions` a definition's choices as a `FilterOptionsState`; and
   `textFilterFor`, `rangeFilterFor` and `booleanFilterFor` the per-field
   widgets a kit's form draws. `checklistSlice` and `nextChecklistViewport`
   window a long checklist. `AdaptFilterHeaderChrome` and
@@ -4390,7 +4414,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   and `injectExportCsv` is that run for a CSV file. `exportXlsx()` and
   `exportPdf()` arm the workbook and PDF writers. `AdaptExportProgressChrome`
   lays out a server export's progress; `ExportProgressSlots` names the kit's
-  surface. `AdaptExportAnnouncer` says how the file ended. `print(onPrint, true)`
+  surface. `AdaptExportAnnouncer` says how the file ended. `print(onPrint, { button: true })`
   adds the toolbar's print button.
 - Pivot: `pivot` and `pivotTableModel` (`@adapttable/angular/pivot`) turn rows
   into table props — a row-header column, one column per leaf, and the grand
@@ -4404,7 +4428,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `injectPivotUrlState` (`PivotUrlStateOptions`) keeps the configuration and
   the folded lines in the URL and returns a `PivotUrlBinding`.
   `PIVOT_ROW_COLUMN_KEY` is the row-header column.
-  `PIVOT_URL_WRITE_DEBOUNCE_MS` is how long a change waits before the URL
+  `URL_WRITE_DEBOUNCE_MS` is how long a change waits before the URL
   follows.
 - Grouping: `grouping` (with `GroupingExtras`) groups rows under collapsible
   headers, with per-group subtotals, optional footers and paged groups.
@@ -4477,7 +4501,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
   `NestedTableDefaults` (no URL writes, no search box, the parent's density
-  and labels, an accessible name). `injectRowDetail` (`RowDetailOptions`) is
+  and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.
   `AdaptRowDetail` draws a row's detail: its nested table inside a region
@@ -4504,17 +4528,18 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - Cell navigation: `cellNavigation` (`CellNavigationOptions`) makes the
   table one tab stop whose cells the arrow keys move between, and tells
   `onRangeChange` the selected rectangle. `injectGridFocus(options)`
-  (`GridFocusOptions`, returning `GridFocus`) is the grid itself: the active
+  (`GridFocusOptions` and `GridFocusInjectOptions`, returning `GridFocus`) is the grid itself: the active
   cell and range as signals, the announcement, and attribute getters that
   wrap the table's own with the grid's roles, indices, roving tab stop and
   handlers. Off, they are the table's attributes unchanged.
 - Editing: `editing` / `injectCellEditing` (`CellEditHandler`,
-  `CellEditingOptions`, `EditingLifecycleExtras`) edit one cell in place;
+  `CellEditingOptions`, `CellEditingInjectOptions`, `EditingOptions`) edit one cell in place;
   `injectEditValidation` (`EditValidationInjectOptions`) and
   `injectCellSaveState` (`CellSaveStateInjectOptions`) track validators and
   rejected saves. `AdaptEditableCellGate` draws the activate control and the
   editor (`EDITABLE_CELL`, `EditableCellSlotProps`, `EditableCellSlots`,
-  `EditableCellEditorCtrl`, `EditableCellActivateProps`,
+  `LabeledEditableCellEditorCtrl` — core's `EditableCellEditorCtrl` with the
+  field's label — `EditableCellActivateProps`,
   `EditableCellButtonProps`): Enter or F2 opens a cell, the editor takes
   focus, and focus returns to the cell after a commit or cancel.
   `AdaptCellConflictNotice` (`CellConflictNoticeProps`) is the keep/take
@@ -4553,7 +4578,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `./formula` exports `buildFormulaColumns`
   (`AngularFormulaColumnsResult`, `FormulaColumnSpec`) and
   `injectFormulaUrlState` (`FormulaUrlState`, `FormulaUrlStateOptions`,
-  `FORMULA_URL_WRITE_DEBOUNCE_MS`), so a typed column is a `ColumnDef` and
+  `URL_WRITE_DEBOUNCE_MS`), so a typed column is a `ColumnDef` and
   survives in the URL.
 - `injectHighlight(enabled)` marks a row (`flashRow`) or a cell
   (`flashCell`) for a moment over core's highlight store and returns a
@@ -4590,7 +4615,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the internal pager. `AdaptTableSkeleton` is the first-load
+`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders under the pager, and `#toolbarStart`,
@@ -4608,7 +4633,7 @@ controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (`AdaptGroupHeaderRow` on desktop and `AdaptGroupHeaderCard` on phones draw
 group headers, footers and "show more" rows, the last with `AdaptGroupMore`),
 `groupingPanel`
-(`AdaptGroupingPanel`), `collapsibleColumnGroups`
+(`AdaptGroupingPanel`), `columnGroups` and `collapsibleColumnGroups`
 (`/column-groups`; `AdaptColumnGroupToggle` with `AdaptColumnGroupButton`
 fills `COLUMN_GROUP_TOGGLE`, and the desktop header draws each `ColumnGroup`
 as a spanning group row), `columnSelectionCheckbox` (`/column-selection`;
@@ -4758,7 +4783,7 @@ The matching feature entries are:
 - `/filters`: `filters`, `filterTypes`; `/header-filters`: `headerFilters`,
   `AdaptFilterHeaderRow`, `AdaptFilterHeaderControl`; `/saved-views`:
   `savedViews`, `AdaptSavedViewsPanel`
-- `/column-menu`: `columnMenu`; `/column-groups`: `collapsibleColumnGroups`,
+- `/column-menu`: `columnMenu`; `/column-groups`: `columnGroups`, `collapsibleColumnGroups`,
   `ColumnGroup`, `ColumnInput`; `/column-selection`:
   `columnSelectionCheckbox`; `/resizable-columns`: `resizableColumns`;
   `/multi-sort`: `multiSort`; `/fit-columns`: `fitColumns`
@@ -4795,7 +4820,7 @@ above: `AdaptPivotPanelChrome`, `PivotPanelSlots`, `PivotConfig`, `PivotField`,
 `PivotResult`, `PivotRow`, `PivotTableModel`, `PivotTableModelOptions`,
 `PivotUrlBinding`, `PivotUrlStateOptions`, `injectPivotUrlState`, `pivot`,
 `EMPTY_PIVOT_CONFIG`, `PIVOT_ROW_COLUMN_KEY` and
-`PIVOT_URL_WRITE_DEBOUNCE_MS`.
+`URL_WRITE_DEBOUNCE_MS`.
 
 `/features` gathers the feature factories and `RowActionsFeatureOptions`.
 `/preset` exports `standardFeatures` and `StandardFeatureOptions`: its
@@ -4942,6 +4967,11 @@ optional feature composition. The React prop tables above do not define Vue's
 API. The optional `@adapttable/ai-vue` package and native assistant surfaces are
 covered by the [Vue assistant guide](./vue/assistant.md).
 
+`rowDetail` and `nestedTable` from `@adapttable/vue/features` take
+`RowDetailFeatureOptions`: the rows whose panel starts open
+(`defaultExpandedRowIds`), or `expandedRowIds` with `onExpandedRowIdsChange` to
+control expansion.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
@@ -4971,7 +5001,7 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 | `ComponentProps<TComponent>`                                                  | Public props inferred from an SFC, Vue component or functional component.                                                                                    |
 | `ComponentRenderer<TContext>`, `componentRenderer`                            | Explicit component-plus-props-mapper descriptor and its required-prop-checking factory.                                                                      |
 | `renderContent`, `renderCell`, `renderHeader`, `renderFooter`                 | Render a typed context. Column renderers win over table slots; text fallback is last.                                                                        |
-| `primitiveText(value)`                                                        | Primitive/path-value text fallback, returning a string or null for unsupported structured values.                                                            |
+| `columnPathText(value)`                                                       | Primitive/path-value text fallback, returning a string or null for unsupported structured values.                                                            |
 | `useSelection(options)`                                                       | Controlled or local selected IDs, header state, all-matching scope, selection actions and native-control attribute records.                                  |
 | `DataTableHandle<TRow>`                                                       | `runtime`, `getView()` and `focus()`; the native kit exposes this through its component ref.                                                                 |
 | `UseDataTableShellOptions`, `ResolvedTableOptions`, `UseDataTableShellResult` | Shell input, merged feature/explicit options and composed source/table/model/runtime result types. Runtime `useDataTableShell` comes from the adapter entry. |
@@ -4980,26 +5010,27 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 
 These runtime helpers come from `@adapttable/vue/adapter`.
 
-| Export                                                                                                          | Role                                                                                                                                                                                                          |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DesktopTableChrome`, `MobileCardsChrome`                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                     |
-| `tableRowView`, `TableRowViewContext`                                                                           | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read.                                             |
-| `keepTableControls`, `NO_CLASS_NAMES`                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                          |
-| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                              |
-| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs` | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome). |
-| `TableChromeClassNames`                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                        |
-| `useDesktopTableModel`, `useMobileCardsModel`                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                      |
-| `railCellAttrs`, `TableRail`                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                               |
-| `DesktopTableModel`, `MobileCardsModel`                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                    |
-| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                |
-| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`                                                                     | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition.                                                                                     |
-| `elementRef`, `composeElementRefs`, `useElementRef`                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                            |
-| `useScopeActivity()`                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                               |
-| `scheduleTick(work)`                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                        |
-| `mountForcedColorsStyles(features)`                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                           |
-| `useExternalStore(store)`                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                            |
-| `FeatureLifecycle`, `useFeatureLifecycle`                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                    |
-| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                     |
+| Export                                                                                                          | Role                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                  | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`. |
+| `DesktopTableChrome`, `MobileCardsChrome`                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                      |
+| `tableRowView`, `TableRowViewContext`                                                                           | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read.                                              |
+| `keepTableControls`, `NO_CLASS_NAMES`                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                           |
+| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                               |
+| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs` | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).  |
+| `TableChromeClassNames`                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                         |
+| `useDesktopTableModel`, `useMobileCardsModel`                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                       |
+| `railCellAttrs`, `TableRail`                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                |
+| `DesktopTableModel`, `MobileCardsModel`                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                     |
+| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                 |
+| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`                                                                     | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition.                                                                                      |
+| `elementRef`, `composeElementRefs`, `useElementRef`                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                             |
+| `useScopeActivity()`                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                |
+| `scheduleTick(work)`                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                         |
+| `mountForcedColorsStyles(features)`                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                            |
+| `useExternalStore(store)`                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                             |
+| `FeatureLifecycle`, `useFeatureLifecycle`                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                     |
+| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                      |
 
 ### Vue feature composition and model channels
 
@@ -5104,7 +5135,7 @@ native drawer's explicit stylesheet import.
 | URL and view-control export                                                                  | Signature or role                                                                                                                                                               |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `useUrlSlice`, `UrlSliceOptions`                                                             | Reactive URL adapter/key/sync/SSR seed plus neutral spec/config to a readonly value ref, `set` and `flush`. [Vue state persistence](./vue/saved-views.md#what-a-view-restores). |
-| `DENSITY_URL_WRITE_DEBOUNCE_MS`                                                              | Shared delay used by the density URL slice; call its returned `flush` to finish pending writes.                                                                                 |
+| `URL_WRITE_DEBOUNCE_MS`                                                                      | Shared delay used by the density URL slice; call its returned `flush` to finish pending writes.                                                                                 |
 | `ViewControlPresentation`, `ViewControlButtonProps`                                          | Resolved labels, direction, optional classes/container; a button receives semantic attrs and label.                                                                             |
 | `DensityControlProps`, `DensityChooserSlots`, `DensityChooserChrome`, `DENSITY_CONTROL`      | Effective density/change action and required Control slot with localized options; installs through `densityChooser()`.                                                          |
 | `FullscreenControlProps`, `FullscreenButtonChrome`, `FULLSCREEN_CONTROL`, `FULLSCREEN_MODEL` | Browser fullscreen state, required Button slot and table-owned model; no control renders when unsupported.                                                                      |
@@ -5114,7 +5145,7 @@ native drawer's explicit stylesheet import.
 The Vue root exports `useColumnLayoutUrlState`,
 `UseColumnLayoutUrlStateOptions` and `UseColumnLayoutUrlStateResult` for a
 controlled URL layout: readonly shallow `layout`, `onLayoutChange` and `flush`.
-`LAYOUT_URL_WRITE_DEBOUNCE_MS` names its debounce interval.
+`URL_WRITE_DEBOUNCE_MS` names its debounce interval.
 `useColumnLayoutStorageState`, `UseColumnLayoutStorageStateOptions` and
 `UseColumnLayoutStorageStateResult` offer the same layout/change pair for a
 browser preference with reactive storage/key/defaults. Bind either owner to

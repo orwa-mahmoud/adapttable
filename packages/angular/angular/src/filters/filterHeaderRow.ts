@@ -3,7 +3,7 @@
  * passes the search, select, range and multi controls the reader uses. The
  * same definitions and extra bag the panel uses.
  */
-import { filterOptionsFor } from "@adapttable/angular";
+import { injectFilterOptions } from "@adapttable/angular";
 import {
   type BooleanChoice,
   defaultFilterRegistry,
@@ -313,7 +313,7 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
 
   /** Follow the definition's choices once its input is bound. */
   ngOnInit(): void {
-    const state = filterOptionsFor(this.def, this.injector);
+    const state = injectFilterOptions(this.def, { injector: this.injector });
     this.options.set(state().options);
     effect(
       () => {

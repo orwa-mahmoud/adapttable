@@ -367,7 +367,7 @@ string `header`, a typed `accessor(row): TValue`, and Vue `cell`, `headerCell`,
 | `Renderer<TContext>`                        | Union of `RenderFunction` and `ComponentRenderer`.                                                                         |
 | `componentRenderer(component, propsMapper)` | Creates a component descriptor and checks required component props against `ComponentProps`.                               |
 | `renderContent(renderer, context)`          | Calls a render function or creates the component VNode using mapped props.                                                 |
-| `primitiveText(value): string \| null`      | Formats supported primitive/path values for display; unsupported structured values do not get stringified as cell content. |
+| `columnPathText(value): string \| null`     | Formats supported primitive/path values for display; unsupported structured values do not get stringified as cell content. |
 | `renderCell(context, slot?)`                | Column `cell`, then table slot, then `formatValue(row)`, then primitive text.                                              |
 | `renderHeader(context, slot?)`              | Column `headerCell`, then table slot, then the text label.                                                                 |
 | `renderFooter(context, slot?)`              | Column `footer`, then supplied slot, then Vue nodes or primitive aggregate text.                                           |
@@ -394,10 +394,10 @@ const score: ColumnDef<Person, number> = {
 };
 ```
 
-`computed<TRow extends object, TValue>(spec: VueComputedColumnSpec<TRow, TValue>)`
+`computedColumn<TRow extends object, TValue>(spec: VueComputedColumnSpec<TRow, TValue>)`
 from the binding root creates a derived `ColumnDef`. The spec supplies key,
 header, dependency projection, value calculation, formatting and optional Vue
-column options. Import it as `computedColumn` when also using Vue's `computed`.
+column options.
 It delegates caching/value semantics to the [computed-column contract](../columns.md).
 
 ## Headless table, layout and selection
@@ -430,7 +430,7 @@ column projection. Responsive hiding does not discard persistent column order,
 widths or visibility settings. Explicit `columnWidths` override the stored
 widths for that projection.
 
-`useColumnLayout(columns, options, groups?, collapsible?)` returns
+`useColumnLayout(() => ({ columns, ...options, columnGroups?, collapsibleColumnGroups? }))` returns
 `ComputedRef<ColumnLayout<TRow>>`. `ColumnLayoutOptions` accepts controlled
 `columnLayout`, initial `defaultColumnLayout`, `onColumnLayoutChange(next)`
 and `onColumnRename(key, name)`. `ColumnLayout` includes `state`, resolved
@@ -466,23 +466,54 @@ preserve ownership, and accepted requests use the current host callback. IDs
 outside the visible row scope remain selected until the host or a live action
 changes them.
 
+### Headless data, window and helpers
+
+`useTableData(input: MaybeRefOrGetter<UseTableDataOptions<TRow>>)` returns
+`UseTableDataResult<TRow>`: a computed `source` and the declarative-filter
+`runtime`. Pass `source` for a tier that serves its own rows (`useServerData`,
+`useQuerySource`, any `TableSource`), or `data` for rows the frontend tier
+pages, sorts, searches and filters. Required: reactive `columns`. Optional:
+`engine`, `filters` and `filterTypes` for declarative filters, `filterFn`,
+`onViewChange`, `getRowId`, `getSearchText`, `getSortValue`, `locale`,
+`loading`, `error`, the URL options and the viewport options. While a source
+serves the table, the frontend tier is handed no rows and no URL.
+
+`useTableVirtualization(options: UseTableVirtualizationOptions<TRow>)` returns
+a computed `TableVirtualization<TRow>` over the virtualizers the table body
+uses: the visible `rows` with `paddingTop` and `paddingBottom`,
+`measureElement`, and `measureRowPair` when `expandable` is set. Options:
+reactive `rows`, `rowKey`, `enabled` (default `false`), `estimateSize`,
+`overscan`, `scrollMargin`, `getScrollElement` for a scroll box (omit to follow
+the page) and `onEndReached`.
+
+`useHighlight(enabled)` returns a `Highlight`: `flashRow`, `flashCell`,
+`clear`, `isRowHighlighted`, `isCellHighlighted` and an `animated` ref that is
+false under reduced motion. `useEditConflict<TRow>()` returns a computed
+`EditConflictState<TRow>`, inert until `reconcile` sees a live row that
+disagrees with the open editor. `useBulkActionRunner(options)` returns a
+`BulkActionRunner` with `pending` and `error` refs and `run(action, ids,
+context?)`; `UseBulkActionRunnerOptions` takes `confirm`, `cancelLabel` and
+`onComplete`. `useMediaQuery(query, defaultValue?)`, `useIsMobile(px?)` and
+`usePrefersReducedMotion()` return read-only refs that follow the viewport
+once the owning scope is live, and hold their default on the server.
+
 ## Native table
 
 `DataTable<TRow>` from `@adapttable/vue-unstyled` uses `DataTableProps<TRow>`:
 
-| Prop group          | Props and behavior                                                                                                                                                                                                                                    |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                             |
-| Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                           |
-| Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                       |
-| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                      |
-| Search and sorting  | `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels.                                                            |
-| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `onColumnRename`, `fitColumns`, `columnWidths`, `collapsibleColumnGroups`. Group headings and native desktop collapse buttons render; cards honor the resulting visibility. |
-| Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                            |
-| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                         |
-| Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                |
-| Local source status | `isLoading`, `isFetching`, `error`, `refetch`; a supplied source owns its status.                                                                                                                                                                     |
-| Extensions          | `features?: readonly ComposedFeature<NoInfer<TRow>>[]`. Compose factories from the native feature entries; the row type is inferred from the data/columns contract.                                                                                   |
+| Prop group          | Props and behavior                                                                                                                                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                                                                    |
+| Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                  |
+| Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
+| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                                                             |
+| Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
+| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `onColumnRename`, `fitColumns`, `columnWidths`, `collapsibleColumnGroups`. Group headings and native desktop collapse buttons render; cards honor the resulting visibility.                                        |
+| Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |
+| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                |
+| Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                       |
+| Local source status | `isLoading`, `isFetching`, `error`, `refetch`; a supplied source owns its status.                                                                                                                                                                                                            |
+| Extensions          | `features?: readonly ComposedFeature<NoInfer<TRow>>[]`. Compose factories from the native feature entries; the row type is inferred from the data/columns contract.                                                                                                                          |
 
 `summaryRow?: SummaryRowFn<TRow>` builds a column-aligned footer from the current
 source row scope. A visible column `footer` or the table `footer` slot also

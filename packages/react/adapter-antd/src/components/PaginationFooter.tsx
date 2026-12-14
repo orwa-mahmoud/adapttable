@@ -5,6 +5,7 @@
  */
 import {
   createPager,
+  createPaginationFooter,
   type KitPagerFrameProps,
   type KitPagesProps,
   type KitRowsPerPageProps,
@@ -65,7 +66,10 @@ function itemAttributes(
   labels: KitPagesProps["labels"]
 ): Record<string, unknown> | null {
   if (type === "page") {
-    return { "aria-current": item === page ? "page" : undefined };
+    return {
+      "aria-label": labels.goToPage(item),
+      "aria-current": item === page ? "page" : undefined,
+    };
   }
   if (type === "prev") return { "aria-label": labels.previousPage };
   if (type === "next") return { "aria-label": labels.nextPage };
@@ -114,3 +118,11 @@ export const footer = /* @__PURE__ */ createPager({
   Caption,
   Pages,
 });
+
+/**
+ * The kit's pager as a component the app places itself. Takes what
+ * `usePagination` hands back.
+ *
+ * @public
+ */
+export const PaginationFooter = /* @__PURE__ */ createPaginationFooter(footer);

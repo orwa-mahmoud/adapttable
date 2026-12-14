@@ -49,7 +49,7 @@ export type TableOperation =
   | { readonly type: "setPage"; readonly page: number }
   | { readonly type: "setLimit"; readonly limit: number }
   | { readonly type: "setFilters"; readonly filters: ExtraFilters }
-  | { readonly type: "setGroupBy"; readonly key?: string }
+  | { readonly type: "setGroupBy"; readonly keys: readonly string[] }
   | { readonly type: "setSelection"; readonly ids?: readonly string[] };
 
 /**

@@ -1,8 +1,4 @@
-import {
-  type ColumnDef,
-  createTableEngine,
-  useFrontendData,
-} from "@adapttable/vue";
+import { type ColumnDef, useFrontendData } from "@adapttable/vue";
 import ui from "@nuxt/ui/vue-plugin";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -71,9 +67,8 @@ function fixture(
     useFrontendData<Row>({
       data: rows,
       columns,
-      defaults: initial.length ? { groupBy: initial.join(",") } : undefined,
+      defaults: initial.length ? { groupBy: initial } : undefined,
       urlSync: false,
-      createEngine: createTableEngine<Row>,
     })
   );
   if (!source) throw new Error("Missing source");
@@ -91,8 +86,8 @@ function fixture(
     }
   );
   const notify = vi.fn<(keys: readonly string[]) => void>();
-  const write = vi.fn((value: string | undefined) => {
-    if (accept.value) source.value.setGroupBy(value);
+  const write = vi.fn((keys: readonly string[]) => {
+    if (accept.value) source.value.setGroupBy(keys);
   });
   const props = shallowRef<DataTableProps<Row>>({
     columns,
@@ -216,12 +211,12 @@ it("uses genuine native selects and buttons over one grouping model", async () =
   expect(add.classList.contains("add-paint")).toBe(true);
   f.notify.mockClear();
   await choose(f.host, "grouping-add", "Name");
-  expect(f.source.value.groupBy).toBe("team,name");
+  expect(f.source.value.groupBy).toEqual(["team", "name"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["team", "name"]);
   expect(f.host.querySelectorAll(part("grouping-panel"))).toHaveLength(1);
   node<HTMLButtonElement>(f.host, part("grouping-chip-remove")).click();
   await tick();
-  expect(f.source.value.groupBy).toBe("name");
+  expect(f.source.value.groupBy).toEqual(["name"]);
   expect(f.notify).toHaveBeenLastCalledWith(["name"]);
 });
 it("reorders through real drag payloads and sends exactly one notification after the successful write", async () => {
@@ -240,8 +235,8 @@ it("reorders through real drag payloads and sends exactly one notification after
   drag(last, "dragover", data);
   drag(last, "drop", data);
   await tick();
-  expect(f.source.value.groupBy).toBe("name,team");
-  expect(f.write).toHaveBeenCalledExactlyOnceWith("name,team");
+  expect(f.source.value.groupBy).toEqual(["name", "team"]);
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(["name", "team"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["name", "team"]);
   expect(f.host.querySelectorAll(part("grouping-remove-zone"))).toHaveLength(0);
 });
@@ -259,7 +254,7 @@ it("obeys RTL keyboard direction and announces the core move", async () => {
     })
   );
   await tick();
-  expect(f.source.value.groupBy).toBe("name,team");
+  expect(f.source.value.groupBy).toEqual(["name", "team"]);
   expect(f.notify).toHaveBeenCalledExactlyOnceWith(["name", "team"]);
   expect(node(f.host, part("grouping-announcer")).textContent).toBeTruthy();
   expect(node(f.host, part("grouping-panel")).getAttribute("dir")).toBe("rtl");
@@ -275,12 +270,12 @@ it("preserves rejected source requests and repeats their notification once per a
     expect(f.write).toHaveBeenCalledTimes(count);
     expect(f.notify).toHaveBeenCalledTimes(count);
     expect(f.host.querySelectorAll(part("grouping-chip"))).toHaveLength(0);
-    expect(f.source.value.groupBy).toBeUndefined();
+    expect(f.source.value.groupBy).toEqual([]);
   }
   expect(f.notify.mock.calls).toEqual([[["team"]], [["team"]]]);
   f.accept.value = true;
   await choose(f.host, "grouping-add", "Team");
-  expect(f.source.value.groupBy).toBe("team");
+  expect(f.source.value.groupBy).toEqual(["team"]);
 });
 it("edits aggregates through native selection and checkbox controls and restores defaults", async () => {
   const f = fixture();

@@ -3,6 +3,7 @@
  *
  * Bindings wrap these. They do not keep a second copy of the rules.
  */
+import { DEFAULT_LIMIT, pageSizeOptions } from "../constants";
 import type {
   ExtraFilters,
   FilterValue,
@@ -248,6 +249,92 @@ export function searchControlOf<TRow>(
     value: query.search,
     set: (text) => query.setSearch(text.trim()),
     clear: () => query.setSearch(""),
+  };
+}
+
+/**
+ * The table's paging, as a host-drawn pager reads it. Its fields are the
+ * props each kit's `PaginationFooter` takes, so the control spreads straight
+ * onto the kit's own pager.
+ *
+ * @public
+ */
+export interface PaginationControl {
+  /** The linked table has mounted. */
+  readonly ready: boolean;
+  /** The 1-based current page. */
+  readonly page: number;
+  /** Pages in the matching set; at least 1. */
+  readonly totalPages: number;
+  /** Rows per page. */
+  readonly limit: number;
+  /** The table's own page size, kept in the size list after another is picked. */
+  readonly defaultLimit: number | undefined;
+  /** The page sizes to offer, the current and default ones included. */
+  readonly pageSizeOptions: readonly number[];
+  /** Rows matching the query, or `undefined` when the source cannot count them. */
+  readonly total: number | undefined;
+  /** 1-based index of the first row on this page; 0 when nothing matches. */
+  readonly fromIndex: number;
+  /** 1-based index of the last row on this page. */
+  readonly toIndex: number;
+  /** Moves to a page, clamped to the known pages. */
+  readonly onPageChange: (page: number) => void;
+  /** Changes the page size. */
+  readonly onLimitChange: (limit: number) => void;
+}
+
+/**
+ * The paging on `view`, or a not-ready control when the table is absent.
+ *
+ * @public
+ */
+export function paginationControlOf<TRow>(
+  view: TableRuntimeView<TRow> | undefined
+): PaginationControl {
+  const query = view?.query;
+  if (view === undefined || query === undefined) {
+    return {
+      ready: false,
+      page: 1,
+      totalPages: 1,
+      limit: DEFAULT_LIMIT,
+      defaultLimit: undefined,
+      pageSizeOptions: pageSizeOptions([DEFAULT_LIMIT]),
+      total: undefined,
+      fromIndex: 0,
+      toIndex: 0,
+      onPageChange: () => notMounted("paginationControlOf"),
+      onLimitChange: () => notMounted("paginationControlOf"),
+    };
+  }
+  const { limit, total } = query;
+  const totalPages =
+    total === undefined
+      ? Math.max(query.page, 1)
+      : Math.max(Math.ceil(total / Math.max(limit, 1)), 1);
+  const page = Math.min(Math.max(query.page, 1), totalPages);
+  const first = (page - 1) * limit;
+  const counted = total ?? first + view.rows.length;
+  return {
+    ready: true,
+    page,
+    totalPages,
+    limit,
+    defaultLimit: query.defaultLimit,
+    pageSizeOptions: pageSizeOptions(
+      query.defaultLimit === undefined ? [limit] : [limit, query.defaultLimit]
+    ),
+    total,
+    fromIndex: counted === 0 ? 0 : first + 1,
+    toIndex: Math.min(first + limit, counted),
+    onPageChange: (next) => {
+      const wanted = Math.max(Math.trunc(next), 1);
+      query.setPage(
+        total === undefined ? wanted : Math.min(wanted, totalPages)
+      );
+    },
+    onLimitChange: (next) => query.setLimit(next),
   };
 }
 

@@ -8,7 +8,7 @@ import {
   aggregate,
   type ColumnDef,
   type ColumnInput,
-  computed,
+  computedColumn as computed,
   type SummaryRowFn,
   type UseSavedViewsOptions,
 } from "@adapttable/react";

@@ -40,7 +40,7 @@ const VIEW: FrontendSourceViewState = {
   sortBy: undefined,
   sortDir: undefined,
   sortLevels: [],
-  groupBy: undefined,
+  groupBy: [],
   extra: {},
   filterTree: undefined,
 };
@@ -607,14 +607,14 @@ describe("createFrontendSourceWith", () => {
 
   it("keeps grouping out of the basic evaluator", () => {
     const source = createFrontendSourceWith<Row>(createBasicTableEngine);
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     source.commit();
     expect(groupsOf(source.engine.rows("full"))).toBeUndefined();
   });
 
   it("uses the full evaluator when that factory is supplied", () => {
     const source = createFrontendSourceWith<Row>(createTableEngine);
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     source.commit();
     expect(groupsOf(source.engine.rows("full"))).toBeDefined();
   });
@@ -634,7 +634,7 @@ describe("createFrontendSourceWith", () => {
     expect(heard).not.toHaveBeenCalled();
     expect(source.engine).toBe(first);
 
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     expect(groupsOf(first.rows("full"))).toBeUndefined();
     source.commit();
 
@@ -647,15 +647,15 @@ describe("createFrontendSourceWith", () => {
 
   it("stages the evaluator again when its candidate was dropped", () => {
     const source = createFrontendSourceWith<Row>(createBasicTableEngine);
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     source.commit();
     source.replaceEngine(createTableEngine);
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     // A direct write owns the table and drops the render's candidate.
     source.engine.dispatch({ type: "setPage", page: 2 });
     expect(groupsOf(source.engine.rows("full"))).toBeUndefined();
 
-    source.update(config(), { ...VIEW, groupBy: "name" });
+    source.update(config(), { ...VIEW, groupBy: ["name"] });
     source.commit();
     expect(groupsOf(source.engine.rows("full"))).toBeDefined();
   });

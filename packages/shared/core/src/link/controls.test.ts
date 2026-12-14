@@ -7,6 +7,7 @@ import { filterStateKeys, RANGE_SUFFIXES } from "../filters/filterDefs";
 import { resetDevWarnings } from "../utils/devWarn";
 import {
   filterControlOf,
+  paginationControlOf,
   searchControlOf,
   sortControlOf,
   viewsControlOf,
@@ -291,6 +292,71 @@ describe("searchControlOf", () => {
     control.clear();
     expect(warn.mock.calls[0]?.[0]).toContain(
       "searchControlOf: the linked table has not mounted"
+    );
+  });
+});
+
+describe("paginationControlOf", () => {
+  function pagedView(total: number | undefined, page = 2, rows = 10) {
+    const writes: { page: number[]; limit: number[] } = { page: [], limit: [] };
+    const query = {
+      page,
+      limit: 10,
+      total,
+      defaultLimit: 25,
+      search: "",
+      setPage: (next: number) => writes.page.push(next),
+      setLimit: (next: number) => writes.limit.push(next),
+      setSearch: () => undefined,
+      setSort: () => undefined,
+    };
+    const view = {
+      ...liveView(query),
+      rows: Array.from({ length: rows }, (_, i) => ({ id: String(i) })),
+    } as unknown as TableRuntimeView<Row>;
+    return { view, writes };
+  }
+
+  it("reads the page, its range and the sizes to offer", () => {
+    const { view } = pagedView(42);
+    expect(paginationControlOf(view)).toMatchObject({
+      ready: true,
+      page: 2,
+      totalPages: 5,
+      limit: 10,
+      total: 42,
+      fromIndex: 11,
+      toIndex: 20,
+    });
+    expect(paginationControlOf(view).pageSizeOptions).toContain(25);
+  });
+
+  it("clamps a page past the end and writes through the table", () => {
+    const { view, writes } = pagedView(42);
+    const control = paginationControlOf(view);
+    control.onPageChange(9);
+    control.onPageChange(0);
+    control.onLimitChange(50);
+    expect(writes).toEqual({ page: [5, 1], limit: [50] });
+  });
+
+  it("keeps an uncounted total unknown", () => {
+    const { view, writes } = pagedView(undefined, 3, 4);
+    const control = paginationControlOf(view);
+    expect(control.total).toBeUndefined();
+    expect(control).toMatchObject({ fromIndex: 21, toIndex: 24 });
+    control.onPageChange(7);
+    expect(writes.page).toEqual([7]);
+  });
+
+  it("warns and changes nothing before the table has mounted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const control = paginationControlOf<Row>(undefined);
+    expect(control.ready).toBe(false);
+    control.onPageChange(2);
+    expect(() => control.onLimitChange(50)).not.toThrow();
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      "paginationControlOf: the linked table has not mounted"
     );
   });
 });

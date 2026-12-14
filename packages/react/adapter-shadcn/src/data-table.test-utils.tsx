@@ -7,7 +7,7 @@ import {
   rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
-import type { DataTableProps } from "@adapttable/unstyled";
+import { type DataTableProps, PaginationFooter } from "@adapttable/unstyled";
 import { render } from "@testing-library/react";
 import { axe } from "vitest-axe";
 
@@ -17,7 +17,7 @@ import { agentApproval } from "./agent-approval";
 import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
 import { cellNavigation } from "./cell-navigation";
-import { collapsibleColumnGroups } from "./column-groups";
+import { collapsibleColumnGroups, columnGroups } from "./column-groups";
 import { columnLayoutFamily } from "./column-layout";
 import { columnMenu } from "./column-menu";
 import { columnSelectionCheckbox } from "./column-selection";
@@ -67,6 +67,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     cellNavigation,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnMenu,
     columnSelectionCheckbox,
     commandPalette,
@@ -106,6 +107,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     TableAssistant,
     agentApproval,
     standardFeatures,

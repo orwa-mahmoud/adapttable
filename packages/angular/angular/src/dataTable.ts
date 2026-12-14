@@ -18,6 +18,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
   cardSetSize,
@@ -38,6 +39,7 @@ import {
   featureLabelsOf,
   type FeatureListEntry,
   fetchNextBodyPage,
+  fittedPinOffset,
   gridCellAttributes,
   gridColumnHeaderAttributes,
   gridContainerAttributes,
@@ -45,13 +47,15 @@ import {
   headerCellAttributes,
   headerRowAttributes,
   type HtmlGroupedHeaderCell,
-  htmlGroupedHeaderPlan,
   nextSort,
+  type PaginationControl,
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
+  resolveAssembly,
   resolveTableLabels,
   rowAttributes,
+  SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
   searchInputAttributes,
   sortButtonAttributes,
@@ -116,6 +120,8 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly tableLabel?: MaybeSignalOptional<string>;
   /** Translated labels, merged over the English defaults. */
   readonly labels?: MaybeSignalOptional<TableLabels>;
+  /** `false` leaves the built-in pager out; the table keeps paging. */
+  readonly pager?: MaybeSignalOptional<boolean>;
   /** Text direction. Defaults to `"ltr"`. */
   readonly dir?: MaybeSignal<Direction>;
   /** Show the mobile layout's columns. Defaults to `false`. */
@@ -138,7 +144,7 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
    */
   readonly cellTemplates?: Signal<readonly AdaptCellTemplate[]>;
   /**
-   * Row selection from `injectRowSelection`. With it, every row states
+   * Row selection from `injectSelection`. With it, every row states
    * whether it is selected.
    */
   readonly selection?: RowSelection;
@@ -181,6 +187,11 @@ export interface DataTable<TRow> {
    */
   readonly headerPlan: Signal<HtmlGroupedHeaderCell[][] | null>;
   /**
+   * The header planner the `columnGroups` feature supplies; without it the
+   * planner returns `null`, one flat header row.
+   */
+  readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
+  /**
    * The user's column layout: hidden, ordered, pinned, resized and renamed
    * columns, and every change a column menu makes.
    */
@@ -221,6 +232,11 @@ export interface DataTable<TRow> {
   readonly showFooter: Signal<boolean>;
   /** The numbered pager's pages and gaps, keyed. */
   readonly pagerSlots: Signal<PaginationSlot[]>;
+  /**
+   * The table's paging as the kits' pager components take it: the same
+   * shape `injectPagination` reads through a link.
+   */
+  readonly paging: Signal<PaginationControl>;
   /** The page sizes a rows-per-page control offers. */
   readonly pageSizeOptions: Signal<readonly number[]>;
   /**
@@ -297,6 +313,11 @@ export interface DataTable<TRow> {
   readonly cellValue: (column: ColumnDef<TRow>, row: TRow) => unknown;
   /** The `<table>` element's attributes. */
   readonly tableAttrs: () => Attrs;
+  /**
+   * A desktop table reports its scroll box's width while a column is pinned,
+   * so pins that do not fit the box stand down.
+   */
+  readonly reportPinBoxWidth: (px: number) => void;
   /** The header row's attributes. */
   readonly headerRowAttrs: () => Attrs;
   /** A header cell's attributes: scope, sort state, alignment and size. */
@@ -349,6 +370,12 @@ export function injectDataTable<TRow>(
     tableFeaturesOf(injector, readMaybe(options.features))
   );
   const featureOptions = computed(() => featureOptionsOf(features()));
+  const groupedHeaderPlan = computed(
+    () =>
+      resolveAssembly<TRow>(
+        featureOptions().assembly as Partial<AssemblyFns<TRow>> | undefined
+      ).groupedHeaderPlan
+  );
   const labels = computed(() =>
     resolveTableLabels(
       options.labels && readMaybe(options.labels),
@@ -440,12 +467,20 @@ export function injectDataTable<TRow>(
     flexShares: flexShares(),
     columnWidths: widths(),
   }));
+  // Pins that would cover each other in the scroll box stand down.
+  const pinBoxWidth = signal<number | undefined>(undefined);
+  const pinOffset = computed(() =>
+    fittedPinOffset(columns(), layout().pinOffset, widths(), pinBoxWidth())
+  );
   /** A pinned column's sticky style, at the header's layer or the body's. */
   const pinStyle = (key: string, header: boolean): CssProperties => ({
-    ...pinnedCellStyle(
-      layout().pinOffset(key),
+    ...(pinnedCellStyle(
+      pinOffset()(key),
       header ? PIN_Z.headerPinned : PIN_Z.body
-    ),
+    ) ??
+      (Object.keys(layout().state.pinned).length > 0
+        ? SCROLLED_CELL_STYLE
+        : undefined)),
   });
 
   const search = computed(() => source().search);
@@ -506,8 +541,9 @@ export function injectDataTable<TRow>(
     columns,
     allColumns,
     columnGroups,
+    groupedHeaderPlan,
     headerPlan: computed(() =>
-      htmlGroupedHeaderPlan(
+      groupedHeaderPlan()(
         columns(),
         layout().state.collapsedGroups ?? [],
         collapsibleGroups(),
@@ -545,7 +581,9 @@ export function injectDataTable<TRow>(
         search: source().search,
       })
     ),
-    showFooter: computed(() => chromeShowFooter(source())),
+    showFooter: computed(() =>
+      chromeShowFooter(source(), options.pager && readMaybe(options.pager))
+    ),
     pagerSlots: computed(() => {
       const { safePage, totalPages } = computePagination(source());
       return paginationSlots(safePage, totalPages);
@@ -553,6 +591,24 @@ export function injectDataTable<TRow>(
     pageSizeOptions: computed(() =>
       pageSizeOptions([source().limit, source().defaultLimit])
     ),
+    paging: computed((): PaginationControl => {
+      const current = source();
+      const { safePage, totalPages, fromIndex, toIndex } =
+        computePagination(current);
+      return {
+        ready: true,
+        page: safePage,
+        totalPages,
+        limit: current.limit,
+        defaultLimit: current.defaultLimit,
+        pageSizeOptions: pageSizeOptions([current.limit, current.defaultLimit]),
+        total: current.total,
+        fromIndex,
+        toIndex,
+        onPageChange: (page) => current.setPage(page),
+        onLimitChange: (limit) => current.setLimit(limit),
+      };
+    }),
     canLoadMore,
     windowStart,
     statusAnnouncement,
@@ -601,6 +657,9 @@ export function injectDataTable<TRow>(
     },
     rowKey,
     cellValue: (column, row) => column.accessor?.(row) ?? null,
+    reportPinBoxWidth: (px) => {
+      pinBoxWidth.set(px);
+    },
     tableAttrs: () => ({
       ...tableAttributes(
         dir(),
@@ -632,7 +691,7 @@ export function injectDataTable<TRow>(
           },
           columnIndices().get(column.key) ?? -1
         ),
-        "data-pinned": layout().pinOffset(column.key)?.side,
+        "data-pinned": pinOffset()(column.key)?.side,
         style: { ...attributes.style, ...pinStyle(column.key, true) },
       };
     },
@@ -676,7 +735,7 @@ export function injectDataTable<TRow>(
             col: columnIndices().get(column.key) ?? -1,
           }
         ),
-        "data-pinned": layout().pinOffset(column.key)?.side,
+        "data-pinned": pinOffset()(column.key)?.side,
         style: { ...attributes.style, ...pinStyle(column.key, false) },
       };
     },

@@ -396,9 +396,12 @@ export function toolbarTests(
         pdf.fixture.destroy();
 
         const { part, settle } = await mount([
-          print(() => {
-            printed.push("print");
-          }, true),
+          print(
+            () => {
+              printed.push("print");
+            },
+            { button: true }
+          ),
         ]);
         const button = part<HTMLButtonElement>("print-button");
         expect(button?.textContent?.trim()).toBe("Print");

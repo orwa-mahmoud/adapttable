@@ -211,13 +211,13 @@ as the configuration strip; when it is dormant these parts are never mounted.
 
 ### View controls
 
-| Part                                 | Element                                                    |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `densityToggle` / `fullscreenToggle` | The `densityChooser()` and `fullscreen()` toolbar buttons. |
-| `printButton`                        | The Print button drawn by `print(onPrint, true)`.          |
-| `commandPaletteButton`               | The control drawn by `commandPalette({ button: true })`.   |
-| `undoButton` / `redoButton`          | The Undo and Redo buttons from `undoRedoButtons()`.        |
-| `addRow`                             | The Add-row toolbar button.                                |
+| Part                                 | Element                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `densityToggle` / `fullscreenToggle` | The `densityChooser()` and `fullscreen()` toolbar buttons.    |
+| `printButton`                        | The Print button drawn by `print(onPrint, { button: true })`. |
+| `commandPaletteButton`               | The control drawn by `commandPalette({ button: true })`.      |
+| `undoButton` / `redoButton`          | The Undo and Redo buttons from `undoRedoButtons()`.           |
+| `addRow`                             | The Add-row toolbar button.                                   |
 
 ### Export progress
 
@@ -388,7 +388,7 @@ render in the status strip whenever `statusBar()` or `selectionStats()` is
 composed — row and selected counts need `statusBar()`. The table's root
 element always carries the active kinds in `data-adapttable-notices`.
 
-`print(onPrint, true)` adds a Print button beside the view controls. It needs two
+`print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
 things, not one: the handler, and `true` as the second argument to draw the
 button. Either alone draws nothing — a button that opens no dialog would be worse than
 no button, and a handler on its own is the palette's Print command. The caption is `labels.print`, the same string the command
@@ -399,7 +399,7 @@ import { printTable } from "@adapttable/core/pdf";
 import { print } from "@adapttable/mantine/print";
 
 <DataTable
-  features={[print(() => printTable({ rows, columns }), true)]}
+  features={[print(() => printTable({ rows, columns }), { button: true })]}
   …
 />;
 ```

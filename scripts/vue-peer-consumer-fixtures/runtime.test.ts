@@ -1,5 +1,6 @@
 import { useSelection as useRowSelection } from "@adapttable/vue";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
+import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { filters } from "@adapttable/vue-unstyled/filters";
 import { describe, expect, it, vi } from "vitest";
@@ -59,6 +60,7 @@ function mountNativeParts(mode: "basic" | "grouped") {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
+        features: mode === "grouped" ? [columnGroups()] : [],
         classNames: { table: "peer-table", th: "peer-head", td: "peer-cell" },
       }),
   });

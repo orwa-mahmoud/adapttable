@@ -43,8 +43,7 @@ Actions all work without an adapter — and returns a `ServerTableQuery`:
 | `offset`          | `(page - 1) * limit`, computed once so every caller does not                             |
 | `search`          | the free-text [search](./search.md) query, absent when there was none                    |
 | `sort`            | the multi-sort chain, outermost first                                                    |
-| `groupBy`         | a single grouping column, when the schema allows it                                      |
-| `groupByKeys`     | every grouping key, outermost first — at every level, with `groupByKeys: true`           |
+| `groupBy`         | every grouping key the schema allows, outermost first; empty when not grouped            |
 | `groupAggregates` | the reader's aggregation per grouped column, for each column the schema allows           |
 | `filters`         | column filters, keyed by the name after `f_`                                             |
 | `shapedFilters`   | at level 0: each filter's operator beside it, a range's bounds joined, values as strings |
@@ -188,10 +187,10 @@ parameter: entries joined with commas, each percent-encoded, so a value may
 itself contain a comma. `typedFilters` splits it; at level 1 the raw string
 is in `filters`, and `splitListParam(raw)` is the exact inverse.
 
-`groupByKeys` lists every grouping key, outermost first
+`groupBy` lists every grouping key, outermost first
 (`groupBy=team,status` → `["team", "status"]`), each checked against
-`columns`. It is reported at every level when the schema sets
-`groupByKeys: true`. `groupBy` keeps its single-key meaning.
+`columns`; a key the schema does not allow is refused once. Each key is
+percent-encoded in the URL, so a key may hold a comma.
 
 ### What replaces a hand-written workaround
 
@@ -200,7 +199,7 @@ is in `filters`, and `splitListParam(raw)` is the exact inverse.
 | `budgetMin` / `budgetMax` listed in `columns` to let a range in  | `filters: { budget: "numberRange" }` — one `typedFilters.budget` with `op`, `min` and `max`       |
 | Splitting `"Core,Data"` on commas by hand                        | `splitListParam(raw)` at level 1, or a declared `multiSelect` / `checklist` for `values`          |
 | `f_<key>Op` refused on a column list, so the operator is guessed | Declared `filters` — the operator is read, checked against the type and returned beside the value |
-| Splitting `groupBy` on commas by hand                            | `groupByKeys` — every key, outermost first, each one checked                                      |
+| Splitting `groupBy` on commas by hand                            | `groupBy` — every key, outermost first, each one checked                                          |
 
 ### Without a parser
 
@@ -256,7 +255,7 @@ a query string or `URLSearchParams` — plus a `QuerySchema`, and returns a
 `ServerTableQuery`.
 
 `QuerySchema` is the allowlist: `columns`, `filters`, `filterTypes`,
-`groupByKeys`, `maxLimit`, `defaultLimit`, `urlKey`. Declared `filters` are
+`maxLimit`, `defaultLimit`, `urlKey`. Declared `filters` are
 `ServerFilterDef`s — the `key`, `type` and optional `options` of a `FilterDef`,
 which fits as it is — and `filterTypes` are `ServerFilterType`s (`type`, `ops`,
 `defaultOp`), which a `FilterTypeSpec` fits. `ServerTableQuery` is the
@@ -264,7 +263,7 @@ table above, where `filters` values are `ServerFilterValue` (one string, or an
 array for a repeated param), `shapedFilters` is `ShapedFilter` per key,
 `typedFilters` is `TypedFilter` per key (`TextFilter`, `SelectFilter`,
 `ListFilter`, `BooleanFilter`, `NumberRangeFilter`, `DateRangeFilter`,
-`CustomTypedFilter`), `groupByKeys` lists every grouping key,
+`CustomTypedFilter`), `groupBy` lists every grouping key,
 `groupAggregates` is a `GroupAggregateOverrides`, `pivotCollapsed`
 is absent rather than empty when nothing is folded, and `rejected` is a list of
 `QueryRejection` — each carrying the `param` it came from, the `value` that

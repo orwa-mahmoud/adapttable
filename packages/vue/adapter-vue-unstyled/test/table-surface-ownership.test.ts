@@ -188,7 +188,7 @@ describe("retained row controls", () => {
       });
       const features = [
         rowActions<Row>([{ key: "open", label: "Open", onClick: run }]),
-        rowDetail<Row>((row) => row.name, [], {
+        rowDetail<Row>((row) => row.name, {
           expandedRowIds: [],
           onExpandedRowIdsChange: expansion,
         }),

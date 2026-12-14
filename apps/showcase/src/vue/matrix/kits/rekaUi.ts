@@ -31,6 +31,7 @@ import { PivotPanel } from "@adapttable/reka-ui/pivot";
 import { print } from "@adapttable/reka-ui/print";
 import { resizableColumns } from "@adapttable/reka-ui/resizable-columns";
 import { rowActions } from "@adapttable/reka-ui/row-actions";
+import { rowAppearance } from "@adapttable/reka-ui/row-appearance";
 import { rowPinning } from "@adapttable/reka-ui/row-pinning";
 import { rowReorder } from "@adapttable/reka-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/reka-ui/saved-views";
@@ -180,5 +181,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

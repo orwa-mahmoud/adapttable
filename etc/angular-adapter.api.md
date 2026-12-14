@@ -18,10 +18,9 @@ import { AGENT_VIEW_STATE } from '@adapttable/core/binding';
 import { AgentAlwaysAllowState } from '@adapttable/core/binding';
 import { AgentApprovalButtonProps } from '@adapttable/core/binding';
 import { AgentApprovalListProps as AgentApprovalListProps_2 } from '@adapttable/core/binding';
-import { AgentApprovalPending } from '@adapttable/core/binding';
-import { AgentApprovalPending as AgentApprovalPending_2 } from '@adapttable/core';
+import { AgentApprovalPending } from '@adapttable/core';
 import { AgentApprovalProps } from '@adapttable/core/binding';
-import { AgentProgress } from '@adapttable/core/binding';
+import { AgentProgress } from '@adapttable/core';
 import { AgentViewState } from '@adapttable/core/binding';
 import { ApprovalArgumentPair } from '@adapttable/core';
 import { ApprovalReview } from '@adapttable/core';
@@ -38,7 +37,6 @@ import { BatchEditBarModel } from '@adapttable/core/binding';
 import { BatchEditBarProps } from '@adapttable/core/binding';
 import { BatchEditButtonProps } from '@adapttable/core/binding';
 import { BatchEditingState } from '@adapttable/core';
-import { bindHeaderFilterDismiss } from '@adapttable/core';
 import { bodyWindowKind } from '@adapttable/core/binding';
 import { BooleanFieldWidget } from '@adapttable/core';
 import { BULK_BAR } from '@adapttable/core/binding';
@@ -111,6 +109,7 @@ import { coreGroupingPanel } from '@adapttable/core/binding';
 import { coreRowActions } from '@adapttable/core/binding';
 import { coreSavedViews } from '@adapttable/core/binding';
 import { CssProperties } from '@adapttable/core';
+import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
 import { defaultLabels } from '@adapttable/core/binding';
@@ -126,7 +125,7 @@ import { EDITABLE_CELL } from '@adapttable/core/binding';
 import { EditableCellActivateProps as EditableCellActivateProps_2 } from '@adapttable/core/binding';
 import { EditableCellButtonProps } from '@adapttable/core/binding';
 import { EditableCellController } from '@adapttable/core';
-import { EditableCellEditorCtrl as EditableCellEditorCtrl_2 } from '@adapttable/core/editing';
+import { EditableCellEditorCtrl } from '@adapttable/core/editing';
 import { EditableCellPresentation } from '@adapttable/core/binding';
 import { EditableCellSlotProps } from '@adapttable/core/binding';
 import { EditConflictLabels } from '@adapttable/core';
@@ -156,13 +155,13 @@ import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
 import { FeatureHostState as FeatureHostState_2 } from '@adapttable/core/binding';
 import { FeatureListEntry } from '@adapttable/core/binding';
-import { FeatureNotice } from '@adapttable/core/binding';
-import { FeatureNotice as FeatureNotice_2 } from '@adapttable/core';
+import { FeatureNotice } from '@adapttable/core';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { FeatureStateKey } from '@adapttable/core/binding';
+import { featureStateKey } from '@adapttable/core/binding';
 import { FILL_HANDLE } from '@adapttable/core/binding';
 import { FillHandleCellSlotProps } from '@adapttable/core/binding';
 import { FillHandleSlotProps } from '@adapttable/core/binding';
@@ -279,7 +278,6 @@ import { isSelectedCell } from '@adapttable/core/binding';
 import { isSelectEditor } from '@adapttable/core/editing';
 import { joinRelativeToken } from '@adapttable/core';
 import { KitEnvironment } from '@adapttable/core/binding';
-import { listFilterValues } from '@adapttable/core';
 import { MergedCellStyle } from '@adapttable/core/binding';
 import { mergedCellStyle } from '@adapttable/core/binding';
 import { MobileCardField as MobileCardField_2 } from '@adapttable/core';
@@ -290,14 +288,16 @@ import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
 import { nextChecklistViewport } from '@adapttable/core/binding';
 import { nextPinSide } from '@adapttable/core/binding';
-import { offersAllMatching } from '@adapttable/core';
+import { offersAllMatching } from '@adapttable/core/binding';
 import { OnInit } from '@angular/core';
 import { OPEN_PALETTE_COMMAND } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { OutputEmitterRef } from '@angular/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
+import { paginationSlots } from '@adapttable/core/binding';
 import { partitionPinnedRows } from '@adapttable/core/binding';
 import { PIN_ICON } from '@adapttable/core/binding';
 import { pinActionLabel } from '@adapttable/core/binding';
@@ -328,6 +328,7 @@ import { resolveLabels } from '@adapttable/core/locale';
 import { resolveMobileLabel } from '@adapttable/core/binding';
 import { resolveRowEditTrigger } from '@adapttable/core/editing';
 import { resolveRowStyle } from '@adapttable/core/binding';
+import { resolveTableLabels } from '@adapttable/core/binding';
 import { restoreFocusSoon } from '@adapttable/core/binding';
 import { ROW_EDIT_ACTIONS } from '@adapttable/core/binding';
 import { ROW_REORDER_ANNOUNCER } from '@adapttable/core/binding';
@@ -357,7 +358,8 @@ import { RowPinningState } from '@adapttable/core/binding';
 import { RowReorderButtonsProps as RowReorderButtonsProps_2 } from '@adapttable/core/binding';
 import { RowReorderHandleProps as RowReorderHandleProps_2 } from '@adapttable/core/binding';
 import { RowReorderHandleSlotProps as RowReorderHandleSlotProps_2 } from '@adapttable/core/binding';
-import { RowReorderLabels } from '@adapttable/core/binding';
+import { RowReorderLabels } from '@adapttable/core';
+import { RowReorderLabels as RowReorderLabels_2 } from '@adapttable/core/binding';
 import { RowReorderMoveButtonProps } from '@adapttable/core/binding';
 import { RowReorderState as RowReorderState_2 } from '@adapttable/core/binding';
 import { runRowAction } from '@adapttable/core';
@@ -381,6 +383,7 @@ import { SidePanelModel } from '@adapttable/core/binding';
 import { SidePanelSide } from '@adapttable/core/binding';
 import { Signal } from '@angular/core';
 import { SlotFill } from '@adapttable/core/binding';
+import { slotRender } from '@adapttable/core/binding';
 import { SortByOption } from '@adapttable/core';
 import { SortDirection } from '@adapttable/core';
 import { SpeechInputHandle } from '@adapttable/core/binding';
@@ -480,9 +483,9 @@ export class AdaptAgentApprovalChrome {
     protected readonly expanded: WritableSignal<boolean>;
     readonly labels: InputSignal<TableLabels | undefined>;
     // (undocumented)
-    protected readonly mine: Signal<AgentApprovalPending_2 | null>;
+    protected readonly mine: Signal<AgentApprovalPending | null>;
     protected onKeyDown(event: KeyboardEvent): void;
-    readonly pending: InputSignal<AgentApprovalPending_2 | null | undefined>;
+    readonly pending: InputSignal<AgentApprovalPending | null | undefined>;
     // (undocumented)
     protected readonly review: Signal<ApprovalReview | null>;
     readonly slots: InputSignal<ApprovalReviewSlots>;
@@ -1130,7 +1133,7 @@ export class AdaptBatchEditCell<TRow> {
     readonly editLabel: InputSignal<string>;
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
-    protected readonly editorCtrl: Signal<EditableCellEditorCtrl>;
+    protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -2049,6 +2052,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly onRowClick: InputSignal<((row: TRow) => void) | undefined>;
     readonly onRowsChange: InputSignal<((rows: readonly TRow[]) => void) | undefined>;
     readonly onViewChange: InputSignal<TableQueryHandler | undefined>;
+    readonly pager: InputSignal<boolean>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
     readonly prefetch: InputSignal<((row: TRow) => void) | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
@@ -2093,7 +2097,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         selected: number;
         stats: SelectionStats | null;
         labels: Required<TableLabels>;
-        notices: readonly FeatureNotice_2[];
+        notices: readonly FeatureNotice[];
     } | undefined>;
     // @internal
     protected readonly statusBarSlot: FeatureSlotKey<Omit<StatusBarChromeProps<unknown>, "slots">>;
@@ -2253,6 +2257,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         };
         "searchable": {
             "alias": "searchable";
+            "required": false;
+            "isSignal": true;
+        };
+        "pager": {
+            "alias": "pager";
             "required": false;
             "isSignal": true;
         };
@@ -2566,7 +2575,7 @@ export class AdaptEditableCellGate<TRow> {
     readonly editLabel: InputSignal<string>;
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
-    protected readonly editorCtrl: Signal<EditableCellEditorCtrl>;
+    protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -3625,7 +3634,7 @@ export class AdaptMobileStructure<TRow> extends AdaptMobileCardsModel<TRow> {
 
 // @public
 export class AdaptMultiSelectEditorChrome {
-    readonly ctrl: InputSignal<EditableCellEditorCtrl>;
+    readonly ctrl: InputSignal<LabeledEditableCellEditorCtrl>;
     readonly label: InputSignal<string>;
     // (undocumented)
     protected onBlur(event: FocusEvent, group: HTMLElement): void;
@@ -3888,7 +3897,7 @@ export class AdaptRowEditCell<TRow> {
     readonly editLabel: InputSignal<string>;
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
-    protected readonly editorCtrl: Signal<EditableCellEditorCtrl>;
+    protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -3985,7 +3994,7 @@ export class AdaptRowReorderButtonsChrome<TRow> {
     readonly downClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly downProps: Signal<RowReorderMoveButtonProps>;
-    readonly labels: InputSignal<RowReorderLabels>;
+    readonly labels: InputSignal<RowReorderLabels_2>;
     readonly localIndex: InputSignal<number>;
     // (undocumented)
     protected readonly menu: Signal<RowMoveMenuSlotProps | undefined>;
@@ -4061,7 +4070,7 @@ export class AdaptRowReorderHandleChrome<TRow> {
     readonly className: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly handleProps: Signal<RowReorderHandleSlotProps>;
-    readonly labels: InputSignal<RowReorderLabels>;
+    readonly labels: InputSignal<RowReorderLabels_2>;
     readonly localIndex: InputSignal<number>;
     // (undocumented)
     protected readonly menu: Signal<RowMoveMenuSlotProps | undefined>;
@@ -4510,7 +4519,7 @@ export class AdaptStatusBarChrome {
     readonly labels: InputSignal<TableLabels | undefined>;
     readonly limit: InputSignal<number | undefined>;
     readonly locale: InputSignal<string | undefined>;
-    readonly notices: InputSignal<readonly FeatureNotice_2[] | undefined>;
+    readonly notices: InputSignal<readonly FeatureNotice[] | undefined>;
     readonly page: InputSignal<number | undefined>;
     readonly selected: InputSignal<number>;
     protected readonly showBar: Signal<boolean>;
@@ -4702,7 +4711,7 @@ export class AdaptTableAssistantChrome {
     // (undocumented)
     protected readonly undoTurn: () => void;
     // (undocumented)
-    protected readonly widgetApproval: Signal<AgentApprovalPending_2 | null>;
+    protected readonly widgetApproval: Signal<AgentApprovalPending | null>;
     // (undocumented)
     protected readonly working: Signal<boolean>;
     // (undocumented)
@@ -5080,8 +5089,6 @@ export interface BatchEditBarSlots {
 
 export { BatchEditButtonProps }
 
-export { bindHeaderFilterDismiss }
-
 // @public
 export interface BodyCellView<TRow> {
     readonly colSpan: number;
@@ -5331,7 +5338,7 @@ export type CommandPaletteSurfaceProps = CommandPaletteSurfaceProps_2<TemplateRe
 };
 
 // @public
-export function commitBooleanDraft(ctrl: EditableCellEditorCtrl, checked: boolean): void;
+export function commitBooleanDraft(ctrl: LabeledEditableCellEditorCtrl, checked: boolean): void;
 
 export { CONTEXT_MENU_LIVE }
 
@@ -5432,6 +5439,7 @@ export interface DataTable<TRow> {
     readonly featureHost: FeatureHostState_2;
     readonly featureOptions: Readonly<Record<string, unknown>>;
     readonly featureState: FeatureState;
+    readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
     readonly hasSlot: (slot: {
         readonly id: string;
     }) => boolean;
@@ -5449,6 +5457,8 @@ export interface DataTable<TRow> {
     readonly pagerSlots: Signal<PaginationSlot[]>;
     readonly pageSizeOptions: Signal<readonly number[]>;
     readonly pagination: Signal<PaginationInfo>;
+    readonly paging: Signal<PaginationControl>;
+    readonly reportPinBoxWidth: (px: number) => void;
     readonly rowAttrs: (row: TRow, index: number) => Attrs;
     readonly rowKey: (row: TRow) => string;
     readonly rows: Signal<readonly TRow[]>;
@@ -5504,6 +5514,8 @@ export interface DataTableSurface {
     readonly scrollElement: () => HTMLElement | null | undefined;
 }
 
+export { DEFAULT_SHORTCUTS }
+
 export { defaultConfirm }
 
 export { defaultFilterRegistry }
@@ -5543,11 +5555,6 @@ export function editableCellController<TRow>(options: {
 // @public
 export interface EditableCellEditing<TRow> extends EditingBundle<TRow> {
     rowEditIcons?: RowEditIcons;
-}
-
-// @public
-export interface EditableCellEditorCtrl extends EditableCellEditorCtrl_2 {
-    label: string;
 }
 
 export { EditableCellSlotProps }
@@ -5616,6 +5623,8 @@ export interface FeatureState {
     get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
     set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
 }
+
+export { featureStateKey }
 
 export { FILL_HANDLE }
 
@@ -5960,7 +5969,7 @@ export function injectColumnResize(key: string, setWidth: (key: string, width: n
 export function injectColumnWindow<TRow>(options: ColumnWindowOptions<TRow>): Signal<ColumnWindow<TRow>>;
 
 // @public
-export function injectCommandPalette(options: Signal<CommandPaletteInjectOptions>, injector?: Injector): Signal<TableCommandPalette>;
+export function injectCommandPalette(options: Signal<CommandPaletteInjectOptions>, input?: InjectorOptions): Signal<TableCommandPalette>;
 
 // @public
 export function injectConversationScroll(count: Signal<number>, element: Signal<HTMLElement | undefined>): ConversationScroll;
@@ -5975,6 +5984,11 @@ export function injectGroupingPanelState<TRow>(options: GroupingPanelStateOption
 export function injectMeasuredWindowScrollMargin(options: MeasuredWindowScrollMarginOptions): Signal<number>;
 
 // @public
+export interface InjectorOptions {
+    readonly injector?: Injector;
+}
+
+// @public
 export function injectPopoverSpace(options: {
     readonly origin: () => HTMLElement | undefined;
     readonly open: () => boolean;
@@ -5983,7 +5997,7 @@ export function injectPopoverSpace(options: {
 }): Signal<number>;
 
 // @public
-export function injectRowDetail<TRow>(options: RowDetailOptions): Signal<TableRowDetail<TRow>> | undefined;
+export function injectRowDetail<TRow>(options: RowDetailInjectOptions): Signal<TableRowDetail<TRow>> | undefined;
 
 // @public
 export function injectRowReorder<TRow>(options: RowReorderStateOptions<TRow>): Signal<RowReorderState<TRow>> | undefined;
@@ -6027,9 +6041,12 @@ export { joinRelativeToken }
 export { KitEnvironment }
 
 // @public
-export function launcherStyle(boundary: TableAssistantBoundary): TableAssistantPlacement;
+export interface LabeledEditableCellEditorCtrl extends EditableCellEditorCtrl {
+    label: string;
+}
 
-export { listFilterValues }
+// @public
+export function launcherStyle(boundary: TableAssistantBoundary): TableAssistantPlacement;
 
 // @public
 export type MaybeSignal<T> = T | Signal<T>;
@@ -6105,6 +6122,10 @@ export { OPEN_PALETTE_COMMAND }
 
 export { orderedCardEntries }
 
+export { PaginationControl }
+
+export { paginationSlots }
+
 // @public
 export interface PaletteOpenState {
     readonly open: boolean;
@@ -6177,6 +6198,8 @@ export { resolveRowEditTrigger }
 
 export { resolveRowStyle }
 
+export { resolveTableLabels }
+
 export { restoreFocusSoon }
 
 export { ROW_EDIT_ACTIONS }
@@ -6240,7 +6263,7 @@ export interface RowDetailContext<TRow> {
 }
 
 // @public
-export interface RowDetailOptions {
+export interface RowDetailInjectOptions {
     readonly features: readonly AdaptTableFeature[];
     readonly injector?: Injector;
 }
@@ -6390,6 +6413,8 @@ export type SlotComponent = Type<unknown>;
 
 // @public
 export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
+
+export { slotRender }
 
 // @public
 export interface SlotTable {
@@ -6553,6 +6578,8 @@ export interface TableGrouping<TRow> {
         groupKey?: string;
     }) => void;
 }
+
+export { TableLabels }
 
 // @public
 export type TableQueryHandler = (query: TableQuery, info: {

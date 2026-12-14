@@ -8,6 +8,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
   cardSetSize,
@@ -28,17 +29,19 @@ import {
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
-  htmlGroupedHeaderPlan,
   type MeasuredRailWidths,
   nextSort,
   observeRailWidths,
+  observeScrollBoxWidth,
   paginationSlots,
   PIN_Z,
   pinnedCellStyle,
+  resolveAssembly,
   resolveTableLabels,
   resolveTableStatus,
   rowAttributes,
   rowClickProps,
+  SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
   searchInputAttributes,
   sortButtonAttributes,
@@ -87,6 +90,8 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly rowKey: (row: TRow) => string;
   readonly tableLabel?: MaybeRefOrGetterOptional<string>;
   readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
+  /** `false` leaves the built-in pager out; the table keeps paging. */
+  readonly pager?: MaybeRefOrGetterOptional<boolean>;
   /** The strings the composed features draw, merged over the base strings. */
   readonly featureLabels?: readonly Partial<TableLabels>[];
   readonly dir?: MaybeRefOrGetter<Direction>;
@@ -106,6 +111,8 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     Readonly<Record<string, number>>
   >;
   readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
+  /** Assembly the composed features supply, such as the column-group header planner. */
+  readonly assembly?: Partial<AssemblyFns<TRow>>;
   readonly selection?: RowSelection;
   readonly activeFilterCount?: MaybeRefOrGetter<number>;
   readonly onClearFilters?: () => void;
@@ -152,12 +159,18 @@ export function useDataTable<TRow>(
   const collapsed = computed(
     () => toValue(options.value.collapsibleColumnGroups) ?? false
   );
-  const authoredLayout = useColumnLayout(
-    allColumns,
-    options,
-    columnGroups,
-    collapsed
+  const groupedHeaderPlan = computed(
+    () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
+  const authoredLayout = useColumnLayout(() => ({
+    ...options.value,
+    columns: toValue(allColumns),
+    columnGroups: toValue(columnGroups),
+    collapsibleColumnGroups: collapsed.value,
+  }));
+  // The scroll box's width while anything is pinned: pins that do not fit it
+  // stand down.
+  const pinBoxWidth = shallowRef<number | undefined>(undefined);
   const effectiveColumns = computed(() => {
     const authored = authoredLayout.value;
     const columns = visibleColumns(
@@ -168,10 +181,11 @@ export function useDataTable<TRow>(
       ...authored.state.widths,
       ...toValue(options.value.columnWidths),
     };
-    const insets = columnPinInsets(columns, {
-      pinned: authored.state.pinned,
-      widths: columnWidths,
-    });
+    const insets = columnPinInsets(
+      columns,
+      { pinned: authored.state.pinned, widths: columnWidths },
+      pinBoxWidth.value
+    );
     const layout: ColumnLayout<TRow> = {
       ...authored,
       visibleColumns: columns,
@@ -324,6 +338,30 @@ export function useDataTable<TRow>(
     },
     { flush: "post", immediate: true }
   );
+  // The header row is drawn by every desktop table, rails or not: while a
+  // column is pinned, the scroll box around it decides which pins fit.
+  const headerRow = shallowRef<Element | null>(null);
+  const holdHeaderRow = elementRef<Element>(
+    (row) => {
+      headerRow.value = row;
+    },
+    (component) => (component.$el instanceof Element ? component.$el : null)
+  );
+  watch(
+    [headerRow, () => pinnedSides.start.value || pinnedSides.end.value],
+    ([row, pinned], _previous, onCleanup) => {
+      if (!row || !pinned) {
+        pinBoxWidth.value = undefined;
+        return;
+      }
+      onCleanup(
+        observeScrollBoxWidth(row, (width) => {
+          pinBoxWidth.value = width;
+        })
+      );
+    },
+    { flush: "post", immediate: true }
+  );
   const railMetrics = computed(() => {
     const measured = railWidths.value;
     return desktopChromeMetrics({
@@ -355,7 +393,10 @@ export function useDataTable<TRow>(
       layout.value.pinOffset(key),
       header ? PIN_Z.headerPinned : PIN_Z.body,
       { start: leadStart.value, end: leadEnd.value }
-    );
+    ) ??
+    (Object.keys(layout.value.state.pinned).length > 0
+      ? SCROLLED_CELL_STYLE
+      : undefined);
   /** A header cell's sticky-header style, when the header sticks. */
   const headerStickyStyle = () =>
     toValue(options.value.stickyHeader) === true
@@ -389,8 +430,9 @@ export function useDataTable<TRow>(
     labels,
     dir,
     isMobile,
+    groupedHeaderPlan,
     headerPlan: computed(() =>
-      htmlGroupedHeaderPlan(
+      groupedHeaderPlan.value(
         columns.value,
         layout.value.state.collapsedGroups ?? [],
         collapsed.value,
@@ -429,7 +471,9 @@ export function useDataTable<TRow>(
         search: search.value,
       })
     ),
-    showFooter: computed(() => chromeShowFooter(source.value)),
+    showFooter: computed(() =>
+      chromeShowFooter(source.value, toValue(options.value.pager))
+    ),
     canLoadMore,
     windowStart,
     statusAnnouncement: readonlyStatusAnnouncement,
@@ -484,7 +528,10 @@ export function useDataTable<TRow>(
           colCount: columns.value.length,
         }),
       }),
-    headerRowAttrs: () => toVueAttrs(headerRowAttributes()),
+    headerRowAttrs: () => ({
+      ...toVueAttrs(headerRowAttributes()),
+      ref: holdHeaderRow,
+    }),
     headerCellAttrs: (column: ColumnDef<TRow>) => {
       const attrs = headerCellAttributes(column, source.value, sizing.value);
       const stickyStyle = headerStickyStyle();

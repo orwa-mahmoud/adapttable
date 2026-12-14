@@ -34,6 +34,7 @@ import { nativeSurfaceControls } from "./nativeSurfaceControls";
 defineOptions({ inheritAttrs: false });
 const {
   searchable = true,
+  pager = true,
   forceMobile = undefined,
   urlSync = undefined,
   multiSort = undefined,
@@ -57,6 +58,7 @@ onBeforeUpdate(() => {
 const shell = useDataTableShell<TRow>(() => ({
   ...props,
   searchable,
+  pager,
   forceMobile,
   urlSync,
   multiSort,

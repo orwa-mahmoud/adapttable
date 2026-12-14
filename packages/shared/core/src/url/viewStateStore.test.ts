@@ -95,7 +95,7 @@ describe("createTableViewStore — reading", () => {
       sortBy: "name",
       sortDir: "desc",
       sortLevels: [],
-      groupBy: "team",
+      groupBy: ["team"],
       groupAggregateOverrides: {},
       extra: { status: "Active" },
       filterTree: undefined,
@@ -108,7 +108,7 @@ describe("createTableViewStore — reading", () => {
       limit: 10,
       search: "seed",
       sortBy: "age",
-      groupBy: "team",
+      groupBy: ["team"],
       extra: { status: "Active", tier: "gold" },
     };
     const silent = tableStore("", { defaults }).store.getSnapshot();
@@ -119,7 +119,7 @@ describe("createTableViewStore — reading", () => {
       search: "seed",
       sortBy: "age",
       sortDir: "asc",
-      groupBy: "team",
+      groupBy: ["team"],
       extra: { status: "Active", tier: "gold" },
     });
     const cleared = tableStore("q=&sortBy=&groupBy=&f_status=", {
@@ -129,7 +129,7 @@ describe("createTableViewStore — reading", () => {
       search: "",
       sortBy: undefined,
       sortDir: undefined,
-      groupBy: undefined,
+      groupBy: [],
       extra: { tier: "gold" },
     });
   });
@@ -278,22 +278,35 @@ describe("createTableViewStore — mutators", () => {
 
   it("sets, clears and initializes grouping", () => {
     const { adapter, store } = tableStore();
-    store.initializeGroupBy("team");
+    store.initializeGroupBy(["team"]);
     expect(adapter.getSearch()).toBe("groupBy=team&atv=1");
-    store.initializeGroupBy("region");
+    store.initializeGroupBy(["region"]);
     expect(adapter.getSearch()).toBe("groupBy=team&atv=1");
-    store.setGroupBy(undefined);
+    store.setGroupBy([]);
     expect(adapter.getSearch()).toBe("groupBy=&atv=1");
     const remounted = tableStore(adapter.getSearch());
-    remounted.store.initializeGroupBy("team");
-    expect(remounted.store.getSnapshot().groupBy).toBeUndefined();
+    remounted.store.initializeGroupBy(["team"]);
+    expect(remounted.store.getSnapshot().groupBy).toEqual([]);
     expect(remounted.adapter.getSearch()).toBe("groupBy=&atv=1");
-    store.setGroupBy("region");
-    expect(store.getSnapshot().groupBy).toBe("region");
+    store.setGroupBy(["region"]);
+    expect(store.getSnapshot().groupBy).toEqual(["region"]);
 
-    const defaulted = tableStore("", { defaults: { groupBy: "team" } });
-    defaulted.store.setGroupBy(undefined);
+    const defaulted = tableStore("", { defaults: { groupBy: ["team"] } });
+    defaulted.store.setGroupBy([]);
     expect(defaulted.adapter.getSearch()).toBe("groupBy=&atv=1");
+  });
+
+  it("round-trips a grouping key that holds a comma", () => {
+    const { adapter, store } = tableStore();
+    store.setGroupBy(["city, state", "team"]);
+    const reopened = tableStore(adapter.getSearch());
+    expect(reopened.store.getSnapshot().groupBy).toEqual([
+      "city, state",
+      "team",
+    ]);
+    expect(
+      tableStore("groupBy=team,region").store.getSnapshot().groupBy
+    ).toEqual(["team", "region"]);
   });
 
   it("writes and removes group aggregate overrides", () => {
@@ -388,7 +401,7 @@ describe("createTableViewStore — mutators", () => {
         defaults: {
           search: "s",
           sortBy: "age",
-          groupBy: "team",
+          groupBy: ["team"],
           extra: { status: "Active" },
         },
       }

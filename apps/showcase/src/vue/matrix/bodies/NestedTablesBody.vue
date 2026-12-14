@@ -36,7 +36,7 @@ const pageFeatures = [
           rowKey: orderKey,
         }),
     }),
-    firstId ? [firstId] : []
+    { defaultExpandedRowIds: firstId ? [firstId] : [] }
   ),
 ];
 const chrome = pageChromeFeatures(kit, { urlKey: "nest" });

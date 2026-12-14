@@ -40,11 +40,11 @@ import {
 import { followRowRekeys, tableStoreOf } from "../tableStore";
 
 /**
- * Options for {@link injectRowSelection}.
+ * Options for {@link injectSelection}.
  *
  * @public
  */
-export interface RowSelectionOptions<TRow> {
+export interface SelectionInjectOptions<TRow> {
   /** The rows on screen — what select-all selects. */
   readonly rows: Signal<readonly TRow[]>;
   /** A row's stable id. */
@@ -111,15 +111,15 @@ export interface RowSelection {
  * Row selection for a table. Hand the result to `injectDataTable`'s
  * `selection` so each row states whether it is selected.
  *
- * @param options - See {@link RowSelectionOptions}.
+ * @param options - See {@link SelectionInjectOptions}.
  * @returns The selection; see {@link RowSelection}.
  *
  * @public
  */
-export function injectRowSelection<TRow>(
-  options: RowSelectionOptions<TRow>
+export function injectSelection<TRow>(
+  options: SelectionInjectOptions<TRow>
 ): RowSelection {
-  if (!options.injector) assertInInjectionContext(injectRowSelection);
+  if (!options.injector) assertInInjectionContext(injectSelection);
   const injector = options.injector ?? inject(Injector);
   const destroyRef = injector.get(DestroyRef);
   const store = createControllableStore<ReadonlySet<string>>(

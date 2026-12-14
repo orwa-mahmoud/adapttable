@@ -11,10 +11,7 @@ import {
   serverFilterKeys,
   useServerData,
 } from "@adapttable/react";
-import {
-  flattenFeatures,
-  flattenReactColumnTree,
-} from "@adapttable/react/adapter";
+import { flattenColumns, flattenFeatures } from "@adapttable/react/adapter";
 import type { TableFeature } from "@adapttable/react/features";
 
 import type {
@@ -141,9 +138,7 @@ function bridgeFilterProps<TRow>(
       Boolean(props.filterLabels) ||
       Boolean(props.extraChips) ||
       props.onClearFilters != null ||
-      flattenReactColumnTree(props.columns).leaves.some(
-        (column) => column.filter
-      )
+      flattenColumns(props.columns).leaves.some((column) => column.filter)
     ) {
       next.push({ ...features.filters([]), apply: () => ({}) });
     }
@@ -272,7 +267,9 @@ function bridgeRowTreeProps<TRow>(
   }
   if (props.renderRowDetail && !hasId(next, "row-detail")) {
     next.push(
-      features.rowDetail(props.renderRowDetail, props.defaultExpandedRowIds)
+      features.rowDetail(props.renderRowDetail, {
+        defaultExpandedRowIds: props.defaultExpandedRowIds,
+      })
     );
   }
   if (props.nestedTable && !hasId(next, "nested-table")) {
@@ -336,7 +333,11 @@ function bridgeRowShapeProps<TRow>(
     next.push(features.extraRows(props.extraRows));
   }
   if (props.getCellSpan && !hasId(next, "cell-span")) {
-    next.push(features.cellSpan(props.getCellSpan, props.cellSpanAppearance));
+    next.push(
+      features.cellSpan(props.getCellSpan, {
+        appearance: props.cellSpanAppearance,
+      })
+    );
   }
   if (
     (props.rowClassName || props.rowStyle || props.rowHeight) &&
@@ -367,6 +368,27 @@ function bridgeColumnProps<TRow>(
   ) {
     next.push(features.collapsibleColumnGroups());
   }
+  // Grouped columns draw their spanning headers through the feature.
+  if (
+    declaresColumnGroups(props.columns) &&
+    !hasId(next, "column-groups") &&
+    !hasId(next, "collapsible-column-groups")
+  ) {
+    next.push(features.columnGroups());
+  }
+}
+
+/** Whether any column sits in a group, by tree or by `group` name. */
+function declaresColumnGroups(columns: readonly unknown[]): boolean {
+  return columns.some((column) => {
+    if (typeof column !== "object" || column === null) return false;
+    if ("children" in column && Array.isArray(column.children)) return true;
+    return (
+      "group" in column &&
+      typeof column.group === "string" &&
+      column.group !== ""
+    );
+  });
 }
 
 /** Taking the view somewhere else — export, print. */
@@ -379,7 +401,9 @@ function bridgeOutputProps<TRow>(
     next.push(features.exportCsv(props.exportCsv));
   }
   if (props.onPrint && !hasId(next, "print")) {
-    next.push(features.print(props.onPrint, Boolean(props.printButton)));
+    next.push(
+      features.print(props.onPrint, { button: props.printButton === true })
+    );
   }
 }
 

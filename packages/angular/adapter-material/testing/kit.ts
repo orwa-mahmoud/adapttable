@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/angular-material/batch-editing";
 import { bulkActions } from "@adapttable/angular-material/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-material/cell-navigation";
 import { cellSpan } from "@adapttable/angular-material/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/angular-material/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/angular-material/column-groups";
 import { columnLayoutFamily } from "@adapttable/angular-material/column-layout";
 import { columnMenu } from "@adapttable/angular-material/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-material/column-selection";
@@ -68,6 +71,7 @@ import {
 } from "../src/components/editableCell";
 import { AdaptFilterPopover } from "../src/components/filterPopover";
 import { AdaptGroupingPanel } from "../src/components/groupingPanel";
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { AdaptPivotPanel } from "../src/components/pivotPanel";
 import { AdaptSavedViewsPanel } from "../src/components/savedViewsPanel";
 import { AdaptTableSkeleton } from "../src/components/tableSkeleton";
@@ -97,6 +101,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,
@@ -136,6 +141,7 @@ export const kit: AngularKitUnderTest = {
     virtualize,
   },
   components: {
+    AdaptPaginationFooter,
     AdaptAutoFilterForm,
     AdaptCheckboxCellEditor,
     AdaptCommandPaletteButton,

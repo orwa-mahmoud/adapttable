@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { buildPrintDocument } from '@adapttable/core/pdf';
 import { buildPrintTableHtml } from '@adapttable/core/pdf';
@@ -55,6 +56,7 @@ import { GroupAggregatesFn } from '@adapttable/core';
 import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
+import { GroupedHeaderAlign } from '@adapttable/core';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { HeaderSelectionState } from '@adapttable/core/binding';
 import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
@@ -805,6 +807,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     labels: ComputedRef<Required<TableLabels>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
+    groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+        readonly align?: GroupedHeaderAlign;
+    }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
@@ -840,7 +845,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
-    headerRowAttrs: () => Record<string, unknown>;
+    headerRowAttrs: () => {
+        ref: VNodeRef | undefined;
+    };
     headerCellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
     railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
     sortButtonAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
@@ -867,6 +874,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly activeFilterCount?: MaybeRefOrGetter<number>;
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
     // (undocumented)
@@ -892,6 +900,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly pager?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
     // (undocumented)

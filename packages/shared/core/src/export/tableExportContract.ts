@@ -299,8 +299,8 @@ export interface ExportQuery {
   sortDir: SortDirection | undefined;
   /** The active filter values. */
   filters: ExtraFilters;
-  /** Column key rows are grouped on. */
-  groupBy: string | undefined;
+  /** The keys rows are grouped on, outermost first. */
+  groupBy: readonly string[];
 }
 
 /**

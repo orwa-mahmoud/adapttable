@@ -32,7 +32,7 @@ export type DirtyEdits = Readonly<
  *
  * @public
  */
-export interface DirtyCellsOptions {
+export interface DirtyCellsInjectOptions {
   /** Whether to track marks. Off by default. */
   readonly enabled?: MaybeSignal<boolean>;
   /** Report once on mount and whenever the set of unsaved edits changes. */
@@ -47,7 +47,7 @@ export interface DirtyCellsOptions {
  * @public
  */
 export function injectDirtyCells(
-  options: DirtyCellsOptions = {}
+  options: DirtyCellsInjectOptions = {}
 ): Signal<DirtyCellState> {
   if (!options.injector) assertInInjectionContext(injectDirtyCells);
   const injector = options.injector ?? inject(Injector);

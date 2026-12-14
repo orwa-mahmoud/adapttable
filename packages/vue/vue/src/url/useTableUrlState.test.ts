@@ -32,8 +32,8 @@ describe("useTableUrlState", () => {
     state.setSort("name", "asc");
     state.setExtra("score", 20);
     state.setExtras({ tags: ["c"] });
-    state.setGroupBy("team");
-    state.initializeGroupBy("ignored");
+    state.setGroupBy(["team"]);
+    state.initializeGroupBy(["ignored"]);
     state.setGroupAggregateOverrides({});
     state.toggleSortLevel("name");
     state.setFilterTree(undefined);

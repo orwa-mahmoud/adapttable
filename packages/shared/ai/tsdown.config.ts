@@ -30,5 +30,6 @@ export default defineConfig({
     "src/agui.ts",
     "src/mcpApps.ts",
     "src/aiSdk.ts",
+    "src/runtime.ts",
   ],
 });

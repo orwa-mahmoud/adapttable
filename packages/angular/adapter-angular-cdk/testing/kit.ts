@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/angular-cdk/batch-editing";
 import { bulkActions } from "@adapttable/angular-cdk/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-cdk/cell-navigation";
 import { cellSpan } from "@adapttable/angular-cdk/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/angular-cdk/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/angular-cdk/column-groups";
 import { columnLayoutFamily } from "@adapttable/angular-cdk/column-layout";
 import { columnMenu } from "@adapttable/angular-cdk/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-cdk/column-selection";
@@ -72,6 +75,7 @@ import {
 } from "../src/components/editableCell";
 import { AdaptFilterPopover } from "../src/components/filterPopover";
 import { AdaptGroupingPanel } from "../src/components/groupingPanel";
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { AdaptPivotPanel } from "../src/components/pivotPanel";
 import { AdaptSavedViewsPanel } from "../src/components/savedViewsPanel";
 import { AdaptTableSkeleton } from "../src/components/tableSkeleton";
@@ -100,6 +104,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,
@@ -139,6 +144,7 @@ export const kit: AngularKitUnderTest = {
     virtualize,
   },
   components: {
+    AdaptPaginationFooter,
     AdaptAutoFilterForm,
     AdaptCheckboxCellEditor,
     AdaptCommandPaletteButton,

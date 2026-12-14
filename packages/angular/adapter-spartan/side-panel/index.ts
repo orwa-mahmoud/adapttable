@@ -6,13 +6,13 @@
 import {
   type AdaptTableFeature,
   extendFeature,
-  slotRender,
   type TableLabels,
 } from "@adapttable/angular";
 import {
   AdaptSidePanelChrome,
   SIDE_PANEL,
   type SidePanelSlots,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import {
   sidePanel as bindingSidePanel,

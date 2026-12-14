@@ -43,7 +43,7 @@ const features = [
     writer: pdfWriter(),
     onBeforeExport: (info) => ({ filename: info.rows[0]?.name }),
   }),
-  print(() => undefined, true),
+  print(() => undefined, { button: true }),
   sidePanel({
     panels: [{ key: "help", label: "Help", content: "Instructions" }],
     open,

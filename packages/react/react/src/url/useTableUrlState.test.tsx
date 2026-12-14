@@ -71,12 +71,12 @@ describe("useTableUrlState", () => {
 
   it("initializes grouping only when the URL is silent", () => {
     const absent = renderWith("");
-    act(() => absent.result.current.initializeGroupBy?.("team,status"));
-    expect(absent.result.current.groupBy).toBe("team,status");
+    act(() => absent.result.current.initializeGroupBy?.(["team", "status"]));
+    expect(absent.result.current.groupBy).toEqual(["team", "status"]);
 
     const cleared = renderWith("groupBy=");
-    act(() => cleared.result.current.initializeGroupBy?.("team,status"));
-    expect(cleared.result.current.groupBy).toBeUndefined();
+    act(() => cleared.result.current.initializeGroupBy?.(["team", "status"]));
+    expect(cleared.result.current.groupBy).toEqual([]);
     expect(cleared.adapter.getSearch()).toContain("groupBy=");
   });
 

@@ -1,4 +1,4 @@
-import type { StaticTableFeature } from "@adapttable/vue";
+import { type PrintOptions, type StaticTableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   PRINT_CONTROL,
@@ -11,9 +11,9 @@ import { elementActionSlots } from "./actions/elementActionSlots";
 
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): StaticTableFeature {
-  return extendFeature(bindingPrint(onPrint, printButton), [
+  return extendFeature(bindingPrint(onPrint, options), [
     slotRender(PRINT_CONTROL, (props) =>
       PrintChrome({ ...props, slots: elementActionSlots })
     ),

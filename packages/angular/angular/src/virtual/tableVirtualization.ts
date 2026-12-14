@@ -11,6 +11,7 @@ import {
 } from "@adapttable/core";
 import {
   asSizeEstimator,
+  DEFAULT_ROW_SIZE_PX,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
@@ -191,7 +192,7 @@ export function injectTableVirtualizer<TRow>(
   return runInInjectionContext(injector, () => {
     const enabled = (): boolean => readFlag(options.enabled, false);
     const estimateSize = (): ((index: number) => number) =>
-      readEstimate(options.estimateSize, 56);
+      readEstimate(options.estimateSize, DEFAULT_ROW_SIZE_PX);
     const overscan = (): number =>
       readNumber(options.overscan, VIRTUAL_OVERSCAN);
     const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
@@ -340,7 +341,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
   return runInInjectionContext(injector, () => {
     const enabled = (): boolean => readFlag(options.enabled, false);
     const estimateSize = (): ((index: number) => number) =>
-      readEstimate(options.estimateSize, 56);
+      readEstimate(options.estimateSize, DEFAULT_ROW_SIZE_PX);
     const overscan = (): number =>
       readNumber(options.overscan, VIRTUAL_OVERSCAN);
     const scrollMargin = (): number => readNumber(options.scrollMargin, 0);

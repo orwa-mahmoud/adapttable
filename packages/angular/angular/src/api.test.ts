@@ -7,7 +7,7 @@ import { AdaptCellTemplate } from "./cellTemplate";
 import { type ColumnDef, resolveColumns } from "./columnDef";
 import { injectDataTable } from "./dataTable";
 import { injectIsMobile } from "./hooks/isMobile";
-import { injectRowSelection } from "./selection/selection";
+import { injectSelection } from "./selection/selection";
 import { injectFrontendData } from "./source/frontendData";
 import { fromStore } from "./store";
 import {
@@ -324,11 +324,11 @@ describe("injectDataTable", () => {
   });
 });
 
-describe("injectRowSelection", () => {
+describe("injectSelection", () => {
   it("selects across pages, a group's leaves, and a replacement set", () => {
     const changes: string[][] = [];
     const selection = run(() =>
-      injectRowSelection<Row>({
+      injectSelection<Row>({
         rows: signal(ROWS.slice(0, 2)),
         rowKey: (row) => row.id,
         onSelectionChange: (ids) => changes.push(ids),

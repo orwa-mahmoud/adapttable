@@ -385,7 +385,9 @@ describe("desktopRowWiring", () => {
       insetInlineStart: 56,
       zIndex: PIN_Z.body,
     });
-    expect(wiring.bodyPinStyle("team")).toBeUndefined();
+    // A scrolled cell in a table with a pinned column keeps its content in
+    // its own stacking context, beneath the pinned column.
+    expect(wiring.bodyPinStyle("team")).toEqual({ isolation: "isolate" });
     expect(wiring.bodyPinSide("name")).toBe("start");
     expect(wiring.bodyPinSide("team")).toBeUndefined();
   });
@@ -444,6 +446,7 @@ describe("desktopRowWiring", () => {
     expect(wiring.measureRef).toBeUndefined();
     expect(wiring.detailMeasureRef).toBeUndefined();
     expect(wiring.bodyPinStyle("team")).toEqual({
+      isolation: "isolate",
       position: "sticky",
       top: 40,
       zIndex: PIN_Z.rowPinned,

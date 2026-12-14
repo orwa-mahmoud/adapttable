@@ -10,7 +10,7 @@ import { BatchRowEdit } from '@adapttable/vue';
 import { CellEditHandler } from '@adapttable/vue';
 import { dirtyIndicators } from '@adapttable/vue/features';
 import { editHistory } from '@adapttable/vue/features';
-import { EditingLifecycleExtras } from '@adapttable/vue/features';
+import { EditingOptions } from '@adapttable/vue/features';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { RowEditActionsProps } from '@adapttable/vue/adapter';
@@ -31,7 +31,7 @@ export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick
 };
 
 // @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 export { BatchEditingState }
 
@@ -51,12 +51,12 @@ export const EditableCell: (<TRow>(props: VueEditableCellProps<TRow>, context: P
 export { editHistory }
 
 // @public
-export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 // @public
-export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingLifecycleExtras<TRow>): readonly TableFeature<TRow>[];
+export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): readonly TableFeature<TRow>[];
 
-export { EditingLifecycleExtras }
+export { EditingOptions }
 
 // @public (undocumented)
 export const RowEditActions: (<TRow>(props: RowEditActionsProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
@@ -68,7 +68,7 @@ export const RowEditActions: (<TRow>(props: RowEditActionsProps<TRow>, context: 
 export { RowEditIcons }
 
 // @public (undocumented)
-export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 export { RowEditingState }
 

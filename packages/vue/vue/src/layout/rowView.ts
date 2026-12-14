@@ -17,7 +17,7 @@ export interface TableRowViewContext {
   readonly classNames?: object;
 }
 
-const TableRowView = defineComponent({
+const TableRowView = /*#__PURE__*/ defineComponent({
   name: "AdaptTableRow",
   props: {
     row: { type: Object, required: true },

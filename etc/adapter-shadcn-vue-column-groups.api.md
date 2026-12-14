@@ -5,8 +5,11 @@
 ```ts
 
 import { collapsibleColumnGroups } from '@adapttable/vue/features';
+import { columnGroups } from '@adapttable/vue/features';
 
 export { collapsibleColumnGroups }
+
+export { columnGroups }
 
 // (No @packageDocumentation comment for this package)
 

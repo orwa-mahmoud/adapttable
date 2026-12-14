@@ -31,7 +31,7 @@ describe("Element bulk and print Node SSR", () => {
             bulkActions([
               { key: "archive", label: "Archive", onClick: action },
             ]),
-            print(printed, true),
+            print(printed, { button: true }),
           ],
         })
       );

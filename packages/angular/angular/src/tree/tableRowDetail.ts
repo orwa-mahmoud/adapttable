@@ -34,7 +34,7 @@ export interface TableRowDetail<TRow> {
  *
  * @public
  */
-export interface RowDetailOptions {
+export interface RowDetailInjectOptions {
   /** The composed features; detail arms on `rowDetail` or `nestedTable`. */
   readonly features: readonly AdaptTableFeature[];
   /** The injector to run in. */
@@ -52,13 +52,13 @@ interface DetailPatch<TRow> {
  * The live row detail while `rowDetail()` or `nestedTable()` is composed,
  * `undefined` when neither is.
  *
- * @param options - See {@link RowDetailOptions}.
+ * @param options - See {@link RowDetailInjectOptions}.
  * @returns The model as a signal, or `undefined` when neither is composed.
  *
  * @public
  */
 export function injectRowDetail<TRow>(
-  options: RowDetailOptions
+  options: RowDetailInjectOptions
 ): Signal<TableRowDetail<TRow>> | undefined {
   const { features } = options;
   const armed = features.some(

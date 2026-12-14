@@ -18,8 +18,6 @@ export type { UseFormulaUrlStateResult } from "@adapttable/core/formula";
 
 export type { UrlStateAdapter };
 
-export { URL_SLICE_WRITE_DEBOUNCE_MS as FORMULA_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
-
 import { formulaSlice } from "@adapttable/core/binding";
 
 /**

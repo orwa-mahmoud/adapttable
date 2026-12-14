@@ -1,4 +1,4 @@
-import { slotRender } from "@adapttable/core/binding";
+import { htmlGroupedHeaderPlan, slotRender } from "@adapttable/core/binding";
 import { aggregate } from "@adapttable/core/grouping";
 import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -272,7 +272,7 @@ describe("shared grouping Chrome controls", () => {
     const stale = required(shell.groupingPanel.value).state;
     scope.stop();
     stale.add("team");
-    expect(shell.source.value.groupBy).toBe("amount");
+    expect(shell.source.value.groupBy).toEqual(["amount"]);
   });
   it("renders drag boundaries and read-only aggregations in both directions without fallback controls", async () => {
     const scope = effectScope();
@@ -406,6 +406,7 @@ describe("shared virtualized structure", () => {
       widths: { c0: 80 },
       pinnedKeys: new Set(["c0"]),
       collapsible: true,
+      groupedHeaderPlan: htmlGroupedHeaderPlan,
     });
     expect(window.headers.map((header) => header.key)).toContain("c0");
     expect(window.headers.length).toBeLessThan(30);

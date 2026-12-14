@@ -1,3 +1,4 @@
+import type { RowDetailOptions } from "@adapttable/core";
 import { createElement } from "react";
 
 import { extendFeature, slotRender } from "../features/providers";
@@ -32,12 +33,12 @@ export interface AdapterRowDetailFeatures {
   /** Render a panel under an expanded row. */
   readonly rowDetail: <TRow>(
     renderRowDetail: (row: TRow) => unknown,
-    defaultExpandedRowIds?: readonly string[]
+    options?: RowDetailOptions
   ) => TableFeature<TRow>;
   /** Render a whole table inside an expanded row. */
   readonly nestedTable: <TRow>(
     nested: NestedTableFor<TRow>,
-    defaultExpandedRowIds?: readonly string[]
+    options?: RowDetailOptions
   ) => TableFeature<TRow>;
 }
 
@@ -57,22 +58,16 @@ export function createAdapterRowDetailFeatures(
 
   function rowDetail<TRow>(
     renderRowDetail: (row: TRow) => unknown,
-    defaultExpandedRowIds?: readonly string[]
+    options?: RowDetailOptions
   ): TableFeature<TRow> {
-    return extendFeature(
-      coreRowDetail(renderRowDetail, defaultExpandedRowIds),
-      renders
-    );
+    return extendFeature(coreRowDetail(renderRowDetail, options), renders);
   }
 
   function nestedTable<TRow>(
     nested: NestedTableFor<TRow>,
-    defaultExpandedRowIds?: readonly string[]
+    options?: RowDetailOptions
   ): TableFeature<TRow> {
-    return extendFeature(
-      coreNestedTable(nested, defaultExpandedRowIds),
-      renders
-    );
+    return extendFeature(coreNestedTable(nested, options), renders);
   }
 
   return { rowDetail, nestedTable };

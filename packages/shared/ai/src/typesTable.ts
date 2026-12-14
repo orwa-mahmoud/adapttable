@@ -121,8 +121,8 @@ export interface AgentObservation {
   readonly sortBy?: string;
   /** Current sort direction, when set. */
   readonly sortDir?: "asc" | "desc";
-  /** Current group-by column, when set. */
-  readonly groupBy?: string;
+  /** Current grouping keys, outermost first, when grouped. */
+  readonly groupBy?: readonly string[];
   /**
    * Live aggregation offer, when grouping can actually execute aggregates.
    * Absent when the table cannot honour an aggregation request.
@@ -176,8 +176,8 @@ export interface AgentApply {
   setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
   /** Replace the active filter model. */
   setFilters?(filters: unknown): void;
-  /** Group by a column id, or clear grouping. */
-  setGroupBy?(key: string | undefined): void;
+  /** Group by these column ids, outermost first; an empty list clears grouping. */
+  setGroupBy?(keys: readonly string[]): void;
   /**
    * Add, change or remove specific aggregations, or restore defaults.
    * The session validates the whole patch before calling this.

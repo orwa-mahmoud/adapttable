@@ -183,7 +183,9 @@ describe("integrated optional feature seams", () => {
       selection(),
       grouping<Row>("team"),
       edit,
-      rowDetail<Row>((value) => h("span", value.name), ["a"]),
+      rowDetail<Row>((value) => h("span", value.name), {
+        defaultExpandedRowIds: ["a"],
+      }),
       pinnedSummaryRows<Row>({
         top: [{ id: "total", name: "Total", team: "" }],
       }),
@@ -291,7 +293,9 @@ it("suspends combined editing, filters and view controls across KeepAlive and in
     ]),
     nativeDensity(),
     nativeSavedViews({ storageKey: "combined-views", storage: null }),
-    rowDetail<Row>((value) => h("span", value.name), ["a"]),
+    rowDetail<Row>((value) => h("span", value.name), {
+      defaultExpandedRowIds: ["a"],
+    }),
   ]);
   let mounted: UseDataTableShellResult<Row> | undefined;
   let mounts = 0;

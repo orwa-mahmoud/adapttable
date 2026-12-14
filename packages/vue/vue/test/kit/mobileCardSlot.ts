@@ -72,7 +72,7 @@ export function mobileCardSlotTests(
                   selection(),
                   kit.rowDetail<Row>(
                     (row) => h("p", `Details for ${row.name}`),
-                    ["a"]
+                    { defaultExpandedRowIds: ["a"] }
                   ),
                 ],
               },

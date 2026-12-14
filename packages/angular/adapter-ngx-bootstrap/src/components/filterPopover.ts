@@ -19,7 +19,13 @@ import { PopoverDirective } from "ngx-bootstrap/popover";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
 
-/** The kit owns placement, outside-click dismissal and Escape handling. */
+/**
+ * The kit owns placement, outside-click dismissal and Escape handling. The
+ * card opens below its trigger and flips above it when the room runs out. It
+ * names no side variation, because ngx-bootstrap's flip keeps a variation
+ * onto side placements it cannot draw; the card lines up with the trigger's
+ * end edge and fits the viewport itself.
+ */
 @Component({
   selector: "adapt-filter-popover",
   imports: [NgTemplateOutlet, PopoverDirective],
@@ -35,7 +41,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
       [outsideClick]="true"
       [adaptivePosition]="true"
       boundariesElement="viewport"
-      [placement]="p.dir === 'rtl' ? 'bottom left' : 'bottom right'"
+      placement="bottom"
       containerClass="adapttable-filter-popover"
       (onHidden)="closed()"
       (onShown)="shown()"
@@ -127,7 +133,11 @@ export class AdaptFilterPopover {
       if (!this.props().open || !pane) return;
       this.availableHeight();
       const viewport = pane.ownerDocument.defaultView;
-      const fit = () => fitBootstrapPopoverHorizontally(pane);
+      const fit = () =>
+        fitBootstrapPopoverHorizontally(pane, {
+          anchor: this.anchor().nativeElement,
+          dir: this.props().dir,
+        });
       fit();
       const resize =
         typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);

@@ -6,12 +6,15 @@
 
 import { AdaptTableFeature } from '@adapttable/angular';
 import { ColumnGroup } from '@adapttable/angular';
+import { columnGroups } from '@adapttable/angular/features';
 import { ColumnInput } from '@adapttable/angular';
 
 // @public
 export function collapsibleColumnGroups(): AdaptTableFeature;
 
 export { ColumnGroup }
+
+export { columnGroups }
 
 export { ColumnInput }
 

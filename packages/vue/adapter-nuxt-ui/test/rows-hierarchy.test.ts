@@ -230,7 +230,7 @@ it("preserves rejected and accepted expansion state without recreating features"
         expandedIds: treeIds,
         onExpandedIdsChange: treeChange,
       }),
-      rowDetail<Person>((row) => h("p", `Detail for ${row.name}`), undefined, {
+      rowDetail<Person>((row) => h("p", `Detail for ${row.name}`), {
         expandedRowIds: detailIds,
         onExpandedRowIdsChange: detailChange,
       }),
@@ -320,7 +320,9 @@ it("keeps a live detail editor and focus across unrelated parent renders", async
       h("input", { value: "Initial", "aria-label": "Detail note" }),
   });
   const { host, props } = fixture({
-    features: [rowDetail<Person>(() => h(Detail), ["ada"])],
+    features: [
+      rowDetail<Person>(() => h(Detail), { defaultExpandedRowIds: ["ada"] }),
+    ],
   });
   await settle();
   const input = node<HTMLInputElement>(host, 'input[aria-label="Detail note"]');
@@ -351,7 +353,7 @@ it("renders a host-provided nested Nuxt table with inherited density", async () 
               forceMobile: false,
             }),
         }),
-        ["ada"]
+        { defaultExpandedRowIds: ["ada"] }
       ),
     ],
   });

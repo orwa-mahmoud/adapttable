@@ -110,6 +110,43 @@ format in the cell. A complex object without a renderer is not automatically
 stringified into meaningful text. Components must give icon-only controls
 accessible names and provide text alternatives when color conveys meaning.
 
+## Computed columns
+
+`computedColumn` declares a derived value once and wires the cell text,
+sorting, filtering and export from it. The value is computed once per row and
+cached until `deps` change:
+
+```ts
+import { computedColumn, type ColumnDef } from "@adapttable/angular";
+
+interface Order {
+  quantity: number;
+  unitPrice: number;
+}
+
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+export const columns: ColumnDef<Order>[] = [
+  { key: "quantity" },
+  { key: "unitPrice" },
+  computedColumn<Order, number>({
+    key: "total",
+    deps: (row) => [row.quantity, row.unitPrice],
+    value: (row) => row.quantity * row.unitPrice,
+    format: (total) => money.format(total),
+    column: { sortable: true, align: "end" },
+  }),
+];
+```
+
+`column` takes any other Angular column field, a `cell` renderer included.
+Define the columns once (a component field or a module constant): the cache
+lives in the column `computedColumn` returns. Rows must be objects, since the
+cache is keyed by row identity.
+
 ## Sizing, visibility and grouping
 
 `width`, `minWidth`, `maxWidth`, `flex` and logical `align` describe sizing.

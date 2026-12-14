@@ -8,13 +8,14 @@ export {
   batchEditing,
   dirtyIndicators,
   editing,
-  type EditingLifecycleExtras,
+  type EditingOptions,
   rowEditing,
 } from "./features/editing";
 export {
   bulkActions,
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,
@@ -33,7 +34,7 @@ export {
   type RowAppearanceOptions,
   savedViews,
   selection,
-  type SelectionOptions,
+  type SelectionFeatureOptions,
   sidePanel,
   type SidePanelOptions,
   type SidePanelPanel,
@@ -75,11 +76,13 @@ export {
   type FilterControl,
   type FilterRangeControl,
   injectFilter,
+  injectPagination,
   injectSearch,
   type InjectSearchOptions,
   injectSort,
   injectTableLink,
   injectViews,
+  type PaginationControl,
   type SearchControl,
   type SortControl,
   type TableLink,
@@ -89,7 +92,6 @@ export {
   virtualize,
   type VirtualizeOptions,
 } from "@adapttable/angular/virtualize";
-export { type SelectionStatsOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back, named from their owning entry.

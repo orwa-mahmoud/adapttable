@@ -298,7 +298,11 @@
     }
 
     @if (v.table.showFooter()) {
-      <adapt-pagination-footer [view]="v" />
+      <adapt-pagination-footer
+        [pagination]="v.table.paging()"
+        [labels]="v.table.labels()"
+        [dir]="v.table.dir()"
+      />
     }
 
     @if (tableFooter(); as footer) {

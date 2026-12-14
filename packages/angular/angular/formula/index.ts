@@ -20,7 +20,6 @@ export {
   buildFormulaColumns,
 } from "./formulaColumns";
 export {
-  FORMULA_URL_WRITE_DEBOUNCE_MS,
   type FormulaColumnSpec,
   type FormulaUrlState,
   type FormulaUrlStateOptions,
@@ -36,3 +35,23 @@ export type {
   TableUrlStateOptions,
   UrlSliceOptions,
 } from "@adapttable/angular";
+
+/* ── The core names every binding's /formula entry serves ── */
+export {
+  deserializeFormulaColumns,
+  evaluateFormula,
+  FORMULA_BLANK,
+  FORMULA_ERRORS,
+  FORMULA_FUNCTIONS,
+  formulaBoolean,
+  formulaDisplay,
+  formulaError,
+  formulaNumber,
+  formulaRefs,
+  formulaSortValue,
+  formulaText,
+  isFormulaError,
+  parseFormula,
+  serializeFormulaColumns,
+  toFormulaValue,
+} from "@adapttable/core/formula";

@@ -43,11 +43,11 @@ import {
   AdaptCellConflictNotice,
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
-  type EditableCellEditorCtrl,
   type EditableCellSlots,
+  type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 
-export type { EditableCellEditorCtrl } from "./editableCellShared";
+export type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 export type { BatchEditingState, RowEditingState } from "@adapttable/angular";
 export type { EditableColumnLike, TableLabels } from "@adapttable/core";
 export {
@@ -362,7 +362,7 @@ export class AdaptRowEditCell<TRow> {
    * when the row opens.
    */
   readonly takesFocus = input.required<boolean>();
-  /** Kit editor component — receives {@link EditableCellEditorCtrl}. */
+  /** Kit editor component — receives {@link LabeledEditableCellEditorCtrl}. */
   readonly editor = input.required<Type<unknown>>();
   /** The incoming value waiting on this field, when one is asking. */
   readonly ask = input<CellConflictAsk>();
@@ -386,20 +386,22 @@ export class AdaptRowEditCell<TRow> {
     rowEditErrorId(this.column().key)
   );
 
-  protected readonly editorCtrl = computed((): EditableCellEditorCtrl => {
-    const rowEditing = this.rowEditing();
-    const column = this.column();
-    const editor = this.resolved()!;
-    const ask = this.ask();
-    const saveBlocked = rowEditSaveBlocked(ask, this.rowAsking());
-    return {
-      ...rowEditorControl(rowEditing, column.key, editor, saveBlocked),
-      label: this.editLabel(),
-      conflict: ask !== undefined,
-      errorId: this.errorId(),
-      focusRef: this.takesFocus() ? focusEditorOnMount : () => undefined,
-    };
-  });
+  protected readonly editorCtrl = computed(
+    (): LabeledEditableCellEditorCtrl => {
+      const rowEditing = this.rowEditing();
+      const column = this.column();
+      const editor = this.resolved()!;
+      const ask = this.ask();
+      const saveBlocked = rowEditSaveBlocked(ask, this.rowAsking());
+      return {
+        ...rowEditorControl(rowEditing, column.key, editor, saveBlocked),
+        label: this.editLabel(),
+        conflict: ask !== undefined,
+        errorId: this.errorId(),
+        focusRef: this.takesFocus() ? focusEditorOnMount : () => undefined,
+      };
+    }
+  );
 }
 
 /**
@@ -455,7 +457,7 @@ export class AdaptBatchEditCell<TRow> {
   readonly display = input.required<unknown>();
   /** Accessible name for the editor. */
   readonly editLabel = input.required<string>();
-  /** Kit editor component — receives {@link EditableCellEditorCtrl}. */
+  /** Kit editor component — receives {@link LabeledEditableCellEditorCtrl}. */
   readonly editor = input.required<Type<unknown>>();
   /** The incoming value waiting on this cell. */
   readonly ask = input<CellConflictAsk>();
@@ -481,19 +483,21 @@ export class AdaptBatchEditCell<TRow> {
     this.batch().isChanged(this.rowId(), this.column().key)
   );
 
-  protected readonly editorCtrl = computed((): EditableCellEditorCtrl => {
-    const batch = this.batch();
-    const column = this.column();
-    const row = this.row();
-    const rowId = this.rowId();
-    const editor = this.resolved()!;
-    const ask = this.ask();
-    return {
-      ...batchEditorControl(batch, row, rowId, column.key, editor),
-      label: this.editLabel(),
-      conflict: ask !== undefined,
-      errorId: this.errorId(),
-      focusRef: () => undefined,
-    };
-  });
+  protected readonly editorCtrl = computed(
+    (): LabeledEditableCellEditorCtrl => {
+      const batch = this.batch();
+      const column = this.column();
+      const row = this.row();
+      const rowId = this.rowId();
+      const editor = this.resolved()!;
+      const ask = this.ask();
+      return {
+        ...batchEditorControl(batch, row, rowId, column.key, editor),
+        label: this.editLabel(),
+        conflict: ask !== undefined,
+        errorId: this.errorId(),
+        focusRef: () => undefined,
+      };
+    }
+  );
 }

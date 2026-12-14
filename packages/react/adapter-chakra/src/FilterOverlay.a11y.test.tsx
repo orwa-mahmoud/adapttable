@@ -99,6 +99,17 @@ async function openFilterForm(): Promise<HTMLElement> {
 }
 
 /**
+ * Wait until the open drawer has taken focus. Ark arms the drawer's focus trap
+ * and its Escape listener a frame after the content mounts, so a key pressed
+ * before focus lands inside the dialog reaches no listener.
+ */
+async function waitForDrawerFocus(dialog: HTMLElement): Promise<void> {
+  await waitFor(() =>
+    expect(dialog.contains(document.activeElement)).toBe(true)
+  );
+}
+
+/**
  * Dismiss the overlay and wait for Ark to unmount it, so the open overlay's
  * document-level dismiss listener is torn down before the next spec — the axe
  * specs would otherwise leave it registered and shadow a later Escape.
@@ -155,6 +166,7 @@ describe("filter overlay a11y (axe) — Chakra", () => {
     async () => {
       renderTable({ filtersMode: "drawer" });
       const form = await openFilterForm();
+      await waitForDrawerFocus(screen.getByRole("dialog"));
       expect(await axe(form, axeOpts)).toHaveNoViolations();
       await closeOverlay();
     },
@@ -203,9 +215,7 @@ describe("filter overlay a11y (axe) — Chakra", () => {
     const dialog = await screen.findByRole("dialog");
     // Chakra's Drawer is modal: focus moves into the dialog and a backdrop
     // dims/blocks the background.
-    await waitFor(() =>
-      expect(dialog.contains(document.activeElement)).toBe(true)
-    );
+    await waitForDrawerFocus(dialog);
     expect(
       document.querySelector(".chakra-drawer__backdrop") ??
         document.querySelector('[data-part="backdrop"]')
@@ -217,6 +227,7 @@ describe("filter overlay a11y (axe) — Chakra", () => {
     renderTable({ filtersMode: "drawer" });
     await openFilterForm();
     const dialog = screen.getByRole("dialog");
+    await waitForDrawerFocus(dialog);
     fireEvent.keyDown(document.body, { key: "Escape" });
     // Drawer mode leaves `aria-expanded` off the trigger (it is a disclosure
     // concept reserved for the inline popover), so assert the dialog itself

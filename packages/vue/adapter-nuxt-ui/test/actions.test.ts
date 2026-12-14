@@ -177,7 +177,7 @@ describe("genuine Nuxt action controls", () => {
         features: [
           selection({ selectedIds: selected.value }),
           exportCsv<Row>({ scope: "selected", request }),
-          print(printed, true),
+          print(printed, { button: true }),
         ],
       })
     );
@@ -363,7 +363,7 @@ it.each([false, true])(
         features: [
           selection({ onSelectionChange: requested, selectedIds: [] }),
           bulkActions([{ key: "run", label: "Run", onClick: vi.fn() }]),
-          print(printed, true),
+          print(printed, { button: true }),
           exportCsv<Row>({ request: vi.fn() }),
         ],
       })

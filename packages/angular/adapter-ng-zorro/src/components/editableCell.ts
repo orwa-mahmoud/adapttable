@@ -10,7 +10,6 @@ import {
   commitBooleanDraft,
   type EditableCellActivateProps,
   type EditableCellButtonProps,
-  type EditableCellEditorCtrl,
   type EditableCellSlotProps,
   type EditableCellSlots,
   editorInputType,
@@ -20,6 +19,7 @@ import {
   isDraftChecked,
   isMultiSelectEditor,
   isSelectEditor,
+  type LabeledEditableCellEditorCtrl,
   type MultiSelectEditorCheckboxProps,
   type MultiSelectEditorSlots,
   readMultiDraft,
@@ -202,7 +202,7 @@ class AdaptEditCellButton {
   `,
 })
 export class AdaptNativeCellEditor {
-  readonly props = input.required<EditableCellEditorCtrl>();
+  readonly props = input.required<LabeledEditableCellEditorCtrl>();
   private readonly checkbox = viewChild(NzCheckboxComponent);
   private readonly select = viewChild(NzSelectComponent);
   protected readonly controlTarget = (): HTMLElement | null =>
@@ -297,7 +297,7 @@ const MULTI_SELECT_SLOTS: MultiSelectEditorSlots = {
 })
 export class AdaptCheckboxCellEditor {
   /** The active cell's controller, supplied by the editable-cell gate. */
-  readonly props = input.required<EditableCellEditorCtrl>();
+  readonly props = input.required<LabeledEditableCellEditorCtrl>();
   protected readonly isMultiSelectEditor = isMultiSelectEditor;
   protected readonly slots = MULTI_SELECT_SLOTS;
 

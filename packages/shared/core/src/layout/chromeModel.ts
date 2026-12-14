@@ -17,6 +17,7 @@ import {
   type PinnedCellStyle,
   pinnedCellStyle,
   type PinOffset,
+  SCROLLED_CELL_STYLE,
 } from "../columns/columnLayoutModel";
 import { columnSizeStyle } from "../columns/columnSizing";
 import { pinnedColumnWidth } from "../columns/columnWidths";
@@ -347,6 +348,35 @@ export function observeRailWidths(
   };
 }
 
+/**
+ * Report the inner width of the scroll box around a table's header, and again
+ * whenever it changes, so pins that no longer fit can stand down.
+ *
+ * @param head - The table's `<thead>` or any element inside its scroll box.
+ * @param onChange - Called with the box's width in px.
+ * @returns Stops observing.
+ *
+ * @public
+ */
+export function observeScrollBoxWidth(
+  head: Element,
+  onChange: (width: number) => void
+): () => void {
+  const box = head.closest('[data-adapttable-part="scroll-box"]');
+  if (!box || typeof ResizeObserver === "undefined") return () => undefined;
+  let last: number | undefined;
+  const read = () => {
+    const width = box.clientWidth;
+    if (width === last) return;
+    last = width;
+    onChange(width);
+  };
+  const resize = new ResizeObserver(read);
+  resize.observe(box);
+  read();
+  return () => resize.disconnect();
+}
+
 /** The measured widths as one string, empty when nothing was measured. */
 function railWidthsSignature(widths: MeasuredRailWidths): string {
   return MEASURED_KEYS.some((key) => widths[key] !== undefined)
@@ -553,6 +583,7 @@ export function desktopDetailMeasureRef(
 export type DesktopBodyPinStyle = Partial<PinnedCellStyle> & {
   top?: number;
   bottom?: number;
+  isolation?: "isolate";
 };
 
 /**
@@ -563,6 +594,8 @@ export type DesktopBodyPinStyle = Partial<PinnedCellStyle> & {
  * @param leads - Injected-column insets.
  * @param rowPinSide - Row pin side, if any.
  * @param rowPinOffset - Sticky header offset for a pinned row.
+ * @param anyPinned - A column is pinned, so an unpinned cell isolates its
+ *   content beneath the pinned ones.
  *
  * @public
  */
@@ -571,13 +604,15 @@ export function desktopBodyPinStyle(
   pinOffset: ((key: string) => PinOffset | undefined) | undefined,
   leads: PinLeads,
   rowPinSide: RowPinSide | undefined,
-  rowPinOffset: number
+  rowPinOffset: number,
+  anyPinned = false
 ): DesktopBodyPinStyle | undefined {
-  const column = pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads);
+  const pinned = pinnedCellStyle(pinOffset?.(key), PIN_Z.body, leads);
+  const column = pinned ?? (anyPinned ? SCROLLED_CELL_STYLE : undefined);
   const rowPin = pinnedRowCellStyle(
     rowPinSide,
     rowPinOffset,
-    column !== undefined
+    pinned !== undefined
   );
   if (!column && !rowPin.position) return undefined;
   return { ...column, ...rowPin };

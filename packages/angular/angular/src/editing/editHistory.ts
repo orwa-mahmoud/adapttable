@@ -17,6 +17,7 @@ import {
 } from "@angular/core";
 
 import type { ColumnDef } from "../columnDef";
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
 import { tableStoreOf } from "../tableStore";
 
@@ -53,14 +54,14 @@ export interface TableEditHistoryProps<TRow> {
 }
 
 /** Signals over core history, plus the recording inline commit channel. @public */
-export function injectTableEditHistory<TRow>(
+export function injectEditHistory<TRow>(
   options: MaybeSignal<TableEditHistoryProps<TRow>>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<{
   readonly history: EditHistoryState<TRow>;
   readonly onCellEdit: TableEditHistoryProps<TRow>["onCellEdit"];
 }> {
-  if (!injector) assertInInjectionContext(injectTableEditHistory);
+  if (!injector) assertInInjectionContext(injectEditHistory);
   const context = injector ?? inject(Injector);
   const configuration = computed(() => {
     const current = readMaybe(options);

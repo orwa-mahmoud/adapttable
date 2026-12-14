@@ -20,7 +20,7 @@ export interface SourceViewKeyInput {
   readonly search: string;
   readonly sortBy: string | undefined;
   readonly sortDir: string | undefined;
-  readonly groupBy: string | undefined;
+  readonly groupBy: readonly string[];
   readonly extra: ExtraFilters;
   readonly filterTree: QueryFilterGroup | undefined;
   readonly sortLevels: readonly SortLevel[];
@@ -35,7 +35,7 @@ export function sourceViewKey(state: SourceViewKeyInput): string {
     search: state.search,
     sortBy: state.sortBy ?? null,
     sortDir: state.sortDir ?? null,
-    groupBy: state.groupBy ?? null,
+    groupBy: state.groupBy,
     extra: state.extra,
     filterTree: state.filterTree ?? null,
     sortLevels: state.sortLevels,

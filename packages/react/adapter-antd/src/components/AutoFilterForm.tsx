@@ -1,5 +1,4 @@
 import {
-  filterOpLabel,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -9,6 +8,7 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
+  filterOpLabel,
   type FilterTypeRegistry,
   type FilterValue,
   type FilterWidget,

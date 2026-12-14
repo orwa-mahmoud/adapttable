@@ -1,9 +1,5 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
-import { COLUMN_GROUP_TOGGLE } from "@adapttable/angular/adapter";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { COLUMN_GROUP_TOGGLE, slotRender } from "@adapttable/angular/adapter";
 import { collapsibleColumnGroups as bindingCollapsibleColumnGroups } from "@adapttable/angular/features";
 import { AdaptColumnGroupToggle } from "@adapttable/taiga-ui";
 
@@ -14,6 +10,7 @@ import { AdaptColumnGroupToggle } from "@adapttable/taiga-ui";
  */
 
 export type { ColumnGroup, ColumnInput } from "@adapttable/angular";
+export { columnGroups } from "@adapttable/angular/features";
 
 /**
  * Let a column group collapse to one column, with a native button on its

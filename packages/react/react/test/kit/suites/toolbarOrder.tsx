@@ -109,7 +109,7 @@ export function toolbarOrderTests(
               editHistory(),
               densityChooser(),
               exportCsv<Row>(),
-              print(vi.fn(), true),
+              print(vi.fn(), { button: true }),
               undoRedoButtons(),
               editing(vi.fn()),
             ]}

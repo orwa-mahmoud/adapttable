@@ -7,8 +7,8 @@ import type {
   SortDirection,
 } from "@adapttable/core";
 import {
+  cellPaintText,
   flattenColumnTree,
-  primitiveText,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
 import {
@@ -86,7 +86,7 @@ export interface ColumnGroup<TRow> extends Omit<
   readonly children: readonly ColumnInput<TRow>[];
 }
 export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
-export { primitiveText };
+export { columnPathText } from "@adapttable/core/binding";
 export function renderContent<TContext>(
   renderer: Renderer<TContext>,
   context: TContext
@@ -105,7 +105,7 @@ export function renderCell<TRow, TValue>(
   else if (slot) content = slot(context);
   else
     content =
-      context.column.formatValue?.(context.row) ?? primitiveText(context.value);
+      context.column.formatValue?.(context.row) ?? cellPaintText(context.value);
   return content;
 }
 export function renderHeader<TRow, TValue>(

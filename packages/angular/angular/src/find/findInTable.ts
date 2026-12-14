@@ -29,8 +29,6 @@ import { fromStore, type MaybeSignal, readMaybe } from "../store";
 import { urlAdapterFor } from "../url/tableUrlState";
 import { ADAPTTABLE_FIND_STATE } from "./findState";
 
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
-
 export type { FindInTableState };
 
 /**

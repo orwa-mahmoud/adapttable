@@ -11,9 +11,7 @@ import type { ColumnDef, ColumnInput } from "../columnDef";
  *
  * @public
  */
-export function flattenReactColumnTree<TRow>(
-  columns: readonly ColumnInput<TRow>[]
-): {
+export function flattenColumns<TRow>(columns: readonly ColumnInput<TRow>[]): {
   readonly leaves: ColumnDef<TRow>[];
   readonly groups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
 } {

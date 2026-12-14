@@ -369,6 +369,13 @@ export interface TableOptions<TRow, TNode = unknown> {
    * @defaultValue true
    */
   searchable?: boolean;
+  /**
+   * Draw the built-in pager. `false` leaves it out while the table keeps
+   * paging the same source: page, page size, total, URL keys and agent
+   * commands are unchanged, so an app can draw its own pager.
+   * @defaultValue true
+   */
+  pager?: boolean;
 
   /* ── Column management ───────────────────────────────────────────── */
   /** Controlled column layout (hidden/order/pinned/widths). */

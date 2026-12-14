@@ -40,7 +40,9 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
                   }),
-                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), ["a"]),
+                  rowDetail<Row>((row) => h("p", `Details ${row.name}`), {
+                    defaultExpandedRowIds: ["a"],
+                  }),
                 ],
               })
             )

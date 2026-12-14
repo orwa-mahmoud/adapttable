@@ -2,7 +2,7 @@
 import { asBatchGesture } from "@adapttable/core/editing";
 
 import type { EditHistoryImplementation } from "../featureImplementations";
-import { injectTableEditHistory } from "./editHistory";
+import { injectEditHistory } from "./editHistory";
 
 /**
  * Edit history's undo stack and batch recording, filed by `editHistory()`.
@@ -10,6 +10,6 @@ import { injectTableEditHistory } from "./editHistory";
  * @public
  */
 export const EDIT_HISTORY_IMPLEMENTATION: EditHistoryImplementation = {
-  inject: injectTableEditHistory,
+  inject: injectEditHistory,
   batchGesture: asBatchGesture,
 };

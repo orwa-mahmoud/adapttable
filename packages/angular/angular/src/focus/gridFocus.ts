@@ -51,7 +51,7 @@ import { tableStoreOf } from "../tableStore";
  *
  * @public
  */
-export interface GridFocusOptions<TRow> {
+export interface GridFocusInjectOptions<TRow> {
   /** The table whose cells the keys move between. */
   readonly table: DataTable<TRow>;
   /** Whether cell navigation is on. Off, the table is a plain table. */
@@ -134,7 +134,7 @@ export interface GridFocus<TRow> {
     index: number,
     col: number
   ) => Attrs;
-  /** Copy the selection, or one cell. A cut also tells `GridFocusOptions.onCut`. */
+  /** Copy the selection, or one cell. A cut also tells `GridFocusInjectOptions.onCut`. */
   readonly copyCells: (cell?: GridCell, cut?: boolean) => void;
   /** The grid address of a rendered cell, for a menu opened on it. */
   readonly cellAt: (rowId: string, columnKey: string) => GridCell | undefined;
@@ -143,13 +143,13 @@ export interface GridFocus<TRow> {
 /**
  * Keyboard focus over a table's cells.
  *
- * @param options - See `GridFocusOptions`.
+ * @param options - See `GridFocusInjectOptions`.
  * @returns The grid; see {@link GridFocus}.
  *
  * @public
  */
 export function injectGridFocus<TRow>(
-  options: GridFocusOptions<TRow>
+  options: GridFocusInjectOptions<TRow>
 ): GridFocus<TRow> {
   if (!options.injector) assertInInjectionContext(injectGridFocus);
   const injector = options.injector ?? inject(Injector);

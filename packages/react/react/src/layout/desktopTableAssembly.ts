@@ -35,8 +35,8 @@ import {
   desktopScrollBoxStyle as neutralDesktopScrollBoxStyle,
   desktopStickyPlan,
   desktopTableStyle,
+  fittedPinOffset,
   type HtmlGroupedHeaderCell,
-  htmlGroupedHeaderPlan,
   type pinnedRowCellStyle,
   type pinnedRowPart,
   type pinnedRowSticky,
@@ -531,20 +531,24 @@ export function desktopScrollBoxStyle(
  * @param leads - Injected-column insets.
  * @param rowPinSide - Row pin side, if any.
  * @param rowPinOffset - Sticky header offset for a pinned row.
+ * @param anyPinned - A column is pinned, so an unpinned cell isolates its
+ *   content beneath the pinned ones.
  */
 export function desktopBodyPinStyle(
   key: string,
   pinOffset: ((key: string) => PinOffset | undefined) | undefined,
   leads: PinLeads,
   rowPinSide: RowPinSide | undefined,
-  rowPinOffset: number
+  rowPinOffset: number,
+  anyPinned = false
 ): CSSProperties | undefined {
   return neutralDesktopBodyPinStyle(
     key,
     pinOffset,
     leads,
     rowPinSide,
-    rowPinOffset
+    rowPinOffset,
+    anyPinned
   );
 }
 
@@ -562,6 +566,8 @@ export function desktopHeadCellStyle(
     columnWidths?: Readonly<Record<string, number>>;
     setWidth?: (key: string, width: number) => void;
     stickyStyle?: CSSProperties;
+    /** A column is pinned, so an unpinned cell isolates its content. */
+    anyPinned?: boolean;
   }
 ): CSSProperties | undefined {
   return neutralDesktopHeadCellStyle(column, options);
@@ -697,7 +703,7 @@ export function useDesktopTableAssembly<TRow>(
     measureRowPair,
     stickyHeader = false,
     stickyTop = 0,
-    pinOffset,
+    pinOffset: layoutPinOffset,
     maxHeight,
     virtualScrollRef,
     setWidth,
@@ -725,6 +731,19 @@ export function useDesktopTableAssembly<TRow>(
     assembly,
   } = props;
   const assemblyFns = resolveAssembly(assembly);
+  const {
+    ref: overflowRef,
+    overflowing,
+    boxWidth,
+  } = useHorizontalOverflow<HTMLDivElement>();
+  // Pins that would cover each other in this box stand down before anything
+  // reads them.
+  const pinOffset = useMemo(
+    () =>
+      layoutPinOffset &&
+      fittedPinOffset(table.columns, layoutPinOffset, columnWidths, boxWidth),
+    [table.columns, layoutPinOffset, columnWidths, boxWidth]
+  );
 
   const model = tableRenderModel({
     table,
@@ -809,9 +828,6 @@ export function useDesktopTableAssembly<TRow>(
     []
   );
 
-  const { ref: overflowRef, overflowing } =
-    useHorizontalOverflow<HTMLDivElement>();
-
   const hasPinned = desktopHasPinned(
     columns,
     pinOffset,
@@ -873,13 +889,14 @@ export function useDesktopTableAssembly<TRow>(
       columnWidths,
       setWidth,
       stickyStyle,
+      anyPinned: hasStartPin || hasEndPin,
     });
   const edgeHeadStyle = (side: "start" | "end", active: boolean) =>
     desktopEdgeHeadStyle(side, active, stickyStyle);
   const edgeBodyStyle = (side: "start" | "end", active: boolean) =>
     desktopEdgeBodyStyle(side, active);
 
-  const headerPlan = htmlGroupedHeaderPlan(
+  const headerPlan = assemblyFns.groupedHeaderPlan(
     columns,
     collapsedColumnGroups,
     collapsibleColumnGroups,

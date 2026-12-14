@@ -1,6 +1,6 @@
 /** Optional, UI-free feature declarations over the shared neutral patches. */
 import type {
-  CellSpanAppearance,
+  CellSpanOptions,
   GetCellSpan,
   PinnedRows,
   RowHeight,
@@ -9,6 +9,7 @@ import type {
 import {
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreExtraRows,
   type CoreFeature,
   coreFitColumns,
@@ -17,7 +18,7 @@ import {
   coreResizableColumns,
   coreRowAppearance,
   coreSelection,
-  type SelectionFeatureOptions,
+  type SelectionFeatureOptions as CoreSelectionFeatureOptions,
 } from "@adapttable/core/binding";
 
 import { mountColumnResize } from "../columns/columnResize";
@@ -67,10 +68,11 @@ export function multiSort(): StaticTableFeature {
  *
  * @public
  */
-export type VueSelectionOptions<TRow = unknown> = SelectionFeatureOptions<
-  TRow,
-  MaybeRefOrGetterOptional<readonly string[]>
->;
+export type SelectionFeatureOptions<TRow = unknown> =
+  CoreSelectionFeatureOptions<
+    TRow,
+    MaybeRefOrGetterOptional<readonly string[]>
+  >;
 /**
  * Let rows be selected. Bulk actions, column selection and selection stats
  * select rows too; this carries the selection's options to all of them.
@@ -78,7 +80,7 @@ export type VueSelectionOptions<TRow = unknown> = SelectionFeatureOptions<
  * @public
  */
 export function selection(
-  options?: Omit<VueSelectionOptions, "getId">
+  options?: Omit<SelectionFeatureOptions, "getId">
 ): StaticTableFeature;
 /**
  * Let rows be selected by an id other than the row key.
@@ -86,12 +88,12 @@ export function selection(
  * @public
  */
 export function selection<TRow>(
-  options: VueSelectionOptions<TRow> & {
+  options: SelectionFeatureOptions<TRow> & {
     readonly getId: (row: TRow) => string;
   }
 ): TableFeature<TRow>;
 export function selection<TRow>(
-  options: VueSelectionOptions<TRow> = {}
+  options: SelectionFeatureOptions<TRow> = {}
 ): TableFeature<TRow> | StaticTableFeature {
   if (options.getId) return rowAware(coreSelection(options));
   const { selectedIds, defaultSelectedIds, onSelectionChange } = options;
@@ -109,16 +111,20 @@ export function fitColumns(): StaticTableFeature {
 export function resizableColumns(): StaticTableFeature {
   return { ...coreResizableColumns(), mount: mountColumnResize };
 }
-/** Enable collapsible grouped headers. @public */
+/** Draw spanning headers over grouped columns; without it the leaves share one flat header row. @public */
+export function columnGroups(): StaticTableFeature {
+  return coreColumnGroups();
+}
+/** Enable collapsible grouped headers; draws the spanning headers too. @public */
 export function collapsibleColumnGroups(): StaticTableFeature {
   return coreCollapsibleColumnGroups();
 }
 /** Merge the cells selected by the host's span callback. @public */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): TableFeature<TRow> {
-  const base = rowAware(coreCellSpan<TRow>(getCellSpan, cellSpanAppearance));
+  const base = rowAware(coreCellSpan<TRow>(getCellSpan, options));
   return {
     ...base,
     apply: (input) => ({

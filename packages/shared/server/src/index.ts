@@ -64,6 +64,7 @@ import {
   safeDecode,
   type SortDirection,
   type SortLevel,
+  splitListParam,
 } from "@adapttable/core/query";
 
 import {
@@ -137,11 +138,6 @@ export interface QuerySchema {
    */
   filterTypes?: readonly ServerFilterType[];
   /**
-   * Report every grouping key in `groupByKeys`. Off by default for every
-   * schema; `groupBy` is reported either way.
-   */
-  groupByKeys?: boolean;
-  /**
    * The largest page a client may ask for. Defaults to the table's own
    * ceiling, `MAX_LIMIT`. A backend that pages by 25 and never expects more should say so
    * here rather than discover `limit=100000` in production.
@@ -185,13 +181,11 @@ export interface ServerTableQuery {
    * — never a guess at what the caller meant.
    */
   sort: readonly SortLevel[];
-  /** The grouping column, when it is one the schema allows. */
-  groupBy?: string;
   /**
-   * Every grouping key, outermost first, each one the schema allows — for a
-   * table grouped several levels deep (`groupBy=team,status`).
+   * The grouping keys, outermost first, each one the schema allows. Empty
+   * when the rows are not grouped.
    */
-  groupByKeys?: readonly string[];
+  groupBy: readonly string[];
   /**
    * The reader's aggregation choice per grouped column, for each column the
    * schema allows: a built-in operation, a host-defined operation id, or
@@ -397,7 +391,7 @@ function parseWith(
   const search = get(PARAM_SEARCH) ?? undefined;
   const cursor = get(PARAM_CURSOR);
   const sort = validSort(get, allowed, refuse);
-  const grouping = readGrouping(get, schema, allowed, refuse);
+  const grouping = readGrouping(get, allowed, refuse);
   const filtering = readFiltering(params, ns, lookups, allowed, refuse);
   const pivot = validPivot(get(PARAM_PIVOT), allowed, refuse);
 
@@ -448,37 +442,22 @@ function readPaging(
 }
 
 /**
- * The grouping column, every grouping key when the schema asks for them, and
- * the reader's aggregation choices.
- *
- * Every schema answers with `groupBy` alone unless it sets `groupByKeys:
- * true`; then it also lists the keys, and refuses each one it does not allow
- * exactly once.
+ * The grouping keys the schema allows, and the reader's aggregation choices.
+ * Each key the schema does not allow is refused once.
  */
 function readGrouping(
   get: (name: string) => string | null,
-  schema: QuerySchema,
   allowed: Allows,
   refuse: Refuse
-): Pick<ServerTableQuery, "groupBy" | "groupByKeys" | "groupAggregates"> {
-  const raw = get(PARAM_GROUP_BY);
-  const reportsKeys = schema.groupByKeys === true;
-  const groupByKeys = reportsKeys
-    ? validGroupByKeys(raw, allowed, refuse)
-    : undefined;
-  const groupBy = validGroupBy(
-    raw,
-    allowed,
-    reportsKeys ? () => undefined : refuse
-  );
+): Pick<ServerTableQuery, "groupBy" | "groupAggregates"> {
+  const groupBy = validGroupBy(get(PARAM_GROUP_BY), allowed, refuse);
   const groupAggregates = validGroupAggregates(
     get(PARAM_GROUP_AGGREGATES),
     allowed,
     refuse
   );
   return {
-    ...(groupBy === undefined ? {} : { groupBy }),
-    ...(groupByKeys === undefined ? {} : { groupByKeys }),
+    groupBy,
     ...(groupAggregates === undefined ? {} : { groupAggregates }),
   };
 }
@@ -588,32 +567,12 @@ function validGroupBy(
   raw: string | null,
   allowed: Allows,
   refuse: Refuse
-): string | undefined {
-  if (raw === null || raw === "") return undefined;
-  if (allowed(raw)) return raw;
-  refuse(PARAM_GROUP_BY, raw, "not a groupable column");
-  return undefined;
-}
-
-/**
- * Every grouping key, outermost first, minus any the schema does not allow.
- */
-function validGroupByKeys(
-  raw: string | null,
-  allowed: Allows,
-  refuse: Refuse
-): string[] | undefined {
-  if (raw === null || raw === "") return undefined;
-  const keys = raw
-    .split(",")
-    .map((key) => key.trim())
-    .filter((key) => key.length > 0);
-  const kept = keys.filter((key) => {
+): readonly string[] {
+  return splitListParam(raw).filter((key) => {
     if (allowed(key)) return true;
     refuse(PARAM_GROUP_BY, key, "not a groupable column");
     return false;
   });
-  return kept.length === 0 ? undefined : kept;
 }
 
 /**

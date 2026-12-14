@@ -33,7 +33,7 @@ import type { ReactElement, ReactNode } from "react";
  * public signature that reaches the copy then names a type no consumer can
  * import.
  */
-export type { Density } from "../url/useDensityUrlState";
+export type { TableDensity } from "@adapttable/core";
 export {
   type NestedTableDefaults,
   type NestedTableParent,

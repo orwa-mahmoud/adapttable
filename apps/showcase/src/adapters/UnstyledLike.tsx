@@ -198,20 +198,23 @@ function withDensity(
  */
 /**
  * The orders under one person, as a nested table — the kit's own `<DataTable>`
- * inside a row, so the reader gets the same table twice over.
+ * inside a row, so the reader gets the same table twice over. The class map is
+ * the whole look of a class-driven table, so the inner one wears the parent's.
  */
-const nestedOrders = (row: Person) => ({
-  label: `${row.name} — recent orders`,
-  table: (defaults: NestedTableDefaults) => (
-    <DataTable<DemoOrder>
-      {...defaults}
-      data={demoOrders(row)}
-      columns={DEMO_ORDER_COLUMNS}
-      rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
-    />
-  ),
-});
+const nestedOrdersStyled =
+  (classNames: DataTableClassNames) => (row: Person) => ({
+    label: `${row.name} — recent orders`,
+    table: (defaults: NestedTableDefaults) => (
+      <DataTable<DemoOrder>
+        {...defaults}
+        classNames={classNames}
+        data={demoOrders(row)}
+        columns={DEMO_ORDER_COLUMNS}
+        rowKey={(order) => order.id}
+        features={nestedInnerFeatures<DemoOrder>()}
+      />
+    ),
+  });
 
 export function UnstyledLike({
   mode,
@@ -585,7 +588,7 @@ function UnstyledLikeTable({
           focused: o.focused,
           fullscreen: o.fullscreen,
           headerFilters: o.headerFilters,
-          nested: o.nested ? nestedOrders : undefined,
+          nested: o.nested ? nestedOrdersStyled(o.styled) : undefined,
           nestedOpenIds: nestedOpenIds(o.nested, nestedRows ?? []),
           onPrint: o.onPrint,
           printButton: o.printButton,

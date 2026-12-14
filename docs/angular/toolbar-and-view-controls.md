@@ -45,7 +45,7 @@ export class OrdersToolbar {
     fullscreen(),
     statusBar(),
     commandPalette({ button: true }),
-    print(() => window.print(), true),
+    print(() => window.print(), { button: true }),
   ];
 }
 ```

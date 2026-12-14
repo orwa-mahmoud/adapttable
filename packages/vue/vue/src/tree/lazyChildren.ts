@@ -14,13 +14,13 @@ import {
 } from "vue";
 
 import { requireScope, useExternalStore, useScopeActivity } from "../store";
-export interface LazyChildrenVueOptions<
+export interface UseLazyChildrenOptions<
   TRow,
 > extends LazyChildrenOptions<TRow> {
   readonly enabled?: MaybeRefOrGetter<boolean>;
 }
 export function useLazyChildren<TRow>(
-  input: MaybeRefOrGetter<LazyChildrenVueOptions<TRow>>
+  input: MaybeRefOrGetter<UseLazyChildrenOptions<TRow>>
 ): ComputedRef<LazyChildrenState<TRow>> {
   requireScope("useLazyChildren");
   const options = computed(() => toValue(input));

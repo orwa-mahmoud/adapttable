@@ -1,6 +1,6 @@
 /** The Vue face of core's cached derived-column helper. */
 import {
-  computed as neutralComputed,
+  computedColumn as neutralComputed,
   type ComputedColumnSpec,
   type SortableValue,
 } from "@adapttable/core";
@@ -23,7 +23,7 @@ export interface VueComputedColumnSpec<TRow, TValue> extends Omit<
   >;
 }
 /** One neutral memo drives value, display, sort and export. @public */
-export function computed<TRow extends object, TValue = SortableValue>(
+export function computedColumn<TRow extends object, TValue = SortableValue>(
   spec: VueComputedColumnSpec<TRow, TValue>
 ): ColumnDef<TRow, TValue> {
   const column = neutralComputed<TRow, TValue>({

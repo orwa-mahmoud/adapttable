@@ -2,9 +2,12 @@ import {
   type AdaptTableFeature,
   extendFeature,
   type SavedViewsControllerOptions,
-  slotRender,
 } from "@adapttable/angular";
-import { coreSavedViews, SAVED_VIEWS } from "@adapttable/angular/adapter";
+import {
+  coreSavedViews,
+  SAVED_VIEWS,
+  slotRender,
+} from "@adapttable/angular/adapter";
 import { SAVED_VIEWS_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptSavedViewsMenu } from "@adapttable/taiga-ui";
 

@@ -10,7 +10,7 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import type { EditableCellEditorCtrl } from "./editableCellShared";
+import type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 import {
   AdaptMultiSelectEditorChrome,
   type MultiSelectEditorCheckboxProps,
@@ -51,8 +51,8 @@ const OPTIONS = [
 ];
 const SLOTS: MultiSelectEditorSlots = { Checkbox: KitCheckbox };
 
-function mount(over: Partial<EditableCellEditorCtrl> = {}) {
-  const ctrl: EditableCellEditorCtrl = {
+function mount(over: Partial<LabeledEditableCellEditorCtrl> = {}) {
+  const ctrl: LabeledEditableCellEditorCtrl = {
     draft: "",
     setDraft: vi.fn(),
     onEditorKeyDown: vi.fn(),

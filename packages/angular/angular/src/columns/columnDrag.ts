@@ -6,6 +6,7 @@ import {
 import { assertInInjectionContext, inject, Injector } from "@angular/core";
 
 import type { Attrs } from "../attrContracts";
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore } from "../store";
 
 /**
@@ -44,7 +45,9 @@ export interface ColumnDrag {
  *
  * @public
  */
-export function injectColumnDrag(injector?: Injector): ColumnDrag {
+export function injectColumnDrag({
+  injector,
+}: InjectorOptions = {}): ColumnDrag {
   if (!injector) assertInInjectionContext(injectColumnDrag);
   const context = injector ?? inject(Injector);
   const controller = createColumnDragController();

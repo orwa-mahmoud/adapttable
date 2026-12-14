@@ -2,6 +2,7 @@
 /** The frontend tier: every row in memory, windowed. */
 import {
   makeBigList,
+  SCALE_DEFAULT_MAX_HEIGHT,
   scaleParams,
   scalePlaceholder,
   scaleRowKey,
@@ -9,10 +10,11 @@ import {
 } from "../../../shared/scaleScenario";
 import { TABLE_PRESENTATION } from "../data";
 import { scaleColumns } from "../scaleColumns";
+import { scaleWindowFeatures } from "../scaleWindow";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
-const params = scaleParams();
+const params = scaleParams("vue");
 const columns = scaleColumns(params.cols);
 const rows = makeBigList(params.total);
 const limit = scaleRowLimit(params);
@@ -20,18 +22,7 @@ const features = [
   ...(params.nav
     ? [kit.cellNavigation(), kit.findInTable({ button: true })]
     : []),
-  ...(params.virtual === undefined
-    ? []
-    : [
-        kit.virtualize(
-          params.virtual
-            ? {
-                estimateRowSize: 48,
-                virtualizeColumns: params.virtualCols,
-              }
-            : false
-        ),
-      ]),
+  ...scaleWindowFeatures(kit, params),
 ];
 </script>
 
@@ -46,7 +37,7 @@ const features = [
     :data="rows"
     :columns="columns"
     :row-key="scaleRowKey"
-    :max-height="params.maxHeight ?? 480"
+    :max-height="params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT"
     :defaults="{ limit }"
     :features="features"
   />

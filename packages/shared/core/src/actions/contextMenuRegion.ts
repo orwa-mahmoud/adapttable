@@ -30,7 +30,7 @@ export type { ContextMenuTarget };
 export const ROW_ID_ATTRIBUTE = "data-row-id";
 
 /**
- * What {@link resolveContextTarget} found.
+ * What `resolveContextTarget` found.
  *
  * @public
  */

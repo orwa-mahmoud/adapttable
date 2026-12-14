@@ -130,7 +130,7 @@ const features = computed(() => [
       });
     },
   }),
-  print(() => note("print"), true),
+  print(() => note("print"), { button: true }),
   editing<Person>((original, columnKey, value) => {
     rows.value = rows.value.map((row) =>
       row.id === original.id ? { ...row, [columnKey]: value } : row

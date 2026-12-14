@@ -309,8 +309,8 @@ export interface TableQueryParams {
   sortBy?: string;
   /** Direction for `sortBy`. */
   sortDir?: SortDirection;
-  /** Row grouping keys, comma-separated (URL-synced; frontend chrome only). */
-  groupBy?: string;
+  /** Row grouping keys, outermost first (URL-synced; frontend chrome only). */
+  groupBy?: readonly string[];
   /**
    * The active filter values, namespaced so a user filter named like a
    * state param (`sortBy`, `search`, …) can never collide with one.

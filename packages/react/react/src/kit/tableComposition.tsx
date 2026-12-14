@@ -8,7 +8,11 @@
  * ({@link KitTable}) and one frame that lays the finished regions out in its
  * library's surface and spacing.
  */
-import { type TableErrorState, type TableLabels } from "@adapttable/core";
+import {
+  type TableDensity,
+  type TableErrorState,
+  type TableLabels,
+} from "@adapttable/core";
 import {
   type FiltersFormSlotProps,
   showSimpleFilterFields,
@@ -33,7 +37,6 @@ import type {
   DataTableShellToolbarProps,
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
-import type { Density } from "../url/useDensityUrlState";
 import { useDataTableShell } from "../useDataTableShell";
 import {
   ANNOUNCERS_AREA,
@@ -172,7 +175,7 @@ export interface KitTableFrameProps {
   /** Whether the body is the mobile cards. */
   readonly mobile: boolean;
   /** The row density the table is drawn at. */
-  readonly density: Density;
+  readonly density: TableDensity;
   /** Whether the rows stagger in when they mount. */
   readonly animate: boolean;
 }

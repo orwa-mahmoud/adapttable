@@ -126,7 +126,9 @@ describe("injectCommandPalette", () => {
       readonly palette: ReturnType<typeof injectCommandPalette>;
 
       constructor() {
-        this.palette = injectCommandPalette(this.options, inject(Injector));
+        this.palette = injectCommandPalette(this.options, {
+          injector: inject(Injector),
+        });
       }
     }
 

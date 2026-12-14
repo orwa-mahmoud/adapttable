@@ -268,7 +268,7 @@ describe("Ant Design Vue hierarchy features", () => {
           expandedIds: treeIds,
           onExpandedIdsChange: treeChange,
         }),
-        rowDetail<Row>((row) => h("p", `Details for ${row.name}`), undefined, {
+        rowDetail<Row>((row) => h("p", `Details for ${row.name}`), {
           expandedRowIds: detailIds,
           onExpandedRowIdsChange: detailChange,
         }),
@@ -311,7 +311,7 @@ describe("Ant Design Vue hierarchy features", () => {
                 urlSync: false,
               }),
           }),
-          ["a"]
+          { defaultExpandedRowIds: ["a"] }
         ),
       ],
     });

@@ -36,8 +36,7 @@ export interface IsMobileOptions {
 export function injectIsMobile(options: IsMobileOptions = {}): Signal<boolean> {
   if (!options.injector) assertInInjectionContext(injectIsMobile);
   const px = options.breakpoint ?? MOBILE_BREAKPOINT_PX;
-  return injectMediaQuery(
-    `(max-width: ${String(px)}px)`,
-    options.injector ?? inject(Injector)
-  );
+  return injectMediaQuery(`(max-width: ${String(px)}px)`, {
+    injector: options.injector ?? inject(Injector),
+  });
 }

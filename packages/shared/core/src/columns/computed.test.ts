@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { sortRows } from "../sort/referenceSort";
-import { computed } from "./computed";
+import { computedColumn } from "./computed";
 
 interface Order {
   id: string;
@@ -22,7 +22,7 @@ const money = new Intl.NumberFormat("en-US", {
 });
 
 function totalColumn() {
-  return computed<Order, number>({
+  return computedColumn<Order, number>({
     key: "total",
     header: "Total",
     deps: (row) => [row.quantity, row.unitPrice],
@@ -51,7 +51,7 @@ describe("computed columns", () => {
 
   it("computes once per row and reuses the result", () => {
     const value = vi.fn((row: Order) => row.quantity * row.unitPrice);
-    const column = computed<Order, number>({
+    const column = computedColumn<Order, number>({
       key: "total",
       deps: (row) => [row.quantity, row.unitPrice],
       value,

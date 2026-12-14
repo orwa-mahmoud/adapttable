@@ -7,11 +7,11 @@ import {
   computed,
   inject,
   InjectionToken,
-  type Injector,
   runInInjectionContext,
   type Signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { injectMediaQuery } from "./mediaQuery";
 
 /** The media query a reduced-motion preference answers. */
@@ -40,12 +40,12 @@ export const ADAPTTABLE_KIT_MOTION_OFF = new InjectionToken<Signal<boolean>>(
  *
  * @public
  */
-export function injectPrefersReducedMotion(
-  injector?: Injector
-): Signal<boolean> {
+export function injectPrefersReducedMotion({
+  injector,
+}: InjectorOptions = {}): Signal<boolean> {
   const read = (): Signal<boolean> => {
     const kitOff = inject(ADAPTTABLE_KIT_MOTION_OFF, { optional: true });
-    const os = injectMediaQuery(REDUCED_MOTION_QUERY, injector);
+    const os = injectMediaQuery(REDUCED_MOTION_QUERY, { injector: injector });
     if (kitOff == null) return os;
     return computed(() => kitOff() || os());
   };

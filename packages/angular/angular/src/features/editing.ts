@@ -20,9 +20,7 @@ import {
 } from "@adapttable/angular";
 import type {
   EditConflictHandler,
-  EditConflictPolicy,
-  EditEventHandler,
-  RowValidator,
+  EditingOptions as CoreEditingOptions,
 } from "@adapttable/core";
 import {
   coreBatchEditing,
@@ -33,42 +31,15 @@ import {
 import { computed } from "@angular/core";
 
 /**
- * Lifecycle observers a host may pass to `editing`.
+ * What `editing`, `rowEditing` and `batchEditing` take beside their write
+ * handler: core's editing options and Angular's dirty-edit observer.
  *
  * @public
  */
-export interface EditingLifecycleExtras<TRow = unknown> {
+export type EditingOptions<TRow = unknown> = CoreEditingOptions<TRow> & {
   /** Unsaved-edit count and confirmation operations, on mount and on change. */
   readonly onDirtyChange?: (dirty: DirtyEdits) => void;
-  /** An editor opened. */
-  readonly onEditStart?: EditEventHandler<TRow>;
-  /** A commit reached the host. */
-  readonly onEditCommit?: EditEventHandler<TRow>;
-  /** The reader threw the draft away. */
-  readonly onEditCancel?: EditEventHandler<TRow>;
-  /** A validator refused a commit, leaving the editor open. */
-  readonly onValidationFail?: EditEventHandler<TRow>;
-  /** A host save promise rejected. */
-  readonly onEditError?: EditEventHandler<TRow>;
-  /** Localized explanation of a rejected save. */
-  readonly formatEditError?: (error: unknown) => string;
-  /** Restore the previous row value after a rejected save. */
-  readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
-  /** Validate the proposed whole row before committing a cell. */
-  readonly validateRow?: RowValidator<TRow>;
-  /** Build a proposed row for whole-row validation without mutating it. */
-  readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
-  /** Optional whole-row version used to detect incoming changes. */
-  readonly rowVersion?: (row: TRow) => string | number;
-  /** Default resolution for incoming changes under a draft. */
-  readonly editConflictPolicy?: EditConflictPolicy;
-  /** Host resolution, taking precedence over the default policy. */
-  readonly onEditConflict?: EditConflictHandler<TRow>;
-  /** The pointer gesture that opens a cell's editor; `"doubleClick"` by default. */
-  readonly editActivation?: "doubleClick" | "click";
-  /** Extra patch fields merged into the feature. */
-  readonly [key: string]: unknown;
-}
+};
 
 /**
  * A cell-editing feature that also carries the host's write.
@@ -105,14 +76,15 @@ function withEditingImplementation(
  */
 export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
+  const extraValues: readonly unknown[] = Object.values(extras);
   return withEditingImplementation({
     ...coreEditing(onCellEdit, extras),
     onCellEdit,
     // The editing bundle is built from these: another save callback or
     // lifecycle replaces it, the same ones declared again keep it.
-    dependencies: [onCellEdit, ...Object.values(extras)],
+    dependencies: [onCellEdit, ...extraValues],
     mount(context) {
       const occupied = context.state.get(SURFACE_OCCUPIED)();
       if (occupied?.editing) return;
@@ -167,7 +139,7 @@ export function editing<TRow>(
  */
 export function rowEditing<TRow>(
   onRowEdit: RowEditHandler<TRow>,
-  extras: Record<string, unknown> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
   return withEditingImplementation(coreRowEditing(onRowEdit, extras));
 }
@@ -183,7 +155,7 @@ export function rowEditing<TRow>(
  */
 export function batchEditing<TRow>(
   onBatchEdit: BatchEditHandler<TRow>,
-  extras: Record<string, unknown> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
   return withEditingImplementation(coreBatchEditing(onBatchEdit, extras));
 }

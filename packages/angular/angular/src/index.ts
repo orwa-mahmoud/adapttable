@@ -8,11 +8,7 @@ export {
   type ContextMenuController,
   injectContextMenu,
 } from "./actions/contextMenu";
-export {
-  DEFAULT_SHORTCUTS,
-  injectShortcuts,
-  type UseShortcutsOptions,
-} from "./actions/shortcuts";
+export { injectShortcuts, type UseShortcutsOptions } from "./actions/shortcuts";
 export {
   aggregate,
   type AggregateOptions,
@@ -49,7 +45,7 @@ export {
   injectDataTable,
 } from "./dataTable";
 export {
-  type DirtyCellsOptions,
+  type DirtyCellsInjectOptions,
   type DirtyCellState,
   type DirtyEdits,
   injectDirtyCells,
@@ -79,7 +75,7 @@ export {
 export {
   type EditHistoryHandle,
   type EditHistoryOptions,
-  injectTableEditHistory,
+  injectEditHistory,
   type TableEditHistoryProps,
 } from "./editing/editHistory";
 export { EDIT_HISTORY_IMPLEMENTATION } from "./editing/editHistoryImplementation";
@@ -87,7 +83,7 @@ export {
   type BatchEditHandler,
   type BatchEditingInjectOptions,
   type CellEditHandler,
-  type CellEditingOptions,
+  type CellEditingInjectOptions,
   injectBatchEditing,
   injectCellEditing,
   injectRowEditing,
@@ -147,10 +143,10 @@ export { activeFilterChipsFor } from "./filters/activeFilterChips";
 export {
   booleanFilterFor,
   filterChipsFor,
-  filterOptionsFor,
   type FilterOptionsState,
   filterRuntimeFor,
   type FilterRuntimeOptions,
+  injectFilterOptions,
   rangeFilterFor,
   type TableFilters,
   textFilterFor,
@@ -169,7 +165,7 @@ export {
 export { ADAPTTABLE_FIND_STATE } from "./find/findState";
 export {
   type GridFocus,
-  type GridFocusOptions,
+  type GridFocusInjectOptions,
   injectGridFocus,
 } from "./focus/gridFocus";
 export {
@@ -188,6 +184,7 @@ export {
   ADAPTTABLE_KIT_MOTION_OFF,
   injectPrefersReducedMotion,
 } from "./hooks/prefersReducedMotion";
+export type { InjectorOptions } from "./injectorOptions";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
 export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
@@ -257,9 +254,9 @@ export {
   type RowPinSide,
 } from "./rows/rowPinning";
 export {
-  injectRowSelection,
+  injectSelection,
   type RowSelection,
-  type RowSelectionOptions,
+  type SelectionInjectOptions,
 } from "./selection/selection";
 export {
   ADAPTTABLE_SLOT_TABLE,
@@ -376,6 +373,9 @@ export {
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
+export type { PrintOptions } from "@adapttable/core";
+export type { RowDetailOptions } from "@adapttable/core";
+export type { CellSpanOptions } from "@adapttable/core";
 export {
   type ActionAiOptions,
   type ActiveFilterChip,
@@ -464,6 +464,7 @@ export {
   type UrlStateAdapter,
   type VirtualTableRow,
 } from "@adapttable/core";
+export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 export {
   type ChromeBodyRegion,
   type ExportHandlerState,
@@ -471,7 +472,6 @@ export {
   type FeatureRender,
   type FeatureSlotKey,
   type FeatureStateKey,
-  featureStateKey,
   type FindInTableState,
   type FullscreenState,
   type HeaderSelectionState,
@@ -480,9 +480,143 @@ export {
   type RowPinState,
   type SelectionState,
   type SidePanelEntry,
-  slotRender,
   type TableAssistantBoundary,
   type TableAssistantPresentation,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
+
+/* ── The core vocabulary every binding main entry serves ── */
+export {
+  type AngularComputedColumnSpec,
+  computedColumn,
+} from "./columns/computed";
+export type {
+  ActionConfirm,
+  AgentApprovalPending,
+  AgentProgress,
+  Aggregatable,
+  AggregatableConfig,
+  AggregateFormatContext,
+  AggregateName,
+  AggregateOperation,
+  AggregateOperationId,
+  AggregateOrderedValue,
+  BooleanChoice,
+  BooleanFieldWidget,
+  BulkActionContext,
+  BulkActionOutcome,
+  CellConflictAsk,
+  CellEdit,
+  CellEditKeyAction,
+  CellEditKeyOutcome,
+  CellEditNavigation,
+  CellEditor,
+  CellEditorOption,
+  CellSaveState,
+  CellSaveStatus,
+  CellSpanRequest,
+  CellValidator,
+  ChecklistValue,
+  ChipLabelResolver,
+  ColumnAiOptions,
+  ColumnDragRowAttrs,
+  ColumnFilter,
+  ColumnGroupShow,
+  ColumnMetadata,
+  ColumnModel,
+  ColumnModelEditor,
+  ColumnModelFilter,
+  ConfirmRequest,
+  CssProperties,
+  CustomAggregateOperation,
+  CustomCellEditorConflict,
+  CustomCellEditorCtrl,
+  CustomCellEditorRender,
+  DateOp,
+  DisplayValue,
+  EditableCellEditorCtrl,
+  EditableColumnLike,
+  EditCommitSnapshot,
+  EditCommitValidationFailure,
+  EditHistoryEntry,
+  EditValidationState,
+  ExportAllControls,
+  ExportAllResult,
+  ExportPayload,
+  ExportProgressState,
+  ExportRowMeta,
+  ExportRowRole,
+  ExportTable,
+  ExportViewEntry,
+  ExportWriteContext,
+  ExportWriter,
+  ExtraRowKind,
+  FailedCellSave,
+  FeatureHostState,
+  FeatureNotice,
+  FeatureNoticeKind,
+  FilterAiOptions,
+  FilterEngine,
+  FilterOptionsSource,
+  FilterType,
+  GetCellSpanArgs,
+  GridFocusControllerOptions,
+  GroupAggregateOps,
+  GroupNode,
+  HeaderFilterOpenHost,
+  HighlightedCell,
+  InfiniteQueryLike,
+  LayoutStorage,
+  NumberOp,
+  OverlayDismissOptions,
+  PageSelector,
+  PinLeads,
+  PinnedCellStyle,
+  PinnedSummaryEntry,
+  QueryCondition,
+  QueryFilterGroup,
+  QueryGroupRow,
+  RangeFieldWidget,
+  RangeOpArity,
+  RangeOpLabelKeys,
+  ResolvedPaginationMode,
+  RowDragEvent,
+  RowEditDrafts,
+  RowKeyEvent,
+  RowReorderDecision,
+  RowReorderLabels,
+  RowReorderSlot,
+  RowReorderSnapshot,
+  RowValidator,
+  SavedViewMigration,
+  SavedViewsStore,
+  SavedViewVisibility,
+  SortableValue,
+  SortLevel,
+  TableEngine,
+  TableErrorState,
+  TableSourceCapabilities,
+  TableStateMutators,
+  TableViewState,
+  TableViewStateConfig,
+  TextFieldWidget,
+  UseColumnLayoutResult,
+  ValidationCheckResult,
+  ValidationTarget,
+} from "@adapttable/core";
+export {
+  applyRowPin,
+  applyRowReorder,
+  bindHeaderFilterDismiss,
+  createHistoryAdapter,
+  datasetIndex,
+  defaultFrontendRowId,
+  defaultSearchText,
+  getHistoryAdapter,
+  GRID_CELL_ATTR,
+  gridCellAttr,
+  headerFilterFieldIsComplete,
+  listFilterValues,
+  SAVED_VIEW_VERSION,
+} from "@adapttable/core";

@@ -31,6 +31,7 @@ import { PivotPanel } from "@adapttable/vuetify/pivot";
 import { print } from "@adapttable/vuetify/print";
 import { resizableColumns } from "@adapttable/vuetify/resizable-columns";
 import { rowActions } from "@adapttable/vuetify/row-actions";
+import { rowAppearance } from "@adapttable/vuetify/row-appearance";
 import { rowPinning } from "@adapttable/vuetify/row-pinning";
 import { rowReorder } from "@adapttable/vuetify/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/vuetify/saved-views";
@@ -188,5 +189,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

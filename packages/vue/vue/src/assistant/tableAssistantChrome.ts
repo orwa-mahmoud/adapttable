@@ -120,7 +120,7 @@ function review(
       })
     : null;
 }
-const ApprovalModalContent = defineComponent(
+const ApprovalModalContent = /*#__PURE__*/ defineComponent(
   (props: { children: VNodeChild; onClose: () => void }) => {
     const root = shallowRef<HTMLElement | null>(null);
     let previous: HTMLElement | null = null;

@@ -12,5 +12,5 @@ interface Row {
 
 grouping<Row>("team", { enabled: false });
 tree<Row>({ getParentId: () => undefined, enabled: false });
-rowDetail<Row>((row) => row.id, [], { enabled: false });
-nestedTable<Row>(() => undefined, [], { enabled: false });
+rowDetail<Row>((row) => row.id, { enabled: false });
+nestedTable<Row>(() => undefined, { enabled: false });

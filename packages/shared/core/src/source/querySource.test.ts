@@ -28,7 +28,7 @@ function viewStore(overrides: Partial<ServerSourceViewState> = {}) {
       sortBy: undefined,
       sortDir: undefined,
       sortLevels: [],
-      groupBy: undefined,
+      groupBy: [],
       groupAggregateOverrides: {},
       extra: {},
       filterTree: undefined,
@@ -91,12 +91,12 @@ describe("createQuerySource", () => {
 
   it("gates capabilities and runs the sanitizer last", () => {
     const source = createQuerySource<Row, TableQueryParams, Page>();
-    const store = viewStore({ groupBy: "team" });
+    const store = viewStore({ groupBy: ["team"] });
     const bare = source.params(
       { ...PAGED, expandedIds: ["a"], facetKeys: ["team"] },
       store.view
     ) as Record<string, unknown>;
-    expect(bare.groupBy).toBe("team");
+    expect(bare.groupBy).toEqual(["team"]);
     expect(bare.expandedIds).toBeUndefined();
 
     const declared = source.params(
@@ -336,7 +336,7 @@ describe("createQuerySource", () => {
 
   it("describes the rows on screen by the answer's own marker", () => {
     const source = createQuerySource<Row, TableQueryParams, Page>();
-    const store = viewStore({ groupBy: "team" });
+    const store = viewStore({ groupBy: ["team"] });
     const config = (
       fn: string
     ): QuerySourceConfig<Row, TableQueryParams, Page> => ({

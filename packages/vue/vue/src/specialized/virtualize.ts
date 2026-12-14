@@ -13,6 +13,7 @@ export { bodyWindowModelKey } from "./contracts";
 /** A final window over the single logical body projection. */
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
+  type AssemblyFns,
   cardPositionAttributes,
   columnScrollTarget,
   columnWindowPlan,
@@ -20,7 +21,6 @@ import {
   EndReachedLatch,
   gridRowAttributes,
   gridRowCount,
-  htmlGroupedHeaderPlan,
   keyedWindow,
   measureWindowScrollMargin,
   observeTablePrint,
@@ -29,22 +29,12 @@ import {
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
-import {
-  elementScroll,
-  observeElementOffset,
-  observeElementRect,
-  observeWindowOffset,
-  observeWindowRect,
-  type VirtualItem,
-  Virtualizer,
-  windowScroll,
-} from "@tanstack/virtual-core";
+import { type VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,
   type ComputedRef,
   nextTick,
   onScopeDispose,
-  type Ref,
   shallowRef,
   triggerRef,
   watch,
@@ -58,6 +48,7 @@ import {
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
+import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
 export type VirtualizeOptions = VirtualizeInput &
   (boolean | { readonly maxHeight?: number });
@@ -258,6 +249,14 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         body.value.desktop.attrs.role === "treegrid")
   );
   const enabled = computed(() => context.active.value && requested.value);
+  const columnsWindowed = computed(
+    () => options.value.virtualizeColumns === true && !mobile.value
+  );
+  // The scroll box geometry feeds the row window's scroll margin and the
+  // column window. A table that windows neither does not read layout for it.
+  const measuring = computed(
+    () => context.active.value && (enabled.value || columnsWindowed.value)
+  );
   const elementMode = computed(() => options.value.maxHeight !== undefined);
   const element = computed(
     () =>
@@ -286,9 +285,9 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const measuredMargin = shallowRef(0);
   const injectedWidths = shallowRef({ leadingWidth: 0, trailingWidth: 0 });
   watch(
-    [element, context.active, mobile, () => context.table.columns.value],
-    ([node, active], _old, cleanup) => {
-      if (!node || !active || typeof window === "undefined") return;
+    [element, measuring, mobile, () => context.table.columns.value],
+    ([node, measure], _old, cleanup) => {
+      if (!node || !measure || typeof window === "undefined") return;
       const read = () => {
         if (disposed) return;
         const next = readColumnViewport(node);
@@ -541,10 +540,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         bodySlots: desktopSlots,
       },
       {
-        enabled:
-          !printing.value &&
-          options.value.virtualizeColumns === true &&
-          !mobile.value,
+        enabled: !printing.value && columnsWindowed.value,
         viewport: viewport.value,
         widths: context.table.columnWidths.value,
         pinnedKeys: new Set(
@@ -553,6 +549,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         pinnedSides: context.table.layout.value.state.pinned,
         ...injectedWidths.value,
         collapsedGroups: context.table.layout.value.state.collapsedGroups,
+        groupedHeaderPlan: context.table.groupedHeaderPlan.value,
         collapsible: context.table.headerPlan.value?.some((level) =>
           level.some((cell) => cell.kind === "group" && cell.cell.collapsible)
         ),
@@ -614,115 +611,6 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     refs.dispose();
     pair.dispose();
   });
-}
-
-/** What {@link useVirtualizerPair} keeps in step. */
-interface VirtualizerPairInput {
-  readonly settings: () => {
-    readonly count: number;
-    readonly estimateSize: (index: number) => number;
-    readonly getItemKey: (index: number) => string | number;
-    readonly overscan: number;
-  };
-  readonly enabled: () => boolean;
-  /** Scroll inside a box rather than the page. */
-  readonly elementMode: () => boolean;
-  readonly scrollElement: () => HTMLElement | null;
-  readonly scrollMargin: () => number;
-  readonly active: Readonly<Ref<boolean>>;
-  readonly isDisposed: () => boolean;
-  /** The virtualizer moved its window. */
-  readonly onChange: () => void;
-  /** Its options were brought up to date. */
-  readonly afterUpdate: () => void;
-  /** What else attaches while the table is live. */
-  readonly connect?: () => () => void;
-}
-
-/**
- * The page and box virtualizers a window switches between, kept in step:
- * one is enabled, by whether the list scrolls inside a box.
- */
-function useVirtualizerPair(input: VirtualizerPairInput): {
-  readonly current: () =>
-    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element>;
-  readonly dispose: () => void;
-} {
-  const common = () => ({
-    ...input.settings(),
-    enabled: input.enabled(),
-    onChange: input.onChange,
-  });
-  const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: input.scrollElement,
-    observeElementRect,
-    observeElementOffset,
-    scrollToFn: elementScroll,
-  });
-  const pageVirtualizer = new Virtualizer<Window, Element>({
-    ...common(),
-    enabled: false,
-    getScrollElement: () => (typeof window === "undefined" ? null : window),
-    observeElementRect: observeWindowRect,
-    observeElementOffset: observeWindowOffset,
-    scrollToFn: windowScroll,
-  });
-  const current = ():
-    Virtualizer<HTMLElement, Element> | Virtualizer<Window, Element> =>
-    input.elementMode() ? elementVirtualizer : pageVirtualizer;
-  watchEffect(
-    () => {
-      if (input.isDisposed()) return;
-      const settings = common();
-      elementVirtualizer.setOptions({
-        ...elementVirtualizer.options,
-        ...settings,
-        enabled: input.enabled() && input.elementMode(),
-      });
-      pageVirtualizer.setOptions({
-        ...pageVirtualizer.options,
-        ...settings,
-        enabled: input.enabled() && !input.elementMode(),
-        scrollMargin: input.scrollMargin(),
-      });
-      elementVirtualizer._willUpdate();
-      pageVirtualizer._willUpdate();
-      input.afterUpdate();
-    },
-    { flush: "post" }
-  );
-  watch(
-    input.active,
-    (active, _previous, cleanup) => {
-      if (!active) return;
-      const stopElement = elementVirtualizer._didMount();
-      const stopPage = pageVirtualizer._didMount();
-      const stopConnected = input.connect?.();
-      cleanup(() => {
-        stopConnected?.();
-        stopElement();
-        stopPage();
-      });
-    },
-    { immediate: true, flush: "sync" }
-  );
-  return {
-    current,
-    dispose: () => {
-      elementVirtualizer.setOptions({
-        ...elementVirtualizer.options,
-        enabled: false,
-      });
-      pageVirtualizer.setOptions({
-        ...pageVirtualizer.options,
-        enabled: false,
-      });
-      elementVirtualizer._willUpdate();
-      pageVirtualizer._willUpdate();
-    },
-  };
 }
 
 /**
@@ -814,6 +702,8 @@ export function windowBodyColumns<TRow>(
     readonly trailingWidth?: number;
     readonly collapsedGroups?: readonly string[];
     readonly collapsible?: boolean;
+    /** The planner the `columnGroups` feature supplies; absent, one flat header row. */
+    readonly groupedHeaderPlan?: AssemblyFns<TRow>["groupedHeaderPlan"];
   }
 ): DesktopTableModel<TRow> {
   // Only a column window needs to know about spans; asking every row for its
@@ -857,11 +747,12 @@ export function windowBodyColumns<TRow>(
     }),
     rows: desktop.rows.map(row),
     columnCount: count,
-    headerPlan: htmlGroupedHeaderPlan(
-      plan.columns,
-      options.collapsedGroups,
-      options.collapsible
-    ),
+    headerPlan:
+      options.groupedHeaderPlan?.(
+        plan.columns,
+        options.collapsedGroups,
+        options.collapsible
+      ) ?? null,
     columnSpacers: { start: plan.paddingStart, end: plan.paddingEnd },
     bodySlots: desktop.bodySlots?.map((slot) => {
       if (slot.kind === "row") return { ...slot, wiring: row(slot.wiring) };

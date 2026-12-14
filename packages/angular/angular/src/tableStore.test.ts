@@ -8,7 +8,7 @@ import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";
 
 import { injectRowExpansion } from "./rows/rowExpansion";
-import { injectRowSelection } from "./selection/selection";
+import { injectSelection } from "./selection/selection";
 import { TABLE_STORE } from "./tableStore";
 import { injectTableUrlState } from "./url/tableUrlState";
 
@@ -35,7 +35,7 @@ describe("one store per table in Angular", () => {
 
   it("gives a part outside a table a store of its own", () => {
     const selection = TestBed.runInInjectionContext(() =>
-      injectRowSelection<{ id: string }>({
+      injectSelection<{ id: string }>({
         rows: signal([{ id: "a" }]),
         rowKey: (row) => row.id,
         labels: { selectAll: "Select all", selectRow: "Select row" },

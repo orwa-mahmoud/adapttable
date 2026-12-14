@@ -48,6 +48,11 @@ export function exportPdf<TRow>(options?: boolean | ExportPdfOptions<TRow>): Tab
 export type ExportPdfOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
 
 // @public
+export interface FeatureMountContext<TRow = unknown> {
+    feature(): TableFeature<TRow>;
+}
+
+// @public
 export interface FeatureProviderContribution {
     readonly Provider: ComponentType<FeatureProviderProps>;
 }
@@ -94,7 +99,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
-    mount?(context: TableFeatureMountContext<TRow>): void | (() => void);
+    mount?(context: FeatureMountContext<TRow>): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
@@ -112,11 +117,6 @@ export interface TableFeatureHost<TRow = unknown> extends NeutralFeatureHost<TRo
     registerFilterType(spec: FilterTypeSpec): void;
     registerPanel(panel: SidePanelEntry): void;
     registerWriter(writer: ExportWriter): void;
-}
-
-// @public
-export interface TableFeatureMountContext<TRow = unknown> {
-    feature(): TableFeature<TRow>;
 }
 
 // (No @packageDocumentation comment for this package)

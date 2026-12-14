@@ -233,7 +233,9 @@ export function observationFromRuntime(
       pagination: live.pagination
         ? { ...live.pagination, pageSizeOptions: sizes }
         : { ...pages, pageSizeOptions: sizes },
-      groupBy: view?.groupingState?.groupBy,
+      groupBy: view?.groupingState?.groupBy.length
+        ? view.groupingState.groupBy
+        : undefined,
       aggregations: aggregationsFor(aggregationInputs(view, options)),
       availableFilters: agentFiltersFromDefs(
         view?.filterDefs,
@@ -269,9 +271,9 @@ export function observationFromRuntime(
       search: query?.search ?? "",
       ...(query?.sortBy === undefined ? {} : { sortBy: query.sortBy }),
       ...(query?.sortDir === undefined ? {} : { sortDir: query.sortDir }),
-      ...(view?.groupingState?.groupBy === undefined
-        ? {}
-        : { groupBy: view.groupingState.groupBy }),
+      ...(view?.groupingState?.groupBy.length
+        ? { groupBy: view.groupingState.groupBy }
+        : {}),
       ...(view?.pinning?.columns
         ? { pinnedColumns: view.pinning.columns }
         : {}),

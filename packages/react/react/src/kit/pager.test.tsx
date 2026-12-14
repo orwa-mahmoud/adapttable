@@ -7,6 +7,7 @@ import { testPrimitives } from "../internal/testPrimitives";
 import {
   createPageButtons,
   createPager,
+  createPaginationFooter,
   type KitPagerFrameProps,
   type KitPagerView,
 } from "./pager";
@@ -81,10 +82,9 @@ describe("createPager", () => {
       screen.getByText(defaultLabels.pageOf({ page: 5, total: 12 }))
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: "5" })).toHaveAttribute(
-      "aria-current",
-      "page"
-    );
+    expect(
+      screen.getByRole("button", { name: defaultLabels.goToPage(5) })
+    ).toHaveAttribute("aria-current", "page");
     expect(
       document.querySelectorAll('[data-adapttable-part="page-ellipsis"]')
     ).toHaveLength(2);
@@ -104,5 +104,44 @@ describe("createPager", () => {
     expect(
       screen.getByRole("button", { name: defaultLabels.nextPage })
     ).toBeDisabled();
+  });
+});
+
+describe("createPaginationFooter", () => {
+  const PaginationFooter = createPaginationFooter(footer);
+
+  it("draws the kit's pager from a host's pagination and moves through it", () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const onLimitChange = vi.fn<(limit: number) => void>();
+    render(
+      <PaginationFooter
+        page={2}
+        totalPages={4}
+        limit={10}
+        total={35}
+        fromIndex={11}
+        toIndex={20}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: defaultLabels.goToPage(2) })
+    ).toHaveAttribute("aria-current", "page");
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.nextPage })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.previousPage })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.goToPage(4) })
+    );
+    expect(onPageChange.mock.calls).toEqual([[3], [1], [4]]);
+    fireEvent.change(
+      screen.getByRole("combobox", { name: defaultLabels.rowsPerPage }),
+      { target: { value: "25" } }
+    );
+    expect(onLimitChange).toHaveBeenCalledWith(25);
   });
 });

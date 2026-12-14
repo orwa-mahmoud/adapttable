@@ -43,7 +43,7 @@ describe("frontend row model", () => {
     );
     if (!source) throw new Error("missing source");
     source.value.setSearch("core");
-    source.value.setGroupBy("team");
+    source.value.setGroupBy(["team"]);
     await nextTick();
     expect(groupsOf(source.value.tableEngine)).toBeUndefined();
     expect(source.value.search).toBe("core");
@@ -57,7 +57,7 @@ describe("frontend row model", () => {
     expect(source.value.tableEngine).toBe(engine);
     expect(groupsOf(source.value.tableEngine)).toBeDefined();
     expect(source.value.search).toBe("core");
-    expect(source.value.groupBy).toBe("team");
+    expect(source.value.groupBy).toEqual(["team"]);
     // The grouped rows are news to the table's own subscribers.
     expect(woken).toHaveBeenCalledTimes(1);
 
@@ -66,7 +66,7 @@ describe("frontend row model", () => {
     expect(source.value.tableEngine).toBe(engine);
     expect(groupsOf(source.value.tableEngine)).toBeUndefined();
     expect(source.value.search).toBe("core");
-    expect(source.value.groupBy).toBe("team");
+    expect(source.value.groupBy).toEqual(["team"]);
     scope.stop();
   });
 

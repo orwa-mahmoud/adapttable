@@ -28,6 +28,7 @@ import type { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-
 import type { print } from "@adapttable/vue-unstyled/print";
 import type { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import type { rowActions } from "@adapttable/vue-unstyled/row-actions";
+import type { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import type { rowPinning } from "@adapttable/vue-unstyled/row-pinning";
 import type { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
 import type { savedViews } from "@adapttable/vue-unstyled/saved-views";
@@ -133,6 +134,7 @@ export interface ShowcaseKit {
   readonly pinnedSummaryRows: typeof pinnedSummaryRows;
   readonly resizableColumns: typeof resizableColumns;
   readonly rowActions: typeof rowActions;
+  readonly rowAppearance: typeof rowAppearance;
   readonly rowPinning: typeof rowPinning;
   readonly rowReorder: typeof rowReorder;
   readonly savedViews: typeof savedViews;

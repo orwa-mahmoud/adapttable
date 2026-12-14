@@ -472,7 +472,7 @@ describe("a table whose columns and view say less", () => {
           view: {
             page: 1,
             limit: 10,
-            groupBy: "team",
+            groupBy: ["team"],
             filters: { team: ["Core"] },
           },
         }

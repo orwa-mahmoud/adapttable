@@ -330,6 +330,11 @@ export interface DataTableProps<TRow> {
   readonly dir?: Direction;
   readonly locale?: string;
   readonly searchable?: boolean;
+  /**
+   * Draw the built-in pager. `false` leaves it out while the table keeps
+   * paging the same source, so the app can draw its own pager.
+   */
+  readonly pager?: boolean;
   readonly searchDebounceMs?: number;
   /** Stick the header while the body scrolls. Inside `maxHeight`, it sticks at 0. */
   readonly stickyHeader?: boolean;

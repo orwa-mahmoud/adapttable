@@ -3,7 +3,6 @@ import {
   extendFeature,
   type FilterDef,
   type FilterTypeSpec,
-  slotRender,
 } from "@adapttable/angular";
 import {
   ACTIVE_FILTER_CHIPS,
@@ -16,6 +15,7 @@ import {
   type FilterPanelOptions,
   FILTERS_FORM,
   type FilterWidget,
+  slotRender,
   withFilterWidgets,
 } from "@adapttable/angular/adapter";
 import {

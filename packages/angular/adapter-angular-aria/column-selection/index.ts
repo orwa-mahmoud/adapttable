@@ -3,12 +3,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
-import { COLUMN_SELECT } from "@adapttable/angular/adapter";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { COLUMN_SELECT, slotRender } from "@adapttable/angular/adapter";
 import { columnSelectionCheckbox as bindingColumnSelectionCheckbox } from "@adapttable/angular/features";
 import { AdaptColumnSelectCheckbox } from "@adapttable/angular-aria";
 

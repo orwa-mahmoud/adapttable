@@ -3,12 +3,12 @@
  *
  * @packageDocumentation
  */
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
-  type AdaptTableFeature,
-  extendFeature,
+  coreFullscreen,
   slotRender,
-} from "@adapttable/angular";
-import { coreFullscreen, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+  TOOLBAR_EXTRAS,
+} from "@adapttable/angular/adapter";
 import { AdaptFullscreenButton } from "@adapttable/angular-cdk";
 
 /**

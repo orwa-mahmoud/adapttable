@@ -56,7 +56,7 @@ function makeSource(): TableSource<Row> {
     search: "",
     sortBy: undefined,
     sortDir: undefined,
-    groupBy: undefined,
+    groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,

@@ -20,6 +20,36 @@ describe("migrateV5Source", () => {
     expect(result.issues).toEqual([]);
   });
 
+  it("renames the column helper and keeps the local name", () => {
+    for (const pkg of [
+      "@adapttable/core",
+      "@adapttable/react",
+      "@adapttable/vue",
+    ]) {
+      const result = migrateV5Source(`import { computed } from "${pkg}";\n`);
+      expect(result.code).toBe(
+        `import { computedColumn as computed } from "${pkg}";\n`
+      );
+      expect(result.changed).toBe(true);
+    }
+  });
+
+  it("renames the v5 aliases, type imports included", () => {
+    expect(
+      migrateV5Source(
+        'import type { AggregateFn } from "@adapttable/core/query";\n'
+      ).code
+    ).toBe(
+      'import type { AggregateName as AggregateFn } from "@adapttable/core/query";\n'
+    );
+    expect(
+      migrateV5Source('import { type Density } from "@adapttable/react";\n')
+        .code
+    ).toBe(
+      'import { type TableDensity as Density } from "@adapttable/react";\n'
+    );
+  });
+
   it("leaves type imports on the main entry", () => {
     const source =
       'import type { TableEngine, RowsToCsvOptions } from "@adapttable/core";\n';

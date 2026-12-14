@@ -8,7 +8,7 @@ export { bulkActions } from "./bulk-actions";
 export { commandPalette } from "./command-palette";
 export type { ContextMenuOptions } from "./context-menu";
 export { contextMenu } from "./context-menu";
-export type { EditingLifecycleExtras } from "./editing";
+export type { EditingOptions } from "./editing";
 export {
   batchEditing,
   dirtyIndicators,
@@ -25,11 +25,12 @@ export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export { grouping } from "./features/grouping";
 export type {
   RowAppearanceOptions,
-  VueSelectionOptions,
+  SelectionFeatureOptions,
 } from "./features/headlessFactories";
 export {
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   extraRows,
   fitColumns,
   multiSort,
@@ -39,7 +40,11 @@ export {
   selection,
 } from "./features/headlessFactories";
 export { rowActions } from "./features/rowActions";
-export { nestedTable, rowDetail } from "./features/rowDetail";
+export {
+  nestedTable,
+  rowDetail,
+  type RowDetailFeatureOptions,
+} from "./features/rowDetail";
 export type { RowPinningFeatureOptions } from "./features/rowPinning";
 export { rowPinning } from "./features/rowPinning";
 export { savedViews } from "./features/savedViews";
@@ -52,10 +57,12 @@ export { headerFilters } from "./header-filters";
 export {
   type FilterControl,
   type FilterRangeControl,
+  type PaginationControl,
   type SearchControl,
   type SortControl,
   type TableLink,
   useFilter,
+  usePagination,
   useSearch,
   type UseSearchOptions,
   useSort,
@@ -86,7 +93,7 @@ export type {
   CustomLayoutVirtual,
 } from "./views/contracts";
 export { views } from "./views/views";
-export type { ExportCsvOptions, SelectionStatsOptions } from "@adapttable/core";
+export type { ExportCsvOptions } from "@adapttable/core";
 export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
 // Types this entry's own signatures hand back.

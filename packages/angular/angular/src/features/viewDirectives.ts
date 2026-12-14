@@ -2,7 +2,7 @@
  * Template helpers for a custom view layout: the items' container, one item,
  * one windowed line, and a column's cell as the table renders it.
  */
-import { primitiveText } from "@adapttable/core/binding";
+import { cellPaintText } from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -216,6 +216,6 @@ export class AdaptViewCell {
   protected readonly inputs = computed(() => this.renderer()?.inputs ?? {});
   /** The cell's text when the column has no renderer. */
   protected readonly text = computed(
-    () => primitiveText(this.context()?.value) ?? ""
+    () => cellPaintText(this.context()?.value) ?? ""
   );
 }

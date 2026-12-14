@@ -3,13 +3,10 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   coreDensityChooser,
+  slotRender,
   TOOLBAR_EXTRAS,
 } from "@adapttable/angular/adapter";
 import { AdaptDensityButton } from "@adapttable/angular-cdk";

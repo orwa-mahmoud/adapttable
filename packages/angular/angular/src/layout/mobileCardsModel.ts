@@ -22,7 +22,7 @@ import {
   computed,
   Directive,
   type TemplateRef,
-  viewChild,
+  ViewChild,
 } from "@angular/core";
 
 import { resolveRenderer } from "../cell";
@@ -76,11 +76,17 @@ export abstract class AdaptMobileCardsModel<
   private buttonsPropsToken = "";
   private buttonsPropsLabels: TableLabels | undefined;
   private buttonsPropsClasses: DataTableClassNames | undefined;
-  private readonly fieldValue =
-    viewChild<TemplateRef<CellContext<TRow>>>("fieldValue");
+  /**
+   * Static: the template sits at the top of the structure's view, so it
+   * resolves once before the first check. A signal query over that view is
+   * dirtied by every card view the list inserts, which made the card bodies
+   * rebuild every card once per card.
+   */
+  @ViewChild("fieldValue", { static: true })
+  private readonly fieldValue: TemplateRef<CellContext<TRow>> | undefined;
   protected readonly cardBodies = computed(() => {
     const view = this.view();
-    const value = this.fieldValue();
+    const value = this.fieldValue;
     const columns = view.table.columns();
     const classes = view.classNames();
     const render = view.renderCard();

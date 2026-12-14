@@ -1,9 +1,9 @@
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
-  type AdaptTableFeature,
-  extendFeature,
   slotRender,
-} from "@adapttable/angular";
-import { TREE_CELL, TREE_TOGGLE } from "@adapttable/angular/adapter";
+  TREE_CELL,
+  TREE_TOGGLE,
+} from "@adapttable/angular/adapter";
 import {
   tree as bindingTree,
   type TreeFeatureOptions,

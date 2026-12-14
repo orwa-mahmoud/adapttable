@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/element-plus/pivot";
 import { print } from "@adapttable/element-plus/print";
 import { resizableColumns } from "@adapttable/element-plus/resizable-columns";
 import { rowActions } from "@adapttable/element-plus/row-actions";
+import { rowAppearance } from "@adapttable/element-plus/row-appearance";
 import { rowPinning } from "@adapttable/element-plus/row-pinning";
 import { rowReorder } from "@adapttable/element-plus/row-reorder";
 import {
@@ -193,5 +194,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

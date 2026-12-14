@@ -87,7 +87,7 @@ reactive default IDs; `UseGroupCollapseUrlStateResult` is the ref/change pair
 above. `useDensityUrlState(options?, activity?)` accepts
 `UseDensityUrlStateOptions`, returning `UseDensityUrlStateResult` with a
 `density` ref, `onDensityChange` and `flush`. `Density` aliases `TableDensity`;
-`DENSITY_URL_WRITE_DEBOUNCE_MS` exposes the shared write delay.
+`URL_WRITE_DEBOUNCE_MS` exposes the shared write delay.
 `useRowPinningUrlState(options?)` accepts `UseRowPinningUrlStateOptions`
 (`enabled`, adapter, sync and key) and returns
 `UseRowPinningUrlStateResult` with pin state and its writer.
@@ -156,7 +156,7 @@ accepts `MaybeRefOrGetter<UseColumnLayoutUrlStateOptions>`. The options extend
 `defaultColumnLayout: Partial<ColumnLayoutState>`. The result contains a
 readonly shallow `layout` ref, `onLayoutChange(next: ColumnLayoutState)` and
 `flush()`. Persisted fields include hidden/order/widths/pinned/names and
-collapsed column groups. `LAYOUT_URL_WRITE_DEBOUNCE_MS` exposes the shared
+collapsed column groups. `URL_WRITE_DEBOUNCE_MS` exposes the shared
 write delay; passing `flush` to Saved Views captures the latest resize and
 prevents an older pending write from overwriting an applied view.
 

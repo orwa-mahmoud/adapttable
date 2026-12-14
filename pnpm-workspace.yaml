@@ -89,6 +89,10 @@ overrides:
   nanoid: "^3.3.18"
   # sourceMappingURL path traversal → arbitrary .map disclosure
   postcss: "^8.5.23"
+  # deeply nested selectors overflow the parser and serializer call stacks,
+  # and raw structural delimiters pass through to the output; svgo 4's
+  # css-select 6 asks for ^7, beasties' css-select 7 for ^8
+  css-what: "^8.1.0"
   # quadratic flat-selector parsing. postcss-nested 6.2.0 asks for ^6.1.1;
   # 7.1.6 keeps the processSync API that plugin calls.
   postcss-selector-parser: "^7.1.6"

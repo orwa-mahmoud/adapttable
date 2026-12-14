@@ -9,11 +9,12 @@ import { NestedTable } from '@adapttable/angular';
 import { NestedTableContext } from '@adapttable/angular';
 import { NestedTableDefaults } from '@adapttable/angular';
 import { NestedTableFor } from '@adapttable/angular';
+import { RowDetailOptions } from '@adapttable/angular';
 
 export { NestedTable }
 
 // @public
-export function nestedTable<TRow>(nested: NestedTableFor<TRow>, defaultExpandedRowIds?: readonly string[]): AdaptTableFeature;
+export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions): AdaptTableFeature;
 
 export { NestedTableContext }
 

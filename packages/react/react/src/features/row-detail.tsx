@@ -4,6 +4,7 @@
  * The expansion hook and the nested-table renderer live on this entry.
  * Both {@link rowDetail} and {@link nestedTable} fill `EXPANSION_LIVE`.
  */
+import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
@@ -64,10 +65,10 @@ const expansionRender = slotRender<ChromeExtraDraw>(EXPANSION_LIVE, (props) => (
  */
 export function rowDetail<TRow>(
   renderRowDetail: (row: TRow) => unknown,
-  defaultExpandedRowIds?: readonly string[]
+  options?: RowDetailOptions
 ): TableFeature<TRow> {
   return {
-    ...coreRowDetail<TRow>(renderRowDetail, defaultExpandedRowIds),
+    ...coreRowDetail<TRow>(renderRowDetail, options),
     renders: [expansionRender],
   };
 }
@@ -79,10 +80,10 @@ export function rowDetail<TRow>(
  */
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
-  defaultExpandedRowIds?: readonly string[]
+  options?: RowDetailOptions
 ): TableFeature<TRow> {
   return {
-    ...coreNestedTable<TRow>(nested, defaultExpandedRowIds),
+    ...coreNestedTable<TRow>(nested, options),
     renders: [expansionRender],
   };
 }

@@ -56,7 +56,7 @@ function source(patch: Partial<TableSource<Row>> = {}): TableSource<Row> {
     search: "ada",
     sortBy: "name",
     sortDir: "asc",
-    groupBy: undefined,
+    groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,

@@ -2,7 +2,10 @@ import { batchEditing } from "@adapttable/spartan/batch-editing";
 import { bulkActions } from "@adapttable/spartan/bulk-actions";
 import { cellNavigation } from "@adapttable/spartan/cell-navigation";
 import { cellSpan } from "@adapttable/spartan/cell-span";
-import { collapsibleColumnGroups } from "@adapttable/spartan/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/spartan/column-groups";
 import { columnLayoutFamily } from "@adapttable/spartan/column-layout";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
@@ -68,6 +71,7 @@ import {
 } from "../src/components/editableCell";
 import { AdaptFilterPopover } from "../src/components/filterPopover";
 import { AdaptGroupingPanel } from "../src/components/groupingPanel";
+import { AdaptPaginationFooter } from "../src/components/paginationFooter";
 import { AdaptPivotPanel } from "../src/components/pivotPanel";
 import { AdaptSavedViewsPanel } from "../src/components/savedViewsPanel";
 import { AdaptTableSkeleton } from "../src/components/tableSkeleton";
@@ -96,6 +100,7 @@ export const kit: AngularKitUnderTest = {
     bulkActions,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnSelectionCheckbox,
     densityChooser,
     exportCsv,
@@ -135,6 +140,7 @@ export const kit: AngularKitUnderTest = {
     virtualize,
   },
   components: {
+    AdaptPaginationFooter,
     AdaptAutoFilterForm,
     AdaptCheckboxCellEditor,
     AdaptCommandPaletteButton,

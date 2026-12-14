@@ -1,6 +1,6 @@
 # Angular row expansion
 
-`rowDetail(renderer, defaultExpandedRowIds?)` adds a disclosure before each
+`rowDetail(renderer, { defaultExpandedRowIds? })` adds a disclosure before each
 row and renders content beneath an expanded row. The renderer is an Angular
 standalone component or `TemplateRef<RowDetailContext<TRow>>`.
 
@@ -43,7 +43,9 @@ export class ExpandPeople {
   ];
   readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [rowDetail<Person>(PersonDetail, ["ada"])];
+  readonly features = [
+    rowDetail<Person>(PersonDetail, { defaultExpandedRowIds: ["ada"] }),
+  ];
 }
 ```
 

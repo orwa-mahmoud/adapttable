@@ -3,11 +3,12 @@ import type { FeatureStateKey } from "@adapttable/core/binding";
 import {
   inject,
   InjectionToken,
-  type Injector,
   type Signal,
   signal,
   type WritableSignal,
 } from "@angular/core";
+
+import type { InjectorOptions } from "./injectorOptions";
 
 /**
  * The state channel shared by a table's mounted features and slot components.
@@ -72,7 +73,7 @@ export const ADAPTTABLE_FEATURE_STATE = new InjectionToken<FeatureState>(
  */
 export function injectFeatureState<T>(
   key: FeatureStateKey<T>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<T | undefined> {
   const state = injector
     ? injector.get(ADAPTTABLE_FEATURE_STATE, null)

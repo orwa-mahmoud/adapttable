@@ -92,7 +92,9 @@ it("releases actual native row refs and observers after reorder, removal and lay
           urlSync: false,
           features: [
             virtualize({ maxHeight: 240 }),
-            rowDetail<{ id: string }>(() => h("p", "Panel"), ["0", "1"]),
+            rowDetail<{ id: string }>(() => h("p", "Panel"), {
+              defaultExpandedRowIds: ["0", "1"],
+            }),
           ],
         }));
         const surface = (node: unknown) => {

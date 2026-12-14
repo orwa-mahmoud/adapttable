@@ -5,12 +5,8 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
-import { STATUS_BAR } from "@adapttable/angular/adapter";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
 import { selectionStats as bindingSelectionStats } from "@adapttable/angular/features";
 import { AdaptStatusBarLive } from "@adapttable/spartan/status-bar";
 

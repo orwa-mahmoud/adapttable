@@ -32,7 +32,6 @@ import { DataTableClassNames } from '@adapttable/angular';
 import { DensityToolbar } from '@adapttable/angular';
 import { Direction } from '@adapttable/angular';
 import { EditableCellEditing } from '@adapttable/angular';
-import { EditableCellEditorCtrl } from '@adapttable/angular/adapter';
 import { EditableCellSlotProps } from '@adapttable/angular/adapter';
 import { EditableCellSlots } from '@adapttable/angular/adapter';
 import { editorInputType } from '@adapttable/angular/adapter';
@@ -61,8 +60,11 @@ import { isDraftChecked } from '@adapttable/angular/adapter';
 import { isMultiSelectEditor } from '@adapttable/angular/adapter';
 import { isSelectEditor } from '@adapttable/angular/adapter';
 import { KitEnvironment } from '@adapttable/angular/adapter';
+import { LabeledEditableCellEditorCtrl } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnInit } from '@angular/core';
+import { PaginationControl } from '@adapttable/angular/adapter';
+import { PaginationSlot } from '@adapttable/core';
 import { PivotConfig } from '@adapttable/angular/pivot';
 import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
@@ -76,6 +78,7 @@ import { SavedViewsState } from '@adapttable/angular';
 import { SelectionState } from '@adapttable/angular';
 import { Signal } from '@angular/core';
 import { TableLabels } from '@adapttable/angular';
+import { TableLabels as TableLabels_2 } from '@adapttable/angular/adapter';
 import { TableView } from '@adapttable/angular/adapter';
 import { TemplateRef } from '@angular/core';
 import { ToolbarEntrySlotProps } from '@adapttable/angular/adapter';
@@ -133,7 +136,7 @@ export class AdaptCheckboxCellEditor {
     protected readonly isMultiSelectEditor: typeof isMultiSelectEditor;
     // (undocumented)
     protected readonly onKeyDown: (event: KeyboardEvent) => void;
-    readonly props: InputSignal<EditableCellEditorCtrl>;
+    readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly slots: MultiSelectEditorSlots;
     // (undocumented)
@@ -624,7 +627,7 @@ export class AdaptNativeCellEditor {
     // (undocumented)
     protected onKeyDown(event: KeyboardEvent): void;
     // (undocumented)
-    readonly props: InputSignal<EditableCellEditorCtrl>;
+    readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected setMultiDraft(values: string[] | null): void;
     // (undocumented)
@@ -660,27 +663,42 @@ export class AdaptOverlayOrigin {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptOverlayOrigin, never>;
 }
 
-// @internal
-export class AdaptPaginationFooter<TRow> {
+// @public
+export class AdaptPaginationFooter {
     constructor();
     protected changePage(page: number): void;
+    readonly dir: InputSignal<"rtl" | "ltr">;
     protected jumpPage(kind: string): number;
+    readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
-    protected readonly selectInput: () => HTMLElement | null;
-    readonly view: InputSignal<TableView<TRow>>;
+    protected readonly resolvedLabels: Signal<Required<TableLabels_2>>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter<any>, "adapt-pagination-footer", never, {
-        "view": {
-            "alias": "view";
+    protected readonly selectInput: () => HTMLElement | null;
+    protected readonly slots: Signal<PaginationSlot[]>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter, "adapt-pagination-footer", never, {
+        "pagination": {
+            "alias": "pagination";
             "required": true;
+            "isSignal": true;
+        };
+        "labels": {
+            "alias": "labels";
+            "required": false;
+            "isSignal": true;
+        };
+        "dir": {
+            "alias": "dir";
+            "required": false;
             "isSignal": true;
         };
     }, {}, never, never, true, never>;
     // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter<any>, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptPaginationFooter, never>;
 }
 
 // @public

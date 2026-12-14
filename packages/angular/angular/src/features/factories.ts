@@ -12,13 +12,14 @@ import {
 } from "@adapttable/angular";
 import {
   type BulkAction,
-  type CellSpanAppearance,
+  type CellSpanOptions,
   type Command,
   type ContextMenuItem,
   type ContextMenuTarget,
   type ExtraRow,
   type GetCellSpan,
   type PinnedRows,
+  type PrintOptions,
   type RowHeight,
   type RowStyle,
   type SavedViewsControllerOptions,
@@ -29,6 +30,7 @@ import {
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -176,9 +178,9 @@ export function feature(
  */
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): AdaptTableFeature {
-  return coreCellSpan(getCellSpan, cellSpanAppearance);
+  return coreCellSpan(getCellSpan, options);
 }
 
 /**
@@ -256,6 +258,19 @@ export function collapsibleColumnGroups(): AdaptTableFeature {
 }
 
 /**
+ * Spanning headers over grouped columns. A column with `children` puts one
+ * header over its leaves; without this feature the leaves share one flat
+ * header row. {@link collapsibleColumnGroups} draws them too.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function columnGroups(): AdaptTableFeature {
+  return coreColumnGroups();
+}
+
+/**
  * The command palette; its `commands` register on the table.
  *
  * @param options - `true`, or {@link CommandPaletteOptions}.
@@ -316,7 +331,7 @@ export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
  *
  * @public
  */
-export interface SelectionOptions<TRow = unknown> {
+export interface SelectionFeatureOptions<TRow = unknown> {
   /** The id a row is selected by. Defaults to the row key. */
   readonly getId?: (row: TRow) => string;
   /** Controlled selection. Omit it and the table keeps its own. */
@@ -333,13 +348,13 @@ export interface SelectionOptions<TRow = unknown> {
  * Bulk actions, column selection and selection stats select rows too; this
  * carries the selection's options to all of them.
  *
- * @param options - See {@link SelectionOptions}.
+ * @param options - See {@link SelectionFeatureOptions}.
  * @returns The feature.
  *
  * @public
  */
 export function selection<TRow = unknown>(
-  options: SelectionOptions<TRow> = {}
+  options: SelectionFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
   const { getId, selectedIds, defaultSelectedIds, onSelectionChange } = options;
   return coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({
@@ -392,9 +407,9 @@ export function savedViews(
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): AdaptTableFeature {
-  return corePrint(onPrint, printButton);
+  return corePrint(onPrint, options);
 }
 
 /**

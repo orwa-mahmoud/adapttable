@@ -3,8 +3,10 @@
 ▶ **See it working:** [collapse column groups in Mantine](https://adapttable.orwamahmoud.com/react/demo/mantine/column-groups/) — one table, three groups, open by default: Contact folds to a chevron, Assignment keeps Team, Delivery shows a money-for-days brief (`align: "start"`). Actions stays ungrouped at the end. The same page exists for MUI, Chakra, antd, Radix, Base UI, shadcn and Tailwind.
 
 A parent with `children` is a **column group**: one spanning header over its
-leaves. Collapse is per group — each parent decides what remains. Without
-`collapsibleColumnGroups()` the headers stay static.
+leaves. `columnGroups()` draws the spanning headers; `collapsibleColumnGroups()`
+draws them too and lets each group collapse, with each parent deciding what
+remains. Without either feature the leaves render under one flat header row,
+and a development build warns once.
 
 This is not [row grouping](./row-grouping.md). Rows fold under `grouping("team")`;
 columns span under a parent header.
@@ -19,7 +21,10 @@ reorder cannot split them.
 
 ```tsx
 import { DataTable, type ColumnInput } from "@adapttable/mantine";
-import { collapsibleColumnGroups } from "@adapttable/mantine/column-groups";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/mantine/column-groups";
 
 const columns: ColumnInput<Person>[] = [
   {
@@ -44,6 +49,14 @@ const columns: ColumnInput<Person>[] = [
   columns={columns}
   rowKey={(row) => row.id}
   features={[collapsibleColumnGroups()]}
+/>;
+
+// Spanning headers that never collapse:
+<DataTable
+  data={rows}
+  columns={columns}
+  rowKey={(row) => row.id}
+  features={[columnGroups()]}
 />;
 ```
 
@@ -96,7 +109,8 @@ blank data column.
 
 ## The flat `group` shortcut
 
-Adjacent leaves with the same `group` still span under one header. A string is
+With `columnGroups()` or `collapsibleColumnGroups()` composed, adjacent leaves
+with the same `group` span under one header. A string is
 one level; a path stacks rows. That shortcut is **presentational**: a reorder
 that breaks adjacency splits the span, and collapse (with `collapsibleColumnGroups()`) is an arrow
 stub unless a child sets `groupShow`. Prefer a tree parent when the group has
@@ -118,7 +132,7 @@ is `hideOnMobile`, so a collapsed Delivery does not become an empty card field.
 
 ## Helpers
 
-React adapter authors can import `flattenReactColumnTree` and the
+React adapter authors can import `flattenColumns` and the
 `ReactColumnGroupDef<TRow>` type from `@adapttable/react/adapter`.
 `ReactColumnGroupDef` is the same type exported by `@adapttable/react`;
 its children keep React column render callbacks when passed to the flattener.

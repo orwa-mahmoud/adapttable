@@ -51,6 +51,24 @@ breaking change, and its changelog names it. In
 practice such changes are rare — most releases are additive minors and safe
 patches.
 
+### Stability tiers
+
+Every entry point belongs to one tier, and the tier says what a minor release
+may change.
+
+| Tier            | Entries                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | A minor release                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Application API | `@adapttable/core` and its `/engine`, `/grouping`, `/locale`, `/editing`, `/selection`, `/query`, `/pivot`, `/formula`, `/incremental-flat`, `/stream`, `/pdf`, `/xlsx` and `/export` entries; each binding's main entry and its `/features`, `/pdf`, `/xlsx`, `/pivot`, `/formula`, `/stream` and `/sparkline` entries; the kits' main entries and feature subpaths; `@adapttable/ai`, `@adapttable/server`, `@adapttable/i18n`, `@adapttable/cli` and the three AI bindings | adds names and optional options only                                                                      |
+| Kit contract    | `@adapttable/react/adapter`, `@adapttable/vue/adapter`, `@adapttable/angular/adapter`                                                                                                                                                                                                                                                                                                                                                                                         | adds names, optional members and optional slots only; a kit built for one minor keeps working on the next |
+| Internal        | `@adapttable/core/binding`, `@adapttable/core/conformance`, `@adapttable/ai/runtime`                                                                                                                                                                                                                                                                                                                                                                                          | may change; the bindings, kits and AI packages that build on them are released together                   |
+
+An application that imports only from the first tier upgrades across minors
+without code changes. A new option, slot or member arrives optional with a
+documented default; output unions (notice kinds, row kinds, densities) may
+gain members, so code that switches on them keeps a default branch. A contract
+the host implements (a custom `TableSource` and its capabilities, the CLI's
+`InitIO`) gains only optional members, so an implementation keeps compiling.
+
 ## Supported UI-kit versions
 
 Each adapter declares a wide peer range for its kit, and a weekly, non-blocking

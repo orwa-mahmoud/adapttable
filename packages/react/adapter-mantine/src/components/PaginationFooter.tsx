@@ -1,43 +1,13 @@
 /** Row count and the pager, drawn by the binding with Mantine's controls. */
 import {
   createPager,
+  createPaginationFooter,
   type KitPagerFrameProps,
   type KitPagesProps,
   type KitRowsPerPageProps,
-  type TableLabels,
 } from "@adapttable/react/adapter";
 import { Group, Pagination, Select, Text } from "@mantine/core";
-import type { ReactElement, ReactNode } from "react";
-
-/**
- * Props for {@link PaginationFooter}.
- *
- * @public
- */
-export interface PaginationFooterProps {
-  /** 1-based current page. */
-  page: number;
-  /** Pages in the whole matching set. */
-  totalPages: number;
-  /** Rows per page. */
-  limit: number;
-  /** Page size offered alongside the standard ones when it is not one of them. */
-  defaultLimit?: number;
-  /** Rows in the whole matching set. */
-  total: number;
-  /** 1-based index of the first row on this page. */
-  fromIndex: number;
-  /** 1-based index of the last row on this page. */
-  toIndex: number;
-  /** Moves to a page. */
-  onPageChange: (page: number) => void;
-  /** Changes the page size. */
-  onLimitChange: (limit: number) => void;
-  /** Resolved labels, every key filled. */
-  labels: Required<TableLabels>;
-  /** Hidden in the grouped full-set view, where page size has no effect. */
-  showRowsPerPage?: boolean;
-}
+import type { ReactNode } from "react";
 
 /** Page size and range at the start, "page n of m" and the pager at the end. */
 function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
@@ -107,6 +77,7 @@ function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
       boundaries={1}
       // Only previous/next control buttons render (boundaries keep
       // first/last away), so a total ternary labels them both.
+      getItemProps={(item) => ({ "aria-label": labels.goToPage(item) })}
       getControlProps={(control) => ({
         "aria-label":
           control === "previous" ? labels.previousPage : labels.nextPage,
@@ -124,41 +95,9 @@ export const footer = /* @__PURE__ */ createPager({
 });
 
 /**
- * Desktop pagination bar: page-size + range on the left, pager on the right.
+ * Mantine's pager as a component the app places itself: page size and range
+ * at the start, the pages at the end. Takes what `usePagination` hands back.
  *
  * @public
  */
-export function PaginationFooter({
-  page,
-  totalPages,
-  limit,
-  defaultLimit = limit,
-  total,
-  fromIndex,
-  toIndex,
-  onPageChange,
-  onLimitChange,
-  labels,
-  showRowsPerPage = true,
-}: Readonly<PaginationFooterProps>): ReactElement {
-  const safeTotalPages = Math.max(totalPages, 1);
-  return footer({
-    table: {
-      pagination: {
-        safePage: Math.min(Math.max(page, 1), safeTotalPages),
-        totalPages: safeTotalPages,
-        fromIndex,
-        toIndex,
-      },
-    },
-    source: {
-      limit,
-      defaultLimit,
-      total,
-      setLimit: onLimitChange,
-      setPage: onPageChange,
-    },
-    labels,
-    tableProps: { grouping: showRowsPerPage ? undefined : true },
-  });
-}
+export const PaginationFooter = /* @__PURE__ */ createPaginationFooter(footer);

@@ -423,7 +423,7 @@ function leafIdsOf<TRow>(
  * The grouping keys {@link buildGroupedFlatModel} will actually use — blank
  * entries dropped, so `["", "team"]` is just `"team"`.
  *
- * A string is read the way grouping is stored and travels: comma-separated.
+ * A string is read the way the URL writes grouping: comma-separated.
  * `formatGroupBy` writes `"team,status"` into state and the URL, so a caller
  * handing that back must get two keys — reading it as one column name groups
  * every row into a single blank bucket.

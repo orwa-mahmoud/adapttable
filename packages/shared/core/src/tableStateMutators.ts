@@ -44,16 +44,16 @@ export interface TableStateMutators {
   /** Clear search + sort + groupBy + page + every extra filter in one commit. */
   clearAll: () => void;
   /**
-   * Set or clear the row-grouping keys, comma-separated; resets to page 1.
-   * Frontend tier only — server sources may carry the URL param but chrome
-   * ignores grouping without `allFilteredRows`.
+   * Set the row-grouping keys, outermost first; an empty list clears them.
+   * Resets to page 1. Frontend tier only — server sources may carry the URL
+   * param but chrome ignores grouping without `allFilteredRows`.
    */
-  setGroupBy: (key: string | undefined) => void;
+  setGroupBy: (keys: readonly string[]) => void;
   /**
    * Set initial grouping only when the URL has no `groupBy` key at all.
    * Interactive grouping uses this so an explicit empty marker still wins.
    */
-  initializeGroupBy?: (key: string) => void;
+  initializeGroupBy?: (keys: readonly string[]) => void;
   /**
    * Replace session-level group aggregate choices. Optional for custom
    * sources; the built-in URL-backed sources implement it.

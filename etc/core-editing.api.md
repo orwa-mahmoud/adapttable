@@ -33,9 +33,6 @@ export interface AggregatableConfig<TValue = AggregateOrderedValue> {
 }
 
 // @public
-export type AggregateFn = "sum" | "avg" | "count" | "min" | "max";
-
-// @public
 export interface AggregateFormatContext {
     readonly aggregation?: AggregateOperationId;
     readonly columnKey: string;
@@ -1117,6 +1114,24 @@ export interface EditingBundle<TRow> {
 }
 
 // @public
+export interface EditingOptions<TRow> {
+    readonly applyEdit?: (row: TRow, columnKey: string, value: unknown) => TRow;
+    readonly editActivation?: "doubleClick" | "click";
+    readonly editConflictPolicy?: EditConflictPolicy;
+    readonly formatEditError?: (error: unknown) => string;
+    readonly onEditCancel?: EditEventHandler<TRow>;
+    readonly onEditCommit?: EditEventHandler<TRow>;
+    readonly onEditConflict?: EditConflictHandler<TRow>;
+    readonly onEditError?: EditEventHandler<TRow>;
+    readonly onEditRollback?: (previous: TRow, columnKey: string) => void;
+    readonly onEditStart?: EditEventHandler<TRow>;
+    readonly onValidationFail?: EditEventHandler<TRow>;
+    readonly rowEditIcons?: RowEditIcons;
+    readonly rowVersion?: (row: TRow) => string | number;
+    readonly validateRow?: RowValidator<TRow>;
+}
+
+// @public
 export interface EditLifecycle<TRow> {
     onEditCancel?: EditEventHandler<TRow>;
     onEditCommit?: EditEventHandler<TRow>;
@@ -1646,7 +1661,7 @@ export type PinSide = "start" | "end";
 
 // @public
 export interface QueryAggregate {
-    fn: AggregateFn | (string & {});
+    fn: AggregateName | (string & {});
     key: string;
 }
 
@@ -1843,6 +1858,13 @@ export function rowEditErrorId(columnKey: string): string;
 
 // @public
 export type RowEditHandler<TRow> = (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown;
+
+// @public
+export interface RowEditIcons {
+    readonly begin?: DisplayValue | false;
+    readonly cancel?: DisplayValue | false;
+    readonly save?: DisplayValue | false;
+}
 
 // @public
 export interface RowEditingState<TRow> {
@@ -2451,7 +2473,7 @@ export type TableOperation = {
     readonly filters: ExtraFilters;
 } | {
     readonly type: "setGroupBy";
-    readonly key?: string;
+    readonly keys: readonly string[];
 } | {
     readonly type: "setSelection";
     readonly ids?: readonly string[];
@@ -2476,7 +2498,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly capabilities: TableSourceCapabilities;
     readonly columns: readonly ColumnMetadata<TRow>[];
     readonly extra: ExtraFilters;
-    readonly groupBy: string | undefined;
+    readonly groupBy: readonly string[];
     readonly lastPage: number;
     readonly limit: number;
     readonly page: number;
@@ -2503,7 +2525,7 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly filterTree?: QueryFilterGroup;
     readonly groupAggregateOverrides?: GroupAggregateOverrides;
     readonly groupAggregations?: GroupAggregateOps;
-    readonly groupBy: string | undefined;
+    readonly groupBy: readonly string[];
     readonly groups?: readonly QueryGroupRow<TRow>[];
     readonly hasNextPage: boolean;
     readonly honorsAggregates?: boolean;
@@ -2537,12 +2559,12 @@ export interface TableSourceCapabilities {
 export interface TableStateMutators {
     clearAll: () => void;
     clearExtras: () => void;
-    initializeGroupBy?: (key: string) => void;
+    initializeGroupBy?: (keys: readonly string[]) => void;
     setExtra: (key: string, value: FilterValue) => void;
     setExtras: (updates: ExtraFilters) => void;
     setFilterTree?: (tree: QueryFilterGroup | undefined) => void;
     setGroupAggregateOverrides?: (overrides: GroupAggregateOverrides) => void;
-    setGroupBy: (key: string | undefined) => void;
+    setGroupBy: (keys: readonly string[]) => void;
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;

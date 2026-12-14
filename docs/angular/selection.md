@@ -48,7 +48,7 @@ export class SelectPeople {
 }
 ```
 
-`selection()` takes `SelectionOptions`. `onSelectionChange` receives the
+`selection()` takes `SelectionFeatureOptions`. `onSelectionChange` receives the
 complete `string[]` of selected IDs. Omit `selectedIds` for table-owned
 selection, or pass `defaultSelectedIds` to start that selection. `getId`
 selects by an id other than the row key. When you supply `selectedIds`,
@@ -89,7 +89,7 @@ an individual selection narrows an all-matching scope back to explicit IDs.
 Selection is not serialized to the URL or saved views; persist it in the
 host if the workflow requires it across table mounts.
 
-For a custom shell, `injectRowSelection` accepts a rows signal, `rowKey`, an
+For a custom shell, `injectSelection` accepts a rows signal, `rowKey`, an
 optional selected-ID signal and `onSelectionChange`. It returns signals such
 as `selectedIds()`, `selectedCount()` and `headerState()`, plus `toggle`,
 `toggleAll`, `replace`, `clear` and checkbox attributes. Pass it into

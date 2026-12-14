@@ -30,12 +30,11 @@ import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
 import { provideClassNames } from "./classNamesContext";
-import { vuetifyButton } from "./controls";
 import VuetifyInput from "./controls/VuetifyInput.vue";
-import VuetifySelect from "./controls/VuetifySelect.vue";
 import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
+import { pagerControls } from "./pagination";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";
@@ -44,6 +43,7 @@ import { vuetifyTableControls } from "./tableControls";
 defineOptions({ inheritAttrs: false });
 const {
   searchable = true,
+  pager = true,
   forceMobile = undefined,
   urlSync = undefined,
   multiSort = undefined,
@@ -70,6 +70,7 @@ const shell = useDataTableShell<TRow>(() =>
     {
       ...props,
       searchable,
+      pager,
       forceMobile,
       urlSync,
       multiSort,
@@ -167,9 +168,7 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
           h(VuetifyInput, { attrs, value, type: "search", onChange }),
         ]
       ),
-    Select: ({ attrs, value, options, onChange }) =>
-      h(VuetifySelect, { attrs, value, options, onChange }),
-    Button: ({ attrs, content }) => vuetifyButton(attrs, content),
+    ...pagerControls,
     Loading: (loading) => h(LoadingState, loading),
     Desktop: ({ model, classNames }) =>
       h(VuetifyDesktop<TRow>, {

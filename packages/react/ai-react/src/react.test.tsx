@@ -475,7 +475,7 @@ describe("tableAgent", () => {
           getRowId: () => "1",
           rowLabel: () => "1",
           groupingState: {
-            groupBy: undefined,
+            groupBy: [],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             setGroupBy,
@@ -754,7 +754,7 @@ describe("tableAgent", () => {
       },
     ];
     const groupingState = {
-      groupBy: "team",
+      groupBy: ["team"],
       aggregateOverrides: { salary: "sum" },
       columnLabel: (key: string) => key,
       columns,
@@ -847,7 +847,7 @@ describe("tableAgent", () => {
             totalCount: "loaded",
           },
           groupingState: {
-            groupBy: "team",
+            groupBy: ["team"],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             columns: [{ key: "salary", aggregatable: { operations: ["sum"] } }],
@@ -904,7 +904,7 @@ describe("tableAgent", () => {
             totalCount: "loaded",
           },
           groupingState: {
-            groupBy: "team",
+            groupBy: ["team"],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             columns: [
@@ -976,7 +976,7 @@ describe("tableAgent", () => {
             totalCount: "loaded",
           },
           groupingState: {
-            groupBy: undefined,
+            groupBy: [],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             columns: [{ key: "salary", aggregatable: true }],
@@ -1024,7 +1024,7 @@ describe("tableAgent", () => {
             totalCount: "loaded",
           },
           groupingState: {
-            groupBy: "team",
+            groupBy: ["team"],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             columns: [
@@ -1060,7 +1060,7 @@ describe("tableAgent", () => {
     const setAggregateOverrides = vi.fn();
     let session: AgentSession | undefined;
     const groupingState = {
-      groupBy: "team",
+      groupBy: ["team"],
       aggregateOverrides: {},
       columnLabel: (key: string) => key,
       columns: [

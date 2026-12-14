@@ -15,11 +15,11 @@ import {
   GROUP_HEADER_ROW,
   groupedHeaderCellStyle,
   groupedHeaderLabelStyle,
-  htmlGroupedHeaderPlan,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
   mergedCellStyle,
+  observeScrollBoxWidth,
   ROW_EDIT_ACTIONS,
   ROW_REORDER_HANDLE,
   TREE_CELL,
@@ -82,6 +82,14 @@ export abstract class AdaptDesktopTableModel<
         observer.disconnect();
       });
     });
+    // While a column is pinned, the scroll box's width decides which pins fit.
+    afterRenderEffect((onCleanup) => {
+      const table = this.view().table;
+      if (Object.keys(table.layout().state.pinned).length === 0) return;
+      const head = this.host.nativeElement.querySelector("thead");
+      if (!head) return;
+      onCleanup(observeScrollBoxWidth(head, table.reportPinBoxWidth));
+    });
   }
 
   /** The `<thead>` style: sticky while `stickyHeader` is on. */
@@ -124,7 +132,7 @@ export abstract class AdaptDesktopTableModel<
   protected readonly headerPlan = computed(() => {
     const view = this.view();
     const table = view.table;
-    return htmlGroupedHeaderPlan(
+    return table.groupedHeaderPlan()(
       view.columns(),
       table.layout().state.collapsedGroups ?? [],
       table.featureOptions.collapsibleColumnGroups === true,

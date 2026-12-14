@@ -1,6 +1,4 @@
 import {
-  CHECKLIST_LIST_HEIGHT,
-  filterOpLabel,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -8,12 +6,14 @@ import {
 } from "@adapttable/react";
 import {
   booleanFilterSpecs,
+  CHECKLIST_LIST_HEIGHT,
   checklistFilterSpecs,
   defaultFilterRegistry,
   FILTER_LABELS,
   type FilterDef,
   type FilterFormSource,
   filterLabel,
+  filterOpLabel,
   type FilterTypeRegistry,
   type FilterValue,
   type FilterWidget,

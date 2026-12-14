@@ -28,7 +28,6 @@ import { FilterType } from '@adapttable/core';
 import { FORMULA_BLANK } from '@adapttable/core/formula';
 import { FORMULA_ERRORS } from '@adapttable/core/formula';
 import { FORMULA_FUNCTIONS } from '@adapttable/core/formula';
-import { URL_SLICE_WRITE_DEBOUNCE_MS as FORMULA_URL_WRITE_DEBOUNCE_MS } from '@adapttable/core';
 import { formulaBoolean } from '@adapttable/core/formula';
 import { FormulaColumnSpec } from '@adapttable/core';
 import { FormulaColumnsResult } from '@adapttable/core';
@@ -135,8 +134,6 @@ export { FORMULA_BLANK }
 export { FORMULA_ERRORS }
 
 export { FORMULA_FUNCTIONS }
-
-export { FORMULA_URL_WRITE_DEBOUNCE_MS }
 
 export { formulaBoolean }
 

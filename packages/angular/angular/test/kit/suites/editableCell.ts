@@ -3,7 +3,7 @@ import {
   type CellEditHandler,
   type ColumnDef,
 } from "@adapttable/angular";
-import { type EditableCellEditorCtrl } from "@adapttable/angular/adapter";
+import { type LabeledEditableCellEditorCtrl } from "@adapttable/angular/adapter";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -196,7 +196,7 @@ export function editableCellTests(
           { value: "core", label: "Core" },
           { value: "web", label: "Web" },
         ];
-        const kinds: EditableCellEditorCtrl["editor"][] = [
+        const kinds: LabeledEditableCellEditorCtrl["editor"][] = [
           "text",
           "number",
           "date",
@@ -209,7 +209,7 @@ export function editableCellTests(
           "reflects and clears busy and conflict state for %j",
           async (kind) => {
             const fixture = TestBed.createComponent(AdaptNativeCellEditor);
-            const props: EditableCellEditorCtrl = {
+            const props: LabeledEditableCellEditorCtrl = {
               editor: kind,
               draft: "",
               setDraft: vi.fn(),

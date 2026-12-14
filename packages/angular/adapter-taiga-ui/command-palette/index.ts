@@ -1,10 +1,7 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   COMMAND_PALETTE_LIVE,
+  slotRender,
   TOOLBAR_EXTRAS,
   withCommandPaletteView,
 } from "@adapttable/angular/adapter";

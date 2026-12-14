@@ -115,8 +115,8 @@ export interface UseTableUrlStateResult extends TableStateMutators {
   sortBy: string | undefined;
   /** Active sort direction, if any. */
   sortDir: SortDirection | undefined;
-  /** Active row-grouping keys, comma-separated, if any. */
-  groupBy: string | undefined;
+  /** Active row-grouping keys, outermost first; empty when not grouped. */
+  groupBy: readonly string[];
   /** Session-level group aggregation choices keyed by column. */
   groupAggregateOverrides: GroupAggregateOverrides;
   /** The extra-filter bag. */

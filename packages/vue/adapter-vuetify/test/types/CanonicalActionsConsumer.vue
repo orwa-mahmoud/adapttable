@@ -37,7 +37,7 @@ const features = [
       },
     },
   ]),
-  print(() => undefined, true),
+  print(() => undefined, { button: true }),
   exportCsv<Row>({
     scope: "selected",
     request: (payload) => {

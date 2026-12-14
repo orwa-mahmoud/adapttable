@@ -44,7 +44,7 @@ smallest import graph.
 
 Selection, range, hidden columns, grouping, tree entries, spans and summary data are supplied at click time to the neutral export route. Unsupported all-row exports are disabled with a localized reason. Server jobs support progress, cancellation, failure, retry and a host-provided download URL. Cancellation signals cooperative server work and drops late UI outcomes; it cannot undo a download or host action already admitted. A suspended non-cancelable request resets the UI without claiming that request was canceled.
 
-`print(onPrint, true)` renders the button and `print(onPrint)` makes printing available to the command palette. The host owns that callback. The existing print helpers are available through the print/PDF paths. History buttons read the existing editing history and remain unavailable without an edit history model.
+`print(onPrint, { button: true })` renders the button and `print(onPrint)` makes printing available to the command palette. The host owns that callback. The existing print helpers are available through the print/PDF paths. History buttons read the existing editing history and remain unavailable without an edit history model.
 
 All new captions reuse existing localized labels. Host-authored action names and panel content are localized by the host. No action state introduces a new persisted URL field: command/menu visibility and export progress are transient; side-panel selection is host-owned.
 
@@ -106,7 +106,7 @@ interface Person {
 const features = [
   commandPalette({ button: true }),
   exportXlsx<Person>({ scope: "selected", filename: "people.xlsx" }),
-  print(() => window.print(), true),
+  print(() => window.print(), { button: true }),
 ];
 ```
 

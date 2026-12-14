@@ -159,7 +159,7 @@ export function specialRowsTests(
               column.key === "name" && rowIndex === 2
                 ? { colSpan: 2 }
                 : undefined,
-            "plain"
+            { appearance: "plain" }
           ),
         ];
         await mount();

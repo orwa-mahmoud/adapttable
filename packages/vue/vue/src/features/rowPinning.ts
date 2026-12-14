@@ -50,7 +50,7 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
     return (
       Boolean(view?.grouping) ||
       Boolean(view?.tree) ||
-      Boolean(context.table.source.value.groupBy)
+      context.table.source.value.groupBy.length > 0
     );
   });
   watchEffect(() => {

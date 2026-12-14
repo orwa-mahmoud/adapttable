@@ -12,7 +12,7 @@ sets `colSpan` / `rowSpan`.
 
 By default the origin is painted like a spreadsheet merge: **centered
 content, one fill** across the whole span (`data-cell-span` is
-`"colSpan x rowSpan"`, e.g. `"1x5"`). That is `cellSpan(getCellSpan, "merged")`,
+`"colSpan x rowSpan"`, e.g. `"1x5"`). That is `cellSpan(getCellSpan, { appearance: "merged" })`,
 the default. Pass `"plain"` as the second argument for geometry only — same chrome as a 1×1 cell — if you want
 to draw a calendar-style bar yourself. Override the fill with
 `--adapttable-cell-span-fill`, or the unstyled `cellSpan` class hook.

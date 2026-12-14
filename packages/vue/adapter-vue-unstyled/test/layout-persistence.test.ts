@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { type ColumnInput, DataTable } from "../src";
+import { collapsibleColumnGroups } from "../src/column-groups";
 import { savedViews } from "../src/saved-views";
 import {
   clickControl,
@@ -84,6 +85,7 @@ it("captures the host's pending layout with native Saved Views and keeps control
             columnLayout: owned.layout.value,
             collapsibleColumnGroups: true,
             features: [
+              collapsibleColumnGroups(),
               savedViews({
                 storageKey: "views",
                 storage,

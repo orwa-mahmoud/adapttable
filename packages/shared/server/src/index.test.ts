@@ -111,7 +111,7 @@ describe("parseTableQuery", () => {
     it("drops a groupBy the schema does not allow", () => {
       const query = parseTableQuery("?groupBy=salary", schema);
 
-      expect(query.groupBy).toBeUndefined();
+      expect(query.groupBy).toEqual([]);
       expect(query.rejected).toHaveLength(1);
     });
 
@@ -404,7 +404,7 @@ describe("parseTableQuery", () => {
     it("passes a groupBy the schema allows straight through", () => {
       const query = parseTableQuery("?groupBy=team", schema);
 
-      expect(query.groupBy).toBe("team");
+      expect(query.groupBy).toEqual(["team"]);
       expect(query.rejected).toEqual([]);
     });
 
@@ -412,7 +412,7 @@ describe("parseTableQuery", () => {
       const query = parseTableQuery("?q=&groupBy=", schema);
 
       expect(query.search).toBeUndefined();
-      expect(query.groupBy).toBeUndefined();
+      expect(query.groupBy).toEqual([]);
       expect(query.rejected).toEqual([]);
     });
 

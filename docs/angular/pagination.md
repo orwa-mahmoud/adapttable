@@ -97,6 +97,64 @@ For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 custom infinite surface, preserve the complete `loadMoreAttrs()` and
 `loadMoreButtonAttrs()` records with `AdaptAttrs`.
 
+## Draw your own pager
+
+`[pager]="false"` leaves the built-in pager out while the table keeps paging
+the same source, URL keys and agent commands included. To place the kit's
+pager elsewhere, link the table and feed the kit's `AdaptPaginationFooter`
+from `injectPagination`:
+
+```ts
+import { Component } from "@angular/core";
+import type { ColumnDef } from "@adapttable/angular";
+import {
+  injectPagination,
+  injectTableLink,
+} from "@adapttable/angular/features";
+import {
+  AdaptDataTable,
+  AdaptPaginationFooter, // every kit exports its pager
+} from "@adapttable/angular-unstyled";
+
+interface Invoice {
+  id: string;
+  customer: string;
+  amount: number;
+}
+
+@Component({
+  selector: "app-invoices",
+  imports: [AdaptDataTable, AdaptPaginationFooter],
+  template: `
+    <adapt-data-table
+      [data]="invoices"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [pager]="false"
+      [features]="[link.feature]"
+    />
+    <footer>
+      <adapt-pagination-footer [pagination]="pagination.control()" />
+    </footer>
+  `,
+})
+export class Invoices {
+  readonly invoices: Invoice[] = [
+    { id: "INV-1", customer: "Atelier North", amount: 1250 },
+    { id: "INV-2", customer: "Common Ground", amount: 810 },
+  ];
+  readonly columns: ColumnDef<Invoice>[] = [
+    { key: "customer" },
+    { key: "amount" },
+  ];
+  readonly rowKey = (row: Invoice) => row.id;
+  readonly link = injectTableLink<Invoice>();
+  readonly pagination = injectPagination(this.link);
+}
+```
+
+`AdaptPaginationFooter` also takes `[labels]` and `[dir]`, as the table does.
+
 ## State and feedback
 
 URL state stores page and limit by default. Set `urlKey` for multiple tables

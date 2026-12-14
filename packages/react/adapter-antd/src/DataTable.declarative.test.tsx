@@ -1,5 +1,5 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
-import { flattenReactColumnTree } from "@adapttable/react/adapter";
+import { flattenColumns } from "@adapttable/react/adapter";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ConfigProvider } from "antd";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,7 +33,7 @@ function Harness(props: {
   const source = useFrontendData<Row>({
     data: ROWS,
     urlAdapter: adapter,
-    columns: flattenReactColumnTree(columns).leaves,
+    columns: flattenColumns(columns).leaves,
     paginationMode: "paged",
   });
   return (

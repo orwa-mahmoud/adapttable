@@ -105,6 +105,7 @@ export type {
   EditConflictPolicy,
   EditEvent,
   EditEventHandler,
+  EditingOptions,
   EditLifecycle,
   EditUnit,
   RowValidator,
@@ -202,6 +203,7 @@ export {
   type RowEditTrigger,
   stopEditKeys,
 } from "./editing/editingGate";
+export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   createRowEditStore,
   parseColumnDraft,
@@ -360,7 +362,6 @@ export type {
   TotalCountCapability,
 } from "./source/capabilities";
 export type {
-  AggregateFn,
   QueryAggregate,
   QueryCondition,
   QueryFilterGroup,

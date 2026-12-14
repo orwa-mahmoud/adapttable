@@ -140,7 +140,7 @@ export function injectQuerySource<
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectQuerySource);
   const injector = options.injector ?? inject(Injector);
-  const mode = injectSourceMode(options, injector);
+  const mode = injectSourceMode(options, { injector: injector });
   const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createQuerySource<TRow, TParams, TPage>();
   // The cursor trail and the aggregate operations move through here.

@@ -122,7 +122,7 @@ it("keeps a nested Headless table and its focused child control stable across pa
           }
         ),
     }),
-    ["a"]
+    { defaultExpandedRowIds: ["a"] }
   );
   const host = mount(() =>
     h(DataTable<Parent>, {

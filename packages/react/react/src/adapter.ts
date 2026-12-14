@@ -161,7 +161,7 @@ export {
   type ColumnReorderKeyProps,
   type ColumnRowDragProps,
 } from "./columns/columnReorder";
-export { flattenReactColumnTree } from "./columns/flattenColumnTree";
+export { flattenColumns } from "./columns/flattenColumnTree";
 export { EyeIcon, GripIcon, PinIcon } from "./columns/icons";
 export {
   type ReactColumnResizeHandleProps,
@@ -289,6 +289,7 @@ export { ChromeBodyGate, DataTableShellView } from "./features/chromeBodyGate";
 export { ChromeExtrasGate } from "./features/chromeExtrasGate";
 export type { ResolvedDensity } from "./features/densityStateKey";
 export { useResolvedDensity } from "./features/densityStateKey";
+export type { EditingOptions } from "./features/editing";
 export type { RowOf } from "./features/featureHost";
 export { useTableFeatures } from "./features/featureHost";
 export { featureHostOf, rememberFeatureHost } from "./features/featureHost";
@@ -417,12 +418,12 @@ export {
   type TreeState,
 } from "./features/stateKeys";
 export type {
+  FeatureMountContext,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
 } from "./features/tableFeature";
 export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
@@ -482,7 +483,6 @@ export type {
   FindInTableState,
   UseFindInTableOptions,
 } from "./find/useFindInTable";
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "./find/useFindInTable";
 export {
   ColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxChromeProps,
@@ -605,6 +605,7 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
+  type KitRowActionsProps,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
@@ -633,11 +634,13 @@ export { MobileTarget, useMobileTarget } from "./kit/mobileTarget";
 export {
   createPageButtons,
   createPager,
+  createPaginationFooter,
   type KitPageButtonsLook,
   type KitPager,
   type KitPagerFrameProps,
   type KitPagerView,
   type KitPagesProps,
+  type PaginationFooterProps,
 } from "./kit/pager";
 export type { KitUsePartClass } from "./kit/partClass";
 export type {
@@ -863,7 +866,6 @@ export {
   type SavedViewsPanelSlots,
   type SavedViewsPanelSurfaceProps,
 } from "./url/SavedViewsPanelChrome";
-export type { Density } from "./url/useDensityUrlState";
 export type { SavedView } from "./url/useSavedViews";
 export type {
   CellElementProps,
@@ -900,6 +902,7 @@ export {
   type UseTableVirtualizationOptions,
   useVirtualChromeBodyData,
 } from "./virtual/windowForwards";
+export type { TableDensity } from "@adapttable/core";
 export type { Command } from "@adapttable/core";
 export type { ConfirmHandler } from "@adapttable/core";
 export type { ContextMenuItem, ContextMenuTarget } from "@adapttable/core";
@@ -1265,7 +1268,6 @@ export {
 } from "./assistant/TableAssistantChrome";
 export { editableCellController } from "./editing/editableCellController";
 export type { ExportRowRole } from "@adapttable/core";
-export type { AggregateFn } from "@adapttable/core";
 export {
   applyCollapsedColumnGroups,
   APPROVAL_PREVIEW_LIMIT,
@@ -1426,10 +1428,12 @@ export type {
   FlattenedColumns,
   WidthColumn,
 } from "@adapttable/core/binding";
+export { resolveAssembly } from "@adapttable/core/binding";
 
 /* ── Kit machinery ── */
 export type { UseShortcutsOptions } from "./actions/useShortcuts";
 export { useShortcuts } from "./actions/useShortcuts";
+export { DEFAULT_SHORTCUTS } from "./actions/useShortcuts";
 export { useChromeScrollReset } from "./chrome/scrollReset";
 export { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 export {
@@ -1449,10 +1453,22 @@ export type { EditableCellActivateProps as EditableCellActivateControlProps } fr
 export type { TableEditHistoryProps } from "./editing/editHistory";
 export { readCellValue, useTableEditHistory } from "./editing/editHistory";
 export { useTableEngine } from "./engine/useTableEngine";
+export {
+  CHECKLIST_ITEM_HEIGHT,
+  CHECKLIST_LIST_HEIGHT,
+  CHECKLIST_VIRTUALIZE_AT,
+} from "./filters/checklist";
+export {
+  filterOpLabel,
+  parseBooleanChoice,
+  scalarFilterText,
+} from "./filters/filterForm";
+export { filterDefForColumn } from "./filters/FilterHeaderRow";
 export type { UseActiveFilterChipsOptions } from "./filters/useActiveFilterChips";
 export { useActiveFilterChips } from "./filters/useActiveFilterChips";
 export type { UseExtraChipsOptions } from "./filters/useExtraChips";
 export { useExtraChips } from "./filters/useExtraChips";
+export { filterTreeChipLabel } from "./filters/useFilterTreeChips";
 export { useFindFocus } from "./find/useFindInTable";
 export { useColorScheme } from "./hooks/useColorScheme";
 export { useDebounce } from "./hooks/useDebounce";
@@ -1460,4 +1476,14 @@ export type { UseScrollToTableTopOptions } from "./hooks/useScrollToTableTop";
 export { useScrollToTableTop } from "./hooks/useScrollToTableTop";
 export type { HorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
+export {
+  DELETE_ROW_ACTION_KEY,
+  DUPLICATE_ROW_ACTION_KEY,
+} from "./rows/rowMutations";
+export {
+  EMPTY_ROW_PIN_STATE,
+  PIN_BOTTOM_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+  UNPIN_ROW_ACTION_KEY,
+} from "./rows/rowPinning";
 export { useTableChrome } from "./useTableChrome";

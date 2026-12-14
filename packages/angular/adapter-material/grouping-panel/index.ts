@@ -3,15 +3,12 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   GROUP_HEADER_CARD,
   GROUP_HEADER_ROW,
   GROUPING_PANEL,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import {
   groupingPanel as coreAngularGroupingPanel,

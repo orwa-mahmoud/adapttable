@@ -9,10 +9,10 @@ import {
   computed,
   DestroyRef,
   inject,
-  type Injector,
   type Signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { type MaybeSignal, readMaybe } from "../store";
 
 /** Host-owned row writes. @public */
@@ -39,7 +39,7 @@ export interface RowMutationsOptions<TRow> extends RowMutationHandlers<TRow> {
 /** Adapt core's row actions to changing Angular options. @public */
 export function injectRowMutations<TRow>(
   options: MaybeSignal<RowMutationsOptions<TRow>>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<RowMutationsState<TRow>> {
   if (!injector) assertInInjectionContext(injectRowMutations);
   const destroyRef = injector?.get(DestroyRef) ?? inject(DestroyRef);

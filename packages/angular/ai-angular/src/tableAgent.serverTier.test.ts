@@ -488,7 +488,7 @@ describe("agent binding without an engine — writing", () => {
       {
         ...serverView({
           groupingState: {
-            groupBy: undefined,
+            groupBy: [],
             aggregateOverrides: {},
             columnLabel: (key) => key,
             setGroupBy,
@@ -515,7 +515,7 @@ describe("agent binding without an engine — writing", () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(setGroupBy).toHaveBeenCalledWith("team");
+    expect(setGroupBy).toHaveBeenCalledWith(["team"]);
   });
 });
 

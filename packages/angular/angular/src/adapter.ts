@@ -134,15 +134,14 @@ export {
 export {
   AdaptCellConflictNotice,
   AdaptEditableCellGate,
-  type CellConflictAsk,
   type CellConflictNoticeProps,
   commitBooleanDraft,
   type EditableCellActivateProps,
   type EditableCellButtonProps,
-  type EditableCellEditorCtrl,
   type EditableCellSlots,
   editorBusyProps,
   editorValidationProps,
+  type LabeledEditableCellEditorCtrl,
   multiDraftFromSelect,
   stopEditKeys,
 } from "./editing/editableCellGate";
@@ -337,7 +336,7 @@ export { AdaptSlot } from "./slots";
 export { AdaptRowDetail } from "./tree/nestedTable";
 export {
   injectRowDetail,
-  type RowDetailOptions,
+  type RowDetailInjectOptions,
   type TableRowDetail,
 } from "./tree/tableRowDetail";
 export { injectTree, type TableTree, type TreeOptions } from "./tree/tableTree";
@@ -365,21 +364,16 @@ export {
 } from "./virtual/windowScrollMargin";
 export {
   ACTIONS_COLUMN_KEY,
-  bindHeaderFilterDismiss,
   type ColumnMenuChoice,
   type ColumnMenuItem,
   type ColumnMenuLabels,
   type ColumnMenuRow,
   defaultFilterRegistry,
-  type ExportProgressState,
   type ExportRequest,
-  type ExportTable,
   filterLabel,
   filterWidgetKind,
   type FilterWidgetRenderProps,
   joinRelativeToken,
-  listFilterValues,
-  offersAllMatching,
   pinnedSummaryPart,
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
@@ -389,6 +383,7 @@ export {
   treeCardStyle,
   windowGroupedEntries,
 } from "@adapttable/core";
+export { offersAllMatching } from "@adapttable/core/binding";
 export {
   approvalReview,
   CHECKLIST_LIST_HEIGHT,
@@ -408,9 +403,7 @@ export {
   AGENT_VIEW_STATE,
   type AgentAlwaysAllowState,
   type AgentApprovalButtonProps,
-  type AgentApprovalPending,
   type AgentApprovalProps,
-  type AgentProgress,
   type AgentViewState,
   type AssemblyFns,
   assistantIsBusy,
@@ -471,7 +464,6 @@ export {
   extraHostFillStyle,
   eyeIcon,
   type FeatureListEntry,
-  type FeatureNotice,
   FILL_HANDLE,
   FILTER_DRAWER,
   FILTER_ENGINE_IMPL,
@@ -560,7 +552,6 @@ export {
   type RowClickProps,
   rowClickProps,
   type RowMoveMenuSlotProps,
-  type RowReorderLabels,
   type RowReorderMoveButtonProps,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
@@ -639,8 +630,11 @@ export {
 export type {
   AdaptCellTemplate,
   AdaptTableFeature,
+  AgentApprovalPending,
+  AgentProgress,
   Attrs,
   BulkActionRunnerState,
+  CellConflictAsk,
   CellContext,
   ColumnDef,
   ColumnDrag,
@@ -651,12 +645,16 @@ export type {
   DataTableClassNames,
   editableCellController,
   EditableCellEditing,
+  ExportProgressState,
+  ExportTable,
   FeatureMountContext,
+  FeatureNotice,
   FeatureState,
   FilterOptionsState,
   FooterContext,
   GridFocus,
   HeaderContext,
+  InjectorOptions,
   MaybeSignal,
   MaybeSignalOptional,
   MobileCardContext,
@@ -669,6 +667,7 @@ export type {
   RowActionsContext,
   RowActionsRenderer,
   RowDetailContext,
+  RowReorderLabels,
   RowSelection,
   SlotComponent,
   SlotFills,
@@ -676,16 +675,23 @@ export type {
   TableAssistantAvatars,
   TableAssistantNode,
   TableAssistantProps,
+  TableLabels,
   TableQueryHandler,
   ViewBodyOutlet,
 } from "@adapttable/angular";
 export type {
   CommandPaletteOptions,
   ContextMenuOptions,
+  PaginationControl,
   SidePanelPanel,
 } from "@adapttable/angular/features";
+export { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
 export {
   filterEngineForDeclared,
   rangeFilterSpecs,
   textFilterSpecs,
 } from "@adapttable/core/binding";
+export { featureStateKey, slotRender } from "@adapttable/core/binding";
+
+/* ── The pager kits draw, fed by the table or by injectPagination ── */
+export { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";

@@ -8,13 +8,13 @@ import {
   extendFeature,
   type RowReorderHandler,
   type RowReorderOptions,
-  slotRender,
 } from "@adapttable/angular";
 import {
   AdaptRowReorderAnnouncer,
   ROW_REORDER_ANNOUNCER,
   ROW_REORDER_BUTTONS,
   ROW_REORDER_HANDLE,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import { rowReorder as coreAngularRowReorder } from "@adapttable/angular/features";
 

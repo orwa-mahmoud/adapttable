@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/ant-design-vue/pivot";
 import { print } from "@adapttable/ant-design-vue/print";
 import { resizableColumns } from "@adapttable/ant-design-vue/resizable-columns";
 import { rowActions } from "@adapttable/ant-design-vue/row-actions";
+import { rowAppearance } from "@adapttable/ant-design-vue/row-appearance";
 import { rowPinning } from "@adapttable/ant-design-vue/row-pinning";
 import { rowReorder } from "@adapttable/ant-design-vue/row-reorder";
 import {
@@ -209,5 +210,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

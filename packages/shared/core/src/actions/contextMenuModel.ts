@@ -72,7 +72,7 @@ export interface ContextMenuActions<TRow> {
   onFilter?: (columnKey: string) => void;
 }
 
-/** What {@link contextMenuItems} needs to decide the entries. */
+/** What `contextMenuItems` needs to decide the entries. */
 export interface ContextMenuModelOptions<TRow> {
   /** What the menu was opened on. */
   target: ContextMenuTarget<TRow>;

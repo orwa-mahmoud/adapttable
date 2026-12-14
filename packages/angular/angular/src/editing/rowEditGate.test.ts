@@ -12,7 +12,7 @@ import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import type { EditableCellEditorCtrl } from "./editableCellShared";
+import type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 import { injectBatchEditing, injectRowEditing } from "./editing";
 import {
   AdaptBatchEditBarChrome,
@@ -74,7 +74,7 @@ class TestButton {
   `,
 })
 class TestEditor {
-  readonly props = input.required<EditableCellEditorCtrl>();
+  readonly props = input.required<LabeledEditableCellEditorCtrl>();
   ngAfterViewInit(): void {
     this.props().focusRef(
       document.querySelector<HTMLInputElement>(

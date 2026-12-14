@@ -122,7 +122,7 @@ describe("what a view change says it did", () => {
       subjectFor(
         "view.setGroupBy",
         {},
-        ran({ ok: true, groupBy: "team" }),
+        ran({ ok: true, groupBy: ["team"] }),
         COLUMNS
       )
     ).toEqual({ kind: "group", terms: [{ column: "Team" }] });
@@ -256,7 +256,7 @@ describe("values it can read, and values it cannot", () => {
       cleared: true,
     });
     expect(
-      subjectFor("view.setGroupBy", {}, ran({ groupBy: "" }), COLUMNS)
+      subjectFor("view.setGroupBy", {}, ran({ groupBy: [] }), COLUMNS)
     ).toEqual({ kind: "group", cleared: true });
     expect(subjectFor("view.setSearch", {}, ran({}))).toEqual({
       kind: "search",
@@ -319,7 +319,7 @@ describe("what it refuses to claim", () => {
       subjectFor(
         "view.setGroupBy",
         {},
-        ran({ ok: true, groupBy: "region" }),
+        ran({ ok: true, groupBy: ["region"] }),
         COLUMNS
       )
     ).toEqual({ kind: "group", terms: [{ column: "region" }] });

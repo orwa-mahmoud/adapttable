@@ -103,7 +103,8 @@ export interface AgentContextView {
   readonly search: string;
   readonly sortBy?: string;
   readonly sortDir?: "asc" | "desc";
-  readonly groupBy?: string;
+  /** Grouping keys, outermost first; absent when not grouped. */
+  readonly groupBy?: readonly string[];
   /** Filter state, with excluded keys already removed. */
   readonly filters?: Readonly<Record<string, unknown>>;
   readonly pinnedColumns?: Readonly<Record<string, unknown>>;
@@ -314,7 +315,7 @@ export function buildView(
     readonly search?: string;
     readonly sortBy?: string;
     readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     readonly filters?: Readonly<Record<string, unknown>>;
     readonly pinnedColumns?: Readonly<Record<string, unknown>>;
     readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
@@ -346,7 +347,7 @@ export function buildView(
     search: view.search ?? "",
     ...(view.sortBy ? { sortBy: view.sortBy } : {}),
     ...(view.sortDir ? { sortDir: view.sortDir } : {}),
-    ...(view.groupBy ? { groupBy: view.groupBy } : {}),
+    ...(view.groupBy?.length ? { groupBy: view.groupBy } : {}),
     ...(state ? { filters: state } : {}),
     ...(view.pinnedColumns ? { pinnedColumns: view.pinnedColumns } : {}),
     ...(view.pinnedRows ? { pinnedRows: view.pinnedRows } : {}),

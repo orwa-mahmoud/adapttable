@@ -130,7 +130,7 @@ export type {
   ApprovalReviewItem,
 } from "./approval/approvalReview";
 export { columnText } from "./columns/columnText";
-export { computed, type ComputedColumnSpec } from "./columns/computed";
+export { computedColumn, type ComputedColumnSpec } from "./columns/computed";
 export {
   type BatchEditEntry,
   type BatchEditHandler,
@@ -172,6 +172,7 @@ export type {
   EditConflictPolicy,
   EditEvent,
   EditEventHandler,
+  EditingOptions,
   EditLifecycle,
   EditUnit,
   RowValidator,
@@ -208,6 +209,7 @@ export {
   type RowEditControlsOptions,
   type RowEditTrigger,
 } from "./editing/editingGate";
+export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   type RowEditDrafts,
   type RowEditHandler,
@@ -276,7 +278,6 @@ export {
 } from "./filters/filterTree";
 export {
   bindHeaderFilterDismiss,
-  HEADER_FILTER_SESSION_ATTR,
   headerFilterFieldIsComplete,
   type HeaderFilterOpenHost,
   type HeaderFilterWrites,
@@ -332,7 +333,6 @@ export {
   serverFilterKeys,
   type ServerFilterKeysInput,
 } from "./filters/serverFilterKeys";
-export { FIND_URL_WRITE_DEBOUNCE_MS } from "./find/findController";
 export {
   findMatches,
   type FindMatchesOptions,
@@ -396,7 +396,6 @@ export type {
   MobileCardRenderer,
 } from "./rows/mobileCard";
 export {
-  type AggregateFn,
   isFilterGroup,
   type QueryAggregate,
   type QueryCondition,
@@ -421,11 +420,7 @@ export type {
   TableAction,
   TableStore,
 } from "./state/tableStore";
-export {
-  applyRowPin,
-  type LayoutStorage,
-  offersAllMatching,
-} from "./state/tableStores";
+export { applyRowPin, type LayoutStorage } from "./state/tableStores";
 export { humanizeKey } from "./utils/humanizeKey";
 export { splitListParam } from "./utils/listParam";
 export { getPath } from "./utils/path";
@@ -434,10 +429,7 @@ export { getPath } from "./utils/path";
 /* ── Constants ─────────────────────────────────────────────────────── */
 export { DEFAULT_LIMIT, PAGE_SIZE_OPTIONS, pageSizeOptions } from "./constants";
 export type { DisplayValue } from "./display";
-export {
-  type ChecklistValue,
-  collectChecklistValues,
-} from "./filters/checklistValues";
+export type { ChecklistValue } from "./filters/checklistValues";
 export type { ChipLabelResolver } from "./filters/filterDefs";
 export {
   type FilterFormSource,
@@ -465,7 +457,7 @@ export {
 export type { UrlStateAdapter } from "./url/urlStateAdapter";
 export {
   type TableDensity,
-  URL_SLICE_WRITE_DEBOUNCE_MS,
+  URL_WRITE_DEBOUNCE_MS,
 } from "./url/viewStateSlices";
 export {
   type TableViewState,
@@ -634,9 +626,7 @@ export {
 } from "./rows/rowMove";
 export {
   applyRowReorder,
-  createRowReorderController,
   datasetIndex,
-  isRowMovePending,
   type RowDragEvent,
   type RowKeyEvent,
   type RowReorderActions,
@@ -645,7 +635,6 @@ export {
   type RowReorderDecision,
   type RowReorderHandler,
   type RowReorderLabels,
-  rowReorderRowAttributes,
   type RowReorderSlot,
   type RowReorderSnapshot,
 } from "./rows/rowReorderEngine";
@@ -732,8 +721,73 @@ export type {
  * runtime shape; the rest are types.
  */
 export type { TableCommandOptions } from "./actions/commandRegistry";
-export type * from "./bindingExports";
-export type * from "./columnFilterExports";
+export type {
+  BinaryOp,
+  ColumnLayoutState,
+  ColumnMenuChromeProps,
+  ColumnMenuSlotProps,
+  ColumnModelEditor,
+  ColumnModelFilter,
+  ContextMenuModelOptions,
+  DateOp,
+  EditableCellEditing,
+  ElementRef,
+  FilterEngine,
+  FormulaColumnSpec,
+  FormulaColumnsResult,
+  FormulaErrorCode,
+  FormulaNode,
+  FormulaScope,
+  FormulaValue,
+  HeaderSelectionState,
+  KeyedVirtualization,
+  NumberOp,
+  OpenRowPatchStreamOptions,
+  PaginationItem,
+  PaginationSlot,
+  ParseResult,
+  PinLeads,
+  PinnedCellStyle,
+  PinOffset,
+  PinSide,
+  PivotColumnLeaf,
+  PivotColumnNode,
+  PivotConfig,
+  PivotField,
+  PivotMeasure,
+  PivotOptions,
+  PivotResult,
+  PivotRow,
+  PivotRowKind,
+  PivotUrlState,
+  PivotZone,
+  QueryPivotPage,
+  QueryPivotRow,
+  ResolvedContextTarget,
+  RowPairMeasurer,
+  RowPatchStreamHandle,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  RowPinSide,
+  RowPinState,
+  ServerPivotOptions,
+  SidePanelEntry,
+  StreamSocket,
+  StreamSocketEvent,
+  TableQuery,
+  TextOp,
+  UseColumnLayoutResult,
+} from "./bindingExports";
+export type {
+  BooleanChoice,
+  BooleanFieldWidget,
+  ChecklistSource,
+  ColumnDragRowAttrs,
+  RangeFieldWidget,
+  RangeOpArity,
+  RangeOpLabelKeys,
+  TextFieldWidget,
+} from "./columnFilterExports";
 export type {
   ColumnMenuChoice,
   ColumnMenuChoiceOption,
@@ -759,7 +813,32 @@ export {
   type PrintContribution,
 } from "./features/shellOperations";
 export type { BuildGroupedFlatModelOptions } from "./grouping/groupRows";
-export type * from "./rowFeatureExports";
+export type {
+  CellNavigationChannelsOptions,
+  ColumnLayoutContribution,
+  ContextMenuCopyFocus,
+  ContextMenuCopyTarget,
+  EditingContribution,
+  GroupCollapseActions,
+  GroupedRowModel,
+  GroupingAggregates,
+  GroupingContribution,
+  GroupingDragEventLike,
+  GroupingKeyEventLike,
+  GroupingPanelController,
+  GroupingPanelControllerOptions,
+  GroupingPanelSnapshot,
+  GroupingProjection,
+  GroupingProjectionInput,
+  GroupingRuntimeSource,
+  GroupingShowMoreTarget,
+  LazyChildrenOptions,
+  PinningContribution,
+  RowPinLabels,
+  TableRuntime,
+  TableRuntimeView,
+  TreeContribution,
+} from "./rowFeatureExports";
 export type {
   FeatureNotice,
   FeatureNoticeAppearance,
@@ -778,4 +857,17 @@ export type {
 } from "./export/deferredWriter";
 export type { PdfWriterOptions } from "./export/pdf";
 export type { PrintPageBreak, PrintPageSize } from "./export/printLayout";
-export type * from "./panelFeatureExports";
+export type { PrintOptions } from "./features/coreFeatures";
+export type { RowDetailOptions } from "./features/coreFeatures";
+export type { CellSpanOptions } from "./features/coreFeatures";
+export type {
+  AllMatchingScope,
+  BulkActionOutcome,
+  BulkActionRunnerOptions,
+  ChangedCellFlashOptions,
+  HighlightedCell,
+  NestedTableDefaults,
+  NestedTableParent,
+  SavedViewControlKey,
+  Shortcut,
+} from "./panelFeatureExports";

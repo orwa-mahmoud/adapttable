@@ -6,9 +6,9 @@
 import {
   type AdaptTableFeature,
   extendFeature,
-  slotRender,
+  type PrintOptions,
 } from "@adapttable/angular";
-import { TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+import { slotRender, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
 import { print as bindingPrint } from "@adapttable/angular/features";
 import { AdaptPrintButton } from "@adapttable/ngx-bootstrap";
 
@@ -16,17 +16,17 @@ import { AdaptPrintButton } from "@adapttable/ngx-bootstrap";
  * A print action, with this kit's toolbar button when `printButton` is set.
  *
  * @param onPrint - Runs the print.
- * @param printButton - Draw a toolbar button for it. Off by default, so the
- *   action stays a command-palette entry until a host asks for the button.
+ * @param options - `button: true` draws a toolbar button for it. Off by
+ *   default, so the action stays a command-palette entry until a host asks.
  * @returns The feature.
  *
  * @public
  */
 export function print(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): AdaptTableFeature {
-  return extendFeature(bindingPrint(onPrint, printButton), [
+  return extendFeature(bindingPrint(onPrint, options), [
     slotRender(TOOLBAR_EXTRAS, () => AdaptPrintButton, { orderAs: "print" }),
   ]);
 }

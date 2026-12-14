@@ -11,6 +11,7 @@ import {
   batchEditing as coreBatchEditing,
   dirtyIndicators as coreDirtyIndicators,
   editing as coreEditing,
+  type EditingOptions,
   rowEditing as coreRowEditing,
 } from "../features/editing";
 import { undoRedoButtons as coreUndoRedoButtons } from "../features/factories";
@@ -28,7 +29,6 @@ import {
   type ToolbarEntrySlotProps,
 } from "../features/slotKeys";
 import type {
-  FeaturePatch,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -87,12 +87,12 @@ export interface AdapterEditingFeatures {
   /** Edit a single cell. */
   readonly editing: <TRow>(
     onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
-    extras?: FeaturePatch<TRow>
+    extras?: EditingOptions<TRow>
   ) => TableFeature<TRow>;
   /** Edit a whole row. */
   readonly rowEditing: <TRow>(
     onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
-    extras?: FeaturePatch<TRow>
+    extras?: EditingOptions<TRow>
   ) => TableFeature<TRow>;
   /** Mark unsaved rows and cells. */
   readonly dirtyIndicators: () => StaticTableFeature;

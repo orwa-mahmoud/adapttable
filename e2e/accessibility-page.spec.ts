@@ -160,3 +160,48 @@ for (const kit of KITS) {
     expect(speaking).toEqual(["table-status-announcer"]);
   });
 }
+
+/**
+ * A sort leaves the status region holding its message while the cell region
+ * speaks for every move. Reading both as new on every pass wrote the
+ * transcript in a loop and froze the tab; each message appears once.
+ */
+const SETTLED_REGION_PAGES = [
+  ...KITS.map((kit) => `/${kit}/accessibility/`),
+  "/vue/unstyled/accessibility/",
+  "/unstyled/accessibility/",
+];
+for (const path of SETTLED_REGION_PAGES) {
+  test(`${path}: sorting then moving keeps the page responsive and lists each message once`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    // The table is live once its status region is mounted and the transcript
+    // is listening; a press before that has nothing to answer it.
+    await expect(
+      demo(page)
+        .locator('[data-adapttable-part="table-status-announcer"]')
+        .first()
+    ).toBeAttached();
+    await expect(transcript(page)).toContainText("Nothing yet");
+    const header = demo(page)
+      .locator('[data-adapttable-part="header-cell"]')
+      .first();
+    const control = header.getByRole("button").first();
+    if ((await control.count()) > 0) await control.click();
+    else await header.click();
+    await expect(transcript(page)).toContainText("Sorted by");
+
+    await page.getByRole("gridcell").first().click();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    // A frozen main thread never answers; a live one answers at once.
+    await expect
+      .poll(() => page.evaluate(() => document.readyState), { timeout: 5000 })
+      .toBe("complete");
+
+    const lines = await transcript(page).locator("li").allTextContents();
+    const sorted = lines.filter((line) => line.includes("Sorted by"));
+    expect(sorted).toHaveLength(1);
+  });
+}

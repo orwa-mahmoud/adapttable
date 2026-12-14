@@ -362,7 +362,9 @@ class TriggerHost {
   readonly menu: ReturnType<typeof injectContextMenu<Row>>;
 
   constructor() {
-    this.menu = injectContextMenu<Row>(this.enabled, inject(Injector));
+    this.menu = injectContextMenu<Row>(this.enabled, {
+      injector: inject(Injector),
+    });
   }
 
   open(event: MouseEvent): void {

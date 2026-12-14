@@ -57,9 +57,8 @@ describe("the query", () => {
   });
 
   it("carries grouping keys as a list, or nothing", () => {
-    expect(queryGroupBy(undefined)).toBeUndefined();
-    expect(queryGroupBy("")).toBeUndefined();
-    expect(queryGroupBy("team,region")).toEqual(["team", "region"]);
+    expect(queryGroupBy([])).toBeUndefined();
+    expect(queryGroupBy(["team", "region"])).toEqual(["team", "region"]);
   });
 
   it("sends a capability only when the source declared it", () => {
@@ -224,7 +223,7 @@ describe("serverQuery", () => {
         sortBy: "name",
         sortDir: "asc" as const,
         sortLevels: [],
-        groupBy: "team",
+        groupBy: ["team"],
         extra: { status: "open" },
         filterTree: undefined,
       },

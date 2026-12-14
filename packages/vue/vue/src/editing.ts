@@ -36,7 +36,7 @@ import {
   editingDrawnKey,
   editingModelKey,
 } from "./layout/modelChannels";
-export type EditingLifecycleExtras<TRow> = Omit<
+export type EditingOptions<TRow> = Omit<
   TableEditingOptions<TRow>,
   | "rows"
   | "columns"
@@ -138,7 +138,7 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
 }
 export function editing<TRow>(
   onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   const base = coreEditing<TRow>(onCellEdit, extras);
   return {
@@ -150,7 +150,7 @@ export function editing<TRow>(
 }
 export function rowEditing<TRow>(
   onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   const base = coreRowEditing<TRow>(onRowEdit, extras);
   return {
@@ -162,7 +162,7 @@ export function rowEditing<TRow>(
 }
 export function batchEditing<TRow>(
   onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   const base = coreBatchEditing<TRow>(onBatchEdit, extras);
   return {
@@ -232,15 +232,15 @@ export type {
   RowEditingState,
 } from "@adapttable/core";
 export type {
-  BatchEditStoreOptions,
   CellConflictAsk,
-  CellEditSessionOptions,
-  CellSaveStoreOptions,
   EditCommitSnapshot,
   EditCommitValidationFailure,
-  EditHistoryControllerOptions,
-  EditValidationStoreOptions,
-  RowEditStoreOptions,
+  BatchEditStoreOptions as UseBatchEditingOptions,
+  CellEditSessionOptions as UseCellEditingOptions,
+  CellSaveStoreOptions as UseCellSaveStateOptions,
+  EditHistoryControllerOptions as UseEditHistoryOptions,
+  EditValidationStoreOptions as UseEditValidationOptions,
+  RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
 export type {
   CustomCellEditorConflict,

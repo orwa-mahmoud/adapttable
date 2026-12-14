@@ -72,6 +72,7 @@ import { MobileCardRenderer } from '@adapttable/react/adapter';
 import { MountStaggerOptions } from '@adapttable/react/adapter';
 import { PageSelector } from '@adapttable/react';
 import { PaginatedResponse } from '@adapttable/react/adapter';
+import { PaginationFooterProps } from '@adapttable/react/adapter';
 import { PaginationMode } from '@adapttable/react/adapter';
 import { PivotPanelChromeProps } from '@adapttable/react/adapter';
 import { ReactElement } from 'react';
@@ -373,22 +374,9 @@ export { PageSelector }
 export { PaginatedResponse }
 
 // @public
-export function PaginationFooter(input: Readonly<PaginationFooterProps>): ReactElement;
+export const PaginationFooter: (props: Readonly<PaginationFooterProps>) => ReactElement;
 
-// @public
-export interface PaginationFooterProps {
-    defaultLimit?: number;
-    fromIndex: number;
-    labels: Required<TableLabels>;
-    limit: number;
-    onLimitChange: (limit: number) => void;
-    onPageChange: (page: number) => void;
-    page: number;
-    showRowsPerPage?: boolean;
-    toIndex: number;
-    total: number;
-    totalPages: number;
-}
+export { PaginationFooterProps }
 
 export { PaginationMode }
 

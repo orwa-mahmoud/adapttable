@@ -265,7 +265,7 @@ the server.
 Import `bulkActions` from `@adapttable/vuetify/bulk-actions` and `print` from
 `@adapttable/vuetify/print`. Both use native `VBtn` controls. Bulk actions keep
 the shared confirmation, pending, disabled and error behavior. Selection clears
-only after accepted successful work. `print(callback, true)` adds the optional
+only after accepted successful work. `print(callback, { button: true })` adds the optional
 print button; the callback remains host-owned.
 
 `exportCsv` is available from the canonical `@adapttable/vuetify/export` entry.

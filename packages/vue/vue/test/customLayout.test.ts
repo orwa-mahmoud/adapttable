@@ -8,6 +8,7 @@ import {
   filters,
   selection,
   useFilter,
+  usePagination,
   useSearch,
   useSort,
   useTableLink,
@@ -744,5 +745,48 @@ describe("host-drawn controls through a table link", () => {
     await until(() => rowIds().length === 3);
     search.clear();
     expect(search.value).toBe("");
+  });
+});
+
+describe("pagination through the table link", () => {
+  it("reads the linked table's pages and moves the page and its size", async () => {
+    let pagination: ReturnType<typeof usePagination<Invoice>> | undefined;
+    mount(() => {
+      const link = useTableLink<Invoice>();
+      pagination = usePagination(link);
+      const Table = table({
+        data: ROWS,
+        columns: COLUMNS,
+        rowKey: (row) => row.id,
+        urlSync: false,
+        forceMobile: false,
+        paginationMode: "paged",
+        pager: false,
+        defaults: { limit: 2 },
+        features: [link.feature],
+      });
+      return () => h(Table);
+    });
+    await until(() => pagination?.ready === true);
+    expect(pagination).toMatchObject({
+      page: 1,
+      totalPages: 5,
+      limit: 2,
+      total: 9,
+      fromIndex: 1,
+      toIndex: 2,
+    });
+    expect(pagination?.pageSizeOptions).toContain(2);
+    expect(pagination?.defaultLimit).toBe(2);
+
+    pagination!.page = 3;
+    await until(() => pagination?.fromIndex === 5);
+    pagination!.onPageChange(5);
+    await until(() => pagination?.toIndex === 9);
+    pagination!.limit = 3;
+    await until(() => pagination?.totalPages === 3);
+    pagination!.onLimitChange(5);
+    await until(() => pagination?.limit === 5);
+    expect(pagination?.totalPages).toBe(2);
   });
 });

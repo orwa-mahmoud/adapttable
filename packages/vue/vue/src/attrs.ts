@@ -67,24 +67,36 @@ const unitlessStyle = new Set([
   "zIndex",
   "zoom",
 ]);
+/** A number written to this style key means pixels. */
+function takesPixels(key: string, value: unknown): value is number {
+  if (typeof value !== "number" || value === 0 || key.startsWith("--"))
+    return false;
+  const unprefixed = key.replace(
+    /^(Webkit|Moz|ms|O)([A-Z])/,
+    (_all, _prefix: string, first: string) => first.toLowerCase()
+  );
+  return !unitlessStyle.has(unprefixed);
+}
+/**
+ * Write the pixel unit a number means. A style with no such number comes back
+ * as the same object: this runs for every cell a table draws.
+ */
 export function toVueStyle(style: unknown): unknown {
   if (Array.isArray(style)) return style.map(toVueStyle);
   if (!style || typeof style !== "object") return style;
-  return Object.fromEntries(
-    Object.entries(style).map(([key, value]) => {
-      const unprefixed = key.replace(
-        /^(Webkit|Moz|ms|O)([A-Z])/,
-        (_all, _prefix: string, first: string) => first.toLowerCase()
-      );
-      const needsPixels =
-        typeof value === "number" &&
-        value !== 0 &&
-        !key.startsWith("--") &&
-        !unitlessStyle.has(unprefixed);
-      return [key, needsPixels ? `${String(value)}px` : value];
-    })
-  );
+  let output: Record<string, unknown> | undefined;
+  for (const [key, value] of Object.entries(style)) {
+    if (!takesPixels(key, value)) continue;
+    output ??= { ...style };
+    output[key] = `${String(value)}px`;
+  }
+  return output ?? style;
 }
+/** React-style attribute names and their DOM names. */
+const attributeAliases: Readonly<Record<string, string>> = {
+  className: "class",
+  htmlFor: "for",
+};
 /** Neutral onChange means input for text, change for checkboxes and selects. */
 export function toVueAttrs(
   attrs: Attrs,
@@ -94,12 +106,8 @@ export function toVueAttrs(
   const defaultChange =
     attrs.type === "checkbox" || attrs.type === "radio" ? "change" : "input";
   const change = options.changeEvent ?? defaultChange;
-  const aliases: Readonly<Record<string, string>> = {
-    className: "class",
-    htmlFor: "for",
-  };
   for (const [key, value] of Object.entries(attrs)) {
-    let name = aliases[key] ?? eventNames[key] ?? key;
+    let name = attributeAliases[key] ?? eventNames[key] ?? key;
     if (key === "onChange" && change === "input") name = "onInput";
     const converted = name === "style" ? toVueStyle(value) : value;
     if (name in output && name.startsWith("on"))

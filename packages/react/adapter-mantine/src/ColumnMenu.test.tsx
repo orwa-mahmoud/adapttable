@@ -397,8 +397,11 @@ describe("mantine ColumnMenu", () => {
       cols[1]!,
       cols[2]!,
     ];
+    // Mantine's test environment: under jsdom its default one hides the
+    // dropdown (no layout, so the trigger reads as detached), and an Escape
+    // in a hidden rename field closes the whole menu.
     render(
-      <MantineProvider>
+      <MantineProvider env="test">
         <ColumnMenu
           allColumns={renameableColumns}
           layout={layout}
@@ -456,6 +459,11 @@ describe("mantine ColumnMenu", () => {
     fireEvent.keyDown(
       document.querySelector('[data-adapttable-part="column-rename-input"]')!,
       { key: "Escape" }
+    );
+    // Escape answers the rename field only; the menu stays open.
+    expect(screen.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-expanded",
+      "true"
     );
     await waitFor(() => expect(renameAction).toHaveFocus());
 

@@ -256,7 +256,7 @@ setup below; arbitrary per-instance portal containers are not supported.
 
 The optional `print`, `bulk-actions`, `find-in-table`, `status-bar`, and
 `selection-stats` entries supply native QBtn, QInput, QBar, and QBadge fills.
-Use `print(callback, true)` for a print toolbar button and
+Use `print(callback, { button: true })` for a print toolbar button and
 `findInTable({ button: true })` for a find toolbar button. Without these
 flags, the binding keeps the corresponding behavior available without
 adding the optional toolbar control.
@@ -343,7 +343,7 @@ import { virtualize } from "@adapttable/quasar/virtualize";
   authoritative. Tree and grouped tables refuse data-row pins.
 - `pinnedSummaryRows({ top, bottom })` renders independent summary objects outside
   data-row selection, sorting and filtering.
-- `cellSpan(callback, appearance)` merges desktop cells. Mobile cards display
+- `cellSpan(callback, { appearance })` merges desktop cells. Mobile cards display
   each field separately. `extraRows` inserts host content or separators;
   `rowAppearance` supplies host row classes, styles and heights.
 - `virtualize({ maxHeight, estimateRowSize, estimateCardSize, virtualOverscan })`

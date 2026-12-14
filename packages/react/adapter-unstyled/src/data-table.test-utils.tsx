@@ -16,7 +16,7 @@ import { agentApproval } from "./agent-approval";
 import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
 import { cellNavigation } from "./cell-navigation";
-import { collapsibleColumnGroups } from "./column-groups";
+import { collapsibleColumnGroups, columnGroups } from "./column-groups";
 import { columnLayoutFamily } from "./column-layout";
 import { columnMenu } from "./column-menu";
 import { columnSelectionCheckbox } from "./column-selection";
@@ -36,6 +36,7 @@ import {
   Text as KitText,
   TextInput as KitTextInput,
 } from "./components/kitPrimitives";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { PivotPanel } from "./components/PivotPanel";
 import { SavedViewsPanel } from "./components/SavedViewsPanel";
 import { SelectionStatsBar } from "./components/SelectionStatsBar";
@@ -100,6 +101,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     cellNavigation,
     cellSpan,
     collapsibleColumnGroups,
+    columnGroups,
     columnMenu,
     columnSelectionCheckbox,
     commandPalette,
@@ -139,6 +141,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     virtualize,
   },
   components: {
+    PaginationFooter,
     Chips,
     AgentApproval,
     ChecklistFilter,

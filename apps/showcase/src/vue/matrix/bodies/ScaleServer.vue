@@ -9,6 +9,7 @@ import { computed, shallowRef } from "vue";
 
 import {
   type BigPerson,
+  SCALE_DEFAULT_MAX_HEIGHT,
   SCALE_SLICE,
   scaleParams,
   scalePlaceholder,
@@ -17,10 +18,11 @@ import {
 } from "../../../shared/scaleScenario";
 import { TABLE_PRESENTATION } from "../data";
 import { scaleColumns } from "../scaleColumns";
+import { scaleWindowFeatures } from "../scaleWindow";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
-const params = scaleParams();
+const params = scaleParams("vue");
 const columns = scaleColumns(params.cols);
 const slice = shallowRef({ from: 0, limit: SCALE_SLICE });
 const rows = computed(() =>
@@ -36,19 +38,7 @@ const source = useServerData<BigPerson>({
     slice.value = { from: (query.page - 1) * query.limit, limit: query.limit };
   },
 });
-const features =
-  params.virtual === undefined
-    ? []
-    : [
-        kit.virtualize(
-          params.virtual
-            ? {
-                estimateRowSize: 48,
-                virtualizeColumns: params.virtualCols,
-              }
-            : false
-        ),
-      ];
+const features = scaleWindowFeatures(kit, params);
 </script>
 
 <template>
@@ -61,7 +51,7 @@ const features =
     :source="source"
     :columns="columns"
     :row-key="scaleRowKey"
-    :max-height="params.maxHeight ?? 480"
+    :max-height="params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT"
     :features="features"
   />
 </template>

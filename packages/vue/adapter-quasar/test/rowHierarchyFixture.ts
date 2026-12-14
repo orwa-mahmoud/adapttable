@@ -69,14 +69,16 @@ export function rowHierarchyFixture(mobile: boolean) {
                 searchable: false,
               }),
           }),
-          ["a"]
+          { defaultExpandedRowIds: ["a"] }
         ),
       ],
     }),
     h(DataTable<HierarchyRow>, {
       ...common,
       features: [
-        rowDetail((row: HierarchyRow) => h("p", `Detail: ${row.name}`), ["b"]),
+        rowDetail((row: HierarchyRow) => h("p", `Detail: ${row.name}`), {
+          defaultExpandedRowIds: ["b"],
+        }),
         rowActions<HierarchyRow>([
           { key: "open", label: "Open", onClick: () => undefined },
         ]),

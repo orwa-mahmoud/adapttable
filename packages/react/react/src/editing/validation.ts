@@ -36,7 +36,11 @@ export type {
 import { useRowRekeyMoves } from "../hooks/useRowRekeyMoves";
 import { TableStoreContext } from "../state/tableStoreContext";
 
-/** What {@link useEditValidation} needs. */
+/**
+ * What {@link useEditValidation} needs.
+ *
+ * @public
+ */
 export interface UseEditValidationOptions<TRow> {
   /** The row-level validator, when the host declared one. */
   validateRow?: RowValidator<TRow>;
@@ -54,6 +58,8 @@ export interface UseEditValidationOptions<TRow> {
  * @typeParam TRow - The row type.
  * @param options - See {@link UseEditValidationOptions}.
  * @returns The state; inert until a validator rejects something.
+ *
+ * @public
  */
 export function useEditValidation<TRow>(
   options: UseEditValidationOptions<TRow> = {}

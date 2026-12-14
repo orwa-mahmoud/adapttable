@@ -1,19 +1,18 @@
 import {
-  CHECKLIST_LIST_HEIGHT,
-  filterOpLabel,
   listFilterValues,
-  scalarFilterText,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
   useTextFilterWidget,
 } from "@adapttable/react";
 import {
+  CHECKLIST_LIST_HEIGHT,
   defaultFilterRegistry,
   FILTER_LABELS,
   type FilterDef,
   type FilterFormSource,
   filterLabel,
+  filterOpLabel,
   type FilterTypeRegistry,
   type FilterWidget,
   FilterWidgetField,
@@ -22,6 +21,7 @@ import {
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
   resolveTableLabels,
+  scalarFilterText,
   splitRelativeToken,
   type TableLabels,
 } from "@adapttable/react/adapter";

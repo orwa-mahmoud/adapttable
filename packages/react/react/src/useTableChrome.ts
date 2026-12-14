@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { baseActiveFilterCount } from "./chrome/baseFilterCount";
 import type { TableChrome } from "./chrome/tableChromeContract";
 import type { ColumnDef } from "./columnDef";
-import { flattenReactColumnTree } from "./columns/flattenColumnTree";
+import { flattenColumns } from "./columns/flattenColumnTree";
 import {
   applyReactColumnNames,
   declaredReactColumnLayout,
@@ -83,7 +83,7 @@ export function useTableChrome<TRow>(
 
   // Declarative defaults (auto headers, dot-path accessors) resolve once
   // here, so the layout, the column menu and the table all see them.
-  const flattened = useMemo(() => flattenReactColumnTree(columns), [columns]);
+  const flattened = useMemo(() => flattenColumns(columns), [columns]);
   const declaredColumns = useMemo(
     () => resolveColumns(flattened.leaves, props.locale),
     [flattened.leaves, props.locale]
@@ -237,7 +237,7 @@ export function useTableChrome<TRow>(
       ? resolvedPinnedRows
       : undefined;
 
-  const showFooter = chromeShowFooter(viewSource);
+  const showFooter = chromeShowFooter(viewSource, props.pager);
 
   // What the host asked to group by, whatever composes the grouping engine.
   // The notice is the chrome's to raise: a table told to group by a key its

@@ -31,13 +31,13 @@ import {
   type GridFocus,
   injectDataTable,
   injectDensity,
+  type injectEditHistory,
   injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
   injectRowMutations,
-  injectRowSelection,
+  injectSelection,
   injectTableData,
-  type injectTableEditHistory,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -234,7 +234,7 @@ function historyFor<TRow>(
   featureOptions: Readonly<Record<string, unknown>>,
   columns: Signal<readonly ColumnDef<TRow>[]>,
   injector: Injector
-): ReturnType<typeof injectTableEditHistory<TRow>> | undefined {
+): ReturnType<typeof injectEditHistory<TRow>> | undefined {
   if (
     implementation === undefined ||
     featureOptions.editHistory === undefined ||
@@ -248,14 +248,14 @@ function historyFor<TRow>(
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
     })),
-    injector
+    { injector: injector }
   );
 }
 
 /** Record inline and batch writes as their respective core gestures. */
 function editingOptionsFor<TRow>(
   featureOptions: Readonly<Record<string, unknown>>,
-  history: ReturnType<typeof injectTableEditHistory<TRow>> | undefined,
+  history: ReturnType<typeof injectEditHistory<TRow>> | undefined,
   implementation: EditHistoryImplementation | undefined
 ): Readonly<Record<string, unknown>> {
   if (!history || !implementation) return featureOptions;
@@ -374,7 +374,7 @@ function rowMutationsFor<TRow>(
           confirmDeleteRow: confirmDeleteRow as boolean | undefined,
           labels: labels(),
         })),
-        injector
+        { injector: injector }
       )
   );
 }
@@ -577,6 +577,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * second search box inside a row reads as chrome rather than as a feature.
    */
   readonly searchable = input(true);
+  /**
+   * Draw the built-in pager. `false` leaves it out while the table keeps
+   * paging the same source, so the app can draw its own pager.
+   */
+  readonly pager = input(true);
   /**
    * How long the search box waits after the last keystroke before it
    * searches, in milliseconds. Read when the table is created.
@@ -1188,7 +1193,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const selectionController =
       selectable || selectionState.controller !== undefined
         ? resources.use("selection", [], (injector) =>
-            injectRowSelection<TRow>({
+            injectSelection<TRow>({
               rows: computed(() => source().rows),
               rowKey: (row) => {
                 const getId = liveOptions().selectionGetId as
@@ -1239,6 +1244,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         rowKey: (row) => this.rowKey()(row),
         tableLabel: this.tableLabel,
         labels,
+        pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
         locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
         searchDebounceMs: this.searchDebounceMs(),
@@ -1494,7 +1500,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureOptions.fullscreen === true
           ? injectFullscreen(
               computed(() => this.root()?.nativeElement),
-              injector
+              { injector: injector }
             )
           : undefined
     );

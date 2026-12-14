@@ -119,7 +119,7 @@ export function toolbarExtrasParityTests(
       it("draws each one once its own feature is composed", () => {
         table([
           exportCsv<Row>(),
-          print(vi.fn(), true),
+          print(vi.fn(), { button: true }),
           densityChooser(),
           fullscreen(),
           editHistory(),

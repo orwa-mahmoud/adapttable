@@ -47,8 +47,8 @@ describe("dispatch", () => {
   it("groups, and comes back to the first page", () => {
     const engine = engineOf();
     engine.dispatch({ type: "setPage", page: 2 });
-    engine.dispatch({ type: "setGroupBy", key: "team" });
-    expect(engine.snapshot().groupBy).toBe("team");
+    engine.dispatch({ type: "setGroupBy", keys: ["team"] });
+    expect(engine.snapshot().groupBy).toEqual(["team"]);
     expect(engine.snapshot().page).toBe(1);
   });
 

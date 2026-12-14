@@ -124,7 +124,7 @@ describe("level 1 — a column list, exactly as before", () => {
       limit: 10,
       offset: 10,
       sort: [{ key: "name", dir: "asc" }],
-      groupBy: "team",
+      groupBy: ["team"],
       filters: { team: "Core,Data", name: "ada" },
       rejected: [],
     });
@@ -144,13 +144,9 @@ describe("level 1 — a column list, exactly as before", () => {
       limit: 25,
       offset: 0,
       sort: [],
+      groupBy: ["team", "name"],
       filters: {},
       rejected: [
-        {
-          param: "groupBy",
-          value: "team,name",
-          reason: "not a groupable column",
-        },
         {
           param: "f_budgetMin",
           value: "10",
@@ -165,41 +161,25 @@ describe("level 1 — a column list, exactly as before", () => {
     });
   });
 
-  it("reports every grouping key only when asked", () => {
-    const query = parseTableQuery("?groupBy=team,name", {
-      ...schema,
-      groupByKeys: true,
-    });
+  it("reports every grouping key, outermost first", () => {
+    const query = parseTableQuery("?groupBy=team,name", schema);
 
-    expect(query.groupByKeys).toEqual(["team", "name"]);
-    expect(query.groupBy).toBeUndefined();
+    expect(query.groupBy).toEqual(["team", "name"]);
     expect(query.rejected).toEqual([]);
   });
 
-  it("reports no grouping keys when asked but the URL groups by nothing", () => {
-    const flagged = { ...schema, groupByKeys: true };
-
-    expect(parseTableQuery("", flagged).groupByKeys).toBeUndefined();
-    expect(parseTableQuery("?groupBy=", flagged).groupByKeys).toBeUndefined();
+  it("reports no grouping keys when the URL groups by nothing", () => {
+    expect(parseTableQuery("", schema).groupBy).toEqual([]);
+    expect(parseTableQuery("?groupBy=", schema).groupBy).toEqual([]);
   });
 
-  it("answers with groupBy alone without the flag", () => {
-    const query = parseTableQuery("?groupBy=team", schema);
+  it("refuses each grouping key the schema does not allow, once", () => {
+    const query = parseTableQuery("?groupBy=team,salary", schema);
 
-    expect(query.groupBy).toBe("team");
-    expect(query.groupByKeys).toBeUndefined();
-    expect(query.rejected).toEqual([]);
-  });
-
-  it("reports a single grouping key both ways when asked", () => {
-    const query = parseTableQuery("?groupBy=team", {
-      ...schema,
-      groupByKeys: true,
-    });
-
-    expect(query.groupBy).toBe("team");
-    expect(query.groupByKeys).toEqual(["team"]);
-    expect(query.rejected).toEqual([]);
+    expect(query.groupBy).toEqual(["team"]);
+    expect(query.rejected).toEqual([
+      { param: "groupBy", value: "salary", reason: "not a groupable column" },
+    ]);
   });
 
   it("passes every filter type through raw, as the table encoded it", () => {
@@ -281,6 +261,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 25,
         offset: 0,
         sort: [],
+        groupBy: [],
         filters: {},
         rejected: [],
       },
@@ -306,6 +287,7 @@ describe("level 1 — the object, byte for byte", () => {
           { key: "name", dir: "asc" },
           { key: "team", dir: "desc" },
         ],
+        groupBy: [],
         filters: {},
         rejected: [],
       },
@@ -321,6 +303,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 100,
         offset: 0,
         sort: [],
+        groupBy: [],
         filters: {},
         rejected: [
           { param: "limit", value: "999", reason: "above the maximum of 100" },
@@ -336,6 +319,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 25,
         offset: 0,
         sort: [],
+        groupBy: [],
         filters: { team: "Core,Data", name: "ada" },
         rejected: [
           {
@@ -368,6 +352,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 25,
         offset: 0,
         sort: [],
+        groupBy: [],
         filters: {},
         filterTree: {
           combinator: "and",
@@ -390,7 +375,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 25,
         offset: 0,
         sort: [],
-        groupBy: "team",
+        groupBy: ["team"],
         filters: {},
         rejected: [],
       },
@@ -416,6 +401,7 @@ describe("level 1 — the object, byte for byte", () => {
         limit: 25,
         offset: 0,
         sort: [],
+        groupBy: [],
         filters: {},
         pivot: {
           rows: ["team"],
@@ -450,7 +436,7 @@ describe("level 1 — the object, byte for byte", () => {
         offset: 10,
         search: "x",
         sort: [{ key: "name", dir: "desc" }],
-        groupBy: "status",
+        groupBy: ["status"],
         filters: { name: "ada" },
         filterTree: {
           combinator: "or",
@@ -486,12 +472,12 @@ describe('level 0 — columns: "any"', () => {
         },
         { params: { sortBy: "secret", groupBy: "team,status" } }
       ),
-      { columns: "any", groupByKeys: true }
+      { columns: "any" }
     );
 
     expect(query.rejected).toEqual([]);
     expect(query.sort).toEqual([{ key: "secret", dir: "asc" }]);
-    expect(query.groupByKeys).toEqual(["team", "status"]);
+    expect(query.groupBy).toEqual(["team", "status"]);
     expect(query.shapedFilters).toEqual({
       name: { value: "ada", op: "startsWith" },
       budget: { min: "1000", max: "5000" },
@@ -538,15 +524,13 @@ describe('level 0 — columns: "any"', () => {
 
   it("reports grouping keys only when asked", () => {
     const plain = parseTableQuery("?groupBy=team", { columns: "any" });
-    expect(plain.groupBy).toBe("team");
-    expect(plain.groupByKeys).toBeUndefined();
+    expect(plain.groupBy).toEqual(["team"]);
 
     const asked = parseTableQuery("?groupBy=team", {
       columns: "any",
-      groupByKeys: true,
     });
-    expect(asked.groupBy).toBe("team");
-    expect(asked.groupByKeys).toEqual(["team"]);
+    expect(asked.groupBy).toEqual(["team"]);
+    expect(asked.groupBy).toEqual(["team"]);
   });
 });
 
@@ -677,16 +661,14 @@ describe("level 2 — a filter shorthand", () => {
 
   it("reports grouping keys only when asked", () => {
     const plain = parseTableQuery("?groupBy=team", schema);
-    expect(plain.groupBy).toBe("team");
-    expect(plain.groupByKeys).toBeUndefined();
+    expect(plain.groupBy).toEqual(["team"]);
     expect(plain.rejected).toEqual([]);
 
     const asked = parseTableQuery("?groupBy=team", {
       ...schema,
-      groupByKeys: true,
     });
-    expect(asked.groupBy).toBe("team");
-    expect(asked.groupByKeys).toEqual(["team"]);
+    expect(asked.groupBy).toEqual(["team"]);
+    expect(asked.groupBy).toEqual(["team"]);
     expect(asked.rejected).toEqual([]);
   });
 });
@@ -817,17 +799,15 @@ describe("level 3 — the table's own filter definitions", () => {
       columns: ["status"],
       filters: defs,
     });
-    expect(plain.groupBy).toBe("status");
-    expect(plain.groupByKeys).toBeUndefined();
+    expect(plain.groupBy).toEqual(["status"]);
     expect(plain.rejected).toEqual([]);
 
     const asked = parseTableQuery("?groupBy=status", {
       columns: ["status"],
       filters: defs,
-      groupByKeys: true,
     });
-    expect(asked.groupBy).toBe("status");
-    expect(asked.groupByKeys).toEqual(["status"]);
+    expect(asked.groupBy).toEqual(["status"]);
+    expect(asked.groupBy).toEqual(["status"]);
     expect(asked.rejected).toEqual([]);
   });
 });

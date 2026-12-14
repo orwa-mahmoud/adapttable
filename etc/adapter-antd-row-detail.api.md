@@ -5,13 +5,14 @@
 ```ts
 
 import { NestedTableFor } from '@adapttable/react';
+import { RowDetailOptions } from '@adapttable/core';
 import { TableFeature } from '@adapttable/react';
 
 // @public
-export const nestedTable: <TRow>(nested: NestedTableFor<TRow>, defaultExpandedRowIds?: readonly string[]) => TableFeature<TRow>;
+export const nestedTable: <TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions) => TableFeature<TRow>;
 
 // @public
-export const rowDetail: <TRow>(renderRowDetail: (row: TRow) => unknown, defaultExpandedRowIds?: readonly string[]) => TableFeature<TRow>;
+export const rowDetail: <TRow>(renderRowDetail: (row: TRow) => unknown, options?: RowDetailOptions) => TableFeature<TRow>;
 
 // (No @packageDocumentation comment for this package)
 

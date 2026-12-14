@@ -23,7 +23,12 @@ import type {
   ContextMenuTarget,
 } from "../actions/contextMenuModel";
 import { columnResizeHandleProps } from "../columns/columnResize";
+import {
+  headerGroupRows,
+  htmlGroupedHeaderPlan,
+} from "../columns/headerGroups";
 import type { BatchEditHandler } from "../editing/batchEditing";
+import type { EditingOptions } from "../editing/editContracts";
 import type { CellEditHandler, EditHistoryInput } from "../editing/editHistory";
 import type { RowEditHandler } from "../editing/rowEditing";
 import type { ExportWriterOption } from "../export/deferredWriter";
@@ -162,17 +167,27 @@ export function coreFeature<TRow>(
 }
 
 /**
+ * What `cellSpan` takes beside its span callback.
+ *
+ * @public
+ */
+export interface CellSpanOptions {
+  /** `"merged"` (default) paints a spanned cell as one; `"plain"` keeps the geometry only. */
+  readonly appearance?: CellSpanAppearance;
+}
+
+/**
  * Merge cells that share a value across rows or columns.
  *
  * @public
  */
 export function coreCellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
-  cellSpanAppearance?: CellSpanAppearance
+  options?: CellSpanOptions
 ): CoreFeature<TRow> {
   return define("cell-span", {
     getCellSpan,
-    cellSpanAppearance,
+    cellSpanAppearance: options?.appearance,
     assembly: { buildBodyCells },
   });
 }
@@ -267,8 +282,28 @@ export function coreResizableColumns(): CoreFeature {
   );
 }
 
+/** The header planners both column-group features supply. */
+const COLUMN_GROUP_ASSEMBLY = {
+  groupedHeaderPlan: htmlGroupedHeaderPlan,
+  groupedHeaderRows: headerGroupRows,
+};
+
 /**
- * Grouped column headers that collapse to a summary.
+ * Spanning headers over grouped columns: a column with `children` draws one
+ * header over its leaves. Without it the leaves render under one flat header
+ * row.
+ *
+ * @public
+ */
+export function coreColumnGroups(): CoreFeature {
+  return define("column-groups", {
+    assembly: COLUMN_GROUP_ASSEMBLY,
+  });
+}
+
+/**
+ * Grouped column headers that collapse to a summary. Draws the spanning
+ * headers too, so it needs no {@link coreColumnGroups} beside it.
  *
  * @public
  */
@@ -277,6 +312,7 @@ export function coreCollapsibleColumnGroups(): CoreFeature {
     "collapsible-column-groups",
     {
       collapsibleColumnGroups: true,
+      assembly: COLUMN_GROUP_ASSEMBLY,
     },
     COLUMN_MENU_LABELS
   );
@@ -477,15 +513,25 @@ export function coreSavedViews<TOptions extends object>(
 }
 
 /**
+ * What `print` takes beside its print callback.
+ *
+ * @public
+ */
+export interface PrintOptions {
+  /** Draw a toolbar button for the action. Off by default. */
+  readonly button?: boolean;
+}
+
+/**
  * A print action that lays the table out for paper.
  *
  * @public
  */
 export function corePrint(
   onPrint: () => void,
-  printButton = false
+  options: PrintOptions = {}
 ): CoreFeature {
-  return define("print", { onPrint, printButton });
+  return define("print", { onPrint, printButton: options.button === true });
 }
 
 /**
@@ -594,7 +640,7 @@ export function coreEditHistory(options: EditHistoryInput = true): CoreFeature {
  */
 export function coreEditing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "editing",
@@ -611,7 +657,7 @@ export function coreEditing<TRow>(
  */
 export function coreRowEditing<TRow>(
   onRowEdit: RowEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "row-editing",
@@ -628,7 +674,7 @@ export function coreRowEditing<TRow>(
  */
 export function coreBatchEditing<TRow>(
   onBatchEdit: BatchEditHandler<TRow>,
-  extras?: FeaturePatch<TRow>
+  extras?: EditingOptions<TRow>
 ): CoreFeature<TRow> {
   return define(
     "batch-editing",
@@ -815,6 +861,16 @@ export function coreRowActions<TRow, TConfirm = boolean>(
 }
 
 /**
+ * What `rowDetail` and `nestedTable` take beside what they draw.
+ *
+ * @public
+ */
+export interface RowDetailOptions {
+  /** Rows whose panel starts open. */
+  readonly defaultExpandedRowIds?: readonly string[];
+}
+
+/**
  * A panel under an expanded row.
  *
  * @typeParam TRender - How the binding draws the panel for a row.
@@ -823,11 +879,11 @@ export function coreRowActions<TRow, TConfirm = boolean>(
 export function coreRowDetail<
   TRow,
   TRender extends object = (row: TRow) => unknown,
->(
-  renderRowDetail: TRender,
-  defaultExpandedRowIds?: readonly string[]
-): CoreFeature<TRow> {
-  return define("row-detail", { renderRowDetail, defaultExpandedRowIds });
+>(renderRowDetail: TRender, options?: RowDetailOptions): CoreFeature<TRow> {
+  return define("row-detail", {
+    renderRowDetail,
+    defaultExpandedRowIds: options?.defaultExpandedRowIds,
+  });
 }
 
 /**
@@ -838,11 +894,11 @@ export function coreRowDetail<
  */
 export function coreNestedTable<TRow, TNested extends object = object>(
   nested: TNested,
-  defaultExpandedRowIds?: readonly string[]
+  options?: RowDetailOptions
 ): CoreFeature<TRow> {
   return define("nested-table", {
     nestedTable: nested,
-    defaultExpandedRowIds,
+    defaultExpandedRowIds: options?.defaultExpandedRowIds,
   });
 }
 

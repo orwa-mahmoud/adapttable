@@ -18,6 +18,7 @@ import {
 } from "@angular/core";
 
 import { injectPrefersReducedMotion } from "../hooks/prefersReducedMotion";
+import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
 
 /**
@@ -55,11 +56,11 @@ export interface Highlight {
  */
 export function injectHighlight(
   enabled: MaybeSignal<boolean>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Highlight {
   if (!injector) assertInInjectionContext(injectHighlight);
   const context = injector ?? inject(Injector);
-  const reduced = injectPrefersReducedMotion(context);
+  const reduced = injectPrefersReducedMotion({ injector: context });
   const options = computed(() => ({
     enabled: readMaybe(enabled),
     durationMs: highlightDuration(reduced()),

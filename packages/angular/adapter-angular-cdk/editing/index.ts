@@ -8,19 +8,19 @@ import {
   type CellEditHandler,
   extendFeature,
   type RowEditHandler,
-  slotRender,
 } from "@adapttable/angular";
 import {
   EDITABLE_CELL,
   editingFamilyList,
   ROW_EDIT_ACTIONS,
+  slotRender,
   TOOLBAR_EXTRAS,
 } from "@adapttable/angular/adapter";
 import {
   dirtyIndicators,
   editHistory,
   editing as coreAngularEditing,
-  type EditingLifecycleExtras,
+  type EditingOptions,
   rowEditing as coreAngularRowEditing,
   undoRedoButtons as bindingUndoRedoButtons,
 } from "@adapttable/angular/features";
@@ -48,7 +48,7 @@ const cellChrome = [
  */
 export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
   return extendFeature(coreAngularEditing(onCellEdit, extras), cellChrome);
 }
@@ -63,7 +63,7 @@ export function editing<TRow>(
  */
 export function rowEditing<TRow>(
   onRowEdit: RowEditHandler<TRow>,
-  extras: EditingLifecycleExtras<TRow> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
   return extendFeature(coreAngularRowEditing(onRowEdit, extras), cellChrome);
 }
@@ -93,12 +93,12 @@ export { dirtyIndicators, editHistory };
  */
 export function editingFamily<TRow>(
   onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingLifecycleExtras<TRow>
+  extras?: EditingOptions<TRow>
 ): readonly AdaptTableFeature[] {
   return editingFamilyList<
     AdaptTableFeature,
     CellEditHandler<TRow>,
-    EditingLifecycleExtras<TRow> | undefined
+    EditingOptions<TRow> | undefined
   >(
     {
       editing: (save, more) => editing(save, more),

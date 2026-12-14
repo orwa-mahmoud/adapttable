@@ -35,6 +35,7 @@ import { PivotPanel } from "@adapttable/shadcn-vue/pivot";
 import { print } from "@adapttable/shadcn-vue/print";
 import { resizableColumns } from "@adapttable/shadcn-vue/resizable-columns";
 import { rowActions } from "@adapttable/shadcn-vue/row-actions";
+import { rowAppearance } from "@adapttable/shadcn-vue/row-appearance";
 import { rowPinning } from "@adapttable/shadcn-vue/row-pinning";
 import { rowReorder } from "@adapttable/shadcn-vue/row-reorder";
 import {
@@ -192,5 +193,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

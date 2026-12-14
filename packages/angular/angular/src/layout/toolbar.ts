@@ -16,6 +16,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
+import type { InjectorOptions } from "../injectorOptions";
 import { injectUrlSlice } from "../url/urlSlice";
 
 /**
@@ -78,7 +79,7 @@ export function injectDensity(options: DensityOptions = {}): DensityState {
  */
 export function injectFullscreen(
   element: Signal<HTMLElement | undefined>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<FullscreenState> {
   if (!injector) assertInInjectionContext(injectFullscreen);
   const context = injector ?? inject(Injector);

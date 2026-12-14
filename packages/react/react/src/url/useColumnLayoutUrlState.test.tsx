@@ -1,12 +1,10 @@
+import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "./adapter";
-import {
-  LAYOUT_URL_WRITE_DEBOUNCE_MS,
-  useColumnLayoutUrlState,
-} from "./useColumnLayoutUrlState";
+import { useColumnLayoutUrlState } from "./useColumnLayoutUrlState";
 
 // URL persistence is debounced (resize drags commit per animation frame and
 // Safari rate-limits history.replaceState) — advance past it to observe URLs.
@@ -15,7 +13,7 @@ afterEach(() => vi.useRealTimers());
 
 function flushUrl() {
   act(() => {
-    vi.advanceTimersByTime(LAYOUT_URL_WRITE_DEBOUNCE_MS + 10);
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS + 10);
   });
 }
 

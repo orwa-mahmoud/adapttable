@@ -1,7 +1,7 @@
 import type {
-  BatchEditStoreOptions,
+  BatchEditStoreOptions as UseBatchEditingOptions,
   EditCommitSnapshot,
-  RowEditStoreOptions,
+  RowEditStoreOptions as UseRowEditingOptions,
   RowValidator,
 } from "@adapttable/core";
 import { describe, expect, it, vi } from "vitest";
@@ -50,12 +50,12 @@ interface Config {
     patch: Readonly<Record<string, unknown>>
   ) => unknown;
   readonly onBatchCommit?: NonNullable<
-    BatchEditStoreOptions<Row>["onBatchEdit"]
+    UseBatchEditingOptions<Row>["onBatchEdit"]
   >;
   readonly validateRow?: RowValidator<Row>;
-  readonly onEditError?: NonNullable<RowEditStoreOptions<Row>["onEditError"]>;
+  readonly onEditError?: NonNullable<UseRowEditingOptions<Row>["onEditError"]>;
   readonly onValidationFail?: NonNullable<
-    RowEditStoreOptions<Row>["onValidationFail"]
+    UseRowEditingOptions<Row>["onValidationFail"]
   >;
   readonly formatEditError?: (error: unknown) => string;
 }
@@ -96,7 +96,7 @@ function component(
         }));
       } else {
         const onBatchEdit: NonNullable<
-          BatchEditStoreOptions<Row>["onBatchEdit"]
+          UseBatchEditingOptions<Row>["onBatchEdit"]
         > = (edits) => {
           const edit = edits[0];
           return edit && config.value.onCommit?.(edit.row, edit.patch);

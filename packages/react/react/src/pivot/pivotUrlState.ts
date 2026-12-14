@@ -28,8 +28,6 @@ export type { UsePivotUrlStateResult } from "@adapttable/core/binding";
 
 export type { UrlStateAdapter };
 
-export { URL_SLICE_WRITE_DEBOUNCE_MS as PIVOT_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
-
 /**
  * What {@link usePivotUrlState} needs.
  *

@@ -12,6 +12,7 @@ import {
 } from "@adapttable/core";
 import {
   asSizeEstimator,
+  DEFAULT_ROW_SIZE_PX,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
@@ -92,7 +93,7 @@ export function useTableVirtualizer<TRow>({
   rows,
   rowKey,
   enabled = false,
-  estimateSize = 56,
+  estimateSize = DEFAULT_ROW_SIZE_PX,
   overscan = VIRTUAL_OVERSCAN,
   scrollMargin = 0,
   getScrollElement,
@@ -219,7 +220,7 @@ export function useKeyedVirtualizer(
   const {
     keys,
     enabled = false,
-    estimateSize = 56,
+    estimateSize = DEFAULT_ROW_SIZE_PX,
     overscan = VIRTUAL_OVERSCAN,
     scrollMargin = 0,
     getScrollElement,

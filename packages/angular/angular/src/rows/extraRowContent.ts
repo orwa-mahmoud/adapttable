@@ -2,6 +2,7 @@
  * A full-width extra row's content: what the host's `render` returns, drawn
  * as a template, a standalone component, or text.
  */
+import { cellPaintText } from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -13,7 +14,6 @@ import {
 } from "@angular/core";
 
 import { isComponentType } from "../componentType";
-import { primitiveText } from "../primitiveText";
 
 /**
  * Renders a full-width extra row's content into the element it sits on:
@@ -58,5 +58,5 @@ export class AdaptExtraRowContent {
   });
 
   /** The text, otherwise. */
-  protected readonly text = computed(() => primitiveText(this.content()) ?? "");
+  protected readonly text = computed(() => cellPaintText(this.content()) ?? "");
 }

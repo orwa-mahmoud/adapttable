@@ -4,10 +4,11 @@
 
 ```ts
 
+import { PrintOptions } from '@adapttable/react';
 import { StaticTableFeature } from '@adapttable/react/adapter';
 
 // @public
-function print_2(onPrint: () => void, printButton?: boolean): StaticTableFeature;
+function print_2(onPrint: () => void, options?: PrintOptions): StaticTableFeature;
 export { print_2 as print }
 
 // (No @packageDocumentation comment for this package)

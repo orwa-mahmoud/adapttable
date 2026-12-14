@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { collapsibleColumnGroups } from "../src/column-groups";
 import { naiveTableControls } from "../src/controls/table";
 import { grouping } from "../src/grouping";
 import { naiveLoadingState } from "../src/NaiveLoadingState";
@@ -433,6 +434,7 @@ describe("Naive table surfaces over the real binding", () => {
         urlSync: false,
         forceMobile: false,
         collapsibleColumnGroups: true,
+        features: [collapsibleColumnGroups()],
       })
     );
     await tick();

@@ -4,6 +4,7 @@ import { h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
 import { cellSpan } from "../src/cell-span";
+import { columnGroups } from "../src/column-groups";
 import { extraRows } from "../src/extra-rows";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
@@ -57,6 +58,7 @@ describe("dedicated expansion column", () => {
     "accounts for grouped headers, data pins, summary pads and detail spans in %s",
     async (dir) => {
       const features = [
+        columnGroups(),
         selection(),
         rowDetail<Row>((row) => h("p", `Detail ${row.id}`)),
         rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
@@ -193,7 +195,7 @@ describe("dedicated expansion column", () => {
     const request = vi.fn();
     const shown = shallowRef(true);
     const features = shallowRef([
-      rowDetail<Row>((row) => row.id, [], {
+      rowDetail<Row>((row) => row.id, {
         expandedRowIds: ids,
         onExpandedRowIdsChange: request,
       }),
@@ -275,7 +277,7 @@ describe("dedicated expansion column", () => {
         defaults: { limit: 50 },
         paginationMode: "infinite",
         features: [
-          rowDetail<Row>((row) => row.id, ["0"]),
+          rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["0"] }),
           virtualize({
             maxHeight: 160,
             virtualizeColumns: true,

@@ -3,7 +3,7 @@
  * `createUrlSliceStore`; specs are read and never evaluated here.
  */
 import { PARAM_FORMULA } from "../url/serialize";
-import { URL_SLICE_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import type { UrlSliceSpec } from "../url/viewStateStore";
 import type { FormulaColumnSpec } from "./formulaColumn";
 import {
@@ -40,5 +40,5 @@ export const formulaSlice: UrlSliceSpec<
       params.set(`${ns}${PARAM_FORMULA}`, "");
     } else params.delete(`${ns}${PARAM_FORMULA}`);
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };

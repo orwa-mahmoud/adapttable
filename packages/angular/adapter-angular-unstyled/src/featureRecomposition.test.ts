@@ -206,7 +206,7 @@ describe("mounted feature recomposition (unstyled Angular)", () => {
       pinnedSummaryRows<Row>({
         top: [{ id: "total", name: "Original total", team: "Two teams" }],
       }),
-      print(firstPrint, true),
+      print(firstPrint, { button: true }),
     ]);
     const { current, host, root } = mounted;
     const neutral = current.runtime.view()!.neutralTable!;
@@ -246,7 +246,7 @@ describe("mounted feature recomposition (unstyled Angular)", () => {
       pinnedSummaryRows<Row>({
         top: [{ id: "total", name: "Revised total", team: "Fresh values" }],
       }),
-      print(nextPrint, true),
+      print(nextPrint, { button: true }),
     ]);
     expect(one(root, part("pinned-summary-top")).textContent).toContain(
       "Revised total"
@@ -286,7 +286,7 @@ describe("mounted feature recomposition (unstyled Angular)", () => {
       pinnedSummaryRows<Row>({
         bottom: [{ id: "new-total", name: "Added total", team: "Current" }],
       }),
-      print(nextPrint, true),
+      print(nextPrint, { button: true }),
     ]);
     expect(one(root, part("pinned-summary-bottom")).textContent).toContain(
       "Added total"

@@ -30,6 +30,7 @@ export {
   batchEditing,
   dirtyIndicators,
   editing,
+  type EditingOptions,
   rowEditing,
 } from "./features/editing";
 export { exportCsv } from "./features/export-csv";
@@ -37,6 +38,7 @@ export {
   bulkActions,
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,
@@ -77,13 +79,13 @@ export { rowReorder } from "./features/row-reorder";
 export { selectionStats } from "./features/selection-stats";
 export type {
   FeatureApplyInput,
+  FeatureMountContext,
   FeaturePatch,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
-  TableFeatureMountContext,
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
 export { tree } from "./features/tree";
@@ -95,10 +97,12 @@ export type { SidePanelEntry } from "./layout/SidePanelChrome";
 export {
   type FilterControl,
   type FilterRangeControl,
+  type PaginationControl,
   type SearchControl,
   type SortControl,
   type TableLink,
   useFilter,
+  usePagination,
   useSearch,
   type UseSearchOptions,
   useSort,
@@ -275,7 +279,7 @@ export type {
  * public on `@adapttable/core`; this is the same declaration, reachable
  * from the entry that returns it.
  */
-export type { Density } from "./url/useDensityUrlState";
+export type { TableDensity } from "@adapttable/core";
 export type { CellEditorOption } from "@adapttable/core";
 export type { ExportRowMeta } from "@adapttable/core";
 export type {

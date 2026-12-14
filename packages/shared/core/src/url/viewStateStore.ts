@@ -19,6 +19,7 @@ import {
   parseGroupAggregateOverrides,
   serializeGroupAggregateOverrides,
 } from "../grouping/groupAggregateUrlCodec";
+import { sameGroupBy } from "../grouping/groupKeys";
 import { viewStoreActions } from "../state/localViewStore";
 import {
   createTableStore,
@@ -42,6 +43,7 @@ import {
 } from "../state/viewState";
 import type { TableStateMutators } from "../tableStateMutators";
 import { devWarn } from "../utils/devWarn";
+import { joinListParam, splitListParam } from "../utils/listParam";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
 import {
@@ -131,7 +133,7 @@ export interface TableViewStore
   /** Narrowed from the optional mutator every view-state store has. */
   setFilterTree: (tree: QueryFilterGroup | undefined) => void;
   /** Narrowed from the optional mutator every view-state store has. */
-  initializeGroupBy: (key: string) => void;
+  initializeGroupBy: (keys: readonly string[]) => void;
   /** Narrowed from the optional mutator every view-state store has. */
   setGroupAggregateOverrides: (overrides: GroupAggregateOverrides) => void;
 }
@@ -201,7 +203,7 @@ function overridesFromParams(
   const sortLevels = readSortLevels(params, ns);
   if (sortLevels.length > 0) out.sortLevels = sortLevels;
   const groupBy = params.get(ns + PARAM_GROUP_BY);
-  if (groupBy !== null) out.groupBy = groupBy;
+  if (groupBy !== null) out.groupBy = splitListParam(groupBy);
   const aggregates = parseGroupAggregateOverrides(
     params.get(ns + PARAM_GROUP_AGGREGATES)
   );
@@ -237,6 +239,30 @@ function writeExtraParams(
   }
 }
 
+/** Whether an override needs its params written: set by the action, or moved. */
+type OverrideTouched = (key: keyof ViewOverrides, same: boolean) => boolean;
+
+/** Rewrite the sort params an action wrote or changed. */
+function writeSortOverrides(
+  params: URLSearchParams,
+  before: ViewOverrides,
+  after: ViewOverrides,
+  touched: OverrideTouched,
+  ns: string
+): void {
+  if (
+    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
+  ) {
+    writeSortLevels(params, after.sortLevels ?? [], ns);
+  }
+  if (touched("sortBy", before.sortBy === after.sortBy)) {
+    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
+  }
+  if (touched("sortDir", before.sortDir === after.sortDir)) {
+    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
+  }
+}
+
 /**
  * Rewrite, in place, the params of every override an action wrote or changed:
  * exactly the params the action set, as the view state has always written
@@ -251,27 +277,20 @@ function writeOverrides(
   config: TableViewStateConfig
 ): void {
   const pages = pagesInUrl(config);
-  const touched = (key: keyof ViewOverrides, same: boolean) =>
-    written.has(key) || !same;
-  if (
-    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
-  ) {
-    writeSortLevels(params, after.sortLevels ?? [], ns);
-  }
-  if (touched("sortBy", before.sortBy === after.sortBy)) {
-    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
-  }
-  if (touched("sortDir", before.sortDir === after.sortDir)) {
-    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
-  }
+  const touched: OverrideTouched = (key, same) => written.has(key) || !same;
+  writeSortOverrides(params, before, after, touched, ns);
   if (touched("search", before.search === after.search)) {
     setParam(params, ns + PARAM_SEARCH, after.search);
   }
   if (pages && touched("limit", before.limit === after.limit)) {
     setParam(params, ns + PARAM_LIMIT, after.limit);
   }
-  if (touched("groupBy", before.groupBy === after.groupBy)) {
-    setParam(params, ns + PARAM_GROUP_BY, after.groupBy);
+  if (touched("groupBy", sameGroupBy(before.groupBy, after.groupBy))) {
+    setParam(
+      params,
+      ns + PARAM_GROUP_BY,
+      after.groupBy === undefined ? undefined : joinListParam(after.groupBy)
+    );
   }
   if (
     touched(

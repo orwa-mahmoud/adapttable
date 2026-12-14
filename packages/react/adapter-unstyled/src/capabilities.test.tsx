@@ -52,7 +52,7 @@ const pagedSource = (
   sortDir: undefined,
   sortLevels: [],
   toggleSortLevel: () => undefined,
-  groupBy: undefined,
+  groupBy: [],
   extra: {},
   isLoading: false,
   isFetching: false,

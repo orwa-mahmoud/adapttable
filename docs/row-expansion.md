@@ -69,7 +69,7 @@ export function Orders() {
 
 ## Options
 
-`rowDetail(renderRowDetail, defaultExpandedRowIds?)`:
+`rowDetail(renderRowDetail, { defaultExpandedRowIds? })`:
 
 | Argument                | Type                     | Default | Description                                                 |
 | ----------------------- | ------------------------ | ------- | ----------------------------------------------------------- |

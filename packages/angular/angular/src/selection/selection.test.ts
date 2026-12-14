@@ -3,7 +3,7 @@ import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import { injectRowSelection } from "./selection";
+import { injectSelection } from "./selection";
 
 @Component({ template: "" })
 class Host {
@@ -11,7 +11,7 @@ class Host {
   readonly reset = signal("initial");
   readonly ids = signal<readonly string[] | undefined>(undefined);
   readonly changed = vi.fn();
-  readonly selection = injectRowSelection(this.options());
+  readonly selection = injectSelection(this.options());
 
   private options() {
     const allowed = this.allowed;

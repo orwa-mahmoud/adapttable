@@ -2,9 +2,12 @@ import {
   type AdaptTableFeature,
   type BulkAction,
   extendFeature,
-  slotRender,
 } from "@adapttable/angular";
-import { BULK_BAR, coreBulkActions } from "@adapttable/angular/adapter";
+import {
+  BULK_BAR,
+  coreBulkActions,
+  slotRender,
+} from "@adapttable/angular/adapter";
 import { AdaptBulkBar } from "@adapttable/taiga-ui";
 
 /**

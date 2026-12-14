@@ -55,7 +55,7 @@ async function render(label: string, mobile: boolean) {
           groupingPanel<Row>("team", {
             groupAggregates: aggregate<Row>({ amount: "sum" }),
           }),
-          print(noop, true),
+          print(noop, { button: true }),
           rowReorder<Row>(noop),
           savedViews({ storageKey: "same", storage: null }),
           selectionStats(),

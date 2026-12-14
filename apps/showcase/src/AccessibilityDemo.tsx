@@ -23,14 +23,13 @@ import {
  */
 function useAnnouncements(root: HTMLElement | null): string[] {
   const [lines, setLines] = useState<string[]>([]);
-  const last = useRef("");
+  const seen = useRef(new Map<Element, string>());
   useEffect(() => {
     if (!root) return undefined;
     const read = () => {
-      const next = readAnnouncements(root, last.current);
-      last.current = next.last;
-      if (next.lines.length === 0) return;
-      setLines((prev) => [...next.lines, ...prev].slice(0, TRANSCRIPT_LENGTH));
+      const next = readAnnouncements(root, seen.current);
+      if (next.length === 0) return;
+      setLines((prev) => [...next, ...prev].slice(0, TRANSCRIPT_LENGTH));
     };
     const observer = new MutationObserver(read);
     observer.observe(root, {

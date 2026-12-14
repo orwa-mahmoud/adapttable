@@ -1,10 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "../url/historyAdapter";
-import {
-  createFindController,
-  FIND_URL_WRITE_DEBOUNCE_MS,
-} from "./findController";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
+import { createFindController } from "./findController";
 afterEach(() => vi.useRealTimers());
 it("clears pending on disconnect so a reconnect can adopt a Saved View", () => {
   vi.useFakeTimers();
@@ -31,7 +29,7 @@ it("flushes a pending query to its original adapter before replacement", () => {
   find.setQuery("draft");
   find.configure({ enabled: true, adapter: next });
   find.syncFromUrl();
-  vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
   expect(new URLSearchParams(first.getSearch()).get("find")).toBe("draft");
   expect(next.getSearch()).toBe("find=next");
   expect(find.getSnapshot().query).toBe("next");
@@ -48,7 +46,7 @@ it("flushes a pending query to its original namespace before replacement", () =>
   find.setQuery("draft");
   find.configure({ enabled: true, adapter, urlKey: "second" });
   find.syncFromUrl();
-  vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
   expect(new URLSearchParams(adapter.getSearch()).get("first.find")).toBe(
     "draft"
   );
@@ -99,7 +97,7 @@ it("a debounce that beats synchronization writes only its captured destination",
   find.openBar();
   find.setQuery("draft");
   find.configure({ enabled: true, adapter: next });
-  vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
   expect(new URLSearchParams(first.getSearch()).get("find")).toBe("draft");
   expect(next.getSearch()).toBe("find=saved");
   find.syncFromUrl();
@@ -154,7 +152,7 @@ it("keeps a newer query queued by an adapter subscriber during flush", () => {
   find.flush();
   expect(find.getSnapshot().pending).toBe("newer");
   expect(find.getSnapshot().query).toBe("newer");
-  vi.advanceTimersByTime(FIND_URL_WRITE_DEBOUNCE_MS);
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
   expect(new URLSearchParams(adapter.getSearch()).get("find")).toBe("newer");
 });
 it("new destination typing wins over synchronous synchronization while the old write flushes", () => {

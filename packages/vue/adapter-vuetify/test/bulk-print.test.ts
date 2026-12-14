@@ -59,7 +59,7 @@ function fixture(options: () => Partial<DataTableProps<Row>>) {
 
 it("prints through an actual VBtn only while its owner is active", async () => {
   const callback = vi.fn();
-  const features = [print(callback, true)];
+  const features = [print(callback, { button: true })];
   const f = fixture(() => ({ features }));
   await settle();
   const button = f.wrapper.get(part("print-button"));

@@ -67,7 +67,7 @@ function source<TRow>(
     sortBy: undefined,
     sortDir: undefined,
     sortLevels: [],
-    groupBy: undefined,
+    groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,

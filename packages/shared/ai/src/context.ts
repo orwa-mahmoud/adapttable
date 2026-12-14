@@ -122,7 +122,7 @@ export interface AgentContextInputs {
     readonly search?: string;
     readonly sortBy?: string;
     readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     readonly filters?: Readonly<Record<string, unknown>>;
     readonly pinnedColumns?: Readonly<Record<string, unknown>>;
     readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;

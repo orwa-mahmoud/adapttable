@@ -1,7 +1,7 @@
 import { type ColumnLayoutState, createMemoryAdapter } from "@adapttable/core";
 import { EMPTY_COLUMN_LAYOUT } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { effectScope, nextTick, shallowRef } from "vue";
+import { effectScope, nextTick, shallowRef, toValue } from "vue";
 
 import { useColumnLayout } from "../columns/columnLayout";
 import { useColumnLayoutUrlState } from "./useColumnLayoutUrlState";
@@ -146,13 +146,14 @@ it("persists only accepted controlled layout requests", async () => {
   const changed = vi.fn();
   const state = inScope(() => useColumnLayoutUrlState({ urlAdapter: adapter }));
   const columns = inScope(() =>
-    useColumnLayout([{ key: "name" }, { key: "email" }], {
+    useColumnLayout(() => ({
       columnLayout: state.layout,
       onColumnLayoutChange(next) {
         changed(next);
         if (accept.value) state.onLayoutChange(next);
       },
-    })
+      columns: toValue([{ key: "name" }, { key: "email" }]),
+    }))
   );
   columns.value.setHidden("email", true);
   await nextTick();

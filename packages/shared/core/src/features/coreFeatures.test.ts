@@ -4,6 +4,7 @@ import type { Command } from "../actions/commandRegistry";
 import { columnResizeHandleProps } from "../columns/columnResize";
 import type { ExportWriter } from "../export/exportWriter";
 import type { FilterTypeSpec } from "../filters/filterRegistry";
+import type { AssemblyFns } from "../layout/leanAssembly";
 import { buildBodyCells } from "../rows/cellSpan";
 import {
   extraCoveredTableSlots,
@@ -19,6 +20,7 @@ import {
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -78,7 +80,6 @@ function mockHost() {
 
 const flagFactories = {
   columnMenu: coreColumnMenu,
-  collapsibleColumnGroups: coreCollapsibleColumnGroups,
   headerFilters: coreHeaderFilters,
   statusBar: coreStatusBar,
   undoRedoButtons: coreUndoRedoButtons,
@@ -97,11 +98,6 @@ const command: Command = { key: "go", label: "Go", onSelect: () => undefined };
 describe("coreFeatures — flag features", () => {
   it.each([
     ["columnMenu", "column-menu", { enableColumnMenu: true }],
-    [
-      "collapsibleColumnGroups",
-      "collapsible-column-groups",
-      { collapsibleColumnGroups: true },
-    ],
     ["headerFilters", "header-filters", { headerFilters: true }],
     ["statusBar", "status-bar", { statusBar: true }],
     ["undoRedoButtons", "undo-redo-buttons", { undoRedoButtons: true }],
@@ -126,6 +122,32 @@ describe("coreFeatures — flag features", () => {
     expect(made.id).toBe(id);
     expect(patch(made)).toEqual(expected);
     expect(made.setup).toBeUndefined();
+  });
+});
+
+describe("coreFeatures — column groups", () => {
+  const COLUMNS = [
+    { key: "name", group: "Contact" },
+    { key: "role", group: "Contact" },
+  ];
+
+  it("columnGroups supplies the header planners and nothing else", () => {
+    const made = coreColumnGroups();
+    expect(made.id).toBe("column-groups");
+    const written = patch(made);
+    expect(Object.keys(written)).toEqual(["assembly"]);
+    const assembly = written.assembly as Partial<AssemblyFns<unknown>>;
+    expect(assembly.groupedHeaderPlan?.(COLUMNS)).not.toBeNull();
+    expect(assembly.groupedHeaderRows?.(COLUMNS)).not.toBeNull();
+  });
+
+  it("collapsibleColumnGroups arms the toggle and draws the headers too", () => {
+    const made = coreCollapsibleColumnGroups();
+    expect(made.id).toBe("collapsible-column-groups");
+    const written = patch(made);
+    expect(written.collapsibleColumnGroups).toBe(true);
+    const assembly = written.assembly as Partial<AssemblyFns<unknown>>;
+    expect(assembly.groupedHeaderPlan?.(COLUMNS)).not.toBeNull();
   });
 });
 
@@ -161,7 +183,7 @@ describe("coreFeatures — configured features", () => {
 
   it("cellSpan writes the getter, the appearance and its assembly", () => {
     const getCellSpan = vi.fn();
-    const made = coreCellSpan(getCellSpan, "plain");
+    const made = coreCellSpan(getCellSpan, { appearance: "plain" });
     expect(made.id).toBe("cell-span");
     expect(patch(made)).toEqual({
       getCellSpan,
@@ -242,7 +264,7 @@ describe("coreFeatures — configured features", () => {
     const made = corePrint(onPrint);
     expect(made.id).toBe("print");
     expect(patch(made)).toEqual({ onPrint, printButton: false });
-    expect(patch(corePrint(onPrint, true))).toEqual({
+    expect(patch(corePrint(onPrint, { button: true }))).toEqual({
       onPrint,
       printButton: true,
     });
@@ -271,17 +293,21 @@ describe("coreFeatures — configured features", () => {
 
   it("editing writes onCellEdit and its extras", () => {
     const onCellEdit = vi.fn();
-    const made = coreEditing(onCellEdit, { dirtyIndicators: true });
+    const made = coreEditing(onCellEdit, { editActivation: "click" });
     expect(made.id).toBe("editing");
-    expect(patch(made)).toEqual({ onCellEdit, dirtyIndicators: true });
+    expect(patch(made)).toEqual({ onCellEdit, editActivation: "click" });
     expect(patch(coreEditing(onCellEdit))).toEqual({ onCellEdit });
   });
 
   it("rowEditing arms row editing with its handler and extras", () => {
     const onRowEdit = vi.fn();
-    const made = coreRowEditing(onRowEdit, { extra: 1 });
+    const made = coreRowEditing(onRowEdit, { editActivation: "click" });
     expect(made.id).toBe("row-editing");
-    expect(patch(made)).toEqual({ rowEditing: true, onRowEdit, extra: 1 });
+    expect(patch(made)).toEqual({
+      rowEditing: true,
+      onRowEdit,
+      editActivation: "click",
+    });
     expect(patch(coreRowEditing(onRowEdit))).toEqual({
       rowEditing: true,
       onRowEdit,
@@ -290,9 +316,13 @@ describe("coreFeatures — configured features", () => {
 
   it("batchEditing arms batch editing with its handler and extras", () => {
     const onBatchEdit = vi.fn();
-    const made = coreBatchEditing(onBatchEdit, { extra: 1 });
+    const made = coreBatchEditing(onBatchEdit, { editActivation: "click" });
     expect(made.id).toBe("batch-editing");
-    expect(patch(made)).toEqual({ batchEditing: true, onBatchEdit, extra: 1 });
+    expect(patch(made)).toEqual({
+      batchEditing: true,
+      onBatchEdit,
+      editActivation: "click",
+    });
     expect(patch(coreBatchEditing(onBatchEdit))).toEqual({
       batchEditing: true,
       onBatchEdit,
@@ -355,7 +385,9 @@ describe("coreFeatures — configured features", () => {
 
   it("rowDetail writes the renderer and the expanded ids", () => {
     const renderRowDetail = vi.fn();
-    const made = coreRowDetail(renderRowDetail, ["a"]);
+    const made = coreRowDetail(renderRowDetail, {
+      defaultExpandedRowIds: ["a"],
+    });
     expect(made.id).toBe("row-detail");
     expect(patch(made)).toEqual({
       renderRowDetail,
@@ -365,7 +397,7 @@ describe("coreFeatures — configured features", () => {
 
   it("nestedTable writes the nested table and the expanded ids", () => {
     const nested = vi.fn();
-    const made = coreNestedTable(nested, ["a"]);
+    const made = coreNestedTable(nested, { defaultExpandedRowIds: ["a"] });
     expect(made.id).toBe("nested-table");
     expect(patch(made)).toEqual({
       nestedTable: nested,

@@ -1,3 +1,4 @@
+export { PaginationFooter } from "./antdSurfaceControls";
 export { default as DataTable } from "./DataTable.vue";
 export { default as FilterHeaderControl } from "./filters/AntdFilterHeaderControl.vue";
 export { default as FilterHeaderRow } from "./filters/AntdFilterHeaderRow.vue";
@@ -25,3 +26,4 @@ export type {
   FilterHeaderControlProps,
   FilterHeaderRowProps,
 } from "@adapttable/vue/adapter";
+export type { PaginationFooterProps } from "@adapttable/vue/adapter";

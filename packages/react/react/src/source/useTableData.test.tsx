@@ -240,7 +240,7 @@ describe("useTableData — tier resolution", () => {
       search: "",
       sortBy: undefined,
       sortDir: undefined,
-      groupBy: undefined,
+      groupBy: [],
       extra: {},
       isLoading: false,
       isFetching: false,

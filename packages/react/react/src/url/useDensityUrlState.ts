@@ -22,15 +22,6 @@ import { useUrlSlice } from "./useUrlSlice";
 export type { UseDensityUrlStateResult } from "@adapttable/core/binding";
 
 /**
- * The two layouts a table has.
- *
- * @public
- */
-export type Density = TableDensity;
-
-export { URL_SLICE_WRITE_DEBOUNCE_MS as DENSITY_URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
-
-/**
  * What {@link useDensityUrlState} needs.
  *
  * @public
@@ -43,7 +34,7 @@ export interface UseDensityUrlStateOptions {
   /** Query-parameter name to use. */
   urlKey?: string;
   /** The density before anyone has chosen one. Defaults to comfortable. */
-  defaultDensity?: Density;
+  defaultDensity?: TableDensity;
 }
 
 /**

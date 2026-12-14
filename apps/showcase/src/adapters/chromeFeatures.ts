@@ -40,9 +40,12 @@ export interface KitChromeFactories {
   headerFilters: () => StaticTableFeature;
   nestedTable: <TRow>(
     nested: NestedTableFor<TRow>,
-    defaultExpandedRowIds?: readonly string[]
+    options?: { readonly defaultExpandedRowIds?: readonly string[] }
   ) => TableFeature<TRow>;
-  print: (onPrint: () => void, printButton?: boolean) => StaticTableFeature;
+  print: (
+    onPrint: () => void,
+    options?: { readonly button?: boolean }
+  ) => StaticTableFeature;
   resizableColumns: () => StaticTableFeature;
   rowActions: <TRow>(
     actions?: readonly RowAction<TRow>[]
@@ -169,7 +172,9 @@ export function kitChromeFeatures(
     ...(flags.columnSelectionCheckbox ? [kit.columnSelectionCheckbox()] : []),
     ...(flags.densityChooser ? [kit.densityChooser()] : []),
     ...(flags.fullscreen ? [kit.fullscreen()] : []),
-    ...(flags.onPrint ? [kit.print(flags.onPrint, flags.printButton)] : []),
+    ...(flags.onPrint
+      ? [kit.print(flags.onPrint, { button: flags.printButton })]
+      : []),
     ...(flags.undoRedoButtons ? [kit.undoRedoButtons()] : []),
     ...(flags.editing ? [kit.editHistory()] : []),
     ...((flags.exportCsv ?? rich)
@@ -178,7 +183,11 @@ export function kitChromeFeatures(
     ...(rich ? [kit.savedViews(demoSavedViews(flags.urlKey))] : []),
     ...(flags.headerFilters ? [kit.headerFilters()] : []),
     ...(flags.nested
-      ? [kit.nestedTable<Person>(flags.nested, flags.nestedOpenIds)]
+      ? [
+          kit.nestedTable<Person>(flags.nested, {
+            defaultExpandedRowIds: flags.nestedOpenIds,
+          }),
+        ]
       : []),
     // Only when the page actually shows the trailing actions column: composing
     // it always would add a column, and every column index with it.

@@ -41,4 +41,31 @@ describe("native Bootstrap popover viewport fit", () => {
     expect(pane.style.maxWidth).toBe(`${window.innerWidth - 16}px`);
     expect(pane.style.translate).toBe("");
   });
+
+  it("lines a card above or below its trigger up with the trigger's end edge, inside the viewport", () => {
+    const pane = document.createElement("div");
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      1280
+    );
+    pane.getBoundingClientRect = () =>
+      DOMRect.fromRect({
+        x: 400 + (Number.parseFloat(pane.style.translate) || 0),
+        width: 340,
+      });
+    const anchor = document.createElement("span");
+    anchor.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 600, width: 100 });
+    pane.className = "popover bs-popover-bottom";
+    fitBootstrapPopoverHorizontally(pane, { anchor, dir: "ltr" });
+    expect(pane.style.translate).toBe("-40px");
+    fitBootstrapPopoverHorizontally(pane, { anchor, dir: "rtl" });
+    expect(pane.style.translate).toBe("200px");
+    anchor.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 1200, width: 100 });
+    fitBootstrapPopoverHorizontally(pane, { anchor, dir: "rtl" });
+    expect(pane.style.translate).toBe("532px");
+    pane.className = "popover bs-popover-start";
+    fitBootstrapPopoverHorizontally(pane, { anchor, dir: "ltr" });
+    expect(pane.style.translate).toBe("");
+  });
 });

@@ -53,7 +53,7 @@ function depsMatch(a: readonly unknown[], b: readonly unknown[]): boolean {
  *
  * @public
  */
-export function computed<TRow extends object, TValue = SortableValue>(
+export function computedColumn<TRow extends object, TValue = SortableValue>(
   spec: ComputedColumnSpec<TRow, TValue>
 ): ColumnModel<TRow> {
   const memos = new WeakMap<TRow, Memo<TValue>>();

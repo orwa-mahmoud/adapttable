@@ -97,7 +97,7 @@ re-exported by the corresponding native hierarchy entries):
 | `useTreeExpansion(options?: TreeExpansionOptions)`       | Computed `TreeExpansionState`: expanded IDs, toggle/expand, expand all and collapse all. Pair: `expandedIds`/`onExpandedIdsChange`; seed: `defaultExpandedIds`.                                           |
 | `useRowExpansion(options?: RowExpansionOptions)`         | Computed `RowExpansionState`: expanded IDs, `isExpanded`, toggle. Pair: `expandedRowIds`/`onExpandedRowIdsChange`; seed: `defaultExpandedRowIds`.                                                         |
 | `useGroupPaging(enabled = true)`                         | Computed `GroupPagingState` with paging state, `showMore(size, key?)` and `reset`. The flag is reactive.                                                                                                  |
-| `useLazyChildren(options: LazyChildrenVueOptions<TRow>)` | Computed `LazyChildrenState<TRow>`, including loading/failure sets and `loadIfNeeded`. Options extend neutral `LazyChildrenOptions` with reactive `enabled`.                                              |
+| `useLazyChildren(options: UseLazyChildrenOptions<TRow>)` | Computed `LazyChildrenState<TRow>`, including loading/failure sets and `loadIfNeeded`. Options extend neutral `LazyChildrenOptions` with reactive `enabled`.                                              |
 
 All options objects above accept a value/ref/getter. ID state inputs may also
 be refs/getters; change callbacks stay callbacks. Supplying controlled IDs

@@ -86,16 +86,14 @@ function levels(
   filterKeys: readonly string[] = []
 ): Readonly<Record<string, QuerySchema>> {
   return {
-    "any column": { columns: "any", groupByKeys: true },
+    "any column": { columns: "any" },
     "a column list": {
       columns: [...COLUMNS, ...filterKeys],
-      groupByKeys: true,
     },
     "declared filters": {
       columns: COLUMNS,
       filters: DEFS,
       filterTypes: [STARS],
-      groupByKeys: true,
     },
   };
 }
@@ -378,13 +376,13 @@ describe("paging, search, sort and grouping read back as the table wrote them", 
     },
     {
       name: "one grouping key",
-      act: (store) => store.setGroupBy("team"),
-      expected: { groupBy: "team", groupByKeys: ["team"] },
+      act: (store) => store.setGroupBy(["team"]),
+      expected: { groupBy: ["team"] },
     },
     {
       name: "nested grouping",
-      act: (store) => store.setGroupBy("team,status"),
-      expected: { groupByKeys: ["team", "status"] },
+      act: (store) => store.setGroupBy(["team", "status"]),
+      expected: { groupBy: ["team", "status"] },
     },
   ];
 
@@ -406,7 +404,7 @@ describe("group aggregation reads back as the table wrote it", () => {
       team: "none",
     };
     const read = roundTrip((store) => {
-      store.setGroupBy("team");
+      store.setGroupBy(["team"]);
       store.setGroupAggregateOverrides(overrides);
     });
 
@@ -476,7 +474,7 @@ describe("a namespaced table reads back from its own namespace", () => {
         store.setLimit(50);
         store.setSearch("ada");
         store.toggleSortLevel("name");
-        store.setGroupBy("team");
+        store.setGroupBy(["team"]);
         store.setGroupAggregateOverrides({ budget: "max" });
         store.setExtras(budget);
         store.setFilterTree(tree);
@@ -492,8 +490,7 @@ describe("a namespaced table reads back from its own namespace", () => {
         offset: 50,
         search: "ada",
         sort: [{ key: "name", dir: "asc" }],
-        groupBy: "team",
-        groupByKeys: ["team"],
+        groupBy: ["team"],
         groupAggregates: { budget: "max" },
         filterTree: tree,
         rejected: [],

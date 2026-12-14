@@ -3,15 +3,12 @@
  *
  * @packageDocumentation
  */
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   COLUMN_MENU,
   type ColumnMenuOptions,
   coreColumnMenu,
+  slotRender,
 } from "@adapttable/angular/adapter";
 import { COLUMN_MENU_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptColumnMenu } from "@adapttable/angular-cdk";

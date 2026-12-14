@@ -134,7 +134,7 @@ describe("a column named in another case is that column", () => {
     const live = session(applied);
     await live.execute("view.setGroupBy", { key: " Person " }, 1, "g1");
     await live.execute("view.pinColumn", { key: "PERSON" }, 1, "p1");
-    expect(applied.setGroupBy).toHaveBeenCalledWith("person");
+    expect(applied.setGroupBy).toHaveBeenCalledWith(["person"]);
     expect(applied.pinColumn).toHaveBeenCalledWith("person", undefined);
   });
 
@@ -252,8 +252,8 @@ describe("what it still refuses, and what it tells the caller", () => {
       1,
       "g2"
     );
-    expect(applied.setGroupBy).toHaveBeenCalledWith("region");
-    expect(result.result).toMatchObject({ groupBy: "region" });
+    expect(applied.setGroupBy).toHaveBeenCalledWith(["region"]);
+    expect(result.result).toMatchObject({ groupBy: ["region"] });
   });
 
   it("leaves a search string exactly as the reader wrote it", async () => {

@@ -78,7 +78,7 @@ describe("shell selection scope", () => {
     { search: "Ada" },
     { extra: { team: "Core" } },
     { filterTree: { combinator: "and", conditions: [] } },
-    { groupBy: "team" },
+    { groupBy: ["team"] },
   ])(
     "clears stale selection when the result set changes: %j",
     async (patch) => {

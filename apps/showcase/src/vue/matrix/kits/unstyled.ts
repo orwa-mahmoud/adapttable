@@ -34,6 +34,7 @@ import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
 import { print } from "@adapttable/vue-unstyled/print";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
+import { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import { rowPinning } from "@adapttable/vue-unstyled/row-pinning";
 import { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
 import {
@@ -138,5 +139,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

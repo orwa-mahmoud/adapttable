@@ -18,6 +18,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
+import type { InjectorOptions } from "../injectorOptions";
 
 export type { Shortcut };
 export { DEFAULT_SHORTCUTS };
@@ -52,7 +53,7 @@ export interface UseShortcutsOptions {
  */
 export function injectShortcuts(
   options: Signal<UseShortcutsOptions>,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): void {
   if (injector === undefined) assertInInjectionContext(injectShortcuts);
   const resolved = injector ?? inject(Injector);

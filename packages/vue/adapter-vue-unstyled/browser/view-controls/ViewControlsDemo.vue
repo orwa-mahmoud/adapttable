@@ -9,6 +9,10 @@ import {
   DataTable,
   type TableDensity,
 } from "@adapttable/vue-unstyled";
+import {
+  collapsibleColumnGroups,
+  columnGroups,
+} from "@adapttable/vue-unstyled/column-groups";
 import { densityChooser } from "@adapttable/vue-unstyled/density";
 import { fullscreen } from "@adapttable/vue-unstyled/fullscreen";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
@@ -47,8 +51,9 @@ const applyColumnPreset = (): void =>
     names: { name: "Owner" },
   });
 const labels = computed(() => getLabels(rtl.value ? "ar" : "en"));
-const features = computed(() =>
-  enabled.value
+const features = computed(() => [
+  collapsibleColumnGroups(),
+  ...(enabled.value
     ? [
         densityChooser(),
         fullscreen(),
@@ -58,8 +63,8 @@ const features = computed(() =>
           flushViewState: flush,
         }),
       ]
-    : []
-);
+    : []),
+]);
 const rows = [
   { id: "ada", name: "Ada", email: "ada@example.test", team: "Math" },
   { id: "grace", name: "Grace", email: "grace@example.test", team: "Navy" },
@@ -127,7 +132,7 @@ const rowKey = (row: { id: string }): string => row.id;
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="[densityChooser()]"
+      :features="[columnGroups(), densityChooser()]"
       url-key="independent"
     />
   </main>

@@ -45,6 +45,7 @@ import {
   ReducedMotionScope,
   renderedRowsOf,
   REORDER_COLUMN_WIDTH,
+  resolveAssembly,
   resolveColumnFooter,
   resolveFilterMode,
   resolveRowStyle,
@@ -1874,6 +1875,7 @@ function AntdViewBody<TRow>({
   });
   const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
   const columns = buildColumns<TRow>({
+    groupedHeaderRows: resolveAssembly<TRow>(featureAssembly).groupedHeaderRows,
     gridFocus,
     getHeaderCellProps: table.getHeaderCellProps,
     columns: table.columns,

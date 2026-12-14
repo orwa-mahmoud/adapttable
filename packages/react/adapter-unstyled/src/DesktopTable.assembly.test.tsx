@@ -6,8 +6,8 @@
 import {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
-} from "@adapttable/react";
-import { resolveLabels } from "@adapttable/react/adapter";
+  resolveLabels,
+} from "@adapttable/react/adapter";
 import {
   fireEvent,
   render,

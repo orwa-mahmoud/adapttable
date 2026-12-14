@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Pivot axes, measures and folded groups: the shared pivot page. */
+import { columnGroups } from "@adapttable/vue/features";
 import {
   pivot,
   type PivotRow,
@@ -77,6 +78,7 @@ const model = computed(() =>
   )
 );
 const features = computed(() => [
+  columnGroups(),
   kit.pinnedSummaryRows(model.value.pinnedRows ?? {}),
 ]);
 </script>

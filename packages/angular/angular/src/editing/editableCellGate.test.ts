@@ -19,8 +19,8 @@ import {
   commitBooleanDraft,
   type EditableCellActivateProps,
   type EditableCellButtonProps,
-  type EditableCellEditorCtrl,
   type EditableCellSlots,
+  type LabeledEditableCellEditorCtrl,
   multiDraftFromSelect,
 } from "./editableCellGate";
 import { type CellEditHandler, injectCellEditing } from "./editing";
@@ -114,7 +114,7 @@ class TestButton {
   `,
 })
 class TestEditor {
-  readonly props = input.required<EditableCellEditorCtrl>();
+  readonly props = input.required<LabeledEditableCellEditorCtrl>();
   constructor() {
     // Focus on mount the way the kit's focusRef does.
     queueMicrotask(() => {

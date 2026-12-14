@@ -33,9 +33,9 @@ import {
   type ScaleParams,
   scaleParams,
   scalePlaceholder,
+  scaleRowHeight,
   scaleRowKey,
   serverSlice,
-  variableRowHeight,
 } from "./shared/scaleScenario";
 
 type ScaleWindowOptions = Pick<
@@ -49,9 +49,7 @@ type ScaleWindowOptions = Pick<
 >;
 
 function scaleWindowFeatures(options: ScaleWindowOptions) {
-  const rowHeight = options.variableHeight
-    ? variableRowHeight
-    : options.fixedRowHeight;
+  const rowHeight = scaleRowHeight(options);
   const windowChoice =
     options.virtual === undefined
       ? []
@@ -227,7 +225,7 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
       ? null
       : new URLSearchParams(window.location.search).get("pageSize")
   );
-  const options = scaleParams();
+  const options = scaleParams("react");
   const {
     total,
     all,

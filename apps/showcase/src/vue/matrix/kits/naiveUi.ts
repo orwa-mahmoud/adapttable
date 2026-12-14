@@ -29,6 +29,7 @@ import { PivotPanel } from "@adapttable/naive-ui/pivot";
 import { print } from "@adapttable/naive-ui/print";
 import { resizableColumns } from "@adapttable/naive-ui/resizable-columns";
 import { rowActions } from "@adapttable/naive-ui/row-actions";
+import { rowAppearance } from "@adapttable/naive-ui/row-appearance";
 import { rowPinning } from "@adapttable/naive-ui/row-pinning";
 import { rowReorder } from "@adapttable/naive-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/naive-ui/saved-views";
@@ -212,5 +213,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

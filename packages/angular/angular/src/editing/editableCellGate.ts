@@ -43,8 +43,8 @@ import {
   AdaptCellConflictNotice,
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
-  type EditableCellEditorCtrl,
   type EditableCellSlots,
+  type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 import { AdaptBatchEditCell, AdaptRowEditCell } from "./rowEditGate";
 
@@ -52,8 +52,8 @@ export {
   AdaptCellConflictNotice,
   type CellConflictNoticeProps,
   commitBooleanDraft,
-  type EditableCellEditorCtrl,
   type EditableCellSlots,
+  type LabeledEditableCellEditorCtrl,
   multiDraftFromSelect,
 } from "./editableCellShared";
 export type { CellConflictAsk } from "@adapttable/core";
@@ -221,7 +221,7 @@ export class AdaptEditableCellGate<TRow> {
   readonly kitRendersError = input<boolean>();
   /** What the cell shows when it is not being edited. */
   readonly display = input.required<unknown>();
-  /** Kit editor component — receives {@link EditableCellEditorCtrl} as props. */
+  /** Kit editor component — receives {@link LabeledEditableCellEditorCtrl} as props. */
   readonly editor = input.required<Type<unknown>>();
   /** Kit activate control and conflict / undo buttons. */
   readonly slots = input.required<EditableCellSlots>();
@@ -317,33 +317,35 @@ export class AdaptEditableCellGate<TRow> {
     })
   );
 
-  protected readonly editorCtrl = computed((): EditableCellEditorCtrl => {
-    const ctrl = this.ctrl();
-    const errorId = this.errorId();
-    return {
-      draft: ctrl.draft,
-      setDraft: ctrl.setDraft,
-      onEditorKeyDown: (event: {
-        key: string;
-        preventDefault: () => void;
-        shiftKey?: boolean;
-      }) => {
-        if (editorKeyRestoresFocus(event.key)) {
-          this.restoreFocus.set(true);
-        }
-        ctrl.onEditorKeyDown(event);
-      },
-      commitOnBlur: ctrl.commitOnBlur,
-      editor: ctrl.editor!,
-      selectOptions: ctrl.selectOptions,
-      label: this.editLabel(),
-      error: ctrl.error,
-      validating: ctrl.validating,
-      errorId,
-      conflict: ctrl.conflict !== undefined,
-      focusRef: focusEditorOnMount,
-    };
-  });
+  protected readonly editorCtrl = computed(
+    (): LabeledEditableCellEditorCtrl => {
+      const ctrl = this.ctrl();
+      const errorId = this.errorId();
+      return {
+        draft: ctrl.draft,
+        setDraft: ctrl.setDraft,
+        onEditorKeyDown: (event: {
+          key: string;
+          preventDefault: () => void;
+          shiftKey?: boolean;
+        }) => {
+          if (editorKeyRestoresFocus(event.key)) {
+            this.restoreFocus.set(true);
+          }
+          ctrl.onEditorKeyDown(event);
+        },
+        commitOnBlur: ctrl.commitOnBlur,
+        editor: ctrl.editor!,
+        selectOptions: ctrl.selectOptions,
+        label: this.editLabel(),
+        error: ctrl.error,
+        validating: ctrl.validating,
+        errorId,
+        conflict: ctrl.conflict !== undefined,
+        focusRef: focusEditorOnMount,
+      };
+    }
+  );
 
   protected readonly rollbackProps = computed((): EditableCellButtonProps => {
     const ctrl = this.ctrl();

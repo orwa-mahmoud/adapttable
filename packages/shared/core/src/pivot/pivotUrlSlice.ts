@@ -3,7 +3,7 @@
  * lines, in one URL param. A spec for `createUrlSliceStore`.
  */
 import { PARAM_PIVOT } from "../url/serialize";
-import { URL_SLICE_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
+import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import type { UrlSliceSpec } from "../url/viewStateStore";
 import { memoLast } from "../utils/memoLast";
 import { EMPTY_PIVOT_CONFIG } from "./pivotConfigModel";
@@ -45,5 +45,5 @@ export const pivotSlice: UrlSliceSpec<
     if (encoded === "") params.delete(`${ns}${PARAM_PIVOT}`);
     else params.set(`${ns}${PARAM_PIVOT}`, encoded);
   },
-  writeDebounceMs: URL_SLICE_WRITE_DEBOUNCE_MS,
+  writeDebounceMs: URL_WRITE_DEBOUNCE_MS,
 };

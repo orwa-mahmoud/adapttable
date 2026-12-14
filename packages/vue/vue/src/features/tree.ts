@@ -116,7 +116,7 @@ export function tree<TRow>(
   };
 }
 export type { TableTree } from "../hierarchy/models";
-export type { LazyChildrenVueOptions } from "../tree/lazyChildren";
+export type { UseLazyChildrenOptions } from "../tree/lazyChildren";
 export { useLazyChildren } from "../tree/lazyChildren";
 export type { TreeExpansionOptions } from "../tree/treeExpansion";
 export { useTreeExpansion } from "../tree/treeExpansion";

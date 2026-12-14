@@ -10,6 +10,7 @@ import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps, type DataTableSlots } from "../src";
 import { cellSpan } from "../src/cell-span";
+import { collapsibleColumnGroups } from "../src/column-groups";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { rowActions } from "../src/row-actions";
@@ -273,6 +274,7 @@ describe("column and custom footers", () => {
       columns: grouped,
       summaryRow,
       collapsibleColumnGroups: true,
+      features: [collapsibleColumnGroups()],
     });
     expect(values(summary(host))).toEqual(["", "", "60"]);
     find(host, part("column-group-toggle")).click();

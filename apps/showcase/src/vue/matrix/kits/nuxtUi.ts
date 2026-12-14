@@ -31,6 +31,7 @@ import { PivotPanel } from "@adapttable/nuxt-ui/pivot";
 import { print } from "@adapttable/nuxt-ui/print";
 import { resizableColumns } from "@adapttable/nuxt-ui/resizable-columns";
 import { rowActions } from "@adapttable/nuxt-ui/row-actions";
+import { rowAppearance } from "@adapttable/nuxt-ui/row-appearance";
 import { rowPinning } from "@adapttable/nuxt-ui/row-pinning";
 import { rowReorder } from "@adapttable/nuxt-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/nuxt-ui/saved-views";
@@ -165,5 +166,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

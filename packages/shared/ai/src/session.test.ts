@@ -430,6 +430,12 @@ describe("createAgentSession", () => {
     );
     await session.execute("view.setGroupBy", { key: "team" }, 1, "g");
     await session.execute("view.setGroupBy", { key: null }, 1, "g2");
+    await session.execute(
+      "view.setGroupBy",
+      { keys: ["team", "status"] },
+      1,
+      "g3"
+    );
     await session.execute("export.run", { format: "csv" }, 1, "x");
     await session.execute(
       "edit.cells",
@@ -439,8 +445,9 @@ describe("createAgentSession", () => {
     );
     await session.execute("rows.reorder", { fromKey: "1", toKey: "2" }, 1, "r");
     expect(apply.setFilters).toHaveBeenCalledWith({ team: "Core" });
-    expect(apply.setGroupBy).toHaveBeenCalledWith("team");
-    expect(apply.setGroupBy).toHaveBeenCalledWith(undefined);
+    expect(apply.setGroupBy).toHaveBeenCalledWith(["team"]);
+    expect(apply.setGroupBy).toHaveBeenCalledWith([]);
+    expect(apply.setGroupBy).toHaveBeenCalledWith(["team", "status"]);
     expect(apply.runExport).toHaveBeenCalledWith("csv");
     expect(apply.editCells).toHaveBeenCalled();
     expect(apply.reorderRows).toHaveBeenCalledWith("1", "2");

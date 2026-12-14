@@ -1,7 +1,7 @@
 import {
   aggregate,
   type ColumnDef,
-  computed,
+  computedColumn as computed,
   type TableFeature,
 } from "@adapttable/vue";
 import {

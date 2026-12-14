@@ -269,6 +269,25 @@ The table's search, typed like the toolbar's search box.
 `useSearch(link, { debounceMs: 0 })` commits on every keystroke — useful
 when the table's data is local and small.
 
+## `usePagination(link)`
+
+The table's paging, for a pager the page draws. Its fields are the props of
+each kit's `PaginationFooter`, so `<PaginationFooter {...pagination} />` draws
+the kit's own pager; pass `pager={false}` to the table to leave its pager out.
+See [pagination](./pagination.md#draw-your-own-pager).
+
+| Field                   | Type                      | Meaning                                                                 |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| `ready`                 | `boolean`                 | The linked table has mounted.                                           |
+| `page` / `totalPages`   | `number`                  | The 1-based page and the page count, at least 1.                        |
+| `limit`                 | `number`                  | Rows per page.                                                          |
+| `defaultLimit`          | `number \| undefined`     | The table's own page size, kept in the size list.                       |
+| `pageSizeOptions`       | `readonly number[]`       | The sizes to offer.                                                     |
+| `total`                 | `number \| undefined`     | Rows matching the query; `undefined` when the source cannot count them. |
+| `fromIndex` / `toIndex` | `number`                  | The 1-based range of the rows on this page.                             |
+| `onPageChange(page)`    | `(page: number) => void`  | Moves to a page, clamped to the known pages.                            |
+| `onLimitChange(limit)`  | `(limit: number) => void` | Changes the page size.                                                  |
+
 ## What stays the same
 
 Host-drawn controls change where a control is drawn, never what the table

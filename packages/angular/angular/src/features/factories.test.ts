@@ -42,7 +42,7 @@ const patch = (built: AdaptTableFeature) => featureOptionsOf([built]);
 describe("feature factories", () => {
   it("cellSpan writes the getter and appearance", () => {
     const getCellSpan = vi.fn();
-    expect(patch(cellSpan<Row>(getCellSpan, "plain"))).toEqual(
+    expect(patch(cellSpan<Row>(getCellSpan, { appearance: "plain" }))).toEqual(
       expect.objectContaining({ getCellSpan, cellSpanAppearance: "plain" })
     );
   });
@@ -78,9 +78,9 @@ describe("feature factories", () => {
     expect(patch(resizableColumns())).toEqual(
       expect.objectContaining({ resizableColumns: true })
     );
-    expect(patch(collapsibleColumnGroups())).toEqual({
-      collapsibleColumnGroups: true,
-    });
+    expect(patch(collapsibleColumnGroups())).toEqual(
+      expect.objectContaining({ collapsibleColumnGroups: true })
+    );
     expect(patch(headerFilters())).toEqual({ headerFilters: true });
     expect(patch(statusBar())).toEqual({ statusBar: true });
     expect(patch(undoRedoButtons())).toEqual({ undoRedoButtons: true });
@@ -127,7 +127,10 @@ describe("feature factories", () => {
   it("print writes the handler and the optional button", () => {
     const onPrint = vi.fn();
     expect(patch(print(onPrint))).toEqual({ onPrint, printButton: false });
-    expect(patch(print(onPrint, true))).toEqual({ onPrint, printButton: true });
+    expect(patch(print(onPrint, { button: true }))).toEqual({
+      onPrint,
+      printButton: true,
+    });
   });
 
   it("commandPalette writes its options and registers its commands", () => {

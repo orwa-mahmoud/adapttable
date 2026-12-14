@@ -7,13 +7,11 @@ import {
   type ColumnDef,
   type ContextMenuRegionHandlers,
   type FeatureMountContext,
-  featureStateKey,
   type FindInTableState,
   injectDataTable,
   injectFeatureState,
   injectFrontendData,
   mountTableFeatures,
-  slotRender,
   type SlotTable,
 } from "@adapttable/angular";
 import {
@@ -21,7 +19,9 @@ import {
   AdaptSlot,
   ADAPTTABLE_CONTEXT_MENU,
   ADAPTTABLE_PALETTE_OPEN,
+  featureStateKey,
   type PaletteOpenState,
+  slotRender,
   tableRuntimeFor,
 } from "@adapttable/angular/adapter";
 import { featureSlotKey } from "@adapttable/core/binding";

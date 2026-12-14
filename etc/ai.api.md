@@ -16,17 +16,13 @@ import { ApprovalPresentation } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { ColumnMetadata } from '@adapttable/core';
 import { FeatureStateKey } from '@adapttable/core/binding';
-import { FilterDef } from '@adapttable/core';
-import { FilterTypeRegistry } from '@adapttable/core';
 import { GroupAggregateOverrides } from '@adapttable/core';
-import { NeutralTable } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
 import { revisionToken } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
 import { TableRevisions } from '@adapttable/core';
 import { TableRuntime } from '@adapttable/core/binding';
-import { TableRuntimeView } from '@adapttable/core/binding';
 import { TableSourceCapabilities } from '@adapttable/core';
 
 // @public
@@ -78,7 +74,7 @@ export interface AgentApply {
     setAggregations?(patch: AgentAggregationsPatch): void;
     setColumnOrder?(order: readonly string[]): void;
     setFilters?(filters: unknown): void;
-    setGroupBy?(key: string | undefined): void;
+    setGroupBy?(keys: readonly string[]): void;
     setLimit?(limit: number): void;
     setPage?(page: number): void;
     setSearch?(search: string): void;
@@ -159,9 +155,6 @@ export interface AgentColumnAuthoring {
 }
 
 // @public
-export function agentColumnsFromNeutral<TRow>(table: NeutralTable<TRow>, patches?: Readonly<Record<string, TableAgentColumnPatch>>): readonly AgentColumn[];
-
-// @public
 export interface AgentContext {
     readonly contract: AgentContextContract;
     readonly selection: AgentContextSelection;
@@ -202,7 +195,7 @@ export interface AgentContextInputs {
         readonly search?: string;
         readonly sortBy?: string;
         readonly sortDir?: "asc" | "desc";
-        readonly groupBy?: string;
+        readonly groupBy?: readonly string[];
         readonly filters?: Readonly<Record<string, unknown>>;
         readonly pinnedColumns?: Readonly<Record<string, unknown>>;
         readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
@@ -252,8 +245,7 @@ export interface AgentContextView {
     // (undocumented)
     readonly columnOrder?: readonly string[];
     readonly filters?: Readonly<Record<string, unknown>>;
-    // (undocumented)
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     // (undocumented)
     readonly hiddenColumns?: readonly string[];
     // (undocumented)
@@ -294,9 +286,6 @@ export interface AgentFilterOption {
     readonly label: string;
     readonly value: string;
 }
-
-// @public
-export function agentFiltersFromDefs(defs: readonly FilterDef[] | undefined, registry: FilterTypeRegistry | undefined, patches?: Readonly<Record<string, FilterCatalogColumnPatch>>): readonly AgentFilter[] | undefined;
 
 // @public
 export interface AgentHttpPinAck {
@@ -364,7 +353,7 @@ export interface AgentObservation {
     readonly commit?: CommitPolicy;
     readonly featureIds: readonly string[];
     readonly filters?: unknown;
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     readonly hasAdd?: boolean;
     readonly hasColumnHide?: boolean;
     readonly hasColumnOrder?: boolean;
@@ -418,9 +407,6 @@ export interface AgentPagination {
 }
 
 // @public
-export function agentPagination(input: PaginationInput): AgentPagination;
-
-// @public
 export interface AgentPolicy {
     readonly approval: ApprovalPolicy;
     readonly commit: CommitPolicy;
@@ -470,9 +456,6 @@ export interface AggregationInputs {
 }
 
 // @public
-export function aggregationsFor(inputs: AggregationInputs): AgentAggregations | undefined;
-
-// @public
 export interface AggregationState {
     readonly aggregateOperations?: readonly string[];
     readonly aggregateOverrides: GroupAggregateOverrides;
@@ -490,17 +473,11 @@ export interface AlwaysAllowedState {
 }
 
 // @public
-export function alwaysAllowFor(approval: SharedApproval | undefined, capabilities: readonly AgentCapabilityDefinition[] | undefined, capability: string | undefined): readonly string[];
-
-// @public
 export interface AlwaysAllowInput {
     readonly alwaysAllow: readonly string[];
     readonly capability: string | undefined;
     readonly kind: AgentCapabilityDefinition["kind"] | undefined;
 }
-
-// @public (undocumented)
-export function applyAggregations(inputs: AggregationInputs, patch: AgentAggregationsPatch): void;
 
 // @public
 export class ApprovalAlwaysAllowError extends Error {
@@ -553,12 +530,6 @@ export interface ApprovalTransaction {
     readonly pending: PendingApproval;
     readonly presentation: ApprovalPresentation;
 }
-
-// @public
-export function assertAlwaysAllow(alwaysAllow: readonly string[], available: Iterable<string>): void;
-
-// @public
-export function assertUniqueSuggestions(suggestions: readonly AssistantSuggestion[]): readonly AssistantSuggestion[];
 
 // @public
 export interface AssistantAction {
@@ -828,9 +799,6 @@ export interface AssistantUnresolved {
 }
 
 // @public
-export function bindLiveSession(inputs: LiveSessionInputs): AgentSession;
-
-// @public
 export function buildAgentContext(session: AgentSession, options?: AgentContextOptions, inputs?: AgentContextInputs): AgentContext;
 
 // @public
@@ -857,9 +825,6 @@ export interface CapabilityGuide {
 
 // @public
 export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
-
-// @public
-export function capabilityKind(session: AgentSession | undefined, capability: string | undefined): AgentCapabilityDefinition["kind"] | undefined;
 
 // @public
 export type CapabilityPartial = "supported" | "unsupported";
@@ -896,9 +861,6 @@ export interface CatalogEntry {
     readonly summary: string;
     readonly summaryShort?: string;
 }
-
-// @public
-export function closeTransaction(entry: PendingApproval): (current: ApprovalTransaction | null) => ApprovalTransaction | null;
 
 // @public
 export type CommitPolicy = "stage" | "immediate";
@@ -951,9 +913,6 @@ export class ContextIncludeError extends Error {
 }
 
 // @public
-export function contractFingerprint(manifest: AgentManifest, catalog: readonly CatalogEntry[]): string;
-
-// @public
 export function contractVersion(contract: AgentContextContract): string;
 
 // @public
@@ -982,21 +941,10 @@ export function createDiscoveryCache(options?: {
 }): DiscoveryCache;
 
 // @public
-export function createRevisionCounter(): RevisionCounter;
-
-// @public
 export function createSpeechInput(options?: SpeechInputOptions): SpeechInput;
 
 // @public
 export function createSpeechSession(read: () => SpeechSessionOptions): SpeechSession;
-
-// @public
-export function createStreamReply(onText?: (text: string) => void): {
-    readonly absorb: (event: AgentStreamEvent) => boolean;
-    readonly partial: () => string;
-    readonly finish: (schemaVersion: string) => AgentHttpResponse;
-    readonly complete: () => boolean;
-};
 
 // @public
 export function createTableAgentController(inputs: TableAgentControllerInputs): TableAgentController;
@@ -1009,15 +957,6 @@ export interface DeclaredTableActions<TRow = unknown> {
     readonly bulk: readonly BulkAction[];
     readonly row: readonly RowAction<TRow>[];
 }
-
-// @public
-export const DEFAULT_CACHE_GUIDES = 64;
-
-// @public
-export const DEFAULT_CACHE_VERSIONS = 2;
-
-// @public
-export const DEFAULT_COMPACT_TOKENS = 1000;
 
 // @public
 export type DeferralKind = "guide" | "column";
@@ -1059,18 +998,6 @@ export interface DiscoverySource {
 }
 
 // @public
-export function displayProposals(proposals: readonly WriteProposal[], resolve: ProposalResolver): readonly AgentApprovalProposal[];
-
-// @public
-export function eligibleSuggestions(suggestions: readonly AssistantSuggestion[], available: readonly string[]): readonly AssistantSuggestion[];
-
-// @public
-export function enabledKeys(observation: AgentObservation): CapabilityKey[];
-
-// @public
-export function exclusionKey(keys: readonly string[] | undefined): string;
-
-// @public
 export interface ExecuteError {
     readonly code: string;
     readonly message: string;
@@ -1086,19 +1013,10 @@ export interface ExecuteResult {
 }
 
 // @public
-export function familyOf(key: string, declared?: CapabilityFamily): CapabilityFamily;
-
-// @public
 export interface FilterCatalogColumnPatch {
     // (undocumented)
     readonly readable?: boolean;
 }
-
-// @public
-export function guideOf(key: CapabilityKey): CapabilityGuide;
-
-// @public
-export function isUndoBlock(value: AssistantUndo | UndoBlock): value is UndoBlock;
 
 // @public
 export interface JsonSchema {
@@ -1159,27 +1077,12 @@ export interface LiveSessionInputs {
 }
 
 // @public
-export const MAX_FAMILY_GUIDES = 8;
-
-// @public
-export const MAX_STREAM_EVENTS = 4000;
-
-// @public
-export function mayAlwaysAllow(input: AlwaysAllowInput): boolean;
-
-// @public
 export interface ModelContextLike {
     // (undocumented)
     readonly registerTool: (tool: WebMcpTool) => void | (() => void);
     // (undocumented)
     readonly unregisterTool?: (name: string) => void;
 }
-
-// @public (undocumented)
-export function monotonicRevision(revisions: TableRevisions, lastToken: string | undefined): {
-    token: string;
-    bumped: boolean;
-};
 
 // @public
 export interface NeutralQueryOverlay {
@@ -1205,9 +1108,6 @@ export interface NeutralQueryOverlay {
     // (undocumented)
     readonly sortDir?: "asc" | "desc";
 }
-
-// @public (undocumented)
-export function observationFromNeutral<TRow>(table: NeutralTable<TRow>, options: LiveObservationOptions, viewRevision: number, apply: AgentApply, featureIds: readonly string[], query?: NeutralQueryOverlay): AgentObservation;
 
 // @public
 export interface ObservationInputs {
@@ -1258,7 +1158,7 @@ export interface ObservedView {
     // (undocumented)
     readonly filters?: unknown;
     // (undocumented)
-    readonly groupBy?: string;
+    readonly groupBy?: readonly string[];
     // (undocumented)
     readonly hiddenColumns?: readonly string[];
     // (undocumented)
@@ -1277,18 +1177,6 @@ export interface ObservedView {
 }
 
 // @public
-export function openAiToolNameMap(keys: readonly string[]): ReadonlyMap<string, string>;
-
-// @public
-export function openTransaction(id: number, pending: PendingApproval, presentation: ApprovalPresentation): ApprovalTransaction;
-
-// @public
-export function pageRefusal(pagination: AgentPagination, page: unknown): string | undefined;
-
-// @public
-export function pageSizeRefusal(pagination: AgentPagination, pageSize: unknown): string | undefined;
-
-// @public
 export interface PaginationInput {
     readonly atEnd?: boolean;
     readonly canJump: boolean;
@@ -1300,9 +1188,6 @@ export interface PaginationInput {
 }
 
 // @public
-export function parseStreamRecord(record: string): AgentStreamEvent | undefined;
-
-// @public
 export interface PendingApproval {
     readonly capability?: string;
     readonly operation?: AgentApprovalOperation;
@@ -1312,13 +1197,7 @@ export interface PendingApproval {
 }
 
 // @public
-export function perItemRefusal(transaction: ApprovalTransaction, stated: string | undefined): ApprovalResult;
-
-// @public
 export type PinStatus = "acknowledged" | "expired" | "unknown" | "unsupported";
-
-// @public
-export function planUndo(before: AgentContextView, after: AgentContextView, session: AgentSession, settledAt: number, only?: readonly string[]): AssistantUndo | UndoBlock;
 
 // @public
 export interface ProposalResolver {
@@ -1330,31 +1209,16 @@ export interface ProposalResolver {
 }
 
 // @public
-export function readerResolver(runtime: TableRuntime, columns: Readonly<Record<string, TableAgentColumnPatch>> | undefined): ProposalResolver;
-
-// @public
 export function readRememberedLanguage(key?: string): string | undefined;
 
 // @public
-export function readRowsFromNeutral<TRow>(table: NeutralTable<TRow>, columns: readonly AgentColumn[], query: RowReadQuery, readMax: number): RowWindow;
-
-// @public
 export function receiptFromResult(result: ExecuteResult, capabilityKey?: string, commit?: CommitPolicy, subject?: AssistantReceiptSubject): AssistantReceipt;
-
-// @public
-export function receiptsFromResults(results: readonly ExecuteResult[], keys?: readonly string[], commit?: CommitPolicy, subjects?: readonly (AssistantReceiptSubject | undefined)[]): readonly AssistantReceipt[];
-
-// @public
-export function recordDecision(current: ApprovalTransaction | null, id: number, index: number, approved: boolean): ApprovalTransaction | null;
 
 // @public
 export function registerWebMcpTools(session: AgentSession, options?: WebMcpOptions): WebMcpRegistration;
 
 // @public
 export function rememberLanguage(language: string, key?: string): void;
-
-// @public
-export function resolveApproval(shared: ResolvedApproval, action: ActionAiOptions | undefined): ResolvedApproval;
 
 // @public
 export interface ResolvedApproval {
@@ -1369,9 +1233,6 @@ export interface ResolvedRow {
     readonly rowKey: string;
     readonly scope: RowAddressScope;
 }
-
-// @public
-export function resolveRowFromNeutral<TRow>(table: NeutralTable<TRow>, ref: RowRef): ResolvedRow;
 
 // @public
 export interface RevisionCounter {
@@ -1396,9 +1257,6 @@ export interface RowPositionRef {
     readonly position: number;
     readonly scope: RowAddressScope;
 }
-
-// @public
-export function rowProvenance(rows: RowWindow, revision: number): RowProvenanceEnvelope;
 
 // @public
 export interface RowProvenanceEnvelope {
@@ -1439,15 +1297,7 @@ export interface RowWindowRow {
 export type RuntimeOperations = Readonly<Record<string, boolean>>;
 
 // @public
-export function runUndo(session: AgentSession, undo: AssistantUndo, idempotencyKey: string, signal?: AbortSignal, view?: AgentContextView): Promise<readonly ExecuteResult[]>;
-
-// @public
 export function sampledColumns(session: AgentSession): readonly string[];
-
-// @public
-export function settleDecisions(decisions: readonly AgentApprovalDecision[], fallback: AgentApprovalDecision): {
-    readonly approved: readonly number[];
-};
 
 // @public
 export type SharedApproval = ApprovalPolicy | {
@@ -1455,9 +1305,6 @@ export type SharedApproval = ApprovalPolicy | {
     readonly presentation?: ApprovalPresentation;
     readonly alwaysAllow?: false | readonly string[];
 };
-
-// @public
-export function sharedApproval(approval: SharedApproval | undefined): ResolvedApproval;
 
 // @public
 export const SPEECH_UNSUPPORTED: SpeechState;
@@ -1542,25 +1389,10 @@ export interface SpeechState {
 export type SpeechStatus = "idle" | "listening" | "processing" | "denied" | "unsupported" | "error";
 
 // @public
-export function splitRecords(buffer: string): {
-    readonly records: readonly string[];
-    readonly rest: string;
-};
-
-// @public
 export function subjectFor(key: string, args: unknown, result: ExecuteResult, columns?: readonly AgentColumn[]): AssistantReceiptSubject | undefined;
 
 // @public
-export function summaryOf(key: CapabilityKey): string;
-
-// @public
 export const TABLE_AGENT_STATE: FeatureStateKey<AgentSession>;
-
-// @public
-export function tableActionCapabilities<TRow>(declared: DeclaredTableActions<TRow> | undefined, source: TableActionSource<TRow>): AgentCapabilityDefinition[];
-
-// @public
-export function tableActionSignature(declared: DeclaredTableActions | undefined): string;
 
 // @public
 export interface TableActionSource<TRow = unknown> {
@@ -1734,9 +1566,6 @@ export interface TableAssistantStore {
 }
 
 // @public
-export function turnStatus(receipts: readonly AssistantReceipt[]): AssistantTurnStatus;
-
-// @public
 export type UndoBlock = {
     readonly code: "nothing-to-undo";
 } | {
@@ -1749,24 +1578,12 @@ export type UndoBlock = {
 };
 
 // @public
-export function undoBlocked(session: AgentSession, undo: AssistantUndo, view?: AgentContextView): UndoBlock | undefined;
-
-// @public
 export interface UndoCall {
     // (undocumented)
     readonly args: Readonly<Record<string, unknown>>;
     // (undocumented)
     readonly key: string;
 }
-
-// @public
-export function validateSchema(schema: JsonSchema, value: unknown, path?: string): string | undefined;
-
-// @public
-export function viewInputsFromRuntime(runtime: TableRuntime, options: TableAgentRuntimeOptions, samples: Readonly<Record<string, readonly unknown[]>>): AgentContextInputs;
-
-// @public
-export function viewRevisionStamp(view: TableRuntimeView | undefined): string;
 
 // @public
 export interface VoiceOptions {

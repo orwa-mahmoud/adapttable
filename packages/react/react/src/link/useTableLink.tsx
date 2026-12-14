@@ -9,6 +9,8 @@ import {
   createTableLink,
   type FilterControl,
   filterControlOf,
+  type PaginationControl,
+  paginationControlOf,
   SEARCH_DEBOUNCE_MS,
   type SearchControl,
   searchControlOf,
@@ -38,6 +40,7 @@ import { useLinkedControl } from "./linkedControl";
 export type {
   FilterControl,
   FilterRangeControl,
+  PaginationControl,
   SearchControl,
   SortControl,
   TableLink,
@@ -151,6 +154,27 @@ export function useSort<TRow>(link: TableLink<TRow>): SortControl {
       set: (key, direction) => latest().set(key, direction),
       toggleDirection: () => latest().toggleDirection(),
       clear: () => latest().clear(),
+    };
+  }, [control, link]);
+}
+
+/**
+ * The linked table's paging, for a pager the app draws: the page, the page
+ * count, the page size and the sizes to offer, the row range and total, and
+ * the setters. Its fields are the props of each kit's `PaginationFooter`, so
+ * `<PaginationFooter {...pagination} />` draws the kit's own pager. Compose it
+ * with `pager={false}` to leave the table's pager out.
+ *
+ * @public
+ */
+export function usePagination<TRow>(link: TableLink<TRow>): PaginationControl {
+  const control = useLinkedControl(link, paginationControlOf<TRow>);
+  return useMemo(() => {
+    const latest = (): PaginationControl => paginationControlOf(link.current());
+    return {
+      ...control,
+      onPageChange: (page) => latest().onPageChange(page),
+      onLimitChange: (limit) => latest().onLimitChange(limit),
     };
   }, [control, link]);
 }

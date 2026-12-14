@@ -5,9 +5,10 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { PrintOptions } from '@adapttable/angular';
 
 // @public
-function print_2(onPrint: () => void, printButton?: boolean): AdaptTableFeature;
+function print_2(onPrint: () => void, options?: PrintOptions): AdaptTableFeature;
 export { print_2 as print }
 
 // (No @packageDocumentation comment for this package)

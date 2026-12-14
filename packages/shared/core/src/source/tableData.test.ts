@@ -503,7 +503,7 @@ describe("tier activation", () => {
     sortBy: undefined,
     sortDir: undefined,
     sortLevels: [],
-    groupBy: undefined,
+    groupBy: [],
     extra: {},
     filterTree: undefined,
   };

@@ -4,13 +4,14 @@
 
 ```ts
 
+import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { CellEdit } from '@adapttable/core';
 import { CellEditHandler } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveStoreOptions } from '@adapttable/core';
-import { CellSpanAppearance } from '@adapttable/core';
+import { CellSpanOptions } from '@adapttable/core';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
 import { ChromeBodySlot } from '@adapttable/core/binding';
 import { ChromeExtraSlot } from '@adapttable/core/binding';
@@ -62,6 +63,7 @@ import { GroupAggregatesFn } from '@adapttable/core';
 import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
+import { GroupedHeaderAlign } from '@adapttable/core';
 import { GroupNode } from '@adapttable/core';
 import { GroupSort } from '@adapttable/core';
 import { HeaderGroupCell } from '@adapttable/core/binding';
@@ -70,14 +72,17 @@ import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
 import { LiveFeatureHost } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
 import { NestedTableDefaults } from '@adapttable/core';
+import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
 import { PinnedRows } from '@adapttable/core';
+import { PrintOptions } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
 import { Ref } from 'vue';
 import { RowAction } from '@adapttable/core';
 import { RowCallback } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
 import { RowEditStoreOptions } from '@adapttable/core';
 import { RowExpansionState } from '@adapttable/core/binding';
@@ -90,9 +95,8 @@ import { RowStyle } from '@adapttable/core';
 import { RuntimeChromeInput } from '@adapttable/core/binding';
 import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SearchControl } from '@adapttable/core/binding';
-import { SelectionFeatureOptions } from '@adapttable/core/binding';
+import { SelectionFeatureOptions as SelectionFeatureOptions_2 } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
-import { SelectionStatsOptions } from '@adapttable/core';
 import { ShallowRef } from 'vue';
 import { Shortcut } from '@adapttable/core';
 import { SortableValue } from '@adapttable/core';
@@ -124,7 +128,7 @@ import { VNodeRef } from 'vue';
 export type Attrs = Readonly<Record<string, unknown>>;
 
 // @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
 export function bulkActions(actions: readonly BulkAction[]): StaticTableFeature;
@@ -154,7 +158,7 @@ export interface CellNavigationOptions<TRow = unknown> {
 }
 
 // @public
-export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, cellSpanAppearance?: CellSpanAppearance): TableFeature<TRow>;
+export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, options?: CellSpanOptions): TableFeature<TRow>;
 
 // @public
 export function collapsibleColumnGroups(): StaticTableFeature;
@@ -179,6 +183,9 @@ export interface ColumnGroup<TRow> extends Omit<ColumnGroupDef<TRow>, "children"
     // (undocumented)
     readonly children: readonly ColumnInput<TRow>[];
 }
+
+// @public
+export function columnGroups(): StaticTableFeature;
 
 // @public (undocumented)
 export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
@@ -389,10 +396,10 @@ export function editHistory(options?: boolean | {
 }): StaticTableFeature;
 
 // @public (undocumented)
-export function editing<TRow>(onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function editing<TRow>(onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
-export type EditingLifecycleExtras<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
+export type EditingOptions<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
     readonly rowEditIcons?: RowEditIcons;
 };
 
@@ -618,16 +625,18 @@ export interface NestedTable {
 }
 
 // @public
-export function nestedTable<TRow>(nested: NestedTableFor<TRow>, defaultExpandedRowIds?: readonly string[], options?: Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled">): TableFeature<TRow>;
+export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailFeatureOptions): TableFeature<TRow>;
 
 // @public (undocumented)
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
+
+export { PaginationControl }
 
 // @public
 export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
-function print_2(onPrint: () => void, printButton?: boolean): StaticTableFeature;
+function print_2(onPrint: () => void, options?: PrintOptions): StaticTableFeature;
 export { print_2 as print }
 
 // @public (undocumented)
@@ -730,7 +739,10 @@ export interface RowAppearanceOptions<TRow> {
 }
 
 // @public
-export function rowDetail<TRow>(render: (row: TRow) => VNodeChild, defaultExpandedRowIds?: readonly string[], options?: Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled">): TableFeature<TRow>;
+export function rowDetail<TRow>(render: (row: TRow) => VNodeChild, options?: RowDetailFeatureOptions): TableFeature<TRow>;
+
+// @public
+export type RowDetailFeatureOptions = RowDetailOptions & Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled">;
 
 // @public (undocumented)
 export interface RowDetailModel {
@@ -745,7 +757,7 @@ export interface RowDetailModel {
 }
 
 // @public (undocumented)
-export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingLifecycleExtras<TRow>): TableFeature<TRow>;
+export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
 export interface RowExpansionOptions {
@@ -825,10 +837,10 @@ export function savedViews(options: MaybeRefOrGetter<UseSavedViewsOptions>): Sta
 export { SearchControl }
 
 // @public
-export function selection(options?: Omit<VueSelectionOptions, "getId">): StaticTableFeature;
+export function selection(options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
 
 // @public
-export function selection<TRow>(options: VueSelectionOptions<TRow> & {
+export function selection<TRow>(options: SelectionFeatureOptions<TRow> & {
     readonly getId: (row: TRow) => string;
 }): TableFeature<TRow>;
 
@@ -842,10 +854,11 @@ export interface SelectionCheckboxAttrs extends Attrs {
     readonly onChange: () => void;
 }
 
+// @public
+export type SelectionFeatureOptions<TRow = unknown> = SelectionFeatureOptions_2<TRow, MaybeRefOrGetterOptional<readonly string[]>>;
+
 // @public (undocumented)
 export function selectionStats(): StaticTableFeature;
-
-export { SelectionStatsOptions }
 
 // @public (undocumented)
 export function sidePanel(options: SidePanelOptions): StaticTableFeature;
@@ -1228,6 +1241,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     labels: ComputedRef<Required<TableLabels>>;
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
+    groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
+        readonly align?: GroupedHeaderAlign;
+    }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
@@ -1263,7 +1279,9 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     railWidth: ComputedRef<number>;
     autoSizeColumn: (root: HTMLElement | null, key: string) => void;
     tableAttrs: () => Record<string, unknown>;
-    headerRowAttrs: () => Record<string, unknown>;
+    headerRowAttrs: () => {
+        ref: VNodeRef | undefined;
+    };
     headerCellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
     railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
     sortButtonAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
@@ -1290,6 +1308,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly activeFilterCount?: MaybeRefOrGetter<number>;
+    readonly assembly?: Partial<AssemblyFns<TRow>>;
     // (undocumented)
     readonly collapsibleColumnGroups?: MaybeRefOrGetter<boolean>;
     // (undocumented)
@@ -1315,6 +1334,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly pager?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
     // (undocumented)
@@ -1415,6 +1435,21 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
 }
 
 // @public
+export function usePagination<TRow>(link: TableLink<TRow>): {
+    readonly ready: boolean;
+    page: number;
+    readonly totalPages: number;
+    limit: number;
+    readonly defaultLimit: number | undefined;
+    readonly pageSizeOptions: readonly number[];
+    readonly total: number | undefined;
+    readonly fromIndex: number;
+    readonly toIndex: number;
+    onPageChange: (page: number) => void;
+    onLimitChange: (limit: number) => void;
+};
+
+// @public
 export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
     readonly flushViewState?: () => void;
 }
@@ -1497,9 +1532,6 @@ export function virtualize(options?: VirtualizeOptions): StaticTableFeature;
 export type VirtualizeOptions = VirtualizeInput & (boolean | {
     readonly maxHeight?: number;
 });
-
-// @public
-export type VueSelectionOptions<TRow = unknown> = SelectionFeatureOptions<TRow, MaybeRefOrGetterOptional<readonly string[]>>;
 
 // (No @packageDocumentation comment for this package)
 

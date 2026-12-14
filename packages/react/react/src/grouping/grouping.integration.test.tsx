@@ -47,16 +47,16 @@ describe("groupBy URL round-trip", () => {
     const { result } = renderHook(() =>
       useTableUrlState({ urlAdapter: adapter, defaults: { limit: 10 } })
     );
-    expect(result.current.groupBy).toBe("team");
-    act(() => result.current.setGroupBy("name"));
+    expect(result.current.groupBy).toEqual(["team"]);
+    act(() => result.current.setGroupBy(["name"]));
     expect(adapter.getSearch()).toContain("groupBy=name");
-    act(() => result.current.setGroupBy(undefined));
+    act(() => result.current.setGroupBy([]));
     expect(new URLSearchParams(adapter.getSearch()).get("groupBy")).toBe("");
-    expect(result.current.groupBy).toBeUndefined();
-    act(() => result.current.setGroupBy("team"));
+    expect(result.current.groupBy).toEqual([]);
+    act(() => result.current.setGroupBy(["team"]));
     act(() => result.current.clearAll());
     expect(new URLSearchParams(adapter.getSearch()).get("groupBy")).toBeNull();
-    expect(result.current.groupBy).toBeUndefined();
+    expect(result.current.groupBy).toEqual([]);
   });
 
   it("honours defaults.groupBy and empty-marker clear", () => {
@@ -64,13 +64,13 @@ describe("groupBy URL round-trip", () => {
     const { result } = renderHook(() =>
       useTableUrlState({
         urlAdapter: adapter,
-        defaults: { limit: 10, groupBy: "team" },
+        defaults: { limit: 10, groupBy: ["team"] },
       })
     );
-    expect(result.current.groupBy).toBe("team");
-    act(() => result.current.setGroupBy(undefined));
+    expect(result.current.groupBy).toEqual(["team"]);
+    act(() => result.current.setGroupBy([]));
     expect(adapter.getSearch()).toContain("groupBy=");
-    expect(result.current.groupBy).toBeUndefined();
+    expect(result.current.groupBy).toEqual([]);
     act(() => result.current.clearAll());
     expect(adapter.getSearch()).toContain("groupBy=");
   });
@@ -176,7 +176,7 @@ describe("useTableChrome grouping bundle", () => {
         source,
         columns: [{ key: "team" }, { key: "name" }],
         rowKey: (r) => r.id,
-        groupBy: "team",
+        groupBy: ["team"],
         groupAggregates: (rows) => ({ name: rows.length }),
       };
     });
@@ -222,7 +222,7 @@ describe("useTableChrome grouping bundle", () => {
           source,
           columns,
           rowKey: (row) => row.id,
-          groupBy: "team",
+          groupBy: ["team"],
           groupAggregates: () => ({ name: "developer", team: "kept" }),
         };
       }
@@ -253,7 +253,7 @@ describe("useTableChrome grouping bundle", () => {
       source: serverish,
       columns: [{ key: "team" }],
       rowKey: (r) => r.id,
-      groupBy: "team",
+      groupBy: ["team"],
     }));
     expect(result.state(GROUPING_STATE)).toBeUndefined();
     expect(warn).toHaveBeenCalledWith(
@@ -281,7 +281,7 @@ describe("grouping panel integration", () => {
           { key: "name", header: "Name" },
         ],
         rowKey: (row) => row.id,
-        groupBy: "team",
+        groupBy: ["team"],
       };
     });
 
@@ -316,7 +316,7 @@ describe("grouping panel integration", () => {
             { key: "name", header: "Name" },
           ],
           rowKey: (row) => row.id,
-          groupBy: "team",
+          groupBy: ["team"],
           groupAggregates: (rows) => ({ name: rows.length }),
         };
       }
@@ -379,7 +379,7 @@ describe("incremental totals follow effective aggregation config", () => {
           source,
           columns,
           rowKey: (row: PaidRow) => row.id,
-          groupBy: "team",
+          groupBy: ["team"],
         };
         const base = useTableChrome<PaidRow>(chromeProps);
         return (

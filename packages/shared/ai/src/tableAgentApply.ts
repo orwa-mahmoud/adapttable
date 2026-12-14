@@ -240,10 +240,10 @@ export function applyFromRuntime(
     setSort: (key, dir) => {
       requireQuery(view, "setSort")(key, dir);
     },
-    setGroupBy: (key) => {
+    setGroupBy: (keys) => {
       const grouping = view()?.groupingState;
       if (!grouping) throw new Error("setGroupBy is not wired");
-      grouping.setGroupBy(key);
+      grouping.setGroupBy(keys);
     },
     setAggregations: (patch) => {
       applyAggregations(aggregationInputs(view(), options), patch);

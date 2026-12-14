@@ -429,6 +429,7 @@ export {
   headerRowAttributes,
   type MeasuredRailWidths,
   observeRailWidths,
+  observeScrollBoxWidth,
   pinnedRowIds,
   type RailInsets,
   readRailWidths,
@@ -676,12 +677,14 @@ export type {
 } from "./export/tableCsv";
 export type { ExportQuery } from "./export/tableCsv";
 export {
+  type CellSpanOptions,
   type ColumnMenuOptions,
   coreBatchEditing,
   coreBulkActions,
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
+  coreColumnGroups,
   coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
@@ -723,6 +726,8 @@ export {
   coreUndoRedoButtons,
   type FilterPanelOptions,
   type HeaderFilterOptions,
+  type PrintOptions,
+  type RowDetailOptions,
   type SelectionFeatureOptions,
   type VirtualizeInput,
 } from "./features/coreFeatures";
@@ -793,6 +798,7 @@ export {
   standardFeatureList,
 } from "./features/standardPreset";
 export type { ChecklistValue } from "./filters/checklistValues";
+export { collectChecklistValues } from "./filters/checklistValues";
 export type { FacetCounts, FacetMap } from "./filters/facets";
 export type { FilterRuntime } from "./filters/filterDefs";
 export {
@@ -826,6 +832,7 @@ export {
   type FilterTreeSnapshotNode,
   sameFilterTree,
 } from "./filters/filterTreeSnapshot";
+export { HEADER_FILTER_SESSION_ATTR } from "./filters/headerFilterOverlay";
 export type { CellRange } from "./focus/cellRange";
 export type { GridCell } from "./focus/gridFocus";
 export type { SelectionStats } from "./focus/selectionStats";
@@ -970,7 +977,18 @@ export type {
 } from "./rows/rowPinModel";
 export type { RowPinState } from "./rows/rowPinModel";
 export type { RowReorderLabels } from "./rows/rowReorderEngine";
-export { ROW_DND_MIME } from "./rows/rowReorderEngine";
+export {
+  createRowReorderController,
+  isRowMovePending,
+  ROW_DND_MIME,
+  type RowDragEvent,
+  type RowKeyEvent,
+  type RowReorderActions,
+  type RowReorderController,
+  rowReorderRowAttributes,
+  type RowReorderSlot,
+  type RowReorderSnapshot,
+} from "./rows/rowReorderEngine";
 export type { RowReorderDigest } from "./rows/rowReorderModel";
 export type { RowHeight, RowStyle } from "./rows/rowStyle";
 export type { SortLevel } from "./sort/compare";
@@ -993,7 +1011,6 @@ export {
   type ServerTierFrame,
 } from "./source/lazyServerSource";
 export type {
-  AggregateFn,
   QueryAggregate,
   QueryCondition,
   QueryContribution,
@@ -1020,6 +1037,7 @@ export type {
   CollectFeatureNoticesInput,
   FeatureNoticeLabels,
 } from "./state/featureNotices";
+export { offersAllMatching } from "./state/tableStores";
 export {
   cellHighlightKind,
   cellHighlightStyle,
@@ -1148,8 +1166,9 @@ export type { ColumnSpacerSide } from "./virtual/windowMath";
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.
 export {
+  cellPaintText,
   columnPathText,
-  primitiveText,
+  numberCellText,
   type ResolvableColumn,
   resolveColumnDefaults,
   resolveColumnHeaders,
@@ -1396,6 +1415,7 @@ export {
   columnLayoutVisibleColumns,
   columnPinInsets,
   createColumnLayoutController,
+  fittedPinOffset,
 } from "./columns/columnLayoutController";
 export {
   applyColumnOrder,
@@ -1896,6 +1916,8 @@ export {
   type FilterControl,
   filterControlOf,
   type FilterRangeControl,
+  type PaginationControl,
+  paginationControlOf,
   type SearchControl,
   searchControlOf,
   type SortControl,
@@ -2274,6 +2296,7 @@ export type {
   EditConflictPolicy,
   EditEvent,
   EditEventHandler,
+  EditingOptions,
   EditLifecycle,
   EditUnit,
   ValidationTarget,

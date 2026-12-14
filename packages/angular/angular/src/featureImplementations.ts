@@ -6,33 +6,33 @@
  */
 import type {
   buildTreeEntries,
-  closeFailedTreeNode,
-  createGroupingPanelController,
-  createRowReorderController,
-  groupingIgnoredWarning,
-  groupingPanelAggregations,
-  groupingProjectionBundle,
-  groupingSourceOf,
-  isRowMovePending,
   KeyedVirtualization,
-  partitionPinnedRows,
-  projectGrouping,
-  rowPinningControl,
-  rowReorderRowAttributes,
-  rowReorderRuntimeOptions,
   TableVirtualization,
-  toggleTreeNode,
-  treeExportExpandedIds,
 } from "@adapttable/core";
 import {
+  type closeFailedTreeNode,
+  type createGroupingPanelController,
+  type createRowReorderController,
   featureStateKey,
+  type groupingIgnoredWarning,
+  type groupingPanelAggregations,
   type groupingPanelState,
+  type groupingProjectionBundle,
+  type groupingSourceOf,
+  type isRowMovePending,
+  type partitionPinnedRows,
+  type projectGrouping,
+  type rowPinningControl,
+  type rowReorderRowAttributes,
+  type rowReorderRuntimeOptions,
+  type toggleTreeNode,
+  type treeExportExpandedIds,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
 import type { Signal } from "@angular/core";
 
 import type { editableCellController } from "./editing/editableCellController";
-import type { injectTableEditHistory } from "./editing/editHistory";
+import type { injectEditHistory } from "./editing/editHistory";
 import type { editingBundleFor } from "./editing/editingBundle";
 import type { injectExportCsv } from "./export/exportHandler";
 import type { injectFindInTable } from "./find/findInTable";
@@ -43,7 +43,7 @@ import type {
   injectFindShortcut,
   injectFindWindowScroll,
 } from "./find/findMarks";
-import type { GridFocus, GridFocusOptions } from "./focus/gridFocus";
+import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { injectRowPinning } from "./rows/rowPinning";
@@ -63,7 +63,7 @@ import type {
  */
 export interface EditHistoryImplementation {
   /** Builds the history the toolbar and the grid record into. */
-  readonly inject: typeof injectTableEditHistory;
+  readonly inject: typeof injectEditHistory;
   /** Records a batch save as one undo step. */
   readonly batchGesture: typeof asBatchGesture;
 }
@@ -234,7 +234,7 @@ export const FEATURE_IMPLEMENTATIONS = {
   views: featureStateKey<ViewsImplementation>("views"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
-    featureStateKey<<TRow>(options: GridFocusOptions<TRow>) => GridFocus<TRow>>(
-      "grid-focus"
-    ),
+    featureStateKey<
+      <TRow>(options: GridFocusInjectOptions<TRow>) => GridFocus<TRow>
+    >("grid-focus"),
 } as const;

@@ -9,15 +9,15 @@
  * `onRowReorder(from, to, row)` is the same one-way write as `onCellEdit`.
  */
 import {
-  createRowReorderController,
-  isRowMovePending,
   type RowDropPosition,
   type RowReorderControllerOptions,
-  rowReorderRowAttributes,
 } from "@adapttable/core";
 import {
+  createRowReorderController,
+  isRowMovePending,
   isRtlElement,
   rowReorderDropStyle as coreRowReorderDropStyle,
+  rowReorderRowAttributes,
   rowReorderSignature as coreRowReorderSignature,
   type RowReorderState as NeutralRowReorderState,
 } from "@adapttable/core/binding";

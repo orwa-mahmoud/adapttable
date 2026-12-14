@@ -48,7 +48,7 @@ export interface EditableCellSlots {
  *
  * @public
  */
-export interface EditableCellEditorCtrl extends CoreEditableCellEditorCtrl {
+export interface LabeledEditableCellEditorCtrl extends CoreEditableCellEditorCtrl {
   /** The field's accessible name. */
   label: string;
 }
@@ -77,7 +77,7 @@ export interface CellConflictNoticeProps {
  * @public
  */
 export function commitBooleanDraft(
-  ctrl: EditableCellEditorCtrl,
+  ctrl: LabeledEditableCellEditorCtrl,
   checked: boolean
 ): void {
   ctrl.setDraft(booleanDraft(checked));

@@ -165,7 +165,7 @@ function walk(
  * @param request - The keys and optional family the backend asked for.
  * @param source - The live session's permitted view of itself.
  * @param limit - The most guides to answer with. Defaults to
- *   {@link MAX_FAMILY_GUIDES}.
+ *   `MAX_FAMILY_GUIDES`.
  * @returns The guides, and what was unavailable or deferred.
  */
 export function discover(

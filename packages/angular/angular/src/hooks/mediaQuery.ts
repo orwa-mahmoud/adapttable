@@ -11,6 +11,7 @@ import {
   signal,
 } from "@angular/core";
 
+import type { InjectorOptions } from "../injectorOptions";
 import { onBrowser } from "./platform";
 
 /**
@@ -25,7 +26,7 @@ import { onBrowser } from "./platform";
  */
 export function injectMediaQuery(
   query: string,
-  injector?: Injector
+  { injector }: InjectorOptions = {}
 ): Signal<boolean> {
   if (!injector) assertInInjectionContext(injectMediaQuery);
   const context = injector ?? inject(Injector);

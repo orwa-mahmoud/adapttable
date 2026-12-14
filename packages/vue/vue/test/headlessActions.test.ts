@@ -7,6 +7,7 @@ import {
   h,
   nextTick,
   shallowRef,
+  toValue,
 } from "vue";
 
 import { useRowSelection } from "../src/selection/selection";
@@ -435,7 +436,7 @@ it("sorts bare metadata keys numerically and resolves live i18n source paths", (
 it("keeps standalone optional layout/group inputs and unknown all-row selection conservative", () => {
   const scope = effectScope();
   const result = scope.run(() => ({
-    layout: useColumnLayout<Row>(columns, {}),
+    layout: useColumnLayout<Row>(() => ({ columns: toValue(columns) })),
     selection: useRowSelection({ rows, rowKey }),
   }));
   if (!result) throw new Error("missing models");

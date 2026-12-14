@@ -7,7 +7,7 @@ import {
   useColumnMenu,
 } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, ref, toValue } from "vue";
 
 import { elementColumnMenuSlots } from "../src/columns/elementColumnMenuControls";
 import { ElementColumnMenuPanel } from "../src/columns/ElementColumnMenuPanel";
@@ -82,7 +82,7 @@ function fixture() {
   };
   const App = defineComponent({
     setup() {
-      const layout = useColumnLayout(columns, () => ({}));
+      const layout = useColumnLayout(() => ({ columns: toValue(columns) }));
       const model = useColumnMenu(() => ({
         allColumns: columns,
         layout: layout.value,

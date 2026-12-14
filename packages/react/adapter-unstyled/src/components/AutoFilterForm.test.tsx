@@ -34,7 +34,7 @@ function stubSource(extra: ExtraFilters, allFilteredRows?: readonly Row[]) {
     search: "",
     sortBy: undefined,
     sortDir: undefined,
-    groupBy: undefined,
+    groupBy: [],
     sortLevels: [],
     toggleSortLevel: () => undefined,
     extra,

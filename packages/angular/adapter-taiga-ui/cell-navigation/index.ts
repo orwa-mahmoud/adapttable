@@ -1,9 +1,5 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
-import { FILL_HANDLE } from "@adapttable/angular/adapter";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { FILL_HANDLE, slotRender } from "@adapttable/angular/adapter";
 import {
   cellNavigation as coreAngularCellNavigation,
   type CellNavigationOptions,

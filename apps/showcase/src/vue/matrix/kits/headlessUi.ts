@@ -34,6 +34,7 @@ import { PivotPanel } from "@adapttable/vue-headless-ui/pivot";
 import { print } from "@adapttable/vue-headless-ui/print";
 import { resizableColumns } from "@adapttable/vue-headless-ui/resizable-columns";
 import { rowActions } from "@adapttable/vue-headless-ui/row-actions";
+import { rowAppearance } from "@adapttable/vue-headless-ui/row-appearance";
 import { rowPinning } from "@adapttable/vue-headless-ui/row-pinning";
 import { rowReorder } from "@adapttable/vue-headless-ui/row-reorder";
 import {
@@ -157,5 +158,6 @@ export const kit: ShowcaseKit = {
   savedViews,
   statusBar,
   tree,
+  rowAppearance,
   virtualize,
 };

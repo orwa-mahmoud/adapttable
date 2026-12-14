@@ -1,10 +1,7 @@
-import {
-  type AdaptTableFeature,
-  extendFeature,
-  slotRender,
-} from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   CONTEXT_MENU_LIVE,
+  slotRender,
   withContextMenuView,
 } from "@adapttable/angular/adapter";
 import {
