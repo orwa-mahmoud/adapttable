@@ -1,11 +1,12 @@
 /**
  * Every value `migrate-v5` routes off `@adapttable/core` is served by the entry
  * the route names and is no longer a value on the main entry, so a migrated
- * import resolves and a missed one fails to compile. Reads the built entries:
- * run `pnpm --filter @adapttable/core build` first.
+ * import resolves and a missed one fails to compile. Reads the built entries,
+ * so it skips until `@adapttable/core` is built; CI runs it in the job that
+ * builds.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -38,22 +39,29 @@ async function loadEntry(specifier) {
   return import(pathToFileURL(join(CORE, file)).href);
 }
 
-const main = await loadEntry("@adapttable/core");
+const UNBUILT = existsSync(join(CORE, "dist", "index.js"))
+  ? false
+  : "needs @adapttable/core built";
 
 for (const [entry, names] of Object.entries(CORE_V5_MOVES)) {
-  test(`migrate-v5 routes to ${entry} only what it serves`, async () => {
-    const served = await loadEntry(entry);
-    const missing = names.filter((name) => !(name in served));
-    assert.deepEqual(
-      missing,
-      [],
-      `${entry} does not export these routed values`
-    );
-    const left = names.filter((name) => name in main);
-    assert.deepEqual(
-      left,
-      [],
-      "these routed values are still on @adapttable/core"
-    );
-  });
+  test(
+    `migrate-v5 routes to ${entry} only what it serves`,
+    { skip: UNBUILT },
+    async () => {
+      const main = await loadEntry("@adapttable/core");
+      const served = await loadEntry(entry);
+      const missing = names.filter((name) => !(name in served));
+      assert.deepEqual(
+        missing,
+        [],
+        `${entry} does not export these routed values`
+      );
+      const left = names.filter((name) => name in main);
+      assert.deepEqual(
+        left,
+        [],
+        "these routed values are still on @adapttable/core"
+      );
+    }
+  );
 }
