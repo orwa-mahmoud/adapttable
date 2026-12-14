@@ -172,6 +172,38 @@ describe("<AutoFilterForm> (Ant Design)", () => {
     expect(screen.getByTitle("Admin")).toBeInTheDocument();
   });
 
+  it("names a multiSelect once: the heading, not a repeated placeholder", () => {
+    render(
+      <AutoFilterForm
+        defs={roleDefs}
+        source={staticSource({})}
+        labels={defaultLabels}
+      />
+    );
+    expect(screen.getAllByText("Role")).toHaveLength(1);
+    expect(
+      document.querySelector(".ant-select-selection-placeholder")
+    ).toBeNull();
+  });
+
+  it("shows the column's own placeholder in an empty multiSelect", () => {
+    render(
+      <AutoFilterForm
+        defs={[
+          {
+            key: "role",
+            type: "multiSelect",
+            placeholder: "Pick roles",
+            options: [{ value: "admin", label: "Admin" }],
+          },
+        ]}
+        source={staticSource({})}
+        labels={defaultLabels}
+      />
+    );
+    expect(screen.getByText("Pick roles")).toBeInTheDocument();
+  });
+
   it("treats an empty-string multiSelect value as nothing selected", () => {
     render(
       <AutoFilterForm

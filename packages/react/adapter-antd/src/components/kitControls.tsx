@@ -157,7 +157,6 @@ export function FilterHeaderTrigger<TRow>(
             }}
           >
             <AutoFilterForm
-              hideLabel
               defs={[props.def]}
               source={source}
               labels={props.labels}
