@@ -7,7 +7,6 @@
  */
 import {
   type BulkAction,
-  type CellSpanAppearance,
   type CellSpanOptions,
   type ExtraRow,
   type FilterTypeSpec,
@@ -33,9 +32,9 @@ import type {
 } from "./tableFeature";
 import { COLUMN_MENU_ENTRY, SAVED_VIEWS_ENTRY } from "./toolbarRegions";
 
+export type { CellSpanAppearance } from "@adapttable/core";
 export type {
   BulkAction,
-  CellSpanAppearance,
   CommandPaletteOptions,
   ContextMenuOptions,
   ExtraRow,
