@@ -342,6 +342,17 @@ function nestGroupLevel<TRow>(
   return out;
 }
 
+/** How the column groups fold: collapse state, the toggle, per-group alignment. */
+interface GroupColumnsOptions {
+  readonly collapsedIds?: readonly string[];
+  readonly collapsible?: boolean;
+  readonly onToggle?: (id: string) => void;
+  readonly groups?: ReadonlyMap<
+    string,
+    { readonly align?: "start" | "center" | "end" }
+  >;
+}
+
 /**
  * Fold contiguous same-`group` leaves into antd's NATIVE grouped columns.
  * The core group-row model owns the ordering rules (adjacency-based, a
@@ -354,11 +365,9 @@ function groupColumns<TRow>(
   columns: readonly ColumnDef<TRow>[],
   leaves: TableColumnsType<TRow>,
   labels: Required<TableLabels>,
-  collapsedIds: readonly string[] = [],
-  collapsible = false,
-  onToggle?: (id: string) => void,
-  groups?: ReadonlyMap<string, { readonly align?: "start" | "center" | "end" }>
+  grouping: GroupColumnsOptions = {}
 ): TableColumnsType<TRow> {
+  const { collapsedIds = [], collapsible = false, onToggle, groups } = grouping;
   const rows = headerRows(columns, collapsedIds, collapsible, groups);
   if (!rows) return leaves;
   return nestGroupLevel(rows, leaves, 0, 0, leaves.length, (cell) =>
@@ -962,10 +971,12 @@ export function buildColumns<TRow>({
     columns,
     leaves as TableColumnsType<TRow>,
     labels,
-    collapsedColumnGroups,
-    collapsibleColumnGroups,
-    onToggleColumnGroup,
-    columnGroups
+    {
+      collapsedIds: collapsedColumnGroups,
+      collapsible: collapsibleColumnGroups,
+      onToggle: onToggleColumnGroup,
+      groups: columnGroups,
+    }
   ) as TableColumnsType<GroupedDataRecord<TRow>>;
 
   if (rowReorder) {
