@@ -338,7 +338,7 @@ function MultiSelectFilterField<TRow>({
       allowClear
       listHeight={240}
       aria-label={label}
-      placeholder={label}
+      placeholder={def.placeholder}
       loading={loading}
       style={{ width: "100%" }}
       getPopupContainer={filterSelectPopupContainer}
