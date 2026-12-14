@@ -60,12 +60,16 @@ import { fitFilterOverlayHorizontally } from "./materialPopoverGeometry";
         [class.adapt-material-filter-card]="constrainedSurface()"
         [attr.dir]="direction()"
         [style.width]="constrainedSurface() ? '100%' : null"
-        [style.max-height.px]="constrainedSurface() ? availableHeight() : null"
+        [style.max-height]="
+          constrainedSurface()
+            ? availableHeight() + 'px'
+            : 'min(560px, calc(100vh - 32px))'
+        "
         [style.--adapt-material-popover-height]="
           constrainedSurface() ? availableHeight() + 'px' : null
         "
         [style.overflow-y]="constrainedSurface() ? 'hidden' : 'auto'"
-        style="max-width: calc(100vw - 16px); max-height: min(560px, calc(100vh - 32px)); overflow: auto; padding: 16px"
+        style="max-width: calc(100vw - 16px); overflow: auto; padding: 16px"
       >
         <ng-content />
       </mat-card> </ng-template
