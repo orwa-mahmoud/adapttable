@@ -8,7 +8,6 @@ import type {
 } from "@adapttable/core";
 import {
   cellPaintText,
-  columnPathText,
   flattenColumnTree,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
@@ -87,7 +86,7 @@ export interface ColumnGroup<TRow> extends Omit<
   readonly children: readonly ColumnInput<TRow>[];
 }
 export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
-export { columnPathText };
+export { columnPathText } from "@adapttable/core/binding";
 export function renderContent<TContext>(
   renderer: Renderer<TContext>,
   context: TContext
