@@ -83,7 +83,7 @@ export abstract class AdaptMobileCardsModel<
    * rebuild every card once per card.
    */
   @ViewChild("fieldValue", { static: true })
-  private fieldValue: TemplateRef<CellContext<TRow>> | undefined;
+  private readonly fieldValue: TemplateRef<CellContext<TRow>> | undefined;
   protected readonly cardBodies = computed(() => {
     const view = this.view();
     const value = this.fieldValue;
