@@ -182,6 +182,25 @@ for (const path of SETTLED_REGION_PAGES) {
     const control = header.getByRole("button").first();
     if ((await control.count()) > 0) await control.click();
     else await header.click();
+    console.log(
+      "a11y-diag",
+      path,
+      await page.evaluate(() => {
+        const cell = document.querySelector(
+          '.mx-demo [data-adapttable-part="header-cell"]'
+        );
+        return JSON.stringify({
+          cell: cell?.outerHTML.slice(0, 300),
+          sort: [...document.querySelectorAll(".mx-demo [aria-sort]")].map(
+            (node) => node.getAttribute("aria-sort")
+          ),
+          regions: [...document.querySelectorAll(".mx-demo [aria-live]")].map(
+            (node) => (node.textContent ?? "").trim().slice(0, 60)
+          ),
+          locale: navigator.language,
+        });
+      })
+    );
     await expect(transcript(page)).toContainText("Sorted by");
 
     await page.getByRole("gridcell").first().click();

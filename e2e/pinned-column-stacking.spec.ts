@@ -49,10 +49,34 @@ for (const route of DEMOS) {
       .locator('[data-adapttable-part="column-menu-button"]')
       .first()
       .click();
-    await page
+    const pin = page
       .getByRole("button", { name: "Pin to start: Person" })
-      .first()
-      .click();
+      .first();
+    await pin.waitFor();
+    console.log(
+      "pin-diag",
+      route,
+      await pin.evaluate((el) => {
+        const rects: string[] = [];
+        for (
+          let node: Element | null = el;
+          node && rects.length < 7;
+          node = node.parentElement
+        ) {
+          const r = node.getBoundingClientRect();
+          rects.push(
+            `${node.tagName.toLowerCase()} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`
+          );
+        }
+        return JSON.stringify({
+          vw: innerWidth,
+          vh: innerHeight,
+          sy: scrollY,
+          rects,
+        });
+      })
+    );
+    await pin.click();
     // Close the menu so its items do not sit over the table being probed.
     const menuItem = page
       .locator('[data-adapttable-part="column-menu-item"]')
