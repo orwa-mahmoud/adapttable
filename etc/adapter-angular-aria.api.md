@@ -31,7 +31,6 @@ import { ConnectedPosition } from '@angular/cdk/overlay';
 import { DataTableClassNames } from '@adapttable/angular';
 import { DensityToolbar } from '@adapttable/angular';
 import { EditableCellEditing } from '@adapttable/angular';
-import { EditableCellEditorCtrl } from '@adapttable/angular/adapter';
 import { EditableCellSlotProps } from '@adapttable/angular/adapter';
 import { EditableCellSlots } from '@adapttable/angular/adapter';
 import { editorInputType } from '@adapttable/angular/adapter';
@@ -61,6 +60,7 @@ import { isDraftChecked } from '@adapttable/angular/adapter';
 import { isMultiSelectEditor } from '@adapttable/angular/adapter';
 import { isSelectEditor } from '@adapttable/angular/adapter';
 import { KitEnvironment } from '@adapttable/angular/adapter';
+import { LabeledEditableCellEditorCtrl } from '@adapttable/angular/adapter';
 import { multiDraftFromSelect } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnInit } from '@angular/core';
@@ -138,7 +138,7 @@ export class AdaptCheckboxCellEditor {
     protected readonly isMultiSelectEditor: typeof isMultiSelectEditor;
     // (undocumented)
     protected readonly onKeyDown: (event: KeyboardEvent) => void;
-    readonly props: InputSignal<EditableCellEditorCtrl>;
+    readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly slots: MultiSelectEditorSlots;
     // (undocumented)
@@ -595,7 +595,7 @@ export class AdaptNativeCellEditor {
     // (undocumented)
     protected onKeyDown(event: KeyboardEvent): void;
     // (undocumented)
-    readonly props: InputSignal<EditableCellEditorCtrl>;
+    readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
     // (undocumented)
