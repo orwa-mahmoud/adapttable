@@ -327,12 +327,22 @@ describe("Ant Design Vue row actions", () => {
     node<HTMLButtonElement>(root, part("action-button")).click();
     await tick();
     expect(document.querySelector(".ant-modal-confirm")).not.toBeNull();
-    visible.value = false;
-    await tick();
-    await vi.waitFor(() => {
-      finishMotion();
-      expect(document.querySelector(".ant-modal-confirm")).toBeNull();
+    // The modal's leave starts on the next animation frame. Drive the frames
+    // from the test, so a busy machine cannot outlast the wait.
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame"],
     });
+    try {
+      visible.value = false;
+      await tick();
+      await vi.waitFor(() => {
+        vi.advanceTimersToNextFrame();
+        finishMotion();
+        expect(document.querySelector(".ant-modal-confirm")).toBeNull();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(run).not.toHaveBeenCalled();
     visible.value = true;
     await tick();
