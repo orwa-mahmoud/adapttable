@@ -1,5 +1,20 @@
 # @adapttable/ai
 
+## 0.10.0
+
+### Minor Changes
+
+- c3ebaac: Grouping keys are a list, outermost first, everywhere a table states them: the source, the view state, the server query, `defaults.groupBy`, the engine and the AI table contract. The URL keeps `?groupBy=team,status`. `@adapttable/server` checks every key against its schema, and the agent's `view.setGroupBy` groups by several keys and undoes every level.
+
+### Patch Changes
+
+- Updated dependencies [6b3c64a]
+- Updated dependencies [db6abf3]
+- Updated dependencies [9c97e3d]
+- Updated dependencies [c3ebaac]
+- Updated dependencies [c3ebaac]
+  - @adapttable/core@5.0.0
+
 ## 0.9.4
 
 ### Patch Changes

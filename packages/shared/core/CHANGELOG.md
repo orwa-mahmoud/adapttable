@@ -1,5 +1,27 @@
 # @adapttable/core
 
+## 5.0.0
+
+### Major Changes
+
+- 9c97e3d: `@adapttable/core`'s main entry now carries only what an application uses, and importing all of it
+  costs 21.8 KiB gzip instead of 48.7 KiB. CSV building and the export writers moved to
+  `@adapttable/core/export`, `resolveLabels` to `@adapttable/core/locale`, `createTableEngine` to `@adapttable/core/engine`, `createIncrementalView` and the aggregation values (`aggregate`, `aggregationModel`, `resolveAggregatable` and the rest) to `@adapttable/core/grouping`, and binding machinery
+  (grouping panel controller, row-action keys, approval helpers and the rest) to
+  `@adapttable/core/binding`. Types stay on the main entry. `npx @adapttable/cli migrate-v5 src`
+  rewrites the imports; [Upgrading from v4](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+  lists every move.
+- c3ebaac: Grouping keys are a list, outermost first, everywhere a table states them: the source, the view state, the server query, `defaults.groupBy`, the engine and the AI table contract. The URL keeps `?groupBy=team,status`. `@adapttable/server` checks every key against its schema, and the agent's `view.setGroupBy` groups by several keys and undoes every level.
+
+### Minor Changes
+
+- c3ebaac: A table can leave its pager out with `pager={false}` and keep paging, and a page can draw the kit's own pager anywhere: every kit exports `PaginationFooter`, fed by `usePagination(link)` in React and Vue or `injectPagination(link)` in Angular.
+
+### Patch Changes
+
+- 6b3c64a: Spartan's stylesheet works without a Tailwind build, Angular tables no longer report a ResizeObserver loop, and Vue header filter triggers show an icon instead of label text. MUI sort headers are real buttons. `filterFields: true` shows the filter fields even with header filters on, and an editor written as `{ type: "number" }` resolves to the built-in editor. Exact peer pins on Angular Aria, ngx-bootstrap, Taiga UI and Quasar are now caret ranges.
+- db6abf3: A negative number now reads minus first in right-to-left tables. Pinned columns that do not fit the scroll box stop sticking instead of covering each other, and stick again when the box grows; a Vue table with a pinned column scrolls inside its own box. React page buttons say "Go to page N", and ngx-bootstrap's filters card opens above or below its trigger without errors.
+
 ## 4.5.1
 
 ### Patch Changes
