@@ -101,12 +101,12 @@ a second estimate. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable) ·
 [feature composition](./features.md).
 
 Interaction timings on the Tailwind showcase (first render, sort, page,
-search, column-menu open, CLS) are locked in
-`scripts/v3-perf-baseline.json`. The nightly workflow (`e2e-nightly.yml`)
-measures the production showcase on its Linux runner and fails when one of
-them regresses by more than 25% (or 80 ms) against that runner's own
-baseline; `pnpm perf:v3` runs the same check locally. They are a regression
-gate, not a promise to an application.
+search, column-menu open, CLS) are held to the previous release. The nightly
+workflow (`e2e-nightly.yml`) measures the production showcase of both on one
+Linux runner and fails when a timing regresses by more than 25% (or 80 ms);
+`pnpm perf:v3` holds a checkout to the figures stored in
+`scripts/v3-perf-baseline.json`. They are a regression gate, not a promise to
+an application.
 
 ## Browser, SSR, and the e2e gate
 
