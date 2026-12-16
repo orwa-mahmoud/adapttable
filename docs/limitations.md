@@ -118,11 +118,11 @@ The per-PR Playwright project is **Chromium** against the built showcase
 (`playwright.config.ts`). Firefox, WebKit and a Pixel 5 mobile project
 run on the nightly/pre-release workflow
 (`.github/workflows/e2e-nightly.yml`), not on every PR. Chromium visual
-baselines live in `e2e/visual/` and are compared on that same nightly
-job. An axe audit walks five feature pages per published kit — filtering,
-accessibility, mobile cards, saved views and pivot; antd's accessibility
-page is covered by `e2e/aria-parity.spec.ts` — and fails on serious or
-critical findings (`e2e/axe-audit.spec.ts`).
+baselines live in `e2e/visual/` and are compared on every PR that can
+change the showcase. An axe audit walks five feature pages per published
+kit — filtering, accessibility, mobile cards, saved views and pivot;
+antd's accessibility page is covered by `e2e/aria-parity.spec.ts` — and
+fails on serious or critical findings (`e2e/axe-audit.spec.ts`).
 
 The table is a client component. During SSR there is no `window` or
 `matchMedia`: pass `forceMobile` so server and first paint agree, and

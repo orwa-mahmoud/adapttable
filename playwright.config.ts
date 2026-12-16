@@ -11,12 +11,13 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Tiers:
  * - Per-PR / `pnpm test:e2e`: Chromium, the Vite-only `chromium-dev` file,
- *   and the packed Angular consumer.
+ *   and the packed Angular consumer. Pull requests also compare the Chromium
+ *   visual baselines (`pnpm test:e2e:visual`), in their own job.
  * - Nightly / pre-release (`.github/workflows/e2e-nightly.yml`): Firefox,
- *   WebKit, Pixel 5, and Chromium visual baselines. Those projects are always
- *   defined here so a local `playwright test --project=firefox` works; the
- *   default npm script and the PR shards pass `--project=chromium` so the
- *   extra browsers never run on every PR.
+ *   WebKit and Pixel 5. Those projects are always defined here so a local
+ *   `playwright test --project=firefox` works; the default npm script and the
+ *   PR shards pass `--project=chromium` so the extra browsers never run on
+ *   every PR.
  */
 const PORT = 4321;
 /** The dev server the `chromium-dev` project needs, on its own port. */
@@ -125,7 +126,7 @@ export default defineConfig({
     },
     {
       // Chromium-only visual baselines. OS is part of the path because font
-      // rasterisation differs; CI nightly is Linux. See e2e/visual/README.md.
+      // rasterisation differs; CI is Linux. See e2e/visual/README.md.
       name: "chromium-visual",
       testMatch: "**/visual/**/*.spec.ts",
       snapshotPathTemplate: "e2e/visual/baselines/{platform}/{arg}{ext}",

@@ -11,8 +11,8 @@ e2e/visual/baselines/<platform>/<name>.png
 
 `<platform>` is Playwright's OS id (`darwin`, `linux`, `win32`). Fonts
 and sub-pixel hinting differ, so a macOS capture will not match CI
-Ubuntu. The nightly workflow runs on `ubuntu-latest` and compares the
-`linux` tree.
+Ubuntu. Pull requests compare the `linux` tree, in the **Chromium visual
+baselines** job.
 
 Names encode the matrix:
 
@@ -40,7 +40,12 @@ pnpm test:e2e:visual -- --update-snapshots
 pnpm test:e2e:visual -- e2e/visual/v3-ui.spec.ts -g "mantine columns light" --update-snapshots
 ```
 
-Linux baselines that match the nightly runner:
+A pull request that changes how a table looks updates the Linux baselines in
+the same pull request. The failed job's `playwright-report-visual` artifact
+holds the runner's own captures: open the report, check each diff, and save
+the **Actual** image over its baseline.
+
+Linux baselines captured without a CI run:
 
 ```bash
 # Playwright's official image, same browser build CI uses. It runs on a
