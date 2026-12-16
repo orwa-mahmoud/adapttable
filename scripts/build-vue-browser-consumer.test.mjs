@@ -350,11 +350,12 @@ test("a missing CI packed artifact fails server startup without a source fallbac
 });
 
 test("both browser workflows build and restore the isolated artifact, and the fixture is typechecked separately", () => {
-  // pr.yml: the upload, the Playwright shards and the packed Angular consumer,
-  // whose shared web servers serve the restored page.
+  // One upload, and one restore per job that runs Playwright, whose shared web
+  // servers serve the page. pr.yml: the shards, the packed Angular consumer and
+  // the visual baselines. e2e-nightly.yml: the extra browsers.
   for (const [workflow, copies] of [
-    ["pr.yml", 3],
-    ["e2e-nightly.yml", 3],
+    ["pr.yml", 4],
+    ["e2e-nightly.yml", 2],
   ]) {
     const source = readFileSync(
       join(REPO_ROOT, ".github/workflows", workflow),

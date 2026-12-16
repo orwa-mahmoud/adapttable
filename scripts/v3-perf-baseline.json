@@ -1,15 +1,15 @@
 {
-  "measuredAt": "2026-09-02",
-  "method": "rolldown parse of packed adapter-root fixtures; Playwright against /tailwind/ for first render, sort, page, search and column-menu first-open. React and the kit stay external in the parse fixtures.",
+  "measuredAt": "2026-12-16",
+  "method": "rolldown build time of packed adapter-root fixtures (bundler, not browser parse); Playwright against /tailwind/ for first render, sort, page, search and column-menu first-open. React and the kit stay external in the build fixtures.",
   "parseBuildMs": {
-    "unstyled · table": 100,
-    "mui · table": 92,
-    "antd · table": 213
+    "unstyled · table": 36,
+    "mui · table": 35,
+    "antd · table": 40
   },
-  "firstRenderMs": 982,
-  "sortMs": 24,
-  "pageMs": 24,
-  "searchMs": 314,
-  "panelFirstOpenMs": 99,
-  "cls": 0.0009
+  "firstRenderMs": 441,
+  "sortMs": 30,
+  "pageMs": 27,
+  "searchMs": 316,
+  "panelFirstOpenMs": 58,
+  "cls": 0
 }
