@@ -81,20 +81,24 @@ jobs:
         env:
           LANE: ${{ matrix.name }}
         run: |
+          c=1
           case "$LANE" in
             antd) f="--filter=@adapttable/antd" ;;
             chakra) f="--filter=@adapttable/chakra" ;;
             "core · unstyled") f="--filter=@adapttable/core --filter=@adapttable/unstyled" ;;
             "mui · shadcn") f="--filter=@adapttable/mui --filter=@adapttable/shadcn" ;;
             react) f="--filter=@adapttable/react" ;;
-            vue) f="--filter=./packages/vue/*" ;;
+            vue) f="--filter=./packages/vue/*"; c=3 ;;
             mantine) f="--filter=@adapttable/mantine" ;;
             "base-ui · ai") f="--filter=@adapttable/base-ui --filter=@adapttable/ai" ;;
             "radix · server · cli · i18n") f="--filter=@adapttable/radix --filter=@adapttable/server --filter=@adapttable/cli --filter=@adapttable/i18n" ;;
-            angular) f="--filter=./packages/angular/*" ;;
+            angular) f="--filter=./packages/angular/*"; c=3 ;;
             *) echo "unknown lane: $LANE"; exit 1 ;;
           esac
-          pnpm test:coverage $f --concurrency=1
+          # The Angular and Vue lanes run three packages at a time, as the pull
+          # request lanes do: each holds eleven or more packages, and a release
+          # changes every version, so the run after it finds nothing cached.
+          pnpm test:coverage $f --concurrency=$c
       # Vitest writes package-relative paths; every adapter has a
       # src/DataTable.tsx, so Codecov needs repo-relative ones.
       - name: Make coverage paths repo-relative
