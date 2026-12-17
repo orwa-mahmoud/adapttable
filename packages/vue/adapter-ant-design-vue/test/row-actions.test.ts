@@ -6,7 +6,7 @@ import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 import DataTable from "../src/DataTable.vue";
 import { fullscreen } from "../src/fullscreen";
 import { rowActions } from "../src/row-actions";
-import { finishMotion, mount, node } from "./mount";
+import { mount, node } from "./mount";
 interface Row {
   id: string;
   team: string;
@@ -326,23 +326,13 @@ describe("Ant Design Vue row actions", () => {
     await tick();
     node<HTMLButtonElement>(root, part("action-button")).click();
     await tick();
-    expect(document.querySelector(".ant-modal-confirm")).not.toBeNull();
-    // The modal's leave starts on the next animation frame. Drive the frames
-    // from the test, so a busy machine cannot outlast the wait.
-    vi.useFakeTimers({
-      toFake: ["requestAnimationFrame", "cancelAnimationFrame"],
-    });
-    try {
-      visible.value = false;
-      await tick();
-      await vi.waitFor(() => {
-        vi.advanceTimersToNextFrame();
-        finishMotion();
-        expect(document.querySelector(".ant-modal-confirm")).toBeNull();
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    const table = root.firstElementChild!;
+    expect(table.querySelector(".ant-modal-confirm")).not.toBeNull();
+    visible.value = false;
+    // Microtasks only: the dialog leaves with the table, not on a timer.
+    for (let turn = 0; turn < 5; turn += 1) await nextTick();
+    expect(table.isConnected).toBe(false);
+    expect(table.querySelector(".ant-modal-confirm")).toBeNull();
     expect(run).not.toHaveBeenCalled();
     visible.value = true;
     await tick();

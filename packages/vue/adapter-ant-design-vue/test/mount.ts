@@ -24,13 +24,3 @@ export function node<T extends Element>(root: ParentNode, selector: string): T {
   if (!element) throw new Error(`Missing ${selector}`);
   return element;
 }
-/**
- * jsdom never runs CSS transitions, so a leaving Ant Design Vue surface waits
- * for an end event that does not arrive. This ends every running leave motion.
- */
-export function finishMotion(): void {
-  for (const element of document.querySelectorAll('[class*="-leave-active"]')) {
-    element.dispatchEvent(new Event("transitionend", { bubbles: true }));
-    element.dispatchEvent(new Event("animationend", { bubbles: true }));
-  }
-}
