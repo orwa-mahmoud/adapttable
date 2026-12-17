@@ -132,6 +132,28 @@ export const VUE_TYPE_EXPECTATIONS = {
       },
     ],
   },
+  "@adapttable/vue-ark-ui": {
+    "WrongCellRow.vue": [
+      {
+        code: 2339,
+        message: /Property 'amount' does not exist on type 'Person'/,
+      },
+    ],
+    "WrongFeatureRow.vue": [
+      {
+        code: 2322,
+        message:
+          /TableFeature(?:\$[1-9]\d*)?<Invoice>\[\].*ComposedFeature(?:\$[1-9]\d*)?<NoInfer<Person>>/,
+      },
+    ],
+    "WrongRowKey.vue": [
+      {
+        code: 2322,
+        message:
+          /Type 'Person\[\]' is not assignable to type 'readonly number\[\]'/,
+      },
+    ],
+  },
   "@adapttable/vue-headless-ui": {
     "WrongCellRow.vue": [
       {
