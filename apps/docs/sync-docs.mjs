@@ -60,6 +60,8 @@ export const TITLES = {
   "vue/summary-row.md": "Vue summaries and footers",
   "vue/getting-started.md": "Get started with Vue tables",
   "vue/ant-design-vue.md": "Ant Design Vue tables",
+  "vue/ark-ui.md": "Ark UI Vue tables",
+  "vue/bootstrap-vue-next.md": "BootstrapVue Next tables",
   "vue/element-plus.md": "Element Plus Vue tables",
   "vue/headless-ui.md": "Headless UI Vue tables",
   "vue/naive-ui.md": "Naive UI Vue tables",
@@ -67,6 +69,7 @@ export const TITLES = {
   "vue/quasar.md": "Quasar Vue tables",
   "vue/reka-ui.md": "Reka UI Vue tables",
   "vue/shadcn-vue.md": "shadcn-vue tables",
+  "vue/vuestic-ui.md": "Vuestic UI Vue tables",
   "vue/vuetify.md": "Vuetify Vue tables",
   "vue/api.md": "Vue table API reference",
   "vue/assistant.md": "Vue assistant and approvals",
@@ -219,11 +222,11 @@ export const DESCRIPTIONS = {
   "vue/selection.md":
     "Control selected Vue row IDs, retain stable row identity and compose native bulk actions without transferring ownership of data.",
   "vue/mobile-cards.md":
-    "Responsive Vue tables with automatic mobile cards or horizontal scrolling. Keep native kit cells, editing, selection and RTL across eight adapters.",
+    "Responsive Vue tables with automatic mobile cards or horizontal scrolling. Keep native kit cells, editing, selection and RTL across thirteen adapters.",
   "vue/data-tiers.md":
     "Choose Vue frontend or server data sources, reactive refs and headless controllers with host-owned fetching and query state.",
   "vue/filtering.md":
-    "Compose native Vue filters with popovers, drawers, checklists and nested AND/OR groups across all eight AdaptTable adapters.",
+    "Compose native Vue filters with popovers, drawers, checklists and nested AND/OR groups across all thirteen AdaptTable adapters.",
   "vue/header-filters.md":
     "Add compact inline Vue table filters, typed operators and synchronized filter state using each adapter’s native controls.",
   "vue/host-controls.md":
@@ -260,6 +263,10 @@ export const DESCRIPTIONS = {
     "Build an Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
   "vue/ant-design-vue.md":
     "Build Vue tables with Ant Design Vue controls and card surfaces, host-owned data and composable features.",
+  "vue/ark-ui.md":
+    "Build accessible Vue tables with Ark UI components, a neutral theme, host-owned data and composable features.",
+  "vue/bootstrap-vue-next.md":
+    "Build Vue tables with BootstrapVue Next components, Bootstrap 5 theming, host-owned data and composable features.",
   "vue/element-plus.md":
     "Build Vue tables with Element Plus controls and card surfaces, host-owned data and composable features.",
   "vue/headless-ui.md":
@@ -274,6 +281,8 @@ export const DESCRIPTIONS = {
     "Build accessible Vue tables with Reka UI primitives, a neutral theme, host-owned data and composable features.",
   "vue/shadcn-vue.md":
     "Build Vue tables with shadcn-vue presentation over Reka UI, standard shadcn tokens and composable features.",
+  "vue/vuestic-ui.md":
+    "Build Vue tables with Vuestic UI components, Vuestic color presets, host-owned data and composable features.",
   "vue/vuetify.md":
     "Build Vue tables with Vuetify controls, the host Vuetify theme, host-owned data and composable features.",
   "vue/features.md":

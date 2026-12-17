@@ -78,7 +78,8 @@ describe("entrypoints", () => {
     const unpublished = [
       ...new Set(ENTRIES.filter((e) => !e.published).map((e) => e.dir)),
     ];
-    assert.deepEqual(unpublished, []);
+    // The Vuestic UI adapter is a private workspace preview.
+    assert.deepEqual(unpublished, ["adapter-vuestic-ui"]);
     // Publication is a manifest decision, separate from kit participation.
     // Check every subpath so one correct root cannot hide a misfiled feature.
     for (const entry of ENTRIES) {

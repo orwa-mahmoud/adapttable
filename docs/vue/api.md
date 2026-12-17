@@ -93,7 +93,8 @@ importing the binding root never installs controls, optional features or AI.
 ## Styled adapter entry points
 
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
-`@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
+`@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/vue-ark-ui`,
+`@adapttable/bootstrap-vue-next`, `@adapttable/vuestic-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
 `@adapttable/quasar` export their own `DataTable` and 41 canonical feature
 factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
@@ -108,7 +109,7 @@ Older aliases remain available where they were already exported.
 Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
 documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
 provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
-Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
+Ark UI, BootstrapVue Next, Vuestic UI, Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
 `pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
 
 Shared pivot data, formulas, streams and sparkline helpers remain available from

@@ -34,7 +34,7 @@ const fixture = (name) => {
 
 describe("packed Vue consumers", () => {
   it("registers every distinct real entry and matches existing comparable ceilings", () => {
-    assert.equal(VUE_CONSUMER_SPECS.length, 53);
+    assert.equal(VUE_CONSUMER_SPECS.length, 65);
     assert.deepEqual(
       vue.map((entry) => entry.name),
       VUE_CONSUMER_SPECS.map((entry) => entry.name)
@@ -69,14 +69,14 @@ describe("packed Vue consumers", () => {
     );
   });
 
-  it("measures all nine native kit roots with real adapter CSS", () => {
+  it("measures all twelve native kit roots with real adapter CSS", () => {
     assert.deepEqual(
       VUE_NATIVE_BASE_SPECS.map((entry) => entry.pkg).sort(),
       KITS.filter((kit) => kit.framework === "vue" && kit.role === "shell")
         .map((kit) => kit.name)
         .sort()
     );
-    assert.equal(VUE_NATIVE_BASE_SPECS.length, 9);
+    assert.equal(VUE_NATIVE_BASE_SPECS.length, 12);
     for (const spec of VUE_NATIVE_BASE_SPECS) {
       const entry = fixture(spec.name);
       assert.equal(entry.kit, spec.pkg.replace(/^adapter-/, ""));
@@ -320,6 +320,9 @@ describe("packed Vue consumers", () => {
       ["adapter-ant-design-vue", "ant-design-vue"],
       ["adapter-element-plus", "element-plus"],
       ["adapter-naive-ui", "naive-ui"],
+      ["adapter-vue-ark-ui", "@ark-ui/vue"],
+      ["adapter-bootstrap-vue-next", "bootstrap-vue-next"],
+      ["adapter-vuestic-ui", "vuestic-ui"],
       ["adapter-vue-unstyled", "vue"],
     ])
       assert.equal(external(pkg, id), true, `${pkg}: ${id}`);
@@ -377,16 +380,19 @@ it("includes emitted drawer CSS in the three drawer-capable unstyled consumers",
 });
 
 describe("optional Vue layout graphs", () => {
-  it("covers all six combined native entries without changing base ceilings", () => {
+  it("covers all nine combined native entries without changing base ceilings", () => {
     const entries = VUE_LAYOUT_GRAPH_SPECS.filter((entry) =>
       entry.code?.includes("@adapttable/vue/features")
     );
     assert.deepEqual(entries.map((entry) => entry.pkg).sort(), [
       "adapter-ant-design-vue",
+      "adapter-bootstrap-vue-next",
       "adapter-element-plus",
       "adapter-naive-ui",
       "adapter-nuxt-ui",
       "adapter-quasar",
+      "adapter-vue-ark-ui",
+      "adapter-vuestic-ui",
       "adapter-vuetify",
     ]);
     for (const entry of entries) {

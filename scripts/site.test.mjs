@@ -42,6 +42,8 @@ describe("site addresses", () => {
     assert.deepEqual(VUE_DOCS, [
       "vue/getting-started.md",
       "vue/ant-design-vue.md",
+      "vue/ark-ui.md",
+      "vue/bootstrap-vue-next.md",
       "vue/element-plus.md",
       "vue/headless-ui.md",
       "vue/naive-ui.md",
@@ -49,6 +51,7 @@ describe("site addresses", () => {
       "vue/quasar.md",
       "vue/reka-ui.md",
       "vue/shadcn-vue.md",
+      "vue/vuestic-ui.md",
       "vue/vuetify.md",
       "vue/features.md",
       "vue/sorting.md",

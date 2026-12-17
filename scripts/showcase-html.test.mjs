@@ -73,15 +73,15 @@ describe("the generated showcase pages", () => {
   it("writes one page per matrix entry and per replaced address", () => {
     // Twenty-two pages per React adapter — a landing plus twenty-one
     // features — across all eight kits; the same twenty-two for each of the
-    // nine Angular kits and the ten Vue kits; and the eight replaced
+    // nine Angular kits and the thirteen Vue kits; and the eight replaced
     // top-level addresses, two Angular modes, sixteen native Vue previews,
-    // nine kit order desks and five real-control labs. Kit `/accessibility/`
+    // twelve kit order desks and five real-control labs. Kit `/accessibility/`
     // URLs are matrix pages again, not redirects to editing. Written out rather
     // than recomputed from the matrix: the writer reads that same list, so a
     // derived count would agree with itself no matter what it produced.
     assert.equal(
       files.length,
-      8 * 22 + 9 * (1 + 21) + 10 * (1 + 21) + 8 + 2 + 2 + 16 + 9 + 5
+      8 * 22 + 9 * (1 + 21) + 13 * (1 + 21) + 8 + 2 + 2 + 16 + 12 + 5
     );
     assert.equal(new Set(files.map((file) => file.dir)).size, files.length);
   });
@@ -148,7 +148,7 @@ describe("the generated showcase pages", () => {
     }
   });
 
-  it("generates nine genuine Vue kit order desks without a parity claim", () => {
+  it("generates twelve genuine Vue kit order desks without a parity claim", () => {
     assert.deepEqual(
       VUE_KIT_PAGES.map((page) => page.path),
       [
@@ -161,6 +161,9 @@ describe("the generated showcase pages", () => {
         "shadcn-vue/orders",
         "nuxt-ui/orders",
         "quasar/orders",
+        "ark-ui/orders",
+        "bootstrap-vue-next/orders",
+        "vuestic-ui/orders",
       ]
     );
     for (const page of VUE_KIT_PAGES)
@@ -255,7 +258,7 @@ describe("the generated showcase pages", () => {
   it("gives every Vue kit the pages every React kit has", () => {
     const expected = MATRIX_FEATURES.map((feature) => feature.slug).sort();
     const kits = builtAdapters("vue");
-    assert.equal(kits.length, 10);
+    assert.equal(kits.length, 13);
     for (const kit of kits)
       assert.deepEqual(
         featuresOf(kit)
@@ -272,7 +275,7 @@ describe("the generated showcase pages", () => {
 
   it("indexes every Vue kit landing and feature page under the Vue demo root", () => {
     const pages = matrixPages().filter((page) => page.framework === "vue");
-    assert.equal(pages.length, 220);
+    assert.equal(pages.length, 286);
     for (const page of pages) {
       assert.equal(page.indexable, true, page.dir);
       assert.equal(page.dir, `vue/${page.path}`);
@@ -466,14 +469,14 @@ describe("the generated showcase pages", () => {
 
   it("names the v3 AI integration capabilities in static HTML", () => {
     const ai = files.filter((file) => file.dir.endsWith("/ai"));
-    assert.equal(ai.length, 27);
+    assert.equal(ai.length, 30);
     const vueDirs = new Set(
       matrixPages()
         .filter((page) => page.framework === "vue")
         .map((page) => page.dir)
     );
     const vue = ai.filter((file) => vueDirs.has(file.dir));
-    assert.equal(vue.length, 10);
+    assert.equal(vue.length, 13);
     for (const file of vue) {
       assert.match(file.html, /useTableAssistant/);
       assert.match(file.html, /tableAgent/);

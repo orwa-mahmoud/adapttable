@@ -4934,8 +4934,8 @@ Applications should use the documented table, feature and provider APIs instead.
   A declared Vue dependency selects Vue, which scaffolds `src/PeopleTable.vue`
   and native kit setup for plain Vue/Vite applications. Nuxt projects receive
   module setup guidance instead of generated Vite files. All nine Angular and
-  ten Vue kits are published. `KitInfo.privatePreview` is optional metadata
-  for unpublished kits; none of the supported kits currently needs it.
+  twelve of the thirteen Vue kits are published. `KitInfo.privatePreview` marks
+  an unpublished kit: `vuestic-ui`, whose adapter is a private workspace preview.
   Init writes starter files and prints install guidance; it does not
   install packages or query registry availability.
 - **React adapter packages** — each exports its `DataTable` with `DataTableProps`,
@@ -4957,7 +4957,7 @@ Applications should use the documented table, feature and provider APIs instead.
 
 ## Vue binding and kits
 
-`@adapttable/vue`, `@adapttable/vue-unstyled` and the eight Vue UI kits below are
+`@adapttable/vue`, `@adapttable/vue-unstyled` and the twelve Vue UI kits below are
 public `0.1.0` packages on npm, requiring Vue
 `^3.5.0` or a kit's newer floor. The
 [Vue getting-started guide](./vue/getting-started.md) and
@@ -4984,6 +4984,9 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 - [Quasar](./vue/quasar.md): `@adapttable/quasar` — `QuasarEditableCell`, `QuasarRowEditActions`, `QuasarBatchEditBar`, `QuasarFilterField`, `QuasarHeaderFilter`.
 - [Reka UI](./vue/reka-ui.md): `@adapttable/reka-ui` — `FilterField`, `HeaderFilter`.
 - [Headless UI](./vue/headless-ui.md): `@adapttable/vue-headless-ui` — `FilterField`, `HeaderFilter`.
+- [Ark UI](./vue/ark-ui.md): `@adapttable/vue-ark-ui` — `EditableCell`, `RowEditActions`, `BatchEditBar`, `FilterField`, `HeaderFilter`.
+- [BootstrapVue Next](./vue/bootstrap-vue-next.md): `@adapttable/bootstrap-vue-next` — `BvnEditableCell`, `BvnRowEditActions`, `BvnBatchEditBar`, `FilterField`, `BvnHeaderFilter`.
+- [Vuestic UI](./vue/vuestic-ui.md): `@adapttable/vuestic-ui` — `VuesticEditableCell`, `VuesticRowEditActions`, `VuesticBatchEditBar`, `FilterField`, `VuesticHeaderFilter`.
 - [shadcn-vue](./vue/shadcn-vue.md): `@adapttable/shadcn-vue` — `FilterField`, `BasicFilterField`, `FilterTree`, `FilterChips`, `HeaderFilter`, with `BasicFilterFieldProps`, `FilterChipsProps` and `HeaderFilterProps`.
 - [Vuetify](./vue/vuetify.md): `@adapttable/vuetify` — `VuetifyEditableCell`, `VuetifyRowEditActions`, `VuetifyBatchEditBar`, `VuetifyFilterField`, `VuetifyHeaderFilter`.
 

@@ -149,6 +149,8 @@ export const sidebar = [
         label: "UI kits",
         items: [
           { label: "Ant Design Vue", slug: "vue/ant-design-vue" },
+          { label: "Ark UI", slug: "vue/ark-ui" },
+          { label: "BootstrapVue Next", slug: "vue/bootstrap-vue-next" },
           { label: "Element Plus", slug: "vue/element-plus" },
           { label: "Headless UI", slug: "vue/headless-ui" },
           { label: "Naive UI", slug: "vue/naive-ui" },
@@ -156,6 +158,7 @@ export const sidebar = [
           { label: "Quasar", slug: "vue/quasar" },
           { label: "Reka UI", slug: "vue/reka-ui" },
           { label: "shadcn-vue", slug: "vue/shadcn-vue" },
+          { label: "Vuestic UI", slug: "vue/vuestic-ui" },
           { label: "Vuetify", slug: "vue/vuetify" },
         ],
       },

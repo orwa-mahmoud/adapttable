@@ -26,6 +26,7 @@ overrides:
   "@adapttable/antd": "workspace:*"
   "@adapttable/ant-design-vue": "workspace:*"
   "@adapttable/base-ui": "workspace:*"
+  "@adapttable/bootstrap-vue-next": "workspace:*"
   "@adapttable/chakra": "workspace:*"
   "@adapttable/core": "workspace:*"
   "@adapttable/element-plus": "workspace:*"
@@ -41,7 +42,9 @@ overrides:
   "@adapttable/shadcn": "workspace:*"
   "@adapttable/shadcn-vue": "workspace:*"
   "@adapttable/unstyled": "workspace:*"
+  "@adapttable/vue-ark-ui": "workspace:*"
   "@adapttable/vue-headless-ui": "workspace:*"
+  "@adapttable/vuestic-ui": "workspace:*"
   "@adapttable/vuetify": "workspace:*"
   # Chakra pins one Ark release; 5.39.3 brings @zag-js/presence 1.45, which
   # unmounts a closing popover whose exit animation ended before presence

@@ -548,8 +548,11 @@ for (const kit of builtAdapters("vue")) {
           .getByLabel(label, { exact: true })
           .filter({ visible: true });
         await expect(choice).toHaveCount(1);
+        // The chosen item itself closes; a confirmation that opens next may
+        // carry the same name.
+        const item = await choice.elementHandle();
         await choice.click();
-        await expect(choice).toBeHidden();
+        await expect.poll(async () => item?.isVisible() ?? false).toBe(false);
         if (kit.key === "vuetify")
           await expect(
             page.locator('[data-adapttable-part="row-actions-menu"]')
@@ -560,9 +563,16 @@ for (const kit of builtAdapters("vue")) {
       await action("Pin to top");
       await expect(rows.first()).toContainText("New person");
       await action("Unpin row");
-      // Element Plus and Ant Design Vue confirm with their own dialog; the
-      // other kits use the browser's confirm.
-      const kitDialog = ["element-plus", "ant-design-vue"].includes(kit.key);
+      // Element Plus, Ant Design Vue, Ark UI, BootstrapVue Next and Vuestic UI
+      // confirm with their own dialog; the other kits use the browser's
+      // confirm.
+      const kitDialog = [
+        "element-plus",
+        "ant-design-vue",
+        "ark-ui",
+        "bootstrap-vue-next",
+        "vuestic-ui",
+      ].includes(kit.key);
       const remove = async (accept: boolean) => {
         let dialogHandled = Promise.resolve();
         if (!kitDialog)
@@ -589,7 +599,14 @@ for (const kit of builtAdapters("vue")) {
           const dialog =
             kit.key === "ant-design-vue"
               ? page.getByRole("dialog").filter({ hasText: "Delete this row?" })
-              : page.getByRole("dialog", { name: "Delete row", exact: true });
+              : page
+                  .getByRole("dialog", { name: "Delete row", exact: true })
+                  .or(
+                    page.getByRole("alertdialog", {
+                      name: "Delete row",
+                      exact: true,
+                    })
+                  );
           await expect(dialog).toBeVisible();
           await dialog
             .getByRole("button", {

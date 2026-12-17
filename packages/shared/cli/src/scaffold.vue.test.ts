@@ -101,7 +101,12 @@ describe("Vue framework and native kit selection", () => {
         `import { filters } from "${kit.adapter}/filters"`
       );
       expect(written["src/PeopleTable.vue"]).not.toContain("@adapttable/react");
-      expect(result.packages).toEqual(packagesFor(kit));
+      // A private preview's adapter is linked from the workspace, not installed.
+      expect(result.packages).toEqual(
+        packagesFor(kit).filter(
+          (name) => !(kit.privatePreview && name === kit.adapter)
+        )
+      );
       expect(logs.join("\n")).toContain(
         "call installAdaptTable(app) before app.mount()"
       );

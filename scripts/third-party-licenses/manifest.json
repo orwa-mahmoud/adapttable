@@ -1,4 +1,8 @@
 {
+  "vuestic-ui@1.10.3": {
+    "source": "https://raw.githubusercontent.com/epicmaxco/vuestic-ui/9ba04aab42f9c6c6b35b4570333293c760b62786/LICENSE.MD",
+    "files": ["vuestic-ui-1.10.3.txt"]
+  },
   "@headlessui/vue@1.7.23": {
     "source": "https://raw.githubusercontent.com/tailwindlabs/headlessui/2a46945675c4b52d7b73e1ed612cf70605e2b576/LICENSE",
     "files": ["headlessui-vue-1.7.23.txt"]

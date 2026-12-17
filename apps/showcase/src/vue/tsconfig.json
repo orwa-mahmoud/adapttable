@@ -73,7 +73,25 @@
       "@adapttable/quasar": [
         "../../../../packages/vue/adapter-quasar/src/index.ts"
       ],
-      "@adapttable/quasar/*": ["../../../../packages/vue/adapter-quasar/src/*"]
+      "@adapttable/quasar/*": ["../../../../packages/vue/adapter-quasar/src/*"],
+      "@adapttable/vue-ark-ui": [
+        "../../../../packages/vue/adapter-vue-ark-ui/src/index.ts"
+      ],
+      "@adapttable/vue-ark-ui/*": [
+        "../../../../packages/vue/adapter-vue-ark-ui/src/*"
+      ],
+      "@adapttable/bootstrap-vue-next": [
+        "../../../../packages/vue/adapter-bootstrap-vue-next/src/index.ts"
+      ],
+      "@adapttable/bootstrap-vue-next/*": [
+        "../../../../packages/vue/adapter-bootstrap-vue-next/src/*"
+      ],
+      "@adapttable/vuestic-ui": [
+        "../../../../packages/vue/adapter-vuestic-ui/src/index.ts"
+      ],
+      "@adapttable/vuestic-ui/*": [
+        "../../../../packages/vue/adapter-vuestic-ui/src/*"
+      ]
     }
   },
   "include": ["./**/*.ts", "./**/*.vue"],

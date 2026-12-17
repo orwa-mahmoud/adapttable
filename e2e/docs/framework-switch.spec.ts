@@ -226,6 +226,9 @@ test("Vue docs expose all published guides and supported counterparts", async ({
     )
   ).toHaveCount(0);
   for (const slug of [
+    "ant-design-vue",
+    "ark-ui",
+    "bootstrap-vue-next",
     "element-plus",
     "headless-ui",
     "naive-ui",
@@ -233,6 +236,7 @@ test("Vue docs expose all published guides and supported counterparts", async ({
     "quasar",
     "reka-ui",
     "shadcn-vue",
+    "vuestic-ui",
     "vuetify",
     "features",
     "assistant",

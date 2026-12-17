@@ -69,6 +69,17 @@ const KIT_SETUP: Partial<
     imports: 'import ui from "@nuxt/ui/vue-plugin";\n',
     install: "  app.use(ui);",
   },
+  "bootstrap-vue-next": {
+    style:
+      'import "bootstrap/dist/css/bootstrap.min.css";\nimport "bootstrap-vue-next/dist/bootstrap-vue-next.css";\n',
+    imports: 'import { createBootstrap } from "bootstrap-vue-next";\n',
+    install: "  app.use(createBootstrap());",
+  },
+  "vuestic-ui": {
+    style: 'import "vuestic-ui/dist/vuestic-ui.css";\n',
+    imports: 'import { createVuestic } from "vuestic-ui";\n',
+    install: "  app.use(createVuestic());",
+  },
 };
 
 /** Host-owned registration and global kit styles; existing host files are untouched. */
@@ -117,6 +128,7 @@ const VITE_FILES: Partial<Record<Kit, readonly ScaffoldFile[]>> = {
 const GUIDE_SLUGS: Partial<Record<Kit, string>> = {
   "vue-unstyled": "getting-started",
   "vue-headless-ui": "headless-ui",
+  "vue-ark-ui": "ark-ui",
 };
 
 /** The address of the guide that covers a Vue kit's provider and styles. */

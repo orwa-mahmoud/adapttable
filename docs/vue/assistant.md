@@ -3,8 +3,8 @@
 The Vue packages are published on npm. `@adapttable/ai-vue`
 connects neutral AI stores to Vue 3.5. `@adapttable/vue/adapter` provides
 structural Chrome and required control slots. Every Vue kit — Unstyled,
-Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and
-Quasar —
+Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI,
+BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and Quasar —
 supplies the visible controls through its optional `/assistant` entry, built
 from that kit's own components. A table can also use the headless agent feature
 on its own.
