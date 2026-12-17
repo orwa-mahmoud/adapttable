@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/ant-design-vue",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Ant Design Vue data table controls for the AdaptTable Vue binding — sorting, filters, editing, grouping, responsive cards, URL state and RTL.",
   "keywords": [
     "vue",
