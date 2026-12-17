@@ -9,45 +9,21 @@ interface ConfirmContext {
   readonly dir?: "ltr" | "rtl";
 }
 interface OwnedDialog {
-  destroy?: () => void;
-  container?: HTMLElement;
-}
-
-/**
- * A dialog that closes while its container is detached (a cached table that
- * deactivated) never receives its leave transition's end event, so it would
- * come back as a half-closed ghost. Ending the motion by hand lets the dialog
- * finish unmounting.
- */
-function endLeaveMotion(container: HTMLElement | undefined): void {
-  if (!container) return;
-  const end = () => {
-    for (const element of container.querySelectorAll(
-      '[class*="-leave-active"]'
-    )) {
-      element.dispatchEvent(new Event("animationend", { bubbles: true }));
-      element.dispatchEvent(new Event("transitionend", { bubbles: true }));
-    }
-  };
-  // The motion starts listening a frame after the dialog begins to leave.
-  for (const delay of [50, 300]) setTimeout(end, delay);
+  close?: () => void;
 }
 
 /** Dispose only this table's dialogs through their public `destroy` handles. */
 export function useAntdConfirm(context: () => ConfirmContext): ConfirmHandler {
   let dialogs: Set<OwnedDialog> | undefined;
   const closeOwned = () => {
-    for (const dialog of dialogs ?? []) {
-      dialog.destroy?.();
-      endLeaveMotion(dialog.container);
-    }
+    for (const dialog of dialogs ?? []) dialog.close?.();
   };
   onDeactivated(closeOwned);
   onScopeDispose(closeOwned);
   return (request) => {
     const owner = context();
     if (!owner.active || typeof window === "undefined") return;
-    const dialog: OwnedDialog = { container: owner.container };
+    const dialog: OwnedDialog = {};
     // The dialog records the focused element only once its enter motion ends,
     // so a quick dismissal would otherwise leave focus on the page body.
     const opener = document.activeElement;
@@ -80,6 +56,12 @@ export function useAntdConfirm(context: () => ConfirmContext): ConfirmHandler {
           opener.focus({ preventScroll: true });
       },
     });
-    dialog.destroy = handle.destroy;
+    dialog.close = () => {
+      // A dialog inside the table leaves the document with it, where a leave
+      // motion never ends: it would come back half closed with a cached table.
+      if (owner.container)
+        handle.update({ transitionName: "", maskTransitionName: "" });
+      handle.destroy();
+    };
   };
 }
