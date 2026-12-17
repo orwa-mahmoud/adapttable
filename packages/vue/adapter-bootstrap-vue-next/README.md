@@ -1,0 +1,185 @@
+# @adapttable/bootstrap-vue-next
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+A Vue data table drawn with BootstrapVue Next components and Bootstrap's own
+theme variables, so a host's Bootstrap theme and dark mode carry through.
+AdaptTable owns the data models and interactions; the host owns the data.
+
+```sh
+pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13
+```
+
+## Features
+
+- Feature composition with focused imports, individual feature entries and the
+  `standardFeatures()` preset.
+- Sorting, multi-sort, pagination, global search and selection with controlled
+  updates; keyboard navigation, range selection, Find and selection statistics.
+- Filtering, custom filter types, the AND/OR filter tree and header filters.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
+- Cell editing, row editing, batch editing, dirty indicators, undo/redo and
+  host-owned save callbacks.
+- Column management, column groups, resizing, fit-to-width and visibility.
+- Grouping and aggregation, tree data, row expansion, nested tables and a
+  controlled pivot panel.
+- Row reordering, row pinning, pinned summary rows, row and column spanning,
+  full-width separator rows, row styling and virtualization.
+- A spreadsheet formula engine, sparklines and host-owned row streams.
+- CSV export, optional PDF export and XLSX writers, plus host-owned print layout.
+- Saved views, row actions, bulk actions, a command palette, context menus and
+  side-panel view controls.
+- Mobile card layouts, localized labels, RTL and server-side rendering (SSR).
+- Optional assistant and approval surfaces with host-owned transport and decisions.
+
+Each visible control is a BootstrapVue Next component. Browser fullscreen depends
+on browser support; resize handles and header filters belong to desktop headers.
+Optional writers, assistant surfaces and the feature barrel stay outside the
+base entry. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
+for imports and preset composition.
+
+## Usage
+
+Requires Vue 3.5.13 or later, BootstrapVue Next 1.5 and Bootstrap 5.3 within
+their current majors. Load Bootstrap's stylesheet, the kit's and the adapter's
+once, and install BootstrapVue Next as your application already does. A table
+needs no router.
+
+```ts
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-vue-next/dist/bootstrap-vue-next.css";
+import "@adapttable/bootstrap-vue-next/styles.css";
+import { createBootstrap } from "bootstrap-vue-next";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createBootstrap()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnInput } from "@adapttable/bootstrap-vue-next";
+import { filters } from "@adapttable/bootstrap-vue-next/filters";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
+const columns: readonly ColumnInput<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team" },
+];
+const features = [filters<Person>([{ key: "name", type: "text" }])];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+  />
+</template>
+```
+
+Generic row types flow into column renderers, slots, row keys and update events.
+Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
+can reject an update by leaving `selectedIds` unchanged, without the checkbox
+showing an unaccepted state.
+
+## Rendering and styling
+
+The table sits in a `BCard`; mobile rows are `BCard` cards. Every colour, radius,
+font and shadow is one of Bootstrap's `--bs-*` variables, so a host theme and
+`data-bs-theme="dark"` restyle the table and its overlays with the rest of the
+page. Bootstrap reads direction from the page (`dir`); BootstrapVue Next has no
+provider for a locale or a size, so pass `dir`, `locale` and `density` to
+`DataTable` to set them. `classNames` attaches custom classes to the
+corresponding semantic parts.
+
+## Component mapping
+
+- Buttons: `BButton`; text, number, date and search fields: `BFormInput`;
+  multi-line editors: `BFormTextarea`
+- Choices: `BFormSelect`, a native select, single or multiple
+- Selection and boolean fields: `BFormCheckbox`; density: `BFormRadioGroup`
+  of button radios
+- Row action, row move, context and examples menus: `BDropdown` with
+  `BDropdownItemButton`
+- Column menu, header filter and filters popovers: non-modal `BPopover`
+- Filters drawer and the assistant sheet: `BOffcanvas`
+- Confirmations, the command palette and row-move confirmation: `BModal`
+- Chips: `BBadge`; loading rows: `BPlaceholder`; busy marks: `BSpinner`
+- Export progress: `BProgress`; download link: `BLink`
+- Filter tree disclosure: `BButton` with `BCollapse`
+
+BootstrapVue Next has no text or icon component; secondary text uses
+Bootstrap's `text-body-secondary` utility and icons are inline SVG drawn in
+`currentColor`.
+
+## Editing
+
+Import `editing`, `rowEditing` or `batchEditing` from
+`@adapttable/bootstrap-vue-next/editing` and provide the host write callback.
+Text, number, date and time editors use `BFormInput`; boolean editors use
+`BFormCheckbox`; single and multiple choices use `BFormSelect`. The binding
+owns drafts, validation, cancellation, save state and focus return. Row and
+batch changes are written only through their explicit Save controls.
+
+## Navigation and status
+
+`cellNavigation()` reuses the binding's keyboard and range controller;
+`columnSelectionCheckbox()` adds `BFormCheckbox` controls to the column headers.
+`selectionStats()` and `statusBar()` share one localized statistics strip.
+`findInTable({ button: true })` adds the optional search action and find bar.
+Sparklines and host-owned row streams are available through `/sparkline` and
+`/stream` without adding another table controller.
+
+## Host-owned actions and exports
+
+`bulkActions()` keeps writes behind the host's callbacks and confirmation
+handler. `print()` calls the supplied print action. `exportCsv()` supports
+current selection and server-built jobs, rendered with `BProgress` and
+localized cancel, retry, download and dismiss controls. PDF and XLSX writers
+are separate `/export-pdf` and `/export-xlsx` imports.
+
+## Menus and keyboard
+
+Menus open with their first enabled item focused. The table adds Home and End,
+wraps the arrow keys at either end, and decides Escape where it was pressed: an
+Escape an inner control or an input method has handled stays there, one from a
+nested menu stays with that menu, and the menu closes and returns focus to its
+trigger otherwise. Choosing an item closes its menu before the action opens
+anything else. Disabled actions cannot execute. Host callbacks continue to own
+writes.
+
+## Commands, settings, grouping, and row moves
+
+`commandPalette()` renders a `BModal` with a `BFormInput` and option controls.
+`sidePanel()` uses `BCard` with button tabs; tab changes and closing remain
+controlled by the host. `groupingPanel()` supplies `BFormSelect` and
+`BFormCheckbox` controls. `rowReorder()` renders a keyboard grip on desktop and
+move buttons in mobile cards; cross-group and tree destinations use a
+`BDropdown`, and confirmation uses a `BModal`. Every accepted move is a request
+to the host, which continues to own row data.
+
+`standardFeatures()` composes the ordinary toolbar and navigation features.
+Optional filters, saved views, grouping, and bulk actions can be supplied through
+its options. Individual entry points remain available for smaller bundles.
+
+## Optional assistant and pivot controls
+
+The `assistant` entry provides `TableAssistant`, `AgentApproval`,
+`tableAssistant()`, and `agentApproval()` using the binding's conversation and
+approval contracts. Its sheet is a `BOffcanvas`, examples use a `BDropdown`, and
+speech language choices use `BFormSelect`. The `pivot` entry provides a
+controlled `PivotPanel` with `BFormSelect` and `BButton` controls.
+
+## Upstream
+
+- [BootstrapVue Next documentation](https://bootstrap-vue-next.github.io/bootstrap-vue-next/)
+- [Bootstrap documentation](https://getbootstrap.com/docs/5.3/)
+- [BootstrapVue Next source and MIT license](https://github.com/bootstrap-vue-next/bootstrap-vue-next)
