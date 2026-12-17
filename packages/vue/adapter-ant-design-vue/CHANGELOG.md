@@ -1,5 +1,12 @@
 # @adapttable/ant-design-vue
 
+## 0.4.1
+
+### Patch Changes
+
+- 6cccaab: A row action's confirmation closes completely when its table is hidden by
+  `<KeepAlive>`, so the table never comes back with a half-closed dialog.
+
 ## 0.4.0
 
 ### Minor Changes
