@@ -3,8 +3,9 @@ name: Dependabot lockfile
 # Dependabot regenerates pnpm-lock.yaml with its own resolver, which re-resolves
 # packages the update never touched and can leave two copies of one package in
 # the tree (two @types/react copies fail every React kit's typecheck). Each
-# Dependabot pull request instead gets the lockfile this repository's pinned
-# pnpm writes for the same manifests.
+# Dependabot pull request instead gets the lockfile its branch was cut from
+# with only the named update applied (scripts/dependabot-lockfile.mjs), and
+# fails when an override or another package's range keeps the update out.
 #
 # This run holds no token: it regenerates the lockfile and uploads it. The
 # Dependabot lockfile push workflow commits it back to the branch from main with
@@ -36,6 +37,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          # The Dependabot commit and the one it was cut from.
+          fetch-depth: 2
           persist-credentials: false
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -44,9 +47,8 @@ jobs:
         with:
           node-version: 24
 
-      # Resolution only: no package scripts run and nothing is linked.
       - name: Regenerate pnpm-lock.yaml
-        run: pnpm install --lockfile-only --ignore-scripts
+        run: node scripts/dependabot-lockfile.mjs
 
       - name: Keep the regenerated lockfile
         id: lockfile
