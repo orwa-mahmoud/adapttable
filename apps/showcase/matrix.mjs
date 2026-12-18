@@ -922,6 +922,59 @@ export const SHOWCASE_ADAPTERS = [
       "Quasar's QMenu, QDialog, QCard, QSelect, QCheckbox, QBtn and QBadge",
     built: true,
   },
+  {
+    key: "ark-ui",
+    framework: "vue",
+    label: "Ark UI",
+    blurb: "Headless components, neutral theme",
+    accentLight: "oklch(0.58 0.18 35)",
+    accentDark: "oklch(0.76 0.14 35)",
+    pkg: "@adapttable/vue-ark-ui",
+    peer: "@ark-ui/vue",
+    install:
+      "pnpm add @adapttable/vue-ark-ui @adapttable/vue @adapttable/core @ark-ui/vue",
+    provider: "",
+    tagline:
+      "An Ark UI data table — accessible Vue components in a compact, neutral theme.",
+    surface:
+      "Ark UI's Popover, Dialog, Select, Checkbox, Menu, Tabs and RadioGroup components",
+    built: true,
+  },
+  {
+    key: "bootstrap-vue-next",
+    framework: "vue",
+    label: "BootstrapVue Next",
+    blurb: "Bootstrap 5 components, Bootstrap blue",
+    accentLight: "oklch(0.55 0.2 260)",
+    accentDark: "oklch(0.72 0.15 260)",
+    pkg: "@adapttable/bootstrap-vue-next",
+    peer: "bootstrap-vue-next",
+    install:
+      "pnpm add @adapttable/bootstrap-vue-next @adapttable/vue @adapttable/core bootstrap-vue-next bootstrap",
+    provider: "BApp",
+    tagline:
+      "A Bootstrap data table for Vue, in BootstrapVue Next's own components.",
+    surface:
+      "BootstrapVue Next's BPopover, BOffcanvas, BCard, BFormSelect, BFormCheckbox, BDropdown and BBadge",
+    built: true,
+  },
+  {
+    key: "vuestic-ui",
+    framework: "vue",
+    label: "Vuestic UI",
+    blurb: "Vuestic presets, Vuestic blue",
+    accentLight: "oklch(0.47 0.19 262)",
+    accentDark: "oklch(0.72 0.14 262)",
+    pkg: "@adapttable/vuestic-ui",
+    peer: "vuestic-ui",
+    install:
+      "pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui",
+    provider: "",
+    tagline: "A Vuestic UI data table, in Vuestic UI's own components.",
+    surface:
+      "Vuestic UI's VaDropdown, VaModal, VaCard, VaSelect, VaCheckbox, VaButton and VaChip",
+    built: true,
+  },
 ];
 
 /**
@@ -3743,6 +3796,10 @@ export function Sales({ rows, columns, teamTotal, grandTotal }) {
           "Try the {kit} table assistant: sort, filter and approve edits. Use scripted prompts without a key, or connect your AI backend for free-form requests.",
         card: "Local sort, questions and approved edits with real table outcomes.",
       },
+      "bootstrap-vue-next": {
+        description:
+          "Try the {kit} table assistant: sort, filter and approve edits. Use scripted prompts without a key, or connect your AI backend for open requests.",
+      },
     },
     intros: {
       vue: [
@@ -4648,6 +4705,42 @@ export const VUE_KIT_PAGES = Object.freeze([
     notice:
       "Preview of table controls, selection, search, pagination and presentation settings.",
     entry: "/src/vue/kits/entry-quasar.ts",
+  },
+  {
+    key: "vue-ark-ui-orders",
+    kit: "ark-ui",
+    dir: "vue/ark-ui/orders",
+    path: "ark-ui/orders",
+    title: "Ark UI order desk — Vue — AdaptTable",
+    description:
+      "Explore real Ark UI Vue table controls with shared order data, search, sorting, selection, responsive cards, density and fullscreen.",
+    notice:
+      "Preview of table controls, selection, search, pagination and presentation settings.",
+    entry: "/src/vue/kits/entry-ark-ui.ts",
+  },
+  {
+    key: "vue-bootstrap-vue-next-orders",
+    kit: "bootstrap-vue-next",
+    dir: "vue/bootstrap-vue-next/orders",
+    path: "bootstrap-vue-next/orders",
+    title: "BootstrapVue Next order desk — Vue — AdaptTable",
+    description:
+      "Explore real BootstrapVue Next Vue table controls with shared order data, search, sorting, selection, responsive cards, density and fullscreen.",
+    notice:
+      "Preview of table controls, selection, search, pagination and presentation settings.",
+    entry: "/src/vue/kits/entry-bootstrap-vue-next.ts",
+  },
+  {
+    key: "vue-vuestic-ui-orders",
+    kit: "vuestic-ui",
+    dir: "vue/vuestic-ui/orders",
+    path: "vuestic-ui/orders",
+    title: "Vuestic UI order desk — Vue — AdaptTable",
+    description:
+      "Explore real Vuestic UI Vue table controls with shared order data, search, sorting, selection, responsive cards, density and fullscreen.",
+    notice:
+      "Preview of table controls, selection, search, pagination and presentation settings.",
+    entry: "/src/vue/kits/entry-vuestic-ui.ts",
   },
 ]);
 

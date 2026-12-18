@@ -304,6 +304,9 @@ const VUE_SOURCES = [
   packageDir("adapter-shadcn-vue"),
   packageDir("adapter-nuxt-ui"),
   packageDir("adapter-quasar"),
+  packageDir("adapter-vue-ark-ui"),
+  packageDir("adapter-bootstrap-vue-next"),
+  packageDir("adapter-vuestic-ui"),
 ].map(sourceDir);
 
 /**
@@ -436,6 +439,8 @@ export default defineConfig({
         "shadcn-vue",
         "nuxt-ui",
         "quasar",
+        "bootstrap-vue-next",
+        "vuestic-ui",
       ].map((kit) => ({
         find: new RegExp(`^@adapttable/${kit}$`),
         replacement: pkg(`adapter-${kit}`),
@@ -454,6 +459,10 @@ export default defineConfig({
       {
         find: /^@adapttable\/vue-headless-ui$/,
         replacement: pkg("adapter-vue-headless-ui"),
+      },
+      {
+        find: /^@adapttable\/vue-ark-ui$/,
+        replacement: pkg("adapter-vue-ark-ui"),
       },
       {
         find: /^@adapttable\/vue-unstyled$/,

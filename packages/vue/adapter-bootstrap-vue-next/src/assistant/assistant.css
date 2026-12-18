@@ -1,0 +1,28 @@
+.adapttable-bootstrap-vue-next-assistant-panel,
+.adapttable-bootstrap-vue-next-assistant-window {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 18rem;
+}
+/* The card body fills the panel or window, so the conversation scrolls inside
+ * it and the composer stays in view. */
+:is(
+    .adapttable-bootstrap-vue-next-assistant-panel,
+    .adapttable-bootstrap-vue-next-assistant-window
+  )
+  > .card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.adapttable-bootstrap-vue-next-assistant-input {
+  inline-size: 100%;
+}
+.adapttable-bootstrap-vue-next-approval-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

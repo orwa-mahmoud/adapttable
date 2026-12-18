@@ -105,6 +105,33 @@ export const KIT_PEER_RUNS = {
       ],
     },
   ],
+  "adapter-vue-ark-ui": [
+    {
+      files: [
+        "test/structural-parts.ssr.test.ts",
+        "test/preset.ssr.test.ts",
+        "test/table-presentation.test.ts",
+      ],
+    },
+  ],
+  "adapter-bootstrap-vue-next": [
+    {
+      files: [
+        "test/structural-parts.ssr.test.ts",
+        "test/preset.ssr.test.ts",
+        "test/table-presentation.test.ts",
+      ],
+    },
+  ],
+  "adapter-vuestic-ui": [
+    {
+      files: [
+        "test/structural-parts.ssr.test.ts",
+        "test/preset.ssr.test.ts",
+        "test/table-presentation.test.ts",
+      ],
+    },
+  ],
 };
 
 const RESOLVE_HOOK = join(REPO_ROOT, "scripts/vue-peer-resolve.mjs");

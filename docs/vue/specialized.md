@@ -92,8 +92,9 @@ table's state. Saved Views may capture this same URL slice.
 
 ### Styled pivot and reorder surfaces
 
-Import `PivotPanel` from the kit's own `/pivot` entry — Element Plus, Vuetify,
-Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and Quasar each build it from their
+Import `PivotPanel` from the kit's own `/pivot` entry — Ant Design Vue, Element Plus, Vuetify,
+Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and
+Quasar each build it from their
 controls. Pass `fields`, the current `config` and `onChange(next)`, plus optional
 labels and a class name. Accept a change by passing the new configuration back. Build the data with
 `pivotTableModel` from `@adapttable/vue/pivot`; the configuration panel does not

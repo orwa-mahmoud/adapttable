@@ -2,6 +2,8 @@
 export const VUE_DOCS = Object.freeze([
   "vue/getting-started.md",
   "vue/ant-design-vue.md",
+  "vue/ark-ui.md",
+  "vue/bootstrap-vue-next.md",
   "vue/element-plus.md",
   "vue/headless-ui.md",
   "vue/naive-ui.md",
@@ -9,6 +11,7 @@ export const VUE_DOCS = Object.freeze([
   "vue/quasar.md",
   "vue/reka-ui.md",
   "vue/shadcn-vue.md",
+  "vue/vuestic-ui.md",
   "vue/vuetify.md",
   "vue/features.md",
   "vue/sorting.md",

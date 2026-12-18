@@ -1,5 +1,5 @@
 /** Framework navigation retains context without cross-binding documentation leaks. */
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { ORIGIN } from "../../scripts/site.mjs";
 import { expectNoBlockingAxe } from "../axe";
@@ -8,9 +8,7 @@ const DOCS_URL = "http://localhost:4323";
 const SWITCH = "[data-framework-select]:visible";
 test.use({ baseURL: DOCS_URL });
 
-async function openNavigation(
-  page: import("@playwright/test").Page
-): Promise<void> {
+async function openNavigation(page: Page): Promise<void> {
   const menu = page.getByRole("button", { name: "Menu", exact: true });
   if (
     (await menu.isVisible()) &&
@@ -226,6 +224,9 @@ test("Vue docs expose all published guides and supported counterparts", async ({
     )
   ).toHaveCount(0);
   for (const slug of [
+    "ant-design-vue",
+    "ark-ui",
+    "bootstrap-vue-next",
     "element-plus",
     "headless-ui",
     "naive-ui",
@@ -233,6 +234,7 @@ test("Vue docs expose all published guides and supported counterparts", async ({
     "quasar",
     "reka-ui",
     "shadcn-vue",
+    "vuestic-ui",
     "vuetify",
     "features",
     "assistant",

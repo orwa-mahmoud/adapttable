@@ -17,13 +17,30 @@ for (const framework of ["react", "angular", "vue"] as const) {
         .getByRole("button", { name: "Automatic", exact: true })
         .click();
       const selection = card.getByRole("checkbox").first();
-      const label = selection.locator("xpath=ancestor::label[1]");
-      if (await label.count()) await label.click();
+      // A press toggles the box through its label, one around it or one tied
+      // to it, so that label is the touch target; without one, the box is.
+      await selection.scrollIntoViewIfNeeded();
+      const target = await selection.evaluate((element) => {
+        const label =
+          element.closest("label") ??
+          (element instanceof HTMLInputElement ? element.labels?.[0] : null);
+        const box = (label ?? element).getBoundingClientRect();
+        return {
+          labelled: label != null,
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+        };
+      });
+      if (target.labelled)
+        await page.mouse.click(
+          target.x + target.width / 2,
+          target.y + target.height / 2
+        );
       else await selection.check();
-      const target = (await label.count()) ? label : selection;
-      const box = await target.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
       await expect(selection).toBeChecked();
       await card.getByRole("button", { name: /^(Edit|Edit row)$/ }).click();
       const name = card

@@ -50,6 +50,9 @@ const VUE_KIT_PREVIEW_ENTRIES = new Map([
   ["shadcn-vue", "src/vue/kits/entry-shadcn-vue.ts"],
   ["nuxt-ui", "src/vue/kits/entry-nuxt-ui.ts"],
   ["quasar", "src/vue/kits/entry-quasar.ts"],
+  ["ark-ui", "src/vue/kits/entry-ark-ui.ts"],
+  ["bootstrap-vue-next", "src/vue/kits/entry-bootstrap-vue-next.ts"],
+  ["vuestic-ui", "src/vue/kits/entry-vuestic-ui.ts"],
 ]);
 
 const VUE_KIT_LAB_ENTRIES = new Map([

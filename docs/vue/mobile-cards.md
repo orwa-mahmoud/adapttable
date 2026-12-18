@@ -78,7 +78,7 @@ Use `locale` for translated labels and `dir` for reading direction; changing dir
 
 ## Custom card bodies
 
-All ten kits accept the `card` slot. It replaces only the fields inside the
+All thirteen kits accept the `card` slot. It replaces only the fields inside the
 native card; selection, expansion, row actions and Save/Cancel remain owned by
 the table. The context contains `row`, `index`, `selected`, `expanded`, and
 `fields`. Each field provides its `column`, resolved `label`, and prepared
@@ -138,4 +138,4 @@ To offer these cards at every width, compose `views()` and switch to its
 
 ## Try the native adapters
 
-Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
+Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all thirteen Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.

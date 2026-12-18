@@ -37,7 +37,10 @@ export type Kit =
   | "vue-headless-ui"
   | "shadcn-vue"
   | "nuxt-ui"
-  | "quasar";
+  | "quasar"
+  | "vue-ark-ui"
+  | "bootstrap-vue-next"
+  | "vuestic-ui";
 
 /**
  * Metadata about a kit's adapter and the packages it needs.
@@ -308,6 +311,22 @@ export const KITS: readonly KitInfo[] = [
     label: "Quasar",
   },
   {
+    kit: "bootstrap-vue-next",
+    framework: "vue",
+    adapter: "@adapttable/bootstrap-vue-next",
+    signals: ["bootstrap-vue-next"],
+    extras: ["bootstrap-vue-next@^1.5.0", "bootstrap@^5.3.9"],
+    label: "BootstrapVue Next",
+  },
+  {
+    kit: "vuestic-ui",
+    framework: "vue",
+    adapter: "@adapttable/vuestic-ui",
+    signals: ["vuestic-ui"],
+    extras: ["vuestic-ui@^1.10.3"],
+    label: "Vuestic UI",
+  },
+  {
     kit: "shadcn-vue",
     framework: "vue",
     adapter: "@adapttable/shadcn-vue",
@@ -330,6 +349,14 @@ export const KITS: readonly KitInfo[] = [
     signals: ["@headlessui/vue"],
     extras: ["@headlessui/vue@^1.7.23"],
     label: "Headless UI",
+  },
+  {
+    kit: "vue-ark-ui",
+    framework: "vue",
+    adapter: "@adapttable/vue-ark-ui",
+    signals: ["@ark-ui/vue"],
+    extras: ["@ark-ui/vue@^5.40.3"],
+    label: "Ark UI",
   },
   {
     kit: "vue-unstyled",

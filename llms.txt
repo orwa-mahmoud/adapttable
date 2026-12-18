@@ -1,10 +1,10 @@
 # AdaptTable
 
-> AdaptTable provides MIT-licensed React, Vue and Angular data tables. React kits include Mantine, MUI, Chakra UI, Ant Design, Radix Themes, Base UI, shadcn/ui and unstyled Tailwind; Vue kits include native Unstyled, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue and Vuetify; Angular kits include unstyled, Angular Material, Angular CDK, Angular Aria, ng-bootstrap, ngx-bootstrap, NG-ZORRO, Spartan and Taiga UI. In v4, `@adapttable/core` is the framework-neutral engine; `@adapttable/react` supplies React hooks, `@adapttable/vue` Vue composables and `@adapttable/angular` Angular signals and structural rendering. Native kit adapters support responsive mobile cards, client/server data, URL state and individually imported features. Optional features include filtering, editing, row grouping, pivot tables, formulas, virtualization, export and provider-neutral AI tools. Applications own their data and persistence.
+> AdaptTable provides MIT-licensed React, Vue and Angular data tables. React kits include Mantine, MUI, Chakra UI, Ant Design, Radix Themes, Base UI, shadcn/ui and unstyled Tailwind; Vue kits include native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify; Angular kits include unstyled, Angular Material, Angular CDK, Angular Aria, ng-bootstrap, ngx-bootstrap, NG-ZORRO, Spartan and Taiga UI. In v4, `@adapttable/core` is the framework-neutral engine; `@adapttable/react` supplies React hooks, `@adapttable/vue` Vue composables and `@adapttable/angular` Angular signals and structural rendering. Native kit adapters support responsive mobile cards, client/server data, URL state and individually imported features. Optional features include filtering, editing, row grouping, pivot tables, formulas, virtualization, export and provider-neutral AI tools. Applications own their data and persistence.
 
 ## Version and integration boundaries
 
-This index describes the v4 documentation. Check the installed package version before applying examples; use the migration guides for v1, v2 and v3. React hooks come from `@adapttable/react` or a documented adapter re-export, not from core. Angular injection functions and renderer types come from `@adapttable/angular`. Individual features use kit subpaths; each kit's `standardFeatures()` composes its documented common set, and families (`editingFamily`, `filteringFamily`, `columnLayoutFamily`) compose one area each. A behaviour turns on only by composing its feature; table props never enable one. The Angular binding, all nine kits and `@adapttable/ai-angular` are published on npm. Vue has a published public binding and ten kits — native Unstyled, Ant Design Vue, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through `@adapttable/ai-vue`. The Vue packages are published on npm.
+This index describes the v4 documentation. Check the installed package version before applying examples; use the migration guides for v1, v2 and v3. React hooks come from `@adapttable/react` or a documented adapter re-export, not from core. Angular injection functions and renderer types come from `@adapttable/angular`. Individual features use kit subpaths; each kit's `standardFeatures()` composes its documented common set, and families (`editingFamily`, `filteringFamily`, `columnLayoutFamily`) compose one area each. A behaviour turns on only by composing its feature; table props never enable one. The Angular binding, all nine kits and `@adapttable/ai-angular` are published on npm. Vue has a published public binding and thirteen kits — native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through `@adapttable/ai-vue`. The Vue packages are published on npm.
 
 Use AdaptTable when you want TanStack-Table-style headless freedom but batteries-included for your specific UI kit — with URL state, RTL, a real filter UX, virtualization, and mobile layouts that do not break responsively.
 
@@ -45,6 +45,8 @@ Vue packages:
 - [@adapttable/vue](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/vue): Public Vue 3.5 binding with reactive sources, headless tables, typed rendering, structural Chrome and custom-feature contracts.
 - [@adapttable/vue-unstyled](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-vue-unstyled): Public native Vue table with responsive cards and optional filtering, editing, hierarchy, row and view-control features.
 - [@adapttable/ant-design-vue](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-ant-design-vue): Ant Design Vue data table controls for the Vue binding.
+- [@adapttable/vue-ark-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-vue-ark-ui): Accessible Ark UI controls and styling for the Vue binding.
+- [@adapttable/bootstrap-vue-next](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-bootstrap-vue-next): BootstrapVue Next data table controls for the Vue binding.
 - [@adapttable/element-plus](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-element-plus): Element Plus data table controls for the Vue binding.
 - [@adapttable/naive-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-naive-ui): Naive UI data table controls for the Vue binding.
 - [@adapttable/nuxt-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-nuxt-ui): Nuxt UI components for the Vue binding.
@@ -52,6 +54,7 @@ Vue packages:
 - [@adapttable/reka-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-reka-ui): Accessible Reka UI controls and styling for the Vue binding.
 - [@adapttable/vue-headless-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-vue-headless-ui): Headless UI components and styling for the Vue binding.
 - [@adapttable/shadcn-vue](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-shadcn-vue): shadcn-vue data table presentation for the Vue binding.
+- [@adapttable/vuestic-ui](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-vuestic-ui): Vuestic UI data table controls for the Vue binding.
 - [@adapttable/vuetify](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/adapter-vuetify): Vuetify controls for the Vue binding.
 - [@adapttable/ai-vue](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/vue/ai-vue): Optional Vue bindings for AI agents, assistants and speech input.
 
@@ -239,6 +242,8 @@ const {
 
 - [Get started with Vue](https://adapttable.orwamahmoud.com/vue/getting-started/): package availability, Vue 3.5 peers, native first table, reactive sources, controlled state and SSR boundaries
 - [Ant Design Vue table](https://adapttable.orwamahmoud.com/vue/ant-design-vue/): Ant Design Vue controls and card surfaces, setup, peers and kit components
+- [Ark UI Vue table](https://adapttable.orwamahmoud.com/vue/ark-ui/): Ark UI components with a neutral theme, setup, peers and kit components
+- [BootstrapVue Next table](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/): BootstrapVue Next components, Bootstrap 5 styles and plugin setup, peers and kit components
 - [Element Plus Vue table](https://adapttable.orwamahmoud.com/vue/element-plus/): Element Plus controls and card surfaces, setup, peers and kit components
 - [Naive UI Vue table](https://adapttable.orwamahmoud.com/vue/naive-ui/): Naive UI controls over semantic table primitives, setup, peers, renderers and kit components
 - [Nuxt UI Vue table](https://adapttable.orwamahmoud.com/vue/nuxt-ui/): Nuxt UI components and Tailwind theming, Vue and Nuxt setup, peers and kit components
@@ -246,6 +251,7 @@ const {
 - [Reka UI Vue table](https://adapttable.orwamahmoud.com/vue/reka-ui/): accessible Reka UI primitives with a neutral theme, setup, peers and kit components
 - [Headless UI Vue table](https://adapttable.orwamahmoud.com/vue/headless-ui/): Headless UI components with a neutral theme, setup, peers and kit components
 - [shadcn-vue table](https://adapttable.orwamahmoud.com/vue/shadcn-vue/): shadcn-vue presentation over Reka UI, standard shadcn tokens, setup and kit components
+- [Vuestic UI Vue table](https://adapttable.orwamahmoud.com/vue/vuestic-ui/): Vuestic UI components, color presets and plugin setup, peers and kit components
 - [Vuetify Vue table](https://adapttable.orwamahmoud.com/vue/vuetify/): Vuetify controls, plugin setup, peers and kit components
 - [Vue feature composition](https://adapttable.orwamahmoud.com/vue/features/): native import map, filter and editing contracts, grouped/tree/detail rows, layout and row features, required UI slots and URL/Saved Views boundaries
 - [Vue summaries and footers](https://adapttable.orwamahmoud.com/vue/summary-row/): source/page/grouped summary scope, per-column renderers, mobile cards, custom tableFooter content, and shared footer Chrome

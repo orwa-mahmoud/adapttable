@@ -50,7 +50,7 @@
     "@angular/material": "22.2.1",
     "@ng-bootstrap/ng-bootstrap": "21.0.0",
     "@popperjs/core": "2.11.8",
-    "bootstrap": "5.3.8",
+    "bootstrap": "5.3.9",
     "@spartan-ng/brain": "1.5.0",
     "clsx": "^2.1.1",
     "tw-animate-css": "^1.0.0",
@@ -79,6 +79,9 @@
     "@adapttable/shadcn-vue": "workspace:*",
     "@adapttable/nuxt-ui": "workspace:*",
     "@adapttable/quasar": "workspace:*",
+    "@adapttable/vue-ark-ui": "workspace:*",
+    "@adapttable/bootstrap-vue-next": "workspace:*",
+    "@adapttable/vuestic-ui": "workspace:*",
     "ant-design-vue": "4.2.6",
     "element-plus": "2.14.7",
     "vuetify": "4.2.4",
@@ -86,7 +89,10 @@
     "reka-ui": "2.11.0",
     "@headlessui/vue": "1.7.23",
     "@nuxt/ui": "4.11.3",
-    "quasar": "2.34.0"
+    "quasar": "2.34.0",
+    "@ark-ui/vue": "5.40.3",
+    "bootstrap-vue-next": "1.5.0",
+    "vuestic-ui": "1.10.3"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

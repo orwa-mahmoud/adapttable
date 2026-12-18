@@ -17,6 +17,39 @@ import { assistantIcon } from "./assistantIcon";
 import type { TableAssistantProps, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
+
+type Suggestions = TableAssistantProps["assistant"]["suggestions"];
+type MenuItems = Parameters<TableAssistantSlots["Menu"]>[0]["items"];
+type Assistant = TableAssistantProps["assistant"];
+
+/**
+ * The examples menu's items and handler stay the same values while the
+ * host's suggestions and assistant do, so a kit's menu, which closes when its
+ * list or handler changes, stays open across every other re-render.
+ */
+const menuItemsFor = new WeakMap<Suggestions, MenuItems>();
+const selectFor = new WeakMap<Assistant, (id: string) => void>();
+function examplesItems(suggestions: Suggestions): MenuItems {
+  let items = menuItemsFor.get(suggestions);
+  if (!items) {
+    items = suggestions.map((item) => ({
+      ...item,
+      part: "assistant-examples-item",
+    }));
+    menuItemsFor.set(suggestions, items);
+  }
+  return items;
+}
+function examplesSelect(assistant: Assistant): (id: string) => void {
+  let select = selectFor.get(assistant);
+  if (!select) {
+    select = (id) => {
+      void assistant.runSuggestion(id);
+    };
+    selectFor.set(assistant, select);
+  }
+  return select;
+}
 export interface AssistantComposerProps extends Pick<
   TableAssistantProps,
   "assistant" | "speech" | "labels"
@@ -104,13 +137,8 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                   icon: assistantIcon(ASSISTANT_EXAMPLES_ICON),
                   disabled: !usable || busy,
                   maxHeight: "min(22em, 50vh)",
-                  items: assistant.suggestions.map((item) => ({
-                    ...item,
-                    part: "assistant-examples-item",
-                  })),
-                  onSelect: (id) => {
-                    void assistant.runSuggestion(id);
-                  },
+                  items: examplesItems(assistant.suggestions),
+                  onSelect: examplesSelect(assistant),
                 })
               : null,
             h(

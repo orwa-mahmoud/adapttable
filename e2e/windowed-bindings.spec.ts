@@ -2,11 +2,18 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { makeBigList } from "../apps/showcase/src/shared/scaleScenario";
 
-const pages = [
+/** A scale page, and the layout in which its binding windows rows by default. */
+interface ScalePage {
+  readonly binding: string;
+  readonly route: string;
+  readonly automatic?: "desktop" | "mobile";
+  readonly rows: number;
+}
+
+const pages: readonly ScalePage[] = [
   {
     binding: "React",
     route: "/mantine/scale/",
-    automatic: undefined,
     rows: 1000,
   },
   {
@@ -18,10 +25,9 @@ const pages = [
   {
     binding: "Angular",
     route: "/angular-cdk/scale/",
-    automatic: undefined,
     rows: 100,
   },
-] as const;
+];
 
 async function distantRow(page: Page): Promise<number> {
   const fromId = await page

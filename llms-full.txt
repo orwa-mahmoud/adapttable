@@ -2,7 +2,7 @@
 
 > AdaptTable v3 documentation: a framework-neutral data engine in @adapttable/core, headless React, Angular and Vue bindings, and native table adapters. React kits include Mantine, MUI, Chakra UI, Ant Design, Radix Themes, Base UI, shadcn/ui and unstyled Tailwind. Angular kits include native unstyled, NG-ZORRO, Material, ng-bootstrap, ngx-bootstrap, Spartan, Taiga UI, Aria and CDK. Individually imported features include filtering, grouping, pivot tables, formulas, editing, virtualization and export. Responsive mobile cards, URL state, i18n/RTL and optional provider-neutral AI sessions. MIT licensed; applications own data and persistence.
 
-Start with your framework's getting-started and the shared concepts for package ownership, then features for opt-in composition. The Angular binding, all nine native kits and @adapttable/ai-angular are available on npm. The Angular 0.5 binding changes canonical import paths; use its migration guide and compatible kit releases when upgrading. Vue has a published public binding and nine kits — native Unstyled, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through @adapttable/ai-vue. The Vue packages are published on npm. Use the v2-to-v3 migration guide when upgrading React; historical migration examples describe their named versions, not current import paths. This file is generated from the canonical guides; the linked index is at https://adapttable.orwamahmoud.com/llms.txt.
+Start with your framework's getting-started and the shared concepts for package ownership, then features for opt-in composition. The Angular binding, all nine native kits and @adapttable/ai-angular are available on npm. The Angular 0.5 binding changes canonical import paths; use its migration guide and compatible kit releases when upgrading. Vue has a published public binding and thirteen kits — native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through @adapttable/ai-vue. The Vue packages are published on npm. Use the v2-to-v3 migration guide when upgrading React; historical migration examples describe their named versions, not current import paths. This file is generated from the canonical guides; the linked index is at https://adapttable.orwamahmoud.com/llms.txt.
 
 
 ---
@@ -3349,7 +3349,7 @@ whatever rendered the table. Nothing in the suite changes.
 A queued mount can also return `ready: nextTick()` (Vue) or its framework's
 render-completion promise. The suite awaits `ready` before its first DOM
 assertion and always unmounts, including when readiness rejects. Synchronous
-drivers can omit it. All ten Vue kits register the same shared cases over
+drivers can omit it. All thirteen Vue kits register the same shared cases over
 their native components, plus LTR and RTL keyboard range checks.
 
 Beyond the suite, the built-in adapters are held to parity by:
@@ -17930,7 +17930,7 @@ finds that cell's `columnheader` in the same grid.
 
 ## Notes
 
-- Works in the eight React adapters, the ten Vue adapters, and the nine
+- Works in the eight React adapters, the thirteen Vue adapters, and the nine
   Angular adapters. The demo is the same walk on each kit.
 - Labels you pass through `labels` are the accessible names, including in
   Arabic and the other [bundled locales](./i18n-rtl.md).
@@ -23122,7 +23122,7 @@ Applications should use the documented table, feature and provider APIs instead.
   A declared Vue dependency selects Vue, which scaffolds `src/PeopleTable.vue`
   and native kit setup for plain Vue/Vite applications. Nuxt projects receive
   module setup guidance instead of generated Vite files. All nine Angular and
-  ten Vue kits are published. `KitInfo.privatePreview` is optional metadata
+  thirteen Vue kits are published. `KitInfo.privatePreview` is optional metadata
   for unpublished kits; none of the supported kits currently needs it.
   Init writes starter files and prints install guidance; it does not
   install packages or query registry availability.
@@ -23145,7 +23145,7 @@ Applications should use the documented table, feature and provider APIs instead.
 
 ## Vue binding and kits
 
-`@adapttable/vue`, `@adapttable/vue-unstyled` and the eight Vue UI kits below are
+`@adapttable/vue`, `@adapttable/vue-unstyled` and the twelve Vue UI kits below are
 public `0.1.0` packages on npm, requiring Vue
 `^3.5.0` or a kit's newer floor. The
 [Vue getting-started guide](./vue/getting-started.md) and
@@ -23172,6 +23172,9 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 - [Quasar](./vue/quasar.md): `@adapttable/quasar` — `QuasarEditableCell`, `QuasarRowEditActions`, `QuasarBatchEditBar`, `QuasarFilterField`, `QuasarHeaderFilter`.
 - [Reka UI](./vue/reka-ui.md): `@adapttable/reka-ui` — `FilterField`, `HeaderFilter`.
 - [Headless UI](./vue/headless-ui.md): `@adapttable/vue-headless-ui` — `FilterField`, `HeaderFilter`.
+- [Ark UI](./vue/ark-ui.md): `@adapttable/vue-ark-ui` — `EditableCell`, `RowEditActions`, `BatchEditBar`, `FilterField`, `HeaderFilter`.
+- [BootstrapVue Next](./vue/bootstrap-vue-next.md): `@adapttable/bootstrap-vue-next` — `BvnEditableCell`, `BvnRowEditActions`, `BvnBatchEditBar`, `FilterField`, `BvnHeaderFilter`.
+- [Vuestic UI](./vue/vuestic-ui.md): `@adapttable/vuestic-ui` — `VuesticEditableCell`, `VuesticRowEditActions`, `VuesticBatchEditBar`, `FilterField`, `VuesticHeaderFilter`.
 - [shadcn-vue](./vue/shadcn-vue.md): `@adapttable/shadcn-vue` — `FilterField`, `BasicFilterField`, `FilterTree`, `FilterChips`, `HeaderFilter`, with `BasicFilterFieldProps`, `FilterChipsProps` and `HeaderFilterProps`.
 - [Vuetify](./vue/vuetify.md): `@adapttable/vuetify` — `VuetifyEditableCell`, `VuetifyRowEditActions`, `VuetifyBatchEditBar`, `VuetifyFilterField`, `VuetifyHeaderFilter`.
 
@@ -23951,7 +23954,7 @@ and unstyled.
 ## Accessibility
 
 Keyboard, names, RTL and forced-colors are on by default across the eight
-published React kits, the ten published Vue kits, and the nine published
+published React kits, the thirteen Vue kits, and the nine published
 Angular kits ([accessibility](./accessibility.md)).
 
 antd keeps a sticky header. `role="grid"` sits on the wrapper around
@@ -35485,13 +35488,13 @@ See [Data tiers](./data-tiers.md), [SSR](./ssr-rsc.md) and the
 
 The Vue integration provides reactive data sources, a headless
 table controller and adapters for Vue Unstyled, Ant Design Vue, Element Plus, Vuetify, Naive UI,
-Reka UI, Headless UI, shadcn-vue, Nuxt UI and Quasar. They share AdaptTable's framework-neutral
+Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and Quasar. They share AdaptTable's framework-neutral
 engine, with Vue-native refs, renderers, effect scopes and component lifecycles.
 Each adapter supplies its own controls; the binding owns the table model.
 
 ## Availability and scope
 
-The Vue binding, Unstyled adapter and all nine styled adapters are public
+The Vue binding, Unstyled adapter and all twelve styled adapters are public
 packages. Install the native kit in your Vue application:
 
 ```sh
@@ -35519,7 +35522,7 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The nine styled adapters expose the same 41 canonical feature factories, with
+The twelve styled adapters expose the same 41 canonical feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
 `PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
@@ -35598,32 +35601,38 @@ Use the table and its feature factories from the same adapter. For example,
 Nuxt controls. Switching adapters does not transfer ownership of row data or
 create a second query, selection or editing engine.
 
-| Adapter package               | Application setup                                                                                                                                                                             |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@adapttable/vue-unstyled`    | Native HTML controls; no stylesheet or UI-kit provider.                                                                                                                                       |
-| `@adapttable/ant-design-vue`  | Load the adapter's `/styles.css`; Ant Design Vue draws its own styles, so configure its theme and locale through `ConfigProvider`. Collect its CSS-in-JS styles when rendering on the server. |
-| `@adapttable/element-plus`    | Element Plus theme CSS and the adapter's `/styles.css`; use Element Plus configuration for locale and SSR providers.                                                                          |
-| `@adapttable/vuetify`         | Register Vuetify, provide its application context, and load `vuetify/styles` plus the adapter's `/styles.css`.                                                                                |
-| `@adapttable/naive-ui`        | Load the adapter's `/styles.css`; configure Naive UI's theme and locale providers as needed. Collect Naive UI styles when rendering on the server.                                            |
-| `@adapttable/reka-ui`         | Load the adapter's `/styles.css`; the adapter uses Reka primitives.                                                                                                                           |
-| `@adapttable/vue-headless-ui` | Load the adapter's `/styles.css`; the adapter uses Headless UI components.                                                                                                                    |
-| `@adapttable/shadcn-vue`      | Load the adapter's `/styles.css` and provide shadcn theme tokens. The package includes its licensed, copied controls and compiled CSS.                                                        |
-| `@adapttable/nuxt-ui`         | Use Nuxt UI's module in Nuxt, or its official Vite and Vue plugins in a plain Vue app; load theme CSS and provide `UApp`.                                                                     |
-| `@adapttable/quasar`          | Register Quasar and load Quasar CSS plus the adapter's `/styles.css`; configure Quasar's locale and RTL support.                                                                              |
+| Adapter package                  | Application setup                                                                                                                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@adapttable/vue-unstyled`       | Native HTML controls; no stylesheet or UI-kit provider.                                                                                                                                       |
+| `@adapttable/ant-design-vue`     | Load the adapter's `/styles.css`; Ant Design Vue draws its own styles, so configure its theme and locale through `ConfigProvider`. Collect its CSS-in-JS styles when rendering on the server. |
+| `@adapttable/element-plus`       | Element Plus theme CSS and the adapter's `/styles.css`; use Element Plus configuration for locale and SSR providers.                                                                          |
+| `@adapttable/vuetify`            | Register Vuetify, provide its application context, and load `vuetify/styles` plus the adapter's `/styles.css`.                                                                                |
+| `@adapttable/naive-ui`           | Load the adapter's `/styles.css`; configure Naive UI's theme and locale providers as needed. Collect Naive UI styles when rendering on the server.                                            |
+| `@adapttable/reka-ui`            | Load the adapter's `/styles.css`; the adapter uses Reka primitives.                                                                                                                           |
+| `@adapttable/vue-headless-ui`    | Load the adapter's `/styles.css`; the adapter uses Headless UI components.                                                                                                                    |
+| `@adapttable/vue-ark-ui`         | Load the adapter's `/styles.css`; the adapter uses Ark UI components.                                                                                                                         |
+| `@adapttable/bootstrap-vue-next` | Load Bootstrap's CSS, BootstrapVue Next's CSS and the adapter's `/styles.css`; install BootstrapVue Next's `createBootstrap()` plugin.                                                        |
+| `@adapttable/vuestic-ui`         | Install Vuestic UI's `createVuestic()` plugin and load `vuestic-ui/dist/vuestic-ui.css` plus the adapter's `/styles.css`; set colors through Vuestic's color presets.                         |
+| `@adapttable/shadcn-vue`         | Load the adapter's `/styles.css` and provide shadcn theme tokens. The package includes its licensed, copied controls and compiled CSS.                                                        |
+| `@adapttable/nuxt-ui`            | Use Nuxt UI's module in Nuxt, or its official Vite and Vue plugins in a plain Vue app; load theme CSS and provide `UApp`.                                                                     |
+| `@adapttable/quasar`             | Register Quasar and load Quasar CSS plus the adapter's `/styles.css`; configure Quasar's locale and RTL support.                                                                              |
 
 Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 
-| Kit            | Install in your Vue application                                           | Setup                                 |
-| -------------- | ------------------------------------------------------------------------- | ------------------------------------- |
-| Ant Design Vue | `pnpm add @adapttable/ant-design-vue ant-design-vue@^4.2.6 vue@^3.5.0`    | [Ant Design Vue](./ant-design-vue.md) |
-| Element Plus   | `pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0`       | [Element Plus](./element-plus.md)     |
-| Vuetify        | `pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0`                  | [Vuetify](./vuetify.md)               |
-| Naive UI       | `pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0`               | [Naive UI](./naive-ui.md)             |
-| Reka UI        | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0`                 | [Reka UI](./reka-ui.md)               |
-| Headless UI    | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0` | [Headless UI](./headless-ui.md)       |
-| shadcn-vue     | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`              | [shadcn-vue](./shadcn-vue.md)         |
-| Nuxt UI        | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`               | [Nuxt UI](./nuxt-ui.md)               |
-| Quasar         | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                   | [Quasar](./quasar.md)                 |
+| Kit               | Install in your Vue application                                                                  | Setup                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Ant Design Vue    | `pnpm add @adapttable/ant-design-vue ant-design-vue@^4.2.6 vue@^3.5.0`                           | [Ant Design Vue](./ant-design-vue.md)        |
+| Element Plus      | `pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0`                              | [Element Plus](./element-plus.md)            |
+| Vuetify           | `pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0`                                         | [Vuetify](./vuetify.md)                      |
+| Naive UI          | `pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0`                                      | [Naive UI](./naive-ui.md)                    |
+| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0`                                        | [Reka UI](./reka-ui.md)                      |
+| Headless UI       | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0`                        | [Headless UI](./headless-ui.md)              |
+| Ark UI            | `pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0`                                 | [Ark UI](./ark-ui.md)                        |
+| BootstrapVue Next | `pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13` | [BootstrapVue Next](./bootstrap-vue-next.md) |
+| Vuestic UI        | `pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0`                                  | [Vuestic UI](./vuestic-ui.md)                |
+| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`                                     | [shadcn-vue](./shadcn-vue.md)                |
+| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`                                      | [Nuxt UI](./nuxt-ui.md)                      |
+| Quasar            | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                                          | [Quasar](./quasar.md)                        |
 
 Each package README also contains its peer versions and complete host setup.
 Use a Vue version compatible with every UI kit in your application.
@@ -35862,10 +35871,11 @@ Inside an existing plain Vue application, run:
 npx @adapttable/cli init
 ```
 
-The CLI detects all ten shipped Vue kits and defaults to Vue Unstyled when
+The CLI detects all thirteen Vue kits and defaults to Vue Unstyled when
 no styled kit is declared. To choose one explicitly, use
 `npx @adapttable/cli init --kit element-plus` (or `vue-unstyled`, `ant-design-vue`, `vuetify`,
-`naive-ui`, `reka-ui`, `vue-headless-ui`, `shadcn-vue`, `nuxt-ui`, `quasar`). Run the printed
+`naive-ui`, `reka-ui`, `vue-headless-ui`, `vue-ark-ui`, `bootstrap-vue-next`, `vuestic-ui`,
+`shadcn-vue`, `nuxt-ui`, `quasar`). Run the printed
 install command, import `PeopleTable.vue` into your host, and call the generated
 `installAdaptTable(app)` before mounting. The starter includes native sorting
 and filtering. Existing generated files are preserved unless `--force` is given.
@@ -36029,6 +36039,189 @@ table's own `labels` and `dir` drive its text and layout.
 
 The [Vue feature guide](./features.md) covers feature composition. The
 package README lists every feature entry point and its Ant Design Vue control.
+
+---
+
+# Ark UI Vue table
+
+`@adapttable/vue-ark-ui` is a Vue data table with accessible Ark UI controls and
+a compact, neutral theme. AdaptTable owns the data models and interactions; the
+host owns the data. Ark UI provides real selection, choices, popovers, dialogs,
+menus and tabs.
+
+## Availability and versions
+
+This is a public package. Install `@adapttable/vue-ark-ui` and its UI-kit peers
+using [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete
+the application setup below.
+
+Peers: Vue `^3.5.0` and Ark UI `^5.40.3`. Node.js 22.12.0 or newer.
+
+## Application setup
+
+Load the kit's stylesheet once:
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnInput } from "@adapttable/vue-ark-ui";
+import { filters } from "@adapttable/vue-ark-ui/filters";
+import "@adapttable/vue-ark-ui/styles.css";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
+const columns: readonly ColumnInput<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team" },
+];
+const features = [filters<Person>([{ key: "name", type: "text" }])];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+  />
+</template>
+```
+
+Ark UI reads direction and language from its `LocaleProvider`. A table inside
+one takes its direction and language from that provider.
+
+## Kit components
+
+| Component        | Entry points                 | Renders                                                   |
+| ---------------- | ---------------------------- | --------------------------------------------------------- |
+| `EditableCell`   | `/editing`                   | A cell editor with Ark UI fields, selects and checkboxes. |
+| `RowEditActions` | `/editing`                   | Save and cancel buttons for a row in edit mode.           |
+| `BatchEditBar`   | `/batch-editing`, `/editing` | The pending-changes bar with save and discard.            |
+| `FilterField`    | `/filters`                   | A filter definition's field with Ark UI controls.         |
+| `HeaderFilter`   | `/header-filters`            | A column header filter button and its Ark UI popover.     |
+
+## Controls and styling
+
+Ark UI does not supply a table or card widget, so the kit uses the binding's
+semantic table and card Chrome and fills its controls with Ark UI parts:
+
+- Selection and Boolean fields: `Checkbox.Root`, `Control`, `Indicator` and
+  `HiddenInput`.
+- Choices: `Select.Root`, `Trigger`, `Positioner`, `Content` and `Item`; multi-value
+  cell editors: `Listbox`.
+- Density: `RadioGroup`. Side panel tabs: `Tabs`.
+- Row action, row move and context menus: `Menu`.
+- Filter popovers and managed panels: a non-modal `Popover`; filter drawers,
+  the command palette, the assistant and confirmations: a modal `Dialog`.
+- Plain buttons and text inputs: Ark's `ark.button` element factory and
+  `Field.Input`.
+
+The stylesheet provides custom properties including
+`--adapttable-ark-ui-background`, `--adapttable-ark-ui-border`,
+`--adapttable-ark-ui-text`, `--adapttable-ark-ui-muted` and
+`--adapttable-ark-ui-accent`. Portal surfaces carry `adapttable-ark-ui-surface`,
+`adapttable-ark-ui-select-content` and `adapttable-ark-ui-menu` classes so
+overrides, including a dark theme, reach content outside the table root. RTL
+uses logical spacing and Ark's locale direction.
+
+The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
+feature entries and preset composition.
+
+---
+
+# BootstrapVue Next table
+
+`@adapttable/bootstrap-vue-next` renders AdaptTable's Vue binding with
+BootstrapVue Next components on Bootstrap's own theme variables. The binding
+owns table state, feature lifetimes and host-write callbacks; this kit supplies
+buttons, fields, checkboxes, selects, dropdowns, popovers, offcanvas drawers and
+modals.
+
+## Availability and versions
+
+This is a public package. Install `@adapttable/bootstrap-vue-next` and its
+UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
+then complete the application setup below.
+
+Peers: Vue `^3.5.13`, BootstrapVue Next `^1.5.0` and Bootstrap `^5.3.0`.
+Node.js 22.12.0 or newer. A table needs no router.
+
+## Application setup
+
+Load Bootstrap's stylesheet, BootstrapVue Next's and the kit's once, and install
+BootstrapVue Next:
+
+```ts
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-vue-next/dist/bootstrap-vue-next.css";
+import "@adapttable/bootstrap-vue-next/styles.css";
+import { createBootstrap } from "bootstrap-vue-next";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createBootstrap()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnInput } from "@adapttable/bootstrap-vue-next";
+import { filters } from "@adapttable/bootstrap-vue-next/filters";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
+const columns: readonly ColumnInput<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team" },
+];
+const features = [filters<Person>([{ key: "name", type: "text" }])];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+  />
+</template>
+```
+
+Every colour, radius and font comes from Bootstrap's `--bs-*` variables, so a
+host theme and `data-bs-theme="dark"` restyle the table and its overlays with
+the page. Bootstrap reads direction from the page; pass `dir`, `locale` and
+`density` to `DataTable` to set them for the table.
+
+## Kit components
+
+| Component           | Entry points                 | Renders                                                      |
+| ------------------- | ---------------------------- | ------------------------------------------------------------ |
+| `BvnEditableCell`   | `/editing`                   | A cell editor with BootstrapVue Next fields and selects.     |
+| `BvnRowEditActions` | `/editing`                   | Save and cancel buttons for a row in edit mode.              |
+| `BvnBatchEditBar`   | `/batch-editing`, `/editing` | The pending-changes bar with save and discard.               |
+| `FilterField`       | `/filters`                   | A filter definition's field with BootstrapVue Next controls. |
+| `BvnHeaderFilter`   | `/header-filters`            | A column header filter button and its BootstrapVue popover.  |
+
+## Controls
+
+- Buttons: `BButton`; fields: `BFormInput` and `BFormTextarea`
+- Choices: `BFormSelect`, a native select; checkboxes: `BFormCheckbox`
+- Density: `BFormRadioGroup` of button radios
+- Menus: `BDropdown` with `BDropdownItemButton`
+- Popovers: `BPopover`; filters drawer and assistant sheet: `BOffcanvas`
+- Confirmations and the command palette: `BModal`
+- Chips: `BBadge`; loading rows: `BPlaceholder`; export progress: `BProgress`
+
+The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
+feature entries and preset composition.
 
 ---
 
@@ -36711,6 +36904,102 @@ README lists every feature entry point and its shadcn-vue control.
 
 ---
 
+# Vuestic UI table
+
+`@adapttable/vuestic-ui` renders AdaptTable's Vue binding with Vuestic UI
+components on Vuestic's own colour preset. The binding owns table state, feature
+lifetimes and host-write callbacks; this kit supplies buttons, fields,
+checkboxes, selects, radios, dropdowns, cards and modals.
+
+## Availability and versions
+
+This is a public package. Install `@adapttable/vuestic-ui` and its UI-kit peers
+using [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete
+the application setup below.
+
+Peers: Vue `^3.5.0` and Vuestic UI `^1.10.3`. Node.js 22.12.0 or newer.
+
+## Application setup
+
+Install Vuestic UI's plugin, and load its stylesheet and the adapter's once:
+
+```ts
+import "vuestic-ui/dist/vuestic-ui.css";
+import "@adapttable/vuestic-ui/styles.css";
+import { createVuestic } from "vuestic-ui";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createVuestic()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
+import { filters } from "@adapttable/vuestic-ui/filters";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
+const columns: readonly ColumnInput<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team" },
+];
+const features = [filters<Person>([{ key: "name", type: "text" }])];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+  />
+</template>
+```
+
+Every colour comes from Vuestic's `--va-*` properties, which `createVuestic()`
+sets from the colour preset, so a host's colours and its dark preset restyle the
+table and its overlays with the page. Vuestic UI's config holds no direction,
+locale or size; pass `dir`, `locale` and `density` to `DataTable` to set them.
+Popups, drawers and dialogs open on Vuestic's teleport layer,
+`--va-z-index-teleport-overlay`, above the table's sticky header and pinned
+cells.
+
+## Kit components
+
+| Component               | Entry points                 | Renders                                                 |
+| ----------------------- | ---------------------------- | ------------------------------------------------------- |
+| `VuesticEditableCell`   | `/editing`                   | A cell editor with Vuestic UI fields and selects.       |
+| `VuesticRowEditActions` | `/editing`                   | Save and cancel buttons for a row in edit mode.         |
+| `VuesticBatchEditBar`   | `/batch-editing`, `/editing` | The pending-changes bar with save and discard.          |
+| `FilterField`           | `/filters`                   | A filter definition's field with Vuestic UI controls.   |
+| `VuesticHeaderFilter`   | `/header-filters`            | A column header filter button and its Vuestic dropdown. |
+
+## Controls
+
+- Buttons: `VaButton`; fields: `VaInput` and `VaTextarea`
+- Choices: `VaSelect`; checkboxes: `VaCheckbox`; density: `VaRadio`
+- Menus: `VaDropdown` with `VaMenuItem`; popovers: `VaDropdown`
+- Filters drawer, assistant sheet, confirmations and the command palette:
+  `VaModal`
+- Chips: `VaChip`; loading rows: `VaSkeleton`; busy marks: `VaProgressCircle`;
+  export progress: `VaProgressBar`
+
+Vuestic UI's fields render their native input on the server without
+fall-through attributes; the table names each native input once it mounts.
+Checkbox parts sit on the `VaCheckbox` host around its input, and a select's
+part sits on its focusable combobox.
+
+The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
+feature entries and preset composition.
+
+---
+
 # Vuetify Vue table
 
 `@adapttable/vuetify` renders AdaptTable's Vue binding with Vuetify controls.
@@ -36812,7 +37101,7 @@ README lists every feature entry point and its Vuetify control.
 The Vue adapters share the `@adapttable/vue` table model. Add
 optional behavior through the chosen kit's feature factories: the adapter
 contributes its own controls while the binding owns state, validation, row
-projection and lifecycle. The binding, Unstyled kit and nine styled adapters
+projection and lifecycle. The binding, Unstyled kit and twelve styled adapters
 are published on npm with independent package versions. See [getting started](./getting-started.md)
 for installation and UI-kit providers.
 
@@ -36870,8 +37159,8 @@ with the Unstyled kit. A React or Angular import does not define a Vue feature.
 
 ## Styled adapter feature entries
 
-Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and
-Quasar each export the same 41 canonical feature factories. This describes their callable
+Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
+Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same 41 canonical feature factories. This describes their callable
 feature surface, not identical optional helper exports or a completed browser
 validation run. Import a factory from the selected adapter's focused path; every
 visible field, button, menu and dialog belongs to that adapter's kit.
@@ -36909,17 +37198,20 @@ import { filters } from "@adapttable/element-plus/filters";`
 uses the same Element Plus controls and factory signatures as the individual
 entries. The barrel is optional and is never imported by the base table.
 
-| Adapter                       | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
-| ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`  | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`        | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-headless-ui` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/shadcn-vue`      | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`          | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| Adapter                          | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
+| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `@adapttable/ant-design-vue`     | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/element-plus`       | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/vuetify`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/naive-ui`           | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/reka-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/vue-headless-ui`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/vue-ark-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/bootstrap-vue-next` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/vuestic-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/shadcn-vue`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+| `@adapttable/nuxt-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
+| `@adapttable/quasar`             | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -37224,7 +37516,7 @@ row/column keys and serialized pivot configuration stay unchanged.
 
 ## Styled feature labs
 
-Start with the [live adapter switcher](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to compose the common features with any of the ten kits. Each kit also has a landing page and dedicated examples for all 21 matrix features. The [order workspace](/vue/demo/unstyled/workspace/) connects multiple views with host-owned updates.
+Start with the [live adapter switcher](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to compose the common features with any of the thirteen kits. Each kit also has a landing page and dedicated examples for all 21 matrix features. The [order workspace](/vue/demo/unstyled/workspace/) connects multiple views with host-owned updates.
 
 Separate, non-indexed integration labs exercise additional adapter combinations:
 
@@ -37291,7 +37583,7 @@ and `useSearch(link)` — see [host-drawn controls](./host-controls.md).
 
 ## Try the native adapters
 
-Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
+Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all thirteen Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
 
 ---
 
@@ -37385,7 +37677,7 @@ const pagination = usePagination(link);
 
 ## Try the native adapters
 
-Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
+Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all thirteen Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
 
 ---
 
@@ -37440,7 +37732,7 @@ Selection is not an edit or delete operation. Compose your adapter’s `/bulk-ac
 
 ## Try the native adapters
 
-Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all nine Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
+Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all thirteen Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
 
 ---
 
@@ -37524,7 +37816,7 @@ Use `locale` for translated labels and `dir` for reading direction; changing dir
 
 ## Custom card bodies
 
-All ten kits accept the `card` slot. It replaces only the fields inside the
+All thirteen kits accept the `card` slot. It replaces only the fields inside the
 native card; selection, expansion, row actions and Save/Cancel remain owned by
 the table. The context contains `row`, `index`, `selected`, `expanded`, and
 `fields`. Each field provides its `column`, resolved `label`, and prepared
@@ -37584,7 +37876,7 @@ To offer these cards at every width, compose `views()` and switch to its
 
 ## Try the native adapters
 
-Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all ten Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
+Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to switch all thirteen Vue kits. Dedicated kit examples show the same feature with each UI kit’s controls.
 
 ---
 
@@ -39287,7 +39579,8 @@ importing the binding root never installs controls, optional features or AI.
 ## Styled adapter entry points
 
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
-`@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
+`@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/vue-ark-ui`,
+`@adapttable/bootstrap-vue-next`, `@adapttable/vuestic-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
 `@adapttable/quasar` export their own `DataTable` and 41 canonical feature
 factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
@@ -39302,7 +39595,7 @@ Older aliases remain available where they were already exported.
 Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
 documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
 provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
-Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
+Ark UI, BootstrapVue Next, Vuestic UI, Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
 `pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
 
 Shared pivot data, formulas, streams and sparkline helpers remain available from
@@ -40197,8 +40490,8 @@ complete signatures are retained in the assistant API report.
 The Vue packages are published on npm. `@adapttable/ai-vue`
 connects neutral AI stores to Vue 3.5. `@adapttable/vue/adapter` provides
 structural Chrome and required control slots. Every Vue kit — Unstyled,
-Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and
-Quasar —
+Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI,
+BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and Quasar —
 supplies the visible controls through its optional `/assistant` entry, built
 from that kit's own components. A table can also use the headless agent feature
 on its own.
@@ -40628,8 +40921,8 @@ binding's `/adapter` entry; ordinary native tables use the `summaryRow`,
 # Vue column menu
 
 Add `columnMenu()` from the chosen Vue kit's `/column-menu` entry to the table's
-`features` list. It is available in Unstyled, Element Plus, Vuetify, Naive UI,
-Reka UI, Headless UI, shadcn-vue, Nuxt UI and Quasar; use the same kit for the table and feature.
+`features` list. It is available in Unstyled, Ant Design Vue, Element Plus, Vuetify, Naive UI,
+Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and Quasar; use the same kit for the table and feature.
 The menu provides column search, visibility, pinning,
 reordering, sorting, sizing, and reset. Rename controls appear for columns
 that declare `renameable: true` when `columnMenu({ onRename })` provides the rename channel.
@@ -40949,7 +41242,7 @@ for the same `extendFeature` and `slotRender` pattern.
 
 # Vue actions and exports
 
-The Vue binding, Unstyled kit and nine styled adapters are public
+The Vue binding, Unstyled kit and twelve styled adapters are public
 current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,
@@ -41321,8 +41614,9 @@ table's state. Saved Views may capture this same URL slice.
 
 ### Styled pivot and reorder surfaces
 
-Import `PivotPanel` from the kit's own `/pivot` entry — Element Plus, Vuetify,
-Naive UI, Reka UI, Headless UI, shadcn-vue, Nuxt UI and Quasar each build it from their
+Import `PivotPanel` from the kit's own `/pivot` entry — Ant Design Vue, Element Plus, Vuetify,
+Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI, shadcn-vue, Nuxt UI and
+Quasar each build it from their
 controls. Pass `fields`, the current `config` and `onChange(next)`, plus optional
 labels and a class name. Accept a change by passing the new configuration back. Build the data with
 `pivotTableModel` from `@adapttable/vue/pivot`; the configuration panel does not

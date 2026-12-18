@@ -1,6 +1,6 @@
 # Vue actions and exports
 
-The Vue binding, Unstyled kit and nine styled adapters are public
+The Vue binding, Unstyled kit and twelve styled adapters are public
 current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,

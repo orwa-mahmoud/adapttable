@@ -156,6 +156,8 @@ describe(
             "nuxt-ui": "focus-visible",
             quasar: "q-btn",
             vuetify: "v-btn",
+            "bootstrap-vue-next": "btn",
+            "vuestic-ui": "va-button",
           };
           if (classes[kit.kit])
             expect(rendered.sortClass).toContain(classes[kit.kit]);

@@ -399,6 +399,9 @@ for (const kit of VUE_KIT_PAGES) {
           "nuxt-ui",
           "shadcn-vue",
           "headless-ui",
+          "ark-ui",
+          "bootstrap-vue-next",
+          "vuestic-ui",
         ].includes(kit.kit);
         const density = surface.getByRole(radio ? "radiogroup" : "group", {
           name: labels.density,
@@ -526,7 +529,11 @@ for (const kit of VUE_KIT_PAGES) {
           const rows = surface.locator("tbody [data-row-id]");
           await expect(rows).toHaveCount(5);
           await pageSize.focus();
-          if (kit.kit === "shadcn-vue") {
+          if (
+            await pageSize.evaluate(
+              (element) => element instanceof HTMLSelectElement
+            )
+          ) {
             await pageSize.selectOption("10");
           } else {
             // Found before the list opens: a modal list hides its trigger.

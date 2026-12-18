@@ -17,7 +17,10 @@
         "@adapttable/reka-ui#build",
         "@adapttable/vue-headless-ui#build",
         "@adapttable/shadcn-vue#build",
-        "@adapttable/vuetify#build"
+        "@adapttable/vuetify#build",
+        "@adapttable/vue-ark-ui#build",
+        "@adapttable/bootstrap-vue-next#build",
+        "@adapttable/vuestic-ui#build"
       ]
     },
     "test:coverage": {
@@ -36,7 +39,10 @@
         "@adapttable/reka-ui#build",
         "@adapttable/vue-headless-ui#build",
         "@adapttable/shadcn-vue#build",
-        "@adapttable/vuetify#build"
+        "@adapttable/vuetify#build",
+        "@adapttable/vue-ark-ui#build",
+        "@adapttable/bootstrap-vue-next#build",
+        "@adapttable/vuestic-ui#build"
       ]
     }
   }

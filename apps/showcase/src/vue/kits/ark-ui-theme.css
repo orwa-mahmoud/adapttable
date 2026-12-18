@@ -1,0 +1,19 @@
+.dark [data-vue-kit="ark-ui"],
+.dark
+  :is(
+    .adapttable-ark-ui,
+    .adapttable-ark-ui-surface,
+    .adapttable-ark-ui-select-content,
+    .adapttable-ark-ui-menu
+  ) {
+  --adapttable-ark-ui-background: #1c202b;
+  --adapttable-ark-ui-subtle: #252b38;
+  --adapttable-ark-ui-border: #3a4253;
+  --adapttable-ark-ui-text: #eff1f7;
+  --adapttable-ark-ui-muted: #adb7ce;
+  --adapttable-ark-ui-accent: #c4a5fd;
+  --adapttable-ark-ui-accent-soft: #33274b;
+}
+.dark .adapttable-ark-ui tbody tr:hover td {
+  background: var(--adapttable-ark-ui-subtle);
+}

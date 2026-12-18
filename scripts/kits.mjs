@@ -117,6 +117,9 @@ export const KITS = Object.freeze([
   { name: "adapter-naive-ui", framework: "vue", role: "shell" },
   { name: "adapter-vuetify", framework: "vue", role: "shell" },
   { name: "adapter-ant-design-vue", framework: "vue", role: "shell" },
+  { name: "adapter-vue-ark-ui", framework: "vue", role: "shell" },
+  { name: "adapter-bootstrap-vue-next", framework: "vue", role: "shell" },
+  { name: "adapter-vuestic-ui", framework: "vue", role: "shell" },
 ]);
 
 /** The folder-name prefix every kit package carries. */

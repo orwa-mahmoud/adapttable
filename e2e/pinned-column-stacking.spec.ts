@@ -25,6 +25,8 @@ const DEMOS = [
   "/tailwind/",
   "/unstyled/",
   "/vue/ant-design-vue/",
+  "/vue/ark-ui/",
+  "/vue/bootstrap-vue-next/",
   "/vue/element-plus/",
   "/vue/headless-ui/",
   "/vue/naive-ui/",
@@ -33,6 +35,7 @@ const DEMOS = [
   "/vue/reka-ui/",
   "/vue/shadcn-vue/",
   "/vue/unstyled/",
+  "/vue/vuestic-ui/",
   "/vue/vuetify/",
 ] as const;
 

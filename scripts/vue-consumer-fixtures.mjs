@@ -76,6 +76,9 @@ export const VUE_NATIVE_BASE_SPECS = [
   ["reka-ui", "at-reka"],
   ["vue-headless-ui", "at-headless"],
   ["vuetify", "adapttable-vuetify"],
+  ["vue-ark-ui", "adapttable-ark-ui"],
+  ["bootstrap-vue-next", "adapttable-bootstrap-vue-next"],
+  ["vuestic-ui", "adapttable-vuestic-ui"],
 ].map(([kit, css]) => ({
   name: `${kit} · table`,
   pkg: `adapter-${kit}`,
@@ -94,6 +97,9 @@ export const VUE_NATIVE_BASE_SPECS = [
     "reka-ui": 68,
     "vue-headless-ui": 67,
     vuetify: 67,
+    "vue-ark-ui": 68,
+    "bootstrap-vue-next": 68,
+    "vuestic-ui": 68,
   }[kit],
   followsLibraryLocale: true,
   code: 'export { DataTable } from "PKG";\nimport "STYLE";',
@@ -130,6 +136,9 @@ const VUE_KITS = [
   "vue-headless-ui",
   "vue-unstyled",
   "vuetify",
+  "vue-ark-ui",
+  "bootstrap-vue-next",
+  "vuestic-ui",
 ];
 
 /**
@@ -402,6 +411,9 @@ export const VUE_CONSUMER_SPECS = [
       "reka-ui": 131,
       "vue-headless-ui": 132,
       vuetify: 132,
+      "vue-ark-ui": 133,
+      "bootstrap-vue-next": 133,
+      "vuestic-ui": 133,
     }[spec.name.replace(" · table", "")],
     followsLibraryLocale: true,
     code: 'export { DataTable } from "PKG";\nexport { standardFeatures } from "ALSO";\nimport "STYLE";',
@@ -424,6 +436,9 @@ export const VUE_LAYOUT_GRAPH_SPECS = [
       "adapter-nuxt-ui",
       "adapter-quasar",
       "adapter-vuetify",
+      "adapter-vue-ark-ui",
+      "adapter-bootstrap-vue-next",
+      "adapter-vuestic-ui",
     ].includes(spec.pkg)
   ).map((spec) => ({
     name: `${spec.pkg.slice("adapter-".length)} · features barrel`,

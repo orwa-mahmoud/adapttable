@@ -24,6 +24,9 @@ const nativeStatus: Readonly<Record<string, string>> = {
   "shadcn-vue": ".vue-kit-preview__status",
   "nuxt-ui": '[data-order-status="Review"]',
   quasar: ".q-badge",
+  "ark-ui": ".vue-kit-preview__status",
+  "bootstrap-vue-next": ".badge",
+  "vuestic-ui": ".va-chip",
 } as const;
 
 for (const kit of VUE_KIT_PAGES) {

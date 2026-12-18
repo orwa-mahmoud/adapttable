@@ -8,6 +8,9 @@ export const kitPreviews = [
   { key: "shadcn-vue", name: "shadcn-vue" },
   { key: "nuxt-ui", name: "Nuxt UI" },
   { key: "quasar", name: "Quasar" },
+  { key: "ark-ui", name: "Ark UI" },
+  { key: "bootstrap-vue-next", name: "BootstrapVue Next" },
+  { key: "vuestic-ui", name: "Vuestic UI" },
 ] as const;
 
 export const kitPreviewCopy = {

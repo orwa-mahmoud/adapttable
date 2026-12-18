@@ -25,6 +25,12 @@ export const loadVueShowcaseKit = (
       return import("./kits/nuxtUi");
     case "quasar":
       return import("./kits/quasar");
+    case "ark-ui":
+      return import("./kits/arkUi");
+    case "bootstrap-vue-next":
+      return import("./kits/bootstrapVueNext");
+    case "vuestic-ui":
+      return import("./kits/vuesticUi");
     default:
       throw new Error(`No Vue showcase kit for "${key}"`);
   }

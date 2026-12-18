@@ -1097,7 +1097,148 @@
       "vue-adapter-grouping-panel",
       "vue-adapter-row-reorder",
       "vue-adapter-grouping-mount",
-      "vue-adapter-headless-rows"
+      "vue-adapter-headless-rows",
+      "adapter-vue-ark-ui-assistant",
+      "adapter-vue-ark-ui-batch-editing",
+      "adapter-vue-ark-ui-bulk-actions",
+      "adapter-vue-ark-ui-cell-navigation",
+      "adapter-vue-ark-ui-cell-span",
+      "adapter-vue-ark-ui-column-groups",
+      "adapter-vue-ark-ui-column-layout",
+      "adapter-vue-ark-ui-column-menu",
+      "adapter-vue-ark-ui-column-selection",
+      "adapter-vue-ark-ui-columns",
+      "adapter-vue-ark-ui-command-palette",
+      "adapter-vue-ark-ui-context-menu",
+      "adapter-vue-ark-ui-density",
+      "adapter-vue-ark-ui-editing",
+      "adapter-vue-ark-ui-export-pdf",
+      "adapter-vue-ark-ui-export-xlsx",
+      "adapter-vue-ark-ui-export",
+      "adapter-vue-ark-ui-extra-rows",
+      "adapter-vue-ark-ui-filtering",
+      "adapter-vue-ark-ui-filters",
+      "adapter-vue-ark-ui-find-in-table",
+      "adapter-vue-ark-ui-fit-columns",
+      "adapter-vue-ark-ui-formula",
+      "adapter-vue-ark-ui-fullscreen",
+      "adapter-vue-ark-ui-grouping-panel",
+      "adapter-vue-ark-ui-grouping",
+      "adapter-vue-ark-ui-header-filters",
+      "adapter-vue-ark-ui-multi-sort",
+      "adapter-vue-ark-ui-nested-table",
+      "adapter-vue-ark-ui-pinned-summary-rows",
+      "adapter-vue-ark-ui-pivot",
+      "adapter-vue-ark-ui-preset",
+      "adapter-vue-ark-ui-print",
+      "adapter-vue-ark-ui-resizable-columns",
+      "adapter-vue-ark-ui-row-actions",
+      "adapter-vue-ark-ui-row-appearance",
+      "adapter-vue-ark-ui-row-detail",
+      "adapter-vue-ark-ui-row-pinning",
+      "adapter-vue-ark-ui-row-reorder",
+      "adapter-vue-ark-ui-rows",
+      "adapter-vue-ark-ui-saved-views",
+      "adapter-vue-ark-ui-selection-stats",
+      "adapter-vue-ark-ui-side-panel",
+      "adapter-vue-ark-ui-sparkline",
+      "adapter-vue-ark-ui-status-bar",
+      "adapter-vue-ark-ui-stream",
+      "adapter-vue-ark-ui-tree",
+      "adapter-vue-ark-ui-virtualize",
+      "adapter-vue-ark-ui",
+      "adapter-bootstrap-vue-next-assistant",
+      "adapter-bootstrap-vue-next-batch-editing",
+      "adapter-bootstrap-vue-next-bulk-actions",
+      "adapter-bootstrap-vue-next-cell-navigation",
+      "adapter-bootstrap-vue-next-cell-span",
+      "adapter-bootstrap-vue-next-column-groups",
+      "adapter-bootstrap-vue-next-column-layout",
+      "adapter-bootstrap-vue-next-column-menu",
+      "adapter-bootstrap-vue-next-column-selection",
+      "adapter-bootstrap-vue-next-columns",
+      "adapter-bootstrap-vue-next-command-palette",
+      "adapter-bootstrap-vue-next-context-menu",
+      "adapter-bootstrap-vue-next-density",
+      "adapter-bootstrap-vue-next-editing",
+      "adapter-bootstrap-vue-next-export-pdf",
+      "adapter-bootstrap-vue-next-export-xlsx",
+      "adapter-bootstrap-vue-next-export",
+      "adapter-bootstrap-vue-next-extra-rows",
+      "adapter-bootstrap-vue-next-filtering",
+      "adapter-bootstrap-vue-next-filters",
+      "adapter-bootstrap-vue-next-find-in-table",
+      "adapter-bootstrap-vue-next-fit-columns",
+      "adapter-bootstrap-vue-next-fullscreen",
+      "adapter-bootstrap-vue-next-grouping-panel",
+      "adapter-bootstrap-vue-next-grouping",
+      "adapter-bootstrap-vue-next-header-filters",
+      "adapter-bootstrap-vue-next-multi-sort",
+      "adapter-bootstrap-vue-next-nested-table",
+      "adapter-bootstrap-vue-next-pinned-summary-rows",
+      "adapter-bootstrap-vue-next-pivot",
+      "adapter-bootstrap-vue-next-preset",
+      "adapter-bootstrap-vue-next-print",
+      "adapter-bootstrap-vue-next-resizable-columns",
+      "adapter-bootstrap-vue-next-row-actions",
+      "adapter-bootstrap-vue-next-row-appearance",
+      "adapter-bootstrap-vue-next-row-detail",
+      "adapter-bootstrap-vue-next-row-pinning",
+      "adapter-bootstrap-vue-next-row-reorder",
+      "adapter-bootstrap-vue-next-rows",
+      "adapter-bootstrap-vue-next-saved-views",
+      "adapter-bootstrap-vue-next-selection-stats",
+      "adapter-bootstrap-vue-next-side-panel",
+      "adapter-bootstrap-vue-next-status-bar",
+      "adapter-bootstrap-vue-next-tree",
+      "adapter-bootstrap-vue-next-virtualize",
+      "adapter-bootstrap-vue-next",
+      "adapter-vuestic-ui-assistant",
+      "adapter-vuestic-ui-batch-editing",
+      "adapter-vuestic-ui-bulk-actions",
+      "adapter-vuestic-ui-cell-navigation",
+      "adapter-vuestic-ui-cell-span",
+      "adapter-vuestic-ui-column-groups",
+      "adapter-vuestic-ui-column-layout",
+      "adapter-vuestic-ui-column-menu",
+      "adapter-vuestic-ui-column-selection",
+      "adapter-vuestic-ui-columns",
+      "adapter-vuestic-ui-command-palette",
+      "adapter-vuestic-ui-context-menu",
+      "adapter-vuestic-ui-density",
+      "adapter-vuestic-ui-editing",
+      "adapter-vuestic-ui-export-pdf",
+      "adapter-vuestic-ui-export-xlsx",
+      "adapter-vuestic-ui-export",
+      "adapter-vuestic-ui-extra-rows",
+      "adapter-vuestic-ui-filtering",
+      "adapter-vuestic-ui-filters",
+      "adapter-vuestic-ui-find-in-table",
+      "adapter-vuestic-ui-fit-columns",
+      "adapter-vuestic-ui-fullscreen",
+      "adapter-vuestic-ui-grouping-panel",
+      "adapter-vuestic-ui-grouping",
+      "adapter-vuestic-ui-header-filters",
+      "adapter-vuestic-ui-multi-sort",
+      "adapter-vuestic-ui-nested-table",
+      "adapter-vuestic-ui-pinned-summary-rows",
+      "adapter-vuestic-ui-pivot",
+      "adapter-vuestic-ui-preset",
+      "adapter-vuestic-ui-print",
+      "adapter-vuestic-ui-resizable-columns",
+      "adapter-vuestic-ui-row-actions",
+      "adapter-vuestic-ui-row-appearance",
+      "adapter-vuestic-ui-row-detail",
+      "adapter-vuestic-ui-row-pinning",
+      "adapter-vuestic-ui-row-reorder",
+      "adapter-vuestic-ui-rows",
+      "adapter-vuestic-ui-saved-views",
+      "adapter-vuestic-ui-selection-stats",
+      "adapter-vuestic-ui-side-panel",
+      "adapter-vuestic-ui-status-bar",
+      "adapter-vuestic-ui-tree",
+      "adapter-vuestic-ui-virtualize",
+      "adapter-vuestic-ui"
     ]
   },
   "surfaces": {
@@ -17446,6 +17587,751 @@
       "TreeShape",
       "UseColumnLayoutResult",
       "viewFromGroupedEntries"
+    ],
+    "adapter-vue-ark-ui-assistant": [
+      "agentApproval",
+      "AgentApproval",
+      "AgentApprovalProps",
+      "tableAssistant",
+      "TableAssistant",
+      "TableAssistantProps"
+    ],
+    "adapter-vue-ark-ui-batch-editing": [
+      "BatchEditBar",
+      "batchEditing",
+      "BatchEditingState",
+      "BatchRowEdit"
+    ],
+    "adapter-vue-ark-ui-bulk-actions": [
+      "bulkActions"
+    ],
+    "adapter-vue-ark-ui-cell-navigation": [
+      "CellEdit",
+      "cellNavigation",
+      "CellNavigationOptions",
+      "CellRange",
+      "columnSelectionCheckbox",
+      "GridCell",
+      "GridFocusState"
+    ],
+    "adapter-vue-ark-ui-cell-span": [
+      "cellSpan"
+    ],
+    "adapter-vue-ark-ui-column-groups": [
+      "collapsibleColumnGroups"
+    ],
+    "adapter-vue-ark-ui-column-layout": [
+      "columnLayoutFamily"
+    ],
+    "adapter-vue-ark-ui-column-menu": [
+      "ColumnMenu",
+      "columnMenu",
+      "ColumnMenuSlotProps"
+    ],
+    "adapter-vue-ark-ui-column-selection": [
+      "ColumnSelectCheckboxProps",
+      "columnSelectionCheckbox"
+    ],
+    "adapter-vue-ark-ui-columns": [
+      "collapsibleColumnGroups",
+      "ColumnResizeHandleOptions",
+      "ColumnResizeHandleProps",
+      "fitColumns",
+      "multiSort",
+      "resizableColumns"
+    ],
+    "adapter-vue-ark-ui-command-palette": [
+      "commandPalette",
+      "CommandPaletteOptions"
+    ],
+    "adapter-vue-ark-ui-context-menu": [
+      "contextMenu",
+      "ContextMenuItem",
+      "ContextMenuOptions",
+      "ContextMenuTarget"
+    ],
+    "adapter-vue-ark-ui-density": [
+      "densityChooser"
+    ],
+    "adapter-vue-ark-ui-editing": [
+      "BatchEditBar",
+      "batchEditing",
+      "BatchEditingState",
+      "BatchRowEdit",
+      "CellEditHandler",
+      "dirtyIndicators",
+      "EditableCell",
+      "editHistory",
+      "editing",
+      "RowEditActions",
+      "RowEditIcons",
+      "rowEditing",
+      "RowEditingState",
+      "TableEditingOptions",
+      "undoRedoButtons",
+      "editingFamily"
+    ],
+    "adapter-vue-ark-ui-export-pdf": [
+      "buildPrintDocument",
+      "buildPrintTableHtml",
+      "buildTablePdf",
+      "exportPdf",
+      "ExportPdfOptions",
+      "openPrintLayout",
+      "pdfWriter",
+      "PdfWriterOptions",
+      "PrintLayoutOptions",
+      "PrintPageBreak",
+      "PrintPageSize",
+      "printStyles",
+      "printTable"
+    ],
+    "adapter-vue-ark-ui-export-xlsx": [
+      "buildTableXlsx",
+      "exportXlsx",
+      "ExportXlsxOptions",
+      "xlsxWriter"
+    ],
+    "adapter-vue-ark-ui-export": [
+      "exportCsv",
+      "ExportCsvOptions"
+    ],
+    "adapter-vue-ark-ui-extra-rows": [
+      "extraRows"
+    ],
+    "adapter-vue-ark-ui-filtering": [
+      "filteringFamily"
+    ],
+    "adapter-vue-ark-ui-filters": [
+      "ChecklistFilter",
+      "ChecklistFilterProps",
+      "FilterDef",
+      "FilterField",
+      "FilterOption",
+      "filters",
+      "FiltersOptions",
+      "FilterTreeBuilder",
+      "FilterTreeBuilderProps",
+      "filterTypes",
+      "FilterTypeSpec",
+      "booleanFilterWidget",
+      "checklistFilterWidget",
+      "filtersDeclared",
+      "filtersWith",
+      "multiSelectFilterWidget",
+      "rangeFilterWidget",
+      "selectFilterWidget",
+      "textFilterWidget"
+    ],
+    "adapter-vue-ark-ui-find-in-table": [
+      "findInTable"
+    ],
+    "adapter-vue-ark-ui-fit-columns": [
+      "fitColumns"
+    ],
+    "adapter-vue-ark-ui-formula": [],
+    "adapter-vue-ark-ui-fullscreen": [
+      "fullscreen"
+    ],
+    "adapter-vue-ark-ui-grouping-panel": [
+      "GroupingExtras",
+      "groupingPanel",
+      "GroupingPanelProps"
+    ],
+    "adapter-vue-ark-ui-grouping": [
+      "GroupCollapseOptions",
+      "grouping",
+      "GroupingExtras",
+      "GroupNode",
+      "GroupSort",
+      "StaticGroupingExtras",
+      "useGroupCollapse",
+      "useGroupCollapseUrlState",
+      "useGroupPaging"
+    ],
+    "adapter-vue-ark-ui-header-filters": [
+      "FilterHeaderControl",
+      "FilterHeaderControlOptions",
+      "FilterHeaderControlProps",
+      "FilterHeaderRow",
+      "FilterHeaderRowProps",
+      "HeaderFilter",
+      "headerFilters"
+    ],
+    "adapter-vue-ark-ui-multi-sort": [
+      "multiSort"
+    ],
+    "adapter-vue-ark-ui-nested-table": [
+      "nestedTable"
+    ],
+    "adapter-vue-ark-ui-pinned-summary-rows": [
+      "pinnedSummaryRows"
+    ],
+    "adapter-vue-ark-ui-pivot": [
+      "PivotPanel",
+      "PivotPanelProps"
+    ],
+    "adapter-vue-ark-ui-preset": [
+      "FilterDef",
+      "StandardFeatureOptions",
+      "standardFeatures",
+      "UseSavedViewsOptions"
+    ],
+    "adapter-vue-ark-ui-print": [
+      "print"
+    ],
+    "adapter-vue-ark-ui-resizable-columns": [
+      "resizableColumns"
+    ],
+    "adapter-vue-ark-ui-row-actions": [
+      "rowActions"
+    ],
+    "adapter-vue-ark-ui-row-appearance": [
+      "rowAppearance"
+    ],
+    "adapter-vue-ark-ui-row-detail": [
+      "nestedTable",
+      "rowDetail"
+    ],
+    "adapter-vue-ark-ui-row-pinning": [
+      "rowPinning"
+    ],
+    "adapter-vue-ark-ui-row-reorder": [
+      "rowReorder",
+      "RowReorderHandler",
+      "RowReorderOptions",
+      "useRowReorder"
+    ],
+    "adapter-vue-ark-ui-rows": [
+      "cellSpan",
+      "CellSpanAppearance",
+      "CellSpanRequest",
+      "ConfirmHandler",
+      "ConfirmRequest",
+      "ExtraEntry",
+      "ExtraRow",
+      "ExtraRowKind",
+      "extraRows",
+      "GetCellSpan",
+      "GetCellSpanArgs",
+      "PinnedRows",
+      "PinnedSummaryEntry",
+      "pinnedSummaryRows",
+      "RowAction",
+      "rowActions",
+      "rowAppearance",
+      "RowAppearanceOptions",
+      "RowHeight",
+      "RowMutationHandlers",
+      "rowPinning",
+      "RowPinningFeatureOptions",
+      "RowPinSide",
+      "RowPinState",
+      "RowStyle"
+    ],
+    "adapter-vue-ark-ui-saved-views": [
+      "SavedView",
+      "savedViews",
+      "SavedViewsPanel",
+      "SavedViewsPanelProps",
+      "SavedViewsStore",
+      "UseSavedViewsOptions"
+    ],
+    "adapter-vue-ark-ui-selection-stats": [
+      "SelectionStats",
+      "selectionStats"
+    ],
+    "adapter-vue-ark-ui-side-panel": [
+      "sidePanel",
+      "SidePanelOptions",
+      "SidePanelPanel"
+    ],
+    "adapter-vue-ark-ui-sparkline": [],
+    "adapter-vue-ark-ui-status-bar": [
+      "SelectionStats",
+      "selectionStats",
+      "statusBar"
+    ],
+    "adapter-vue-ark-ui-stream": [],
+    "adapter-vue-ark-ui-tree": [
+      "tree"
+    ],
+    "adapter-vue-ark-ui-virtualize": [
+      "virtualize",
+      "VirtualizeOptions"
+    ],
+    "adapter-vue-ark-ui": [
+      "CellContext",
+      "CellEdit",
+      "CellRange",
+      "ColumnDef",
+      "ColumnGroup",
+      "ColumnInput",
+      "DataTable",
+      "DataTableClassNames",
+      "DataTableHandle",
+      "DataTableProps",
+      "DataTableSlots",
+      "FilterHeaderControl",
+      "FilterHeaderRow",
+      "FooterContext",
+      "HeaderContext",
+      "PaginationFooter",
+      "SummaryRowFn",
+      "TableDensity",
+      "TableSource"
+    ],
+    "adapter-bootstrap-vue-next-assistant": [
+      "agentApproval",
+      "AgentApproval",
+      "AgentApprovalProps",
+      "tableAssistant",
+      "TableAssistant",
+      "TableAssistantProps"
+    ],
+    "adapter-vuestic-ui-assistant": [
+      "agentApproval",
+      "AgentApproval",
+      "tableAssistant",
+      "TableAssistant"
+    ],
+    "adapter-bootstrap-vue-next-batch-editing": [
+      "BvnBatchEditBar",
+      "batchEditing",
+      "BatchEditingState",
+      "BatchRowEdit"
+    ],
+    "adapter-vuestic-ui-batch-editing": [
+      "batchEditing",
+      "VuesticBatchEditBar"
+    ],
+    "adapter-bootstrap-vue-next-bulk-actions": [
+      "BulkAction",
+      "BulkActionContext",
+      "bulkActions"
+    ],
+    "adapter-vuestic-ui-bulk-actions": [
+      "bulkActions"
+    ],
+    "adapter-bootstrap-vue-next-cell-navigation": [
+      "CellEdit",
+      "cellNavigation",
+      "CellNavigationOptions",
+      "CellRange",
+      "columnSelectionCheckbox",
+      "GridCell"
+    ],
+    "adapter-vuestic-ui-cell-navigation": [
+      "cellNavigation",
+      "columnSelectionCheckbox"
+    ],
+    "adapter-bootstrap-vue-next-cell-span": [
+      "cellSpan"
+    ],
+    "adapter-vuestic-ui-cell-span": [],
+    "adapter-bootstrap-vue-next-column-groups": [
+      "collapsibleColumnGroups"
+    ],
+    "adapter-vuestic-ui-column-groups": [],
+    "adapter-bootstrap-vue-next-column-layout": [
+      "columnLayoutFamily"
+    ],
+    "adapter-vuestic-ui-column-layout": [
+      "columnLayoutFamily"
+    ],
+    "adapter-bootstrap-vue-next-column-menu": [
+      "columnMenu",
+      "ColumnMenu",
+      "ColumnMenuSlotProps"
+    ],
+    "adapter-vuestic-ui-column-menu": [
+      "columnMenu",
+      "ColumnMenu"
+    ],
+    "adapter-bootstrap-vue-next-column-selection": [
+      "columnSelectionCheckbox"
+    ],
+    "adapter-vuestic-ui-column-selection": [
+      "columnSelectionCheckbox"
+    ],
+    "adapter-bootstrap-vue-next-columns": [
+      "collapsibleColumnGroups",
+      "ColumnResizeHandleOptions",
+      "ColumnResizeHandleProps",
+      "fitColumns",
+      "multiSort",
+      "resizableColumns"
+    ],
+    "adapter-vuestic-ui-columns": [],
+    "adapter-bootstrap-vue-next-command-palette": [
+      "commandPalette",
+      "CommandPaletteOptions"
+    ],
+    "adapter-vuestic-ui-command-palette": [
+      "commandPalette"
+    ],
+    "adapter-bootstrap-vue-next-context-menu": [
+      "contextMenu",
+      "ContextMenuOptions"
+    ],
+    "adapter-vuestic-ui-context-menu": [
+      "contextMenu"
+    ],
+    "adapter-bootstrap-vue-next-density": [
+      "densityChooser"
+    ],
+    "adapter-vuestic-ui-density": [
+      "densityChooser"
+    ],
+    "adapter-bootstrap-vue-next-editing": [
+      "BvnBatchEditBar",
+      "BvnEditableCell",
+      "BvnRowEditActions",
+      "batchEditing",
+      "BatchEditingState",
+      "BatchRowEdit",
+      "CellEditHandler",
+      "dirtyIndicators",
+      "editHistory",
+      "editing",
+      "editingFamily",
+      "RowEditIcons",
+      "rowEditing",
+      "RowEditingState",
+      "TableEditingOptions",
+      "undoRedoButtons"
+    ],
+    "adapter-vuestic-ui-editing": [
+      "batchEditing",
+      "editing",
+      "editingFamily",
+      "rowEditing",
+      "undoRedoButtons",
+      "VuesticBatchEditBar",
+      "VuesticEditableCell",
+      "VuesticRowEditActions"
+    ],
+    "adapter-bootstrap-vue-next-export-pdf": [
+      "buildPrintDocument",
+      "buildPrintTableHtml",
+      "buildTablePdf",
+      "exportPdf",
+      "ExportPdfOptions",
+      "openPrintLayout",
+      "pdfWriter",
+      "PdfWriterOptions",
+      "PrintLayoutOptions",
+      "PrintPageBreak",
+      "PrintPageSize",
+      "printStyles",
+      "printTable"
+    ],
+    "adapter-vuestic-ui-export-pdf": [
+      "exportPdf"
+    ],
+    "adapter-bootstrap-vue-next-export-xlsx": [
+      "buildTableXlsx",
+      "exportXlsx",
+      "ExportXlsxOptions",
+      "xlsxWriter"
+    ],
+    "adapter-vuestic-ui-export-xlsx": [
+      "exportXlsx"
+    ],
+    "adapter-bootstrap-vue-next-export": [
+      "exportCsv",
+      "ExportCsvOptions"
+    ],
+    "adapter-vuestic-ui-export": [
+      "exportCsv"
+    ],
+    "adapter-bootstrap-vue-next-extra-rows": [
+      "extraRows"
+    ],
+    "adapter-vuestic-ui-extra-rows": [],
+    "adapter-bootstrap-vue-next-filtering": [
+      "filteringFamily"
+    ],
+    "adapter-vuestic-ui-filtering": [
+      "filteringFamily"
+    ],
+    "adapter-bootstrap-vue-next-filters": [
+      "AdapterFiltersFeature",
+      "booleanFilterWidget",
+      "ChecklistFilter",
+      "ChecklistFilterProps",
+      "checklistFilterWidget",
+      "FilterDef",
+      "FilterField",
+      "FilterFieldOptions",
+      "FilterOption",
+      "filters",
+      "FiltersOptions",
+      "filtersDeclared",
+      "filtersWith",
+      "FilterTreeBuilder",
+      "FilterTreeBuilderProps",
+      "filterTypes",
+      "FilterTypeSpec",
+      "FilterWidget",
+      "multiSelectFilterWidget",
+      "rangeFilterWidget",
+      "selectFilterWidget",
+      "textFilterWidget"
+    ],
+    "adapter-vuestic-ui-filters": [
+      "booleanFilterWidget",
+      "ChecklistFilter",
+      "checklistFilterWidget",
+      "FilterField",
+      "filters",
+      "filtersDeclared",
+      "filtersWith",
+      "FilterTreeBuilder",
+      "multiSelectFilterWidget",
+      "rangeFilterWidget",
+      "selectFilterWidget",
+      "textFilterWidget"
+    ],
+    "adapter-bootstrap-vue-next-find-in-table": [
+      "findInTable"
+    ],
+    "adapter-vuestic-ui-find-in-table": [
+      "findInTable"
+    ],
+    "adapter-bootstrap-vue-next-fit-columns": [
+      "fitColumns"
+    ],
+    "adapter-vuestic-ui-fit-columns": [],
+    "adapter-bootstrap-vue-next-fullscreen": [
+      "fullscreen"
+    ],
+    "adapter-vuestic-ui-fullscreen": [
+      "fullscreen"
+    ],
+    "adapter-bootstrap-vue-next-grouping-panel": [
+      "GroupingExtras",
+      "groupingPanel",
+      "GroupingPanelProps"
+    ],
+    "adapter-vuestic-ui-grouping-panel": [
+      "groupingPanel"
+    ],
+    "adapter-bootstrap-vue-next-grouping": [
+      "GroupCollapseOptions",
+      "grouping",
+      "GroupingExtras",
+      "GroupNode",
+      "GroupSort",
+      "StaticGroupingExtras",
+      "useGroupCollapse",
+      "useGroupCollapseUrlState",
+      "useGroupPaging"
+    ],
+    "adapter-vuestic-ui-grouping": [
+      "grouping"
+    ],
+    "adapter-bootstrap-vue-next-header-filters": [
+      "BvnHeaderFilter",
+      "FilterHeaderControl",
+      "FilterHeaderControlOptions",
+      "FilterHeaderControlProps",
+      "FilterHeaderRow",
+      "FilterHeaderRowProps",
+      "headerFilters"
+    ],
+    "adapter-vuestic-ui-header-filters": [
+      "FilterHeaderControl",
+      "FilterHeaderRow",
+      "headerFilters",
+      "VuesticHeaderFilter"
+    ],
+    "adapter-bootstrap-vue-next-multi-sort": [
+      "multiSort"
+    ],
+    "adapter-vuestic-ui-multi-sort": [],
+    "adapter-bootstrap-vue-next-nested-table": [
+      "nestedTable"
+    ],
+    "adapter-vuestic-ui-nested-table": [],
+    "adapter-bootstrap-vue-next-pinned-summary-rows": [
+      "pinnedSummaryRows"
+    ],
+    "adapter-vuestic-ui-pinned-summary-rows": [],
+    "adapter-bootstrap-vue-next-pivot": [
+      "PivotPanel",
+      "PivotPanelProps"
+    ],
+    "adapter-vuestic-ui-pivot": [
+      "PivotPanel",
+      "PivotPanelProps"
+    ],
+    "adapter-bootstrap-vue-next-preset": [
+      "FilterDef",
+      "StandardFeatureOptions",
+      "standardFeatures",
+      "UseSavedViewsOptions"
+    ],
+    "adapter-vuestic-ui-preset": [
+      "StandardFeatureOptions",
+      "standardFeatures"
+    ],
+    "adapter-bootstrap-vue-next-print": [
+      "print"
+    ],
+    "adapter-vuestic-ui-print": [
+      "print"
+    ],
+    "adapter-bootstrap-vue-next-resizable-columns": [
+      "resizableColumns"
+    ],
+    "adapter-vuestic-ui-resizable-columns": [],
+    "adapter-bootstrap-vue-next-row-actions": [
+      "rowActions"
+    ],
+    "adapter-vuestic-ui-row-actions": [
+      "rowActions"
+    ],
+    "adapter-bootstrap-vue-next-row-appearance": [
+      "rowAppearance"
+    ],
+    "adapter-vuestic-ui-row-appearance": [],
+    "adapter-bootstrap-vue-next-row-detail": [
+      "nestedTable",
+      "NestedTable",
+      "nestedTableDetail",
+      "NestedTableFor",
+      "rowDetail",
+      "RowExpansionOptions",
+      "TableRowDetail",
+      "useRowExpansion"
+    ],
+    "adapter-vuestic-ui-row-detail": [],
+    "adapter-bootstrap-vue-next-row-pinning": [
+      "rowPinning"
+    ],
+    "adapter-vuestic-ui-row-pinning": [
+      "rowPinning"
+    ],
+    "adapter-bootstrap-vue-next-row-reorder": [
+      "rowReorder",
+      "RowReorderHandler",
+      "RowReorderOptions",
+      "useRowReorder"
+    ],
+    "adapter-vuestic-ui-row-reorder": [
+      "rowReorder"
+    ],
+    "adapter-bootstrap-vue-next-rows": [
+      "cellSpan",
+      "CellSpanAppearance",
+      "CellSpanRequest",
+      "ConfirmHandler",
+      "ConfirmRequest",
+      "ExtraEntry",
+      "ExtraRow",
+      "ExtraRowKind",
+      "extraRows",
+      "GetCellSpan",
+      "GetCellSpanArgs",
+      "PinnedRows",
+      "PinnedSummaryEntry",
+      "pinnedSummaryRows",
+      "RowAction",
+      "rowActions",
+      "rowAppearance",
+      "RowAppearanceOptions",
+      "RowHeight",
+      "RowMutationHandlers",
+      "rowPinning",
+      "RowPinningFeatureOptions",
+      "RowPinSide",
+      "RowPinState",
+      "RowStyle"
+    ],
+    "adapter-vuestic-ui-rows": [
+      "rowActions",
+      "rowPinning"
+    ],
+    "adapter-bootstrap-vue-next-saved-views": [
+      "DataTableClassNames",
+      "SavedView",
+      "savedViews",
+      "SavedViewsPanel",
+      "SavedViewsPanelProps",
+      "SavedViewsStore",
+      "UseSavedViewsOptions"
+    ],
+    "adapter-vuestic-ui-saved-views": [
+      "savedViews",
+      "SavedViewsPanel",
+      "SavedViewsPanelProps"
+    ],
+    "adapter-bootstrap-vue-next-selection-stats": [
+      "selectionStats"
+    ],
+    "adapter-vuestic-ui-selection-stats": [
+      "selectionStats"
+    ],
+    "adapter-bootstrap-vue-next-side-panel": [
+      "sidePanel",
+      "SidePanelOptions",
+      "SidePanelPanel"
+    ],
+    "adapter-vuestic-ui-side-panel": [
+      "sidePanel"
+    ],
+    "adapter-bootstrap-vue-next-status-bar": [
+      "selectionStats",
+      "statusBar"
+    ],
+    "adapter-vuestic-ui-status-bar": [
+      "selectionStats",
+      "statusBar"
+    ],
+    "adapter-bootstrap-vue-next-tree": [
+      "TableTree",
+      "tree",
+      "TreeExpansionOptions",
+      "TreeFeatureOptions",
+      "useLazyChildren",
+      "useTreeExpansion"
+    ],
+    "adapter-vuestic-ui-tree": [],
+    "adapter-bootstrap-vue-next-virtualize": [
+      "virtualize",
+      "VirtualizeOptions"
+    ],
+    "adapter-vuestic-ui-virtualize": [],
+    "adapter-bootstrap-vue-next": [
+      "CellContext",
+      "CellEdit",
+      "CellRange",
+      "ColumnDef",
+      "ColumnGroup",
+      "ColumnInput",
+      "DataTable",
+      "DataTableClassNames",
+      "DataTableHandle",
+      "DataTableProps",
+      "DataTableSlots",
+      "FilterHeaderControl",
+      "FilterHeaderControlOptions",
+      "FilterHeaderControlProps",
+      "FilterHeaderRow",
+      "FilterHeaderRowProps",
+      "FooterContext",
+      "HeaderContext",
+      "PaginationFooter",
+      "SummaryRowFn",
+      "TableDensity",
+      "TableSource"
+    ],
+    "adapter-vuestic-ui": [
+      "DataTable",
+      "FilterHeaderControl",
+      "FilterHeaderRow",
+      "PaginationFooter"
     ]
   },
   "entrypoints": {
@@ -21354,6 +22240,438 @@
     },
     "core-export.api.md": {
       "surface": "core-export"
+    },
+    "adapter-vue-ark-ui-assistant.api.md": {
+      "surface": "adapter-vue-ark-ui-assistant"
+    },
+    "adapter-vue-ark-ui-batch-editing.api.md": {
+      "surface": "adapter-vue-ark-ui-batch-editing"
+    },
+    "adapter-vue-ark-ui-bulk-actions.api.md": {
+      "surface": "adapter-vue-ark-ui-bulk-actions"
+    },
+    "adapter-vue-ark-ui-cell-navigation.api.md": {
+      "surface": "adapter-vue-ark-ui-cell-navigation"
+    },
+    "adapter-vue-ark-ui-cell-span.api.md": {
+      "surface": "adapter-vue-ark-ui-cell-span"
+    },
+    "adapter-vue-ark-ui-column-groups.api.md": {
+      "surface": "adapter-vue-ark-ui-column-groups"
+    },
+    "adapter-vue-ark-ui-column-layout.api.md": {
+      "surface": "adapter-vue-ark-ui-column-layout"
+    },
+    "adapter-vue-ark-ui-column-menu.api.md": {
+      "surface": "adapter-vue-ark-ui-column-menu"
+    },
+    "adapter-vue-ark-ui-column-selection.api.md": {
+      "surface": "adapter-vue-ark-ui-column-selection"
+    },
+    "adapter-vue-ark-ui-columns.api.md": {
+      "surface": "adapter-vue-ark-ui-columns"
+    },
+    "adapter-vue-ark-ui-command-palette.api.md": {
+      "surface": "adapter-vue-ark-ui-command-palette"
+    },
+    "adapter-vue-ark-ui-context-menu.api.md": {
+      "surface": "adapter-vue-ark-ui-context-menu"
+    },
+    "adapter-vue-ark-ui-density.api.md": {
+      "surface": "adapter-vue-ark-ui-density"
+    },
+    "adapter-vue-ark-ui-editing.api.md": {
+      "surface": "adapter-vue-ark-ui-editing"
+    },
+    "adapter-vue-ark-ui-export-pdf.api.md": {
+      "surface": "adapter-vue-ark-ui-export-pdf"
+    },
+    "adapter-vue-ark-ui-export-xlsx.api.md": {
+      "surface": "adapter-vue-ark-ui-export-xlsx"
+    },
+    "adapter-vue-ark-ui-export.api.md": {
+      "surface": "adapter-vue-ark-ui-export"
+    },
+    "adapter-vue-ark-ui-extra-rows.api.md": {
+      "surface": "adapter-vue-ark-ui-extra-rows"
+    },
+    "adapter-vue-ark-ui-filtering.api.md": {
+      "surface": "adapter-vue-ark-ui-filtering"
+    },
+    "adapter-vue-ark-ui-filters.api.md": {
+      "surface": "adapter-vue-ark-ui-filters"
+    },
+    "adapter-vue-ark-ui-find-in-table.api.md": {
+      "surface": "adapter-vue-ark-ui-find-in-table"
+    },
+    "adapter-vue-ark-ui-fit-columns.api.md": {
+      "surface": "adapter-vue-ark-ui-fit-columns"
+    },
+    "adapter-vue-ark-ui-formula.api.md": {
+      "surface": "adapter-vue-ark-ui-formula"
+    },
+    "adapter-vue-ark-ui-fullscreen.api.md": {
+      "surface": "adapter-vue-ark-ui-fullscreen"
+    },
+    "adapter-vue-ark-ui-grouping-panel.api.md": {
+      "surface": "adapter-vue-ark-ui-grouping-panel"
+    },
+    "adapter-vue-ark-ui-grouping.api.md": {
+      "surface": "adapter-vue-ark-ui-grouping"
+    },
+    "adapter-vue-ark-ui-header-filters.api.md": {
+      "surface": "adapter-vue-ark-ui-header-filters"
+    },
+    "adapter-vue-ark-ui-multi-sort.api.md": {
+      "surface": "adapter-vue-ark-ui-multi-sort"
+    },
+    "adapter-vue-ark-ui-nested-table.api.md": {
+      "surface": "adapter-vue-ark-ui-nested-table"
+    },
+    "adapter-vue-ark-ui-pinned-summary-rows.api.md": {
+      "surface": "adapter-vue-ark-ui-pinned-summary-rows"
+    },
+    "adapter-vue-ark-ui-pivot.api.md": {
+      "surface": "adapter-vue-ark-ui-pivot"
+    },
+    "adapter-vue-ark-ui-preset.api.md": {
+      "surface": "adapter-vue-ark-ui-preset"
+    },
+    "adapter-vue-ark-ui-print.api.md": {
+      "surface": "adapter-vue-ark-ui-print"
+    },
+    "adapter-vue-ark-ui-resizable-columns.api.md": {
+      "surface": "adapter-vue-ark-ui-resizable-columns"
+    },
+    "adapter-vue-ark-ui-row-actions.api.md": {
+      "surface": "adapter-vue-ark-ui-row-actions"
+    },
+    "adapter-vue-ark-ui-row-appearance.api.md": {
+      "surface": "adapter-vue-ark-ui-row-appearance"
+    },
+    "adapter-vue-ark-ui-row-detail.api.md": {
+      "surface": "adapter-vue-ark-ui-row-detail"
+    },
+    "adapter-vue-ark-ui-row-pinning.api.md": {
+      "surface": "adapter-vue-ark-ui-row-pinning"
+    },
+    "adapter-vue-ark-ui-row-reorder.api.md": {
+      "surface": "adapter-vue-ark-ui-row-reorder"
+    },
+    "adapter-vue-ark-ui-rows.api.md": {
+      "surface": "adapter-vue-ark-ui-rows"
+    },
+    "adapter-vue-ark-ui-saved-views.api.md": {
+      "surface": "adapter-vue-ark-ui-saved-views"
+    },
+    "adapter-vue-ark-ui-selection-stats.api.md": {
+      "surface": "adapter-vue-ark-ui-selection-stats"
+    },
+    "adapter-vue-ark-ui-selection.api.md": {
+      "reexport": "vue/selection"
+    },
+    "adapter-vue-ark-ui-side-panel.api.md": {
+      "surface": "adapter-vue-ark-ui-side-panel"
+    },
+    "adapter-vue-ark-ui-sparkline.api.md": {
+      "surface": "adapter-vue-ark-ui-sparkline"
+    },
+    "adapter-vue-ark-ui-status-bar.api.md": {
+      "surface": "adapter-vue-ark-ui-status-bar"
+    },
+    "adapter-vue-ark-ui-stream.api.md": {
+      "surface": "adapter-vue-ark-ui-stream"
+    },
+    "adapter-vue-ark-ui-tree.api.md": {
+      "surface": "adapter-vue-ark-ui-tree"
+    },
+    "adapter-vue-ark-ui-virtualize.api.md": {
+      "surface": "adapter-vue-ark-ui-virtualize"
+    },
+    "adapter-vue-ark-ui.api.md": {
+      "surface": "adapter-vue-ark-ui"
+    },
+    "adapter-bootstrap-vue-next-assistant.api.md": {
+      "surface": "adapter-bootstrap-vue-next-assistant"
+    },
+    "adapter-vuestic-ui-assistant.api.md": {
+      "surface": "adapter-vuestic-ui-assistant"
+    },
+    "adapter-bootstrap-vue-next-batch-editing.api.md": {
+      "surface": "adapter-bootstrap-vue-next-batch-editing"
+    },
+    "adapter-vuestic-ui-batch-editing.api.md": {
+      "surface": "adapter-vuestic-ui-batch-editing"
+    },
+    "adapter-bootstrap-vue-next-bulk-actions.api.md": {
+      "surface": "adapter-bootstrap-vue-next-bulk-actions"
+    },
+    "adapter-vuestic-ui-bulk-actions.api.md": {
+      "surface": "adapter-vuestic-ui-bulk-actions"
+    },
+    "adapter-bootstrap-vue-next-cell-navigation.api.md": {
+      "surface": "adapter-bootstrap-vue-next-cell-navigation"
+    },
+    "adapter-vuestic-ui-cell-navigation.api.md": {
+      "surface": "adapter-vuestic-ui-cell-navigation"
+    },
+    "adapter-bootstrap-vue-next-cell-span.api.md": {
+      "surface": "adapter-bootstrap-vue-next-cell-span"
+    },
+    "adapter-vuestic-ui-cell-span.api.md": {
+      "surface": "adapter-vuestic-ui-cell-span"
+    },
+    "adapter-bootstrap-vue-next-column-groups.api.md": {
+      "surface": "adapter-bootstrap-vue-next-column-groups"
+    },
+    "adapter-vuestic-ui-column-groups.api.md": {
+      "surface": "adapter-vuestic-ui-column-groups"
+    },
+    "adapter-bootstrap-vue-next-column-layout.api.md": {
+      "surface": "adapter-bootstrap-vue-next-column-layout"
+    },
+    "adapter-vuestic-ui-column-layout.api.md": {
+      "surface": "adapter-vuestic-ui-column-layout"
+    },
+    "adapter-bootstrap-vue-next-column-menu.api.md": {
+      "surface": "adapter-bootstrap-vue-next-column-menu"
+    },
+    "adapter-vuestic-ui-column-menu.api.md": {
+      "surface": "adapter-vuestic-ui-column-menu"
+    },
+    "adapter-bootstrap-vue-next-column-selection.api.md": {
+      "surface": "adapter-bootstrap-vue-next-column-selection"
+    },
+    "adapter-vuestic-ui-column-selection.api.md": {
+      "surface": "adapter-vuestic-ui-column-selection"
+    },
+    "adapter-bootstrap-vue-next-columns.api.md": {
+      "surface": "adapter-bootstrap-vue-next-columns"
+    },
+    "adapter-vuestic-ui-columns.api.md": {
+      "surface": "adapter-vuestic-ui-columns"
+    },
+    "adapter-bootstrap-vue-next-command-palette.api.md": {
+      "surface": "adapter-bootstrap-vue-next-command-palette"
+    },
+    "adapter-vuestic-ui-command-palette.api.md": {
+      "surface": "adapter-vuestic-ui-command-palette"
+    },
+    "adapter-bootstrap-vue-next-context-menu.api.md": {
+      "surface": "adapter-bootstrap-vue-next-context-menu"
+    },
+    "adapter-vuestic-ui-context-menu.api.md": {
+      "surface": "adapter-vuestic-ui-context-menu"
+    },
+    "adapter-bootstrap-vue-next-density.api.md": {
+      "surface": "adapter-bootstrap-vue-next-density"
+    },
+    "adapter-vuestic-ui-density.api.md": {
+      "surface": "adapter-vuestic-ui-density"
+    },
+    "adapter-bootstrap-vue-next-editing.api.md": {
+      "surface": "adapter-bootstrap-vue-next-editing"
+    },
+    "adapter-vuestic-ui-editing.api.md": {
+      "surface": "adapter-vuestic-ui-editing"
+    },
+    "adapter-bootstrap-vue-next-export-pdf.api.md": {
+      "surface": "adapter-bootstrap-vue-next-export-pdf"
+    },
+    "adapter-vuestic-ui-export-pdf.api.md": {
+      "surface": "adapter-vuestic-ui-export-pdf"
+    },
+    "adapter-bootstrap-vue-next-export-xlsx.api.md": {
+      "surface": "adapter-bootstrap-vue-next-export-xlsx"
+    },
+    "adapter-vuestic-ui-export-xlsx.api.md": {
+      "surface": "adapter-vuestic-ui-export-xlsx"
+    },
+    "adapter-bootstrap-vue-next-export.api.md": {
+      "surface": "adapter-bootstrap-vue-next-export"
+    },
+    "adapter-vuestic-ui-export.api.md": {
+      "surface": "adapter-vuestic-ui-export"
+    },
+    "adapter-bootstrap-vue-next-extra-rows.api.md": {
+      "surface": "adapter-bootstrap-vue-next-extra-rows"
+    },
+    "adapter-vuestic-ui-extra-rows.api.md": {
+      "surface": "adapter-vuestic-ui-extra-rows"
+    },
+    "adapter-bootstrap-vue-next-filtering.api.md": {
+      "surface": "adapter-bootstrap-vue-next-filtering"
+    },
+    "adapter-vuestic-ui-filtering.api.md": {
+      "surface": "adapter-vuestic-ui-filtering"
+    },
+    "adapter-bootstrap-vue-next-filters.api.md": {
+      "surface": "adapter-bootstrap-vue-next-filters"
+    },
+    "adapter-vuestic-ui-filters.api.md": {
+      "surface": "adapter-vuestic-ui-filters"
+    },
+    "adapter-bootstrap-vue-next-find-in-table.api.md": {
+      "surface": "adapter-bootstrap-vue-next-find-in-table"
+    },
+    "adapter-vuestic-ui-find-in-table.api.md": {
+      "surface": "adapter-vuestic-ui-find-in-table"
+    },
+    "adapter-bootstrap-vue-next-fit-columns.api.md": {
+      "surface": "adapter-bootstrap-vue-next-fit-columns"
+    },
+    "adapter-vuestic-ui-fit-columns.api.md": {
+      "surface": "adapter-vuestic-ui-fit-columns"
+    },
+    "adapter-bootstrap-vue-next-fullscreen.api.md": {
+      "surface": "adapter-bootstrap-vue-next-fullscreen"
+    },
+    "adapter-vuestic-ui-fullscreen.api.md": {
+      "surface": "adapter-vuestic-ui-fullscreen"
+    },
+    "adapter-bootstrap-vue-next-grouping-panel.api.md": {
+      "surface": "adapter-bootstrap-vue-next-grouping-panel"
+    },
+    "adapter-vuestic-ui-grouping-panel.api.md": {
+      "surface": "adapter-vuestic-ui-grouping-panel"
+    },
+    "adapter-bootstrap-vue-next-grouping.api.md": {
+      "surface": "adapter-bootstrap-vue-next-grouping"
+    },
+    "adapter-vuestic-ui-grouping.api.md": {
+      "surface": "adapter-vuestic-ui-grouping"
+    },
+    "adapter-bootstrap-vue-next-header-filters.api.md": {
+      "surface": "adapter-bootstrap-vue-next-header-filters"
+    },
+    "adapter-vuestic-ui-header-filters.api.md": {
+      "surface": "adapter-vuestic-ui-header-filters"
+    },
+    "adapter-bootstrap-vue-next-multi-sort.api.md": {
+      "surface": "adapter-bootstrap-vue-next-multi-sort"
+    },
+    "adapter-vuestic-ui-multi-sort.api.md": {
+      "surface": "adapter-vuestic-ui-multi-sort"
+    },
+    "adapter-bootstrap-vue-next-nested-table.api.md": {
+      "surface": "adapter-bootstrap-vue-next-nested-table"
+    },
+    "adapter-vuestic-ui-nested-table.api.md": {
+      "surface": "adapter-vuestic-ui-nested-table"
+    },
+    "adapter-bootstrap-vue-next-pinned-summary-rows.api.md": {
+      "surface": "adapter-bootstrap-vue-next-pinned-summary-rows"
+    },
+    "adapter-vuestic-ui-pinned-summary-rows.api.md": {
+      "surface": "adapter-vuestic-ui-pinned-summary-rows"
+    },
+    "adapter-bootstrap-vue-next-pivot.api.md": {
+      "surface": "adapter-bootstrap-vue-next-pivot"
+    },
+    "adapter-vuestic-ui-pivot.api.md": {
+      "surface": "adapter-vuestic-ui-pivot"
+    },
+    "adapter-bootstrap-vue-next-preset.api.md": {
+      "surface": "adapter-bootstrap-vue-next-preset"
+    },
+    "adapter-vuestic-ui-preset.api.md": {
+      "surface": "adapter-vuestic-ui-preset"
+    },
+    "adapter-bootstrap-vue-next-print.api.md": {
+      "surface": "adapter-bootstrap-vue-next-print"
+    },
+    "adapter-vuestic-ui-print.api.md": {
+      "surface": "adapter-vuestic-ui-print"
+    },
+    "adapter-bootstrap-vue-next-resizable-columns.api.md": {
+      "surface": "adapter-bootstrap-vue-next-resizable-columns"
+    },
+    "adapter-vuestic-ui-resizable-columns.api.md": {
+      "surface": "adapter-vuestic-ui-resizable-columns"
+    },
+    "adapter-bootstrap-vue-next-row-actions.api.md": {
+      "surface": "adapter-bootstrap-vue-next-row-actions"
+    },
+    "adapter-vuestic-ui-row-actions.api.md": {
+      "surface": "adapter-vuestic-ui-row-actions"
+    },
+    "adapter-bootstrap-vue-next-row-appearance.api.md": {
+      "surface": "adapter-bootstrap-vue-next-row-appearance"
+    },
+    "adapter-vuestic-ui-row-appearance.api.md": {
+      "surface": "adapter-vuestic-ui-row-appearance"
+    },
+    "adapter-bootstrap-vue-next-row-detail.api.md": {
+      "surface": "adapter-bootstrap-vue-next-row-detail"
+    },
+    "adapter-vuestic-ui-row-detail.api.md": {
+      "surface": "adapter-vuestic-ui-row-detail"
+    },
+    "adapter-bootstrap-vue-next-row-pinning.api.md": {
+      "surface": "adapter-bootstrap-vue-next-row-pinning"
+    },
+    "adapter-vuestic-ui-row-pinning.api.md": {
+      "surface": "adapter-vuestic-ui-row-pinning"
+    },
+    "adapter-bootstrap-vue-next-row-reorder.api.md": {
+      "surface": "adapter-bootstrap-vue-next-row-reorder"
+    },
+    "adapter-vuestic-ui-row-reorder.api.md": {
+      "surface": "adapter-vuestic-ui-row-reorder"
+    },
+    "adapter-bootstrap-vue-next-rows.api.md": {
+      "surface": "adapter-bootstrap-vue-next-rows"
+    },
+    "adapter-vuestic-ui-rows.api.md": {
+      "surface": "adapter-vuestic-ui-rows"
+    },
+    "adapter-bootstrap-vue-next-saved-views.api.md": {
+      "surface": "adapter-bootstrap-vue-next-saved-views"
+    },
+    "adapter-vuestic-ui-saved-views.api.md": {
+      "surface": "adapter-vuestic-ui-saved-views"
+    },
+    "adapter-bootstrap-vue-next-selection-stats.api.md": {
+      "surface": "adapter-bootstrap-vue-next-selection-stats"
+    },
+    "adapter-vuestic-ui-selection-stats.api.md": {
+      "surface": "adapter-vuestic-ui-selection-stats"
+    },
+    "adapter-bootstrap-vue-next-selection.api.md": {
+      "reexport": "vue/selection"
+    },
+    "adapter-vuestic-ui-selection.api.md": {
+      "reexport": "vue/selection"
+    },
+    "adapter-bootstrap-vue-next-side-panel.api.md": {
+      "surface": "adapter-bootstrap-vue-next-side-panel"
+    },
+    "adapter-vuestic-ui-side-panel.api.md": {
+      "surface": "adapter-vuestic-ui-side-panel"
+    },
+    "adapter-bootstrap-vue-next-status-bar.api.md": {
+      "surface": "adapter-bootstrap-vue-next-status-bar"
+    },
+    "adapter-vuestic-ui-status-bar.api.md": {
+      "surface": "adapter-vuestic-ui-status-bar"
+    },
+    "adapter-bootstrap-vue-next-tree.api.md": {
+      "surface": "adapter-bootstrap-vue-next-tree"
+    },
+    "adapter-vuestic-ui-tree.api.md": {
+      "surface": "adapter-vuestic-ui-tree"
+    },
+    "adapter-bootstrap-vue-next-virtualize.api.md": {
+      "surface": "adapter-bootstrap-vue-next-virtualize"
+    },
+    "adapter-vuestic-ui-virtualize.api.md": {
+      "surface": "adapter-vuestic-ui-virtualize"
+    },
+    "adapter-bootstrap-vue-next.api.md": {
+      "surface": "adapter-bootstrap-vue-next"
+    },
+    "adapter-vuestic-ui.api.md": {
+      "surface": "adapter-vuestic-ui"
     }
   }
 }

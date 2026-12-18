@@ -1,8 +1,12 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { detectFramework, detectKit, KITS } from "./detect";
 import { InitError, type InitIO, runInit } from "./init";
 import { packagesFor, scaffoldFiles, starterComponent } from "./scaffold";
+import { vueKitGuideUrl } from "./templates/vue";
 
 const vueKits = KITS.filter((kit) => kit.framework === "vue");
 
@@ -105,6 +109,22 @@ describe("Vue framework and native kit selection", () => {
       expect(Object.keys(written)).not.toContain("src/PeopleTable.tsx");
     }
   );
+
+  it.each(vueKits)("prints a $kit guide link that has a page", (kit) => {
+    const { io, logs } = host({ vue: "^3.5.43" });
+    runInit(io, { kit: kit.kit });
+    const url = vueKitGuideUrl(kit.kit);
+    expect(logs.join("\n")).toContain(`Kit guide: ${url}`);
+    const slug = /\/vue\/([a-z0-9-]+)\/$/.exec(url)?.[1];
+    expect(
+      existsSync(
+        fileURLToPath(
+          new URL(`../../../../docs/vue/${slug}.md`, import.meta.url)
+        )
+      ),
+      `docs/vue/${slug}.md`
+    ).toBe(true);
+  });
 
   it("preserves a host's provider configuration and user-edited scaffold unless forced", () => {
     const { io, written } = host(

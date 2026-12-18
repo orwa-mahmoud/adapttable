@@ -69,6 +69,17 @@ const KIT_SETUP: Partial<
     imports: 'import ui from "@nuxt/ui/vue-plugin";\n',
     install: "  app.use(ui);",
   },
+  "bootstrap-vue-next": {
+    style:
+      'import "bootstrap/dist/css/bootstrap.min.css";\nimport "bootstrap-vue-next/dist/bootstrap-vue-next.css";\n',
+    imports: 'import { createBootstrap } from "bootstrap-vue-next";\n',
+    install: "  app.use(createBootstrap());",
+  },
+  "vuestic-ui": {
+    style: 'import "vuestic-ui/dist/vuestic-ui.css";\n',
+    imports: 'import { createVuestic } from "vuestic-ui";\n',
+    install: "  app.use(createVuestic());",
+  },
 };
 
 /** Host-owned registration and global kit styles; existing host files are untouched. */
@@ -113,6 +124,18 @@ const VITE_FILES: Partial<Record<Kit, readonly ScaffoldFile[]>> = {
   ],
 };
 
+/** The docs page that covers a kit's setup, where its slug is not the kit id. */
+const GUIDE_SLUGS: Partial<Record<Kit, string>> = {
+  "vue-unstyled": "getting-started",
+  "vue-headless-ui": "headless-ui",
+  "vue-ark-ui": "ark-ui",
+};
+
+/** The address of the guide that covers a Vue kit's provider and styles. */
+export function vueKitGuideUrl(kit: Kit): string {
+  return `https://adapttable.orwamahmoud.com/vue/${GUIDE_SLUGS[kit] ?? kit}/`;
+}
+
 /** The Vue starter: one SFC plus the plain Vue/Vite setup its kit needs. */
 export const VUE_TEMPLATE: FrameworkTemplate = {
   label: "Vue",
@@ -132,6 +155,6 @@ export const VUE_TEMPLATE: FrameworkTemplate = {
           '   Merge adaptTableViteConfig from "./adapttable.vite.ts" into vite.config.ts with Vite mergeConfig. This includes the Vue compiler; do not register it twice.',
         ]
       : []),
-    `   Provider and style setup: src/adapttable.ts. Kit guide: https://adapttable.orwamahmoud.com/vue/${info.kit === "vue-unstyled" ? "getting-started" : info.kit}/`,
+    `   Provider and style setup: src/adapttable.ts. Kit guide: ${vueKitGuideUrl(info.kit)}`,
   ],
 };
