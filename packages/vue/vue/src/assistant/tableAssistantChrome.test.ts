@@ -477,4 +477,45 @@ describe("TableAssistantChrome", () => {
     });
     expect(element.scrollTop).toBe(1000);
   });
+
+  it("hands the examples menu the same items and handler until the suggestions change", async () => {
+    const menus: Parameters<typeof testSlots.Menu>[0][] = [];
+    const slots = {
+      ...testSlots,
+      Menu: (props: Parameters<typeof testSlots.Menu>[0]) => {
+        menus.push(props);
+        return testSlots.Menu(props);
+      },
+    };
+    const suggestions = [{ id: "find", title: "Find Ada" }];
+    const host = {
+      ran: [] as string[],
+      runSuggestion(id: string) {
+        // A method that reads its own object, as a class instance does.
+        this.ran.push(id);
+      },
+    };
+    const assistant = view({
+      suggestions,
+      runSuggestion: (id) => host.runSuggestion(id),
+    });
+    const table = mount({ assistant, slots });
+    await nextTick();
+    // A re-render that leaves the suggestions as they were.
+    await table.update({ labels: { assistantExamples: "Shortcuts" } });
+    const [first, ...rest] = menus;
+    expect(first).toBeDefined();
+    expect(rest.length).toBeGreaterThan(0);
+    for (const later of rest) {
+      expect(later.items).toBe(first!.items);
+      expect(later.onSelect).toBe(first!.onSelect);
+    }
+    first!.onSelect("find");
+    expect(host.ran).toEqual(["find"]);
+    await table.update({
+      assistant: { ...assistant, suggestions: [...suggestions] },
+    });
+    expect(menus.at(-1)!.items).not.toBe(first!.items);
+    expect(menus.at(-1)!.items.map((item) => item.id)).toEqual(["find"]);
+  });
 });
