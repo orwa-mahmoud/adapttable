@@ -1,5 +1,12 @@
 # @adapttable/ant-design-vue
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies [218c3e1]
+  - @adapttable/vue@0.12.1
+
 ## 0.4.1
 
 ### Patch Changes

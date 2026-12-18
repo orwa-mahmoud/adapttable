@@ -1,5 +1,12 @@
 # @adapttable/naive-ui
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [218c3e1]
+  - @adapttable/vue@0.12.1
+
 ## 0.8.0
 
 ### Minor Changes

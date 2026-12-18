@@ -1,5 +1,15 @@
 # @adapttable/cli
 
+## 3.8.0
+
+### Minor Changes
+
+- f4637c5: `init` detects and scaffolds three more Vue kits: Ark UI (`--kit vue-ark-ui`), BootstrapVue Next (`--kit bootstrap-vue-next`) and Vuestic UI (`--kit vuestic-ui`).
+
+### Patch Changes
+
+- 587cd08: `init --kit vue-headless-ui` prints the Headless UI guide link, `/vue/headless-ui/`.
+
 ## 3.7.0
 
 ### Minor Changes
