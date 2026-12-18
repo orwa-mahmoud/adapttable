@@ -1,5 +1,12 @@
 # @adapttable/reka-ui
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [218c3e1]
+  - @adapttable/vue@0.12.1
+
 ## 0.7.0
 
 ### Minor Changes
