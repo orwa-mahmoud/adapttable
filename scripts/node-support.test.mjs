@@ -71,6 +71,7 @@ const PUBLISHED_SNAPSHOT = [
   "@adapttable/vue-ark-ui",
   "@adapttable/vue-headless-ui",
   "@adapttable/vue-unstyled",
+  "@adapttable/vuestic-ui",
   "@adapttable/vuetify",
 ];
 const VUE_PUBLIC_PACKAGES = [
@@ -87,6 +88,7 @@ const VUE_PUBLIC_PACKAGES = [
   "@adapttable/vue-ark-ui",
   "@adapttable/vue-headless-ui",
   "@adapttable/vue-unstyled",
+  "@adapttable/vuestic-ui",
   "@adapttable/vuetify",
 ];
 const TAIGA_NATIVE_PEER_NAMES = [
@@ -167,7 +169,7 @@ describe("supported Node contract", () => {
   it("derives the packed set from non-private manifests, not a count", () => {
     const names = publishedPackageNames();
     assert.deepEqual(names, PUBLISHED_SNAPSHOT);
-    assert.equal(names.length, 40);
+    assert.equal(names.length, 41);
     assert.ok(!names.includes("@adapttable/private-fixture"));
     assert.ok(!names.includes("@adapttable/unregistered-fixture"));
     for (const name of VUE_PUBLIC_PACKAGES) assert.ok(names.includes(name));

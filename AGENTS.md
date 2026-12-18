@@ -99,7 +99,6 @@ standing pattern is **Chrome + slots**:
 
 - `packages/vue/vue` is the Vue binding. Its thirteen adapters live under
   `packages/vue/adapter-*` and supply native controls through the binding.
-  Twelve are published; `@adapttable/vuestic-ui` is a private workspace preview.
 
 ## Product decisions — settled, do not reopen
 

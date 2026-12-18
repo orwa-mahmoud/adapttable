@@ -324,7 +324,6 @@ export const KITS: readonly KitInfo[] = [
     adapter: "@adapttable/vuestic-ui",
     signals: ["vuestic-ui"],
     extras: ["vuestic-ui@^1.10.3"],
-    privatePreview: true,
     label: "Vuestic UI",
   },
   {

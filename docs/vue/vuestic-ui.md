@@ -7,8 +7,9 @@ checkboxes, selects, radios, dropdowns, cards and modals.
 
 ## Availability and versions
 
-`@adapttable/vuestic-ui` is built and tested in the AdaptTable workspace and is
-not published to npm. Its showcase pages run the workspace build.
+This is a public package. Install `@adapttable/vuestic-ui` and its UI-kit peers
+using [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete
+the application setup below.
 
 Peers: Vue `^3.5.0` and Vuestic UI `^1.10.3`. Node.js 22.12.0 or newer.
 

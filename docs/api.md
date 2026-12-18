@@ -4934,8 +4934,8 @@ Applications should use the documented table, feature and provider APIs instead.
   A declared Vue dependency selects Vue, which scaffolds `src/PeopleTable.vue`
   and native kit setup for plain Vue/Vite applications. Nuxt projects receive
   module setup guidance instead of generated Vite files. All nine Angular and
-  twelve of the thirteen Vue kits are published. `KitInfo.privatePreview` marks
-  an unpublished kit: `vuestic-ui`, whose adapter is a private workspace preview.
+  thirteen Vue kits are published. `KitInfo.privatePreview` is optional metadata
+  for unpublished kits; none of the supported kits currently needs it.
   Init writes starter files and prints install guidance; it does not
   install packages or query registry availability.
 - **React adapter packages** — each exports its `DataTable` with `DataTableProps`,
