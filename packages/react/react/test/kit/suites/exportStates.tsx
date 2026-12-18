@@ -38,6 +38,29 @@ export function exportStatesTests(
       { key: "name", header: "Name", accessor: (r) => r.name },
     ];
 
+    /**
+     * Runs a test whose export fails on purpose. The table warns with the real
+     * error; the warning is caught and checked inside this test, so no log line
+     * is still in flight when the test file ends.
+     */
+    async function expectExportWarning(
+      reasons: readonly string[],
+      run: () => Promise<void>
+    ) {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      try {
+        await run();
+        await vi.waitFor(() => {
+          for (const reason of reasons)
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining(reason));
+        });
+      } finally {
+        warn.mockRestore();
+      }
+    }
+
     function renderExport(request: () => Promise<void>) {
       return render(
         <DataTable
@@ -94,20 +117,22 @@ export function exportStatesTests(
 
       it("says why a long export failed and runs it again on retry", async () => {
         const run = vi.fn(() => Promise.reject(new Error("backend said no")));
-        renderLongExport(run);
-        await startExport();
-        await vi.waitFor(() => {
-          expect(part("export-progress-message")).toHaveTextContent(
-            "backend said no"
-          );
+        await expectExportWarning(["backend said no"], async () => {
+          renderLongExport(run);
+          await startExport();
+          await vi.waitFor(() => {
+            expect(part("export-progress-message")).toHaveTextContent(
+              "backend said no"
+            );
+          });
+          const retry = part("export-progress-retry");
+          expect(retry).not.toBeNull();
+          await act(async () => {
+            retry!.click();
+            await Promise.resolve();
+          });
+          expect(run).toHaveBeenCalledTimes(2);
         });
-        const retry = part("export-progress-retry");
-        expect(retry).not.toBeNull();
-        await act(async () => {
-          retry!.click();
-          await Promise.resolve();
-        });
-        expect(run).toHaveBeenCalledTimes(2);
       });
 
       it("offers the finished file the host hands back", async () => {
@@ -187,27 +212,34 @@ export function exportStatesTests(
           .mockRejectedValueOnce(new Error("offline"))
           .mockRejectedValueOnce(new Error("offline"))
           .mockResolvedValue(csvWriter);
-        renderWith(deferredExportWriter("csv", load));
-        await vi.waitFor(() => {
-          expect(load).toHaveBeenCalledTimes(1);
-        });
-        await startExport();
-        await vi.waitFor(() => {
-          expect(screen.getByRole("status")).toHaveTextContent("Export failed");
-        });
-        expect(click).not.toHaveBeenCalled();
-        // By part: a kit's loading icon can linger in the button's name while
-        // its exit animation runs.
-        const button = part("export-csv-button");
-        expect(button).not.toBeDisabled();
-        await act(async () => {
-          button?.click();
-          await Promise.resolve();
-        });
-        await vi.waitFor(() => {
-          expect(click).toHaveBeenCalledTimes(1);
-        });
-        expect(load).toHaveBeenCalledTimes(3);
+        await expectExportWarning(
+          ["Preloading the csv export writer failed", "offline"],
+          async () => {
+            renderWith(deferredExportWriter("csv", load));
+            await vi.waitFor(() => {
+              expect(load).toHaveBeenCalledTimes(1);
+            });
+            await startExport();
+            await vi.waitFor(() => {
+              expect(screen.getByRole("status")).toHaveTextContent(
+                "Export failed"
+              );
+            });
+            expect(click).not.toHaveBeenCalled();
+            // By part: a kit's loading icon can linger in the button's name
+            // while its exit animation runs.
+            const button = part("export-csv-button");
+            expect(button).not.toBeDisabled();
+            await act(async () => {
+              button?.click();
+              await Promise.resolve();
+            });
+            await vi.waitFor(() => {
+              expect(click).toHaveBeenCalledTimes(1);
+            });
+            expect(load).toHaveBeenCalledTimes(3);
+          }
+        );
         click.mockRestore();
       });
 
@@ -239,13 +271,15 @@ export function exportStatesTests(
       });
 
       it("announces a failure rather than failing silently", async () => {
-        renderExport(() => Promise.reject(new Error("backend said no")));
+        await expectExportWarning(["backend said no"], async () => {
+          renderExport(() => Promise.reject(new Error("backend said no")));
 
-        await act(async () => {
-          screen.getByRole("button", { name: "Export CSV" }).click();
-          await Promise.resolve();
+          await act(async () => {
+            screen.getByRole("button", { name: "Export CSV" }).click();
+            await Promise.resolve();
+          });
+          expect(screen.getByRole("status")).toHaveTextContent("Export failed");
         });
-        expect(screen.getByRole("status")).toHaveTextContent("Export failed");
       });
     });
   });
