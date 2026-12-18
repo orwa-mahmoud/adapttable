@@ -55,6 +55,10 @@ for (const name of process.argv.slice(2)) {
         const { setup } = await import("@css-render/vue3-ssr");
         ({ collect } = setup(app));
       }
+      if (name === "@adapttable/vuestic-ui") {
+        const { createVuestic } = await load("vuestic-ui");
+        app.use(createVuestic());
+      }
       if (name === "@adapttable/quasar") {
         const { Quasar } = await load("quasar");
         Reflect.apply(Quasar.install, Quasar, [app, { config: {} }, context]);
