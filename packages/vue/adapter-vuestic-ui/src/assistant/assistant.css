@@ -1,0 +1,41 @@
+/* Vuestic UI sets `line-height: 1` on the page body; the assistant's text
+ * reads at the line height of the table's own text. */
+.adapttable-vuestic-ui-assistant-panel,
+.adapttable-vuestic-ui-assistant-window,
+.adapttable-vuestic-ui-assistant-sheet {
+  line-height: 1.5;
+}
+.adapttable-vuestic-ui-assistant-panel,
+.adapttable-vuestic-ui-assistant-window {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 18rem;
+}
+/* The card body fills the panel or window, so the conversation scrolls inside
+ * it and the composer stays in view. */
+:is(
+    .adapttable-vuestic-ui-assistant-panel,
+    .adapttable-vuestic-ui-assistant-window
+  )
+  > .va-card__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.adapttable-vuestic-ui-assistant-input {
+  inline-size: 100%;
+}
+.adapttable-vuestic-ui-approval-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Vuestic UI pads a button's content for text; an icon-only button holds its
+ * icon alone, inside the square button. */
+.va-button.adapttable-vuestic-ui-icon-button .va-button__content {
+  padding-inline: 0;
+}

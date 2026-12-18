@@ -1,0 +1,192 @@
+# @adapttable/vuestic-ui
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+A Vue data table drawn with Vuestic UI components on Vuestic's own colour
+preset, so a host's colours and dark preset carry through. AdaptTable owns the
+data models and interactions; the host owns the data.
+
+```sh
+pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0
+```
+
+## Features
+
+- Feature composition with focused imports, individual feature entries and the
+  `standardFeatures()` preset.
+- Sorting, multi-sort, pagination, global search and selection with controlled
+  updates; keyboard navigation, range selection, Find and selection statistics.
+- Filtering, custom filter types, the AND/OR filter tree and header filters.
+- Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
+- Custom layouts with `views()`: your own list or grid in place of the body, with keyboard navigation, an active row and windowing; the `cards` mode shows this kit's cards at every width.
+- Cell editing, row editing, batch editing, dirty indicators, undo/redo and
+  host-owned save callbacks.
+- Column management, column groups, resizing, fit-to-width and visibility.
+- Grouping and aggregation, tree data, row expansion, nested tables and a
+  controlled pivot panel.
+- Row reordering, row pinning, pinned summary rows, row and column spanning,
+  full-width separator rows, row styling and virtualization.
+- A spreadsheet formula engine, sparklines and host-owned row streams.
+- CSV export, optional PDF export and XLSX writers, plus host-owned print layout.
+- Saved views, row actions, bulk actions, a command palette, context menus and
+  side-panel view controls.
+- Mobile card layouts, localized labels, RTL and server-side rendering (SSR).
+- Optional assistant and approval surfaces with host-owned transport and decisions.
+
+Each visible control is a Vuestic UI component. Browser fullscreen depends on
+browser support; resize handles and header filters belong to desktop headers.
+Optional writers, assistant surfaces and the feature barrel stay outside the
+base entry. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
+for imports and preset composition.
+
+## Usage
+
+Requires Vue 3.5 and Vuestic UI 1.10 within their current majors. Install
+Vuestic UI with `createVuestic()` as your application already does, and load
+the adapter's stylesheet once.
+
+```ts
+import "vuestic-ui/dist/vuestic-ui.css";
+import "@adapttable/vuestic-ui/styles.css";
+import { createVuestic } from "vuestic-ui";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createVuestic()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
+import { filters } from "@adapttable/vuestic-ui/filters";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
+const columns: readonly ColumnInput<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team" },
+];
+const features = [filters<Person>([{ key: "name", type: "text" }])];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+  />
+</template>
+```
+
+Generic row types flow into column renderers, slots, row keys and update events.
+Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
+can reject an update by leaving `selectedIds` unchanged, without the checkbox
+showing an unaccepted state.
+
+## Rendering and styling
+
+The table sits in a `VaCard`; mobile rows are `VaCard` cards. Every colour comes
+from Vuestic's `--va-*` properties, which `createVuestic()` sets from the colour
+preset, so a host's colours and its dark preset restyle the table and its
+overlays with the rest of the page. Vuestic UI's global config sets colours and
+component defaults, not a direction, a locale or a size, so pass `dir`,
+`locale` and `density` to `DataTable` to set them. `classNames` attaches custom
+classes to the corresponding semantic parts.
+
+Popups, drawers and dialogs open on Vuestic's teleport layer,
+`--va-z-index-teleport-overlay`, above the table's sticky header and pinned
+cells; raise that property to lift them above the rest of a page.
+
+Vuestic UI's fields keep fall-through attributes on their wrapper and render
+their native input on the server without them. The table gives each native
+input its name, description and listeners once it mounts; checkbox parts and
+classes sit on the `VaCheckbox` host around its input, and a select's part sits
+on its focusable combobox.
+
+## Component mapping
+
+- Buttons: `VaButton`; text, number, date and search fields: `VaInput`;
+  multi-line editors: `VaTextarea`
+- Choices: `VaSelect`, single or multiple
+- Selection and boolean fields: `VaCheckbox`; density: `VaRadio`
+- Row action, row move, context and examples menus: `VaDropdown` with
+  `VaMenuItem`
+- Column menu, header filter and filters popovers: non-modal `VaDropdown`
+  with `VaDropdownContent` or `VaCard`
+- Filters drawer, the assistant sheet, confirmations, the command palette and
+  row-move confirmation: `VaModal`
+- Chips: `VaChip`; loading rows: `VaSkeleton`; busy marks: `VaProgressCircle`
+- Export progress: `VaProgressBar`; download link: `VaButton`
+- Filter tree disclosure: `VaCollapse`; separators: `VaDivider`
+
+Vuestic UI has no text component; secondary text uses its `va-text-secondary`
+utility, and icons are inline SVG drawn in `currentColor`.
+
+## Editing
+
+Import `editing`, `rowEditing` or `batchEditing` from
+`@adapttable/vuestic-ui/editing` and provide the host write callback. Text,
+number, date and time editors use `VaInput`; boolean editors use `VaCheckbox`;
+single and multiple choices use `VaSelect`, which opens with Arrow Down while
+Enter commits the edit. The binding owns drafts, validation, cancellation, save
+state and focus return. Row and batch changes are written only through their
+explicit Save controls.
+
+## Navigation and status
+
+`cellNavigation()` reuses the binding's keyboard and range controller;
+`columnSelectionCheckbox()` adds `VaCheckbox` controls to the column headers.
+`selectionStats()` and `statusBar()` share one localized statistics strip.
+`findInTable({ button: true })` adds the optional search action and find bar.
+Sparklines and host-owned row streams are available through `/sparkline` and
+`/stream` without adding another table controller.
+
+## Host-owned actions and exports
+
+`bulkActions()` keeps writes behind the host's callbacks and confirmation
+handler. `print()` calls the supplied print action. `exportCsv()` supports
+current selection and server-built jobs, rendered with `VaProgressBar` and
+localized cancel, retry, download and dismiss controls. PDF and XLSX writers
+are separate `/export-pdf` and `/export-xlsx` imports.
+
+## Menus and keyboard
+
+Menus open with their first enabled item focused. The table adds Home and End,
+wraps the arrow keys at either end, and decides Escape where it was pressed: an
+Escape an inner control or an input method has handled stays there, an open
+select inside a popup closes first, and the popup closes and returns focus to
+its trigger otherwise. Disabled actions cannot execute, and a control that has
+left the page takes no more clicks. Host callbacks continue to own writes.
+
+## Commands, settings, grouping, and row moves
+
+`commandPalette()` renders a `VaModal` with a `VaInput` and option controls.
+`sidePanel()` uses `VaCard` with button tabs; tab changes and closing remain
+controlled by the host. `groupingPanel()` supplies `VaSelect` and `VaCheckbox`
+controls. `rowReorder()` renders a keyboard grip on desktop and move buttons in
+mobile cards; cross-group and tree destinations use a `VaSelect`, and
+confirmation uses a `VaModal`. Every accepted move is a request to the host,
+which continues to own row data.
+
+`standardFeatures()` composes the ordinary toolbar and navigation features.
+Optional filters, saved views, grouping, and bulk actions can be supplied through
+its options. Individual entry points remain available for smaller bundles.
+
+## Optional assistant and pivot controls
+
+The `assistant` entry provides `TableAssistant`, `AgentApproval`,
+`tableAssistant()`, and `agentApproval()` using the binding's conversation and
+approval contracts. Its sheet is a `VaModal` drawn against the inline end edge,
+examples use a `VaDropdown`, and speech language choices use `VaSelect`. The
+`pivot` entry provides a controlled `PivotPanel` with `VaSelect` and `VaButton`
+controls.
+
+## Upstream
+
+- [Vuestic UI documentation](https://ui.vuestic.dev/)
+- [Vuestic UI source and MIT license](https://github.com/epicmaxco/vuestic-ui)
