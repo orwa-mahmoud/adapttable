@@ -36,13 +36,10 @@ export function compareValues(a: SortableValue, b: SortableValue): number {
     return aLast ? 1 : -1;
   }
   if (a === b) return 0;
-  const rank = typeRank(a) - typeRank(b);
-  if (rank !== 0) return rank;
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  if (typeof a === "boolean" && typeof b === "boolean") {
-    return Number(a) - Number(b);
-  }
-  return String(a).localeCompare(String(b));
+  const rank = typeRank(a);
+  const apart = rank - typeRank(b);
+  if (apart !== 0) return apart;
+  return rank < 2 ? Number(a) - Number(b) : String(a).localeCompare(String(b));
 }
 
 /** Where an orderable value's type sits when two values' types differ. */
