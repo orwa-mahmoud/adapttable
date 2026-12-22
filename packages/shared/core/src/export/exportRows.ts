@@ -16,8 +16,7 @@ import { type CellRange, cellRangeIndices } from "../focus/cellRange";
 import { parseGroupBy } from "../grouping/groupKeys";
 import { sourceCapabilities } from "../source/capabilities";
 import type { TableSource } from "../source/TableSource";
-import { buildTreeEntries, type TreeEntry } from "../tree/treeRows";
-import { treeExportExpandedIds } from "../tree/treeRuntime";
+import { everyTreeEntry, type TreeEntry } from "../tree/treeRows";
 import { devWarn } from "../utils/devWarn";
 import {
   exportViewFromChrome,
@@ -247,19 +246,11 @@ function resolveExportTree<TRow>(
     (tree.getChildren || tree.getParentId) &&
     (scope !== "selected" || selectedIds)
   ) {
-    const shape = {
+    const entries = everyTreeEntry({
       rows: source.allFilteredRows ?? source.rows,
       getRowId,
       getChildren: tree.getChildren,
       getParentId: tree.getParentId,
-    };
-    const folded = buildTreeEntries({
-      ...shape,
-      expandedIds: new Set<string>(),
-    });
-    const entries = buildTreeEntries({
-      ...shape,
-      expandedIds: treeExportExpandedIds(folded),
     });
     return scope === "selected" && selectedIds
       ? entries.filter((entry) => selectedIds.has(entry.key))

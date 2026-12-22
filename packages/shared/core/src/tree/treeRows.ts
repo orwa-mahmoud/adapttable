@@ -97,15 +97,22 @@ export interface BuildTreeEntriesOptions<TRow> extends TreeShape<TRow> {
 export function buildTreeEntries<TRow>(
   options: BuildTreeEntriesOptions<TRow>
 ): TreeEntry<TRow>[] {
-  const {
-    rows,
-    getRowId,
-    expandedIds,
-    loadingIds,
-    getChildren,
-    getParentId,
-    hasChildren,
-  } = options;
+  return walkTree(options, (id) => options.expandedIds.has(id));
+}
+
+/** Every loaded row in render order, the rows under a closed parent included. */
+export function everyTreeEntry<TRow>(
+  options: Omit<BuildTreeEntriesOptions<TRow>, "expandedIds">
+): TreeEntry<TRow>[] {
+  return walkTree(options, () => true);
+}
+
+function walkTree<TRow>(
+  options: Omit<BuildTreeEntriesOptions<TRow>, "expandedIds">,
+  isExpanded: (id: string) => boolean
+): TreeEntry<TRow>[] {
+  const { rows, getRowId, loadingIds, getChildren, getParentId, hasChildren } =
+    options;
   // One id per row for this build: the walk, the roots and the subtree
   // lists below all ask for it, and the host's `getRowId` may not be cheap.
   const ids = new Map<TRow, string>();
@@ -150,7 +157,7 @@ export function buildTreeEntries<TRow>(
       const key = idOf(row);
       const children = childrenOf(row) ?? [];
       const expandable = children.length > 0 || hasChildren?.(row) === true;
-      const expanded = expandable && expandedIds.has(key);
+      const expanded = expandable && isExpanded(key);
       entries.push({
         row,
         key,
