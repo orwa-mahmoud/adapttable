@@ -424,6 +424,16 @@ export const VUE_CONSUMER_SPECS = [
     absent: writers,
   })),
   ...VUE_FILTER_WIDGET_SPECS,
+  {
+    name: "ai-vue · table agent",
+    pkg: "ai-vue",
+    // 41.1 KiB with its on-demand registrar on 2026-12-23, plus ~15%.
+    ceilingKB: 48,
+    code: 'export { tableAgent } from "PKG";',
+    functionality: "A table an agent can drive: session, commands and catalog",
+    present: ["tableAgent"],
+    absent: writers,
+  },
 ];
 
 /** Optional rendering is checked independently from the existing size budgets. */

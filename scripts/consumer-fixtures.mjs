@@ -132,6 +132,16 @@ function absentExcept(markers, alsoKeep = []) {
     .map(([, marker]) => marker);
 }
 
+/**
+ * Packed measurements of 2026-12-23 with ~15% headroom: `tableAgent()` 40.0
+ * KiB initial and 41.1 KiB total, the native table with its assistant panel
+ * 85.1 KiB.
+ */
+const AGENT_CEILINGS = {
+  agent: { initialKB: 46, totalKB: 48 },
+  assistant: { initialKB: 98, totalKB: 98 },
+};
+
 function adapterOf(kit) {
   return ADAPTERS.find((adapter) => adapter.kit === kit);
 }
@@ -957,9 +967,40 @@ function nativeEntriesFixture() {
   };
 }
 
+/**
+ * A table an agent can drive, and the kit's assistant panel beside a table.
+ * `tableAgent()` brings the neutral session, its commands and the filter
+ * catalog; the panel adds the conversation. React stays external.
+ */
+function agentFixtures() {
+  const { pkg } = adapterOf("unstyled");
+  return [
+    {
+      name: "ai-react · table agent",
+      kind: "agent",
+      pkg: "ai-react",
+      initialKB: AGENT_CEILINGS.agent.initialKB,
+      totalKB: AGENT_CEILINGS.agent.totalKB,
+      code: `export { tableAgent } from "PKG";`,
+      present: ["tableAgent"],
+    },
+    {
+      name: "unstyled · + assistant",
+      kind: "agent",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "assistant.js",
+      initialKB: AGENT_CEILINGS.assistant.initialKB,
+      totalKB: AGENT_CEILINGS.assistant.totalKB,
+      code: `export { DataTable } from "PKG";\nexport * from "ALSO";`,
+    },
+  ];
+}
+
 const existingFixtures = [
   ...CORE_FIXTURES,
   ...REACT_FIXTURES,
+  ...agentFixtures(),
   ...adapterBaseFixtures(),
   serverTableFixture(),
   ...presetFixtures(),
