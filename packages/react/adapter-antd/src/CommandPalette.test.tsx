@@ -45,6 +45,13 @@ describe("command palette (antd)", () => {
   // Scoped by part: a table renders its own comboboxes, so the role alone
   // is ambiguous.
 
+  it("fills the width its limit allows", () => {
+    table();
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+
+    expect(getComputedStyle(palette()!).width).toBe("100%");
+  });
+
   it("binds nothing when the prop is absent", () => {
     table({ commandPalette: undefined });
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });

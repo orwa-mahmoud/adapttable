@@ -65,6 +65,14 @@ export function commandPaletteTests(
         expect(palette()).toBeNull();
       });
 
+      it("asks for no more width than a 320 px screen has", () => {
+        table();
+        fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+
+        const minWidth = getComputedStyle(palette()!).minWidth;
+        expect(Number.parseFloat(minWidth) || 0).toBeLessThanOrEqual(320);
+      });
+
       it("opens on Cmd/Ctrl+K and lists the wired commands", () => {
         table();
         fireEvent.keyDown(document, { key: "k", ctrlKey: true });
