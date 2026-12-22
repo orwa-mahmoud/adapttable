@@ -29,11 +29,7 @@ import type {
 } from "../hierarchy/models";
 import type { SelectionCheckboxAttrs } from "../selection/checkboxControl";
 import type { RowSelection } from "../selection/selection";
-import {
-  columnCellAttrs,
-  type TableRail,
-  type UseDataTableResult,
-} from "../useDataTable";
+import type { TableRail, UseDataTableResult } from "../useDataTable";
 import type { RowActionControl } from "./modelChannels";
 import type { TableSummaryModel } from "./tableSummaryModel";
 export type TableBodySlot<TRow> = (
@@ -125,6 +121,35 @@ export function lazyCells<TRow>(
     cells ??= computed(build);
     return cells.value;
   };
+}
+
+/** Each table's columns' cell attributes, by the column they are for. */
+const COLUMN_CELL_ATTRS = new WeakMap<
+  object,
+  WeakMap<object, ComputedRef<Attrs>>
+>();
+
+/**
+ * A body cell's attributes for this column: one object for every cell of the
+ * column, replaced when a width, a pin or an alignment changes. A table of n
+ * rows converts a column's attributes once, not n times. Never write to it;
+ * `table.cellAttrs` builds an object of the caller's own.
+ */
+export function columnCellAttrs<TRow>(
+  table: Pick<UseDataTableResult<TRow>, "cellAttrs">,
+  column: ColumnDef<TRow>
+): Attrs {
+  let columns = COLUMN_CELL_ATTRS.get(table);
+  if (!columns) {
+    columns = new WeakMap();
+    COLUMN_CELL_ATTRS.set(table, columns);
+  }
+  let kept = columns.get(column);
+  if (!kept) {
+    kept = keptAttrs(() => table.cellAttrs(column));
+    columns.set(column, kept);
+  }
+  return kept.value;
 }
 
 /** One desktop row's cells: each column's value and cell attributes. */

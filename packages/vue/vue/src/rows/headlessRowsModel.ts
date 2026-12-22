@@ -42,12 +42,12 @@ import type {
   TableBodyProjectionInput,
 } from "../layout/modelChannels";
 import {
+  columnCellAttrs,
   lazyCells,
   type TableBodySlot,
   type TableCellModel,
   type TableRowModel,
 } from "../layout/tableModels";
-import { columnCellAttrs } from "../useDataTable";
 import type { ExtraRow } from "./extraRows";
 export interface HeadlessRowsOptions<TRow> {
   readonly getCellSpan?: GetCellSpan<TRow>;
