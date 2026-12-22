@@ -24,6 +24,7 @@ import {
   resolveCellSpan,
   resolveRowHeight,
   resolveRowStyle,
+  rowPositions,
   treeTableAria,
 } from "@adapttable/core/binding";
 import { toValue, type VNodeChild } from "vue";
@@ -197,7 +198,7 @@ export function projectHeadlessRows<TRow>(
     pinOffset: table.layout.value.pinOffset,
   });
   const cells = assembly.inflateBodyCellRowSpans(rawCells, visualIds, extras);
-  const dataIndex = new Map(rows.map((row, index) => [rowKey(row), index]));
+  const dataIndex = rowPositions(rows, rowKey);
   // A card and a pinned summary show every column once: one list for all.
   const plainCells: readonly BodyCell<TRow>[] = Object.freeze(
     columns.map((column, columnIndex) =>
@@ -211,7 +212,7 @@ export function projectHeadlessRows<TRow>(
     const { row, id, summary: isSummary, rowPinSide, treeEntry } = args;
     const index = isSummary
       ? args.index
-      : table.windowStart.value + (dataIndex.get(id) ?? args.index);
+      : table.windowStart.value + (dataIndex.find(id) ?? args.index);
     const prior = once(() => {
       if (isSummary) return undefined;
       const previous = card ? cardBase() : base();
@@ -354,7 +355,7 @@ export function projectHeadlessRows<TRow>(
   ].filter(Boolean).length;
   const scrollEntries = partition.scroll.map((row) => {
     const key = rowKey(row);
-    return { row, key, index: dataIndex.get(key) ?? 0 };
+    return { row, key, index: dataIndex.find(key) ?? 0 };
   });
   const slots = (card: boolean): readonly HeadlessBodySlot<TRow>[] =>
     desktopBodySlots<TRow, TableRowModel<TRow>, VNodeChild, CssProperties>({

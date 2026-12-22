@@ -28,6 +28,7 @@ import {
   rekeyIdSet,
   REORDER_COLUMN_KEY,
   resolveUrlAdapter,
+  rowPositions,
   type RuntimeChromeInput,
   sameFilterTree,
   showsCards,
@@ -196,6 +197,9 @@ function sameNavigationCells<TRow>(
 }
 
 /** Whether a value can key a weak map. */
+const keyOfRow = (row: { readonly key: string }): string => row.key;
+const sameKey = (key: string): string => key;
+
 function isKeyable(value: unknown): value is object {
   return typeof value === "object" && value !== null;
 }
@@ -662,8 +666,11 @@ export function useDataTableShell<TRow>(
         )
       : body.value.desktop.rows.filter((row) => !row.summary)
   );
-  const bodyRowPositions = computed(
-    () => new Map(bodyRows.value.map((row, index) => [row.key, index]))
+  const bodyRowPositions = computed(() =>
+    rowPositions(bodyRows.value, keyOfRow)
+  );
+  const visibleRowPositions = computed(() =>
+    rowPositions(rowInventory.value.visibleRows.map(table.rowKey), sameKey)
   );
   const bodyColumnPositions = computed(
     () =>
@@ -686,7 +693,7 @@ export function useDataTableShell<TRow>(
   const rowPosition = (key: string): number | undefined => {
     let position = positions.get(key);
     if (!position) {
-      position = computed(() => bodyRowPositions.value.get(key));
+      position = computed(() => bodyRowPositions.value.find(key));
       positions.set(key, position);
     }
     return position.value;
@@ -962,9 +969,7 @@ export function useDataTableShell<TRow>(
     }
     const reorder = rowReorder.value;
     if (reorder && !original.summary) {
-      const localIndex = rowInventory.value.visibleRows.findIndex(
-        (row) => table.rowKey(row) === original.key
-      );
+      const localIndex = visibleRowPositions.value.find(original.key) ?? -1;
       const model = original;
       original = {
         ...model,
