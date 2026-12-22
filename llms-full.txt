@@ -10381,7 +10381,7 @@ formula's answer is always a finite number or an error.
 | `AVG(values…)`                                | Mean after numeric coercion; no numbers returns `#DIV/0!`.                      |
 | `MIN(values…)` / `MAX(values…)`               | Smallest or largest value after numeric coercion; no numbers returns `0`.       |
 | `ABS(value)`                                  | Absolute numeric value.                                                         |
-| `ROUND(value, places)`                        | Number rounded to the requested decimal places.                                 |
+| `ROUND(value, places)`                        | Number rounded to the requested decimal places; halves round away from zero.    |
 | `POWER(base, exponent)`                       | `base` raised to `exponent`; a non-real or non-finite result returns `#VALUE!`. |
 | `SQRT(value)`                                 | Square root; a negative value returns `#VALUE!`.                                |
 | `IF(test, yes, no)`                           | One branch selected by spreadsheet truthiness.                                  |

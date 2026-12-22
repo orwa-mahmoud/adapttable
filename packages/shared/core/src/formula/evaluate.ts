@@ -234,14 +234,27 @@ function mean(numbers: readonly number[]): FormulaValue {
   );
 }
 
-/** Round to a number of places, propagating either operand's error. */
+/**
+ * Move a number's decimal point, through its text rather than by multiplying:
+ * `1.005 * 100` is 100.49999999999999, while `"1.005e2"` is 100.5.
+ */
+function shiftDecimal(value: number, places: number): number {
+  const [digits, exponent = "0"] = String(value).split("e");
+  return Number(`${digits}e${Number(exponent) + places}`);
+}
+
+/**
+ * Round to a number of places, propagating either operand's error. Halves go
+ * away from zero, as a spreadsheet's do; `Math.round` alone sends -2.5 to -2.
+ */
 function round(value: FormulaValue, places: FormulaValue): FormulaValue {
   const a = asNumber(value);
   if (a.kind !== "number") return a;
   const b = asNumber(places);
   if (b.kind !== "number") return b;
-  const factor = 10 ** b.value;
-  return realResult(Math.round(a.value * factor) / factor);
+  const whole = Math.trunc(b.value);
+  const rounded = Math.round(shiftDecimal(Math.abs(a.value), whole));
+  return realResult(Math.sign(a.value) * shiftDecimal(rounded, -whole));
 }
 
 /** Apply a unary numeric function, propagating an error operand. */
