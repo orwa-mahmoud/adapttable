@@ -72,6 +72,17 @@ export class HlmNativeSelect {}
 })
 export class HlmNativeOption {}
 
+/** Give an element an attribute, or none, writing only what differs. */
+function setOrRemove(
+  element: HTMLElement,
+  name: string,
+  value: string | null
+): void {
+  if (element.getAttribute(name) === value) return;
+  if (value === null) element.removeAttribute(name);
+  else element.setAttribute(name, value);
+}
+
 /** Internal Helm checkbox style applied to Brain's focusable button. */
 @Directive({ selector: "brn-checkbox[adaptHlmCheckbox]" })
 export class HlmCheckbox {
@@ -107,20 +118,19 @@ export class HlmCheckbox {
       // must not remove the marker from the actual control.
       for (const name of ["data-adapttable-part", "data-spartan-part"]) {
         const value = host.getAttribute(name);
-        if (value !== null) button.setAttribute(name, value);
+        if (value === null) continue;
+        button.setAttribute(name, value);
         host.removeAttribute(name);
       }
       for (const name of ["aria-invalid", "aria-busy", "data-conflict"]) {
-        const value = host.getAttribute(name);
-        if (value === null) button.removeAttribute(name);
-        else button.setAttribute(name, value);
+        setOrRemove(button, name, host.getAttribute(name));
       }
-      const value = host.dataset.value;
-      if (value === undefined) button.removeAttribute("value");
-      else button.setAttribute("value", value);
-      if (this.checkbox.required())
-        button.setAttribute("aria-required", "true");
-      else button.removeAttribute("aria-required");
+      setOrRemove(button, "value", host.dataset.value ?? null);
+      setOrRemove(
+        button,
+        "aria-required",
+        this.checkbox.required() ? "true" : null
+      );
     });
   }
 }
