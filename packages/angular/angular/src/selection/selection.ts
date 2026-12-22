@@ -212,6 +212,29 @@ export function injectSelection<TRow>(
   const selectAllMatching = (): void => {
     if (!destroyRef.destroyed) scope.select(acrossPages());
   };
+  // A row's checkbox record stands while its state does, so selecting one row
+  // leaves every other checkbox alone.
+  const rowCheckboxes = computed(() => {
+    visibleIds();
+    labels();
+    return new Map<string, Attrs>();
+  });
+  const rowCheckboxAttrs = (id: string): Attrs => {
+    const held = rowCheckboxes();
+    const checked = isSelected(id);
+    const known = held.get(id);
+    if (known?.checked === checked) return known;
+    const attrs: Attrs = {
+      type: "checkbox",
+      "aria-label": labels().selectRow,
+      checked,
+      onChange: () => {
+        toggle(id);
+      },
+    };
+    held.set(id, attrs);
+    return attrs;
+  };
 
   return {
     selectedIds,
@@ -240,14 +263,7 @@ export function injectSelection<TRow>(
       selectAllMatching,
       acrossPages: acrossPages(),
     })),
-    rowCheckboxAttrs: (id) => ({
-      type: "checkbox",
-      "aria-label": labels().selectRow,
-      checked: isSelected(id),
-      onChange: () => {
-        toggle(id);
-      },
-    }),
+    rowCheckboxAttrs,
     headerCheckboxAttrs: () => ({
       type: "checkbox",
       "aria-label": labels().selectAll,
