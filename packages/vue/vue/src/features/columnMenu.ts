@@ -1,3 +1,4 @@
+import { autoSizeColumns } from "@adapttable/core";
 import {
   type ColumnMenuOptions,
   coreColumnMenu,
@@ -36,9 +37,15 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
       featureHost: context.featureHost.value,
       hasRowActions: rowActions.value?.hasRowActions,
       hasRowReorder: context.options.value.rowReorder === true,
-      onAutoSize: () => table.autoSizeColumns(context.root.value),
+      // The menu carries the sizer itself, so its action sizes at once.
+      onAutoSize: () =>
+        autoSizeColumns(
+          context.root.value,
+          table.columns.value.map((column) => column.key),
+          table.layout.value.setWidth
+        ),
       onAutoSizeColumn: (key: string) =>
-        table.autoSizeColumn(context.root.value, key),
+        autoSizeColumns(context.root.value, [key], table.layout.value.setWidth),
       onSortColumn: (key: string, dir: "asc" | "desc") =>
         context.source.value.setSort(key, dir),
       onRenameColumn: (key: string, name: string) =>

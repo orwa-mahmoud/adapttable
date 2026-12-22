@@ -121,8 +121,25 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
+/**
+ * Sizes columns to their widest drawn cell; core's `autoSizeColumns` is one.
+ */
+export type ColumnAutoSizer = typeof autoSizeColumns;
+
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
+) {
+  return useTableState(input, autoSizeColumns);
+}
+
+/**
+ * `useDataTable` with the column sizer handed in. The shell hands in one
+ * that loads core's sizer when it is first asked, so a table that never
+ * sizes a column to its content does not carry the measuring code.
+ */
+export function useTableState<TRow>(
+  input: MaybeRefOrGetter<UseDataTableOptions<TRow>>,
+  autoSize: ColumnAutoSizer
 ) {
   requireScope("useDataTable");
   // Read option by option: a change to one option reaches its readers only.
@@ -519,7 +536,7 @@ export function useDataTable<TRow>(
     loadMore,
     autoSizeColumns: (root: HTMLElement | null): void => {
       if (root)
-        autoSizeColumns(
+        autoSize(
           root,
           columns.value.map((column) => column.key),
           layout.value.setWidth
@@ -534,7 +551,7 @@ export function useDataTable<TRow>(
      */
     railWidth: computed(() => railMetrics.value.extraMinWidth),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
-      if (root) autoSizeColumns(root, [key], layout.value.setWidth);
+      if (root) autoSize(root, [key], layout.value.setWidth);
     },
     tableAttrs: () =>
       toVueAttrs({
@@ -674,7 +691,7 @@ export function useDataTable<TRow>(
     );
   }
 }
-export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<typeof useTableState<TRow>>;
 
 /**
  * A rail the table draws beside the data columns.
