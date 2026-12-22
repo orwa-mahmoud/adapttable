@@ -26,6 +26,12 @@ export function compareValues(a: SortableValue, b: SortableValue): number {
   if (typeof a === "string" && typeof b === "string") {
     return a === b ? 0 : a.localeCompare(b);
   }
+  // Then two numbers. A NaN, or one infinity twice, has no difference and is
+  // settled below.
+  if (typeof a === "number" && typeof b === "number") {
+    const apart = a - b;
+    if (!Number.isNaN(apart)) return apart;
+  }
   // All unorderable values are EQUAL to each other (null vs undefined vs
   // NaN), keeping the comparator symmetric — `a === b` alone would let a
   // NaN pair fall through to the one-sided branches below.
@@ -36,10 +42,7 @@ export function compareValues(a: SortableValue, b: SortableValue): number {
     return aLast ? 1 : -1;
   }
   if (a === b) return 0;
-  const rank = typeRank(a);
-  const apart = rank - typeRank(b);
-  if (apart !== 0) return apart;
-  return rank < 2 ? Number(a) - Number(b) : String(a).localeCompare(String(b));
+  return typeRank(a) - typeRank(b) || String(a).localeCompare(String(b));
 }
 
 /** Where an orderable value's type sits when two values' types differ. */
