@@ -116,13 +116,12 @@ export function rowSpanSignature<TRow>(
   cells: readonly BodyCell<TRow>[] | undefined
 ): string {
   if (!cells || cells.length === 0) return "";
-  // Rows without spans share one frozen list, so its text is built once. A
-  // table with spans gives each row a list of its own.
-  if (!Object.isFrozen(cells)) return spanText(cells);
   const kept = sharedSignatures.get(cells);
   if (kept !== undefined) return kept;
   const text = spanText(cells);
-  sharedSignatures.set(cells, text);
+  // Rows without spans share one frozen list, so its text is built once. A
+  // table with spans gives each row a list of its own.
+  if (Object.isFrozen(cells)) sharedSignatures.set(cells, text);
   return text;
 }
 
