@@ -1,0 +1,5 @@
+---
+"@adapttable/angular": patch
+---
+
+A table with selection, expand, drag or action rails measures them when one appears, leaves or changes size, not on every render. The table gives the room back when a rail goes away, and follows a rail whose padding changes.

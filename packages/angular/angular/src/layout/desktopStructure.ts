@@ -12,9 +12,9 @@ import { PIN_Z } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
-  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
@@ -53,10 +53,10 @@ const STRUCTURE_ROW_PARTS = {
 type MeasuredRail = RailPart | "actions";
 
 /** Writes the measured rail widths onto the table, without another render. */
-function publishRailLead(element: HTMLElement): void {
-  const row = element.closest("tr");
-  const table = element.closest("table");
-  if (!row || !table) return;
+function publishRailLead(
+  row: HTMLTableRowElement,
+  table: HTMLTableElement
+): void {
   const width = (part: MeasuredRail): number => {
     const rail = row.querySelector<HTMLElement>(
       `[data-adapttable-part="${part}-header"]`
@@ -85,40 +85,50 @@ function publishRailLead(element: HTMLElement): void {
  * the table's minimum width holds them all.
  * The width comes from layout, because kit padding changes the rail the
  * shared minimum describes. The result is a custom property on the table,
- * so measuring does not render the table again.
+ * so measuring does not render the table again. Rails are measured when one
+ * arrives, leaves or changes size: reading them on every render would force
+ * a layout each time.
  */
 @Directive({ selector: "[adaptRail]" })
 class AdaptRailProbe {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  readonly adaptRail = input.required<MeasuredRail>();
-
   constructor() {
-    // A kit's attribute binding rewrites the table's style attribute. Publish
-    // again after every render so the custom properties survive that write.
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let row: HTMLTableRowElement | null = null;
+    let table: HTMLTableElement | null = null;
+    let observer: ResizeObserver | undefined;
+    let frame = 0;
+    const publish = (): void => {
+      if (row && table?.isConnected) publishRailLead(row, table);
+    };
     afterEveryRender(() => {
-      publishRailLead(this.host.nativeElement);
-    });
-    afterRenderEffect((onCleanup) => {
-      this.adaptRail();
-      const element = this.host.nativeElement;
+      if (table) {
+        // A kit that binds the table's whole style attribute drops the
+        // custom properties with it; noticing that reads no layout.
+        if (!table.style.getPropertyValue(RAIL_ROOM_PROPERTY)) publish();
+        return;
+      }
+      row = element.closest("tr");
+      table = element.closest("table");
+      publish();
       if (typeof ResizeObserver === "undefined") return;
       // Publishing writes layout custom properties on the table, which can
       // resize the observed rail. Doing that inside ResizeObserver delivery
       // makes the browser report a ResizeObserver loop, so coalesce the
       // publish into the next animation frame instead.
-      let frame = 0;
-      const observer = new ResizeObserver(() => {
+      observer = new ResizeObserver(() => {
         if (frame) return;
         frame = requestAnimationFrame(() => {
           frame = 0;
-          publishRailLead(element);
+          publish();
         });
       });
-      observer.observe(element);
-      onCleanup(() => {
-        observer.disconnect();
-        if (frame) cancelAnimationFrame(frame);
-      });
+      observer.observe(element, { box: "border-box" });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      // The rail has left its row by now, so the rest are measured alone.
+      publish();
     });
   }
 }

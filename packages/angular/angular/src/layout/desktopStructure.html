@@ -6,7 +6,7 @@
       @if (v.rowDetail) {
         <th
           data-adapttable-part="expand-header"
-          adaptRail="expand"
+          adaptRail
           [style]="railStyle(false, railOffset('expand'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
@@ -17,7 +17,7 @@
       @if (v.reorder) {
         <th
           data-adapttable-part="reorder-header"
-          adaptRail="reorder"
+          adaptRail
           [style]="railStyle(false, railOffset('reorder'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
@@ -28,7 +28,7 @@
       @if (v.selection; as selection) {
         <th
           data-adapttable-part="selection-header"
-          adaptRail="selection"
+          adaptRail
           [style]="railStyle(true, railOffset('selection'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
@@ -51,7 +51,7 @@
       @if (v.showActions()) {
         <th
           data-adapttable-part="actions-header"
-          adaptRail="actions"
+          adaptRail
           scope="col"
           [attr.rowspan]="band > 1 ? band : null"
         >
