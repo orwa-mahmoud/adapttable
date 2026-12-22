@@ -458,7 +458,11 @@ export function createTableSession<TRow>(
 
   /** Re-derive from nothing. */
   function rebuild(draft: Draft<TRow>): void {
-    draft.derived = draft.model.create(draft.view.data, configOf(draft.view));
+    draft.derived = draft.model.create(
+      draft.view.data,
+      configOf(draft.view),
+      draft.derived
+    );
   }
 
   /**
