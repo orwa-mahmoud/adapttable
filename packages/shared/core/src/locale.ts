@@ -1,10 +1,11 @@
 /**
  * Locale tags — `@adapttable/core/locale`.
  *
- * The one locale-tag resolver every locale-shaped lookup shares, on an entry
- * that loads nothing else: a label package that only needs to pick a
- * language reaches it without the table. Both names are also exported from
- * `@adapttable/core/binding`, from the same source module.
+ * The one locale-tag resolver every locale-shaped lookup shares. A label
+ * package that only needs to pick a language imports `normalizeLocaleTag` or
+ * `resolveLocaleTag` from here and loads nothing else; `resolveLabels` brings
+ * the complete English strings with it. The names are also exported from
+ * `@adapttable/core/binding`, from the same source modules.
  *
  * @packageDocumentation
  */
