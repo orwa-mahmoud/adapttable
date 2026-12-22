@@ -277,6 +277,17 @@ describe("built-in functions", () => {
     expect(shown("=ROUND(1.255, 2)")).toBe("1.26");
   });
 
+  it("rounds a multiplied half up, whatever error the product carries", () => {
+    expect(shown("=ROUND(4.5 * 0.15, 2)")).toBe("0.68");
+    expect(shown("=ROUND(-4.5 * 0.15, 2)")).toBe("-0.68");
+    expect(shown("=ROUND(2.3 * 0.05, 2)")).toBe("0.12");
+    expect(shown("=ROUND(-2.3 * 0.05, 2)")).toBe("-0.12");
+  });
+
+  it("keeps every digit of a large whole number", () => {
+    expect(shown("=ROUND(9007199254740991, 0)")).toBe("9007199254740991");
+  });
+
   it("rounds numbers JavaScript prints with an exponent", () => {
     expect(shown("=ROUND(0.00000015, 7)")).toBe("2e-7");
     expect(shown("=ROUND(1000000000000000000000, 2)")).toBe("1e+21");
