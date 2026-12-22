@@ -106,12 +106,13 @@ function stickify(
  * The paint: the panel surface behind every rail, pinned cell and pinned
  * row's rail, and the kit's tint on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
+    // A pinned rail already sits on the surface; a pinned row's other rails
+    // take it too.
+    rail: (side, pinned, inset, row) =>
+      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset) ??
+      (row.rowPinned ? PINNED_ROW_RAIL : undefined),
     cell: (pin) =>
       pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
     selectedCell: { background: "var(--accent-a3)" },
@@ -144,6 +145,21 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
 
 const CAPTION_IN_FLOW: CSSProperties = { display: "contents" };
 
+/** What a pinned row adds to a rail that does not stick sideways. */
+const PINNED_ROW_RAIL: CSSProperties = { background: PIN_BG };
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** A selected body row's tint. */
+const SELECTED_ROW: CSSProperties = { background: "var(--gray-a3)" };
+
 /** A body row: a selected one takes the kit's grey tint. */
 export function Row({
   kind,
@@ -162,10 +178,7 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
-      style={{
-        background: selected ? "var(--gray-a3)" : undefined,
-        ...style,
-      }}
+      style={selected ? { ...SELECTED_ROW, ...style } : style}
       {...rest}
     />
   );

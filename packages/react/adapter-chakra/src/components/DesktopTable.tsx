@@ -55,16 +55,20 @@ function stickyHead(
   return { position: "sticky", top, zIndex: PIN_Z.header, background: PIN_BG };
 }
 
+/** What a pinned row adds to a rail that does not stick sideways. */
+const PINNED_ROW_RAIL: CSSProperties = { background: PIN_BG };
+
 /**
  * The paint: the body background behind every rail, pinned cell and pinned
  * row's rail, and Chakra's subtle background on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
+    // A pinned rail already sits on the background; a pinned row's other
+    // rails take it too.
+    rail: (side, pinned, inset, row) =>
+      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset) ??
+      (row.rowPinned ? PINNED_ROW_RAIL : undefined),
     cell: (pin) =>
       pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
     selectedCell: { background: "var(--chakra-colors-bg-subtle)" },
@@ -95,6 +99,21 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
   };
 }
 
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** Chakra's alpha tint on a selected row, in both colour modes. */
+const SELECTED_ROW = {
+  bg: "blackAlpha.100",
+  _dark: { bg: "whiteAlpha.200" },
+};
+
 /** A body row: a selected one takes Chakra's alpha tint. */
 export function Row({
   kind,
@@ -107,8 +126,7 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
-      bg={selected ? "blackAlpha.100" : undefined}
-      _dark={{ bg: selected ? "whiteAlpha.200" : undefined }}
+      {...(selected ? SELECTED_ROW : undefined)}
       {...rest}
     />
   );

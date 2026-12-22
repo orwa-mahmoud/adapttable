@@ -15,6 +15,7 @@ import {
 import {
   Box,
   Checkbox as MuiCheckbox,
+  type SxProps,
   Table,
   TableBody,
   TableCell,
@@ -22,6 +23,7 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
+  type Theme,
   useTheme,
 } from "@mui/material";
 import {
@@ -101,14 +103,35 @@ const RESIZE_HANDLE: CSSProperties = {
 function usePaint(stickyHeader: boolean): KitDesktopPaint {
   const theme = useTheme();
   const palette = (theme.vars ?? theme).palette;
+  let kept = paints.get(palette);
+  if (!kept) {
+    kept = [paintFor(palette, false), paintFor(palette, true)];
+    paints.set(palette, kept);
+  }
+  return kept[stickyHeader ? 1 : 0];
+}
+
+/**
+ * The plain and the sticky-header paint of each palette: every row and the
+ * header of every table under one theme share them, and a new theme brings a
+ * new palette object.
+ */
+const paints = new WeakMap<
+  object,
+  readonly [KitDesktopPaint, KitDesktopPaint]
+>();
+
+function paintFor(
+  palette: Pick<Theme["palette"], "background" | "action" | "divider">,
+  stickyHeader: boolean
+): KitDesktopPaint {
   const paper = palette.background.paper;
   const pinBg = pinnedBodyPaint(paper);
+  const onPaper: CSSProperties = { backgroundColor: paper };
   return {
     // The rails always sit on paper; a pinned one also sticks.
     rail: (side, pinned, inset) =>
-      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, pinBg, inset) ?? {
-        backgroundColor: paper,
-      },
+      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, pinBg, inset) ?? onPaper,
     cell: (pin) => (pin ? { ...pin, background: pinBg } : undefined),
     selectedCell: { backgroundColor: palette.action.selected },
     headRail: (side, pinned, inset, pin) => ({
@@ -156,21 +179,29 @@ export function Row({
   "use no memo";
   const palette = useTheme().palette;
   if (kind !== "body") return <TableRow ref={elementRef} {...rest} />;
+  let sx = rowTints.get(palette);
+  if (!sx) {
+    sx = {
+      "&.Mui-selected > td": {
+        "--adapttable-pin-tint": palette.action.selected,
+      },
+      "&:hover > td": { "--adapttable-pin-tint": palette.action.hover },
+    };
+    rowTints.set(palette, sx);
+  }
   return (
     <TableRow
       ref={elementRef}
       hover
       selected={selected === true}
-      sx={{
-        "&.Mui-selected > td": {
-          "--adapttable-pin-tint": palette.action.selected,
-        },
-        "&:hover > td": { "--adapttable-pin-tint": palette.action.hover },
-      }}
+      sx={sx}
       {...rest}
     />
   );
 }
+
+/** Each palette's tint rules for a body row, one object for every row. */
+const rowTints = new WeakMap<object, SxProps<Theme>>();
 
 /** A table cell: the rails take MUI's checkbox padding, actions end-align. */
 function tableCell(
