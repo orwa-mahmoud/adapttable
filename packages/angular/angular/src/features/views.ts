@@ -29,7 +29,6 @@ import {
   lineItems,
   lineOfIndex,
   measureItemsPerLine,
-  measureWindowScrollMargin,
   moveItemFocus,
   resolveViewModes,
   VIEW_MODE_LABELS,
@@ -40,7 +39,7 @@ import {
   type ViewsOptions,
 } from "@adapttable/core/binding";
 import {
-  afterEveryRender,
+  afterRenderEffect,
   computed,
   DestroyRef,
   inject,
@@ -49,6 +48,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import type {
   CustomLayoutItemProps,
   CustomLayoutRender,
@@ -160,14 +160,14 @@ function attachViews<TRow>(
     );
     const rows = computed(() => input.source().rows);
     const rowId = (row: TRow): string => table.rowKey(row);
-    let container: Element | null = null;
+    const container = signal<Element | null>(null);
     // A signal: the window reads its scroll box reactively, and the box
     // arrives by ref after the first render.
     const box = signal<HTMLElement | null>(null);
-    let pendingFocus: number | undefined;
+    /** An item a keyboard move waits for the window to draw. */
+    const pendingFocus = signal<number | undefined>(undefined);
     const measured = signal(1);
     const focusIndex = signal(0);
-    const margin = signal(0);
     const perLine = computed(() =>
       Math.max(host()?.itemsPerLine ?? measured(), 1)
     );
@@ -178,6 +178,12 @@ function attachViews<TRow>(
         input.lines !== undefined &&
         input.source().paginationMode !== "paged"
     );
+    // A layout inside a box scrolls the box; any other follows the page.
+    const margin = injectMeasuredWindowScrollMargin({
+      enabled: computed(() => !inBox && windowed()),
+      element: box,
+      injector: input.injector,
+    });
     const keys = computed(() =>
       Array.from({ length: lineCount(rows().length, perLine()) }, (_, line) => {
         const first = rows()[line * perLine()];
@@ -201,38 +207,57 @@ function attachViews<TRow>(
 
     const measure = (): void => {
       if (host() === undefined || host()?.itemsPerLine !== undefined) return;
-      const next = measuredPerLine(container, windowed());
+      const next = measuredPerLine(container(), windowed());
       if (next !== undefined && next !== measured()) measured.set(next);
     };
-    // After every render: rows, a mode or a width can each change the
-    // lines, and a keyboard move may wait on an item the window has drawn.
-    const rendered = afterEveryRender(() => {
-      measure();
-      const boxElement = box();
-      if (!inBox && boxElement !== null) {
-        const offset = measureWindowScrollMargin(boxElement);
-        if (offset !== margin()) margin.set(offset);
-      }
-      if (pendingFocus === undefined) return;
-      const element = itemAt(container, pendingFocus);
+    // The window draws its first line a render after the layout. Reading
+    // whether it has, not which lines, keeps a scroll from measuring.
+    const drawn = computed(
+      () => (lines?.virtualization().indices.length ?? 0) > 0
+    );
+    // Rows, a mode or the first line can each change the lines; a width that
+    // does is the observer's.
+    afterRenderEffect({
+      earlyRead: () => {
+        rows();
+        drawn();
+        measure();
+      },
+    });
+    afterRenderEffect(() => {
+      const target = pendingFocus();
+      if (target === undefined) return;
+      rows();
+      lines?.virtualization();
+      const element = itemAt(container(), target);
       if (element === null) return;
-      pendingFocus = undefined;
+      pendingFocus.set(undefined);
       element.focus();
     });
     let observer: ResizeObserver | undefined;
-    inject(DestroyRef).onDestroy(() => {
-      rendered.destroy();
+    const release = (): void => {
       observer?.disconnect();
-    });
+      observer = undefined;
+    };
+    inject(DestroyRef).onDestroy(release);
+    // One function for the layout's life: a new one would let the element go
+    // and take it back each time the view changes.
+    const containerRef = (element: Element | null): void => {
+      container.set(element);
+      release();
+      if (element === null || typeof ResizeObserver === "undefined") return;
+      observer = new ResizeObserver(measure);
+      observer.observe(element);
+    };
 
     const focusItem = (target: number): void => {
       focusIndex.set(target);
-      const element = itemAt(container, target);
+      const element = itemAt(container(), target);
       if (element !== null) {
         element.focus();
         return;
       }
-      pendingFocus = target;
+      pendingFocus.set(target);
       lines?.scrollToIndex(lineOfIndex(target, perLine()));
     };
 
@@ -284,7 +309,7 @@ function attachViews<TRow>(
           const target = moveItemFocus(index, event.key, {
             count,
             perLine: perLine(),
-            pageItems: pageItemsOf(container, box(), perLine()),
+            pageItems: pageItemsOf(container(), box(), perLine()),
             dir: current !== null && isRtlElement(current) ? "rtl" : "ltr",
           });
           if (target === undefined) return;
@@ -338,15 +363,7 @@ function attachViews<TRow>(
         rows: rows(),
         rowId,
         containerProps: {
-          ref: (element: Element | null) => {
-            container = element;
-            observer?.disconnect();
-            observer = undefined;
-            if (element === null || typeof ResizeObserver === "undefined")
-              return;
-            observer = new ResizeObserver(measure);
-            observer.observe(element);
-          },
+          ref: containerRef,
           role: "list",
           "aria-label": tableNameOf(
             table.tableAttrs()["aria-label"],

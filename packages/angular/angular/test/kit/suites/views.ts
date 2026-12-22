@@ -16,6 +16,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import {
+  afterEveryRender,
   Component,
   computed,
   input,
@@ -591,6 +592,33 @@ export function viewsTests(
         expect(
           root.querySelectorAll("[data-adapttable-part='view-item']").length
         ).toBeLessThan(200);
+      });
+
+      it("measures its items again when the rows change, not on every render", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY.slice(0, 50),
+          itemsPerLine: undefined,
+          windowed: false,
+        });
+        await until(fixture, () => viewPart(root, "view-item") !== null);
+        const read = vi.mocked(Element.prototype.getBoundingClientRect);
+        const measured = () =>
+          read.mock.contexts.filter(
+            (element) =>
+              (element as Element).getAttribute("data-adapttable-part") ===
+              "view-item"
+          ).length;
+        read.mockClear();
+        const rendered = vi.fn();
+        TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+        fixture.changeDetectorRef.markForCheck();
+        await fixture.whenStable();
+        expect(rendered).toHaveBeenCalled();
+        expect(measured()).toBe(0);
+        fixture.componentRef.setInput("rows", MANY.slice(0, 40));
+        await fixture.whenStable();
+        expect(measured()).toBeGreaterThan(0);
       });
 
       it("loads the next page when the window reaches the last line", async () => {
