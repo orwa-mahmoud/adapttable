@@ -181,13 +181,19 @@ function fitText(
   if (drawnWidth(text, fontSize, ctx) <= maxPt) return text;
   const ellipsis = "…";
   if (drawnWidth(ellipsis, fontSize, ctx) > maxPt) return ellipsis;
+  const tooWide = (end: number, slack: number) =>
+    drawnWidth(text.slice(0, end) + ellipsis, fontSize, ctx) > maxPt + slack;
+  // Halve down to a cut that is clearly too long, then step to the longest
+  // one that fits. A joining letter changes width with its neighbour, so a
+  // longer cut may be narrower, by less than the two letters of slack.
   let end = text.length;
-  while (
-    end > 0 &&
-    drawnWidth(text.slice(0, end) + ellipsis, fontSize, ctx) > maxPt
-  ) {
-    end -= 1;
+  let shorter = 0;
+  while (end - shorter > 1) {
+    const middle = (shorter + end) >> 1;
+    if (tooWide(middle, 2 * fontSize)) end = middle;
+    else shorter = middle;
   }
+  while (end > 0 && tooWide(end, 0)) end -= 1;
   return end === 0 ? ellipsis : text.slice(0, end) + ellipsis;
 }
 
