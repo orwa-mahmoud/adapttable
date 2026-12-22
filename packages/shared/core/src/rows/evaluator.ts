@@ -216,9 +216,14 @@ function fromLastOrder<TRow>(
   levels: readonly SortLevel[],
   last: Evaluation<TRow> | undefined
 ): SortEntry<TRow>[] {
-  if (!last?.entries || sortLevels(last.config)[0]?.key !== levels[0]?.key) {
+  const before = last?.entries;
+  if (!before || sortLevels(last.config)[0]?.key !== levels[0]?.key) {
     return entries;
   }
+  // Fewer rows, or twice as many, are another selection of the data, where
+  // the old positions name other rows.
+  const added = entries.length - before.length;
+  if (added < 0 || added > before.length) return entries;
   // A patch leaves positions of earlier rows in the kept entries, so one may
   // be missing, past the end or there twice.
   const placed = new Uint8Array(entries.length);
@@ -228,7 +233,7 @@ function fromLastOrder<TRow>(
     placed[entry.index] = 1;
     ordered.push(entry);
   };
-  for (const { index } of last.entries) place(entries[index]);
+  for (const { index } of before) place(entries[index]);
   entries.forEach(place);
   return ordered;
 }
