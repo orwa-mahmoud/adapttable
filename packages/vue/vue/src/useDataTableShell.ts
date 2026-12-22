@@ -66,7 +66,7 @@ import {
   SIDE_PANEL_CONTROL,
   SIDE_PANEL_MODEL,
 } from "./actions/contracts";
-import { mergeVueAttrs, toVueAttrs } from "./attrs";
+import { keptAttrs, mergeVueAttrs, sameAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
 import { sameDrawnView } from "./editing/editableUnitModel";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
@@ -103,9 +103,7 @@ import {
   type TableBodyProjection,
 } from "./layout/modelChannels";
 import {
-  keptAttrs,
   lazyCells,
-  sameAttrs,
   type TableBodySlot,
   type TableCellModel,
   type TableRowModel,

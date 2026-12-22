@@ -340,6 +340,7 @@ export {
   DesktopTableChrome,
   MobileCardsChrome,
   NO_CLASS_NAMES,
+  tableCellProps,
 } from "./layout/tableChrome";
 export {
   railCellAttrs,

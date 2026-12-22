@@ -18,6 +18,7 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
   tableRowView,
@@ -330,13 +331,7 @@ export function QuasarDesktop<TRow>({
           ...item.cells.map((cell) =>
             part(
               "cell",
-              {
-                ...mergeVueAttrs(cell.attrs, {
-                  "data-adapttable-part": "cell",
-                  class: names.td,
-                }),
-                key: cell.key,
-              },
+              tableCellProps(cell, names.td),
               quasarCellContent(cell, item, slots, names, !model.expandLabel)
             )
           ),

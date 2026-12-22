@@ -63,7 +63,7 @@ import {
   watchEffect,
 } from "vue";
 
-import { elementRef, toVueAttrs } from "./attrs";
+import { type Attrs, elementRef, keptAttrs, toVueAttrs } from "./attrs";
 import {
   type ColumnDef,
   type ColumnInput,
@@ -397,6 +397,25 @@ export function useDataTable<TRow>(
     (Object.keys(layout.value.state.pinned).length > 0
       ? SCROLLED_CELL_STYLE
       : undefined);
+  // One attributes object for each column, built when a cell of the column
+  // is first drawn: a table of n rows converts a column's attributes once,
+  // not n times.
+  const cellAttrsByColumn = new WeakMap<object, ComputedRef<Attrs>>();
+  const columnCellAttrs = (column: ColumnDef<TRow>): Attrs => {
+    let kept = cellAttrsByColumn.get(column);
+    if (!kept) {
+      kept = keptAttrs(() => {
+        const attrs = cellAttributes(column, sizing.value);
+        return toVueAttrs({
+          ...attrs,
+          "data-pinned": layout.value.pinOffset(column.key)?.side,
+          style: { ...attrs.style, ...pinStyle(column.key, false) },
+        });
+      });
+      cellAttrsByColumn.set(column, kept);
+    }
+    return kept.value;
+  };
   /** A header cell's sticky-header style, when the header sticks. */
   const headerStickyStyle = () =>
     toValue(options.value.stickyHeader) === true
@@ -419,7 +438,7 @@ export function useDataTable<TRow>(
     shallowReadonly(searchValue);
   const readonlyStatusAnnouncement: Readonly<ShallowRef<string>> =
     shallowReadonly(statusAnnouncement);
-  return {
+  const result = {
     source,
     rows,
     columns,
@@ -600,13 +619,16 @@ export function useDataTable<TRow>(
     /** Whether a live update to this cell is fresh enough to flash. */
     isCellFlashing: (row: TRow, columnKey: string) =>
       options.value.isCellFlashing?.(rowKey(row), columnKey) === true,
-    cellAttrs: (column: ColumnDef<TRow>) => {
-      const attrs = cellAttributes(column, sizing.value);
-      return toVueAttrs({
+    /** A body cell's attributes for this column, as an object of the caller's own. */
+    cellAttrs: (column: ColumnDef<TRow>): Record<string, unknown> => {
+      const attrs = columnCellAttrs(column);
+      return {
         ...attrs,
-        "data-pinned": layout.value.pinOffset(column.key)?.side,
-        style: { ...attrs.style, ...pinStyle(column.key, false) },
-      });
+        style:
+          attrs.style && typeof attrs.style === "object"
+            ? { ...attrs.style }
+            : attrs.style,
+      };
     },
     cardAttrs: (
       row: TRow,
@@ -641,6 +663,10 @@ export function useDataTable<TRow>(
       onClick: loadMore,
     }),
   };
+  SHARED_CELL_ATTRS.set(result, (column) =>
+    columnCellAttrs(column as ColumnDef<TRow>)
+  );
+  return result;
   function tableAttributesFor() {
     return tableAttributes(
       dir.value,
@@ -656,3 +682,17 @@ export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
  * @public
  */
 export type TableRail = "expand" | "reorder" | "selection" | "actions";
+/** The reader of a column's shared cell attributes, by the table it reads for. */
+const SHARED_CELL_ATTRS = new WeakMap<object, (column: object) => Attrs>();
+
+/**
+ * A body cell's attributes for this column: one object for every cell of the
+ * column, replaced when a width, a pin or an alignment changes. Never write
+ * to it; `table.cellAttrs` hands out a copy.
+ */
+export function columnCellAttrs<TRow>(
+  table: Pick<UseDataTableResult<TRow>, "cellAttrs">,
+  column: ColumnDef<TRow>
+): Attrs {
+  return SHARED_CELL_ATTRS.get(table)?.(column) ?? table.cellAttrs(column);
+}

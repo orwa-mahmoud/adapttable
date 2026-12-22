@@ -13055,6 +13055,7 @@
       "slotRender",
       "standardFeatureList",
       "tableAssistantSlotKey",
+      "tableCellProps",
       "tableRowView",
       "textFieldPart",
       "textFilterSpecs",

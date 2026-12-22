@@ -19,6 +19,7 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
   tableRowView,
@@ -395,13 +396,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           ...item.cells.map((cell) =>
             tablePart(
               "td",
-              {
-                ...mergeVueAttrs(cell.attrs, {
-                  class: names.td,
-                  "data-adapttable-part": "cell",
-                }),
-                key: cell.key,
-              },
+              tableCellProps(cell, names.td),
               valueContent(cell, item, slots, names, !model.expandLabel)
             )
           ),

@@ -97,7 +97,6 @@ import { ContrastRules } from '@adapttable/core/binding';
 import { createMenuNavigation } from '@adapttable/core/binding';
 import { CSSProperties } from 'vue';
 import { CssProperties } from '@adapttable/core/binding';
-import { CssProperties as CssProperties_2 } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
@@ -3803,6 +3802,9 @@ export interface TableCellModel<TRow> {
     readonly tree?: TreeCellModel<TRow>;
 }
 
+// @public
+export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string): Record<string, unknown>;
+
 // @public (undocumented)
 export interface TableChromeClassNames extends TableSummaryClassNames {
     // (undocumented)
@@ -4656,24 +4658,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
             sortAttrs?: Attrs;
             context: HeaderContext<TRow, unknown>;
         }[];
-        rows: TableRowModel<TRow>[];
-        bodySlots: ((ChromeVirtualPadSlot & {
-            readonly attrs?: Attrs;
-        }) | (ChromeExtraSlot<VNodeChild, CssProperties_2> & {
-            readonly coveredSlots?: ReadonlySet<number>;
-        } & {
-            readonly attrs?: Attrs;
-        }) | (ChromeGroupSlot<TRow> & {
-            readonly model?: GroupRowModel<TRow> | undefined;
-        } & {
-            readonly attrs?: Attrs;
-        }) | {
-            wiring: TableRowModel<TRow>;
-            kind: "row";
-            key: string;
-            attrs?: Attrs;
-        })[] | undefined;
         headerRowAttrs: Attrs;
+        rows: readonly TableRowModel<TRow>[];
+        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
         headerCheckboxAttrs?: SelectionCheckboxAttrs;
         columnCount: number;
         actionsLabel?: string;
@@ -4689,24 +4676,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     }>;
     mobile: ComputedRef<{
         summary: TableSummaryModel<TRow> | undefined;
-        rows: TableRowModel<TRow>[];
-        bodySlots: ((ChromeVirtualPadSlot & {
-            readonly attrs?: Attrs;
-        }) | (ChromeExtraSlot<VNodeChild, CssProperties_2> & {
-            readonly coveredSlots?: ReadonlySet<number>;
-        } & {
-            readonly attrs?: Attrs;
-        }) | (ChromeGroupSlot<TRow> & {
-            readonly model?: GroupRowModel<TRow> | undefined;
-        } & {
-            readonly attrs?: Attrs;
-        }) | {
-            wiring: TableRowModel<TRow>;
-            kind: "row";
-            key: string;
-            attrs?: Attrs;
-        })[] | undefined;
         attrs: Attrs;
+        rows: readonly TableRowModel<TRow>[];
+        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
     }>;
     bodyProjection: ComputedRef<TableBodyProjection<TRow>>;
     bodyWindow: Readonly<ShallowRef<BodyWindowModel<TRow> | undefined>>;

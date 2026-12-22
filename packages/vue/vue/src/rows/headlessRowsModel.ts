@@ -29,7 +29,7 @@ import {
 } from "@adapttable/core/binding";
 import { computed, toValue, type VNodeChild } from "vue";
 
-import { mergeVueAttrs } from "../attrs";
+import { type Attrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
 import {
   hierarchyCell,
@@ -47,6 +47,7 @@ import {
   type TableCellModel,
   type TableRowModel,
 } from "../layout/tableModels";
+import { columnCellAttrs } from "../useDataTable";
 import type { ExtraRow } from "./extraRows";
 export interface HeadlessRowsOptions<TRow> {
   readonly getCellSpan?: GetCellSpan<TRow>;
@@ -95,6 +96,32 @@ const ROW_HEIGHT = new WeakMap<object, () => number | undefined>();
 export function projectedRowHeight(row: object): number | null | undefined {
   const height = ROW_HEIGHT.get(row);
   return height === undefined ? undefined : (height() ?? null);
+}
+
+/**
+ * A column's cell attributes with the span of one that an assembled body
+ * states on every cell, by the column's attributes object and by whether the
+ * cell is a tree's grid cell.
+ */
+const UNSPANNED: readonly [WeakMap<Attrs, Attrs>, WeakMap<Attrs, Attrs>] = [
+  new WeakMap(),
+  new WeakMap(),
+];
+
+/** The one attributes object for a column's unspanned cells. */
+function unspannedCellAttrs(shared: Attrs, gridcell: boolean): Attrs {
+  const known = UNSPANNED[gridcell ? 1 : 0];
+  let attrs = known.get(shared);
+  if (!attrs) {
+    attrs = {
+      ...shared,
+      colspan: 1,
+      rowspan: 1,
+      ...(gridcell ? { role: "gridcell" } : {}),
+    };
+    known.set(shared, attrs);
+  }
+  return attrs;
 }
 
 /** A row-key reader that reads each row's key once. */
@@ -237,19 +264,45 @@ export function projectHeadlessRows<TRow>(
         return { ...table.cardAttrs(row, args.index, {}), role: "listitem" };
       return prior()?.attrs ?? table.rowAttrs(row, args.index, {});
     };
+    const gridcell = tree !== undefined && !grouping;
+    const cellAttrs = (cell: BodyCell<TRow>, column: ColumnDef<TRow>) => {
+      const flash =
+        !isSummary && table.isCellFlashing(row, column.key) ? "" : undefined;
+      if (card)
+        return toVueAttrs({
+          "data-column-key": column.key,
+          "data-flash": flash,
+        });
+      const span = cellSpanMark(cell.colSpan, cell.rowSpan);
+      // A cell that spans nothing, sits in no pinned row and did not just
+      // change is the same in every row: one object for the column.
+      if (!span && !rowPinSide && flash === undefined)
+        return unspannedCellAttrs(columnCellAttrs(table, column), gridcell);
+      return mergeVueAttrs(columnCellAttrs(table, column), {
+        colspan: cell.colSpan,
+        rowspan: cell.rowSpan,
+        "data-cell-span": span,
+        "data-cell-span-appearance": span
+          ? (options.cellSpanAppearance ?? "merged")
+          : undefined,
+        "data-flash": flash,
+        ...(gridcell ? { role: "gridcell" } : {}),
+        style: {
+          ...pinnedRowCellStyle(
+            rowPinSide,
+            options.rowPinOffset ?? 0,
+            table.layout.value.pinOffset(column.key) !== undefined
+          ),
+          ...mergedCellStyle(
+            cell.colSpan,
+            cell.rowSpan,
+            options.cellSpanAppearance
+          ),
+        },
+      });
+    };
     const cellModel = (cell: BodyCell<TRow>): TableCellModel<TRow> => {
       const column = cell.column as ColumnDef<TRow>;
-      const span = !card ? cellSpanMark(cell.colSpan, cell.rowSpan) : undefined;
-      const spanAttrs = !card
-        ? {
-            colspan: cell.colSpan,
-            rowspan: cell.rowSpan,
-            "data-cell-span": span,
-            "data-cell-span-appearance": span
-              ? (options.cellSpanAppearance ?? "merged")
-              : undefined,
-          }
-        : {};
       return {
         key: column.key,
         tree: hierarchyCell({
@@ -266,31 +319,7 @@ export function projectHeadlessRows<TRow>(
           column,
           value: table.cellValue(column, row),
         },
-        attrs: mergeVueAttrs(
-          card ? { "data-column-key": column.key } : table.cellAttrs(column),
-          {
-            ...spanAttrs,
-            "data-flash":
-              !isSummary && table.isCellFlashing(row, column.key)
-                ? ""
-                : undefined,
-            ...(!card && tree && !grouping ? { role: "gridcell" } : {}),
-            style: card
-              ? undefined
-              : {
-                  ...pinnedRowCellStyle(
-                    rowPinSide,
-                    options.rowPinOffset ?? 0,
-                    table.layout.value.pinOffset(column.key) !== undefined
-                  ),
-                  ...mergedCellStyle(
-                    cell.colSpan,
-                    cell.rowSpan,
-                    options.cellSpanAppearance
-                  ),
-                },
-          }
-        ),
+        attrs: cellAttrs(cell, column),
       };
     };
     const cellModels = lazyCells(() => rowCells.map(cellModel));
