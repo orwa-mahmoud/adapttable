@@ -64,7 +64,7 @@ onBeforeUpdate(() => {
   card.value = slots.card;
   footer.value = slots.footer;
 });
-const kit = useVuetifyLibrary();
+const kit = useVuetifyLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {

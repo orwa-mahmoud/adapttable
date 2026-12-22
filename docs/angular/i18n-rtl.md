@@ -70,7 +70,10 @@ to the source and renderer when their value resolution depends on it;
 ## Labels and formatting
 
 `@adapttable/i18n` is optional and framework-neutral. Its root exports
-`getDirection`, the RTL helpers and `loadLabels`; `/catalog` exports
+`getDirection`, the RTL helpers and `loadLabels`; `/table-labels` exports
+`loadTableLabels` and `/assistant-labels` exports `loadAssistantLabels`, the
+two halves of a language the table loads for its UI library's locale;
+`/catalog` exports
 `getLabels`, and `/locales/<tag>` one ready locale bundle such as `ar`.
 You may instead pass your application's own `TableLabels`. Missing labels
 fall back to English, so provide all relevant labels for a fully localized

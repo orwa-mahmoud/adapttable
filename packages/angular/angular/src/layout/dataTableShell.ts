@@ -113,6 +113,7 @@ import {
   createTableStore,
   defaultConfirm,
   type FeatureListEntry,
+  featureLocaleLabelsOf,
   FILTER_DRAWER,
   FILTER_ENGINE,
   FILTER_HEADER,
@@ -974,6 +975,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       if (kit.labels !== undefined || this.labels() !== undefined) return;
       const locale = kit.locale;
       if (locale === undefined) return;
+      // The composed features that bring strings of their own, such as the
+      // assistant, load theirs in the same step as the table's.
+      const featureLabels = featureLocaleLabelsOf(
+        tableFeaturesOf(this.injector, this.features())
+      );
       let current = true;
       onCleanup(() => {
         current = false;
@@ -985,8 +991,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       this.pendingTasks.run(async () => {
         try {
           // The catalog loads with the first table that names a locale.
-          const { loadLabels } = await import("@adapttable/i18n");
-          const labels = await loadLabels(locale);
+          const { loadTableLabels } =
+            await import("@adapttable/i18n/table-labels");
+          const labels = await loadTableLabels(locale, featureLabels);
           if (current) this.libraryLabels.set({ locale, labels });
         } catch (error: unknown) {
           reportFailure(`labels for "${locale}" did not load`, error);

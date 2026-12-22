@@ -39,6 +39,7 @@ import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core/binding';
 import { FeatureHostState as FeatureHostState_2 } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
@@ -581,6 +582,7 @@ export interface TableFeature<TRow> {
     // (undocumented)
     readonly id: string;
     readonly labels?: Partial<TableLabels>;
+    readonly localeLabels?: FeatureLocaleLabels;
     // (undocumented)
     readonly mount?: (context: FeatureMountContext<TRow>) => void | (() => void);
     readonly rank?: number;

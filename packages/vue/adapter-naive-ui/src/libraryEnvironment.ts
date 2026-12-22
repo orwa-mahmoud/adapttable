@@ -1,5 +1,11 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import { computed, type ComputedRef, inject, type Ref } from "vue";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 /**
  * Naive UI's config injection key. It is not a public export. The default
@@ -31,9 +37,11 @@ function densityFor(size: string | undefined): KitEnvironment["density"] {
  * `ar-DZ` and `zh-CN` use AdaptTable's labels when that language exists.
  * Naive UI has no app-wide motion switch.
  */
-export function useNaiveLibrary(): ComputedRef<KitEnvironment> {
+export function useNaiveLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const config = inject<NaiveConfig | null>(NAIVE_CONFIG, null);
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       const rtl = config?.mergedRtlRef.value;
       const name = config?.mergedLocaleRef.value?.name;
@@ -45,6 +53,7 @@ export function useNaiveLibrary(): ComputedRef<KitEnvironment> {
         locale,
         density: densityFor(size),
       };
-    })
+    }),
+    features
   );
 }

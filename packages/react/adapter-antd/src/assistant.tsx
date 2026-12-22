@@ -13,6 +13,7 @@ import {
   type TableAssistantProps,
   type TableAssistantSheetProps,
   type TableAssistantWindowProps,
+  withAssistantLocaleLabels,
 } from "@adapttable/react/adapter";
 import {
   Button,
@@ -394,5 +395,7 @@ export function TableAssistant(props: Readonly<TableAssistantProps>) {
  * @public
  */
 export function tableAssistant() {
-  return createAdapterTableAssistantFeature(TableAssistant);
+  return withAssistantLocaleLabels(
+    createAdapterTableAssistantFeature(TableAssistant)
+  );
 }

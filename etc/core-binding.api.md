@@ -5220,6 +5220,12 @@ export function featureLabelsOf(features: readonly PatchFeature<never>[] | undef
 export type FeatureListEntry<TFeature> = TFeature | readonly TFeature[];
 
 // @public
+export type FeatureLocaleLabels = (locale: string) => Promise<Partial<TableLabels> | undefined>;
+
+// @public
+export function featureLocaleLabelsOf(features: readonly FeatureListEntry<LocalizedFeature>[] | undefined): readonly FeatureLocaleLabels[];
+
+// @public
 export interface FeatureMounts<TFeature> {
     current(id: string): TFeature | undefined;
     dispose(): void;
@@ -8087,6 +8093,11 @@ export function loadEditConflictStore(): Promise<void>;
 export function localizedColumnPath(column: Pick<ColumnModel<unknown>, "key" | "i18n">, locale: string | undefined): string;
 
 // @public
+export interface LocalizedFeature {
+    readonly localeLabels?: FeatureLocaleLabels;
+}
+
+// @public
 export function logicalAlign(align: ColumnModel["align"]): "start" | "center" | "end";
 
 // @public
@@ -8674,6 +8685,7 @@ export interface PatchFeature<TRow = unknown> extends FeatureRegistration<TRow> 
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly contrast?: ContrastRules;
     readonly labels?: Partial<TableLabels>;
+    readonly localeLabels?: FeatureLocaleLabels;
     readonly rank?: number;
 }
 

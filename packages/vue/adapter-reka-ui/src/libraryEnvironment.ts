@@ -1,6 +1,12 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import { injectConfigProviderContext } from "reka-ui";
 import { computed, type ComputedRef } from "vue";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 /**
  * Sentinel for a missing provider. Reka's `useDirection` falls back to left
@@ -18,9 +24,11 @@ const ABSENT = {};
  * app-wide size or motion switch. A language AdaptTable has no labels for
  * keeps the current copy.
  */
-export function useRekaLibrary(): ComputedRef<KitEnvironment> {
+export function useRekaLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const context = injectConfigProviderContext(ABSENT);
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       if (context === ABSENT) return {};
       const locale = context.locale?.value;
@@ -30,6 +38,7 @@ export function useRekaLibrary(): ComputedRef<KitEnvironment> {
         dir: context.dir?.value,
         locale: tag,
       };
-    })
+    }),
+    features
   );
 }

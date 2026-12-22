@@ -70,6 +70,7 @@ import { FacetCounts } from '@adapttable/core';
 import { FacetMap } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureOwnedOptionKey } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
@@ -903,6 +904,7 @@ export interface StaticTableFeature {
     readonly contrast?: ContrastRules;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: StaticFeatureMountContext): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly rank?: number;

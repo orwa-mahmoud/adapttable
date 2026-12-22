@@ -68,7 +68,7 @@ import {
   treeTableAria,
   useFeatureSlotFilled,
   useFeatureState,
-  useLocaleLabels,
+  useKitLocaleLabels,
   useMountStagger,
   useOffsetHeight,
   type useTableChrome,
@@ -2176,8 +2176,9 @@ const ANTD_KIT: KitTable = {
  */
 export function DataTable<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
   const kit = useAntdLibrary();
-  const libraryLabels = useLocaleLabels(
-    incoming.labels === undefined ? kit.locale : undefined
+  const libraryLabels = useKitLocaleLabels(
+    incoming.labels === undefined ? kit.locale : undefined,
+    incoming.features
   );
   const sized = {
     ...incoming,

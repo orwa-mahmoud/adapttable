@@ -11,6 +11,7 @@ import {
   type FeatureApplyInput,
   type FeatureHostState,
   type FeatureListEntry,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   type FeatureRender,
   type FeatureSetup,
@@ -72,6 +73,11 @@ export interface AdaptTableFeature extends FeatureSetup<
   apply?(input: FeatureApplyInput<never>): FeaturePatch<never>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads those strings in another language. A kit that follows its UI
+   * library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */

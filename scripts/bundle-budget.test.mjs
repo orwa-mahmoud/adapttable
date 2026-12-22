@@ -239,6 +239,54 @@ describe("emitted-file accounting", () => {
     assert.equal(accounted.lazy.gzipBytes, arabic.gzipBytes);
   });
 
+  it("counts one table half and one assistant half of a language, each its largest", () => {
+    const half = (folder, fileName, size) => ({
+      type: "chunk",
+      fileName,
+      isEntry: false,
+      imports: [],
+      dynamicImports: [],
+      moduleIds: [
+        `/app/node_modules/@adapttable/i18n/dist/${folder}/${fileName}`,
+      ],
+      code: `export const strings = ${JSON.stringify(fileName.repeat(size))};`,
+    });
+    const output = [
+      {
+        type: "chunk",
+        fileName: "entry.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: ["ar-t.js", "de-t.js", "ar-a.js", "de-a.js"],
+        moduleIds: ["/app/entry.js"],
+        code: "export const a = 1;",
+      },
+      half("table", "ar-t.js", 400),
+      half("table", "de-t.js", 10),
+      half("assistant", "ar-a.js", 10),
+      half("assistant", "de-a.js", 300),
+    ];
+    const ledger = emittedLedger(output);
+    assert.deepEqual(
+      ledger.map(({ fileName, alternative }) => [fileName, alternative]),
+      [
+        ["ar-a.js", "locale assistant strings"],
+        ["ar-t.js", "locale table strings"],
+        ["de-a.js", "locale assistant strings"],
+        ["de-t.js", "locale table strings"],
+        ["entry.js", undefined],
+      ]
+    );
+    const accounted = accountOutputs(output, output);
+    const sizeOf = (name) =>
+      ledger.find((file) => file.fileName === name).gzipBytes;
+    assert.equal(accounted.lazy.files, 2);
+    assert.equal(
+      accounted.lazy.gzipBytes,
+      sizeOf("ar-t.js") + sizeOf("de-a.js")
+    );
+  });
+
   it("counts a preset's chunk as that preset, with the strings it spreads", () => {
     const presetDir = "/app/node_modules/@adapttable/i18n/dist/locales";
     const output = [

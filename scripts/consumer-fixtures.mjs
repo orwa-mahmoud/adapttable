@@ -25,11 +25,12 @@ const classification = JSON.parse(
 export const PLAIN_ADAPTER_CEILING_KB = 80;
 
 /**
- * One language's labels, which a kit that follows its UI library's locale
- * loads on demand. The largest preset and its loader gzip to 6.8 KiB, so a
- * plain table's total may exceed its initial ceiling by this much.
+ * One language's table strings, which a kit that follows its UI library's
+ * locale loads on demand. The largest half gzips to 4.2 KiB, so a plain
+ * table's total may exceed its initial ceiling by this much. The assistant's
+ * strings are a second file that only a table with the assistant loads.
  */
-export const LAZY_LOCALE_PRESET_KB = 8;
+export const LAZY_LOCALE_PRESET_KB = 5;
 
 /**
  * Item-1 packed adapter roots, the baseline the 35% reduction is judged
@@ -135,11 +136,13 @@ function absentExcept(markers, alsoKeep = []) {
 /**
  * Packed measurements of 2026-12-23 with ~15% headroom: `tableAgent()` 35.6
  * KiB initial and 36.7 KiB total, the native table with its assistant panel
- * 85.1 KiB.
+ * 85.1 KiB, and Chakra's with one language of each half 88.7 KiB initial
+ * and 95.6 KiB total.
  */
 const AGENT_CEILINGS = {
   agent: { initialKB: 41, totalKB: 43 },
   assistant: { initialKB: 98, totalKB: 98 },
+  localizedAssistant: { initialKB: 102, totalKB: 110 },
 };
 
 function adapterOf(kit) {
@@ -655,8 +658,8 @@ const REACT_FIXTURES = [
 const REACT_PLAIN_CEILINGS = {
   mantine: { initialKB: 73, totalKB: 73 },
   mui: { initialKB: 73, totalKB: 73 },
-  chakra: { initialKB: 77, totalKB: 84 },
-  antd: { initialKB: 77, totalKB: 85 },
+  chakra: { initialKB: 77, totalKB: 82 },
+  antd: { initialKB: 77, totalKB: 82 },
   radix: { initialKB: 75, totalKB: 75 },
   "base-ui": { initialKB: 80, totalKB: 81 },
   unstyled: { initialKB: 73, totalKB: 73 },
@@ -994,6 +997,18 @@ function agentFixtures() {
       alsoEntryFile: "assistant.js",
       initialKB: AGENT_CEILINGS.assistant.initialKB,
       totalKB: AGENT_CEILINGS.assistant.totalKB,
+      code: `export { DataTable } from "PKG";\nexport * from "ALSO";`,
+    },
+    {
+      // A kit that follows its library's language: the table's strings and
+      // the assistant's are two files, and this table loads one of each.
+      name: "chakra · + assistant",
+      kind: "agent",
+      kit: "chakra",
+      pkg: adapterOf("chakra").pkg,
+      alsoEntryFile: "assistant.js",
+      initialKB: AGENT_CEILINGS.localizedAssistant.initialKB,
+      totalKB: AGENT_CEILINGS.localizedAssistant.totalKB,
       code: `export { DataTable } from "PKG";\nexport * from "ALSO";`,
     },
   ];

@@ -33,6 +33,7 @@
       "core-stream",
       "core-xlsx",
       "i18n",
+      "i18n-assistant-labels",
       "i18n-catalog",
       "i18n-locales-ar",
       "i18n-locales-cs",
@@ -54,6 +55,7 @@
       "i18n-locales-ur",
       "i18n-locales-zh",
       "i18n-locales-zh-TW",
+      "i18n-table-labels",
       "server",
       "core-export"
     ],
@@ -6552,7 +6554,9 @@
       "KEYED_WINDOW_RENDER",
       "useKeyedVirtualization",
       "useTableVirtualization",
-      "useVirtualChromeBodyData"
+      "useVirtualChromeBodyData",
+      "useKitLocaleLabels",
+      "withAssistantLocaleLabels"
     ],
     "react-features": [
       "ActionConfirm",
@@ -9029,7 +9033,10 @@
       "writeRangeWidget",
       "writeRowPins",
       "writeSortLevels",
-      "writeStoredColumnLayout"
+      "writeStoredColumnLayout",
+      "FeatureLocaleLabels",
+      "featureLocaleLabelsOf",
+      "LocalizedFeature"
     ],
     "core-conformance": [
       "CaseArgs",
@@ -13083,7 +13090,9 @@
       "useSummaryCells",
       "useTableSummaryModel",
       "withKitEnvironment",
-      "withProps"
+      "withProps",
+      "useKitLocaleLabels",
+      "withAssistantLocaleLabels"
     ],
     "adapter-vue-unstyled": [
       "CellContext",
@@ -18332,6 +18341,14 @@
       "FilterHeaderControl",
       "FilterHeaderRow",
       "PaginationFooter"
+    ],
+    "i18n-table-labels": [
+      "loadTableLabels",
+      "TableLocaleLabels"
+    ],
+    "i18n-assistant-labels": [
+      "loadAssistantLabels",
+      "AssistantLocaleLabels"
     ]
   },
   "entrypoints": {
@@ -22672,6 +22689,12 @@
     },
     "adapter-vuestic-ui.api.md": {
       "surface": "adapter-vuestic-ui"
+    },
+    "i18n-table-labels.api.md": {
+      "surface": "i18n-table-labels"
+    },
+    "i18n-assistant-labels.api.md": {
+      "surface": "i18n-assistant-labels"
     }
   }
 }

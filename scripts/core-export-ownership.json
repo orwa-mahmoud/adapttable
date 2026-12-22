@@ -8587,6 +8587,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "featureLocaleLabelsOf",
+      "kind": "runtime",
+      "module": "features/featurePatch.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/featurePatch.ts#featureLocaleLabelsOf",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "featureNoticesAttribute",
       "kind": "runtime",
       "module": "layout/tableChromeState.ts",
@@ -16331,6 +16342,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FeatureLocaleLabels",
+      "kind": "type",
+      "module": "features/featurePatch.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/featurePatch.ts#FeatureLocaleLabels",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "FeatureMounts",
       "kind": "type",
       "module": "features/featureMounts.ts",
@@ -17912,6 +17934,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/dataTier.ts#LoadedFilterOption",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "LocalizedFeature",
+      "kind": "type",
+      "module": "features/featurePatch.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/featurePatch.ts#LocalizedFeature",
       "subpaths": ["./binding"]
     },
     {

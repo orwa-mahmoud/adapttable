@@ -274,6 +274,7 @@ import { FailedCellSave } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureNotice } from '@adapttable/core';
 import { FeatureNoticeAppearance } from '@adapttable/core';
 import { FeatureNoticeKind } from '@adapttable/core';
@@ -439,6 +440,7 @@ import { KeyedVirtualization as KeyedVirtualization_2 } from '@adapttable/core/b
 import { KeyedWindowSlotProps as KeyedWindowSlotProps_2 } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LayoutStorage } from '@adapttable/core';
+import { LocalizedFeature } from '@adapttable/core/binding';
 import { logicalAlign } from '@adapttable/core/binding';
 import { MobileCardField } from '@adapttable/core';
 import { mobileCardListStyle } from '@adapttable/core/binding';
@@ -4931,6 +4933,7 @@ export interface StaticTableFeature {
     readonly contrast?: ContrastRules;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: StaticFeatureMountContext): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly rank?: number;
@@ -5480,6 +5483,9 @@ function useKeyedVirtualization_2(options: {
 }): KeyedVirtualization;
 
 // @public
+export function useKitLocaleLabels(locale: string | undefined, features: readonly FeatureListEntry<LocalizedFeature>[] | undefined): TableLabels | undefined;
+
+// @public
 export function useLocaleLabels(locale: string | undefined): Required<TableLabels> | undefined;
 
 // @public
@@ -5675,6 +5681,9 @@ export function windowedTableAria(options: {
 }): GridFocusState;
 
 export { windowGroupedEntries }
+
+// @public
+export function withAssistantLocaleLabels<TFeature extends LocalizedFeature>(feature: TFeature): TFeature;
 
 // @public
 export function withFindMarks(base: GridFocusState, find: Pick<FindInTableState, "matchKeys" | "current">, firstRowIndex: number): GridFocusState;

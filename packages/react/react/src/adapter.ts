@@ -54,6 +54,7 @@ export {
   useTableContextMenu,
 } from "./actions/useTableContextMenu";
 export { createAdapterAgentApprovalFeature } from "./adapterFeatures/agentApproval";
+export { withAssistantLocaleLabels } from "./adapterFeatures/assistantLocaleLabels";
 export {
   type AdapterCommandPaletteFeature,
   type AdapterCommandPaletteProps,
@@ -532,6 +533,7 @@ export { GroupToggleSpacer } from "./grouping/GroupToggleSpacer";
 export type { GroupCollapseState } from "./grouping/useGroupCollapse";
 export {
   type KitEnvironment,
+  useKitLocaleLabels,
   useLocaleLabels,
   withKitEnvironment,
 } from "./hooks/kitEnvironment";

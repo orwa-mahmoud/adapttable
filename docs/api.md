@@ -2959,7 +2959,10 @@ strings in `labels`: `FILTER_LABELS`, `SAVED_VIEW_LABELS`, `EXPORT_LABELS`,
 `EDITING_LABELS`, `ASSISTANT_LABELS`, `ROW_LABELS`, `GRID_LABELS`,
 `FIND_LABELS`, `PIVOT_LABELS`, `GROUPING_LABELS`, `COLUMN_MENU_LABELS`,
 `ACTION_LABELS`, `VIEW_CONTROL_LABELS`, `VIEW_MODE_LABELS` and
-`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
+`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLocaleLabelsOf(features)` lists the loaders
+of the composed features' translated strings (`FeatureLocaleLabels`, read from
+each feature's `localeLabels`, the one field `LocalizedFeature` names).
+`featureLabelsOf(features)` lists the composed
 features' strings and `resolveTableLabels(labels, featureLabels)` resolves a
 table's strings: the base strings, then each feature's, then the host's
 `labels`. Resolved options carry the composed features' strings as
@@ -3241,7 +3244,12 @@ attributes, drawn with the kit's card host and body), `MobileCardBodyProps` /
 `mobileCardPropsEqual` (a card body's inputs and its memo comparator), `KitEnvironment` / `withKitEnvironment`
 (the direction, locale, labels and density a kit read from its UI library,
 with the table's own props winning), `useLocaleLabels` (that library
-locale's labels, loaded on demand), `ReducedMotionScope` (marks a table whose
+locale's labels, loaded on demand), `useKitLocaleLabels` (the same for a
+table's `features`: the language without the assistant's strings, plus the
+strings of each composed feature that brings its own),
+`withAssistantLocaleLabels` (gives a kit's assistant or approval feature the
+loader of the assistant's strings, for a kit that follows its library's
+language), `ReducedMotionScope` (marks a table whose
 UI library turned motion off),
 `useOverlayTransition` / `OverlayTransition` (turns an `open` boolean into
 `{ rendered, state }` — `rendered` outlives `open` by one exit so an overlay
@@ -4917,6 +4925,10 @@ Applications should use the documented table, feature and provider APIs instead.
 - `@adapttable/i18n` — `getDirection(locale)`, `isRtlLocale(locale)`,
   `hasLocale(locale)`, `primarySubtag(locale)`, `RTL_LANGUAGES`, `LocaleKey`
   and `loadLabels(locale)`, which fetches one preset on demand;
+  `@adapttable/i18n/table-labels` serves `loadTableLabels(locale)`, that
+  language without the assistant's strings (`TableLocaleLabels`), and
+  `@adapttable/i18n/assistant-labels` serves `loadAssistantLabels(locale)`,
+  those strings alone (`AssistantLocaleLabels`);
   `@adapttable/i18n/catalog` serves `getLabels(locale)` and `locales`, and
   `@adapttable/i18n/locales/<tag>` one preset each (`en`, `ar`, … `zhTW`) —
   see [i18n & RTL](./i18n-rtl.md).
