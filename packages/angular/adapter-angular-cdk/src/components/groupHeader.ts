@@ -105,17 +105,8 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              cdkMonitorElementFocus
-              data-adapttable-cdk-control
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -182,7 +173,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
 @Component({
   selector: "adapt-group-header-card",
   styles: GROUP_CHEVRON_STYLE,
-  imports: [A11yModule, AdaptGroupMoreButtonChrome, AdaptIcon],
+  imports: [AdaptAttrs, A11yModule, AdaptGroupMoreButtonChrome, AdaptIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -209,17 +200,8 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              cdkMonitorElementFocus
-              data-adapttable-cdk-control
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
           }
         }
         <span [attr.data-adapttable-part]="view.parts().label">

@@ -204,3 +204,17 @@ export function isChecked(box: Element): boolean {
     ? box.checked
     : box.getAttribute("aria-checked") === "true";
 }
+
+/**
+ * The checkbox a kit drew inside a part.
+ *
+ * @param root - The part's element.
+ * @returns The native input or the `role="checkbox"` control.
+ */
+export function checkboxIn(root: Element): HTMLElement {
+  const box = root.querySelector<HTMLElement>(
+    'input[type="checkbox"], [role="checkbox"]'
+  );
+  if (!box) throw new Error("the part draws no checkbox");
+  return box;
+}

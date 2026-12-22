@@ -12,7 +12,7 @@ import { Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
-import type { AngularKitUnderTest } from "../kit";
+import { type AngularKitUnderTest, checkboxIn, isChecked } from "../kit";
 
 /**
  * The shared `dataTable.test.ts` suite: behaviour every Angular kit shows.
@@ -168,6 +168,35 @@ export function dataTableTests(
         parts("card")[0]!.dispatchEvent(new MouseEvent("mouseenter"));
         expect(prefetch).toHaveBeenCalledTimes(1);
       });
+
+      for (const { place, mobile, asked } of [
+        { place: "row", mobile: false, asked: ["1"] },
+        {
+          place: "selection-header",
+          mobile: false,
+          asked: ["1", "2", "3", "4", "5"],
+        },
+        { place: "card", mobile: true, asked: ["1"] },
+      ]) {
+        it(`puts back a ${place} checkbox the host refuses, every time`, async () => {
+          const { fixture, part, settle } = await mount();
+          const { changes, selected } = fixture.componentInstance;
+          selected.set([]);
+          fixture.componentInstance.mobile.set(mobile);
+          await settle();
+          const box = () => checkboxIn(part(place)!);
+          for (const times of [1, 2]) {
+            box().click();
+            await settle();
+            expect(changes).toHaveLength(times);
+            expect(changes.at(-1)).toEqual(asked);
+            expect(isChecked(box())).toBe(false);
+          }
+          selected.set(asked);
+          await settle();
+          expect(isChecked(box())).toBe(true);
+        });
+      }
 
       it("loads more rows on a phone instead of paging", async () => {
         const { fixture, part, parts, settle } = await mount();

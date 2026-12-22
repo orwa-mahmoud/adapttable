@@ -109,19 +109,17 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
+          @if (p.selection) {
             <input
               tuiCheckbox
               type="checkbox"
               [ngModelOptions]="{ standalone: true }"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
+              [adaptAttrs]="selectionAttrs()"
               [ngModel]="
                 view.selectState() === 'some'
                   ? null
                   : view.selectState() === 'all'
               "
-              (ngModelChange)="selection.toggleGroupLeaves(group.leafIds)"
             />
           }
         } @else {
@@ -189,7 +187,12 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
 @Component({
   selector: "adapt-group-header-card",
   styles: GROUP_CHEVRON_STYLE,
-  imports: [...TAIGA_CONTROLS, AdaptGroupMoreButtonChrome, AdaptIcon],
+  imports: [
+    ...TAIGA_CONTROLS,
+    AdaptAttrs,
+    AdaptGroupMoreButtonChrome,
+    AdaptIcon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -217,19 +220,17 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
+          @if (p.selection) {
             <input
               tuiCheckbox
               type="checkbox"
               [ngModelOptions]="{ standalone: true }"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
+              [adaptAttrs]="selectionAttrs()"
               [ngModel]="
                 view.selectState() === 'some'
                   ? null
                   : view.selectState() === 'all'
               "
-              (ngModelChange)="selection.toggleGroupLeaves(group.leafIds)"
             />
           }
         }

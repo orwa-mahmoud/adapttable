@@ -7,7 +7,7 @@ import { Component, computed, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect } from "vitest";
 
-import type { AngularKitUnderTest } from "../kit";
+import { type AngularKitUnderTest, isChecked } from "../kit";
 
 /**
  * The shared `grouping.test.ts` suite: behaviour every Angular kit shows.
@@ -152,6 +152,41 @@ export function groupingTests(
     });
 
     describe(`grouping (${kit.name} Angular)`, () => {
+      for (const mobile of [false, true]) {
+        it(`puts back a ${mobile ? "card " : ""}group checkbox the host refuses`, async () => {
+          const asked: (readonly string[])[] = [];
+          const settle = await mount(
+            [
+              selection({
+                selectedIds: ["1"],
+                onSelectionChange: (ids: readonly string[]) => {
+                  asked.push(ids);
+                },
+              }),
+              grouping<Task>("team"),
+            ],
+            { mobile }
+          );
+          const box = (index: number) => all("group-select")[index]!;
+          const mixed = (element: HTMLElement) =>
+            element instanceof HTMLInputElement
+              ? element.indeterminate
+              : element.getAttribute("aria-checked") === "mixed";
+          expect(mixed(box(0))).toBe(true);
+          for (const times of [1, 2]) {
+            box(1).click();
+            await settle();
+            expect(asked).toHaveLength(times);
+            expect(isChecked(box(1))).toBe(false);
+          }
+          box(0).click();
+          await settle();
+          expect(asked).toHaveLength(3);
+          expect(isChecked(box(0))).toBe(false);
+          expect(mixed(box(0))).toBe(true);
+        });
+      }
+
       it("draws one header per group with its count and subtotal, rows beneath", async () => {
         await mount([grouping<Task>("team", { groupAggregates: sumPoints })]);
         expect(texts("group-label")).toEqual(["Core", "Web"]);

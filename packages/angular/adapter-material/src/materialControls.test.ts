@@ -198,6 +198,9 @@ describe("Material control ownership", () => {
     input.click();
     await fixture.whenStable();
     expect(change).toHaveBeenCalledTimes(1);
+    expect(input.checked).toBe(false);
+    fixture.componentRef.setInput("attrs", { ...attrs, checked: true });
+    await fixture.whenStable();
     expect(input.checked).toBe(true);
     expectNaming("Select row", "row-name", "selection-help");
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
@@ -231,7 +234,7 @@ describe("Material control ownership", () => {
     input.click();
     await fixture.whenStable();
     expect(change).toHaveBeenCalledTimes(2);
-    expect(input.checked).toBe(true);
+    expect(input.checked).toBe(false);
     expectNaming(
       "Sélectionner la ligne",
       "translated-row-name",

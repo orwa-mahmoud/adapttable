@@ -109,7 +109,7 @@ export class AdaptGroupMore {
           </button>
           @if (p.selection; as selection) {
             <brn-checkbox
-              adaptHlmCheckbox
+              [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
               [aria-label]="p.labels.selectAll"
               [checked]="view.selectState() === 'all'"
@@ -216,7 +216,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
           </button>
           @if (p.selection; as selection) {
             <brn-checkbox
-              adaptHlmCheckbox
+              [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
               [aria-label]="p.labels.selectAll"
               [checked]="view.selectState() === 'all'"

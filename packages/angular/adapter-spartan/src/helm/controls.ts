@@ -6,12 +6,14 @@
 import { type Attrs } from "@adapttable/angular";
 import {
   afterEveryRender,
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   Directive,
   ElementRef,
   inject,
+  Injector,
   input,
 } from "@angular/core";
 import { BrnButton } from "@spartan-ng/brain/button";
@@ -75,8 +77,23 @@ export class HlmNativeOption {}
 export class HlmCheckbox {
   private readonly checkbox = inject(BrnCheckbox);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The record a host-held box shows, whatever a click made of it. */
+  readonly held = input<Attrs | "">("", { alias: "adaptHlmCheckbox" });
 
   constructor() {
+    const injector = inject(Injector);
+    // Brain flips its box before the host has agreed.
+    this.checkbox.checkedChange.subscribe(() => {
+      afterNextRender(
+        () => {
+          const held = this.held();
+          if (held === "" || held.checked === undefined) return;
+          this.checkbox.checked.set(held.checked === true);
+          this.checkbox.indeterminate.set(held.indeterminate === true);
+        },
+        { injector }
+      );
+    });
     afterRenderEffect(() => {
       this.checkbox.class();
       this.checkbox
@@ -126,7 +143,7 @@ export class HlmCheckbox {
   `,
   template: `<label
     ><brn-checkbox
-      adaptHlmCheckbox
+      [adaptHlmCheckbox]="attrs()"
       data-spartan-part="checkbox"
       [class]="userClass() ?? ''"
       [checked]="attrs()['checked'] === true"

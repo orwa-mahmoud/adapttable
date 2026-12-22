@@ -2,9 +2,12 @@
 import type { Attrs } from "@adapttable/angular";
 import { AdaptAttrs } from "@adapttable/angular/adapter";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -43,6 +46,7 @@ export class AdaptSelectionCheckbox {
   readonly part = input<string>();
   readonly className = input<string>();
 
+  private readonly injector = inject(Injector);
   private readonly checkbox = viewChild(NzCheckboxComponent);
   protected readonly inputElement = (): HTMLInputElement | null =>
     this.checkbox()?.inputElement?.nativeElement ?? null;
@@ -62,5 +66,16 @@ export class AdaptSelectionCheckbox {
     if (this.attrs().disabled !== true && typeof change === "function") {
       (change as () => void)();
     }
+    // NG-ZORRO flips its box before the host has agreed.
+    afterNextRender(
+      () => {
+        const { checked, indeterminate } = this.attrs();
+        if (checked === undefined) return;
+        this.checkbox()?.writeValue(checked === true);
+        const element = this.inputElement();
+        if (element) element.indeterminate = indeterminate === true;
+      },
+      { injector: this.injector }
+    );
   }
 }

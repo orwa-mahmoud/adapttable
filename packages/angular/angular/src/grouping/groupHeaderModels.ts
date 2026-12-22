@@ -1,4 +1,4 @@
-import { type ColumnDef } from "@adapttable/angular";
+import { type Attrs, type ColumnDef } from "@adapttable/angular";
 import {
   expandChevronIcon,
   type GroupHeaderCardSlotProps,
@@ -67,6 +67,26 @@ function groupEntryView(
     }),
   };
 }
+/** The group checkbox's record: its state, and a toggle of the group's rows. */
+function groupSelectionAttrs(
+  props: () => {
+    readonly labels: { readonly selectAll: string };
+    readonly selection: SelectionState | null;
+  },
+  view: ReturnType<typeof groupEntryView>
+): Signal<Attrs> {
+  return computed(() => ({
+    type: "checkbox",
+    "data-adapttable-part": "group-select",
+    "aria-label": props().labels.selectAll,
+    checked: view.selectState() === "all",
+    indeterminate: view.selectState() === "some",
+    onChange: () => {
+      const group = view.group();
+      if (group) props().selection?.toggleGroupLeaves(group.leafIds);
+    },
+  }));
+}
 /** Shared AdaptGroupHeaderRow signals; adapters supply native templates and controls. @public */
 @Directive({})
 export abstract class AdaptGroupHeaderRowModel {
@@ -88,6 +108,10 @@ export abstract class AdaptGroupHeaderRowModel {
   protected readonly view = groupEntryView(
     () => this.props().entry,
     () => this.props().selection
+  );
+  protected readonly selectionAttrs = groupSelectionAttrs(
+    () => this.props(),
+    this.view
   );
   protected readonly layout = computed(() =>
     groupRowLayout<unknown, ColumnDef<unknown>>(
@@ -122,6 +146,10 @@ export abstract class AdaptGroupHeaderCardModel {
   protected readonly view = groupEntryView(
     () => this.props().entry,
     () => this.props().selection
+  );
+  protected readonly selectionAttrs = groupSelectionAttrs(
+    () => this.props(),
+    this.view
   );
   protected readonly aggregates = computed(() =>
     groupAggregateEntries<unknown, ColumnDef<unknown>>(

@@ -100,16 +100,8 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              class="form-check-input"
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <input class="form-check-input" [adaptAttrs]="selectionAttrs()" />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -176,7 +168,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
 @Component({
   selector: "adapt-group-header-card",
   styles: GROUP_CHEVRON_STYLE,
-  imports: [AdaptGroupMoreButtonChrome, AdaptIcon],
+  imports: [AdaptAttrs, AdaptGroupMoreButtonChrome, AdaptIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -202,16 +194,8 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              class="form-check-input"
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <input class="form-check-input" [adaptAttrs]="selectionAttrs()" />
           }
         }
         <span [attr.data-adapttable-part]="view.parts().label">

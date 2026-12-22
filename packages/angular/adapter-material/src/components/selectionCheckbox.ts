@@ -2,10 +2,13 @@
 import type { Attrs } from "@adapttable/angular";
 import { AdaptAttrs } from "@adapttable/angular/adapter";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
+  inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -32,7 +35,7 @@ import { MatCheckbox, MatCheckboxModule } from "@angular/material/checkbox";
       [aria-describedby]="textAttribute('aria-describedby')"
       [adaptAttrs]="inputAttrs()"
       [adaptAttrsTarget]="inputElement"
-      (change)="change()"
+      (change)="change($event.source)"
       (click)="$event.stopPropagation()"
     ></mat-checkbox>
   `,
@@ -42,6 +45,7 @@ export class AdaptSelectionCheckbox {
   readonly part = input<string>();
   readonly className = input<string>();
 
+  private readonly injector = inject(Injector);
   private readonly checkboxElement = viewChild<
     MatCheckbox,
     ElementRef<HTMLElement>
@@ -82,10 +86,20 @@ export class AdaptSelectionCheckbox {
     };
   });
 
-  protected change(): void {
+  protected change(box: MatCheckbox): void {
     const change = this.attrs().onChange;
     if (this.attrs().disabled !== true && typeof change === "function") {
       (change as () => void)();
     }
+    // Material flips its box before the host has agreed.
+    afterNextRender(
+      () => {
+        const { checked, indeterminate } = this.attrs();
+        if (checked === undefined) return;
+        box.checked = checked === true;
+        box.indeterminate = indeterminate === true;
+      },
+      { injector: this.injector }
+    );
   }
 }
