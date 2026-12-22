@@ -94,11 +94,25 @@ export interface CreateTableEngineOptions<TRow> {
     readonly sortDir?: SortDirection;
     readonly extra?: ExtraFilters;
     readonly groupBy?: readonly string[];
+    readonly sortLevels?: NonNullable<
+      IncrementalViewConfig<TRow>["sortLevels"]
+    >;
+    readonly filterTree?: NonNullable<
+      IncrementalViewConfig<TRow>["filterTree"]
+    >;
   };
   /** Client filter over the extra bag. Omit and extras are stored only. */
   readonly filterFn?: RowCallback<
     [row: NoInfer<TRow>, extra: ExtraFilters],
     boolean
+  >;
+  /** Client filter over the filter tree. Omit and the tree is stored only. */
+  readonly filterTreeFn?: NonNullable<
+    IncrementalViewConfig<NoInfer<TRow>>["filterTreeFn"]
+  >;
+  /** Override a column's sort value. Defaults to the column's own. */
+  readonly getSortValue?: NonNullable<
+    IncrementalViewConfig<NoInfer<TRow>>["getSortValue"]
   >;
   /** Override searchable text. Defaults to flattened own values. */
   readonly getSearchText?: RowCallback<[row: NoInfer<TRow>], string>;

@@ -413,8 +413,12 @@ export function createFrontendSourceWith<TRow>(
         sortDir: view.sortDir,
         extra: view.extra,
         groupBy: view.groupBy,
+        sortLevels: view.sortLevels,
+        filterTree: view.filterTree,
       },
       filterFn: config.filterFn,
+      filterTreeFn: config.filterTreeFn,
+      getSortValue: config.getSortValue,
       getSearchText: projectSearchText,
     });
     return engine;

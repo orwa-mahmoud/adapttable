@@ -364,6 +364,10 @@ export function createTableSession<TRow>(
     paginationMode: options.paginationMode ?? "paged",
     getRowId: options.rowKey,
     filterFn: options.filterFn,
+    filterTree: defaults.filterTree,
+    filterTreeFn: options.filterTreeFn,
+    sortLevels: defaults.sortLevels,
+    getSortValue: options.getSortValue,
     getSearchText,
   };
 
@@ -762,6 +766,7 @@ export function createTableSession<TRow>(
     if (patch.getRowId) assign("getRowId", patch.getRowId);
     if (patch.paginationMode) assign("paginationMode", patch.paginationMode);
 
+    adoptRowKey(draft, next, changed);
     if (changed.size === 0) return [];
     draft.view = next;
     if (!derive) return axesForChange(changed);
@@ -825,6 +830,23 @@ export function createTableSession<TRow>(
       configPatch,
       cleared
     );
+  }
+
+  /**
+   * Adopt a row key that names every row as the last one did, so that a page
+   * turn keeps its rows: an inline key is a new function on every render. A
+   * changed query builds the rows again whatever their key.
+   */
+  function adoptRowKey(
+    draft: Draft<TRow>,
+    { data, getRowId }: EngineView<TRow>,
+    changed: Set<ViewChangeKind>
+  ): void {
+    if (!changed.has("identity") || changed.has("view")) return;
+    const before = draft.view.getRowId;
+    if (data.some((row) => before(row) !== getRowId(row))) return;
+    adoptCallbacks(draft, { getRowId });
+    changed.delete("identity");
   }
 
   /** A view write that re-derives, from a dispatch. */

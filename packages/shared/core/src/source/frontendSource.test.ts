@@ -235,6 +235,51 @@ describe("createFrontendSource", () => {
     expect(filterFn).toHaveBeenCalledTimes(next.length);
   });
 
+  it("evaluates the first view once", () => {
+    const filterFn = vi.fn((row: Row) => row.count > 1);
+    const filterTreeFn = vi.fn(() => true);
+    const getSortValue = vi.fn((row: Row) => row.count);
+    const filterTree = { combinator: "and" as const, conditions: [] };
+    const frame = createFrontendSource<Row>().update(
+      config({ filterFn, filterTreeFn, getSortValue }),
+      {
+        ...VIEW,
+        filterTree,
+        extra: { count: 1 },
+        sortLevels: [{ key: "count", dir: "desc" }],
+      }
+    );
+    expect(ids(frame.rows)).toEqual(["b", "a"]);
+    expect(filterFn).toHaveBeenCalledTimes(ROWS.length);
+    expect(filterTreeFn).toHaveBeenCalledTimes(2);
+    expect(getSortValue).toHaveBeenCalledTimes(2);
+  });
+
+  it("turns a page without reading the rows again when the row key is a new function", () => {
+    const sortValue = vi.fn((row: Row) => row.count);
+    const columns: ColumnMetadata<Row>[] = [{ key: "count", sortValue }];
+    const source = createFrontendSource<Row>();
+    const show = (page: number, getRowId: (row: Row) => string) => {
+      const frame = source.update(config({ columns, getRowId }), {
+        ...VIEW,
+        page,
+        limit: 1,
+        sortBy: "count",
+        sortDir: "asc",
+      });
+      source.commit();
+      return ids(frame.rows);
+    };
+    expect(show(1, (row) => row.id)).toEqual(["c"]);
+    sortValue.mockClear();
+    expect(show(2, (row) => row.id)).toEqual(["a"]);
+    expect(sortValue).not.toHaveBeenCalled();
+    // Another identity for the same rows still builds them again.
+    expect(show(3, (row) => row.name)).toEqual(["b"]);
+    expect(source.engine.rowByKey("Bob")).toBe(ROWS[1]);
+    expect(source.engine.rowByKey("b")).toBeUndefined();
+  });
+
   it("gives the searched rows in source order when nothing else filters", () => {
     const frame = createFrontendSource<Row>().update(config(), {
       ...VIEW,
