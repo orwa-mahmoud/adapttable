@@ -459,8 +459,8 @@ const CEILINGS = {
   "angular · ngx-bootstrap + preset": { own: 167, app: 251 },
   "angular · angular-cdk + preset": { own: 165, app: 250 },
   "angular · ng-zorro + preset": { own: 174, app: 425 },
-  // First measured on 2026-12-23: 125.2 and 96.2 KiB own, 169.9 and 140.7 app.
-  "angular · unstyled + agent": { own: 144, app: 196 },
+  // First measured on 2026-12-23: 121.4 and 96.2 KiB own, 169.9 and 140.7 app.
+  "angular · unstyled + agent": { own: 140, app: 196 },
   "angular · unstyled pivot": { own: 111, app: 162 },
   "angular · lean table": { own: 56, app: 96 },
   "angular · lean grouping navigation editing": { own: 82, app: 121 },

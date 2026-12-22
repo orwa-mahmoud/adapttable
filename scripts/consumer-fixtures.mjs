@@ -133,12 +133,12 @@ function absentExcept(markers, alsoKeep = []) {
 }
 
 /**
- * Packed measurements of 2026-12-23 with ~15% headroom: `tableAgent()` 40.0
- * KiB initial and 41.1 KiB total, the native table with its assistant panel
+ * Packed measurements of 2026-12-23 with ~15% headroom: `tableAgent()` 35.6
+ * KiB initial and 36.7 KiB total, the native table with its assistant panel
  * 85.1 KiB.
  */
 const AGENT_CEILINGS = {
-  agent: { initialKB: 46, totalKB: 48 },
+  agent: { initialKB: 41, totalKB: 43 },
   assistant: { initialKB: 98, totalKB: 98 },
 };
 
@@ -983,6 +983,8 @@ function agentFixtures() {
       totalKB: AGENT_CEILINGS.agent.totalKB,
       code: `export { tableAgent } from "PKG";`,
       present: ["tableAgent"],
+      // The agent names operators with the filter strings alone.
+      absent: ["defaultLabels"],
     },
     {
       name: "unstyled · + assistant",
