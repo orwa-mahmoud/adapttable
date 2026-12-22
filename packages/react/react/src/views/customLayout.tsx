@@ -58,6 +58,8 @@ interface CustomLayoutWindowProps<TRow> {
   readonly rows: readonly TRow[];
   readonly perLine: number;
   readonly land: () => void;
+  /** Called once the window has drawn a line to measure. */
+  readonly onFirstLine: () => void;
   readonly boxRef: RefObject<HTMLDivElement | null>;
   readonly boxStyle: CSSProperties | undefined;
   readonly render: CustomLayoutRender<unknown>;
@@ -85,6 +87,7 @@ function CustomLayoutWindow<TRow>({
   rows,
   perLine,
   land,
+  onFirstLine,
   boxRef,
   boxStyle,
   render,
@@ -97,6 +100,10 @@ function CustomLayoutWindow<TRow>({
     };
   }, [lines, windowRef]);
   useEffect(land);
+  const drawn = lines.indices.length > 0;
+  useLayoutEffect(() => {
+    if (drawn) onFirstLine();
+  }, [drawn, onFirstLine]);
   const virtual: CustomLayoutVirtual<TRow> = {
     lines: lines.indices.map((line) => ({
       key: keys[line] ?? String(line),
@@ -209,8 +216,6 @@ export function CustomLayout<TRow>({
     const next = measuredPerLine(containerRef.current, windowed);
     if (next !== undefined) setMeasured(next);
   }, [mode.itemsPerLine, windowed]);
-  // After every commit: rows, a mode or a width can each change the lines.
-  useLayoutEffect(measure);
   const [container, setContainer] = useState<HTMLElement | null>(null);
   // One callback for every render: a new one would detach and reattach the
   // container each time, setting the state above twice per render.
@@ -218,12 +223,35 @@ export function CustomLayout<TRow>({
     containerRef.current = node;
     setContainer(node);
   }, []);
-  useEffect(() => {
+  const observerRef = useRef<ResizeObserver | undefined>(undefined);
+  const watchedItem = useRef<Element | null>(null);
+  useLayoutEffect(() => {
     if (container === null || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(container);
-    return () => observer.disconnect();
+    observerRef.current = observer;
+    return () => {
+      observer.disconnect();
+      observerRef.current = undefined;
+      watchedItem.current = null;
+    };
   }, [container, measure]);
+  // Measure, and watch the first drawn item beside the container: a host
+  // that resizes its items changes the lines without resizing the container.
+  const measureLines = useCallback(() => {
+    measure();
+    const observer = observerRef.current;
+    const item = containerRef.current?.querySelector(ITEM) ?? null;
+    if (observer === undefined || item === watchedItem.current) return;
+    if (watchedItem.current !== null) observer.unobserve(watchedItem.current);
+    if (item !== null) observer.observe(item);
+    watchedItem.current = item;
+  }, [measure]);
+  // Rows, a mode or a width can each change the lines; a selection, the
+  // active row or a focus move cannot, so they measure nothing. A windowed
+  // layout draws its first line later and measures then.
+  const modeKey = mode.key;
+  useLayoutEffect(measureLines, [measureLines, rows, modeKey, container]);
 
   // A keyboard move to an item outside the window scrolls it in; focus
   // lands once the window has drawn it.
@@ -385,6 +413,7 @@ export function CustomLayout<TRow>({
           rows,
           perLine,
           land: landPendingFocus,
+          onFirstLine: measureLines,
           boxRef,
           boxStyle,
           render: mode.render,
