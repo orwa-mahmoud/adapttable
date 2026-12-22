@@ -519,6 +519,11 @@ function groupSpansAll(group: AdaptTableGroupRow): boolean {
   return Object.keys(cells).length === 0;
 }
 
+/** antd's own active-item fill, on a cell inside the cell selection. */
+const SELECTED_CELL = {
+  background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
+};
+
 /** Cell props for a data column when grouping may produce synthetic rows. */
 function groupedOnCell<TRow>(
   columnKey: string,
@@ -540,9 +545,7 @@ function groupedOnCell<TRow>(
   // and core's amber for a find hit, which is a browser convention rather than
   // a kit's choice.
   const styled = cellStyle(align);
-  const highlighted = cellHighlightStyle(focus, styled.style, {
-    background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
-  });
+  const highlighted = cellHighlightStyle(focus, styled.style, SELECTED_CELL);
   const base = {
     ...styled,
     ...focus,
@@ -894,10 +897,6 @@ export function buildColumns<TRow>({
             cell.rowSpan,
             cellSpanAppearance
           );
-          const focus =
-            gridFocus && rowIndex !== undefined
-              ? gridFocus.getCellPropsAt(rowIndex, columnIndex)
-              : {};
           return {
             ...grouped,
             colSpan: cell.colSpan,
@@ -907,14 +906,15 @@ export function buildColumns<TRow>({
             "data-pinned": pinned?.[column.key],
             "data-flash": cellFlashAttr(isCellFlashing, rowId, column.key),
             ...(mark ? { "data-cell-span": mark } : {}),
-            style: cellHighlightStyle(
-              focus,
-              { ...cellStyle(column.align).style, ...spanPaint },
-              {
-                background:
-                  "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
-              }
-            ),
+            // A cell that merges nothing keeps the style built above; a
+            // merged one paints its span under the same highlight.
+            style: spanPaint
+              ? cellHighlightStyle(
+                  grouped,
+                  { ...cellStyle(column.align).style, ...spanPaint },
+                  SELECTED_CELL
+                )
+              : grouped.style,
           };
         },
         onHeaderCell: () => {

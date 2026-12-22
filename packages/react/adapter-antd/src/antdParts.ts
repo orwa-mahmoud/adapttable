@@ -68,8 +68,15 @@ function nameTableParts(root: HTMLElement, prefix: string): void {
  * Name their real elements through its public table ref. Observe child
  * insertion because Ant's virtual body can replace rows without rendering
  * the adapter again. Attribute writes cannot retrigger this observer.
+ *
+ * @param forwardedRef - The host's own ref to the table.
+ * @param named - Whether the table draws a summary or expansion at all; a
+ *   table with neither has nothing to name and is not observed.
  */
-export function useAntdTableParts(forwardedRef: Ref<AntdTableRef> | undefined) {
+export function useAntdTableParts(
+  forwardedRef: Ref<AntdTableRef> | undefined,
+  named: boolean
+) {
   const observerRef = useRef<MutationObserver | null>(null);
   const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
   const prefix = getPrefixCls("table");
@@ -79,7 +86,7 @@ export function useAntdTableParts(forwardedRef: Ref<AntdTableRef> | undefined) {
       // unmount, and the kit switching its regular and virtual table bodies.
       observerRef.current?.disconnect();
       observerRef.current = null;
-      if (table) {
+      if (table && named) {
         const root = table.nativeElement;
         const nameParts = () => nameTableParts(root, prefix);
         nameParts();
@@ -100,6 +107,6 @@ export function useAntdTableParts(forwardedRef: Ref<AntdTableRef> | undefined) {
         forwardedRef.current = table;
       }
     },
-    [forwardedRef, prefix]
+    [forwardedRef, prefix, named]
   );
 }

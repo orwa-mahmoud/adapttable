@@ -390,7 +390,7 @@ function antdOnRow<TRow>(options: {
   rowHeight: ComposedProps<TRow>["rowHeight"];
   labels: Required<TableLabels>;
   /** The selected row keys, when rows are selectable. */
-  selectedRowKeys: readonly Key[] | undefined;
+  selectedRowKeys: ReadonlySet<Key> | undefined;
   /** The tree's entries by row id, while the rows are a tree. */
   treeById: ReadonlyMap<string, TreeEntry<TRow>> | undefined;
 }): AntdRowHtmlAttrs {
@@ -487,7 +487,7 @@ function antdOnRow<TRow>(options: {
     // index, and whether it is selected when rows are selectable.
     "data-index": rowIndex,
     "aria-selected":
-      selectedRowKeys === undefined ? undefined : selectedRowKeys.includes(id),
+      selectedRowKeys === undefined ? undefined : selectedRowKeys.has(id),
     ...pin,
     style: {
       // Under a sticky header a row brought into view (keyboard focus, find)
@@ -1133,7 +1133,10 @@ function DesktopTableBody<TRow>({
   labels: Required<TableLabels>;
 }>) {
   const [theadRef, headerHeight] = useOffsetHeight();
-  const partsRef = useAntdTableParts(tableRef);
+  const partsRef = useAntdTableParts(
+    tableRef,
+    Boolean(expandable) || Boolean(summary)
+  );
   let stickyHeaderOffset: number | undefined;
   if (sticky === true) stickyHeaderOffset = 0;
   else if (sticky) stickyHeaderOffset = sticky.offsetHeader ?? 0;
@@ -1218,6 +1221,10 @@ function DesktopTableBody<TRow>({
     };
   }, [followsDrop, getGridProps, pinArmed, theadRef, virtualBody]);
 
+  // One lookup per row, however many rows are selected.
+  const selectedRowKeys = rowSelection?.selectedRowKeys
+    ? new Set(rowSelection.selectedRowKeys)
+    : undefined;
   const table = (
     <Table<GroupedDataRecord<TRow>>
       ref={partsRef}
@@ -1264,7 +1271,7 @@ function DesktopTableBody<TRow>({
           rowStyle,
           rowHeight,
           labels,
-          selectedRowKeys: rowSelection?.selectedRowKeys,
+          selectedRowKeys,
           treeById,
         })
       }
