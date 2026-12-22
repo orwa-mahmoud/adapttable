@@ -1064,6 +1064,34 @@ export function useDataTableShell<TRow>(
         ? { ...slot, wiring: decorate(slot.wiring, element) }
         : slot
     );
+  /**
+   * A body with its rows and slots decorated. An assembled body is drawn
+   * from its slots, and its plain row list holds other row objects: that
+   * list is decorated when something reads it, not beside the slots on
+   * every pass.
+   */
+  const decoratedBody = <
+    TBody extends {
+      readonly rows: readonly TableRowModel<TRow>[];
+      readonly bodySlots?: readonly TableBodySlot<TRow>[];
+    },
+  >(
+    body: TBody,
+    element: "row" | "card"
+  ): TBody => {
+    const plain = body.rows;
+    return Object.defineProperty(
+      { ...body, bodySlots: decorateSlots(body.bodySlots, element) },
+      "rows",
+      {
+        // Not kept: a row's decoration changes without this body changing,
+        // and whoever reads the list then reads it again.
+        get: () => plain.map((row) => decorate(row, element)),
+        enumerable: true,
+        configurable: true,
+      }
+    );
+  };
   const renameColumn = (key: string, name: string): void =>
     table.layout.value.setName(key, name);
   const columnToggle = (col: number) => () =>
@@ -1084,87 +1112,90 @@ export function useDataTableShell<TRow>(
     () => summaryCells.value,
     () => resolved.value.footer !== undefined
   );
-  const desktop = computed(() => ({
-    ...windowedBody.value.desktop,
-    summary: desktopSummary.value,
-    attrs: mergeVueAttrs(
-      windowedBody.value.desktop.attrs,
-      gridFocus.value?.getGridProps() ?? {}
-    ),
-    headers: windowedBody.value.desktop.headers.map((header) => {
-      const col = bodyColumnPositions.value.get(header.key) ?? -1;
-      const resizeAttrs = resize.value?.attrs(
-        header.key,
-        `${table.labels.value.resizeColumn}: ${header.context.label}`
-      );
-      return {
-        ...header,
+  const desktop = computed(() =>
+    decoratedBody(
+      {
+        ...windowedBody.value.desktop,
+        summary: desktopSummary.value,
         attrs: mergeVueAttrs(
-          mergeVueAttrs(
-            mergeVueAttrs(
-              resizeAttrs ? { style: { position: "relative" } } : {},
-              header.attrs
-            ),
-            toVueAttrs({
-              ...groupingPanel.value?.state.headerDragProps(header.key),
-            })
-          ),
-          gridFocus.value?.getColumnHeaderProps(col, {
-            sortable: header.column.sortable,
-          }) ?? {}
+          windowedBody.value.desktop.attrs,
+          gridFocus.value?.getGridProps() ?? {}
         ),
-        selection: gridFocus.value?.columnCheckbox
-          ? (className?: string) =>
-              renderFeatureSlot(COLUMN_SELECT, slotFills.value, {
-                label: columnSelectLabel(table.labels.value.selectColumn, {
-                  key: header.key,
-                  header: header.context.label,
-                }),
-                checked: gridFocus.value?.isColumnSelected(col) ?? false,
-                onToggle: columnToggle(col),
-                className,
-              })
-          : undefined,
-        rename:
-          resolved.value.enableColumnMenu && header.column.renameable
-            ? (
-                children: VNodeChild,
-                classNames?: Readonly<Record<string, string | undefined>>
-              ) =>
-                renderFeatureSlot(COLUMN_HEADER_RENAME, slotFills.value, {
-                  columnKey: header.key,
-                  name: header.context.label,
-                  labels: table.labels.value,
-                  onRenameColumn: renameColumn,
-                  children,
-                  classNames,
+        headers: windowedBody.value.desktop.headers.map((header) => {
+          const col = bodyColumnPositions.value.get(header.key) ?? -1;
+          const resizeAttrs = resize.value?.attrs(
+            header.key,
+            `${table.labels.value.resizeColumn}: ${header.context.label}`
+          );
+          return {
+            ...header,
+            attrs: mergeVueAttrs(
+              mergeVueAttrs(
+                mergeVueAttrs(
+                  resizeAttrs ? { style: { position: "relative" } } : {},
+                  header.attrs
+                ),
+                toVueAttrs({
+                  ...groupingPanel.value?.state.headerDragProps(header.key),
                 })
-            : undefined,
+              ),
+              gridFocus.value?.getColumnHeaderProps(col, {
+                sortable: header.column.sortable,
+              }) ?? {}
+            ),
+            selection: gridFocus.value?.columnCheckbox
+              ? (className?: string) =>
+                  renderFeatureSlot(COLUMN_SELECT, slotFills.value, {
+                    label: columnSelectLabel(table.labels.value.selectColumn, {
+                      key: header.key,
+                      header: header.context.label,
+                    }),
+                    checked: gridFocus.value?.isColumnSelected(col) ?? false,
+                    onToggle: columnToggle(col),
+                    className,
+                  })
+              : undefined,
+            rename:
+              resolved.value.enableColumnMenu && header.column.renameable
+                ? (
+                    children: VNodeChild,
+                    classNames?: Readonly<Record<string, string | undefined>>
+                  ) =>
+                    renderFeatureSlot(COLUMN_HEADER_RENAME, slotFills.value, {
+                      columnKey: header.key,
+                      name: header.context.label,
+                      labels: table.labels.value,
+                      onRenameColumn: renameColumn,
+                      children,
+                      classNames,
+                    })
+                : undefined,
 
-        filter: headerFilters.value?.controls.has(header.key)
-          ? (className?: string) => {
-              const props = headerFilters.value?.controls.get(header.key);
-              return props
-                ? renderFeatureSlot(
-                    headerFilterSlotKey<TRow>(),
-                    slotFills.value,
-                    { ...props, className }
-                  )
-                : null;
-            }
-          : undefined,
-        resizeAttrs,
-      };
-    }),
-    rows: windowedBody.value.desktop.rows.map((row) => decorate(row, "row")),
-    bodySlots: decorateSlots(windowedBody.value.desktop.bodySlots, "row"),
-  }));
-  const mobile = computed(() => ({
-    ...windowedBody.value.mobile,
-    summary: mobileSummary.value,
-    rows: windowedBody.value.mobile.rows.map((row) => decorate(row, "card")),
-    bodySlots: decorateSlots(windowedBody.value.mobile.bodySlots, "card"),
-  }));
+            filter: headerFilters.value?.controls.has(header.key)
+              ? (className?: string) => {
+                  const props = headerFilters.value?.controls.get(header.key);
+                  return props
+                    ? renderFeatureSlot(
+                        headerFilterSlotKey<TRow>(),
+                        slotFills.value,
+                        { ...props, className }
+                      )
+                    : null;
+                }
+              : undefined,
+            resizeAttrs,
+          };
+        }),
+      },
+      "row"
+    )
+  );
+  const mobile = computed(() =>
+    decoratedBody(
+      { ...windowedBody.value.mobile, summary: mobileSummary.value },
+      "card"
+    )
+  );
   if (getCurrentInstance()) provideFeatureState(state);
   const active = useScopeActivity();
   watch(

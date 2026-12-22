@@ -27,7 +27,7 @@ import {
   rowPositions,
   treeTableAria,
 } from "@adapttable/core/binding";
-import { toValue, type VNodeChild } from "vue";
+import { computed, toValue, type VNodeChild } from "vue";
 
 import { mergeVueAttrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
@@ -129,7 +129,9 @@ export type HeadlessBodySlot<TRow> = TableBodySlot<TRow>;
 export function projectHeadlessRows<TRow>(
   input: TableBodyProjectionInput<TRow>
 ): TableBodyProjection<TRow> {
-  const { table, desktop, mobile, grouping, tree, detail, selection } = input;
+  // `input.mobile` is read where cards are drawn: reading it builds the card
+  // model of every row.
+  const { table, desktop, grouping, tree, detail, selection } = input;
   const pinning = grouping || tree ? undefined : input.pinning;
   const options = input.options as HeadlessRowsOptions<TRow>;
   const assembly = resolveAssembly<TRow>(options.assembly);
@@ -139,7 +141,7 @@ export function projectHeadlessRows<TRow>(
   // that is drawn: reading `mobile.rows` builds the card model.
   const base = once(() => new Map(desktop.rows.map((row) => [row.key, row])));
   const cardBase = once(
-    () => new Map(mobile.rows.map((row) => [row.key, row]))
+    () => new Map(input.mobile.rows.map((row) => [row.key, row]))
   );
   // Each row's key read once for this pass: the inventory, the cells, the
   // slots and the index below all ask for it.
@@ -421,6 +423,9 @@ export function projectHeadlessRows<TRow>(
           }
         : slot;
     });
+  // A computed, so the cards follow a label or a total that changes while
+  // this body stays as it is.
+  const cards = computed(() => ({ ...input.mobile, bodySlots: slots(true) }));
   return {
     desktop: {
       ...desktop,
@@ -430,6 +435,8 @@ export function projectHeadlessRows<TRow>(
           : desktop.attrs,
       bodySlots: slots(false),
     },
-    mobile: { ...mobile, bodySlots: slots(true) },
+    get mobile() {
+      return cards.value;
+    },
   };
 }
