@@ -5,6 +5,9 @@ import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";
 
 import { ADAPTTABLE_CONTEXT_MENU } from "../actions/tableContextMenu";
+import type { AdaptTableFeature } from "../featureHost";
+import { editing } from "../features/editing";
+import { selection } from "../features/factories";
 import { injectFrontendData } from "../source/frontendData";
 import { AdaptDataTableShell } from "./dataTableShell";
 
@@ -23,7 +26,10 @@ class Shell extends AdaptDataTableShell<Row> {
   readonly current = this.view;
 }
 
-async function mount(isCellFlashing?: (id: string, key: string) => boolean) {
+async function mount(
+  isCellFlashing?: (id: string, key: string) => boolean,
+  features: readonly AdaptTableFeature[] = []
+) {
   const columns = [{ key: "name" }, { key: "id" }];
   const base = TestBed.runInInjectionContext(() =>
     injectFrontendData({
@@ -40,6 +46,7 @@ async function mount(isCellFlashing?: (id: string, key: string) => boolean) {
   fixture.componentRef.setInput("columns", columns);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
   fixture.componentRef.setInput("urlSync", false);
+  fixture.componentRef.setInput("features", features);
   if (isCellFlashing) {
     fixture.componentRef.setInput("isCellFlashing", isCellFlashing);
   }
@@ -92,5 +99,23 @@ describe("a body cell's attributes", () => {
     expect(cell(1)["data-flash"]).toBeUndefined();
     flashing = false;
     expect(cell()).toBe(resting);
+  });
+});
+
+describe("a row's cell props", () => {
+  it("stay the same objects when another row is selected", async () => {
+    const { fixture, view } = await mount(undefined, [
+      selection(),
+      editing(() => undefined),
+    ]);
+    const body = view().body();
+    const cell = view().editableCells?.().get("one:name");
+    const actions = view().actionsCells().get("one");
+    expect(cell).toBeDefined();
+    view().selection?.toggle("two");
+    await fixture.whenStable();
+    expect(view().body()).not.toBe(body);
+    expect(view().editableCells?.().get("one:name")).toBe(cell);
+    expect(view().actionsCells().get("one")).toBe(actions);
   });
 });

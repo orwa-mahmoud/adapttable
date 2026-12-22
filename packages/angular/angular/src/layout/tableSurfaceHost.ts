@@ -227,6 +227,24 @@ function groupHeadersFor<TRow>(options: {
   });
 }
 
+/** Whether two bodies draw the same rows at the same places. */
+function sameBodyRows<TRow>(
+  before: readonly BodyRow<TRow>[],
+  after: readonly BodyRow<TRow>[]
+): boolean {
+  return (
+    before.length === after.length &&
+    before.every((entry, place) => {
+      const next = after[place];
+      return (
+        entry.row === next?.row &&
+        entry.index === next.index &&
+        entry.id === next.id
+      );
+    })
+  );
+}
+
 /**
  * The {@link EDITABLE_CELL} props of every cell in the body window, keyed
  * `rowId:columnKey`. A computed map keeps each object the same between
@@ -886,8 +904,11 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     });
   });
-  const bodyRows = computed(() =>
-    body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : []))
+  // The cells' props are made of the rows and their places alone, so a
+  // selection or a window step that leaves those be keeps every props object.
+  const bodyRows = computed(
+    () => body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : [])),
+    { equal: sameBodyRows }
   );
   const editableCells =
     editing === undefined
