@@ -24,8 +24,12 @@ import {
   type PivotZone,
   type TableLabels,
 } from "@adapttable/core";
-import { PIVOT_AGGREGATIONS, pivotPanelZones } from "@adapttable/core/binding";
-import { resolveLabels } from "@adapttable/core/locale";
+import {
+  PIVOT_AGGREGATIONS,
+  PIVOT_LABELS,
+  pivotPanelZones,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
 import {
   assignField,
   moveField,
@@ -62,8 +66,11 @@ export interface PivotPanelSlots {
   readonly Agg: Type<unknown>;
 }
 
+/** The strings the panel reads: the base strings and the pivot's own. */
+const PIVOT_GROUPS = [PIVOT_LABELS] as const;
+
 /** Resolved labels, so a child does not resolve them again. */
-type Labels = ReturnType<typeof resolveLabels>;
+type Labels = ReturnType<typeof resolveFeatureLabels<typeof PIVOT_GROUPS>>;
 
 /**
  * One field row: its move and remove controls, and the aggregation chooser
@@ -261,7 +268,9 @@ export class AdaptPivotPanelChrome {
   private readonly body = viewChild<TemplateRef<unknown>>("body");
 
   /** English where the host left a gap. */
-  protected readonly resolved = computed(() => resolveLabels(this.labels()));
+  protected readonly resolved = computed(() =>
+    resolveFeatureLabels(this.labels(), PIVOT_GROUPS)
+  );
 
   /** The three zones, in panel order. */
   protected readonly zones = computed(() =>

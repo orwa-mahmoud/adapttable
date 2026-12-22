@@ -25,14 +25,21 @@ import {
   type PivotRow,
   type TableLabels,
 } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
 import { PIVOT_ROW_COLUMN_KEY, pivotRowCaption } from "@adapttable/core/pivot";
 
 import { AdaptPivotRowHeader } from "./rowHeader";
 
 export { PIVOT_ROW_COLUMN_KEY } from "@adapttable/core/pivot";
 
-import { PIVOT_ROW_INDENT, pivotTableLayout } from "@adapttable/core/binding";
+import {
+  PIVOT_LABELS,
+  PIVOT_ROW_INDENT,
+  pivotTableLayout,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
+
+/** The strings a pivot reads: the base strings and its own. */
+const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 /**
  * Options for {@link pivotTableModel}.
@@ -115,7 +122,7 @@ export function pivotTableModel(
     indent = PIVOT_ROW_INDENT,
     rowHeader,
   } = options;
-  const labels = resolveLabels(options.labels);
+  const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
   const layout = pivotTableLayout(result, { fields, labels });
   // The host's row-header renderer, or the line's own caption when it has none.
   const caption =
