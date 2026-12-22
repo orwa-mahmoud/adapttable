@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueryFilterGroup } from "../contracts/query";
+import { rowTest } from "../rows/rowTest";
+import { treeFilter } from "../source/tableData";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import type { FilterDef } from "./filterDefs";
-import {
-  evaluateFilterTree,
-  evaluatePreparedFilterTree,
-  prepareFilterTree,
-} from "./filterTree";
+import { FILTER_ENGINE_IMPL } from "./filterEngine";
+import { evaluateFilterTree } from "./filterTree";
 
 interface Row {
   id: string;
@@ -76,13 +75,13 @@ describe("prepared filter trees", () => {
       const expected = ROWS.filter((row) =>
         evaluateFilterTree(tree, row, DEFS, defaultFilterRegistry)
       );
-      const prepared = prepareFilterTree(tree, DEFS, defaultFilterRegistry);
-      expect(ROWS.filter(prepared)).toEqual(expected);
-      expect(
-        ROWS.filter((row) =>
-          evaluatePreparedFilterTree(tree, row, DEFS, defaultFilterRegistry)
-        )
-      ).toEqual(expected);
+      const filter = treeFilter(FILTER_ENGINE_IMPL, {
+        defs: DEFS,
+        registry: defaultFilterRegistry,
+      });
+      const test = rowTest(filter, tree) ?? (() => true);
+      expect(ROWS.filter(test)).toEqual(expected);
+      expect(ROWS.filter((row) => filter(row, tree))).toEqual(expected);
     }
   );
 
@@ -93,7 +92,10 @@ describe("prepared filter trees", () => {
     };
     const keep = (defs: readonly FilterDef<Row>[]) =>
       ROWS.filter((row) =>
-        evaluatePreparedFilterTree(tree, row, defs, defaultFilterRegistry)
+        treeFilter(FILTER_ENGINE_IMPL, {
+          defs,
+          registry: defaultFilterRegistry,
+        })(row, tree)
       ).length;
     expect(keep(DEFS)).toBe(20);
     const reread: FilterDef<Row>[] = DEFS.map((def) =>

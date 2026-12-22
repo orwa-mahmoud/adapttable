@@ -39,6 +39,7 @@ import {
   rowPatchLog,
   rowPatchLogStartsAt,
 } from "../rows/patch";
+import { filterTest } from "../rows/rowQuery";
 import type { PaginationMode, ResolvedPaginationMode } from "../types";
 import { devWarn } from "../utils/devWarn";
 import { stableKey } from "../utils/stableKey";
@@ -473,40 +474,33 @@ export function createFrontendSourceWith<TRow>(
     };
   }
 
+  /**
+   * The rows the search keeps, before the filters: what a checklist counts.
+   * The list keeps its identity while the rows and the search stand.
+   */
   function searchedRows(
-    rows: readonly TRow[],
-    search: string
+    { data, filterFn, filterTreeFn }: FrontendSourceConfig<TRow>,
+    { search, extra, filterTree }: FrontendSourceViewState,
+    sorted: readonly TRow[]
   ): readonly TRow[] {
+    const term = search.trim().toLowerCase();
+    if (!term) return data;
     if (
-      searched?.data === rows &&
+      searched?.data === data &&
       searched.search === search &&
       searched.read === getSearchText
     ) {
       return searched.rows;
     }
-    const term = search.trim().toLowerCase();
-    const next = term
-      ? rows.filter((row) => projectSearchText(row).includes(term))
-      : rows;
-    searched = { data: rows, search, read: getSearchText, rows: next };
-    return next;
-  }
-
-  /**
-   * The engine's filtered rows when nothing but search filtered them: then
-   * they are the searched rows, in source order, and searching again would
-   * read every row a second time.
-   */
-  function searchOnlyRows(
-    config: FrontendSourceConfig<TRow>,
-    view: FrontendSourceViewState,
-    sorted: readonly TRow[]
-  ): readonly TRow[] | undefined {
-    const filters =
-      config.filterFn !== undefined ||
-      (view.filterTree !== undefined && config.filterTreeFn !== undefined);
-    if (filters) return undefined;
-    return incrementalViewOf<IncrementalView<TRow>>(sorted)?.filtered;
+    // With no filter set, the engine's filtered rows are the searched ones in
+    // source order, and searching again would read every row a second time.
+    const answered = filterTest({ filterFn, extra, filterTreeFn, filterTree })
+      ? undefined
+      : incrementalViewOf<IncrementalView<TRow>>(sorted)?.filtered;
+    const rows =
+      answered ?? data.filter((row) => projectSearchText(row).includes(term));
+    searched = { data, search, read: getSearchText, rows };
+    return rows;
   }
 
   function update(
@@ -623,9 +617,7 @@ export function createFrontendSourceWith<TRow>(
       allFilteredRows: sorted,
       // Facets count after search, BEFORE extra filters: `filtered` already
       // applied filterFn, so a selected checklist would hide every other value.
-      allSearchedRows:
-        searchOnlyRows(config, view, sorted) ??
-        searchedRows(config.data, view.search),
+      allSearchedRows: searchedRows(config, view, sorted),
       total: snapshot.total,
       page: snapshot.page,
       hasNextPage:

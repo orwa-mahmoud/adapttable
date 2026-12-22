@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
+import { rowTest } from "../rows/rowTest";
 import { resetDevWarnings } from "../utils/devWarn";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import {
@@ -17,8 +18,9 @@ import {
   multiSelectFilterSpecs,
   resolveFilterDefs,
   selectFilterSpecs,
+  textFilterSpecs,
 } from "./filterDefs";
-import { emptyFilterRegistry } from "./filterRegistry";
+import { createFilterRegistry, emptyFilterRegistry } from "./filterRegistry";
 
 function pred<T>(def: FilterDef<T>) {
   return filterPredicate(def, defaultFilterRegistry);
@@ -488,6 +490,40 @@ describe("buildFilterRuntime", () => {
     expect(runtime.filterFn(ROW, {})).toBe(true);
     expect(runtime.filterFn(ROW, { name: "ali", budgetMin: 1000 })).toBe(true);
     expect(runtime.filterFn(ROW, { name: "ali", budgetMin: 9999 })).toBe(false);
+  });
+
+  it("reads a row for the filters that are set, and for no other", () => {
+    const read = vi.fn((row: Row) => row.name);
+    const other = vi.fn((row: Row) => row.status);
+    const { filterFn } = buildFilterRuntime<Row>(
+      [
+        { key: "name", type: "text", getValue: read },
+        { key: "status", type: "select", getValue: other },
+      ],
+      defaultFilterRegistry
+    );
+    expect(rowTest(filterFn, {})).toBeUndefined();
+    expect(rowTest(filterFn, { name: "", status: undefined })).toBeUndefined();
+    const test = rowTest(filterFn, { name: "ali" });
+    expect([ROW, { ...ROW, name: "Bob" }].map((row) => test?.(row))).toEqual([
+      true,
+      false,
+    ]);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(other).not.toHaveBeenCalled();
+  });
+
+  it("runs the match of a spec made from a built-in one", () => {
+    const [text] = textFilterSpecs();
+    const registry = createFilterRegistry([
+      { ...text!, match: (_def, extra, row) => extra.name === String(row) },
+    ]);
+    const { filterFn } = buildFilterRuntime<string>(
+      [{ key: "name", type: "text" }],
+      registry
+    );
+    const test = rowTest(filterFn, { name: "b" });
+    expect(["a", "b", "ab"].filter((row) => test?.(row))).toEqual(["b"]);
   });
 
   it("clearedFilterExtras blanks every owned state key", () => {

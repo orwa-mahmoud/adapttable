@@ -11,11 +11,14 @@ import {
   type UrlStateAdapter,
 } from "@adapttable/core";
 import {
+  boundFilter,
   createTableData,
   type FeatureHostState,
   INACTIVE_TIER_ROWS,
+  joinFilters,
   type TableStore,
   tierRows,
+  treeFilter,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -75,21 +78,18 @@ export function useShellDataTier<TRow>(
       optionCache: filterOptionCache.reconcile(columns, definitions),
     });
   });
-  const filterRows = (row: TRow, extra: ExtraFilters): boolean =>
-    (filterRuntime.value?.filterFn(row, extra) ?? true) &&
-    (resolved.value.filterFn?.(row, extra) ?? true);
-  const filterTree = (row: TRow, tree: QueryFilterGroup): boolean => {
+  const filterRows = joinFilters<TRow, ExtraFilters>(() => [
+    filterRuntime.value?.filterFn,
+    resolved.value.filterFn,
+  ]);
+  const filterTree = joinFilters<TRow, QueryFilterGroup>(() => {
+    const { filterEngine, filterTreeFn } = resolved.value;
     const filters = filterRuntime.value;
-    const keep = filters
-      ? (resolved.value.filterEngine?.evaluateTree(
-          tree,
-          row,
-          filters.defs,
-          filters.registry
-        ) ?? true)
-      : true;
-    return keep && (resolved.value.filterTreeFn?.(row, tree) ?? true);
-  };
+    return [
+      filters && filterEngine && treeFilter(filterEngine, filters),
+      filterTreeFn,
+    ];
+  });
   // The data tier: a supplied source (a server source among them), else the
   // table's own rows. While a source serves the table the frontend tier
   // keeps private state.
@@ -164,11 +164,11 @@ export function useShellDataTier<TRow>(
     if (!filters || !engine || supplied.value || !rows) return undefined;
     // A checklist counts the rows its own choice would leave: every other
     // filter applies, the filter tree included.
-    const tree = activeTree.value;
-    const keep = tree
-      ? (row: TRow, extra: ExtraFilters) =>
-          filterRows(row, extra) && filterTree(row, tree)
-      : filterRows;
+    const tree = boundFilter<TRow, QueryFilterGroup, ExtraFilters>(
+      filterTree,
+      activeTree.value
+    );
+    const keep = joinFilters(() => [filterRows, tree]);
     return engine.computeFacets(
       filters.defs,
       rows,

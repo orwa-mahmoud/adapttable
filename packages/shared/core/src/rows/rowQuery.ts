@@ -10,6 +10,7 @@ import { cellSortReader } from "../engine/cellValue";
 import { engineSearchText } from "../engine/searchText";
 import { stableKey } from "../utils/stableKey";
 import type { IncrementalViewConfig } from "./incremental";
+import { everyTest, type RowTest, rowTest } from "./rowTest";
 
 export function definedConfigPatch<TRow>(
   patch: Partial<IncrementalViewConfig<TRow>>
@@ -101,14 +102,6 @@ function queryStateFingerprint<TRow>(
   });
 }
 
-export function hasFilter<TRow>(config: IncrementalViewConfig<TRow>): boolean {
-  return (
-    Boolean(searchTerm(config)) ||
-    config.filterFn !== undefined ||
-    (config.filterTree !== undefined && config.filterTreeFn !== undefined)
-  );
-}
-
 /** The levels the query sorts by, outermost first; empty when it does not sort. */
 export function sortLevels<TRow>(
   config: IncrementalViewConfig<TRow>
@@ -125,22 +118,33 @@ export function searchTerm<TRow>(config: IncrementalViewConfig<TRow>): string {
   return config.search?.trim().toLowerCase() ?? "";
 }
 
+/** Whether a row passes `config`'s extra filters and filter tree. */
+export function filterTest<TRow>(
+  config: Pick<
+    IncrementalViewConfig<TRow>,
+    "filterFn" | "extra" | "filterTreeFn" | "filterTree"
+  >
+): RowTest<TRow> {
+  const { filterTree } = config;
+  return everyTest([
+    rowTest(config.filterFn, config.extra ?? {}),
+    filterTree && rowTest(config.filterTreeFn, filterTree),
+  ]);
+}
+
 /**
  * Whether a row passes `config`'s search, extra filters and filter tree. The
- * term and the callbacks are read once, not once per row.
+ * term, the filter values and the callbacks are read once, not once per row.
  */
 export function rowMatcher<TRow>(
   config: IncrementalViewConfig<TRow>
-): (row: TRow) => boolean {
+): RowTest<TRow> {
   const term = searchTerm(config);
   const project = config.getSearchText ?? engineSearchText;
-  const { filterFn, filterTree, filterTreeFn } = config;
-  const extra = config.extra ?? {};
-  return (row) => {
-    if (term && !project(row).toLowerCase().includes(term)) return false;
-    if (filterFn && !filterFn(row, extra)) return false;
-    return !filterTree || !filterTreeFn || filterTreeFn(row, filterTree);
-  };
+  return everyTest([
+    term ? (row) => project(row).toLowerCase().includes(term) : undefined,
+    filterTest(config),
+  ]);
 }
 
 /**

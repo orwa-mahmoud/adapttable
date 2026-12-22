@@ -5,6 +5,7 @@
 
 import type { ExtraFilters } from "../contracts/columns";
 import type { ChecklistValue, FacetMap } from "../contracts/query";
+import { rowTest } from "../rows/rowTest";
 import { collectChecklistValues } from "./checklistValues";
 import type { FilterDef } from "./filterDefs";
 import { listFilterValues } from "./filterFormModel";
@@ -26,7 +27,16 @@ export function rowsExcludingFilter<TRow>(
   filterFn: (row: TRow, extra: ExtraFilters) => boolean
 ): readonly TRow[] {
   const cleared: ExtraFilters = { ...extra, [key]: undefined };
-  return rows.filter((row) => filterFn(row, cleared));
+  return rowsKept(rows, filterFn, cleared);
+}
+
+function rowsKept<TRow>(
+  rows: readonly TRow[],
+  filterFn: (row: TRow, extra: ExtraFilters) => boolean,
+  extra: ExtraFilters
+): readonly TRow[] {
+  const test = rowTest(filterFn, extra);
+  return test ? rows.filter(test) : rows;
 }
 
 /**
@@ -51,7 +61,7 @@ export function computeFilterFacets<TRow>(
     if (widget !== "checklist") continue;
     let subset: readonly TRow[];
     if (extra[def.key] === undefined) {
-      shared ??= rows.filter((row) => filterFn(row, extra));
+      shared ??= rowsKept(rows, filterFn, extra);
       subset = shared;
     } else {
       subset = rowsExcludingFilter(rows, extra, def.key, filterFn);

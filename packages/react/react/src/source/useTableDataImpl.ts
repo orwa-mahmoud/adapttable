@@ -6,7 +6,6 @@ import {
   type FilterRuntime,
   type FilterTypeSpec,
   type PaginationMode,
-  type QueryFilterGroup,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
@@ -21,10 +20,8 @@ import {
 } from "@adapttable/core/binding";
 import {
   type ReactNode,
-  useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -193,14 +190,6 @@ export function useTableDataWithEngine<TRow>(
     () => resolveColumns(columns, locale),
     [columns, locale]
   );
-  // `plan()` builds a new tree predicate every render. The predicate's
-  // meaning is `filterKey`; a fresh closure would keep an idle tier refreshing.
-  const filterTreeRef = useRef(plan.filterTreeFn);
-  filterTreeRef.current = plan.filterTreeFn;
-  const applyFilterTree = useCallback((row: TRow, tree: QueryFilterGroup) => {
-    const apply = filterTreeRef.current;
-    return apply ? apply(row, tree) : false;
-  }, []);
   const frontend = useFrontendData<TRow>({
     ...urlOptions,
     // Only the active tier keeps its view state in the table's store; the
@@ -211,7 +200,7 @@ export function useTableDataWithEngine<TRow>(
       urlSync: urlOptions.urlSync,
       data,
       runtime,
-      filterTreeFn: plan.filterTreeFn ? applyFilterTree : undefined,
+      filterTreeFn: plan.filterTreeFn,
       loading,
     }),
     columns: resolvedColumns,

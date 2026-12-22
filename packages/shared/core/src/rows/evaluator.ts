@@ -22,7 +22,6 @@ import { attachIncrementalView } from "./incrementalView";
 import { rowPatchLogStartsAt } from "./patch";
 import {
   definedConfigPatch,
-  hasFilter,
   rowMatcher,
   sameQuery,
   sortLevels,
@@ -297,9 +296,8 @@ export function evaluateRows<TRow>(
   config: IncrementalViewConfig<TRow>,
   stage: DerivedStage<TRow> | undefined
 ): IncrementalView<TRow> {
-  const filtered = hasFilter(config)
-    ? rows.filter(rowMatcher(config))
-    : [...rows];
+  const matches = rowMatcher(config);
+  const filtered = matches ? rows.filter(matches) : [...rows];
   const levels = sortLevels(config);
   const entries =
     levels.length > 0 ? sortedEntries(filtered, levels, config) : undefined;
@@ -416,15 +414,12 @@ export function applyPatchLog<TRow>(
     return evaluateRows(log.rows, config, stage);
   }
   const changes = netChanges(log);
-  const filtering = hasFilter(config);
-  const { before, after, entered } = changedRows(
-    changes,
-    filtering ? rowMatcher(config) : undefined
-  );
-  const { filtered, left } = filtering
+  const matches = rowMatcher(config);
+  const { before, after, entered } = changedRows(changes, matches);
+  const { filtered, left } = matches
     ? keepFiltered(view.filtered, log.rows, before, after, new Set(entered))
     : { filtered: log.rows, left: [...before] };
-  if (filtering && left.length === 0 && entered.length === 0) {
+  if (matches && left.length === 0 && entered.length === 0) {
     // Only rows the query leaves out changed: the results stand, and their
     // arrays keep pointing at the records that already show them.
     const next = record({ ...view, rows: log.rows }, evaluation);

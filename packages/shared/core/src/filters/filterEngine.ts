@@ -28,7 +28,7 @@ import {
   type FilterWidgetKind,
   withFilterType,
 } from "./filterRegistry";
-import { evaluatePreparedFilterTree } from "./filterTree";
+import { evaluateFilterTree, prepareFilterTree } from "./filterTree";
 
 /**
  * Functions the lean data hook calls only when filters are composed.
@@ -123,6 +123,17 @@ function filterSemanticKey<TRow>(
   );
 }
 
+/** One row evaluates the tree; a pass over the rows prepares it once. */
+const TREE_RULE = /* @__PURE__ */ Object.assign(
+  <TRow>(
+    tree: QueryFilterGroup,
+    row: TRow,
+    defs: readonly FilterDef<TRow>[],
+    registry: FilterTypeRegistry
+  ) => evaluateFilterTree(tree, row, defs, registry),
+  { prepare: prepareFilterTree }
+);
+
 /**
  * A filter engine whose built-in types are `builtIns`. Host `filterTypes` and
  * feature registrations layer on top, as on the full engine.
@@ -136,7 +147,7 @@ function filterSemanticKey<TRow>(
 export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine {
   return {
     buildRuntime: (input) => buildRuntimeOn(builtIns, input),
-    evaluateTree: evaluatePreparedFilterTree,
+    evaluateTree: TREE_RULE,
     computeFacets: computeFilterFacets,
   };
 }

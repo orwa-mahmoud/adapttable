@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ExtraFilters } from "../contracts/columns";
 import { createBasicTableEngine } from "../engine/basicTableEngine";
 import { LiveFeatureHost } from "../features/liveFeatureHost";
 import type { FilterDef, FilterRuntime } from "../filters/filterDefs";
@@ -221,6 +222,47 @@ describe("createTableData", () => {
     const predicate = table.plan(config({ filterFn: () => true }));
     const replacement = table.plan(config({ filterFn: () => true }));
     expect(replacement.filterKey).toBe(predicate.filterKey);
+  });
+
+  it("reads no row for filters nobody set", () => {
+    const team = vi.fn((row: Row) => row.team);
+    const table = createTableData<Row>();
+    const plan = table.plan(
+      config({
+        engine: FILTER_ENGINE_IMPL,
+        declaredFilters: [{ key: "team", type: "text", getValue: team }],
+      })
+    );
+    const source = createFrontendSourceWith<Row>(createBasicTableEngine);
+    const view = {
+      page: 1,
+      limit: 10,
+      search: "",
+      sortBy: undefined,
+      sortDir: undefined,
+      sortLevels: [],
+      groupBy: [],
+      extra: {},
+      filterTree: undefined,
+    };
+    const show = (extra: ExtraFilters) =>
+      source.update(
+        { ...plan, data: ROWS, columns: COLUMNS, paginationMode: "paged" },
+        { ...view, extra }
+      ).rows;
+    expect(show({})).toEqual(ROWS);
+    expect(team).not.toHaveBeenCalled();
+    expect(show({ team: "x" })).toEqual([ROWS[0]]);
+    expect(team).toHaveBeenCalledTimes(ROWS.length);
+  });
+
+  it("keeps one filter tree predicate while the filters stand", () => {
+    const table = createTableData<Row>();
+    const declaredFilters: FilterDef<Row>[] = [{ key: "team", type: "text" }];
+    const same = config({ engine: FILTER_ENGINE_IMPL, declaredFilters });
+    const first = table.plan(same).filterTreeFn;
+    expect(first).toBeDefined();
+    expect(table.plan(same).filterTreeFn).toBe(first);
   });
 
   it("changes the filter key for declared predicates and registry extensions, and restores it when restored", () => {

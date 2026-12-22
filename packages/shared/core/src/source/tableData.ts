@@ -38,6 +38,12 @@ import type {
   FilterTypeRegistry,
   FilterTypeSpec,
 } from "../filters/filterRegistry";
+import {
+  boundFilter,
+  joinFilters,
+  type RowFilter,
+  type RowTest,
+} from "../rows/rowTest";
 import { stableKey } from "../utils/stableKey";
 import {
   createFilterOptionsLoader,
@@ -212,6 +218,31 @@ function noticeOf<TRow>(source: TableSource<TRow>): TableQuery {
 }
 
 /**
+ * The filter tree as a row filter. An engine that can prepare a tree reads it
+ * once for a pass over the rows.
+ */
+export function treeFilter<TRow>(
+  engine: FilterEngine,
+  { defs, registry }: Pick<FilterRuntime<TRow>, "defs" | "registry">
+): RowFilter<TRow, QueryFilterGroup> {
+  const filter: RowFilter<TRow, QueryFilterGroup> = (row, tree) =>
+    engine.evaluateTree(tree, row, defs, registry);
+  const rule: { readonly evaluateTree: TreeRule } = engine;
+  const { prepare } = rule.evaluateTree;
+  if (prepare) filter.prepare = (tree) => prepare(tree, defs, registry);
+  return filter;
+}
+
+/** An engine's tree rule, which may carry how to prepare a tree. */
+type TreeRule = FilterEngine["evaluateTree"] & {
+  prepare?: <TRow>(
+    tree: QueryFilterGroup,
+    defs: readonly FilterDef<TRow>[],
+    registry: FilterTypeRegistry
+  ) => RowTest<TRow>;
+};
+
+/**
  * Create one table's data controller.
  *
  * @public
@@ -282,10 +313,13 @@ export function createTableData<TRow>(): TableData<TRow> {
     ) => {
       if (runtime === EMPTY_RUNTIME) return filterFn;
       return filterFn
-        ? (row: TRow, extra: ExtraFilters) =>
-            runtime.filterFn(row, extra) && filterFn(row, extra)
+        ? joinFilters(() => [runtime.filterFn, filterFn])
         : runtime.filterFn;
     }
+  );
+  const treeFilterOf = memoOne(
+    (engine: FilterEngine | undefined, runtime: FilterRuntime<TRow>) =>
+      engine && treeFilter(engine, runtime)
   );
   // Facet counts for the checklist filters, when nothing else answered them:
   // a frontend tier has the rows in hand, so the counts come from the same
@@ -299,17 +333,16 @@ export function createTableData<TRow>(): TableData<TRow> {
       rows: readonly TRow[] | undefined,
       extra: ExtraFilters,
       tree: QueryFilterGroup | undefined,
-      defs: readonly FilterDef<TRow>[],
-      registry: FilterTypeRegistry,
-      filterFn: ((row: TRow, extra: ExtraFilters) => boolean) | undefined
+      { defs, registry }: FilterRuntime<TRow>,
+      filterFn: TableDataPlan<TRow>["filterFn"],
+      filterTreeFn: TableDataPlan<TRow>["filterTreeFn"]
     ): FacetMap | undefined => {
       if (!engine || answered) return answered;
       if (!rows) return undefined;
-      const keep = (row: TRow, others: ExtraFilters) => {
-        if (filterFn && !filterFn(row, others)) return false;
-        if (!tree) return true;
-        return engine.evaluateTree(tree, row, defs, registry);
-      };
+      const keep = joinFilters<TRow, ExtraFilters>(() => [
+        filterFn,
+        boundFilter(filterTreeFn, tree),
+      ]);
       return engine.computeFacets(defs, rows, extra, keep, registry);
     }
   );
@@ -340,10 +373,7 @@ export function createTableData<TRow>(): TableData<TRow> {
         runtime.filterKey,
       ]),
       filterFn: combinedFilterOf(runtime, config.filterFn),
-      filterTreeFn: engine
-        ? (row, tree) =>
-            engine.evaluateTree(tree, row, runtime.defs, runtime.registry)
-        : undefined,
+      filterTreeFn: treeFilterOf(engine, runtime),
     };
     latest = { config, plan: next };
     return next;
@@ -366,9 +396,9 @@ export function createTableData<TRow>(): TableData<TRow> {
         resolved.allSearchedRows,
         resolved.extra,
         resolved.filterTree,
-        planned.runtime.defs,
-        planned.runtime.registry,
-        planned.filterFn
+        planned.runtime,
+        planned.filterFn,
+        planned.filterTreeFn
       );
       return withFacets(resolved, facets);
     },

@@ -2027,6 +2027,7 @@ export {
 } from "./rows/rowReorderPolicy";
 export { dispatchRowMove, rowMoveView } from "./rows/rowReorderRuntime";
 export { rowStyleArmed } from "./rows/rowStyle";
+export { boundFilter, joinFilters, type RowFilter } from "./rows/rowTest";
 export { compareValues } from "./sort/compare";
 export { nextSort } from "./sort/cycleSort";
 export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
@@ -2104,6 +2105,7 @@ export {
   createTableData,
   INACTIVE_TIER_ROWS,
   tierRows,
+  treeFilter,
 } from "./source/tableData";
 export { createControllableStore } from "./state/controllableStore";
 export { fillSlot, tableErrorState } from "./state/errorState";

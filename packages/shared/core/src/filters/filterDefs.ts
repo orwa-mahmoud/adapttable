@@ -15,6 +15,7 @@ import type {
 import type { QueryCondition } from "../contracts/query";
 import type { RowCallback } from "../contracts/rowCallback";
 import { FILTER_LABELS } from "../labelGroups/filterLabels";
+import { joinFilters, type RowFilter, type RowTest } from "../rows/rowTest";
 import type { TableLabels } from "../types";
 import { devWarn } from "../utils/devWarn";
 import { humanizeKey } from "../utils/humanizeKey";
@@ -41,6 +42,7 @@ import {
   parseTextOp,
   TEXT_OP_LABEL_KEYS,
   TEXT_OPS,
+  type TextOp,
 } from "./operators";
 import {
   localDayEndMs,
@@ -349,33 +351,24 @@ function numericRowValue(value: unknown): number {
   return Number.NaN;
 }
 
-function textMatch(rowValue: unknown, term: string): boolean {
-  const text = valueText(rowValue).toLowerCase();
-  return text !== "" && text.includes(term.toLowerCase());
-}
-
-function textRowMatches(
-  op: ReturnType<typeof parseTextOp>,
-  rowValue: unknown,
-  term: string
-): boolean {
-  if (op === "empty") return isEmptyRowValue(rowValue);
-  if (op === "notEmpty") return !isEmptyRowValue(rowValue);
-  const text = valueText(rowValue).toLowerCase();
-  const needle = term.toLowerCase();
+/** How a text operator reads a row's lowercased text. */
+function textTest(
+  op: Exclude<TextOp, "empty" | "notEmpty">,
+  needle: string
+): (text: string) => boolean {
   switch (op) {
     case "eq":
-      return text === needle;
+      return (text) => text === needle;
     case "neq":
-      return text !== needle;
+      return (text) => text !== needle;
     case "contains":
-      return textMatch(rowValue, term);
+      return (text) => text !== "" && text.includes(needle);
     case "notContains":
-      return !text.includes(needle);
+      return (text) => !text.includes(needle);
     case "startsWith":
-      return text !== "" && text.startsWith(needle);
+      return (text) => text !== "" && text.startsWith(needle);
     case "endsWith":
-      return text !== "" && text.endsWith(needle);
+      return (text) => text !== "" && text.endsWith(needle);
   }
 }
 
@@ -390,83 +383,81 @@ function dateUpperBoundMs(bound: FilterValue): number {
   return dateValueToEpochMs(bound);
 }
 
-function dateOnMatch(time: number, day: FilterValue | undefined): boolean {
-  if (day == null || day === "") return true;
-  const start = dateValueToEpochMs(day);
-  return time >= start && time <= dateUpperBoundMs(day);
-}
-
-function dateInclusiveBounds(
-  time: number,
-  extra: ExtraFilters,
-  fromKey: string,
-  toKey: string
-): boolean {
-  if (has(extra, fromKey) && time < dateValueToEpochMs(extra[fromKey])) {
-    return false;
-  }
-  if (has(extra, toKey) && time > dateUpperBoundMs(extra[toKey])) {
-    return false;
-  }
-  return true;
-}
-
-function dateRowMatches(
+/** How a date operator reads a row's instant, with its bounds parsed once. */
+function dateTest(
   op: DateOp | undefined,
-  time: number,
   extra: ExtraFilters,
   fromKey: string,
   toKey: string
-): boolean {
-  if (op === "empty") return Number.isNaN(time);
+): (time: number) => boolean {
+  if (op === "empty") return Number.isNaN;
   if (op === "relative") {
     const range = resolveRelativeRange(String(extra[fromKey] ?? ""));
-    if (!range) return true;
-    return time >= range.startMs && time <= range.endMs;
+    if (!range) return () => true;
+    return (time) => time >= range.startMs && time <= range.endMs;
   }
-  if (Number.isNaN(time)) return false;
-  if (op === "before" && has(extra, toKey)) {
-    return time < dateValueToEpochMs(extra[toKey]);
+  const from = has(extra, fromKey) ? extra[fromKey] : undefined;
+  const to = has(extra, toKey) ? extra[toKey] : undefined;
+  if (op === "before" && to !== undefined) {
+    const limit = dateValueToEpochMs(to);
+    return (time) => time < limit;
   }
-  if (op === "after" && has(extra, fromKey)) {
-    return time > dateUpperBoundMs(extra[fromKey]);
+  if (op === "after" && from !== undefined) {
+    const limit = dateUpperBoundMs(from);
+    return (time) => time > limit;
   }
   if (op === "on") {
-    const day = has(extra, fromKey) ? extra[fromKey] : extra[toKey];
-    return dateOnMatch(time, day);
+    const day = from ?? to;
+    if (day === undefined) return (time) => !Number.isNaN(time);
+    const start = dateValueToEpochMs(day);
+    const end = dateUpperBoundMs(day);
+    return (time) => time >= start && time <= end;
   }
-  return dateInclusiveBounds(time, extra, fromKey, toKey);
+  return withinTest(
+    from === undefined ? Number.NaN : dateValueToEpochMs(from),
+    to === undefined ? Number.NaN : dateUpperBoundMs(to)
+  );
 }
 
-function numberRowMatches(
+/** Inside both bounds, where a bound that is no number holds nothing back. */
+function withinTest(low: number, high: number): (value: number) => boolean {
+  const lowest = Number.isNaN(low) ? -Infinity : low;
+  const highest = Number.isNaN(high) ? Infinity : high;
+  return (value) => value >= lowest && value <= highest;
+}
+
+/** How a number operator reads a row's number, with its bounds parsed once. */
+function numberTest(
   op: NumberOp | undefined,
-  n: number,
   extra: ExtraFilters,
   minKey: string,
   maxKey: string,
   listKey: string
-): boolean {
-  if (Number.isNaN(n)) return false;
-  if (op === "in") return parseNumberList(extra[listKey]).includes(n);
-  if (op === "notIn") return !parseNumberList(extra[listKey]).includes(n);
+): (value: number) => boolean {
+  if (op === "in" || op === "notIn") {
+    const list = new Set(parseNumberList(extra[listKey]));
+    const listed = op === "in";
+    return (value) => !Number.isNaN(value) && list.has(value) === listed;
+  }
   const min = has(extra, minKey) ? Number(extra[minKey]) : Number.NaN;
   const max = has(extra, maxKey) ? Number(extra[maxKey]) : Number.NaN;
   switch (op) {
     case "eq":
-      return !Number.isNaN(min) && n === min;
+      return (value) => value === min;
     case "neq":
-      return !Number.isNaN(min) && n !== min;
+      return Number.isNaN(min)
+        ? () => false
+        : (value) => !Number.isNaN(value) && value !== min;
     case "gt":
-      return !Number.isNaN(min) && n > min;
+      return (value) => value > min;
     case "gte":
-      return !Number.isNaN(min) && n >= min;
+      return (value) => value >= min;
     case "lt":
-      return !Number.isNaN(max) && n < max;
+      return (value) => value < max;
     case "lte":
-      return !Number.isNaN(max) && n <= max;
+      return (value) => value <= max;
     default:
-      if (!Number.isNaN(min) && n < min) return false;
-      return Number.isNaN(max) || n <= max;
+      return withinTest(min, max);
   }
 }
 
@@ -499,8 +490,27 @@ function numberFilterActive(
   return has(extra, minKey) || has(extra, maxKey);
 }
 
-function rowValue<TRow>(def: FilterDef<TRow>, row: TRow): unknown {
-  return def.getValue ? def.getValue(row) : getPath(row, def.key);
+/** How a filter reads its value from a row. */
+function rowReader<TRow>(def: FilterDef<TRow>): (row: TRow) => unknown {
+  return def.getValue ? (row) => def.getValue?.(row) : pathReader(def.key);
+}
+
+/**
+ * A type's `match` from the one place its rule is written: what one set of
+ * values keeps, or `undefined` when they set no filter. The rule travels on
+ * the function, so a spec that brings its own `match` runs its own.
+ */
+type PrepareMatch = <TRow>(
+  def: FilterDef<TRow>,
+  extra: ExtraFilters
+) => RowTest<TRow>;
+
+type PreparedMatch = FilterTypeSpec["match"] & { prepare?: PrepareMatch };
+
+function matching(prepare: PrepareMatch): PreparedMatch {
+  const match: FilterTypeSpec["match"] = (def, extra, row) =>
+    prepare(def, extra)?.(row) ?? true;
+  return Object.assign(match, { prepare });
 }
 
 function asConditionScalar(value: unknown): string | undefined {
@@ -590,14 +600,15 @@ function textSpec(): FilterTypeSpec {
     ops: TEXT_OPS,
     defaultOp: "contains",
     stateKeys: textStateKeys,
-    match: (def, extra, row) => {
-      if (!textFilterActive(extra, def.key)) return true;
-      return textRowMatches(
-        parseTextOp(extra[filterOpKey(def.key)]),
-        rowValue(def, row),
-        String(extra[def.key] ?? "")
-      );
-    },
+    match: matching((def, extra) => {
+      if (!textFilterActive(extra, def.key)) return undefined;
+      const read = rowReader(def);
+      const op = parseTextOp(extra[filterOpKey(def.key)]);
+      if (op === "empty") return (row) => isEmptyRowValue(read(row));
+      if (op === "notEmpty") return (row) => !isEmptyRowValue(read(row));
+      const test = textTest(op, String(extra[def.key] ?? "").toLowerCase());
+      return (row) => test(valueText(read(row)).toLowerCase());
+    }),
     chips: (def) => {
       const label = filterLabel(def);
       return {
@@ -616,9 +627,12 @@ function selectSpec(type: "select"): FilterTypeSpec {
     ops: ["eq"],
     defaultOp: "eq",
     stateKeys: (def) => [def.key],
-    match: (def, extra, row) =>
-      !has(extra, def.key) ||
-      valueText(rowValue(def, row)) === String(extra[def.key]),
+    match: matching((def, extra) => {
+      if (!has(extra, def.key)) return undefined;
+      const read = rowReader(def);
+      const choice = String(extra[def.key]);
+      return (row) => valueText(read(row)) === choice;
+    }),
     chips: (def) => ({
       [def.key]: (v: string) => `${filterLabel(def)}: ${optionLabel(def, v)}`,
     }),
@@ -632,12 +646,15 @@ function listSpec(type: "multiSelect" | "checklist"): FilterTypeSpec {
     ops: ["in"],
     defaultOp: "in",
     stateKeys: (def) => [def.key],
-    match: (def, extra, row) => {
-      if (!has(extra, def.key)) return true;
+    match: matching((def, extra) => {
+      if (!has(extra, def.key)) return undefined;
+      const read = rowReader(def);
       const selected = extra[def.key];
-      const list = Array.isArray(selected) ? selected : [String(selected)];
-      return list.includes(valueText(rowValue(def, row)));
-    },
+      const list = new Set(
+        Array.isArray(selected) ? selected : [String(selected)]
+      );
+      return (row) => list.has(valueText(read(row)));
+    }),
     chips: (def) => ({
       [def.key]: (v: string) => `${filterLabel(def)}: ${optionLabel(def, v)}`,
     }),
@@ -651,13 +668,12 @@ function booleanSpec(): FilterTypeSpec {
     ops: ["eq"],
     defaultOp: "eq",
     stateKeys: (def) => [def.key],
-    match: (def, extra, row) => {
-      if (!has(extra, def.key)) return true;
-      return (
-        coerceBooleanValue(rowValue(def, row)) ===
-        booleanChoiceOn(extra[def.key])
-      );
-    },
+    match: matching((def, extra) => {
+      if (!has(extra, def.key)) return undefined;
+      const read = rowReader(def);
+      const choice = booleanChoiceOn(extra[def.key]);
+      return (row) => coerceBooleanValue(read(row)) === choice;
+    }),
     chips: (def) => ({
       [def.key]: (v: string) =>
         `${filterLabel(def)}: ${
@@ -675,29 +691,20 @@ function rangeSpec(flavour: "dateRange" | "numberRange"): FilterTypeSpec {
     ops: isDate ? DATE_OPS : NUMBER_OPS,
     defaultOp: isDate ? "on" : "gte",
     stateKeys: (def) => rangeStateKeys(def, flavour),
-    match: (def, extra, row) => {
+    match: matching((def, extra) => {
       const low = def.key + RANGE_SUFFIXES[flavour].start;
       const high = def.key + RANGE_SUFFIXES[flavour].end;
+      const op = extra[filterOpKey(def.key)];
+      const read = rowReader(def);
       if (isDate) {
-        if (!dateFilterActive(extra, def.key, low, high)) return true;
-        return dateRowMatches(
-          parseDateOp(extra[filterOpKey(def.key)]),
-          dateValueToEpochMs(rowValue(def, row)),
-          extra,
-          low,
-          high
-        );
+        if (!dateFilterActive(extra, def.key, low, high)) return undefined;
+        const test = dateTest(parseDateOp(op), extra, low, high);
+        return (row) => test(dateValueToEpochMs(read(row)));
       }
-      if (!numberFilterActive(extra, def.key, low, high)) return true;
-      return numberRowMatches(
-        parseNumberOp(extra[filterOpKey(def.key)]),
-        numericRowValue(rowValue(def, row)),
-        extra,
-        low,
-        high,
-        def.key
-      );
-    },
+      if (!numberFilterActive(extra, def.key, low, high)) return undefined;
+      const test = numberTest(parseNumberOp(op), extra, low, high, def.key);
+      return (row) => test(numericRowValue(read(row)));
+    }),
     chips: (def) => {
       const label = filterLabel(def);
       const low = def.key + RANGE_SUFFIXES[flavour].start;
@@ -823,7 +830,12 @@ export function filterPredicate<TRow>(
     devWarn(`Unknown filter type "${def.type}"`);
     return () => true;
   }
-  return (row, extra) => spec.match(def, extra, row);
+  const predicate: RowFilter<TRow, ExtraFilters> = (row, extra) =>
+    spec.match(def, extra, row);
+  const rule: { readonly match: PreparedMatch } = spec;
+  const { prepare } = rule.match;
+  if (prepare) predicate.prepare = (extra) => prepare(def, extra);
+  return predicate;
 }
 
 /**
@@ -998,7 +1010,7 @@ export function buildFilterRuntime<TRow>(
     arrayExtraKeys,
     numberExtraKeys,
     filterLabels,
-    filterFn: (row, extra) => predicates.every((p) => p(row, extra)),
+    filterFn: joinFilters(() => predicates),
     registry,
   };
 }
