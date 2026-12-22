@@ -35,7 +35,7 @@ import { NzCheckboxComponent, NzCheckboxModule } from "ng-zorro-antd/checkbox";
       [nzIndeterminate]="attrs().indeterminate === true"
       [nzDisabled]="attrs().disabled === true"
       [adaptAttrs]="inputAttrs()"
-      [adaptAttrsTarget]="inputElement"
+      [adaptAttrsTarget]="inputElement()"
       (nzCheckedChange)="change()"
       (click)="$event.stopPropagation()"
     ></label>
@@ -48,8 +48,10 @@ export class AdaptSelectionCheckbox {
 
   private readonly injector = inject(Injector);
   private readonly checkbox = viewChild(NzCheckboxComponent);
-  protected readonly inputElement = (): HTMLInputElement | null =>
-    this.checkbox()?.inputElement?.nativeElement ?? null;
+  protected readonly inputElement = computed(
+    (): HTMLInputElement | null =>
+      this.checkbox()?.inputElement?.nativeElement ?? null
+  );
 
   /** NZ owns change dispatch; refs, keyboard handlers and native mixed state remain intact. */
   protected readonly inputAttrs = computed((): Attrs => ({
