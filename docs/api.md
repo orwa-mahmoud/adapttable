@@ -1032,6 +1032,11 @@ explains which import a program changes. This list is the reference.
   searched rows when nothing answered them; `commit()` tells a frontend
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
+  A row filter that sets `prepare` reads its values once per pass over the
+  rows instead of once per row (`RowFilter`). `joinFilters` makes one filter
+  of several, `boundFilter` gives a filter its own values, and `treeFilter`
+  is a filter engine's tree predicate over one runtime. These come from
+  `@adapttable/core/binding`.
   The optional engine supplies `FilterRuntime.filterKey` from authored
   definitions, registry extensions, locale and loaded options, excluding rows
   and generated callbacks. A custom `FilterEngine` may omit it; to refresh
