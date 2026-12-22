@@ -79,6 +79,7 @@ import {
   adapterByKey,
   builtAdapters,
   pageDirOf,
+  SHOWCASE_ADAPTERS,
 } from "../apps/showcase/matrix.mjs";
 import { serveSiteOverHttp2 } from "./http2-site-server.mjs";
 
@@ -555,9 +556,7 @@ function scalePage() {
   const adapter = typeof kitFlag === "string" ? adapterByKey(kitFlag) : null;
   if (!adapter) {
     throw new Error(
-      `--kit needs one of: ${builtAdapters()
-        .map(({ key }) => key)
-        .join(", ")}`
+      `--kit needs one of: ${SHOWCASE_ADAPTERS.map(({ key }) => key).join(", ")}`
     );
   }
   return {

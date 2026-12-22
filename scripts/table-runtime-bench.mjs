@@ -331,14 +331,15 @@ function shows(index, person) {
 }
 
 /**
- * Runs in the page: resolve in the first frame, after an input event, in
- * which the rows or cards show the goal.
+ * Runs in the page, before the action: start watching for the first input
+ * event and, once per frame, for the rows or cards to show the goal.
  *
  * @param goal - See `timeAction`, plus the editor part, the input events to
  *   watch and the time allowed.
- * @returns The time in milliseconds, and when the input arrived.
+ * @returns A watch whose `done` settles with the time in milliseconds and
+ *   when the input arrived, or with the reason nothing could be timed.
  */
-function awaitResultInPage({
+function watchResultInPage({
   selector,
   rows = [],
   editorDigits,
@@ -362,9 +363,11 @@ function awaitResultInPage({
     return rowsShown && (editorDigits === undefined || editorHolds(items[0]));
   };
   if (met()) {
-    return Promise.reject(
-      new Error("the result was on screen before the action")
-    );
+    return {
+      done: Promise.resolve({
+        error: "the result was on screen before the action",
+      }),
+    };
   }
   let input = null;
   const stamp = () => {
@@ -374,75 +377,110 @@ function awaitResultInPage({
     for (const type of events) window[method](type, stamp, { capture: true });
   };
   watch("addEventListener");
-  const deadline = performance.now() + timeout;
-  return new Promise((resolve, reject) => {
+  const latest = performance.now() + timeout;
+  const done = new Promise((resolve) => {
     const frame = () => {
       const now = performance.now();
       if (input !== null && met()) {
         watch("removeEventListener");
         resolve({ started: input, ms: Number((now - input).toFixed(2)) });
-      } else if (now > deadline) {
+      } else if (now > latest) {
         watch("removeEventListener");
-        reject(
-          new Error(
+        resolve({
+          error:
             input === null
               ? "no input event reached the page"
-              : "the table never showed the result"
-          )
-        );
+              : "the table never showed the result",
+        });
       } else {
         requestAnimationFrame(frame);
       }
     };
     requestAnimationFrame(frame);
   });
+  return { done };
 }
 
 /**
  * Time one action inside the page, from the first input event it sends to the
  * first frame in which the table shows its result.
  *
- * The page watches for both itself, once per frame, so the time is the
- * table's own: no polling interval of the driver rounds it, and the driver's
- * work before the input arrives is left out. The result must not be on screen
- * before the action, or there would be nothing to time.
+ * The page watches for both itself, once per frame, and the watch is in
+ * place before the action starts, so the time is the table's own: no polling
+ * interval of the driver rounds it, and the driver's work before the input
+ * arrives is left out. The result must not be on screen before the action, or
+ * there would be nothing to time.
  *
  * @param page - The open page.
+ * @param name - What is timed, for the error when it cannot be.
  * @param action - Sends the input.
  * @param goal - `selector` names the rows or cards. `rows` lists what the
  *   ones at each index must show. `editorDigits` is the number the first
  *   row's cell editor must hold.
  * @returns The time in milliseconds, and when the input arrived.
  */
-async function timeAction(page, action, goal) {
-  const settled = page.evaluate(awaitResultInPage, {
+async function timeAction(page, name, action, goal) {
+  const watch = await page.evaluateHandle(watchResultInPage, {
     ...goal,
     editorPart: part("edit-cell-editor"),
     events: INPUT_EVENTS,
     timeout: TIMEOUT,
   });
-  const [result] = await Promise.all([settled, action()]);
-  return result;
+  try {
+    await action();
+    const result = await watch.evaluate((state) => state.done);
+    if (result.error) throw new Error(result.error);
+    return result;
+  } catch (error) {
+    throw new Error(`Could not time "${name}" on ${page.url()}`, {
+      cause: error,
+    });
+  } finally {
+    await watch.dispose();
+  }
+}
+
+/** An option of an open "Sort by" list, as a kit draws it. */
+function sortOption(page, name) {
+  const option = page
+    .getByRole("option", { name, exact: true })
+    .filter({ visible: true });
+  // A kit may keep its listbox roles on hidden twins of the items it draws.
+  const drawn = page
+    .getByText(name, { exact: true })
+    .filter({ visible: true })
+    .and(page.locator(`:not(${part("cards")} *)`));
+  return option.or(drawn).last();
 }
 
 /**
- * Sort by Budget. A desktop table sorts from its header. A phone's cards sort
- * from a "Sort by" control, which a kit draws as its own listbox or as the
- * browser's `select`.
+ * Sort by Budget. A desktop table sorts from a button in its header, or from
+ * the header itself. A phone's cards sort from a "Sort by" control, which a
+ * kit draws as the browser's `select` or as a listbox of its own.
  */
 async function sortByBudget(page, layout) {
   if (layout !== "mobile") {
-    await page.getByRole("button", { name: "Sort by: Budget" }).click();
+    const button = page.getByRole("button", { name: "Sort by: Budget" });
+    const header = page.locator(part("header-cell")).filter({
+      hasText: "Budget",
+    });
+    await ((await button.count()) > 0 ? button : header).first().click();
     return;
   }
-  const control = page.getByRole("combobox", { name: "Sort by", exact: true });
+  const named = page.locator(part("sort-select"));
+  const control = (
+    (await named.count()) > 0
+      ? named
+      : page.getByRole("combobox", { name: "Sort by", exact: true })
+  ).first();
   const native = await control.evaluate((node) => node.tagName === "SELECT");
   if (native) {
     await control.selectOption({ label: "Budget" });
     return;
   }
-  await control.click();
-  await page.getByRole("option", { name: "Budget", exact: true }).click();
+  // A kit may lay its placeholder over the control, where a person taps too.
+  await control.click({ force: true });
+  await sortOption(page, "Budget").click();
 }
 
 /** The scale page's button that gives the first row a new budget. */
@@ -473,11 +511,11 @@ async function updateAndSort(page, selector, layout, data, first) {
     .slice(1)
     .reduce((lowest, row) => (row.budget < lowest.budget ? row : lowest));
   return {
-    update: await timeAction(page, () => updateButton(page).click(), {
+    update: await timeAction(page, "update", () => updateButton(page).click(), {
       selector,
       rows: [shows(0, first)],
     }),
-    sort: await timeAction(page, () => sortByBudget(page, layout), {
+    sort: await timeAction(page, "sort", () => sortByBudget(page, layout), {
       selector,
       rows: [shows(0, first), shows(1, next)],
     }),
@@ -490,7 +528,10 @@ async function interactions(page, selector, scenario, data) {
   await requireControls(page, scenario);
   const results = {};
   const time = async (name, action, goal) => {
-    results[name] = await timeAction(page, action, { selector, ...goal });
+    results[name] = await timeAction(page, name, action, {
+      selector,
+      ...goal,
+    });
   };
   const next = page.getByRole("button", { name: "Next page", exact: true });
   if (await next.isVisible().catch(() => false)) {
@@ -547,36 +588,50 @@ async function interactions(page, selector, scenario, data) {
   };
 }
 
-async function scrollTarget(page, scenario) {
-  const box = page.locator(part("scroll-box"));
-  if (
-    (scenario.layout === "desktop" || scenario.maxHeight) &&
-    (await box.count()) > 0
-  ) {
-    const first = box.first();
-    const scrollable = await first.evaluate(
-      (node) => node.scrollHeight > node.clientHeight + 1
-    );
-    // A wide table scrolls its box sideways even when the page scrolls its
-    // rows; any other box that holds all its rows leaves scrolling to the page.
-    if (scrollable || scenario.cols === WIDE_COLS) {
-      return { root: first, bounded: true };
-    }
-  }
-  if (scenario.layout === "mobile") {
-    // A binding may bound the card list itself rather than a scroll box
-    // around it (Angular's phone list is its own scroller).
-    const cards = page.locator(part("cards")).first();
-    const scrolls = await cards.evaluate(
-      (node) => node.scrollHeight > node.clientHeight + 1
-    );
-    return { root: cards, bounded: scrolls };
-  }
-  return { root: box.first(), bounded: false };
+/**
+ * What scrolls the rows or cards: the nearest box around the first one that
+ * overflows on the axis the case scrolls, or the page when no box does. A
+ * kit names and nests its scroller its own way, so it is found by what it
+ * does.
+ *
+ * @param page - The open page.
+ * @param selector - The row or card part.
+ * @param scenario - The case; a wide one scrolls sideways.
+ * @returns The element to scroll, and whether it is a box rather than the page.
+ */
+async function scrollTarget(page, selector, scenario) {
+  const found = await page
+    .locator(selector)
+    .first()
+    .evaluateHandle((row, horizontal) => {
+      // A box the reader scrolls comes first; a kit that draws its own
+      // scrollbar clips its box instead and moves it from script.
+      let clipped = null;
+      for (
+        let node = row.parentElement;
+        node && node !== document.documentElement;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        const overflow = horizontal ? style.overflowX : style.overflowY;
+        const room = horizontal
+          ? node.scrollWidth - node.clientWidth
+          : node.scrollHeight - node.clientHeight;
+        if (room > 1 && (overflow === "auto" || overflow === "scroll")) {
+          return node;
+        }
+        if (room > 1 && overflow === "hidden") clipped ??= node;
+      }
+      return clipped;
+    }, scenario.cols === WIDE_COLS);
+  const box = found.asElement();
+  if (box) return { root: box, bounded: true };
+  const whole = await page.evaluateHandle(() => document.documentElement);
+  return { root: whole.asElement(), bounded: false };
 }
 
 async function scroll(page, cdp, selector, scenario, data) {
-  const { root, bounded } = await scrollTarget(page, scenario);
+  const { root, bounded } = await scrollTarget(page, selector, scenario);
   const horizontal = scenario.cols === WIDE_COLS;
   const offset = () =>
     root.evaluate(
@@ -670,8 +725,9 @@ async function scroll(page, cdp, selector, scenario, data) {
   };
 }
 
-async function resetScroll(page, items, scenario, first) {
-  const { root } = await scrollTarget(page, scenario);
+async function resetScroll(page, selector, scenario, first) {
+  const items = page.locator(selector);
+  const { root } = await scrollTarget(page, selector, scenario);
   await root.evaluate((node) => node.scrollTo(0, 0));
   await page.evaluate(() => window.scrollTo(0, 0));
   await confirmFirstRow(items, first);
@@ -679,14 +735,14 @@ async function resetScroll(page, items, scenario, first) {
 
 async function windowInteractions(page, cdp, items, selector, scenario, data) {
   const immediate = await scroll(page, cdp, selector, scenario, data);
-  await resetScroll(page, items, scenario, data[0]);
+  await resetScroll(page, selector, scenario, data[0]);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
   });
   const settled = await scroll(page, cdp, selector, scenario, data);
-  await resetScroll(page, items, scenario, data[0]);
+  await resetScroll(page, selector, scenario, data[0]);
   if (scenario.benchControls) await requireControls(page, scenario);
   const actions = scenario.benchControls
     ? await updateAndSort(page, selector, scenario.layout, data, {
