@@ -324,7 +324,7 @@ const CORE_FIXTURES = [
     // machinery, export, label resolution, aggregation and the grouping
     // engines live on their own entries. A table bundles only the names it
     // imports, so this row tracks the surface, not a table's cost. Packed
-    // 2026-12-11: 24.0 KiB.
+    // 2026-12-22: 21.8 KiB.
     initialKB: 28,
     totalKB: 28,
     code: `export * from "PKG";`,

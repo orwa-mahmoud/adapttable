@@ -184,8 +184,8 @@ on 2026-12-22 with React and the UI kit external.
 
 The first row is the one to read: a working headless table with the React
 binding costs about as much as core's main entry alone, because the parts you
-never import never arrive. The
-every-export row imports the whole main entry at once and measures 21.8 KiB.
+never import never arrive. The every-export row imports the whole main entry at
+once and measures 21.8 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
