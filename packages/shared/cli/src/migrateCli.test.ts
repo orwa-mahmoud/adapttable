@@ -39,22 +39,22 @@ describe("adapttable migrate-v4", () => {
   const migrated =
     'import { selectionStats } from "@adapttable/react/features";\nimport { useTableFeatures } from "@adapttable/react/adapter";\n';
 
-  it("rewrites one file, then a second pass changes nothing", () => {
+  it("rewrites one file, then a second pass changes nothing", async () => {
     const root = project();
     write(root, "table.js", source);
     const logs: string[] = [];
     vi.spyOn(console, "log").mockImplementation((message: string) => {
       logs.push(message);
     });
-    expect(runCli(["migrate-v4", "table.js"], root)).toBe(0);
+    expect(await runCli(["migrate-v4", "table.js"], root)).toBe(0);
     expect(readFileSync(join(root, "table.js"), "utf8")).toBe(migrated);
-    expect(runCli(["migrate-v4", "table.js"], root)).toBe(0);
+    expect(await runCli(["migrate-v4", "table.js"], root)).toBe(0);
     expect(readFileSync(join(root, "table.js"), "utf8")).toBe(migrated);
     expect(logs.some((line) => line.includes("moved 0 import"))).toBe(true);
     vi.restoreAllMocks();
   });
 
-  it("checks a directory without writing and points at the original template line", () => {
+  it("checks a directory without writing and points at the original template line", async () => {
     const root = project();
     write(
       root,
@@ -85,7 +85,7 @@ describe("adapttable migrate-v4", () => {
     vi.spyOn(console, "error").mockImplementation((message: string) => {
       errors.push(String(message));
     });
-    expect(runCli(["migrate-v4", ".", "--check"], root)).toBe(1);
+    expect(await runCli(["migrate-v4", ".", "--check"], root)).toBe(1);
     expect(readFileSync(join(root, "table.ts"), "utf8")).toBe(source);
     expect(readFileSync(join(root, "src-note.js"), "utf8")).toContain(
       "@adapttable/mui/features"
@@ -98,7 +98,7 @@ describe("adapttable migrate-v4", () => {
     vi.restoreAllMocks();
   });
 
-  it("migrates a file reached through a linked directory once, reported from the project", () => {
+  it("migrates a file reached through a linked directory once, reported from the project", async () => {
     const root = project();
     mkdirSync(join(root, "src"));
     write(root, "src/table.ts", source);
@@ -118,7 +118,7 @@ describe("adapttable migrate-v4", () => {
       errors.push(String(message));
     });
     expect(
-      runCli(["migrate-v4", linked, join(root, "src"), "--check"], root)
+      await runCli(["migrate-v4", linked, join(root, "src"), "--check"], root)
     ).toBe(1);
     expect(logs).toContain("Would update 1 file(s); moved 2 import(s).");
     expect(errors.filter((line) => line.includes(":1:"))).toEqual([
@@ -136,7 +136,7 @@ describe("adapttable commands", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   }
 
-  it("prints usage and rejects a command it does not know", () => {
+  it("prints usage and rejects a command it does not know", async () => {
     const logs: string[] = [];
     const errors: string[] = [];
     vi.spyOn(console, "log").mockImplementation((message: string) => {
@@ -145,17 +145,17 @@ describe("adapttable commands", () => {
     vi.spyOn(console, "error").mockImplementation((message: string) => {
       errors.push(String(message));
     });
-    expect(runCli([])).toBe(0);
-    expect(runCli(["--help"])).toBe(0);
-    expect(runCli(["-h"])).toBe(0);
-    expect(runCli(["help"])).toBe(0);
+    expect(await runCli([])).toBe(0);
+    expect(await runCli(["--help"])).toBe(0);
+    expect(await runCli(["-h"])).toBe(0);
+    expect(await runCli(["help"])).toBe(0);
     expect(logs.every((line) => line.includes("Usage:"))).toBe(true);
-    expect(runCli(["migrate"])).toBe(1);
+    expect(await runCli(["migrate"])).toBe(1);
     expect(errors.some((line) => line.includes("Unknown command"))).toBe(true);
     vi.restoreAllMocks();
   });
 
-  it("walks a project, skips dependencies and links, and migrates v3", () => {
+  it("walks a project, skips dependencies and links, and migrates v3", async () => {
     const root = project();
     mkdirSync(join(root, "src"));
     mkdirSync(join(root, "node_modules"));
@@ -179,7 +179,7 @@ describe("adapttable commands", () => {
     );
     write(root, "table.component.html", "<p>stay</p>\n");
     silence();
-    expect(runCli(["migrate-v3"], root)).toBe(1);
+    expect(await runCli(["migrate-v3"], root)).toBe(1);
     expect(readFileSync(join(root, "src/table.ts"), "utf8")).toContain(
       "@adapttable/react"
     );
@@ -196,33 +196,35 @@ describe("adapttable commands", () => {
     expect(readFileSync(join(root, "table.component.html"), "utf8")).toBe(
       "<p>stay</p>\n"
     );
-    expect(runCli(["migrate-v4", "/dev/null"], root)).toBe(0);
-    expect(runCli(["migrate-v4", "notes.md"], root)).toBe(0);
+    expect(await runCli(["migrate-v4", "/dev/null"], root)).toBe(0);
+    expect(await runCli(["migrate-v4", "notes.md"], root)).toBe(0);
     expect(readFileSync(join(root, "notes.md"), "utf8")).toBe(source);
-    expect(runCli(["migrate-v4", "."], join(root, "src/table.ts"))).toBe(0);
-    expect(runCli(["migrate-v4", "missing.ts"], root)).toBe(1);
-    expect(runCli(["migrate-v4", "--dry-run"], root)).toBe(1);
-    expect(runCli(["init"], project())).toBe(1);
+    expect(await runCli(["migrate-v4", "."], join(root, "src/table.ts"))).toBe(
+      0
+    );
+    expect(await runCli(["migrate-v4", "missing.ts"], root)).toBe(1);
+    expect(await runCli(["migrate-v4", "--dry-run"], root)).toBe(1);
+    expect(await runCli(["init"], project())).toBe(1);
     vi.restoreAllMocks();
   });
 
-  it("scaffolds from the init command and reports a bad option", () => {
+  it("scaffolds from the init command and reports a bad option", async () => {
     const root = project();
     write(root, "package.json", '{"dependencies":{"react":"18"}}\n');
     silence();
-    expect(runCli(["init"], root)).toBe(0);
+    expect(await runCli(["init"], root)).toBe(0);
     expect(readFileSync(join(root, "src/PeopleTable.tsx"), "utf8")).toContain(
       "PeopleTable"
     );
-    expect(runCli(["init", "--force", "--kit", "mantine"], root)).toBe(0);
-    expect(runCli(["init", "--kit"], root)).toBe(1);
-    expect(runCli(["init", "--kit", "not-a-kit"], root)).toBe(1);
-    expect(runCli(["init", "--sideways"], root)).toBe(1);
-    expect(runCli(["init", "--kit", "angular-material"], root)).toBe(1);
+    expect(await runCli(["init", "--force", "--kit", "mantine"], root)).toBe(0);
+    expect(await runCli(["init", "--kit"], root)).toBe(1);
+    expect(await runCli(["init", "--kit", "not-a-kit"], root)).toBe(1);
+    expect(await runCli(["init", "--sideways"], root)).toBe(1);
+    expect(await runCli(["init", "--kit", "angular-material"], root)).toBe(1);
     vi.restoreAllMocks();
   });
 
-  it("reports a filesystem failure that is not an init error", () => {
+  it("reports a filesystem failure that is not an init error", async () => {
     const root = project();
     write(root, "package.json", '{"dependencies":{"react":"18"}}\n');
     chmodSync(root, 0o111);
@@ -231,7 +233,7 @@ describe("adapttable commands", () => {
       errors.push(String(message));
     });
     try {
-      expect(runCli(["init"], root)).toBe(1);
+      expect(await runCli(["init"], root)).toBe(1);
       expect(errors.some((line) => line.includes("EACCES"))).toBe(true);
     } finally {
       chmodSync(root, 0o755);
@@ -239,7 +241,7 @@ describe("adapttable commands", () => {
     }
   });
 
-  it("runs when the program is a symlink to this file, as a package bin is", () => {
+  it("runs when the program is a symlink to this file, as a package bin is", async () => {
     const root = project();
     const target = join(root, "cli.mjs");
     write(root, "cli.mjs", "");
@@ -249,22 +251,22 @@ describe("adapttable commands", () => {
       throw new Error("exit");
     });
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    expect(() =>
+    await expect(
       runCliEntry(pathToFileURL(realpathSync(target)).href, bin, ["--help"])
-    ).toThrow("exit");
+    ).rejects.toThrow("exit");
     expect(exit).toHaveBeenCalledWith(0);
     vi.restoreAllMocks();
   });
 
-  it("does not run when the program path does not exist", () => {
+  it("does not run when the program path does not exist", async () => {
     const entry = join(project(), "missing.mjs");
     const exit = vi.spyOn(process, "exit");
-    runCliEntry(pathToFileURL(entry).href, entry, ["--help"]);
+    await runCliEntry(pathToFileURL(entry).href, entry, ["--help"]);
     expect(exit).not.toHaveBeenCalled();
     vi.restoreAllMocks();
   });
 
-  it("exits when this file is the program", () => {
+  it("exits when this file is the program", async () => {
     const root = project();
     write(root, "cli.mjs", "");
     const entry = realpathSync(join(root, "cli.mjs"));
@@ -272,13 +274,53 @@ describe("adapttable commands", () => {
       throw new Error("exit");
     });
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    expect(() =>
+    await expect(
       runCliEntry("file:///other.mjs", entry, ["--help"])
-    ).not.toThrow();
-    expect(() =>
+    ).resolves.toBeUndefined();
+    await expect(
       runCliEntry(pathToFileURL(entry).href, entry, ["--help"])
-    ).toThrow("exit");
+    ).rejects.toThrow("exit");
     expect(exit).toHaveBeenCalledWith(0);
     vi.restoreAllMocks();
+  });
+
+  it("loads a command's code only when that command runs", async () => {
+    const root = project();
+    write(
+      root,
+      "table.ts",
+      'import { useDataTable } from "@adapttable/core";\n'
+    );
+    const errors: string[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation((message: string) => {
+      errors.push(String(message));
+    });
+    vi.resetModules();
+    vi.doMock("./migrateV5", () => {
+      throw new Error("migrateV5 did not load");
+    });
+    vi.doMock("./init", () => {
+      throw new Error("init did not load");
+    });
+    try {
+      const cli = await import("./cli");
+      // Neither the v5 migrator nor the scaffolder is read for these.
+      expect(await cli.runCli(["--help"], root)).toBe(0);
+      expect(await cli.runCli(["migrate-v3", "--check"], root)).toBe(1);
+      expect(errors).toEqual([]);
+      // A command whose code cannot load reports it and writes nothing.
+      const before = readFileSync(join(root, "table.ts"), "utf8");
+      expect(await cli.runCli(["migrate-v5"], root)).toBe(1);
+      expect(await cli.runCli(["init"], root)).toBe(1);
+      expect(errors).toHaveLength(2);
+      for (const line of errors) expect(line).toMatch(/^adapttable: /);
+      expect(readFileSync(join(root, "table.ts"), "utf8")).toBe(before);
+    } finally {
+      vi.doUnmock("./migrateV5");
+      vi.doUnmock("./init");
+      vi.resetModules();
+      vi.restoreAllMocks();
+    }
   });
 });

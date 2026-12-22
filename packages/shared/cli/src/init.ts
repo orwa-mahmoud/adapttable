@@ -7,6 +7,7 @@ import {
   KITS,
   mergeDependencies,
 } from "./detect";
+import { InitError } from "./initError";
 import {
   choosePackageManager,
   installCommand,
@@ -68,12 +69,7 @@ export interface InitResult {
   skipped: string[];
 }
 
-/**
- * Thrown when init cannot proceed (e.g. no package.json).
- *
- * @public
- */
-export class InitError extends Error {}
+export { InitError };
 
 /**
  * A heads-up when the detected Chakra is older than v3: `@adapttable/chakra`
