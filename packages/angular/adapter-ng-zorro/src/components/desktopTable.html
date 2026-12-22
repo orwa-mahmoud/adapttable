@@ -16,8 +16,6 @@
   let-inert="inert"
   let-dragging="dragging"
   let-drop="drop"
-  let-onDragOver="onDragOver"
-  let-onDrop="onDrop"
 >
   @if (part === "virtual-spacer") {
     <tr inert data-adapttable-part="virtual-spacer">
@@ -29,8 +27,6 @@
       [attr.inert]="inert ? '' : null"
       [attr.data-dragging]="dragging"
       [attr.data-drop]="drop"
-      (dragover)="onDragOver?.($event)"
-      (drop)="onDrop?.($event)"
     >
       <ng-container *ngTemplateOutlet="content" />
     </tr>

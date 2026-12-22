@@ -259,40 +259,39 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     "padding: 8px 12px; text-align: center"
   );
 
-  /** Drag markers for one body row. A summary row does not accept a drop. */
-  protected dragHandlers(entry: BodyRow<TRow>, summary: boolean) {
-    if (summary) {
-      return {
-        dragging: null,
-        drop: null,
-        onDragOver: null,
-        onDrop: null,
-      };
-    }
-    const reorder = this.view().reorder?.();
-    if (!reorder) {
-      return {
-        dragging: null,
-        drop: null,
-        onDragOver: null,
-        onDrop: null,
-      };
-    }
-    const marker = reorder.rowAttrs(this.rowId(entry.row), entry.index);
-    const props = reorder.dropProps(
-      entry.index,
-      entry.row,
-      this.view().table.windowStart()
-    );
+  /** Each row's attributes with its drop handlers, held while the row stands. */
+  private readonly dropRows = new WeakMap<BodyRow<TRow>, Attrs>();
+
+  /**
+   * One body row's attributes. While rows can be reordered they also take a
+   * drop; a summary row never does.
+   */
+  protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs {
+    if (summary || !this.view().reorder?.()) return entry.rowAttrs;
+    const held = this.dropRows.get(entry);
+    if (held !== undefined) return held;
+    const target = () => {
+      const view = this.view();
+      return view
+        .reorder?.()
+        .dropProps(entry.index, entry.row, view.table.windowStart());
+    };
+    const attrs = {
+      ...entry.rowAttrs,
+      onDragOver: (event: DragEvent) => target()?.onDragOver(event),
+      onDrop: (event: DragEvent) => target()?.onDrop(event),
+    };
+    this.dropRows.set(entry, attrs);
+    return attrs;
+  }
+
+  /** Drag markers for one body row. A summary row carries none. */
+  protected dragMarkers(entry: BodyRow<TRow>, summary: boolean) {
+    const reorder = summary ? undefined : this.view().reorder?.();
+    const marker = reorder?.rowAttrs(this.rowId(entry.row), entry.index);
     return {
-      dragging: marker["data-dragging"] ?? null,
-      drop: marker["data-drop"] ?? null,
-      onDragOver: (event: DragEvent) => {
-        props.onDragOver(event);
-      },
-      onDrop: (event: DragEvent) => {
-        props.onDrop(event);
-      },
+      dragging: marker?.["data-dragging"] ?? null,
+      drop: marker?.["data-drop"] ?? null,
     };
   }
 
@@ -305,8 +304,6 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       readonly inert?: boolean;
       readonly dragging?: string | null;
       readonly drop?: string | null;
-      readonly onDragOver?: ((event: DragEvent) => void) | null;
-      readonly onDrop?: ((event: DragEvent) => void) | null;
     }
   ) {
     return {
@@ -316,8 +313,10 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       inert: wiring?.inert === true,
       dragging: wiring?.dragging ?? null,
       drop: wiring?.drop ?? null,
-      onDragOver: wiring?.onDragOver ?? null,
-      onDrop: wiring?.onDrop ?? null,
+      // The attributes carry the drop handlers; these stay for a kit that
+      // binds them itself.
+      onDragOver: null,
+      onDrop: null,
     };
   }
 

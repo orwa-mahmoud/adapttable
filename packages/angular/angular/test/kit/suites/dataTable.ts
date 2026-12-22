@@ -8,7 +8,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input, signal } from "@angular/core";
+import { afterEveryRender, Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -197,6 +197,17 @@ export function dataTableTests(
           expect(isChecked(box())).toBe(true);
         });
       }
+
+      it("draws nothing again while a file is dragged over a plain table", async () => {
+        const { part, settle } = await mount();
+        const rendered = vi.fn();
+        TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+        await settle();
+        rendered.mockClear();
+        part("row")!.dispatchEvent(new Event("dragover", { bubbles: true }));
+        await settle();
+        expect(rendered).not.toHaveBeenCalled();
+      });
 
       it("loads more rows on a phone instead of paging", async () => {
         const { fixture, part, parts, settle } = await mount();
