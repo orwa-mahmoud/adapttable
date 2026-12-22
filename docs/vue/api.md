@@ -178,7 +178,11 @@ owning scope's lifecycle. These helpers come from `@adapttable/vue/adapter`.
 A kit reads its UI library's direction, locale and density into a
 `KitEnvironment` and merges it under the table's props with
 `withKitEnvironment`; `useLocaleLabels` fills that environment's labels for
-the library locale, loading one language on demand. `mountForcedColorsStyles`
+the library locale, loading one language on demand, and `useKitLocaleLabels`
+does the same for a table's `features`: the language without the assistant's
+strings, plus the strings of each composed feature that brings its own. A kit
+that follows its library's language wraps its assistant and approval features
+in `withAssistantLocaleLabels`, which gives them that loader. `mountForcedColorsStyles`
 adds the table's high-contrast rules, and those of its composed features, from
 setup.
 

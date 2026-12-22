@@ -77,6 +77,7 @@ export {
   AgentApprovalChrome,
   ApprovalReviewChrome,
 } from "./assistant/approvalReviewChrome";
+export { withAssistantLocaleLabels } from "./assistant/assistantLocaleLabels";
 export type {
   AgentApprovalListProps,
   ApprovalReviewSlots,
@@ -285,7 +286,11 @@ export {
   treeModelKey,
 } from "./hierarchy/models";
 export type { KitEnvironment } from "./kitEnvironment";
-export { useLocaleLabels, withKitEnvironment } from "./kitEnvironment";
+export {
+  useKitLocaleLabels,
+  useLocaleLabels,
+  withKitEnvironment,
+} from "./kitEnvironment";
 export type {
   DataTableSurfaceChromeProps,
   DataTableSurfaceSlots,

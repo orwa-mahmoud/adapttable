@@ -54,7 +54,7 @@ onBeforeUpdate(() => {
   card.value = slots.card;
   footer.value = slots.footer;
 });
-const kit = useQuasarLibrary();
+const kit = useQuasarLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {

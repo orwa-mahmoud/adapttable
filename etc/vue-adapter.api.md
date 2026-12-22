@@ -141,6 +141,7 @@ import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core/binding';
 import { FeatureHostState as FeatureHostState_2 } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
@@ -223,6 +224,7 @@ import { isColumnGroupSummaryKey } from '@adapttable/core/binding';
 import { isExtraEntry } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LiveFeatureHost } from '@adapttable/core/binding';
+import { LocalizedFeature } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
 import { MenuNavigationAction } from '@adapttable/core/binding';
 import { MenuNavigationController } from '@adapttable/core/binding';
@@ -3664,6 +3666,7 @@ export interface StaticTableFeature {
     // (undocumented)
     readonly id: string;
     readonly labels?: Partial<TableLabels_2>;
+    readonly localeLabels?: FeatureLocaleLabels;
     // (undocumented)
     readonly mount?: <TRow>(context: FeatureMountContext<TRow>) => void | (() => void);
     readonly rank?: number;
@@ -4095,6 +4098,7 @@ export interface TableFeature<TRow> {
     // (undocumented)
     readonly id: string;
     readonly labels?: Partial<TableLabels_2>;
+    readonly localeLabels?: FeatureLocaleLabels;
     // (undocumented)
     readonly mount?: (context: FeatureMountContext<TRow>) => void | (() => void);
     readonly rank?: number;
@@ -4892,6 +4896,9 @@ resetKey: number;
 }>;
 
 // @public
+export function useKitLocaleLabels(environment: Readonly<Ref<KitEnvironment>>, features: () => MaybeRefOrGetter<readonly FeatureListEntry<LocalizedFeature>[] | undefined>): ComputedRef<KitEnvironment>;
+
+// @public
 export function useLocaleLabels(environment: Readonly<Ref<KitEnvironment>>): ComputedRef<KitEnvironment>;
 
 // @public (undocumented)
@@ -4997,6 +5004,9 @@ export interface VueRowReorderModel<TRow> {
     // (undocumented)
     readonly snapshot: RowReorderSnapshot<TRow>;
 }
+
+// @public
+export function withAssistantLocaleLabels<TFeature extends LocalizedFeature>(feature: TFeature): TFeature;
 
 export { withKitEnvironment }
 

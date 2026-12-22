@@ -2,7 +2,10 @@
 import "./assistant/assistant.css";
 
 import type { StaticTableFeature } from "@adapttable/vue";
-import { createKitAssistantEntry } from "@adapttable/vue/adapter";
+import {
+  createKitAssistantEntry,
+  withAssistantLocaleLabels,
+} from "@adapttable/vue/adapter";
 
 import {
   vuetifyApprovalControls,
@@ -19,8 +22,10 @@ const entry = createKitAssistantEntry({
 
 export const TableAssistant = entry.TableAssistant;
 export const AgentApproval = entry.AgentApproval;
-export const tableAssistant = (): StaticTableFeature => entry.tableAssistant();
-export const agentApproval = (): StaticTableFeature => entry.agentApproval();
+export const tableAssistant = (): StaticTableFeature =>
+  withAssistantLocaleLabels(entry.tableAssistant());
+export const agentApproval = (): StaticTableFeature =>
+  withAssistantLocaleLabels(entry.agentApproval());
 export type {
   ActionApprovalPolicy,
   AgentApprovalDecision,

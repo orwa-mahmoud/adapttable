@@ -1,4 +1,7 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import {
   computed,
   type ComputedRef,
@@ -7,6 +10,9 @@ import {
   type Ref,
   shallowRef,
 } from "vue";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 interface NuxtLocale {
   readonly code?: string;
@@ -33,9 +39,11 @@ const ABSENT = shallowRef<NuxtLocale | undefined>(undefined);
  * no app-wide size or motion switch. A language AdaptTable has no labels for
  * keeps the current copy.
  */
-export function useNuxtLibrary(): ComputedRef<KitEnvironment> {
+export function useNuxtLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const provided = inject(NUXT_LOCALE, ABSENT);
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       const locale = provided.value;
       if (!locale) return {};
@@ -48,6 +56,7 @@ export function useNuxtLibrary(): ComputedRef<KitEnvironment> {
           locale.dir === "rtl" || locale.dir === "ltr" ? locale.dir : undefined,
         locale: tag,
       };
-    })
+    }),
+    features
   );
 }

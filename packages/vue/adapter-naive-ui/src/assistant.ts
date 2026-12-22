@@ -9,6 +9,7 @@ import {
   createAdapterTableAssistantFeature,
   TableAssistantChrome,
   type TableAssistantProps,
+  withAssistantLocaleLabels,
 } from "@adapttable/vue/adapter";
 import { useThemeVars } from "naive-ui";
 import { defineComponent, h, type PropType } from "vue";
@@ -87,12 +88,14 @@ export const AgentApproval = defineComponent(
   }
 );
 export function tableAssistant(): StaticTableFeature {
-  return createAdapterTableAssistantFeature((props) =>
-    h(TableAssistant, props)
+  return withAssistantLocaleLabels(
+    createAdapterTableAssistantFeature((props) => h(TableAssistant, props))
   );
 }
 export function agentApproval(): StaticTableFeature {
-  return createAdapterAgentApprovalFeature((props) => h(AgentApproval, props));
+  return withAssistantLocaleLabels(
+    createAdapterAgentApprovalFeature((props) => h(AgentApproval, props))
+  );
 }
 export type {
   AgentApprovalProps,

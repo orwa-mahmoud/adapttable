@@ -206,6 +206,12 @@ const FEATURES = {
       "injectGridFocus",
     ],
   },
+  agent: {
+    factory: "tableAgent",
+    from: "@adapttable/ai-angular",
+    call: 'tableAgent({ tableId: "people" })',
+    present: ["tableAgent"],
+  },
   preset: {
     factory: "standardFeatures",
     entry: "preset",
@@ -348,6 +354,57 @@ export class ConsumerApp {
 }
 `;
 
+const PIVOT = `import { Component, computed } from "@angular/core";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import {
+  AdaptPivotPanel,
+  injectPivotUrlState,
+  pivot,
+  pivotTableModel,
+} from "@adapttable/angular-unstyled/pivot";
+
+type Person = ${PERSON};
+
+@Component({
+  selector: "consumer-app",
+  standalone: true,
+  imports: [AdaptDataTable, AdaptPivotPanel],
+  template: \`
+    <adapt-pivot-panel
+      [fields]="fields"
+      [config]="state.config()"
+      [onChange]="state.onConfigChange"
+    />
+    <adapt-data-table
+      [data]="model().rows"
+      [columns]="model().columns"
+      [rowKey]="model().rowKey"
+      [summaryRow]="model().summaryRow"
+      tableLabel="People by team"
+    />
+  \`,
+})
+export class ConsumerApp {
+  readonly rows: Person[] = ${JSON.stringify(ROWS)};
+  readonly fields = [
+    { key: "team", label: "Team" },
+    { key: "points", label: "Points" },
+  ];
+  readonly state = injectPivotUrlState({
+    defaultConfig: {
+      rows: ["team"],
+      columns: [],
+      measures: [{ key: "points", agg: "sum" }],
+    },
+  });
+  readonly model = computed(() =>
+    pivotTableModel(pivot(this.rows, this.state.config()), {
+      fields: this.fields,
+    })
+  );
+}
+`;
+
 const LOCAL_HEADLESS = HEADLESS.replaceAll(
   "injectFrontendData",
   "injectLocalFrontendData"
@@ -402,6 +459,9 @@ const CEILINGS = {
   "angular · ngx-bootstrap + preset": { own: 167, app: 251 },
   "angular · angular-cdk + preset": { own: 165, app: 250 },
   "angular · ng-zorro + preset": { own: 174, app: 425 },
+  // First measured on 2026-12-23: 121.4 and 92.2 KiB own, 169.9 and 136.7 app.
+  "angular · unstyled + agent": { own: 140, app: 196 },
+  "angular · unstyled pivot": { own: 106, app: 157 },
   "angular · lean table": { own: 56, app: 96 },
   "angular · lean grouping navigation editing": { own: 82, app: 121 },
 };
@@ -586,6 +646,20 @@ export function angularConsumerFixtures(kits = angularKits()) {
     feature("exportCsv", "Native table with CSV export"),
     feature("palette", "Native table with the command palette"),
     feature("cellNavigation", "Native table with keyboard cell navigation"),
+    feature("agent", "Native table an agent can drive"),
+    {
+      name: "angular · unstyled pivot",
+      kind: "angular-consumer",
+      framework: "angular",
+      pkg: native.folder,
+      rendered: true,
+      peerPolicy: "own-share",
+      functionality: "Native pivot panel and a table drawn from its model",
+      present: ["AdaptDataTable", "pivotTableModel", "AdaptPivotPanel"],
+      absent: ["coreGrouping", "xlsxWriter", "pdfWriter"],
+      ...ceilings("angular · unstyled pivot"),
+      code: PIVOT,
+    },
     rendered(
       "angular · angular-material + cell navigation",
       kits.find((kit) => kit.folder === "adapter-material"),

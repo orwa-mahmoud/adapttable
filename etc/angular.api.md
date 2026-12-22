@@ -141,6 +141,7 @@ import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
 import { FeatureHostState as FeatureHostState_2 } from '@adapttable/core/binding';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureNotice } from '@adapttable/core';
 import { FeatureNoticeKind } from '@adapttable/core';
 import { FeaturePatch } from '@adapttable/core/binding';
@@ -388,6 +389,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
     readonly id?: string;
     readonly implementations?: Readonly<Record<string, unknown>>;
     readonly labels?: Partial<TableLabels>;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: FeatureMountContext): void | (() => void);
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never, SlotComponent>[];

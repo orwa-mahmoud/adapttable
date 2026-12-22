@@ -67,7 +67,7 @@ onBeforeUpdate(() => {
   card.value = content.card;
   footer.value = content.footer;
 });
-const kit = useArkLibrary();
+const kit = useArkLibrary(() => props.features);
 const appContext = getCurrentInstance()?.appContext;
 const rootElement = shallowRef<HTMLElement | null>(null);
 const confirmRequest = useArkConfirm(() => ({

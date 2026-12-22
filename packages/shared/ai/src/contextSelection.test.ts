@@ -7,9 +7,9 @@ import {
   selectGuides,
   selectionOrder,
   selectionVersion,
-  utf8Bytes,
 } from "./contextSelection";
 import type { ContextCapability, ContextColumn } from "./contextSnapshot";
+import { jsonBytes } from "./jsonBytes";
 import type { CapabilityGuide } from "./types";
 
 function capability(key: string): ContextCapability {
@@ -234,7 +234,7 @@ describe("naming a selection", () => {
 
 describe("measuring", () => {
   it("counts UTF-8 bytes, not characters", () => {
-    expect(utf8Bytes("é")).toBeGreaterThan(utf8Bytes("e"));
+    expect(jsonBytes("é")).toBeGreaterThan(jsonBytes("e"));
   });
 });
 

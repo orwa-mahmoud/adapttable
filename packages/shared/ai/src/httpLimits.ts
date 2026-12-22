@@ -12,6 +12,7 @@ import {
   type AgentHttpRequest,
   type AgentHttpResponse,
 } from "./httpWire";
+import { jsonBytes } from "./jsonBytes";
 
 /**
  * A voice turn's clip and what the backend heard, carried across its rounds.
@@ -107,10 +108,6 @@ export class AgentHttpError extends Error {
     this.name = "AgentHttpError";
     this.code = code;
   }
-}
-
-export function jsonBytes(value: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(value) ?? "").byteLength;
 }
 
 export function requestBytes(body: AgentHttpRequest): number {

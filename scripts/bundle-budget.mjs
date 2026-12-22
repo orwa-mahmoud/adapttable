@@ -158,26 +158,41 @@ export function entryModule(fixture, install) {
 const SOURCE_MAP = /\.map$/;
 
 /**
- * One language's label preset from `@adapttable/i18n`. Presets load on demand
- * and an application loads at most one, so a group of them counts as its
- * largest member, not their sum.
+ * One language's strings from `@adapttable/i18n`, by the folder they ship
+ * in: the complete preset, the table's half or the assistant's half. Each
+ * loads on demand and an application loads at most one language of a kind,
+ * so a group of them counts as its largest member, not their sum.
  */
-const LOCALE_PRESET =
-  /[\\/]@adapttable[\\/]i18n[\\/]dist[\\/]locales[\\/][\w-]+\.js$/;
+const LOCALE_STRINGS =
+  /[\\/]@adapttable[\\/]i18n[\\/]dist[\\/](locales|table|assistant)[\\/][\w-]+\.js$/;
+
+const LOCALE_GROUPS = {
+  locales: "locale preset",
+  table: "locale table strings",
+  assistant: "locale assistant strings",
+};
+
+/** The group a module of one language's strings belongs to, if it is one. */
+function localeGroupOf(id) {
+  const folder = LOCALE_STRINGS.exec(id)?.[1];
+  return folder ? LOCALE_GROUPS[folder] : undefined;
+}
 
 /**
  * The group a lazy chunk is one alternative of, when it is one: a chunk that
- * holds only presets, or one a preset loads, whose other modules (the strings
- * the preset spreads) arrive only with that preset.
+ * holds only one kind of language strings, or one such a module loads, whose
+ * other modules (the strings it spreads) arrive only with it.
  */
 function alternativeOf(file) {
   const ids = file.moduleIds ?? [];
-  const loadedByPreset =
-    typeof file.facadeModuleId === "string" &&
-    LOCALE_PRESET.test(file.facadeModuleId);
-  const onlyPresets =
-    ids.length > 0 && ids.every((id) => LOCALE_PRESET.test(id));
-  return loadedByPreset || onlyPresets ? "locale preset" : undefined;
+  const loadedBy =
+    typeof file.facadeModuleId === "string"
+      ? localeGroupOf(file.facadeModuleId)
+      : undefined;
+  if (loadedBy) return loadedBy;
+  const groups = new Set(ids.map(localeGroupOf));
+  const [only] = groups;
+  return ids.length > 0 && groups.size === 1 ? only : undefined;
 }
 
 function emittedBytes(file) {

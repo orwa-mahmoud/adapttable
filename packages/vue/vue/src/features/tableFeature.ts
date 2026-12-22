@@ -11,6 +11,7 @@ import {
   type FeatureApplyInput,
   type FeatureHostState,
   type FeatureListEntry,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   type FeatureRender,
   type FeatureSlotKey,
@@ -68,6 +69,11 @@ export interface TableFeature<TRow> {
   apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */
@@ -93,6 +99,11 @@ export interface StaticTableFeature {
   apply?(input: FeatureApplyInput<never>): FeaturePatch<unknown>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */

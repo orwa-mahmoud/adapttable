@@ -5,7 +5,6 @@
 import { errorMessage } from "./errorMessage";
 import {
   AgentHttpError,
-  jsonBytes,
   MAX_CONTEXT_BYTES,
   MAX_REQUEST_BYTES,
   MAX_RESPONSE_BYTES,
@@ -22,6 +21,7 @@ import {
   type AgentHttpRequest,
   type AgentHttpResponse,
 } from "./httpWire";
+import { jsonBytes } from "./jsonBytes";
 import { AGENT_SCHEMA_VERSION } from "./keys";
 import type { CapabilityGuide, RowWindow } from "./types";
 

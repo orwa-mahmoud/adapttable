@@ -29,6 +29,7 @@ import {
 import {
   type ContrastRules,
   type FeatureApplyInput,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   getAppliedFeatures as coreGetAppliedFeatures,
   type PatchFeature,
@@ -157,6 +158,11 @@ export interface StaticTableFeature {
   readonly id: string;
   /** Merge internal configuration, exactly as {@link TableFeature.apply}. */
   apply?(input: FeatureApplyInput<never>): FeaturePatch<unknown>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what it draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */

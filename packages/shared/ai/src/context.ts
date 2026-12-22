@@ -27,7 +27,6 @@ import {
   fitColumns,
   selectGuides,
   selectionVersion,
-  utf8Bytes,
 } from "./contextSelection";
 import {
   type AgentContextContract,
@@ -36,6 +35,7 @@ import {
   buildView,
   type ContextColumn,
 } from "./contextSnapshot";
+import { jsonBytes } from "./jsonBytes";
 import type { AgentPagination } from "./pagination";
 import type {
   AgentAggregations,
@@ -258,8 +258,8 @@ export function buildAgentContext(
       ...(fitted.deferred.length > 0
         ? { deferredColumns: fitted.deferred }
         : {}),
-      contractBytes: utf8Bytes(selected),
-      viewBytes: utf8Bytes(view),
+      contractBytes: jsonBytes(selected),
+      viewBytes: jsonBytes(view),
       estimatedTokens: measured
         ? measured(serialized)
         : Math.ceil(serialized.length / 4),

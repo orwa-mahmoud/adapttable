@@ -56,6 +56,46 @@ export type FeatureApplyInput<TRow = unknown> = object & {
 };
 
 /**
+ * Loads a feature's strings for a BCP 47 tag, or `undefined` for a language
+ * it has none for.
+ *
+ * @public
+ */
+export type FeatureLocaleLabels = (
+  locale: string
+) => Promise<Partial<TableLabels> | undefined>;
+
+/**
+ * What a language loader reads of a composed feature, whichever binding's
+ * feature type it is.
+ *
+ * @public
+ */
+export interface LocalizedFeature {
+  /** Loads the strings the feature draws, in another language. */
+  readonly localeLabels?: FeatureLocaleLabels;
+}
+
+/**
+ * The loaders of the composed features' translated strings, each once, in
+ * composition order.
+ *
+ * @param features - A table's `features`, families included.
+ * @returns Each feature's loader, for the kit's language loader.
+ *
+ * @public
+ */
+export function featureLocaleLabelsOf(
+  features: readonly FeatureListEntry<LocalizedFeature>[] | undefined
+): readonly FeatureLocaleLabels[] {
+  const loaders = new Set<FeatureLocaleLabels>();
+  for (const feature of flattenFeatures(features ?? [])) {
+    if (feature.localeLabels) loaders.add(feature.localeLabels);
+  }
+  return [...loaders];
+}
+
+/**
  * A composed feature as the patch layer sees it: an id and an optional
  * `apply`. A binding's feature type extends this with what it draws.
  *
@@ -68,6 +108,12 @@ export interface PatchFeature<
   apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads those strings in another language. A kit that follows its UI
+   * library's language calls it beside the table's own strings, so a table
+   * downloads a feature's translations only when it composes the feature.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /**

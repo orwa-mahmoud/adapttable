@@ -5,7 +5,7 @@ import {
   type KitTableFrameProps,
   type KitTableProps,
   TableComposition,
-  useLocaleLabels,
+  useKitLocaleLabels,
   useMountStagger,
   useTableFeatures,
   withKitEnvironment,
@@ -195,8 +195,9 @@ const kit: KitTable = {
  */
 export function DataTable<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
   const library = useChakraLibrary();
-  const libraryLabels = useLocaleLabels(
-    incoming.labels === undefined ? library.locale : undefined
+  const libraryLabels = useKitLocaleLabels(
+    incoming.labels === undefined ? library.locale : undefined,
+    incoming.features
   );
   const props = useTableFeatures(
     withKitEnvironment(incoming, {

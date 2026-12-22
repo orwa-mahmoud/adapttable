@@ -67,7 +67,7 @@ onBeforeUpdate(() => {
   card.value = content.card;
   footer.value = content.footer;
 });
-const kit = useRekaLibrary();
+const kit = useRekaLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {

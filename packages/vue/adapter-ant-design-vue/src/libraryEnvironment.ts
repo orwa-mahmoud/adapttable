@@ -1,4 +1,4 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import type { KitEnvironment } from "@adapttable/vue/adapter";
 import { computed, type ComputedRef } from "vue";
 
 /**
@@ -10,5 +10,5 @@ import { computed, type ComputedRef } from "vue";
  * `theme.useToken()`.
  */
 export function useAntDesignVueLibrary(): ComputedRef<KitEnvironment> {
-  return useLocaleLabels(computed((): KitEnvironment => ({})));
+  return computed((): KitEnvironment => ({}));
 }

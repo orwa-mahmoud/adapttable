@@ -141,6 +141,7 @@ import { FailedCellSave } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureNotice } from '@adapttable/core';
 import { FeatureNoticeKind } from '@adapttable/core';
 import { FeatureOwnedOptionKey } from '@adapttable/core/binding';
@@ -1203,6 +1204,7 @@ export interface StaticTableFeature {
     readonly contrast?: ContrastRules;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: StaticFeatureMountContext): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly rank?: number;

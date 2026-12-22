@@ -18,11 +18,11 @@ import {
   type FilterTypeRegistry,
   NUMBER_OP_LABEL_KEYS,
   type QueryCondition,
-  type TableLabels,
   TEXT_OP_LABEL_KEYS,
 } from "@adapttable/core";
-import { defaultLabels } from "@adapttable/core/binding";
+import { FILTER_LABELS } from "@adapttable/core/binding";
 
+import { fold } from "./fold";
 import type { AgentFilter, AgentFilterOption } from "./types";
 
 /** Per-column readability the filter catalog consults. @public */
@@ -186,11 +186,6 @@ function namedCondition(
   return { key: filter.key, op, value: conditionValue(record) };
 }
 
-/** A value stripped of what never distinguishes two choices. */
-function fold(value: string): string {
-  return value.trim().toLocaleLowerCase();
-}
-
 /** What a filter will take, named in the spellings it published. */
 function optionNames(filter: AgentFilter): string {
   return (filter.options ?? []).map((option) => option.value).join(", ");
@@ -342,7 +337,7 @@ function extrasFromConditionObject(
   );
 }
 
-const OP_LABEL_KEYS: Readonly<Record<string, keyof TableLabels>> = {
+const OP_LABEL_KEYS: Readonly<Record<string, keyof typeof FILTER_LABELS>> = {
   ...TEXT_OP_LABEL_KEYS,
   ...NUMBER_OP_LABEL_KEYS,
   ...DATE_OP_LABEL_KEYS,
@@ -355,7 +350,7 @@ const OP_LABEL_KEYS: Readonly<Record<string, keyof TableLabels>> = {
 export function operatorCaption(op: string): string | undefined {
   const key = OP_LABEL_KEYS[op];
   if (!key) return undefined;
-  const label = defaultLabels[key];
+  const label = FILTER_LABELS[key];
   return typeof label === "string" ? label : undefined;
 }
 

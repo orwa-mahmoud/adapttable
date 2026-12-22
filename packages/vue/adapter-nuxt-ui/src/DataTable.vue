@@ -62,7 +62,7 @@ onBeforeUpdate(() => {
   footerSlot.value = slots.footer;
   cardSlot.value = slots.card;
 });
-const kit = useNuxtLibrary();
+const kit = useNuxtLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {

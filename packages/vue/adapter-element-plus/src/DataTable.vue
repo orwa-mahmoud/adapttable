@@ -63,7 +63,7 @@ onBeforeUpdate(() => {
 const rootElement = shallowRef<HTMLElement | null>(null);
 const scrollElement = shallowRef<HTMLElement | null>(null);
 const appContext = getCurrentInstance()?.appContext;
-const kit = useElementPlusLibrary();
+const kit = useElementPlusLibrary(() => props.features);
 const confirmRequest = useElementConfirm(() => ({
   active: shell.active.value,
   appContext,

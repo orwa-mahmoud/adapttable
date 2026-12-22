@@ -1,6 +1,12 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import { configProviderContextKey } from "element-plus";
 import { computed, type ComputedRef, inject } from "vue";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 function densityForSize(size: string | undefined): KitEnvironment["density"] {
   if (size === "small") return "compact";
@@ -16,9 +22,11 @@ function densityForSize(size: string | undefined): KitEnvironment["density"] {
  * and its own density. A language AdaptTable has no labels for keeps the
  * current copy.
  */
-export function useElementPlusLibrary(): ComputedRef<KitEnvironment> {
+export function useElementPlusLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const config = inject(configProviderContextKey, undefined);
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       const value = config?.value;
       if (!value) return {};
@@ -28,6 +36,7 @@ export function useElementPlusLibrary(): ComputedRef<KitEnvironment> {
         locale,
         density: densityForSize(value.size),
       };
-    })
+    }),
+    features
   );
 }

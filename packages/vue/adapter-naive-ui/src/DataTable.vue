@@ -63,7 +63,7 @@ onBeforeUpdate(() => {
 });
 const names = computed(() => naiveClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);
-const kit = useNaiveLibrary();
+const kit = useNaiveLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {

@@ -60,7 +60,7 @@ onBeforeUpdate(() => {
   card.value = slots.card;
   footer.value = slots.footer;
 });
-const kit = useShadcnLibrary();
+const kit = useShadcnLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
