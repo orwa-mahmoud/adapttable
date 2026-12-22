@@ -64,6 +64,7 @@ import {
   CONTEXT_MENU_MODEL,
   PRINT_MODEL,
   SIDE_PANEL_CONTROL,
+  SIDE_PANEL_LAYOUT,
   SIDE_PANEL_MODEL,
 } from "./actions/contracts";
 import { keptAttrs, mergeVueAttrs, sameAttrs, toVueAttrs } from "./attrs";
@@ -504,6 +505,7 @@ export function useDataTableShell<TRow>(
   const contextMenu = state.get(CONTEXT_MENU_MODEL);
   const printing = state.get(PRINT_MODEL);
   const sidePanel = state.get(SIDE_PANEL_MODEL);
+  const sidePanelLayout = state.get(SIDE_PANEL_LAYOUT);
   const renderBulkActions = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) =>
@@ -1410,6 +1412,7 @@ export function useDataTableShell<TRow>(
     renderActionOverlays,
     renderSidePanel,
     sidePanel,
+    sidePanelLayout,
     renderGroupingPanel,
     groupingPanel,
     slotFills,
