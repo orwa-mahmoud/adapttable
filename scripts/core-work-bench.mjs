@@ -108,19 +108,29 @@ const EXPORT_EDGE_TEXT = [
   "+1+1",
   "=1+1",
 ];
+const EXPORT_COLUMNS = COLUMNS.map((column) => ({
+  ...column,
+  accessor: (row) =>
+    column.key.split(".").reduce((value, part) => value[part], row),
+}));
 const EXPORT = {
   rows: ROWS.slice(0, 4500).map((row, index) =>
     index < EXPORT_EDGE_TEXT.length
       ? { ...row, name: EXPORT_EDGE_TEXT[index] }
       : row
   ),
-  columns: COLUMNS,
+  columns: EXPORT_COLUMNS,
 };
 const EXPORT_WIDTHS = {
   ...EXPORT,
   columns: EXPORT.columns.map((column) => ({ ...column, width: 168 })),
 };
 const BODY_ROWS = ROWS.slice(0, 1000);
+const LONG_NOTE = WORDS.join(" ").repeat(16);
+const LONG_NOTES = {
+  rows: BODY_ROWS.map((row) => ({ ...row, name: LONG_NOTE })),
+  columns: EXPORT_COLUMNS,
+};
 
 async function loadCore(dir) {
   const read = (file) => import(pathToFileURL(resolve(dir, `${file}.js`)).href);
@@ -301,6 +311,8 @@ const CASES = {
       lang: "ar",
       direction: "rtl",
     }),
+  pdf: ({ pdf }) => pdf.buildTablePdf(EXPORT),
+  "pdf-long-text": ({ pdf }) => pdf.buildTablePdf(LONG_NOTES),
   xlsx: ({ xlsx }) => xlsx.buildTableXlsx(EXPORT),
   "xlsx-explicit-widths": ({ xlsx }) => xlsx.buildTableXlsx(EXPORT_WIDTHS),
   facets: ({ root }) =>
@@ -378,6 +390,11 @@ const CASES = {
       collapsed: new Set(
         Array.from({ length: TEAMS }, (_, index) => `Team ${index}`)
       ),
+    }),
+  "covered-cells": ({ csv }) =>
+    csv.buildExportTable(EXPORT.rows, EXPORT.columns, {
+      getCellSpan: ({ columnIndex, rowIndex }) =>
+        columnIndex === 0 && rowIndex % 4 === 0 ? { rowSpan: 4 } : undefined,
     }),
   "span-signature": ({ binding }) => {
     const { cellsByRow } = binding.chromeRenderModel({
