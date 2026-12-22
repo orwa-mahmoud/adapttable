@@ -291,24 +291,26 @@ export function createTableData<TRow>(): TableData<TRow> {
   // a frontend tier has the rows in hand, so the counts come from the same
   // predicate the table filters with — every filter EXCEPT the one being
   // counted, which is what makes a checklist show what each choice yields.
+  // Named by what the counts read, so a page turn or a sort keeps them.
   const facetsOf = memoOne(
     (
       engine: FilterEngine | undefined,
-      resolved: TableSource<TRow>,
+      answered: FacetMap | undefined,
+      rows: readonly TRow[] | undefined,
+      extra: ExtraFilters,
+      tree: QueryFilterGroup | undefined,
       defs: readonly FilterDef<TRow>[],
       registry: FilterTypeRegistry,
       filterFn: ((row: TRow, extra: ExtraFilters) => boolean) | undefined
     ): FacetMap | undefined => {
-      if (!engine || resolved.facets) return resolved.facets;
-      const rows = resolved.allSearchedRows;
+      if (!engine || answered) return answered;
       if (!rows) return undefined;
-      const tree = resolved.filterTree;
-      const keep = (row: TRow, extra: ExtraFilters) => {
-        if (filterFn && !filterFn(row, extra)) return false;
+      const keep = (row: TRow, others: ExtraFilters) => {
+        if (filterFn && !filterFn(row, others)) return false;
         if (!tree) return true;
         return engine.evaluateTree(tree, row, defs, registry);
       };
-      return engine.computeFacets(defs, rows, resolved.extra, keep, registry);
+      return engine.computeFacets(defs, rows, extra, keep, registry);
     }
   );
   const withFacets = memoOne(
@@ -360,7 +362,10 @@ export function createTableData<TRow>(): TableData<TRow> {
       notice = { query, key };
       const facets = facetsOf(
         config.engine,
-        resolved,
+        resolved.facets,
+        resolved.allSearchedRows,
+        resolved.extra,
+        resolved.filterTree,
         planned.runtime.defs,
         planned.runtime.registry,
         planned.filterFn

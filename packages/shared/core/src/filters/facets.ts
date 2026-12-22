@@ -43,10 +43,19 @@ export function computeFilterFacets<TRow>(
   registry?: FilterTypeRegistry
 ): FacetMap {
   const out: Record<string, ChecklistValue[]> = {};
+  // A checklist with no choice of its own clears nothing, so all of those
+  // count the same rows.
+  let shared: readonly TRow[] | undefined;
   for (const def of defs) {
     const widget = registry?.get(def.type)?.widget ?? def.type;
     if (widget !== "checklist") continue;
-    const subset = rowsExcludingFilter(rows, extra, def.key, filterFn);
+    let subset: readonly TRow[];
+    if (extra[def.key] === undefined) {
+      shared ??= rows.filter((row) => filterFn(row, extra));
+      subset = shared;
+    } else {
+      subset = rowsExcludingFilter(rows, extra, def.key, filterFn);
+    }
     out[def.key] = collectChecklistValues(
       def,
       subset,

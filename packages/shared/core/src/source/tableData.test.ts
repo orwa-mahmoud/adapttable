@@ -385,6 +385,44 @@ describe("createTableData", () => {
     );
   });
 
+  it("keeps the facet counts through a page turn, a sort and a loading flag", () => {
+    const engine = engineStub();
+    const table = createTableData<Row>();
+    table.plan(config({ engine }));
+    const extra = {};
+    const first = sourceOf({ extra });
+    const { facets } = table.finish({ resolved: first, frontend: first });
+    const moved = sourceOf({
+      extra,
+      page: 2,
+      sortBy: "team",
+      sortDir: "asc",
+      isFetching: true,
+    });
+    const next = table.finish({ resolved: moved, frontend: moved });
+    expect(next.facets).toBe(facets);
+    expect(next.page).toBe(2);
+    expect(engine.computeFacets).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts again when the searched rows, the filters or the tree change", () => {
+    const engine = engineStub();
+    const table = createTableData<Row>();
+    table.plan(config({ engine }));
+    const extra = {};
+    const changes: Partial<TableSource<Row>>[] = [
+      { extra },
+      { extra, allSearchedRows: [ROWS[0]!] },
+      { extra: { team: ["x"] } },
+      { extra, filterTree: { combinator: "and", conditions: [] } },
+    ];
+    changes.forEach((change, index) => {
+      const resolved = sourceOf(change);
+      table.finish({ resolved, frontend: resolved });
+      expect(engine.computeFacets).toHaveBeenCalledTimes(index + 1);
+    });
+  });
+
   it("loads each filter's own options once and re-plans with them", async () => {
     const engine = engineStub();
     const table = createTableData<Row>();
