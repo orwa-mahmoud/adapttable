@@ -152,29 +152,35 @@ export function useShellDataTier<TRow>(
     })
   );
   watch(tierSource, dataController.commit, { flush: "post" });
-  const source = computed(() => {
-    const raw = tierSource.value;
+  // What the counts read, each on its own, so a page turn or a sort leaves
+  // them alone.
+  const searchedRows = computed(() => tierSource.value.allSearchedRows);
+  const extraFilters = computed(() => tierSource.value.extra);
+  const activeTree = computed(() => tierSource.value.filterTree);
+  const facets = computed(() => {
     const filters = filterRuntime.value;
     const engine = resolved.value.filterEngine;
-    if (!filters || !engine || supplied.value || !raw.allSearchedRows)
-      return raw;
+    const rows = searchedRows.value;
+    if (!filters || !engine || supplied.value || !rows) return undefined;
     // A checklist counts the rows its own choice would leave: every other
     // filter applies, the filter tree included.
-    const tree = raw.filterTree;
+    const tree = activeTree.value;
     const keep = tree
       ? (row: TRow, extra: ExtraFilters) =>
           filterRows(row, extra) && filterTree(row, tree)
       : filterRows;
-    return {
-      ...raw,
-      facets: engine.computeFacets(
-        filters.defs,
-        raw.allSearchedRows,
-        raw.extra,
-        keep,
-        filters.registry
-      ),
-    };
+    return engine.computeFacets(
+      filters.defs,
+      rows,
+      extraFilters.value,
+      keep,
+      filters.registry
+    );
   });
+  const source = computed(() =>
+    facets.value
+      ? { ...tierSource.value, facets: facets.value }
+      : tierSource.value
+  );
   return { filterRuntime, source };
 }
