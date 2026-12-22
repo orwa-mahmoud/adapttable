@@ -645,8 +645,6 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     attrs: Attrs,
     ref: ((node: Element | null) => void) | undefined
   ): Attrs => (ref === undefined ? attrs : { ...attrs, ref });
-  const measured = (attrs: Attrs): Attrs =>
-    withRef(attrs, virtualization().measureElement);
   // A pinned row keeps its place above or below the scrolling rows, stuck
   // there inside a scroll box; a host summary row is marked and named, with
   // none of a data row's interactions. A pinned card is an ordinary card.
@@ -853,25 +851,29 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
               window.measureElement
             )
           ),
-          cardAttrs: (args.measure ? measured : (attrs: Attrs) => attrs)(
-            pinnedAttrs(
-              interactiveAttrs(
-                appearance(
-                  {
-                    ...table.cardAttrs(args.row, args.index),
-                    ...(rowWindowed
-                      ? cardPositionAttributes(setSize, position, true)
-                      : {}),
-                  },
-                  args
+          // Read by the phone cards alone, so a desktop row never builds it.
+          get cardAttrs(): Attrs {
+            return withRef(
+              pinnedAttrs(
+                interactiveAttrs(
+                  appearance(
+                    {
+                      ...table.cardAttrs(args.row, args.index),
+                      ...(rowWindowed
+                        ? cardPositionAttributes(setSize, position, true)
+                        : {}),
+                    },
+                    args
+                  ),
+                  args,
+                  rowFocusIndex
                 ),
                 args,
-                rowFocusIndex
+                true
               ),
-              args,
-              true
-            )
-          ),
+              args.measure ? window.measureElement : undefined
+            );
+          },
           detailAttrs: withRef(
             {},
             desktopDetailMeasureRef(

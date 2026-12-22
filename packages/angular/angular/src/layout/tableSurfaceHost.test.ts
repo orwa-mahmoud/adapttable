@@ -58,6 +58,36 @@ it("renders rows and merges a custom patch without optional controllers", async 
   fixture.destroy();
 });
 
+it("asks the host for a row's class once while no card is drawn", async () => {
+  const asked: string[] = [];
+  @Component({ selector: "host", template: "" })
+  class Host {
+    readonly view = injectTableSurfaceHost<Person>({
+      data: signal(rows),
+      columns,
+      rowKey,
+      features: [
+        {
+          id: "custom",
+          apply: () => ({
+            rowClassName: (row: Person) => {
+              asked.push(row.id);
+              return `row-${row.id}`;
+            },
+          }),
+        },
+      ],
+    });
+  }
+  const fixture = TestBed.createComponent(Host);
+  const [first] = (await settled(fixture)).body();
+  expect(asked).toEqual(["ada", "grace"]);
+  if (first?.kind !== "row") throw new Error("the first slot is not a row");
+  expect(first.wiring.rowAttrs.class).toBe("row-ada");
+  expect(first.wiring.cardAttrs.class).toBe("row-ada");
+  fixture.destroy();
+});
+
 it("mounts grouping, navigation and editing when they are composed", async () => {
   @Component({ selector: "host", template: "" })
   class Host {
