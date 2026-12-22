@@ -34,6 +34,9 @@ import { type Sfnt, subsetSfnt } from "./sfnt";
 /** A PDF object body: a dictionary as text, or bytes for a stream. */
 export type PdfBody = string | Uint8Array;
 
+/** Each code spelled out once: a note's letters repeat. */
+const HEX: string[] = [];
+
 /** WinAnsi bytes for the characters Latin-1 does not share with CP1252. */
 const WIN1252 = /* @__PURE__ */ new Map<number, number>([
   [0x20ac, 0x80],
@@ -66,7 +69,7 @@ const WIN1252 = /* @__PURE__ */ new Map<number, number>([
 ]);
 
 export function hex4(value: number): string {
-  return value.toString(16).toUpperCase().padStart(4, "0");
+  return (HEX[value] ??= value.toString(16).toUpperCase().padStart(4, "0"));
 }
 
 function winAnsiByte(code: number): number | undefined {
