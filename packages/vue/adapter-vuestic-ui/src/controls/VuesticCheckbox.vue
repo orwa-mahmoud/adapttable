@@ -89,11 +89,16 @@ const keyed = (event: KeyboardEvent) => {
   event.stopPropagation();
   requestChange();
 };
+// The kit's input is a checkbox already. `type` stays its own: an attribute
+// this hook wrote is taken back when the box leaves, and an input without a
+// type is a text field for as long as a leaving row is still on screen.
 useNativeAttrs(
   () => input.value,
   () =>
     Object.fromEntries(
-      Object.entries(split.value.control).filter(([name]) => !isHostAttr(name))
+      Object.entries(split.value.control).filter(
+        ([name]) => name !== "type" && !isHostAttr(name)
+      )
     )
 );
 /**
