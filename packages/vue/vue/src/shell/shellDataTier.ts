@@ -158,13 +158,20 @@ export function useShellDataTier<TRow>(
     const engine = resolved.value.filterEngine;
     if (!filters || !engine || supplied.value || !raw.allSearchedRows)
       return raw;
+    // A checklist counts the rows its own choice would leave: every other
+    // filter applies, the filter tree included.
+    const tree = raw.filterTree;
+    const keep = tree
+      ? (row: TRow, extra: ExtraFilters) =>
+          filterRows(row, extra) && filterTree(row, tree)
+      : filterRows;
     return {
       ...raw,
       facets: engine.computeFacets(
         filters.defs,
         raw.allSearchedRows,
         raw.extra,
-        filterRows,
+        keep,
         filters.registry
       ),
     };

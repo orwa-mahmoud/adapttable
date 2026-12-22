@@ -207,3 +207,38 @@ it("applies neutral filter trees together with the host tree predicate", async (
   expect(shell.table.rows.value).toEqual([]);
   scope.stop();
 });
+
+it("counts a checklist's values among the rows the filter tree keeps", async () => {
+  const scope = effectScope();
+  const shell = scope.run(() =>
+    useDataTableShell({
+      data,
+      columns,
+      rowKey: (row: Row) => row.id,
+      urlSync: false,
+      features: [
+        {
+          id: "filters",
+          apply: () => ({
+            filterEngine: FILTER_ENGINE_IMPL,
+            filters: [
+              { key: "name", type: "text" },
+              { key: "score", type: "checklist" },
+            ],
+          }),
+        },
+      ],
+    })
+  );
+  if (!shell) throw new Error("missing shell");
+  shell.source.value.setFilterTree?.({
+    combinator: "and",
+    conditions: [{ key: "name", op: "contains", value: "Ada" }],
+  });
+  await nextTick();
+  expect(shell.table.rows.value.map((row) => row.id)).toEqual(["a"]);
+  expect(shell.source.value.facets?.score).toEqual([
+    { value: "2", label: "2", count: 1 },
+  ]);
+  scope.stop();
+});
