@@ -26,10 +26,10 @@
  *   node scripts/serve-showcase.mjs --docs --port 4323
  */
 import { spawnSync } from "node:child_process";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, extname, isAbsolute, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -37,6 +37,13 @@ import {
   VUE_BROWSER_DIST,
   VUE_BROWSER_ROUTE,
 } from "./build-vue-browser-consumer.mjs";
+import {
+  fileWithin,
+  isClientAbort,
+  requestPath,
+  sendFile,
+  sendNotFound,
+} from "./static-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = process.argv.includes("--docs");
@@ -51,21 +58,6 @@ const PORT = Number(
 /** Same path, frames and cadence as the dev-server middleware. */
 const PATCH_STREAM_PATH = "/__adapttable/patches";
 const PATCH_STREAM_INTERVAL_MS = 1200;
-
-const TYPES = new Map(
-  Object.entries({
-    ".css": "text/css; charset=utf-8",
-    ".html": "text/html; charset=utf-8",
-    ".js": "text/javascript; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".map": "application/json; charset=utf-8",
-    ".png": "image/png",
-    ".svg": "image/svg+xml",
-    ".webp": "image/webp",
-    ".woff": "font/woff",
-    ".woff2": "font/woff2",
-  })
-);
 
 /**
  * Build the showcase unless the caller says it is already current.
@@ -122,12 +114,8 @@ function build() {
 
 /** Resolve one URL path to a file inside `dist`, or null. */
 function fileFor(urlPath) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(urlPath.split("?")[0] ?? "");
-  } catch {
-    return null;
-  }
+  let decoded = requestPath(urlPath);
+  if (decoded === null) return null;
   // This test-only route is a separate packed artifact. It is never copied
   // into public showcase dist, and cannot fall through to source fixtures.
   let directory = DIST;
@@ -135,30 +123,7 @@ function fileFor(urlPath) {
     directory = join(ROOT, VUE_BROWSER_DIST);
     decoded = decoded.slice(VUE_BROWSER_ROUTE.length);
   }
-  const parts = [];
-  for (const part of decoded.split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === ".." || part.includes("\0")) return null;
-    parts.push(part);
-  }
-  const target = parts.length === 0 ? directory : join(directory, ...parts);
-  const rel = relative(directory, target);
-  if (rel.startsWith("..") || isAbsolute(rel)) return null;
-
-  if (existsSync(target) && statSync(target).isFile()) return target;
-  // Directory routes (`/mui/realtime/`) are served by their index.
-  const index = join(target, "index.html");
-  return existsSync(index) ? index : null;
-}
-
-function isClientAbort(err) {
-  const code = err && typeof err === "object" && "code" in err ? err.code : "";
-  return (
-    code === "EPIPE" ||
-    code === "ECONNRESET" ||
-    code === "ERR_STREAM_DESTROYED" ||
-    code === "ERR_STREAM_PREMATURE_CLOSE"
-  );
+  return fileWithin(directory, decoded);
 }
 
 function patchStream(req, res) {
@@ -213,28 +178,13 @@ const server = createServer((req, res) => {
 
   const file = fileFor(url);
   if (!file) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("not found");
+    sendNotFound(res);
     return;
   }
-
-  res.writeHead(200, {
-    "Content-Type": TYPES.get(extname(file)) ?? "application/octet-stream",
-    // The suite must see the build it just made, never a cached earlier one.
-    "Cache-Control": "no-store",
-  });
-  // Playwright aborts in-flight navigations under parallel load. An unhandled
-  // `EPIPE` / `ERR_STREAM_DESTROYED` from the file stream kills this process
-  // and the rest of the suite then fails with `ERR_CONNECTION_REFUSED`.
-  const stream = createReadStream(file);
-  const abort = () => {
-    stream.destroy();
-    if (!res.writableEnded) res.destroy();
-  };
-  stream.on("error", abort);
-  res.on("error", abort);
-  res.on("close", () => stream.destroy());
-  stream.pipe(res);
+  // The suite must see the build it just made, never a cached earlier one,
+  // and Playwright aborts in-flight navigations under parallel load:
+  // `sendFile` answers uncached and survives the abort.
+  sendFile(res, file);
 });
 server.listen(PORT, () => {
   const address = server.address();

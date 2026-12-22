@@ -13,6 +13,7 @@ import { DirectionProvider, MantineProvider } from "@mantine/core";
 import { type ComponentType, lazy, type ReactNode, Suspense } from "react";
 
 import { tailwindClassNames } from "./adapters/tailwindClassNames";
+import { isPreloadable, preloadable } from "./preloadable";
 
 /**
  * Each kit's theme provider and `DataTable`, for pages that mount a table
@@ -67,7 +68,7 @@ function MantineKitProvider({
 
 const PROVIDERS: Record<string, Provider> = {
   mantine: MantineKitProvider,
-  mui: lazy(async () => {
+  mui: preloadable(async () => {
     const { createTheme, ThemeProvider } = await import("@mui/material/styles");
     return {
       default: ({ dark, children }: KitProviderProps) => (
@@ -79,7 +80,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  chakra: lazy(async () => {
+  chakra: preloadable(async () => {
     const { ChakraProvider, defaultSystem, Theme } =
       await import("@chakra-ui/react");
     return {
@@ -90,7 +91,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  antd: lazy(async () => {
+  antd: preloadable(async () => {
     const { ConfigProvider, theme: antdTheme } = await import("antd");
     return {
       default: ({ dark, dir, children }: KitProviderProps) => (
@@ -107,7 +108,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  radix: lazy(async () => {
+  radix: preloadable(async () => {
     await import("@radix-ui/themes/styles.css");
     const { Theme } = await import("@radix-ui/themes");
     return {
@@ -157,25 +158,25 @@ export function KitProvider({
  */
 const TABLES: Record<string, ComponentType<never>> = {
   mantine: DataTable as ComponentType<never>,
-  mui: lazy(async () => ({
+  mui: preloadable(async () => ({
     default: (await import("@adapttable/mui")).DataTable,
   })),
-  chakra: lazy(async () => ({
+  chakra: preloadable(async () => ({
     default: (await import("@adapttable/chakra")).DataTable,
   })),
-  antd: lazy(async () => ({
+  antd: preloadable(async () => ({
     default: (await import("@adapttable/antd")).DataTable,
   })),
-  radix: lazy(async () => ({
+  radix: preloadable(async () => ({
     default: (await import("@adapttable/radix")).DataTable,
   })),
-  "base-ui": lazy(async () => ({
+  "base-ui": preloadable(async () => ({
     default: (await import("@adapttable/base-ui")).DataTable,
   })),
-  shadcn: lazy(async () => ({
+  shadcn: preloadable(async () => ({
     default: (await import("@adapttable/shadcn")).DataTable,
   })),
-  tailwind: lazy(async () => ({
+  tailwind: preloadable(async () => ({
     default: (await import("@adapttable/unstyled")).DataTable,
   })),
 };
@@ -189,6 +190,19 @@ const TABLES: Record<string, ComponentType<never>> = {
  * registry holds them opaquely and this restores the shape at the boundary,
  * which is where the props are actually checked.
  */
+/**
+ * Fetch `kit`'s provider and table before a page that mounts them renders,
+ * so neither suspends. A kit that needs no fetch resolves at once.
+ */
+export async function preloadKit(kit: string): Promise<void> {
+  const components: readonly unknown[] = [PROVIDERS[kit], TABLES[kit]];
+  const fetches: Promise<void>[] = [];
+  for (const component of components) {
+    if (isPreloadable(component)) fetches.push(component.preload());
+  }
+  await Promise.all(fetches);
+}
+
 export function kitTable<TRow>(
   kit: string
 ): ComponentType<DataTableProps<TRow>> {

@@ -200,13 +200,18 @@ import {
   type BigPerson,
   makeBigList,
   SCALE_DEFAULT_MAX_HEIGHT,
+  SCALE_EDITING_LABEL,
   SCALE_SLICE,
+  SCALE_UPDATE_LABEL,
+  SCALE_UPDATED_BUDGET,
   type ScaleParams,
   scaleParams,
   scaleRowHeight,
   scaleRowKey,
   scaleRowLimit,
+  scaleShowsControls,
   serverSlice,
+  withScaleBudget,
 } from "../shared/scaleScenario";
 import { TREE_HINTS, TREE_URL_KEY } from "../shared/treeScenario";
 import { AiBody } from "./aiBody";
@@ -909,6 +914,16 @@ function scaleWindowFeatures(
   selector: "adapt-showcase-scale-frontend",
   imports: [AdaptShowcaseTable],
   template: `
+    @if (controls) {
+      <div class="hint-row">
+        <button type="button" class="seg__btn" (click)="updateFirst()">
+          {{ updateLabel }}
+        </button>
+        <button type="button" class="seg__btn" (click)="editingOn.set(true)">
+          {{ editingLabel }}
+        </button>
+      </div>
+    }
     <adapt-showcase-table
       [dir]="presentation.tableDir"
       [labels]="presentation.tableLabels"
@@ -917,11 +932,11 @@ function scaleWindowFeatures(
       [urlSync]="false"
       [paginationMode]="pagination"
       [maxHeight]="maxHeight"
-      [data]="rows"
+      [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
       [defaults]="{ limit: limit }"
-      [features]="features"
+      [features]="features()"
     />
   `,
 })
@@ -931,16 +946,45 @@ class ScaleFrontendTable {
   private readonly params = scaleParams("angular");
   readonly limit = scaleRowLimit(this.params);
   readonly pagination = this.params.paged ? "paged" : "infinite";
-  readonly rows = makeBigList(this.params.total);
-  readonly columns = scaleColumns(this.params.cols);
+  readonly rows = signal<readonly BigPerson[]>(makeBigList(this.params.total));
+  private readonly first = this.rows()[0];
+  /** The buttons the benchmark presses: a one-row update and cell editing. */
+  readonly controls =
+    scaleShowsControls(this.params) && this.first !== undefined;
+  readonly updateLabel = SCALE_UPDATE_LABEL;
+  readonly editingLabel = SCALE_EDITING_LABEL;
+  readonly columns = scaleColumns(
+    this.params.cols,
+    this.params.edit || this.controls
+  );
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] = [
+  readonly editingOn = signal(this.params.edit);
+  private readonly editingFeature = this.kit.editing<BigPerson>(
+    (row, _key, value) => {
+      this.setBudget(row, Number(value));
+    }
+  );
+  private readonly fixedFeatures: readonly AdaptTableFeature[] = [
     ...(this.params.nav
       ? [this.kit.cellNavigation(), this.kit.findInTable({ button: true })]
       : []),
     ...scaleWindowFeatures(this.kit, this.params),
   ];
+  readonly features = computed<readonly AdaptTableFeature[]>(() => [
+    ...this.fixedFeatures,
+    ...(this.editingOn() ? [this.editingFeature] : []),
+  ]);
   readonly maxHeight = this.params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT;
+
+  /** Give the first row the benchmark's replacement budget. */
+  updateFirst(): void {
+    if (this.first) this.setBudget(this.first, SCALE_UPDATED_BUDGET);
+  }
+
+  /** The host's write: one row's budget, as a patch. */
+  private setBudget(row: BigPerson, budget: number): void {
+    this.rows.update((rows) => withScaleBudget(rows, row, budget));
+  }
 }
 
 /**

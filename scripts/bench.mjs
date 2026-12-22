@@ -16,14 +16,31 @@
  *   node scripts/bench.mjs --pilot                # composed-engine controller cases
  *   node scripts/bench.mjs --table-runtime --only 250x10 --port 4321
  *   node scripts/bench.mjs --table-runtime --against http://localhost:4322 --port 4321
+ *   node scripts/bench.mjs --table-runtime --against ../baseline/showcase-dist
  *   node scripts/bench.mjs --table-runtime --out run.json --log run.log --port 4321
+ *   node scripts/bench.mjs --table-runtime --kit vuetify --matrix
+ *   node scripts/bench.mjs --table-runtime --dist ../baseline/showcase-dist
+ *   node scripts/bench.mjs --table-runtime --kit unstyled --matrix --profile slower
  *
  * When nothing is already on the port it builds the showcase and serves the
- * production build (`vite preview`), the code users download, and stops that
- * server when it finishes. An already-running server is used as-is and left
- * alone — the dev server is the faster loop while iterating, but React's
- * development build runs slower and holds more memory, so `--record` refuses
- * to measure one: a published number comes from a production build only.
+ * production build, the code users download, over HTTP/2, and stops that
+ * server when it finishes. A page of many small files queues over HTTP/1.1,
+ * six requests at a time, and the wait lands in every startup time; HTTP/2 is
+ * also what the published site is served over. An already-running server is
+ * used as-is and left alone, and `--dist <folder>` serves a showcase that is
+ * already built instead of building one — the dev server is the faster loop while
+ * iterating, but React's development build runs slower and holds more memory,
+ * so `--record` refuses to measure one: a published number comes from a
+ * production build only.
+ *
+ * `--table-runtime` times one scale page: `--kit <key>` names the kit as the
+ * showcase matrix does, `--page` a path. `--matrix` runs the baseline cases
+ * for that kit: every binding's Unstyled kit runs 100 × 10 paged, 1,000 × 10
+ * direct and windowed and 10,000 × 12 windowed, every other kit 100 × 10
+ * paged and 1,000 × 10 windowed, each on desktop and phone. `--profile
+ * native` or `--profile slower` keeps one CPU profile. `--against` takes the
+ * origin of a served build or the folder of a built showcase, which the bench
+ * then serves itself; both arms alternate in one run.
  *
  * Playwright is already a dev dependency here (the e2e suite uses it), so
  * this needs no extra install — only its browser, once:
@@ -43,21 +60,28 @@
  * with the browser build and the machine, so compare arms within one run
  * rather than across days.
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
   closeSync,
   existsSync,
   mkdirSync,
   openSync,
+  readFileSync,
   writeFileSync,
 } from "node:fs";
 import { cpus, platform, release } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { chromium, errors } from "@playwright/test";
 
-import { builtAdapters } from "../apps/showcase/matrix.mjs";
+import {
+  adapterByKey,
+  builtAdapters,
+  pageDirOf,
+  SHOWCASE_ADAPTERS,
+} from "../apps/showcase/matrix.mjs";
+import { serveSiteOverHttp2 } from "./http2-site-server.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -255,12 +279,15 @@ const SCENARIOS = [
 async function sample(query, awaitPatches = 0) {
   const browser = await chromium.launch();
   const page = await browser
-    .newContext({ viewport: { width: 1280, height: 900 } })
+    .newContext({
+      viewport: { width: 1280, height: 900 },
+      ignoreHTTPSErrors: true,
+    })
     .then((c) => c.newPage());
   const started = Date.now();
   // `/scale/` is a meta-refresh to `/mantine/scale/` that drops the query
   // string, so `?patch=200` never reached the demo and the A/B was a no-op.
-  await page.goto(`http://localhost:${PORT}/mantine/scale/?${query}`, {
+  await page.goto(`${ORIGIN}/mantine/scale/?${query}`, {
     waitUntil: "domcontentloaded",
   });
   await page.waitForSelector("table tbody tr", {
@@ -368,16 +395,22 @@ function verdict(result, expect = {}) {
   return failures;
 }
 
+/** Where a server someone else started on the port is reached. */
+const RUNNING_ORIGIN = `http://localhost:${PORT}`;
+
+/** The marker a Vite dev server puts in every page it serves. */
+const DEV_CLIENT = "/@vite/client";
+
 /**
  * The demo has to be served for any of this to mean anything.
  *
- * When the port is silent this builds the showcase, serves the build, waits
- * for it, and shuts it down again at the end. A server already on the port is
+ * When the port is silent this builds the showcase, serves the build, and
+ * shuts the server down again at the end. A server already on the port is
  * used as it is.
  */
 async function serving() {
   try {
-    const res = await fetch(`http://localhost:${PORT}/`, {
+    const res = await fetch(`${RUNNING_ORIGIN}/`, {
       signal: AbortSignal.timeout(1500),
     });
     return res.ok;
@@ -421,50 +454,126 @@ function buildShowcase(vite, logFd) {
   }
 }
 
-/** Build the showcase, serve the build, and resolve once it answers. */
-async function startShowcase(logFd = null) {
-  const vite = viteBinary();
-  buildShowcase(vite, logFd);
-  const child = spawn(
-    vite,
-    ["preview", "--port", String(PORT), "--strictPort"],
-    {
-      cwd: join(ROOT, "apps/showcase"),
-      stdio: logFd !== null ? ["ignore", logFd, logFd] : "ignore",
-    }
-  );
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
-    if (await serving()) return child;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  child.kill();
-  throw new Error(
-    `the showcase build did not come up on port ${PORT} within 60s — serve it ` +
-      `by hand with \`pnpm --filter @adapttable/showcase preview\` and re-run`
-  );
+/** The built showcase, as `vite build` leaves it. */
+const SHOWCASE_DIST = join(ROOT, "apps/showcase/dist");
+
+/** Which build a page is: a Vite dev server injects its client into it. */
+function buildOf(html) {
+  return html.includes(DEV_CLIENT) ? "development" : "production";
 }
 
 /**
- * Which build the port serves. A Vite dev server injects its client into the
- * page; a production build never does.
+ * Serve the folder of a built showcase over HTTP/2.
+ *
+ * @param {string} folder The folder, as a flag gave it.
+ * @param {string} flagName The flag, for the error.
+ * @param {number} [port] The port; any free one when omitted.
+ * @returns {Promise<{ origin: string, stop: () => Promise<void> }>}
  */
-async function servedBuild() {
-  const res = await fetch(`http://localhost:${PORT}/`);
-  const html = await res.text();
-  return html.includes("/@vite/client") ? "development" : "production";
+async function servedFolder(folder, flagName, port) {
+  const directory = resolve(folder);
+  const index = join(directory, "index.html");
+  if (
+    !existsSync(index) ||
+    buildOf(readFileSync(index, "utf8")) !== "production"
+  ) {
+    throw new Error(
+      `--${flagName} needs the folder of a built showcase; ${directory} ` +
+        `holds no production build`
+    );
+  }
+  const served = await serveSiteOverHttp2({ directory, port });
+  return { origin: served.origin, stop: served.close };
+}
+
+/**
+ * The showcase this run measures: where it is served, which build it is, and
+ * the call that stops a server this script started. `--dist <folder>` measures
+ * a showcase that is already built; otherwise a server already on the port is
+ * used, and with neither the showcase is built and served.
+ *
+ * @param {number | null} logFd Where the build writes, or null for the terminal.
+ * @returns {Promise<{ origin: string, build: string, stop: () => Promise<void> }>}
+ */
+async function showcaseSite(logFd) {
+  const dist = flag("dist", undefined);
+  if (dist === true) throw new Error("--dist needs a built showcase folder");
+  if (dist !== undefined) {
+    return { ...(await servedFolder(dist, "dist")), build: "production" };
+  }
+  if (await serving()) {
+    const html = await fetch(`${RUNNING_ORIGIN}/`).then((res) => res.text());
+    return {
+      origin: RUNNING_ORIGIN,
+      build: buildOf(html),
+      stop: () => Promise.resolve(),
+    };
+  }
+  buildShowcase(viteBinary(), logFd);
+  return {
+    ...(await servedFolder(SHOWCASE_DIST, "dist", Number(PORT))),
+    build: "production",
+  };
+}
+
+/**
+ * The build a table-runtime run compares against: the origin of a served
+ * build, or the folder of a built showcase, served over HTTP/2 for the run.
+ *
+ * @param {string} against An origin or a folder.
+ * @returns {Promise<{ origin: string, stop: () => Promise<void> }>}
+ */
+async function comparisonSite(against) {
+  if (!/^https?:\/\//.test(against)) return servedFolder(against, "against");
+  const response = await fetch(against);
+  if (!response.ok || buildOf(await response.text()) !== "production") {
+    throw new Error(`Serve a production showcase at ${against}`);
+  }
+  return { origin: against, stop: () => Promise.resolve() };
+}
+
+/**
+ * The scale page a table-runtime run opens: `--kit` names it by the kit's
+ * key in the showcase matrix, `--page` by its path.
+ *
+ * @returns {{ route: string, kit: string | null, reference: boolean }} The
+ *   path, the kit when one is named, and whether that kit is its binding's
+ *   Unstyled kit, the reference the baseline matrix measures in full.
+ */
+function scalePage() {
+  const kitFlag = flag("kit", undefined);
+  const pageFlag = flag("page", undefined);
+  if (kitFlag !== undefined && pageFlag !== undefined) {
+    throw new Error("Give --kit or --page, not both");
+  }
+  if (kitFlag === undefined) {
+    const route = pageFlag ?? "/mantine/scale/";
+    if (typeof route !== "string" || !route.startsWith("/")) {
+      throw new Error("--page needs a showcase path");
+    }
+    return { route, kit: null, reference: false };
+  }
+  const adapter = typeof kitFlag === "string" ? adapterByKey(kitFlag) : null;
+  if (!adapter) {
+    throw new Error(
+      `--kit needs one of: ${SHOWCASE_ADAPTERS.map(({ key }) => key).join(", ")}`
+    );
+  }
+  return {
+    route: `/${pageDirOf(adapter, "scale")}/`,
+    kit: adapter.key,
+    reference: /(?:^|[/-])unstyled$/.test(adapter.pkg),
+  };
 }
 
 const logFd = TABLE_RUNTIME ? showcaseLogFd() : null;
-const started = (await serving()) ? null : await startShowcase(logFd);
-if (started && !JSON_OUT) {
-  console.log(
-    `serving the showcase production build on :${PORT} for this run\n`
-  );
+const site = await showcaseSite(logFd);
+const ORIGIN = site.origin;
+if (!JSON_OUT) {
+  console.error(`measuring the showcase ${site.build} build at ${ORIGIN}\n`);
 }
-const BUILD = await servedBuild();
+const BUILD = site.build;
 if ((RECORD || TABLE_RUNTIME) && BUILD !== "production") {
-  started?.kill();
   throw new Error(
     `:${PORT} serves the showcase dev server — a recorded run publishes ` +
       `numbers, and they come from a production build only. Stop it, or run ` +
@@ -474,33 +583,37 @@ if ((RECORD || TABLE_RUNTIME) && BUILD !== "production") {
 }
 
 if (TABLE_RUNTIME) {
+  let comparison = null;
   try {
-    const { measureTableRuntime } = await import("./table-runtime-bench.mjs");
+    const { measureTableRuntime, summaryLines } =
+      await import("./table-runtime-bench.mjs");
     const trials = Number(flag("trials", "5"));
     if (!Number.isSafeInteger(trials) || trials < 1) {
       throw new Error("--trials needs a positive integer");
     }
     const against = flag("against", undefined);
-    if (against === true) throw new Error("--against needs a preview origin");
-    if (against) {
-      const response = await fetch(against);
-      if (!response.ok || (await response.text()).includes("/@vite/client")) {
-        throw new Error(`Serve a production showcase at ${against}`);
-      }
+    if (against === true) {
+      throw new Error("--against needs a preview origin or a built folder");
     }
-    const pageFlag = flag("page", "/mantine/scale/");
-    if (typeof pageFlag !== "string" || !pageFlag.startsWith("/")) {
-      throw new Error("--page needs a showcase path");
-    }
+    const profile = flag("profile", undefined);
+    if (profile === true) throw new Error("--profile needs native or slower");
+    const matrix = args.includes("--matrix");
+    const { route, kit, reference } = scalePage();
+    if (matrix && kit === null) throw new Error("--matrix needs --kit");
+    if (against) comparison = await comparisonSite(against);
     const result = await measureTableRuntime({
       chromium,
-      current: `http://localhost:${PORT}`,
-      against,
+      current: ORIGIN,
+      against: comparison?.origin,
       only: ONLY,
       trials,
       retainedHeapMB,
-      page: pageFlag,
+      page: route,
+      kit,
+      profile,
+      matrix: matrix ? { reference } : undefined,
     });
+    for (const line of summaryLines(result)) console.error(line);
     const json = `${JSON.stringify(result, null, 2)}\n`;
     if (OUT_FILE) {
       mkdirSync(dirname(OUT_FILE), { recursive: true });
@@ -510,7 +623,8 @@ if (TABLE_RUNTIME) {
       console.log(json);
     }
   } finally {
-    started?.kill();
+    await comparison?.stop();
+    await site.stop();
     if (logFd !== null) closeSync(logFd);
   }
   process.exit(0);
@@ -577,9 +691,10 @@ async function probePdfFont() {
       .newContext({
         viewport: { width: 1280, height: 900 },
         acceptDownloads: true,
+        ignoreHTTPSErrors: true,
       })
       .then((c) => c.newPage());
-    await page.goto(`http://localhost:${PORT}/mantine/export/`);
+    await page.goto(`${ORIGIN}/mantine/export/`);
     await page.getByRole("columnheader", { name: "Person" }).first().waitFor();
     const fontLoaded = page.waitForResponse(
       (response) =>
@@ -629,15 +744,17 @@ async function probeCardMoveControls() {
   const browser = await chromium.launch();
   const sizes = {};
   try {
-    for (const { key } of builtAdapters()) {
+    for (const adapter of builtAdapters()) {
+      const { key } = adapter;
       const page = await browser
         .newContext({
           viewport: { width: 375, height: 812 },
           isMobile: true,
           hasTouch: true,
+          ignoreHTTPSErrors: true,
         })
         .then((c) => c.newPage());
-      await page.goto(`http://localhost:${PORT}/${key}/row-reordering/`);
+      await page.goto(`${ORIGIN}/${pageDirOf(adapter, "row-reordering")}/`);
       const up = page
         .locator('[data-adapttable-part="row-reorder-up"]')
         .first();
@@ -803,6 +920,6 @@ if (JSON_OUT) {
 
 // Leave the machine as we found it: a server this script started is this
 // script's to stop, and one that was already running is not.
-started?.kill();
+await site.stop();
 
 process.exit(failed ? 1 : 0);

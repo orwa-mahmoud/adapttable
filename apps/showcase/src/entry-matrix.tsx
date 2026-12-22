@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 
 import { SITE_SURFACE } from "../../../scripts/site-events.mjs";
 import { resolveMatrixRoute, showcaseRootPath } from "./matrix/content";
+import { preloadMatrixDemo } from "./matrix/featureBodies";
 import { MatrixPage } from "./matrix/MatrixPage";
 import { PageShell } from "./PageShell";
 
@@ -38,6 +39,16 @@ if (!route) {
 const root = showcaseRootPath(
   "..".concat("/..".repeat(id.split("/").length - 1))
 );
+
+// The demo's code is fetched before the first render, so the page draws its
+// table at once rather than a placeholder first. The static copy the HTML
+// ships stays on screen meanwhile. A fetch that fails is reported here, and
+// the page still renders: its demo then fails where a reader can see it.
+try {
+  await preloadMatrixDemo(route.feature?.slug ?? null, route.adapter.key);
+} catch (error) {
+  console.error(`Preloading the demo of the "${id}" page failed`, error);
+}
 
 createRoot(container).render(
   <StrictMode>
