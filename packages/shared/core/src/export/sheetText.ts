@@ -32,11 +32,19 @@ export function columnLetter(index: number): string {
  * suppression, and a rule worth silencing here is a rule worth not tripping.
  */
 export function safeText(text: string): string {
+  let clean = 0;
+  while (clean < text.length && isPlainUnit(text.charCodeAt(clean))) clean++;
+  if (clean === text.length) return text;
   let out = "";
   for (const ch of text) {
     if (isXmlChar(ch.codePointAt(0) ?? 0)) out += ch;
   }
   return out;
+}
+
+/** Whether one UTF-16 unit is a whole character XML 1.0 allows. */
+function isPlainUnit(unit: number): boolean {
+  return unit < 0xd800 && isXmlChar(unit);
 }
 
 /**

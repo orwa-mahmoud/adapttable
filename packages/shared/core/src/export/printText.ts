@@ -31,6 +31,9 @@ export function resolvePrintDirection(
  * and carriage return become a space so a cell stays one line.
  */
 function safeText(text: string): string {
+  let clean = 0;
+  while (clean < text.length && text.charCodeAt(clean) >= 0x20) clean++;
+  if (clean === text.length) return text;
   let out = "";
   for (const ch of text) {
     if (ch === "\t" || ch === "\n" || ch === "\r") out += " ";
