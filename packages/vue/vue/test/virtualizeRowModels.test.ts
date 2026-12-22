@@ -100,3 +100,45 @@ it("builds row models only for the drawn rows of the active surface", async () =
     scope.stop();
   }
 });
+
+it("hands back the rows a scroll step leaves in place", async () => {
+  const { root, box } = scrollBox();
+  const data: Row[] = Array.from({ length: 5000 }, (_, index) => ({
+    id: String(index),
+  }));
+  const scope = effectScope();
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data,
+        columns: [{ key: "id" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        defaults: { limit: data.length },
+        paginationMode: "infinite",
+        features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    const before = new Map(
+      drawnRows(shell.desktop.value.bodySlots).map((row) => [row.key, row])
+    );
+    expect(before.size).toBeGreaterThan(0);
+
+    box.scrollTop = 240;
+    box.dispatchEvent(new Event("scroll"));
+    await settle();
+
+    const after = drawnRows(shell.desktop.value.bodySlots);
+    const stayed = after.filter((row) => before.has(row.key));
+    expect(stayed.length).toBeGreaterThan(0);
+    expect(after.length).toBeGreaterThan(stayed.length);
+    for (const row of stayed) expect(row).toBe(before.get(row.key));
+    // A kept row still says where it is and carries its measuring ref.
+    expect(stayed[0]?.attrs["data-index"]).toBe(Number(stayed[0]?.key));
+    expect(typeof stayed[0]?.attrs.ref).toBe("function");
+  } finally {
+    scope.stop();
+  }
+});
