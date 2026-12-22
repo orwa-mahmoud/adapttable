@@ -466,15 +466,15 @@ describe("the rails' measured room", () => {
         observe(element: Element, options?: ResizeObserverOptions) {
           watched.push({ element, report: this.report, box: options?.box });
         }
-        unobserve(): void {}
-        disconnect(): void {}
+        readonly unobserve = vi.fn();
+        readonly disconnect = vi.fn();
       }
     );
     const rails = stubRails();
-    const { fixture, part, room } = await mountRails(SizedColumnsWithRails);
+    const { fixture, room } = await mountRails(SizedColumnsWithRails);
     rails.width = 60;
-    const rail = watched.find(
-      ({ element }) => element === part("actions-header")
+    const rail = watched.find(({ element }) =>
+      element.matches('[data-adapttable-part="actions-header"]')
     );
     expect(rail?.box).toBe("border-box");
     rail!.report();
