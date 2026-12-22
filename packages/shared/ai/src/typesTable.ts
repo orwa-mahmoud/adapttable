@@ -1,6 +1,8 @@
 /** The live table a session observes and changes, and the session itself. */
 import type {
   ApprovalPresentation,
+  ExtraFilters,
+  QueryCondition,
   TableSourceCapabilities,
 } from "@adapttable/core";
 
@@ -203,6 +205,13 @@ export interface AgentApply {
   readRows?(query: RowReadQuery): Promise<RowWindow> | RowWindow;
   /** Resolve a row key or 1-based position. */
   resolveRow?(ref: RowRef): Promise<ResolvedRow> | ResolvedRow;
+  /**
+   * The filter values one condition stands for, as its filter type stores them.
+   *
+   * A live table answers from its own filter types. Without an answer the
+   * condition is written as the built-in types write it.
+   */
+  conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
   /**
    * Immediate cell writes through the host edit path.
    *

@@ -7,10 +7,17 @@
  */
 import {
   createNeutralTable,
+  defaultFilterRegistry,
+  type FilterDef,
+  type FilterTypeSpec,
   type NeutralTable,
   revisionToken,
 } from "@adapttable/core";
-import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
+import {
+  type TableRuntime,
+  type TableRuntimeView,
+  withFilterType,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it, type Mock, vi } from "vitest";
 
@@ -1012,6 +1019,43 @@ describe("filters through the live query", () => {
     expect(text.error?.message).toBe("setFilters requires a filter object");
     expect(list.error?.message).toBe("setFilters requires a filter object");
     expect(flush).toHaveBeenCalled();
+  });
+
+  it("writes a condition the way the host's own filter type stores it", async () => {
+    const skills: FilterDef = { key: "skills", type: "tags", label: "Skills" };
+    const tags: FilterTypeSpec = {
+      type: "tags",
+      widget: "text",
+      ops: ["any", "all"],
+      defaultOp: "any",
+      stateKeys: (def) => [def.key, `${def.key}Mode`],
+      match: () => true,
+      chips: () => ({}),
+      conditionToExtra: (def, condition) => ({
+        [def.key]: [condition.value].flat().join(","),
+        [`${def.key}Mode`]: condition.op,
+      }),
+    };
+    const view = wiredView({
+      filterDefs: [skills],
+      filterRegistry: withFilterType(defaultFilterRegistry, tags),
+    });
+    const { session } = probed({}, view, ["filters"]);
+    const stored = { skills: "React,Vue", skillsMode: "all" };
+    const condition = { key: "skills", op: "all", value: ["React", "Vue"] };
+
+    const listed = await run(session, "view.setFilters", {
+      filters: [condition],
+    });
+    const single = await run(session, "view.setFilters", {
+      filters: condition,
+    });
+
+    expect(listed.error).toBeUndefined();
+    expect(listed.result).toMatchObject({ filters: stored });
+    expect(single.result).toMatchObject({ filters: stored });
+    expect(view.query?.setExtras).toHaveBeenNthCalledWith(1, stored);
+    expect(view.query?.setExtras).toHaveBeenNthCalledWith(2, stored);
   });
 
   it("clears through a query that can only clear", async () => {

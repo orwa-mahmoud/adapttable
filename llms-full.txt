@@ -21681,7 +21681,9 @@ mounts it on a React table. See [AI & agents](./ai.md), the
 ### `@adapttable/ai` — the session and its catalog
 
 `createAgentSession(options)` builds the session from a `CreateAgentSessionOptions`
-description of the table: `AgentApply` is the write seam the host fills,
+description of the table: `AgentApply` is the write seam the host fills
+(its optional `conditionToExtra` says how a filter type of your own stores a
+condition; a live table answers it from its own filter types),
 `AgentObservation` is what the table reports each time it is read, `AgentColumn`
 / `AgentFilter` / `AgentFilterOption` describe its shape, `AgentLimits` and
 `AgentPolicy` its bounds, and `AgentRowAddressing` / `RowAddressScope` say how a

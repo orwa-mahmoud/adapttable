@@ -3,6 +3,7 @@
  * selection and filters, built from the runtime and laid under the host's own
  * callbacks.
  */
+import { conditionToExtra } from "@adapttable/core";
 import {
   type TableRuntime,
   type TableRuntimeView,
@@ -228,6 +229,13 @@ export function applyFromRuntime(
   return {
     readRows: pickReadRows(runtime, extra, columns, readMax),
     resolveRow: pickResolveRow(runtime, extra),
+    conditionToExtra: (condition) => {
+      const { filterDefs, filterRegistry } = view() ?? {};
+      const def = filterDefs?.find((item) => item.key === condition.key);
+      return def && filterRegistry
+        ? conditionToExtra(def, condition, filterRegistry)
+        : undefined;
+    },
     setPage: (page) => {
       requireQuery(view, "setPage")(page);
     },

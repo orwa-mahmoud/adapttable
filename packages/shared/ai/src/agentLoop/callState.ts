@@ -43,6 +43,7 @@ export interface CallState {
 const READING_APPLY: ReadonlySet<PropertyKey> = new Set([
   "readRows",
   "resolveRow",
+  "conditionToExtra",
 ]);
 
 /**
