@@ -421,3 +421,44 @@ describe("injectGridFocus range gestures", () => {
     });
   });
 });
+
+describe("a focus move", () => {
+  it("rewrites the cell it leaves and the cell it reaches, no other", async () => {
+    const settle = await mount();
+    const cells = [...document.querySelectorAll<HTMLElement>("td")];
+    cells[0]!.focus();
+    await settle();
+    const touched = new Set<Node>();
+    const observer = new MutationObserver((records) => {
+      for (const record of records) touched.add(record.target);
+    });
+    observer.observe(document.querySelector("tbody")!, {
+      attributes: true,
+      subtree: true,
+    });
+    cells[0]!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+    );
+    await settle();
+    await Promise.resolve();
+    observer.disconnect();
+    expect(document.activeElement).toBe(cells[2]);
+    expect(touched).toEqual(new Set([cells[0], cells[2]]));
+  });
+
+  it("hands the cells it does not touch the same record", async () => {
+    const fixture = TestBed.createComponent(Host);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const { grid, table } = fixture.componentInstance;
+    const [first, second] = table.columns();
+    const resting = grid.cellAttrs(second!, 1, 1);
+    const entered = grid.cellAttrs(first!, 1, 0);
+    document.querySelectorAll<HTMLElement>("td")[2]!.focus();
+    await fixture.whenStable();
+    expect(grid.cellAttrs(second!, 1, 1)).toBe(resting);
+    expect(grid.cellAttrs(first!, 1, 0)).not.toBe(entered);
+    expect(grid.cellAttrs(first!, 1, 0).tabIndex).toBe(0);
+  });
+});

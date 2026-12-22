@@ -2077,13 +2077,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       col: number,
       rowId?: string
     ): Attrs => {
-      return {
-        ...cellAttrs(column, index, col),
-        "data-flash":
-          rowId !== undefined && isCellFlashing(rowId, column.key)
-            ? ""
-            : undefined,
-      };
+      const attrs = cellAttrs(column, index, col);
+      if (rowId === undefined || !isCellFlashing(rowId, column.key)) {
+        return attrs;
+      }
+      return { ...attrs, "data-flash": "" };
     };
     const currentVirtualization = resources.use("view-virtualization", [], () =>
       signal(virtualization)

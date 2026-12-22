@@ -534,6 +534,33 @@ export function injectDataTable<TRow>(
     current.setSort(next.key, next.dir);
   };
 
+  const cellAttrsOf = (column: ColumnDef<TRow>): Attrs => {
+    const attributes = cellAttributes(column, sizing());
+    return {
+      ...attributes,
+      ...gridCellAttributes(
+        {
+          enabled: false,
+          columnsWindowed: featureOptions().virtualizeColumns === true,
+          active: null,
+          firstRowIndex: windowStart(),
+          range: null,
+          fillPreview: null,
+        },
+        {
+          row: 0,
+          col: columnIndices().get(column.key) ?? -1,
+        }
+      ),
+      "data-pinned": pinOffset()(column.key)?.side,
+      style: { ...attributes.style, ...pinStyle(column.key, false) },
+    };
+  };
+  // A cell reads its record on every check, so a column's cells share one
+  // until something the record is made of changes.
+  const heldCellAttrs = computed(
+    () => new Map(columns().map((column) => [column, cellAttrsOf(column)]))
+  );
   return {
     source,
     rows: computed(() => source().rows),
@@ -717,28 +744,7 @@ export function injectDataTable<TRow>(
         "data-stagger": "",
       };
     },
-    cellAttrs: (column) => {
-      const attributes = cellAttributes(column, sizing());
-      return {
-        ...attributes,
-        ...gridCellAttributes(
-          {
-            enabled: false,
-            columnsWindowed: featureOptions().virtualizeColumns === true,
-            active: null,
-            firstRowIndex: windowStart(),
-            range: null,
-            fillPreview: null,
-          },
-          {
-            row: 0,
-            col: columnIndices().get(column.key) ?? -1,
-          }
-        ),
-        "data-pinned": pinOffset()(column.key)?.side,
-        style: { ...attributes.style, ...pinStyle(column.key, false) },
-      };
-    },
+    cellAttrs: (column) => heldCellAttrs().get(column) ?? cellAttrsOf(column),
     loadMoreAttrs: () => ({ ref: loadMoreSentinel }),
     loadMoreButtonAttrs: () => ({
       type: "button",

@@ -311,11 +311,16 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     };
   }
 
+  /** The shifted record of each pinned cell's own record. */
+  private readonly shiftedPins = new WeakMap<Attrs, Attrs>();
+
   /**
    * A pinned cell's attributes, shifted past the leading rails. The pin
    * offset counts data columns only; the rails sit in front of them.
    */
   protected shiftedPin(attrs: Attrs): Attrs {
+    const held = this.shiftedPins.get(attrs);
+    if (held !== undefined) return held;
     const style = attrs.style;
     if (typeof style !== "object" || style === null) return attrs;
     const record = style as Record<string, unknown> & {
@@ -323,13 +328,15 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     };
     const inset = record.insetInlineStart;
     if (typeof inset !== "number") return attrs;
-    return {
+    const shifted = {
       ...attrs,
       style: {
         ...record,
         insetInlineStart: `calc(var(--at-start-lead, 0px) + ${String(inset)}px)`,
       },
     };
+    this.shiftedPins.set(attrs, shifted);
+    return shifted;
   }
 
   /** Where a leading rail sticks once a data column is pinned to the start. */

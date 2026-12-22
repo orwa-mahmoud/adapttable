@@ -26,6 +26,7 @@ import {
   gridRowAttributes,
   isGridColumnSelected,
   reportedCellRange,
+  shallowEqualByKeys,
 } from "@adapttable/core/binding";
 import {
   afterEveryRender,
@@ -45,6 +46,22 @@ import type { FindInTableState } from "../find/findInTable";
 import { onBrowser } from "../hooks/platform";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
 import { tableStoreOf } from "../tableStore";
+
+/** What a move, a range or a find walk changes on a cell; its address never. */
+const GRID_CELL_KEYS = [
+  "tabIndex",
+  "aria-selected",
+  "data-cell-selected",
+  "data-cell-match",
+  "data-cell-match-current",
+] as const;
+
+/** One cell's record, and what it was made of. */
+interface HeldCell {
+  readonly base: Attrs;
+  readonly grid: ReturnType<typeof gridCellAttributes>;
+  readonly attrs: Attrs;
+}
 
 /**
  * Options for {@link injectGridFocus}.
@@ -201,11 +218,21 @@ export function injectGridFocus<TRow>(
   );
   const snapshot = fromStore(controller, { injector });
 
+  // Each cell's record, held while nothing it is made of changes. `seen`
+  // names the cells of the latest render, so the ones that left the window go.
+  const held = new Map<string, HeldCell>();
+  const seen = new Set<string>();
+
   // The DOM follows the state: once a render has produced the cell a move
   // was waiting for, focus it.
   afterEveryRender(
     () => {
-      if (enabled()) controller.syncFocus();
+      if (!enabled()) return;
+      controller.syncFocus();
+      if (seen.size > 0 && held.size > 2 * seen.size) {
+        for (const key of held.keys()) if (!seen.has(key)) held.delete(key);
+      }
+      seen.clear();
     },
     { injector }
   );
@@ -264,9 +291,19 @@ export function injectGridFocus<TRow>(
       },
       cell
     );
-    if (!enabled()) return { ...table.cellAttrs(column), ...grid };
-    return {
-      ...table.cellAttrs(column),
+    const base = table.cellAttrs(column);
+    if (!enabled()) return { ...base, ...grid };
+    const key = `${String(cell.row)}:${String(col)}`;
+    seen.add(key);
+    const known = held.get(key);
+    if (
+      known?.base === base &&
+      shallowEqualByKeys(GRID_CELL_KEYS, known.grid, grid)
+    ) {
+      return known.attrs;
+    }
+    const attrs = {
+      ...base,
       ...grid,
       onMouseDown: (event: MouseEvent) => {
         controller.pressCell(cell, event);
@@ -279,6 +316,8 @@ export function injectGridFocus<TRow>(
         controller.trackFocus(cell);
       },
     };
+    held.set(key, { base, grid, attrs });
+    return attrs;
   };
 
   return {
