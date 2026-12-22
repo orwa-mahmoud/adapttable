@@ -4,8 +4,8 @@
  * The one locale-tag resolver every locale-shaped lookup shares. A label
  * package that only needs to pick a language imports `normalizeLocaleTag` or
  * `resolveLocaleTag` from here and loads nothing else; `resolveLabels` brings
- * the complete English strings with it. The names are also exported from
- * `@adapttable/core/binding`, from the same source modules.
+ * the complete English strings with it. The two tag resolvers are also
+ * exported from `@adapttable/core/binding`, from the same source module.
  *
  * @packageDocumentation
  */
