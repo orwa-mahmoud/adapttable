@@ -103,12 +103,13 @@ useNativeAttrs(
  */
 function reconcile(field = input.value): void {
   if (!field) return;
-  field.checked = props.checked;
-  field.indeterminate = indeterminate;
-  field.setAttribute(
-    "aria-checked",
-    indeterminate ? "mixed" : String(props.checked)
-  );
+  // Only what differs is written: this runs after every update of the box.
+  if (field.checked !== props.checked) field.checked = props.checked;
+  if (field.indeterminate !== indeterminate)
+    field.indeterminate = indeterminate;
+  const spoken = indeterminate ? "mixed" : String(props.checked);
+  if (field.getAttribute("aria-checked") !== spoken)
+    field.setAttribute("aria-checked", spoken);
 }
 onMounted(() => reconcile());
 onUpdated(() => reconcile());

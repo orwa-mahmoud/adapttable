@@ -266,4 +266,27 @@ describe("Vuestic UI compound checkbox", () => {
       errors.mockRestore();
     }
   });
+  it("writes the spoken state when it changes and not when the box redraws", async () => {
+    const checked = ref(false);
+    const label = ref("Select row");
+    const { root } = mount(() =>
+      h(VuesticCheckbox, { checked: checked.value, label: label.value })
+    );
+    await settle();
+    const input = node<HTMLInputElement>(root, "input");
+    const written: MutationRecord[] = [];
+    const observer = new MutationObserver((records) =>
+      written.push(...records)
+    );
+    observer.observe(input, { attributeFilter: ["aria-checked"] });
+    label.value = "Select Ada";
+    await settle();
+    expect(input.getAttribute("aria-label")).toBe("Select Ada");
+    expect(written).toHaveLength(0);
+    checked.value = true;
+    await settle();
+    expect(input.getAttribute("aria-checked")).toBe("true");
+    expect(input.checked).toBe(true);
+    observer.disconnect();
+  });
 });
