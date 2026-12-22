@@ -22,7 +22,7 @@
  * matches how grouping already reads in this table, where the aggregates sit
  * in the group header.
  *
- * Values resolve through `resolveAggregateValue`, so a column's `sortValue`
+ * Values resolve as `resolveAggregateValue` does, so a column's `sortValue`
  * decides what gets aggregated — exactly as it does for sorting, grouping and
  * the summary row. A pivot that read raw fields would disagree with the
  * footer of the same table.
@@ -31,7 +31,6 @@
  * {@link PIVOT_BLANK}, rather than being dropped. Rows that fall in no column
  * silently disappearing is how a pivot table lies about a total.
  */
-import { resolveAggregateValue } from "../aggregate/aggregate";
 import type {
   AggregateName,
   AggregateOrderedValue,
@@ -41,6 +40,7 @@ import type {
 } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { compareValues } from "../sort/compare";
+import { pathReader } from "../utils/path";
 import {
   PIVOT_GRAND_TOTAL_KEY,
   pivotLeafKey,
@@ -212,124 +212,110 @@ function dimensionLabel(value: AggregateOrderedValue): string {
   return String(value);
 }
 
-/** Resolve a row's value for one dimension, as a display label. */
-function dimensionOf<TRow>(
-  row: TRow,
+/**
+ * Reads one column's value from a row, exactly as `resolveAggregateValue`
+ * does, with a data path split once for all of them.
+ */
+function valueReader<TRow>(
   key: string,
-  byKey: ReadonlyMap<string, ColumnMetadata<TRow>>
-): string {
-  return dimensionLabel(resolveAggregateValue(row, key, byKey.get(key)));
+  column: ColumnMetadata<TRow> | undefined
+): (row: TRow) => AggregateOrderedValue {
+  if (column?.sortValue) return (row) => column.sortValue?.(row);
+  const read = pathReader(key);
+  return (row) => read(row) as AggregateOrderedValue;
 }
 
-/** Each row's labels for a set of dimensions, read once. */
-function labelsOf<TRow>(
+/** One dimension value inside its parent, and the rows that carry it. */
+interface PathNode {
+  readonly label: string;
+  /** The values from the outermost dimension down to this one. */
+  readonly path: readonly string[];
+  readonly key: string;
+  /** Indexes into the rows. */
+  readonly rows: number[];
+  /** The next dimension's values, sorted. */
+  readonly children: PathNode[];
+}
+
+/**
+ * The distinct values of a set of dimensions as a tree, each level sorted
+ * inside its parent. A row's labels are read once, and a path's key is built
+ * once however many rows share it.
+ */
+function pathTree<TRow>(
   rows: readonly TRow[],
   dimensions: readonly string[],
   byKey: ReadonlyMap<string, ColumnMetadata<TRow>>
-): string[][] {
-  return rows.map((row) =>
-    dimensions.map((dimension) => dimensionOf(row, dimension, byKey))
-  );
-}
-
-/**
- * Distinct paths through `depth` dimensions, in sorted order, with each level
- * sorted within its parent, from each row's labels.
- */
-function distinctPaths(
-  labels: readonly (readonly string[])[],
-  depth: number
-): string[][] {
-  if (depth === 0) return [[]];
-  let paths: string[][] = [[]];
-  for (let level = 0; level < depth; level++) {
-    const next: string[][] = [];
-    const seen = new Map<string, Set<string>>();
-    for (const row of labels) {
-      const prefix = pivotPathKey(row.slice(0, level));
-      let bucket = seen.get(prefix);
-      if (!bucket) {
-        bucket = new Set();
-        seen.set(prefix, bucket);
+): PathNode {
+  const root: PathNode = {
+    label: "",
+    path: [],
+    key: pivotPathKey([]),
+    rows: rows.map((_, index) => index),
+    children: [],
+  };
+  const readers = dimensions.map((key) => valueReader(key, byKey.get(key)));
+  const inside = new Map<PathNode, Map<string, PathNode>>();
+  rows.forEach((row, index) => {
+    let node = root;
+    for (const read of readers) {
+      let known = inside.get(node);
+      if (!known) {
+        known = new Map();
+        inside.set(node, known);
       }
-      bucket.add(row[level] ?? "");
-    }
-    for (const path of paths) {
-      const values = [...(seen.get(pivotPathKey(path)) ?? [])].sort(
-        compareValues
-      );
-      for (const value of values) next.push([...path, value]);
-    }
-    paths = next;
-  }
-  return paths;
-}
-
-/**
- * The rows under every row-path prefix, as indexes into the rows: built once,
- * so each body line reads its rows instead of filtering all of them.
- */
-function prefixIndex(
-  labels: readonly (readonly string[])[],
-  depth: number
-): ReadonlyMap<string, number[]> {
-  const byPrefix = new Map<string, number[]>();
-  labels.forEach((row, index) => {
-    for (let level = 0; level <= depth; level++) {
-      const key = pivotPathKey(row.slice(0, level));
-      let bucket = byPrefix.get(key);
-      if (!bucket) {
-        bucket = [];
-        byPrefix.set(key, bucket);
+      const label = dimensionLabel(read(row));
+      let child = known.get(label);
+      if (!child) {
+        const path = [...node.path, label];
+        child = {
+          label,
+          path,
+          key: pivotPathKey(path),
+          rows: [],
+          children: [],
+        };
+        known.set(label, child);
+        node.children.push(child);
       }
-      bucket.push(index);
+      child.rows.push(index);
+      node = child;
     }
   });
-  return byPrefix;
+  for (const node of inside.keys()) {
+    node.children.sort((a, b) => compareValues(a.label, b.label));
+  }
+  return root;
 }
 
-/** Build the column header tree from the leaf paths. */
-function columnTreeOf(
-  paths: readonly (readonly string[])[],
-  measures: number,
-  depth: number
-): PivotColumnNode[] {
-  if (depth === 0) return [];
-  const build = (
-    prefix: readonly string[],
-    level: number
-  ): PivotColumnNode[] => {
-    const seen: string[] = [];
-    for (const path of paths) {
-      if (path.length <= level) continue;
-      const matches = prefix.every((value, i) => path[i] === value);
-      const label = path[level];
-      if (matches && label !== undefined && !seen.includes(label)) {
-        seen.push(label);
-      }
-    }
-    return seen.map((label) => {
-      const path = [...prefix, label];
-      const children = level + 1 < depth ? build(path, level + 1) : [];
-      const span =
-        children.length > 0
-          ? children.reduce((sum, child) => sum + child.span, 0)
-          : measures;
-      return { label, path, span, children };
-    });
-  };
-  return build([], 0);
+/** The full paths of a tree, in order; with no dimensions, the root alone. */
+function pathLeaves(node: PathNode, depth: number): PathNode[] {
+  return depth === 0
+    ? [node]
+    : node.children.flatMap((child) => pathLeaves(child, depth - 1));
+}
+
+/** The column header tree under one node. */
+function columnTreeOf(node: PathNode, measures: number): PivotColumnNode[] {
+  return node.children.map((child) => {
+    const children = columnTreeOf(child, measures);
+    const span =
+      children.length > 0
+        ? children.reduce((sum, inner) => sum + inner.span, 0)
+        : measures;
+    return { label: child.label, path: child.path, span, children };
+  });
 }
 
 /** Every rendered column, left to right. */
 function columnLeavesOf(
-  paths: readonly (readonly string[])[],
+  paths: readonly PathNode[],
   measures: readonly PivotMeasure[],
   grandTotals: boolean,
   hasColumnDimensions: boolean
 ): PivotColumnLeaf[] {
   const leaves: PivotColumnLeaf[] = [];
-  for (const path of paths) {
+  for (const { path } of paths) {
     for (const measure of measures) {
       leaves.push({
         key: pivotLeafKey(path, measure.key),
@@ -355,58 +341,55 @@ function columnLeavesOf(
 }
 
 /**
- * Compute one line's cells from the rows it covers. The covered rows are
- * grouped by their column path once, then each column leaf reads its group.
+ * A reader of one line's cells. Each measure is read once per row and kept
+ * for every line that covers the row: its own, each subtotal above it and the
+ * grand total. The covered values are then handed out by column number.
  */
-function cellsOf<TRow>(
+function cellReader<TRow>(
   rows: readonly TRow[],
-  covered: readonly number[],
-  columnKeys: readonly string[],
+  columnPaths: readonly PathNode[],
   leaves: readonly PivotColumnLeaf[],
+  measures: readonly PivotMeasure[],
   byKey: ReadonlyMap<string, ColumnMetadata<TRow>>,
-  aggregate: (leaf: PivotColumnLeaf) => Aggregator,
+  aggregators: ReadonlyMap<string, Aggregator> | undefined,
   format: PivotOptions<TRow>["format"]
-): (DisplayValue | undefined)[] {
-  const byColumn = new Map<string, number[]>();
-  for (const index of covered) {
-    const key = columnKeys[index] ?? "";
-    let bucket = byColumn.get(key);
-    if (!bucket) {
-      bucket = [];
-      byColumn.set(key, bucket);
-    }
-    bucket.push(index);
-  }
-  return leaves.map((leaf) => {
-    const matching = leaf.total
-      ? covered
-      : (byColumn.get(pivotPathKey(leaf.path)) ?? []);
-    const column = byKey.get(leaf.measure.key);
-    const values: AggregateOrderedValue[] = [];
-    for (const index of matching) {
-      const value = resolveAggregateValue(
-        rows[index]!,
-        leaf.measure.key,
-        column
-      );
-      // A missing value is not a zero — the aggregator sees only what is
-      // really there, the same rule the summary row follows.
-      if (value !== undefined && value !== null) values.push(value);
-    }
-    const result = aggregate(leaf)(values);
-    return format ? format(result, leaf.measure) : result;
+): (covered: readonly number[]) => (DisplayValue | undefined)[] {
+  const columnOf = new Uint32Array(rows.length);
+  columnPaths.forEach((node, column) => {
+    for (const index of node.rows) columnOf[index] = column;
   });
-}
-
-/** Whether a line sits under a collapsed ancestor. */
-function hiddenByCollapse(
-  path: readonly string[],
-  collapsed: ReadonlySet<string>
-): boolean {
-  for (let depth = 1; depth < path.length; depth++) {
-    if (collapsed.has(pivotPathKey(path.slice(0, depth)))) return true;
-  }
-  return false;
+  const values = new Map(
+    measures.map(({ key }) => [key, rows.map(valueReader(key, byKey.get(key)))])
+  );
+  const aggregates = measures.map((measure) =>
+    aggregatorOf(measure, aggregators)
+  );
+  return (covered) => {
+    // One list per column path and one for all of them, for each measure: an
+    // aggregator of the host's own may reorder the list it is given.
+    const lists = measures.map(({ key }) => {
+      const read = values.get(key) ?? [];
+      const byColumn = columnPaths.map((): AggregateOrderedValue[] => []);
+      const all: AggregateOrderedValue[] = [];
+      for (const index of covered) {
+        const value = read[index];
+        // A missing value is not a zero — the aggregator sees only what is
+        // really there, the same rule the summary row follows.
+        if (value === undefined || value === null) continue;
+        byColumn[columnOf[index]!]!.push(value);
+        all.push(value);
+      }
+      return { byColumn, all };
+    });
+    return leaves.map((leaf, position) => {
+      const measure = position % measures.length;
+      const { byColumn, all } = lists[measure]!;
+      const result = aggregates[measure]!(
+        leaf.total ? all : byColumn[Math.floor(position / measures.length)]!
+      );
+      return format ? format(result, leaf.measure) : result;
+    });
+  };
 }
 
 /**
@@ -435,53 +418,57 @@ export function pivot<TRow>(
   const subtotals = config.subtotals ?? true;
   const grandTotals = config.grandTotals ?? true;
 
-  const rowLabels = labelsOf(rows, config.rows, byKey);
-  const columnLabels = labelsOf(rows, config.columns, byKey);
-  const columnKeys = columnLabels.map(pivotPathKey);
-  const columnPaths = distinctPaths(columnLabels, config.columns.length);
+  const columnRoot = pathTree(rows, config.columns, byKey);
+  const columnPaths = pathLeaves(columnRoot, config.columns.length);
   const columnLeaves = columnLeavesOf(
     columnPaths,
     config.measures,
     grandTotals,
     config.columns.length > 0
   );
-  const columnTree = columnTreeOf(
+  const columnTree = columnTreeOf(columnRoot, config.measures.length);
+  const cells = cellReader(
+    rows,
     columnPaths,
-    config.measures.length,
-    config.columns.length
+    columnLeaves,
+    config.measures,
+    byKey,
+    aggregators,
+    format
   );
-
-  const cells = (covered: readonly number[]) =>
-    cellsOf(
-      rows,
-      covered,
-      columnKeys,
-      columnLeaves,
-      byKey,
-      (leaf) => aggregatorOf(leaf.measure, aggregators),
-      format
-    );
-
-  const byPrefix = prefixIndex(rowLabels, config.rows.length);
-  const body = bodyRows({
-    paths: distinctPaths(rowLabels, config.rows.length),
-    byPrefix,
-    subtotals,
-    collapsed,
-    cells,
+  const lineOf = (
+    node: PathNode,
+    depth: number,
+    kind: PivotRowKind
+  ): PivotRow => ({
+    key: kind === "grandTotal" ? PIVOT_GRAND_TOTAL_KEY : node.key,
+    path: node.path,
+    depth,
+    kind,
+    label: node.label,
+    cells: cells(node.rows),
+    count: node.rows.length,
   });
 
-  if (grandTotals) {
-    body.push({
-      key: PIVOT_GRAND_TOTAL_KEY,
-      path: [],
-      depth: 0,
-      kind: "grandTotal",
-      label: "",
-      cells: cells(byPrefix.get(pivotPathKey([])) ?? []),
-      count: rows.length,
-    });
-  }
+  const rowRoot = pathTree(rows, config.rows, byKey);
+  const body: PivotRow[] = [];
+  // A group's subtotal comes before the lines it covers, and nothing at all
+  // comes beneath a collapsed one. Only a subtotal carries a collapse key, so
+  // a key that names a leaf has no effect: hiding a leaf would take its data
+  // out of view with no subtotal standing in for it.
+  const addLines = (node: PathNode, depth: number): void => {
+    if (depth === config.rows.length) {
+      body.push(lineOf(node, Math.max(depth - 1, 0), "leaf"));
+      return;
+    }
+    if (depth > 0) {
+      if (subtotals) body.push(lineOf(node, depth - 1, "subtotal"));
+      if (collapsed.has(node.key)) return;
+    }
+    for (const child of node.children) addLines(child, depth + 1);
+  };
+  addLines(rowRoot, 0);
+  if (grandTotals) body.push(lineOf(rowRoot, 0, "grandTotal"));
 
   return {
     columnTree,
@@ -489,67 +476,6 @@ export function pivot<TRow>(
     rows: body,
     rowDepth: config.rows.length,
   };
-}
-
-/** What {@link bodyRows} needs. */
-interface BodyInput {
-  paths: readonly (readonly string[])[];
-  byPrefix: ReadonlyMap<string, readonly number[]>;
-  subtotals: boolean;
-  collapsed: ReadonlySet<string>;
-  cells: (covered: readonly number[]) => (DisplayValue | undefined)[];
-}
-
-/**
- * Every body line in render order: each group's subtotal before the lines it
- * covers, and nothing at all beneath a collapsed one.
- *
- * Only subtotal lines carry a collapse key, so a key that names a leaf simply
- * has no effect — hiding a leaf would take its data out of view with no
- * subtotal standing in for it.
- */
-function bodyRows({
-  paths,
-  byPrefix,
-  subtotals,
-  collapsed,
-  cells,
-}: BodyInput): PivotRow[] {
-  const body: PivotRow[] = [];
-  const emitted = new Set<string>();
-
-  const push = (
-    path: readonly string[],
-    depth: number,
-    kind: PivotRowKind,
-    label: string
-  ) => {
-    const covered = byPrefix.get(pivotPathKey(path)) ?? [];
-    body.push({
-      key: pivotPathKey(path),
-      path,
-      depth,
-      kind,
-      label,
-      cells: cells(covered),
-      count: covered.length,
-    });
-  };
-
-  for (const path of paths) {
-    if (subtotals) {
-      for (let depth = 1; depth < path.length; depth++) {
-        const prefix = path.slice(0, depth);
-        const key = pivotPathKey(prefix);
-        if (emitted.has(key) || hiddenByCollapse(prefix, collapsed)) continue;
-        emitted.add(key);
-        push(prefix, depth - 1, "subtotal", prefix[depth - 1] ?? "");
-      }
-    }
-    if (hiddenByCollapse(path, collapsed)) continue;
-    push(path, Math.max(path.length - 1, 0), "leaf", path.at(-1) ?? "");
-  }
-  return body;
 }
 
 const BUILT_IN_NAMES: readonly AggregateName[] = [

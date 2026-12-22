@@ -124,10 +124,10 @@ const BODY_ROWS = ROWS.slice(0, 1000);
 
 async function loadCore(dir) {
   const read = (file) => import(pathToFileURL(resolve(dir, `${file}.js`)).href);
-  const [root, binding, engine, csv, pdf, xlsx] = await Promise.all(
-    ["index", "binding", "engine", "export", "pdf", "xlsx"].map(read)
+  const [root, binding, engine, csv, pdf, pivot, xlsx] = await Promise.all(
+    ["index", "binding", "engine", "export", "pdf", "pivot", "xlsx"].map(read)
   );
-  return { root, binding, engine, csv, pdf, xlsx };
+  return { root, binding, engine, csv, pdf, pivot, xlsx };
 }
 
 function sort(engine, { localized = false, multi = false } = {}) {
@@ -252,6 +252,15 @@ const frontendUpdates = ({ binding, engine }, columnsOf) => {
   return pages;
 };
 
+const PIVOT = {
+  rows: ["work.team", "name"],
+  columns: ["work.local"],
+  measures: [
+    { key: "work.score", agg: "sum" },
+    { key: "work.score", agg: "avg" },
+  ],
+};
+
 const CASES = {
   "sort-nested": ({ engine }) => sort(engine),
   "sort-localized": ({ engine }) => sort(engine, { localized: true }),
@@ -363,6 +372,13 @@ const CASES = {
         rowKey
       )
     ),
+  pivot: ({ pivot }) => pivot.pivot(ROWS, PIVOT),
+  "pivot-collapsed": ({ pivot }) =>
+    pivot.pivot(ROWS, PIVOT, {
+      collapsed: new Set(
+        Array.from({ length: TEAMS }, (_, index) => `Team ${index}`)
+      ),
+    }),
   "span-signature": ({ binding }) => {
     const { cellsByRow } = binding.chromeRenderModel({
       rows: BODY_ROWS,
