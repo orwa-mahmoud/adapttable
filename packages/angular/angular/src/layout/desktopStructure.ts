@@ -20,8 +20,9 @@ import {
   inject,
   type Injector,
   input,
+  signal,
   type TemplateRef,
-  viewChild,
+  ViewChild,
 } from "@angular/core";
 
 import { AdaptAttrs } from "../attrs";
@@ -208,7 +209,24 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
    * Absent, a slot keeps the injector of the component that declared it.
    */
   readonly slotInjector = input<Injector | "outlet" | undefined>(undefined);
-  private readonly insideTable = viewChild<TemplateRef<unknown>>("insideTable");
+  /**
+   * Static: the template is the first node of this view. A signal query over
+   * the view is dirtied by every row and cell the window inserts, and its next
+   * read walks them all.
+   */
+  @ViewChild("insideTable", { static: true })
+  private readonly insideTable: TemplateRef<unknown> | undefined;
+  private readonly box = signal<HTMLElement | null>(null);
+  /** Reports the box the structure draws, without a query over the rows. */
+  protected readonly boxAttrs: Attrs = {
+    ref: (element: HTMLElement | null) => {
+      this.box.set(element);
+    },
+  };
+
+  override scrollElement(): HTMLElement | null {
+    return this.box();
+  }
 
   /**
    * The head, body and summary, for a kit that stamps them inside its own
@@ -216,7 +234,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
    * is moved out by the HTML parser and breaks hydration.
    */
   bodyTemplate(): TemplateRef<unknown> | undefined {
-    return this.insideTable();
+    return this.insideTable;
   }
   /**
    * The inline size of the expand, reorder and selection rails.

@@ -10,8 +10,10 @@ import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  type ElementRef,
   input,
   type TemplateRef,
+  ViewChild,
 } from "@angular/core";
 
 import { AdaptAttrs } from "../attrs";
@@ -60,4 +62,11 @@ export interface AdaptMobileSlots {
 export class AdaptMobileStructure<TRow> extends AdaptMobileCardsModel<TRow> {
   /** The kit's card elements. */
   readonly slots = input.required<AdaptMobileSlots>();
+  /** Static: the list is at the top of this view, so no card dirties it. */
+  @ViewChild("scrollBox", { static: true })
+  private readonly list: ElementRef<HTMLElement> | undefined;
+
+  override scrollElement(): HTMLElement | null {
+    return this.list?.nativeElement ?? null;
+  }
 }

@@ -14,6 +14,7 @@ import {
   Directive,
   ElementRef,
   inject,
+  ViewChild,
   ViewEncapsulation,
 } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
@@ -61,6 +62,13 @@ class AdaptZorroTableHost {
 })
 export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
   private kitHost: HTMLElement | null = null;
+  /** Static: the box is at the top of this view, so no row dirties it. */
+  @ViewChild("scrollBox", { static: true })
+  private readonly box: ElementRef<HTMLElement> | undefined;
+
+  override scrollElement(): HTMLElement | null {
+    return this.box?.nativeElement ?? null;
+  }
 
   /** NG-ZORRO's host is stamped inside the shared structure, so the kit hears about it from the element itself. */
   attachTableHost(element: HTMLElement): void {

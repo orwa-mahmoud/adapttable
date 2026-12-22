@@ -555,7 +555,11 @@
   }
 </ng-template>
 @if (!embedded()) {
-  <div #scrollBox data-adapttable-part="scroll-box" [style]="boxStyle()">
+  <div
+    data-adapttable-part="scroll-box"
+    [adaptAttrs]="boxAttrs"
+    [style]="boxStyle()"
+  >
     <ng-container *ngTemplateOutlet="tableHost" />
   </div>
 }
