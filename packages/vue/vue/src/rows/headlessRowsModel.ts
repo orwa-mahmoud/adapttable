@@ -268,6 +268,10 @@ export function projectHeadlessRows<TRow>(
           card ? { "data-column-key": column.key } : table.cellAttrs(column),
           {
             ...spanAttrs,
+            "data-flash":
+              !isSummary && table.isCellFlashing(row, column.key)
+                ? ""
+                : undefined,
             ...(!card && tree && !grouping ? { role: "gridcell" } : {}),
             style: card
               ? undefined
