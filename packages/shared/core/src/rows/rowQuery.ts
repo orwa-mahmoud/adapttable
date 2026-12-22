@@ -25,57 +25,15 @@ export function definedConfigPatch<TRow>(
   return defined;
 }
 
-type ConfigKey = keyof IncrementalViewConfig<never>;
-
-/**
- * Whether two configurations say the same in the fields one fingerprint reads.
- * Fields that kept their value need no text; a callback counts by presence.
- */
-export function sameConfig<TRow>(
-  before: IncrementalViewConfig<TRow>,
-  after: IncrementalViewConfig<TRow>,
-  values: readonly ConfigKey[],
-  callbacks: readonly ConfigKey[],
-  fingerprint: (config: IncrementalViewConfig<TRow>) => string
-): boolean {
-  return (
-    (values.every((key) => Object.is(before[key], after[key])) &&
-      callbacks.every(
-        (key) => (before[key] === undefined) === (after[key] === undefined)
-      )) ||
-    fingerprint(before) === fingerprint(after)
-  );
-}
-
-const QUERY_VALUES: readonly ConfigKey[] = [
-  "search",
-  "extra",
-  "filterTree",
-  "sortBy",
-  "sortDir",
-  "sortLevels",
-  "locale",
-];
-const QUERY_CALLBACKS: readonly ConfigKey[] = [
-  "filterFn",
-  "filterTreeFn",
-  "getSortValue",
-];
-
 /** Whether two configurations keep the same rows in the same order. */
 export function sameQuery<TRow>(
   before: IncrementalViewConfig<TRow>,
   after: IncrementalViewConfig<TRow>
 ): boolean {
   return (
-    sameConfig(
-      before,
-      after,
-      QUERY_VALUES,
-      QUERY_CALLBACKS,
-      queryStateFingerprint
-    ) &&
-    // One column list read twice gives one answer, so it needs no text.
+    queryStateFingerprint(before) === queryStateFingerprint(after) &&
+    // The callback text of the columns is the long part, and one column list
+    // read twice gives one answer.
     (before.columns === after.columns ||
       stableKey(columnValueInputs(before.columns)) ===
         stableKey(columnValueInputs(after.columns)))
