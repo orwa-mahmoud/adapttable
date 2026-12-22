@@ -98,6 +98,15 @@ export function bodyCellsHaveRowSpan(
   return false;
 }
 
+/** The digest of each cell list that rows share; only a frozen one is shared. */
+const sharedSignatures = /* @__PURE__ */ new WeakMap<object, string>();
+
+function spanText<TRow>(cells: readonly BodyCell<TRow>[]): string {
+  return cells
+    .map((cell) => `${cell.column.key}:${cell.colSpan}x${cell.rowSpan}`)
+    .join(",");
+}
+
 /**
  * Memo digest so a virtualized row repaints when its spans change.
  *
@@ -107,9 +116,14 @@ export function rowSpanSignature<TRow>(
   cells: readonly BodyCell<TRow>[] | undefined
 ): string {
   if (!cells || cells.length === 0) return "";
-  return cells
-    .map((cell) => `${cell.column.key}:${cell.colSpan}x${cell.rowSpan}`)
-    .join(",");
+  // Rows without spans share one frozen list, so its text is built once. A
+  // table with spans gives each row a list of its own.
+  if (!Object.isFrozen(cells)) return spanText(cells);
+  const kept = sharedSignatures.get(cells);
+  if (kept !== undefined) return kept;
+  const text = spanText(cells);
+  sharedSignatures.set(cells, text);
+  return text;
 }
 
 /**
