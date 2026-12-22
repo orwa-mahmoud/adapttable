@@ -401,17 +401,11 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
       applyHeaderRowProps: false,
       beforeTable: <style>{STICKY_FIX_CSS}</style>,
       scrollBoxProps: {
-        ref: (node: HTMLDivElement | null) => {
-          scroll.bindScrollBox(node);
-          node?.style.setProperty(
-            "--adapttable-min-width",
-            minWidth > 0 ? `${minWidth}px` : "0"
-          );
-        },
         className: [STICKY_FIX_CLASS, pageStick ? PAGE_STICK_CLASS : ""]
           .filter(Boolean)
           .join(" "),
         style: {
+          "--adapttable-min-width": minWidth > 0 ? `${minWidth}px` : "0",
           maxHeight: maxHeight == null ? undefined : `${maxHeight}px`,
           overflowX:
             maxHeight != null || pin.hasPinned || scroll.overflowing

@@ -243,16 +243,10 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
       hosts: { Table: Table.Root, Row: Table.Row },
       applyHeaderRowProps: false,
       scrollBoxProps: {
-        ref: (node: HTMLDivElement | null) => {
-          scroll.bindScrollBox(node);
-          node?.style.setProperty(
-            "--adapttable-min-width",
-            minWidth > 0 ? `${minWidth}px` : "0"
-          );
-        },
         "data-adapttable-part": undefined,
         className: STICKY_FIX_CLASS,
         style: {
+          "--adapttable-min-width": minWidth > 0 ? `${minWidth}px` : "0",
           maxHeight: maxHeight == null ? undefined : `${maxHeight}px`,
           overflowX:
             maxHeight != null || pin.hasPinned || scroll.overflowing

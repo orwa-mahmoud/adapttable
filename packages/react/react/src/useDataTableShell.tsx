@@ -348,15 +348,32 @@ export function finishDataTableShell<TRow>(
   return finishShellBody(shell, body, composeScrollRefs);
 }
 
+/**
+ * The composed callback of each shell's own ref, kept while the body's stays
+ * the same: a new function would make React detach and attach the scroll box,
+ * and everything that measures it, on every render.
+ */
+const composedScrollRefs = new WeakMap<
+  RefCallback<HTMLElement>,
+  {
+    readonly second: RefCallback<HTMLElement>;
+    readonly ref: RefCallback<HTMLElement>;
+  }
+>();
+
 /** One scroll callback that names the box for the shell, then the body. */
 function composeScrollRefs(
   first: RefCallback<HTMLElement>,
   second: RefCallback<HTMLElement>
 ): RefCallback<HTMLElement> {
-  return (node) => {
+  const kept = composedScrollRefs.get(first);
+  if (kept?.second === second) return kept.ref;
+  const ref: RefCallback<HTMLElement> = (node) => {
     first(node);
     second(node);
   };
+  composedScrollRefs.set(first, { second, ref });
+  return ref;
 }
 
 export type { TableChrome } from "./chrome/tableChromeContract";
