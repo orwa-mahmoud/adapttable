@@ -15,7 +15,7 @@
   padding: 0.625rem;
   border: 0;
   border-radius: 0.375rem;
-  background: hsl(var(--muted));
+  background: var(--at-spartan-muted);
   overflow-wrap: anywhere;
 }
 .adapt-spartan-mobile .adapt-card-fields > [data-card-identity] {
@@ -49,6 +49,6 @@
     color-mix(in srgb, currentColor 15%, transparent);
 }
 .adapt-spartan-mobile [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid hsl(var(--primary));
+  outline: 2px solid var(--at-spartan-primary);
   outline-offset: -2px;
 }

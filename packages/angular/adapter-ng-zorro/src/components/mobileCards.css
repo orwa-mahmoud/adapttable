@@ -15,10 +15,7 @@
   padding: 0.625rem;
   border: 0;
   border-radius: 0.375rem;
-  background: var(
-    --ant-color-fill-quaternary,
-    color-mix(in srgb, currentColor 4%, transparent)
-  );
+  background: color-mix(in srgb, currentColor 4%, transparent);
   overflow-wrap: anywhere;
 }
 .adapt-ng-zorro-mobile .adapt-card-fields > [data-card-identity] {
