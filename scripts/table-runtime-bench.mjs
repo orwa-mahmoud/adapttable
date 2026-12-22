@@ -609,15 +609,16 @@ async function interactions(page, selector, scenario, data) {
  * @returns The element to scroll, and whether it is a box rather than the page.
  */
 async function scrollTarget(page, selector, scenario) {
-  const found = await page
-    .locator(selector)
-    .first()
-    .evaluateHandle((row, horizontal) => {
+  await page.locator(selector).first().waitFor({ state: "attached" });
+  // The row is read in the page, in the same task as the walk: a windowed
+  // list replaces its rows, and a row replaced in between has no ancestors.
+  const found = await page.evaluateHandle(
+    ({ selector, horizontal }) => {
       // A box the reader scrolls comes first; a kit that draws its own
       // scrollbar clips its box instead and moves it from script.
       let clipped = null;
       for (
-        let node = row.parentElement;
+        let node = document.querySelector(selector)?.parentElement;
         node && node !== document.documentElement;
         node = node.parentElement
       ) {
@@ -632,7 +633,9 @@ async function scrollTarget(page, selector, scenario) {
         if (room > 1 && overflow === "hidden") clipped ??= node;
       }
       return clipped;
-    }, scenario.cols === WIDE_COLS);
+    },
+    { selector, horizontal: scenario.cols === WIDE_COLS }
+  );
   const box = found.asElement();
   if (box) return { root: box, bounded: true };
   const whole = await page.evaluateHandle(() => document.documentElement);
@@ -770,6 +773,34 @@ async function windowInteractions(page, cdp, items, selector, scenario, data) {
   };
 }
 
+/**
+ * Collect what went wrong in a page, so a failed case says why: an error the
+ * page threw, an error it logged, a request that failed or was refused.
+ *
+ * @param page - The page to listen to.
+ * @param problems - The list each problem is added to, in the order seen.
+ */
+function watchPage(page, problems) {
+  page.on("pageerror", (error) => {
+    problems.push(`page error: ${error.stack ?? error.message}`);
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      problems.push(`console error: ${message.text()}`);
+    }
+  });
+  page.on("requestfailed", (request) => {
+    problems.push(
+      `request failed: ${request.url()} (${request.failure()?.errorText})`
+    );
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      problems.push(`response ${response.status()}: ${response.url()}`);
+    }
+  });
+}
+
 async function sample(
   browser,
   origin,
@@ -786,8 +817,10 @@ async function sample(
     // The bench's own server signs its certificate itself.
     ignoreHTTPSErrors: true,
   });
+  const problems = [];
   try {
     const page = await context.newPage();
+    watchPage(page, problems);
     await page.addInitScript(() =>
       performance.setResourceTimingBufferSize(2000)
     );
@@ -855,6 +888,11 @@ async function sample(
       firstWindowedFrameMs,
       ...measured,
     };
+  } catch (error) {
+    throw new Error(
+      [`${label(scenario)} failed at ${rate}x CPU`, ...problems].join("\n  "),
+      { cause: error }
+    );
   } finally {
     await context.close();
   }
