@@ -800,3 +800,53 @@ describe("createFrontendSource — the searchable text changes", () => {
     });
   }
 });
+
+describe("column reads per update", () => {
+  function countedColumns() {
+    const read = vi.fn(() => undefined);
+    const column: ColumnMetadata<Row> = { key: "name" };
+    Object.defineProperty(column, "exportValue", {
+      enumerable: true,
+      get: read,
+    });
+    return { columns: [column], read };
+  }
+
+  it("reads what the columns read once, whatever the update changes", () => {
+    const { columns, read } = countedColumns();
+    const source = createFrontendSource<Row>();
+    source.update(config({ columns }), VIEW);
+    source.commit();
+    const views: FrontendSourceViewState[] = [
+      VIEW,
+      { ...VIEW, limit: 2 },
+      { ...VIEW, limit: 2, page: 2 },
+    ];
+    for (const view of views) {
+      read.mockClear();
+      source.update(config({ columns }), view);
+      source.commit();
+      expect(read).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("evaluates again when a rebuilt column reads another field", () => {
+    const source = createFrontendSource<Row>();
+    const sorted: FrontendSourceViewState = {
+      ...VIEW,
+      sortBy: "value",
+      sortDir: "asc",
+    };
+    const byName: ColumnMetadata<Row>[] = [
+      { key: "value", sortValue: (row) => row.name },
+    ];
+    const byCount: ColumnMetadata<Row>[] = [
+      { key: "value", sortValue: (row) => row.count },
+    ];
+    const first = source.update(config({ columns: byName }), sorted);
+    source.commit();
+    expect(ids(first.rows)).toEqual(["a", "b", "c"]);
+    const next = source.update(config({ columns: byCount }), sorted);
+    expect(ids(next.rows)).toEqual(["c", "a", "b"]);
+  });
+});

@@ -31,6 +31,7 @@ import {
   movedIncrementalAggregate,
   readIncrementalAggregate,
 } from "./incrementalAggregate";
+import { sameConfig } from "./rowQuery";
 
 type Cells = Partial<Record<string, DisplayValue>>;
 
@@ -94,6 +95,23 @@ function contentFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
     aggregateOptions: config.aggregateOptions ?? null,
   });
 }
+
+const LAYOUT_VALUES = [
+  "groupFooters",
+  "collapsedGroupIds",
+  "groupPageSize",
+  "rowPageSize",
+  "paging",
+  "blankLabel",
+  "groupSort",
+] as const;
+const CONTENT_VALUES = [
+  "groupBy",
+  "derivedKey",
+  "groupAggregateOps",
+  "aggregateSpec",
+  "aggregateOptions",
+] as const;
 
 /**
  * What a group's cells are computed with: the host's `groupAggregates`, else
@@ -323,11 +341,23 @@ export function groupsAndTotals<TRow>(): DerivedStage<TRow> {
   return {
     derive,
     rederive: (view, evaluation, config, mode) => {
-      const sameContent =
-        contentFingerprint(evaluation.config) === contentFingerprint(config);
+      const before = evaluation.config;
+      const sameContent = sameConfig(
+        before,
+        config,
+        CONTENT_VALUES,
+        ["groupAggregates", "summaryRow"],
+        contentFingerprint
+      );
       if (
         sameContent &&
-        layoutFingerprint(evaluation.config) === layoutFingerprint(config)
+        sameConfig(
+          before,
+          config,
+          LAYOUT_VALUES,
+          ["groupFilter"],
+          layoutFingerprint
+        )
       ) {
         return undefined;
       }

@@ -23,8 +23,8 @@ import { rowPatchLogStartsAt } from "./patch";
 import {
   definedConfigPatch,
   hasFilter,
-  queryConfigFingerprint,
   rowMatcher,
+  sameQuery,
   sortLevels,
   sortValueReader,
 } from "./rowQuery";
@@ -512,7 +512,7 @@ export function reconfigureView<TRow>(
   };
   for (const key of cleared) delete merged[key];
   const { stage } = evaluation;
-  if (queryConfigFingerprint(before) !== queryConfigFingerprint(merged)) {
+  if (!sameQuery(before, merged)) {
     return evaluateRows(view.rows, merged, stage);
   }
   const rederived = stage?.rederive(view, evaluation, merged, mode);
