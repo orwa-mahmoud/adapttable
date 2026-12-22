@@ -31,6 +31,15 @@ const MONEY = new Intl.NumberFormat("en-US", {
 });
 const part = (name) => `[data-adapttable-part="${name}"]`;
 
+/**
+ * Chromium resolves no host but the one the bench serves from. The showcase
+ * links web fonts from another site in a stylesheet that blocks rendering, so
+ * a first-rows time would otherwise carry that site's answer time, a few
+ * hundred milliseconds that change with the network. Unresolved, the request
+ * fails at once and the page draws with its fallback fonts.
+ */
+const LOCAL_ONLY = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost";
+
 const SCENARIOS = [
   ...Object.keys(LAYOUTS).flatMap((layout) => [
     {
@@ -1022,7 +1031,7 @@ export async function measureTableRuntime({
   );
   const origins = against ? [against, current] : [current];
   const results = [];
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: [LOCAL_ONLY] });
   try {
     for (const group of scenarioGroups(chosen)) {
       const data = makeBigList(group[0].rows);
