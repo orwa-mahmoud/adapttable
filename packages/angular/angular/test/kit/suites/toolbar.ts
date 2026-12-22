@@ -246,6 +246,39 @@ export function toolbarTests(
         expect(element.querySelector("thead")?.style.top).toBe("60px");
       });
 
+      it("watches the toolbar's size only while it is pinned", async () => {
+        stubToolbarHeight();
+        const watched = new Set<Element>();
+        vi.stubGlobal(
+          "ResizeObserver",
+          class {
+            private readonly targets = new Set<Element>();
+            observe(target: Element): void {
+              this.targets.add(target);
+              watched.add(target);
+            }
+            unobserve(target: Element): void {
+              this.targets.delete(target);
+              watched.delete(target);
+            }
+            disconnect(): void {
+              for (const target of this.targets) watched.delete(target);
+              this.targets.clear();
+            }
+          }
+        );
+        const { fixture, part, settle } = await mount([]);
+        const toolbar = part("toolbar")!;
+        expect(watched.has(toolbar)).toBe(false);
+        fixture.componentRef.setInput("stickyHeader", true);
+        await settle();
+        expect(toolbar.style.position).toBe("sticky");
+        expect(watched.has(toolbar)).toBe(true);
+        fixture.componentRef.setInput("stickyHeader", false);
+        await settle();
+        expect(watched.has(toolbar)).toBe(false);
+      });
+
       it("lets the toolbar scroll away when the host says so", async () => {
         stubToolbarHeight();
         const { element, part } = await mount([], {

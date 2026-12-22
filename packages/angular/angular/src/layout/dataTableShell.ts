@@ -822,8 +822,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
 
   /**
    * The sticky toolbar: core's rule decides whether it pins, its measured
-   * height pushes a sticky header below it, and its ref keeps measuring
-   * while the toolbar resizes.
+   * height pushes a sticky header below it, and it is measured again when
+   * it resizes while pinned.
    */
   private stickyToolbarLayout(injector: Injector): {
     readonly attrs: Signal<Attrs>;
@@ -853,19 +853,23 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       observer?.disconnect();
       observer = undefined;
     };
-    const ref = (next: HTMLElement | null): void => {
+    // Only a pinned toolbar pushes the header down, so only one is watched.
+    const watch = (): void => {
       release();
-      element = next;
       measure();
-      if (browser && next && typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(measure);
-        observer.observe(next);
-      }
+      if (!browser || !element || !untracked(pinned)) return;
+      if (typeof ResizeObserver === "undefined") return;
+      observer = new ResizeObserver(measure);
+      observer.observe(element);
+    };
+    const ref = (next: HTMLElement | null): void => {
+      element = next;
+      watch();
     };
     effect(
       () => {
         pinned();
-        untracked(measure);
+        untracked(watch);
       },
       { injector }
     );
