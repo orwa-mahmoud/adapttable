@@ -280,6 +280,29 @@ describe("createFrontendSource", () => {
     expect(source.engine.rowByKey("b")).toBeUndefined();
   });
 
+  it("searches inside the last answer when the term grows with a filter on", () => {
+    const includes = vi.spyOn(String.prototype, "includes");
+    const searchesFor = (term: string) =>
+      includes.mock.calls.filter(([searched]) => searched === term);
+    const source = createFrontendSource<Row>();
+    const type = (search: string) => {
+      includes.mockClear();
+      const frame = source.update(config({ filterFn: () => true }), {
+        ...VIEW,
+        search,
+      });
+      source.commit();
+      return ids(frame.allSearchedRows);
+    };
+    expect(type("a")).toEqual(["a", "c"]);
+    // The engine reads all three rows; the checklists' rows are read from two.
+    expect(type("al")).toEqual(["a"]);
+    expect(searchesFor("al")).toHaveLength(ROWS.length + 2);
+    // Another term, and a shorter one, start from every row again.
+    expect(type("b")).toEqual(["b"]);
+    expect(type("a")).toEqual(["a", "c"]);
+  });
+
   it("gives the searched rows in source order when nothing else filters", () => {
     const frame = createFrontendSource<Row>().update(config(), {
       ...VIEW,

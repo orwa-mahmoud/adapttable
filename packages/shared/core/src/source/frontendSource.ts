@@ -383,7 +383,7 @@ export function createFrontendSourceWith<TRow>(
   let searched:
     | {
         data: readonly TRow[];
-        search: string;
+        term: string;
         read: (row: TRow) => string;
         rows: readonly TRow[];
       }
@@ -489,21 +489,26 @@ export function createFrontendSourceWith<TRow>(
   ): readonly TRow[] {
     const term = search.trim().toLowerCase();
     if (!term) return data;
-    if (
+    // A row's text is read once, so the rows a longer term keeps are among
+    // those the shorter one kept.
+    const last =
       searched?.data === data &&
-      searched.search === search &&
-      searched.read === getSearchText
-    ) {
-      return searched.rows;
-    }
+      searched.read === getSearchText &&
+      term.includes(searched.term)
+        ? searched
+        : undefined;
+    if (last?.term === term) return last.rows;
     // With no filter set, the engine's filtered rows are the searched ones in
     // source order, and searching again would read every row a second time.
     const answered = filterTest({ filterFn, extra, filterTreeFn, filterTree })
       ? undefined
       : incrementalViewOf<IncrementalView<TRow>>(sorted)?.filtered;
     const rows =
-      answered ?? data.filter((row) => projectSearchText(row).includes(term));
-    searched = { data, search, read: getSearchText, rows };
+      answered ??
+      (last?.rows ?? data).filter((row) =>
+        projectSearchText(row).includes(term)
+      );
+    searched = { data, term, read: getSearchText, rows };
     return rows;
   }
 
