@@ -263,6 +263,30 @@ describe("built-in functions", () => {
     expect(shown("=ABS()")).toBe("0");
   });
 
+  it("rounds halves away from zero, on either side of it", () => {
+    expect(shown("=ROUND(2.5, 0)")).toBe("3");
+    expect(shown("=ROUND(-2.5, 0)")).toBe("-3");
+    expect(shown("=ROUND(-0.5, 0)")).toBe("-1");
+    expect(shown("=ROUND(1250, -2)")).toBe("1300");
+    expect(shown("=ROUND(-1250, -2)")).toBe("-1300");
+  });
+
+  it("rounds a decimal as it is written, not as binary stores it", () => {
+    expect(shown("=ROUND(1.005, 2)")).toBe("1.01");
+    expect(shown("=ROUND(-1.005, 2)")).toBe("-1.01");
+    expect(shown("=ROUND(1.255, 2)")).toBe("1.26");
+  });
+
+  it("rounds numbers JavaScript prints with an exponent", () => {
+    expect(shown("=ROUND(0.00000015, 7)")).toBe("2e-7");
+    expect(shown("=ROUND(1000000000000000000000, 2)")).toBe("1e+21");
+  });
+
+  it("drops the fraction of a fractional number of places", () => {
+    expect(shown("=ROUND(2.345, 1.7)")).toBe("2.3");
+    expect(shown("=ROUND(1250, -2.9)")).toBe("1300");
+  });
+
   it("branches with IF", () => {
     expect(shown('=IF(quantity > 2, "many", "few")')).toBe("many");
     expect(shown('=IF(discount, "yes", "no")')).toBe("no");
