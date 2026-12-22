@@ -23,6 +23,7 @@
  * is about bytes and there is nothing to estimate.
  */
 import type { ContextCapability, ContextColumn } from "./contextSnapshot";
+import { jsonBytes } from "./jsonBytes";
 import type { CapabilityGuide } from "./types";
 
 /**
@@ -152,11 +153,6 @@ function estimate(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
-/** Exact, because a transport limit is about bytes. */
-export function utf8Bytes(value: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(value) ?? "").byteLength;
-}
-
 /**
  * The order guides are considered in.
  *
@@ -255,7 +251,7 @@ export function selectGuides(
   const deferred: { key: string; reason: DeferralReason }[] = [];
   const notes: string[] = [];
   let spent = 0;
-  let bytes = utf8Bytes(capabilities);
+  let bytes = jsonBytes(capabilities);
 
   for (const key of considered) {
     const capability = byKey.get(key);
@@ -271,7 +267,7 @@ export function selectGuides(
     const cost = measure(
       JSON.stringify({ guide: guide.guide, input: guide.input })
     );
-    const grown = bytes + utf8Bytes(attached) - utf8Bytes(capability);
+    const grown = bytes + jsonBytes(attached) - jsonBytes(capability);
 
     if (grown > MAX_CONTEXT_BYTES) {
       deferred.push({ key, reason: "hard-limit" });

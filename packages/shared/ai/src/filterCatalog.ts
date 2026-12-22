@@ -23,6 +23,7 @@ import {
 } from "@adapttable/core";
 import { defaultLabels } from "@adapttable/core/binding";
 
+import { fold } from "./fold";
 import type { AgentFilter, AgentFilterOption } from "./types";
 
 /** Per-column readability the filter catalog consults. @public */
@@ -184,11 +185,6 @@ function namedCondition(
   const op = typeof record.op === "string" ? record.op : filter.defaultOperator;
   // The catalog's own key, so everything downstream addresses one spelling.
   return { key: filter.key, op, value: conditionValue(record) };
-}
-
-/** A value stripped of what never distinguishes two choices. */
-function fold(value: string): string {
-  return value.trim().toLocaleLowerCase();
 }
 
 /** What a filter will take, named in the spellings it published. */
