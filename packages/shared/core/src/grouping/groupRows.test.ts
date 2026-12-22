@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { ColumnModel } from "../contracts/columns";
+import type { ColumnMetadata, ColumnModel } from "../contracts/columns";
 import {
   buildGroupedFlatModel,
   formatGroupLabel,
+  groupPathReader,
   groupValueKey,
   makeGroupRowKey,
-  resolveGroupValue,
 } from "./groupRows";
 
 interface Person {
@@ -14,6 +14,16 @@ interface Person {
   name: string;
   team: string;
   budget: number;
+}
+
+/** What a row is grouped by under one key. */
+function resolveGroupValue<TRow>(
+  row: TRow,
+  key: string,
+  column?: ColumnMetadata<TRow>,
+  locale?: string
+): unknown {
+  return groupPathReader([key], column ? [column] : [], locale)(row)[0]?.value;
 }
 
 const ROWS: Person[] = [
@@ -133,7 +143,7 @@ describe("resolveGroupValue / groupValueKey / formatGroupLabel", () => {
   });
 
   it("uses path lookup when column has no sortValue", () => {
-    expect(resolveGroupValue(ROWS[0]!, "missing", undefined)).toBeUndefined();
+    expect(resolveGroupValue(ROWS[0]!, "missing")).toBeUndefined();
   });
 
   it("keys and labels blank / primitive / object / date values", () => {
@@ -156,6 +166,17 @@ describe("resolveGroupValue / groupValueKey / formatGroupLabel", () => {
     );
     expect(formatGroupLabel({ a: 1 })).toBe('{"a":1}');
     expect(groupValueKey({ a: 1 })).toBe('j:{"a":1}');
+  });
+
+  it("shares one step between the rows of a group", () => {
+    const read = groupPathReader<{ team: string | null }>(["team"], []);
+    const [core] = read({ team: "Core" });
+    expect(read({ team: "Core" })[0]).toBe(core);
+    expect(read({ team: "Web" })[0]).toEqual({
+      value: "Web",
+      valueKey: "s:Web",
+    });
+    expect(read({ team: null })[0]).toEqual({ value: null, valueKey: "" });
   });
 
   it("keys never collide across value types", () => {
