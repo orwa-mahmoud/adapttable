@@ -262,6 +262,7 @@ function prepareServer(t, packed = true) {
   const root = scratch(t);
   for (const file of [
     "serve-showcase.mjs",
+    "static-files.mjs",
     "build-vue-browser-consumer.mjs",
     "packages.mjs",
   ]) {
