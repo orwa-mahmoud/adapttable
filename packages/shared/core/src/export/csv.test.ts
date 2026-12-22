@@ -211,3 +211,39 @@ describe("downloadCsv under SSR", () => {
     click.mockRestore();
   });
 });
+
+describe("a column with only a key", () => {
+  const row = {
+    name: "Ada",
+    office: { city: "Rome" },
+    joined: new Date(2024, 0, 2),
+    tags: ["a", "b"],
+  };
+
+  it("writes the value at its path, as the table shows it", () => {
+    expect(
+      rowsToCsv(
+        [row],
+        [{ key: "name" }, { key: "office.city" }, { key: "joined" }]
+      )
+    ).toBe("name,office.city,joined\r\nAda,Rome,2024-01-02");
+  });
+
+  it("stays blank where the path holds no value a file can type", () => {
+    expect(rowsToCsv([row], [{ key: "tags" }, { key: "missing" }])).toBe(
+      "tags,missing\r\n,"
+    );
+  });
+
+  it("stays blank when the column draws the cell itself", () => {
+    expect(
+      rowsToCsv([row], [{ key: "name", accessor: () => ({ drawn: true }) }])
+    ).toBe("name\r\n");
+  });
+
+  it("keeps the column's sort value ahead of the path", () => {
+    expect(rowsToCsv([row], [{ key: "name", sortValue: () => 7 }])).toBe(
+      "name\r\n7"
+    );
+  });
+});

@@ -1,5 +1,6 @@
 import type { ColumnMetadata } from "../contracts/columns";
 import { isBrowser } from "../utils/env";
+import { getPath } from "../utils/path";
 import { dateDayText } from "./dateText";
 
 /**
@@ -12,6 +13,7 @@ export interface RowsToCsvOptions<TRow> {
    * Resolve a cell's CSV value. Defaults to the column's `accessor` when it
    * yields a primitive, falling back to `sortValue`, else an empty string —
    * so JSX cells export their underlying value instead of `[object Object]`.
+   * A column with only a `key` writes the row's value at that key.
    */
   getValue?: (row: TRow, column: ColumnMetadata<TRow>) => unknown;
   /** Field delimiter. Defaults to `","`. */
@@ -93,13 +95,18 @@ export function defaultCsvValue<TRow>(
   const fromAccessor = column.accessor?.(row);
   if (isTypedCell(fromAccessor)) return fromAccessor;
   const fromSort = column.sortValue?.(row);
-  return isTypedCell(fromSort) ? fromSort : (fromSort ?? "");
+  if (isTypedCell(fromSort)) return fromSort;
+  if (column.accessor || column.sortValue) return fromSort ?? "";
+  // A column with only a key shows the value at that path.
+  const atKey = getPath(row, column.key);
+  return isTypedCell(atKey) ? atKey : "";
 }
 
 /**
  * Serialize rows to CSV using the table's own column definitions: the header
  * row uses each column's string `header` (else its key), and cells resolve
- * via `accessor` → `sortValue`. Pure and headless — pair with
+ * via `exportValue` → `accessor` → `sortValue`, or the row's value at the
+ * key when a column declares none of them. Pure and headless — pair with
  * {@link downloadCsv} or send the string anywhere.
  *
  * @typeParam TRow - The row type.
