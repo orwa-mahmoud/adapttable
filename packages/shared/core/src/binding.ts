@@ -501,6 +501,8 @@ export {
   PINNED_TOP_PART,
   pinnedRowStickyStyle,
 } from "./rows/pinnedRowChrome";
+export type { RowPositions } from "./rows/rowPositions";
+export { rowPositions } from "./rows/rowPositions";
 export { resolveRowHeight } from "./rows/rowPresentation";
 export type {
   RowMoveConfirmationProps,

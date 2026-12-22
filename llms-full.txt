@@ -19828,10 +19828,13 @@ shares, so a new binding calls them rather than re-deriving them.
   side of the window a spacer cell holds open; `RowPairMeasureController`
   measures a row with its open detail panel.
   `columnScrollTarget({ columns, columnKey, viewport, widths, pinnedKeys,
-leadingWidth, trailingWidth })` returns a logical scroll offset that reveals
-  an unpinned column in the space left by pinned columns and reserved controls,
-  or `undefined` when no movement is needed. `columnWindowPlan` accepts
-  `pinnedSides` and the same leading/trailing control widths to keep its
+- `rowPositions(rows, getRowId)` — where each row id first appears in a row
+  array, shared by everything that reads the same array with the same id
+  reader. `RowPositions.find(id)` answers `undefined` for a row that is not
+  there; of two rows that share an id, the first one wins.
+  leadingWidth, trailingWidth })`returns a logical scroll offset that reveals
+an unpinned column in the space left by pinned columns and reserved controls,
+or`undefined`when no movement is needed.`columnWindowPlan`accepts`pinnedSides` and the same leading/trailing control widths to keep its
   mounted column window aligned with that usable viewport.
 
 ### The builder tier

@@ -10,6 +10,7 @@
 import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
 import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
 import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
+import { rowPositions } from "../rows/rowPositions";
 import type { RowHeight } from "../rows/rowStyle";
 import type { RowPairMeasurer } from "./rowPairModel";
 import type { BodyChrome } from "./viewportState";
@@ -40,31 +41,6 @@ export function resolveBodyVirtualization<TRow>(
   };
 }
 
-/** Each source array's row positions by key, for the key function read with. */
-const sourceIndexes = /* @__PURE__ */ new WeakMap<
-  readonly unknown[],
-  {
-    readonly rowKey: (row: never) => string;
-    readonly byId: ReadonlyMap<string, number>;
-  }
->();
-
-/**
- * Where each row sits in `sourceRows`, by key. Built once per array and key
- * function, so every window update over the same rows reuses it.
- */
-function sourceIndexOf<TRow>(
-  sourceRows: readonly TRow[],
-  rowKey: (row: TRow) => string
-): ReadonlyMap<string, number> {
-  const cached = sourceIndexes.get(sourceRows);
-  if (cached?.rowKey === rowKey) return cached.byId;
-  const byId = new Map<string, number>();
-  sourceRows.forEach((row, index) => byId.set(rowKey(row), index));
-  sourceIndexes.set(sourceRows, { rowKey, byId });
-  return byId;
-}
-
 /**
  * Point each windowed entry at its row's index in the page, so ARIA and
  * focus address the dataset rather than the unpinned scroll list.
@@ -76,12 +52,12 @@ export function withSourceIndices<TRow>(
   sourceRows: readonly TRow[],
   rowKey: (row: TRow) => string
 ): TableVirtualization<TRow> {
-  const byId = sourceIndexOf(sourceRows, rowKey);
+  const positions = rowPositions(sourceRows, rowKey);
   return {
     ...virtualization,
     rows: virtualization.rows.map((entry) => ({
       ...entry,
-      sourceIndex: byId.get(entry.key) ?? entry.index,
+      sourceIndex: positions.find(entry.key) ?? entry.index,
     })),
   };
 }
@@ -111,8 +87,8 @@ export function rowScrollTarget<TRow>(
   if (flat.virtualization.enabled) {
     if (flat.virtualization.rows.some((entry) => entry.key === id))
       return undefined;
-    const index = flat.rows.findIndex((candidate) => rowKey(candidate) === id);
-    return index >= 0 ? { window: "flat", index } : undefined;
+    const index = rowPositions(flat.rows, rowKey).find(id);
+    return index === undefined ? undefined : { window: "flat", index };
   }
   if (!keyed.virtualization.enabled) return undefined;
   const index = keyed.keys.indexOf(id);

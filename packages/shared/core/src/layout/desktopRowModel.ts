@@ -18,6 +18,7 @@ import {
 import { rowClickProps } from "../rows/rowClickProps";
 import type { EditableCellEditing } from "../rows/rowEditingDigest";
 import type { RowPinLookup, RowPinSide } from "../rows/rowPinModel";
+import { rowPositions } from "../rows/rowPositions";
 import {
   type RowReorderDigest,
   rowReorderSignature,
@@ -760,6 +761,7 @@ export function desktopBodySlots<
     }
   };
 
+  const positions = rowPositions(input.rows, getRowId);
   const pinned = (rows: readonly TRow[], side: RowPinSide) => {
     for (const slot of input.insertExtrasBeforeRows(
       rows,
@@ -771,10 +773,7 @@ export function desktopBodySlots<
         continue;
       }
       const id = getRowId(slot.row);
-      const sourceIndex = Math.max(
-        0,
-        input.rows.findIndex((item) => getRowId(item) === id)
-      );
+      const sourceIndex = positions.find(id) ?? 0;
       slots.push({
         kind: "row",
         key: slot.key,

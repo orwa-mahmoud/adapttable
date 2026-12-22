@@ -227,7 +227,10 @@ export function inflateBodyCellRowSpans<
   extraRows: readonly ExtraRow[] | undefined
 ): ReadonlyMap<string, readonly TCell[]> {
   if (!extraRows?.length) return cellsByRow;
-  const indexOf = new Map(visualIds.map((id, index) => [id, index] as const));
+  const indexOf = new Map<string, number>();
+  visualIds.forEach((id, index) => {
+    if (!indexOf.has(id)) indexOf.set(id, index);
+  });
   const next = new Map<string, readonly TCell[]>();
   for (const [id, cells] of cellsByRow) {
     const origin = indexOf.get(id);

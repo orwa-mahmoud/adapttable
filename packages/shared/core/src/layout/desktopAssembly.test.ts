@@ -568,6 +568,28 @@ describe("desktopBodySlots", () => {
     });
   });
 
+  it("places many pinned rows without scanning the rows for each one", () => {
+    const rows = Array.from({ length: 200 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${String(index)}`,
+    }));
+    const read = vi.fn(getRowId);
+    const slots = desktopBodySlots(
+      slotsInput({
+        rows,
+        entries: [],
+        getRowId: read,
+        pinnedTopRows: rows.slice(180, 190),
+        pinnedBottomRows: rows.slice(190),
+      })
+    );
+    expect(
+      slots.map((slot) => slot.kind === "row" && slot.wiring.sourceIndex)
+    ).toEqual(Array.from({ length: 20 }, (_, index) => 180 + index));
+    // One scan, one index, and each pinned row's own id a few times.
+    expect(read.mock.calls.length).toBeLessThan(600);
+  });
+
   it("lays out summaries, pins, pads, rows and extras in reading order", () => {
     const top = { id: "top", name: "Top total" };
     const bottom = { id: "bottom", name: "Bottom total" };
