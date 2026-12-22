@@ -124,10 +124,10 @@ const BODY_ROWS = ROWS.slice(0, 1000);
 
 async function loadCore(dir) {
   const read = (file) => import(pathToFileURL(resolve(dir, `${file}.js`)).href);
-  const [root, binding, engine, pdf, xlsx] = await Promise.all(
-    ["index", "binding", "engine", "pdf", "xlsx"].map(read)
+  const [root, binding, engine, csv, pdf, xlsx] = await Promise.all(
+    ["index", "binding", "engine", "export", "pdf", "xlsx"].map(read)
   );
-  return { root, binding, engine, pdf, xlsx };
+  return { root, binding, engine, csv, pdf, xlsx };
 }
 
 function sort(engine, { localized = false, multi = false } = {}) {
@@ -219,24 +219,57 @@ function selection(binding) {
   );
 }
 
+const FACET_DEFS = ["name", "work.team", "work.local", "work.score"].map(
+  (key) => ({ key, type: "checklist" })
+);
+const facetKeep = (row, extra) =>
+  !extra["work.team"]?.length || extra["work.team"].includes(row.work.team);
+
+const WIDE = () =>
+  Array.from({ length: 40 }, (_, index) => ({
+    key: `field${index}`,
+    accessor: (row) => row.work.team,
+    sortValue: (row) => row.work.score,
+    exportValue: (row) => row.name,
+  }));
+const frontendUpdates = ({ binding, engine }, columnsOf) => {
+  const source = binding.createFrontendSourceWith(engine.createTableEngine);
+  const pages = Array.from({ length: 60 }, (_, index) => {
+    const frame = source.update(
+      { data: BODY_ROWS, columns: columnsOf(), paginationMode: "paged" },
+      {
+        page: (index % 20) + 1,
+        limit: 50,
+        search: "",
+        sortLevels: [],
+        groupBy: [],
+        extra: {},
+      }
+    );
+    source.commit();
+    return frame.rows.map(rowKey);
+  });
+  return pages;
+};
+
 const CASES = {
   "sort-nested": ({ engine }) => sort(engine),
   "sort-localized": ({ engine }) => sort(engine, { localized: true }),
   "sort-multi": ({ engine }) => sort(engine, { multi: true }),
-  checklist: ({ root }) =>
-    root.collectChecklistValues(CHECKLIST, ROWS, ["Missing", "Team 10"]),
-  "checklist-small": ({ root }) =>
-    root.collectChecklistValues(SMALL_CHECKLIST, SMALL_CHECKLIST_ROWS),
-  "checklist-sparse": ({ root }) =>
+  checklist: ({ binding }) =>
+    binding.collectChecklistValues(CHECKLIST, ROWS, ["Missing", "Team 10"]),
+  "checklist-small": ({ binding }) =>
+    binding.collectChecklistValues(SMALL_CHECKLIST, SMALL_CHECKLIST_ROWS),
+  "checklist-sparse": ({ binding }) =>
     Array.from({ length: 350 }, (_, round) =>
-      root.collectChecklistValues(
+      binding.collectChecklistValues(
         CHECKLIST,
         [],
         round % 2 === 0 ? [] : ["Team 1"]
       )
     ),
-  "checklist-unlabeled": ({ root }) =>
-    root.collectChecklistValues(
+  "checklist-unlabeled": ({ binding }) =>
+    binding.collectChecklistValues(
       { key: CHECKLIST.key, type: CHECKLIST.type },
       ROWS
     ),
@@ -253,14 +286,103 @@ const CASES = {
   "query-keys": ({ root }) =>
     Array.from({ length: 2000 }, () => root.tableQueryKey(QUERY)),
   "selection-format": ({ binding }) => selection(binding),
-  csv: ({ root }) => root.rowsToCsv(EXPORT.rows, EXPORT.columns),
-  print: ({ root, pdf }) =>
-    pdf.buildPrintDocument(root.buildExportTable(EXPORT.rows, EXPORT.columns), {
+  csv: ({ csv }) => csv.rowsToCsv(EXPORT.rows, EXPORT.columns),
+  print: ({ csv, pdf }) =>
+    pdf.buildPrintDocument(csv.buildExportTable(EXPORT.rows, EXPORT.columns), {
       lang: "ar",
       direction: "rtl",
     }),
   xlsx: ({ xlsx }) => xlsx.buildTableXlsx(EXPORT),
   "xlsx-explicit-widths": ({ xlsx }) => xlsx.buildTableXlsx(EXPORT_WIDTHS),
+  facets: ({ root }) =>
+    [{}, { "work.team": ["Team 1", "Team 10"] }].map((extra) =>
+      root.computeFilterFacets(FACET_DEFS, ROWS, extra, facetKeep)
+    ),
+  "facets-page-turn": ({ binding }) => {
+    const table = binding.createTableData();
+    table.plan({
+      engine: binding.FILTER_ENGINE_IMPL,
+      data: ROWS,
+      columns: COLUMNS,
+      declaredFilters: FACET_DEFS,
+    });
+    const extra = {};
+    const facets = Array.from({ length: 10 }, (_, page) => {
+      const resolved = {
+        rows: ROWS.slice(page * 50, (page + 1) * 50),
+        allSearchedRows: ROWS,
+        total: COUNT,
+        page: page + 1,
+        limit: 50,
+        search: "",
+        extra,
+      };
+      return table.finish({ resolved, frontend: resolved }).facets;
+    });
+    table.dispose();
+    return facets;
+  },
+  "frontend-update": (core) => {
+    const columns = WIDE();
+    return frontendUpdates(core, () => columns);
+  },
+  "frontend-update-rebuilt-columns": (core) => frontendUpdates(core, WIDE),
+  "pinned-body": ({ binding }) =>
+    Array.from({ length: 20 }, () =>
+      binding.desktopBodySlots({
+        pinnedTopRows: ROWS.slice(-10),
+        pinnedBottomRows: ROWS.slice(-20, -10),
+        pinnedSummaryTop: [],
+        pinnedSummaryBottom: [],
+        extraFill: () => undefined,
+        insertExtraRows: binding.insertExtraRows,
+        insertExtrasBeforeRows: binding.insertExtrasBeforeRows,
+        paddingTop: 0,
+        paddingBottom: 0,
+        entries: [],
+        getRowId: rowKey,
+        columnSpan: 4,
+        rows: ROWS,
+        wiring: (args) => args.sourceIndex,
+      })
+    ),
+  "window-source-index": ({ binding }) =>
+    [0, COUNT / 2, COUNT - 60].map((start) =>
+      binding.withSourceIndices(
+        {
+          enabled: true,
+          rows: ROWS.slice(start, start + 60).map((row, index) => ({
+            row,
+            index,
+            key: row.id,
+          })),
+          paddingTop: 0,
+          paddingBottom: 0,
+        },
+        [...ROWS],
+        rowKey
+      )
+    ),
+  "span-signature": ({ binding }) => {
+    const { cellsByRow } = binding.chromeRenderModel({
+      rows: BODY_ROWS,
+      table: { columns: COLUMNS, selection: null, labels: {} },
+      getRowId: rowKey,
+    });
+    return BODY_ROWS.map((row) =>
+      binding.rowSpanSignature(cellsByRow.get(row.id))
+    );
+  },
+  "span-signature-custom": ({ binding }) => {
+    const cells = binding.buildBodyCells({
+      rows: BODY_ROWS,
+      columns: COLUMNS,
+      getRowId: rowKey,
+      getCellSpan: ({ columnIndex }) =>
+        columnIndex === 0 ? { colSpan: 2 } : undefined,
+    });
+    return BODY_ROWS.map((row) => binding.rowSpanSignature(cells.get(row.id)));
+  },
 };
 
 function timed(run) {
