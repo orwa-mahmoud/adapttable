@@ -182,15 +182,6 @@ const TABLES: Record<string, ComponentType<never>> = {
 };
 
 /**
- * `kit`'s DataTable, falling back to Mantine's for an unknown key.
- *
- * Typed by the caller's row type rather than carried through the registry:
- * every kit's `DataTable` is generic in `TRow`, and `React.lazy` erases a
- * generic signature — there is no way to store one and get it back. The
- * registry holds them opaquely and this restores the shape at the boundary,
- * which is where the props are actually checked.
- */
-/**
  * Fetch `kit`'s provider and table before a page that mounts them renders,
  * so neither suspends. A kit that needs no fetch resolves at once.
  */
@@ -203,6 +194,15 @@ export async function preloadKit(kit: string): Promise<void> {
   await Promise.all(fetches);
 }
 
+/**
+ * `kit`'s DataTable, falling back to Mantine's for an unknown key.
+ *
+ * Typed by the caller's row type rather than carried through the registry:
+ * every kit's `DataTable` is generic in `TRow`, and `React.lazy` erases a
+ * generic signature — there is no way to store one and get it back. The
+ * registry holds them opaquely and this restores the shape at the boundary,
+ * which is where the props are actually checked.
+ */
 export function kitTable<TRow>(
   kit: string
 ): ComponentType<DataTableProps<TRow>> {
