@@ -18683,6 +18683,22 @@
       "behavior": ""
     },
     {
+      "export": "FeatureLocaleLabels",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "featureLocaleLabelsOf",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "FeatureMounts",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -22015,6 +22031,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "LocalizedFeature",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -43411,6 +43435,22 @@
       "behavior": ""
     },
     {
+      "export": "AssistantLocaleLabels",
+      "currentImport": "@adapttable/i18n/assistant-labels",
+      "kind": "type",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/assistant-labels",
+      "behavior": ""
+    },
+    {
+      "export": "loadAssistantLabels",
+      "currentImport": "@adapttable/i18n/assistant-labels",
+      "kind": "value",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/assistant-labels",
+      "behavior": ""
+    },
+    {
       "export": "getLabels",
       "currentImport": "@adapttable/i18n/catalog",
       "kind": "value",
@@ -43584,6 +43624,22 @@
       "kind": "value",
       "class": "application-hook",
       "proposedImport": "@adapttable/i18n/locales/zh",
+      "behavior": ""
+    },
+    {
+      "export": "loadTableLabels",
+      "currentImport": "@adapttable/i18n/table-labels",
+      "kind": "value",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/table-labels",
+      "behavior": ""
+    },
+    {
+      "export": "TableLocaleLabels",
+      "currentImport": "@adapttable/i18n/table-labels",
+      "kind": "type",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/table-labels",
       "behavior": ""
     },
     {
@@ -55147,6 +55203,14 @@
       "behavior": ""
     },
     {
+      "export": "useKitLocaleLabels",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "useLocaleLabels",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -55460,6 +55524,14 @@
     },
     {
       "export": "windowGroupedEntries",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "withAssistantLocaleLabels",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
