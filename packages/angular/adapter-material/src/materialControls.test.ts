@@ -5,7 +5,7 @@ import {
   CdkConnectedOverlay,
   OverlayContainer,
 } from "@angular/cdk/overlay";
-import { Component, signal } from "@angular/core";
+import { afterEveryRender, Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MatCheckbox } from "@angular/material/checkbox";
 import { By } from "@angular/platform-browser";
@@ -240,6 +240,20 @@ describe("Material control ownership", () => {
       "translated-row-name",
       "translated-selection-help"
     );
+  });
+
+  it("finds its native input once, not on every render", async () => {
+    const fixture = TestBed.createComponent(AdaptSelectionCheckbox);
+    fixture.componentRef.setInput("attrs", { checked: false });
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const search = vi.spyOn(Element.prototype, "querySelector");
+    const rendered = vi.fn();
+    TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(rendered).toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
   });
 
   it("preserves mixed state, refs, class hooks and one toggle per Material event", async () => {

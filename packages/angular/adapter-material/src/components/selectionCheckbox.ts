@@ -34,7 +34,7 @@ import { MatCheckbox, MatCheckboxModule } from "@angular/material/checkbox";
       [aria-labelledby]="textAttribute('aria-labelledby') || null"
       [aria-describedby]="textAttribute('aria-describedby')"
       [adaptAttrs]="inputAttrs()"
-      [adaptAttrsTarget]="inputElement"
+      [adaptAttrsTarget]="inputElement()"
       (change)="change($event.source)"
       (click)="$event.stopPropagation()"
     ></mat-checkbox>
@@ -50,10 +50,12 @@ export class AdaptSelectionCheckbox {
     MatCheckbox,
     ElementRef<HTMLElement>
   >(MatCheckbox, { read: ElementRef });
-  protected readonly inputElement = (): HTMLInputElement | null =>
-    this.checkboxElement()?.nativeElement.querySelector<HTMLInputElement>(
-      "input"
-    ) ?? null;
+  protected readonly inputElement = computed(
+    () =>
+      this.checkboxElement()?.nativeElement.querySelector<HTMLInputElement>(
+        "input"
+      ) ?? null
+  );
 
   /** Material owns these attributes on its native input in every render. */
   protected textAttribute(name: string): string {
