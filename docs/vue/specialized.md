@@ -17,6 +17,11 @@ to render those results.
 
 ## Rows and columns in a window
 
+On a desktop, a plain list draws only the rows on screen from 1,000 rows, when it
+is not paged, holds every row of its filtered data, and is neither grouped nor a
+tree. For phone cards, shorter lists and the other tables, and to set the sizes,
+use the feature; `virtualize(false)` draws every row.
+
 Import `virtualize` from `@adapttable/vue-unstyled/virtualize` and include
 `virtualize({ maxHeight: 360, virtualizeColumns: true })` in the table's features.
 Omit `maxHeight` for page scrolling. `estimateRowSize`, `estimateCardSize`,

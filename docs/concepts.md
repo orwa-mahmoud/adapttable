@@ -132,10 +132,11 @@ const sentinelRef = useInfiniteScroll({
 It is SSR- and test-safe: where `IntersectionObserver` is unavailable it
 no-ops, leaving the Load more button as the path forward.
 
-## Optional virtualization
+## Virtualization
 
-Long infinite lists can opt into row/card windowing with the `virtualize()`
-feature. `@adapttable/react` exports the underlying `useTableVirtualization`,
+A long plain list [draws only the rows on screen](./virtualization.md#how-it-works).
+The `virtualize()` feature does the same for grouped rows, trees and server
+rows, and sets the row and card sizes. `@adapttable/react` exports the underlying `useTableVirtualization`,
 and the ready adapters wire it into their desktop rows and mobile cards. With
 no `maxHeight` the window tracks the page scroll; add `maxHeight` and the same
 feature virtualizes inside the scroll box instead — fifty thousand rows in a
@@ -164,8 +165,8 @@ export function People({ people }: { people: Person[] }) {
 }
 ```
 
-Virtualization is optional. Leave it off for small lists or paged tables; turn
-it on for long infinite lists.
+`virtualize(false)` draws every row. A paged table draws one page, so it has
+nothing to window.
 
 ## Responsive cards
 

@@ -117,8 +117,8 @@ all — your call.
 
 ## Does it support virtualization?
 
-Yes. A plain list draws only the rows on screen from 100 rows, with nothing to
-add. Compose `virtualize()` for grouped rows, trees and server rows, and to tune
+Yes. A long plain list draws only the rows on screen,
+[with nothing to add](./virtualization.md#how-it-works). Compose `virtualize()` for grouped rows, trees and server rows, and to tune
 `estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its
 native virtual table mode through the same feature.
 

@@ -104,7 +104,7 @@ describe("default window row count", () => {
       ],
     });
     const fixture = mount({
-      count: 100,
+      count: 500,
       forceMobile: true,
       paginationMode: "infinite",
     });
@@ -113,7 +113,7 @@ describe("default window row count", () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll(
         '[data-adapttable-part="card"]'
       )
-    ).toHaveLength(100);
+    ).toHaveLength(500);
     fixture.destroy();
   });
 });

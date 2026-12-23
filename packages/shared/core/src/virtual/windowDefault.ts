@@ -38,18 +38,20 @@ export interface WindowThresholds {
 
 /**
  * Lowest rendered-row count that windows by default. A missing layout stays
- * direct. Measured at 4× CPU: the count is the lowest where that size and
- * every larger measured size reach first rows sooner in 4 of 5 trials with scroll p95 no
- * worse. Vue desktops window from 1,000 rows. React, Vue phones and Angular stay direct,
- * because no measured size met that rule. A host's `virtualize()` or `virtualize(false)`
- * still decides.
+ * direct. Measured at 100, 250, 500 and 1,000 rows, 4× CPU, on three kits of
+ * each binding: the count is the lowest where, on every one of the three, that
+ * size and every larger one reach first rows sooner in at least 4 of 5 trials,
+ * and slow scroll frames (p95) grow by more than a frame in fewer than 4 of 5.
+ * Vue phones reach first rows sooner too, and scroll a frame slower at every
+ * size from 250 rows, so they stay direct. A host's `virtualize()` or
+ * `virtualize(false)` still decides.
  *
  * @public
  */
 export const WINDOW_ROW_THRESHOLDS: WindowThresholds = {
-  react: {},
+  react: { desktop: 500, mobile: 100 },
   vue: { desktop: 1000 },
-  angular: {},
+  angular: { desktop: 1000, mobile: 500 },
 };
 
 /**
