@@ -704,7 +704,7 @@ interface Person {
   name: string;
 }
 
-const columns: ColumnDef<Person>[] = [{ key: "name", editor: "text" }];
+const columns: ColumnDef<Person>[] = [{ key: "name", editable: true }];
 const byId = (row: Person) => row.id;
 
 export function People({ initial }: { initial: Person[] }) {
