@@ -110,10 +110,17 @@
   let-active="active"
   let-descending="descending"
 >
-  <button adaptHlmButton data-spartan-part="sort-button" [adaptAttrs]="attrs">
+  <button
+    adaptHlmButton
+    data-spartan-part="sort-button"
+    data-adapttable-part="sort-button"
+    [adaptAttrs]="attrs"
+  >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span data-spartan-part="sort-index">{{ sortIndex }}</span>
+      <span data-spartan-part="sort-index" data-adapttable-part="sort-index">{{
+        sortIndex
+      }}</span>
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>

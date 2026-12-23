@@ -68,7 +68,10 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
           adaptOverlayOrigin
           #pageSize
           [attr.aria-label]="l.rowsPerPage"
-          [adaptAttrs]="{ 'aria-label': l.rowsPerPage }"
+          [adaptAttrs]="{
+            'aria-label': l.rowsPerPage,
+            'data-adapttable-part': 'rows-per-page',
+          }"
           [adaptAttrsTarget]="selectInput"
           [ngModel]="p.limit"
           [ngModelOptions]="{ standalone: true }"
@@ -111,6 +114,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
+                data-adapttable-part="page-number"
                 [attr.aria-label]="l.goToPage(page)"
                 [attr.aria-current]="page === p.page ? 'page' : null"
               >
@@ -122,6 +126,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
+                data-adapttable-part="page-prev"
                 [attr.aria-label]="l.previousPage"
                 [disabled]="p.page <= 1"
               >
@@ -133,6 +138,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
+                data-adapttable-part="page-next"
                 [attr.aria-label]="l.nextPage"
                 [disabled]="p.page >= p.totalPages"
               >
@@ -144,6 +150,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
                 nz-button
                 nzType="text"
                 type="button"
+                data-adapttable-part="page-ellipsis"
                 [attr.aria-label]="l.goToPage(jumpPage(kind))"
               >
                 <span>…</span>

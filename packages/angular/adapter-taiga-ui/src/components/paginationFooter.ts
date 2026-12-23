@@ -41,6 +41,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           ><input
             tuiSelect
             data-taiga-part="rows-per-page"
+            data-adapttable-part="rows-per-page"
             [attr.aria-label]="l.rowsPerPage"
             (ngModelChange)="$event !== null && p.onLimitChange($event)"
             [ngModel]="p.limit"
@@ -75,6 +76,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           appearance="secondary"
           type="button"
           data-taiga-part="page-prev"
+          data-adapttable-part="page-prev"
           [attr.aria-label]="l.previousPage"
           [disabled]="p.page <= 1"
           (click)="p.onPageChange(p.page - 1)"
@@ -83,7 +85,12 @@ import { TAIGA_CONTROLS } from "../taigaControls";
         </button>
         @for (slot of slots(); track slot.key) {
           @if (slot.item === "ellipsis") {
-            <span data-taiga-part="page-ellipsis" aria-hidden="true">…</span>
+            <span
+              data-taiga-part="page-ellipsis"
+              data-adapttable-part="page-ellipsis"
+              aria-hidden="true"
+              >…</span
+            >
           } @else {
             <button
               tuiButton
@@ -91,6 +98,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
               appearance="secondary"
               type="button"
               data-taiga-part="page-number"
+              data-adapttable-part="page-number"
               [attr.aria-label]="l.goToPage(+slot.item)"
               [attr.aria-current]="slot.item === p.page ? 'page' : null"
               (click)="p.onPageChange(+slot.item)"
@@ -105,6 +113,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           appearance="secondary"
           type="button"
           data-taiga-part="page-next"
+          data-adapttable-part="page-next"
           [attr.aria-label]="l.nextPage"
           [disabled]="p.page >= p.totalPages"
           (click)="p.onPageChange(p.page + 1)"

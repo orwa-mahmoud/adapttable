@@ -78,10 +78,16 @@
   let-active="active"
   let-descending="descending"
 >
-  <button nz-button nzType="text" nzSize="small" [adaptAttrs]="attrs">
+  <button
+    nz-button
+    nzType="text"
+    nzSize="small"
+    data-adapttable-part="sort-button"
+    [adaptAttrs]="attrs"
+  >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span>{{ sortIndex }}</span>
+      <span data-adapttable-part="sort-index">{{ sortIndex }}</span>
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>

@@ -225,6 +225,7 @@ function SortLabel({
       wrap="nowrap"
       display="inline-flex"
       title={title}
+      data-adapttable-part="sort-button"
       style={{
         ...SORT_BUTTON,
         color: active ? "var(--mantine-primary-color-filled)" : "inherit",
@@ -234,7 +235,12 @@ function SortLabel({
       <span>{children}</span>
       <SortIcon active={active} dir={dir} />
       {typeof index === "number" && (
-        <Badge component="span" size="xs" variant="light">
+        <Badge
+          component="span"
+          data-adapttable-part="sort-index"
+          size="xs"
+          variant="light"
+        >
           {index}
         </Badge>
       )}

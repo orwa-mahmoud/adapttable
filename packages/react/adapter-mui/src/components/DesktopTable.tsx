@@ -279,10 +279,15 @@ function SortLabel({
       active={active}
       direction={dir === "desc" ? "desc" : "asc"}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       {index !== undefined && (
-        <Box component="span" sx={{ fontSize: 10, ml: 0.5 }}>
+        <Box
+          component="span"
+          data-adapttable-part="sort-index"
+          sx={{ fontSize: 10, ml: 0.5 }}
+        >
           {index}
         </Box>
       )}

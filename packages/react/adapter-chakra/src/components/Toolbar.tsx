@@ -87,6 +87,7 @@ function SortSelect({
       size="sm"
       w="160px"
       aria-label={label}
+      data-adapttable-part="sort-select"
       placeholder={label}
       value={value}
       onChange={(event) => onValueChange(event.target.value || undefined)}
@@ -102,6 +103,8 @@ function SortSelect({
 
 /** The toolbar's buttons: small; add-row (filled) in the table's accent. */
 const Button = /* @__PURE__ */ buttonOfSize("sm", useAccentColor);
+
+const INLINE_FLEX = { display: "inline-flex" } as const;
 
 const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
   function FiltersButton(
@@ -131,10 +134,17 @@ const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
         onClick={onClick}
         {...target}
       >
-        <FiltersIcon />
+        <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+          <FiltersIcon />
+        </span>
         {label}
         {count > 0 && (
-          <Badge ml={2} colorPalette={accent} borderRadius="full">
+          <Badge
+            ml={2}
+            colorPalette={accent}
+            borderRadius="full"
+            data-adapttable-part="filters-count"
+          >
             {count}
           </Badge>
         )}
@@ -154,6 +164,7 @@ function RowsPerPage({
       size="sm"
       w="90px"
       aria-label={label}
+      data-adapttable-part="rows-per-page"
       value={value}
       onChange={(event) => onValueChange(Number(event.target.value))}
     >

@@ -72,18 +72,25 @@ function Frame({
           >
             {toolbar}
           </Box>
-          {refreshing && <LinearProgress aria-label={labels.loading} />}
+          {refreshing && (
+            <LinearProgress
+              aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
+            />
+          )}
           {bars}
           {main}
           {loadMore && (
             <Box
               ref={loadMore.ref}
+              data-adapttable-part="load-more"
               sx={{ display: "flex", justifyContent: "center", py: 1 }}
             >
               <Button
                 variant="outlined"
                 size="small"
                 disabled={loadMore.busy}
+                data-adapttable-part="load-more-button"
                 onClick={loadMore.onClick}
               >
                 {labels.loadMore}
@@ -141,7 +148,12 @@ const kit: KitTable = {
         {onClear ? labels.noResults : labels.noData}
       </Typography>
       {onClear && (
-        <Button variant="outlined" size="small" onClick={onClear}>
+        <Button
+          variant="outlined"
+          size="small"
+          data-adapttable-part="empty-clear"
+          onClick={onClear}
+        >
           {labels.clearAll}
         </Button>
       )}

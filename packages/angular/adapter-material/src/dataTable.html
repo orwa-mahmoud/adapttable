@@ -62,6 +62,7 @@
             ><select
               matNativeControl
               class="adapt-material-sort-select"
+              data-adapttable-part="sort-select"
               [attr.aria-label]="v.table.labels().sortBy"
               [value]="v.table.sortBy() ?? ''"
               (change)="sortBy($event)"
@@ -113,6 +114,7 @@
             @if (f.count() > 0) {
               <span
                 class="adapt-material-filters-icon"
+                data-adapttable-part="filters-icon"
                 style="display: inline-flex"
                 [matBadge]="f.count()"
                 ><svg [adaptIcon]="filtersIcon"></svg
@@ -120,6 +122,7 @@
             } @else {
               <span
                 class="adapt-material-filters-icon"
+                data-adapttable-part="filters-icon"
                 style="display: inline-flex"
                 ><svg [adaptIcon]="filtersIcon"></svg
               ></span>
@@ -130,6 +133,7 @@
                    count is also part of the button's name. -->
               <span
                 class="adapt-material-filters-count"
+                data-adapttable-part="filters-count"
                 style="
                   position: absolute;
                   width: 1px;
@@ -239,6 +243,7 @@
         mode="indeterminate"
         [attr.aria-label]="v.table.labels().loading"
         class="adapt-material-refresh-indicator"
+        data-adapttable-part="refresh-indicator"
       />
     }
 
@@ -285,6 +290,7 @@
                   mat-button
                   type="button"
                   class="adapt-material-empty-clear"
+                  data-adapttable-part="empty-clear"
                   (click)="v.table.clearSearchAndFilters()"
                 >
                   {{ v.table.labels().clearAll }}
@@ -315,11 +321,13 @@
     @if (v.table.canLoadMore()) {
       <div
         class="adapt-material-load-more"
+        data-adapttable-part="load-more"
         [adaptAttrs]="v.table.loadMoreAttrs()"
       >
         <button
           mat-button
           class="adapt-material-load-more-button"
+          data-adapttable-part="load-more-button"
           [adaptAttrs]="v.table.loadMoreButtonAttrs()"
         >
           {{ v.table.labels().loadMore }}

@@ -53,6 +53,7 @@ function RowsPerPage({
         size="1"
         width="72px"
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         value={String(value)}
         options={options.map((size) => ({
           value: String(size),

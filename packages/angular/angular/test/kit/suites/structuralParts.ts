@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component } from "@angular/core";
+import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect } from "vitest";
 
@@ -54,6 +54,70 @@ export function structuralPartsTests(
       ];
       readonly rowKey = (row: Person): string => row.id;
     }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [paginationMode]="mode()"
+          [forceMobile]="mobile()"
+          [defaults]="{ limit: 10 }"
+          [urlSync]="false"
+        />
+      `,
+    })
+    class ControlsHost {
+      readonly mode = input<"paged" | "infinite">("paged");
+      readonly mobile = input(false);
+      readonly data: Person[] = Array.from({ length: 25 }, (_, index) => ({
+        id: String(index),
+        name: `Person ${String(index)}`,
+      }));
+      readonly columns: ColumnDef<Person>[] = [
+        { key: "name", header: "Name", sortable: true },
+      ];
+      readonly rowKey = (row: Person): string => row.id;
+    }
+
+    describe("control parts", () => {
+      it.each([
+        {
+          mode: "paged",
+          mobile: false,
+          parts: [
+            "sort-button",
+            "rows-per-page",
+            "page-prev",
+            "page-number",
+            "page-next",
+          ],
+        },
+        {
+          mode: "infinite",
+          mobile: true,
+          parts: ["sort-select", "load-more", "load-more-button"],
+        },
+      ] as const)(
+        "names the $mode table's controls by their public parts",
+        async ({ mode, mobile, parts }) => {
+          const fixture = TestBed.createComponent(ControlsHost);
+          fixture.componentRef.setInput("mode", mode);
+          fixture.componentRef.setInput("mobile", mobile);
+          fixture.autoDetectChanges();
+          await fixture.whenStable();
+          const root = fixture.nativeElement as HTMLElement;
+          expect(
+            parts.filter(
+              (part) =>
+                root.querySelector(`[data-adapttable-part="${part}"]`) === null
+            )
+          ).toEqual([]);
+        }
+      );
+    });
 
     describe("structural parts", () => {
       it("renders every structural part on the desktop table", async () => {

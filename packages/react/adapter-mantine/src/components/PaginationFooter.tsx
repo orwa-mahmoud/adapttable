@@ -45,6 +45,7 @@ function RowsPerPage({
       <Caption>{label}</Caption>
       <Select
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         data={options.map((size) => ({
           value: String(size),
           label: String(size),
@@ -73,11 +74,21 @@ function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
       boundaries={1}
       // Only previous/next control buttons render (boundaries keep
       // first/last away), so a total ternary labels them both.
-      getItemProps={(item) => ({ "aria-label": labels.goToPage(item) })}
-      getControlProps={(control) => ({
-        "aria-label":
-          control === "previous" ? labels.previousPage : labels.nextPage,
+      getItemProps={(item) => ({
+        "aria-label": labels.goToPage(item),
+        "data-adapttable-part": "page-number",
       })}
+      getControlProps={(control) =>
+        control === "previous"
+          ? {
+              "aria-label": labels.previousPage,
+              "data-adapttable-part": "page-prev",
+            }
+          : {
+              "aria-label": labels.nextPage,
+              "data-adapttable-part": "page-next",
+            }
+      }
     />
   );
 }

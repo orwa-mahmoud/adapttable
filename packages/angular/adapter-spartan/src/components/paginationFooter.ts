@@ -40,6 +40,7 @@ import { HlmButton, HlmNativeOption, HlmNativeSelect } from "../helm/controls";
         <select
           adaptHlmNativeSelect
           data-spartan-part="rows-per-page"
+          data-adapttable-part="rows-per-page"
           [attr.aria-label]="l.rowsPerPage"
           [adaptAttrs]="{ value: p.limit }"
           (change)="p.onLimitChange(+$any($event.target).value)"
@@ -75,6 +76,7 @@ import { HlmButton, HlmNativeOption, HlmNativeSelect } from "../helm/controls";
           adaptHlmButton
           type="button"
           data-spartan-part="page-prev"
+          data-adapttable-part="page-prev"
           [attr.aria-label]="l.previousPage"
           [disabled]="p.page <= 1"
           (click)="p.onPageChange(p.page - 1)"
@@ -83,12 +85,18 @@ import { HlmButton, HlmNativeOption, HlmNativeSelect } from "../helm/controls";
         </button>
         @for (slot of slots(); track slot.key) {
           @if (slot.item === "ellipsis") {
-            <span data-spartan-part="page-ellipsis" aria-hidden="true">…</span>
+            <span
+              data-spartan-part="page-ellipsis"
+              data-adapttable-part="page-ellipsis"
+              aria-hidden="true"
+              >…</span
+            >
           } @else {
             <button
               adaptHlmButton
               type="button"
               data-spartan-part="page-number"
+              data-adapttable-part="page-number"
               [attr.aria-label]="l.goToPage(+slot.item)"
               [attr.aria-current]="slot.item === p.page ? 'page' : null"
               (click)="p.onPageChange(+slot.item)"
@@ -101,6 +109,7 @@ import { HlmButton, HlmNativeOption, HlmNativeSelect } from "../helm/controls";
           adaptHlmButton
           type="button"
           data-spartan-part="page-next"
+          data-adapttable-part="page-next"
           [attr.aria-label]="l.nextPage"
           [disabled]="p.page >= p.totalPages"
           (click)="p.onPageChange(p.page + 1)"

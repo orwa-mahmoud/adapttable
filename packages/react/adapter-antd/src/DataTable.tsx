@@ -232,7 +232,9 @@ function EmptyState({
     return <LocalizedEmpty description={labels.noData} />;
   return (
     <LocalizedEmpty description={labels.noResults}>
-      <Button onClick={onClearFilters}>{labels.clearAll}</Button>
+      <Button data-adapttable-part="empty-clear" onClick={onClearFilters}>
+        {labels.clearAll}
+      </Button>
     </LocalizedEmpty>
   );
 }
@@ -1757,8 +1759,16 @@ function AntdFrame({
           {main}
           {footers}
           {loadMore && (
-            <Flex ref={loadMore.ref} justify="center">
-              <Button loading={loadMore.busy} onClick={loadMore.onClick}>
+            <Flex
+              ref={loadMore.ref}
+              data-adapttable-part="load-more"
+              justify="center"
+            >
+              <Button
+                loading={loadMore.busy}
+                data-adapttable-part="load-more-button"
+                onClick={loadMore.onClick}
+              >
                 {labels.loadMore}
               </Button>
             </Flex>

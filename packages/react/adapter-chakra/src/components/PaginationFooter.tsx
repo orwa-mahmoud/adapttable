@@ -51,6 +51,7 @@ function RowsPerPage({
         size="xs"
         w="72px"
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         value={String(value)}
         onChange={(event) => onValueChange(Number(event.target.value))}
       >

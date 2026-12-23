@@ -78,7 +78,10 @@
             adaptOverlayOrigin
             #sortSelect
             [attr.aria-label]="v.table.labels().sortBy"
-            [adaptAttrs]="{ 'aria-label': v.table.labels().sortBy }"
+            [adaptAttrs]="{
+              'aria-label': v.table.labels().sortBy,
+              'data-adapttable-part': 'sort-select',
+            }"
             [adaptAttrsTarget]="sortInput"
             [ngModel]="v.table.sortBy() ?? ''"
             [ngModelOptions]="{ standalone: true }"
@@ -130,12 +133,18 @@
             data-adapttable-part="filters-button"
             (click)="f.click()"
           >
-            <span style="display: inline-flex"
+            <span
+              data-adapttable-part="filters-icon"
+              style="display: inline-flex"
               ><svg [adaptIcon]="filtersIcon"></svg
             ></span>
             <span>{{ v.table.labels().filters }}</span>
             @if (f.count() > 0) {
-              <nz-badge [nzCount]="f.count()" [nzShowZero]="true" />
+              <nz-badge
+                data-adapttable-part="filters-count"
+                [nzCount]="f.count()"
+                [nzShowZero]="true"
+              />
             }
           </button>
         </ng-template>
@@ -228,7 +237,10 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <nz-spin [attr.aria-label]="v.table.labels().loading" />
+      <nz-spin
+        data-adapttable-part="refresh-indicator"
+        [attr.aria-label]="v.table.labels().loading"
+      />
     }
 
     <ng-template #featureSidePanel>
@@ -275,6 +287,7 @@
                 <button
                   nz-button
                   type="button"
+                  data-adapttable-part="empty-clear"
                   (click)="v.table.clearSearchAndFilters()"
                 >
                   <span>{{ v.table.labels().clearAll }}</span>
@@ -303,8 +316,15 @@
     </adapt-table-region>
 
     @if (v.table.canLoadMore()) {
-      <div [adaptAttrs]="v.table.loadMoreAttrs()">
-        <button nz-button [adaptAttrs]="v.table.loadMoreButtonAttrs()">
+      <div
+        data-adapttable-part="load-more"
+        [adaptAttrs]="v.table.loadMoreAttrs()"
+      >
+        <button
+          nz-button
+          data-adapttable-part="load-more-button"
+          [adaptAttrs]="v.table.loadMoreButtonAttrs()"
+        >
           <span>{{ v.table.labels().loadMore }}</span>
         </button>
       </div>

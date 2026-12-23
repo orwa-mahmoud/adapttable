@@ -87,6 +87,7 @@ function SortSelect({
       size="2"
       width="160px"
       aria-label={label}
+      data-adapttable-part="sort-select"
       placeholder={label}
       value={value}
       // The kit's select has no empty option of its own; this one clears
@@ -124,6 +125,8 @@ const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
   );
 });
 
+const INLINE_FLEX = { display: "inline-flex" } as const;
+
 const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
   function FiltersButton(
     {
@@ -152,10 +155,16 @@ const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
         onClick={onClick}
         {...target}
       >
-        <FiltersIcon />
+        <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+          <FiltersIcon />
+        </span>
         {label}
         {count > 0 && (
-          <Badge color={accent} radius="full">
+          <Badge
+            color={accent}
+            radius="full"
+            data-adapttable-part="filters-count"
+          >
             {count}
           </Badge>
         )}
@@ -175,6 +184,7 @@ function RowsPerPage({
       size="2"
       width="90px"
       aria-label={label}
+      data-adapttable-part="rows-per-page"
       value={String(value)}
       options={options.map((size) => ({
         value: String(size),

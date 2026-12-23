@@ -251,6 +251,7 @@ function SortLabel({
       aria-label={buttonProps["aria-label"]}
       onClick={buttonProps.onClick}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       <Text as="span" aria-hidden>
@@ -259,6 +260,7 @@ function SortLabel({
       {index !== undefined && (
         <Badge
           aria-hidden
+          data-adapttable-part="sort-index"
           data-sort-index={index}
           size="1"
           color="gray"

@@ -70,7 +70,12 @@ function Frame({
           </ToolbarClassName.Provider>
         </Box>
         {refreshing && (
-          <Progress.Root size="xs" value={null} aria-label={labels.loading}>
+          <Progress.Root
+            size="xs"
+            value={null}
+            aria-label={labels.loading}
+            data-adapttable-part="refresh-indicator"
+          >
             <Progress.Track>
               <Progress.Range />
             </Progress.Track>
@@ -79,11 +84,17 @@ function Frame({
         {bars}
         {main}
         {loadMore && (
-          <Flex ref={loadMore.ref} justify="center" py={2}>
+          <Flex
+            ref={loadMore.ref}
+            data-adapttable-part="load-more"
+            justify="center"
+            py={2}
+          >
             <Button
               size="sm"
               variant="outline"
               loading={loadMore.busy}
+              data-adapttable-part="load-more-button"
               onClick={loadMore.onClick}
             >
               {labels.loadMore}
@@ -133,6 +144,7 @@ function ClearFilters({
       size="sm"
       variant="outline"
       colorPalette={useAccentColor()}
+      data-adapttable-part="empty-clear"
       onClick={onClear}
     >
       {label}

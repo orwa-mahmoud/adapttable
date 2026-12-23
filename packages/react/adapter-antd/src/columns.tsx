@@ -183,6 +183,7 @@ function SortIndexBadge({ index }: Readonly<{ index: number | undefined }>) {
   return (
     <Typography.Text
       aria-hidden="true"
+      data-adapttable-part="sort-index"
       style={{
         fontSize: "0.75em",
         verticalAlign: "super",

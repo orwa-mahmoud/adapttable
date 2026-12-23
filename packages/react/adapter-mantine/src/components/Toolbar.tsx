@@ -64,6 +64,7 @@ function SortSelect({
   return (
     <Select
       aria-label={label}
+      data-adapttable-part="sort-select"
       placeholder={label}
       data={options}
       value={value || null}
@@ -101,6 +102,8 @@ export function Button({
   );
 }
 
+const INLINE_FLEX = { display: "inline-flex" } as const;
+
 /**
  * The filters button, with the active count in a badge. The popover wraps it:
  * it anchors through the forwarded ref and adds its own ARIA (popup, controls,
@@ -130,10 +133,14 @@ export const FiltersButton = forwardRef(function FiltersButton(
       aria-expanded={expanded}
       data-adapttable-part="filters-button"
       data-active={open || undefined}
-      leftSection={<FiltersIcon size={16} />}
+      leftSection={
+        <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+          <FiltersIcon size={16} />
+        </span>
+      }
       rightSection={
         count > 0 ? (
-          <Badge size="sm" circle>
+          <Badge size="sm" circle data-adapttable-part="filters-count">
             {count}
           </Badge>
         ) : undefined
@@ -160,6 +167,7 @@ function RowsPerPage({
       </Text>
       <Select
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         data={options.map((size) => ({
           value: String(size),
           label: String(size),

@@ -119,11 +119,16 @@
   <button
     class="btn btn-outline-secondary btn-sm"
     data-ng-bootstrap-part="sort-button"
+    data-adapttable-part="sort-button"
     [adaptAttrs]="attrs"
   >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span data-ng-bootstrap-part="sort-index">{{ sortIndex }}</span>
+      <span
+        data-ng-bootstrap-part="sort-index"
+        data-adapttable-part="sort-index"
+        >{{ sortIndex }}</span
+      >
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>

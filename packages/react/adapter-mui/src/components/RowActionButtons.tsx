@@ -1,6 +1,7 @@
 /** A row's actions, decided by the binding and drawn with MUI's controls. */
 import {
   createRowActionButtons,
+  type KitDataAttributes,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
@@ -10,6 +11,7 @@ import {
   ListItemText,
   Menu as MuiMenu,
   MenuItem,
+  type PaperProps,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -17,7 +19,6 @@ import { type ReactNode, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { muiColor } from "./DesktopTable";
-import { paperWith } from "./paperWith";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -77,9 +78,10 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-const MENU_SLOT_PROPS = {
-  paper: /* @__PURE__ */ paperWith("row-actions-menu", {}),
+const MENU_PAPER: PaperProps & KitDataAttributes = {
+  "data-adapttable-part": "row-actions-menu",
 };
+const MENU_SLOT_PROPS = { paper: MENU_PAPER };
 
 const ERROR_TEXT = { color: "error.main" } as const;
 

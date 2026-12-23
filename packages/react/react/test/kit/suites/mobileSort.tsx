@@ -51,6 +51,9 @@ export function mobileSortTests(
             ...container.querySelectorAll('[data-adapttable-part="card"]'),
           ];
           expect(cards()[0]?.textContent).toContain("Ada");
+          expect(
+            container.querySelectorAll('[data-adapttable-part="sort-select"]')
+          ).toHaveLength(1);
           fireEvent.click(
             screen.getByRole("button", { name: "Sort descending" })
           );

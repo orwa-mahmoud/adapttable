@@ -2,6 +2,7 @@
 import {
   createPager,
   createPaginationFooter,
+  type KitDataAttributes,
   type KitPagerFrameProps,
   type KitPagesProps,
   type KitRowsPerPageProps,
@@ -9,11 +10,15 @@ import {
 import {
   MenuItem,
   Pagination,
+  PaginationItem,
+  type PaginationRenderItemParams,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import type { ReactNode } from "react";
+
+import { selectControl } from "./selectControl";
 
 const ALIGNED = { alignItems: "center" } as const;
 const SPREAD = {
@@ -44,6 +49,9 @@ function Caption({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 const ROWS_PER_PAGE = { minWidth: 132 } as const;
+const ROWS_PER_PAGE_PART = /* @__PURE__ */ selectControl({
+  "data-adapttable-part": "rows-per-page",
+});
 
 /** The page size as a labelled select field. */
 function RowsPerPage({
@@ -59,6 +67,7 @@ function RowsPerPage({
       label={label}
       value={String(value)}
       onChange={(event) => onValueChange(Number(event.target.value))}
+      slotProps={ROWS_PER_PAGE_PART}
       sx={ROWS_PER_PAGE}
     >
       {options.map((size) => (
@@ -70,6 +79,17 @@ function RowsPerPage({
   );
 }
 
+/** The part each of MUI's page items is. */
+const PAGE_PARTS: Partial<
+  Record<PaginationRenderItemParams["type"], KitDataAttributes>
+> = {
+  page: { "data-adapttable-part": "page-number" },
+  previous: { "data-adapttable-part": "page-prev" },
+  next: { "data-adapttable-part": "page-next" },
+  "start-ellipsis": { "data-adapttable-part": "page-ellipsis" },
+  "end-ellipsis": { "data-adapttable-part": "page-ellipsis" },
+};
+
 /** MUI's own pagination, named in the table's labels. */
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
   return (
@@ -78,6 +98,9 @@ function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
       page={page}
       onChange={(_, next) => onPageChange(next)}
       size="small"
+      renderItem={(item) => (
+        <PaginationItem {...item} {...PAGE_PARTS[item.type]} />
+      )}
       // Only page items and the previous/next controls render here (no
       // first/last buttons), so the mapping is total.
       getItemAriaLabel={(type, item) => {

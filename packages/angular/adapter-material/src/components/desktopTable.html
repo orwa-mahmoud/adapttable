@@ -104,10 +104,19 @@
   let-active="active"
   let-descending="descending"
 >
-  <button mat-button class="adapt-material-sort-button" [adaptAttrs]="attrs">
+  <button
+    mat-button
+    class="adapt-material-sort-button"
+    data-adapttable-part="sort-button"
+    [adaptAttrs]="attrs"
+  >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span class="adapt-material-sort-index">{{ sortIndex }}</span>
+      <span
+        class="adapt-material-sort-index"
+        data-adapttable-part="sort-index"
+        >{{ sortIndex }}</span
+      >
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>

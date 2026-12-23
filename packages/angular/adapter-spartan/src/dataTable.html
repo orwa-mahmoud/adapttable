@@ -58,6 +58,7 @@
           <select
             adaptHlmNativeSelect
             data-spartan-part="sort-select"
+            data-adapttable-part="sort-select"
             [attr.aria-label]="v.table.labels().sortBy"
             [value]="v.table.sortBy() ?? ''"
             (change)="sortBy($event)"
@@ -108,14 +109,20 @@
             data-adapttable-part="filters-button"
             (click)="f.click()"
           >
-            <span data-spartan-part="filters-icon" style="display: inline-flex"
+            <span
+              data-spartan-part="filters-icon"
+              data-adapttable-part="filters-icon"
+              style="display: inline-flex"
               ><svg [adaptIcon]="filtersIcon"></svg
             ></span>
             {{ v.table.labels().filters }}
             @if (f.count() > 0) {
-              <span adaptHlmBadge data-spartan-part="filters-count">{{
-                f.count()
-              }}</span>
+              <span
+                adaptHlmBadge
+                data-spartan-part="filters-count"
+                data-adapttable-part="filters-count"
+                >{{ f.count() }}</span
+              >
             }
           </button>
         </ng-template>
@@ -212,6 +219,7 @@
         adaptHlmProgress
         [attr.aria-label]="v.table.labels().loading"
         data-spartan-part="refresh-indicator"
+        data-adapttable-part="refresh-indicator"
       >
         <brn-progress-indicator adaptHlmProgressIndicator />
       </brn-progress>
@@ -260,6 +268,7 @@
                   adaptHlmButton
                   type="button"
                   data-spartan-part="empty-clear"
+                  data-adapttable-part="empty-clear"
                   (click)="v.table.clearSearchAndFilters()"
                 >
                   {{ v.table.labels().clearAll }}
@@ -288,10 +297,15 @@
     </adapt-table-region>
 
     @if (v.table.canLoadMore()) {
-      <div data-spartan-part="load-more" [adaptAttrs]="v.table.loadMoreAttrs()">
+      <div
+        data-spartan-part="load-more"
+        data-adapttable-part="load-more"
+        [adaptAttrs]="v.table.loadMoreAttrs()"
+      >
         <button
           adaptHlmButton
           data-spartan-part="load-more-button"
+          data-adapttable-part="load-more-button"
           [adaptAttrs]="v.table.loadMoreButtonAttrs()"
         >
           {{ v.table.labels().loadMore }}

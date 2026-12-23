@@ -97,7 +97,34 @@ export function serverPaginationTests(
     const pager = () =>
       document.querySelector('[data-adapttable-part="footer"]');
 
+    /** The element carrying a part's public name. */
+    const part = (name: string) =>
+      document.querySelector(`[data-adapttable-part="${name}"]`);
+
     describe(`server pagination (${kit.name})`, () => {
+      it("names the pager's controls by their public parts", async () => {
+        render(<Served table="paged" />);
+        await waitFor(() => {
+          expect(pager()).not.toBeNull();
+        });
+        expect(
+          ["rows-per-page", "page-prev", "page-number", "page-next"].filter(
+            (name) => part(name) === null
+          )
+        ).toEqual([]);
+      });
+
+      it("names the load-more line and its button", async () => {
+        render(<Served table="infinite" />);
+        await waitFor(() => {
+          expect(loadMore()).not.toBeNull();
+        });
+        expect(part("load-more")?.contains(loadMore())).toBe(true);
+        expect(
+          loadMore()!.closest('[data-adapttable-part="load-more-button"]')
+        ).not.toBeNull();
+      });
+
       it("loads more under the rows when the table asks for it", async () => {
         render(<Served table="infinite" />);
         await waitFor(() => {

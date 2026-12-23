@@ -74,15 +74,22 @@ function Frame({
               animated
               value={100}
               aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
             />
           )}
           {main}
           {loadMore && (
-            <Group ref={loadMore.ref} justify="center" py="xs">
+            <Group
+              ref={loadMore.ref}
+              data-adapttable-part="load-more"
+              justify="center"
+              py="xs"
+            >
               <Button
                 variant="default"
                 size="sm"
                 loading={loadMore.busy}
+                data-adapttable-part="load-more-button"
                 onClick={loadMore.onClick}
               >
                 {labels.loadMore}
@@ -159,7 +166,12 @@ const kit: KitTable = {
       <EmptyState
         title={labels.noResults}
         action={
-          <Button variant="light" size="sm" onClick={onClear}>
+          <Button
+            variant="light"
+            size="sm"
+            data-adapttable-part="empty-clear"
+            onClick={onClear}
+          >
             {labels.clearAll}
           </Button>
         }

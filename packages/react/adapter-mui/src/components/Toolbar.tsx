@@ -1,6 +1,7 @@
 /** The toolbar, drawn by the binding with MUI's controls. */
 import {
   createToolbar,
+  type KitDataAttributes,
   type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
@@ -15,9 +16,11 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
+import type { HTMLAttributes } from "react";
 
 import { FiltersIcon } from "../icons";
 import { Button } from "./primitives";
+import { selectControl } from "./selectControl";
 
 function SearchIcon() {
   return (
@@ -87,6 +90,13 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
+const SORT_SELECT = /* @__PURE__ */ selectControl({
+  "data-adapttable-part": "sort-select",
+});
+const ROWS_PER_PAGE = /* @__PURE__ */ selectControl({
+  "data-adapttable-part": "rows-per-page",
+});
+
 function SortSelect({
   label,
   value,
@@ -100,6 +110,7 @@ function SortSelect({
       label={label}
       value={value}
       onChange={(event) => onValueChange(event.target.value || undefined)}
+      slotProps={SORT_SELECT}
       sx={{ minWidth: 160 }}
     >
       <MenuItem value="">—</MenuItem>
@@ -112,6 +123,12 @@ function SortSelect({
   );
 }
 
+const INLINE_FLEX = { display: "inline-flex" } as const;
+const COUNT_BADGE: HTMLAttributes<HTMLSpanElement> & KitDataAttributes = {
+  "data-adapttable-part": "filters-count",
+};
+const FILTERS_COUNT = { badge: COUNT_BADGE };
+
 /** The filters button, with the active count as MUI's badge. */
 function FiltersButton({
   elementRef,
@@ -123,12 +140,16 @@ function FiltersButton({
   onClick,
 }: Readonly<KitFiltersButtonProps>) {
   return (
-    <Badge color="primary" badgeContent={count}>
+    <Badge color="primary" badgeContent={count} slotProps={FILTERS_COUNT}>
       <MuiButton
         ref={elementRef}
         variant="outlined"
         size="small"
-        startIcon={<FiltersIcon />}
+        startIcon={
+          <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+            <FiltersIcon />
+          </span>
+        }
         aria-expanded={expanded}
         data-adapttable-part="filters-button"
         data-active={open || undefined}
@@ -154,6 +175,7 @@ function RowsPerPage({
       label={label}
       value={value}
       onChange={(event) => onValueChange(Number(event.target.value))}
+      slotProps={ROWS_PER_PAGE}
       sx={{ minWidth: 132 }}
     >
       {options.map((size) => (

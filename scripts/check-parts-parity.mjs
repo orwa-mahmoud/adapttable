@@ -115,6 +115,10 @@ export const REPORT_REFERENCES = {};
  */
 const EXPECTED_GAPS = {
   "adapter-antd": {
+    "filters-count":
+      "antd's Badge draws the count itself and hands its bubble no attribute; `filters-button` holds the count.",
+    "sort-button":
+      "antd's Table sorts from its own header cell, which carries the press, the focus and `aria-sort`; there is no button inside it.",
     "header-group-row":
       "antd nests group columns as `children` on the column def; it exposes one `header.row` seam, not a separate group-row element.",
   },

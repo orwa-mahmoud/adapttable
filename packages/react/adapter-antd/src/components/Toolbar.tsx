@@ -36,7 +36,13 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
       {start}
       {search}
       <Flex gap="small" wrap align="center">
-        {refreshing.busy && <Spin size="small" aria-label={refreshing.label} />}
+        {refreshing.busy && (
+          <Spin
+            size="small"
+            aria-label={refreshing.label}
+            data-adapttable-part="refresh-indicator"
+          />
+        )}
         {controls}
       </Flex>
     </Flex>
@@ -85,6 +91,7 @@ function SortSelect({
     <Select
       style={SORT_SELECT}
       aria-label={label}
+      data-adapttable-part="sort-select"
       placeholder={label}
       allowClear
       value={value || undefined}
@@ -124,6 +131,8 @@ const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
   );
 });
 
+const INLINE_FLEX = { display: "inline-flex" } as const;
+
 const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
   function FiltersButton(
     {
@@ -142,7 +151,11 @@ const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
       <Badge count={count} size="small">
         <AntButton
           ref={mergeRefs(ref, elementRef)}
-          icon={<FiltersIcon size={16} />}
+          icon={
+            <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+              <FiltersIcon size={16} />
+            </span>
+          }
           aria-expanded={expanded}
           data-adapttable-part="filters-button"
           data-active={open || undefined}
@@ -169,6 +182,7 @@ function RowsPerPage({
     <Select
       style={ROWS_PER_PAGE}
       aria-label={label}
+      data-adapttable-part="rows-per-page"
       value={value}
       options={options.map((size) => ({ value: size, label: String(size) }))}
       onChange={(next: number) => onValueChange(next)}

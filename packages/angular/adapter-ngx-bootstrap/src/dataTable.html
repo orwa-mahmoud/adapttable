@@ -65,6 +65,7 @@
           <select
             class="form-select form-select-sm"
             data-ngx-bootstrap-part="sort-select"
+            data-adapttable-part="sort-select"
             [attr.aria-label]="v.table.labels().sortBy"
             [value]="v.table.sortBy() ?? ''"
             (change)="sortBy($event)"
@@ -114,6 +115,7 @@
           >
             <span
               data-ngx-bootstrap-part="filters-icon"
+              data-adapttable-part="filters-icon"
               style="display: inline-flex"
               ><svg [adaptIcon]="filtersIcon"></svg
             ></span>
@@ -122,6 +124,7 @@
               <span
                 class="badge text-bg-secondary"
                 data-ngx-bootstrap-part="filters-count"
+                data-adapttable-part="filters-count"
                 >{{ f.count() }}</span
               >
             }
@@ -221,6 +224,7 @@
         role="progressbar"
         [attr.aria-label]="v.table.labels().loading"
         data-ngx-bootstrap-part="refresh-indicator"
+        data-adapttable-part="refresh-indicator"
       >
         <div
           class="progress-bar progress-bar-striped progress-bar-animated"
@@ -272,6 +276,7 @@
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
                   data-ngx-bootstrap-part="empty-clear"
+                  data-adapttable-part="empty-clear"
                   (click)="v.table.clearSearchAndFilters()"
                 >
                   {{ v.table.labels().clearAll }}
@@ -302,11 +307,13 @@
     @if (v.table.canLoadMore()) {
       <div
         data-ngx-bootstrap-part="load-more"
+        data-adapttable-part="load-more"
         [adaptAttrs]="v.table.loadMoreAttrs()"
       >
         <button
           class="btn btn-outline-secondary btn-sm"
           data-ngx-bootstrap-part="load-more-button"
+          data-adapttable-part="load-more-button"
           [adaptAttrs]="v.table.loadMoreButtonAttrs()"
         >
           {{ v.table.labels().loadMore }}
