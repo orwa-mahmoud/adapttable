@@ -10,6 +10,7 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
 import type { CSSProperties, ReactNode } from "react";
@@ -52,14 +53,9 @@ function stickify(
  * The paint: the panel surface behind every rail, pinned cell and pinned
  * row's rail, and the kit's tint on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: {
       background: "var(--adapttable-cell-selected, rgba(59, 130, 246, 0.14))",
     },
@@ -90,6 +86,21 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
 
 const CAPTION_IN_FLOW: CSSProperties = { display: "contents" };
 
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** A selected body row's tint. */
+const SELECTED_ROW: CSSProperties = { background: "var(--gray-a3)" };
+
 /** A body row: a selected one takes the kit's grey tint. */
 export function Row({
   kind,
@@ -108,10 +119,7 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
-      style={{
-        background: selected ? "var(--gray-a3)" : undefined,
-        ...style,
-      }}
+      style={selected ? { ...SELECTED_ROW, ...style } : style}
       {...rest}
     />
   );
@@ -243,16 +251,10 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
       hosts: { Table: Table.Root, Row: Table.Row },
       applyHeaderRowProps: false,
       scrollBoxProps: {
-        ref: (node: HTMLDivElement | null) => {
-          scroll.bindScrollBox(node);
-          node?.style.setProperty(
-            "--adapttable-min-width",
-            minWidth > 0 ? `${minWidth}px` : "0"
-          );
-        },
         "data-adapttable-part": undefined,
         className: STICKY_FIX_CLASS,
         style: {
+          "--adapttable-min-width": minWidth > 0 ? `${minWidth}px` : "0",
           maxHeight: maxHeight == null ? undefined : `${maxHeight}px`,
           overflowX:
             maxHeight != null || pin.hasPinned || scroll.overflowing

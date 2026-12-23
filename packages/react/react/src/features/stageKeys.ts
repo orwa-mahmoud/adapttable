@@ -2,6 +2,8 @@
  * Live stage keys more than one feature names: a feature that must know
  * whether another is composed asks for its stage's key, never its module.
  */
+"use no memo";
+
 import { liveStageKey } from "@adapttable/core/binding";
 
 import type { LiveStageProps } from "./liveStage";

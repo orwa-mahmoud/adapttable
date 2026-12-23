@@ -5,6 +5,8 @@
  * required kit slot — core never draws a button. Invisible live-region
  * announcements are the one thing this chrome owns itself.
  */
+"use no memo";
+
 import {
   type AgentApprovalListProps as NeutralAgentApprovalListProps,
   type AgentApprovalProps,

@@ -11,6 +11,8 @@
  * permanent second status region would leave nothing able to identify "the
  * table's status".
  */
+"use no memo";
+
 import type { ReactElement } from "react";
 
 import { LiveRegion } from "./LiveRegion";

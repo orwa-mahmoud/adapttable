@@ -4,6 +4,8 @@
  * This entry owns its drag state, announcements, and the ordinary grouping
  * engine. Importing plain `grouping()` never reaches this module.
  */
+"use no memo";
+
 import {
   coreGroupingPanel,
   createGroupingPanelController,

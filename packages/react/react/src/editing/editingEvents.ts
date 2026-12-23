@@ -6,6 +6,8 @@
  * able to change whether a commit lands: the table already decided, and the
  * events only report what happened.
  */
+"use no memo";
+
 import {
   type EditEvent,
   type EditEventHandler,

@@ -5,6 +5,8 @@
  * when requested, in-tree through
  * its live stage.
  */
+"use no memo";
+
 import { selectionStats as compute } from "@adapttable/core";
 import {
   coreSelectionStats,

@@ -3,6 +3,8 @@
  * selection corner and supplies the drag props; the adapter renders the
  * visible handle with its own component and styling.
  */
+"use no memo";
+
 import { sameGridCell } from "@adapttable/core";
 import type { FillHandleSlots as NeutralFillHandleSlots } from "@adapttable/core/binding";
 import type { ReactNode } from "react";

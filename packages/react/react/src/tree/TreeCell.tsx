@@ -11,6 +11,8 @@
  * is what lets an adapter wrap its existing cell in one place rather than
  * duplicating it behind a condition.
  */
+"use no memo";
+
 import { treeIndentStyle } from "@adapttable/core";
 import type { TreeCellProps as NeutralTreeCellProps } from "@adapttable/core/binding";
 import type { ReactElement, ReactNode } from "react";

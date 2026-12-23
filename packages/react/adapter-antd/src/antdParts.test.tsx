@@ -11,7 +11,7 @@ describe("Ant table part ref lifecycle", () => {
   it("rebinds to replacement roots, forwards the ref and disconnects retired roots", async () => {
     const target = createRef<AntdTableRef>();
     function Harness({ version }: Readonly<{ version: number }>) {
-      const ref = useAntdTableParts(target);
+      const ref = useAntdTableParts(target, true);
       return (
         <Table
           key={version}
@@ -63,7 +63,7 @@ describe("Ant table part ref lifecycle", () => {
     const cleanup = vi.fn();
     const forwarded = vi.fn((_table: AntdTableRef | null) => cleanup);
     function Harness() {
-      const ref = useAntdTableParts(forwarded);
+      const ref = useAntdTableParts(forwarded, true);
       return (
         <Table
           ref={ref}
@@ -92,5 +92,31 @@ describe("Ant table part ref lifecycle", () => {
       await Promise.resolve();
     });
     expect(cell).not.toHaveAttribute("data-adapttable-part");
+  });
+  it("does not observe a table that draws no summary and no expansion", () => {
+    const observe = vi.spyOn(MutationObserver.prototype, "observe");
+    const target = createRef<AntdTableRef>();
+    function Harness({ named }: Readonly<{ named: boolean }>) {
+      const ref = useAntdTableParts(target, named);
+      return (
+        <Table
+          ref={ref}
+          dataSource={[{ key: "a", name: "Ada" }]}
+          columns={[{ key: "name", dataIndex: "name", title: "Name" }]}
+          pagination={false}
+        />
+      );
+    }
+    // The observers put on an element that holds the table's rows.
+    const observedTables = () =>
+      observe.mock.calls.filter(([node]) =>
+        node.contains(screen.getByText("Ada"))
+      );
+    const view = render(<Harness named={false} />);
+    expect(target.current).not.toBeNull();
+    expect(observedTables()).toHaveLength(0);
+    // A summary or an expansion arriving later starts the naming.
+    view.rerender(<Harness named />);
+    expect(observedTables()).toHaveLength(1);
   });
 });

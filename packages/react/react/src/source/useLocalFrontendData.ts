@@ -1,3 +1,5 @@
+"use no memo";
+
 import type { TableSource } from "@adapttable/core";
 
 import { useLocalTableViewState } from "../url/useLocalTableViewState";

@@ -4,6 +4,8 @@
  * The hook names the portal container overlays must use while the table is
  * promoted. A table that never imports it never listens for fullscreen.
  */
+"use no memo";
+
 import { coreFullscreen, liveStageKey } from "@adapttable/core/binding";
 import { type ReactNode, useEffect, useState } from "react";
 

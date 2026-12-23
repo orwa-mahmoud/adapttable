@@ -2,6 +2,8 @@
  * The React face of {@link computedColumn} — a derived column that can sit in
  * a `ColumnDef[]` beside hand-written React columns.
  */
+"use no memo";
+
 import {
   computedColumn as neutralComputed,
   type ComputedColumnSpec,

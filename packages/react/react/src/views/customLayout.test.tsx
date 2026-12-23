@@ -347,6 +347,71 @@ describe("views: a host layout", () => {
     fireEvent.keyDown(item(0), { key: "ArrowDown" });
     expect(document.activeElement).toBe(item(3));
   });
+
+  /** Counts how often the items are measured; three items stand on a line. */
+  function countItemReads() {
+    const reads = { count: 0 };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const index = this.getAttribute("data-adapttable-item-index");
+        if (index !== null) reads.count += 1;
+        const top = Math.floor(Number(index ?? 0) / 3) * 40;
+        return DOMRect.fromRect({ x: 0, y: top, width: 100, height: 40 });
+      }
+    );
+    return reads;
+  }
+
+  it("does not measure again when only the active row changes", async () => {
+    const reads = countItemReads();
+    render(<Host modes={[{ ...LIST_MODE, itemsPerLine: undefined }]} />);
+    await waitFor(() => expect(item(0)).toHaveAttribute("tabindex", "0"));
+    expect(reads.count).toBeGreaterThan(0);
+    reads.count = 0;
+    fireEvent.click(item(2));
+    await waitFor(() =>
+      expect(item(2)).toHaveAttribute("aria-current", "true")
+    );
+    expect(reads.count).toBe(0);
+  });
+
+  it("measures again when the rows change", async () => {
+    const reads = countItemReads();
+    const modes = [{ ...LIST_MODE, itemsPerLine: undefined }];
+    const { rerender } = render(<Host modes={modes} data={ROWS} />);
+    await waitFor(() => expect(item(8)).toBeInTheDocument());
+    reads.count = 0;
+    rerender(<Host modes={modes} data={ROWS.slice(0, 4)} />);
+    await waitFor(() => expect(reads.count).toBeGreaterThan(0));
+  });
+
+  it("measures again when the host resizes its items", async () => {
+    const reads = countItemReads();
+    const watched = new Map<Element, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly notify: () => void;
+        constructor(callback: () => void) {
+          this.notify = callback;
+        }
+        observe(target: Element) {
+          watched.set(target, this.notify);
+        }
+        unobserve(target: Element) {
+          watched.delete(target);
+        }
+        disconnect() {
+          watched.clear();
+        }
+      }
+    );
+    render(<Host modes={[{ ...LIST_MODE, itemsPerLine: undefined }]} />);
+    await waitFor(() => expect(watched.has(item(0))).toBe(true));
+    reads.count = 0;
+    act(() => watched.get(item(0))?.());
+    expect(reads.count).toBeGreaterThan(0);
+  });
 });
 
 /** `Element.prototype.scrollTo`, which jsdom lacks, for the length of a test. */

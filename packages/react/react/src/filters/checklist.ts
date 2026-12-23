@@ -4,6 +4,8 @@
  * falls back to `TableSource.allFilteredRows`. A server page that
  * omits both does not offer the widget.
  */
+"use no memo";
+
 import {
   type FilterDef,
   listFilterValues,

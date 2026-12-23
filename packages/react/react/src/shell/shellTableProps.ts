@@ -3,6 +3,8 @@
  * read from the shell. Body-dependent fields start inert; the body gate
  * overlays the window, pins and load-more sentinel once a body path runs.
  */
+"use no memo";
+
 import {
   ACTIONS_COLUMN_KEY,
   type FilterRuntime,

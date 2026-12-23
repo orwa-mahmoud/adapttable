@@ -8,6 +8,8 @@
  * styling the kits apply. The table never mutates the array;
  * `onRowReorder(from, to, row)` is the same one-way write as `onCellEdit`.
  */
+"use no memo";
+
 import {
   type RowDropPosition,
   type RowReorderControllerOptions,

@@ -4,6 +4,8 @@
  * layout, density, collapsed groups, pinned rows, pivot, formulas — is this
  * with its own slice spec.
  */
+"use no memo";
+
 import { type UrlSliceSpec } from "@adapttable/core";
 import { createUrlSliceStore } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";

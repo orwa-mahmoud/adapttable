@@ -5,6 +5,8 @@
  * table that never imports it never carries export. The hook mounts in-tree
  * as its live stage.
  */
+"use no memo";
+
 import { type ExportCsvOptions } from "@adapttable/core";
 import {
   coreExportCsv,

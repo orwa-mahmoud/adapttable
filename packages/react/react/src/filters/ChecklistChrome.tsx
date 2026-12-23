@@ -9,6 +9,8 @@
  * here rather than in any adapter — the slots still render whatever their
  * kit renders, there are just fewer of them at a time.
  */
+"use no memo";
+
 import { filterLabel } from "@adapttable/core";
 import {
   CHECKLIST_ITEM_WIDTH,

@@ -1,3 +1,5 @@
+"use no memo";
+
 import { MOBILE_BREAKPOINT_PX } from "@adapttable/core/binding";
 
 import { useMediaQuery } from "./useMediaQuery";

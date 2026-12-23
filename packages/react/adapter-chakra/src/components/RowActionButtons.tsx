@@ -10,7 +10,7 @@ import {
   IconButton,
   Menu as ChakraMenu,
 } from "@chakra-ui/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { useAccentColor } from "./accent";
@@ -70,8 +70,16 @@ function Menu({
   items,
 }: Readonly<KitRowActionMenuProps>) {
   const accent = useAccentColor();
+  // The menu's portal arrives with its first opening; a closed menu on every
+  // row leaves nothing in `document.body`.
+  const [opened, setOpened] = useState(false);
   return (
-    <ChakraMenu.Root positioning={{ placement: "bottom-end" }}>
+    <ChakraMenu.Root
+      positioning={{ placement: "bottom-end" }}
+      onOpenChange={(details) => {
+        if (details.open) setOpened(true);
+      }}
+    >
       <ChakraMenu.Trigger asChild>
         <IconButton
           size="sm"
@@ -85,30 +93,32 @@ function Menu({
           <MoreVerticalIcon />
         </IconButton>
       </ChakraMenu.Trigger>
-      <KitPortal>
-        <ChakraMenu.Positioner>
-          <ChakraMenu.Content
-            data-adapttable-part="row-actions-menu"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {items.map((item) => (
-              <ChakraMenu.Item
-                key={item.key}
-                value={item.key}
-                disabled={item.disabled}
-                colorPalette={item.color ?? accent}
-                style={targetOf(item.minTargetSize)}
-                data-adapttable-part="action-button"
-                title={item.reason}
-                onClick={item.onSelect}
-              >
-                {item.icon}
-                {item.label}
-              </ChakraMenu.Item>
-            ))}
-          </ChakraMenu.Content>
-        </ChakraMenu.Positioner>
-      </KitPortal>
+      {opened && (
+        <KitPortal>
+          <ChakraMenu.Positioner>
+            <ChakraMenu.Content
+              data-adapttable-part="row-actions-menu"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {items.map((item) => (
+                <ChakraMenu.Item
+                  key={item.key}
+                  value={item.key}
+                  disabled={item.disabled}
+                  colorPalette={item.color ?? accent}
+                  style={targetOf(item.minTargetSize)}
+                  data-adapttable-part="action-button"
+                  title={item.reason}
+                  onClick={item.onSelect}
+                >
+                  {item.icon}
+                  {item.label}
+                </ChakraMenu.Item>
+              ))}
+            </ChakraMenu.Content>
+          </ChakraMenu.Positioner>
+        </KitPortal>
+      )}
     </ChakraMenu.Root>
   );
 }

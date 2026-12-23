@@ -9,6 +9,8 @@
  * actions, and the paint that keeps rails and pinned cells opaque in its own
  * colours.
  */
+"use no memo";
+
 import {
   PINNED_SUMMARY_BOTTOM_PART,
   PINNED_SUMMARY_TOP_PART,
@@ -485,10 +487,10 @@ export function createDesktopTable<TExtra>(
     const summaryRow =
       pinPart === PINNED_SUMMARY_TOP_PART ||
       pinPart === PINNED_SUMMARY_BOTTOM_PART;
-    const rail = (side: "start" | "end", pinned: boolean, inset = 0) => ({
-      ...paint.rail(side, pinned, inset, state),
-      ...edgeRowPin,
-    });
+    const rail = (side: "start" | "end", pinned: boolean, inset = 0) => {
+      const own = paint.rail(side, pinned, inset, state);
+      return state.rowPinned ? { ...own, ...edgeRowPin } : own;
+    };
     const rowEdit = resolveRowEditTrigger(
       rowActions,
       editing?.rowEditing,
@@ -577,6 +579,7 @@ export function createDesktopTable<TExtra>(
             const def = column as ColumnDef<TRow>;
             const cellProps =
               cellPropsByColumn.get(def) ?? table.getCellProps(def);
+            const pinned = paint.cell(bodyPinStyle(column.key), state);
             const content = editable ? (
               <CellContent
                 editing={editing}
@@ -608,13 +611,17 @@ export function createDesktopTable<TExtra>(
                 style={cellStyle(
                   paint,
                   focusProps,
-                  {
-                    ...cellProps.style,
-                    ...paint.cell(bodyPinStyle(column.key), state),
-                    ...(summaryRow
-                      ? (paint.summaryCell ?? SEMIBOLD)
-                      : undefined),
-                  },
+                  // A cell with neither paint keeps its column's object, so
+                  // every cell of a plain column holds the same one.
+                  pinned || summaryRow
+                    ? {
+                        ...cellProps.style,
+                        ...pinned,
+                        ...(summaryRow
+                          ? (paint.summaryCell ?? SEMIBOLD)
+                          : undefined),
+                      }
+                    : cellProps.style,
                   colSpan,
                   rowSpan,
                   cellSpanAppearance
@@ -1118,36 +1125,33 @@ const SEMIBOLD: CSSProperties = { fontWeight: 600 };
 
 /**
  * A data cell's style: its own, its merged-cell look, and the selection or
- * match highlight unless the kit marks those by class.
+ * match highlight unless the kit marks those by class. A cell that merges
+ * nothing and is not highlighted keeps the object it was given.
  */
 function cellStyle(
   paint: KitDesktopPaint,
   focusProps: Readonly<Record<string, unknown>> | undefined,
-  own: CSSProperties,
+  own: CSSProperties | undefined,
   colSpan: number,
   rowSpan: number,
   appearance: DesktopRowWiring<unknown>["cellSpanAppearance"]
 ): CSSProperties | undefined {
-  if (paint.classHighlight !== true) {
-    return cellHighlightStyle(
-      focusProps,
-      { ...own, ...mergedCellStyle(colSpan, rowSpan, appearance) },
-      paint.selectedCell
-    );
-  }
-  const highlighted =
-    isSelectedCell(focusProps) ||
-    isMatchedCell(focusProps) ||
-    isCurrentMatchCell(focusProps);
-  return {
-    ...own,
-    ...mergedCellStyle(
-      colSpan,
-      rowSpan,
-      appearance,
-      highlighted ? "off" : "on"
-    ),
-  };
+  const classed = paint.classHighlight === true;
+  const merged = mergedCellStyle(
+    colSpan,
+    rowSpan,
+    appearance,
+    classed &&
+      (isSelectedCell(focusProps) ||
+        isMatchedCell(focusProps) ||
+        isCurrentMatchCell(focusProps))
+      ? "off"
+      : "on"
+  );
+  const base = merged ? { ...own, ...merged } : own;
+  return classed
+    ? base
+    : cellHighlightStyle(focusProps, base, paint.selectedCell);
 }
 
 /** The side a rail is pinned to, for its `data-pinned`. */

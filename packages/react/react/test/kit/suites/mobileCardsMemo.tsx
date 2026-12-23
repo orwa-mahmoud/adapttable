@@ -8,6 +8,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 import { fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -103,6 +104,49 @@ export function mobileCardsMemoTests(
         expect(accessor.mock.calls.length - before).toBeLessThanOrEqual(
           columns.length
         );
+      });
+
+      it("shows a replaced row's new value on its card at once", () => {
+        const plain: ColumnDef<Row>[] = [
+          { key: "name", header: "Name", accessor: (r) => r.name },
+        ];
+        const adapter = createMemoryAdapter("");
+        function Harness() {
+          const [rows, setRows] = useState(ROWS);
+          const source = useFrontendData<Row>({
+            data: rows,
+            urlAdapter: adapter,
+            columns: plain,
+            paginationMode: "paged",
+          });
+          return (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setRows((prev) =>
+                    prev.map((row) =>
+                      row.id === "a" ? { ...row, name: "Alicia" } : row
+                    )
+                  )
+                }
+              >
+                Update Alice
+              </button>
+              <DataTable
+                source={source}
+                columns={plain}
+                rowKey={rowKey}
+                forceMobile
+              />
+            </>
+          );
+        }
+        render(<Harness />);
+        fireEvent.click(screen.getByRole("button", { name: "Update Alice" }));
+        expect(screen.getByText("Alicia")).toBeInTheDocument();
+        expect(screen.queryByText("Alice")).toBeNull();
+        expect(screen.getByText("Bob")).toBeInTheDocument();
       });
     });
 

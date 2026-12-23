@@ -31,6 +31,8 @@
  * `collapsed` set the engine reads. The indent, the part name and the
  * grand-total captions are structure, which is core's.
  */
+"use no memo";
+
 import {
   type PivotField,
   type PivotResult,

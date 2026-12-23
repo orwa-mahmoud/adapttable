@@ -21,6 +21,8 @@
  * then fights whatever the action just did.
  */
 
+"use no memo";
+
 import {
   ACTION_LABELS,
   type ContextMenuChromeProps as NeutralContextMenuChromeProps,

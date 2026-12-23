@@ -2,6 +2,8 @@
  * The bars under the toolbar, each built by the feature that draws it from the
  * finished view and the table's props.
  */
+"use no memo";
+
 import type { ReactNode } from "react";
 
 import { AGENT_APPROVAL_STATE } from "../editing/AgentApprovalChrome";

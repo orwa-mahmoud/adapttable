@@ -2,6 +2,8 @@
  * Row-reorder layout. The live region stays here. Adapters pass the grip
  * and the mobile up/down buttons the end user clicks.
  */
+"use no memo";
+
 import {
   rowMoveMenuProps,
   type RowMoveMenuSlotProps,

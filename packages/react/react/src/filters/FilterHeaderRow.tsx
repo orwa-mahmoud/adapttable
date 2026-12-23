@@ -3,6 +3,8 @@
  * adapters pass the Search, Select, range inputs and multi menu the
  * end user clicks. Same defs and extra bag the panel uses (#282).
  */
+"use no memo";
+
 import {
   defaultFilterRegistry,
   type FilterDef,

@@ -6,6 +6,8 @@
  * to the controller, and connects it after mount — so the list hydrates in an
  * effect and the server's first render matches the client's.
  */
+"use no memo";
+
 import { type SavedViewsControllerOptions } from "@adapttable/core";
 import {
   createSavedViewsController,

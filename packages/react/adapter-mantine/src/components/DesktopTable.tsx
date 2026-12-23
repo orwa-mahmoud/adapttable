@@ -73,8 +73,11 @@ function railPinStyle(
  * row's hover tint carried onto it, and a hairline under each row and the
  * header while the header sticks.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   const rowSeparator = `inset 0 -1px 0 ${HAIRLINE}`;
+  // What a cell with no pin of its own takes under a sticking header: one
+  // object for every such cell.
+  const separated: CSSProperties = { boxShadow: rowSeparator };
   const headerHairline: CSSProperties = stickyHeader
     ? { boxShadow: `0 1px 0 ${HAIRLINE}` }
     : {};
@@ -89,7 +92,7 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
         ? { ...style, background: PINNED_BODY_PAINT }
         : undefined;
     if (!stickyHeader) return painted;
-    if (!painted) return { boxShadow: rowSeparator };
+    if (!painted) return separated;
     return {
       ...painted,
       boxShadow: painted.boxShadow
@@ -129,6 +132,15 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
     resizeHandle: (style) => style,
   };
 }
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
 
 export function Row({
   kind: _kind,

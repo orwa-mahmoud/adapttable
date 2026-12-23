@@ -7,6 +7,8 @@
  * view itself — the same `data-cell-match` attributes, so a kit's styling and
  * a host's tests read one contract either way.
  */
+"use no memo";
+
 import { type GridCell, sameGridCell } from "@adapttable/core";
 import {
   createFindShortcutScope,

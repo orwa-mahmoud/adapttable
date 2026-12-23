@@ -7,6 +7,8 @@
  * this hook subscribes to it and hands out its trigger handlers for an
  * adapter to spread onto a header, row or cell.
  */
+"use no memo";
+
 import {
   type ContextMenuState,
   type ContextMenuTarget,

@@ -1,3 +1,5 @@
+"use no memo";
+
 import { createColumnRenameEditor } from "@adapttable/core/binding";
 import {
   type KeyboardEvent,

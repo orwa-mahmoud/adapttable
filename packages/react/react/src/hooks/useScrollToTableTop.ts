@@ -1,3 +1,5 @@
+"use no memo";
+
 import { tableTopScrollDelta } from "@adapttable/core/binding";
 import { type RefObject, useEffect, useRef } from "react";
 

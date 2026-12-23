@@ -9,31 +9,12 @@ import {
 } from "@adapttable/react/adapter";
 import { forwardRef, type ReactElement } from "react";
 
+import { CancelRowIcon } from "../icons";
 import type { BaseUiAccentColor } from "../types";
 import { Button as UiButton } from "../ui";
 import { AccentColor, useAccentColor } from "./accent";
 import { IconButton, panelPopover } from "./ColumnMenu";
 import { Divider, TextInput } from "./kitPrimitives";
-
-/** Small × glyph for the per-view delete button. */
-function CrossIcon() {
-  return (
-    <svg
-      width="1em"
-      height="1em"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
-}
 
 /**
  * The label strings the saved-views menu renders.
@@ -131,7 +112,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
       overflowY: "auto",
     }),
     Divider,
-    deleteIcon: <CrossIcon />,
+    deleteIcon: <CancelRowIcon size="1em" />,
   },
   useLook
 );

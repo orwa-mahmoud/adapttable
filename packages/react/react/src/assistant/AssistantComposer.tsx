@@ -7,6 +7,8 @@
  * word. `isComposing` is the only reliable signal for that, so it is checked
  * before anything else.
  */
+"use no memo";
+
 import { type TableLabels } from "@adapttable/core";
 import {
   ASSISTANT_LABELS,

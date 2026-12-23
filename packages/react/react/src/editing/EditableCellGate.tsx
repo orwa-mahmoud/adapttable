@@ -1,3 +1,5 @@
+"use no memo";
+
 import { type CellConflictAsk } from "@adapttable/core";
 import type {
   EditableCellActivateProps as NeutralEditableCellActivateProps,

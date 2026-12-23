@@ -5,6 +5,8 @@
  * imports it never carries keyboard-grid state. The hook mounts in-tree
  * as its live stage.
  */
+"use no memo";
+
 import { type CellRange } from "@adapttable/core";
 import {
   cellNavigationChannels,

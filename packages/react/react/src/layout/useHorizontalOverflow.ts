@@ -1,3 +1,5 @@
+"use no memo";
+
 import { useCallback, useRef, useState } from "react";
 
 /**
@@ -38,18 +40,8 @@ export function useHorizontalOverflow<
   const lastRef = useRef<{ overflowing: boolean; boxWidth?: number }>({
     overflowing: false,
   });
-  const childRef = useRef<Element | null>(null);
   const ref = useCallback((node: E | null) => {
-    if (node !== null && node === nodeRef.current) {
-      // Same box: follow a replaced table without measuring again.
-      const child = node.firstElementChild;
-      if (child && child !== childRef.current && observerRef.current) {
-        if (childRef.current) observerRef.current.unobserve(childRef.current);
-        observerRef.current.observe(child);
-        childRef.current = child;
-      }
-      return;
-    }
+    if (node !== null && node === nodeRef.current) return;
     observerRef.current?.disconnect();
     observerRef.current = null;
     nodeRef.current = node;
@@ -71,9 +63,11 @@ export function useHorizontalOverflow<
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     // The table's width changes (columns shown/hidden/resized) move
-    // scrollWidth without resizing the wrapper itself — observe it too.
-    childRef.current = node.firstElementChild;
-    if (childRef.current) observer.observe(childRef.current);
+    // scrollWidth without resizing the wrapper itself — observe it too. A kit
+    // may draw a stylesheet before the table or wrap it, so the table is
+    // looked up rather than taken as the first child.
+    const content = node.querySelector("table") ?? node.firstElementChild;
+    if (content) observer.observe(content);
     observerRef.current = observer;
     measure();
   }, []);

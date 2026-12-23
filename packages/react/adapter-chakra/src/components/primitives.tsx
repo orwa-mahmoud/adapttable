@@ -12,6 +12,7 @@ import {
   useCallback,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 
 import { KitPortal } from "./kitPortal";
@@ -125,15 +126,25 @@ export function Tooltip({
   disabled?: boolean;
   children: ReactNode;
 }>) {
+  // The portal arrives with the first opening and then stays, so the closing
+  // animation still runs. A table draws one tooltip per row action; while
+  // they are closed nothing of theirs is in `document.body`.
+  const [opened, setOpened] = useState(false);
   if (disabled || label === "" || label == null) return <>{children}</>;
   return (
-    <ChakraTooltip.Root>
+    <ChakraTooltip.Root
+      onOpenChange={(details) => {
+        if (details.open) setOpened(true);
+      }}
+    >
       <ChakraTooltip.Trigger asChild>{children}</ChakraTooltip.Trigger>
-      <KitPortal>
-        <ChakraTooltip.Positioner>
-          <ChakraTooltip.Content>{label}</ChakraTooltip.Content>
-        </ChakraTooltip.Positioner>
-      </KitPortal>
+      {opened && (
+        <KitPortal>
+          <ChakraTooltip.Positioner>
+            <ChakraTooltip.Content>{label}</ChakraTooltip.Content>
+          </ChakraTooltip.Positioner>
+        </KitPortal>
+      )}
     </ChakraTooltip.Root>
   );
 }

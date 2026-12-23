@@ -17,6 +17,8 @@
  * });
  * ```
  */
+"use no memo";
+
 import {
   applyRowPatches,
   type RowPatch,

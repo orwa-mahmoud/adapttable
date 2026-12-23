@@ -1,3 +1,5 @@
+"use no memo";
+
 import { useCallback, useEffect, useRef } from "react";
 
 /**

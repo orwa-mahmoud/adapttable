@@ -6,6 +6,8 @@
  * paint already knows which child to mount — features are static — so SSR
  * and hydration see the same tree.
  */
+"use no memo";
+
 import type { EditHistoryState, GroupingPanelState } from "@adapttable/core";
 import { overlayChromeExtras } from "@adapttable/core/binding";
 import type { ReactNode } from "react";

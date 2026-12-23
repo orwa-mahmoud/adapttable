@@ -5,6 +5,8 @@
  * imports it never walks the tree. The hook mounts in-tree through
  * `FILTER_CHIPS_LIVE`.
  */
+"use no memo";
+
 import { type FilterDef } from "@adapttable/core";
 import {
   coreFilters,

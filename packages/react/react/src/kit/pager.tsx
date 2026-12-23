@@ -7,6 +7,8 @@
  * draws each, with its own pagination component or with the windowed page
  * buttons {@link createPageButtons} builds from its primitives.
  */
+"use no memo";
+
 import {
   pageSizeOptions,
   type PaginationInfo,

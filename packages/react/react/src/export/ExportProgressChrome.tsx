@@ -1,3 +1,5 @@
+"use no memo";
+
 import {
   type ExportProgressChromeProps as NeutralExportProgressChromeProps,
   type ExportProgressSlots as NeutralExportProgressSlots,

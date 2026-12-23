@@ -1,3 +1,5 @@
+"use no memo";
+
 import { resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,

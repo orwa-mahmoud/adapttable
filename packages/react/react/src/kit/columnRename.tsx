@@ -6,6 +6,8 @@
  * Core's rename editor owns the draft, validation, Enter and Escape and the
  * announcement; this file lays the form out and names its parts.
  */
+"use no memo";
+
 import type { ColumnMenuLabels } from "@adapttable/core";
 import {
   type CSSProperties,

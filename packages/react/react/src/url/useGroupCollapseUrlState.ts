@@ -11,6 +11,8 @@
  * grouping's state travels with the link.
  */
 
+"use no memo";
+
 import {
   groupCollapseSlice,
   type UseGroupCollapseUrlStateResult,

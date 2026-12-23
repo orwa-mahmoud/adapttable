@@ -1,3 +1,5 @@
+"use no memo";
+
 import type { ColumnMetadata } from "@adapttable/core";
 import {
   resolveColumnDefaults,

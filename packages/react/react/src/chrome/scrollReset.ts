@@ -1,3 +1,5 @@
+"use no memo";
+
 import { scrollResetKeys } from "@adapttable/core/binding";
 import { type RefObject } from "react";
 

@@ -1,3 +1,5 @@
+"use no memo";
+
 import { type RowPatchLog } from "@adapttable/core";
 import {
   headerSelectionOf,

@@ -7,6 +7,8 @@
  * focus to the shell, which moves it to the current match through the grid it
  * already has.
  */
+"use no memo";
+
 import {
   type CellRange,
   type GridCell,

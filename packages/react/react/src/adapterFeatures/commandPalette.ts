@@ -1,3 +1,5 @@
+"use no memo";
+
 import { createElement, type ReactNode, useContext } from "react";
 
 import type { CommandPaletteChromeProps } from "../actions/CommandPaletteChrome";

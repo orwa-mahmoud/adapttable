@@ -1,3 +1,5 @@
+"use no memo";
+
 import {
   cellHighlightStyle as neutralCellHighlightStyle,
   type CellSpanAppearance,

@@ -13,6 +13,8 @@
  * virtualizer keeps owning the layout; it is simply told the truth about how
  * tall the item is.
  */
+"use no memo";
+
 import {
   RowPairMeasureController,
   type RowPairMeasurer,

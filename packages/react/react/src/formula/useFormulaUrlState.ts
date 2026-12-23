@@ -9,6 +9,8 @@
  * encoding is in {@link ./formulaUrlCodec}, which reads specs and nothing else;
  * evaluation happens later, in the engine, on purpose.
  */
+"use no memo";
+
 import { type FormulaColumnSpec } from "@adapttable/core";
 import type { UseFormulaUrlStateResult } from "@adapttable/core/formula";
 

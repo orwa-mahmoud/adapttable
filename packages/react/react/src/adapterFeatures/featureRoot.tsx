@@ -1,3 +1,5 @@
+"use no memo";
+
 import { CONTEXT_MENU_LIVE, SIDE_PANEL } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
