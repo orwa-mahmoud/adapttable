@@ -35,6 +35,7 @@ export function trackTableStatus<TRow>(
       const current = source();
       return {
         total: current.total,
+        pageCount: current.pageCount,
         shown: current.rows.length,
         page: current.page,
         limit: current.limit,
@@ -46,6 +47,7 @@ export function trackTableStatus<TRow>(
     {
       equal: (a, b) =>
         a.total === b.total &&
+        a.pageCount === b.pageCount &&
         a.shown === b.shown &&
         a.page === b.page &&
         a.limit === b.limit &&

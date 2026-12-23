@@ -306,6 +306,69 @@ describe("createQuerySource", () => {
       expect(listener).toHaveBeenCalledTimes(1);
     });
 
+    it("counts the pages it can reach when no total is reported", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      source.params(CURSOR, store.view);
+      const answer = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      expect(source.update({ query: answer })).toMatchObject({
+        total: 0,
+        pageCount: 1,
+      });
+      source.commit();
+      expect(source.update({ query: answer }).pageCount).toBe(2);
+
+      store.set({ page: 2 });
+      source.params(CURSOR, store.view);
+      const last = queryOf([{ rows: rowsOf("b"), next: null }]);
+      source.update({ query: last });
+      source.commit();
+      expect(store.view.page).toBe(2);
+      expect(source.update({ query: last }).pageCount).toBe(2);
+    });
+
+    it("keeps the count a page reports", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      source.params(CURSOR, store.view);
+      const frame = source.update({
+        query: queryOf([{ rows: rowsOf("a"), total: 9, next: "t2" }]),
+      });
+      expect(frame.total).toBe(9);
+      expect(frame.pageCount).toBeUndefined();
+    });
+
+    it("does not take the page before, still on screen, for the page asked for", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      const cursorAt = (page: number) => {
+        store.set({ page });
+        return (source.params(CURSOR, store.view) as Record<string, unknown>)
+          .cursor;
+      };
+      source.params(CURSOR, store.view);
+      const first = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      source.update({ query: first });
+      source.commit();
+
+      expect(cursorAt(2)).toBe("t2");
+      // The library keeps the first page while the second loads.
+      source.update({ query: first });
+      source.commit();
+      source.update({ query: queryOf([{ rows: rowsOf("b"), next: "t3" }]) });
+      source.commit();
+      expect(cursorAt(3)).toBe("t3");
+    });
+
+    it("starts over from page 1 when a link restores a page it has no token for", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore({ page: 3 });
+      source.params(CURSOR, store.view);
+      source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
+      source.commit();
+      expect(store.view.page).toBe(1);
+    });
+
     it("records the same token once", () => {
       const source = createQuerySource<Row, TableQueryParams, Page>();
       const store = viewStore();

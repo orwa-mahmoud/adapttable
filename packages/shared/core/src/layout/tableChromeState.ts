@@ -78,7 +78,8 @@ export function chromeIsRefreshing(
 
 /**
  * Whether the paged footer renders: the table draws its own pager, it is
- * paged, there is no error, and something to count or something loading.
+ * paged, there is no error, and there are rows to count, pages to reach
+ * without a count, or something loading.
  *
  * @param source - The table's source.
  * @param pager - The table's `pager` option; `false` leaves the pager out.
@@ -89,7 +90,12 @@ export function chromeIsRefreshing(
 export function chromeShowFooter(
   source: Pick<
     TableSource<unknown>,
-    "paginationMode" | "error" | "total" | "isLoading" | "isFetching"
+    | "paginationMode"
+    | "error"
+    | "total"
+    | "pageCount"
+    | "isLoading"
+    | "isFetching"
   >,
   pager: boolean | undefined = true
 ): boolean {
@@ -97,7 +103,10 @@ export function chromeShowFooter(
     pager !== false &&
     source.paginationMode === "paged" &&
     !source.error &&
-    (source.total > 0 || source.isLoading || source.isFetching)
+    (source.total > 0 ||
+      source.pageCount !== undefined ||
+      source.isLoading ||
+      source.isFetching)
   );
 }
 

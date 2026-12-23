@@ -367,8 +367,9 @@ export function useDataTable<TRow>(
         page: source.page,
         limit: source.limit,
         total: source.total,
+        pageCount: source.pageCount,
       }),
-    [source.page, source.limit, source.total]
+    [source.page, source.limit, source.total, source.pageCount]
   );
 
   const hasBulk = (bulkActions?.length ?? 0) > 0;

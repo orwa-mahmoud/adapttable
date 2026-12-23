@@ -145,6 +145,10 @@ describe("chromeShowFooter", () => {
     expect(chromeShowFooter({ ...base, isFetching: true })).toBe(true);
   });
 
+  it("shows for a source that pages without a count", () => {
+    expect(chromeShowFooter({ ...base, pageCount: 1 })).toBe(true);
+  });
+
   it("hides with nothing to count, on error, or when not paged", () => {
     expect(chromeShowFooter(base)).toBe(false);
     expect(

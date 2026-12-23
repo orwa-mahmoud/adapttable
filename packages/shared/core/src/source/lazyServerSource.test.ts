@@ -111,6 +111,11 @@ describe("pendingServerFrame", () => {
     ["first load in flight", { rows: [], loading: true }, 1],
     ["loading with rows", { loading: true }, 1],
     ["empty and settled", { rows: [], total: 0 }, 1],
+    [
+      "paged cursor with no count",
+      { paginationMode: "paged", supports: { cursor: true }, total: 0 },
+      1,
+    ],
   ];
 
   it.each(cases)(
@@ -121,6 +126,7 @@ describe("pendingServerFrame", () => {
       const engineFrame = createServerSource<Row>().update(config, view);
       expect(pendingServerFrame(config, view)).toEqual({
         rows: engineFrame.rows,
+        pageCount: engineFrame.pageCount,
         isLoading: engineFrame.isLoading,
         isFetchingNextPage: engineFrame.isFetchingNextPage,
         hasNextPage: engineFrame.hasNextPage,

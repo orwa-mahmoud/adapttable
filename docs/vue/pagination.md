@@ -41,6 +41,8 @@ const rowKey = (row: Person) => row.id;
 
 Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
 
+An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
+
 Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `urlSync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager

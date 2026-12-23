@@ -50,7 +50,11 @@ import {
   effectiveQueryAggregates,
   EMPTY_CURSOR_TRAIL,
   type FirstLoadLatch,
+  isEarlierAnswer,
+  isLostPage,
+  reachablePages,
   recordCursor,
+  type RecordedAnswer,
   serverQuery,
   staleAppendStash,
 } from "./serverRequest";
@@ -136,6 +140,8 @@ export interface ServerSourceFrame<TRow> {
   readonly queryKey: string;
   /** The rows to show: the host's page, or every page so far when appending. */
   readonly rows: readonly TRow[];
+  /** Pages the reader can reach, when a cursor source cannot count its rows. */
+  readonly pageCount?: number;
   /** Whether this is the first load — fetching with nothing shown yet. */
   readonly isLoading: boolean;
   /** Whether an appended page is on its way. */
@@ -251,6 +257,7 @@ export function createServerSourceWith<TRow>(
 
   // What the last commit acted on, so each rule runs when its inputs move.
   let recordedFor: string | undefined;
+  let recorded: RecordedAnswer | undefined;
 
   function update(
     config: ServerSourceConfig<TRow>,
@@ -304,6 +311,10 @@ export function createServerSourceWith<TRow>(
       query,
       queryKey,
       rows: appended.rows,
+      pageCount:
+        cursorMode && paged && total <= 0
+          ? reachablePages(cursors, page, rows.length)
+          : undefined,
       isLoading: firstLoad.isLoading(loading, rows.length > 0),
       isFetchingNextPage: appended.pending,
       hasNextPage: !paged && moreToLoad,
@@ -341,8 +352,14 @@ export function createServerSourceWith<TRow>(
     const nextCursor = config.nextCursor ?? null;
     const key = [cursorMode, loading, nextCursor, view.page].join();
     if (recordedFor === key) return false;
+    const answer = { answer: config.rows, token: nextCursor, page: view.page };
+    // Asked for, not answered yet: a host that reports no `loading` still
+    // shows the page before.
+    if (isEarlierAnswer(recorded, answer)) return false;
     recordedFor = key;
-    if (!cursorMode || loading || nextCursor === null) return false;
+    if (!cursorMode || loading) return false;
+    recorded = answer;
+    if (nextCursor === null) return false;
     const next = recordCursor(cursors, view.page, nextCursor);
     if (next === cursors) return false;
     cursors = next;
@@ -375,6 +392,9 @@ export function createServerSourceWith<TRow>(
         ? undefined
         : clampedPage(view.page, view.limit, config.total);
     if (lastPage !== undefined) view.setPage(lastPage);
+    if (frame.pageCount !== undefined && isLostPage(cursors, view.page)) {
+      view.setPage(1);
+    }
     if (record(latest)) changed = true;
     // A stash for a superseded base query can never apply, and an errored
     // append stops accumulating.
@@ -387,6 +407,14 @@ export function createServerSourceWith<TRow>(
     if (cursorMode && cursorBase !== trailKey) {
       cursorBase = trailKey;
       cursors = EMPTY_CURSOR_TRAIL;
+      // The answer on screen belongs to the query before; none of its tokens
+      // opens a page of this one.
+      recordedFor = undefined;
+      recorded = {
+        answer: config.rows,
+        token: config.nextCursor ?? null,
+        page: 0,
+      };
       changed = true;
       view.setPage(1);
     }

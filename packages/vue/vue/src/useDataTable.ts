@@ -284,6 +284,7 @@ export function useDataTable<TRow>(
       {
         labels: labels.value,
         total: current.total,
+        pageCount: current.pageCount,
         shown: current.rows.length,
         page: current.page,
         limit: current.limit,

@@ -473,7 +473,9 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                 totalPages: pagination.totalPages,
                 limit: source.limit,
                 pageSizeOptions: table.pageSizeOptions.value,
-                total: source.total,
+                // Rows nobody counted have no range to show.
+                total:
+                  source.pageCount === undefined ? source.total : undefined,
                 fromIndex: pagination.fromIndex,
                 toIndex: pagination.toIndex,
                 onPageChange: (page) => table.setPage(page),

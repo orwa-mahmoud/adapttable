@@ -49,6 +49,12 @@ export interface TableSource<TRow> extends TableStateMutators {
   /** Total row count across all pages (server total or full array length). */
   readonly total: number;
   /**
+   * Pages the reader can reach, when the source pages without counting its
+   * rows: a cursor source with no total. It takes the place of the count
+   * `total` would give; leave it out when `total` is known.
+   */
+  readonly pageCount?: number;
+  /**
    * True during the FIRST load only (no load has completed yet). A
    * background refresh never re-raises it — not even one that empties
    * `rows`; watch `isFetching` for those.

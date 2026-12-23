@@ -49,6 +49,14 @@ describe("statusBarItems", () => {
     ]);
   });
 
+  it("states no row range for rows whose source has no count", () => {
+    expect(
+      statusBarItems({ enabled: true, shown: 10, total: 0, selected: 2 }).map(
+        (item) => item.key
+      )
+    ).toEqual(["selected"]);
+  });
+
   it("adds the selected count, localized when labels say so", () => {
     expect(
       statusBarItems({ enabled: true, shown: 4, selected: 2 }).at(-1)

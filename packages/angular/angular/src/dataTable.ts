@@ -586,8 +586,8 @@ export function injectDataTable<TRow>(
     labels,
     dir,
     pagination: computed(() => {
-      const { page, limit, total } = source();
-      return computePagination({ page, limit, total });
+      const { page, limit, total, pageCount } = source();
+      return computePagination({ page, limit, total, pageCount });
     }),
     sortBy: computed(() => source().sortBy),
     sortDir: computed(() => source().sortDir),

@@ -114,6 +114,9 @@ What the table guarantees:
 - **It only ever sends a token your server issued.** The first page carries no
   `cursor` field at all, so the query is byte-for-byte the one an offset
   endpoint already receives.
+- **The pager counts what it can reach.** With no total it reads
+  "Page 2 of 3" for the pages visited plus the next one, shows no row range, and
+  stops at the page that came back with `nextCursor: null`.
 - **Back works.** Tokens are kept as a trail, so paging back through what the
   user has already seen replays their own cursors.
 - **A jump to an unvisited page does nothing.** Page 7 has no token, and

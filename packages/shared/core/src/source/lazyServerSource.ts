@@ -26,7 +26,9 @@ import type { TableQuery } from "../contracts/query";
 import { createQuerySender } from "./dataTier";
 import {
   createFirstLoadLatch,
+  EMPTY_CURSOR_TRAIL,
   type FirstLoadLatch,
+  reachablePages,
   requestsAggregates,
   serverQuery,
 } from "./serverRequest";
@@ -155,13 +157,18 @@ export function pendingServerFrame<TRow>(
   const loading = config.loading ?? false;
   // Offset mode knows the end from the count. Cursor mode only knows there is
   // more once the server has handed out a token, and none has been recorded.
-  const moreToLoad =
-    config.supports?.cursor !== true && view.page * view.limit < config.total;
+  const cursorMode = config.supports?.cursor === true;
+  const paged = config.paginationMode === "paged";
+  const moreToLoad = !cursorMode && view.page * view.limit < config.total;
   return {
     rows: config.rows,
+    pageCount:
+      cursorMode && paged && config.total <= 0
+        ? reachablePages(EMPTY_CURSOR_TRAIL, view.page, config.rows.length)
+        : undefined,
     isLoading: firstLoad.isLoading(loading, config.rows.length > 0),
     isFetchingNextPage: false,
-    hasNextPage: config.paginationMode !== "paged" && moreToLoad,
+    hasNextPage: !paged && moreToLoad,
     groupAggregations: undefined,
   };
 }

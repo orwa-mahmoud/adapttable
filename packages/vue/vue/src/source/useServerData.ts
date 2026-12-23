@@ -148,20 +148,14 @@ export function useServerTier<TRow>(
         facets,
       ];
       const viewKey = sourceViewKey(view);
+      // The engine bumps its revision when what it answers changed with no
+      // input changing: a recorded cursor, an appended page, a refetch.
       if (
-        previous?.viewKey === viewKey &&
+        previous?.revision === revisionValue &&
+        previous.viewKey === viewKey &&
         sameItems(previous.identity, identity)
       ) {
-        if (previous.revision === revisionValue) return previous.snapshot;
-        // A refetch bumps the revision without changing inputs. A new
-        // snapshot identity is what asks the post-flush watch to commit.
-        const republished = { ...previous.snapshot };
-        held.current = {
-          ...previous,
-          snapshot: republished,
-          revision: revisionValue,
-        };
-        return republished;
+        return previous.snapshot;
       }
       const frame = source.update(
         {
@@ -186,6 +180,7 @@ export function useServerTier<TRow>(
         ...actions,
         rows: frame.rows,
         total,
+        pageCount: frame.pageCount,
         groupAggregations: frame.groupAggregations,
         queryAggregates: aggregates,
         aggregateOperations: supports?.aggregateOperations,

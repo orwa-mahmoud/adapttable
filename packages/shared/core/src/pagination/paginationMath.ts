@@ -17,7 +17,8 @@ export interface PaginationInfo {
 /**
  * Compute page count and the visible "from–to" range for a paged view.
  *
- * @param input - Current `page`, `limit`, and `total`.
+ * @param input - Current `page`, `limit`, and `total`, or the `pageCount` of
+ *   a source that pages without counting its rows.
  * @returns The derived {@link PaginationInfo}.
  *
  * @public
@@ -26,13 +27,14 @@ export function computePagination(input: {
   page: number;
   limit: number;
   total: number;
+  pageCount?: number;
 }): PaginationInfo {
   // Coerce non-finite inputs (NaN/Infinity from hand-built params or bad
   // data) to sane defaults so the derived figures are never NaN.
   const limit = Number.isFinite(input.limit) ? Math.max(input.limit, 1) : 1;
   const total = Number.isFinite(input.total) ? Math.max(input.total, 0) : 0;
   const page = Number.isFinite(input.page) ? input.page : 1;
-  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const totalPages = Math.max(1, input.pageCount ?? Math.ceil(total / limit));
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const fromIndex = total === 0 ? 0 : (safePage - 1) * limit + 1;
   const toIndex = Math.min(safePage * limit, total);

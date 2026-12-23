@@ -178,6 +178,7 @@ export function injectServerData<TRow>(
     return {
       rows: current.rows,
       total: readMaybe(options.total),
+      pageCount: current.pageCount,
       page: state.page,
       limit: state.limit,
       defaultLimit: state.defaultLimit,

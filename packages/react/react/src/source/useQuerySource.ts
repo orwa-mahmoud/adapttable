@@ -196,7 +196,7 @@ export function useQuerySource<
   );
   const query = usePaginatedQuery(params);
   const frame = source.update({ query, selectPage, selectorKey });
-  const { rows, total, facets, groupAggregations } = frame;
+  const { rows, total, pageCount, facets, groupAggregations } = frame;
   // Once React accepts the render: record the cursor, restart a stale trail,
   // settle the aggregate operations and clamp a page past the end.
   useEffect(() => {
@@ -228,6 +228,7 @@ export function useQuerySource<
     () => ({
       rows,
       total,
+      pageCount,
       isLoading: query.isLoading,
       isFetching: query.isFetching,
       isFetchingNextPage: frame.isFetchingNextPage,
@@ -270,6 +271,7 @@ export function useQuerySource<
     [
       rows,
       total,
+      pageCount,
       query.isLoading,
       query.isFetching,
       frame.isFetchingNextPage,

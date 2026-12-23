@@ -40,6 +40,13 @@ describe("resolveTableStatus", () => {
     expect(change({}, {})).toBe("");
   });
 
+  it("names the page of a source that cannot count its rows", () => {
+    const uncounted = { total: 0, page: 1, pageCount: 2 };
+    expect(change(uncounted, { ...uncounted, page: 2, pageCount: 3 })).toBe(
+      "Page 2 of 3"
+    );
+  });
+
   it("names the column and direction when a sort is applied", () => {
     expect(
       change({}, { sortBy: "name", sortDir: "asc", sortColumnName: "Name" })

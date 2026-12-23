@@ -331,6 +331,18 @@ describe("paginationControlOf", () => {
     expect(paginationControlOf(view).pageSizeOptions).toContain(25);
   });
 
+  it("offers the pages a source with no count can reach", () => {
+    const { view, writes } = pagedView(undefined);
+    const uncounted = {
+      ...view,
+      query: { ...view.query, pageCount: 3 },
+    } as TableRuntimeView<Row>;
+    const control = paginationControlOf(uncounted);
+    expect(control).toMatchObject({ page: 2, totalPages: 3 });
+    control.onPageChange(9);
+    expect(writes.page).toEqual([3]);
+  });
+
   it("clamps a page past the end and writes through the table", () => {
     const { view, writes } = pagedView(42);
     const control = paginationControlOf(view);

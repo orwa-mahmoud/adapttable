@@ -208,6 +208,7 @@ export function injectQuerySource<
     return {
       rows: current.rows,
       total: current.total,
+      pageCount: current.pageCount,
       isLoading: reply.isLoading,
       isFetching: reply.isFetching,
       isFetchingNextPage: current.isFetchingNextPage,

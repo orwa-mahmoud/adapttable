@@ -262,6 +262,7 @@ export function useDataTableShell<TRow>(
   const statusAnnouncement = useTableStatusAnnouncement({
     labels,
     total: chrome.source.total,
+    pageCount: chrome.source.pageCount,
     shown: chrome.source.rows.length,
     page: chrome.source.page,
     limit: chrome.source.limit,

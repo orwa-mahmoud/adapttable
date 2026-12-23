@@ -35,6 +35,8 @@ export interface TableStatusAnnouncementOptions {
   labels: Required<TableLabels>;
   /** Rows in the whole dataset. */
   total: number;
+  /** Pages the reader can reach, when the source cannot count its rows. */
+  pageCount?: number;
   /** Rows rendered right now, the page size when a source reports none. */
   shown: number;
   /** Current page, 1-based. */
@@ -93,19 +95,23 @@ function resultSentence(
   bounds: { fromIndex: number; toIndex: number; totalPages: number }
 ): string {
   const { labels, total, paged } = options;
+  // Page position only earns a mention when there is more than one page to be
+  // on; otherwise it is a sentence that never changes.
+  const position =
+    paged && bounds.totalPages > 1
+      ? labels.pageOf({ page: options.page, total: bounds.totalPages })
+      : "";
   // Nothing to say: every adapter's empty state is itself a `role="status"`
   // region, so it announces its own arrival. Repeating its words here would
-  // make a screen reader read them twice.
-  if (total === 0) return "";
+  // make a screen reader read them twice. A source that cannot count its rows
+  // still has a page to name.
+  if (total === 0) return position;
   const rows = labels.showing({
     from: bounds.fromIndex,
     to: bounds.toIndex,
     total,
   });
-  // Page position only earns a mention when there is more than one page to be
-  // on; otherwise it is a sentence that never changes.
-  if (!paged || bounds.totalPages <= 1) return rows;
-  return `${labels.pageOf({ page: options.page, total: bounds.totalPages })}. ${rows}`;
+  return position ? `${position}. ${rows}` : rows;
 }
 
 /**
@@ -130,10 +136,14 @@ export function resolveTableStatus(
     page,
     limit: limit > 0 ? limit : Math.max(shown, 1),
     total,
+    pageCount: options.pageCount,
   });
   const signature: TableStatusSignature = {
     sort: `${options.sortBy ?? ""}:${options.sortDir ?? ""}`,
-    result: `${total}:${bounds.fromIndex}:${bounds.toIndex}`,
+    result:
+      options.pageCount === undefined
+        ? `${total}:${bounds.fromIndex}:${bounds.toIndex}`
+        : `${page}/${bounds.totalPages}`,
   };
   // The first settle is the table arriving, not the table changing. Announcing
   // then would talk over whatever the user was reading when the page loaded.

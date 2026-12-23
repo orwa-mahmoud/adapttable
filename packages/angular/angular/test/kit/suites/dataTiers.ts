@@ -230,6 +230,41 @@ export function dataTiersTests(
           )
         : names();
 
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [forceMobile]="false"
+        />
+      `,
+    })
+    class CursorHost {
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: City) => row.id;
+      readonly rows = signal<readonly City[]>([]);
+      readonly nextCursor = signal<string | null>(null);
+      readonly sent: (string | undefined)[] = [];
+      readonly source = injectServerData<City>({
+        rows: this.rows,
+        total: 0,
+        nextCursor: this.nextCursor,
+        supports: { cursor: true },
+        paginationMode: "paged",
+        forceMobile: false,
+        urlSync: false,
+        onQueryChange: async ({ cursor }) => {
+          this.sent.push(cursor);
+          await Promise.resolve();
+          this.rows.set(cursor === "t2" ? [CITIES[1]!] : [CITIES[0]!]);
+          this.nextCursor.set(cursor === "t2" ? null : "t2");
+        },
+      });
+    }
+
     async function mount<T>(host: new () => T, configure?: (host: T) => void) {
       const fixture = TestBed.createComponent(host);
       configure?.(fixture.componentInstance);
@@ -249,6 +284,21 @@ export function dataTiersTests(
     });
 
     describe(`the ${kit.name} Angular table's data tiers`, () => {
+      it("pages a cursor source that has no count", async () => {
+        const { host, settle } = await mount(CursorHost);
+        await settle();
+        expect(names()).toEqual(["City 1"]);
+        part("page-next")!.click();
+        await settle();
+        expect(names()).toEqual(["City 2"]);
+        part("page-next")!.click();
+        await settle();
+        expect(host.sent).toEqual([undefined, "t2"]);
+        part("page-prev")!.click();
+        await settle();
+        expect(names()).toEqual(["City 1"]);
+      });
+
       it("renders a prebuilt source it is handed", async () => {
         await mount(SourceHost);
         expect(names()).toEqual(["City 1", "City 2"]);

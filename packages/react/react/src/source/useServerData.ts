@@ -312,6 +312,7 @@ export function useServerData<TRow>(
   } = state;
   const {
     rows: frameRows,
+    pageCount,
     groupAggregations,
     isLoading,
     isFetchingNextPage,
@@ -324,6 +325,7 @@ export function useServerData<TRow>(
     () => ({
       rows: frameRows,
       total,
+      pageCount,
       page,
       limit,
       defaultLimit,
@@ -365,6 +367,7 @@ export function useServerData<TRow>(
     [
       frameRows,
       total,
+      pageCount,
       page,
       limit,
       defaultLimit,

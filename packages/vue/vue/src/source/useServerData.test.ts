@@ -165,6 +165,37 @@ describe("useServerData", () => {
     scope.stop();
   });
 
+  it.each(["paged", "infinite"] as const)(
+    "opens the next %s page once the server hands out its token",
+    async (paginationMode) => {
+      const rows = shallowRef([{ id: "a" }]);
+      const nextCursor = shallowRef<string | null>(null);
+      const scope = effectScope();
+      const source = scope.run(() =>
+        useServerData({
+          rows,
+          total: 0,
+          nextCursor,
+          supports: { cursor: true },
+          paginationMode,
+          urlSync: false,
+        })
+      )!;
+      await nextTick();
+      const reach = () => [source.value.pageCount, source.value.hasNextPage];
+      expect(reach()).toEqual(
+        paginationMode === "paged" ? [1, false] : [undefined, false]
+      );
+      nextCursor.value = "t2";
+      await nextTick();
+      await nextTick();
+      expect(reach()).toEqual(
+        paginationMode === "paged" ? [2, false] : [undefined, true]
+      );
+      scope.stop();
+    }
+  );
+
   it("enforces cursor reachability, clamps offset pages", async () => {
     const scope = effectScope();
     const onQueryChange = vi.fn();

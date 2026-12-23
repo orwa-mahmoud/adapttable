@@ -137,6 +137,7 @@ export function useQuerySource<
       ...actions,
       rows: frame.rows,
       total: frame.total,
+      pageCount: frame.pageCount,
       facets: frame.facets,
       groupAggregations: frame.groupAggregations,
       queryAggregates: toValue(value.aggregates),

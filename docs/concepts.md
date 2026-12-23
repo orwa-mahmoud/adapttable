@@ -19,6 +19,7 @@ interface TableSource<TRow> {
   // data
   rows: readonly TRow[];
   total: number;
+  pageCount?: number; // pages to reach, for a source with no total
   isLoading: boolean; // FIRST load only — refreshes never re-raise it
   isFetching: boolean; // any in-flight request
   isFetchingNextPage: boolean; // an append fetch (infinite mode)

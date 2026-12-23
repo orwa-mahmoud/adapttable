@@ -7,6 +7,12 @@ import {
 } from "./paginationMath";
 
 describe("computePagination", () => {
+  it("counts the reachable pages when the source has no total", () => {
+    expect(
+      computePagination({ page: 2, limit: 25, total: 0, pageCount: 3 })
+    ).toMatchObject({ totalPages: 3, safePage: 2, fromIndex: 0, toIndex: 0 });
+  });
+
   it("computes pages and range for a full set", () => {
     expect(computePagination({ page: 1, limit: 25, total: 75 })).toEqual({
       totalPages: 3,

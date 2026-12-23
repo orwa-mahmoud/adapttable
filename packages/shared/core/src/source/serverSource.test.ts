@@ -332,6 +332,83 @@ describe("createServerSource", () => {
       expect(second.query.cursor).toBe("t2");
     });
 
+    it("adds no page after the last one when the host reports no loading", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const first = config({
+        rows: rowsOf("a", "b"),
+        total: 0,
+        supports: cursor,
+        nextCursor: "t2",
+      });
+      render(source, first, store);
+      source.setPage(2);
+      // The page has moved; the answer has not arrived.
+      render(source, first, store);
+      render(
+        source,
+        config({
+          rows: rowsOf("c"),
+          total: 0,
+          supports: cursor,
+          nextCursor: null,
+        }),
+        store
+      );
+      source.setPage(3);
+      expect(store.view.page).toBe(2);
+    });
+
+    // A server may hand out one scroll id for every page.
+    it("keeps paging when every answer carries the same token", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (...ids: string[]) =>
+        config({
+          rows: rowsOf(...ids),
+          total: 0,
+          supports: cursor,
+          nextCursor: "scroll",
+        });
+      render(source, answer("a", "b"), store);
+      source.setPage(2);
+      render(source, answer("c", "d"), store);
+      source.setPage(3);
+      expect(store.view.page).toBe(3);
+    });
+
+    it("starts over from page 1 when a link restores a page it has no token for", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 3 });
+      render(
+        source,
+        config({
+          rows: rowsOf("a"),
+          total: 0,
+          supports: cursor,
+          nextCursor: "t2",
+        }),
+        store
+      );
+      expect(store.view.page).toBe(1);
+    });
+
+    it("counts the pages it can reach, and none before there are rows", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (rows: readonly Row[], nextCursor: string | null) =>
+        config({ rows, total: 0, supports: cursor, nextCursor });
+      expect(render(source, answer([], null), store).pageCount).toBeUndefined();
+      render(source, answer(rowsOf("a"), "t2"), store);
+      expect(
+        source.update(answer(rowsOf("a"), "t2"), store.view).pageCount
+      ).toBe(2);
+      source.setPage(2);
+      expect(render(source, answer(rowsOf("b"), null), store).pageCount).toBe(
+        2
+      );
+    });
+
     it("waits for the response before recording its token", () => {
       const source = createServerSource<Row>();
       const store = viewStore();

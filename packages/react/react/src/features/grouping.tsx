@@ -238,6 +238,7 @@ export function LiveGrouping<TRow>({
         page: viewSource.page,
         limit: viewSource.limit,
         total: viewSource.total,
+        pageCount: viewSource.pageCount,
       }),
     },
   };

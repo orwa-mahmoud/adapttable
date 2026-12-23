@@ -361,6 +361,67 @@ export function canRequestCursorPage(
 }
 
 /**
+ * The pages a reader can reach in a source that cannot count its rows: those
+ * visited, plus the next one once the server hands out its token.
+ *
+ * @param trail - The tokens handed out so far.
+ * @param page - The page on screen.
+ * @param shown - Rows on that page.
+ * @returns The count, or `undefined` while there is nothing to page through.
+ *
+ * @internal
+ */
+export function reachablePages(
+  trail: CursorTrail,
+  page: number,
+  shown: number
+): number | undefined {
+  return shown > 0 || page > 1 ? Math.max(trail.length, page) : undefined;
+}
+
+/**
+ * Whether the page asked for has no token: a restored link, or a remount, in
+ * a source that cannot count its rows. The server can only answer it with the
+ * first page.
+ *
+ * @internal
+ */
+export function isLostPage(trail: CursorTrail, page: number): boolean {
+  return page > 1 && trail[page - 1] === undefined;
+}
+
+/**
+ * The answer whose cursor was last recorded, and the page it answered. When
+ * the page moves on and this answer is still the one on screen, its token
+ * opens the page now requested, not the one after it.
+ *
+ * @internal
+ */
+export interface RecordedAnswer {
+  /** The host's rows, or the query library's page: compared by identity. */
+  readonly answer: unknown;
+  readonly token: string | null;
+  readonly page: number;
+}
+
+/**
+ * Whether the answer on screen was already recorded for another page.
+ *
+ * @internal
+ */
+export function isEarlierAnswer(
+  recorded: RecordedAnswer | undefined,
+  current: RecordedAnswer
+): boolean {
+  return (
+    recorded !== undefined &&
+    recorded.answer === current.answer &&
+    recorded.token === current.token &&
+    recorded.page !== current.page
+  );
+}
+
+/**
  * What a cursor token's position depends on: a change to any of it describes
  * a different result set, so every token already held is meaningless and the
  * trail starts again from page 1. Wider than {@link appendBaseKey} — grouping,

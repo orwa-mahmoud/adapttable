@@ -309,10 +309,12 @@ export function paginationControlOf<TRow>(
     };
   }
   const { limit, total } = query;
-  const totalPages =
+  // The last page to go to; `undefined` for a table that knows neither.
+  const lastPage =
     total === undefined
-      ? Math.max(query.page, 1)
+      ? query.pageCount
       : Math.max(Math.ceil(total / Math.max(limit, 1)), 1);
+  const totalPages = Math.max(lastPage ?? query.page, 1);
   const page = Math.min(Math.max(query.page, 1), totalPages);
   const first = (page - 1) * limit;
   const counted = total ?? first + view.rows.length;
@@ -331,7 +333,7 @@ export function paginationControlOf<TRow>(
     onPageChange: (next) => {
       const wanted = Math.max(Math.trunc(next), 1);
       query.setPage(
-        total === undefined ? wanted : Math.min(wanted, totalPages)
+        lastPage === undefined ? wanted : Math.min(wanted, totalPages)
       );
     },
     onLimitChange: (next) => query.setLimit(next),

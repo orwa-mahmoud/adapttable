@@ -90,7 +90,8 @@ For cursor endpoints, `injectServerData` accepts `nextCursor` and
 extractor with the same declared support. Tokens are opaque: preserve the
 exact token returned by the server and return `null` when exhausted. The
 source maintains the visited cursor trail; do not invent an offset from a
-cursor string or promise arbitrary jumps to unfetched pages.
+cursor string or promise arbitrary jumps to unfetched pages. With `total: 0`
+the pager counts the pages visited plus the next one and shows no row range.
 
 For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 `injectDataTable`, then call `table.setPage` and `table.setLimit`. For a
