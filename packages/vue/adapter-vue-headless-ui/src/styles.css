@@ -718,6 +718,8 @@
   position: fixed;
   inset-block: 0;
   inset-inline-end: 0;
+  box-sizing: border-box;
+  padding: 1rem;
   /* Match the fixed containing block, including classic scrollbar gutters. */
   inline-size: min(30rem, 100%);
   border-radius: 0;

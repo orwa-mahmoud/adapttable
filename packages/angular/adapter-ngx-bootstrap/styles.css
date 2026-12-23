@@ -5068,6 +5068,17 @@
   min-inline-size: 0;
 }
 
+/* A table with no rows says so in the middle, its clear button below. */
+
+.adapttable-ngx-bootstrap [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
 .adapttable-ngx-bootstrap [data-adapttable-part="bulk-bar"] {
   padding-block: 0.5rem;
 }

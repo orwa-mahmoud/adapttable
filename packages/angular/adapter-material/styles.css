@@ -216,6 +216,13 @@
   padding: 32px;
   text-align: center;
 }
+/* A table with no rows says so in the middle, its clear button below. */
+.adapt-material [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
 .adapt-material .adapt-material-loading-line {
   display: block;
   height: 12px;

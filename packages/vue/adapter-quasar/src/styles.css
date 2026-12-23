@@ -509,6 +509,11 @@
 /* The table's empty and error states are Quasar banners. */
 .adapttable-quasar-empty {
   margin: 0.75rem 0;
+  flex-direction: column;
+  text-align: center;
+}
+.adapttable-quasar-empty .q-banner__actions {
+  justify-content: center;
 }
 .adapttable-quasar-error {
   margin: 0.75rem 0;

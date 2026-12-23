@@ -733,6 +733,10 @@ function setScrollElement(element: HTMLElement | null): void {
   gap: 0.5rem;
   padding: 1rem;
 }
+.adapttable-element-plus [data-adapttable-part="empty"] {
+  justify-items: center;
+  text-align: center;
+}
 
 /* Card fields: one to a line, the label beside its value. */
 .adapttable-element-plus dl:has(> [data-adapttable-part="card-row"]) {

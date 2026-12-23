@@ -275,7 +275,16 @@
             />
           }
           @case ("empty") {
-            <output data-adapttable-part="empty">
+            <output
+              data-adapttable-part="empty"
+              style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                padding: 16px;
+              "
+            >
               <nz-empty
                 [nzNotFoundContent]="
                   noResults()

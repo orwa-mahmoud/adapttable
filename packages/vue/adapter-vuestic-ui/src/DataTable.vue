@@ -829,6 +829,15 @@ function setScrollElement(element: HTMLElement | null): void {
   padding: 0.5rem 1rem;
   color: var(--adapttable-vuestic-ui-text-secondary);
 }
+/* A table with no rows says so in the middle, its clear button below. */
+.adapttable-vuestic-ui [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
 .adapttable-vuestic-ui [data-adapttable-part="error"] {
   padding: 1rem;
 }
