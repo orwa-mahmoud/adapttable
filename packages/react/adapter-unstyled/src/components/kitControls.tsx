@@ -239,7 +239,7 @@ export function FilterHeaderTrigger<TRow>(
       >
         <AutoFilterForm
           defs={[props.def]}
-          source={source as TableSource<TRow>}
+          source={source}
           labels={props.labels}
           registry={props.registry}
           classNames={props.classNames}
