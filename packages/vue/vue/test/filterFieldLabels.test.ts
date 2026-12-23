@@ -108,4 +108,13 @@ describe("the boxes of a filter field", () => {
     expect(input(1).attrs["aria-label"]).toBe(labels.from);
     expect(input(1).attrs.placeholder).toBeUndefined();
   });
+
+  it("shows a text filter's placeholder in its box", () => {
+    const { input } = field({
+      key: "name",
+      type: "text",
+      placeholder: "Name or email",
+    });
+    expect(input(1).attrs.placeholder).toBe("Name or email");
+  });
 });

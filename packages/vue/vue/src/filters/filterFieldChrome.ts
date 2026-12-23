@@ -176,8 +176,13 @@ function useTextFieldPart<TRow>(
       labels.operator
     );
     if (widget.needsValue)
-      draft.input("value", widget.value, "text", (value) =>
-        widget.write(widget.op, value)
+      draft.input(
+        "value",
+        widget.value,
+        "text",
+        (value) => widget.write(widget.op, value),
+        undefined,
+        draft.options.def.placeholder
       );
   };
 }
