@@ -33,3 +33,4 @@ The first load and a dragged row look right in every kit.
 - A row being dragged fades, and a line marks where it lands, in every Angular and Vue kit. The line shows over cells with a background of their own, and a row keeps the shadow and opacity its `rowStyle` gives it.
 - A failed load keeps its distance from the table's edge in Angular Aria and Angular CDK.
 - In React, the line that shows where a dragged row lands also crosses the handle and pinned cells.
+- MUI's loading table no longer makes the page scroll sideways.

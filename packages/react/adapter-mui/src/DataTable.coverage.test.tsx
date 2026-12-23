@@ -476,7 +476,12 @@ describe("MUI coverage gaps", () => {
         <LoadingState rows={2} columns={3} loadingLabel="Loading…" />
       </ThemeProvider>
     );
-    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    // One pixel, so the hidden label never widens the page.
+    expect(getComputedStyle(screen.getByText("Loading…"))).toMatchObject({
+      width: "1px",
+      height: "1px",
+      margin: "-1px",
+    });
     expect(
       container.querySelector('[data-adapttable-part="loading-table"]')
     ).not.toBeNull();
