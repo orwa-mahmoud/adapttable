@@ -411,6 +411,50 @@ describe("views: a host layout", () => {
     key(item(0), "ArrowDown");
     expect(document.activeElement).toBe(item(3));
   });
+
+  it("measures again when the host resizes its items", async () => {
+    let perLine = 3;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const index = Number(
+          this.getAttribute("data-adapttable-item-index") ?? 0
+        );
+        const top = Math.floor(index / perLine) * 40;
+        return DOMRect.fromRect({ x: 0, y: top, width: 100, height: 40 });
+      }
+    );
+    const watched = new Map<Element, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly notify: () => void) {}
+        observe(target: Element) {
+          watched.set(target, this.notify);
+        }
+        unobserve(target: Element) {
+          watched.delete(target);
+        }
+        disconnect() {
+          for (const [target, notify] of watched)
+            if (notify === this.notify) watched.delete(target);
+        }
+      }
+    );
+    host({ itemsPerLine: "measured" });
+    await until(() => part("view-item") !== null);
+    await nextTick();
+    item(0).focus();
+    key(item(0), "ArrowDown");
+    expect(document.activeElement).toBe(item(3));
+
+    // Larger cards in a container of the same width: two fit on a line.
+    perLine = 2;
+    watched.get(item(0))?.();
+    await nextTick();
+    item(0).focus();
+    key(item(0), "ArrowDown");
+    expect(document.activeElement).toBe(item(2));
+  });
 });
 
 /** jsdom has no layout: a 400px box, 40px lines, 304px items. */
