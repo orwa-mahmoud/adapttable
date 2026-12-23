@@ -169,22 +169,24 @@ export function dataTableTests(
         expect(prefetch).toHaveBeenCalledTimes(1);
       });
 
-      for (const { place, mobile, asked } of [
-        { place: "row", mobile: false, asked: ["1"] },
+      for (const { place, label, mobile, asked } of [
+        { place: "row", label: "Select row", mobile: false, asked: ["1"] },
         {
           place: "selection-header",
+          label: "Select all",
           mobile: false,
           asked: ["1", "2", "3", "4", "5"],
         },
-        { place: "card", mobile: true, asked: ["1"] },
+        { place: "card", label: "Select row", mobile: true, asked: ["1"] },
       ]) {
-        it(`puts back a ${place} checkbox the host refuses, every time`, async () => {
+        it(`names a ${place} checkbox and puts it back when the host refuses, every time`, async () => {
           const { fixture, part, settle } = await mount();
           const { changes, selected } = fixture.componentInstance;
           selected.set([]);
           fixture.componentInstance.mobile.set(mobile);
           await settle();
           const box = () => checkboxIn(part(place)!);
+          expect(box().getAttribute("aria-label")).toBe(label);
           for (const times of [1, 2]) {
             box().click();
             await settle();
