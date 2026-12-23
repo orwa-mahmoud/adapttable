@@ -108,6 +108,15 @@
   padding: 2rem 1rem;
   text-align: center;
 }
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="error"] > p {
+  margin: 0;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"]:empty {
   display: none;
 }

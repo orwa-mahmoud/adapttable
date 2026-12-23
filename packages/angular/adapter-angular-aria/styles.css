@@ -179,6 +179,15 @@
   padding: 2rem 1rem;
   text-align: center;
 }
+.adapt-aria [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.adapt-aria [data-adapttable-part="error"] > p {
+  margin: 0;
+}
 .adapt-aria [data-adapttable-part="toolbar"]:empty {
   display: none;
 }

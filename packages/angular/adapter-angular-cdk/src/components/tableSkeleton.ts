@@ -28,6 +28,17 @@ function loadingLineWidth(column: number, total: number): string {
   selector: "adapt-table-skeleton",
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    [data-adapttable-part="loading-table"] {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    :where(
+      [data-adapttable-part="loading-header-cell"],
+      [data-adapttable-part="loading-cell"]
+    ) {
+      padding: 12px 16px;
+    }
     [data-adapttable-part="loading-cards"] {
       display: grid;
       gap: 12px;

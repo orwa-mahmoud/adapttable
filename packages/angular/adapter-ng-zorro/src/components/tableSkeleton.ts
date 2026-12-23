@@ -32,6 +32,17 @@ function loadingLineWidth(column: number, total: number): string {
   imports: [NzCardModule, NzSkeletonModule, NzTableModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./tableSkeleton.html",
+  styles: `
+    [data-adapttable-part="loading-cards"] {
+      display: grid;
+      gap: 12px;
+    }
+    nz-card
+      [data-adapttable-part="loading-line"]
+      + [data-adapttable-part="loading-line"] {
+      margin-block-start: 8px;
+    }
+  `,
 })
 export class AdaptTableSkeleton {
   /** How many placeholder rows to draw. */
