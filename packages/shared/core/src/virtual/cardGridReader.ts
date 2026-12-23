@@ -46,8 +46,9 @@ export function readCardGrid(list: Element | null): CardGrid {
   if (!style.display.includes("grid")) return ONE_CARD_PER_LINE;
   const gap = Number.parseFloat(style.rowGap) || 0;
   const columns = style.gridTemplateColumns;
-  const tracks = columns.match(/[\d.]+px/g);
-  if (tracks && !columns.includes("(")) return { perLine: tracks.length, gap };
+  const tracks = columns.split(" ").filter((track) => track.endsWith("px"));
+  if (tracks.length > 0 && !columns.includes("("))
+    return { perLine: tracks.length, gap };
   // A grid with no columns of its own draws one implicit column.
   if (columns === "none" || list.clientWidth === 0) return { perLine: 1, gap };
   const rem =

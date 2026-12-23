@@ -8,7 +8,6 @@
  *
  * @packageDocumentation
  */
-export { isDangerColor } from "./actions/dangerColor";
 export type {
   CommandPaletteChromeProps,
   CommandPaletteInputProps,
@@ -22,6 +21,7 @@ export type {
   ContextMenuSlots,
   ContextMenuSurfaceProps,
 } from "./actions/contextMenuContract";
+export { isDangerColor } from "./actions/dangerColor";
 export {
   AGENT_ALWAYS_ALLOW_STATE,
   AGENT_APPROVAL_STATE,

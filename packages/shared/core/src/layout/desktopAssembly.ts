@@ -5,6 +5,8 @@
  * This file re-exports them so existing imports keep the same names.
  */
 
+export type { DesktopBodySlotsInput } from "./desktopBodySlots";
+export { desktopBodySlots } from "./desktopBodySlots";
 export type {
   DesktopHeaderLeafContext,
   LeafColumn,
@@ -16,8 +18,6 @@ export {
   desktopHeaderLeaf,
   headerSortDir,
 } from "./desktopHeader";
-export type { DesktopBodySlotsInput } from "./desktopBodySlots";
-export { desktopBodySlots } from "./desktopBodySlots";
 export type {
   DesktopRowPinPart,
   DesktopRowWiringArgs,
