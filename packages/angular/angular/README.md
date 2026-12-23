@@ -20,7 +20,7 @@ Requires Angular 20 or newer (`@angular/core` and `@angular/common`).
 
 ## Public entries
 
-The 0.5 binding keeps application hooks and composition contracts at the root.
+Application hooks and composition contracts are at the root.
 Use `@adapttable/angular/features` for headless feature factories and
 `@adapttable/angular/adapter` for structural Chrome, rendering directives, kit
 models and controllers. `AdaptCellTemplate` stays at the root. The specialized

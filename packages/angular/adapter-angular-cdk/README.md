@@ -245,7 +245,5 @@ assistant use CDK overlays with blocking backdrops and focus traps. The
 nonmodal assistant window remains an in-flow dialog. Escape, outside presses,
 RTL placement, responsive cards and host callbacks retain their binding contracts.
 
-All 40 feature entries and the optional assistant entry are implemented.
-The package includes inherited behavior fixtures and dedicated CDK overlay/control
-fixtures. Final compiler, browser and coverage gates must run in the integrated
-Angular 22 workspace; source implementation alone is not a passing gate.
+The package includes behavior fixtures and dedicated CDK overlay and control
+fixtures.

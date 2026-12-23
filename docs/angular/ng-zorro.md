@@ -83,7 +83,8 @@ Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
 pages from a server. Import each feature from its own entry and add it to
 `features`: the [Angular feature guide](./features.md) covers composition.
 
-The table uses your NG-ZORRO theme, and `classNames` styles any part.
+The table uses your NG-ZORRO theme. `classNames` styles the card and row parts
+it names, and every part has a `data-adapttable-part` name for your CSS.
 
 ## Try it
 

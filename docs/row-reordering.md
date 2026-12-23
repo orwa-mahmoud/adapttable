@@ -34,7 +34,7 @@ function Tasks({ seed }: { seed: Task[] }) {
 ```
 
 `from` and `to` are positions in your data. A table given `data` reports the
-row's index in that array, whatever search, filters or sort hide or move, so
+row's index in that array, whatever search or filters hide, so
 `applyRowReorder(rows, from, to)` moves the row that was dragged. A table given
 a `source` reports the row's index in the source plus the page offset, so a
 virtual window or a paged slice does not lie about where the row sits. The

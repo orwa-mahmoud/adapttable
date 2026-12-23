@@ -173,7 +173,10 @@ silently replaced with a React kit or native-HTML fallback.
   `MatFormField`; native choice controls: Material's `matNativeControl` in
   `MatFormField`; multi-choice header controls: `MatSelect`
 - Selection and boolean controls: `MatCheckbox`, with binding refs and semantic
-  part names attached to the real input; tree disclosure: `MatExpansionPanel`
+  part names attached to the real input; the AND/OR filter
+  builder: `MatExpansionPanel`
+- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`,
+  `MatBadge` and `MatDivider`
 - Active-filter tokens: `MatChip`; mobile rows and assistant panels: `MatCard`
 - Row-action and assistant-example menus: `MatMenu`; filter cards, column/view
   controls, header filters, context and row-move menus: CDK connected overlays
