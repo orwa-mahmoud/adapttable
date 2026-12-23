@@ -39,3 +39,4 @@ Menus and filter panels open in place and read clearly.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
 - A blocked row action states its reason as text in the row menu of every React kit, on touch screens too.
 - The filter tree names a relative date's count in the reader's language.
+- In React, Enter saves a view under the name typed, and a view that cannot be changed offers neither Delete nor saving over it.
