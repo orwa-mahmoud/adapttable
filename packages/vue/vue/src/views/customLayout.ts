@@ -341,6 +341,7 @@ export function useCustomLayout<TRow>(input: {
     const labels = table.labels.value;
     const selection = context.selection?.value;
     const loading = source.isLoading;
+    const empty = !loading && rows.value.length === 0;
     const lines = windowed.value ? window.value?.value : undefined;
     const view: CustomLayoutView<TRow> = {
       rows: rows.value,
@@ -366,8 +367,8 @@ export function useCustomLayout<TRow>(input: {
       activeRowId: input.activeRowId.value,
       setActiveRow: input.setActiveRow,
       loading,
-      empty: !loading && rows.value.length === 0,
-      noResults: table.emptyVariant.value === "noResults",
+      empty,
+      noResults: empty && table.emptyVariant.value === "noResults",
       clearSearchAndFilters: table.clearSearchAndFilters,
       labels,
       phone: phone.value,

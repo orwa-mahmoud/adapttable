@@ -206,6 +206,24 @@ describe("views: a host layout", () => {
     );
   }
 
+  it("draws the rows a search matches, not the no-results state", async () => {
+    const documented = {
+      ...LIST_MODE,
+      render: (view: CustomLayoutView<Invoice>) => {
+        if (view.noResults) return <p>No matches</p>;
+        return <List view={view} />;
+      },
+    };
+    const { unmount } = render(
+      <Host modes={[documented]} search="?q=Customer 1" />
+    );
+    expect(await screen.findByText("Customer 1")).toBeInTheDocument();
+    expect(screen.queryByText("No matches")).toBeNull();
+    unmount();
+    render(<Host modes={[documented]} search="?q=nobody" />);
+    expect(await screen.findByText("No matches")).toBeInTheDocument();
+  });
+
   it("moves real focus by item and by line, jumps to both ends and ignores keys it does not own", async () => {
     render(<Host />);
     await waitFor(() => expect(item(0)).toHaveAttribute("tabindex", "0"));

@@ -342,6 +342,7 @@ export function CustomLayout<TRow>({
   };
 
   const loading = source.isLoading;
+  const empty = !loading && rows.length === 0;
   const layoutOf = (
     virtual: CustomLayoutVirtual<TRow> | undefined
   ): CustomLayoutView<TRow> => ({
@@ -368,8 +369,8 @@ export function CustomLayout<TRow>({
     activeRowId,
     setActiveRow,
     loading,
-    empty: !loading && rows.length === 0,
-    noResults: chrome.emptyVariant === "noResults",
+    empty,
+    noResults: empty && chrome.emptyVariant === "noResults",
     clearSearchAndFilters: chrome.clearSearchAndFilters,
     labels,
     phone,

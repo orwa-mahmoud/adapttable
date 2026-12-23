@@ -356,6 +356,7 @@ function attachViews<TRow>(
       const selection = input.selection();
       const current = state();
       const loading = source.isLoading;
+      const empty = !loading && rows().length === 0;
       // Read so the view follows a move of the roving index.
       focusIndex();
       return {
@@ -380,8 +381,8 @@ function attachViews<TRow>(
         activeRowId: current.activeRowId,
         setActiveRow: current.setActiveRow,
         loading,
-        empty: !loading && rows().length === 0,
-        noResults: table.emptyVariant() === "noResults",
+        empty,
+        noResults: empty && table.emptyVariant() === "noResults",
         clearSearchAndFilters: table.clearSearchAndFilters,
         labels,
         phone: input.phone(),

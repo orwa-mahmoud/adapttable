@@ -211,6 +211,9 @@ export function viewsTests(
             @if (view.empty) {
               <p data-empty-note>nothing here</p>
             }
+            @if (view.noResults) {
+              <p data-no-results>no matches</p>
+            }
             <div [adaptViewItems]="view">
               @for (row of view.rows; track row.id; let i = $index) {
                 <article [adaptViewItem]="{ view: view, row: row, index: i }">
@@ -452,6 +455,15 @@ export function viewsTests(
         const { root } = await layout("view=list", { rows: [] });
         expect(root.querySelector("[data-empty-note]")).not.toBeNull();
         expect(root.querySelector(kitSelector("empty"))).toBeNull();
+      });
+
+      it("does not claim no results while a search shows rows", async () => {
+        const { root, item } = await layout("view=list&q=Customer 1");
+        expect(item(0).textContent).toContain("Customer 1");
+        expect(root.querySelector("[data-no-results]")).toBeNull();
+        TestBed.resetTestingModule();
+        const none = await layout("view=list&q=nobody");
+        expect(none.root.querySelector("[data-no-results]")).not.toBeNull();
       });
     });
 

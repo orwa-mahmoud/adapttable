@@ -267,6 +267,17 @@ describe("views: a host layout", () => {
     mount(() => () => h(Table));
   }
 
+  it("draws the rows a search matches, not the no-results state", async () => {
+    host({
+      search: "q=Customer 1",
+      render: (view) =>
+        view.noResults ? h("p", { "data-testid": "none" }, "none") : list(view),
+    });
+    await until(() => part("view-item") !== null);
+    expect(document.querySelector("[data-testid='none']")).toBeNull();
+    expect(item(0).textContent).toContain("Customer 1");
+  });
+
   it("moves real focus by item and by line, jumps to both ends and ignores keys it does not own", async () => {
     host();
     await until(() => part("view-item") !== null);
