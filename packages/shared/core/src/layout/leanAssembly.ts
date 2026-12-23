@@ -269,7 +269,10 @@ export function pinnedRowPart(
   return undefined;
 }
 
-/** Drop-edge paint for a row being reordered. */
+/**
+ * Drop-edge paint for a row being reordered. It holds only what it paints, so
+ * spreading it keeps the row's own shadow and opacity.
+ */
 export function rowReorderDropStyle(
   attrs:
     | {
@@ -285,9 +288,23 @@ export function rowReorderDropStyle(
   if (edge === "inside") boxShadow = "inset 0 0 0 2px currentColor";
   else if (edge) boxShadow = `inset 0 ${offset} 0 0 currentColor`;
   return {
-    opacity: attrs["data-dragging"] === "" ? LIFTED_OPACITY : undefined,
-    boxShadow,
+    ...(attrs["data-dragging"] === "" ? { opacity: LIFTED_OPACITY } : {}),
+    ...(boxShadow === undefined ? {} : { boxShadow }),
   };
+}
+
+/**
+ * The same edge for each cell of the row. A cell with a background of its own
+ * covers what its row paints.
+ */
+export function rowReorderDropCellStyle(
+  edge: "before" | "inside" | "after" | undefined
+): CssProperties | undefined {
+  if (edge === undefined) return undefined;
+  const above = "inset 0 2px 0 0 currentColor";
+  const below = "inset 0 -2px 0 0 currentColor";
+  if (edge === "inside") return { boxShadow: `${above}, ${below}` };
+  return { boxShadow: edge === "before" ? above : below };
 }
 
 export { rowReorderSignature } from "../rows/rowReorderModel";

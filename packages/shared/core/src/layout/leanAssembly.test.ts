@@ -16,6 +16,7 @@ import {
   pinnedRowPart,
   resolveAssembly,
   rowFlashSignature,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
 } from "./leanAssembly";
 
@@ -181,6 +182,21 @@ describe("pinnedRowPart", () => {
   });
 });
 
+describe("rowReorderDropCellStyle", () => {
+  it("draws the row's drop edge on a cell, and both edges for a drop inside", () => {
+    expect(rowReorderDropCellStyle(undefined)).toBeUndefined();
+    expect(rowReorderDropCellStyle("before")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("after")).toEqual({
+      boxShadow: "inset 0 -2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("inside")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor, inset 0 -2px 0 0 currentColor",
+    });
+  });
+});
+
 describe("rowReorderDropStyle", () => {
   it("paints nothing when no drag is in progress", () => {
     expect(rowReorderDropStyle(undefined)).toEqual({});
@@ -202,10 +218,17 @@ describe("rowReorderDropStyle", () => {
     expect(rowReorderDropStyle({ "data-drop": "inside" }).boxShadow).toBe(
       "inset 0 0 0 2px currentColor"
     );
-    expect(rowReorderDropStyle({})).toEqual({
-      opacity: undefined,
-      boxShadow: undefined,
-    });
+  });
+
+  it("leaves a row's own shadow and opacity alone while nothing is dragged", () => {
+    const own = { boxShadow: "0 0 4px red", opacity: 0.8 };
+    expect({ ...own, ...rowReorderDropStyle({}) }).toEqual(own);
+    expect(
+      {
+        ...own,
+        ...rowReorderDropStyle({ "data-drop": "before" }),
+      }.opacity
+    ).toBe(0.8);
   });
 });
 
