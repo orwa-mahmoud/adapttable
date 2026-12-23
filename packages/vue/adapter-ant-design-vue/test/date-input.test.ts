@@ -47,6 +47,10 @@ describe("Ant Design Vue date input", () => {
       root.querySelectorAll('[data-adapttable-part="filter-input"]')
     ).toHaveLength(1);
     expect(input.dataset.adapttablePart).toBe("filter-input");
+    // As wide as the input it stands in for.
+    expect(node<HTMLElement>(root, ".ant-picker").style.inlineSize).toBe(
+      "100%"
+    );
   });
 
   it.each(["", "soon"])(

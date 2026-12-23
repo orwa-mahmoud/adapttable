@@ -72,6 +72,8 @@ export const AntdDateInput = defineComponent(
       return h(DatePicker, {
         ...Object.fromEntries(entries.filter(([name]) => !isFieldAttr(name))),
         ref: control,
+        // As wide as the input it stands in for.
+        style: [{ inlineSize: "100%" }, attrs.style],
         value: DAY_TEXT.test(props.value) ? props.value : undefined,
         valueFormat: DAY_FORMAT,
         disabled: props.disabled,
