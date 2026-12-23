@@ -106,6 +106,10 @@ export const frTable: TableLocaleLabels = {
   autoSizeColumns: "Ajuster les colonnes au contenu",
   autoSizeColumn: "Ajuster la colonne au contenu",
   resizeColumn: "Redimensionner la colonne",
+  columnResized: ({ column, width }) =>
+    `La colonne ${column} mesure ${String(width)} pixels de large`,
+  columnMoved: ({ column, position, total }) =>
+    `Colonne ${column} déplacée en position ${String(position)} sur ${String(total)}`,
   showColumn: "Afficher la colonne",
   hideColumn: "Masquer la colonne",
   searchColumns: "Rechercher des colonnes",

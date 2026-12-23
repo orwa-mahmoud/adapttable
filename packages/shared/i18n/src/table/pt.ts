@@ -108,6 +108,10 @@ export const ptTable: TableLocaleLabels = {
   autoSizeColumns: "Ajustar colunas ao conteúdo",
   autoSizeColumn: "Ajustar coluna ao conteúdo",
   resizeColumn: "Redimensionar coluna",
+  columnResized: ({ column, width }) =>
+    `A coluna ${column} tem ${String(width)} pixels de largura`,
+  columnMoved: ({ column, position, total }) =>
+    `Coluna ${column} movida para a posição ${String(position)} de ${String(total)}`,
   showColumn: "Mostrar coluna",
   hideColumn: "Ocultar coluna",
   searchColumns: "Pesquisar colunas",

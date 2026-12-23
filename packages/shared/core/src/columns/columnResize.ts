@@ -1,6 +1,8 @@
+import { BASE_LABELS } from "../labelGroups/baseLabels";
 import { isRtlElement } from "../layout/writingDirection";
 import { measureColumnWidth } from "./autoSizeColumns";
-import { MIN_COLUMN_WIDTH } from "./widthBounds";
+import type { ColumnKeyAnnouncer } from "./columnAnnouncement";
+import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./widthBounds";
 
 export { MAX_COLUMN_WIDTH } from "./widthBounds";
 export { MIN_COLUMN_WIDTH };
@@ -70,6 +72,8 @@ export interface ResizeKeyEventLike extends ResizeHandleEventLike {
 export interface ColumnResizeHandleOptions {
   /** Cancels listeners and pending writes; an aborted handle stays inert. */
   readonly signal?: AbortSignal;
+  /** Says the new width after an arrow key. */
+  readonly announce?: ColumnKeyAnnouncer;
 }
 
 /** Current rendered width of the resize handle's owning header cell. */
@@ -187,7 +191,17 @@ export function columnResizeHandleProps(
       const widen =
         event.key === (isRtl(event.currentTarget) ? "ArrowLeft" : "ArrowRight");
       const delta = widen ? COLUMN_RESIZE_STEP : -COLUMN_RESIZE_STEP;
-      setWidth(key, Math.max(MIN_COLUMN_WIDTH, current + delta));
+      const width = Math.max(MIN_COLUMN_WIDTH, current + delta);
+      setWidth(key, width);
+      const { announce } = options;
+      if (!announce) return;
+      const { column, labels } = announce;
+      announce.say(
+        (labels.columnResized ?? BASE_LABELS.columnResized)({
+          column,
+          width: Math.round(Math.min(MAX_COLUMN_WIDTH, width)),
+        })
+      );
     },
   };
 }

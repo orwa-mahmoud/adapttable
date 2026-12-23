@@ -1473,6 +1473,7 @@ export {
   dropColumn,
   startColumnDrag,
 } from "./columns/columnReorderModel";
+export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export { columnResizeHandleProps } from "./columns/columnResize";
 export type { ColumnSizingOptions } from "./columns/columnSizing";
 export {

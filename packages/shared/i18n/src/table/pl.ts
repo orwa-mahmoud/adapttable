@@ -107,6 +107,10 @@ export const plTable: TableLocaleLabels = {
   autoSizeColumns: "Dopasuj kolumny do treści",
   autoSizeColumn: "Dopasuj kolumnę do treści",
   resizeColumn: "Zmień rozmiar kolumny",
+  columnResized: ({ column, width }) =>
+    `Szerokość kolumny ${column}: ${String(width)} px`,
+  columnMoved: ({ column, position, total }) =>
+    `Kolumnę ${column} przeniesiono na pozycję ${String(position)} z ${String(total)}`,
   showColumn: "Pokaż kolumnę",
   hideColumn: "Ukryj kolumnę",
   searchColumns: "Szukaj kolumn",

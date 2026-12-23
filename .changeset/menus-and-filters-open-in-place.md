@@ -8,7 +8,9 @@
 "@adapttable/base-ui": patch
 "@adapttable/bootstrap-vue-next": patch
 "@adapttable/chakra": patch
+"@adapttable/core": patch
 "@adapttable/element-plus": patch
+"@adapttable/i18n": patch
 "@adapttable/mantine": patch
 "@adapttable/mui": patch
 "@adapttable/ng-bootstrap": patch
@@ -36,3 +38,4 @@ Menus and filter panels open in place and read clearly.
 - Base UI's command palette opens in the kit's own dialog above its backdrop, lists one command to a line, and closes on a press outside.
 - A blocked row action or menu entry does not run when it is clicked in Chakra.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
+- Moving a column from its grip with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.

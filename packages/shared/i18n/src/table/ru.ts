@@ -109,6 +109,10 @@ export const ruTable: TableLocaleLabels = {
   autoSizeColumns: "Подогнать столбцы по содержимому",
   autoSizeColumn: "Подогнать столбец по содержимому",
   resizeColumn: "Изменить ширину столбца",
+  columnResized: ({ column, width }) =>
+    `Ширина столбца ${column}: ${String(width)} пикс.`,
+  columnMoved: ({ column, position, total }) =>
+    `Столбец ${column} перемещён на позицию ${String(position)} из ${String(total)}`,
   showColumn: "Показать столбец",
   hideColumn: "Скрыть столбец",
   searchColumns: "Поиск столбцов",
