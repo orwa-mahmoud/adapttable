@@ -34,3 +34,6 @@ React tables use more of their library's own components, and phone cards read at
 - The Columns and Saved views buttons tell a screen reader that they open a dialog. A column's eye and pin say their state once, in their name.
 - The command palette scrolls the highlighted command into view and says when no command matches.
 - Detail, group, tree and column group chevrons point the way the table reads and turn at once where motion is reduced.
+- A sort by several columns is announced level by level in React.
+- In the Columns panel of a React table, moving a column with the arrow keys says where it went: "Price moved to 3 of 6".
+- In React, each field of a row or batch being edited is named after its column: "Edit cell: Price".

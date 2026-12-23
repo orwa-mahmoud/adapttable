@@ -46,7 +46,7 @@ function pinnedPin(
   icon: ColumnMenuButtonProps["icon"],
   attrs: ColumnMenuButtonProps["attrs"]
 ): boolean {
-  return icon === "pin" && attrs["aria-pressed"] === true;
+  return icon === "pin" && attrs["data-active"] === true;
 }
 
 export const naiveColumnMenuSlots: ColumnMenuSlots = {

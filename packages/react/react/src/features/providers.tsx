@@ -43,6 +43,7 @@ import {
   type SlotFillMap,
   slotFillsOf,
   slotRender as neutralSlotRender,
+  type TableDensity,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
@@ -101,6 +102,8 @@ export interface FeatureProviderProps<TRow = unknown> {
     readonly urlAdapter?: UrlStateAdapter;
     readonly urlSync?: boolean;
     readonly urlKey?: string;
+    /** The density the table starts at. */
+    readonly defaultDensity?: TableDensity;
   };
 }
 

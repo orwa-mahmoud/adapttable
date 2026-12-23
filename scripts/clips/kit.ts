@@ -84,15 +84,19 @@ export function filtersSurface(stage: Stage, name = "Filters"): Locator {
 }
 
 /**
- * Close the filter surface. Vue and Angular draw a Done button; React's
- * surface closes on Escape.
+ * Close the filter surface. Vue and Angular draw a Done button, found by the
+ * label a reader sees; React's surface closes on Escape.
  */
 export async function closeFilters(
   stage: Stage,
   surface: Locator
 ): Promise<void> {
   if (stage.kit.framework === "react") await stage.press("Escape", "Esc");
-  else await stage.click(stage.part("filters-done", surface).first());
+  else {
+    await stage.click(
+      surface.getByRole("button", { name: "Done", exact: true })
+    );
+  }
   await expect(surface).toBeHidden();
 }
 
@@ -142,6 +146,16 @@ export function expander(stage: Stage, row: Locator): Locator {
 }
 
 /**
+ * Wait until no list of options is on screen. A kit's list fades out after a
+ * choice, and a select opened again during the fade has two lists.
+ */
+async function listsClosed(stage: Stage): Promise<void> {
+  await expect(
+    stage.page.getByRole("listbox").filter({ visible: true })
+  ).toHaveCount(0);
+}
+
+/**
  * Pick an option of a kit's select. A native select shows no list in a page
  * recording, so only its value changes; a kit's own list opens and is
  * clicked.
@@ -154,10 +168,12 @@ export async function choose(
   await stage.glide(control);
   if (stage.kit.framework === "angular") {
     await selectAngularOption(control, choice);
+    await listsClosed(stage);
     return;
   }
   if (stage.kit.framework === "vue") {
     await chooseVueOption(stage.page, control, choice.value, choice.label);
+    await listsClosed(stage);
     return;
   }
   if (
@@ -176,4 +192,23 @@ export async function choose(
     .getByText(choice.label, { exact: true })
     .first();
   await stage.click(option);
+}
+
+/**
+ * The element that scrolls the rows: the table's scroll box in most kits,
+ * Ant Design's own body or virtual list in its kits.
+ */
+export async function scroller(stage: Stage): Promise<Locator> {
+  const candidates = stage.demo.locator(
+    `${partSelector("scroll-box")}, .ant-table-body, .ant-table-tbody-virtual-holder`
+  );
+  const count = await candidates.count();
+  for (let index = 0; index < count; index++) {
+    const candidate = candidates.nth(index);
+    const scrolls = await candidate.evaluate(
+      (element) => element.scrollHeight > element.clientHeight + 1
+    );
+    if (scrolls) return candidate;
+  }
+  throw new Error("No element of the table scrolls its rows");
 }

@@ -22,6 +22,8 @@ export interface VueRowMenuKit {
   readonly bulkActions: typeof bulkActions;
   /** Matches a control in the kit's own danger look. */
   readonly danger: string;
+  /** The kit's menu part is its open list, not an element round the button. */
+  readonly menuIsList?: boolean;
   /** Installs what the kit's components need on an app (a plugin). */
   readonly install?: (app: App) => void;
 }
@@ -135,23 +137,48 @@ export function rowMenuTests(kit: VueRowMenuKit): readonly ConformanceTest[] {
       ).toEqual([false, true, false]);
     });
 
-    it("puts the menu's class round its trigger and the list's on the open list", async () => {
-      const { root, trigger, items } = await openMenu(
-        [{ key: "open", label: "Open", onClick: vi.fn() }],
-        { rowActionsMenu: "host-menu", rowActionsList: "host-list" }
+    const only = (root: HTMLElement, name: string) => {
+      const [found, ...others] = root.ownerDocument.querySelectorAll(
+        part(name)
       );
-      const [menu, ...menus] = root.ownerDocument.querySelectorAll(
-        part("row-actions-menu")
-      );
-      const [list, ...lists] = root.ownerDocument.querySelectorAll(
-        part("row-actions-list")
-      );
-      expect([menus, lists]).toEqual([[], []]);
-      expect(menu?.classList.contains("host-menu")).toBe(true);
-      expect(menu?.contains(trigger)).toBe(true);
-      expect(list?.classList.contains("host-list")).toBe(true);
-      expect(items.every((item) => list?.contains(item))).toBe(true);
-      expect(list?.contains(trigger)).toBe(false);
+      expect(others).toEqual([]);
+      return found;
+    };
+    const HOST = { rowActionsMenu: "host-menu", rowActionsList: "host-list" };
+    const OPEN = [{ key: "open", label: "Open", onClick: vi.fn() }];
+
+    if (kit.menuIsList)
+      it("puts the menu's class and the list's on the open list", async () => {
+        const { root, trigger, items } = await openMenu(OPEN, HOST);
+        const list = only(root, "row-actions-menu");
+        expect(list?.classList.contains("host-menu")).toBe(true);
+        expect(list?.classList.contains("host-list")).toBe(true);
+        expect(items.every((item) => list?.contains(item))).toBe(true);
+        expect(list?.contains(trigger)).toBe(false);
+      });
+    else
+      it("puts the menu's class round its trigger and the list's on the open list", async () => {
+        const { root, trigger, items } = await openMenu(OPEN, HOST);
+        const menu = only(root, "row-actions-menu");
+        const list = only(root, "row-actions-list");
+        expect(menu?.classList.contains("host-menu")).toBe(true);
+        expect(menu?.contains(trigger)).toBe(true);
+        expect(list?.classList.contains("host-list")).toBe(true);
+        expect(items.every((item) => list?.contains(item))).toBe(true);
+        expect(list?.contains(trigger)).toBe(false);
+      });
+
+    it("hands focus back to the menu's button when an action is chosen", async () => {
+      const run = vi.fn();
+      const { trigger, items } = await openMenu([
+        { key: "open", label: "Open", onClick: run },
+      ]);
+      items[0]?.focus();
+      items[0]?.click();
+      await vi.waitFor(() => {
+        expect(run).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(trigger);
+      });
     });
 
     it("says in the row menu why an action is blocked", async () => {

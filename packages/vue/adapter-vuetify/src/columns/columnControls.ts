@@ -30,7 +30,7 @@ function button({
   compact,
 }: ColumnMenuButtonProps) {
   const filled =
-    variant === "primary" || (icon === "pin" && attrs["aria-pressed"] === true);
+    variant === "primary" || (icon === "pin" && attrs["data-active"] === true);
   return h(VuetifyButton, {
     attrs: {
       ...attrs,

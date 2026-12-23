@@ -281,6 +281,50 @@ it("projects skeleton, empty, refresh, errors, pagination, pins, autosize and co
   expect(typeof table.statusAnnouncement.value).toBe("string");
   scope.stop();
 });
+it("announces every level of a sort by several columns", async () => {
+  const scope = effectScope();
+  const made = scope.run(() => {
+    const base = useFrontendData({
+      data: rows,
+      columns,
+      getRowId: rowKey,
+      urlSync: false,
+    });
+    const source = shallowRef<TableSource<Row>>({ ...base.value });
+    return {
+      source,
+      table: useDataTable({
+        source,
+        columns: [
+          { key: "name", header: "Name" },
+          { key: "id", header: "Id" },
+        ],
+        rowKey,
+      }),
+    };
+  });
+  if (!made) throw new Error("missing scope");
+  const { source, table } = made;
+  await nextTick();
+  source.value = {
+    ...source.value,
+    sortBy: undefined,
+    sortDir: undefined,
+    sortLevels: [
+      { key: "name", dir: "asc" },
+      { key: "id", dir: "desc" },
+    ],
+  };
+  await nextTick();
+  const { sortedBy } = table.labels.value;
+  expect(table.statusAnnouncement.value).toBe(
+    [
+      sortedBy({ column: "Name", ascending: true }),
+      sortedBy({ column: "Id", ascending: false }),
+    ].join(". ")
+  );
+  scope.stop();
+});
 it("selection actions use core group/set semantics and current callbacks", () => {
   const scope = effectScope();
   const changes = vi.fn();

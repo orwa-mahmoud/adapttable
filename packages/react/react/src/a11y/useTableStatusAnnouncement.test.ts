@@ -154,6 +154,38 @@ describe("useTableStatusAnnouncement", () => {
     expect(result.current).toBe("Page 1 of 2. Showing 1–25 of 50");
   });
 
+  it("names every level of a sort by several columns", () => {
+    const names: Record<string, string> = { name: "Name", age: "Age" };
+    const { result, rerender } = renderHook(
+      (sort: Partial<TableStatusAnnouncementOptions>) =>
+        useTableStatusAnnouncement({
+          ...base,
+          columnName: (key) => names[key],
+          ...sort,
+        }),
+      {
+        initialProps: {
+          sortBy: "name",
+          sortDir: "asc",
+        },
+      }
+    );
+    const name = { key: "name", dir: "asc" } as const;
+    rerender({ sortLevels: [name, { key: "age", dir: "asc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending"
+    );
+    rerender({ sortLevels: [name, { key: "age", dir: "desc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, descending"
+    );
+    // The same levels in a new list keep the sentence standing.
+    rerender({ sortLevels: [{ ...name }, { key: "age", dir: "desc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, descending"
+    );
+  });
+
   it("re-announces when only `shown` moves and the source reports no limit", () => {
     const { result, rerender } = renderHook(
       (options: TableStatusAnnouncementOptions) =>

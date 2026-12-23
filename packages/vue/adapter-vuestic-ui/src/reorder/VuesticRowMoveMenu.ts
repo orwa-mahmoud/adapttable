@@ -7,6 +7,7 @@ import { VaSelect } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
 import { useSelectControl } from "../controls/selectControl";
+import { LAYER_CLASS } from "../overlays/layer";
 import { VuesticDialog } from "../overlays/VuesticDialog";
 
 /** The shared controller owns target selection and pending confirmation. */
@@ -65,6 +66,7 @@ export const VuesticRowMoveMenu = defineComponent(
         valueBy: "value",
         isOpen: select.open.value,
         teleport: select.target.value,
+        contentClass: LAYER_CLASS,
         onKeydownCapture: select.keydown,
         "onUpdate:isOpen": select.visibleChange,
         "onUpdate:modelValue": (value: unknown) => {

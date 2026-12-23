@@ -67,28 +67,34 @@ const surfaceAttrs = computed<HTMLAttributes>(() => ({
   role: "dialog",
   "aria-label": props.label,
   dir: props.dir,
-  "data-adapttable-part": "row-actions-list",
-  class: props.classNames?.rowActionsList,
+  "data-adapttable-part": "row-actions-menu",
+  class: [props.classNames?.rowActionsMenu, props.classNames?.rowActionsList],
   style: { padding: "4px" },
   onKeydown: dismiss,
   onPointerdown: (event: PointerEvent) => event.stopPropagation(),
 }));
+/**
+ * A chosen action closes the menu, and focus goes back to its button before
+ * the action runs, so a surface the action opens returns focus there.
+ */
+function closeToTrigger(event: MouseEvent): void {
+  event.stopPropagation();
+  if (!open.value) return;
+  open.value = false;
+  trigger.value?.focus({ preventScroll: true });
+}
 const Actions = ({ menu = false }: { readonly menu?: boolean }) =>
   h(
     Fragment,
     null,
     props.controls.map((control) =>
       naiveButton(
-        mergeProps(control.attrs, {
+        mergeProps({ onClick: closeToTrigger }, control.attrs, {
           key: control.key,
           class: props.classNames?.actionButton,
           style: menu
             ? { width: "100%", justifyContent: "flex-start" }
             : undefined,
-          onClick: (event: MouseEvent) => {
-            event.stopPropagation();
-            open.value = false;
-          },
         }),
         menu ? control.label : rowActionContent(control),
         { quaternary: menu },
@@ -117,23 +123,20 @@ const Trigger = () =>
 </script>
 
 <template>
-  <span
+  <NPopover
     v-if="layout === 'menu' && controls.length"
-    data-adapttable-part="row-actions-menu"
-    :class="classNames?.rowActionsMenu"
-    ><NPopover
-      v-bind="surfaceAttrs"
-      :show="open"
-      trigger="click"
-      :to="container()"
-      :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
-      :show-arrow="false"
-      @update:show="open = $event"
-    >
-      <template #trigger><Trigger /></template>
-      <div :ref="focusMenu" style="display: flex; flex-direction: column">
-        <Actions :menu="true" />
-      </div> </NPopover
-  ></span>
+    v-bind="surfaceAttrs"
+    :show="open"
+    trigger="click"
+    :to="container()"
+    :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
+    :show-arrow="false"
+    @update:show="open = $event"
+  >
+    <template #trigger><Trigger /></template>
+    <div :ref="focusMenu" style="display: flex; flex-direction: column">
+      <Actions :menu="true" />
+    </div>
+  </NPopover>
   <Actions v-else />
 </template>

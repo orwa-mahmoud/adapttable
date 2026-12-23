@@ -27,19 +27,21 @@ export type { TreeExpansionState } from "@adapttable/core/binding";
 /**
  * Headless expansion state for a tree.
  *
- * @param controlled - The host's pair, when it holds the state.
+ * @param controlled - The branches open at the start, or the host's pair when
+ *   it holds the state.
  * @returns The state; uncontrolled unless `expandedIds` is given.
  *
  * @public
  */
 export function useTreeExpansion(controlled?: {
   expandedIds?: readonly string[];
+  defaultExpandedIds?: readonly string[];
   onExpandedIdsChange?: (ids: string[]) => void;
 }): TreeExpansionState {
   const [readIds] = useState(idSetReader);
   const onExpandedIdsChange = controlled?.onExpandedIdsChange;
   const [expandedIds, store] = useControllableStore<ReadonlySet<string>>(
-    () => new Set(),
+    () => new Set(controlled?.defaultExpandedIds),
     {
       value: readIds(controlled?.expandedIds),
       onChange:

@@ -968,8 +968,10 @@ describe("useGridFocus — paste from a spreadsheet", () => {
     render(<Grid rows={makeRows(3)} onPaste={onPaste} />);
     act(() => cellAt(0, 0)!.focus());
     fireEvent.keyDown(cellAt(0, 0)!, { key: "v", ctrlKey: true });
-    await waitFor(() => expect(onPaste).toHaveBeenCalledOnce());
-    expect(onPaste.mock.calls[0]?.[0]).toEqual([]);
+    await waitFor(() => {
+      expect(screen.getByText("0 cells pasted")).toBeInTheDocument();
+    });
+    expect(onPaste).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 

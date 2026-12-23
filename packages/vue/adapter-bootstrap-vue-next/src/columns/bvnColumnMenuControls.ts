@@ -29,7 +29,7 @@ function button(control: ColumnMenuButtonProps) {
   // A pinned column's pin button is Bootstrap's primary button.
   const pinned =
     control.attrs["data-adapttable-part"] === "column-menu-pin" &&
-    control.attrs["aria-pressed"] === true;
+    control.attrs["data-active"] === true;
   return bvnButton(
     {
       "aria-label": control.label,

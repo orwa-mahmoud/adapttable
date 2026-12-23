@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { menuEntry, rowOf } from "../kit";
+import { menuEntry, rowOf, scroller } from "../kit";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
 /** The record whose row is pinned. */
@@ -30,7 +30,7 @@ export const rowsClip: ClipStep = {
     await stage.hold(900);
 
     await stage.step("scroll the table under the pinned row");
-    await stage.wheel(stage.part("scroll-box").first(), 300);
+    await stage.wheel(await scroller(stage), 300);
     await stage.hold(700);
 
     await stage.step("add a row");

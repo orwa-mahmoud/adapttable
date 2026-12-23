@@ -36,6 +36,7 @@ function LiveTree<TRow>({
   const getRowId = chrome.getRowId;
   const treeExpansion = useTreeExpansion({
     expandedIds: props.expandedIds,
+    defaultExpandedIds: props.defaultExpandedIds,
     onExpandedIdsChange: props.onExpandedIdsChange,
   });
   const treeShaped =
@@ -160,6 +161,8 @@ export interface TreeFeatureOptions<TRow> {
   onLoadChildren?: (row: TRow) => void | Promise<void>;
   /** The open branches, for a host that holds them. */
   expandedIds?: readonly string[];
+  /** The branches open at the start, when the table holds them. */
+  defaultExpandedIds?: readonly string[];
   /** Told of the open branches after each change. */
   onExpandedIdsChange?: (ids: string[]) => void;
 }

@@ -335,6 +335,7 @@ export {
   usePublishTableRuntime,
   useTableRuntime,
 } from "./features/providers";
+export type { RowDetailFeatureOptions } from "./features/row-detail";
 export { ROW_REORDER } from "./features/rowReorderKey";
 export { ShellLiveGate } from "./features/shellLiveGate";
 export {

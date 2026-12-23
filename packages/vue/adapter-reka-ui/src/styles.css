@@ -961,7 +961,7 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.at-reka-button[data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.at-reka-button[data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--at-reka-accent);
   background: var(--at-reka-accent);
   color: var(--at-reka-background);
