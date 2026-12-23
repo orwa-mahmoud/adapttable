@@ -127,7 +127,23 @@ export function usePointerDismiss(
 }
 
 /**
+ * Whether the focus is this session's to hand on: inside it, in a dropdown it
+ * opened, or nowhere. Two copies of a header share one open state, and only
+ * the copy that holds the focus answers for it.
+ */
+function holdsFocus(sessionId: string, nestedSelector?: string): boolean {
+  const active = document.activeElement;
+  if (active === null || active === document.body) return true;
+  const own = `[${HEADER_FILTER_SESSION_ATTR}="${sessionId}"]`;
+  return (
+    active.closest(nestedSelector ? `${own},${nestedSelector}` : own) !== null
+  );
+}
+
+/**
  * Open state + a source that honours {@link bindHeaderFilterDismiss}.
+ * `afterEscape` runs once an Escape has closed the overlay and the header is
+ * drawn without it, unless the focus sits elsewhere on the page.
  *
  * @public
  */
@@ -141,6 +157,7 @@ export function useHeaderFilterOverlay<TRow>(
   options?: {
     nestedSelector?: string;
     pointerDismiss?: boolean;
+    afterEscape?: () => void;
   }
 ): {
   open: boolean;
@@ -173,6 +190,7 @@ export function useHeaderFilterOverlay<TRow>(
     dismiss: controller.dismiss,
     registry: props.registry,
   });
+  const escaped = useRef(false);
   usePointerDismiss(
     open && options?.pointerDismiss !== false,
     controller.dismiss,
@@ -180,8 +198,19 @@ export function useHeaderFilterOverlay<TRow>(
       sessionId: id,
       sharedHost: host != null,
       nestedSelector: options?.nestedSelector,
-    })
+    }),
+    {
+      afterEscape: () => {
+        escaped.current = holdsFocus(id, options?.nestedSelector);
+      },
+    }
   );
+  const afterEscape = options?.afterEscape;
+  useEffect(() => {
+    if (!escaped.current) return;
+    escaped.current = false;
+    afterEscape?.();
+  }, [resetKey, afterEscape]);
   return useKept({
     open,
     setOpen: controller.setOpen,

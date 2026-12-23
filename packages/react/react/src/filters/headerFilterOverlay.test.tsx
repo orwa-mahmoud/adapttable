@@ -346,6 +346,64 @@ describe("useHeaderFilterOverlay", () => {
     expect(result.current.resetKey).toBeGreaterThan(0);
   });
 
+  function Funnel({ name }: Readonly<{ name: string }>) {
+    const trigger = useRef<HTMLButtonElement>(null);
+    const { open, setOpen, sessionProps, resetKey } = useHeaderFilterOverlay(
+      { source, def: { key: "name", type: "text" } },
+      { afterEscape: () => trigger.current?.focus() }
+    );
+    // Keyed as a kit is that draws its overlay anew on closing.
+    return (
+      <div key={resetKey} {...sessionProps}>
+        <button ref={trigger} onClick={() => setOpen(!open)}>
+          {name}
+        </button>
+        {open ? <input aria-label={`${name} field`} /> : null}
+      </div>
+    );
+  }
+
+  it("hands focus to the button once Escape has closed the overlay", () => {
+    render(<Funnel name="funnel" />);
+    fireEvent.click(screen.getByRole("button", { name: "funnel" }));
+    const field = screen.getByRole("textbox", { name: "funnel field" });
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    expect(field).toHaveFocus();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("button", { name: "funnel" })).toHaveFocus();
+  });
+
+  it("hands focus to the header it was in when the header is drawn twice", () => {
+    render(
+      <HeaderFilterOpenProvider>
+        <Funnel name="first" />
+        <Funnel name="second" />
+      </HeaderFilterOpenProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "first" }));
+    const field = screen.getByRole("textbox", { name: "first field" });
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+  });
+
+  it("leaves focus in a field of the page outside the overlay", () => {
+    render(
+      <>
+        <Funnel name="funnel" />
+        <input aria-label="elsewhere" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "funnel" }));
+    const elsewhere = screen.getByRole("textbox", { name: "elsewhere" });
+    act(() => elsewhere.focus());
+    fireEvent.keyDown(elsewhere, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "funnel field" })).toBeNull();
+    expect(elsewhere).toHaveFocus();
+  });
+
   it("keeps the overlay open across a remount when a host is present", () => {
     function Probe({ nonce }: { nonce: number }) {
       const overlay = useHeaderFilterOverlay(
