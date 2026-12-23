@@ -1,4 +1,5 @@
 import {
+  computed,
   defineComponent,
   h,
   onBeforeUnmount,
@@ -14,6 +15,22 @@ import { guardDropdownContent, noteUnhandledEscape } from "./escape";
 /** Where a popup opens against its anchor; `start` and `end` follow the popup's own direction. */
 export type PopupPlacement =
   "bottom-start" | "bottom-end" | "top-start" | "right-start" | "left-start";
+
+/** An empty box at a viewport point, for the dropdown to open against. */
+function pointAnchor(x: number, y: number) {
+  return {
+    getBoundingClientRect: () => ({
+      x,
+      y,
+      left: x,
+      right: x,
+      top: y,
+      bottom: y,
+      width: 0,
+      height: 0,
+    }),
+  };
+}
 
 /**
  * A Vuestic UI dropdown that opens against an element the table already owns,
@@ -43,6 +60,15 @@ export const VuesticAnchoredPopover = defineComponent(
     { slots }
   ) => {
     const dropdown = shallowRef<{ readonly floating?: unknown }>();
+    // Vuestic UI opens at a pointer through `cursor`: an anchor that is only a
+    // box, here an empty one at the point.
+    const x = computed(() => props.point?.x);
+    const y = computed(() => props.point?.y);
+    const cursor = computed(() =>
+      x.value === undefined || y.value === undefined
+        ? undefined
+        : pointAnchor(x.value, y.value)
+    );
     // The table's content and its owned anchor record the Escapes no control
     // handled before the dropdown's own listeners cancel them.
     let content: Element | null = null;
@@ -82,6 +108,7 @@ export const VuesticAnchoredPopover = defineComponent(
             props.open && (props.anchor != null || props.point !== undefined),
           stateful: false,
           anchor: props.point ? undefined : (props.anchor ?? undefined),
+          cursor: cursor.value,
           trigger: [],
           placement: props.placement,
           offset: props.offset ?? 4,
@@ -103,26 +130,9 @@ export const VuesticAnchoredPopover = defineComponent(
           onOpen: () => props.afterOpen?.(),
         },
         {
-          // The dropdown needs an anchor node of its own: an empty box at the
-          // point, or a hidden stand-in for the owned element given as `anchor`.
-          anchor: () =>
-            props.point
-              ? h("span", {
-                  "aria-hidden": "true",
-                  style: {
-                    position: "fixed",
-                    // Pointer coordinates count from the viewport's left edge.
-                    left: `${props.point.x}px`,
-                    top: `${props.point.y}px`,
-                    inlineSize: 0,
-                    blockSize: 0,
-                    pointerEvents: "none",
-                  },
-                })
-              : h("span", {
-                  hidden: true,
-                  "aria-hidden": "true",
-                }),
+          // The dropdown needs an anchor node of its own: a hidden stand-in for
+          // the owned element given as `anchor`.
+          anchor: () => h("span", { hidden: true, "aria-hidden": "true" }),
           default: () => slots.default?.(),
         }
       );

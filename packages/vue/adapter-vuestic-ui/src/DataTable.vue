@@ -280,6 +280,26 @@ function setScrollElement(element: HTMLElement | null): void {
   padding: 1rem;
 }
 
+/* The page buttons sit at the end of the line. */
+.adapttable-vuestic-ui [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-vuestic-ui
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-vuestic-ui [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 1rem;
+}
+
 .adapttable-vuestic-ui [data-adapttable-part="scroll-box"] {
   min-inline-size: 0;
   overflow: auto;
@@ -294,6 +314,7 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-vuestic-ui :is(th, td) {
   padding: 0.75rem;
   text-align: start;
+  vertical-align: middle;
   border-block-end: 1px solid var(--adapttable-vuestic-ui-border-secondary);
 }
 
@@ -327,8 +348,9 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 
 .adapttable-vuestic-ui th {
-  color: var(--adapttable-vuestic-ui-text-secondary);
+  color: var(--adapttable-vuestic-ui-text);
   background: var(--adapttable-vuestic-ui-fill);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -347,11 +369,19 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--adapttable-vuestic-ui-primary-bg);
 }
 
+.adapttable-vuestic-ui [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+  vertical-align: middle;
+}
+
 .adapttable-vuestic-ui [data-adapttable-part="sort-button"] {
+  --va-button-font-size: 1em;
+  --va-button-content-px: 0;
   border: 0;
   padding: 0;
   height: auto;
   background: transparent;
+  font-size: inherit;
   font-weight: inherit;
   color: inherit;
 }
@@ -483,7 +513,16 @@ function setScrollElement(element: HTMLElement | null): void {
   max-inline-size: 100%;
   height: auto;
   min-block-size: 2.75rem;
+  overflow-wrap: anywhere;
   white-space: normal;
+}
+/* An editable value is a 44 px target, so its label is centred beside it. */
+.adapttable-vuestic-ui
+  dl
+  > [data-adapttable-part="card-row"]:has(
+    [data-adapttable-part="edit-cell-activate"]
+  ) {
+  align-items: center;
 }
 
 /* The field pushes the toolbar controls to the end of the row; its icon is
@@ -558,6 +597,11 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-vuestic-ui [data-adapttable-part^="pinned-"] > td {
   background: inherit;
+}
+
+/* A menu entry keeps the height of the kit's small button. */
+.adapttable-vuestic-ui-menu .va-menu-item > td {
+  padding-block: 0.375rem;
 }
 
 .adapttable-vuestic-ui [data-adapttable-part="separator-cell"] {

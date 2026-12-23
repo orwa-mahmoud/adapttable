@@ -19,13 +19,26 @@ import { VaButton } from "vuestic-ui";
 
 import { LISTENER } from "./handlers";
 
+/** The header's own buttons: they read as the header, not as actions on it. */
+const HEADER_PARTS: ReadonlySet<unknown> = new Set([
+  "sort-button",
+  "filter-header-trigger",
+  "resize-handle",
+]);
+
 /**
- * Vuestic UI's button preset: its filled default for the primary tone,
- * `secondary` (no fill) when quiet, and the tinted `primary` otherwise.
+ * Vuestic UI's button preset: its filled default for the primary tone and the
+ * current page,
+ * `secondary` (no fill) when quiet or part of a column header, and the tinted
+ * `primary` otherwise.
  */
 function buttonPreset(attrs: Attrs): "primary" | "secondary" | undefined {
-  if (attrs.tone === "primary") return undefined;
-  return attrs.text === true ? "secondary" : "primary";
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
+    return undefined;
+  }
+  return attrs.text === true || HEADER_PARTS.has(attrs["data-adapttable-part"])
+    ? "secondary"
+    : "primary";
 }
 
 const VuesticButton = defineComponent(
@@ -81,6 +94,9 @@ const VuesticButton = defineComponent(
           ...nativeAttrs,
           type: type === "submit" || type === "reset" ? type : "button",
           preset: buttonPreset(incoming),
+          ...(HEADER_PARTS.has(incoming["data-adapttable-part"])
+            ? { textColor: "textPrimary" }
+            : undefined),
           ref: control,
         },
         { default: () => props.content }

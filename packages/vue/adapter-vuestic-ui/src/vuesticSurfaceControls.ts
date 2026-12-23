@@ -57,8 +57,10 @@ export function vuesticSurfaceControls<TRow>(
                     viewBox: "0 0 24 24",
                     width: "1em",
                     height: "1em",
-                    fill: "none",
+                    // `va-icon` fills the drawings inside it.
+                    style: { fill: "none" },
                     stroke: "currentColor",
+                    "stroke-width": 2,
                   },
                   [
                     h("circle", { cx: 10, cy: 10, r: 6 }),

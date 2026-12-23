@@ -87,10 +87,12 @@ Render.props = renderProps;
   font: inherit;
   text-align: inherit;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   cursor: text;
 }
+/* The value keeps the cell's type; Vuestic UI sets a button's on its content. */
 .va-button.adapttable-vuestic-ui-edit-value .va-button__content {
   min-inline-size: 0;
+  font: inherit;
 }
 </style>
