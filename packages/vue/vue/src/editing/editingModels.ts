@@ -417,12 +417,17 @@ export function useTableEditing<TRow>(
   );
   const record = history.value.record;
   const onCellEdit = recordingCellEdit(commit, record);
-  const unitSaves = createCellSaveStore<TRow>(
-    {},
-    {
-      store: injectTableStore(),
-    }
-  );
+  const unitTable = injectTableStore();
+  const unitSaves = createCellSaveStore<TRow>({}, { store: unitTable });
+  // Where each edit being saved now lives: a rekey moves its row while the
+  // host is still answering.
+  const savingRows = new Set<{ rowId: string }>();
+  followRowRekeyMoves<TRow>(unitTable, {
+    rekey(moves) {
+      for (const target of savingRows)
+        target.rowId = moves.ids.get(target.rowId) ?? target.rowId;
+    },
+  });
   const trackUnit = (edits: readonly BatchRowEdit<TRow>[], result: unknown) => {
     for (const edit of edits)
       for (const [columnKey, value] of Object.entries(edit.patch)) {
@@ -430,6 +435,8 @@ export function useTableEditing<TRow>(
           (item) => item.key === columnKey
         );
         dirty.value.mark(edit.rowId, columnKey);
+        const target = { rowId: edit.rowId };
+        savingRows.add(target);
         void unitSaves
           .track({
             rowId: edit.rowId,
@@ -440,7 +447,9 @@ export function useTableEditing<TRow>(
             result,
           })
           .then((saved) => {
-            if (saved && !disposed) dirty.value.confirm(edit.rowId, columnKey);
+            savingRows.delete(target);
+            if (saved && !disposed)
+              dirty.value.confirm(target.rowId, columnKey);
           });
       }
     return result;

@@ -15,7 +15,13 @@ import {
   shallowRef,
 } from "vue";
 
-import { dirtyIndicators, editableCellSlotKey, editing } from "../src/editing";
+import {
+  batchEditBarSlotKey,
+  batchEditing,
+  dirtyIndicators,
+  editableCellSlotKey,
+  editing,
+} from "../src/editing";
 import { selection } from "../src/features/headlessFactories";
 import { rowDetail } from "../src/features/rowDetail";
 import { rowPinning } from "../src/features/rowPinning";
@@ -140,6 +146,36 @@ describe("a rekeyed row in a Vue table", () => {
     expect(edit()?.state.active).toEqual({ rowId: "a2", columnKey: "name" });
     expect(edit()?.state.draft).toBe("Typed");
     expect(edit()?.dirty?.isDirty("a2", "name")).toBe(true);
+    table.unmount();
+  });
+
+  it("settles a batch save whose row got its new id while it was saving", async () => {
+    const saves: (() => void)[] = [];
+    const table = mount({}, [
+      extendFeature(
+        batchEditing<Row>(
+          () => new Promise<void>((resolve) => saves.push(resolve))
+        ),
+        [
+          slotRender(editableCellSlotKey<Row>(), () => h("span")),
+          slotRender(batchEditBarSlotKey<Row>(), () => h("div")),
+        ]
+      ),
+      dirtyIndicators(),
+    ]);
+    const edit = () => table.shell.editing.value;
+    edit()?.batch?.setDraft(ROWS[0]!, "a", "name", "Typed");
+    edit()?.batch?.saveAll();
+    await nextTick();
+    expect(edit()?.batch?.commit?.phase).toBe("saving");
+    expect(edit()?.dirty?.isDirty("a", "name")).toBe(true);
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(edit()?.dirty?.isDirty("a2", "name")).toBe(true);
+    for (const save of saves) save();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(edit()?.dirty?.isDirty("a2", "name")).toBe(false);
     table.unmount();
   });
 
