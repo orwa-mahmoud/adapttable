@@ -66,3 +66,29 @@ it("keeps focus where the reader is when the menu draws again", () => {
   rerender(<Menu onClose={vi.fn()} />);
   expect(screen.getByText("Delete")).toHaveFocus();
 });
+
+it("closes on Tab, which leaves the menu", () => {
+  const onClose = vi.fn();
+  render(<Menu onClose={onClose} />);
+  press("Tab");
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+function LockedMenu({ onClose }: Readonly<{ onClose: () => void }>) {
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  return (
+    <div ref={ref} role="menu" tabIndex={-1} onKeyDown={onKeyDown}>
+      <button type="button" role="menuitem" disabled>
+        Locked
+      </button>
+    </div>
+  );
+}
+
+it("takes focus itself when every entry is disabled, so Escape still closes it", () => {
+  const onClose = vi.fn();
+  render(<LockedMenu onClose={onClose} />);
+  expect(screen.getByRole("menu")).toHaveFocus();
+  press("Escape");
+  expect(onClose).toHaveBeenCalledOnce();
+});
