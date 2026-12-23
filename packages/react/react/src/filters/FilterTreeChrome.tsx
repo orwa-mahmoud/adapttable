@@ -169,7 +169,7 @@ function ConditionValue<TRow>({
           />
           {editor.counted ? (
             <Input
-              label="N"
+              label={labels.value}
               type="number"
               value={String(editor.n)}
               className={classNames.filterInput}
