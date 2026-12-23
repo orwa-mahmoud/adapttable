@@ -1,6 +1,7 @@
 /** The bulk action bar, decided by the binding and drawn with MUI. */
 import {
   createBulkBar,
+  isDangerColor,
   type KitBulkBarFrameProps,
   type KitBulkButtonProps,
   type KitBulkTextProps,
@@ -70,7 +71,7 @@ function Button({
         <MuiButton
           size="small"
           variant="contained"
-          color={color as "primary" | undefined}
+          color={isDangerColor(color) ? "error" : (color as "primary")}
           startIcon={icon}
           sx={START_ICON}
           {...rest}

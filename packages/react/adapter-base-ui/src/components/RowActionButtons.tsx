@@ -1,6 +1,7 @@
 /** A row's actions, decided by the binding and drawn with Base UI's controls. */
 import {
   createRowActionButtons,
+  isDangerColor,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
@@ -9,7 +10,7 @@ import type { ReactNode } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { Button, Flex, IconButton } from "../ui";
-import { useAccentColor } from "./accent";
+import { actionColor, useAccentColor } from "./accent";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -29,6 +30,7 @@ function Action({
   onClick,
 }: Readonly<KitRowActionProps>) {
   const accent = useAccentColor();
+  const tone = actionColor(color) ?? accent;
   const shared = {
     size: "1",
     variant: "ghost",
@@ -40,15 +42,11 @@ function Action({
   return (
     <Tooltip label={reason ?? label}>
       {icon ? (
-        <IconButton
-          {...shared}
-          color={color ?? accent ?? "gray"}
-          aria-label={label}
-        >
+        <IconButton {...shared} color={tone ?? "gray"} aria-label={label}>
           {icon}
         </IconButton>
       ) : (
-        <Button {...shared} color={color ?? accent}>
+        <Button {...shared} color={tone}>
           {label}
         </Button>
       )}
@@ -116,7 +114,7 @@ function Menu({
                   alignItems: "center",
                   width: "100%",
                   padding: "6px 8px",
-                  color: item.color === "red" ? "#c10007" : undefined,
+                  color: isDangerColor(item.color) ? "#c10007" : undefined,
                 }}
               >
                 {item.icon}

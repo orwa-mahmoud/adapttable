@@ -8,6 +8,7 @@ import {
 import { isValidElement } from "react";
 
 import { Button as UiButton, Flex, Text as UiText } from "../ui";
+import { actionColor } from "./accent";
 import { Tooltip } from "./primitives";
 
 function Frame({
@@ -66,7 +67,7 @@ function Button({
   }
   return (
     <Tooltip label={reason ?? ""} disabled={!reason}>
-      <UiButton size="1" color={color} {...rest}>
+      <UiButton size="1" color={actionColor(color)} {...rest}>
         {isValidElement(icon) ? icon : null}
         {children}
       </UiButton>
