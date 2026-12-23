@@ -11,6 +11,8 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FilterHeaderRow } from "./components/kitControls";
+import { PivotPanel } from "./components/PivotPanel";
+import { SavedViewsPanel } from "./components/SavedViewsPanel";
 import { DataTable } from "./data-table.test-utils";
 import { findInTable } from "./find-in-table";
 import { groupingPanel } from "./grouping-panel";
@@ -208,7 +210,22 @@ const CORE_OWNED = new Set([
   "grouping-aggregation-option",
 ]);
 
-const STATE_CLASSES = new Set([
+/**
+ * Keys on parts named otherwise, drawn by the panels an app places itself:
+ * their own test renders them.
+ */
+const PANEL_CLASSES = [
+  "viewsBadge",
+  "pivotPanel",
+  "pivotZone",
+  "pivotZoneLabel",
+  "pivotField",
+  "pivotButton",
+  "pivotSelect",
+] as const;
+
+const STATE_CLASSES = new Set<string>([
+  ...PANEL_CLASSES,
   "cellSelected",
   "cellSpan",
   "groupFooterRow",
@@ -928,6 +945,13 @@ const KEYS = [
   "refreshIndicator",
   "error",
   "retryButton",
+  "viewsBadge",
+  "pivotPanel",
+  "pivotZone",
+  "pivotZoneLabel",
+  "pivotField",
+  "pivotButton",
+  "pivotSelect",
 ] as const;
 
 type Key = (typeof KEYS)[number];
@@ -975,5 +999,34 @@ describe("classNames \u2194 part parity (unstyled)", () => {
       (key) => !renderedKeys.has(key) && !STATE_CLASSES.has(key)
     );
     expect(neverRendered).toEqual([]);
+  });
+
+  it("the panels an app places itself carry their keys' classes", () => {
+    render(
+      <>
+        <PivotPanel
+          fields={[{ key: "team", label: "Team" }]}
+          config={{
+            rows: [],
+            columns: [],
+            measures: [{ key: "team", agg: "count" }],
+          }}
+          onChange={vi.fn()}
+          classNames={FIXTURE}
+        />
+        <SavedViewsPanel
+          views={[{ name: "Mine", search: "", isDefault: true }]}
+          onApply={vi.fn()}
+          onRename={vi.fn()}
+          onRemove={vi.fn()}
+          onMove={vi.fn()}
+          onSetDefault={vi.fn()}
+          classNames={FIXTURE}
+        />
+      </>
+    );
+    expect(
+      PANEL_CLASSES.filter((key) => !document.querySelector(`.cn-${key}`))
+    ).toEqual([]);
   });
 });
