@@ -247,7 +247,7 @@ describe("a turn that ends badly", () => {
         send: () =>
           Promise.resolve({
             text: "Done.",
-            keys: ["orders.pay"],
+            keys: ["view.setPage"],
             results: [ok("a"), ok("b")],
             subjects: [subject],
           }),
