@@ -46,3 +46,4 @@ Menus and filter panels open in place and read clearly.
 - A select filter set to a number shows that option in Ant Design.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
 - Moving a column from its grip with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.
+- In React, removing a filter chip, a grouping or a saved view, clearing the selection and closing find keep the keyboard focus in the table.

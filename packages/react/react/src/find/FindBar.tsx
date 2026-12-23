@@ -12,9 +12,17 @@ import {
   handleFindBarKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
-import type { KeyboardEvent, ReactElement, ReactNode } from "react";
+import {
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
 
 import { focusEditorOnMount } from "../editing/editableCellController";
+import { refocusOnceLost } from "../overlays/keepFocusNear";
 
 const FIND_GROUPS = [FIND_LABELS] as const;
 
@@ -71,7 +79,26 @@ export function FindBarChrome({
   className,
   slots,
 }: Readonly<FindBarChromeProps>): ReactElement | null {
-  if (!find.open) return null;
+  // The control or cell find was opened from: focus returns there when the
+  // bar closes, unless a match or another control has it.
+  const opener = useRef<HTMLElement | null>(null);
+  const takeFocus = useCallback((field: { focus: () => void } | null) => {
+    if (field && opener.current === null) {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) opener.current = active;
+    }
+    focusEditorOnMount(field);
+  }, []);
+  const { open } = find;
+  useEffect(() => {
+    if (!open) return undefined;
+    return () => {
+      const back = opener.current;
+      opener.current = null;
+      if (back) refocusOnceLost(() => [back]);
+    };
+  }, [open]);
+  if (!open) return null;
   const count = findMatchCountText(labels, find.index, find.matches.length);
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     handleFindBarKey(event, find);
@@ -95,7 +122,7 @@ export function FindBarChrome({
         label={copy.findInTable}
         placeholder={copy.findPlaceholder}
         value={find.query}
-        focusRef={focusEditorOnMount}
+        focusRef={takeFocus}
         onChange={find.setQuery}
         onKeyDown={onKeyDown}
       />

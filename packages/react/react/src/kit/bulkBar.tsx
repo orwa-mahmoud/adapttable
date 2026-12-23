@@ -14,6 +14,7 @@ import type { ComponentType, ReactElement, ReactNode } from "react";
 
 import { useBulkBarState } from "../actions/useBulkBarState";
 import type { BulkBarChromeProps } from "../chrome/bulkBarChrome";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import type { KitDataAttributes } from "./primitives";
 
 /**
@@ -193,7 +194,10 @@ export function createBulkBar(
             kind="clear"
             busy={false}
             disabled={running}
-            onClick={state.clear}
+            onClick={() => {
+              keepFocusNear("bulk-bar");
+              state.clear();
+            }}
           >
             {labels.clearAll}
           </Button>

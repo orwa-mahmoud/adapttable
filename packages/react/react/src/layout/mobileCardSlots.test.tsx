@@ -103,6 +103,14 @@ describe("mobileCardSlots", () => {
     expect(first?.itemProps["aria-posinset"]).toBeUndefined();
   });
 
+  it("names a card's row, so a right-click or a held press finds it", () => {
+    const kit = recordingKit();
+    slots({ pinnedSummaryTop: [ROWS[0]!] }, kit);
+    const rowIds = kit.entries.map((entry) => entry.itemProps["data-row-id"]);
+    // A total is no row of the data: it has no menu.
+    expect(rowIds).toEqual([undefined, "a", "b"]);
+  });
+
   it("states position and set size in a windowed list", () => {
     const kit = recordingKit();
     slots({ windowStart: 10, cardSetSize: 50 }, kit);

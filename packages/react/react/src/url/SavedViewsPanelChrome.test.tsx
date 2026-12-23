@@ -6,8 +6,8 @@
  * one does, that applying a view is clicking its name, and that renaming can be
  * abandoned without changing anything.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
-import type { CSSProperties } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type CSSProperties, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -108,6 +108,71 @@ const controlKeysOfRow = (index: number) =>
       .querySelectorAll('[data-adapttable-part="saved-view-row"]')
       [index]?.querySelectorAll("[data-control]") ?? []
   ).map((node) => node.getAttribute("data-control"));
+
+/** A frame, in which focus settles after its control went away. */
+const settle = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      })
+  );
+
+describe("SavedViewsPanelChrome — focus", () => {
+  function LivePanel() {
+    const [views, setViews] = useState(VIEWS);
+    return (
+      <SavedViewsPanelChrome
+        views={views}
+        slots={slots}
+        onApply={vi.fn()}
+        onMove={vi.fn()}
+        onSetDefault={vi.fn()}
+        onRename={(from, to) => {
+          setViews(
+            views.map((v) => (v.name === from ? { ...v, name: to } : v))
+          );
+        }}
+        onRemove={(name) => {
+          setViews(views.filter((view) => view.name !== name));
+        }}
+      />
+    );
+  }
+  const press = async (row: number, control: string) => {
+    const button = document
+      .querySelectorAll('[data-adapttable-part="saved-view-row"]')
+      [row]!.querySelector<HTMLElement>(`[data-control="${control}"]`)!;
+    button.focus();
+    fireEvent.click(button);
+    await settle();
+  };
+
+  it("stays in the panel when a view is deleted", async () => {
+    render(<LivePanel />);
+    await press(0, "remove");
+    expect(screen.getByRole("button", { name: "Team" })).toHaveFocus();
+  });
+
+  it.each(["Enter", "Escape"])(
+    "stays on the view when %s ends its rename",
+    async (key) => {
+      render(<LivePanel />);
+      await press(0, "rename");
+      const field = screen.getByRole("textbox");
+      field.focus();
+      fireEvent.change(field, { target: { value: "Ours" } });
+      fireEvent.keyDown(field, { key });
+      await settle();
+      const row = document.querySelector(
+        '[data-adapttable-part="saved-view-row"]'
+      );
+      expect(row).toContainElement(document.activeElement as HTMLElement);
+    }
+  );
+});
 
 describe("SavedViewsPanelChrome", () => {
   it("titles the card and lists every view", () => {

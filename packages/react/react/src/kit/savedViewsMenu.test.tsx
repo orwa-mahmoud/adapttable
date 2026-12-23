@@ -1,5 +1,5 @@
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { testPrimitives } from "../internal/testPrimitives";
@@ -51,6 +51,38 @@ function mount(url = "t.q=ada", views = storage()) {
   );
   return urlAdapter;
 }
+
+describe("createSavedViewsMenu — focus", () => {
+  const save = (name: string) => {
+    fireEvent.change(screen.getByLabelText(defaultLabels.viewName), {
+      target: { value: name },
+    });
+    fireEvent.click(part("views-save")!);
+  };
+
+  it("goes back to the button when a view is applied", () => {
+    mount();
+    save("Mine");
+    const view = screen.getByRole("button", { name: "Mine" });
+    view.focus();
+    fireEvent.click(view);
+    expect(
+      screen.getByRole("button", { name: defaultLabels.savedViews })
+    ).toHaveFocus();
+  });
+
+  it("stays in the panel when a view is deleted", async () => {
+    mount();
+    save("Mine");
+    save("Team");
+    const remove = screen.getByRole("button", { name: /: Mine$/ });
+    remove.focus();
+    fireEvent.click(remove);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Team" })).toHaveFocus();
+    });
+  });
+});
 
 describe("createSavedViewsMenu", () => {
   it("saves the current view, keeps the panel open and the name field focused", () => {
