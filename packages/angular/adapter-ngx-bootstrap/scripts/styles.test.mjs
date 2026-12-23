@@ -152,12 +152,20 @@ await test("rule consolidation preserves priority, conditional themes and native
 
 await test("menus and selects follow the text direction", () => {
   const kit = ".adapttable-ngx-bootstrap ";
-  /** The value the cascade ends on, for selectors of equal weight. */
+  /**
+   * The value the cascade ends on, for selectors of equal weight.
+   *
+   * @param {string} selector - The selector inside the kit.
+   * @param {string} prop - The property.
+   */
   const last = (selector, prop) => {
+    /** @type {string | undefined} */
     let value;
-    css.walkDecls(prop, (declaration) => {
-      if (declaration.parent.selectors?.includes(kit + selector))
+    css.walkRules((rule) => {
+      if (!rule.selectors.includes(kit + selector)) return;
+      rule.walkDecls(prop, (declaration) => {
         value = declaration.value;
+      });
     });
     return value;
   };

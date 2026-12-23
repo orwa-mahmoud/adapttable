@@ -24,6 +24,7 @@ interface Row {
 
 const COLUMNS: ColumnDef<Row>[] = [
   { key: "name", header: "Name", accessor: (row) => row.name },
+  { key: "id", header: "Number", accessor: (row) => row.id },
 ];
 
 const ROWS: Row[] = Array.from({ length: 100 }, (_, index) => ({
@@ -82,5 +83,26 @@ describe("AdaptTableStatusAnnouncer", () => {
     await fixture.whenStable();
 
     expect(region()?.textContent).toBe("Page 3 of 4. Showing 51–75 of 100");
+  });
+  it("names every column of a sort by several", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+      ],
+    });
+    const fixture = TestBed.createComponent(Host);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const { source } = fixture.componentInstance;
+    source().setSort("name", "asc");
+    await fixture.whenStable();
+    expect(region()?.textContent).toBe("Sorted by Name, ascending");
+    source().toggleSortLevel?.("id");
+    await fixture.whenStable();
+    expect(region()?.textContent).toBe(
+      "Sorted by Name, ascending. Sorted by Number, ascending"
+    );
+    fixture.destroy();
   });
 });

@@ -205,7 +205,7 @@ describe("every bundled locale through native Angular controls", () => {
             localePart(root, "row-edit-cancel")
           );
           const editor = screen.getByRole<HTMLInputElement>("textbox", {
-            name: labels.editCell,
+            name: `${labels.editCell}: Name`,
           });
           expect(editor).toBe(localePart(root, "edit-cell-editor"));
           fireEvent.input(editor, { target: { value: "Updated person" } });

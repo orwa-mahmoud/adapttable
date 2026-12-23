@@ -1,4 +1,5 @@
 import {
+  type ColumnKeyAnnouncer,
   columnReorderKeyDown,
   createColumnDragController,
   isRtlElement,
@@ -38,16 +39,30 @@ export interface ColumnDrag {
 }
 
 /**
+ * What {@link injectColumnDrag} reads.
+ *
+ * @public
+ */
+export interface ColumnDragOptions extends InjectorOptions {
+  /** How a column moved with the arrow keys says where it stands. */
+  readonly announce?: (
+    key: string
+  ) => (ColumnKeyAnnouncer & { readonly total: number }) | undefined;
+}
+
+/**
  * Drag-to-reorder state for one column menu.
  *
  * @param injector - The injector to run in. Omit inside an injection context.
+ * @param announce - See {@link ColumnDragOptions}.
  * @returns The row and grip attributes.
  *
  * @public
  */
 export function injectColumnDrag({
   injector,
-}: InjectorOptions = {}): ColumnDrag {
+  announce,
+}: ColumnDragOptions = {}): ColumnDrag {
   if (!injector) assertInInjectionContext(injectColumnDrag);
   const context = injector ?? inject(Injector);
   const controller = createColumnDragController();
@@ -76,8 +91,13 @@ export function injectColumnDrag({
       "aria-label": label,
       "data-adapttable-grip": "",
       onKeyDown: (event: KeyboardEvent) => {
-        columnReorderKeyDown(event, key, index, move, (element) =>
-          isRtlElement(element as HTMLElement | null)
+        columnReorderKeyDown(
+          event,
+          key,
+          index,
+          move,
+          (element) => isRtlElement(element as HTMLElement | null),
+          announce?.(key)
         );
       },
     }),

@@ -277,6 +277,8 @@ export interface DataTable<TRow> {
    * region that is present from the first paint.
    */
   readonly statusAnnouncement: Signal<string>;
+  /** Say a message through the same region, such as a column's new width. */
+  readonly announce: (message: string) => void;
   /**
    * The failure to show in place of the rows, or absent when the load
    * succeeded. Retry is offered only when the source can ask again.
@@ -720,7 +722,10 @@ function dataTableWith<TRow>(
     }),
     canLoadMore,
     windowStart,
-    statusAnnouncement,
+    statusAnnouncement: statusAnnouncement.asReadonly(),
+    announce: (message) => {
+      statusAnnouncement.set(message);
+    },
     errorState: computed(() => tableErrorState(source())),
     isRefreshing: computed(() => chromeIsRefreshing(source())),
     get featureHost() {

@@ -28,7 +28,14 @@ export function rowRekeyTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { cellNavigation, editing, rowPinning, selection } = kit.features;
+  const {
+    cellNavigation,
+    editHistory,
+    editing,
+    rowPinning,
+    selection,
+    undoRedoButtons,
+  } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Person {
       readonly id: string;
@@ -87,6 +94,8 @@ export function rowRekeyTests(
           onPinnedRowIdsChange: this.onPinnedRowIdsChange,
         }),
         editing<Person>((row, key, value) => onCellEdit?.(row, key, value)),
+        editHistory(),
+        undoRedoButtons(),
       ];
     }
 
@@ -252,6 +261,32 @@ export function rowRekeyTests(
           "name",
           "Typed"
         );
+      });
+
+      it("undoes an earlier edit against the new row", async () => {
+        const saved = vi.fn();
+        onCellEdit = saved as CellEditHandler<Person>;
+        const { host, settle } = await mount();
+        document
+          .querySelector<HTMLElement>(kitSelector("edit-cell-activate"))!
+          .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        await settle();
+        const input = document.querySelector<HTMLInputElement>(
+          kitSelector("edit-cell-editor")
+        )!;
+        input.value = "Typed";
+        input.dispatchEvent(new Event("input"));
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await settle();
+        host.rows.set(rekeyed);
+        await settle();
+        document
+          .querySelector<HTMLButtonElement>(kitSelector("undo-button"))!
+          .click();
+        await settle();
+        expect(saved).toHaveBeenLastCalledWith(rekeyed[0], "name", "Ada");
       });
     });
   });

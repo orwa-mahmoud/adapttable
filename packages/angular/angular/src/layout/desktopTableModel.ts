@@ -126,12 +126,14 @@ export abstract class AdaptDesktopTableModel<
   }): Attrs | undefined {
     const table = this.view().table;
     if (table.featureOptions.resizableColumns !== true) return undefined;
+    const name = this.columnName(column);
     // An attribute record copies the handle's own properties.
     return {
       ...injectColumnResize(
         column.key,
         table.layout().setWidth,
-        `${table.labels().resizeColumn}: ${this.columnName(column)}`
+        `${table.labels().resizeColumn}: ${name}`,
+        { column: name, labels: table.labels(), say: table.announce }
       ),
     };
   }

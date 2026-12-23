@@ -1,4 +1,8 @@
-import { type TableLabels, type TableSource } from "@adapttable/core";
+import {
+  type SortLevel,
+  type TableLabels,
+  type TableSource,
+} from "@adapttable/core";
 import {
   resolveTableStatus,
   sortedColumnName,
@@ -11,9 +15,25 @@ import {
   type Signal,
   signal,
   untracked,
+  type WritableSignal,
 } from "@angular/core";
 
 import type { ColumnDef } from "../columnDef";
+
+/** Whether two sorts order the same columns the same way. */
+function sameSort(
+  a: readonly SortLevel[] | undefined,
+  b: readonly SortLevel[] | undefined
+): boolean {
+  if (a === b) return true;
+  return (
+    a?.length === b?.length &&
+    a?.every(
+      (level, index) =>
+        level.key === b?.[index]?.key && level.dir === b[index].dir
+    ) === true
+  );
+}
 
 /**
  * What the table announces after its rows settle. Only a move in the sort,
@@ -22,14 +42,15 @@ import type { ColumnDef } from "../columnDef";
  *
  * Written every time, the empty result included: silence has to clear the
  * region, or a message repeated after a quiet settle never changes the text
- * and is never spoken.
+ * and is never spoken. The table writes what else it has to say into the same
+ * signal.
  */
 export function trackTableStatus<TRow>(
   source: Signal<TableSource<TRow>>,
   labels: Signal<Required<TableLabels>>,
   columns: Signal<readonly ColumnDef<TRow>[]>,
   injector: Injector
-): Signal<string> {
+): WritableSignal<string> {
   const inputs = computed(
     () => {
       const current = source();
@@ -42,6 +63,7 @@ export function trackTableStatus<TRow>(
         paged: current.paginationMode === "paged",
         sortBy: current.sortBy,
         sortDir: current.sortDir,
+        sortLevels: current.sortLevels,
       };
     },
     {
@@ -53,7 +75,8 @@ export function trackTableStatus<TRow>(
         a.limit === b.limit &&
         a.paged === b.paged &&
         a.sortBy === b.sortBy &&
-        a.sortDir === b.sortDir,
+        a.sortDir === b.sortDir &&
+        sameSort(a.sortLevels, b.sortLevels),
     }
   );
   const announcement = signal("");
@@ -66,7 +89,7 @@ export function trackTableStatus<TRow>(
           {
             ...current,
             labels: labels(),
-            sortColumnName: sortedColumnName(columns(), current.sortBy),
+            columnName: (key) => sortedColumnName(columns(), key),
           },
           previous
         );
@@ -76,5 +99,5 @@ export function trackTableStatus<TRow>(
     },
     { injector }
   );
-  return announcement.asReadonly();
+  return announcement;
 }

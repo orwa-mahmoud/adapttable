@@ -252,7 +252,7 @@ function historyFor<TRow>(
   implementation: EditHistoryImplementation | undefined,
   featureOptions: Readonly<Record<string, unknown>>,
   live: Signal<Readonly<Record<string, unknown>>>,
-  columns: Signal<readonly ColumnDef<TRow>[]>,
+  table: DataTable<TRow>,
   injector: Injector
 ): ReturnType<typeof injectEditHistory<TRow>> | undefined {
   if (
@@ -265,7 +265,8 @@ function historyFor<TRow>(
     computed(() => ({
       editHistory: live().editHistory as
         boolean | EditHistoryOptions | undefined,
-      columns: columns(),
+      columns: table.allColumns(),
+      getRowId: table.rowKey,
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
     })),
@@ -1592,13 +1593,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.onCellEdit,
       ],
       (injector) =>
-        historyFor(
-          editHistoryCode,
-          lasting,
-          liveOptions,
-          computed(() => table.allColumns()),
-          injector
-        )
+        historyFor(editHistoryCode, lasting, liveOptions, table, injector)
     );
     const bulkBar =
       bulk && selection

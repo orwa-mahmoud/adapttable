@@ -11,5 +11,6 @@ Features of an Angular table work together the way they do on their own.
 - Exporting the selected rows follows `selection({ getId })`, nested rows included, and a right-click opens the menu of a child row.
 - A source you build yourself keeps selection, pins and open details when a row's id changes, and its groups read the table's language.
 - `responsivePriority` works: a narrow table gives up the columns that set it, highest number first, and brings them back as it widens.
+- Undo and redo write to the row an edit was made in, also after its id changed.
 - A custom layout counts its items per line again when you resize the items.
 - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
