@@ -51,20 +51,19 @@ const STRUCTURE_ROW_PARTS = {
 } as const;
 
 /**
- * A row's or a cell's own style with a drag's paint over it. A property the
- * paint leaves open stays the element's, and a drop line is drawn over the
- * shadow the element already has.
+ * A row's or a cell's own style with a drag's paint over it. A drop line is
+ * drawn over the shadow the element already has.
  */
 function withPaint(own: unknown, paint: CssProperties): CssProperties {
-  const style = { ...(own as CssProperties | undefined) };
-  if (paint.opacity !== undefined) style.opacity = paint.opacity;
-  if (paint.boxShadow !== undefined) {
-    style.boxShadow =
-      style.boxShadow && style.boxShadow !== "none"
-        ? `${paint.boxShadow}, ${style.boxShadow}`
-        : paint.boxShadow;
-  }
-  return style;
+  const style = own as CssProperties | undefined;
+  const shadow = style?.boxShadow;
+  return {
+    ...style,
+    ...paint,
+    ...(paint.boxShadow && shadow && shadow !== "none"
+      ? { boxShadow: `${paint.boxShadow}, ${shadow}` }
+      : {}),
+  };
 }
 
 /** A rail the structure measures: a leading rail, or the trailing actions. */
