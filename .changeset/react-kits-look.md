@@ -22,3 +22,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Base UI** tables measure their rows, cards and scroll box on React 18 as on React 19.
 - Sort numbers, aggregation chips and filter chips keep their spacing on the right side in right-to-left tables.
 - The sort number of a shadcn header keeps its spacing on the right side in right-to-left tables.
+- A group's toggle says which group it opens or closes: "Collapse group: Asia".

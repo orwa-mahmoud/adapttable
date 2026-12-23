@@ -111,7 +111,7 @@ export function mobileCardsGroupingTests(
 
         // The first group card is Core; collapsing it folds its leaf cards away.
         fireEvent.click(
-          screen.getAllByRole("button", { name: "Collapse group" })[0]!
+          screen.getAllByRole("button", { name: /^Collapse group/ })[0]!
         );
 
         expect(screen.queryByText("Ship")).not.toBeInTheDocument();
