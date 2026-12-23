@@ -71,7 +71,7 @@ const slots: PivotPanelSlots = {
       ))}
     </select>
   ),
-  Agg: ({ label, value, options, onChange }) => (
+  Agg: ({ label, value, options, optionLabels, onChange }) => (
     <select
       aria-label={label}
       value={value}
@@ -81,7 +81,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {option}
+          {optionLabels[option]}
         </option>
       ))}
     </select>
@@ -208,6 +208,25 @@ describe("PivotPanelChrome", () => {
       zone("Measures").querySelector('[aria-label="Aggregation"]')
     ).not.toBeNull();
     expect(zone("Rows").querySelector('[aria-label="Aggregation"]')).toBeNull();
+  });
+
+  it("names the aggregations in the reader's language", () => {
+    render(
+      <PivotPanelChrome
+        fields={FIELDS}
+        config={{
+          ...EMPTY_PIVOT_CONFIG,
+          measures: [{ key: "amount", agg: "sum" }],
+        }}
+        labels={{ selectionSum: "Summe", groupingAverage: "Mittelwert" }}
+        slots={slots}
+        onChange={vi.fn()}
+      />
+    );
+    expect(zone("Measures")).toHaveTextContent("Summe Amount");
+    expect(screen.getByRole("option", { name: "Mittelwert" })).toHaveValue(
+      "avg"
+    );
   });
 
   it("changes what a measure computes", () => {

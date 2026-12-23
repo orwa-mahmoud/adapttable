@@ -1,3 +1,4 @@
+import { usePrefersReducedMotion } from "@adapttable/react";
 import { useMobileTarget } from "@adapttable/react/adapter";
 import { ActionIcon } from "@mantine/core";
 
@@ -28,6 +29,7 @@ export function ExpandToggle({
   onToggle,
 }: Readonly<ExpandToggleProps>) {
   const targetStyle = useMobileTarget();
+  const still = usePrefersReducedMotion();
   return (
     <ActionIcon
       style={targetStyle}
@@ -42,7 +44,7 @@ export function ExpandToggle({
         size={14}
         style={{
           transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          transition: "transform 150ms ease",
+          transition: still ? undefined : "transform 150ms ease",
         }}
       />
     </ActionIcon>

@@ -1,4 +1,5 @@
 import type { SelectionState } from "@adapttable/react";
+import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   type ExtraEntry,
   type GroupAggregateOps,
@@ -179,6 +180,7 @@ export function GroupToggle({
   onClick: MouseEventHandler<HTMLElement>;
 }>) {
   const expanded = !collapsed;
+  const still = usePrefersReducedMotion();
   return (
     <Button
       type="text"
@@ -194,7 +196,7 @@ export function GroupToggle({
           aria-hidden="true"
           style={{
             display: "inline-flex",
-            transition: "transform 0.2s",
+            transition: still ? undefined : "transform 0.2s",
             transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
           }}
         >

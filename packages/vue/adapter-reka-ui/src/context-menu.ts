@@ -41,7 +41,7 @@ function controls(
     Separator: () =>
       h(ContextMenuSeparator, {
         "data-adapttable-part": "context-menu-separator",
-        class: "at-reka-menu-separator",
+        class: ["at-reka-menu-separator", names().contextMenuSeparator],
       }),
   };
 }

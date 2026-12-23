@@ -6,11 +6,14 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import type * as AdapterModule from "@adapttable/react/adapter";
 import { type FilterDef, useDataTableShell } from "@adapttable/react/adapter";
+import { EMPTY_PIVOT_CONFIG } from "@adapttable/react/pivot";
 import { act, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FilterHeaderRow } from "./components/kitControls";
+import { PivotPanel } from "./components/PivotPanel";
+import { SavedViewsPanel } from "./components/SavedViewsPanel";
 import { DataTable } from "./data-table.test-utils";
 import { findInTable } from "./find-in-table";
 import { groupingPanel } from "./grouping-panel";
@@ -221,6 +224,20 @@ const STATE_CLASSES = new Set([
   "columnMenuChoice",
   "columnMenuChoiceLabel",
   "columnMenuChoiceSelect",
+]);
+
+/**
+ * Keys of the panels a host mounts beside the table. No table state draws
+ * them, so the panels' own test below does.
+ */
+const PANEL_KEYS = new Set<string>([
+  "viewsBadge",
+  "pivotPanel",
+  "pivotZone",
+  "pivotZoneLabel",
+  "pivotField",
+  "pivotButton",
+  "pivotSelect",
 ]);
 
 function collectParts(): Map<string, Element[]> {
@@ -928,6 +945,13 @@ const KEYS = [
   "refreshIndicator",
   "error",
   "retryButton",
+  "viewsBadge",
+  "pivotPanel",
+  "pivotZone",
+  "pivotZoneLabel",
+  "pivotField",
+  "pivotButton",
+  "pivotSelect",
 ] as const;
 
 type Key = (typeof KEYS)[number];
@@ -972,8 +996,40 @@ describe("classNames \u2194 part parity (unstyled)", () => {
     // part in at least one state.
     const renderedKeys = new Set([...seen.keys()].map(camel));
     const neverRendered = KEYS.filter(
-      (key) => !renderedKeys.has(key) && !STATE_CLASSES.has(key)
+      (key) =>
+        !renderedKeys.has(key) &&
+        !STATE_CLASSES.has(key) &&
+        !PANEL_KEYS.has(key)
     );
     expect(neverRendered).toEqual([]);
+  });
+
+  it("styles the panels beside the table with the same class names", () => {
+    render(
+      <>
+        <PivotPanel
+          classNames={FIXTURE}
+          fields={[
+            { key: "team", label: "Team" },
+            { key: "amount", label: "Amount" },
+          ]}
+          config={{ ...EMPTY_PIVOT_CONFIG, rows: ["team"] }}
+          onChange={() => undefined}
+        />
+        <SavedViewsPanel
+          classNames={FIXTURE}
+          views={[{ name: "Team", search: "t.q=b", isDefault: true }]}
+          onApply={() => undefined}
+          onRename={() => undefined}
+          onMove={() => undefined}
+          onSetDefault={() => undefined}
+          onRemove={() => undefined}
+        />
+      </>
+    );
+    const unstyled = [...PANEL_KEYS].filter(
+      (key) => document.querySelector(`.cn-${key}`) === null
+    );
+    expect(unstyled).toEqual([]);
   });
 });

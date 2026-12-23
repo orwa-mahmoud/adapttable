@@ -172,7 +172,7 @@ describe("rowClickProps", () => {
       const parent = cards[0]!.parentElement;
       const real = globalThis.getComputedStyle;
       vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
-        target === parent
+        Object.is(target, parent)
           ? ({ direction: dir } as CSSStyleDeclaration)
           : real(target)
       );

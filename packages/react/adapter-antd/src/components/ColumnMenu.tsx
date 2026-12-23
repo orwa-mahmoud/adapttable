@@ -34,6 +34,7 @@ import {
 } from "react";
 
 import { INLINE_DIALOG, Text as KitText, TextInput } from "./kitPrimitives";
+import { usePanelFocus } from "./usePanelFocus";
 
 /** The shared Columns-menu contract, declared once in core. */
 export type ColumnMenuProps<TRow> = ColumnMenuSlotProps<TRow>;
@@ -294,15 +295,24 @@ export function panelPopover(
     dir,
     "aria-label": label,
   }) {
+    const { panelRef, afterOpenChange } = usePanelFocus();
     return (
       <AntPopover
+        afterOpenChange={afterOpenChange}
         trigger="click"
         open={open}
         onOpenChange={onOpenChange}
         placement={dir === "rtl" ? "bottomLeft" : "bottomRight"}
         autoAdjustOverflow={overflow}
         content={
-          <dialog open aria-label={label} dir={dir} style={INLINE_DIALOG}>
+          <dialog
+            ref={panelRef}
+            open
+            tabIndex={-1}
+            aria-label={label}
+            dir={dir}
+            style={INLINE_DIALOG}
+          >
             {children}
           </dialog>
         }

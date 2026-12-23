@@ -107,6 +107,10 @@ export const hiTable: TableLocaleLabels = {
   autoSizeColumns: "कॉलम को सामग्री के अनुसार करें",
   autoSizeColumn: "कॉलम को सामग्री के अनुसार करें",
   resizeColumn: "स्तंभ का आकार बदलें",
+  columnResized: ({ column, width }) =>
+    `स्तंभ ${column} की चौड़ाई ${String(width)} पिक्सेल है`,
+  columnMoved: ({ column, position, total }) =>
+    `स्तंभ ${column} ${String(total)} में से स्थान ${String(position)} पर गया`,
   showColumn: "स्तंभ दिखाएँ",
   hideColumn: "स्तंभ छिपाएँ",
   searchColumns: "स्तंभ खोजें",

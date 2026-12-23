@@ -107,6 +107,10 @@ export const faTable: TableLocaleLabels = {
   autoSizeColumns: "اندازه ستون‌ها بر پایه محتوا",
   autoSizeColumn: "اندازه ستون بر پایه محتوا",
   resizeColumn: "تغییر اندازه ستون",
+  columnResized: ({ column, width }) =>
+    `پهنای ستون ${column} اکنون ${String(width)} پیکسل است`,
+  columnMoved: ({ column, position, total }) =>
+    `ستون ${column} به جایگاه ${String(position)} از ${String(total)} منتقل شد`,
   showColumn: "نمایش ستون",
   hideColumn: "پنهان‌کردن ستون",
   searchColumns: "جستجوی ستون‌ها",

@@ -106,6 +106,10 @@ export const csTable: TableLocaleLabels = {
   autoSizeColumns: "Přizpůsobit sloupce obsahu",
   autoSizeColumn: "Přizpůsobit sloupec obsahu",
   resizeColumn: "Změnit šířku sloupce",
+  columnResized: ({ column, width }) =>
+    `Šířka sloupce ${column}: ${String(width)} px`,
+  columnMoved: ({ column, position, total }) =>
+    `Sloupec ${column} přesunut na pozici ${String(position)} z ${String(total)}`,
   showColumn: "Zobrazit sloupec",
   hideColumn: "Skrýt sloupec",
   searchColumns: "Hledat sloupce",

@@ -213,6 +213,14 @@ describe("specialized opt-in data entries", () => {
         kind,
       });
       expect(column.sortValue?.({ values: [2, 5] })).toBe(5);
+      const titled = { key: "trend", values: () => [1], kind };
+      const inner = { header: "Trend" };
+      expect(sparklineColumn({ ...titled, column: inner }).header).toBe(
+        "Trend"
+      );
+      expect(
+        sparklineColumn({ ...titled, header: "Sales", column: inner }).header
+      ).toBe("Sales");
       expect(column.exportValue?.({ values: [2, 5] })).toBe("2, 5");
     }
   );
@@ -374,7 +382,7 @@ describe("stream ownership", () => {
     first.push("[]");
     expect(written).toHaveBeenCalledTimes(1);
   });
-  it("cancels reconnect on explicit close and stays closed through changed options", () => {
+  it("says an explicitly closed feed is closed, and opens the next address", () => {
     vi.useFakeTimers();
     const sockets: FakeSocket[] = [];
     const options = shallowRef({
@@ -393,11 +401,52 @@ describe("stream ownership", () => {
     sockets[0]?.drop();
     expect(state.status.value).toBe("reconnecting");
     state.close();
+    expect(state.status.value).toBe("closed");
     vi.advanceTimersByTime(100);
-    options.value = { ...options.value, websocket: "wss://other" };
+    options.value = { ...options.value, onPatch: vi.fn() };
     expect(sockets).toHaveLength(1);
+    options.value = { ...options.value, websocket: "wss://other" };
+    expect(sockets.map((socket) => socket.url)).toEqual([
+      "wss://rows",
+      "wss://other",
+    ]);
+    expect(state.status.value).toBe("connecting");
     scope.stop();
+    state.close();
     vi.useRealTimers();
+  });
+  it("keeps a closed feed closed when a kept-alive view comes back", async () => {
+    const sockets: FakeSocket[] = [];
+    const shown = shallowRef(true);
+    let state: ReturnType<typeof useRowPatchStream> | undefined;
+    const Feed = defineComponent({
+      setup() {
+        state = useRowPatchStream<{ id: string }>({
+          websocket: "wss://rows",
+          getRowId: (row) => row.id,
+          onPatch: vi.fn(),
+          createWebSocket: (url) => {
+            const socket = new FakeSocket(url);
+            sockets.push(socket);
+            return socket;
+          },
+        });
+        return () => h("i");
+      },
+    });
+    const dom = render(() =>
+      h(KeepAlive, null, { default: () => (shown.value ? h(Feed) : null) })
+    );
+    await nextTick();
+    expect(sockets).toHaveLength(1);
+    required(state).close();
+    shown.value = false;
+    await nextTick();
+    shown.value = true;
+    await nextTick();
+    expect(sockets).toHaveLength(1);
+    expect(required(state).status.value).toBe("closed");
+    dom.stop();
   });
   it("suspends and resumes stream resources in KeepAlive", async () => {
     const sockets: FakeSocket[] = [];

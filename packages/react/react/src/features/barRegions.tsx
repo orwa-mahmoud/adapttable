@@ -3,7 +3,7 @@
  * finished view and the table's props.
  */
 
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 
 import { AGENT_APPROVAL_STATE } from "../editing/AgentApprovalChrome";
 import {
@@ -11,6 +11,7 @@ import {
   type KitRegionDraw,
   type KitRegionProps,
 } from "../kit/rootRegion";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import {
@@ -21,16 +22,34 @@ import {
 } from "./slotKeys";
 import { EDITING_STATE, FILTER_CHIPS_STATE } from "./stateKeys";
 
+/** The part the kits put on the chips' container. */
+const CHIPS = "chips";
+
 /** The removable chips of the active filters. */
 function FilterChipsBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
   const { chrome } = view;
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
+  // A removed chip takes the focus it held with it.
+  const chips = useMemo(
+    () =>
+      filterChips?.chips.map((chip) => ({
+        ...chip,
+        onRemove: () => {
+          keepFocusNear(CHIPS);
+          chip.onRemove();
+        },
+      })) ?? [],
+    [filterChips?.chips]
+  );
   return (
     <FeatureSlot
       slot={ACTIVE_FILTER_CHIPS}
       props={{
-        chips: filterChips?.chips ?? [],
-        onClearAll: chrome.clearFilters,
+        chips,
+        onClearAll: () => {
+          keepFocusNear(CHIPS);
+          chrome.clearFilters();
+        },
         labels: view.labels,
       }}
     />

@@ -40,6 +40,7 @@ import {
   useColumnRenameEditor,
 } from "../columns/useColumnRenameEditor";
 import { useFeatureHost } from "../features/featureHostContext";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { type KitRenameFieldProps, RenameForm } from "./columnRename";
@@ -438,7 +439,10 @@ function RowItem<TRow>({
           classOf={classOf}
           actions={actions}
           rename={rename}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            keepFocusNear("column-menu-item");
+            setOpen(false);
+          }}
         />
       ) : null}
       <LiveRegion part="column-rename-announcer" statusRole={false}>

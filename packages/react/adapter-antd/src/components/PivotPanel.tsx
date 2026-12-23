@@ -93,13 +93,16 @@ const slots: PivotPanelSlots = {
       }}
     />
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <Select
       aria-label={label}
       size="small"
       style={{ width: 90 }}
       value={value}
-      options={options.map((option) => ({ value: option, label: option }))}
+      options={options.map((option) => ({
+        value: option,
+        label: optionLabels[option],
+      }))}
       getPopupContainer={(trigger: HTMLElement) =>
         trigger.parentElement ?? document.body
       }

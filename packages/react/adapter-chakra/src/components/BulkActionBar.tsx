@@ -41,9 +41,11 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
   return (
     <ChakraText
+      as={kind === "count" ? "output" : undefined}
       fontSize="sm"
       color={kind === "error" ? "red.500" : undefined}
       {...rest}

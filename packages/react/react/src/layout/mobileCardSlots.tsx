@@ -31,6 +31,7 @@ import {
   orderedCardEntries,
   preparedBodyEntries,
   resolveRowStyle,
+  ROW_ID_ATTRIBUTE,
   rowFlashSignature,
   rowStyleSignature,
 } from "@adapttable/core/binding";
@@ -270,6 +271,28 @@ export type MobileCardListProps<TRow> = Pick<
   };
 };
 
+/** An open card takes a whole line: a detail often holds a table. */
+function cardPlace(
+  expanded: boolean,
+  startsLine: boolean
+): CSSProperties | undefined {
+  if (expanded) return FULL_LINE_STYLE;
+  return startsLine ? LINE_START_STYLE : undefined;
+}
+
+/** The keys of the first card after the pinned ones and the first below. */
+function lineStartKeys(
+  entries: readonly { readonly key: string }[],
+  pinnedAbove: number,
+  pinnedBelow: number
+): ReadonlySet<string> {
+  const starts = [
+    pinnedAbove > 0 ? entries[pinnedAbove] : undefined,
+    pinnedBelow > 0 ? entries[entries.length - pinnedBelow] : undefined,
+  ];
+  return new Set(starts.flatMap((entry) => entry?.key ?? []));
+}
+
 /**
  * The card list's slots in order: pinned totals, rows or groups, and extra
  * rows, each built by the kit from the shared entry.
@@ -350,10 +373,6 @@ export function mobileCardSlots<TRow>(
     const windowed = rowWindowed === true || cardSetSize > rows.length;
     // In a list windowed by lines only a line's first card is measured.
     const mark = cardLineMark(measureElement, key);
-    // An open card takes a whole line: a detail often holds a table.
-    let place: CSSProperties | undefined;
-    if (expanded) place = FULL_LINE_STYLE;
-    else if (startsLine) place = LINE_START_STYLE;
     return kit.card({
       key,
       row,
@@ -374,6 +393,7 @@ export function mobileCardSlots<TRow>(
           windowed
         ),
         "data-adapttable-part": part ?? "card",
+        [ROW_ID_ATTRIBUTE]: only(id),
         "data-stagger": "",
         "data-selected": selected ? "" : undefined,
         "aria-label": ariaLabel,
@@ -383,7 +403,7 @@ export function mobileCardSlots<TRow>(
         style: {
           minHeight: "max-content",
           ...CARD_CELL_STYLE,
-          ...place,
+          ...cardPlace(expanded, startsLine),
           ...treeCardStyle(treeEntry?.level ?? 0),
           ...rowStyleValue,
         },
@@ -438,9 +458,9 @@ export function mobileCardSlots<TRow>(
     fullLine: true,
     ...lineOf(entry.key),
     props: {
-      role: entry.kind === "separator" ? "separator" : "listitem",
-      "aria-label":
-        entry.kind === "separator" ? labels.rowSeparator : undefined,
+      ...(entry.kind === "separator"
+        ? { role: "separator", "aria-label": labels.rowSeparator }
+        : { role: "listitem" }),
       ...kit.extraProps?.(entry.kind),
     },
     content: kit.extraCell(
@@ -517,16 +537,13 @@ export function mobileCardSlots<TRow>(
   // The first card after the pinned ones begins a line, and so does the
   // first one pinned below: windowed or not, so the list does not shift when
   // a spacer arrives between them. A tree draws no pinned cards.
-  const pinnedAbove = tree ? 0 : pinnedSummaryTop.length + pinnedTopRows.length;
-  const pinnedBelow = tree
-    ? 0
-    : pinnedBottomRows.length + pinnedSummaryBottom.length;
-  const lineStarts = new Set<string>();
-  const afterPinned = pinnedAbove > 0 ? entries[pinnedAbove] : undefined;
-  const firstBelow =
-    pinnedBelow > 0 ? entries[entries.length - pinnedBelow] : undefined;
-  if (afterPinned) lineStarts.add(afterPinned.key);
-  if (firstBelow) lineStarts.add(firstBelow.key);
+  const lineStarts = tree
+    ? new Set<string>()
+    : lineStartKeys(
+        entries,
+        pinnedSummaryTop.length + pinnedTopRows.length,
+        pinnedBottomRows.length + pinnedSummaryBottom.length
+      );
   const flat = assembly?.insertExtraRows
     ? assembly.insertExtraRows(entries, extraRows, (entry) => entry.key)
     : entries;

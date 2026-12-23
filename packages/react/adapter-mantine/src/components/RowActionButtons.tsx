@@ -21,7 +21,13 @@ const targetOf = (size: number | undefined) => ({
   minHeight: size,
 });
 
-/** One action: a glyph named in a tooltip, or a compact caption. */
+const REASON_ANCHOR = { display: "inline-flex" } as const;
+
+/**
+ * One action: a glyph named in a tooltip, or a compact caption. A blocked one
+ * says why in the tooltip, which opens over the box around it: a disabled
+ * button takes no pointer.
+ */
 function Action({
   label,
   icon,
@@ -31,35 +37,32 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  if (!icon) {
-    return (
-      <Button
-        variant="subtle"
-        color={color}
-        size="compact-sm"
-        disabled={disabled}
-        style={targetOf(minTargetSize)}
-        data-adapttable-part="action-button"
-        onClick={onClick}
-      >
-        {label}
-      </Button>
-    );
-  }
+  const shared = {
+    variant: "subtle",
+    color,
+    disabled,
+    style: targetOf(minTargetSize),
+    "data-adapttable-part": "action-button",
+    onClick,
+  } as const;
+  const button = icon ? (
+    <ActionIcon {...shared} size="sm" aria-label={label}>
+      {icon}
+    </ActionIcon>
+  ) : (
+    <Button {...shared} size="compact-sm">
+      {label}
+    </Button>
+  );
+  const tip = reason ?? (icon ? label : undefined);
+  if (tip === undefined) return button;
   return (
-    <Tooltip label={reason ?? label} withArrow openDelay={200}>
-      <ActionIcon
-        variant="subtle"
-        color={color}
-        size="sm"
-        disabled={disabled}
-        aria-label={label}
-        style={targetOf(minTargetSize)}
-        data-adapttable-part="action-button"
-        onClick={onClick}
-      >
-        {icon}
-      </ActionIcon>
+    <Tooltip label={tip} withArrow openDelay={200}>
+      {reason === undefined ? (
+        button
+      ) : (
+        <span style={REASON_ANCHOR}>{button}</span>
+      )}
     </Tooltip>
   );
 }

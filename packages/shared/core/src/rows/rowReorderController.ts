@@ -592,19 +592,24 @@ export function createRowReorderController<TRow>(
     });
   };
 
+  /** Rows came or went above: the move keeps its length from the new place. */
+  const followLifted = (slot: RowReorderSlot<TRow>): void => {
+    const { lifted, overIndex } = snapshot;
+    const { rowId, localIndex, rowCount } = slot;
+    if (lifted?.rowId !== rowId || lifted.from === localIndex) return;
+    const over = (overIndex ?? lifted.from) + localIndex - lifted.from;
+    write({
+      lifted: { rowId, from: localIndex },
+      overIndex: Math.min(Math.max(0, rowCount - 1), Math.max(0, over)),
+    });
+  };
+
   const keyDown = (event: RowKeyEvent, slot: RowReorderSlot<TRow>): void => {
     if (!live()) return;
     if (isLocked() && event.key !== "Escape") return;
     const { rowId, localIndex, row, windowStart, rowCount } = slot;
-    let { lifted, overIndex } = snapshot;
-    if (lifted?.rowId === rowId && lifted.from !== localIndex) {
-      // Rows came or went above: the move keeps its length from the new place.
-      const last = Math.max(0, rowCount - 1);
-      const over = (overIndex ?? lifted.from) + localIndex - lifted.from;
-      lifted = { rowId, from: localIndex };
-      overIndex = Math.min(last, Math.max(0, over));
-      write({ lifted, overIndex });
-    }
+    followLifted(slot);
+    const { lifted, overIndex } = snapshot;
     if (event.key === "Escape" && lifted) {
       event.preventDefault();
       cancel();

@@ -612,23 +612,29 @@ export function composeGridNavigation<TRow>(
       head: { row: head, col: range.head.col },
     };
   };
+  /** The selection after a change: one on the focused cell goes with it. */
+  const rangeAfter = (
+    range: CellRange | null,
+    active: GridCell | null,
+    nextActive: GridCell | null
+  ): CellRange | null => {
+    if (!range) return null;
+    const onActive = isSingleCell(range) && sameGridCell(range.anchor, active);
+    if (!onActive || !nextActive) return rangeNow(range);
+    return nextActive === active ? range : singleCellRange(nextActive);
+  };
+  /** Forget an id once its number is loaded: the row there now is followed. */
+  const unloaded = (held: HeldRow | undefined): HeldRow | undefined =>
+    held && rowIdAt(held.row) === undefined ? held : undefined;
   const followRows = (): void => {
     const { active, range } = session.snapshot;
-    const nextActive = active && heldActive && activeNow(active, heldActive);
-    const onActive =
-      isSingleCell(range) && sameGridCell(range?.anchor ?? null, active);
-    let nextRange = range;
-    if (range && onActive && nextActive) {
-      if (nextActive !== active) nextRange = singleCellRange(nextActive);
-    } else if (range) nextRange = rangeNow(range);
-    // What stands at the numbers now is what the next change is followed from.
-    if (nextActive && rowIdAt(nextActive.row) !== undefined)
-      heldActive = undefined;
-    if (nextRange && rowIdAt(nextRange.anchor.row) !== undefined)
-      heldAnchor = undefined;
-    if (nextRange && rowIdAt(nextRange.head.row) !== undefined)
-      heldHead = undefined;
-    if (nextActive && nextActive !== active) {
+    const nextActive =
+      active && heldActive ? activeNow(active, heldActive) : active;
+    const nextRange = rangeAfter(range, active, nextActive);
+    heldActive = unloaded(heldActive);
+    heldAnchor = unloaded(heldAnchor);
+    heldHead = unloaded(heldHead);
+    if (nextActive !== active) {
       if (sameGridCell(session.pending, active)) session.pending = nextActive;
       session.write({ active: nextActive });
     }

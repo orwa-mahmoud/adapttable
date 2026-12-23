@@ -143,7 +143,7 @@ const CASES = [
   {
     kind: "grouped",
     data: TEAMS,
-    feature: () => grouping<Row>("team"),
+    feature: () => grouping("team"),
     first: "a",
     second: "c",
     sum: 301,

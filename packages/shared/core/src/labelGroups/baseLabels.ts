@@ -45,6 +45,7 @@ export const BASE_LABELS: Pick<
   | "pinStart"
   | "unpin"
   | "resizeColumn"
+  | "columnResized"
   | "hideColumn"
   | "sortAscending"
   | "sortDescending"
@@ -132,6 +133,8 @@ export const BASE_LABELS: Pick<
   pinStart: "Pin to start",
   unpin: "Unpin",
   resizeColumn: "Resize column",
+  columnResized: ({ column, width }) =>
+    `${column} is ${String(width)} pixels wide`,
   hideColumn: "Hide column",
   sortAscending: "Sort ascending",
   sortDescending: "Sort descending",

@@ -47,6 +47,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
 import type { SavedView } from "./useSavedViews";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
@@ -101,6 +102,10 @@ const CONTROLS: CSSProperties = {
 
 /** One control — an icon square, never stretched. */
 const CONTROL: CSSProperties = { flex: "0 0 auto" };
+
+/** The part names of the panel and of one view's row. */
+const PANEL = "saved-views-panel";
+const ROW_PART = "saved-view-row";
 
 /** Held once so a row's props keep their identity between renders. */
 const ROW_LAYOUT = {
@@ -246,7 +251,12 @@ export function SavedViewsPanelChrome({
   };
 
   const commit = () => {
+    keepFocusInPlace(ROW_PART);
     rename.commit(onRename);
+  };
+  const cancel = () => {
+    keepFocusInPlace(ROW_PART);
+    rename.cancel();
   };
 
   /** The cluster for one view, in the order every kit renders it. */
@@ -270,6 +280,7 @@ export function SavedViewsPanelChrome({
         onSetDefault(view.name);
       },
       onRemove: () => {
+        keepFocusNear(PANEL);
         onRemove(view.name);
       },
     }).map(({ glyph: shape, ...control }) => ({
@@ -282,13 +293,13 @@ export function SavedViewsPanelChrome({
       className={className}
       title={labels.savedViews}
       footer={footer}
-      data-adapttable-part="saved-views-panel"
+      data-adapttable-part={PANEL}
     >
       {views.length === 0 && <Empty message={labels.savedViews} />}
       {views.map((view, index) => (
         <Row
           key={view.name}
-          data-adapttable-part="saved-view-row"
+          data-adapttable-part={ROW_PART}
           layout={ROW_LAYOUT}
           viewName={view.name}
           isEditing={editing === view.name}
@@ -306,7 +317,7 @@ export function SavedViewsPanelChrome({
                   value: draft,
                   onChange: rename.setDraft,
                   onCommit: commit,
-                  onCancel: rename.cancel,
+                  onCancel: cancel,
                 }}
               />
             ) : (

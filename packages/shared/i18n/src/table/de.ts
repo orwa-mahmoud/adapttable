@@ -107,6 +107,10 @@ export const deTable: TableLocaleLabels = {
   autoSizeColumns: "Spalten an Inhalt anpassen",
   autoSizeColumn: "Spalte an Inhalt anpassen",
   resizeColumn: "Spalte anpassen",
+  columnResized: ({ column, width }) =>
+    `Spalte ${column} ist ${String(width)} Pixel breit`,
+  columnMoved: ({ column, position, total }) =>
+    `Spalte ${column} auf Position ${String(position)} von ${String(total)} verschoben`,
   showColumn: "Spalte einblenden",
   hideColumn: "Spalte ausblenden",
   searchColumns: "Spalten suchen",

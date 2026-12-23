@@ -106,6 +106,10 @@ export const idTable: TableLocaleLabels = {
   autoSizeColumns: "Sesuaikan kolom dengan isi",
   autoSizeColumn: "Sesuaikan kolom dengan isi",
   resizeColumn: "Ubah ukuran kolom",
+  columnResized: ({ column, width }) =>
+    `Lebar kolom ${column} ${String(width)} piksel`,
+  columnMoved: ({ column, position, total }) =>
+    `Kolom ${column} dipindahkan ke posisi ${String(position)} dari ${String(total)}`,
   showColumn: "Tampilkan kolom",
   hideColumn: "Sembunyikan kolom",
   searchColumns: "Cari kolom",

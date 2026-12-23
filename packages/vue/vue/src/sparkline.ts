@@ -94,7 +94,7 @@ export function sparklineColumn<TRow>(
   return {
     ...spec.column,
     key: spec.key,
-    header: spec.header,
+    header: spec.header ?? spec.column?.header,
     accessor: spec.values,
     cell: ({ row }) =>
       Sparkline({

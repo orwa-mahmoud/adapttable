@@ -17,6 +17,7 @@ import {
 
 import { outsideComposition } from "../editing/composition";
 import type { SavedViewsSlotProps } from "../features/slotKeys";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { useSavedViews } from "../url/useSavedViews";
 import { anchoredTrigger } from "./anchoredTrigger";
@@ -109,10 +110,11 @@ export function createSavedViewsMenu(
     };
     // One owner for Escape: it closes from wherever focus sits in the panel
     // and hands focus back to the button.
-    useEscapeClose(open, () => {
+    const close = () => {
       setOpen(false);
       anchorRef.current?.focus();
-    });
+    };
+    useEscapeClose(open, close);
     return (
       <Popover
         open={open}
@@ -153,7 +155,7 @@ export function createSavedViewsMenu(
                 data-adapttable-part={VIEWS_PARTS.item}
                 onClick={() => {
                   apply(view.name);
-                  setOpen(false);
+                  close();
                 }}
               >
                 {view.name}
@@ -162,7 +164,10 @@ export function createSavedViewsMenu(
                 aria-label={`${labels.deleteView}: ${view.name}`}
                 data-adapttable-part={VIEWS_PARTS.remove}
                 disabled={view.readOnly === true}
-                onClick={() => remove(view.name)}
+                onClick={() => {
+                  keepFocusNear(VIEWS_PARTS.panel);
+                  remove(view.name);
+                }}
               >
                 {kit.deleteIcon}
               </IconButton>

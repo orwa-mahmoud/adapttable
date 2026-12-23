@@ -107,6 +107,10 @@ export const trTable: TableLocaleLabels = {
   autoSizeColumns: "Sütunları içeriğe sığdır",
   autoSizeColumn: "Sütunu içeriğe sığdır",
   resizeColumn: "Sütun boyutunu değiştir",
+  columnResized: ({ column, width }) =>
+    `${column} sütununun genişliği ${String(width)} piksel`,
+  columnMoved: ({ column, position, total }) =>
+    `${column} sütunu ${String(position)}/${String(total)} konumuna taşındı`,
   showColumn: "Sütunu göster",
   hideColumn: "Sütunu gizle",
   searchColumns: "Sütun ara",

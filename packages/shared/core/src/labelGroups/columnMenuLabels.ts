@@ -13,6 +13,7 @@ export const COLUMN_MENU_LABELS: Pick<
   | "pinEnd"
   | "moveStart"
   | "moveEnd"
+  | "columnMoved"
   | "resetColumns"
   | "autoSizeColumns"
   | "autoSizeColumn"
@@ -30,6 +31,8 @@ export const COLUMN_MENU_LABELS: Pick<
   pinEnd: "Pin to end",
   moveStart: "Move to start",
   moveEnd: "Move to end",
+  columnMoved: ({ column, position, total }) =>
+    `${column} moved to ${String(position)} of ${String(total)}`,
   resetColumns: "Reset columns",
   autoSizeColumns: "Size columns to content",
   autoSizeColumn: "Size column to content",
