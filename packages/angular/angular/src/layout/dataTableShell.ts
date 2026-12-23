@@ -2372,6 +2372,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pinning,
       grid,
       filters,
+      rows: drawnRows,
       rowKey: (row) => this.rowKey()(row),
       onCellCut: computed(() => {
         const cut = featureOptionsOf(
