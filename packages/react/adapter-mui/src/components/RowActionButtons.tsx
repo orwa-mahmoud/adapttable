@@ -7,6 +7,7 @@ import {
 import {
   Button,
   IconButton,
+  ListItemText,
   Menu as MuiMenu,
   MenuItem,
   Paper,
@@ -83,6 +84,10 @@ function ActionsMenuPaper(props: Readonly<PaperProps>) {
 
 const ERROR_TEXT = { color: "error.main" } as const;
 
+/**
+ * The overflow menu. A blocked entry states its reason as its second line:
+ * MUI's disabled items take no pointer, so a tooltip would never open.
+ */
 function Menu({
   label,
   minTargetSize,
@@ -126,7 +131,11 @@ function Menu({
             }}
           >
             {item.icon}
-            {item.label}
+            {item.reason ? (
+              <ListItemText primary={item.label} secondary={item.reason} />
+            ) : (
+              item.label
+            )}
           </MenuItem>
         ))}
       </MuiMenu>

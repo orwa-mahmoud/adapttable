@@ -336,6 +336,14 @@ export interface KitDesktopTable<TExtra> {
   readonly Checkbox: ComponentType<KitCheckboxProps>;
   /** A sortable column's caption. */
   readonly SortLabel: ComponentType<KitSortLabelProps>;
+  /**
+   * The caption of a column that cannot be sorted, with the header's
+   * tooltip, so a kit draws that tooltip as its `SortLabel` does. Absent,
+   * the caption carries the tooltip as a `title`.
+   */
+  readonly HeaderCaption?: ComponentType<
+    Pick<KitSortLabelProps, "title" | "children">
+  >;
   /** A row's actions. */
   readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
   /** The paint, as a hook so it can read the kit's theme. */
@@ -407,7 +415,8 @@ const CAPTION_ROW: CSSProperties = {
 export function createDesktopTable<TExtra>(
   kit: KitDesktopTable<TExtra>
 ): <TRow>(props: Readonly<KitDesktopTableProps<TRow, TExtra>>) => ReactElement {
-  const { Cell, HeaderCell, Checkbox, SortLabel, RowActions } = kit;
+  const { Cell, HeaderCell, Checkbox, SortLabel, HeaderCaption, RowActions } =
+    kit;
   const KitRow = kit.Row;
   const usePartClass = kit.usePartClass ?? noPartClass;
 
@@ -746,6 +755,8 @@ export function createDesktopTable<TExtra>(
       >
         {leaf.caption}
       </SortLabel>
+    ) : HeaderCaption ? (
+      <HeaderCaption title={column.headerTooltip}>{leaf.caption}</HeaderCaption>
     ) : (
       <span title={column.headerTooltip}>{leaf.caption}</span>
     );

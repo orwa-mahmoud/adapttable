@@ -473,6 +473,7 @@ export {
   type FilterHeaderSelectProps,
   type FilterHeaderSlots,
   hasActiveHeaderFilter,
+  headerFilterLabel,
 } from "./filters/FilterHeaderRow";
 export {
   type FilterTreeBuilderProps,

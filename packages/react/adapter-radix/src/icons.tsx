@@ -98,9 +98,9 @@ export function UnpinRowIcon({ size = 15 }: Readonly<IconProps>) {
 export function MoreVerticalIcon({ size = 15 }: Readonly<IconProps>) {
   return (
     <Svg size={size}>
-      <circle cx="12" cy="5" r="1" />
-      <circle cx="12" cy="12" r="1" />
-      <circle cx="12" cy="19" r="1" />
+      <circle cx="7.5" cy="3.5" r="1" />
+      <circle cx="7.5" cy="7.5" r="1" />
+      <circle cx="7.5" cy="11.5" r="1" />
     </Svg>
   );
 }

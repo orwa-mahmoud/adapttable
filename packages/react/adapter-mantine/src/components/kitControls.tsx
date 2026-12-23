@@ -19,8 +19,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   type KitButtonProps,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
@@ -142,7 +142,7 @@ export function FilterHeaderTrigger<TRow>(
           <ActionIcon
             variant={active ? "light" : "subtle"}
             size="sm"
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
             data-active={active ? "" : undefined}
           >

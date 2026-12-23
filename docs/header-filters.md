@@ -190,8 +190,10 @@ focus back to the trigger after Escape.
   shared link or a [saved view](./saved-views.md) reopens with the same
   funnels active. See [URL state](./url-state.md).
 - **Keyboard and screen readers.** The funnel is a real button, reached with
-  **Tab** and named by the definition's label (`filterLabel`: the `label`,
-  or the humanized key). **Escape** closes the overlay.
+  **Tab** and announced with the table's `filters` label and the
+  definition's own (the `label`, or the humanized key), for example
+  "Filters: Name". Its overlay carries the same name, and the column's sort
+  button keeps the bare column name. **Escape** closes the overlay.
 - **The standard preset.** `standardFeatures()` includes `headerFilters()`,
   so a table composed from the preset opens its filters from the headers.
   The preset composes `filters(…)` only when its `filters` option is given —

@@ -21,8 +21,8 @@ import {
   type EditableCellSlots,
   type FilterHeaderControlProps,
   type FilterHeaderMultiProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   type TableSource,
@@ -196,7 +196,7 @@ export function FilterHeaderTrigger<TRow>(
       style={{ position: "relative", display: "inline-block" }}
     >
       <summary
-        aria-label={filterLabel(props.def)}
+        aria-label={headerFilterLabel(props.def, props.labels)}
         data-active={active ? "" : undefined}
         style={{
           listStyle: "none",
@@ -210,7 +210,7 @@ export function FilterHeaderTrigger<TRow>(
       </summary>
       <dialog
         open
-        aria-label={filterLabel(props.def)}
+        aria-label={headerFilterLabel(props.def, props.labels)}
         data-adapttable-part="filter-header-cell"
         className={props.classNames?.filterHeaderCell}
         style={{

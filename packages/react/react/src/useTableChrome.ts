@@ -139,6 +139,7 @@ export function useTableChrome<TRow>(
     bulkActions,
     selectionGetId,
     selectedIds: selectedIdsProp,
+    defaultSelectedIds: props.defaultSelectedIds,
     onSelectedIdsChange: onSelectionChange,
     filterLabels,
     multiSort: props.multiSort,

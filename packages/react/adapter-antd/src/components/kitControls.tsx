@@ -20,8 +20,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/react/adapter";
@@ -94,7 +94,7 @@ export function FilterHeaderTrigger<TRow>(
 ) {
   const active = hasActiveHeaderFilter(props);
   const panelId = useId();
-  const label = filterLabel(props.def);
+  const label = headerFilterLabel(props.def, props.labels);
   const { getPopupContainer } = useContext(ConfigProvider.ConfigContext);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
