@@ -10,6 +10,7 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
 import { Box, chakra, Table, Text } from "@chakra-ui/react";
@@ -55,8 +56,8 @@ function stickyHead(
   return { position: "sticky", top, zIndex: PIN_Z.header, background: PIN_BG };
 }
 
-/** What a pinned row adds to a rail that does not stick sideways. */
-const PINNED_ROW_RAIL: CSSProperties = { background: PIN_BG };
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
 
 /**
  * The paint: the body background behind every rail, pinned cell and pinned
@@ -64,13 +65,7 @@ const PINNED_ROW_RAIL: CSSProperties = { background: PIN_BG };
  */
 function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    // A pinned rail already sits on the background; a pinned row's other
-    // rails take it too.
-    rail: (side, pinned, inset, row) =>
-      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset) ??
-      (row.rowPinned ? PINNED_ROW_RAIL : undefined),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: { background: "var(--chakra-colors-bg-subtle)" },
     headRail: (side, pinned, inset, pin) => ({
       ...stickyHead(stickyHeader, pin.headerStickTop),

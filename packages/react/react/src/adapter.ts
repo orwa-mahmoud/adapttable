@@ -643,6 +643,7 @@ export {
   type PaginationFooterProps,
 } from "./kit/pager";
 export type { KitUsePartClass } from "./kit/partClass";
+export { pinnedSurfacePaint } from "./kit/pinnedPaint";
 export type {
   KitButtonProps,
   KitButtonVariant,

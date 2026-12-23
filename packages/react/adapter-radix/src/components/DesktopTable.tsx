@@ -11,6 +11,7 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
 import { Box, Table, Text } from "@radix-ui/themes";
@@ -108,13 +109,7 @@ function stickify(
  */
 function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    // A pinned rail already sits on the surface; a pinned row's other rails
-    // take it too.
-    rail: (side, pinned, inset, row) =>
-      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset) ??
-      (row.rowPinned ? PINNED_ROW_RAIL : undefined),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: { background: "var(--accent-a3)" },
     // A pinned total reads in the theme's bold weight.
     summaryCell: { fontWeight: "var(--font-weight-bold)" },
@@ -145,8 +140,8 @@ function paintFor(stickyHeader: boolean): KitDesktopPaint {
 
 const CAPTION_IN_FLOW: CSSProperties = { display: "contents" };
 
-/** What a pinned row adds to a rail that does not stick sideways. */
-const PINNED_ROW_RAIL: CSSProperties = { background: PIN_BG };
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
 
 /** The plain and the sticky-header paint: one for every row of every table. */
 const PAINTS = [
