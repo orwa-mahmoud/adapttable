@@ -19,6 +19,7 @@ import {
   columnWindowPlan,
   coreVirtualize,
   EndReachedLatch,
+  firstWindow,
   gridRowAttributes,
   gridRowCount,
   keyedWindow,
@@ -225,36 +226,6 @@ export function windowBodySlots<TRow>(
     ...after.map(describePinned),
   ];
 }
-/**
- * The viewport a page-scrolled window assumes before it can measure one. A
- * fixed height keeps the server render and the client's first render the same.
- */
-const INITIAL_VIEWPORT = 800;
-
-/**
- * The first rows a viewport of this height shows, plus the overscan, with the
- * rest of the body as padding below them.
- */
-function initialWindow(
-  count: number,
-  estimate: (index: number) => number,
-  viewport: number,
-  overscan: number
-): KeyedVirtualization {
-  const indices: number[] = [];
-  let height = 0;
-  while (indices.length < count && height < viewport) {
-    height += estimate(indices.length);
-    indices.push(indices.length);
-  }
-  for (let extra = 0; extra < overscan && indices.length < count; extra++)
-    indices.push(indices.length);
-  let paddingBottom = 0;
-  for (let index = indices.length; index < count; index++)
-    paddingBottom += estimate(index);
-  return { enabled: true, indices, paddingTop: 0, paddingBottom };
-}
-
 function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   let disposed = false;
   const printing = shallowRef(false);
@@ -549,10 +520,6 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
     const { estimate } = sizing.value;
-    const initialHeight =
-      typeof options.value.maxHeight === "number"
-        ? options.value.maxHeight
-        : INITIAL_VIEWPORT;
     // Until the table is live and measured — the first client render, a
     // server render — a requested window holds the first rows that fit, not
     // every row of the body.
@@ -560,12 +527,15 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     if (printing.value) {
       window = { enabled: false, indices: [], paddingTop: 0, paddingBottom: 0 };
     } else if (requested.value && !enabled.value) {
-      window = initialWindow(
-        scrollSlots.value.length,
+      // A fixed height where none is given keeps the server render and the
+      // client's first render the same.
+      const { maxHeight } = options.value;
+      window = firstWindow({
+        count: scrollSlots.value.length,
         estimate,
-        initialHeight,
-        options.value.virtualOverscan ?? 5
-      );
+        overscan: options.value.virtualOverscan ?? 5,
+        viewport: typeof maxHeight === "number" ? maxHeight : undefined,
+      });
     } else {
       window = keyedWindow({
         enabled: enabled.value,
