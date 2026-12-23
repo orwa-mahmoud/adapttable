@@ -1,0 +1,7 @@
+/*
+ * Vuestic UI draws its own icons, such as a select's arrow, as ligatures of
+ * the Material Icons font: the element holds the icon's name, and the font
+ * turns that name into the glyph. Loaded with the kit's stylesheet, as the
+ * Vuestic UI guide loads it in the page's head.
+ */
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons");
