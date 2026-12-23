@@ -83,6 +83,12 @@ export interface ViewsAttachInput<TRow> {
         readonly scrollToIndex: (index: number) => void;
       })
     | undefined;
+  /** Where an element starts on the page, followed while `enabled`. */
+  readonly pageOffset: (options: {
+    readonly enabled: Signal<boolean>;
+    readonly element: () => Element | null;
+    readonly injector: Injector;
+  }) => Signal<number>;
   readonly injector: Injector;
 }
 

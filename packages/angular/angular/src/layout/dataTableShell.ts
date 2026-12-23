@@ -223,6 +223,7 @@ import { frontendRowModelOf } from "../source/rowModel";
 import { injectRowDetail } from "../tree/tableRowDetail";
 import { injectTree } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
+import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
 
 /** A required kit-rendered surface exposes its native scroll element. @public */
@@ -1901,6 +1902,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureOptions.virtualScrollMargin as number | undefined,
       phone,
       lines: virtualizer?.lines,
+      pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
     const bodyWindow = resources.use(

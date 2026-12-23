@@ -48,7 +48,6 @@ import {
   signal,
 } from "@angular/core";
 
-import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import type {
   CustomLayoutItemProps,
   CustomLayoutRender,
@@ -179,7 +178,7 @@ function attachViews<TRow>(
         input.source().paginationMode !== "paged"
     );
     // A layout inside a box scrolls the box; any other follows the page.
-    const margin = injectMeasuredWindowScrollMargin({
+    const margin = input.pageOffset({
       enabled: computed(() => !inBox && windowed()),
       element: box,
       injector: input.injector,

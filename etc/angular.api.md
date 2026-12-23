@@ -2337,6 +2337,11 @@ export interface ViewsAttachInput<TRow> {
         readonly scrollToIndex: (index: number) => void;
     }) | undefined;
     readonly maxHeight: () => number | string | undefined;
+    readonly pageOffset: (options: {
+        readonly enabled: Signal<boolean>;
+        readonly element: () => Element | null;
+        readonly injector: Injector;
+    }) => Signal<number>;
     readonly phone: Signal<boolean>;
     // (undocumented)
     readonly selection: Signal<RowSelection | undefined>;
