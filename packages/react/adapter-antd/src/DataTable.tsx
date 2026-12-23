@@ -583,6 +583,7 @@ interface RowSelectionCheckboxProps {
   disabled?: boolean;
   style?: CSSProperties;
   title?: string;
+  "aria-label"?: string;
 }
 
 /** Selection column cell: group tri-state or antd's leaf checkbox node. */
@@ -642,6 +643,7 @@ function buildRowSelection<TRow>(
         disabled: skip || undefined,
         style: skip ? { display: "none" } : undefined,
         title: skip ? undefined : labels.selectRow,
+        "aria-label": skip ? undefined : labels.selectRow,
       };
     },
     // Group headers render a tri-state over leaf ids; leaf rows keep antd's node.
