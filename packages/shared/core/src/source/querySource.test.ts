@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { FacetMap } from "../contracts/query";
 import type { TableQueryParams } from "../types";
+import { resetDevWarnings } from "../utils/devWarn";
 import type { InfiniteQueryLike } from "./dataTier";
 import { createQuerySource, type QuerySourceConfig } from "./querySource";
 import type { ServerSourceViewState } from "./serverSource";
@@ -87,6 +88,21 @@ describe("createQuerySource", () => {
     // An empty search is not sent at all.
     store.set({ search: "" });
     expect(source.params(config, store.view).search).toBeUndefined();
+  });
+
+  it("asks for no counts when no filter needs them", () => {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = viewStore();
+    const ask = (supports: { facets: true } | undefined) =>
+      createQuerySource<Row, TableQueryParams, Page>().params(
+        { ...PAGED, supports, facetKeys: [] },
+        store.view
+      );
+    expect(ask(undefined)).not.toHaveProperty("facets");
+    expect(warn).not.toHaveBeenCalled();
+    expect(ask({ facets: true })).not.toHaveProperty("facets");
+    warn.mockRestore();
   });
 
   it("gates capabilities and runs the sanitizer last", () => {

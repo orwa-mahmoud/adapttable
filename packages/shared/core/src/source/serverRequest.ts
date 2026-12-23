@@ -85,6 +85,17 @@ export function queryGroupBy(groupBy: readonly string[]): string[] | undefined {
 }
 
 /**
+ * The keys a request asks counts for, or `undefined` when no filter needs any.
+ *
+ * @internal
+ */
+export function queryFacets(
+  facetKeys: readonly string[] | undefined
+): readonly string[] | undefined {
+  return facetKeys && facetKeys.length > 0 ? facetKeys : undefined;
+}
+
+/**
  * Everything a server query is built from.
  *
  * @public
@@ -203,7 +214,7 @@ export function serverQuery(input: ServerQueryInput): {
     cursor: input.cursor,
     expandedIds: input.expandedIds,
     filterTree: settledFilterTree(view.filterTree),
-    facets: input.facetKeys,
+    facets: queryFacets(input.facetKeys),
     supports: input.supports,
   });
   // Value-keyed, so an identical query is never sent twice.

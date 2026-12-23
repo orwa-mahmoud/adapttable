@@ -37,6 +37,7 @@ import {
   cursorTrailKey,
   effectiveQueryAggregates,
   EMPTY_CURSOR_TRAIL,
+  queryFacets,
   queryGroupBy,
   recordCursor,
 } from "./serverRequest";
@@ -307,7 +308,7 @@ export function createQuerySource<
           aggregates,
           expandedIds: nextConfig.expandedIds,
           filterTree: settledFilterTree(nextView.filterTree),
-          facets: nextConfig.facetKeys,
+          facets: queryFacets(nextConfig.facetKeys),
         },
         supports
       )
