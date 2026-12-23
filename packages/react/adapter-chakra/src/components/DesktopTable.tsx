@@ -145,14 +145,22 @@ export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
   return <Table.Cell {...rest} />;
 }
 
-/** A header cell: the tight rails take their reserved width. */
+/** A header cell: the rails take their reserved width. */
 function HeaderCell({
   kind,
   railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  if (kind === "lead" && TIGHT_RAILS.has(rest["data-adapttable-part"] ?? ""))
-    return <Table.ColumnHeader width={`${railWidth}px`} px={1} {...rest} />;
+  if (kind === "lead") {
+    const tight = TIGHT_RAILS.has(rest["data-adapttable-part"] ?? "");
+    return (
+      <Table.ColumnHeader
+        width={`${railWidth}px`}
+        px={tight ? 1 : undefined}
+        {...rest}
+      />
+    );
+  }
   if (kind === "actions")
     return <Table.ColumnHeader textAlign="end" {...rest} />;
   return <Table.ColumnHeader {...rest} />;

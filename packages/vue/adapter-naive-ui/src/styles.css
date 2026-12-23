@@ -34,6 +34,16 @@
   overflow: visible;
   overflow: clip;
 }
+/* The checkbox column stays as narrow as its checkbox, so the data columns
+   take the spare width. */
+:where(.adapttable-naive)
+  :is(
+    [data-adapttable-part="selection-header"],
+    [data-adapttable-part="selection-cell"]
+  ) {
+  inline-size: 1%;
+  white-space: nowrap;
+}
 /* A selected row takes the primary tint Naive UI gives an active option. */
 .adapttable-naive
   [data-adapttable-part="table"]

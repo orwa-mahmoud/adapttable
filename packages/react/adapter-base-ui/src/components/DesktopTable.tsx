@@ -143,12 +143,22 @@ export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
   return <Table.Cell justify={justifyOf(rest.style?.textAlign)} {...rest} />;
 }
 
-/** A header cell, justified as its column; the actions header ends its row. */
+/**
+ * A header cell, justified as its column: the leading rails take their
+ * reserved width, and the actions header ends its row.
+ */
 function HeaderCell({
   kind,
-  railWidth: _railWidth,
+  railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
+  if (kind === "lead")
+    return (
+      <Table.ColumnHeaderCell
+        {...rest}
+        style={{ width: railWidth, ...rest.style }}
+      />
+    );
   if (kind === "actions")
     return <Table.ColumnHeaderCell justify="end" {...rest} />;
   return (
