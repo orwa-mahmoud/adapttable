@@ -517,7 +517,7 @@ once the owning scope is live, and hold their default on the server.
 | Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                                                                                                                                                                                                                          |
 | Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                                                                                                                                                                                                                                      |
 | Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the table's own frontend source. `paginationMode` also reaches a supplied `useServerData` or `useQuerySource` source that has none of its own.                                                                                                                                                                                                                                                                      |
-| Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels.                                                                                                                                                                                                         |
+| Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. Compose `multiSort()` from `/multi-sort` for shift-key sort levels.                                                                                                                                                                                |
 | Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. A passed layout's hidden columns, order, pins and widths apply with a layout feature: `columnLayout()` from `/column-layout`, or the columns menu, resizing, fitting, collapsible groups, context menu or Saved Views. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`. |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                                                                                                                                                                                                                           |
 | Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -547,7 +547,7 @@ table runtime, and `getView()` returns the current `TableRuntimeView` or
 `undefined` after disposal.
 
 `DataTableSlots<TRow>` provides `cell(CellContext)`, `header(HeaderContext)`,
-`headerActions(HeaderContext)`, `footer(FooterContext)`, `tableFooter()`, `toolbar()`, `loading()`, `empty({ noResults, clear })` and
+`headerActions(HeaderContext)`, `footer(FooterContext)`, `card({ row, index, selected, expanded, fields })`, `tableFooter()`, `toolbar()`, `loading()`, `empty({ noResults, clear })` and
 `error(TableErrorState)`. An error slot receives the real error, optional retry
 and retrying state. The toolbar slot appends to the built-in toolbar; loading,
 empty and error slots replace status content. A source without `refetch` has no retry action. Custom
@@ -563,7 +563,7 @@ headers own their sorting controls; per-column renderers take precedence.
 - Cards: `cards`, `card`, `cardFields`, `cardRow`, `cardLabel`, `cardValue`.
 - Paging: `footer`, `rowsPerPage`, `pager`, `pagePrev`, `pageNext`, `pageNumber`,
   `pageEllipsis`, `loadMore`, `loadMoreButton`.
-- Status: `loading`, `empty`, `emptyClear`, `error`, `retry`, `refreshing`, `status`.
+- Status: `loading`, `empty`, `emptyClear`, `error`, `retry`, `refreshing`.
 
 Optional feature controls use these additional semantic class hooks:
 
@@ -657,7 +657,7 @@ A desktop `rowDetail()` feature reserves the first utility column for its
 expand controls. `expand-header` is a real `th`; `expand-cell` is a real `td`,
 including an empty placeholder on summary rows. Grouped headers, summary
 footers, extra rows, data-cell spans, pinned rows and virtual windows account
-for that column. Mobile cards retain one inline control in the first field.
+for that column. A phone card has one detail toggle, on its first line.
 The keyboard grid continues to address data columns; utility columns are not
 added to its data-cell coordinates.
 The shell supplies this geometry. A hand-authored `DesktopTableModel` can opt in
