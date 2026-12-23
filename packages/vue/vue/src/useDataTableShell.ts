@@ -400,9 +400,7 @@ export function useDataTableShell<TRow>(
       defaultSelectedIds: resolved.value.defaultSelectedIds,
       onSelectionChange: resolved.value.onSelectionChange,
       labels: resolved.value.labels,
-      acrossPages:
-        source.value.capabilities?.fullDataset === true ||
-        source.value.allFilteredRows !== undefined,
+      acrossPages: sourceCapabilities(source.value).selectAcrossPages,
     }))
   );
   const selection = computed(() =>
