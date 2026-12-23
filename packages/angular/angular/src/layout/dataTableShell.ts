@@ -315,13 +315,15 @@ function wireFindChrome<TRow>(options: {
   implementation.scroll({
     root: options.root,
     current,
-    enabled: computed(() => grid === undefined),
+    // While the query is typed the grid leaves focus in the find box.
+    enabled: computed(() => grid === undefined || find().walk === 0),
     injector,
   });
   if (!grid) return;
   implementation.focus({
     find,
     focusCell: grid.focusCell,
+    trackFocus: grid.trackFocus,
     selectRange: grid.selectRange,
     enabled: grid.enabled,
     injector,

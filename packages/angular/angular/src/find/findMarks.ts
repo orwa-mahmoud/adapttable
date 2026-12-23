@@ -12,9 +12,9 @@ import {
   type GridCell,
   gridCellAttr,
   sameGridCell,
-  singleCellRange,
 } from "@adapttable/core";
 import {
+  createFindFocus,
   createFindShortcutScope,
   type FindInTableState,
   findMatchRow,
@@ -149,7 +149,8 @@ export function injectFindScroll(options: {
 }
 
 /**
- * Take the table's focus to whichever match the walk is on.
+ * Take the table's focus to the match a step reached. Typing a query makes its
+ * match the grid's position and selects it, and leaves focus in the find box.
  *
  * @param options - The find state and the grid's focus and selection.
  *
@@ -160,6 +161,8 @@ export function injectFindFocus(options: {
   readonly find: Signal<FindInTableState>;
   /** The grid's `focusCell`. */
   readonly focusCell: (cell: GridCell) => void;
+  /** The grid's `trackFocus`: a typed query moves it to its match. */
+  readonly trackFocus?: (cell: GridCell) => void;
   /** The grid's `selectRange`. */
   readonly selectRange: (range: CellRange | null) => void;
   /** Whether the grid is on. */
@@ -169,14 +172,14 @@ export function injectFindFocus(options: {
 }): void {
   if (!options.injector) assertInInjectionContext(injectFindFocus);
   const injector = options.injector ?? inject(Injector);
-  effect(
+  const follow = createFindFocus();
+  // After the render, so a bar that closed has let go of focus.
+  afterRenderEffect(
     () => {
       if (!options.enabled()) return;
-      const current = options.find().current;
-      if (!current) return;
+      const find = options.find();
       untracked(() => {
-        options.focusCell(current);
-        options.selectRange(singleCellRange(current));
+        follow(find, options);
       });
     },
     { injector }

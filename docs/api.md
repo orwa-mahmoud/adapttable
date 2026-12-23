@@ -2412,7 +2412,9 @@ that write (replace-state only). Each adapter mounts `FindBar` / `FindBarProps`
 over `FindBarChrome` / `FindBarChromeProps` / `FindBarSlots` /
 `FindSearchProps` / `FindButtonProps` / `FindButtonKind`.
 `useFindFocus(current, focusCell,
-selectRange)` is what takes the table's focus to the match the walk is on. Cells carry `data-cell-match` /
+selectRange, follow)` takes the table's focus to the match a step reached;
+with `follow` (`FindFollow`: the find state and the grid's `trackFocus`) a
+typed query selects its match and leaves focus in the box. Cells carry `data-cell-match` /
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,

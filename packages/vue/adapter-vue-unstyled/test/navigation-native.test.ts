@@ -60,6 +60,11 @@ function element<T extends HTMLElement>(root: ParentNode, selector: string): T {
   return found;
 }
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
+/** The grid address of the match find is on. */
+const matchAddress = (root: ParentNode) =>
+  root
+    .querySelector("[data-cell-match-current]")
+    ?.getAttribute("data-grid-cell");
 async function key(
   target: HTMLElement,
   key: string,
@@ -76,11 +81,6 @@ async function key(
   return event;
 }
 describe("native grid controls", () => {
-  it("moves focus, extends the core range, selects columns, and shows one combined status strip", async () => {
-    const range = vi.fn();
-    const { root } = mount({
-      features: [
-        cellNavigation({ onRangeChange: range }),
   it("pastes and fills numbers into a column with a number editor", async () => {
     const before = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     Object.defineProperty(navigator, "clipboard", {
@@ -113,6 +113,11 @@ describe("native grid controls", () => {
     }
   });
 
+  it("moves focus, extends the core range, selects columns, and shows one combined status strip", async () => {
+    const range = vi.fn();
+    const { root } = mount({
+      features: [
+        cellNavigation({ onRangeChange: range }),
         columnSelectionCheckbox(),
         selectionStats(),
         statusBar(),
@@ -282,6 +287,62 @@ it("keeps typing in the find input and restores focus when its bar closes", asyn
   await key(input, "Escape");
   await nextTick();
   expect(document.activeElement).not.toBe(document.body);
+});
+it("leaves focus elsewhere on the page when rows arrive under an open find", async () => {
+  const { root, props } = mount();
+  await nextTick();
+  element<HTMLButtonElement>(root, part("find-button")).click();
+  await nextTick();
+  await nextTick();
+  const input = element<HTMLInputElement>(root, part("find-input"));
+  input.value = String(props.value.data?.at(-1)?.name);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await nextTick();
+  const at = () => matchAddress(root);
+  const before = at();
+  expect(before).toBeDefined();
+
+  const notes = root.appendChild(document.createElement("input"));
+  notes.focus();
+  const [first] = props.value.data ?? [];
+  props.value = {
+    ...props.value,
+    data: [{ ...first!, id: "arrived", name: "Zed" }, ...props.value.data!],
+  };
+  await nextTick();
+  await nextTick();
+  expect(at()).not.toBe(before);
+  expect(document.activeElement).toBe(notes);
+});
+it("brings each match into view while the find box keeps focus", async () => {
+  const seen: (string | null)[] = [];
+  const scroll = vi.fn(function (this: HTMLElement) {
+    seen.push(this.getAttribute("data-grid-cell"));
+  });
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: scroll,
+  });
+  stops.push(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+  const { root } = mount();
+  await nextTick();
+  element<HTMLButtonElement>(root, part("find-button")).click();
+  await nextTick();
+  await nextTick();
+  const input = element<HTMLInputElement>(root, part("find-input"));
+  input.value = "a";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await nextTick();
+  const at = () => matchAddress(root);
+  expect(seen.at(-1)).toBe(at());
+  const first = at();
+  await key(input, "Enter");
+  await nextTick();
+  expect(at()).not.toBe(first);
+  expect(seen.at(-1)).toBe(at());
+  expect(document.activeElement).toBe(input);
 });
 it("routes Column Filter to the existing filter panel without toggling it closed", async () => {
   const { columnMenu } = await import("../src/column-menu");

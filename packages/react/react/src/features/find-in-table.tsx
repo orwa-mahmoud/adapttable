@@ -122,12 +122,12 @@ export function LiveFind<TRow>({
   ...options
 }: Readonly<FindLiveSlotProps<TRow>>): ReactNode {
   const find = useFindInTable(options);
-  // With cell navigation the grid owns the walk's focus; without it, find
-  // brings the current match into view itself.
+  // With cell navigation the grid takes focus to the match a step reached.
+  // Without it, and while the query is typed, find brings the match into view.
   const gridNavigation = useFeatureSlotFilled(CELL_NAV_STAGE);
   useFindShortcut(root, find.openBar);
   useScrollMatchIntoWindow(options.rows, options.firstRowIndex, find.current);
-  useFindScroll(root, find.current, !gridNavigation);
+  useFindScroll(root, find.current, !gridNavigation || find.walk === 0);
   return (
     <FindStateContext.Provider value={find}>
       {children(find)}

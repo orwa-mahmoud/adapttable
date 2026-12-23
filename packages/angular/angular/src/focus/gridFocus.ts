@@ -130,6 +130,11 @@ export interface GridFocus<TRow> {
   readonly announcement: Signal<string>;
   /** Move focus to a cell. */
   readonly focusCell: (cell: GridCell) => void;
+  /**
+   * Make a cell the grid's position without moving the page's focus: the cell
+   * Tab lands on next.
+   */
+  readonly trackFocus?: (cell: GridCell) => void;
   /** Select a rectangle, or clear it. Find uses a single cell. */
   readonly selectRange: (range: CellRange | null) => void;
   /** Whether a whole column is the selection. */
@@ -336,6 +341,7 @@ export function injectGridFocus<TRow>(
     getFillHandleProps: () => ({ onMouseDown: controller.pressFillHandle }),
     announcement: computed(() => (enabled() ? snapshot().announcement : "")),
     focusCell: controller.focusCell,
+    trackFocus: controller.trackFocus,
     selectRange: controller.selectRange,
     isColumnSelected: (col) =>
       isGridColumnSelected(

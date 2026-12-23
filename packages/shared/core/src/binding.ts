@@ -1514,8 +1514,8 @@ export {
   isMultiSelectEditor,
   isSelectEditor,
   MULTI_SEPARATOR,
-  readEditableCellValue,
   parseColumnDraft,
+  readEditableCellValue,
   readMultiDraft,
   stepEditableCell,
 } from "./editing/cellEditing";
@@ -1778,6 +1778,11 @@ export {
   createFindController,
   readFindQuery,
 } from "./find/findController";
+export {
+  createFindFocus,
+  type FindFocusGrid,
+  type FindFocusState,
+} from "./find/findFocus";
 export {
   createFindMatcher,
   type FindMatchesOptions,

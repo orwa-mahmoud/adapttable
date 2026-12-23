@@ -583,6 +583,8 @@ export interface CellNavLiveSlotProps<
   matchKeys: ReadonlySet<string>;
   /** The active find match, when find is composed. */
   currentMatch: GridCell | null | undefined;
+  /** The find state `currentMatch` comes from. */
+  find?: Pick<FindInTableState, "open" | "query" | "walk">;
   /** Pin boundary the span-coverage walk respects. */
   pinOffset?: (key: string) => PinOffset | undefined;
   /** The table; receives grid focus. */

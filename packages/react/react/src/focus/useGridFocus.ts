@@ -290,6 +290,7 @@ export function useGridFocus<TRow>(
       announcement: enabled ? announcement : "",
       range: enabled ? range : null,
       selectRange: controller.selectRange,
+      trackFocus: controller.trackFocus,
       selectColumn: controller.selectColumn,
       columnCheckbox: enabled && headerCheckbox,
       isColumnSelected,

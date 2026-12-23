@@ -318,6 +318,7 @@ export function useGridFocus<TRow>(
       selectColumn: (col, extend) =>
         run(() => controller.selectColumn(col, extend)),
       focusCell,
+      trackFocus,
       selectRange,
       copyCells: (cell, cut) => run(() => controller.copyCells(cell, cut)),
       cellAt: controller.cellAt,

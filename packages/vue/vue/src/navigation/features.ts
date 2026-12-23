@@ -8,6 +8,7 @@ import {
   coreFindInTable,
   coreSelectionStats,
   coreStatusBar,
+  createFindFocus,
   FIND_BAR,
   slotRender,
   STATUS_BAR,
@@ -96,17 +97,11 @@ function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
     immediate: true,
     flush: "sync",
   });
+  const followFind = createFindFocus();
   watch(
-    () =>
-      find.value?.current
-        ? `${find.value.current.row}:${find.value.current.col}`
-        : "",
-    () => {
-      const match = find.value?.current;
-      if (match && context.active.value) {
-        grid.value.focusCell(match);
-        grid.value.selectRange({ anchor: match, head: match });
-      }
+    [() => find.value, context.root, context.active],
+    ([state, root, active]) => {
+      if (state && root && active) followFind(state, grid.value);
     },
     { flush: "post" }
   );
@@ -125,8 +120,8 @@ export function columnSelectionCheckbox(): StaticTableFeature {
   return { ...coreColumnSelectionCheckbox(), requiredSlots: [COLUMN_SELECT] };
 }
 function useFindMount<TRow>(context: FeatureMountContext<TRow>): void {
-  const grid = context.state.get(GRID_FOCUS_MODEL);
-  const gridEnabled = computed(() => grid.value?.enabled === true);
+  // The find box keeps the reader's focus while it walks, so find brings the
+  // match into view with cell navigation on as well.
   const find = useFindInTable(
     () => ({
       rows: (context.bodyRows?.value ?? []).map((row) => row.row),
@@ -135,9 +130,6 @@ function useFindMount<TRow>(context: FeatureMountContext<TRow>): void {
       urlAdapter: context.urlAdapter.value,
       urlKey: toValue(context.options.value.urlKey),
       root: context.root.value,
-      get gridNavigation() {
-        return gridEnabled.value;
-      },
       scrollToRow: context.scrollToRow,
       scrollToColumn: context.scrollToColumn,
     }),

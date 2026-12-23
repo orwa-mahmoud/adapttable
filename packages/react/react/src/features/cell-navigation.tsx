@@ -69,6 +69,7 @@ function CellNavStage<TRow>({
     onFind: live.find.openBar,
     matchKeys: live.find.matchKeys,
     currentMatch: live.find.current,
+    find: live.find,
     editing,
     children: (gridFocus: GridFocusState) => children({ ...live, gridFocus }),
   } satisfies CellNavLiveSlotProps<TRow>;
@@ -85,6 +86,7 @@ function LiveCellNav<TRow>({
   onFind,
   matchKeys,
   currentMatch,
+  find,
   editing,
   children,
 }: CellNavLiveSlotProps<TRow>): ReactNode {
@@ -131,7 +133,8 @@ function LiveCellNav<TRow>({
   useFindFocus(
     currentMatch ?? null,
     gridFocus.focusCell,
-    gridFocus.selectRange
+    gridFocus.selectRange,
+    { find, trackFocus: gridFocus.trackFocus }
   );
   const reportRange = useRef(hostProps.onCellRangeChange);
   reportRange.current = hostProps.onCellRangeChange;

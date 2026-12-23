@@ -8,15 +8,11 @@
  * already has.
  */
 
-import {
-  type CellRange,
-  type GridCell,
-  matchKeySet,
-  singleCellRange,
-} from "@adapttable/core";
+import { type CellRange, type GridCell, matchKeySet } from "@adapttable/core";
 import {
   clampMatchIndex,
   createFindController,
+  createFindFocus,
   createFindMatcher,
   type FindInTableState,
 } from "@adapttable/core/binding";
@@ -87,7 +83,7 @@ export function useFindInTable<TRow>(
     createFindController({ enabled, adapter, urlKey })
   );
   controller.configure({ enabled, adapter, urlKey });
-  const { open, query, index, pending } = useSyncExternalStore(
+  const { open, query, index, pending, walk } = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
     controller.getSnapshot
@@ -127,6 +123,7 @@ export function useFindInTable<TRow>(
       matchKeys,
       index: safeIndex,
       current: safeIndex === -1 ? null : (matches[safeIndex] ?? null),
+      walk,
       next,
       previous,
       openBar: enabled ? controller.openBar : undefined,
@@ -139,6 +136,7 @@ export function useFindInTable<TRow>(
       matches,
       matchKeys,
       safeIndex,
+      walk,
       next,
       previous,
     ]
@@ -146,27 +144,58 @@ export function useFindInTable<TRow>(
 }
 
 /**
+ * What {@link useFindFocus} needs to tell typing from walking.
+ *
+ * @public
+ */
+export interface FindFollow {
+  /** The find state. */
+  readonly find?: Pick<FindInTableState, "open" | "query" | "walk">;
+  /** The grid's `trackFocus`. */
+  readonly trackFocus?: (cell: GridCell) => void;
+}
+
+/**
  * Take the table's focus to whichever match the walk is on.
  *
  * Highlighting alone is not finding: with 500 rows rendered, the hit is
  * usually off-screen, so the walk moves focus — which scrolls the cell into
- * view, announces it, and leaves it selected. Both the shell and the antd
- * adapter wire find this way, and this is the one place that rule lives.
+ * view, announces it, and leaves it selected. Typing a query makes its match
+ * the grid's selected position and leaves focus in the find box. Both the shell and the antd adapter wire find this way, and
+ * this is the one place that rule lives.
  *
  * @param current - The match the walk is on, or `null`.
  * @param focusCell - The grid's `focusCell`.
  * @param selectRange - The grid's `selectRange`.
+ * @param follow - The find state `current` comes from and the grid's
+ *   `trackFocus`. Without it every new `current` takes focus.
  *
  * @public
  */
 export function useFindFocus(
   current: GridCell | null,
   focusCell: (cell: GridCell) => void,
-  selectRange: (range: CellRange | null) => void
+  selectRange: (range: CellRange | null) => void,
+  follow?: FindFollow
 ): void {
+  const [followFind] = useState(createFindFocus);
+  const { find, trackFocus } = follow ?? {};
+  const open = find?.open ?? current !== null;
+  const query = find?.query ?? "";
+  const walk = find?.walk;
   useEffect(() => {
-    if (!current) return;
-    focusCell(current);
-    selectRange(singleCellRange(current));
-  }, [current, focusCell, selectRange]);
+    followFind(
+      { open, query, current, walk },
+      { focusCell, trackFocus, selectRange }
+    );
+  }, [
+    followFind,
+    open,
+    query,
+    current,
+    walk,
+    focusCell,
+    trackFocus,
+    selectRange,
+  ]);
 }
