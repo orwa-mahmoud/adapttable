@@ -262,7 +262,6 @@ function RowMoveMenu({
                 <DropdownMenu.Item
                   key={item.id}
                   disabled={item.disabled}
-                  title={item.disabledReason}
                   data-adapttable-part="row-move-menu-item"
                   style={{
                     height: "auto",

@@ -53,7 +53,7 @@ export function FilterDrawer({
   const exit = "240ms cubic-bezier(.4,0,1,1)";
   const drawerCss = `
 .rt-DialogOverlay:has(.${drawerClass}){z-index:10050}
-.${drawerClass}{position:fixed;inset-block:0;inset-inline-end:0;inset-inline-start:auto;margin:0;width:min(420px,100vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;box-shadow:var(--shadow-6)}
+.${drawerClass}{position:fixed;inset-block:0;inset-inline-end:0;inset-inline-start:auto;margin:0;width:min(var(--container-1),100vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;box-shadow:var(--shadow-6)}
 @media(prefers-reduced-motion:no-preference){
 .${drawerClass}[data-state="open"]{animation:${drawerClass}-in ${enter}}
 .${drawerClass}[data-state="closed"]{animation:${drawerClass}-out ${exit}}

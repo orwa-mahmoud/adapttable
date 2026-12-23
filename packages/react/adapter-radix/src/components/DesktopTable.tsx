@@ -14,7 +14,7 @@ import {
   pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
-import { Box, Table, Text } from "@radix-ui/themes";
+import { Badge, Box, Table, Text } from "@radix-ui/themes";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -235,12 +235,6 @@ const SORT_BUTTON: CSSProperties = {
   alignItems: "center",
 };
 
-const SORT_INDEX: CSSProperties = {
-  borderRadius: "9999px",
-  padding: "0 0.4em",
-  background: "var(--gray-a3)",
-};
-
 /** The caption as a bare button with an arrow and a level badge. */
 function SortLabel({
   active,
@@ -264,17 +258,16 @@ function SortLabel({
         {sortArrow(active && dir ? ARIA_SORT[dir] : "none") + "︎"}
       </Text>
       {index !== undefined && (
-        <Text
-          as="span"
+        <Badge
           aria-hidden
           data-sort-index={index}
           size="1"
-          weight="bold"
+          color="gray"
+          radius="full"
           ml="1"
-          style={SORT_INDEX}
         >
           {index}
-        </Text>
+        </Badge>
       )}
     </button>
   );

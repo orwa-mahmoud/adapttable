@@ -245,7 +245,6 @@ function RowMoveMenu({
                     key={item.id}
                     value={item.id}
                     disabled={item.disabled}
-                    title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
                     onClick={item.onSelect}
                     onKeyDown={(event) => {
@@ -254,7 +253,16 @@ function RowMoveMenu({
                       item.onSelect();
                     }}
                   >
-                    {item.label}
+                    {item.disabledReason ? (
+                      <Stack gap="0" align="flex-start">
+                        <Text as="span">{item.label}</Text>
+                        <Text as="span" fontSize="xs" color="fg.muted">
+                          {item.disabledReason}
+                        </Text>
+                      </Stack>
+                    ) : (
+                      item.label
+                    )}
                   </Menu.Item>
                 ))
               )}

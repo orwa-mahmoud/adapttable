@@ -294,7 +294,9 @@ const slots: GroupingPanelSlots = {
         display: "inline-flex",
         alignItems: "center",
         gap: 0.5,
-        borderRadius: 999,
+        // A multiple of the theme's own radius: round at MUI's default, and
+        // squarer wherever the theme is.
+        borderRadius: 4.5,
         bgcolor: "action.hover",
         maxWidth: "100%",
       }}

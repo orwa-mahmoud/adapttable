@@ -25,6 +25,7 @@ import {
   Divider as MuiDivider,
   FormControlLabel,
   IconButton as MuiIconButton,
+  ListItemText,
   Menu as MuiMenu,
   MenuItem,
   type PaperProps,
@@ -349,14 +350,20 @@ export function Menu({
           <MenuItem
             key={item.id}
             disabled={item.disabled}
-            title={item.disabledReason}
             data-adapttable-part={itemPart}
             onClick={() => {
               item.onSelect();
               close();
             }}
           >
-            {item.label}
+            {item.disabledReason ? (
+              <ListItemText
+                primary={item.label}
+                secondary={item.disabledReason}
+              />
+            ) : (
+              item.label
+            )}
           </MenuItem>
         ))}
       </MuiMenu>
