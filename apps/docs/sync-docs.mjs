@@ -14,6 +14,8 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildLlmsFull } from "../../scripts/build-llms-full.mjs";
+import { readManifest } from "../../scripts/clips/manifest.mjs";
+import { withGuideClips } from "../../scripts/clips/markup.mjs";
 import { docLinkTarget, docsFiles } from "../../scripts/docs-files.mjs";
 import {
   docsReferenceRoute,
@@ -62,7 +64,16 @@ export const TITLES = {
   "vue/ant-design-vue.md": "Ant Design Vue tables",
   "vue/ark-ui.md": "Ark UI Vue tables",
   "vue/bootstrap-vue-next.md": "BootstrapVue Next tables",
+  "mantine.md": "Mantine React data table",
+  "mui.md": "MUI React data table",
+  "chakra.md": "Chakra UI React data table",
+  "antd.md": "Ant Design React data table",
+  "radix.md": "Radix Themes React data table",
+  "base-ui.md": "Base UI React data table",
+  "shadcn.md": "shadcn/ui React data table",
+  "unstyled.md": "Unstyled React data table for Tailwind and CSS",
   "vue/element-plus.md": "Element Plus Vue tables",
+  "vue/vue-unstyled.md": "Unstyled Vue tables",
   "vue/headless-ui.md": "Headless UI Vue tables",
   "vue/naive-ui.md": "Naive UI Vue tables",
   "vue/nuxt-ui.md": "Nuxt UI Vue tables",
@@ -76,6 +87,8 @@ export const TITLES = {
   "vue/features.md": "Vue filters, editing and feature composition",
   "angular/angular-cdk.md": "Angular CDK tables",
   "angular/aria.md": "Angular Aria tables",
+  "angular/ng-zorro.md": "NG-ZORRO Angular tables",
+  "angular/angular-unstyled.md": "Unstyled Angular tables",
   "angular/material.md": "Angular Material tables",
   "angular/ng-bootstrap.md": "ng-bootstrap Angular tables",
   "angular/ngx-bootstrap.md": "ngx-bootstrap Angular tables",
@@ -267,6 +280,24 @@ export const DESCRIPTIONS = {
     "Build accessible Vue tables with Ark UI components, a neutral theme, host-owned data and composable features.",
   "vue/bootstrap-vue-next.md":
     "Build Vue tables with BootstrapVue Next components, Bootstrap 5 theming, host-owned data and composable features.",
+  "mantine.md":
+    "Build a React data table with Mantine's own components: install, setup, a first table, theming and phone cards.",
+  "mui.md":
+    "Build a React data table with Material UI's own components: install, setup, a first table, theming and phone cards.",
+  "chakra.md":
+    "Build a React data table with Chakra UI's own components: install, setup, a first table, theming and phone cards.",
+  "antd.md":
+    "Build a React data table with Ant Design's own components: install, setup, a first table, theming and phone cards.",
+  "radix.md":
+    "Build a React data table with Radix Themes' own components: install, setup, a first table, theming and phone cards.",
+  "base-ui.md":
+    "Build a React data table with Base UI's unstyled components: install, setup, a first table, theming and phone cards.",
+  "shadcn.md":
+    "Build a React data table with shadcn/ui's classes and design tokens: install, setup, a first table, theming and phone cards.",
+  "unstyled.md":
+    "Build a React data table with native HTML, for Tailwind or your own CSS: install, setup, a first table, theming and phone cards.",
+  "vue/vue-unstyled.md":
+    "Build Vue tables with native HTML and your own CSS or Tailwind classes, part names and composable features.",
   "vue/element-plus.md":
     "Build Vue tables with Element Plus controls and card surfaces, host-owned data and composable features.",
   "vue/headless-ui.md":
@@ -291,6 +322,10 @@ export const DESCRIPTIONS = {
     "Reference for the implemented Vue 3.5 sources, renderers, native table, structural Chrome, scoped features and model channels. Public Vue API.",
   "angular/angular-cdk.md":
     "Use the Angular CDK table adapter with CDK overlays, focus handling, native controls and composable features.",
+  "angular/ng-zorro.md":
+    "Build Angular tables with NG-ZORRO components: install, stylesheet, language setup and a first table.",
+  "angular/angular-unstyled.md":
+    "Build Angular tables with native HTML and your own CSS or Tailwind classes, part names and composable features.",
   "angular/aria.md":
     "Use the Angular Aria table adapter with accessible behavior primitives, native controls and composable features.",
   "angular/material.md":
@@ -652,13 +687,17 @@ export function rewriteDocLinks(markdown, file) {
 function syncDocs() {
   mkdirSync(target, { recursive: true });
   const files = docsFiles(source);
+  const clips = readManifest();
   for (const file of files) {
     const raw = readFileSync(join(source, file), "utf8");
     // Drop the H1 (Starlight renders the frontmatter title) and rewrite
     // repo-relative links into their site equivalents: doc-to-doc .md links
     // become the linked page's route in its section (anchors preserved),
-    // repo files point at GitHub.
-    const body = rewriteDocLinks(raw.replace(/^# .*\n/, ""), file);
+    // repo files point at GitHub. A kit guide's clips line becomes players.
+    const body = withGuideClips(
+      rewriteDocLinks(raw.replace(/^# .*\n/, ""), file),
+      clips
+    );
     const title = TITLES[file] ?? file.replace(/\.md$/, "");
     const description = DESCRIPTIONS[file];
     const slug = file.replace(/\.md$/, "");

@@ -56,7 +56,7 @@ export function People({ data }: { data: Person[] }) {
 - **Global search box** — debounced; matches each row's searchable text on client data and hands the term to the backend on a server tier. Turn it off with `searchable={false}`.
 - **URL-synced** search / sort / filters / page — shareable, deep-linkable links.
 - **Sorting** via sortable headers.
-- **Filtering** — a drawer or popover of filters plus removable removable chips, with a filter count on the trigger. Nested AND/OR filter tree in the same panel.
+- **Filtering** — a drawer or popover of filters plus removable chips, with a filter count on the trigger. Nested AND/OR filter tree in the same panel.
 - **Header filters** (`headerFilters()`) — a funnel in each filtered column's header opens the same field as the Filters panel, bound to the same state, URL params and chips.
 - **Host-drawn controls** — `useFilter`, `useSort` and `useSearch` from `@adapttable/react/features` bind your page's own filter, sort and search controls to the table; a filter marked `external` leaves the built-in filter UI.
 - **Custom layouts** (`views()`) — your own list or grid in place of the body, with keyboard navigation, an active row in the URL and windowing; the `cards` mode shows this kit's cards at every width.

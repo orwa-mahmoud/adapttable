@@ -26,6 +26,14 @@ Start with your framework's getting-started and the shared concepts for package 
 /** Docs in reading order. Each file's own H1 is kept as the section break. */
 export const DOCS = [
   "getting-started.md",
+  "mantine.md",
+  "mui.md",
+  "chakra.md",
+  "antd.md",
+  "radix.md",
+  "base-ui.md",
+  "shadcn.md",
+  "unstyled.md",
   "concepts.md",
   "features.md",
   "data-tiers.md",

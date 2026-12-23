@@ -18,6 +18,19 @@ const primarySidebar = [
     ],
   },
   {
+    label: "UI kits",
+    items: [
+      { label: "Mantine", slug: "mantine" },
+      { label: "MUI", slug: "mui" },
+      { label: "Chakra UI", slug: "chakra" },
+      { label: "Ant Design", slug: "antd" },
+      { label: "Radix Themes", slug: "radix" },
+      { label: "Base UI", slug: "base-ui" },
+      { label: "shadcn/ui", slug: "shadcn" },
+      { label: "Unstyled", slug: "unstyled" },
+    ],
+  },
+  {
     label: "Features",
     items: [
       { label: "Feature composition", slug: "features" },
@@ -158,6 +171,7 @@ export const sidebar = [
           { label: "Quasar", slug: "vue/quasar" },
           { label: "Reka UI", slug: "vue/reka-ui" },
           { label: "shadcn-vue", slug: "vue/shadcn-vue" },
+          { label: "Unstyled", slug: "vue/vue-unstyled" },
           { label: "Vuestic UI", slug: "vue/vuestic-ui" },
           { label: "Vuetify", slug: "vue/vuetify" },
         ],
@@ -217,6 +231,8 @@ export const sidebar = [
           { label: "Angular CDK", slug: "angular/angular-cdk" },
           { label: "ngx-bootstrap", slug: "angular/ngx-bootstrap" },
           { label: "Angular Aria", slug: "angular/aria" },
+          { label: "NG-ZORRO", slug: "angular/ng-zorro" },
+          { label: "Unstyled", slug: "angular/angular-unstyled" },
         ],
       },
       ...primarySidebar

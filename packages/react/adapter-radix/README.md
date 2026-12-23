@@ -91,7 +91,7 @@ pass `accentColor` to tint the table's own accents. Swap `useFrontendData` for
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
 - **States** — `Skeleton` loading, error with retry, and an empty state.
 - **RTL** via `dir`; **dark mode** via the Radix Themes appearance.
-- **Customisation** — `slots`, `size`, `accentColor`, `className`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
+- **Customisation** — `slots`, `classNames`, `accentColor`, `size`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
 
 ## See it work
 

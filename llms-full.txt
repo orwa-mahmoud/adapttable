@@ -461,6 +461,695 @@ Full surface: [API reference](./api.md) ·
 
 ---
 
+# Mantine React data table
+
+`@adapttable/mantine` draws AdaptTable with Mantine's own components: `Table`,
+`Paper`, `Card`, `Popover`, `Drawer`, `Checkbox`, `Select` and `Pagination`. It
+follows your Mantine theme, and adds no styling system of its own.
+
+Moving from mantine-datatable? See the
+[migration guide](./migrate-from-mantine-datatable.md).
+
+## Install
+
+```bash
+pnpm add @adapttable/mantine @adapttable/core @mantine/core @mantine/hooks
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Mantine 7.2, 8 or 9, with React 18 or 19. Mantine 9 needs React 19.2 or newer.
+
+## Application setup
+
+Load Mantine's stylesheet once and wrap the application in `MantineProvider`:
+
+```tsx
+import "@mantine/core/styles.css";
+import { MantineProvider } from "@mantine/core";
+
+<MantineProvider>
+  <App />
+</MantineProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/mantine";
+import { filters } from "@adapttable/mantine/filters";
+import { selection } from "@adapttable/mantine/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows Mantine's color scheme.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Mantine `Card`.
+- `classNames` styles any part, and `slots` replaces the skeleton and the empty
+  state.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine).
+
+---
+
+# MUI React data table
+
+`@adapttable/mui` draws AdaptTable with Material UI's own components: `Table`,
+`Paper`, `Card`, `Popover`, `Drawer`, `Checkbox` and `TextField`. It follows
+your MUI theme, and needs no MUI X licence.
+
+Moving from MUI X DataGrid? See the
+[migration guide](./migrate-from-mui-x-datagrid.md).
+
+## Install
+
+```bash
+pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Material UI 6.1.2 or newer, 7, 8 or 9, with React 18 or 19.
+
+## Application setup
+
+The table works with the default theme. Wrap the application in `ThemeProvider`
+to use your own:
+
+```tsx
+import { createTheme, ThemeProvider } from "@mui/material";
+
+<ThemeProvider theme={createTheme()}>
+  <App />
+</ThemeProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/mui";
+import { filters } from "@adapttable/mui/filters";
+import { selection } from "@adapttable/mui/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows the MUI theme.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a MUI `Card`.
+- `slots` replaces the skeleton and the empty state, and the table's size follows
+  `density`.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/mui/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mui).
+
+---
+
+# Chakra UI React data table
+
+`@adapttable/chakra` draws AdaptTable with Chakra UI's own components: `Table`,
+`Card`, `Popover`, `Drawer`, `Checkbox` and `NativeSelect`. It follows your
+Chakra system.
+
+## Install
+
+```bash
+pnpm add @adapttable/chakra @adapttable/core @chakra-ui/react @emotion/react
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Chakra UI 3.13 or newer, with React 18 or 19.
+
+## Application setup
+
+Wrap the application in `ChakraProvider`, with the built-in system or your own:
+
+```tsx
+import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
+
+<ChakraProvider value={defaultSystem}>
+  <App />
+</ChakraProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/chakra";
+import { filters } from "@adapttable/chakra/filters";
+import { selection } from "@adapttable/chakra/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows Chakra's color mode, and `accentColor` tints the table's
+  accents.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Chakra card.
+- `slots` replaces the skeleton and the empty state, and `size` sets the size of
+  the controls.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/chakra/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/chakra).
+
+---
+
+# Ant Design React data table
+
+`@adapttable/antd` draws AdaptTable with Ant Design's own components: `Table`,
+`Card`, `Popover`, `Drawer`, `Checkbox` and `Select`. It drives antd's `Table`
+from one data source, in the browser or on a server.
+
+## Install
+
+```bash
+pnpm add @adapttable/antd @adapttable/core antd
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Ant Design 6, with React 18 or 19.
+
+## Application setup
+
+The table works without a provider. Add `ConfigProvider` for a theme or a
+locale:
+
+```tsx
+import { ConfigProvider } from "antd";
+
+<ConfigProvider>
+  <App />
+</ConfigProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/antd";
+import { filters } from "@adapttable/antd/filters";
+import { selection } from "@adapttable/antd/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows antd's `theme.darkAlgorithm`.
+- Set `direction="rtl"` on `ConfigProvider` and `dir="rtl"` on the table for a
+  right-to-left page.
+- Below the mobile breakpoint each row is an antd `Card`.
+- `slots` replaces the skeleton and the empty state, and `size` and `bordered`
+  reach antd's `Table`.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/antd/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/antd).
+
+---
+
+# Radix Themes React data table
+
+`@adapttable/radix` draws AdaptTable with Radix Themes' own components: `Table`,
+`Card`, `Popover`, `Dialog`, `Checkbox` and `Select`. It follows the surrounding
+`<Theme>`.
+
+## Install
+
+```bash
+pnpm add @adapttable/radix @adapttable/core @radix-ui/themes
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Radix Themes 3, with React 18 or 19.
+
+## Application setup
+
+Load the Themes stylesheet once and wrap the application in `<Theme>`:
+
+```tsx
+import "@radix-ui/themes/styles.css";
+import { Theme } from "@radix-ui/themes";
+
+<Theme>
+  <App />
+</Theme>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/radix";
+import { filters } from "@adapttable/radix/filters";
+import { selection } from "@adapttable/radix/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Appearance, accent and radius come from `<Theme>`, and `accentColor` tints the
+  table's own accents.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Radix `Card`.
+- `slots` replaces the skeleton and the empty state, and `size` sets the size of
+  the controls.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/radix/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix).
+
+---
+
+# Base UI React data table
+
+`@adapttable/base-ui` draws AdaptTable over Base UI's unstyled components:
+`Popover`, `Drawer`, `Select`, `Checkbox`, `Input` and `Tooltip`. It adds a small
+neutral stylesheet that you can restyle part by part.
+
+## Install
+
+```bash
+pnpm add @adapttable/base-ui @adapttable/core @base-ui/react
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Base UI 1.6 or newer, with React 18 or 19.
+
+## Application setup
+
+There is no provider to add. The table adds its stylesheet to the page when it
+loads. An application that loads its CSS from files can import the same rules
+once:
+
+```ts
+import "@adapttable/base-ui/styles.css";
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/base-ui";
+import { filters } from "@adapttable/base-ui/filters";
+import { selection } from "@adapttable/base-ui/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows your theme tokens.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a card.
+- `slots` replaces the skeleton and the empty state, and every part has a
+  `data-adapttable-part` name for your CSS.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/base-ui/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui).
+
+---
+
+# shadcn/ui React data table
+
+`@adapttable/shadcn` is a styled table for a shadcn/ui application, in one
+import. It draws native HTML with shadcn's classes and design tokens, so it
+follows the theme you already have.
+
+## Install
+
+```bash
+pnpm add @adapttable/shadcn @adapttable/core
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+React 18 or 19, Tailwind CSS, and shadcn/ui's CSS variables.
+
+## Application setup
+
+There is no provider to add. Tailwind must scan the package's classes, so name it
+in your CSS entry. The path is relative to that file:
+
+```css
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+```
+
+An application without shadcn/ui also needs the colours the classes name:
+[Get started](./getting-started.md) lists them.
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/shadcn";
+import { filters } from "@adapttable/shadcn/filters";
+import { selection } from "@adapttable/shadcn/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows your Tailwind `dark:` strategy.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a shadcn-styled card.
+- `classNames` restyles the parts you name and leaves the rest of the preset.
+  `shadcnClassNames` is the whole class map.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/shadcn/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn).
+
+---
+
+# Unstyled React data table for Tailwind and CSS
+
+`@adapttable/unstyled` draws semantic HTML and ships no styles. Every part has a
+`data-adapttable-part` name and a `classNames` key, for Tailwind or your own CSS.
+
+## Install
+
+```bash
+pnpm add @adapttable/unstyled @adapttable/core
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+React 18 or 19.
+
+## Application setup
+
+There is no provider and no stylesheet. Style the parts with classes, as below, or
+with CSS that selects their names:
+
+```css
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+}
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/unstyled";
+import { filters } from "@adapttable/unstyled/filters";
+import { selection } from "@adapttable/unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+      classNames={{
+        table: "w-full text-sm",
+        headerCell: "px-3 py-2 text-start font-medium",
+        row: "border-b data-[selected]:bg-blue-50",
+        cell: "px-3 py-2",
+      }}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- State is on the elements: `data-selected` on a row, `data-sorted` on a sorted
+  header, `data-density` and `data-mobile` on the root.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a card.
+- `slots` replaces the skeleton and the empty state.
+
+[Customization](./customization.md) lists the parts.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/tailwind/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled).
+
+---
+
 # AdaptTable concepts — headless core, TableSource, adapters
 
 ▶ **See it working:** [the live demo](https://adapttable.orwamahmoud.com/react/demo/) — one dataset, one feature set, re-rendered by every real adapter.
@@ -5170,8 +5859,10 @@ focus back to the trigger after Escape.
   shared link or a [saved view](./saved-views.md) reopens with the same
   funnels active. See [URL state](./url-state.md).
 - **Keyboard and screen readers.** The funnel is a real button, reached with
-  **Tab** and named by the definition's label (`filterLabel`: the `label`,
-  or the humanized key). **Escape** closes the overlay.
+  **Tab** and announced with the table's `filters` label and the
+  definition's own (the `label`, or the humanized key), for example
+  "Filters: Name". Its overlay carries the same name, and the column's sort
+  button keeps the bare column name. **Escape** closes the overlay.
 - **The standard preset.** `standardFeatures()` includes `headerFilters()`,
   so a table composed from the preset opens its filters from the headers.
   The preset composes `filters(…)` only when its `filters` option is given —
@@ -22171,7 +22862,9 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and `RowActions`, the
+selection `Checkbox`, `SortLabel` (`KitSortLabelProps`), `RowActions` and an
+optional `HeaderCaption` that draws an unsortable column's caption and tooltip
+with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
 table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(background)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
@@ -28680,6 +29373,169 @@ coverage, package build and real-browser keyboard and overlay checks.
 
 See the [package README](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/angular/adapter-angular-aria)
 for usage, feature entries, styling hooks and the precise primitive mapping.
+
+---
+
+# NG-ZORRO Angular table
+
+`@adapttable/ng-zorro` draws AdaptTable's Angular binding with NG-ZORRO
+components: tables, cards, inputs, selects, checkboxes, buttons and overlays. The
+binding owns state, structure, keyboard behaviour and labels.
+
+## Install
+
+```bash
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
+```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit is available on
+npm, and targets Angular 22 and NG-ZORRO `^22.1.1`.
+
+## Application setup
+
+Load NG-ZORRO's stylesheet once, from the application's global CSS:
+
+```css
+@import "ng-zorro-antd/ng-zorro-antd.min.css";
+```
+
+Register NG-ZORRO's language in the bootstrap providers. Without it, the text of
+its pagination and widgets is Chinese:
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { en_US, provideNzI18n } from "ng-zorro-antd/i18n";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNzI18n(en_US)],
+};
+```
+
+A production build with NG-ZORRO is larger than the 1 MB that `ng new` allows.
+[Bundle budgets](./getting-started.md#bundle-budgets) has the value to set.
+
+## Minimal table
+
+```ts
+import { Component } from "@angular/core";
+import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
+import { selection } from "@adapttable/ng-zorro/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  age: number;
+}
+
+@Component({
+  selector: "people-table",
+  imports: [AdaptDataTable, AdaptCellTemplate],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      tableLabel="People"
+    >
+      <ng-template adaptCellTemplate="name" let-value="value">
+        <strong>{{ value }}</strong>
+      </ng-template>
+    </adapt-data-table>
+  `,
+})
+export class PeopleTable {
+  readonly people: Person[] = [];
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", sortable: true },
+    { key: "age", sortable: true },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [selection(), cellNavigation()];
+}
+```
+
+Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
+pages from a server. Import each feature from its own entry and add it to
+`features`: the [Angular feature guide](./features.md) covers composition.
+
+The table uses your NG-ZORRO theme, and `classNames` styles any part.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/), with a
+page for each feature.
+
+---
+
+# Unstyled Angular table
+
+`@adapttable/angular-unstyled` draws AdaptTable's Angular binding with native
+HTML and ships no theme. Style the parts with `classNames`, or with CSS that
+selects their `data-adapttable-part` names.
+
+## Install
+
+```bash
+npm install @adapttable/angular-unstyled @adapttable/angular
+```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit is available on
+npm, with no UI library to set up and no provider to add.
+
+## Minimal table
+
+```ts
+import { Component } from "@angular/core";
+import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
+import { selection } from "@adapttable/angular-unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  age: number;
+}
+
+@Component({
+  selector: "people-table",
+  imports: [AdaptDataTable, AdaptCellTemplate],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      tableLabel="People"
+    >
+      <ng-template adaptCellTemplate="name" let-value="value">
+        <strong>{{ value }}</strong>
+      </ng-template>
+    </adapt-data-table>
+  `,
+})
+export class PeopleTable {
+  readonly people: Person[] = [];
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", sortable: true },
+    { key: "age", sortable: true },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [selection(), cellNavigation()];
+}
+```
+
+Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
+pages from a server. Import each feature from its own entry and add it to
+`features`: the [Angular feature guide](./features.md) covers composition.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/), with a
+page for each feature.
 
 ---
 
@@ -38004,6 +38860,80 @@ const features = [selection(), densityChooser()];
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its shadcn-vue control.
+
+---
+
+# Unstyled Vue table
+
+`@adapttable/vue-unstyled` draws AdaptTable's Vue binding with native HTML and
+ships no theme. Style the parts with `classNames`, or with CSS that selects
+their `data-adapttable-part` names.
+
+## Install
+
+```sh
+pnpm add @adapttable/vue-unstyled vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`. The kit installs its
+matching binding and core. Peers: Vue `^3.5.0`. Node.js 22.12.0 or newer.
+
+## Application setup
+
+A table with filter drawers needs the kit's small stylesheet, which gives the
+drawer its panel and its backdrop. Load it once from the client entry:
+
+```ts
+import "@adapttable/vue-unstyled/styles.css";
+```
+
+## A first table
+
+```vue
+<script setup lang="ts">
+import { shallowRef } from "vue";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { selection } from "@adapttable/vue-unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  score: number;
+}
+const rows = shallowRef<readonly Person[]>([
+  { id: "ada", name: "Ada", score: 10 },
+]);
+const selectedIds = shallowRef<string[]>([]);
+function changeSelection(ids: string[]) {
+  selectedIds.value = ids;
+}
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
+];
+const rowKey = (person: Person) => person.id;
+</script>
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :url-sync="false"
+    table-label="People"
+    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+  />
+</template>
+```
+
+Import each feature from its own entry and add it to `features`. The
+[Vue feature guide](./features.md) covers composition, and the
+[package README](../../packages/vue/adapter-vue-unstyled/README.md) lists every
+part, slot and entry.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/vue/demo/unstyled/), with a page
+for each feature.
 
 ---
 

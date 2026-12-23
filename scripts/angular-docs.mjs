@@ -7,6 +7,8 @@ export const ANGULAR_KIT_DOCS = Object.freeze([
   "angular-cdk",
   "ngx-bootstrap",
   "aria",
+  "ng-zorro",
+  "angular-unstyled",
 ]);
 
 /** Canonical Angular guide sources, in reading order. Safe to import in apps. */

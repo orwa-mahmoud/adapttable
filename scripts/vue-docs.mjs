@@ -11,6 +11,7 @@ export const VUE_DOCS = Object.freeze([
   "vue/quasar.md",
   "vue/reka-ui.md",
   "vue/shadcn-vue.md",
+  "vue/vue-unstyled.md",
   "vue/vuestic-ui.md",
   "vue/vuetify.md",
   "vue/features.md",

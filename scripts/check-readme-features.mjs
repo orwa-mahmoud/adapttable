@@ -106,6 +106,15 @@ const documented = readdirSync(join(root, "docs"))
   .filter((f) => f.endsWith(".md"))
   .map((f) => f.replace(/\.md$/, ""));
 const IGNORED = new Set([
+  // One page per UI kit: setup and a first table, not a feature.
+  "mantine",
+  "mui",
+  "chakra",
+  "antd",
+  "radix",
+  "base-ui",
+  "shadcn",
+  "unstyled",
   "api",
   "columns",
   "comparison",
