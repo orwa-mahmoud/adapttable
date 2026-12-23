@@ -26,3 +26,4 @@ A right-click menu opens at the pointer and stays inside the window, at every sc
 For a kit of your own: `placeMenuAtPoint`, on each binding's `./adapter` entry and `@adapttable/core/binding`, does the placing, and `useMenuKeyboard`, on `@adapttable/react/adapter`, gives that keyboard to a menu drawn in a plain element.
 
 - Base UI draws the right-click menu, the row menu and the move menu with its own `Menu`.
+- In React, a right-click menu that stays open while its row changes hands your entry the row as it reads now, and closes when the row is gone.
