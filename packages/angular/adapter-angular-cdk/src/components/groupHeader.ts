@@ -106,7 +106,11 @@ export class AdaptGroupMore {
             </span>
           </button>
           @if (p.selection) {
-            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
+            <input
+              data-adapttable-cdk-control
+              cdkMonitorElementFocus
+              [adaptAttrs]="selectionAttrs()"
+            />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -201,7 +205,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection) {
-            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
+            <input
+              data-adapttable-cdk-control
+              cdkMonitorElementFocus
+              [adaptAttrs]="selectionAttrs()"
+            />
           }
         }
         <span [attr.data-adapttable-part]="view.parts().label">
