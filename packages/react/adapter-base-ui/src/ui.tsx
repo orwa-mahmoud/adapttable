@@ -1,12 +1,13 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Input as BaseInput } from "@base-ui/react/input";
 import {
+  type ComponentPropsWithoutRef,
   createElement,
   type CSSProperties,
+  forwardRef,
   type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
-  type Ref,
 } from "react";
 
 /** Join class tokens, dropping falsy values. @internal */
@@ -36,38 +37,42 @@ function space(value: string | number | undefined): string | undefined {
 }
 
 /** Layout flex box mirroring the spacing surface used by other adapters. */
-export function Flex({
-  asChild,
-  direction = "row",
-  gap,
-  wrap,
-  justify,
-  align,
-  py,
-  mt,
-  className,
-  style,
-  ref,
-  ...rest
-}: Readonly<
+export const Flex = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Readonly<
+    {
+      asChild?: boolean;
+      direction?: "row" | "column";
+      gap?: string | number;
+      wrap?: "wrap" | "nowrap";
+      // csstype admits any string here, so the shorthand aliases below
+      // (`between`, `end`, `start`, `center`) are already assignable; JUSTIFY
+      // and ALIGN translate them to their flexbox values.
+      justify?: NonNullable<CSSProperties["justifyContent"]>;
+      align?: NonNullable<CSSProperties["alignItems"]>;
+      py?: string | number;
+      mt?: string | number;
+      className?: string;
+      style?: CSSProperties;
+      children?: ReactNode;
+    } & HTMLAttributes<HTMLElement>
+  >
+>(function Flex(
   {
-    asChild?: boolean;
-    direction?: "row" | "column";
-    gap?: string | number;
-    wrap?: "wrap" | "nowrap";
-    // csstype admits any string here, so the shorthand aliases below
-    // (`between`, `end`, `start`, `center`) are already assignable; JUSTIFY
-    // and ALIGN translate them to their flexbox values.
-    justify?: NonNullable<CSSProperties["justifyContent"]>;
-    align?: NonNullable<CSSProperties["alignItems"]>;
-    py?: string | number;
-    mt?: string | number;
-    className?: string;
-    style?: CSSProperties;
-    children?: ReactNode;
-    ref?: Ref<HTMLElement>;
-  } & HTMLAttributes<HTMLElement>
->) {
+    asChild,
+    direction = "row",
+    gap,
+    wrap,
+    justify,
+    align,
+    py,
+    mt,
+    className,
+    style,
+    ...rest
+  },
+  ref
+) {
   const merged: CSSProperties = {
     flexDirection: direction,
     gap: space(gap),
@@ -82,37 +87,33 @@ export function Flex({
   }
   return (
     <div
-      ref={ref as Ref<HTMLDivElement>}
+      ref={ref}
       className={cx("adapttable-flex", className)}
       data-wrap={wrap === "wrap" ? "true" : undefined}
       style={merged}
       {...rest}
     />
   );
-}
+});
 
 /** Generic box / div wrapper with common spacing tokens. */
-export function Box({
-  style,
-  p,
-  pt,
-  mb,
-  mt,
-  ...rest
-}: Readonly<
-  {
-    className?: string;
-    style?: CSSProperties;
-    p?: string | number;
-    pt?: string | number;
-    mb?: string | number;
-    mt?: string | number;
-    children?: ReactNode;
-    ref?: Ref<HTMLDivElement>;
-  } & HTMLAttributes<HTMLDivElement>
->) {
+export const Box = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Readonly<
+    {
+      className?: string;
+      style?: CSSProperties;
+      p?: string | number;
+      pt?: string | number;
+      mb?: string | number;
+      mt?: string | number;
+      children?: ReactNode;
+    } & HTMLAttributes<HTMLDivElement>
+  >
+>(function Box({ style, p, pt, mb, mt, ...rest }, ref) {
   return (
     <div
+      ref={ref}
       style={{
         padding: space(p),
         paddingTop: space(pt),
@@ -123,7 +124,7 @@ export function Box({
       {...rest}
     />
   );
-}
+});
 
 /** Props for {@link Text}. */
 export interface TextProps {
@@ -178,28 +179,35 @@ export function Text({
 }
 
 /** Primary / ghost / outline button. */
-export function Button({
-  size = "2",
-  variant = "outline",
-  color,
-  loading,
-  className,
-  children,
-  disabled,
-  ...rest
-}: Readonly<
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  Readonly<
+    {
+      size?: Size;
+      variant?: Variant;
+      color?: string;
+      loading?: boolean;
+      className?: string;
+      style?: CSSProperties;
+      children?: ReactNode;
+    } & ComponentPropsWithoutRef<typeof BaseButton>
+  >
+>(function Button(
   {
-    size?: Size;
-    variant?: Variant;
-    color?: string;
-    loading?: boolean;
-    className?: string;
-    style?: CSSProperties;
-    children?: ReactNode;
-  } & React.ComponentProps<typeof BaseButton>
->) {
+    size = "2",
+    variant = "outline",
+    color,
+    loading,
+    className,
+    children,
+    disabled,
+    ...rest
+  },
+  ref
+) {
   return (
     <BaseButton
+      ref={ref}
       className={cx("adapttable-btn", className)}
       data-size={size}
       data-variant={variant}
@@ -211,28 +219,28 @@ export function Button({
       {children}
     </BaseButton>
   );
-}
+});
 
 /** Icon-only button. */
-export function IconButton({
-  size = "2",
-  variant = "ghost",
-  color,
-  radius: _radius,
-  className,
-  ...rest
-}: Readonly<
-  {
-    size?: Size;
-    variant?: Variant;
-    color?: string;
-    radius?: string;
-    className?: string;
-    children?: ReactNode;
-  } & React.ComponentProps<typeof BaseButton>
->) {
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  Readonly<
+    {
+      size?: Size;
+      variant?: Variant;
+      color?: string;
+      radius?: string;
+      className?: string;
+      children?: ReactNode;
+    } & ComponentPropsWithoutRef<typeof BaseButton>
+  >
+>(function IconButton(
+  { size = "2", variant = "ghost", color, radius: _radius, className, ...rest },
+  ref
+) {
   return (
     <BaseButton
+      ref={ref}
       className={cx("adapttable-icon-btn", className)}
       data-size={size}
       data-variant={variant}
@@ -240,7 +248,7 @@ export function IconButton({
       {...rest}
     />
   );
-}
+});
 
 /** Badge / chip. */
 export function Badge({
@@ -277,34 +285,39 @@ type TextFieldProps = Omit<
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
-  ref?: Ref<HTMLInputElement>;
 };
 
 /** Text field root with optional left slot (search icon). */
-export function TextFieldRoot({
-  size = "2",
-  className,
-  style,
-  children,
-  ...rest
-}: Readonly<TextFieldProps>) {
+export const TextFieldRoot = /* @__PURE__ */ forwardRef<
+  HTMLInputElement,
+  Readonly<TextFieldProps>
+>(function TextFieldRoot(
+  { size = "2", className, style, children, ...rest },
+  ref
+) {
   if (children != null) {
     return (
       <div className={cx("adapttable-input-wrap", className)} style={style}>
         {children}
-        <BaseInput className="adapttable-input" data-size={size} {...rest} />
+        <BaseInput
+          ref={ref}
+          className="adapttable-input"
+          data-size={size}
+          {...rest}
+        />
       </div>
     );
   }
   return (
     <BaseInput
+      ref={ref}
       className={cx("adapttable-input", className)}
       data-size={size}
       style={style}
       {...rest}
     />
   );
-}
+});
 
 /** Left/right adornment for {@link TextFieldRoot}. */
 export function TextFieldSlot({
@@ -320,20 +333,20 @@ export const TextField = {
 };
 
 /** Card surface for mobile rows. */
-export function Card({
-  className,
-  size: _size,
-  ...rest
-}: Readonly<
-  {
-    className?: string;
-    size?: Size;
-    children?: ReactNode;
-    ref?: Ref<HTMLDivElement>;
-  } & HTMLAttributes<HTMLDivElement>
->) {
-  return <div className={cx("adapttable-card", className)} {...rest} />;
-}
+export const Card = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Readonly<
+    {
+      className?: string;
+      size?: Size;
+      children?: ReactNode;
+    } & HTMLAttributes<HTMLDivElement>
+  >
+>(function Card({ className, size: _size, ...rest }, ref) {
+  return (
+    <div ref={ref} className={cx("adapttable-card", className)} {...rest} />
+  );
+});
 
 /** Horizontal rule. */
 export function Separator({
@@ -430,33 +443,40 @@ export const Callout = {
 
 type Justify = "start" | "center" | "end";
 
-function TableRoot({
-  size = "2",
-  variant: _variant,
-  className,
-  children,
-  tableStyle,
-  // The grid semantics belong to the <table>, not to the scroll wrapper this
-  // component owns: a role-less div carrying `aria-rowcount` states the
-  // dataset size to nothing, and the same div carrying `aria-label` names
-  // nothing. Both are pulled out of the rest spread and applied below.
-  role,
-  "aria-rowcount": ariaRowCount,
-  "aria-colcount": ariaColCount,
-  "aria-label": ariaLabel,
-  ...rest
-}: Readonly<
+const TableRoot = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Readonly<
+    {
+      size?: Size;
+      variant?: string;
+      className?: string;
+      children?: ReactNode;
+      /** Style for the inner `<table>` — the element a fitted layout needs. */
+      tableStyle?: CSSProperties;
+    } & HTMLAttributes<HTMLDivElement>
+  >
+>(function TableRoot(
   {
-    size?: Size;
-    variant?: string;
-    className?: string;
-    children?: ReactNode;
-    /** Style for the inner `<table>` — the element a fitted layout needs. */
-    tableStyle?: CSSProperties;
-  } & HTMLAttributes<HTMLDivElement>
->) {
+    size = "2",
+    variant: _variant,
+    className,
+    children,
+    tableStyle,
+    // The grid semantics belong to the <table>, not to the scroll wrapper this
+    // component owns: a role-less div carrying `aria-rowcount` states the
+    // dataset size to nothing, and the same div carrying `aria-label` names
+    // nothing. Both are pulled out of the rest spread and applied below.
+    role,
+    "aria-rowcount": ariaRowCount,
+    "aria-colcount": ariaColCount,
+    "aria-label": ariaLabel,
+    ...rest
+  },
+  ref
+) {
   return (
     <div
+      ref={ref}
       className={cx("adapttable-table-root", className)}
       data-size={size}
       {...rest}
@@ -474,20 +494,20 @@ function TableRoot({
       </table>
     </div>
   );
-}
+});
 
-function TableRow(
-  props: Readonly<
+const TableRow = /* @__PURE__ */ forwardRef<
+  HTMLTableRowElement,
+  Readonly<
     {
       children?: ReactNode;
       className?: string;
       style?: CSSProperties;
-      ref?: Ref<HTMLTableRowElement>;
     } & HTMLAttributes<HTMLTableRowElement>
   >
-) {
-  return <tr {...props} />;
-}
+>(function TableRow(props, ref) {
+  return <tr ref={ref} {...props} />;
+});
 
 /** Semantic HTML table namespace matching other adapters' Table usage. */
 export const Table = {
