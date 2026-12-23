@@ -19,6 +19,8 @@ import {
 } from "@adapttable/core/export";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
@@ -239,6 +241,8 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
 }
 /** Export the current view with the configured writer and shared lifecycle. @public */
 export function exportCsv(options?: boolean): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function exportCsv<TRow>(
   options?: boolean | ExportCsvOptions<TRow>
 ): TableFeature<TRow>;

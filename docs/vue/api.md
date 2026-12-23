@@ -855,6 +855,12 @@ row-specific composition type. `StaticTableFeature` provides row-independent
 composition; `StaticFeatureHost` omits row-sensitive menu registrations from
 `TableFeatureHost`, which aliases `LiveFeatureHost<TRow>`.
 
+`RowTypedFactory<TFactory>` is a row-aware factory whose callbacks take their
+row from the table the feature is written in. It adds one form that no call
+matches: it takes `NoCall` and returns `RowTypedFeature<TRow>`, or
+`RowTypedFeatureList<TRow>` for a factory that returns several features. The
+three exist for the type checker alone.
+
 `FeatureMountContext<TRow>` supplies `runtime`, `table`, reactive `featureHost`,
 `filterRuntime` and resolved `options`, owned `state`, the feature's `scope`,
 `active`, `reconcile()`, `flushAdmission()` and `flush(run)`. It also exposes

@@ -4,7 +4,12 @@ import {
   coreRowActions,
   withRowMutationActions,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, onScopeDispose, watchEffect } from "vue";
 
 import { rowActionControls } from "../rows/rowActionControls";
@@ -75,7 +80,13 @@ function useRowActions<TRow>(context: FeatureMountContext<TRow>): void {
     { flush: "sync" }
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Host actions followed by configured Duplicate/Delete requests. @public */
+export function rowActions<TRow>(
+  actions?: readonly RowAction<TRow>[],
+  handlers?: RowMutationHandlers<TRow>
+): TableFeature<TRow>;
 export function rowActions<TRow>(
   actions?: readonly RowAction<TRow>[],
   handlers?: RowMutationHandlers<TRow>

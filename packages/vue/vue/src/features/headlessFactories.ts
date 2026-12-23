@@ -25,7 +25,12 @@ import { mountColumnResize } from "../columns/columnResize";
 import type { ExtraRow } from "../rows/extraRows";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import type { MaybeRefOrGetterOptional } from "../store";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 export type { ExtraEntry, ExtraRow, ExtraRowKind } from "../rows/extraRows";
 export type {
@@ -82,6 +87,8 @@ export type SelectionFeatureOptions<TRow = unknown> =
 export function selection(
   options?: Omit<SelectionFeatureOptions, "getId">
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function selection<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Let rows be selected by an id other than the row key.
  *
@@ -119,7 +126,13 @@ export function columnGroups(): StaticTableFeature {
 export function collapsibleColumnGroups(): StaticTableFeature {
   return coreCollapsibleColumnGroups();
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Merge the cells selected by the host's span callback. @public */
+export function cellSpan<TRow>(
+  getCellSpan: GetCellSpan<TRow>,
+  options?: CellSpanOptions
+): TableFeature<TRow>;
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
   options?: CellSpanOptions
@@ -144,7 +157,12 @@ export function extraRows(rows: readonly ExtraRow[]): StaticTableFeature {
     }),
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function pinnedSummaryRows<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Pin independent summary objects outside sorting, filtering and selection. @public */
+export function pinnedSummaryRows<TRow>(
+  pinnedRows: PinnedRows<TRow>
+): TableFeature<TRow>;
 export function pinnedSummaryRows<TRow>(
   pinnedRows: PinnedRows<TRow>
 ): TableFeature<TRow> {
@@ -157,7 +175,12 @@ export function pinnedSummaryRows<TRow>(
     }),
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowAppearance<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Apply host-owned row class, style and height. @public */
+export function rowAppearance<TRow>(
+  options: RowAppearanceOptions<TRow>
+): TableFeature<TRow>;
 export function rowAppearance<TRow>(
   options: RowAppearanceOptions<TRow>
 ): TableFeature<TRow> {

@@ -2,6 +2,8 @@
 import type {
   BulkAction,
   FilterDef,
+  NoCall,
+  RowTypedFeatureList,
   StaticTableFeature,
   TableFeature,
   UseSavedViewsOptions,
@@ -39,6 +41,10 @@ export interface StandardFeatureOptions<TRow> {
 
 /** Compose Naive UI features; append a same-ID feature to replace its default. @public */
 export function standardFeatures(): StaticTableFeature[];
+/** The row is the table's own when the feature is written inside it. @public */
+export function standardFeatures<TRow>(
+  ...form: NoCall
+): RowTypedFeatureList<TRow>;
 export function standardFeatures<TRow>(
   options?: StandardFeatureOptions<TRow>
 ): TableFeature<TRow>[];

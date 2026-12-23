@@ -9,7 +9,12 @@ import {
   featureStateKey,
   type GridFocusState,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, onScopeDispose, watch } from "vue";
 
 import {
@@ -177,6 +182,11 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function contextMenu<TRow>(
+  options?: boolean | ContextMenuOptions<TRow>
+): TableFeature<TRow>;
 export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {

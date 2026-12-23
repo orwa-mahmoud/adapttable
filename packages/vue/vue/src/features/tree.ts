@@ -6,7 +6,12 @@ import {
   toggleTreeNode,
   treeExportExpandedIds,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, onScopeDispose, watchEffect } from "vue";
 
 import { type TableTree, treeModelKey } from "../hierarchy/models";
@@ -100,7 +105,12 @@ function useTree<TRow>(context: FeatureMountContext<TRow>): void {
     flush: "sync",
   });
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Walk nested or parent-id rows; lazy fetching remains host owned. @public */
+export function tree<TRow>(
+  options?: TreeFeatureOptions<TRow>
+): TableFeature<TRow>;
 export function tree<TRow>(
   options: TreeFeatureOptions<TRow> = {}
 ): TableFeature<TRow> {

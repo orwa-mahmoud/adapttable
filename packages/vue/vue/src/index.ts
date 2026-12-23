@@ -58,6 +58,10 @@ export {
 export type {
   ComposedFeature,
   FeatureMountContext,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
+  RowTypedFeatureList,
   StaticFeatureHost,
   StaticTableFeature,
   TableFeature,

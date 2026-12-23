@@ -1,5 +1,8 @@
 import {
   type CellEditHandler,
+  type NoCall,
+  type RowTypedFeature,
+  type RowTypedFeatureList,
   type StaticTableFeature,
   type TableEditingOptions,
   type TableFeature,
@@ -37,7 +40,13 @@ function cellSlot<TRow>() {
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Element controls keep all validation, save and host-write transitions in the binding. */
+export function editing<TRow>(
+  onCellEdit: CellEditHandler<TRow>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
@@ -45,7 +54,13 @@ export function editing<TRow>(
   return extendFeature(bindingEditing(onCellEdit, extras), [cellSlot<TRow>()]);
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Edit a row as one gesture with explicit Ant Design Vue Save and Cancel controls. */
+export function rowEditing<TRow>(
+  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function rowEditing<TRow>(
   onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -58,7 +73,13 @@ export function rowEditing<TRow>(
   ]);
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Stage edits across rows; host writes happen only on the batch Save action. */
+export function batchEditing<TRow>(
+  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function batchEditing<TRow>(
   onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -96,6 +117,8 @@ export function undoRedoButtons(): StaticTableFeature {
   ]);
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 /**
  * All of editing — cell editing, dirty marks, edit history and undo
  * controls — with this kit's controls, passed to `features` as one entry.
@@ -103,6 +126,10 @@ export function undoRedoButtons(): StaticTableFeature {
  *
  * @public
  */
+export function editingFamily<TRow>(
+  onCellEdit: CellEditHandler<TRow>,
+  extras?: EditingOptions<TRow>
+): readonly TableFeature<TRow>[];
 export function editingFamily<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras?: EditingOptions<TRow>

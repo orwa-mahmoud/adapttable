@@ -1,4 +1,4 @@
-import type { TableFeature } from "@adapttable/vue";
+import type { NoCall, RowTypedFeature, TableFeature } from "@adapttable/vue";
 import {
   type ActionPresentation,
   CONTEXT_MENU_CONTROL,
@@ -97,6 +97,11 @@ const RekaContextMenuControl = /*#__PURE__*/ defineComponent(
     },
   }
 );
+/** The row is the table's own when the feature is written inside it. @public */
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function contextMenu<TRow>(
+  options?: boolean | ContextMenuOptions<TRow>
+): TableFeature<TRow>;
 export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {

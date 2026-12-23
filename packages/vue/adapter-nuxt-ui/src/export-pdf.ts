@@ -1,4 +1,9 @@
-import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import {
   exportPdf as bindingExport,
   type ExportPdfOptions,
@@ -7,6 +12,8 @@ import {
 import { withNuxtExport } from "./export/withNuxtExport";
 
 export function exportPdf(options?: boolean): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportPdf<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function exportPdf<TRow>(
   options?: boolean | ExportPdfOptions<TRow>
 ): TableFeature<TRow>;

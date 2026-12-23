@@ -1,6 +1,11 @@
 import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, toValue, type VNodeChild, watchEffect } from "vue";
 
 import { rowDetailModelKey } from "../hierarchy/models";
@@ -46,7 +51,13 @@ function useRowDetail<TRow>(context: FeatureMountContext<TRow>): void {
  */
 export type RowDetailFeatureOptions = RowDetailOptions &
   Omit<RowExpansionOptions, "defaultExpandedRowIds" | "enabled">;
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowDetail<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Render a host-owned panel under stable row ids. @public */
+export function rowDetail<TRow>(
+  render: (row: TRow) => VNodeChild,
+  options?: RowDetailFeatureOptions
+): TableFeature<TRow>;
 export function rowDetail<TRow>(
   render: (row: TRow) => VNodeChild,
   options: RowDetailFeatureOptions = {}
@@ -64,7 +75,13 @@ export function rowDetail<TRow>(
     mount: useRowDetail,
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function nestedTable<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** The child table stays in the host's kit and retains its own row type. @public */
+export function nestedTable<TRow>(
+  nested: NestedTableFor<TRow>,
+  options?: RowDetailFeatureOptions
+): TableFeature<TRow>;
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
   options: RowDetailFeatureOptions = {}

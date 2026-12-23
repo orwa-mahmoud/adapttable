@@ -9,6 +9,7 @@ import {
   filtersOn,
   filterViewKey,
   type FilterWidget,
+  type RowTypedFactory,
   slotRender,
   useDataTableClassNames,
   useFeatureState,
@@ -70,8 +71,8 @@ export type FiltersOptions = NonNullable<Parameters<typeof bindingFilters>[1]>;
 function drawFilters(
   widgets: readonly FilterWidget[],
   feature: AdapterFiltersFeature
-): AdapterFiltersFeature {
-  return <TRow>(
+): RowTypedFactory<AdapterFiltersFeature> {
+  const filters: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> =>
@@ -79,11 +80,12 @@ function drawFilters(
       slotRender(FILTERS_PANEL, () => h(PanelFeatureControl, { widgets })),
       slotRender(ACTIVE_FILTER_CHIPS, (props) => h(ChipsFeatureControl, props)),
     ]);
+  return filters as RowTypedFactory<AdapterFiltersFeature>;
 }
 
 export function filtersDrawing(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(widgets, bindingFilters);
 }
 
@@ -103,7 +105,7 @@ export function filtersDrawing(
 export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(
     widgets,
     filtersOn(filterEngineForDeclared(widgets, specs))
@@ -121,6 +123,6 @@ export function filtersDeclared(
  */
 export function filtersWith(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return filtersDrawing(widgets);
 }

@@ -1,4 +1,9 @@
-import { type StaticTableFeature, type TableFeature } from "@adapttable/vue";
+import {
+  type NoCall,
+  type RowTypedFeature,
+  type StaticTableFeature,
+  type TableFeature,
+} from "@adapttable/vue";
 import {
   extendFeature,
   GroupRowChrome,
@@ -19,6 +24,8 @@ export function grouping(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: StaticGroupingExtras
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function grouping<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>

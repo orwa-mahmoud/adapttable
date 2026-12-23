@@ -19,6 +19,7 @@ import {
   flattenFeatures,
   type LiveFeatureHost,
   mergeFeaturePatches,
+  type NoCall,
   type PlainSlotKey,
   resolveFeatureIds,
   type RowSlotKey,
@@ -35,6 +36,9 @@ import type { TableRowModel } from "../layout/tableModels";
 import type { RowSelection } from "../selection/selection";
 import type { UseDataTableResult } from "../useDataTable";
 import type { ResolvedTableOptions } from "../useDataTableShell";
+
+export type { NoCall } from "@adapttable/core/binding";
+
 export interface FeatureMountContext<TRow = unknown> {
   readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
   readonly selection?: Readonly<ShallowRef<RowSelection | undefined>>;
@@ -117,6 +121,39 @@ export interface StaticTableFeature {
   readonly requiredSlots?: readonly FeatureSlotKey<never>[];
 }
 export type ComposedFeature<TRow> = TableFeature<TRow>;
+/**
+ * What a row-aware factory promises while its row type is still open: a
+ * feature that waits for the table's row.
+ *
+ * A factory lists it as a form that takes {@link NoCall}. TypeScript then
+ * reads the factory's callbacks after it knows the row of the table they are
+ * written in, so `:features="[editing((row) => save(row.id))]"` needs no
+ * annotation.
+ *
+ * @public
+ */
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+  /** Type only. No feature is callable. */
+  (row: TRow): never;
+}
+/**
+ * {@link RowTypedFeature} for a factory that returns several features.
+ *
+ * @public
+ */
+export interface RowTypedFeatureList<TRow> extends Array<TableFeature<TRow>> {
+  /** Type only. No list is callable. */
+  (row: TRow): never;
+}
+/**
+ * A row-aware factory whose callbacks take their row type from the table the
+ * feature is written in.
+ *
+ * @public
+ */
+export type RowTypedFactory<TFactory> =
+  /** The row is the table's own when the feature is written inside it. */
+  (<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
 export function normalizeFeatures<TRow>(
   entries: readonly FeatureListEntry<ComposedFeature<TRow>>[]
 ): readonly ComposedFeature<TRow>[] {
@@ -228,6 +265,13 @@ export function assertRequiredSlots<TRow>(
           `AdaptTable: feature "${feature.id}" requires the adapter control slot "${slot.id}".`
         );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function feature<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function feature<TRow>(
+  id: string,
+  patch?: FeaturePatch<TRow>,
+  setup?: TableFeature<TRow>["setup"]
+): TableFeature<TRow>;
 export function feature<TRow>(
   id: string,
   patch?: FeaturePatch<TRow>,

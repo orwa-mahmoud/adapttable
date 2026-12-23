@@ -16,6 +16,9 @@ import {
 } from "@adapttable/core/binding";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
@@ -201,8 +204,10 @@ export interface FiltersOptions {
  * @public
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function filtersOn(engine: FilterEngine): AdapterFiltersFeature {
-  return <TRow>(
+export function filtersOn(
+  engine: FilterEngine
+): RowTypedFactory<AdapterFiltersFeature> {
+  const onEngine: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> => {
@@ -221,12 +226,19 @@ export function filtersOn(engine: FilterEngine): AdapterFiltersFeature {
       requiredSlots: [FILTERS_PANEL, ACTIVE_FILTER_CHIPS],
     };
   };
+  return onEngine as RowTypedFactory<AdapterFiltersFeature>;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function filters<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Declarative filters on the complete filter engine.
  *
  * @public
  */
+export function filters<TRow>(
+  defs?: readonly FilterDef<TRow>[],
+  options?: FiltersOptions
+): TableFeature<TRow>;
 export function filters<TRow>(
   defs: readonly FilterDef<TRow>[] = [],
   options: FiltersOptions = {}

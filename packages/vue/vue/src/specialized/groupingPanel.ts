@@ -38,6 +38,8 @@ import {
 } from "../features/grouping";
 import {
   type FeatureMountContext,
+  type NoCall,
+  type RowTypedFeature,
   type StaticTableFeature,
   type TableFeature,
 } from "../features/tableFeature";
@@ -329,6 +331,8 @@ export function groupingPanel(
   initialGroupBy?: string | readonly string[],
   extras?: StaticGroupingExtras
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function groupingPanel<TRow>(
   initialGroupBy?: string | readonly string[],
   extras?: GroupingExtras<TRow>

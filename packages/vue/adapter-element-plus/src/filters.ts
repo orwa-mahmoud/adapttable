@@ -7,6 +7,7 @@ import {
   FILTERS_PANEL,
   filtersOn,
   type FilterWidget,
+  type RowTypedFactory,
   slotRender,
 } from "@adapttable/vue/adapter";
 import {
@@ -22,8 +23,8 @@ import { FILTER_WIDGETS } from "./filters/widgets";
 function drawFilters(
   widgets: readonly FilterWidget[],
   feature: AdapterFiltersFeature
-): AdapterFiltersFeature {
-  return <TRow>(
+): RowTypedFactory<AdapterFiltersFeature> {
+  const filters: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
     options: FiltersOptions = {}
   ): TableFeature<TRow> =>
@@ -33,11 +34,12 @@ function drawFilters(
         h(ElementFilterChips, { ...props })
       ),
     ]);
+  return filters as RowTypedFactory<AdapterFiltersFeature>;
 }
 
 function filtersDrawing(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(widgets, bindingFilters);
 }
 
@@ -57,7 +59,7 @@ function filtersDrawing(
 export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(
     widgets,
     filtersOn(filterEngineForDeclared(widgets, specs))
@@ -75,7 +77,7 @@ export function filtersDeclared(
  */
 export function filtersWith(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return filtersDrawing(widgets);
 }
 

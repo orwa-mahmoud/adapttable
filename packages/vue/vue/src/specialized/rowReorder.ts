@@ -25,7 +25,12 @@ import {
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import {
   computed,
   h,
@@ -299,6 +304,12 @@ export function RowReorderChrome<TRow>(
     [...controls, menuNode]
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function rowReorder<TRow>(
+  onRowReorder: RowReorderHandler<TRow>,
+  options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
+): TableFeature<TRow>;
 export function rowReorder<TRow>(
   onRowReorder: RowReorderHandler<TRow>,
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>

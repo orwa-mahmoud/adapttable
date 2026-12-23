@@ -1,5 +1,8 @@
 import {
   type CellEditHandler,
+  type NoCall,
+  type RowTypedFeature,
+  type RowTypedFeatureList,
   type StaticTableFeature,
   type TableEditingOptions,
   type TableFeature,
@@ -34,12 +37,24 @@ const cell = <TRow>() =>
   slotRender(editableCellSlotKey<TRow>(), (props) =>
     h(EditableCell<TRow>, { ...props })
   );
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function editing<TRow>(
+  onCellEdit: CellEditHandler<TRow>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingEditing(onCellEdit, extras), [cell<TRow>()]);
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function rowEditing<TRow>(
+  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function rowEditing<TRow>(
   onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -51,6 +66,12 @@ export function rowEditing<TRow>(
     ),
   ]);
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function batchEditing<TRow>(
+  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function batchEditing<TRow>(
   onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -86,6 +107,8 @@ export type { RowEditIcons } from "@adapttable/vue/adapter";
 export type { EditingOptions } from "@adapttable/vue/features";
 export { dirtyIndicators, editHistory };
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 /**
  * All of editing — cell editing, dirty marks, edit history and undo
  * controls — with this kit's controls, passed to `features` as one entry.
@@ -93,6 +116,10 @@ export { dirtyIndicators, editHistory };
  *
  * @public
  */
+export function editingFamily<TRow>(
+  onCellEdit: CellEditHandler<TRow>,
+  extras?: EditingOptions<TRow>
+): readonly TableFeature<TRow>[];
 export function editingFamily<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras?: EditingOptions<TRow>

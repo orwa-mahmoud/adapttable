@@ -1,4 +1,9 @@
-import { type StaticTableFeature, type TableFeature } from "@adapttable/vue";
+import {
+  type NoCall,
+  type RowTypedFeature,
+  type StaticTableFeature,
+  type TableFeature,
+} from "@adapttable/vue";
 import {
   extendFeature,
   groupingPanelControlKey,
@@ -19,6 +24,8 @@ export function groupingPanel(
   initialGroupBy?: string | readonly string[],
   extras?: StaticGroupingExtras
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function groupingPanel<TRow>(
   initialGroupBy?: string | readonly string[],
   extras?: GroupingExtras<TRow>

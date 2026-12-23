@@ -18,6 +18,8 @@ import {
 } from "@adapttable/core/editing";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
@@ -144,6 +146,12 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function editing<TRow>(
+  onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function editing<TRow>(
   onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -156,6 +164,12 @@ export function editing<TRow>(
     requiredSlots: [EDITABLE_CELL],
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function rowEditing<TRow>(
+  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function rowEditing<TRow>(
   onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -168,6 +182,12 @@ export function rowEditing<TRow>(
     requiredSlots: [EDITABLE_CELL, ROW_EDIT_ACTIONS],
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function batchEditing<TRow>(
+  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function batchEditing<TRow>(
   onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
   extras: EditingOptions<TRow> = {}

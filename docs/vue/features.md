@@ -59,6 +59,38 @@ and `@adapttable/vue/adapter` for control contracts.
 A binding factory does not supply visible controls. Use its native counterpart
 with the Unstyled kit. A React or Angular import does not define a Vue feature.
 
+### Row types
+
+A callback written in the template's `features` takes its row from the table
+around it, so it needs no type argument:
+
+```vue
+<script setup lang="ts">
+import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { editing } from "@adapttable/vue-unstyled/editing";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const people: Person[] = [{ id: "ada", name: "Ada Lovelace" }];
+const columns: ColumnDef<Person>[] = [{ key: "name", editable: true }];
+declare function save(id: string, key: string, value: unknown): Promise<void>;
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(row: Person) => row.id"
+    :features="[editing((row, key, value) => save(row.id, key, value))]"
+  />
+</template>
+```
+
+A feature kept in a constant of the script has no table to read. Name the row
+there: `editing<Person>((row, key, value) => save(row.id, key, value))`.
+
 ## Styled adapter feature entries
 
 Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
