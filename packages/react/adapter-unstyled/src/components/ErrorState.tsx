@@ -8,11 +8,14 @@ export function ErrorState({
   error,
   labels,
   onRetry,
+  retrying,
   classNames,
 }: Readonly<{
   error: Error;
   labels: Required<TableLabels>;
   onRetry?: () => void;
+  /** A retry is under way, so another cannot start. */
+  retrying?: boolean;
   classNames: DataTableClassNames;
 }>) {
   return (
@@ -23,6 +26,7 @@ export function ErrorState({
       {onRetry && (
         <button
           type="button"
+          disabled={retrying}
           onClick={onRetry}
           data-adapttable-part="retry-button"
           className={classNames.retryButton}

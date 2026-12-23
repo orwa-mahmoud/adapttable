@@ -1588,6 +1588,7 @@ function DataTableBodyRegion<TRow>(
         error={errorState.error}
         labels={labels}
         onRetry={errorState.retry}
+        retrying={errorState.retrying}
       />
     );
   } else if (chromeBody === "skeleton") {
@@ -2353,7 +2354,12 @@ const ANTD_KIT: KitTable = {
     </output>
   ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer: (view) =>
     footer({

@@ -7,10 +7,13 @@ export function ErrorState({
   error,
   labels,
   onRetry,
+  retrying,
 }: Readonly<{
   error: Error;
   labels: Required<TableLabels>;
   onRetry?: () => void;
+  /** A retry is under way, so another cannot start. */
+  retrying?: boolean;
 }>) {
   return (
     <Alert.Root
@@ -25,7 +28,12 @@ export function ErrorState({
         <Alert.Description fontSize="sm">{error.message}</Alert.Description>
       </Alert.Content>
       {onRetry && (
-        <Button size="sm" data-adapttable-part="retry-button" onClick={onRetry}>
+        <Button
+          size="sm"
+          data-adapttable-part="retry-button"
+          disabled={retrying}
+          onClick={onRetry}
+        >
           {labels.retry}
         </Button>
       )}
