@@ -4419,14 +4419,17 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   optional content (a template or text). `AdaptSidePanelChrome` lays out
   the header, the tabs and the body; `SidePanelSlots` names the kit's
   frame, tab and close control. `AdaptSidePanelLayout` is the row the
-  panel sits in beside the table.
+  panel sits in beside the table, and `AdaptTableRegion` is that row under
+  the selector the kits' tables use.
 - Status bar: `statusBar()` is the strip under the table — rows showing,
   rows selected, and notices for a feature that cannot run.
   `AdaptStatusBarChrome` lays it out; `StatusBarSlots` names the kit's bar
   and the selection figures. `selectionStats()` arms the aggregates, and
   `selectionStatsOf` counts them. `AdaptSelectionStatsChrome` formats the
   figures; `SelectionStatsSlots` names the kit's strip. `SelectionStats` is
-  the count, sum, average, min and max. `AdaptGridFocusAnnouncer` speaks
+  the count, sum, average, min and max. `AdaptStatusBar` and
+  `AdaptSelectionStatsBar` are both strips as text in native elements, for a
+  kit whose library has no component for them. `AdaptGridFocusAnnouncer` speaks
   the focused cell; `GridFocusAnnouncement` is the focus it reads.
 - Export and print: `injectExportHandler` runs one export — CSV, XLSX or PDF —
   and `injectExportCsv` is that run for a CSV file. `exportXlsx()` and

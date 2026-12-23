@@ -238,6 +238,7 @@ export {
   AdaptStatusBarChrome,
   type StatusBarSlots,
 } from "./focus/statusBarChrome";
+export { AdaptSelectionStatsBar, AdaptStatusBar } from "./focus/statusBarParts";
 export {
   AdaptGroupHeaderCardModel,
   AdaptGroupHeaderRowModel,
@@ -300,6 +301,7 @@ export {
   AdaptSidePanelLayout,
   type SidePanelSlots,
 } from "./layout/sidePanelChrome";
+export { AdaptTableRegion } from "./layout/tableRegion";
 export {
   type RuntimeGrouping,
   type RuntimeTableOptions,

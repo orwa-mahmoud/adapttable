@@ -1421,7 +1421,7 @@ export class AdaptChecklistChrome<TRow> {
     };
     protected read(): void;
     readonly slots: InputSignal<ChecklistSlots>;
-    readonly source: InputSignal<Pick<TableSource<TRow>, "allFilteredRows" | "extra" | "setExtra" | "setExtras" | "facets">>;
+    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "allFilteredRows" | "setExtra" | "setExtras" | "facets">>;
     // (undocumented)
     protected readonly windowedListStyle: {
         "max-height": null;
@@ -2383,17 +2383,12 @@ export interface AdaptDesktopSlots {
 
 // @public
 export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
+    protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs;
     bodyTemplate(): TemplateRef<unknown> | undefined;
-    protected dragHandlers(entry: BodyRow<TRow>, summary: boolean): {
-        dragging: null;
-        drop: null;
-        onDragOver: null;
-        onDrop: null;
-    } | {
+    protected readonly boxAttrs: Attrs;
+    protected dragMarkers(entry: BodyRow<TRow>, summary: boolean): {
         dragging: "" | null;
         drop: RowDropPosition | null;
-        onDragOver: (event: DragEvent) => void;
-        onDrop: (event: DragEvent) => void;
     };
     readonly embedded: InputSignal<boolean>;
     readonly railMin: InputSignal<number>;
@@ -2404,8 +2399,6 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
         readonly inert?: boolean;
         readonly dragging?: string | null;
         readonly drop?: string | null;
-        readonly onDragOver?: ((event: DragEvent) => void) | null;
-        readonly onDrop?: ((event: DragEvent) => void) | null;
     }): {
         content: TemplateRef<unknown>;
         part: string | null;
@@ -2413,14 +2406,16 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
         inert: boolean;
         dragging: string | null;
         drop: string | null;
-        onDragOver: ((event: DragEvent) => void) | null;
-        onDrop: ((event: DragEvent) => void) | null;
+        onDragOver: null;
+        onDrop: null;
     };
     protected readonly rowParts: {
         readonly header: "header-row";
         readonly headerGroup: "header-group-row";
         readonly detail: "detail-row";
     };
+    // (undocumented)
+    scrollElement(): HTMLElement | null;
     readonly selectionRail: InputSignal<string | null>;
     protected shiftedPin(attrs: Attrs): Attrs;
     readonly slotInjector: InputSignal<Injector | "outlet" | undefined>;
@@ -3201,6 +3196,8 @@ export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
     readonly props: InputSignal<GroupHeaderCardSlotProps<unknown, SelectionState, ColumnDef<unknown>>>;
     // (undocumented)
+    protected readonly selectionAttrs: Signal<Readonly<Record<string, unknown>>>;
+    // (undocumented)
     protected readonly view: {
         parts: Signal<{
             row: string;
@@ -3281,6 +3278,8 @@ export abstract class AdaptGroupHeaderRowModel {
     protected readonly layout: Signal<GroupRowLayout<unknown, ColumnDef<unknown>>>;
     // (undocumented)
     readonly props: InputSignal<GroupHeaderRowSlotProps<unknown, SelectionState, ColumnDef<unknown>>>;
+    // (undocumented)
+    protected readonly selectionAttrs: Signal<Readonly<Record<string, unknown>>>;
     // (undocumented)
     protected readonly view: {
         parts: Signal<{
@@ -3620,6 +3619,8 @@ export interface AdaptMobileSlots {
 
 // @public
 export class AdaptMobileStructure<TRow> extends AdaptMobileCardsModel<TRow> {
+    // (undocumented)
+    scrollElement(): HTMLElement | null;
     readonly slots: InputSignal<AdaptMobileSlots>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptMobileStructure<any>, "adapt-mobile-structure", never, {
@@ -4274,6 +4275,27 @@ export abstract class AdaptSelectFilterFieldModel<TRow> extends AdaptFilterOptio
 }
 
 // @public
+export class AdaptSelectionStatsBar {
+    readonly props: InputSignal<    {
+    readonly parts: readonly {
+    readonly key: string;
+    readonly text: string;
+    }[];
+    readonly className?: string;
+    }>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSelectionStatsBar, "adapt-selection-stats-bar", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSelectionStatsBar, never>;
+}
+
+// @public
 export class AdaptSelectionStatsChrome {
     readonly className: InputSignal<string | undefined>;
     readonly labels: InputSignal<TableLabels | undefined>;
@@ -4505,6 +4527,29 @@ export class AdaptSpeakerMark {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSpeakerMark, never>;
+}
+
+// @public
+export class AdaptStatusBar {
+    readonly props: InputSignal<    {
+    readonly items: readonly {
+    readonly key: string;
+    readonly text: string;
+    readonly appearance?: string;
+    }[];
+    readonly stats?: TemplateRef<unknown>;
+    readonly className?: string;
+    }>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptStatusBar, "adapt-status-bar", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptStatusBar, never>;
 }
 
 // @public
@@ -4744,6 +4789,27 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
     mount?(context: FeatureMountContext): void | (() => void);
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never, SlotComponent>[];
+}
+
+// @public
+export class AdaptTableRegion {
+    readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
+    readonly side: InputSignal<"start" | "end">;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
+        "panel": {
+            "alias": "panel";
+            "required": false;
+            "isSignal": true;
+        };
+        "side": {
+            "alias": "side";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableRegion, never>;
 }
 
 // @public
