@@ -244,7 +244,9 @@ export function groupingTests(
           const icon = () => toggle().querySelector<SVGElement>("svg")!;
           const rowPart = mobile ? "card" : "row";
           expect(all(rowPart)).toHaveLength(5);
-          expect(toggle().getAttribute("aria-label")).toBe("Collapse group");
+          expect(toggle().getAttribute("aria-label")).toBe(
+            "Collapse group: Core"
+          );
           expect(icon().getAttribute("aria-hidden")).toBe("true");
           expect(icon().style.transform).toBe("rotate(90deg)");
           expect(getComputedStyle(wrapper()).transform === "scaleX(-1)").toBe(
@@ -252,7 +254,9 @@ export function groupingTests(
           );
           toggle().click();
           await settle();
-          expect(toggle().getAttribute("aria-label")).toBe("Expand group");
+          expect(toggle().getAttribute("aria-label")).toBe(
+            "Expand group: Core"
+          );
           expect(toggle().getAttribute("aria-expanded")).toBe("false");
           expect(icon().style.transform).toBe("");
           expect(getComputedStyle(wrapper()).transform === "scaleX(-1)").toBe(
@@ -270,7 +274,7 @@ export function groupingTests(
         const settle = await mount([grouping("team")]);
         const toggle = all("group-toggle")[0]!;
         expect(toggle.getAttribute("aria-expanded")).toBe("true");
-        expect(toggle.getAttribute("aria-label")).toBe("Collapse group");
+        expect(toggle.getAttribute("aria-label")).toBe("Collapse group: Core");
 
         toggle.click();
         await settle();
@@ -282,7 +286,7 @@ export function groupingTests(
         ]);
         const collapsed = all("group-toggle")[0]!;
         expect(collapsed.getAttribute("aria-expanded")).toBe("false");
-        expect(collapsed.getAttribute("aria-label")).toBe("Expand group");
+        expect(collapsed.getAttribute("aria-label")).toBe("Expand group: Core");
         expect(all("group-row")[0]!.getAttribute("data-collapsed")).toBe(
           "true"
         );
