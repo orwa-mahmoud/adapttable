@@ -90,21 +90,27 @@ function projectedHost(
   return parts.length === 0 ? EMPTY_FEATURE_HOST : projectFeatureHosts(parts);
 }
 
+/**
+ * The registrations of `resolved`, in its order: a kept declaration's own,
+ * and a fresh one for each declaration the plan mounts.
+ */
 function registerPlanned(
+  resolved: readonly TableFeature[],
   mount: readonly { id: string; feature: TableFeature }[],
-  pending: Map<string, OwnedFeature>
-): unknown {
-  try {
-    for (const entry of mount) {
-      pending.set(entry.id, {
-        feature: entry.feature,
-        host: createFeatureHost<SidePanelEntry>([entry.feature]),
-      });
-    }
-    return undefined;
-  } catch (error) {
-    return error;
+  owned: ReadonlyMap<string, OwnedFeature>
+): Map<string, OwnedFeature> {
+  const fresh = new Map(
+    mount.map(({ id, feature }) => [
+      id,
+      { feature, host: createFeatureHost<SidePanelEntry>([feature]) },
+    ])
+  );
+  const next = new Map<string, OwnedFeature>();
+  for (const { id } of resolved) {
+    const entry = fresh.get(id) ?? owned.get(id);
+    if (entry) next.set(id, entry);
   }
+  return next;
 }
 
 function ownedRecord(cache: { current: OwnedRecord | null }): OwnedRecord {
@@ -129,9 +135,10 @@ function commitFeaturePlan(
     Object.is
   );
   if (plan.release.length === 0 && plan.mount.length === 0) return record.host;
-  const pending = new Map(record.owned);
-  const failure = registerPlanned(plan.mount, pending);
-  if (failure !== undefined) {
+  let next: Map<string, OwnedFeature>;
+  try {
+    next = registerPlanned(resolved, plan.mount, record.owned);
+  } catch (failure) {
     if (record.owned.size === 0) {
       throw failure instanceof Error
         ? failure
@@ -140,9 +147,8 @@ function commitFeaturePlan(
     registrationFailure.set(record.host, failure);
     return record.host;
   }
-  for (const id of plan.release) pending.delete(id);
-  record.owned = pending;
-  record.host = projectedHost(pending);
+  record.owned = next;
+  record.host = projectedHost(next);
   return record.host;
 }
 

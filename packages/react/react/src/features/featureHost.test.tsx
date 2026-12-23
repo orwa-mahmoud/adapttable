@@ -844,6 +844,28 @@ describe("a table owns its feature host", () => {
     expect(currentFeatureHost()).toBeUndefined();
   });
 
+  it("keeps a plugin's registrations when the host builds it again on a re-render", () => {
+    function Inline({ ids }: Readonly<{ ids: readonly string[] }>) {
+      const props = useTableFeatures({ features: ids.map(ownerPlugin) });
+      const writers = featureHostOf(props)?.writers ?? [];
+      return (
+        <output data-testid="writers">
+          {writers.map((writer) => writer.extension).join(",")}
+        </output>
+      );
+    }
+    const writers = () => screen.getByTestId("writers").textContent;
+    const { rerender } = render(<Inline ids={["a", "b"]} />);
+    expect(writers()).toBe("a,b");
+    rerender(<Inline ids={["a", "b"]} />);
+    expect(writers()).toBe("a,b");
+    // The order is the one the host writes, also for a feature added between.
+    rerender(<Inline ids={["a", "c", "b"]} />);
+    expect(writers()).toBe("a,c,b");
+    rerender(<Inline ids={["b"]} />);
+    expect(writers()).toBe("b");
+  });
+
   it("keeps sibling and nested hosts under StrictMode", () => {
     const hosts: Record<string, FeatureHostState> = {};
     const capture = (id: string, host: FeatureHostState) => {
