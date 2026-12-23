@@ -13,7 +13,7 @@ it and nothing to the rest, which the bundle budget checks on every build.
 Three entries share the work: `@adapttable/core/pivot` holds the engine and the
 codecs; `@adapttable/react/pivot` re-exports them and adds `pivotTableModel`,
 `usePivotUrlState` and `PIVOT_ROW_COLUMN_KEY`; `@adapttable/<kit>/pivot` adds
-the kit's `PivotPanel` to the core re-export.
+the kit's `PivotPanel` to everything on `@adapttable/react/pivot`.
 
 ## The shape
 

@@ -292,6 +292,9 @@ empty one means "explicitly cleared".
 
 The codecs the table uses are published, so a route handler, a saved-view
 store, or a test can read and write the same URL without mounting a table.
+They come from `@adapttable/core/binding`, an
+[internal entry](./versioning.md#stability-tiers) that a minor release may
+change; `serializeTableQuery` is on `@adapttable/core`.
 
 `parseTableUrlState(search, namespace)` returns one table's recognized
 params as `URLSearchParams`. `updateTableUrlState(search, namespace, mutate)`
