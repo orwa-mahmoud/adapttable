@@ -14,3 +14,5 @@
 ---
 
 The sort, page size, page, load more, clear and filters controls carry the same `data-adapttable-part` names in every kit, so one selector finds a control whichever kit draws it. The saved-views menu of every Angular kit carries the public names too: `views-button`, `views-panel`, `views-row`, `views-item`, `views-delete`, `views-divider`, `views-save-row`, `views-input` and `views-save`.
+
+- The button that retries a failed load is `retry-button` in every React kit.

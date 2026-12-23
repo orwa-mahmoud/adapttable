@@ -18,7 +18,12 @@ export function ErrorState({
       severity="error"
       action={
         onRetry ? (
-          <Button color="inherit" size="small" onClick={onRetry}>
+          <Button
+            color="inherit"
+            size="small"
+            data-adapttable-part="retry-button"
+            onClick={onRetry}
+          >
             {labels.retry}
           </Button>
         ) : undefined
