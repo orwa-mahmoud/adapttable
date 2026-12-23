@@ -234,6 +234,35 @@ it("manages saved views with controlled rename, cancellation, read-only and empt
   expect(host.textContent).not.toContain("Stored by your app");
 });
 
+it("says what a saved view's buttons do in the kit's own tooltip", async () => {
+  const host = mount(() =>
+    h(SavedViewsPanel, {
+      views: [{ name: "Personal", search: "" }],
+      onApply: vi.fn(),
+      onRename: vi.fn(),
+      onMove: vi.fn(),
+      onSetDefault: vi.fn(),
+      onRemove: vi.fn(),
+    })
+  );
+  await flush();
+  const row = element(part("saved-view-row"), host);
+  const [apply, rename] = [
+    ...row.querySelectorAll<HTMLButtonElement>("button"),
+  ];
+  // The view's name stays the button's name; what it does is its description.
+  expect(apply?.textContent).toBe("Personal");
+  expect(apply?.getAttribute("aria-description")).toBeTruthy();
+  expect(apply?.hasAttribute("title")).toBe(false);
+  const label = rename?.getAttribute("aria-label") ?? "";
+  expect(label).not.toBe("");
+  expect(rename?.hasAttribute("title")).toBe(false);
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+  rename?.dispatchEvent(new FocusEvent("focus"));
+  await flush();
+  expect(element('[data-slot="tooltip-content"]').textContent).toContain(label);
+});
+
 it("rejects a binding row-actions feature when the required kit control was omitted", async () => {
   const host = document.createElement("div");
   const app = createApp({
