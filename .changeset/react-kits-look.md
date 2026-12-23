@@ -23,3 +23,4 @@ React tables use more of their library's own components, and phone cards read at
 - Sort numbers, aggregation chips and filter chips keep their spacing on the right side in right-to-left tables.
 - The sort number of a shadcn header keeps its spacing on the right side in right-to-left tables.
 - A group's toggle says which group it opens or closes: "Collapse group: Asia".
+- The density button is named with its value, "Density: Compact".

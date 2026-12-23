@@ -167,14 +167,15 @@ export function createDensityButton(
     if (!props) return null;
     const { density, onDensityChange } = props;
     const compact = density === "compact";
+    const value = compact ? labels.densityCompact : labels.densityComfortable;
     return (
       <Button
         variant="outlined"
-        aria-label={labels.density}
+        aria-label={`${labels.density}: ${value}`}
         data-adapttable-part="density-toggle"
         onClick={() => onDensityChange(compact ? "comfortable" : "compact")}
       >
-        {compact ? labels.densityCompact : labels.densityComfortable}
+        {value}
       </Button>
     );
   };
