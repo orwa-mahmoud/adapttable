@@ -367,7 +367,7 @@ it("uses a genuine Quasar menu for per-row actions and closes on invocation", as
   await wrapper.findAll(part("row-actions-trigger"))[0]?.trigger("click");
   await new Promise((resolve) => setTimeout(resolve, 40));
   const action = document.querySelector<HTMLButtonElement>(
-    `${part("row-actions-list")} ${part("action-button")}`
+    `${part("row-actions-menu")} ${part("action-button")}`
   );
   expect(action?.classList.contains("q-btn")).toBe(true);
   action?.click();
@@ -405,11 +405,11 @@ it("keeps a programmatically opened native menu actionable without a captured tr
   trigger?.vm.$emit("click", new MouseEvent("click"));
   wrapper.findComponent(QMenu).vm.show();
   await vi.waitFor(() =>
-    expect(document.querySelector(part("row-actions-list"))).not.toBeNull()
+    expect(document.querySelector(part("row-actions-menu"))).not.toBeNull()
   );
   document
     .querySelector<HTMLButtonElement>(
-      `${part("row-actions-list")} ${part("action-button")}`
+      `${part("row-actions-menu")} ${part("action-button")}`
     )
     ?.click();
   await settle();
@@ -439,7 +439,7 @@ it.each(["close", "unmount"])(
     const reposition = vi.spyOn(menu.vm, "updatePosition");
     await wrapper.findAll(part("row-actions-trigger"))[0]?.trigger("click");
     await vi.waitFor(() =>
-      expect(document.querySelector(part("row-actions-list"))).not.toBeNull()
+      expect(document.querySelector(part("row-actions-menu"))).not.toBeNull()
     );
     const listener = added.mock.calls.find(
       ([kind, , capture]) => kind === "scroll" && capture === true
@@ -549,7 +549,10 @@ it.each([false, true])(
       });
       wrappers.push(wrapper);
       await settle();
-      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(
+        mobile ? 1 : 2
+      );
       expect(
         wrapper.findAll(part(mobile ? "card" : "row")).length
       ).toBeLessThan(80);

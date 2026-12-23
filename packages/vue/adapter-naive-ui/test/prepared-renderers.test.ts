@@ -488,7 +488,7 @@ describe("Naive table surfaces over the real binding", () => {
             forceMobile: mobile,
             rowActionsLayout: layout,
             classNames: {
-              rowActionsList: "custom-list",
+              rowActionsMenu: "custom-menu",
               rowActionsTrigger: "custom-trigger",
             },
             features: [
@@ -516,9 +516,9 @@ describe("Naive table surfaces over the real binding", () => {
       trigger.click();
       await tick();
       const surface = await vi.waitFor(() =>
-        find(document.body, part("row-actions-list"))
+        find(document.body, part("row-actions-menu"))
       );
-      expect(surface.classList).toContain("custom-list");
+      expect(surface.classList).toContain("custom-menu");
       expect(surface.getAttribute("role")).toBe("dialog");
       expect(trigger.getAttribute("aria-expanded")).toBe("true");
       surface.dispatchEvent(
@@ -535,7 +535,7 @@ describe("Naive table surfaces over the real binding", () => {
       await tick();
       const item = await vi.waitFor(() =>
         find<HTMLButtonElement>(
-          find(document.body, part("row-actions-list")),
+          find(document.body, part("row-actions-menu")),
           part("action-button")
         )
       );
@@ -597,7 +597,7 @@ describe("Naive row actions in right-to-left tables", () => {
     find<HTMLButtonElement>(host, part("row-actions-trigger")).click();
     await tick();
     const surface = await vi.waitFor(() =>
-      find(document.body, part("row-actions-list"))
+      find(document.body, part("row-actions-menu"))
     );
     expect(surface.getAttribute("dir")).toBe("rtl");
   });

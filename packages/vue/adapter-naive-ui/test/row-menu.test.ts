@@ -11,6 +11,7 @@ for (const test of rowMenuTests({
   rowActions,
   selection,
   bulkActions,
+  menuIsList: true,
   danger: ".n-button--error-type",
 }))
   it(test.name, test.run);

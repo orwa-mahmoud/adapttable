@@ -158,7 +158,9 @@ it.each(["ltr", "rtl"] as const)(
       view.root,
       part("column-group-toggle")
     );
-    expect(toggle.dataset.slot).toBe("button");
+    // The toggle is the kit's button inside its hint.
+    expect(toggle.dataset.slot).toBe("tooltip-trigger");
+    expect(toggle.dataset.variant).toBe("ghost");
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     toggle.click();
     await tick();
@@ -220,7 +222,8 @@ it.each([false, true])(
     const spacers = view.root.querySelectorAll<HTMLElement>(
       part("virtual-spacer")
     );
-    expect(spacers).toHaveLength(2);
+    // A card list at its start has nothing above its window to stand in for.
+    expect(spacers).toHaveLength(forceMobile ? 1 : 2);
     for (const spacer of spacers) {
       expect(spacer.classList.contains("consumer-padding")).toBe(true);
       expect(spacer.tagName).toBe(forceMobile ? "DIV" : "TR");

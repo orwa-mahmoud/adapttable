@@ -12,7 +12,7 @@ import {
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   mergeProps,
-  shallowRef,
+  type VNode,
 } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import { VList, VListItem } from "vuetify/components/VList";
@@ -30,7 +30,7 @@ const menuAttrs: HTMLAttributes = { role: "menu" };
 function stopPropagation(event: Event): void {
   event.stopPropagation();
 }
-const wrapper = shallowRef<HTMLElement | null>(null);
+let trigger: HTMLElement | null = null;
 /**
  * A chosen action closes the menu. VMenu keeps focus while it is open and
  * leaves it nowhere when it closes, so the menu's button takes it then, unless
@@ -39,9 +39,9 @@ const wrapper = shallowRef<HTMLElement | null>(null);
 function returnFocus(event: MouseEvent): void {
   const entry = event.currentTarget;
   scheduleTick(() => {
-    const focused = wrapper.value?.ownerDocument.activeElement;
-    if (focused === entry || focused === focused?.ownerDocument.body)
-      wrapper.value?.querySelector("button")?.focus({ preventScroll: true });
+    const focused = trigger?.ownerDocument.activeElement;
+    if (focused === entry || focused === trigger?.ownerDocument.body)
+      trigger?.focus({ preventScroll: true });
   });
 }
 function triggerAttrs(activator: Record<string, unknown>): Attrs {
@@ -57,6 +57,9 @@ function triggerAttrs(activator: Record<string, unknown>): Attrs {
     {
       "data-adapttable-part": "row-actions-trigger",
       class: config.classNames.rowActionsTrigger,
+      onVnodeMounted: ({ el }: VNode) => {
+        trigger = el instanceof HTMLElement ? el : null;
+      },
     }
   );
 }
@@ -98,33 +101,28 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
 </script>
 
 <template>
-  <span
-    v-if="layout === 'menu' && controls.length"
-    ref="wrapper"
-    data-adapttable-part="row-actions-menu"
-    :class="classNames.rowActionsMenu"
-    ><VMenu location="bottom end">
-      <template #activator="{ props }">
-        <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
-          >⋮</VBtn
-        >
-      </template>
-      <VList
-        v-bind="menuAttrs"
-        data-adapttable-part="row-actions-list"
-        :class="classNames.rowActionsList"
+  <VMenu v-if="layout === 'menu' && controls.length" location="bottom end">
+    <template #activator="{ props }">
+      <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
+        >⋮</VBtn
       >
-        <VuetifySurface
-          v-for="action in controls"
-          :key="action.key"
-          :component="VListItem"
-          :attrs="actionAttrs(action, true)"
-          ><template v-if="rowActionIconOnly(action)" #prepend
-            ><span aria-hidden="true"
-              ><RowActionContent :control="action" /></span></template
-        ></VuetifySurface>
-      </VList> </VMenu
-  ></span>
+    </template>
+    <VList
+      v-bind="menuAttrs"
+      data-adapttable-part="row-actions-menu"
+      :class="[classNames.rowActionsMenu, classNames.rowActionsList]"
+    >
+      <VuetifySurface
+        v-for="action in controls"
+        :key="action.key"
+        :component="VListItem"
+        :attrs="actionAttrs(action, true)"
+        ><template v-if="rowActionIconOnly(action)" #prepend
+          ><span aria-hidden="true"
+            ><RowActionContent :control="action" /></span></template
+      ></VuetifySurface>
+    </VList>
+  </VMenu>
   <template v-else>
     <VuetifySurface
       v-for="action in controls"
