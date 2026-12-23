@@ -54,6 +54,7 @@ export interface ConformanceHarness {
     readonly expect: (actual: unknown) => ConformanceExpectation;
     readonly fireEvent: {
         readonly click: (element: Element) => unknown;
+        readonly dblClick?: (element: Element) => unknown;
         readonly keyDown: (element: Element, init?: {
             readonly key?: string;
         }) => unknown;

@@ -13435,6 +13435,14 @@
       "behavior": ""
     },
     {
+      "export": "boundFilter",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "buildBodyCells",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -21811,6 +21819,14 @@
       "behavior": ""
     },
     {
+      "export": "joinFilters",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "KEYED_WINDOW",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -22527,6 +22543,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "openEditorFromCell",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -24883,6 +24907,14 @@
       "behavior": ""
     },
     {
+      "export": "RowFilter",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "rowFlashSignature",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -25251,6 +25283,22 @@
       "behavior": ""
     },
     {
+      "export": "rowPositions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowPositions",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "RowRekeyable",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -25543,6 +25591,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "RowTest",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -27724,6 +27780,14 @@
     },
     {
       "export": "treeExportExpandedIds",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "treeFilter",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",

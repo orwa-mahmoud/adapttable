@@ -812,6 +812,9 @@ export function booleanFilterSpecs(): readonly FilterTypeSpec[];
 export function booleanFilterWidget<TRow>(def: FilterDef<TRow>, source: Pick<FilterFormSource<TRow>, "extra" | "setExtra">): BooleanFieldWidget;
 
 // @public
+export function boundFilter<TRow, TBound, TValues>(filter: RowFilter<TRow, TBound> | undefined, bound: TBound | undefined): RowFilter<TRow, TValues> | undefined;
+
+// @public
 export function buildBodyCells<TRow>(options: {
     rows: readonly TRow[];
     columns: readonly ColumnMetadata<TRow>[];
@@ -3256,9 +3259,13 @@ export interface CreateTableEngineOptions<TRow> {
         readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
+        readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
+        readonly filterTree?: NonNullable<IncrementalViewConfig<TRow>["filterTree"]>;
     };
     readonly filterFn?: RowCallback<[row: NoInfer<TRow>, extra: ExtraFilters], boolean>;
+    readonly filterTreeFn?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["filterTreeFn"]>;
     readonly getSearchText?: RowCallback<[row: NoInfer<TRow>], string>;
+    readonly getSortValue?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["getSortValue"]>;
     readonly locale?: string;
     readonly paginationMode?: "paged" | "infinite";
     readonly rowKey: RowCallback<[row: NoInfer<TRow>], string>;
@@ -7896,6 +7903,9 @@ export interface ItemNavigationLayout {
 export function itemsPerLineByWidth(lineWidth: number, itemWidth: number, gap: number): number;
 
 // @public
+export function joinFilters<TRow, TValues>(read: () => readonly (RowFilter<TRow, TValues> | undefined)[]): RowFilter<TRow, TValues>;
+
+// @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps<unknown, unknown>>;
 
 // @public
@@ -8419,6 +8429,9 @@ export function onRowRekeys<TRow>(store: TableStore, handler: RowRekeyHandler<TR
 
 // @public
 export const OPEN_PALETTE_COMMAND = "command-palette";
+
+// @public
+export function openEditorFromCell(element: HTMLElement, activation?: EditActivation): () => void;
 
 // @public
 export interface OpenRowPatchStreamOptions {
@@ -10054,6 +10067,14 @@ export interface RowExpansionState {
 }
 
 // @public
+export interface RowFilter<TRow, TValues> {
+    // (undocumented)
+    (row: TRow, values: TValues): boolean;
+    // (undocumented)
+    prepare?: (values: TValues) => RowTest<TRow>;
+}
+
+// @public
 export function rowFlashSignature(isCellFlashing: ((rowId: string, columnKey: string) => boolean) | undefined, rowId: string, columns: readonly {
     readonly key: string;
 }[]): string;
@@ -10365,6 +10386,14 @@ export interface RowPinState {
 }
 
 // @public
+export interface RowPositions {
+    readonly find: (id: string) => number | undefined;
+}
+
+// @public
+export function rowPositions<TRow>(rows: readonly TRow[], getRowId: (row: TRow) => string): RowPositions;
+
+// @public
 export interface RowRekeyable<TRow = unknown> {
     readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
 }
@@ -10669,6 +10698,9 @@ export function rowStyleArmed(rowStyle: RowStyle<unknown> | undefined, rowHeight
 
 // @public
 export function rowStyleSignature(style: CssProperties | undefined): string;
+
+// @public
+export type RowTest<TRow> = ((row: TRow) => boolean) | undefined;
 
 // @public
 export type RowTreeMoveHandler<TRow> = (row: TRow, fromParent: RowTreeParentRef<TRow>, toParent: RowTreeParentRef<TRow>, position: number) => unknown;
@@ -13178,6 +13210,9 @@ export interface TreeExpansionState {
 
 // @public
 export function treeExportExpandedIds<TRow>(entries: readonly TreeEntry<TRow>[]): Set<string>;
+
+// @public
+export function treeFilter<TRow>(engine: FilterEngine, input: Pick<FilterRuntime<TRow>, "defs" | "registry">): RowFilter<TRow, QueryFilterGroup>;
 
 // @public
 export function treeRowAria<TRow>(entry: TreeEntry<TRow> | undefined): {

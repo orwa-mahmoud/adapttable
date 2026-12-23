@@ -942,6 +942,39 @@
       "subpaths": [".", "./binding"]
     },
     {
+      "name": "boundFilter",
+      "kind": "runtime",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#boundFilter",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "joinFilters",
+      "kind": "runtime",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#joinFilters",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "openEditorFromCell",
+      "kind": "runtime",
+      "module": "editing/cellGesture.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "editing/cellGesture.ts#openEditorFromCell",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "PAGE_SIZE_OPTIONS",
       "kind": "runtime",
       "module": "constants.ts",
@@ -12580,6 +12613,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "RowFilter",
+      "kind": "type",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#RowFilter",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "rowFlashSignature",
       "kind": "runtime",
       "module": "layout/leanAssembly.ts",
@@ -12745,6 +12789,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "rowPositions",
+      "kind": "runtime",
+      "module": "rows/rowPositions.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowPositions.ts#rowPositions",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "RowPositions",
+      "kind": "type",
+      "module": "rows/rowPositions.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowPositions.ts#RowPositions",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "rowRekeyMoves",
       "kind": "runtime",
       "module": "state/rowRekeys.ts",
@@ -12896,6 +12962,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowPresentation.ts#rowStyleSignature",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "RowTest",
+      "kind": "type",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#RowTest",
       "subpaths": ["./binding"]
     },
     {
@@ -13996,6 +14073,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "tree/treeRuntime.ts#treeExportExpandedIds",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "treeFilter",
+      "kind": "runtime",
+      "module": "source/tableData.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "source/tableData.ts#treeFilter",
       "subpaths": ["./binding"]
     },
     {

@@ -1033,7 +1033,8 @@ explains which import a program changes. This list is the reference.
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
   A row filter that sets `prepare` reads its values once per pass over the
-  rows instead of once per row (`RowFilter`). `joinFilters` makes one filter
+  rows instead of once per row (`RowFilter`, whose `prepare` hands back a
+  `RowTest`). `joinFilters` makes one filter
   of several, `boundFilter` gives a filter its own values, and `treeFilter`
   is a filter engine's tree predicate over one runtime. These come from
   `@adapttable/core/binding`.
@@ -3223,7 +3224,8 @@ handlers). Editing/grouping glue: `focusEditorOnMount`,
 publishing it; once the table edits, it keeps the active editor's focus and
 caret across the change), `preserveEditorFocusOnLayoutChange` (capture the
 active editor before a DOM replacement and restore its focus and caret after
-paint),
+paint), `openEditorFromCell` (hand a double-click anywhere in a cell, or a click
+under `editActivation: "click"`, to that cell's edit button),
 `rowEditingSignature`, `HeaderGroupCell`, `HtmlGroupedHeaderCell`, `headerGroupRow` /
 `headerGroupRows` / `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`, `columnGroupHeaderCaption`. Each adapter mounts `ColumnGroupToggle` /

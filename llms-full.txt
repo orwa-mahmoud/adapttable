@@ -6864,11 +6864,11 @@ export function People() {
 - **Per-column.** `editable` is `true`, `false`, or `(row) => boolean`. The
   editor defaults to `"text"`; use `"number"` or
   `{ type: "select", options }` for the other kits.
-- **Keyboard.** Double-click / Enter / F2 begins; Enter commits; Escape
+- **Keyboard.** A double-click anywhere in the cell, Enter or F2 begins; Enter commits; Escape
   cancels and restores focus; Tab / Shift+Tab commits and advances to the
   next editable cell.
 - **One click.** `editing(handler, { editActivation: "click" })` opens a
-  cell's editor on the first click, the way a form field does — right for a
+  cell's editor on the first click anywhere in it, the way a form field does — right for a
   table people mostly edit. The default, `"doubleClick"`, keeps a single click
   for selecting the cell. Enter and F2 open the editor either way.
 - **One-way data flow.** The commit payload is
@@ -19232,7 +19232,8 @@ explains which import a program changes. This list is the reference.
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
   A row filter that sets `prepare` reads its values once per pass over the
-  rows instead of once per row (`RowFilter`). `joinFilters` makes one filter
+  rows instead of once per row (`RowFilter`, whose `prepare` hands back a
+  `RowTest`). `joinFilters` makes one filter
   of several, `boundFilter` gives a filter its own values, and `treeFilter`
   is a filter engine's tree predicate over one runtime. These come from
   `@adapttable/core/binding`.
@@ -21422,7 +21423,8 @@ handlers). Editing/grouping glue: `focusEditorOnMount`,
 publishing it; once the table edits, it keeps the active editor's focus and
 caret across the change), `preserveEditorFocusOnLayoutChange` (capture the
 active editor before a DOM replacement and restore its focus and caret after
-paint),
+paint), `openEditorFromCell` (hand a double-click anywhere in a cell, or a click
+under `editActivation: "click"`, to that cell's edit button),
 `rowEditingSignature`, `HeaderGroupCell`, `HtmlGroupedHeaderCell`, `headerGroupRow` /
 `headerGroupRows` / `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`, `columnGroupHeaderCaption`. Each adapter mounts `ColumnGroupToggle` /
@@ -22618,14 +22620,17 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   optional content (a template or text). `AdaptSidePanelChrome` lays out
   the header, the tabs and the body; `SidePanelSlots` names the kit's
   frame, tab and close control. `AdaptSidePanelLayout` is the row the
-  panel sits in beside the table.
+  panel sits in beside the table, and `AdaptTableRegion` is that row under
+  the selector the kits' tables use.
 - Status bar: `statusBar()` is the strip under the table — rows showing,
   rows selected, and notices for a feature that cannot run.
   `AdaptStatusBarChrome` lays it out; `StatusBarSlots` names the kit's bar
   and the selection figures. `selectionStats()` arms the aggregates, and
   `selectionStatsOf` counts them. `AdaptSelectionStatsChrome` formats the
   figures; `SelectionStatsSlots` names the kit's strip. `SelectionStats` is
-  the count, sum, average, min and max. `AdaptGridFocusAnnouncer` speaks
+  the count, sum, average, min and max. `AdaptStatusBar` and
+  `AdaptSelectionStatsBar` are both strips as text in native elements, for a
+  kit whose library has no component for them. `AdaptGridFocusAnnouncer` speaks
   the focused cell; `GridFocusAnnouncement` is the focus it reads.
 - Export and print: `injectExportHandler` runs one export — CSV, XLSX or PDF —
   and `injectExportCsv` is that run for a CSV file. `exportXlsx()` and
@@ -23234,27 +23239,30 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 
 These runtime helpers come from `@adapttable/vue/adapter`.
 
-| Export                                                                                                          | Role                                                                                                                                                                                                           |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                  | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`. |
-| `DesktopTableChrome`, `MobileCardsChrome`                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                      |
-| `tableRowView`, `TableRowViewContext`                                                                           | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read.                                              |
-| `keepTableControls`, `NO_CLASS_NAMES`                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                           |
-| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                               |
-| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs` | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).  |
-| `TableChromeClassNames`                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                         |
-| `useDesktopTableModel`, `useMobileCardsModel`                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                       |
-| `railCellAttrs`, `TableRail`                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                |
-| `DesktopTableModel`, `MobileCardsModel`                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                     |
-| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                 |
-| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`                                                                     | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition.                                                                                      |
-| `elementRef`, `composeElementRefs`, `useElementRef`                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                             |
-| `useScopeActivity()`                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                |
-| `scheduleTick(work)`                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                         |
-| `mountForcedColorsStyles(features)`                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                            |
-| `useExternalStore(store)`                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                             |
-| `FeatureLifecycle`, `useFeatureLifecycle`                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                     |
-| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                      |
+| Export                                                                                                                                          | Role                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                  | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                            |
+| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                                                                 |
+| `tableRowView`, `TableRowViewContext`                                                                                                           | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read.                                                                                         |
+| `tableCellProps`                                                                                                                                | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                         |
+| `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                            | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                      |
+| `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers` | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners. |
+| `keepTableControls`, `NO_CLASS_NAMES`                                                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                      |
+| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                          |
+| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs`                                 | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                             |
+| `TableChromeClassNames`                                                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                                                                    |
+| `useDesktopTableModel`, `useMobileCardsModel`                                                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                                                                  |
+| `railCellAttrs`, `TableRail`                                                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                                                           |
+| `DesktopTableModel`, `MobileCardsModel`                                                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                                                                |
+| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                                                            |
+| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`                                                                                                     | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition.                                                                                                                                 |
+| `elementRef`, `composeElementRefs`, `useElementRef`                                                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                                                                        |
+| `useScopeActivity()`                                                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                                                           |
+| `scheduleTick(work)`                                                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                                                                    |
+| `mountForcedColorsStyles(features)`                                                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                                                                       |
+| `useExternalStore(store)`                                                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                                                                        |
+| `FeatureLifecycle`, `useFeatureLifecycle`                                                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                                                                |
+| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                                                                 |
 
 ### Vue feature composition and model channels
 
@@ -31643,7 +31651,7 @@ or the [NG-ZORRO editing demo](https://adapttable.orwamahmoud.com/angular/demo/n
 
 ## Keyboard, mobile and incoming updates
 
-Double-click a cell to open its editor, or a single click with
+Double-click anywhere in a cell to open its editor, or a single click with
 `editing(handler, { editActivation: "click" })`. Keyboard grid navigation supplies an
 accessible route to editable cells; Enter commits, Escape cancels, and Tab
 commits and advances through the editing flow. Validation failures keep the
@@ -38914,7 +38922,7 @@ sends `readonly BatchRowEdit<TRow>[]`, each carrying `row`, `rowId` and
 promise so the binding can show pending state and failures. Replace the host
 rows when saving succeeds; no factory mutates them for you.
 
-A double-click, Enter or F2 opens a cell's editor. Pass
+A double-click anywhere in a cell, Enter or F2 opens its editor. Pass
 `editing(onCellEdit, { editActivation: "click" })` to open it on the first
 click instead, the way a form field does; Enter and F2 still work.
 

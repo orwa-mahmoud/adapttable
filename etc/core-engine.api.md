@@ -319,9 +319,13 @@ export interface CreateTableEngineOptions<TRow> {
         readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
+        readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
+        readonly filterTree?: NonNullable<IncrementalViewConfig<TRow>["filterTree"]>;
     };
     readonly filterFn?: RowCallback<[row: NoInfer<TRow>, extra: ExtraFilters], boolean>;
+    readonly filterTreeFn?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["filterTreeFn"]>;
     readonly getSearchText?: RowCallback<[row: NoInfer<TRow>], string>;
+    readonly getSortValue?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["getSortValue"]>;
     readonly locale?: string;
     readonly paginationMode?: "paged" | "infinite";
     readonly rowKey: RowCallback<[row: NoInfer<TRow>], string>;
