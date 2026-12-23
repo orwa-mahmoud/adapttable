@@ -144,6 +144,15 @@ const CORE_V5_GROUPS = {
 } as const;
 
 /**
+ * The Angular binding's entry that serves the editing options type; the kits'
+ * `/editing` entries take it from there and do not export it.
+ */
+const ANGULAR_EDITING_OPTIONS = {
+  to: "@adapttable/angular/features",
+  name: "EditingOptions",
+} as const;
+
+/**
  * Names v5 renamed, by the entry that exported them: the new name in the same
  * entry, or the entry and name that serve it now.
  */
@@ -316,7 +325,7 @@ export const V5_RENAMES: Readonly<
     EditableCellEditorCtrl: "LabeledEditableCellEditorCtrl",
   },
   "@adapttable/angular-aria/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/angular-aria/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -325,7 +334,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/angular-cdk/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/angular-cdk/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -334,7 +343,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/angular-material/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/angular-material/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -343,7 +352,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/angular-unstyled/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/angular-unstyled/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -370,6 +379,9 @@ export const V5_RENAMES: Readonly<
       to: "@adapttable/angular",
       name: "URL_WRITE_DEBOUNCE_MS",
     },
+  },
+  "@adapttable/ant-design-vue/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/ant-design-vue/editing": {
     EditingLifecycleExtras: "EditingOptions",
@@ -399,14 +411,20 @@ export const V5_RENAMES: Readonly<
   "@adapttable/core/query": {
     AggregateFn: "AggregateName",
   },
+  "@adapttable/element-plus/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/element-plus/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/naive-ui/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/naive-ui/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/ng-bootstrap/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/ng-bootstrap/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -415,7 +433,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/ng-zorro/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/ng-zorro/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -424,7 +442,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/ngx-bootstrap/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/ngx-bootstrap/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -432,7 +450,13 @@ export const V5_RENAMES: Readonly<
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
+  "@adapttable/nuxt-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/nuxt-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/quasar/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/quasar/editing": {
@@ -552,14 +576,20 @@ export const V5_RENAMES: Readonly<
   "@adapttable/react/xlsx": {
     TableFeatureMountContext: "FeatureMountContext",
   },
+  "@adapttable/reka-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/reka-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/shadcn-vue/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/shadcn-vue/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/spartan/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/spartan/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -568,7 +598,7 @@ export const V5_RENAMES: Readonly<
     },
   },
   "@adapttable/taiga-ui/editing": {
-    EditingLifecycleExtras: "EditingOptions",
+    EditingLifecycleExtras: ANGULAR_EDITING_OPTIONS,
   },
   "@adapttable/taiga-ui/pivot": {
     PIVOT_URL_WRITE_DEBOUNCE_MS: {
@@ -623,7 +653,13 @@ export const V5_RENAMES: Readonly<
     EditHistoryControllerOptions: "UseEditHistoryOptions",
     EditValidationStoreOptions: "UseEditValidationOptions",
   },
+  "@adapttable/vue-headless-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/vue-headless-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/vue-unstyled/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/vue-unstyled/editing": {
@@ -636,6 +672,9 @@ export const V5_RENAMES: Readonly<
     },
     EditingLifecycleExtras: "EditingOptions",
     VueSelectionOptions: "SelectionFeatureOptions",
+  },
+  "@adapttable/vuetify/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/vuetify/editing": {
     EditingLifecycleExtras: "EditingOptions",

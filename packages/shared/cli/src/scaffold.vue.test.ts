@@ -114,7 +114,7 @@ describe("Vue framework and native kit selection", () => {
     const { io, logs } = host({ vue: "^3.5.43" });
     runInit(io, { kit: kit.kit });
     const url = vueKitGuideUrl(kit.kit);
-    expect(logs.join("\n")).toContain(`Kit guide: ${url}`);
+    expect(logs.join("\n")).toContain(`Docs: ${url}`);
     const slug = /\/vue\/([a-z0-9-]+)\/$/.exec(url)?.[1];
     expect(
       existsSync(

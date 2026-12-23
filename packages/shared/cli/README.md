@@ -16,11 +16,12 @@ npx @adapttable/cli init
 AdaptTable — detected Mantine.
 
 1. Install the packages:
-   pnpm add @adapttable/core @adapttable/mantine @mantine/hooks
+   pnpm add @adapttable/core @adapttable/mantine
 
 2. Scaffolded: src/PeopleTable.tsx
 
-3. Render <PeopleTable /> and you're done.
+3. Import { PeopleTable } from "./PeopleTable" and render <PeopleTable /> in your app.
+   Import "@mantine/core/styles.css" once and wrap your app in <MantineProvider>.
 ```
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
@@ -40,17 +41,27 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   Kit detection stays within the detected framework, including in mixed projects.
 - **Detects your package manager** from the lockfile (pnpm / yarn / bun /
   npm) and **prints** the right install command — it never installs
-  anything itself; you run the command it shows.
+  anything itself; you run the command it shows. The command names the
+  adapter and whatever the project lacks of the kit's own packages, the UI
+  library included, at the ranges the adapter accepts; what `package.json`
+  already lists is left as it is. Mantine 9 needs React 19.2, so a project on
+  an older React gets Mantine 8.
 - **Scaffolds** `src/PeopleTable.tsx` for React, `src/app/peopleTable.ts`
   for Angular, or `src/PeopleTable.vue` with `src/adapttable.ts` for Vue, a
   sortable starter table wired to
   the matching adapter (every optional behavior is one feature import away — see
   the docs). Pass `--force` to overwrite an existing file.
   Use `--kit <kit>` to choose a kit explicitly within the detected framework.
-- **One step it can't do for you:** wrap your app in the kit's provider
-  (`MantineProvider`, MUI's `ThemeProvider`, `ChakraProvider`, antd's
-  `ConfigProvider`, Radix's `Theme`) if it isn't already — that's the
-  most common React first-run failure. Angular setup is below.
+- **Says how it chose the kit.** `detected Mantine` when the project lists the
+  kit, `using Mantine (--kit mantine)` when you named it, and
+  `no UI kit found in package.json; using native HTML controls` when it fell
+  back to `@adapttable/unstyled`. A UI library older than the adapter accepts
+  gets a note naming the major it needs.
+- **One step it can't do for you:** the kit's own provider and stylesheet.
+  The last step it prints names yours: `MantineProvider` and Mantine's
+  stylesheet, Chakra's `ChakraProvider`, Radix's `Theme` and stylesheet, the
+  Tailwind `@source` line for shadcn/ui; Material UI, Ant Design, Base UI and
+  the unstyled kit render without one. Angular setup is below.
 
 ## Vue/Vite setup
 
@@ -110,8 +121,7 @@ export default defineConfig(
 ```
 
 Nuxt UI's generated CSS is processed with its official Tailwind/Vite plugin;
-its command includes the default Lucide icon collection and the compatible
-`unifont@0.7.4` dependency. Enable router integration in the generated plugin
+its command includes Tailwind CSS and the default Lucide icon collection. Enable router integration in the generated plugin
 if your host uses Vue Router. The CLI preserves every existing generated file
 unless you pass `--force`; it never rewrites `main.ts`, `App.vue` or Vite config.
 
@@ -163,9 +173,11 @@ component unless you pass `--force`.
 The NG-ZORRO kit targets Angular 22 and NG-ZORRO 22.1.1. Its host peers are
 `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms`,
 `@angular/platform-browser`, `@angular/router` and `ng-zorro-antd`.
-The printed command includes missing CDK/forms/router peers with Angular 22
-ranges and leaves already declared peers out; match any missing Angular
-peers to your installed Angular version. Load the NG-ZORRO stylesheet once
+The printed command includes `ng-zorro-antd` and the CDK, forms and router
+peers a project lacks, with Angular 22 ranges, and leaves already declared
+peers out; match any missing Angular
+peers to your installed Angular version. Register `provideNzI18n(en_US)` from `ng-zorro-antd/i18n` in your bootstrap
+providers so NG-ZORRO's own texts are English, and load its stylesheet once
 from your app's global CSS:
 
 ```css
@@ -175,6 +187,20 @@ from your app's global CSS:
 The native kit requires no theme stylesheet.
 For another kit, follow its provider and stylesheet instructions in the
 [Angular setup guide](https://adapttable.orwamahmoud.com/angular/getting-started/).
+
+## Migrate from v4
+
+```bash
+npx @adapttable/cli migrate-v5 src
+npx @adapttable/cli migrate-v5 src --check
+```
+
+The command moves each value v5 took off `@adapttable/core` to the entry that
+serves it now, and imports each renamed value or type under its v5 name while
+keeping the name your file uses. It reads `.vue` components as well as script
+files, and a second run changes nothing. The
+[v4 migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+lists every move and rename.
 
 ## Migrate from v3
 
@@ -229,7 +255,7 @@ is omitted, and existing `KitInfo` values need no new required property.
 - **Scaffolds a working table** wired to your kit, not a blank file: sortable out
   of the box, with the full AdaptTable feature set (filtering, selection, editing,
   grouping, saved views, CSV export, virtualization, …) each one import away.
-- **Migrates v2 and v3 source safely** — `migrate-v3` and `migrate-v4` move
+- **Migrates v2, v3 and v4 source safely** — `migrate-v3`, `migrate-v4` and `migrate-v5` move
   the imports each major moved and report every behavior-dependent change
   for manual review.
 - **Programmatic API** — call it from your own scripts, not only the terminal.

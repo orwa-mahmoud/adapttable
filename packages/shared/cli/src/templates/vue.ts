@@ -1,6 +1,7 @@
 import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
+  DOCS_ORIGIN,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -133,7 +134,7 @@ const GUIDE_SLUGS: Partial<Record<Kit, string>> = {
 
 /** The address of the guide that covers a Vue kit's provider and styles. */
 export function vueKitGuideUrl(kit: Kit): string {
-  return `https://adapttable.orwamahmoud.com/vue/${GUIDE_SLUGS[kit] ?? kit}/`;
+  return `${DOCS_ORIGIN}/vue/${GUIDE_SLUGS[kit] ?? kit}/`;
 }
 
 /** The Vue starter: one SFC plus the plain Vue/Vite setup its kit needs. */
@@ -155,6 +156,7 @@ export const VUE_TEMPLATE: FrameworkTemplate = {
           '   Merge adaptTableViteConfig from "./adapttable.vite.ts" into vite.config.ts with Vite mergeConfig. This includes the Vue compiler; do not register it twice.',
         ]
       : []),
-    `   Provider and style setup: src/adapttable.ts. Kit guide: ${vueKitGuideUrl(info.kit)}`,
+    "   Provider and style setup: src/adapttable.ts.",
   ],
+  guideUrl: (info) => vueKitGuideUrl(info.kit),
 };

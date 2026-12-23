@@ -53,10 +53,12 @@ const MIGRATIONS: Readonly<Record<string, () => Promise<FileMigration>>> = {
 
 const SOURCE_EXTENSIONS = new Set([
   ".cjs",
+  ".cts",
   ".html",
   ".js",
   ".jsx",
   ".mjs",
+  ".mts",
   ".ts",
   ".tsx",
   ".vue",

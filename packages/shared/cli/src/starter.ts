@@ -20,16 +20,14 @@ export interface ScaffoldFile {
 /** How one framework's starter is written, installed and wired into a host. */
 export interface FrameworkTemplate {
   /**
-   * The framework's name in the detection headline, beside the kit's; absent
-   * where the kit's name alone is the headline.
+   * The framework's name in the headline, beside the kit's; absent where the
+   * kit's name alone is the headline.
    */
   readonly label?: string;
   /** Binding packages installed between core and the kit's adapter. */
   readonly bindings: readonly string[];
   /** Whether a kit extra the host already depends on is left as installed. */
   readonly keepsHostPeers: boolean;
-  /** A line printed under the detection headline, when the framework has one. */
-  readonly notice?: string;
   /** The starter component's source. */
   component(info: KitInfo): string;
   /** Where the starter component is written. */
@@ -38,7 +36,12 @@ export interface FrameworkTemplate {
   setupFiles(info: KitInfo): readonly ScaffoldFile[];
   /** The lines that tell the reader how to render the starter in a host. */
   hostSetup(info: KitInfo): readonly string[];
+  /** The address of the docs page that covers the kit's setup. */
+  guideUrl(info: KitInfo): string;
 }
+
+/** The documentation site every guide address starts with. */
+export const DOCS_ORIGIN = "https://adapttable.orwamahmoud.com";
 
 /** One sample person, as every starter declares it. */
 interface Person {
