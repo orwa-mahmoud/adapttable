@@ -174,6 +174,25 @@ describe("menuPopover", () => {
     expect(popover.open()).toBe(false);
   });
 
+  it("opens and follows its trigger where ResizeObserver is missing", async () => {
+    const setup = globalThis.ResizeObserver;
+    vi.stubGlobal("ResizeObserver", undefined);
+    try {
+      const { element, open } = await mount();
+      await open();
+      const panel = element.querySelector<HTMLElement>(".panel")!;
+      const before = panel.style.top;
+      expect(before).not.toBe("");
+      element.querySelector("button")!.getBoundingClientRect = () =>
+        rect(300, 400, 120);
+      window.dispatchEvent(new Event("resize"));
+      expect(panel.style.top).not.toBe(before);
+    } finally {
+      // The setup file's stand-in goes back for the tests that follow.
+      vi.stubGlobal("ResizeObserver", setup);
+    }
+  });
+
   it("places the panel from the start edge in RTL, and waits for a panel", async () => {
     const { element, popover, open, settle, host } = await mount();
     host.showPanel.set(false);
