@@ -107,6 +107,10 @@ export const trTable: TableLocaleLabels = {
   autoSizeColumns: "Sütunları içeriğe sığdır",
   autoSizeColumn: "Sütunu içeriğe sığdır",
   resizeColumn: "Sütun boyutunu değiştir",
+  columnResized: ({ column, width }) =>
+    `${column} sütununun genişliği ${String(width)} piksel`,
+  columnMoved: ({ column, position, total }) =>
+    `${column} sütunu ${String(position)}/${String(total)} konumuna taşındı`,
   showColumn: "Sütunu göster",
   hideColumn: "Sütunu gizle",
   searchColumns: "Sütun ara",
@@ -236,6 +240,8 @@ export const trTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} hücre geri alındı`,
   editRedone: (cells) => `${cells} hücre yinelendi`,
   editNothingToUndo: "Geri alınacak bir şey yok",
+  editUndoFailed: "Geri alınamadı",
+  editRedoFailed: "Yinelenemedi",
   findInTable: "Tabloda bul",
   findPlaceholder: "Tabloda bul",
   findMatchCount: (current, total) =>

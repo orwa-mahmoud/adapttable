@@ -26,6 +26,7 @@ import {
 import {
   type CSSProperties,
   forwardRef,
+  type KeyboardEvent,
   type ReactElement,
   useState,
 } from "react";
@@ -255,6 +256,7 @@ const PANEL: CSSProperties = {
   background: "var(--ant-color-bg-elevated, Canvas)",
   boxShadow: "var(--ant-box-shadow-secondary)",
   borderRadius: "var(--ant-border-radius-lg, 8px)",
+  outline: "none",
 };
 
 /**
@@ -273,7 +275,16 @@ export const INLINE_DIALOG: CSSProperties = {
   border: 0,
   background: "transparent",
   color: "inherit",
+  outline: "none",
 };
+
+/**
+ * antd's dropdown closes on a Tab inside it, as a menu does. A panel of
+ * controls is walked with Tab, so the key stays in the panel.
+ */
+function keepTab(event: KeyboardEvent): void {
+  if (event.key === "Tab") event.stopPropagation();
+}
 
 /** What a dropdown panel draws around its content. */
 interface PanelOptions extends Pick<
@@ -303,6 +314,8 @@ function panelOf({
   return function Panel() {
     return role === "menu" ? (
       <div
+        tabIndex={-1}
+        onKeyDown={keepTab}
         dir={dir}
         aria-label={ariaLabel}
         className={className}
@@ -314,6 +327,8 @@ function panelOf({
     ) : (
       <dialog
         open
+        tabIndex={-1}
+        onKeyDown={keepTab}
         dir={dir}
         aria-label={ariaLabel}
         className={className}
@@ -349,6 +364,8 @@ export function Popover({
   return (
     <Dropdown
       trigger={["click"]}
+      // The panel sits at the end of the page: opening it moves the focus in.
+      autoFocus
       open={shown}
       onOpenChange={setShown}
       popupRender={panelOf({

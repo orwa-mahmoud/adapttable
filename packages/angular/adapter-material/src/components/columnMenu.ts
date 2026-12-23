@@ -84,7 +84,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -103,7 +102,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -236,7 +234,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -252,7 +249,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >

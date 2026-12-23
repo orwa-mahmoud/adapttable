@@ -29,6 +29,7 @@ function pointAnchor(x: number, y: number) {
       width: 0,
       height: 0,
     }),
+    contextElement: undefined,
   };
 }
 
@@ -66,7 +67,7 @@ export const VuesticAnchoredPopover = defineComponent(
     const y = computed(() => props.point?.y);
     const cursor = computed(() =>
       x.value === undefined || y.value === undefined
-        ? undefined
+        ? false
         : pointAnchor(x.value, y.value)
     );
     // The table's content and its owned anchor record the Escapes no control

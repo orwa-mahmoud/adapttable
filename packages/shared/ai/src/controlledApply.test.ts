@@ -681,6 +681,117 @@ describe("controlled apply lane", () => {
   });
 });
 
+describe("what a lane refuses", () => {
+  it("refuses a change the table cannot plan, before touching its setter", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    await expect(
+      submit(call, "moveColumn", ["a", "first"])
+    ).rejects.toMatchObject({
+      code: "invalid-arguments",
+      message: "column index must be a number",
+    });
+    expect(h.invokes).toEqual([]);
+  });
+
+  it("refuses a framework that runs one change twice", async () => {
+    const h = harness();
+    h.inputs.flush = (run) => {
+      run();
+      run();
+    };
+    const { call } = h.begin();
+    await expect(submit(call, "hideColumn", ["a", true])).rejects.toMatchObject(
+      { code: "apply-failed" }
+    );
+    expect(h.invokes).toHaveLength(1);
+  });
+
+  it("refuses a call admitted before a change whose outcome nobody saw", async () => {
+    const h = harness();
+    const abort = new AbortController();
+    const first = h.begin(abort.signal);
+    const second = h.begin();
+    const cancelled = submit(first.call, "hideColumn", ["a", true]).catch(
+      (error) => error
+    );
+    abort.abort();
+    expect((await cancelled).code).toBe("cancelled");
+    // The host was asked and never answered, so what the table holds now is
+    // not what the second call was admitted against.
+    await expect(
+      submit(second.call, "hideColumn", ["b", true])
+    ).rejects.toMatchObject({
+      code: "revision-mismatch",
+      message: expect.stringContaining("read the table again") as string,
+    });
+    expect(h.invokes).toHaveLength(1);
+  });
+
+  it("holds a second host mutation until the first has settled", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    const gate = deferred<void>();
+    const first = Promise.resolve(
+      call.trackHostCall(
+        () => gate.promise,
+        () => undefined
+      )
+    ).catch((error) => error);
+    const run = vi.fn();
+    expect(() => call.trackHostCall(run, () => undefined)).toThrow(
+      /wait for earlier mutations/
+    );
+    expect(run).not.toHaveBeenCalled();
+    gate.resolve();
+    await first;
+  });
+
+  it("lets go of the lane when a host mutation throws", async () => {
+    const h = harness();
+    const first = h.begin();
+    expect(() =>
+      first.call.trackHostCall(
+        () => {
+          throw new Error("host refused");
+        },
+        () => undefined
+      )
+    ).toThrow("host refused");
+    const next = submit(h.begin().call, "hideColumn", ["a", true]);
+    await h.deliver(0);
+    await expect(next).resolves.toBeUndefined();
+  });
+
+  it("cancels what is still pending when the call ends", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    const pending = submit(call, "hideColumn", ["a", true]).catch(
+      (error) => error
+    );
+    call.close();
+    expect(await pending).toMatchObject({
+      code: "cancelled",
+      message: "the capability ended with pending controlled requests",
+    });
+    expect(() => call.assertActive()).toThrow();
+  });
+
+  it("says a finished call and a replaced session apart", () => {
+    const h = harness();
+    const ended = h.begin();
+    ended.call.close();
+    expect(() => ended.call.assertActive()).toThrow(
+      /capability is no longer active/
+    );
+    const live = h.begin();
+    h.dispose();
+    expect(() => live.call.assertActive()).toThrow(
+      /session is no longer active/
+    );
+  });
+});
+
 describe("controlled session results and reservations", () => {
   it("waits for ignored custom setter promises before success", async () => {
     const h = harness();

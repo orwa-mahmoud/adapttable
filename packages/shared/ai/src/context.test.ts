@@ -205,6 +205,36 @@ describe("the permitted contract", () => {
     expect(salary?.examples).toEqual([120000, 90000]);
   });
 
+  it("says what a column's layout allows, and nothing it was not told", () => {
+    const context = buildAgentContext(
+      tableSession({
+        columns: [
+          column({ id: "name", pinnable: true, hideable: false }),
+          column({ id: "salary", type: "number" }),
+        ],
+      })
+    );
+
+    expect(context.contract.columns[0]).toMatchObject({
+      pinnable: true,
+      hideable: false,
+    });
+    expect(context.contract.columns[1]).not.toHaveProperty("pinnable");
+    expect(context.contract.columns[1]).not.toHaveProperty("hideable");
+  });
+
+  it("drops examples when none is the type the column declared", () => {
+    const context = buildAgentContext(
+      tableSession({
+        columns: [
+          column({ id: "salary", type: "number", ai: { examples: ["high"] } }),
+        ],
+      })
+    );
+
+    expect(context.contract.columns[0]).not.toHaveProperty("examples");
+  });
+
   it("never carries examples for a column the agent cannot read", () => {
     const context = buildAgentContext(
       tableSession({
@@ -264,6 +294,25 @@ describe("the view state", () => {
     // nobody asserted.
     expect(context.view.unknown).toContain("page");
     expect(context.view.unknown).toContain("search");
+  });
+
+  it("carries the pins, hidden columns and order the reader set", () => {
+    const view = {
+      page: 1,
+      limit: 25,
+      search: "",
+      pinnedColumns: { name: "start" as const },
+      pinnedRows: { top: ["r1"] },
+      hiddenColumns: ["salary"],
+      columnOrder: ["salary", "name"],
+    };
+
+    expect(buildAgentContext(tableSession(), {}, { view }).view).toMatchObject({
+      pinnedColumns: { name: "start" },
+      pinnedRows: { top: ["r1"] },
+      hiddenColumns: ["salary"],
+      columnOrder: ["salary", "name"],
+    });
   });
 
   it("drops filter state for a key the contract does not carry", () => {

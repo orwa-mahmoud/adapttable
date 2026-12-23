@@ -74,11 +74,19 @@ export function FilterPopover({
       if (!document.contains(target)) return;
       if (root.contains(target)) return;
       if (cardRef.current?.contains(target)) return;
-      if (cardRef.current?.contains(document.activeElement)) return;
+      // A native list closes with a click on the document while its select
+      // keeps the focus: that click is the choice, not a press outside.
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLSelectElement &&
+        cardRef.current?.contains(active)
+      ) {
+        return;
+      }
       onCloseRef.current();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing) return;
       onCloseRef.current();
       rootRef.current?.querySelector("button")?.focus();
     };
@@ -88,6 +96,12 @@ export function FilterPopover({
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKeyDown);
     };
+  }, [open]);
+
+  // The card sits at the end of the page: without the focus, the next Tab
+  // would go on from the Filters button and miss it.
+  useEffect(() => {
+    if (open) cardRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
@@ -108,6 +122,9 @@ export function FilterPopover({
   const card = open ? (
     <div
       ref={cardRef}
+      role="dialog"
+      aria-label={labels.filters}
+      tabIndex={-1}
       data-adapttable-part="filters-popover"
       dir={dir}
       data-dir={dir}
@@ -118,6 +135,7 @@ export function FilterPopover({
         width: 380,
         maxWidth: `calc(100vw - ${VIEWPORT_GUTTER * 2}px)`,
         overflowY: "auto",
+        outline: "none",
       }}
     >
       <header

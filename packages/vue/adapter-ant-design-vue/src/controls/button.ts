@@ -1,5 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
-import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isDangerColor,
+  isElementRef,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { Button } from "ant-design-vue";
 import {
   type ComponentPublicInstance,
@@ -57,6 +61,7 @@ const AntdButton = defineComponent(
           ...nativeAttrs,
           htmlType,
           type: buttonType(incoming),
+          danger: isDangerColor(String(incoming["data-color"])),
           ref: control,
         },
         { default: () => props.content }

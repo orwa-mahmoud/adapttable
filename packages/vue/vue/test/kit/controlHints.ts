@@ -80,6 +80,31 @@ export function controlHintTests(
         ));
     }
 
+    // A browser presses a focused button on Enter and Space only when nothing
+    // cancelled the key.
+    for (const [key, code] of [
+      ["Enter", "Enter"],
+      ["Enter", "NumpadEnter"],
+      [" ", "Space"],
+    ] as const) {
+      it(`a hinted control is pressed with ${code}`, () =>
+        draw(
+          () => kit.hinted({ text: "Apply this view", name: "Mine" }),
+          (button) => {
+            button.focus();
+            const pressed = button.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key,
+                code,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            expect(pressed).toBe(true);
+          }
+        ));
+    }
+
     it("a hint that says more than the name describes the control", () =>
       draw(
         () => kit.hinted({ text: "Apply this view", name: "Mine" }),

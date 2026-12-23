@@ -18,6 +18,8 @@ export interface ScrollResetOptions {
   readonly offset: () => number;
   /** The space to leave below the chrome. */
   readonly gap: () => number;
+  /** Whether the reader asked for less motion: the page jumps instead. */
+  readonly reducedMotion: () => boolean;
   /** The injector the effect runs in. */
   readonly injector: Injector;
 }
@@ -50,7 +52,10 @@ export function wireScrollReset(options: ScrollResetOptions): void {
             gap
           );
           if (delta !== undefined) {
-            window.scrollBy({ top: delta, behavior: "smooth" });
+            window.scrollBy({
+              top: delta,
+              behavior: options.reducedMotion() ? "instant" : "smooth",
+            });
           }
         });
       });

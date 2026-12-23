@@ -108,6 +108,10 @@ export const arTable: TableLocaleLabels = {
   autoSizeColumns: "ملاءمة الأعمدة للمحتوى",
   autoSizeColumn: "ملاءمة العمود للمحتوى",
   resizeColumn: "تغيير حجم العمود",
+  columnResized: ({ column, width }) =>
+    `عرض العمود ${column} الآن ${String(width)} بكسل`,
+  columnMoved: ({ column, position, total }) =>
+    `نُقل العمود ${column} إلى الموضع ${String(position)} من ${String(total)}`,
   showColumn: "إظهار العمود",
   hideColumn: "إخفاء العمود",
   searchColumns: "البحث في الأعمدة",
@@ -233,6 +237,8 @@ export const arTable: TableLocaleLabels = {
   editUndone: (cells) => `تمت استعادة ${cells} خلية`,
   editRedone: (cells) => `تمت إعادة ${cells} خلية`,
   editNothingToUndo: "لا شيء للتراجع عنه",
+  editUndoFailed: "تعذّر التراجع",
+  editRedoFailed: "تعذّرت الإعادة",
   findInTable: "البحث في الجدول",
   findPlaceholder: "البحث في الجدول",
   findMatchCount: (current, total) =>

@@ -165,6 +165,30 @@ describe("createTreeControls", () => {
     fireEvent.click(toggle!);
     expect(onToggle).toHaveBeenCalledWith("a");
   });
+
+  it("points a closed row's chevron the way the table reads", () => {
+    render(
+      <div dir="rtl">
+        <TreeToggle
+          entry={{
+            row: { id: "a" },
+            key: "a",
+            level: 0,
+            hasChildren: true,
+            expanded: false,
+            loading: false,
+            path: [],
+            descendantIds: [],
+          }}
+          labels={{ expandRow: "Expand", collapseRow: "Collapse" }}
+          onToggle={vi.fn()}
+        />
+      </div>
+    );
+    expect(
+      part("tree-toggle")?.querySelector("svg")?.getAttribute("style")
+    ).toContain("rotate(180deg)");
+  });
 });
 
 describe("createEditableCellSlots", () => {

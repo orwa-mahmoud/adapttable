@@ -64,6 +64,7 @@ import {
   GroupMoreButtonChrome,
   type GroupMoreButtonProps,
 } from "../grouping/GroupMoreButton";
+import { ExpandChevron } from "../icons";
 import { restoreFocusSoon } from "../overlays/restoreFocus";
 import {
   RowReorderButtonsChrome,
@@ -117,11 +118,6 @@ const ACTIVATE_STYLE: CSSProperties = {
   minHeight: "1.25em",
   cursor: "text",
   textAlign: "inherit",
-};
-
-const TREE_GLYPH: CSSProperties = {
-  display: "inline-block",
-  transition: "transform 150ms ease",
 };
 
 const REORDER_MOVE: CSSProperties = { minWidth: 44, minHeight: 44 };
@@ -323,15 +319,7 @@ function treeSlots(kit: KitPrimitivesOf<"IconButton">): TreeToggleSlots {
         aria-busy={loading ? true : undefined}
         onClick={onClick}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            ...TREE_GLYPH,
-            transform: expanded ? "rotate(90deg)" : "none",
-          }}
-        >
-          ▸
-        </span>
+        <ExpandChevron open={expanded} />
       </IconButton>
     );
   }
@@ -389,7 +377,7 @@ export function createColumnGroupToggle(
         className={className}
         onClick={onClick}
       >
-        {expanded ? "▼" : "▶"}
+        <ExpandChevron open={expanded} />
       </IconButton>
     ),
   };

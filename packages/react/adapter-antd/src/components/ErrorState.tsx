@@ -21,7 +21,12 @@ export function ErrorState({
       description={error.message}
       action={
         onRetry ? (
-          <Button size="small" danger onClick={onRetry}>
+          <Button
+            size="small"
+            danger
+            data-adapttable-part="retry-button"
+            onClick={onRetry}
+          >
             {labels.retry}
           </Button>
         ) : undefined

@@ -1,6 +1,7 @@
 ---
 "@adapttable/angular": patch
 "@adapttable/core": patch
+"@adapttable/i18n": patch
 "@adapttable/ng-bootstrap": patch
 "@adapttable/ngx-bootstrap": patch
 "@adapttable/react": patch
@@ -14,3 +15,13 @@
 - A paste into a select takes a choice by its value or by the label it shows, and a paste into a date, time or date-and-time editor takes only text that is one. Any other text leaves the cell as it is.
 - Keys typed into a text field or a list inside the table, such as a filter in a header, stay in that field: the arrows, Home and End move its cursor, and Ctrl+C, V and Z work on its own text.
 - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
+- Enter and Escape that belong to a Japanese, Chinese or Korean input method leave a React cell or row editor open.
+- When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose.
+- Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
+- An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
+- Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
+- A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
+- A saved view's name, a renamed column and an open filter panel leave Enter and Escape to the input method too.
+- In a grouped or tree React table, the keyboard, paste, fill, copy, find, the selection's figures and a range export act on the row you see. The table's row count and its scroll to a row follow the same rows.
+- In an Angular table with groups, a tree or pinned rows, a cell command acts on the row you see: Enter, paste, fill, copy, find, the selection totals and an export of the selected range all follow the rows as drawn, and so do Tab from an editor and the scroll to a row in a long list.
+- When a live sort, a filter or a refetch takes the row of an open cell editor off the page, `onEditCancel` receives the text that was typed.

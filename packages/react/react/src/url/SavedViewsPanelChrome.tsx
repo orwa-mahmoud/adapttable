@@ -47,6 +47,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
 import type { SavedView } from "./useSavedViews";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
@@ -101,6 +102,10 @@ const CONTROLS: CSSProperties = {
 
 /** One control — an icon square, never stretched. */
 const CONTROL: CSSProperties = { flex: "0 0 auto" };
+
+/** The part names of the panel and of one view's row. */
+const PANEL = "saved-views-panel";
+const ROW_PART = "saved-view-row";
 
 /** Held once so a row's props keep their identity between renders. */
 const ROW_LAYOUT = {
@@ -195,6 +200,20 @@ export type SavedViewsPanelChromeProps = NeutralSavedViewsPanelChromeProps<
 >;
 
 /**
+ * The kit's rename field. The slot is called with its props, `ref` among them:
+ * React 18 keeps a `ref` written on a function component out of its props.
+ */
+function RenameField({
+  draw,
+  input,
+}: Readonly<{
+  draw: SavedViewsPanelSlots["Input"];
+  input: Parameters<SavedViewsPanelSlots["Input"]>[0];
+}>): ReactNode {
+  return draw(input);
+}
+
+/**
  * The saved-views management panel.
  *
  * @param props - The views, the operations, and the adapter's slots.
@@ -215,7 +234,7 @@ export function SavedViewsPanelChrome({
   className,
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
-  const { Surface, Row, Input, Empty } = slots;
+  const { Surface, Row, Empty } = slots;
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
@@ -232,7 +251,12 @@ export function SavedViewsPanelChrome({
   };
 
   const commit = () => {
+    keepFocusInPlace(ROW_PART);
     rename.commit(onRename);
+  };
+  const cancel = () => {
+    keepFocusInPlace(ROW_PART);
+    rename.cancel();
   };
 
   /** The cluster for one view, in the order every kit renders it. */
@@ -256,6 +280,7 @@ export function SavedViewsPanelChrome({
         onSetDefault(view.name);
       },
       onRemove: () => {
+        keepFocusNear(PANEL);
         onRemove(view.name);
       },
     }).map(({ glyph: shape, ...control }) => ({
@@ -268,13 +293,13 @@ export function SavedViewsPanelChrome({
       className={className}
       title={labels.savedViews}
       footer={footer}
-      data-adapttable-part="saved-views-panel"
+      data-adapttable-part={PANEL}
     >
       {views.length === 0 && <Empty message={labels.savedViews} />}
       {views.map((view, index) => (
         <Row
           key={view.name}
-          data-adapttable-part="saved-view-row"
+          data-adapttable-part={ROW_PART}
           layout={ROW_LAYOUT}
           viewName={view.name}
           isEditing={editing === view.name}
@@ -284,13 +309,16 @@ export function SavedViewsPanelChrome({
           readOnlyLabel={labels.readOnlyViewBadge}
           name={
             editing === view.name ? (
-              <Input
-                label={labels.viewName}
-                ref={focusOnArrival}
-                value={draft}
-                onChange={rename.setDraft}
-                onCommit={commit}
-                onCancel={rename.cancel}
+              <RenameField
+                draw={slots.Input}
+                input={{
+                  label: labels.viewName,
+                  ref: focusOnArrival,
+                  value: draft,
+                  onChange: rename.setDraft,
+                  onCommit: commit,
+                  onCancel: cancel,
+                }}
               />
             ) : (
               view.name

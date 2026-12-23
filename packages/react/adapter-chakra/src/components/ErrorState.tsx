@@ -25,7 +25,7 @@ export function ErrorState({
         <Alert.Description fontSize="sm">{error.message}</Alert.Description>
       </Alert.Content>
       {onRetry && (
-        <Button size="sm" onClick={onRetry}>
+        <Button size="sm" data-adapttable-part="retry-button" onClick={onRetry}>
           {labels.retry}
         </Button>
       )}

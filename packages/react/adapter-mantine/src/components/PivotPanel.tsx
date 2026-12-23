@@ -105,14 +105,17 @@ const slots: PivotPanelSlots = {
       }}
     />
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <Select
       aria-label={label}
       size="xs"
       w={90}
       value={value}
       allowDeselect={false}
-      data={options.map((option) => ({ value: option, label: option }))}
+      data={options.map((option) => ({
+        value: option,
+        label: optionLabels[option],
+      }))}
       comboboxProps={{ withinPortal: false }}
       onChange={(next) => {
         if (next) onChange(next);

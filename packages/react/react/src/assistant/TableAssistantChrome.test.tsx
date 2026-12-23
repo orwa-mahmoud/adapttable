@@ -1695,6 +1695,9 @@ describe("a question the backend asked", () => {
       "placeholder",
       "Type an answer"
     );
+    // The box and its button say the same to a reader who cannot see it.
+    expect(part("assistant-input")).toHaveAccessibleName("Your answer");
+    expect(part("assistant-send")).toHaveAccessibleName("Answer");
   });
 
   it("offers Send, not Stop, while it is the reader's turn", () => {

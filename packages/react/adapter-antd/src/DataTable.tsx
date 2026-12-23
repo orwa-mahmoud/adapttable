@@ -53,6 +53,7 @@ import {
   rowIsDirty,
   type RowPinningState,
   type RowPinSide,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
   type RowReorderState,
   TableComposition,
@@ -313,6 +314,7 @@ type AntdRowHtmlAttrs = HTMLAttributes<HTMLElement> & {
   "data-adapttable-part"?: string;
   "data-row-id"?: string;
   "data-index"?: number;
+  "data-selected"?: string;
   "data-stagger"?: string;
   "data-dirty"?: string;
   "data-collapsed"?: string;
@@ -492,6 +494,7 @@ function antdOnRow<TRow>(options: {
     "data-index": rowIndex,
     "aria-selected":
       selectedRowKeys === undefined ? undefined : selectedRowKeys.has(id),
+    "data-selected": selectedRowKeys?.has(id) ? "" : undefined,
     ...pin,
     style: {
       // Under a sticky header a row brought into view (keyboard focus, find)
@@ -1493,6 +1496,17 @@ function theadComponent(
  */
 const PINNED_ROW_CSS = `[data-adapttable-part="root"] tr[data-row-pin] > td{background:var(--ant-color-bg-container,#fff)}[data-adapttable-part="root"] tr[data-adapttable-part^="pinned-summary"] > td{font-weight:600}`;
 
+/**
+ * The line where a dragged row lands, on the row's cells: antd gives pinned,
+ * sorted and selected cells a background, which covers what the row draws.
+ */
+const DROP_LINE_CSS = (["before", "inside", "after"] as const)
+  .map(
+    (edge) =>
+      `[data-adapttable-part="root"] [data-row-id][data-drop="${edge}"] > *{box-shadow:${String(rowReorderDropCellStyle(edge)?.boxShadow)}}`
+  )
+  .join("");
+
 function TheadRow(props: Readonly<HTMLAttributes<HTMLTableRowElement>>) {
   return <tr data-adapttable-part="header-row" {...props} />;
 }
@@ -1739,7 +1753,7 @@ function AntdFrame({
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   return (
     <div ref={rootRef} {...rootProps} data-adapttable-part="root">
-      <style>{PINNED_ROW_CSS}</style>
+      <style>{PINNED_ROW_CSS + DROP_LINE_CSS}</style>
       {/* Every antd popup under the table opens in the fullscreen element
           while it is up; the rest of the page is hidden. */}
       <ConfigProvider

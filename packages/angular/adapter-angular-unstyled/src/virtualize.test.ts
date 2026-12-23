@@ -6,6 +6,8 @@
 import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
+import { grouping } from "@adapttable/angular-unstyled/grouping";
+import { tree } from "@adapttable/angular-unstyled/tree";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -35,6 +37,7 @@ const COLUMNS: ColumnDef<Item>[] = Array.from(
 
 const ITEMS: Item[] = Array.from({ length: 25 }, (_, row) => ({
   id: String(row),
+  team: String(row % 2),
   ...Object.fromEntries(
     COLUMNS.map((column) => [column.key, `r${String(row)}${column.key}`])
   ),
@@ -191,54 +194,70 @@ describe("virtualize (unstyled Angular)", () => {
     ).toBeNull();
   });
 
-  it("reveals an unmounted keyboard destination and focuses it after rendering", async () => {
-    let scrollTop = 0;
-    stub(Element.prototype, "scrollHeight", {
-      get() {
-        return 25 * 40;
-      },
-    });
-    stub(Element.prototype, "clientHeight", {
-      get() {
-        return 200;
-      },
-    });
-    stub(Element.prototype, "scrollTop", {
-      get() {
-        return scrollTop;
-      },
-    });
-    stub(Element.prototype, "scrollTo", {
-      value(this: Element, options: ScrollToOptions) {
-        scrollTop = options.top ?? scrollTop;
-        this.dispatchEvent(new Event("scroll"));
-      },
-    });
-    const fixture = await mount({
-      features: [
-        cellNavigation(),
-        virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
-      ],
-      maxHeight: 200,
-    });
-    const first = document.querySelector<HTMLElement>(
-      '[data-grid-cell="0:0"]'
-    )!;
-    first.focus();
-    first.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "End", ctrlKey: true, bubbles: true })
-    );
-    await fixture.whenStable();
-    await fixture.whenStable();
-    await vi.waitFor(async () => {
-      await fixture.whenStable();
-      expect(scrollTop).toBeGreaterThan(0);
-      expect(document.activeElement?.getAttribute("data-grid-cell")).toBe(
-        "24:1"
+  it.each([
+    { rows: "flat", lines: 25, extra: [] },
+    { rows: "grouped", lines: 27, extra: [grouping("team")] },
+    {
+      rows: "tree",
+      lines: 25,
+      extra: [tree<Item>({ getParentId: () => undefined })],
+    },
+  ])(
+    "reveals an unmounted keyboard destination among $rows rows and focuses it after rendering",
+    async ({ extra, lines }) => {
+      let scrollTop = 0;
+      stub(Element.prototype, "scrollHeight", {
+        get() {
+          return lines * 40;
+        },
+      });
+      stub(Element.prototype, "clientHeight", {
+        get() {
+          return 200;
+        },
+      });
+      stub(Element.prototype, "scrollTop", {
+        get() {
+          return scrollTop;
+        },
+      });
+      stub(Element.prototype, "scrollTo", {
+        value(this: Element, options: ScrollToOptions) {
+          scrollTop = options.top ?? scrollTop;
+          this.dispatchEvent(new Event("scroll"));
+        },
+      });
+      const fixture = await mount({
+        features: [
+          cellNavigation(),
+          virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+          ...extra,
+        ],
+        maxHeight: 200,
+      });
+      const first = document.querySelector<HTMLElement>(
+        '[data-grid-cell="0:0"]'
+      )!;
+      first.focus();
+      first.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "End",
+          ctrlKey: true,
+          bubbles: true,
+        })
       );
-    });
-    expect(scrollTop).toBeGreaterThan(0);
-  });
+      await fixture.whenStable();
+      await fixture.whenStable();
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(scrollTop).toBeGreaterThan(0);
+        expect(document.activeElement?.getAttribute("data-grid-cell")).toBe(
+          "24:1"
+        );
+      });
+      expect(scrollTop).toBeGreaterThan(0);
+    }
+  );
 
   it("switches between bounded and page windows without remounting the table", async () => {
     layout.listTop = 400;

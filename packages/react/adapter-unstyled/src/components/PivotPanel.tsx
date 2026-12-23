@@ -125,7 +125,7 @@ function Add({ label, options, onAdd }: PivotAddProps) {
   );
 }
 
-function Agg({ label, value, options, onChange }: PivotAggProps) {
+function Agg({ label, value, options, optionLabels, onChange }: PivotAggProps) {
   const { pivotSelect } = useClassNames();
   return (
     <select
@@ -138,7 +138,7 @@ function Agg({ label, value, options, onChange }: PivotAggProps) {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {option}
+          {optionLabels[option]}
         </option>
       ))}
     </select>

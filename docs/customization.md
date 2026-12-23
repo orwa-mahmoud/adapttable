@@ -138,7 +138,8 @@ same `classNames` map.
 | -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `table` / `thead` / `tbody`            | The `<table>` and its sections.                                                              |
 | `headerRow` / `headerCell`             | The header `<tr>` and one `<th>`.                                                            |
-| `groupRow` / `groupCell`               | The grouped-header row and one spanning cell.                                                |
+| `headerGroupRow` / `headerGroupCell`   | The spanning header row above the column headers and one of its cells.                       |
+| `groupRow` / `groupCell`               | A group's header row in the body and its spanning cell.                                      |
 | `headerCaptionControl`                 | A header's caption: its sort button or its plain label.                                      |
 | `sortButton` / `sortIndex`             | A sortable header's button and its multi-sort badge.                                         |
 | `row` / `cell`                         | One body `<tr>` and one `<td>`.                                                              |
@@ -358,7 +359,7 @@ the built-in buttons. `toolbarSlots` fills the two ends:
 ```
 
 The order is: `start` · Search · (mobile sort select) · `toolbar` ·
-Filters · Saved views · Columns · Density · Export · Fullscreen · Print ·
+Filters · Saved views · Columns · Density · Export · Find · Fullscreen · Print ·
 Undo/Redo · Add · `end` · Rows per page, in every kit.
 
 `undoRedoButtons()` adds Undo and Redo to that row. They render only when
@@ -562,7 +563,7 @@ import { printTable } from "@adapttable/core/pdf";
 ```
 
 Cmd/Ctrl+K opens a palette listing the built-in commands the composed
-features provide (Print, Export, Clear filters), followed by any `commands`
+features provide (Print, Export, Clear all), followed by any `commands`
 you register. Type
 to filter, arrows to move, Enter to run, Escape to close.
 
@@ -587,7 +588,8 @@ import { commandPalette } from "@adapttable/mantine/command-palette";
 Shortcuts are data, not a key handler, because remapping is not a
 preference — your app may already own Cmd/Ctrl+K. `mod` means Cmd on a Mac
 and Ctrl elsewhere, so one chord is right on both. `shortcuts: []` binds no
-key, and the palette then stays closed. See
+key; the palette then opens from its toolbar control (`button: true`) or from
+`open`. See
 [command palette and context menu](./command-palette.md).
 
 `printTable` opens a browser dialog, so printing is the host's call to make.

@@ -7,6 +7,7 @@ import {
   type TableSource,
 } from "@adapttable/vue";
 import {
+  type DataTableClassNames,
   provideDataTableClassNames,
   resolveLabels,
 } from "@adapttable/vue/adapter";
@@ -136,10 +137,12 @@ function field(def: FilterDef<Row>, accept = true) {
 function table(
   features: readonly ComposedFeature<Row>[],
   columns: readonly ColumnDef<Row>[] = [{ key: "name", editable: true }],
-  mobile = false
+  mobile = false,
+  classNames: DataTableClassNames = {}
 ) {
   return host(() =>
     h(DataTable<Row>, {
+      classNames,
       data: rows,
       columns,
       rowKey: (row) => row.id,
@@ -378,15 +381,21 @@ describe("Quasar filters and editors", () => {
     expect(wrapper.get("tbody").text()).toContain("Grace");
   });
   it("uses QDialog for the drawer and QMenu for header close-on-select", async () => {
-    const wrapper = table([
-      filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
-    ]);
+    const wrapper = table(
+      [filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" })],
+      undefined,
+      false,
+      { filtersBackdrop: "host-backdrop" }
+    );
     await wrapper.get(part("filters-button")).trigger("click");
     await settle();
     expect(wrapper.getComponent(QDialog).props("position")).toBe("right");
     // Maximized, the dialog runs the full height of the edge it sits at.
     expect(wrapper.getComponent(QDialog).props("maximized")).toBe(true);
     expect(document.body.querySelector(part("filters-panel"))).not.toBeNull();
+    const backdrop = document.body.querySelector(part("filters-backdrop"));
+    expect(backdrop?.classList.contains("q-dialog__backdrop")).toBe(true);
+    expect(backdrop?.classList.contains("host-backdrop")).toBe(true);
     await clickPart("filters-close");
     await settle();
     const state = bag();

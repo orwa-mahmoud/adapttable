@@ -10,9 +10,10 @@ import {
 } from "@adapttable/react/adapter";
 import { Box, Card, Flex, Separator, Text } from "@radix-ui/themes";
 import {
-  type ComponentProps,
+  type ComponentPropsWithoutRef,
   createContext,
   type CSSProperties,
+  forwardRef,
   type ReactElement,
   type ReactNode,
   useContext,
@@ -191,25 +192,14 @@ const LOOK: KitCardsLook = {
 
 const useLook = (): KitCardsLook => LOOK;
 
-/**
- * Stable list elements. A spacer stays a plain box, and a group card already
- * draws its own surface, so it is not wrapped again.
- */
-function CardHost(
-  props: ComponentProps<typeof Card> & {
-    readonly "data-passthrough"?: string;
-    readonly "data-adapttable-part"?: string;
-    readonly "data-selected"?: string;
-  }
-) {
-  if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <Box aria-hidden style={{ height: props.style?.height }} />;
-  }
-  if (props["data-passthrough"] != null) return <>{props.children}</>;
-  if (props["data-selected"] == null) return <Card {...props} />;
-  // A selected card takes the accent colour around its own rounded edge.
-  return <Card {...props} style={{ ...props.style, ...SELECTED }} />;
-}
+/** A row's card; a selected one takes the accent colour around its own edge. */
+const CardHost = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof Card> & { readonly "data-selected"?: string }
+>(function CardHost(props, ref) {
+  if (props["data-selected"] == null) return <Card ref={ref} {...props} />;
+  return <Card ref={ref} {...props} style={{ ...props.style, ...SELECTED }} />;
+});
 
 const SELECTED: CSSProperties = { boxShadow: "0 0 0 2px var(--accent-9)" };
 

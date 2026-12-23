@@ -5,6 +5,8 @@
  * A binding wires these rules to its own drag and keyboard events; the rules
  * themselves take plain values so every binding moves columns the same way.
  */
+import { COLUMN_MENU_LABELS } from "../labelGroups/columnMenuLabels";
+import type { ColumnKeyAnnouncer } from "./columnAnnouncement";
 
 /**
  * MIME type carrying the dragged column key during a reorder drag.
@@ -234,6 +236,7 @@ export function dropColumn(
  * @param index - Its current index.
  * @param move - Moves a column to a new index.
  * @param isRtl - Reads the grip's writing direction.
+ * @param announce - Says where the column stands now, among `total` columns.
  *
  * @public
  */
@@ -242,12 +245,23 @@ export function columnReorderKeyDown(
   key: string,
   index: number,
   move: (key: string, toIndex: number) => void,
-  isRtl: (element: EventTarget | null) => boolean
+  isRtl: (element: EventTarget | null) => boolean,
+  announce?: ColumnKeyAnnouncer & { readonly total: number }
 ): void {
   const step = columnReorderKeyStep(event.key, isRtl(event.currentTarget));
   if (step === undefined) return;
   event.preventDefault();
-  move(key, index + step);
+  const to = index + step;
+  move(key, to);
+  if (!announce || to < 0 || to >= announce.total) return;
+  const { column, labels, total } = announce;
+  announce.say(
+    (labels.columnMoved ?? COLUMN_MENU_LABELS.columnMoved)({
+      column,
+      position: to + 1,
+      total,
+    })
+  );
 }
 
 /**

@@ -34,6 +34,8 @@ export interface ContextMenuViewInput<TRow> {
     | undefined;
   readonly grid: GridFocus<TRow> | undefined;
   readonly filters: FiltersView | undefined;
+  /** The rows as drawn: a tree's child row is not among the source's. */
+  readonly rows: Signal<readonly TRow[]>;
   readonly rowKey: (row: TRow) => string;
   readonly onCellCut: Signal<((range: CellRange) => void) | undefined>;
 }
@@ -68,8 +70,7 @@ export function contextMenuView<TRow>(
     contextMenu: input.contextMenu,
     columns: table.columns,
     labels: table.labels,
-    rowFor: (rowId) =>
-      table.source().rows.find((row) => input.rowKey(row) === rowId),
+    rowFor: (rowId) => input.rows().find((row) => input.rowKey(row) === rowId),
     sortBy: table.sortBy,
     sortDir: table.sortDir,
     isPinned: (columnKey) =>

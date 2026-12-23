@@ -120,4 +120,20 @@ describe("grouping (unstyled Angular)", () => {
     expect((all("group-select")[0] as HTMLInputElement).checked).toBe(true);
     expect((all("group-select")[1] as HTMLInputElement).checked).toBe(false);
   });
+
+  it.each([false, true])(
+    "gives every control the kit's focus ring and disabled look (phone: %s)",
+    async (mobile) => {
+      await mount([grouping("team")], { selectable: true, mobile });
+      expect(all("group-select")).toHaveLength(2);
+      const plain = [
+        ...document.querySelectorAll<HTMLElement>(
+          "button, input, select, textarea"
+        ),
+      ].filter((control) => !("adapttableCdkControl" in control.dataset));
+      expect(plain.map((control) => control.dataset.adapttablePart)).toEqual(
+        []
+      );
+    }
+  );
 });

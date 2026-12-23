@@ -98,11 +98,14 @@ const slots: PivotPanelSlots = {
       }}
     />
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <NativeSelect
       aria-label={label}
       value={value}
-      options={options.map((option) => ({ value: option, label: option }))}
+      options={options.map((option) => ({
+        value: option,
+        label: optionLabels[option],
+      }))}
       onValueChange={(next) => {
         onChange(next as (typeof options)[number]);
       }}

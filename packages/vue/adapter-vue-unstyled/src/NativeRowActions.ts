@@ -3,6 +3,7 @@ import {
   FLOATING_MENU_STYLE,
   floatMenu,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -27,6 +28,17 @@ function onToggle(event: Event): void {
   const list = menu.lastElementChild;
   if (menu.open && list instanceof HTMLElement)
     floats.set(menu, floatMenu(menu, list, placeNativeOverlay));
+}
+
+/** What a menu entry shows: the action's icon, when it has one, and its label. */
+function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild[] {
+  if (!rowActionIconOnly(action)) return [action.label];
+  return [
+    h("span", { "aria-hidden": "true", style: { marginInlineEnd: "0.5em" } }, [
+      rowActionContent(action),
+    ]),
+    action.label,
+  ];
 }
 
 /** The native menu keeps the binding's guarded action controls intact. */
@@ -56,7 +68,9 @@ export const NativeRowActions = /* @__PURE__ */ withProps(
           },
           action.attrs
         ),
-        props.layout === "menu" ? action.label : [rowActionContent(action)]
+        props.layout === "menu"
+          ? menuContent(action)
+          : [rowActionContent(action)]
       )
     );
     if (props.layout !== "menu" || actions.length === 0)

@@ -270,6 +270,22 @@ describe("card structure", () => {
   });
 });
 
+describe("card list layout", () => {
+  it("is a grid until the host's own list class lays it out", async () => {
+    const { host, settle } = await mount({ maxHeight: 280 });
+    const list = part("cards");
+    expect(list.style.display).toBe("grid");
+    host.classes.set({ cards: "my-list" });
+    await settle();
+    expect(part("cards")).toBe(list);
+    expect(list.classList.contains("my-list")).toBe(true);
+    expect(list.style.display).toBe("");
+    expect(list.style.gridTemplateColumns).toBe("");
+    // The scroll box stays the table's.
+    expect(list.style.maxHeight).toBe("280px");
+  });
+});
+
 describe("mobile card reach", () => {
   it.each([280, "18rem", 0])(
     "makes the bounded native list keyboard-focusable for maxHeight=%s",

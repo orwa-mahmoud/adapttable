@@ -220,7 +220,8 @@ const slots: GroupingPanelSlots = {
       align="center"
       data-read-only={readOnly || undefined}
       style={{
-        padding: "4px 6px 4px 12px",
+        paddingBlock: 4,
+        paddingInline: "12px 6px",
         borderRadius: 999,
         background: "var(--ant-color-fill-tertiary, #f5f5f5)",
         maxWidth: "100%",

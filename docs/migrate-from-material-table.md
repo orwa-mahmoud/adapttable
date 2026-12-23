@@ -115,6 +115,8 @@ material-table's remote mode —
 same idea as AdaptTable's server tier, minus two quirks:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+
 const source = useServerData<Person>({
   rows,
   total,

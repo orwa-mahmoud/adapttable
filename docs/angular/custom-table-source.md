@@ -81,6 +81,8 @@ Do not rebuild the source controller or start subscriptions from a template.
 
 `requestPaginationMode(mode)` is optional: it receives the `paginationMode`
 the table drawing the source was given, or `undefined` when it was given none.
+`pageCount` is optional: the pages a reader can reach, for a source that cannot
+count its rows.
 
 Expose the shared state mutators: `setPage`, `setLimit`, `setSort`,
 `toggleSortLevel`, `setSearch`, `setExtra`, `setExtras`, `clearExtras`,

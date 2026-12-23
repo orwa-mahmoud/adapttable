@@ -2,6 +2,7 @@
 import {
   createDesktopTable,
   groupedHeaderCellStyle,
+  isDangerColor,
   type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
@@ -33,9 +34,7 @@ import { RowActionButtons } from "./RowActionButtons";
 
 /** Map a destructive colour token to MUI's `"error"` palette, else default. */
 export function muiColor(color: string | undefined): "default" | "error" {
-  return color === "danger" || color === "red" || color === "error"
-    ? "error"
-    : "default";
+  return isDangerColor(color) ? "error" : "default";
 }
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
@@ -278,7 +277,7 @@ function SortLabel({
         <Box
           component="span"
           data-adapttable-part="sort-index"
-          sx={{ fontSize: 10, ml: 0.5 }}
+          sx={{ fontSize: 10, marginInlineStart: 0.5 }}
         >
           {index}
         </Box>

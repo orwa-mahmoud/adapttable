@@ -121,7 +121,7 @@ const controls: FilterHeaderSlots = {
           dir: props.dir,
           "data-adapttable-part": "filter-header-input",
           class: control.className,
-          "aria-label": control.label,
+          "aria-label": `${control.label}: ${control.summary}`,
           "aria-haspopup": "dialog",
           "aria-expanded": open.value,
           onClick: () => {

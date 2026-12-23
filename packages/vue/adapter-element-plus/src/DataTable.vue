@@ -847,6 +847,11 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--el-bg-color);
 }
 
+/* A destructive menu entry reads in the kit's danger colour. */
+.el-dropdown-menu__item[data-adapttable-part][data-danger]:not(.is-disabled) {
+  color: var(--el-color-danger);
+}
+
 /* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-element-plus
   :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])

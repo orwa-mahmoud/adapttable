@@ -98,6 +98,23 @@ describe("EditableCellGate", () => {
     expect(onCellEdit).toHaveBeenCalledWith(ROW, "name", "Augusta");
   });
 
+  it("leaves the keys of a composition to the input method", () => {
+    const onCellEdit = vi.fn();
+    render(<Harness onCellEdit={onCellEdit} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Ada" }), {
+      key: "Enter",
+    });
+    const editor = screen.getByRole("textbox", { name: "Edit cell" });
+    fireEvent.change(editor, { target: { value: "東" } });
+    // Enter picks the candidate, Escape drops it; the edit goes on.
+    fireEvent.keyDown(editor, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(editor, { key: "Escape", isComposing: true });
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect(editor).toHaveValue("東");
+    fireEvent.keyDown(editor, { key: "Enter" });
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, "name", "東");
+  });
+
   it("Escape cancels and restores focus to the activate control", () => {
     const onCellEdit = vi.fn();
     render(<Harness onCellEdit={onCellEdit} />);

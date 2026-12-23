@@ -133,7 +133,7 @@ const slots: PivotPanelSlots = {
       ))}
     </TextField>
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <TextField
       select
       size="small"
@@ -146,7 +146,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <MenuItem key={option} value={option}>
-          {option}
+          {optionLabels[option]}
         </MenuItem>
       ))}
     </TextField>

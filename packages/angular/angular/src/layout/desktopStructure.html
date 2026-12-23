@@ -321,10 +321,12 @@
           @let entry = slot.wiring;
           @let summary = entry.summary === true;
           <ng-template #bodyRow>
+            @let paint = cellPaint(entry, summary);
             @if (v.rowDetail) {
               <td
                 data-adapttable-part="expand-cell"
                 [style]="railStyle(false, railOffset('expand'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
@@ -340,6 +342,7 @@
               <td
                 data-adapttable-part="reorder-cell"
                 [style]="railStyle(false, railOffset('reorder'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
@@ -357,6 +360,7 @@
               <td
                 data-adapttable-part="selection-cell"
                 [style]="railStyle(true, railOffset('selection'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
@@ -414,7 +418,7 @@
                     [adaptSlot]="fillHandleSlot"
                     [adaptSlotProps]="{
                       focus: v.grid,
-                      windowIndex: entry.index,
+                      windowIndex: v.drawnIndex(entry.index, entry.id),
                       col: v.columnIndex().get(column.key)!,
                       firstRowIndex: v.table.windowStart(),
                     }"
@@ -427,16 +431,19 @@
                 [ngTemplateOutlet]="kit.cell"
                 [ngTemplateOutletContext]="{
                   content: dataCellBody,
-                  attrs: shiftedPin(
-                    spanned(
-                      v.markedCellAttrs(
-                        column,
-                        entry.index,
-                        v.columnIndex().get(column.key)!,
-                        summary ? undefined : entry.id
-                      ),
-                      cell
-                    )
+                  attrs: painted(
+                    shiftedPin(
+                      spanned(
+                        v.markedCellAttrs(
+                          column,
+                          entry.index,
+                          v.columnIndex().get(column.key)!,
+                          summary ? undefined : entry.id
+                        ),
+                        cell
+                      )
+                    ),
+                    paint
                   ),
                 }"
               />
@@ -445,7 +452,10 @@
               <adapt-column-spacer [width]="spacers.end" side="end" />
             }
             @if (v.showActions() && !summary) {
-              <td data-adapttable-part="actions-cell">
+              <td
+                data-adapttable-part="actions-cell"
+                [style.box-shadow]="paint?.boxShadow"
+              >
                 @let actionsCell = v.actionsCells().get(rowId(entry.row))!;
                 @if (actionsCell.rowEdit; as rowEdit) {
                   <ng-container

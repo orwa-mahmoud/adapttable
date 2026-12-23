@@ -1,4 +1,5 @@
 /** Group rows and cards, drawn by the binding with Mantine's elements. */
+import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   createGroupHeader,
   type KitGroupCardProps,
@@ -18,6 +19,7 @@ import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
+  const still = usePrefersReducedMotion();
   return (
     <ActionIcon
       variant="subtle"
@@ -34,7 +36,7 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
         size={14}
         style={{
           transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          transition: "transform 150ms ease",
+          transition: still ? undefined : "transform 150ms ease",
         }}
       />
     </ActionIcon>

@@ -108,6 +108,10 @@ export const heTable: TableLocaleLabels = {
   autoSizeColumns: "התאמת עמודות לתוכן",
   autoSizeColumn: "התאמת עמודה לתוכן",
   resizeColumn: "שנה גודל עמודה",
+  columnResized: ({ column, width }) =>
+    `רוחב העמודה ${column} הוא ${String(width)} פיקסלים`,
+  columnMoved: ({ column, position, total }) =>
+    `העמודה ${column} הועברה למיקום ${String(position)} מתוך ${String(total)}`,
   showColumn: "הצג עמודה",
   hideColumn: "הסתר עמודה",
   searchColumns: "חיפוש עמודות",
@@ -232,6 +236,8 @@ export const heTable: TableLocaleLabels = {
   editUndone: (cells) => `שוחזרו ${cells} תאים`,
   editRedone: (cells) => `בוצעו מחדש ${cells} תאים`,
   editNothingToUndo: "אין מה לבטל",
+  editUndoFailed: "הביטול נכשל",
+  editRedoFailed: "הביצוע מחדש נכשל",
   findInTable: "חיפוש בטבלה",
   findPlaceholder: "חיפוש בטבלה",
   findMatchCount: (current, total) =>

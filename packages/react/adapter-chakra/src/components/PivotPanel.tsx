@@ -110,7 +110,7 @@ const slots: PivotPanelSlots = {
       ))}
     </NativeSelect>
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <NativeSelect
       size="xs"
       w="90px"
@@ -122,7 +122,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {option}
+          {optionLabels[option]}
         </option>
       ))}
     </NativeSelect>

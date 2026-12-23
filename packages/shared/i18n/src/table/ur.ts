@@ -108,6 +108,10 @@ export const urTable: TableLocaleLabels = {
   autoSizeColumns: "کالم مواد کے مطابق کریں",
   autoSizeColumn: "کالم کو مواد کے مطابق کریں",
   resizeColumn: "کالم کا سائز تبدیل کریں",
+  columnResized: ({ column, width }) =>
+    `کالم ${column} کی چوڑائی ${String(width)} پکسل ہے`,
+  columnMoved: ({ column, position, total }) =>
+    `کالم ${column} کل ${String(total)} میں سے مقام ${String(position)} پر گیا`,
   showColumn: "کالم دکھائیں",
   hideColumn: "کالم چھپائیں",
   searchColumns: "کالم تلاش کریں",
@@ -234,6 +238,8 @@ export const urTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} خانے بحال ہوئے`,
   editRedone: (cells) => `${cells} خانے دوبارہ ہوئے`,
   editNothingToUndo: "کالعدم کرنے کو کچھ نہیں",
+  editUndoFailed: "کالعدم نہیں کیا جا سکا",
+  editRedoFailed: "دوبارہ نہیں کیا جا سکا",
   findInTable: "ٹیبل میں تلاش",
   findPlaceholder: "ٹیبل میں تلاش",
   findMatchCount: (current, total) =>

@@ -18,4 +18,5 @@ A React table does less work each time it draws.
 - Features written inline, `features={[selection()]}`, no longer draw every row and card again each time the host component renders: only the rows that changed do.
 - A table renders once, not twice, for its first update after it mounts.
 - A plugin written inline, `features={[myPlugin()]}`, keeps its export writers, editors, filter types, commands, menu items and panels when the host component renders again.
+- The marks of `useChangedCellFlash` appear and clear in an app built with the React Compiler.
 - `tableRenderModel` accepts any `table` that has `columns`, `labels` and `selection`.

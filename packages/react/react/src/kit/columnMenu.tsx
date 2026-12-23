@@ -40,6 +40,7 @@ import {
   useColumnRenameEditor,
 } from "../columns/useColumnRenameEditor";
 import { useFeatureHost } from "../features/featureHostContext";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { type KitRenameFieldProps, RenameForm } from "./columnRename";
@@ -165,7 +166,6 @@ function RowControls({
         data-adapttable-part="column-menu-visibility"
         data-active={hidden ? undefined : ""}
         aria-label={`${hidden ? labels.showColumn : labels.hideColumn}: ${name}`}
-        aria-pressed={!hidden}
         tone={hidden ? "neutral" : "primary"}
         disabled={!canHide}
         onClick={onToggleVisible}
@@ -183,7 +183,6 @@ function RowControls({
       <IconButton
         data-adapttable-part="column-menu-pin"
         data-active={pinned ? "" : undefined}
-        aria-pressed={pinned}
         aria-label={`${pinLabel}: ${name}`}
         variant={pinned ? "filled" : "text"}
         tone={pinned ? "primary" : "neutral"}
@@ -440,7 +439,10 @@ function RowItem<TRow>({
           classOf={classOf}
           actions={actions}
           rename={rename}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            keepFocusNear("column-menu-item");
+            setOpen(false);
+          }}
         />
       ) : null}
       <LiveRegion part="column-rename-announcer" statusRole={false}>

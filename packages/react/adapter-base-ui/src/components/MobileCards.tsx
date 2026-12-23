@@ -9,7 +9,6 @@ import {
   type KitSummaryField,
 } from "@adapttable/react/adapter";
 import {
-  type ComponentProps,
   createContext,
   type CSSProperties,
   type ReactElement,
@@ -191,23 +190,6 @@ const LOOK: KitCardsLook = {
 
 const useLook = (): KitCardsLook => LOOK;
 
-/**
- * Stable list elements. A spacer stays a plain box, and a group card already
- * draws its own surface, so it is not wrapped again.
- */
-function CardHost(
-  props: ComponentProps<typeof Card> & {
-    readonly "data-passthrough"?: string;
-    readonly "data-adapttable-part"?: string;
-  }
-) {
-  if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <Box aria-hidden style={{ height: props.style?.height }} />;
-  }
-  if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <Card {...props} />;
-}
-
 interface BaseUiCardsProps {
   readonly size: "1" | "2" | "3";
   /** Class hook for each card. */
@@ -234,7 +216,7 @@ const Cards = /* @__PURE__ */ createMobileCards<BaseUiCardsProps>({
     <Box data-adapttable-part={part}>{content}</Box>
   ),
   useChrome: (props, compact) => ({
-    hosts: { List: Flex, Card: CardHost },
+    hosts: { List: Flex, Card },
     listProps: {
       direction: "column",
       gap: compact ? "2" : "3",

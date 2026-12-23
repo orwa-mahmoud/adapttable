@@ -32,8 +32,11 @@ const { views, save, apply, remove, rename, move, setDefault, defaultView } =
 `rename(from, to)` keeps the view's place in the list, and refuses a name that
 is already taken — silently merging two views is how a rename loses one.
 `move(name, -1 | 1)` steps a view through the list and stops at either end
-rather than wrapping. `setDefault(name)` marks the view the table opens with;
-naming the same view again clears it, and only one view can ever hold it.
+rather than wrapping. `setDefault(name)` marks one view as the
+default, which the panel labels; naming the same view again clears it, and only
+one view can ever hold it. The mark opens nothing by itself: the hook returns
+the marked view as `defaultView`, and your code decides when to
+`apply(defaultView.name)`.
 Rename, move, set-default and delete all refuse a view this reader does not own,
 so the panel's disabled controls and the hook agree.
 

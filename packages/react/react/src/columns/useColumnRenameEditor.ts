@@ -119,7 +119,7 @@ export function useColumnRenameEditor({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
       event.preventDefault();
       event.stopPropagation();
       cancel();

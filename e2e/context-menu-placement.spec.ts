@@ -18,7 +18,17 @@ const MENU = '[data-adapttable-part="context-menu"]:visible';
 /** The gap a kit may leave between the pointer and its menu. */
 const GAP = 16;
 
-/** Right-clicks a point of the page and reads where the menu settled. */
+/** The most a kit's panel may add around the menu's entries, both sides. */
+const PANEL_ROOM = 48;
+
+/** Marks the drawn panel of the open menu, for the test to measure. */
+const SURFACE = "data-menu-surface";
+
+/**
+ * Right-clicks a point of the page and reads where the menu settled. A kit may
+ * draw the menu inside its library's own padded panel, so the box is that of
+ * the nearest element with a background: the panel a person sees.
+ */
 async function menuAt(page: Page, x: number, y: number) {
   await page.mouse.click(x, y, { button: "right" });
   const menu = page.locator(MENU).first();
@@ -29,8 +39,25 @@ async function menuAt(page: Page, x: number, y: number) {
       element.getAnimations({ subtree: true }).map((item) => item.finished)
     )
   );
-  const box = await menu.boundingBox();
-  if (!box) throw new Error("the menu has no box");
+  await menu.evaluate((element, mark) => {
+    const drawn = (node: Element): boolean => {
+      const color = getComputedStyle(node).backgroundColor;
+      return color !== "transparent" && color !== "rgba(0, 0, 0, 0)";
+    };
+    let surface: Element = element;
+    while (!drawn(surface) && surface.parentElement !== document.body) {
+      if (!surface.parentElement) break;
+      surface = surface.parentElement;
+    }
+    // A menu that no ancestor paints is measured as it is.
+    (drawn(surface) ? surface : element).setAttribute(mark, "");
+  }, SURFACE);
+  const box = await page.locator(`[${SURFACE}]`).boundingBox();
+  const entries = await menu.boundingBox();
+  if (!box || !entries) throw new Error("the menu has no box");
+  // A larger painted element is the page behind the menu, not its panel.
+  expect(box.width - entries.width).toBeLessThanOrEqual(PANEL_ROOM);
+  expect(box.height - entries.height).toBeLessThanOrEqual(PANEL_ROOM);
   return box;
 }
 

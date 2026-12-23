@@ -142,7 +142,11 @@
   outline-offset: 2px;
 }
 .adapttable-ngx-bootstrap [aria-current="page"],
-.adapttable-ngx-bootstrap .btn[aria-pressed="true"] {
+.adapttable-ngx-bootstrap .btn[aria-pressed="true"],
+.adapttable-ngx-bootstrap
+  .btn[data-ngx-bootstrap-part="column-menu-visibility"][data-active],
+.adapttable-ngx-bootstrap
+  .btn[data-ngx-bootstrap-part="column-menu-pin"][data-active] {
   background: var(--bs-primary);
   color: var(--bs-white);
   border-color: var(--bs-primary);
@@ -295,8 +299,14 @@
 .adapttable-ngx-bootstrap [data-ngx-bootstrap-overlay] > * {
   pointer-events: auto;
 }
-.adapttable-ngx-bootstrap [dir="rtl"] .dropdown-menu {
-  text-align: right;
+/* Menus and selects start where the text does. */
+.adapttable-ngx-bootstrap .dropdown-menu {
+  text-align: start;
+}
+.adapttable-ngx-bootstrap .form-select:not([multiple]):dir(rtl) {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
 }
 
 /* Keep the resize target at the inline edge of its own column header. */

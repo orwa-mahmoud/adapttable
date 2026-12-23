@@ -3,7 +3,12 @@
  * pinned rows and the open details follow the row to its new id in the commit
  * that rekeyed it, and a later patch finds the row by that id.
  */
-import { applyRowPatches, rekeyRow, updateRow } from "@adapttable/core";
+import {
+  applyRowPatches,
+  rekeyRow,
+  type TableSource,
+  updateRow,
+} from "@adapttable/core";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -18,6 +23,8 @@ import {
   applyTableFeatures,
   type TableFeature,
 } from "../features/tableFeature";
+import { useFrontendData } from "../source/useFrontendData";
+import { useServerData } from "../source/useServerData";
 import {
   type DataTableShellResult,
   useDataTableShell,
@@ -225,5 +232,75 @@ describe("a rekeyed row", () => {
       table.show([{ id: "a2", name: "Ada" }, ROWS[1]!]);
     });
     expect(table.view.tableProps.table.selection?.isSelected("a2")).toBe(false);
+  });
+});
+
+describe("a rekeyed row of a source the app built", () => {
+  function mountSource(useSource: (rows: readonly Row[]) => TableSource<Row>) {
+    let view: DataTableShellResult<Row> | undefined;
+    const features = [
+      selection(),
+      bulkActions([
+        { key: "archive", label: "Archive", onClick: () => undefined },
+      ]),
+      rowPinning(),
+      rowDetail<Row>(() => null),
+    ];
+    function Shell({ props }: { readonly props: object }) {
+      const shell = useDataTableShell(props as never, noForm as never);
+      return (
+        <DataTableShellView shell={shell}>
+          {(next) => {
+            view = next as DataTableShellResult<Row>;
+            return null;
+          }}
+        </DataTableShellView>
+      );
+    }
+    function Table({ rows }: { readonly rows: readonly Row[] }) {
+      const source = useSource(rows);
+      const props = applyTableFeatures({ features, source, columns, rowKey });
+      return (
+        <FeatureProviders props={props}>
+          <Shell props={props} />
+        </FeatureProviders>
+      );
+    }
+    const screen = render(<Table rows={ROWS} />);
+    return {
+      now: () => view!.tableProps,
+      show: (rows: readonly Row[]) => {
+        screen.rerender(<Table rows={rows} />);
+      },
+    };
+  }
+
+  it.each([
+    {
+      tier: "server",
+      useSource: (rows: readonly Row[]) =>
+        useServerData<Row>({ rows, total: rows.length, urlSync: false }),
+    },
+    {
+      tier: "frontend",
+      useSource: (rows: readonly Row[]) =>
+        useFrontendData<Row>({ data: rows, urlSync: false }),
+    },
+  ])("follows its new id on a $tier source", ({ useSource }) => {
+    const table = mountSource(useSource);
+    act(() => {
+      table.now().table.selection?.toggle("a");
+      table.now().rowPinning?.pin("a", "top");
+      table.now().expansion?.toggle("a");
+    });
+    act(() => {
+      table.show(
+        applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+      );
+    });
+    expect(table.now().table.selection?.isSelected("a2")).toBe(true);
+    expect(table.now().table.selection?.isSelected("a")).toBe(false);
+    expect(table.now().rowPinning?.sideOf("a2")).toBe("top");
+    expect(table.now().expansion?.isExpanded("a2")).toBe(true);
   });
 });

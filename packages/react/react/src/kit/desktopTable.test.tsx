@@ -9,7 +9,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { ColumnDef } from "../columnDef";
 import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
-import { FeatureProviders } from "../features/providers";
+import {
+  extendFeature,
+  FeatureProviders,
+  slotRender,
+} from "../features/providers";
+import { rowReorder } from "../features/row-reorder";
+import { ROW_REORDER_HANDLE } from "../features/slotKeys";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { createDesktopTable, type KitDesktopPaint } from "./desktopTable";
@@ -35,8 +41,11 @@ const COLUMNS: ColumnDef<Row>[] = [
 ];
 const rowKey = (row: Row) => row.id;
 
+/** A rail with a surface of its own, one object for every row. */
+const RAIL: CSSProperties = { background: "Canvas", boxShadow: "0 1px 0 gray" };
+
 const PAINT: KitDesktopPaint = {
-  rail: () => undefined,
+  rail: () => RAIL,
   cell: (pin) => (pin ? { ...pin, background: "Canvas" } : undefined),
   selectedCell: {},
   headRail: () => undefined,
@@ -223,5 +232,42 @@ describe("the shared desktop table", () => {
     expect(styles.size).toBe(2);
     expect(cellOf("Dubai").style.textAlign).toBe("end");
     expect(cellOf("Doha").style.textAlign).toBe("end");
+  });
+
+  it("draws a drop line over a painted rail, and only on the row it lands on", () => {
+    const reorder = extendFeature(
+      rowReorder<Row>(() => undefined),
+      [
+        slotRender(
+          ROW_REORDER_HANDLE,
+          ({ reorder: state, rowId, localIndex }) => (
+            <span {...state.dragProps(rowId, localIndex)}>grip</span>
+          )
+        ),
+      ]
+    );
+    render(<Table override={{ features: [reorder] }} />);
+    const railOf = (text: string) =>
+      cellOf(text)
+        .closest("tr")!
+        .querySelector<HTMLElement>('[data-adapttable-part="reorder-cell"]')!;
+    const store: Record<string, string> = {};
+    const dataTransfer = {
+      dropEffect: "none",
+      effectAllowed: "all",
+      setData: (type: string, value: string) => {
+        store[type] = value;
+      },
+      getData: (type: string) => store[type] ?? "",
+    };
+    fireEvent.dragStart(screen.getAllByText("grip")[0]!, { dataTransfer });
+    fireEvent.dragOver(cellOf("Bob").closest("tr")!, { dataTransfer });
+
+    expect(cellOf("Bob").closest("tr")).toHaveAttribute("data-drop");
+    // The kit's own shadow stays under the line.
+    expect(railOf("Bob").style.boxShadow).toMatch(/^inset .+, 0 1px 0 gray$/);
+    // A cell without a surface shows the line its row draws.
+    expect(cellOf("Bob").style.boxShadow).toBe("");
+    expect(railOf("Ada").style.boxShadow).toBe("0 1px 0 gray");
   });
 });

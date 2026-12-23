@@ -285,6 +285,67 @@ describe("context menu (unstyled Angular)", () => {
     fixture.destroy();
   });
 
+  it("acts on the row as it is now, and closes when the row is gone", async () => {
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="rows()"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [forceMobile]="false"
+          [features]="features"
+        />
+      `,
+    })
+    class Live {
+      readonly rows = signal(ROWS);
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+      readonly opened = vi.fn();
+      readonly features = [
+        contextMenu<Row>({
+          items: (target) => [
+            {
+              key: "open",
+              label: "Open",
+              onSelect: () => {
+                this.opened(target.kind === "header" ? undefined : target.row);
+              },
+            },
+          ],
+        }),
+      ];
+    }
+
+    const fixture = TestBed.createComponent(Live);
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    const renamed = { id: "1", name: "Ada Lovelace" };
+    host.rows.set([renamed, ROWS[1]!]);
+    await fixture.whenStable();
+    item("Open")!.click();
+    expect(host.opened).toHaveBeenCalledExactlyOnceWith(renamed);
+
+    await fixture.whenStable();
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    expect(part("context-menu")).not.toBeNull();
+    host.rows.set([ROWS[1]!]);
+    await fixture.whenStable();
+    expect(part("context-menu")).toBeNull();
+    // A row that comes back does not bring the menu back with it.
+    host.rows.set([renamed, ROWS[1]!]);
+    await fixture.whenStable();
+    expect(part("context-menu")).toBeNull();
+    fixture.destroy();
+  });
+
   it("publishes nothing when the table did not provide the token", async () => {
     @Component({
       imports: [AdaptContextMenuLive],

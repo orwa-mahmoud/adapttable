@@ -51,18 +51,34 @@ export interface AssistantComposerProps {
     readonly onSelect: (id: string) => void;
   };
   /**
-   * What the empty box invites, when it is not the usual question.
-   *
-   * A question the assistant asked is answered here, in the one box the
-   * panel has — not in a second box drawn beside it.
+   * The assistant asked something and waits. The question is answered here, in
+   * the one box the panel has, so the box and its button say "answer".
    */
-  readonly placeholder?: string;
+  readonly answering?: boolean;
   /**
    * Hold the composer at the bottom while the conversation scrolls. Right for
    * a window or sheet, which scroll inside themselves; an inline panel scrolls
    * with the page, where a sticky composer would float over the messages.
    */
   readonly sticky?: boolean;
+}
+
+/** What the box and its send button say: a new question, or an answer. */
+function composerCopy(
+  copy: Readonly<typeof ASSISTANT_LABELS>,
+  answering: boolean
+): Readonly<Record<"label" | "placeholder" | "send", string>> {
+  if (answering)
+    return {
+      label: copy.assistantAnswerLabel,
+      placeholder: copy.assistantAnswerPlaceholder,
+      send: copy.assistantAnswerSend,
+    };
+  return {
+    label: copy.assistantPlaceholder,
+    placeholder: copy.assistantPlaceholder,
+    send: copy.assistantSend,
+  };
 }
 
 /** The bottom composer, sticky where its surface scrolls. @internal */
@@ -77,7 +93,7 @@ export function AssistantComposer({
   onStop,
   speech,
   examples,
-  placeholder,
+  answering = false,
   sticky = true,
 }: AssistantComposerProps): ReactElement {
   // A parked approval is still a turn: the host says so with `busy`, and
@@ -93,6 +109,7 @@ export function AssistantComposer({
   const micLabel = listening
     ? copy.assistantVoiceStop
     : copy.assistantVoiceStart;
+  const box = composerCopy(copy, answering);
   // A chip for one language is a question with one answer.
   const showChip =
     speech?.available === true &&
@@ -161,8 +178,8 @@ export function AssistantComposer({
           style={{ flex: "1 1 auto", minWidth: 0, display: "flex" }}
         >
           <Composer
-            label={copy.assistantPlaceholder}
-            placeholder={placeholder ?? copy.assistantPlaceholder}
+            label={box.label}
+            placeholder={box.placeholder}
             part="assistant-input"
             value={draft}
             disabled={!usable}
@@ -204,8 +221,8 @@ export function AssistantComposer({
           />
         ) : (
           <Button
-            label={copy.assistantSend}
-            tooltip={copy.assistantSend}
+            label={box.send}
+            tooltip={box.send}
             part="assistant-send"
             variant="primary"
             icon={<SendIcon />}

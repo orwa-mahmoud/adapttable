@@ -10,6 +10,7 @@ import { useId, useRef } from "react";
 
 import { FiltersIcon } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { focusPanel } from "./focusPanel";
 
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
@@ -51,12 +52,25 @@ export function FilterHeaderTrigger<TRow>(
             announce it as a tooltip, which may hold no controls. */}
         <Paper
           {...sessionProps}
+          ref={focusPanel}
+          tabIndex={-1}
           id={panelId}
           role="dialog"
           aria-label={label}
           elevation={8}
           data-adapttable-part="filter-header-cell"
-          sx={{ minWidth: "20rem", p: 1 }}
+          sx={{ minWidth: "20rem", p: 1, outline: 0 }}
+          onKeyDown={(event) => {
+            // The panel closes on Escape with the focus in it: the button
+            // takes it back. A list the field opened outside keeps its own.
+            if (
+              event.key === "Escape" &&
+              !event.nativeEvent.isComposing &&
+              event.currentTarget.contains(event.target as Node)
+            ) {
+              triggerRef.current?.focus();
+            }
+          }}
         >
           <AutoFilterForm
             defs={[props.def]}

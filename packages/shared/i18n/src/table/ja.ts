@@ -106,6 +106,10 @@ export const jaTable: TableLocaleLabels = {
   autoSizeColumns: "列幅を内容に合わせる",
   autoSizeColumn: "列幅を内容に合わせる",
   resizeColumn: "列のサイズ変更",
+  columnResized: ({ column, width }) =>
+    `列 ${column} の幅は ${String(width)} ピクセルです`,
+  columnMoved: ({ column, position, total }) =>
+    `列 ${column} を ${String(total)} 列中 ${String(position)} 番目へ移動しました`,
   showColumn: "列を表示",
   hideColumn: "列を非表示",
   searchColumns: "列を検索",
@@ -233,6 +237,8 @@ export const jaTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} 件のセルを元に戻しました`,
   editRedone: (cells) => `${cells} 件のセルをやり直しました`,
   editNothingToUndo: "元に戻す操作はありません",
+  editUndoFailed: "元に戻せませんでした",
+  editRedoFailed: "やり直せませんでした",
   findInTable: "表内を検索",
   findPlaceholder: "表内を検索",
   findMatchCount: (current, total) =>

@@ -452,7 +452,8 @@ export function claudeArgs({ systemFile, model }) {
  * @returns {NodeJS.ProcessEnv}
  */
 export function cliEnvironment(env) {
-  const { ANTHROPIC_API_KEY: _key, ...rest } = env;
+  const rest = { ...env };
+  delete rest.ANTHROPIC_API_KEY;
   return {
     ...rest,
     CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",

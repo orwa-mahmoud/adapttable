@@ -15,7 +15,7 @@ import {
   type GroupingExtras,
   type StaticGroupingExtras,
 } from "@adapttable/vue/features";
-import { h, type MaybeRefOrGetter } from "vue";
+import type { MaybeRefOrGetter } from "vue";
 
 import { naiveButton } from "./controls/button";
 import { naiveCheckbox } from "./controls/checkbox";

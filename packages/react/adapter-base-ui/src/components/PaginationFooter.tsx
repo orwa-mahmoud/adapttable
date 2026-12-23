@@ -102,7 +102,7 @@ export const footer = /* @__PURE__ */ createPager({
     { Button: PageButton, Text },
     {
       row: { display: "contents" },
-      ellipsis: { paddingInline: "var(--space-1)" },
+      ellipsis: { paddingInline: 4 },
     }
   ),
 });

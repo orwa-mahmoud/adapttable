@@ -17,6 +17,8 @@ factory from its own entry, which is what states which behaviors a table needs.
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                     |
 | `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                      |
+| `/filtering`           | `filteringFamily`: the filter panel and header filters as one entry.                                                                                             |
+| `/selection`           | `selection`: row checkboxes and the selected ids, held by the table or the host.                                                                                 |
 | `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`.     |
 | `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                                  |
 | `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                             |

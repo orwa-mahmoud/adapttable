@@ -10,9 +10,9 @@ import {
 } from "@adapttable/react/adapter";
 import { Box, Card, HStack, Stack, Text } from "@chakra-ui/react";
 import {
-  type ComponentProps,
+  type ComponentPropsWithoutRef,
   createContext,
-  type CSSProperties,
+  forwardRef,
   type ReactElement,
   type ReactNode,
   useContext,
@@ -188,36 +188,22 @@ const LOOK: KitCardsLook = {
 
 const useLook = (): KitCardsLook => LOOK;
 
-/**
- * Stable list elements. A spacer stays a plain box, and a group card already
- * draws its own surface, so it is not wrapped again.
- */
-function CardHost(props: {
-  readonly children?: ReactNode;
-  readonly style?: CSSProperties;
-  readonly "data-passthrough"?: string;
-  readonly "data-adapttable-part"?: string;
-}) {
-  if (props["data-adapttable-part"] === "virtual-spacer") {
-    const height = props.style?.height;
-    return <Box aria-hidden h={height == null ? undefined : `${height}px`} />;
-  }
-  if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <SelectableCard {...props} />;
-}
-
 const SELECTED = { borderColor: "colorPalette.solid" } as const;
 
 /** A row's card; a selected one takes the accent colour on its border. */
-function SelectableCard(props: Readonly<ComponentProps<typeof Card.Root>>) {
+const SelectableCard = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Readonly<ComponentPropsWithoutRef<typeof Card.Root>>
+>(function SelectableCard(props, ref) {
   return (
     <Card.Root
+      ref={ref}
       colorPalette={useAccentColor()}
       _selected={SELECTED}
       {...props}
     />
   );
-}
+});
 
 interface ChakraCardsProps {
   readonly size: "sm" | "md" | "lg";
@@ -245,7 +231,7 @@ const Cards = /* @__PURE__ */ createMobileCards<ChakraCardsProps>({
     <Card.Body data-adapttable-part={part}>{content}</Card.Body>
   ),
   useChrome: (props, compact) => ({
-    hosts: { List: Stack, Card: CardHost },
+    hosts: { List: Stack, Card: SelectableCard },
     listProps: {
       gap: compact ? 2 : 3,
       role: "list",

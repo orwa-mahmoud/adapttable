@@ -97,6 +97,7 @@ describe("createColumnMenu", () => {
     const { button } = open(fakeLayout());
     expect(button).toHaveTextContent(labels.columns);
     expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(button).toHaveAttribute("aria-haspopup", "dialog");
     expect(screen.getByRole("dialog", { name: labels.columns })).toBeVisible();
     expect(items()).toHaveLength(3);
   });
@@ -124,18 +125,38 @@ describe("createColumnMenu", () => {
     expect(layout.reset).toHaveBeenCalledTimes(1);
   });
 
-  it("marks a hidden column: struck through, eye not pressed", () => {
+  it("keeps focus on the column when one of its actions closes the list", async () => {
+    open(fakeLayout(), { onAutoSizeColumn: vi.fn() });
+    const more = named(`${labels.columnActions}: Bravo`);
+    fireEvent.click(more);
+    const action = part("column-menu-submenu")!.querySelector<HTMLElement>(
+      '[data-adapttable-part="column-menu-action"]:not(:disabled)'
+    )!;
+    action.focus();
+    fireEvent.click(action);
+    expect(part("column-menu-submenu")).toBeNull();
+    await waitFor(() => {
+      expect(more).toHaveFocus();
+    });
+  });
+
+  it("states a column's visibility and pin once, in the button's name", () => {
     open(fakeLayout({ isHidden: (key) => key === "b" }));
-    const eye = named(`${labels.showColumn}: Bravo`);
-    expect(eye).toHaveAttribute("aria-pressed", "false");
+    const show = named(`${labels.showColumn}: Bravo`);
+    const hide = named(`${labels.hideColumn}: Alpha`);
+    expect(show).not.toHaveAttribute("data-active");
+    expect(hide).toHaveAttribute("data-active");
+    const pin = named(`${labels.pinStart}: Bravo`);
+    const unpin = named(`${labels.unpin}: Alpha`);
+    expect(pin).not.toHaveAttribute("data-active");
+    expect(unpin).toHaveAttribute("data-active");
+    // "Hide column, pressed" would say the opposite of what is on screen.
+    for (const button of [show, hide, pin, unpin])
+      expect(button).not.toHaveAttribute("aria-pressed");
     expect(screen.getByText("Bravo")).toHaveStyle({
       textDecoration: "line-through",
     });
     expect(screen.getByText("Alpha")).toHaveStyle({ textDecoration: "none" });
-    expect(named(`${labels.hideColumn}: Alpha`)).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
   });
 
   it("narrows the rows to the search and applies the bulk buttons to them", () => {

@@ -51,8 +51,8 @@ Feature composition is opt-in through the following factories:
   selection and load-more buttons present group rows, hierarchical rows, row
   expansion and nested tables using the binding's models.
 - Actions: `bulkActions`, `print`, `exportCsv`, `commandPalette` and `contextMenu`. Nuxt Button presents host
-  actions, while Nuxt Card, Icon and a native progress element present progress,
-  cancellation, retry and download controls. The binding owns job lifetimes.
+  actions, while Nuxt Card, Icon and Progress present progress, cancellation, retry and
+  download controls. The binding owns job lifetimes.
 - Navigation and status: `cellNavigation`, `columnSelectionCheckbox`,
   `findInTable`, `statusBar`, `selectionStats` and `virtualize`. Nuxt Input,
   Button, Checkbox and Badge present Find, column selection and status figures.
@@ -328,7 +328,8 @@ commit through the binding. Cached tables retire editor popups when deactivated.
 Add `columnMenu()` from `@adapttable/nuxt-ui/column-menu` to enable the column
 manager with Nuxt Button, Input, Select and Popover controls. Column layout,
 reordering, pinning, visibility and rename state remain in the binding. Set a
-column's `renameable: true` and supply `onColumnRename` for host-owned renames.
+column's `renameable: true` and pass `columnMenu({ onRename })` for host-owned
+renames.
 
 The trigger's `aria-controls` resolves to the genuine Nuxt dialog surface.
 Public element refs receive that semantic surface rather than its positioning
@@ -420,13 +421,9 @@ in the binding. No row mutation or browser print call is implied by the kit.
 Import `exportCsv` from `@adapttable/nuxt-ui/export`. Current-view,
 selected-row and server
 export callbacks keep the shared Vue types and lifecycle. The progress surface
-uses genuine Nuxt Card, Button and Icon controls around a native `progress`
-element styled with Nuxt's public theme tokens. Nuxt UI 4.11.3's Progress
-component forwards attributes to its outer wrapper and has no public attribute
-hook for the inner semantic bar. The native composition keeps the part marker,
-accessible name and numeric value on the progressbar itself. An absent value
-stays indeterminate; zero remains determinate. The shared export view owns all
-progress state, and custom spinner animation respects reduced motion.
+uses Nuxt Card, Button and Progress. An absent value stays indeterminate; zero
+remains determinate. The shared export view owns all progress state, and custom
+spinner animation respects reduced motion.
 
 ## Grouping panel
 
@@ -470,9 +467,7 @@ mobile up/down requests; group/tree destination menus and confirmation dialogs
 use Nuxt primitives. `useRowReorder` is re-exported for custom compositions.
 
 The canonical column-selection import is
-`@adapttable/nuxt-ui/column-selection`. The existing `columnSelectionCheckbox`
-export from `@adapttable/nuxt-ui/cell-navigation` remains available. All these
-features are separate opt-in entries and are absent from the base barrel.
+`@adapttable/nuxt-ui/column-selection`. All these features are separate opt-in entries and are absent from the base barrel.
 
 ### Optional assistant and pivot controls
 

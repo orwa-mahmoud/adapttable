@@ -108,6 +108,10 @@ export const ptTable: TableLocaleLabels = {
   autoSizeColumns: "Ajustar colunas ao conteúdo",
   autoSizeColumn: "Ajustar coluna ao conteúdo",
   resizeColumn: "Redimensionar coluna",
+  columnResized: ({ column, width }) =>
+    `A coluna ${column} tem ${String(width)} pixels de largura`,
+  columnMoved: ({ column, position, total }) =>
+    `Coluna ${column} movida para a posição ${String(position)} de ${String(total)}`,
   showColumn: "Mostrar coluna",
   hideColumn: "Ocultar coluna",
   searchColumns: "Pesquisar colunas",
@@ -235,6 +239,8 @@ export const ptTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} células restauradas`,
   editRedone: (cells) => `${cells} células refeitas`,
   editNothingToUndo: "Nada a desfazer",
+  editUndoFailed: "Falha ao desfazer",
+  editRedoFailed: "Falha ao refazer",
   findInTable: "Localizar na tabela",
   findPlaceholder: "Localizar na tabela",
   findMatchCount: (current, total) =>

@@ -108,5 +108,6 @@ describe("PivotPanel", () => {
     expect(
       zone("Measures").querySelector('[aria-label="Aggregation"]')
     ).not.toBeNull();
+    expect(screen.getAllByText("Sum")).not.toHaveLength(0);
   });
 });
