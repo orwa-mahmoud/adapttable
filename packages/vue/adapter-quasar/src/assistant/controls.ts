@@ -5,6 +5,7 @@ import type {
 import { QBadge, QCard } from "quasar";
 import { h, type StyleValue, type VNodeChild } from "vue";
 
+import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
@@ -41,15 +42,20 @@ const surface = (
   );
 
 export const quasarAssistantControls: TableAssistantSlots = {
-  Button: (props) =>
-    h(
+  Button: (props) => {
+    const hint = quasarHint({
+      text: props.tooltip,
+      name: props.label,
+      disabled: props.disabled,
+    });
+    return h(
       QuasarButton,
       {
         attrs: {
+          ...hint.attrs,
           "data-adapttable-part": props.part,
           "aria-label": props.label,
           "aria-expanded": props.expanded,
-          title: props.tooltip,
           class: props.className,
           disabled: props.disabled,
           onClick: props.onClick,
@@ -58,8 +64,10 @@ export const quasarAssistantControls: TableAssistantSlots = {
       () => [
         props.icon,
         props.iconOnly && props.icon ? null : (props.children ?? props.label),
+        hint.tooltip,
       ]
-    ),
+    );
+  },
   Composer: (props) =>
     h(QuasarInput, {
       borderless: true,

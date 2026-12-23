@@ -16,6 +16,7 @@ import { VList, VListItem } from "vuetify/components/VList";
 import { VMenu } from "vuetify/components/VMenu";
 
 import { vuetifyButton } from "../controls";
+import { overlayAttach } from "../controls/hint";
 
 /** Local open state is presentation-only; destinations and approval stay shared. */
 export const VuetifyMoveMenu = defineComponent(
@@ -146,9 +147,7 @@ export const VuetifyMoveMenu = defineComponent(
         element()?.closest("[dir]")?.getAttribute("dir") === "rtl"
           ? "rtl"
           : "ltr";
-      const fullscreen =
-        typeof document === "undefined" ? null : document.fullscreenElement;
-      const attach = fullscreen instanceof HTMLElement ? fullscreen : false;
+      const attach = overlayAttach();
       return h("span", { "data-adapttable-part": "row-move-menu" }, [
         h(
           VMenu,

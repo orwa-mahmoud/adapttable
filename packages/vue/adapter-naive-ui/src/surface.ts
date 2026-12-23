@@ -15,6 +15,7 @@ import { naiveSelect } from "./controls/select";
 import { naiveLoadingState } from "./NaiveLoadingState";
 import { NaiveDesktopTable } from "./renderers/desktop";
 import { NaiveMobileCards } from "./renderers/mobile";
+import { NaiveEmpty, NaiveError, NaiveRefreshing } from "./renderers/states";
 
 /** This optional outer layout accepts the same kit renderers exposed for headless use. */
 export function naiveSurfaceControls<TRow>(
@@ -59,6 +60,9 @@ export function naiveSurfaceControls<TRow>(
       ),
     ...pagerControls,
     Loading: naiveLoadingState,
+    Empty: NaiveEmpty,
+    Error: NaiveError,
+    Refreshing: NaiveRefreshing,
     Desktop: ({ model, classNames }) =>
       h(NaiveDesktopTable<TRow>, {
         model,

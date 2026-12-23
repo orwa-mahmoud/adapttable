@@ -4,12 +4,13 @@ import {
   type SavedViewsPanelSlots,
   type ViewControlButtonProps,
 } from "@adapttable/vue/adapter";
-import { h } from "vue";
+import { Fragment, h } from "vue";
 import { VCard, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VChip } from "vuetify/components/VChip";
 import { VSheet } from "vuetify/components/VSheet";
 
 import VuetifyManagedPopover from "../columns/VuetifyManagedPopover.vue";
+import { withVuetifyHint } from "../controls/hint";
 import VuetifyButton from "../controls/VuetifyButton.vue";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import type { DataTableClassNames } from "../types";
@@ -50,14 +51,18 @@ function row(
         () => [
           props.isEditing
             ? props.name
-            : h(VuetifyButton, {
-                attrs: {
-                  title: props.applyLabel,
-                  class: names.viewsItem,
-                  onClick: props.onApply,
-                },
-                content: props.name,
-              }),
+            : withVuetifyHint(
+                { text: props.applyLabel, name: props.name },
+                (hint) =>
+                  h(VuetifyButton, {
+                    attrs: {
+                      ...hint,
+                      class: names.viewsItem,
+                      onClick: props.onApply,
+                    },
+                    content: props.name,
+                  })
+              ),
           props.isDefault
             ? h(
                 VChip,
@@ -90,21 +95,30 @@ function row(
         },
         () =>
           props.controls.map((control) =>
-            h(VuetifyButton, {
-              key: control.key,
-              attrs: {
-                class: names.viewsDelete,
-                title: control.label,
-                "aria-label": control.label,
-                "aria-pressed": control.pressed,
-                disabled: !control.onPress,
-                onClick: control.onPress,
-                style: props.layout.control,
-                color: control.danger ? "error" : undefined,
-                icon: true,
-              },
-              content: control.icon,
-            })
+            h(Fragment, { key: control.key }, [
+              withVuetifyHint(
+                {
+                  text: control.label,
+                  name: control.label,
+                  disabled: !control.onPress,
+                },
+                (hint) =>
+                  h(VuetifyButton, {
+                    attrs: {
+                      ...hint,
+                      class: names.viewsDelete,
+                      "aria-label": control.label,
+                      "aria-pressed": control.pressed,
+                      disabled: !control.onPress,
+                      onClick: control.onPress,
+                      style: props.layout.control,
+                      color: control.danger ? "error" : undefined,
+                      icon: true,
+                    },
+                    content: control.icon,
+                  })
+              ),
+            ])
           )
       ),
     ]

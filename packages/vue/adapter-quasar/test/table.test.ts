@@ -441,7 +441,9 @@ describe("Quasar prepared table renderer", () => {
     expect(wrapper.findAllComponents(QCard)).toHaveLength(2);
     expect(wrapper.findAll("article")).toHaveLength(2);
     expect(wrapper.get("article").attributes("role")).toBe("listitem");
-    expect(wrapper.get("dl").classes()).toContain("q-card__section");
+    expect(
+      wrapper.get("dl").element.closest(".q-card__section")
+    ).not.toBeNull();
     expect(wrapper.findAll("dt").map((label) => label.text())).toEqual([
       "Name",
       "Score",
@@ -474,7 +476,6 @@ describe("Quasar prepared table renderer", () => {
     const action = vi.fn();
     const detail = vi.fn();
     const tree = vi.fn();
-    const measured = vi.fn();
     const row: TableRowModel<Row> = {
       ...original,
       attrs: { role: "listitem", "data-adapttable-part": "card" },
@@ -496,7 +497,6 @@ describe("Quasar prepared table renderer", () => {
           onClick: detail,
         },
         render: () => "Prepared child",
-        measure: measured,
       },
       cells: original.cells.map((cell, index) =>
         index === 0
@@ -587,9 +587,9 @@ describe("Quasar prepared table renderer", () => {
     expect(
       wrapper.get('[data-adapttable-part="summary-card"]').text()
     ).not.toContain("Empty");
-    expect(measured).toHaveBeenLastCalledWith(
-      wrapper.get('[data-adapttable-part="card-detail"]').element
-    );
+    expect(
+      wrapper.get('[data-adapttable-part="card-detail"]').text()
+    ).toContain("Prepared child");
     await wrapper
       .get('[data-adapttable-part="expand-toggle"]')
       .trigger("click");

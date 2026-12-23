@@ -32,6 +32,7 @@ import { pagerControls } from "./pagination";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";
+import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";
 import { vuetifyTableControls } from "./tableControls";
 
 defineOptions({ inheritAttrs: false });
@@ -168,6 +169,9 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
       ),
     ...pagerControls,
     Loading: (loading) => h(LoadingState, loading),
+    Empty: VuetifyEmpty,
+    Error: VuetifyError,
+    Refreshing: VuetifyRefreshing,
     Desktop: ({ model, classNames }) =>
       h(VuetifyDesktop<TRow>, {
         model,

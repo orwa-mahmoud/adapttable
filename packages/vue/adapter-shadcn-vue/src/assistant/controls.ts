@@ -7,6 +7,7 @@ import { h } from "vue";
 import { shadcnActionButton } from "../actions/controls";
 import { Textarea } from "../components/textarea";
 import { shadcnSelect } from "../controls";
+import { shadcnTooltip } from "../lib/tooltip";
 import { ShadcnExamplesMenu } from "./ExamplesMenu";
 import { assistantClass } from "./presentation";
 import { ShadcnAssistantSheet } from "./Sheet";
@@ -18,24 +19,32 @@ const buttonVariants = {
 } as const;
 
 export const shadcnAssistantControls: TableAssistantSlots = {
-  Button: (props) =>
-    shadcnActionButton(
-      {
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        variant: props.variant ? buttonVariants[props.variant] : "outline",
-        size: props.iconOnly ? "icon" : "default",
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
-    ),
+  Button: (props) => {
+    const tooltip = props.tooltip;
+    const button = () =>
+      shadcnActionButton(
+        {
+          "data-adapttable-part": props.part,
+          "aria-label": props.label,
+          "aria-expanded": props.expanded,
+          "aria-description": tooltip === props.label ? undefined : tooltip,
+          // A disabled button takes no pointer, so it keeps the native hint.
+          title: props.disabled ? tooltip : undefined,
+          class: props.className,
+          disabled: props.disabled,
+          variant: props.variant ? buttonVariants[props.variant] : "outline",
+          size: props.iconOnly ? "icon" : "default",
+          onClick: props.onClick,
+        },
+        [
+          props.icon,
+          props.iconOnly && props.icon ? null : (props.children ?? props.label),
+        ]
+      );
+    return tooltip && !props.disabled
+      ? shadcnTooltip(tooltip, button)
+      : button();
+  },
   Composer: (props) =>
     h(Textarea, {
       "data-adapttable-part": props.part,
