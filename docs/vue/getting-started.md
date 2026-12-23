@@ -17,7 +17,9 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed. Moving from core v4 to v5?
+No repository checkout or workspace build is needed. Upgrading a table from
+before 0.13? Read [Migrate Vue tables to 0.13](./migrating-to-0-13.md). Moving
+from core v4 to v5?
 [Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
 its codemod rewrites the imports.
 

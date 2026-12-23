@@ -14,6 +14,7 @@ export const VUE_DOCS = Object.freeze([
   "vue/vue-unstyled.md",
   "vue/vuestic-ui.md",
   "vue/vuetify.md",
+  "vue/migrating-to-0-13.md",
   "vue/features.md",
   "vue/sorting.md",
   "vue/pagination.md",

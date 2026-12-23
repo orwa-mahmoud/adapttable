@@ -158,6 +158,7 @@ export const sidebar = [
     label: "Vue",
     items: [
       { label: "Get started with Vue", slug: "vue/getting-started" },
+      { label: "Migrate to Vue 0.13", slug: "vue/migrating-to-0-13" },
       {
         label: "UI kits",
         items: [
@@ -220,6 +221,7 @@ export const sidebar = [
   {
     label: "Angular",
     items: [
+      { label: "Migrate to Angular 0.17", slug: "angular/migrating-to-0-17" },
       { label: "Migrate to Angular 0.5", slug: "angular/migrating-to-0-5" },
       {
         label: "UI kits",

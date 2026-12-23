@@ -52,6 +52,7 @@ export const TITLES = {
   "vue/row-grouping.md": "Vue row grouping and tree data",
   "vue/rows.md": "Vue column layout and row controls",
   "vue/saved-views.md": "Vue saved views and table preferences",
+  "angular/migrating-to-0-17.md": "Migrate Angular tables to 0.17",
   "angular/migrating-to-0-5.md": "Migrate Angular table imports to 0.5",
   "vue/actions.md": "Vue actions and exports",
   "vue/column-menu.md": "Vue column menu",
@@ -61,6 +62,7 @@ export const TITLES = {
   "vue/i18n-rtl.md": "Vue table localization and RTL",
   "vue/summary-row.md": "Vue summaries and footers",
   "vue/getting-started.md": "Get started with Vue tables",
+  "vue/migrating-to-0-13.md": "Migrate Vue tables to 0.13",
   "vue/ant-design-vue.md": "Ant Design Vue tables",
   "vue/ark-ui.md": "Ark UI Vue tables",
   "vue/bootstrap-vue-next.md": "BootstrapVue Next tables",
@@ -254,6 +256,8 @@ export const DESCRIPTIONS = {
     "Configure Vue table columns, pinning, resizing, selection, row actions and host-owned reordering with AdaptTable features.",
   "vue/saved-views.md":
     "Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.",
+  "angular/migrating-to-0-17.md":
+    "Upgrade Angular tables to 0.17: a passed column layout is applied by a layout feature, and one command adds it where a table needs it.",
   "angular/migrating-to-0-5.md":
     "Move Angular table imports to their 0.5 root, features and adapter entries. Preserve native kit controls and upgrade independently versioned packages.",
   "vue/actions.md":
@@ -272,6 +276,8 @@ export const DESCRIPTIONS = {
     "Render Vue page totals and custom footers with reactive summary values, aligned desktop cells, mobile cards and shared adapter models.",
   "vue/assistant.md":
     "Connect Vue agents and conversations with native controls, explicit approval and host-controlled state.",
+  "vue/migrating-to-0-13.md":
+    "Upgrade Vue tables to 0.13: a layout feature applies a passed column layout, and a row redraws when its object changes. One command adds the feature.",
   "vue/getting-started.md":
     "Build an Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
   "vue/ant-design-vue.md":

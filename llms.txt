@@ -178,6 +178,7 @@ const {
 ## Angular docs
 
 - [Get started with Angular](https://adapttable.orwamahmoud.com/angular/getting-started/): workspace availability, peers, AdaptDataTable, signals and first table
+- [Migrate to Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/): A layout feature applies a passed column layout, and the command that adds it.
 - [Migrate to Angular 0.5](https://adapttable.orwamahmoud.com/angular/migrating-to-0-5/): Move binding imports to their canonical root, features and adapter entries.
 - [NG-ZORRO Angular table](https://adapttable.orwamahmoud.com/angular/ng-zorro/): NG-ZORRO components, stylesheet and language setup, and a first table
 - [Unstyled Angular table](https://adapttable.orwamahmoud.com/angular/angular-unstyled/): native HTML with part names for your own CSS, setup and a first table
@@ -251,6 +252,7 @@ const {
 - [Vue saved views and table preferences](https://adapttable.orwamahmoud.com/vue/saved-views/): Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.
 
 - [Get started with Vue](https://adapttable.orwamahmoud.com/vue/getting-started/): package availability, Vue 3.5 peers, native first table, reactive sources, controlled state and SSR boundaries
+- [Migrate to Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/): a layout feature applies a passed column layout, the command that adds it, and when a row is drawn again
 - [Ant Design Vue table](https://adapttable.orwamahmoud.com/vue/ant-design-vue/): Ant Design Vue controls and card surfaces, setup, peers and kit components
 - [Ark UI Vue table](https://adapttable.orwamahmoud.com/vue/ark-ui/): Ark UI components with a neutral theme, setup, peers and kit components
 - [BootstrapVue Next table](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/): BootstrapVue Next components, Bootstrap 5 styles and plugin setup, peers and kit components
