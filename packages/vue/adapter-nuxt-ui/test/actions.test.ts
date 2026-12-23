@@ -228,45 +228,36 @@ describe("genuine Nuxt action controls", () => {
     );
     await tick();
     await click(host, "export-csv-button");
-    const progress = find<HTMLProgressElement>(
-      host,
-      part("export-progress-bar")
-    );
-    expect(progress).toBeInstanceOf(HTMLProgressElement);
-    expect(progress.getAttribute("data-adapttable-part")).toBe(
-      "export-progress-bar"
-    );
+    const bar = find(host, part("export-progress-bar"));
     expect(host.querySelectorAll(part("export-progress-bar"))).toHaveLength(1);
-    expect(progress.classList.contains("native-progress-paint")).toBe(true);
-    expect(progress.max).toBe(100);
-    expect(progress.hasAttribute("value")).toBe(false);
-    expect(progress.position).toBe(-1);
+    expect(bar.classList.contains("native-progress-paint")).toBe(true);
+    const progress = find(bar, '[role="progressbar"]');
+    expect(progress.getAttribute("aria-valuemax")).toBe("100");
+    expect(progress.hasAttribute("aria-valuenow")).toBe(false);
     expect(progress.getAttribute("aria-label")).toBe("Preparing report");
     at(controls, 0).setProgress?.(0);
     await tick();
-    expect(find(host, part("export-progress-bar"))).toBe(progress);
-    expect(progress.hasAttribute("value")).toBe(true);
-    expect(progress.value).toBe(0);
-    expect(progress.position).toBe(0);
+    expect(find(host, part("export-progress-bar"))).toBe(bar);
+    expect(find(bar, '[role="progressbar"]')).toBe(progress);
+    expect(progress.getAttribute("aria-valuenow")).toBe("0");
     expect(progress.getAttribute("aria-label")).toBe("Report 0%");
     at(controls, 0).setProgress?.(36);
     at(controls, 0).setMessage?.("36 rows");
     await tick();
-    expect(progress.value).toBe(36);
-    expect(progress.position).toBeCloseTo(0.36);
-    expect(progress.getAttribute("data-adapttable-part")).toBe(
-      "export-progress-bar"
-    );
+    expect(progress.getAttribute("aria-valuenow")).toBe("36");
     expect(progress.getAttribute("aria-label")).toBe("Report 36%");
     const spinner = find<SVGElement>(host, part("export-spinner"));
     expect(spinner.tagName.toLowerCase()).toBe("svg");
     expect(spinner.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(spinner.querySelector("path")).not.toBeNull();
+    // The busy button is disabled by the kit's own loading state.
+    expect(
+      spinner.closest<HTMLButtonElement>(part("export-csv-button"))?.disabled
+    ).toBe(true);
     expect(host.textContent).toContain("36 rows");
     at(controls, 0).setProgress?.(100);
     await tick();
-    expect(progress.value).toBe(100);
-    expect(progress.position).toBe(1);
+    expect(progress.getAttribute("aria-valuenow")).toBe("100");
     expect(progress.getAttribute("aria-label")).toBe("Report 100%");
     await click(host, "export-progress-cancel");
     expect(at(controls, 0).signal.aborted).toBe(true);

@@ -10,6 +10,16 @@ export interface NuxtInputControl {
   readonly focusRef?: ElementRef<HTMLInputElement>;
 }
 
+/**
+ * What Nuxt UI hands the `leading` slot of a button or an input: the class
+ * builders of the control's theme, at the control's own size and state.
+ */
+export interface NuxtLeadingSlot {
+  readonly ui: {
+    readonly leadingIcon: (options?: { readonly class?: unknown }) => string;
+  };
+}
+
 export interface NuxtSelectControl {
   readonly value: string;
   readonly label: string;

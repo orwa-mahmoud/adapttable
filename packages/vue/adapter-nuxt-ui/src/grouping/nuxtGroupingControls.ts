@@ -46,7 +46,7 @@ export function nuxtGroupingControls(
           "data-empty": empty ? "" : undefined,
           "data-active": active ? "" : undefined,
           "data-dragging": dragging ? "" : undefined,
-          class: ["adapttable-nuxt-grouping-drop", names().groupingDropZone],
+          class: names().groupingDropZone,
         },
         empty ? label : ""
       ),

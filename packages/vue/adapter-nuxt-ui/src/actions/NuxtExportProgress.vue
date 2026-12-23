@@ -6,6 +6,7 @@ import {
 } from "@adapttable/vue/adapter";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UCard from "@nuxt/ui/components/Card.vue";
+import UProgress from "@nuxt/ui/components/Progress.vue";
 
 import NuxtButton from "../controls/NuxtButton.vue";
 
@@ -31,13 +32,13 @@ const actions = ["cancel", "retry", "dismiss"] as const;
     <template #header
       ><h3>{{ control.heading }}</h3></template
     >
-    <progress
+    <UProgress
       v-if="control.status === 'busy'"
-      :value="control.progress"
+      :model-value="control.progress ?? null"
       :max="100"
-      :aria-label="control.progressLabel"
+      :get-value-label="() => control.progressLabel"
       data-adapttable-part="export-progress-bar"
-      :class="['adapttable-nuxt-export-progress', names.exportProgressBar]"
+      :class="names.exportProgressBar"
     />
     <p
       v-if="control.message"

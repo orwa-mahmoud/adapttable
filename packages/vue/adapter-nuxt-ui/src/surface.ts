@@ -10,6 +10,7 @@ import { withoutAttrs } from "./controls/attrs";
 import NuxtButton from "./controls/NuxtButton.vue";
 import NuxtInput from "./controls/NuxtInput.vue";
 import NuxtSelect from "./controls/NuxtSelect.vue";
+import type { NuxtLeadingSlot } from "./controls/types";
 import { nuxtLoading } from "./table/loading";
 import { NuxtDesktopTable, NuxtMobileCards } from "./table/renderers";
 
@@ -39,16 +40,16 @@ export function nuxtSurface<TRow>(
               className: classNames.searchInput,
             },
             {
-              leading: () =>
+              // The glyph is drawn in place, so no icon collection has to
+              // hold it; its size and colour are the input's own.
+              leading: ({ ui }: NuxtLeadingSlot) =>
                 h(
                   "svg",
                   {
                     "aria-hidden": "true",
                     "data-adapttable-part": "search-icon",
-                    class: classNames.searchIcon,
+                    class: ui.leadingIcon({ class: classNames.searchIcon }),
                     viewBox: "0 0 24 24",
-                    width: 16,
-                    height: 16,
                     fill: "none",
                     stroke: "currentColor",
                     "stroke-width": 2,

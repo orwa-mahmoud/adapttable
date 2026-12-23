@@ -9,6 +9,7 @@ import type {
 import {
   DataTableSurfaceChrome,
   defaultConfirm,
+  FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
@@ -29,6 +30,7 @@ import {
 } from "vue";
 
 import { naiveClassNames } from "./classNames";
+import { provideNaiveOverlayContainer } from "./controls/overlayContainer";
 import { naiveTableControls } from "./controls/table";
 import { useNaiveLibrary } from "./libraryEnvironment";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
@@ -89,6 +91,8 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
+const fullscreen = shell.state.get(FULLSCREEN_MODEL);
+provideNaiveOverlayContainer(() => fullscreen.value?.container);
 const root = shallowRef<HTMLElement | null>(null);
 const scroll = shallowRef<HTMLElement | null>(null);
 watch(
