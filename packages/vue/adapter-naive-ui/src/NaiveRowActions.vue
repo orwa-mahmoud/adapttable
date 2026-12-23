@@ -16,6 +16,7 @@ import {
 } from "vue";
 
 import { naiveButton } from "./controls/button";
+import { useNaiveOverlayContainer } from "./controls/overlayContainer";
 
 defineOptions({ name: "NaiveRowActions" });
 const props = defineProps<{
@@ -31,8 +32,29 @@ const props = defineProps<{
 }>();
 const open = shallowRef(false);
 const trigger = shallowRef<HTMLElement | null>(null);
+const container = useNaiveOverlayContainer();
+const enabledActions = (surface: Element): HTMLElement[] => [
+  ...surface.querySelectorAll<HTMLElement>("button:not(:disabled)"),
+];
+let menu: unknown = null;
+/** The menu mounts beside the table's other overlays, so focus goes to it. */
+function focusMenu(element: unknown): void {
+  if (element === menu) return;
+  menu = element;
+  if (!(element instanceof HTMLElement)) return;
+  scheduleTick(() =>
+    enabledActions(element)[0]?.focus({ preventScroll: true })
+  );
+}
+/** Tab past either end of the menu leaves it, as Escape does. */
+function leavesMenu(event: KeyboardEvent): boolean {
+  if (event.key !== "Tab" || !(event.currentTarget instanceof HTMLElement))
+    return false;
+  const actions = enabledActions(event.currentTarget);
+  return event.target === (event.shiftKey ? actions[0] : actions.at(-1));
+}
 function dismiss(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !open.value) return;
+  if (!open.value || (event.key !== "Escape" && !leavesMenu(event))) return;
   event.preventDefault();
   event.stopPropagation();
   open.value = false;
@@ -95,13 +117,13 @@ const Trigger = () =>
     v-bind="surfaceAttrs"
     :show="open"
     trigger="click"
-    :to="false"
+    :to="container()"
     :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
     :show-arrow="false"
     @update:show="open = $event"
   >
     <template #trigger><Trigger /></template>
-    <div style="display: flex; flex-direction: column">
+    <div :ref="focusMenu" style="display: flex; flex-direction: column">
       <Actions :menu="true" />
     </div>
   </NPopover>
