@@ -49,7 +49,12 @@ import {
   GROUPING_LIVE,
 } from "./slotKeys";
 import { GROUPING_STATE, type GroupingState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 function GroupingModelProvider({
   children,
@@ -327,6 +332,8 @@ export interface GroupingExtras<TRow> extends Omit<
 export function grouping(
   groupBy: string | readonly string[]
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Group rows with row-aware extras.
  *

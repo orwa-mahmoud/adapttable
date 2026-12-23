@@ -24,7 +24,7 @@ import {
   ROW_ACTIONS_LIVE,
 } from "./slotKeys";
 import { ROW_ACTIONS_STATE, type RowActionsState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveRowActions<TRow>({
   chrome,
@@ -65,6 +65,8 @@ function LiveRowActions<TRow>({
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Host row actions plus add / duplicate / delete when those handlers exist.
  *
@@ -88,6 +90,10 @@ function LiveRowActions<TRow>({
  *
  * @public
  */
+export function rowActions<TRow>(
+  actions?: readonly RowAction<TRow>[],
+  handlers?: RowMutationHandlers<TRow>
+): TableFeature<TRow>;
 export function rowActions<TRow>(
   actions?: readonly RowAction<TRow>[],
   handlers?: RowMutationHandlers<TRow>

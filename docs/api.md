@@ -283,9 +283,13 @@ Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterEditingFeatures`, `createAdapterFiltersFeature`,
 `createAdapterGroupingFeature`, `createAdapterRowDetailFeatures`,
 `createAdapterRowReorderFeature`, `createAdapterContextMenuFeature`,
-`createAdapterCommandPaletteFeature` and
-`createAdapterAgentApprovalFeature`. Each accepts kit-owned
-`AdapterFeatureComponent`s and returns ordinary feature factories. Editing
+`createAdapterCommandPaletteFeature`,
+`createAdapterExportCsvFeature` (an `AdapterExportCsvFeature`),
+`createAdapterTreeFeature` (`AdapterTreeComponents` in, `AdapterTreeFeature`
+out) and `createAdapterAgentApprovalFeature`. Each accepts kit-owned
+`AdapterFeatureComponent`s and returns ordinary feature factories, whose
+row-aware ones are `RowTypedFactory`s: `RowTypedEditingFeatures` and
+`RowTypedRowDetailFeatures` name the two that return several. Editing
 also comes one feature at a time — `createAdapterEditing(EditableCell)`,
 `createAdapterRowEditing(EditableCell, RowEditActions)`,
 `createAdapterBatchEditing(EditableCell, BatchEditBar)`,
@@ -2951,22 +2955,24 @@ arguments of `columnMenu()`, `filters()` and `headerFilters()`.
 `FeatureOwnedOptionKey` is one name in `FEATURE_OWNED_OPTION_KEYS`, the
 options those factories set.
 
-| Export                         | What it is                                                                                                                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this and infer `TRow` from their callback.                                           |
-| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                     |
-| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                  |
-| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                     |
-| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend. |
-| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                          |
-| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                            |
-| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                    |
-| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                    |
-| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                     |
-| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                        |
-| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                            |
-| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                               |
-| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                |
+| Export                         | What it is                                                                                                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this; `TRow` is the row of the table they are written in, or the one their callback names.                                 |
+| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                                                           |
+| `RowTypedFactory<TFactory>`    | A row-aware factory whose callbacks take their row type from the table the feature is written in. It adds one form no call matches, which takes `NoCall` and returns `RowTypedFeature<TRow>`; both exist for the type checker alone. |
+| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                                                        |
+| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                                                           |
+| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend.                                       |
+| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                                                                |
+| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
+| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
+| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
+| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
+| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
+| `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
+| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                                                                     |
+| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                                                      |
 
 See [feature composition](./features.md).
 

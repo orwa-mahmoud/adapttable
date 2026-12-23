@@ -28,6 +28,8 @@ import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "./tableFeature";
@@ -102,6 +104,8 @@ function rowFree(feature: CoreFeature): StaticTableFeature {
   return feature;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function feature<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -113,6 +117,11 @@ function rowFree(feature: CoreFeature): StaticTableFeature {
  */
 export function feature<TRow>(
   id: string,
+  patch?: FeaturePatch<TRow>,
+  setup?: TableFeature<TRow>["setup"]
+): TableFeature<TRow>;
+export function feature<TRow>(
+  id: string,
   patch: FeaturePatch<TRow> = {},
   setup?: TableFeature<TRow>["setup"]
 ): TableFeature<TRow> {
@@ -120,11 +129,17 @@ export function feature<TRow>(
   return setup ? { ...base, setup } : base;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Merge cells that share a value across rows or columns.
  *
  * @public
  */
+export function cellSpan<TRow>(
+  getCellSpan: GetCellSpan<TRow>,
+  options?: CellSpanOptions
+): TableFeature<TRow>;
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
   options?: CellSpanOptions
@@ -141,6 +156,8 @@ export function extraRows(rows: readonly ExtraRow[]): StaticTableFeature {
   return rowFree(coreExtraRows(rows));
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function pinnedSummaryRows<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Stick host-owned summary objects above and below the scroll body.
  *
@@ -152,15 +169,25 @@ export function extraRows(rows: readonly ExtraRow[]): StaticTableFeature {
  */
 export function pinnedSummaryRows<TRow>(
   pinnedRows: PinnedRows<TRow>
+): TableFeature<TRow>;
+export function pinnedSummaryRows<TRow>(
+  pinnedRows: PinnedRows<TRow>
 ): TableFeature<TRow> {
   return rowAware(corePinnedSummaryRows(pinnedRows));
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowAppearance<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Class, style and height per row.
  *
  * @public
  */
+export function rowAppearance<TRow>(options: {
+  rowClassName?: (row: TRow, index: number) => string | undefined;
+  rowStyle?: RowStyle<TRow>;
+  rowHeight?: RowHeight<TRow>;
+}): TableFeature<TRow>;
 export function rowAppearance<TRow>(options: {
   rowClassName?: (row: TRow, index: number) => string | undefined;
   rowStyle?: RowStyle<TRow>;
@@ -231,11 +258,16 @@ export function commandPalette(
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Add right-click menus on rows, cells and headers.
  *
  * @public
  */
+export function contextMenu<TRow>(
+  options?: boolean | ContextMenuOptions<TRow>
+): TableFeature<TRow>;
 export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {
@@ -270,6 +302,8 @@ export function sidePanel(options: SidePanelOptions): StaticTableFeature {
 export function selection(
   options?: Omit<SelectionFeatureOptions, "getId">
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function selection<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Let rows be selected by an id other than the row key.
  *

@@ -25,7 +25,12 @@ import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
 import { type ExportLiveSlotProps } from "./slotKeys";
 import { EXPORT_STATE } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /** Export's live stage: reads the grid's range, writes the export control. */
 const EXPORT_STAGE = liveStageKey<LiveStageProps<unknown>>("export", {
@@ -114,10 +119,40 @@ function LiveExport<TRow>({
 }
 
 /**
+ * What an export can be told that says nothing about the row type.
+ *
+ * With only these, `exportCsv` fits any table, written inside it or kept in a
+ * constant of its own.
+ *
+ * @public
+ */
+export type StaticExportCsvOptions = Omit<
+  ExportCsvOptions,
+  RowAwareExportOption
+> &
+  Readonly<Partial<Record<RowAwareExportOption, never>>>;
+
+type RowAwareExportOption =
+  "onBeforeExport" | "onAfterExport" | "request" | "fetchAll";
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+/**
+ * Add CSV export of the current view, with options that name no row.
+ *
+ * @public
+ */
+export function exportCsv(
+  options?: boolean | StaticExportCsvOptions
+): StaticTableFeature;
+/**
  * Add CSV export of the current view.
  *
  * @public
  */
+export function exportCsv<TRow>(
+  options?: boolean | ExportCsvOptions<TRow>
+): TableFeature<TRow>;
 export function exportCsv<TRow>(
   options: boolean | ExportCsvOptions<TRow> = true
 ): TableFeature<TRow> {

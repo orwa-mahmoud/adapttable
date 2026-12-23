@@ -19,7 +19,7 @@ import {
   EXPANSION_LIVE,
 } from "./slotKeys";
 import { ROW_DETAIL_STATE, type RowDetailState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveExpansion<TRow>({
   chrome,
@@ -59,11 +59,17 @@ const expansionRender = slotRender<ChromeExtraDraw>(EXPANSION_LIVE, (props) => (
   <LiveExpansion {...props} />
 ));
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowDetail<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Render a panel under an expanded row.
  *
  * @public
  */
+export function rowDetail<TRow>(
+  renderRowDetail: (row: TRow) => unknown,
+  options?: RowDetailOptions
+): TableFeature<TRow>;
 export function rowDetail<TRow>(
   renderRowDetail: (row: TRow) => unknown,
   options?: RowDetailOptions
@@ -74,11 +80,17 @@ export function rowDetail<TRow>(
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function nestedTable<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Render a whole table inside a row's detail panel.
  *
  * @public
  */
+export function nestedTable<TRow>(
+  nested: NestedTableFor<TRow>,
+  options?: RowDetailOptions
+): TableFeature<TRow>;
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
   options?: RowDetailOptions

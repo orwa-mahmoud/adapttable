@@ -33,7 +33,11 @@ import {
   type ViewBodyDraw,
   type ViewBodySlotProps,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "../features/tableFeature";
 import { useUrlSlice } from "../url/useUrlSlice";
 import { CustomLayout } from "./customLayout";
 import type { CustomLayoutRender } from "./viewsContract";
@@ -133,6 +137,8 @@ function ViewBody<TRow>({
   return node;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function views<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Switch the table between view modes: the built-in `table` and `cards`, and
  * layouts the host draws in place of the body. The mode and the active row
@@ -151,6 +157,9 @@ function ViewBody<TRow>({
  *
  * @public
  */
+export function views<TRow>(
+  options?: ViewsOptions<CustomLayoutRender<TRow>>
+): TableFeature<TRow>;
 export function views<TRow>(
   options: ViewsOptions<CustomLayoutRender<TRow>> = {}
 ): TableFeature<TRow> {

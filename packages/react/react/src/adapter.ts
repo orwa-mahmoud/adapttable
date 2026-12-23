@@ -77,7 +77,12 @@ export {
   createAdapterRowEditing,
   createAdapterUndoRedoButtons,
   type EditableCellRenderProps,
+  type RowTypedEditingFeatures,
 } from "./adapterFeatures/editing";
+export {
+  type AdapterExportCsvFeature,
+  createAdapterExportCsvFeature,
+} from "./adapterFeatures/exportCsv";
 export {
   type AdapterColumnLayoutFamilyFactories,
   type AdapterEditingFamilyFactories,
@@ -122,6 +127,7 @@ export {
   type AdapterRowDetailComponents,
   type AdapterRowDetailFeatures,
   createAdapterRowDetailFeatures,
+  type RowTypedRowDetailFeatures,
 } from "./adapterFeatures/rowDetail";
 export {
   type AdapterRowReorderComponents,
@@ -135,6 +141,11 @@ export {
   type StandardFeaturesFactory,
 } from "./adapterFeatures/standardPreset";
 export { createAdapterTableAssistantFeature } from "./adapterFeatures/tableAssistant";
+export {
+  type AdapterTreeComponents,
+  type AdapterTreeFeature,
+  createAdapterTreeFeature,
+} from "./adapterFeatures/tree";
 export { type BulkBarChromeProps } from "./chrome/bulkBarChrome";
 export type { TableChrome } from "./chrome/tableChromeContract";
 export { type TableBodyRegion } from "./chrome/tableChromeContract";
@@ -291,6 +302,7 @@ export { ChromeExtrasGate } from "./features/chromeExtrasGate";
 export type { ResolvedDensity } from "./features/densityStateKey";
 export { useResolvedDensity } from "./features/densityStateKey";
 export type { EditingOptions } from "./features/editing";
+export type { StaticExportCsvOptions } from "./features/export-csv";
 export type { RowOf } from "./features/featureHost";
 export { useTableFeatures } from "./features/featureHost";
 export { featureHostOf, rememberFeatureHost } from "./features/featureHost";
@@ -420,6 +432,9 @@ export {
 } from "./features/stateKeys";
 export type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,

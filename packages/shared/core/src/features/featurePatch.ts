@@ -27,6 +27,18 @@ import {
 } from "./featureRegistration";
 
 /**
+ * The arguments of a form that no call matches: more than any feature factory
+ * takes, and none that a value could be.
+ *
+ * A row-aware factory lists such a form first, returning a type that can be
+ * called. TypeScript then waits for the table's row before it reads the
+ * callbacks written inside `features`.
+ *
+ * @public
+ */
+export type NoCall = [never, never, never, never];
+
+/**
  * Internal table configuration a composed feature may write.
  *
  * @public

@@ -33,7 +33,7 @@ export {
   type EditingOptions,
   rowEditing,
 } from "./features/editing";
-export { exportCsv } from "./features/export-csv";
+export { exportCsv, type StaticExportCsvOptions } from "./features/export-csv";
 export {
   bulkActions,
   cellSpan,
@@ -81,6 +81,9 @@ export type {
   FeatureApplyInput,
   FeatureMountContext,
   FeaturePatch,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,

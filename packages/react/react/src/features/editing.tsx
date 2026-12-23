@@ -54,7 +54,12 @@ import {
   EDITING_LIVE,
 } from "./slotKeys";
 import { EDITING_STATE, GROUPING_STATE, type GroupingState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /**
  * Hand the host the unsaved-edit state on mount and whenever a mark moves.
@@ -325,11 +330,17 @@ const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
   <LiveEditing {...props} />
 ));
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Edit a single cell in place.
  *
  * @public
  */
+export function editing<TRow>(
+  onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function editing<TRow>(
   onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
   extras?: EditingOptions<TRow>
@@ -340,11 +351,17 @@ export function editing<TRow>(
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Edit a whole row at once, saved or cancelled together.
  *
  * @public
  */
+export function rowEditing<TRow>(
+  onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function rowEditing<TRow>(
   onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
   extras?: EditingOptions<TRow>
@@ -355,11 +372,17 @@ export function rowEditing<TRow>(
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Collect edits and save them in one batch.
  *
  * @public
  */
+export function batchEditing<TRow>(
+  onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function batchEditing<TRow>(
   onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
   extras?: EditingOptions<TRow>

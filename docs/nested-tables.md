@@ -67,7 +67,7 @@ export function Customers() {
       rowKey={(row) => row.id}
       features={[
         nestedTable(
-          (row: Customer) => ({
+          (row) => ({
             label: `Orders for ${row.name}`,
             table: (defaults) => (
               <DataTable
@@ -78,7 +78,7 @@ export function Customers() {
               />
             ),
           }),
-          ["c1"]
+          { defaultExpandedRowIds: ["c1"] }
         ),
       ]}
     />
@@ -87,9 +87,9 @@ export function Customers() {
 ```
 
 The first customer opens on the first render; every other row starts
-closed. Annotate the callback's row parameter (or call
-`nestedTable<Customer>(…)`): the factory cannot infer the parent row type
-from the surrounding `features` array.
+closed. The callback's `row` is a `Customer`: written inside `features`, it
+takes the row type of the table around it. Kept in a constant outside the
+table, it needs the type written out: `nestedTable<Customer>(…)`.
 
 ## How it works
 
@@ -107,8 +107,8 @@ undefined`. It runs for an expanded row and returns that row's nested
   `columns`, `rowKey` and data tier. Nothing the parent composes — grouping,
   selection, editing — reaches it unless you pass it again.
 - **Expansion is keyed by row id**, so an open row survives sorting and
-  paging. Several rows may be open at once. The second argument,
-  `defaultExpandedRowIds`, is uncontrolled initial state; after the first
+  paging. Several rows may be open at once. The second argument's
+  `defaultExpandedRowIds` is uncontrolled initial state; after the first
   render the reader's toggles own the set.
 - **Every row carries the expand chevron.** A row whose callback returns
   `undefined` opens an empty panel unless `rowDetail` is composed as its
@@ -150,7 +150,7 @@ import { nestedTable } from "@adapttable/mantine/nested-table";
 import { rowDetail } from "@adapttable/mantine/row-detail";
 
 features={[
-  nestedTable((row: Customer) =>
+  nestedTable((row) =>
     row.orders.length === 0
       ? undefined
       : {
@@ -165,7 +165,7 @@ features={[
           ),
         }
   ),
-  rowDetail((row: Customer) => <p>{row.name} has no orders yet.</p>),
+  rowDetail((row) => <p>{row.name} has no orders yet.</p>),
 ]}
 ```
 

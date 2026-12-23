@@ -17,7 +17,7 @@ import {
   type ContextMenuLiveSlotProps,
   GRID_FOCUS_ANNOUNCER,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
 import type { AdapterFeatureComponent } from "./component";
 
 type MenuOptions = Omit<
@@ -63,7 +63,7 @@ export type AdapterContextMenuFeature = <TRow>(
  */
 export function createAdapterContextMenuFeature(
   ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>
-): AdapterContextMenuFeature {
+): RowTypedFactory<AdapterContextMenuFeature> {
   function LiveContextMenu({
     children,
     container,
@@ -93,8 +93,7 @@ export function createAdapterContextMenuFeature(
     ),
   ];
 
-  return <TRow>(
-    options: boolean | ContextMenuOptions<TRow> = true
-  ): TableFeature<TRow> =>
-    extendFeature(coreContextMenu<TRow>(options), renders);
+  const contextMenu: AdapterContextMenuFeature = (options = true) =>
+    extendFeature(coreContextMenu(options), renders);
+  return contextMenu as RowTypedFactory<AdapterContextMenuFeature>;
 }

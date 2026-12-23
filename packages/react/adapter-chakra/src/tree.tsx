@@ -1,11 +1,4 @@
-import {
-  extendFeature,
-  slotRender,
-  type TableFeature,
-  TREE_CELL,
-  TREE_TOGGLE,
-} from "@adapttable/react/adapter";
-import { tree as core } from "@adapttable/react/features";
+import { createAdapterTreeFeature } from "@adapttable/react/adapter";
 
 import { TreeCell, TreeToggle } from "./components/kitControls";
 
@@ -14,11 +7,7 @@ import { TreeCell, TreeToggle } from "./components/kitControls";
  *
  * @public
  */
-export function tree<TRow>(
-  options: Parameters<typeof core<TRow>>[0]
-): TableFeature<TRow> {
-  return extendFeature(core(options), [
-    slotRender(TREE_CELL, (props) => <TreeCell {...props} />),
-    slotRender(TREE_TOGGLE, (props) => <TreeToggle {...props} />),
-  ]);
-}
+export const tree = /* @__PURE__ */ createAdapterTreeFeature({
+  TreeCell,
+  TreeToggle,
+});

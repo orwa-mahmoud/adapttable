@@ -20,7 +20,12 @@ const DOCS = join(REPO_ROOT, "docs");
 const SHOWCASE = join(REPO_ROOT, "apps", "showcase");
 
 /** The guides whose complete examples are compiled. */
-const PAGES = ["realtime.md"];
+const PAGES = [
+  "cell-editing.md",
+  "nested-tables.md",
+  "realtime.md",
+  "row-grouping.md",
+];
 
 /**
  * An example is complete when it imports what it uses and exports a component:

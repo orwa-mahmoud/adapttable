@@ -2,6 +2,7 @@ import { type BulkAction, type FilterDef } from "@adapttable/core";
 import { standardFeatureList } from "@adapttable/core/binding";
 
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -97,8 +98,8 @@ export interface StandardFeaturesFactory {
  */
 export function createAdapterStandardFeatures(
   factories: AdapterStandardFeatureFactories
-): StandardFeaturesFactory {
-  return <TRow>(
+): RowTypedFactory<StandardFeaturesFactory> {
+  const standardFeatures: StandardFeaturesFactory = <TRow>(
     options: StandardFeatureOptions<TRow> = {}
   ): TableFeature<TRow>[] =>
     standardFeatureList<
@@ -107,4 +108,5 @@ export function createAdapterStandardFeatures(
       FilterDef<TRow>,
       UseSavedViewsOptions
     >(factories, options);
+  return standardFeatures as RowTypedFactory<StandardFeaturesFactory>;
 }

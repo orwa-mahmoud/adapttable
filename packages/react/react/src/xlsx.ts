@@ -13,6 +13,9 @@ export type {
 } from "./features/providers";
 export type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
   TableFeature,
   TableFeatureHost,
 } from "./features/tableFeature";

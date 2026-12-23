@@ -38,7 +38,7 @@ import {
 import { FRONTEND_ROW_MODEL } from "./rowModelKey";
 import { type ChromeExtraDraw, GROUPING_LIVE } from "./slotKeys";
 import { GROUPING_PANEL_VIEW_STATE } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 interface GroupingPanelFeature<TRow> extends TableFeature<TRow> {
   initialGroupBy?: string | readonly string[];
@@ -144,12 +144,18 @@ function GroupingPanelStage<TRow>({
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Add an interactive grouping panel while retaining the ordinary grouping
  * feature's options and row model.
  *
  * @public
  */
+export function groupingPanel<TRow = unknown>(
+  groupBy?: string | readonly string[],
+  extras?: GroupingExtras<TRow>
+): TableFeature<TRow>;
 export function groupingPanel<TRow = unknown>(
   groupBy?: string | readonly string[],
   extras: GroupingExtras<TRow> = {}

@@ -15,6 +15,7 @@ import {
   FILTERS_FORM,
 } from "../features/slotKeys";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -60,7 +61,7 @@ export interface AdapterFiltersFeature {
  */
 export function createAdapterFiltersFeature(
   components: AdapterFiltersComponents
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return withFilterChrome(components, coreFilters);
 }
 
@@ -79,7 +80,7 @@ export function createAdapterFiltersFeature(
 export function createAdapterFiltersFeatureOn(
   components: AdapterFiltersComponents,
   engine: FilterEngine
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return withFilterChrome(components, filtersOn(engine));
 }
 
@@ -89,7 +90,7 @@ function withFilterChrome(
     defs: readonly FilterDef<TRow>[] | ReactNode,
     options?: FilterPanelOptions
   ) => TableFeature<TRow>
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   const renders = [
     slotRender(FILTERS_FORM, (props) =>
       createElement(components.FiltersForm, props)
@@ -105,8 +106,9 @@ function withFilterChrome(
     ),
   ];
 
-  return <TRow>(
+  const filters: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] | ReactNode,
     options?: FilterPanelOptions
   ): TableFeature<TRow> => extendFeature(base<TRow>(defs, options), renders);
+  return filters as RowTypedFactory<AdapterFiltersFeature>;
 }

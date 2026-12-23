@@ -693,24 +693,40 @@ position, open rows, and sometimes their selection.
 helper is how a [realtime feed](./realtime.md) lands:
 
 ```tsx
-import { applyRowPatches, updateRow, removeRow } from "@adapttable/core";
+import { applyRowPatches, updateRow } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { editing } from "@adapttable/mantine/editing";
+import { useState } from "react";
 
-const [rows, setRows] = useState(initial);
+interface Person {
+  id: string;
+  name: string;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name", editor: "text" }];
 const byId = (row: Person) => row.id;
 
-<DataTable
-  data={rows}
-  columns={columns}
-  rowKey={byId}
-  features={[
-    editing((row, key, value) =>
-      setRows((current) =>
-        applyRowPatches(current, [updateRow(byId(row), { [key]: value })], byId)
-      )
-    ),
-  ]}
-/>;
+export function People({ initial }: { initial: Person[] }) {
+  const [rows, setRows] = useState(initial);
+  return (
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={byId}
+      features={[
+        editing((row, key, value) =>
+          setRows((current) =>
+            applyRowPatches(
+              current,
+              [updateRow(byId(row), { [key]: value })],
+              byId
+            )
+          )
+        ),
+      ]}
+    />
+  );
+}
 ```
 
 Four builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow` — and a

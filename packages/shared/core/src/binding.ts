@@ -777,6 +777,7 @@ export {
   getAppliedFeatures,
   type LocalizedFeature,
   mergeFeaturePatches,
+  type NoCall,
   overlayFeatureOptions,
   type PatchFeature,
   rememberAppliedFeatures,

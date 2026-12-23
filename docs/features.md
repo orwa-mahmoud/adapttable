@@ -220,10 +220,13 @@ A factory whose configuration says nothing about rows returns a
 `StaticTableFeature` — the same feature whatever the table holds — and composes
 into any `<DataTable>` with no type argument.
 
-A factory that takes a row-typed callback returns `TableFeature<TRow>` and
-infers the row from that callback: `rowReorder(handler)`, `editing(save)`. Put
-one in a table of a different row type and the compiler refuses, naming the
-feature's own row type.
+A factory that takes a row-typed callback returns `TableFeature<TRow>`.
+Written inside `features`, it takes the row from the table around it, so
+`editing((row) => save(row.id))` knows the row with no annotation. A callback
+that names its own row, `rowReorder(handler)`, brings that type with it: put it
+in a table of a different row type and the compiler refuses, naming the
+feature's own row type. A feature kept in a constant outside the table has no
+table to read, so its callback names the row: `editing((row: Person) => …)`.
 
 A host plugin is the same object: `feature("audit-log", { statusBar: true })`,
 or a `TableFeature` with `setup(host)` for live registration.

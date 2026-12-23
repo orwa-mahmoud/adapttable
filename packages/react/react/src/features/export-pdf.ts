@@ -5,8 +5,13 @@
 import { type ExportCsvOptions } from "@adapttable/core";
 import { deferredPdfWriter } from "@adapttable/core/export";
 
-import { exportCsv } from "./export-csv";
-import type { TableFeature } from "./tableFeature";
+import { exportCsv, type StaticExportCsvOptions } from "./export-csv";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /**
  * Options for {@link exportPdf}: the export's scope, columns and file name.
@@ -15,6 +20,16 @@ import type { TableFeature } from "./tableFeature";
  */
 export type ExportPdfOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportPdf<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+/**
+ * Add PDF export of the current view, with options that name no row.
+ *
+ * @public
+ */
+export function exportPdf(
+  options?: boolean | Omit<StaticExportCsvOptions, "writer">
+): StaticTableFeature;
 /**
  * Add PDF export of the current view.
  *
@@ -23,6 +38,9 @@ export type ExportPdfOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
  *
  * @public
  */
+export function exportPdf<TRow>(
+  options?: boolean | ExportPdfOptions<TRow>
+): TableFeature<TRow>;
 export function exportPdf<TRow>(
   options: boolean | ExportPdfOptions<TRow> = true
 ): TableFeature<TRow> {

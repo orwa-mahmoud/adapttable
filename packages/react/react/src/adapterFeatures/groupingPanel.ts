@@ -14,6 +14,7 @@ import {
   GROUPING_PANEL,
 } from "../features/slotKeys";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -51,7 +52,7 @@ export interface AdapterGroupingPanelFeature {
 /** Bind core's grouping panel and group headers to one UI kit. @public */
 export function createAdapterGroupingPanelFeature(
   components: AdapterGroupingPanelComponents
-): AdapterGroupingPanelFeature {
+): RowTypedFactory<AdapterGroupingPanelFeature> {
   const renders = [
     slotRender(GROUP_HEADER_ROW, (props) =>
       createElement(components.GroupHeaderRow, props)
@@ -79,5 +80,5 @@ export function createAdapterGroupingPanelFeature(
     return extendFeature(coreGroupingPanel(groupBy, extras), renders);
   }
 
-  return groupingPanel;
+  return groupingPanel as RowTypedFactory<AdapterGroupingPanelFeature>;
 }

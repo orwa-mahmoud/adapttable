@@ -474,11 +474,13 @@ export function useFeatureSlotFilled(slot: { readonly id: string }): boolean {
  *
  * @public
  */
-export function FeatureProviders({
+export function FeatureProviders<
+  TProps extends object & FeatureProviderProps["table"],
+>({
   props,
   children,
 }: {
-  readonly props: object & FeatureProviderProps["table"];
+  readonly props: TProps;
   readonly children: ReactNode;
 }): ReactNode {
   const features = getAppliedFeatures(props);

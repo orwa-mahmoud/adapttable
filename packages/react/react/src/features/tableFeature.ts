@@ -33,6 +33,7 @@ import {
   type FeatureLocaleLabels,
   type FeaturePatch,
   getAppliedFeatures as coreGetAppliedFeatures,
+  type NoCall,
   type PatchFeature,
 } from "@adapttable/core/binding";
 
@@ -52,7 +53,11 @@ export type {
 export type { CustomCellEditorRender } from "@adapttable/core";
 export type { ExportWriter } from "@adapttable/core";
 export type { FilterTypeSpec } from "@adapttable/core";
-export type { FeatureApplyInput, FeaturePatch } from "@adapttable/core/binding";
+export type {
+  FeatureApplyInput,
+  FeaturePatch,
+  NoCall,
+} from "@adapttable/core/binding";
 
 /**
  * One composed feature — a built-in factory or a host plugin.
@@ -179,6 +184,32 @@ export interface StaticTableFeature {
   /** Named positions this feature draws into, as {@link TableFeature.renders}. */
   readonly renders?: readonly FeatureRender<never>[];
 }
+
+/**
+ * What a row-aware factory promises while its row type is still open: a
+ * feature that waits for the table's row.
+ *
+ * A factory lists it as a form that takes {@link NoCall}. TypeScript then reads
+ * the factory's callbacks after it knows the row of the table they are
+ * written in, so `features={[editing((row) => save(row.id))]}` needs no
+ * annotation.
+ *
+ * @public
+ */
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+  /** Type only. No feature is callable. */
+  (row: TRow): never;
+}
+
+/**
+ * A row-aware factory whose callbacks take their row type from the table the
+ * feature is written in.
+ *
+ * @public
+ */
+export type RowTypedFactory<TFactory> =
+  /** The row is the table's own when the feature is written inside it. */
+  (<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
 
 /**
  * The live table a {@link TableFeature.setup} registers against.

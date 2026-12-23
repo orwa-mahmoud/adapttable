@@ -35,7 +35,12 @@ import {
   FILTER_CHIPS_LIVE,
 } from "./slotKeys";
 import { FILTER_CHIPS_STATE, type FilterChipsState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /** One provider per engine, so a feature built twice keeps one component. */
 const ENGINE_PROVIDERS = /* @__PURE__ */ new WeakMap<
@@ -113,6 +118,8 @@ export function filters(
   form: ReactNode,
   options?: FilterPanelOptions
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function filters<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Declarative filters with custom definitions.
  *

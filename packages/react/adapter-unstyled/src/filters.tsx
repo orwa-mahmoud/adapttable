@@ -7,6 +7,7 @@ import {
   type FiltersFormSlotProps,
   type FilterTypeSpec,
   type FilterWidget,
+  type RowTypedFactory,
 } from "@adapttable/react/adapter";
 export { filterTypes } from "@adapttable/react/features";
 
@@ -84,7 +85,7 @@ function PopoverSlot(props: Readonly<FilterOverlaySlotProps>) {
  */
 export function filtersWith(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   // The engine holds only the types these widgets carry.
   return createAdapterFiltersFeatureOn(
     {
@@ -113,7 +114,7 @@ export function filtersWith(
 export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormWith(widgets),

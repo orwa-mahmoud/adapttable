@@ -25,7 +25,7 @@ import {
   TREE_LIVE,
 } from "./slotKeys";
 import { TREE_STATE, type TreeState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveTree<TRow>({
   chrome,
@@ -143,11 +143,22 @@ function LiveTree<TRow>({
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Render rows as an expandable tree.
  *
  * @public
  */
+export function tree<TRow>(options?: {
+  getChildren?: (row: TRow) => readonly TRow[] | undefined;
+  getParentId?: (row: TRow) => string | null | undefined;
+  hasChildren?: (row: TRow) => boolean;
+  treeColumn?: string;
+  onLoadChildren?: (row: TRow) => void | Promise<void>;
+  expandedIds?: readonly string[];
+  onExpandedIdsChange?: (ids: string[]) => void;
+}): TableFeature<TRow>;
 export function tree<TRow>(
   options: {
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
