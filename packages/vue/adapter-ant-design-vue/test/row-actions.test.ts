@@ -1,3 +1,5 @@
+import "./drawn-observer";
+
 import type { DataTableProps } from "@adapttable/vue/adapter";
 import { Modal } from "ant-design-vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
