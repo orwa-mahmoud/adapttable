@@ -86,7 +86,7 @@ const CAPTION: CSSProperties = {
   gap: 6,
   // Takes the line, and gives the cluster its own row rather than squeezing it
   // once the panel is narrower than this.
-  flex: "1 1 9rem",
+  flex: "1 1 12rem",
   minWidth: 0,
 };
 
