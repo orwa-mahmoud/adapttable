@@ -1447,6 +1447,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         ? (rename as (key: string, name: string) => void)
         : undefined;
     };
+    const locale = resources.use("locale", [], () =>
+      computed(() => this.locale() ?? this.kitEnvironment().locale)
+    );
     const table = resources.use("table", [], (injector) =>
       injectDataTableLean<TRow>({
         source: viewSource,
@@ -1456,7 +1459,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels,
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
-        locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
+        locale,
         searchDebounceMs: this.searchDebounceMs(),
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
@@ -1803,6 +1806,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           table,
           source,
           features: liveFeatures,
+          locale,
           injector,
         })
     );
