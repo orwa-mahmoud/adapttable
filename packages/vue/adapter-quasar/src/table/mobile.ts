@@ -144,8 +144,10 @@ export function QuasarMobile<TRow>({
     );
   // Each card in a component of its own: it redraws for its own changes.
   const cardView = (item: TableRowModel<TRow>): VNode =>
-    tableRowView(item, { model, controls: slots, classNames: names }, () =>
-      card(item)
+    tableRowView(
+      item,
+      { model: slots, controls: slots, classNames: names },
+      () => card(item)
     );
   const body = (slot: TableBodySlot<TRow>): VNode => {
     if (slot.kind === "row") return cardView(slot.wiring);

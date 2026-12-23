@@ -13,6 +13,7 @@ import {
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   mergeVueAttrs,
   provideDataTableClassNames,
   renderFeatureSlot,
@@ -21,14 +22,7 @@ import {
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 
 import NuxtButton from "./controls/NuxtButton.vue";
 import { provideNuxtPortalContainer } from "./controls/portalContext";
@@ -88,7 +82,7 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);
 const portalContainer = provideNuxtPortalContainer(
   () => fullscreen.value?.container
@@ -224,6 +218,7 @@ function scrollRef(element: HTMLElement | null): void {
       :options="{
         ...props,
         searchable,
+        classNames: names,
       }"
       :slots="nuxtSurface(tableControls())"
       :content="slots"

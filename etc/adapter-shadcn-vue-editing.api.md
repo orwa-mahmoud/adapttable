@@ -30,7 +30,7 @@ import { VueEditableCellProps } from '@adapttable/vue/adapter';
 export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "className" | "batch" | "buttonClassName" | "contested")[];
+    props: ("labels" | "className" | "buttonClassName" | "batch" | "contested")[];
 };
 
 // @public

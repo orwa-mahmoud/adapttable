@@ -133,7 +133,7 @@ export const NaiveMobileCards = /* @__PURE__ */ withProps(
       );
     // Each card in a component of its own: it redraws for its own changes.
     const cardView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: controls, classNames: names }, () =>
+      tableRowView(item, { model: controls, controls, classNames: names }, () =>
         card(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNodeChild => {

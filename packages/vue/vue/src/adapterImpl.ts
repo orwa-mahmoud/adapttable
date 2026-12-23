@@ -100,6 +100,7 @@ export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
 export {
   composeElementRefs,
   elementRef,
+  keptAttrs,
   mergeVueAttrs,
   toVueAttrs,
   toVueStyle,
@@ -337,6 +338,7 @@ export {
   useOutsideDismiss,
 } from "./layout/overlayFocus";
 export {
+  desktopRowContext,
   keepTableControls,
   tableRowView,
   type TableRowViewContext,

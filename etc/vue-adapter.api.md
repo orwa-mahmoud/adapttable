@@ -1751,6 +1751,9 @@ export interface DensityControlProps extends ViewControlPresentation {
     readonly onDensityChange: (next: TableDensity) => void;
 }
 
+// @public
+export function desktopRowContext<TRow>(controls: object, model: DesktopTableModel<TRow>): object;
+
 // @public (undocumented)
 export const DesktopTableChrome: (<TRow>(props: {
     readonly model: DesktopTableModel<TRow>;
@@ -2920,6 +2923,9 @@ export { isExtraEntry }
 
 // @public
 export function keepTableControls<TControls extends object>(build: () => TControls, hostSlots: (controls: TControls) => readonly unknown[]): () => TControls;
+
+// @public
+export function keptAttrs<T extends object | undefined>(read: () => T): ComputedRef<T>;
 
 // @public (undocumented)
 export interface KitAssistantEntryOptions {

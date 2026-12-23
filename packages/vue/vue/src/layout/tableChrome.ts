@@ -37,7 +37,7 @@ import {
 import type { DataTableSlots } from "../tableAdapterContracts";
 import type { TableRail } from "../useDataTable";
 import type { RowActionControl } from "./modelChannels";
-import { keptRowContext, tableRowView } from "./rowView";
+import { desktopRowContext, tableRowView } from "./rowView";
 import {
   type DesktopTableModel,
   type MobileCardsModel,
@@ -691,15 +691,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
       ]);
     };
     // Each row in a component of its own: it redraws for its own changes.
-    // A row redraws when what it reads from the model changes, not each
-    // time the model is rebuilt for another row's data.
-    const rowModel = keptRowContext(slots, {
-      actionsLabel: model.actionsLabel,
-      columnCount: model.columnCount,
-      expandLabel: model.expandLabel,
-      selectable: model.headerCheckboxAttrs !== undefined,
-      reorderLabel: model.reorderLabel,
-    });
+    const rowModel = desktopRowContext(slots, model);
     const row = (wiring: TableRowModel<TRow>): VNode =>
       tableRowView(
         wiring,
@@ -915,9 +907,10 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
             : null,
         ]
       );
-    // Each card in a component of its own: it redraws for its own changes.
+    // Each card in a component of its own: it redraws for its own changes. It
+    // reads nothing from the model.
     const cardView = (row: TableRowModel<TRow>): VNode =>
-      tableRowView(row, { model, controls: slots, classNames }, () =>
+      tableRowView(row, { model: slots, controls: slots, classNames }, () =>
         card(row)
       );
     const bodySlot = (slot: TableBodySlot<TRow>): VNodeChild => {

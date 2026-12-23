@@ -9,13 +9,13 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   keepTableControls,
+  keptAttrs,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import {
-  computed,
   getCurrentInstance,
   onBeforeUnmount,
   onBeforeUpdate,
@@ -98,7 +98,7 @@ const shell = useDataTableShell<TRow>(() =>
   )
 );
 const { table } = shell;
-const names = computed(() => ({
+const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["adapttable-ant-design-vue", props.classNames?.root]
     .filter(Boolean)

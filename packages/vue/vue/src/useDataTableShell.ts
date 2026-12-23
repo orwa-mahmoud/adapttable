@@ -123,6 +123,7 @@ import {
   GRID_FOCUS_MODEL,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
+import { keptByRow } from "./rows/keptByRow";
 import { withLiveSelection, withRowFields } from "./rows/liveRowState";
 import { useRowSelection } from "./selection/selection";
 import type {
@@ -175,13 +176,8 @@ function sameNavigationCells<TRow>(
   );
 }
 
-/** Whether a value can key a weak map. */
 const keyOfRow = (row: { readonly key: string }): string => row.key;
 const sameKey = (key: string): string => key;
-
-function isKeyable(value: unknown): value is object {
-  return typeof value === "object" && value !== null;
-}
 
 /** An array that reads `current` each time it is used, for a stable prop. */
 function liveArray<T>(current: () => readonly T[]): readonly T[] {
@@ -801,17 +797,9 @@ export function useDataTableShell<TRow>(
   const sourceOwner = computed(rowSourceOwner);
   // Whether one row is still drawn, as its own value: the set of drawn rows is
   // rebuilt with each data change.
-  const visibility = new WeakMap<object, ComputedRef<boolean>>();
-  const rowVisible = (row: TRow): ComputedRef<boolean> => {
-    if (!isKeyable(row))
-      return computed(() => visibleRowObjects.value.has(row));
-    let visible = visibility.get(row);
-    if (!visible) {
-      visible = computed(() => visibleRowObjects.value.has(row));
-      visibility.set(row, visible);
-    }
-    return visible;
-  };
+  const rowVisible = keptByRow((row: TRow) =>
+    computed(() => visibleRowObjects.value.has(row))
+  );
   const rowControlOwner = (row: TRow) => {
     const owner = sourceOwner.value;
     const revision = rowOwnerRevision.value;
@@ -1032,28 +1020,22 @@ export function useDataTableShell<TRow>(
         : next;
     }
   );
-  const decorated = {
-    row: new WeakMap<TableRowModel<TRow>, ComputedRef<TableRowModel<TRow>>>(),
-    card: new WeakMap<TableRowModel<TRow>, ComputedRef<TableRowModel<TRow>>>(),
-  };
-  const decorate = (
-    wiring: TableRowModel<TRow>,
-    element: "row" | "card"
-  ): TableRowModel<TRow> => {
-    let row = decorated[element].get(wiring);
-    if (!row) {
-      row = computed(() => {
+  const decorator = (element: "row" | "card") =>
+    keptByRow((wiring: TableRowModel<TRow>) =>
+      computed(() => {
         const drawn = decorateNavigation(decorateRow(wiring));
         // Whether rows are selectable, not the selection itself: a row reads
         // its own selected state when it is drawn.
         return selectable.value
           ? withLiveSelection(drawn, currentSelection, element)
           : drawn;
-      });
-      decorated[element].set(wiring, row);
-    }
-    return row.value;
-  };
+      })
+    );
+  const decorated = { row: decorator("row"), card: decorator("card") };
+  const decorate = (
+    wiring: TableRowModel<TRow>,
+    element: "row" | "card"
+  ): TableRowModel<TRow> => decorated[element](wiring).value;
   const decorateSlots = (
     slots: readonly TableBodySlot<TRow>[] | undefined,
     element: "row" | "card"

@@ -76,6 +76,7 @@ import {
   type ColumnLayoutOptions,
   useColumnLayout,
 } from "./columns/columnLayout";
+import { keptByRow } from "./rows/keptByRow";
 import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
@@ -216,6 +217,15 @@ export function useDataTable<TRow>(
     () => sizing.value.columnWidths
   );
   const rowKey = (row: TRow): string => options.value.rowKey(row);
+  /**
+   * A row's click attributes, the same object on every read, so a row is not
+   * drawn again for them. The host's handler is read when the row is clicked.
+   */
+  const keptClickProps = keptByRow((row: TRow, index) =>
+    rowClickProps(row, (clicked) => options.value.onRowClick?.(clicked), index)
+  );
+  const clickProps = (row: TRow, index: number) =>
+    options.value.onRowClick ? keptClickProps(row, index) : undefined;
   const search = computed(() => source.value.search);
   const searchInput = useSearchInput({
     committed: () => search.value,
@@ -593,7 +603,7 @@ export function useDataTable<TRow>(
       index: number,
       state?: { readonly selected?: boolean }
     ) => {
-      const click = rowClickProps(row, options.value.onRowClick, index);
+      const click = clickProps(row, index);
       return toVueAttrs({
         ...rowAttributes(rowKey(row), index, rowSelected(row, state)),
         ...gridRowAttributes(
@@ -622,7 +632,7 @@ export function useDataTable<TRow>(
       state?: { readonly selected?: boolean }
     ) => {
       const size = cardSetSize(source.value, windowStart.value);
-      const click = rowClickProps(row, options.value.onRowClick, index);
+      const click = clickProps(row, index);
       return toVueAttrs({
         ...click,
         "data-clickable": click ? "" : undefined,

@@ -5,6 +5,7 @@ import type {
 } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  desktopRowContext,
   elementRef,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
@@ -148,9 +149,12 @@ export function vuetifyBodyRows<TRow>(
     ]);
   }
   // Each row in a component of its own: it redraws for its own changes.
+  const rowContext = desktopRowContext(controls, model);
   function rowView(row: TableRowModel<TRow>): VNode {
-    return tableRowView(row, { model, controls, classNames: names }, () =>
-      dataRow(row)
+    return tableRowView(
+      row,
+      { model: rowContext, controls, classNames: names },
+      () => dataRow(row)
     );
   }
   function bodySlot(slot: TableBodySlot<TRow>): VNode {

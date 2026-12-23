@@ -155,8 +155,10 @@ export const VuetifyMobile = /* @__PURE__ */ withProps(
     }
     // Each card in a component of its own: it redraws for its own changes.
     function cardView(row: TableRowModel<TRow>): VNode {
-      return tableRowView(row, { model, controls, classNames: names }, () =>
-        card(row)
+      return tableRowView(
+        row,
+        { model: controls, controls, classNames: names },
+        () => card(row)
       );
     }
     function bodySlot(slot: TableBodySlot<TRow>): VNode {

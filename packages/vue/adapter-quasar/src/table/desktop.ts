@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/vue";
 import {
   columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
   groupedHeaderAlign,
@@ -382,9 +383,12 @@ export function QuasarDesktop<TRow>({
         : null,
     ]);
   // Each row in a component of its own: it redraws for its own changes.
+  const rowContext = desktopRowContext(slots, model);
   const rowView = (item: TableRowModel<TRow>): VNode =>
-    tableRowView(item, { model, controls: slots, classNames: names }, () =>
-      row(item)
+    tableRowView(
+      item,
+      { model: rowContext, controls: slots, classNames: names },
+      () => row(item)
     );
   const body = (slot: TableBodySlot<TRow>): VNode => {
     if (slot.kind === "row") return rowView(slot.wiring);

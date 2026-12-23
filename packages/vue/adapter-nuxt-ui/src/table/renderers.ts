@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/vue";
 import {
   columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
   groupedHeaderAlign,
@@ -455,9 +456,12 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         : content;
     };
     // Each row in a component of its own: it redraws for its own changes.
+    const rowContext = desktopRowContext(slots, model);
     const rowView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: slots, classNames: names }, () =>
-        row(item)
+      tableRowView(
+        item,
+        { model: rowContext, controls: slots, classNames: names },
+        () => row(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNodeChild => {
       if (slot.kind === "row") return rowView(slot.wiring);
@@ -688,8 +692,10 @@ export const NuxtMobileCards = /* @__PURE__ */ withProps(
       );
     // Each card in a component of its own: it redraws for its own changes.
     const cardView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: slots, classNames: names }, () =>
-        card(item)
+      tableRowView(
+        item,
+        { model: slots, controls: slots, classNames: names },
+        () => card(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNodeChild => {
       if (slot.kind === "row") return cardView(slot.wiring);

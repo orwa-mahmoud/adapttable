@@ -11,6 +11,7 @@ import {
   defaultConfirm,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   provideDataTableClassNames,
   renderFeatureSlot,
   type TableChromeSlots,
@@ -18,7 +19,6 @@ import {
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import {
-  computed,
   h,
   mergeProps,
   onBeforeUnmount,
@@ -61,7 +61,7 @@ onBeforeUpdate(() => {
   card.value = slots.card;
   footer.value = slots.footer;
 });
-const names = computed(() => naiveClassNames(props.classNames));
+const names = keptAttrs(() => naiveClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);
 const kit = useNaiveLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>

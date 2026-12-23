@@ -14,6 +14,7 @@ import {
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
@@ -85,7 +86,7 @@ const shell = useDataTableShell<TRow>(() => ({
   onColumnLayoutChange: (layout: ColumnLayoutState) =>
     emit("update:columnLayout", layout),
 }));
-const names = computed(() => ({
+const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["at-headless", props.classNames?.root].filter(Boolean).join(" "),
 }));

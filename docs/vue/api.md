@@ -827,6 +827,9 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
 - `mergeVueAttrs(binding, host)` uses Vue's prop merging, retaining classes,
   styles and listeners with binding listeners first. Do not replace a binding
   event handler by spreading an unrelated attribute object over it.
+- `keptAttrs(read)` is a computed that keeps its last object while every entry of
+  the next one is equal. A kit builds the class names it hands its rows with it,
+  so a host that writes them inline does not redraw the rows on each render.
 - `ElementRef<TElement>` is `(element: TElement | null) => void`.
   `elementRef(set, target?)` adapts it to a Vue VNode ref. A component instance
   requires an explicit resolver for its actual semantic DOM target; no `$el`

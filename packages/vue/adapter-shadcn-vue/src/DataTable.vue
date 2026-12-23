@@ -12,6 +12,7 @@ import {
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   provideDataTableClassNames,
   renderFeatureSlot,
   type TableChromeSlots,
@@ -19,14 +20,7 @@ import {
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 
 import { resolveShadcnClassNames } from "./classNames";
 import { shadcnSelectionCheckbox } from "./controls";
@@ -86,7 +80,7 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => resolveShadcnClassNames(props.classNames));
+const names = keptAttrs(() => resolveShadcnClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);
 provideShadcnPortalContainer(() => fullscreen.value?.container);

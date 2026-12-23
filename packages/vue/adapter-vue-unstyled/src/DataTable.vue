@@ -10,18 +10,12 @@ import {
   DataTableSurfaceChrome,
   defaultConfirm,
   keepTableControls,
+  keptAttrs,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { nativeCheckbox } from "./nativeCheckbox";
@@ -75,7 +69,7 @@ const shell = useDataTableShell<TRow>(() => ({
   onColumnLayoutChange: (layout) => emit("update:columnLayout", layout),
 }));
 const { table } = shell;
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
@@ -159,6 +153,7 @@ function setScrollElement(element: HTMLElement | null): void {
     :options="{
       ...props,
       searchable,
+      classNames: names,
     }"
     :slots="nativeSurfaceControls(tableControls())"
     :content="slots"

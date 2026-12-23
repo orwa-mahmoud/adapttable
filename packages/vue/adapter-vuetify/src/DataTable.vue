@@ -13,19 +13,13 @@ import {
   type DataTableSurfaceSlots,
   defaultConfirm,
   keepTableControls,
+  keptAttrs,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
@@ -91,7 +85,7 @@ const shell = useDataTableShell<TRow>(() =>
   )
 );
 const { table } = shell;
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
 const rootElement = shallowRef<HTMLElement | null>(null);
 const scrollElement = shallowRef<HTMLElement | null>(null);
@@ -202,6 +196,7 @@ function setScrollElement(element: HTMLElement | null): void {
       :options="{
         ...props,
         searchable,
+        classNames: names,
       }"
       :slots="surfaceControls()"
       :content="slots"

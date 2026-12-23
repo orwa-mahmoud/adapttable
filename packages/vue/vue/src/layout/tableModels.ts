@@ -14,19 +14,14 @@ import {
 } from "@adapttable/core/binding";
 import { computed, type ComputedRef, type VNodeChild } from "vue";
 
-import {
-  type Attrs,
-  isKeyable,
-  keptAttrs,
-  mergeVueAttrs,
-  toVueAttrs,
-} from "../attrs";
+import { type Attrs, keptAttrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { CellContext, ColumnDef, HeaderContext } from "../columnDef";
 import type {
   GroupRowModel,
   RowDetailModel,
   TreeCellModel,
 } from "../hierarchy/models";
+import { keptByRow } from "../rows/keptByRow";
 import type { SelectionCheckboxAttrs } from "../selection/checkboxControl";
 import type { RowSelection } from "../selection/selection";
 import type { TableRail, UseDataTableResult } from "../useDataTable";
@@ -189,6 +184,31 @@ function cardCells<TRow>(
     },
   }));
 }
+/** A row model whose attributes, checkbox and cells are read when it is drawn. */
+function lazyRow<TRow>(
+  key: string,
+  row: TRow,
+  index: number,
+  attrs: ComputedRef<Attrs>,
+  checkboxAttrs: () => SelectionCheckboxAttrs | undefined,
+  cells: () => readonly TableCellModel<TRow>[]
+): TableRowModel<TRow> {
+  return {
+    key,
+    row,
+    index,
+    get attrs() {
+      return attrs.value;
+    },
+    get checkboxAttrs() {
+      return checkboxAttrs();
+    },
+    get cells() {
+      return cells();
+    },
+  };
+}
+
 /**
  * A desktop row's model, kept while its row object and position are
  * unchanged: a change to other rows' data, or a recompute of the table model,
@@ -199,39 +219,19 @@ function cardCells<TRow>(
 function keptRowModels<TRow>(
   table: UseDataTableResult<TRow>,
   selection: () => RowSelection | undefined
-): (row: TRow, index: number) => TableRowModel<TRow> {
-  const kept = new WeakMap<
-    object,
-    { readonly index: number; readonly model: TableRowModel<TRow> }
-  >();
-  const build = (row: TRow, index: number): TableRowModel<TRow> => {
+): (row: TRow, index?: number) => TableRowModel<TRow> {
+  return keptByRow((row, index) => {
     const key = table.rowKey(row);
-    const cells = lazyCells(() => desktopCells(table, row, index));
-    const attrs = keptAttrs(() => table.rowAttrs(row, index, {}));
-    const checkboxAttrs = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
-    return {
+    const checkbox = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
+    return lazyRow(
       key,
       row,
       index,
-      get attrs() {
-        return attrs.value;
-      },
-      get checkboxAttrs() {
-        return checkboxAttrs.value;
-      },
-      get cells() {
-        return cells();
-      },
-    };
-  };
-  return (row, index) => {
-    if (!isKeyable(row)) return build(row, index);
-    const previous = kept.get(row);
-    if (previous?.index === index) return previous.model;
-    const model = build(row, index);
-    kept.set(row, { index, model });
-    return model;
-  };
+      keptAttrs(() => table.rowAttrs(row, index, {})),
+      () => checkbox.value,
+      lazyCells(() => desktopCells(table, row, index))
+    );
+  });
 }
 
 /**
@@ -318,10 +318,32 @@ export function useDesktopTableModel<TRow>(
     };
   });
 }
+/**
+ * A card's model, kept with the desktop row's it is made from: a card redraws
+ * for its own row, as the row does.
+ */
+function keptCardModels<TRow>(
+  table: UseDataTableResult<TRow>
+): (row: TableRowModel<TRow>, index?: number) => TableRowModel<TRow> {
+  return keptByRow((row, index) =>
+    lazyRow(
+      row.key,
+      row.row,
+      index,
+      keptAttrs(() => ({
+        ...table.cardAttrs(row.row, index, {}),
+        role: "listitem",
+      })),
+      () => row.checkboxAttrs,
+      lazyCells(() => cardCells(row))
+    )
+  );
+}
 export function useMobileCardsModel<TRow>(
   table: UseDataTableResult<TRow>,
   desktop: ComputedRef<DesktopTableModel<TRow>>
 ): ComputedRef<MobileCardsModel<TRow>> {
+  const cardModel = keptCardModels(table);
   return computed(() => ({
     attrs: {
       ...table.tableAttrs(),
@@ -330,19 +352,7 @@ export function useMobileCardsModel<TRow>(
       "aria-colcount": undefined,
       "data-adapttable-part": "cards",
     },
-    rows: desktop.value.rows.map((row) => {
-      const cells = lazyCells(() => cardCells(row));
-      return {
-        key: row.key,
-        row: row.row,
-        index: row.index,
-        checkboxAttrs: row.checkboxAttrs,
-        attrs: { ...table.cardAttrs(row.row, row.index, {}), role: "listitem" },
-        get cells() {
-          return cells();
-        },
-      };
-    }),
+    rows: desktop.value.rows.map(cardModel),
   }));
 }
 export { renderCell, renderHeader } from "../columnDef";

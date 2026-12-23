@@ -162,7 +162,13 @@ export function composeElementRefs<TElement extends Element>(
 }
 /**
  * A computed whose value keeps the previous object while the next one has
- * the same entries: attributes are rebuilt as new objects on every read.
+ * the same entries. Attributes are rebuilt as new objects on every read, and
+ * class names written in a template on every render.
+ *
+ * @param read - Builds the object from reactive state.
+ * @returns The object, replaced when an entry changes.
+ *
+ * @public
  */
 export function keptAttrs<T extends object | undefined>(
   read: () => T

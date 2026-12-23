@@ -11,19 +11,14 @@ import {
   defaultConfirm,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   provideDataTableClassNames,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 
 import { useQuasarLibrary } from "./libraryEnvironment";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
@@ -80,7 +75,7 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideDataTableClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
@@ -151,6 +146,7 @@ function setScroll(element: HTMLElement | null): void {
     :options="{
       ...props,
       searchable,
+      classNames: names,
     }"
     :slots="quasarSurfaceControls(tableControls())"
     :content="slots"

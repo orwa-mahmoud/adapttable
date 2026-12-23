@@ -14,6 +14,7 @@ import {
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   renderFeatureSlot,
   type TableChromeSlots,
   useDataTableShell,
@@ -93,7 +94,7 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => ({
+const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["at-reka", props.classNames?.root].filter(Boolean).join(" "),
 }));

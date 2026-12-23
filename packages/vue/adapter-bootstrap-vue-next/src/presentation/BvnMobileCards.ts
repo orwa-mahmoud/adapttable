@@ -198,7 +198,7 @@ export const BvnMobileCards = /* @__PURE__ */ withProps(
       );
     // Each card in a component of its own: it redraws for its own changes.
     const cardView = (row: MobileRow<TRow>): VNode =>
-      tableRowView(row, { model, controls, classNames: names }, () =>
+      tableRowView(row, { model: controls, controls, classNames: names }, () =>
         card(row)
       );
     const body = model.bodySlots

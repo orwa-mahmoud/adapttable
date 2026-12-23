@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/vue";
 import {
   columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
   groupedHeaderAlign,
@@ -406,9 +407,12 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
       ]);
     };
     // Each row in a component of its own: it redraws for its own changes.
+    const rowContext = desktopRowContext(controls, model);
     const rowView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: controls, classNames: names }, () =>
-        row(item)
+      tableRowView(
+        item,
+        { model: rowContext, controls, classNames: names },
+        () => row(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNode => {
       if (slot.kind === "row") return rowView(slot.wiring);
