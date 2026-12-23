@@ -15,6 +15,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { SIDE_PANEL_CONTROL } from "../src/actions/contracts";
+import { SIDE_PANEL_MODEL } from "../src/actions/sidePanelChrome";
 import { selection } from "../src/features/headlessFactories";
 import { extendFeature } from "../src/features/tableFeature";
 import {
@@ -655,5 +656,27 @@ describe("the table body's own component", () => {
     expect(withPanel.root.querySelector("kit-side-panel")).not.toBeNull();
     expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
     expect(document.activeElement).toBe(body);
+  });
+  it("lays the table out beside a panel whose model a host's own feature publishes", async () => {
+    const host = mountSurface([
+      {
+        id: "host-side-panel",
+        mount: (context) => {
+          context.state.set(SIDE_PANEL_MODEL, {
+            open: "notes",
+            panels: [{ key: "notes", label: "Notes", content: "Notes" }],
+            onOpenChange: () => undefined,
+          });
+        },
+        renders: [slotRender(SIDE_PANEL_CONTROL, () => h("kit-side-panel"))],
+      },
+    ]);
+    await nextTick();
+    const region = host.root.querySelector(
+      '[data-adapttable-part="table-region"]'
+    );
+    if (!region) throw new Error("No region around the table");
+    expect(region.querySelector("kit-desktop-body")).toBeInstanceOf(Element);
+    expect(region.querySelector("kit-side-panel")).toBeInstanceOf(Element);
   });
 });

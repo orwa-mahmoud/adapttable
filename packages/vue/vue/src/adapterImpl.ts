@@ -39,7 +39,6 @@ export {
   PRINT_CONTROL,
   PRINT_MODEL,
   SIDE_PANEL_CONTROL,
-  SIDE_PANEL_MODEL,
   UNDO_REDO_CONTROL,
 } from "./actions/contracts";
 export type {
@@ -49,6 +48,7 @@ export type {
   SidePanelSlots,
 } from "./actions/sidePanelChrome";
 export {
+  SIDE_PANEL_MODEL,
   SidePanelChrome,
   SidePanelLayoutChrome,
 } from "./actions/sidePanelChrome";

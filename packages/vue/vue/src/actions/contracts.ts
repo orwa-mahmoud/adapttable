@@ -83,13 +83,17 @@ export const COMMAND_PALETTE_MODEL = featureStateKey<CommandPaletteModel>(
 export const CONTEXT_MENU_MODEL = featureStateKey<ContextMenuModel>(
   "vue-context-menu-model"
 );
-export const SIDE_PANEL_MODEL = featureStateKey<SidePanelControlModel>(
+/**
+ * Where the side panel's model is read. A feature publishes it through
+ * `SIDE_PANEL_MODEL`, which brings the layout with it.
+ */
+export const SIDE_PANEL_STATE = featureStateKey<SidePanelControlModel>(
   "vue-side-panel-model"
 );
 /**
- * The component that lays the table out beside its side panel. The side
- * panel feature publishes it, so a table without that feature does not load
- * the layout.
+ * The component that lays the table out beside its side panel. It is
+ * published with the side panel's model, so a table without one does not
+ * load the layout.
  */
 export const SIDE_PANEL_LAYOUT = featureStateKey<Component>(
   "vue-side-panel-layout"

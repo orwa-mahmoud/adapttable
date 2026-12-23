@@ -3580,7 +3580,7 @@ export const SIDE_PANEL_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly model: SidePanelControlModel;
 }>;
 
-// @public (undocumented)
+// @public
 export const SIDE_PANEL_MODEL: FeatureStateKey<SidePanelControlModel>;
 
 // @public (undocumented)

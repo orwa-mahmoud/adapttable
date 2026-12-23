@@ -65,7 +65,7 @@ import {
   PRINT_MODEL,
   SIDE_PANEL_CONTROL,
   SIDE_PANEL_LAYOUT,
-  SIDE_PANEL_MODEL,
+  SIDE_PANEL_STATE,
 } from "./actions/contracts";
 import { keptAttrs, mergeVueAttrs, sameAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
@@ -503,7 +503,7 @@ export function useDataTableShell<TRow>(
   const commandPalette = state.get(COMMAND_PALETTE_MODEL);
   const contextMenu = state.get(CONTEXT_MENU_MODEL);
   const printing = state.get(PRINT_MODEL);
-  const sidePanel = state.get(SIDE_PANEL_MODEL);
+  const sidePanel = state.get(SIDE_PANEL_STATE);
   const sidePanelLayout = state.get(SIDE_PANEL_LAYOUT);
   const renderBulkActions = (
     classNames?: Readonly<Record<string, string | undefined>>

@@ -4,13 +4,11 @@ import { computed, toValue, watch } from "vue";
 
 import {
   SIDE_PANEL_CONTROL,
-  SIDE_PANEL_LAYOUT,
-  SIDE_PANEL_MODEL,
   type SidePanelOptions,
   type SidePanelPanel,
 } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
-import { SidePanelLayoutChrome } from "./actions/sidePanelChrome";
+import { SIDE_PANEL_MODEL } from "./actions/sidePanelChrome";
 function mountSidePanel<TRow>(context: FeatureMountContext<TRow>): void {
   const active = featureActivity(context);
   let hasActivated = context.active.value;
@@ -72,7 +70,6 @@ function mountSidePanel<TRow>(context: FeatureMountContext<TRow>): void {
       onOpenChange: requestFor(config),
     };
   });
-  context.state.set(SIDE_PANEL_LAYOUT, SidePanelLayoutChrome);
   watch(model, (value) => context.state.set(SIDE_PANEL_MODEL, value), {
     immediate: true,
     flush: "sync",
@@ -90,7 +87,7 @@ export type {
   SidePanelOptions,
   SidePanelPanel,
 } from "./actions/contracts";
-export { SIDE_PANEL_CONTROL, SIDE_PANEL_MODEL } from "./actions/contracts";
+export { SIDE_PANEL_CONTROL } from "./actions/contracts";
 export type {
   SidePanelChromeProps,
   SidePanelPresentation,
@@ -98,6 +95,7 @@ export type {
   SidePanelSlots,
 } from "./actions/sidePanelChrome";
 export {
+  SIDE_PANEL_MODEL,
   SidePanelChrome,
   SidePanelLayoutChrome,
 } from "./actions/sidePanelChrome";
