@@ -17,6 +17,7 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  editFieldName,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
@@ -963,20 +964,33 @@ export function useDataTableShell<TRow>(
     isCellEditable(cell.context.column, row.row)
       ? {
           ...cell,
-          render: (display) =>
-            renderFeatureSlot(editableCellSlotKey<TRow>(), rowFills.value, {
-              editing: bundleFor(row.key),
-              row: row.row,
-              rowId: row.key,
-              rowIndex: row.index,
-              column: cell.context.column,
-              rows: liveVisibleRows,
-              columns: table.columns.value,
-              rowKey: table.rowKey,
-              editLabel: table.labels.value.editCell,
-              undoLabel: table.labels.value.undoEdit,
-              display,
-            }),
+          render: (display) => {
+            const bundle = bundleFor(row.key);
+            const labels = table.labels.value;
+            // Among several open fields the action alone does not say which.
+            const named =
+              bundle?.batch !== undefined ||
+              bundle?.rowEditing?.isEditing(row.key) === true;
+            return renderFeatureSlot(
+              editableCellSlotKey<TRow>(),
+              rowFills.value,
+              {
+                editing: bundle,
+                row: row.row,
+                rowId: row.key,
+                rowIndex: row.index,
+                column: cell.context.column,
+                rows: liveVisibleRows,
+                columns: table.columns.value,
+                rowKey: table.rowKey,
+                editLabel: named
+                  ? editFieldName(cell.context.column, labels)
+                  : labels.editCell,
+                undoLabel: labels.undoEdit,
+                display,
+              }
+            );
+          },
         }
       : cell;
   const reorderIndex = (rowId: string): number =>
