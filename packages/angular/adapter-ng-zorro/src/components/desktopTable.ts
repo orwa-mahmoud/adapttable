@@ -62,6 +62,7 @@ class AdaptZorroTableHost {
 })
 export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
   private kitHost: HTMLElement | null = null;
+  private readonly classedRows = new WeakMap<Attrs, Attrs>();
   /** Static: the box is at the top of this view, so no row dirties it. */
   @ViewChild("scrollBox", { static: true })
   private readonly box: ElementRef<HTMLElement> | undefined;
@@ -101,11 +102,15 @@ export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
 
   /** NG-ZORRO's row class, kept when the row also carries its own class. */
   protected withRowClass(attrs: Attrs): Attrs {
+    const held = this.classedRows.get(attrs);
+    if (held !== undefined) return held;
     const own = attrs.class;
     const names = new Set([
       "ant-table-row",
       ...(typeof own === "string" ? own.split(/\s+/).filter(Boolean) : []),
     ]);
-    return { ...attrs, class: [...names].join(" ") };
+    const classed = { ...attrs, class: [...names].join(" ") };
+    this.classedRows.set(attrs, classed);
+    return classed;
   }
 }
