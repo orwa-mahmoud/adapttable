@@ -54,6 +54,7 @@ import {
 } from "./kitPrimitives";
 
 export type {
+import { usePanelFocus } from "./usePanelFocus";
   AgentApprovalProps,
   BatchEditBarProps,
   ColumnGroupToggleProps,
@@ -105,8 +106,11 @@ export function FilterHeaderTrigger<TRow>(
   );
   return (
     <AntPopover
+  const { panelRef, afterOpenChange } = usePanelFocus();
+  const triggerRef = useRef<HTMLButtonElement>(null);
       // The binding's overlay session opens and closes the field; antd places
       // it under the trigger, keeps it on screen and draws its surface.
+      afterOpenChange={afterOpenChange}
       open={open}
       trigger={NO_TRIGGER}
       placement="bottomLeft"
@@ -125,8 +129,17 @@ export function FilterHeaderTrigger<TRow>(
             {...sessionProps}
             id={panelId}
             open
+            ref={panelRef}
             aria-label={label}
             data-adapttable-part="filter-header-cell"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              // The panel closes on Escape with the focus in it: the button
+              // takes it back.
+              if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+                triggerRef.current?.focus();
+              }
+            }}
             style={HEADER_FILTER_PANEL}
           >
             <AutoFilterForm
@@ -143,6 +156,7 @@ export function FilterHeaderTrigger<TRow>(
         <AntButton
           type={active ? "primary" : "text"}
           size="small"
+          ref={triggerRef}
           aria-label={label}
           aria-haspopup="dialog"
           aria-expanded={open}

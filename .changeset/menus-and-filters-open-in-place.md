@@ -39,3 +39,4 @@ Menus and filter panels open in place and read clearly.
 - A select filter set to a number shows that option in Ant Design.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
 - Ant Design's row actions menu takes the focus when it opens, is walked with the arrow keys and gives the focus back to its button. Its entries are 44 px targets on a card.
+- The Columns, Saved views, Filters and header filter panels take the focus when they open in Ant Design, Mantine, MUI, Unstyled and shadcn, so Tab goes on inside them, and Escape gives it back to their button.

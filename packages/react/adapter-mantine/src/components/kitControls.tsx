@@ -36,7 +36,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -130,17 +130,28 @@ export function FilterHeaderTrigger<TRow>(
     }
   );
   return (
+  // Closing draws the popover anew with its button, so the button that takes
+  // the focus back is the new one.
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const escaped = useRef(false);
+  useEffect(() => {
+    if (!escaped.current) return;
+    escaped.current = false;
+    triggerRef.current?.focus();
+  }, [resetKey]);
     <span {...sessionProps} style={{ display: "inline-flex" }}>
       <MantinePopover
         key={resetKey}
         onChange={setOpen}
         closeOnClickOutside={false}
         position="bottom-start"
+        trapFocus
         shadow="md"
       >
         <MantinePopover.Target>
           <ActionIcon
             variant={active ? "light" : "subtle"}
+            ref={triggerRef}
             size="sm"
             aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
@@ -155,6 +166,10 @@ export function FilterHeaderTrigger<TRow>(
           p="sm"
           miw="20rem"
         >
+          onKeyDown={(event) => {
+            escaped.current =
+              event.key === "Escape" && !event.nativeEvent.isComposing;
+          }}
           <AutoFilterForm
             defs={[props.def]}
             source={source as TableSource<TRow>}

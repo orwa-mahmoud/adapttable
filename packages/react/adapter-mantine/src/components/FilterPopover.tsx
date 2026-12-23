@@ -58,6 +58,7 @@ export function FilterPopover({
           if (!nextOpen) onClose();
         }}
         closeOnClickOutside={false}
+        trapFocus
         returnFocus={false}
         position={dir === "rtl" ? "bottom-start" : "bottom-end"}
         middlewares={{

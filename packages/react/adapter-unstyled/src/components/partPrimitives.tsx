@@ -232,6 +232,8 @@ export function anchoredPopover(
           createPortal(
             <Panel
               ref={panelRef}
+              tabIndex={-1}
+              role={part === undefined ? "dialog" : undefined}
               dir={dir}
               aria-label={label}
               data-adapttable-part={part}

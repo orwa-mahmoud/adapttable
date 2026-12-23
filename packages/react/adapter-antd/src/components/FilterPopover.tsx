@@ -3,6 +3,8 @@ import type { Direction, TableLabels } from "@adapttable/react/adapter";
 import { Button, Flex, Popover } from "antd";
 import { type ReactNode, useRef } from "react";
 
+import { INLINE_DIALOG } from "./kitPrimitives";
+import { usePanelFocus } from "./usePanelFocus";
 import { usePopoverHeight } from "./usePopoverHeight";
 
 /** The panel and antd's dropdowns, which portal outside the trigger. */
@@ -50,6 +52,7 @@ export function FilterPopover({
 }: Readonly<FilterPopoverProps>) {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const height = usePopoverHeight(open, () => anchorRef.current);
+  const { panelRef, afterOpenChange } = usePanelFocus();
 
   usePointerDismiss(open, onClose, NESTED, {
     contains: (node) => anchorRef.current?.contains(node) === true,
@@ -60,9 +63,14 @@ export function FilterPopover({
   const content = (
     // The card must never claim the whole screen: antd adds its own padding
     // around this content, so leave room for it plus a gutter on both sides.
-    <div
+    <dialog
+      ref={panelRef}
+      open
+      tabIndex={-1}
+      aria-label={labels.filters}
       dir={dir}
       style={{
+        ...INLINE_DIALOG,
         // antd draws its own padding OUTSIDE this box, so the budget has to
         // cover that too — a card sized to the bare viewport ends up wider
         // than the window once the kit has finished with it.
@@ -87,12 +95,13 @@ export function FilterPopover({
         </Button>
       </Flex>
       <div style={{ marginTop: 8 }}>{filters}</div>
-    </div>
+    </dialog>
   );
 
   return (
     <Popover
       open={open}
+      afterOpenChange={afterOpenChange}
       trigger={[]}
       // Same corner as Columns / Saved views: the centred `bottom` placement
       // still flipped above the trigger even with adjustY off. Width is capped
