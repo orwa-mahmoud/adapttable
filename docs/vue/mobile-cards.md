@@ -42,12 +42,12 @@ const rowKey = (row: Person) => row.id;
 </template>
 ```
 
-Each adapter owns its card presentation and native controls. The built-in field
-body adapts to the card's width, with labels above values and unlabeled fields
-spanning the full width. Set `mobileLabel: ""` on a self-explanatory identity
-column. A column renderer can supply the kit's avatar, status badge or progress
-indicator; cards preserve that renderer instead of converting it to plain text.
-Long values wrap, and narrow containers reduce the number of field columns.
+Each adapter owns its card presentation and native controls. The built-in card
+lists one field to a line, the label beside its value. The first column with
+`mobileLabel: ""` is the card's title. A column renderer can supply the kit's
+avatar, status badge or progress indicator; cards preserve that renderer instead
+of converting it to plain text. Long values wrap, and a wide table puts several
+cards on a line.
 
 Sorting, filtering, selection, row actions and composed editing continue to use
 the same models. With `paginationMode="auto"`, cards use infinite loading and
