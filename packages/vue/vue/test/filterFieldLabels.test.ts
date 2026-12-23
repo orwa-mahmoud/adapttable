@@ -5,9 +5,9 @@
 import type { ExtraFilters, FilterDef } from "@adapttable/core";
 import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, describe, expect, it } from "vitest";
-import { type EffectScope, effectScope, shallowRef } from "vue";
+import { type EffectScope, effectScope, isVNode, shallowRef } from "vue";
 
-import { useFilterField } from "../src/filters";
+import { FilterFieldChrome, useFilterField } from "../src/filters";
 
 interface Row {
   readonly id: string;
@@ -78,5 +78,34 @@ describe("the boxes of a filter field", () => {
     expect(Object.values(extra.value)).toContain("last:30");
     days.onChange("nonsense");
     expect(Object.values(extra.value)).toContain("last:30");
+  });
+
+  it("names each bound of a range, inside a group named by the filter", () => {
+    const { select, input, names, model } = field({
+      key: "amount",
+      type: "numberRange",
+      label: "Amount",
+    });
+    select(0).onChange("between");
+    expect(names()).toEqual([labels.operator, labels.from, labels.to]);
+    expect(input(1).attrs.placeholder).toBe(labels.from);
+    select(0).onChange("gte");
+    expect(names()).toEqual([labels.operator, labels.value]);
+
+    const drawn = FilterFieldChrome({
+      model: model.value,
+      controls: { Input: () => "", Select: () => "", Checkbox: () => "" },
+    });
+    expect(isVNode(drawn) ? drawn.props : null).toMatchObject({
+      role: "group",
+      "aria-labelledby": "field",
+    });
+  });
+
+  it("leaves a date bound the hint of its own date box", () => {
+    const { select, input } = field({ key: "due", type: "dateRange" });
+    select(0).onChange("between");
+    expect(input(1).attrs["aria-label"]).toBe(labels.from);
+    expect(input(1).attrs.placeholder).toBeUndefined();
   });
 });

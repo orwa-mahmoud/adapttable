@@ -112,7 +112,9 @@ export interface FilterFieldDraft<TRow> {
     key: string,
     value: string,
     type: FilterInputProps["type"],
-    onChange: FilterInputProps["onChange"]
+    onChange: FilterInputProps["onChange"],
+    caption?: string,
+    placeholder?: string
   ) => void;
   /** Lay the field out as a labelled checkbox group. */
   readonly checkboxGroup: () => void;
@@ -233,17 +235,35 @@ function useRangeFieldPart<TRow>(
         labels.opRelative
       );
       if (preset === "last" || preset === "next")
-        draft.input("count", String(n), "number", (value) =>
-          write(preset, Number(value))
+        draft.input(
+          "count",
+          String(n),
+          "number",
+          (value) => write(preset, Number(value)),
+          labels.value
         );
       return;
     }
+    const bound = (
+      key: "a" | "b",
+      caption: string,
+      onChange: FilterInputProps["onChange"]
+    ): void =>
+      draft.input(
+        key,
+        widget[key],
+        widget.inputType,
+        onChange,
+        caption,
+        // A date box keeps its own hint: the order its day is typed in.
+        widget.inputType === "date" ? undefined : caption
+      );
     if (widget.op !== undefined && widget.arity !== "none")
-      draft.input("a", widget.a, widget.inputType, (value) =>
+      bound("a", widget.arity === "two" ? labels.from : labels.value, (value) =>
         widget.write(widget.op, value, widget.b)
       );
     if (widget.arity === "two")
-      draft.input("b", widget.b, widget.inputType, (value) =>
+      bound("b", labels.to, (value) =>
         widget.write(widget.op, widget.a, value)
       );
   };
@@ -445,15 +465,19 @@ export function useFilterFieldWith<TRow>(
           },
         });
       },
-      input(key, value, type, onChange) {
+      input(key, value, type, onChange, caption = label, placeholder) {
         controls.push({
           kind: "input",
           key,
           props: {
-            label,
+            label: caption,
             value,
             type,
-            attrs: attrs("filter-input", key),
+            attrs: {
+              ...attrs("filter-input", key),
+              "aria-label": caption,
+              placeholder,
+            },
             onChange,
           },
         });
@@ -551,6 +575,11 @@ export function FilterFieldChrome(props: {
     {
       "data-adapttable-part": "filter-field",
       class: [props.className, props.classNames?.filterField],
+      // A field of several boxes names them as a group: a box alone says only
+      // which part of the filter it holds.
+      ...(model.controls.length > 1 && !model.checkboxGroupAttrs
+        ? { role: "group", "aria-labelledby": model.id }
+        : {}),
       "aria-busy": model.loading || undefined,
       style: {
         display: "grid",
