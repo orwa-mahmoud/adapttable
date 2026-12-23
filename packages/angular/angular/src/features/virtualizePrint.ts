@@ -1,4 +1,4 @@
-import type { observeTablePrint } from "@adapttable/core/binding";
+import type { observeTablePrint } from "@adapttable/core/window";
 
 import type { VirtualizeImplementation } from "../featureImplementations";
 

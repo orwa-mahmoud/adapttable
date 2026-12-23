@@ -10,7 +10,7 @@ import {
   observeCardGrid,
   ONE_CARD_PER_LINE,
   sameCardGrid,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import { type ShallowRef, shallowRef, watch } from "vue";
 
 const CARD_LIST = '[data-adapttable-part="cards"]';

@@ -6,10 +6,8 @@
  * scroll positions drift. Both halves are observed and their combined height
  * is handed to the virtualizer through `resizeItem`.
  */
-import {
-  RowPairMeasureController,
-  type RowPairMeasurer,
-} from "@adapttable/core/binding";
+import { type RowPairMeasurer } from "@adapttable/core/binding";
+import { RowPairMeasureController } from "@adapttable/core/window";
 import {
   assertInInjectionContext,
   effect,

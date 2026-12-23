@@ -3,18 +3,18 @@
  */
 import {
   type AdaptTableFeature,
-  ensureWindowMath,
   FEATURE_IMPLEMENTATIONS,
-  injectKeyedVirtualization,
-  injectKeyedVirtualizer,
-  injectTableVirtualizer,
   type VirtualizeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
 import {
-  observeTablePrint,
-  type VirtualizeInput,
-} from "@adapttable/core/binding";
+  ensureWindowMath,
+  injectKeyedVirtualization,
+  injectKeyedVirtualizer,
+  injectTableVirtualizer,
+} from "@adapttable/angular/window";
+import { type VirtualizeInput } from "@adapttable/core/binding";
+import { observeTablePrint } from "@adapttable/core/window";
 
 import { coreVirtualize } from "./virtualizeFeature";
 

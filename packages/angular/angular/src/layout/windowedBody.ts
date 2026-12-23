@@ -9,12 +9,16 @@ import {
   type ExtraRow,
   type TableVirtualization,
   type TreeEntry,
-  windowGroupedEntries,
 } from "@adapttable/core";
 import {
   type BodyChrome,
-  bodyWindowKind,
   CARD_LINE_ATTRIBUTE,
+  type GroupedFlatEntry,
+  VIRTUAL_OVERSCAN,
+} from "@adapttable/core/binding";
+import {
+  windowGroupedEntries,
+  bodyWindowKind,
   type CardGrid,
   cardLineEstimate,
   type CardLineItem,
@@ -23,15 +27,13 @@ import {
   cardLineOverscan,
   cardLineWindow,
   cardRowWindow,
-  type GroupedFlatEntry,
   lastCardLineItem,
   observeCardGrid,
   ONE_CARD_PER_LINE,
   planCardLines,
   resolveBodyVirtualization,
   sameCardGrid,
-  VIRTUAL_OVERSCAN,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import {
   afterRenderEffect,
   computed,

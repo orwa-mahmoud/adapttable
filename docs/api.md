@@ -1477,6 +1477,11 @@ stream and selection names come from their own entries
 `/selection`); the machinery a binding uses, and helpers no
 table, guide or example reaches for, are on this entry.
 
+`@adapttable/core/window` holds what only a windowed body runs: the row, line
+and column arithmetic, row measuring and print observation. It is internal too,
+and ships as one file with its dependencies inside, so a binding that loads its
+window on demand keeps that code out of a plain table's first load.
+
 A binding also finds here what its hooks share with every other binding: the
 state shapes they return (`SelectionState`, `GridFocusState`,
 `ChecklistWindowState`, `TreeExpansionState`, `RowPinningState`, the URL-state

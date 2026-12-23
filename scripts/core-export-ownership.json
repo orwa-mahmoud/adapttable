@@ -1610,7 +1610,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#windowGroupedEntries",
-      "subpaths": ["."]
+      "subpaths": [".", "./window"]
     },
     {
       "name": "writeClipboardText",
@@ -5009,7 +5009,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#asSizeEstimator",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "attachIncrementalView",
@@ -5119,7 +5119,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#bodyWindowKind",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "booleanFilterSpecs",
@@ -5339,7 +5339,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineEstimate",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardLineItems",
@@ -5361,7 +5361,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineMark",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardLineMeasure",
@@ -5372,7 +5372,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineMeasure",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardLineOf",
@@ -5383,7 +5383,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineOf",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardLineOverscan",
@@ -5394,7 +5394,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineOverscan",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardLineWindow",
@@ -5405,7 +5405,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineWindow",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardListStyle",
@@ -5438,7 +5438,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardRowWindow",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "cardSetSize",
@@ -6340,7 +6340,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#columnScrollTarget",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "columnSelectLabel",
@@ -6395,7 +6395,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#columnWindowPlan",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "COMMAND_PALETTE",
@@ -7088,7 +7088,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#coreVirtualize",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "coveredAddressSet",
@@ -8441,7 +8441,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#EndReachedLatch",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "ensureForcedColorsStyles",
@@ -10641,7 +10641,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#keyedWindow",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "lastCardLineItem",
@@ -10652,7 +10652,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#lastCardLineItem",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "LINE_START_STYLE",
@@ -10817,7 +10817,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#materializeWindowRows",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "MAX_COLUMN_WIDTH",
@@ -10872,7 +10872,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#measureWindowScrollMargin",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "mergedCellStyle",
@@ -11147,7 +11147,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#observeCardGrid",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "observeRailWidths",
@@ -11180,7 +11180,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/nativePrint.ts#observeTablePrint",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "offerableOperations",
@@ -11213,7 +11213,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#ONE_CARD_PER_LINE",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "onRowRekeyMoves",
@@ -11741,7 +11741,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#planCardLines",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "planFeatureRegistration",
@@ -11961,7 +11961,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#readColumnViewport",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "readEditableCellValue",
@@ -12412,7 +12412,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#resolveBodyVirtualization",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "resolveCellSpan",
@@ -12962,7 +12962,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/rowMeasurement.ts#RowPairMeasureController",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "rowPinActions",
@@ -13226,7 +13226,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#rowWindow",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "runCommand",
@@ -13281,7 +13281,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#sameCardGrid",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "sameFilterTree",
@@ -14557,7 +14557,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#virtualItemMeta",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "VIRTUALIZE_LABELS",
@@ -14579,7 +14579,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#virtualizeIgnoredOnPage",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "virtualListElement",
@@ -15261,7 +15261,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#CardGrid",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "CardLine",
@@ -15272,7 +15272,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#CardLine",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "CardLineItem",
@@ -15283,7 +15283,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#CardLineItem",
-      "subpaths": ["./binding"]
+      "subpaths": ["./binding", "./window"]
     },
     {
       "name": "CardLineMark",

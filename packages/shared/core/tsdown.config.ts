@@ -148,9 +148,32 @@ const serverEngine = (flavor: Flavor) =>
     plugins: flavorPlugins(flavor),
   });
 
+/**
+ * The window's file. A bundler places whole files, and the package's other
+ * entries re-export these modules, so a shared one would stay in every
+ * table's first load. This one holds its dependencies. It raises no
+ * development warning, so there is none to strip.
+ */
+const windowFile = (flavor: Flavor) =>
+  defineConfig({
+    tsconfig: "./tsconfig.build.json",
+    outDir: flavor.outDir,
+    entry: { window: "src/window.ts" },
+    format: ["esm", "cjs"],
+    dts: flavor.production ? { eager: true } : false,
+    sourcemap: true,
+    // The library build writes the rest of `dist/` first.
+    clean: false,
+    treeshake: true,
+    outputOptions: { codeSplitting: false },
+    outExtensions,
+  });
+
 export default [
   library(PRODUCTION),
   library(DEVELOPMENT),
   serverEngine(PRODUCTION),
   serverEngine(DEVELOPMENT),
+  windowFile(PRODUCTION),
+  windowFile(DEVELOPMENT),
 ];

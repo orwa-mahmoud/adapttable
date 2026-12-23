@@ -11,10 +11,8 @@ import {
   FEATURE_IMPLEMENTATIONS,
   withFeatureImplementation,
 } from "@adapttable/angular";
-import {
-  observeTablePrint,
-  type VirtualizeInput,
-} from "@adapttable/core/binding";
+import { type VirtualizeInput } from "@adapttable/core/binding";
+import { observeTablePrint } from "@adapttable/core/window";
 
 import { coreVirtualize } from "../features/virtualizeFeature";
 import type { VirtualizePrintImplementation } from "../features/virtualizePrint";

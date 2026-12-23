@@ -10,7 +10,7 @@ import {
   measureWindowScrollMargin,
   readColumnViewport,
   virtualizeIgnoredOnPage,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 
 import { windowedBody } from "./windowedBody";
 import { installWindowMath } from "./windowMathSlot";

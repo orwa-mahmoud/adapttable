@@ -6,13 +6,15 @@
 import type { TableVirtualization } from "@adapttable/core";
 import {
   DEFAULT_ROW_SIZE_PX,
+  VIRTUAL_OVERSCAN,
+} from "@adapttable/core/binding";
+import {
   EndReachedLatch,
   materializeWindowRows,
   RowPairMeasureController,
   rowWindow,
-  VIRTUAL_OVERSCAN,
   virtualItemMeta,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import type { VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,

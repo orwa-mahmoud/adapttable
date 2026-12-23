@@ -25,6 +25,7 @@
       "core-formula",
       "core-grouping",
       "core-incremental-flat",
+      "core-window",
       "core-locale",
       "core-pdf",
       "core-pivot",
@@ -63,6 +64,7 @@
       "angular",
       "angular-features",
       "angular-virtualize",
+      "angular-window",
       "angular-adapter",
       "angular-formula",
       "angular-pivot",
@@ -17436,6 +17438,53 @@
       "COLUMN_MENU_ENTRY",
       "SAVED_VIEWS_ENTRY"
     ],
+    "angular-window": [
+      "KeyedVirtualizationOptions",
+      "ResizableVirtualizer",
+      "RowPairMeasurer",
+      "RowPairMeasurerOptions",
+      "TableVirtualizationOptions",
+      "ensureWindowMath",
+      "injectKeyedVirtualization",
+      "injectKeyedVirtualizer",
+      "injectRowPairMeasurer",
+      "injectTableVirtualization",
+      "injectTableVirtualizer"
+    ],
+    "core-window": [
+      "CardGrid",
+      "CardLine",
+      "CardLineItem",
+      "EndReachedLatch",
+      "ONE_CARD_PER_LINE",
+      "RowPairMeasureController",
+      "asSizeEstimator",
+      "bodyWindowKind",
+      "cardLineEstimate",
+      "cardLineMark",
+      "cardLineMeasure",
+      "cardLineOf",
+      "cardLineOverscan",
+      "cardLineWindow",
+      "cardRowWindow",
+      "columnScrollTarget",
+      "columnWindowPlan",
+      "coreVirtualize",
+      "keyedWindow",
+      "lastCardLineItem",
+      "materializeWindowRows",
+      "measureWindowScrollMargin",
+      "observeCardGrid",
+      "observeTablePrint",
+      "planCardLines",
+      "readColumnViewport",
+      "resolveBodyVirtualization",
+      "rowWindow",
+      "sameCardGrid",
+      "virtualItemMeta",
+      "virtualizeIgnoredOnPage",
+      "windowGroupedEntries"
+    ],
     "angular-virtualize": [
       "AdaptTableFeature",
       "FeatureMountContext",
@@ -21014,6 +21063,12 @@
     },
     "angular-features.api.md": {
       "surface": "angular-features"
+    },
+    "angular-window.api.md": {
+      "surface": "angular-window"
+    },
+    "core-window.api.md": {
+      "surface": "core-window"
     },
     "angular-virtualize.api.md": {
       "surface": "angular-virtualize"

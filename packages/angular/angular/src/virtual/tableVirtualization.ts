@@ -10,15 +10,17 @@ import {
   type TableVirtualization,
 } from "@adapttable/core";
 import {
-  asSizeEstimator,
   DEFAULT_ROW_SIZE_PX,
+  VIRTUAL_OVERSCAN,
+} from "@adapttable/core/binding";
+import {
+  asSizeEstimator,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
   rowWindow,
-  VIRTUAL_OVERSCAN,
   virtualItemMeta,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import {
   afterNextRender,
   assertInInjectionContext,

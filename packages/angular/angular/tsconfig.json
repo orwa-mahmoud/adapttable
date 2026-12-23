@@ -11,6 +11,7 @@
       "@adapttable/angular/*": ["./*/index.ts"],
       "@adapttable/angular/features": ["./src/features.ts"],
       "@adapttable/angular/virtualize": ["./src/virtualizePublic.ts"],
+      "@adapttable/angular/window": ["./src/windowPublic.ts"],
       "@adapttable/angular/adapter": ["./src/adapter.ts"],
       "@adapttable/angular/pdf": ["./src/pdf.ts"],
       "@adapttable/angular/xlsx": ["./src/xlsx.ts"],

@@ -36,6 +36,10 @@ export default defineConfig({
         ),
       },
       {
+        find: /^@adapttable\/angular\/window$/,
+        replacement: path.resolve(packageDir, "../angular/src/windowPublic.ts"),
+      },
+      {
         find: /^@adapttable\/angular\/(.+)$/,
         replacement: path.resolve(packageDir, "../angular/$1/index.ts"),
       },

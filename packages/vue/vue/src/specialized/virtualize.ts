@@ -13,6 +13,12 @@ export { bodyWindowModelKey } from "./contracts";
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
   type AssemblyFns,
+  firstWindow,
+  gridRowCount,
+  VIRTUAL_OVERSCAN,
+  type VirtualizeInput,
+} from "@adapttable/core/binding";
+import {
   type CardLine,
   cardLineEstimate,
   cardLineOf,
@@ -22,8 +28,6 @@ import {
   columnWindowPlan,
   coreVirtualize,
   EndReachedLatch,
-  firstWindow,
-  gridRowCount,
   keyedWindow,
   lastCardLineItem,
   measureWindowScrollMargin,
@@ -31,9 +35,7 @@ import {
   planCardLines,
   readColumnViewport,
   RowPairMeasureController,
-  VIRTUAL_OVERSCAN,
-  type VirtualizeInput,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { type VirtualItem } from "@tanstack/virtual-core";
 import {

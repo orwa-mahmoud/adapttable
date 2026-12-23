@@ -10,7 +10,7 @@ import type {
   measureWindowScrollMargin,
   readColumnViewport,
   virtualizeIgnoredOnPage,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 
 import type { windowedBody } from "./windowedBody";
 

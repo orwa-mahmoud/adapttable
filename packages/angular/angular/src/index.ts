@@ -189,7 +189,6 @@ export {
 } from "./hooks/prefersReducedMotion";
 export type { InjectorOptions } from "./injectorOptions";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
-export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
 export {
   SURFACE_EDITING,
   SURFACE_GRID,
@@ -363,20 +362,23 @@ export {
   type ViewsRuntime,
   type ViewsStateInput,
 } from "./views/contracts";
+export type {
+  ResizableVirtualizer,
+  RowPairMeasurer,
+  RowPairMeasurerOptions,
+} from "./virtual/measureRowPair";
+export type {
+  KeyedVirtualizationOptions,
+  TableVirtualizationOptions,
+} from "./virtual/tableVirtualization";
 export {
-  injectRowPairMeasurer,
-  type ResizableVirtualizer,
-  type RowPairMeasurer,
-  type RowPairMeasurerOptions,
-} from "./virtual/measureRowPairPublic";
-export {
+  ensureWindowMath,
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
+  injectRowPairMeasurer,
   injectTableVirtualization,
   injectTableVirtualizer,
-  type KeyedVirtualizationOptions,
-  type TableVirtualizationOptions,
-} from "./virtual/tableVirtualization";
+} from "@adapttable/angular/window";
 export type { PrintOptions } from "@adapttable/core";
 export type { RowDetailOptions } from "@adapttable/core";
 export type { CellSpanOptions } from "@adapttable/core";

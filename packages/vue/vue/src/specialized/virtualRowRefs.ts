@@ -1,4 +1,4 @@
-import type { RowPairMeasureController } from "@adapttable/core/binding";
+import type { RowPairMeasureController } from "@adapttable/core/window";
 
 import type { ElementRef } from "../attrs";
 
