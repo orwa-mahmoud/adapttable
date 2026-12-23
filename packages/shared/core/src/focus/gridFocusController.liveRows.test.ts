@@ -1,0 +1,140 @@
+/**
+ * The focused cell and the selection stay on their rows when a live change
+ * puts other rows at the numbers they had.
+ */
+import { afterEach, expect, it, vi } from "vitest";
+
+import type { ColumnModel } from "../contracts/columns";
+import {
+  createGridFocusController,
+  type GridFocusControllerOptions,
+  type GridKeyEvent,
+} from "./gridFocusController";
+import { GRID_CELL_ATTR, gridCellAttr } from "./gridNavigation";
+
+interface Row {
+  id: string;
+}
+
+const row = (id: string): Row => ({ id });
+const COLUMNS: ColumnModel<Row>[] = [
+  { key: "id", header: "Id", accessor: (item) => item.id },
+];
+
+const options = (
+  rows: Row[],
+  overrides: Partial<GridFocusControllerOptions<Row>> = {}
+): GridFocusControllerOptions<Row> => ({
+  enabled: true,
+  rowCount: rows.length,
+  rows,
+  columns: COLUMNS,
+  getRowId: (item) => item.id,
+  ...overrides,
+});
+
+/** A grid over `rows`, and a way to hand it the rows after a live change. */
+function grid(
+  rows: Row[],
+  overrides: Partial<GridFocusControllerOptions<Row>> = {}
+) {
+  const controller = createGridFocusController(options(rows, overrides));
+  return {
+    controller,
+    update(next: Row[], more: Partial<GridFocusControllerOptions<Row>> = {}) {
+      controller.configure(options(next, { ...overrides, ...more }));
+      controller.syncFocus();
+    },
+  };
+}
+
+const press = (name: string, target?: unknown): GridKeyEvent => ({
+  key: name,
+  target,
+  preventDefault: vi.fn(),
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+const at = (index: number) => ({ row: index, col: 0 });
+const single = (index: number) => ({ anchor: at(index), head: at(index) });
+
+it("activates the row that was focused after another arrives above it", () => {
+  const onActivate = vi.fn();
+  const { controller, update } = grid([row("a"), row("b")], { onActivate });
+  controller.focusCell(at(1));
+  controller.selectRange(single(1));
+  update([row("new"), row("a"), row("b")]);
+  expect(controller.getSnapshot()).toMatchObject({
+    active: at(2),
+    range: single(2),
+  });
+  const cell = document.createElement("td");
+  cell.setAttribute(GRID_CELL_ATTR, gridCellAttr(at(2)));
+  controller.keyDown(press("Enter", cell));
+  expect(onActivate).toHaveBeenCalledExactlyOnceWith(at(2));
+});
+
+it("follows a selection of several rows, and tells the host", () => {
+  const onRangeChange = vi.fn();
+  const { controller, update } = grid([row("a"), row("b"), row("c")], {
+    onRangeChange,
+  });
+  controller.selectRange({ anchor: at(1), head: at(2) });
+  onRangeChange.mockClear();
+  update([row("b"), row("c")]);
+  const moved = { anchor: at(0), head: at(1) };
+  expect(controller.getSnapshot().range).toEqual(moved);
+  expect(onRangeChange).toHaveBeenCalledExactlyOnceWith(moved);
+});
+
+it("clears a selection that lost the row it started or ended on", () => {
+  const { controller, update } = grid([row("a"), row("b"), row("c")]);
+  controller.selectRange({ anchor: at(0), head: at(1) });
+  update([row("a"), row("c")]);
+  expect(controller.getSnapshot().range).toBeNull();
+});
+
+it("keeps its place when the focused row is gone", () => {
+  const { controller, update } = grid([row("a"), row("b"), row("c")]);
+  controller.focusCell(at(1));
+  controller.selectRange(single(1));
+  update([row("a"), row("c")]);
+  expect(controller.getSnapshot()).toMatchObject({
+    active: at(1),
+    range: single(1),
+  });
+  // The row now focused is the one a later change follows.
+  update([row("new"), row("a"), row("c")]);
+  expect(controller.getSnapshot().active).toEqual(at(2));
+});
+
+it("keeps its place when the row's new cell is not on the page", () => {
+  const { controller, update } = grid([row("a"), row("b")]);
+  const container = document.createElement("div");
+  const cell = document.createElement("div");
+  cell.setAttribute(GRID_CELL_ATTR, gridCellAttr(at(0)));
+  container.append(cell);
+  document.body.append(container);
+  controller.attach(container);
+  controller.focusCell(at(0));
+  update([row("b"), row("a")]);
+  expect(controller.getSnapshot().active).toEqual(at(0));
+});
+
+it("holds a selection while its rows are outside the loaded window", () => {
+  const { controller, update } = grid([row("a"), row("b")]);
+  controller.selectRange({ anchor: at(0), head: at(1) });
+  update([row("e"), row("f")], { firstRowIndex: 4 });
+  expect(controller.getSnapshot().range).toEqual({
+    anchor: at(0),
+    head: at(1),
+  });
+  update([row("new"), row("a"), row("b")], { firstRowIndex: 0 });
+  expect(controller.getSnapshot().range).toEqual({
+    anchor: at(1),
+    head: at(2),
+  });
+});

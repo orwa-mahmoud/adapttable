@@ -12,7 +12,7 @@ import { GRID_LABELS } from "../labelGroups/gridLabels";
 import type { TableStore } from "../state/tableStore";
 import type { Direction, TableLabels } from "../types";
 import type { CellEdit } from "./cellEdits";
-import type { CellRange } from "./cellRange";
+import { type CellRange, isSingleCell, singleCellRange } from "./cellRange";
 import {
   type GridBounds,
   type GridCell,
@@ -49,6 +49,12 @@ function ownsItsKeys(target: unknown): boolean {
     isTextEntryTarget(target) &&
     !(target instanceof HTMLInputElement && target.type === "checkbox")
   );
+}
+
+/** A row number the grid keeps, and the id of the row it stood for. */
+interface HeldRow {
+  readonly row: number;
+  readonly id: string | undefined;
 }
 
 /** The last dataset row the browser holds. */
@@ -505,6 +511,7 @@ export function composeGridNavigation<TRow>(
         return;
       }
       state.set(next);
+      holdRows();
     },
     batch: state.batch,
     say: (announcement) => {
@@ -555,6 +562,83 @@ export function composeGridNavigation<TRow>(
       }
     },
   };
+  // The rows the focused cell and the selection stand on, by id: a live change
+  // puts other rows at the same numbers, and the reader's row moved on.
+  let heldActive: HeldRow | undefined;
+  let heldAnchor: HeldRow | undefined;
+  let heldHead: HeldRow | undefined;
+  const rowIdAt = (row: number): string | undefined => {
+    const item = session.options.rows[row - session.firstRow()];
+    return item === undefined ? undefined : session.options.getRowId?.(item);
+  };
+  const holdRow = (
+    held: HeldRow | undefined,
+    row: number | undefined
+  ): HeldRow | undefined => {
+    if (row === undefined) return undefined;
+    if (held?.row === row && held.id !== undefined) return held;
+    return { row, id: rowIdAt(row) };
+  };
+  function holdRows(): void {
+    const { active, range } = session.snapshot;
+    heldActive = holdRow(heldActive, active?.row);
+    heldAnchor = holdRow(heldAnchor, range?.anchor.row);
+    heldHead = holdRow(heldHead, range?.head.row);
+  }
+  /** Where a held row is now; `undefined` once another row took its number. */
+  const rowNow = (held: HeldRow): number | undefined => {
+    const id = rowIdAt(held.row);
+    if (held.id === undefined || id === held.id) return held.row;
+    const { getRowId, rows } = session.options;
+    const index = rows.findIndex((item) => getRowId?.(item) === held.id);
+    if (index !== -1) return index + session.firstRow();
+    // Nothing loaded at that number: the row may only be out of the window.
+    return id === undefined ? held.row : undefined;
+  };
+  const activeNow = (active: GridCell, held: HeldRow): GridCell => {
+    const row = rowNow(held);
+    if (row === undefined || row === active.row) return active;
+    const next = { row, col: active.col };
+    // A row sent far away by a sort is not drawn: the reader keeps the place.
+    return session.container && !cellElement(next) ? active : next;
+  };
+  const rangeNow = (range: CellRange): CellRange | null => {
+    const anchor = heldAnchor && rowNow(heldAnchor);
+    const head = heldHead && rowNow(heldHead);
+    if (anchor === undefined || head === undefined) return null;
+    if (anchor === range.anchor.row && head === range.head.row) return range;
+    return {
+      anchor: { row: anchor, col: range.anchor.col },
+      head: { row: head, col: range.head.col },
+    };
+  };
+  const followRows = (): void => {
+    const { active, range } = session.snapshot;
+    const nextActive = active && heldActive && activeNow(active, heldActive);
+    const onActive =
+      isSingleCell(range) && sameGridCell(range?.anchor ?? null, active);
+    let nextRange = range;
+    if (range && onActive && nextActive) {
+      if (nextActive !== active) nextRange = singleCellRange(nextActive);
+    } else if (range) nextRange = rangeNow(range);
+    // What stands at the numbers now is what the next change is followed from.
+    if (nextActive && rowIdAt(nextActive.row) !== undefined)
+      heldActive = undefined;
+    if (nextRange && rowIdAt(nextRange.anchor.row) !== undefined)
+      heldAnchor = undefined;
+    if (nextRange && rowIdAt(nextRange.head.row) !== undefined)
+      heldHead = undefined;
+    if (nextActive && nextActive !== active) {
+      if (sameGridCell(session.pending, active)) session.pending = nextActive;
+      session.write({ active: nextActive });
+    }
+    if (nextRange !== range) {
+      session.write({ range: nextRange });
+      session.options.onRangeChange?.(nextRange);
+    }
+    holdRows();
+  };
+
   const selectRange = (next: CellRange | null): void => {
     if (parts?.selectRange) parts.selectRange(session, next);
     else session.write({ range: next });
@@ -622,6 +706,7 @@ export function composeGridNavigation<TRow>(
       session.write({});
     }
     if (!session.options.enabled) return;
+    session.batch(followRows);
     const target = session.pending;
     if (!target) {
       recoverActive();

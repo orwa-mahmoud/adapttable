@@ -15,3 +15,4 @@
 - Keys typed into a text field or a list inside the table, such as a filter in a header, stay in that field: the arrows, Home and End move its cursor, and Ctrl+C, V and Z work on its own text.
 - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
 - Enter and Escape that belong to a Japanese, Chinese or Korean input method leave a React cell or row editor open.
+- When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose.
