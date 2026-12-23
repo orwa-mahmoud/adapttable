@@ -4,9 +4,11 @@ import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { rowRedrawTests } from "../../vue/test/kit/rowRedraws";
 import DataTable from "../src/DataTable.vue";
+import { rowDetail } from "../src/row-detail";
 
 for (const test of rowRedrawTests({
   DataTable,
+  rowDetail,
   install: (app) =>
     app.use(
       createVuetify({

@@ -206,10 +206,10 @@ export function sameAttrs(
 }
 
 /**
- * Whether two style values are the same: styles are plain data (objects,
- * arrays of them, strings, numbers), so they compare by their contents.
+ * Whether two values of plain data (objects, arrays of them, strings,
+ * numbers) hold the same contents, as styles and tree entries do.
  */
-function sameEntries(previous: unknown, next: unknown): boolean {
+export function sameEntries(previous: unknown, next: unknown): boolean {
   if (Object.is(previous, next)) return true;
   if (!isKeyable(previous) || !isKeyable(next)) return false;
   if (Array.isArray(previous) || Array.isArray(next)) {

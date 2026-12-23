@@ -107,7 +107,7 @@ import {
   type TableBodyProjection,
 } from "./layout/modelChannels";
 import {
-  lazyCells,
+  lazily,
   type TableBodySlot,
   type TableCellModel,
   type TableRowModel,
@@ -1037,7 +1037,7 @@ export function useDataTableShell<TRow>(
         : original;
     if (!editingOn.value || row.summary) return row;
     rowTargets.set(row.key, row.row);
-    const editableCells = lazyCells(() =>
+    const editableCells = lazily(() =>
       row.cells.map((cell) => editableCell(row, cell))
     );
     return withRowFields(
