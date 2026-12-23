@@ -131,10 +131,11 @@ function guidePlayer(manifest, kit, feature) {
   const poster = recordedFile(manifest, kit, feature, "jpg").url;
   const { width, height } = file;
   const { caption } = captionOf(feature);
+  const words = `${nameOf(feature)}: ${caption}${answersNote(entry)}.`;
   return [
     "<figure>",
     `  <video src="${url}" poster="${poster}" width="${width}" height="${height}" controls muted playsinline preload="none" loading="lazy" aria-label="${escapeHtml(altOf(kit, feature))}" style="width:100%;height:auto;max-width:${width}px;aspect-ratio:${width}/${height};border-radius:8px"></video>`,
-    `  <figcaption>${escapeHtml(`${nameOf(feature)}: ${caption}${answersNote(entry)}.`)} <a href="${demoPageUrl(kit, feature)}">Try it</a></figcaption>`,
+    `  <figcaption>${escapeHtml(words)} <a href="${demoPageUrl(kit, feature)}">Try it</a></figcaption>`,
     "</figure>",
   ].join("\n");
 }

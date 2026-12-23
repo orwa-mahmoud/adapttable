@@ -307,7 +307,7 @@ export const tailwindClassNames: DataTableClassNames = {
   commandInput:
     "w-full rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none placeholder:text-gray-500 dark:placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500",
   commandItem:
-    "flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 data-[active]:bg-gray-100 dark:data-[active]:bg-zinc-800 data-[active]:text-gray-900 dark:data-[active]:text-zinc-100 disabled:opacity-50 disabled:pointer-events-none",
+    "flex w-full items-center rounded-sm px-2 py-1.5 text-start text-sm outline-none hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 data-[active]:bg-gray-100 dark:data-[active]:bg-zinc-800 data-[active]:text-gray-900 dark:data-[active]:text-zinc-100 disabled:opacity-50 disabled:pointer-events-none",
   commandEmpty: "px-2 py-3 text-sm text-gray-500 dark:text-zinc-400",
   contextMenu:
     "min-w-[10rem] rounded-md border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 text-gray-900 dark:text-zinc-100 shadow-md",
@@ -319,7 +319,7 @@ export const tailwindClassNames: DataTableClassNames = {
   sidePanelTab:
     "inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 data-[active]:bg-gray-100 dark:data-[active]:bg-zinc-800 data-[active]:text-gray-900 dark:data-[active]:text-zinc-100",
   sidePanelClose:
-    "ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+    "ms-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
   statusBar:
     "flex flex-wrap items-center gap-x-4 gap-y-1 px-1 py-2 text-xs text-gray-500 dark:text-zinc-400 tabular-nums",
   statusItem: "whitespace-nowrap",
