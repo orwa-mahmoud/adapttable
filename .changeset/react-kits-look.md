@@ -25,3 +25,4 @@ React tables use more of their library's own components, and phone cards read at
 - A group's toggle says which group it opens or closes: "Collapse group: Asia".
 - The density button is named with its value, "Density: Compact".
 - The Columns and Saved views buttons tell a screen reader that they open a dialog. A column's eye and pin say their state once, in their name.
+- The command palette scrolls the highlighted command into view and says when no command matches.
