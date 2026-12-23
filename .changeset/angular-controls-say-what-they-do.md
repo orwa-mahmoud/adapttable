@@ -13,6 +13,7 @@
 
 The controls of an Angular table say more to a screen reader. A group's toggle names its group ("Collapse group: Asia"), the density button says the density in use ("Density: Compact"), and the eye and pin of the Columns menu state each column once.
 
+- A sort by several columns is announced with every column, and so is a column moved or resized with the keys.
 - The command palette keeps the highlighted command in view as the arrow keys move, and says when nothing matches.
 - Scrolling back to the table jumps when the reader prefers reduced motion.
 - In the ng-bootstrap and ngx-bootstrap kits, menus and selects follow a right-to-left table.

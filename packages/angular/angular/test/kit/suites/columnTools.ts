@@ -254,6 +254,18 @@ export function columnToolsTests(
         expectColumnWidths(324);
       });
 
+      it("says the width the arrow keys give a column", async () => {
+        features = [resizableColumns(), columnMenu()];
+        const fixture = await mount();
+        measuredResizeHandle().dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })
+        );
+        await fixture.whenStable();
+        expect(parts("table-status-announcer")[0]?.textContent).toMatch(
+          /Name.*\d+/
+        );
+      });
+
       it("gives up the columns a narrow table can lose, in their order", async () => {
         let width = 700;
         const resized: (() => void)[] = [];
