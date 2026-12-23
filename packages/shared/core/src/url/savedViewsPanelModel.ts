@@ -8,6 +8,7 @@
  * controls, order them differently, or miss the disabled state on the one a
  * reader may not use.
  */
+import { controlName } from "../a11y/controlName";
 import type { TableLabels } from "../types";
 import type { SavedView } from "./savedViewsController";
 
@@ -135,16 +136,18 @@ export function savedViewRowControls(
   /** A handler, or `undefined` when this reader may not make that change. */
   const allowed = (run: () => void) =>
     view.readOnly === true ? undefined : run;
+  // Five rows of the same five buttons: each says which view it acts on.
+  const named = (action: string) => controlName(action, view.name);
   return [
     {
       key: "rename",
-      label: labels.renameView,
+      label: named(labels.renameView),
       glyph: glyphOf("rename"),
       onPress: input.editing ? undefined : allowed(input.onStartRename),
     },
     {
       key: "moveUp",
-      label: labels.moveViewUp,
+      label: named(labels.moveViewUp),
       glyph: glyphOf("moveUp"),
       onPress:
         index > 0
@@ -155,7 +158,7 @@ export function savedViewRowControls(
     },
     {
       key: "moveDown",
-      label: labels.moveViewDown,
+      label: named(labels.moveViewDown),
       glyph: glyphOf("moveDown"),
       onPress:
         index < count - 1
@@ -166,14 +169,14 @@ export function savedViewRowControls(
     },
     {
       key: "default",
-      label: labels.setDefaultView,
+      label: named(labels.setDefaultView),
       glyph: glyphOf("default", isDefault),
       pressed: isDefault,
       onPress: allowed(input.onSetDefault),
     },
     {
       key: "remove",
-      label: labels.deleteView,
+      label: named(labels.deleteView),
       glyph: glyphOf("remove"),
       danger: true,
       onPress: allowed(input.onRemove),
