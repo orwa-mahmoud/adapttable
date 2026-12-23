@@ -41,3 +41,5 @@ Menus and filter panels open in place and read clearly.
 - The filter tree names a relative date's count in the reader's language.
 - In React, Enter saves a view under the name typed, and a view that cannot be changed offers neither Delete nor saving over it.
 - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
+- A select filter set to a number shows that option in Ant Design.
+- MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.

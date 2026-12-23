@@ -7,7 +7,7 @@ import {
   type FilterDef,
 } from "@adapttable/react/adapter";
 import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderMui } from "../test-utils";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -95,5 +95,44 @@ describe("<AutoFilterForm> field parts (MUI)", () => {
         fieldAt(index + 1)
       );
     });
+  });
+});
+
+describe("<AutoFilterForm> values and names (MUI)", () => {
+  const renderWith = (def: FilterDef, extra: ExtraFilters) => {
+    const setExtra = vi.fn();
+    renderMui(
+      <AutoFilterForm
+        defs={[def]}
+        labels={defaultLabels}
+        source={{ extra, setExtra, setExtras: () => undefined }}
+      />
+    );
+    return setExtra;
+  };
+
+  it("keeps a chosen value its options do not list, and shows it", () => {
+    const setExtra = renderWith(
+      {
+        key: "tags",
+        type: "multiSelect",
+        label: "Tags",
+        options: [{ value: "urgent", label: "Urgent" }],
+      },
+      { tags: ["archived"] }
+    );
+    expect(screen.getByRole("button", { name: "archived" })).toBeVisible();
+
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("option", { name: "Urgent" }));
+    expect(setExtra).toHaveBeenCalledExactlyOnceWith("tags", [
+      "archived",
+      "urgent",
+    ]);
+  });
+
+  it("names a text filter's box after the filter", () => {
+    renderWith({ key: "city", type: "text", label: "City" }, {});
+    expect(screen.getByRole("textbox", { name: "City" })).toBeVisible();
   });
 });

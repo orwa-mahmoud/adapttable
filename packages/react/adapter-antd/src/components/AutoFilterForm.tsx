@@ -16,6 +16,7 @@ import {
   joinRelativeToken,
   RELATIVE_PRESET_LABEL_KEYS,
   RELATIVE_PRESETS,
+  scalarFilterText,
   splitRelativeToken,
   type TableLabels,
   type TableSource,
@@ -56,11 +57,6 @@ function filterSelectPopupContainer(trigger: HTMLElement): HTMLElement {
   // Fullscreen hides everything outside the promoted element, the body
   // included: the list opens inside it while it is up.
   return (document.fullscreenElement as HTMLElement | null) ?? document.body;
-}
-
-/** A scalar state value as input text (`""` when unset). */
-function scalarValue(value: FilterValue): string {
-  return typeof value === "string" ? value : "";
 }
 
 /** A multiSelect value as a string list — tolerates a scalar from the URL. */
@@ -304,7 +300,7 @@ function SelectFilterField<TRow>({
       style={{ width: "100%" }}
       aria-label={filterLabel(def)}
       data-adapttable-part="filter-select"
-      value={scalarValue(source.extra[def.key])}
+      value={scalarFilterText(source.extra[def.key])}
       loading={loading}
       getPopupContainer={filterSelectPopupContainer}
       onChange={(next) => source.setExtra(def.key, next)}
