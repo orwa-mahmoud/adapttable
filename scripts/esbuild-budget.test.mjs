@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import {
-  ESBUILD_CEILINGS,
+  ESBUILD_CASES,
   esbuildMarkerProblems,
   esbuildPath,
   measureEsbuild,
@@ -84,13 +84,16 @@ describe("esbuild budget", () => {
   });
 
   it("names the plain and full unstyled table of each framework", () => {
-    assert.deepEqual(Object.keys(ESBUILD_CEILINGS), [
-      "unstyled · table",
-      "unstyled · table + preset",
-      "vue-unstyled · table",
-      "vue-unstyled · table + preset",
-      "angular · angular-unstyled table",
-      "angular · unstyled + preset",
-    ]);
+    assert.deepEqual(
+      [...ESBUILD_CASES],
+      [
+        "unstyled · table",
+        "unstyled · table + preset",
+        "vue-unstyled · table",
+        "vue-unstyled · table + preset",
+        "angular · angular-unstyled table",
+        "angular · unstyled + preset",
+      ]
+    );
   });
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,12 +20,9 @@ import {
   selectFixtures,
   withoutComments,
 } from "./bundle-budget.mjs";
-import {
-  caseId,
-  FIXTURES,
-  LAZY_LOCALE_PRESET_KB,
-} from "./consumer-fixtures.mjs";
-import { ON_DEMAND_WINDOW_KB } from "./vue-consumer-fixtures.mjs";
+import { ceilingOf, withCeilings, writeCeilings } from "./bundle-ceilings.mjs";
+import { caseId, FIXTURES } from "./consumer-fixtures.mjs";
+import { ESBUILD_CASES } from "./esbuild-budget.mjs";
 import { vueNativeConsumerConfig } from "./vue-native-consumer.mjs";
 
 let dir;
@@ -551,18 +548,34 @@ describe("ceilings", () => {
     }
   });
 
-  it("keeps Vue ceilings, which always counted every output, as totals", () => {
-    for (const fixture of FIXTURES.filter((f) => f.framework === "vue")) {
+  it("holds the two-bundler cases to a ceiling of the second bundler", () => {
+    for (const fixture of FIXTURES) {
       assert.equal(
-        fixture.totalKB,
-        fixture.initialKB +
-          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
-          (fixture.loadsWindow || fixture.hardBaseCeiling
-            ? ON_DEMAND_WINDOW_KB
-            : 0),
+        "esbuildKB" in fixture,
+        ESBUILD_CASES.has(fixture.name),
         fixture.name
       );
     }
+  });
+
+  it("holds a case 3% over its measured size and never past its cap", () => {
+    const kib = (value) => Math.round(value * 1024);
+    assert.equal(ceilingOf(kib(60)), 61.8);
+    assert.equal(ceilingOf(20), 0.2);
+    assert.equal(ceilingOf(kib(79), 80), 80);
+    // A size past the cap is written as it is, for the cap's own test to fail.
+    assert.equal(ceilingOf(kib(82), 80), 82);
+  });
+
+  it("rewrites the measured cases, keeps the others and drops a removed one", () => {
+    const file = join(dir, "ceilings.json");
+    const one = { initial: 1, total: 1 };
+    const two = { initial: 2, total: 3 };
+    writeFileSync(file, JSON.stringify({ gone: one, kept: one, moved: one }));
+    writeCeilings(new Map([["moved", two]]), ["moved", "kept", "new"], file);
+    const written = JSON.parse(readFileSync(file, "utf8"));
+    assert.deepEqual(written, { moved: two, kept: one });
+    assert.equal(withCeilings([{ id: "moved" }], written)[0].totalKB, 3);
   });
 
   it("refuses a fixture with a missing or inverted ceiling", () => {

@@ -1,4 +1,4 @@
-/** Packed Vue consumers use existing comparable ceilings, never an invented baseline. */
+/** Packed Vue consumers: the headless binding, every kit, and each optional entry. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -60,9 +60,6 @@ export const VUE_OPTIONAL_BASE_MARKERS = [
   "adapttable.agent.v1",
 ];
 
-/** Gzip of the on-demand row window, added to a table's total and not its first load. */
-export const ON_DEMAND_WINDOW_KB = 12;
-
 const nativeConsumerHosts = {
   "nuxt-ui": "nuxt-vite",
   quasar: "quasar-vite",
@@ -87,24 +84,6 @@ export const VUE_NATIVE_BASE_SPECS = [
   pkg: `adapter-${kit}`,
   consumerHost: nativeConsumerHosts[kit],
   hardBaseCeiling: true,
-  // 2026-12-05: the first load includes the window decision. shadcn-vue is past
-  // the 80 KiB cap by that decision; the window implementation stays lazy.
-  // 2026-12-06: Nuxt UI carries infinite scroll's URL-free page state.
-  ceilingKB: {
-    "ant-design-vue": 68,
-    "element-plus": 67,
-    "naive-ui": 65,
-    "nuxt-ui": 76,
-    "shadcn-vue": 84,
-    quasar: 75,
-    "reka-ui": 68,
-    "vue-headless-ui": 67,
-    vuetify: 67,
-    "vue-ark-ui": 68,
-    "bootstrap-vue-next": 68,
-    "vuestic-ui": 68,
-  }[kit],
-  followsLibraryLocale: true,
   code: 'export { DataTable } from "PKG";\nimport "STYLE";',
   styleEntryFile: "styles.css",
   presentCss: [css],
@@ -154,7 +133,6 @@ export const VUE_FILTER_WIDGET_SPECS = VUE_KITS.flatMap((kit) => [
     pkg: `adapter-${kit}`,
     consumerHost: nativeConsumerHosts[kit],
     alsoEntryFile: "filters.js",
-    comparable: "mui · + filters",
     code: 'export { DataTable } from "PKG";\nexport { filters } from "ALSO";',
     functionality: `${kit} table with filters drawn by every widget`,
     present: ["DataTable", "useTextFilter", "useRangeFilter"],
@@ -166,7 +144,6 @@ export const VUE_FILTER_WIDGET_SPECS = VUE_KITS.flatMap((kit) => [
     pkg: `adapter-${kit}`,
     consumerHost: nativeConsumerHosts[kit],
     alsoEntryFile: "filters.js",
-    comparable: "mui · + text filters",
     code: 'export { DataTable } from "PKG";\nexport { filtersWith, textFilterWidget } from "ALSO";',
     functionality: `${kit} table with filters drawn by the text widget only`,
     present: ["DataTable", "useTextFilter"],
@@ -180,7 +157,6 @@ export const VUE_FILTER_WIDGET_SPECS = VUE_KITS.flatMap((kit) => [
           pkg: `adapter-${kit}`,
           consumerHost: nativeConsumerHosts[kit],
           alsoEntryFile: "filters.js",
-          comparable: "unstyled · + text filters",
           code: 'export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/vue/adapter";',
           functionality: `${kit} table with a filter engine built from the declared text specs`,
           present: [
@@ -253,7 +229,6 @@ export const VUE_CONSUMER_SPECS = [
   {
     name: "vue · simple table",
     pkg: "vue",
-    comparable: "react · simple table",
     code: 'export { useFrontendData, useDataTable } from "PKG";',
     functionality: "Source composable and headless table model",
     present: ["useFrontendData", "useDataTable", "resolveTableLabels"],
@@ -262,7 +237,6 @@ export const VUE_CONSUMER_SPECS = [
   {
     name: "vue · local table",
     pkg: "vue",
-    comparable: "react · simple table",
     code: 'export { useLocalFrontendData, useDataTable } from "PKG";',
     functionality: "In-memory source composable without URL sync",
     present: [
@@ -292,7 +266,6 @@ export const VUE_CONSUMER_SPECS = [
   ].map(([name, hook, store]) => ({
     name: `vue · ${name}`,
     pkg: "vue",
-    comparable: `react · ${name}`,
     typescript: true,
     code: VUE_RENDERED_TABLE.replaceAll("HOOK", hook),
     functionality: `Headless table rendered by the application, ${hook}`,
@@ -308,8 +281,6 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · table",
     pkg: "adapter-vue-unstyled",
     hardBaseCeiling: true,
-    ceilingKB: 62,
-    loadsWindow: true,
     code: 'export { DataTable } from "PKG";',
     functionality: "Native table without optional features",
     present: ["DataTable"],
@@ -322,7 +293,6 @@ export const VUE_CONSUMER_SPECS = [
     name: `vue-unstyled · + ${entry}`,
     pkg: "adapter-vue-unstyled",
     alsoEntryFile: `${entry}.js`,
-    comparable: `mui · + ${entry}`,
     code: `export { DataTable } from "PKG";\nexport { ${factory} } from "ALSO";`,
     functionality: `Native table with the ${factory} control`,
     present: ["DataTable", factory, marker],
@@ -338,7 +308,6 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · preset",
     pkg: "adapter-vue-unstyled",
     entryFile: "preset.js",
-    comparable: "mui · preset",
     code: 'export { standardFeatures } from "PKG";\nimport "STYLE";',
     styleEntryFile: "styles.css",
     presentCss: drawerStyles,
@@ -351,8 +320,6 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · table + preset",
     pkg: "adapter-vue-unstyled",
     alsoEntryFile: "preset.js",
-    comparable: "mui · table + preset",
-    ceilingKB: 130,
     code: 'export { DataTable } from "PKG";\nexport { standardFeatures } from "ALSO";\nimport "STYLE";',
     styleEntryFile: "styles.css",
     presentCss: drawerStyles,
@@ -368,7 +335,6 @@ export const VUE_CONSUMER_SPECS = [
     name: `vue-unstyled · + ${entry}`,
     pkg: "adapter-vue-unstyled",
     alsoEntryFile: `${entry}.js`,
-    comparable: "mui · + export",
     code: `export { DataTable } from "PKG";\nexport { ${factory} } from "ALSO";`,
     functionality: `Native table, ${factory}, export controller and native progress controls`,
     present: ["DataTable", "export-progress-surface", ...present],
@@ -378,7 +344,6 @@ export const VUE_CONSUMER_SPECS = [
     name: "vue-unstyled · grouping + aggregation",
     pkg: "adapter-vue-unstyled",
     alsoEntryFile: "grouping.js",
-    comparable: "mui · grouping + aggregation",
     code: 'export { DataTable } from "PKG";\nexport { grouping } from "ALSO";\nexport { aggregate } from "@adapttable/vue";',
     functionality: "Native table, row grouping and the aggregate factory",
     present: ["DataTable", "groupedEntriesForStrategy", "aggregate"],
@@ -388,7 +353,6 @@ export const VUE_CONSUMER_SPECS = [
   {
     name: "vue-unstyled · features barrel",
     pkg: "adapter-vue-unstyled",
-    comparable: "mui · features barrel",
     code: 'export { DataTable } from "PKG";\nexport * from "@adapttable/vue/features";\nimport "STYLE";',
     styleEntryFile: "styles.css",
     presentCss: drawerStyles,
@@ -403,22 +367,6 @@ export const VUE_CONSUMER_SPECS = [
     pkg: spec.pkg,
     consumerHost: spec.consumerHost,
     alsoEntryFile: "preset.js",
-    // Packed 2026-11-24, initial gzip plus 15%. Locale chunk sits in the total.
-    ceilingKB: {
-      "ant-design-vue": 133,
-      "element-plus": 132,
-      "naive-ui": 129,
-      "nuxt-ui": 146,
-      "shadcn-vue": 156,
-      quasar: 149,
-      "reka-ui": 131,
-      "vue-headless-ui": 132,
-      vuetify: 132,
-      "vue-ark-ui": 133,
-      "bootstrap-vue-next": 133,
-      "vuestic-ui": 133,
-    }[spec.name.replace(" · table", "")],
-    followsLibraryLocale: true,
     code: 'export { DataTable } from "PKG";\nexport { standardFeatures } from "ALSO";\nimport "STYLE";',
     styleEntryFile: "styles.css",
     presentCss: spec.presentCss,
@@ -430,8 +378,6 @@ export const VUE_CONSUMER_SPECS = [
   {
     name: "ai-vue · table agent",
     pkg: "ai-vue",
-    // 36.6 KiB with its on-demand registrar on 2026-12-23, plus ~15%.
-    ceilingKB: 43,
     code: 'export { tableAgent } from "PKG";',
     functionality: "A table an agent can drive: session, commands and catalog",
     present: ["tableAgent"],
@@ -483,36 +429,13 @@ export const VUE_LAYOUT_GRAPH_SPECS = [
   },
 ];
 
-export function vueConsumerFixtures(
-  comparables,
-  hardBaseCeiling,
-  lazyLocaleKB = 0
-) {
-  return VUE_CONSUMER_SPECS.map((spec) => {
-    const comparable = comparables.find(
-      (fixture) => fixture.name === spec.comparable
-    );
-    if (!spec.hardBaseCeiling && spec.ceilingKB === undefined && !comparable)
-      throw new Error(`Missing comparable Vue budget: ${spec.comparable}`);
-    // These ceilings have always held every emitted file, so they are total
-    // ceilings; the initial share is a subset held to the same number. A kit
-    // that follows its library's locale may also load one language preset.
-    const ceilingKB =
-      spec.ceilingKB ??
-      (spec.hardBaseCeiling ? hardBaseCeiling : comparable.initialKB);
-    const totalCeilingKB =
-      ceilingKB +
-      (spec.followsLibraryLocale ? lazyLocaleKB : 0) +
-      (spec.loadsWindow || spec.hardBaseCeiling ? ON_DEMAND_WINDOW_KB : 0);
-    return {
-      ...spec,
-      framework: "vue",
-      kind: "vue-consumer",
-      kit: spec.pkg === "vue" ? undefined : spec.pkg.replace(/^adapter-/, ""),
-      initialKB: ceilingKB,
-      totalKB: totalCeilingKB,
-    };
-  });
+export function vueConsumerFixtures() {
+  return VUE_CONSUMER_SPECS.map((spec) => ({
+    ...spec,
+    framework: "vue",
+    kind: "vue-consumer",
+    kit: spec.pkg === "vue" ? undefined : spec.pkg.replace(/^adapter-/, ""),
+  }));
 }
 
 /** Registry membership must not silently bypass packed-consumer coverage. */
