@@ -4,9 +4,10 @@
   color: inherit;
   min-width: 0;
 }
+/* Quasar's own dark surface, the one its cards and tables take. */
 .adapttable-quasar .q-dark,
 .body--dark .adapttable-quasar {
-  --adapttable-quasar-surface: #1d1d1d;
+  --adapttable-quasar-surface: var(--q-dark);
 }
 .adapttable-quasar [data-adapttable-part="toolbar"],
 .adapttable-quasar [data-adapttable-part="footer"],
@@ -17,10 +18,9 @@
   gap: 0.5rem;
   padding-block: 0.75rem;
 }
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field draws its own search icon; it pushes the toolbar controls to the
+ * end of the row. */
 .adapttable-quasar [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 15rem;
@@ -31,31 +31,24 @@
 .adapttable-quasar [data-adapttable-part="search-field"] > * {
   flex: 1 1 auto;
 }
-.adapttable-quasar [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.75rem;
-  z-index: 1;
-  flex: none;
-  opacity: 0.7;
-  pointer-events: none;
-}
-.adapttable-quasar [data-adapttable-part="search-field"] .q-field__control {
-  padding-inline-start: 2.5rem;
-}
-.adapttable-quasar .q-btn {
+/* Every button is touch-sized at every width; the tree spacer and the expand
+ * column are sized to match. The panels below are drawn outside the table
+ * root. */
+:is(
+    .adapttable-quasar,
+    .adapttable-quasar-density-toggle,
+    .adapttable-quasar-export,
+    .adapttable-quasar-column-panel,
+    .adapttable-quasar-views-panel,
+    .adapttable-quasar-filter-popover,
+    .adapttable-quasar-filter-drawer
+  )
+  .q-btn {
   min-block-size: 44px;
   min-inline-size: 44px;
 }
 .adapttable-quasar-density-toggle {
   max-inline-size: 100%;
-}
-.adapttable-quasar-density-toggle .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-}
-.adapttable-quasar-export .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 .adapttable-quasar-export [data-adapttable-part="export-progress-actions"] {
   flex-wrap: wrap;
@@ -113,25 +106,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
-.adapttable-quasar-card-fields {
-  margin: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-.adapttable-quasar-card-row {
-  display: grid;
-  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
-  gap: 0.75rem;
-  align-items: baseline;
-}
-.adapttable-quasar-card-row dt {
-  font-weight: 600;
-}
-.adapttable-quasar-card-row dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 .adapttable-quasar-tree {
   display: inline-flex;
   align-items: center;
@@ -165,14 +139,6 @@
 .adapttable-quasar-column-panel {
   inline-size: 28rem;
   max-inline-size: min(100%, calc(100vw - 1rem));
-}
-.adapttable-quasar-column-panel .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-}
-.adapttable-quasar-views-panel .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 .adapttable-quasar-column-panel [data-adapttable-part="column-menu-item"] {
   display: grid;
@@ -262,16 +228,11 @@
 .q-dialog__inner:has(> .adapttable-quasar-filter-drawer) {
   max-inline-size: 100%;
 }
-.adapttable-quasar-filter-drawer {
+/* Quasar's maximized dialog runs the full height of the edge it is placed
+   at and scrolls; the panel keeps a drawer's width. */
+.q-dialog__inner > .adapttable-quasar-filter-drawer {
   inline-size: 24rem;
   max-inline-size: 100%;
-  block-size: 100dvh;
-  overflow: auto;
-}
-:is(.adapttable-quasar-filter-popover, .adapttable-quasar-filter-drawer)
-  .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 :is(
     .adapttable-quasar,
@@ -301,8 +262,7 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
-.adapttable-quasar
-  :is([data-adapttable-part="chips"], [data-adapttable-part="batch-edit-bar"]) {
+.adapttable-quasar [data-adapttable-part="batch-edit-bar"] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -406,6 +366,10 @@
   }
 }
 
+/* A field list with no field adds no room of its own to the card. */
+.adapttable-quasar-card-fields {
+  margin: 0;
+}
 /* Card fields use the available card width, including embedded phone previews. */
 .adapttable-quasar dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;

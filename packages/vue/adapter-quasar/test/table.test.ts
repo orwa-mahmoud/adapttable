@@ -636,6 +636,36 @@ describe("Quasar prepared table renderer", () => {
     expect(wrapper.get("tbody").text()).toContain("Ada");
   });
 
+  it("draws the search icon in the field's own prepend slot", async () => {
+    const wrapper = host(DataTable<Row>, {
+      props: {
+        data: rows,
+        columns,
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        forceMobile: false,
+        classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
+      },
+    });
+    await settle();
+    const field = wrapper.get('[data-adapttable-part="search-field"]');
+    const icon = wrapper.get('[data-adapttable-part="search-icon"]');
+    expect(field.classes()).toContain("host-search");
+    expect(icon.classes()).toContain("q-icon");
+    expect(icon.classes()).toContain("host-icon");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    expect(
+      icon.element.parentElement?.classList.contains("q-field__prepend")
+    ).toBe(true);
+    expect(
+      wrapper
+        .get('input[type="search"]')
+        .element.closest(".q-field")
+        ?.contains(icon.element)
+    ).toBe(true);
+    expect(field.element.contains(icon.element)).toBe(true);
+  });
+
   it.each([
     ["empty text", "", false],
     ["whitespace", "  ", false],

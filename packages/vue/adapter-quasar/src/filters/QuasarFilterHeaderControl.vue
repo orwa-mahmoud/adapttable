@@ -7,6 +7,7 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
+import QuasarDateInput from "../controls/QuasarDateInput.vue";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
 import QuasarHeaderMulti from "./QuasarHeaderMulti.vue";
@@ -38,16 +39,18 @@ const controls: FilterHeaderSlots = {
         },
       },
     }),
-  Range: (control) =>
-    h(QuasarInput, {
-      control: {
-        ...control,
-        attrs: {
-          dir: props.dir,
-          "data-adapttable-part": "filter-header-input",
-        },
+  Range: (control) => {
+    const field = {
+      ...control,
+      attrs: {
+        dir: props.dir,
+        "data-adapttable-part": "filter-header-input",
       },
-    }),
+    };
+    return control.type === "date"
+      ? h(QuasarDateInput, { control: field })
+      : h(QuasarInput, { control: field });
+  },
   Multi: (control) =>
     h(QuasarHeaderMulti, { ...control, key: props.def.key, dir: props.dir }),
 };

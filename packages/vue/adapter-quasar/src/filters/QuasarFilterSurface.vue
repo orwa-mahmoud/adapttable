@@ -53,6 +53,7 @@ watch(visible, (open) => {
     v-if="modal"
     :model-value="visible"
     :position="dir === 'rtl' ? 'left' : 'right'"
+    maximized
     :transition-duration="0"
     v-bind="{ 'aria-label': label }"
     @update:model-value="

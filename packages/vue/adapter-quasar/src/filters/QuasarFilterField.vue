@@ -8,6 +8,7 @@ import {
 
 import QuasarBasicFilterField from "./QuasarBasicFilterField.vue";
 import QuasarChecklistField from "./QuasarChecklistField.vue";
+import { createQuasarDateFilterSlots } from "./quasarDateFilterSlots";
 const props = defineProps<FilterFieldOptions<TRow>>();
 </script>
 <template>
@@ -17,5 +18,10 @@ const props = defineProps<FilterFieldOptions<TRow>>();
     "
     v-bind="props"
   />
-  <QuasarBasicFilterField v-else v-bind="props" :parts="FILTER_FIELD_PARTS" />
+  <QuasarBasicFilterField
+    v-else
+    v-bind="props"
+    :parts="FILTER_FIELD_PARTS"
+    :draw="createQuasarDateFilterSlots"
+  />
 </template>
