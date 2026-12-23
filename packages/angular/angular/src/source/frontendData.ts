@@ -38,6 +38,7 @@ import {
   type TableUrlState,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { withSourceData } from "./sourceData";
 import { injectSourceMode } from "./sourceMode";
 
 /**
@@ -190,7 +191,7 @@ export function frontendDataWith<TRow>(
   return computed(() => {
     const current = frame();
     const state = url.state();
-    return {
+    const table: TableSource<TRow> = {
       rows: current.rows,
       allFilteredRows: current.allFilteredRows,
       allSearchedRows: current.allSearchedRows,
@@ -231,5 +232,6 @@ export function frontendDataWith<TRow>(
       clearAll: url.clearAll,
       tableEngine: source.engine,
     };
+    return withSourceData(table, readMaybe(options.data));
   });
 }

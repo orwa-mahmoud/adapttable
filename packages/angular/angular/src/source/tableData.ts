@@ -17,6 +17,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  commitRowRekeys,
   createTableData,
   type FeatureHostState,
   FILTER_ENGINE_IMPL,
@@ -41,9 +42,11 @@ import {
   type MaybeSignalOptional,
   readMaybe,
 } from "../store";
+import { tableStoreOf } from "../tableStore";
 import type { TableUrlStateOptions } from "../url/tableUrlState";
 import { injectFrontendData } from "./frontendData";
 import { type TableQueryHandler } from "./serverData";
+import { dataOfSource } from "./sourceData";
 
 /**
  * Options for {@link injectTableData}.
@@ -233,6 +236,21 @@ export function tableDataWith<TRow>(
     const resolved = readMaybe(options.source) ?? frontend();
     return controller.finish({ resolved, frontend: frontend() });
   });
+  // A table's own rows commit their rekeys with their engine. A source the
+  // host built has no table to tell, so the table reads them from it.
+  const store = tableStoreOf(injector);
+  let committed: readonly TRow[] | undefined;
+  effect(
+    () => {
+      const given = readMaybe(options.source);
+      untracked(() => {
+        const rows = given && dataOfSource(given);
+        if (store && rows) commitRowRekeys(store, committed, rows);
+        committed = rows;
+      });
+    },
+    { injector }
+  );
   // A server source pages as this table does, unless it has a mode of its own.
   effect(
     () => {
