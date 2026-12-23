@@ -89,14 +89,14 @@ loaded rows or the rendered columns are dropped rather than invented, and a
 column that is not `editable` is skipped — a paste is an edit, and an edit into a
 read-only column is not one.
 
-The table writes nothing itself. Applying the edits stays yours, which is what
-keeps a paste undoable, validatable and cancellable on your terms. The outcome
 The text becomes **what typing it would commit**: the column's `parseValue` when
 it has one, else its editor's own type. A number editor receives a number, a
 boolean editor reads `TRUE` and `FALSE`, a multi-select reads its choices by value
 or label, separated by commas. Blank text clears the cell; text the editor cannot
 read, such as a word in a number column, leaves the cell as it is.
 
+The table writes nothing itself. Applying the edits stays yours, which is what
+keeps a paste undoable, validatable and cancellable on your terms. The outcome
 is announced through `labels.gridRangePasted`, or `labels.gridRangePasteFailed`
 when the browser will not hand over the clipboard.
 
