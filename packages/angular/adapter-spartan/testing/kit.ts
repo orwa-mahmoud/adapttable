@@ -6,7 +6,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/spartan/column-groups";
-import { columnLayoutFamily } from "@adapttable/spartan/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/spartan/column-layout";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
 import { commandPalette } from "@adapttable/spartan/command-palette";
@@ -90,6 +93,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,

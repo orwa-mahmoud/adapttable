@@ -16,6 +16,7 @@ export {
   cellSpan,
   collapsibleColumnGroups,
   columnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,

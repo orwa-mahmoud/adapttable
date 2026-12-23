@@ -6,7 +6,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/angular-cdk/column-groups";
-import { columnLayoutFamily } from "@adapttable/angular-cdk/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/angular-cdk/column-layout";
 import { columnMenu } from "@adapttable/angular-cdk/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-cdk/column-selection";
 import { commandPalette } from "@adapttable/angular-cdk/command-palette";
@@ -94,6 +97,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,

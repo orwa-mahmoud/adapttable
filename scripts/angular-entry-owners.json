@@ -547,6 +547,7 @@
     "cellNavigation",
     "cellSpan",
     "collapsibleColumnGroups",
+    "columnLayout",
     "columnMenu",
     "columnSelectionCheckbox",
     "commandPalette",

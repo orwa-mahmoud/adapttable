@@ -54,6 +54,7 @@ export interface AngularKitFeatures {
   readonly editingFamily: typeof editing.editingFamily;
   readonly filteringFamily: typeof filteringModule.filteringFamily;
   readonly columnLayoutFamily: typeof columnLayoutModule.columnLayoutFamily;
+  readonly columnLayout: typeof columnLayoutModule.columnLayout;
   readonly commandPalette: typeof commandPaletteModule.commandPalette;
   readonly dirtyIndicators: typeof editing.dirtyIndicators;
   readonly filterTypes: typeof filters.filterTypes;

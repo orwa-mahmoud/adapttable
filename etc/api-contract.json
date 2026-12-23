@@ -9871,6 +9871,7 @@
       "columnMenu"
     ],
     "adapter-angular-unstyled-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-unstyled-column-selection": [
@@ -10130,6 +10131,7 @@
       "columnMenu"
     ],
     "adapter-ng-zorro-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ng-zorro-column-selection": [
@@ -10391,6 +10393,7 @@
       "columnMenu"
     ],
     "adapter-angular-aria-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-aria-column-selection": [
@@ -10654,6 +10657,7 @@
       "columnMenu"
     ],
     "adapter-angular-cdk-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-cdk-column-selection": [
@@ -10913,6 +10917,7 @@
       "columnMenu"
     ],
     "adapter-material-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-material-column-selection": [
@@ -11172,6 +11177,7 @@
       "columnMenu"
     ],
     "adapter-ng-bootstrap-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ng-bootstrap-column-selection": [
@@ -11431,6 +11437,7 @@
       "columnMenu"
     ],
     "adapter-ngx-bootstrap-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ngx-bootstrap-column-selection": [
@@ -11690,6 +11697,7 @@
       "columnMenu"
     ],
     "adapter-spartan-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-spartan-column-selection": [
@@ -11953,6 +11961,7 @@
       "columnMenu"
     ],
     "adapter-taiga-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-taiga-ui-column-selection": [
@@ -13891,6 +13900,7 @@
       "CellNavigationOptions",
       "ColumnDef",
       "columnGroups",
+      "columnLayout",
       "CommandPaletteOptions",
       "ContextMenuOptions",
       "CustomLayoutCell",

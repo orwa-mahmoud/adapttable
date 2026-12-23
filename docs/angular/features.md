@@ -126,7 +126,8 @@ native table would mix two control libraries.
   for every filtering member in one call
 - Columns: `/column-menu`, `/column-groups`, `/resizable-columns`,
   `/fit-columns`, `/multi-sort`, `/column-selection`, and `/column-layout`
-  for every column-layout member in one call
+  for `columnLayout()`, which applies a passed layout with no control, and
+  every column-layout member in one call
 - Rows: `/selection`, `/row-actions`, `/bulk-actions`, `/row-detail`,
   `/nested-table`, `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`,
   `/tree`, `/extra-rows`, `/cell-span`, `/row-appearance`
