@@ -28,6 +28,8 @@ import {
   forwardRef,
   type KeyboardEvent,
   type ReactElement,
+  type RefObject,
+  useRef,
   useState,
 } from "react";
 
@@ -292,6 +294,7 @@ interface PanelOptions extends Pick<
   "role" | "dir" | "className" | "part" | "style" | "flush" | "children"
 > {
   readonly ariaLabel: string | undefined;
+  readonly panelRef: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -309,11 +312,16 @@ function panelOf({
   style,
   flush,
   children,
+  panelRef,
 }: PanelOptions): () => ReactElement {
   const box: CSSProperties = { ...PANEL, padding: flush ? 0 : 8, ...style };
+  const takePanel = (panel: HTMLElement | null): void => {
+    panelRef.current = panel;
+  };
   return function Panel() {
     return role === "menu" ? (
       <div
+        ref={takePanel}
         tabIndex={-1}
         onKeyDown={keepTab}
         dir={dir}
@@ -326,6 +334,7 @@ function panelOf({
       </div>
     ) : (
       <dialog
+        ref={takePanel}
         open
         tabIndex={-1}
         onKeyDown={keepTab}
@@ -357,7 +366,13 @@ export function Popover({
 }: Readonly<KitPopoverProps>): ReactElement {
   const [own, setOwn] = useState(false);
   const shown = open ?? own;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const setShown = (next: boolean) => {
+    // The panel goes with the focus in it: the button takes it back.
+    if (!next && panelRef.current?.contains(document.activeElement)) {
+      triggerRef.current?.focus();
+    }
     if (open === undefined) setOwn(next);
     onOpenChange?.(next);
   };
@@ -377,12 +392,13 @@ export function Popover({
         style,
         flush,
         children,
+        panelRef,
       })}
     >
       {/* antd toggles from its own trigger props; the binding's click
           handler has nothing left to do. */}
       {trigger({
-        elementRef: noop,
+        elementRef: triggerRef,
         onClick: noop,
         "aria-expanded": shown,
         "aria-haspopup": role ?? "dialog",

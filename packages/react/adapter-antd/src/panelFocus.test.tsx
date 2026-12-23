@@ -103,11 +103,13 @@ describe("focus follows an opened panel (antd)", () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it("into the header row's list of choices", async () => {
+  it("into the header row's list of choices and back on Escape", async () => {
     renderAntd(<HeaderFilter as={FilterHeaderControl} />);
     const button = await open(/status/i, () => part("filter-header-menu"));
     // Tab goes on to the choices; the list stays.
     fireEvent.keyDown(document.activeElement!, { key: "Tab", keyCode: 9 });
     expect(button).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape", keyCode: 27 });
+    await waitFor(() => expect(button).toHaveFocus());
   });
 });
