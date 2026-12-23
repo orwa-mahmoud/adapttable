@@ -267,18 +267,8 @@ function scrollRef(element: HTMLElement | null): void {
     gap: 0.75rem;
     padding: 0.75rem;
   }
-  .adapttable-nuxt [data-adapttable-part="card-row"] {
-    display: grid;
-    grid-template-columns: minmax(6rem, 1fr) 2fr;
-    gap: 0.75rem;
-  }
   .adapttable-nuxt [data-adapttable-part="card-label"] {
     color: var(--ui-text-muted);
-  }
-  .adapttable-nuxt [data-adapttable-part="card-value"] {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
   .adapttable-nuxt button:not([role="checkbox"]) {
     min-height: 2.25rem;
@@ -293,7 +283,6 @@ function scrollRef(element: HTMLElement | null): void {
     padding: 0.5rem;
   }
   .adapttable-nuxt[data-density="compact"] [data-adapttable-part="card-row"] {
-    gap: 0.5rem;
     font-size: 0.8125rem;
   }
   .adapttable-nuxt[data-density="compact"] button:not([role="checkbox"]) {
