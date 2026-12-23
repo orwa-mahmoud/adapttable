@@ -10,7 +10,7 @@
  */
 import type { TableStore } from "../state/tableStore";
 import { reportFailure } from "../utils/reportFailure";
-import { readEditableCellValue } from "./cellEditing";
+import { parseColumnDraft, readEditableCellValue } from "./cellEditing";
 import { cellIdentityParts, cellKeysByRow, rekeyCellMap } from "./cellIdentity";
 import type { EditConflictTools } from "./editConflict";
 import {
@@ -46,6 +46,7 @@ export const EDIT_CONFLICT_TOOLS: EditConflictTools = {
   cellKeysByRow,
   contestedCellKey,
   liveRowChanged,
+  parseColumnDraft,
   readEditableCellValue,
   rekeyCellMap,
   resolveConflictChoice,

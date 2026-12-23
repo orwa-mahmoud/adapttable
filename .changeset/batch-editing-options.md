@@ -20,3 +20,5 @@
 ---
 
 `batchEditing(onBatchEdit, options)` takes `EditingOptions<TRow>`, as `editing` and `rowEditing` do: `validateRow`, the edit observers and the rest take effect in batch mode, and the compiler names a misspelled option.
+
+- A row or a batch is no longer asked about its own save: a live value that says what the reader typed, also in another spelling such as 1,300 and 1300, is no conflict.
