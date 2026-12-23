@@ -365,6 +365,14 @@ export function groupingTests(
         expect(all("card")).toHaveLength(3);
       });
 
+      it("gives a group card's toggle a whole fingertip", async () => {
+        await mount([grouping("team")], { mobile: true });
+        for (const toggle of all("group-toggle")) {
+          const { minWidth, minHeight } = getComputedStyle(toggle);
+          expect([minWidth, minHeight]).toEqual(["44px", "44px"]);
+        }
+      });
+
       it("groups by a column dragged from its header into the panel", async () => {
         const settle = await mount([groupingPanel()]);
         expect(all("group-row")).toHaveLength(0);
