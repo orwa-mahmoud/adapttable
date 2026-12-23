@@ -16,6 +16,7 @@ import { bulkActions } from "@adapttable/angular-material/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-material/cell-navigation";
 import { cellSpan } from "@adapttable/angular-material/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-material/column-groups";
+import { columnLayout } from "@adapttable/angular-material/column-layout";
 import { columnMenu } from "@adapttable/angular-material/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-material/column-selection";
 import { commandPalette } from "@adapttable/angular-material/command-palette";
@@ -80,6 +81,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

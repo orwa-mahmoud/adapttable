@@ -498,7 +498,7 @@ export class AdaptShowcaseDemoPage {
       : []),
     ...(this.availableEnabled("columns", true)
       ? [this.kit.columnMenu(), this.kit.resizableColumns()]
-      : []),
+      : [this.kit.columnLayout()]),
     ...(this.availableEnabled("navigation", this.lab) || this.editing
       ? [this.kit.cellNavigation()]
       : []),

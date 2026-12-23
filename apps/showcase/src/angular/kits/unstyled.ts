@@ -11,6 +11,7 @@ import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import { cellSpan } from "@adapttable/angular-unstyled/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-unstyled/column-groups";
+import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-unstyled/column-selection";
 import { commandPalette } from "@adapttable/angular-unstyled/command-palette";
@@ -75,6 +76,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

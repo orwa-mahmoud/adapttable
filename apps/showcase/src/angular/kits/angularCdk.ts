@@ -14,6 +14,7 @@ import { bulkActions } from "@adapttable/angular-cdk/bulk-actions";
 import { cellNavigation } from "@adapttable/angular-cdk/cell-navigation";
 import { cellSpan } from "@adapttable/angular-cdk/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-cdk/column-groups";
+import { columnLayout } from "@adapttable/angular-cdk/column-layout";
 import { columnMenu } from "@adapttable/angular-cdk/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-cdk/column-selection";
 import { commandPalette } from "@adapttable/angular-cdk/command-palette";
@@ -78,6 +79,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

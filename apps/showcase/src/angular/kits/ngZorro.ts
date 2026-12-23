@@ -17,6 +17,7 @@ import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
 import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
 import { cellSpan } from "@adapttable/ng-zorro/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ng-zorro/column-groups";
+import { columnLayout } from "@adapttable/ng-zorro/column-layout";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
 import { commandPalette } from "@adapttable/ng-zorro/command-palette";
@@ -174,6 +175,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

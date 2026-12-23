@@ -8,6 +8,7 @@ import {
   cellNavigation,
   type CellRange,
 } from "@adapttable/vue-unstyled/cell-navigation";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
@@ -188,6 +189,7 @@ const reorder = rowReorder<UnionRow>(
   })
 );
 const features = computed(() => [
+  columnLayout(),
   selection({
     selectedIds,
     onSelectionChange: (ids) => {

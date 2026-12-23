@@ -14,6 +14,7 @@ import { bulkActions } from "@adapttable/spartan/bulk-actions";
 import { cellNavigation } from "@adapttable/spartan/cell-navigation";
 import { cellSpan } from "@adapttable/spartan/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/spartan/column-groups";
+import { columnLayout } from "@adapttable/spartan/column-layout";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
 import { commandPalette } from "@adapttable/spartan/command-palette";
@@ -75,6 +76,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

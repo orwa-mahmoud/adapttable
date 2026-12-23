@@ -13,6 +13,7 @@ import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
 import { cellNavigation } from "@adapttable/ngx-bootstrap/cell-navigation";
 import { cellSpan } from "@adapttable/ngx-bootstrap/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ngx-bootstrap/column-groups";
+import { columnLayout } from "@adapttable/ngx-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
 import { commandPalette } from "@adapttable/ngx-bootstrap/command-palette";
@@ -77,6 +78,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

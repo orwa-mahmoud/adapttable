@@ -2,6 +2,7 @@
 import { aggregate } from "@adapttable/vue";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { shallowRef } from "vue";
 
@@ -88,7 +89,7 @@ const visible = shallowRef(true);
       :search-debounce-ms="0"
       pagination-mode="paged"
       table-label="Invoice register"
-      :features="[columnGroups(), selection()]"
+      :features="[columnGroups(), columnLayout(), selection()]"
       :class-names="{
         root: 'invoice-table',
         summary: 'totals',

@@ -14,6 +14,7 @@ import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
@@ -111,6 +112,7 @@ const columns = computed<readonly ColumnInput<Order>[]>(() => [
   }),
 ]);
 const features = [
+  columnLayout(),
   columnGroups(),
   selection(),
   editing<Order>((original, key, value) => {

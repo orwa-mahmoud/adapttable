@@ -5,6 +5,7 @@ import type { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import type { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import type { cellSpan } from "@adapttable/angular-unstyled/cell-span";
 import type { collapsibleColumnGroups } from "@adapttable/angular-unstyled/column-groups";
+import type { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import type { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import type { columnSelectionCheckbox } from "@adapttable/angular-unstyled/column-selection";
 import type { commandPalette } from "@adapttable/angular-unstyled/command-palette";
@@ -75,6 +76,7 @@ export interface ShowcaseKit {
   readonly cellNavigation: typeof cellNavigation;
   readonly cellSpan: typeof cellSpan;
   readonly collapsibleColumnGroups: typeof collapsibleColumnGroups;
+  readonly columnLayout: typeof columnLayout;
   readonly columnMenu: typeof columnMenu;
   readonly columnSelectionCheckbox: typeof columnSelectionCheckbox;
   readonly densityChooser: typeof densityChooser;

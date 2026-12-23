@@ -15,6 +15,7 @@ import { bulkActions } from "@adapttable/taiga-ui/bulk-actions";
 import { cellNavigation } from "@adapttable/taiga-ui/cell-navigation";
 import { cellSpan } from "@adapttable/taiga-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/taiga-ui/column-groups";
+import { columnLayout } from "@adapttable/taiga-ui/column-layout";
 import { columnMenu } from "@adapttable/taiga-ui/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/taiga-ui/column-selection";
 import { commandPalette } from "@adapttable/taiga-ui/command-palette";
@@ -98,6 +99,7 @@ export const kit = {
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

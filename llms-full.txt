@@ -29707,7 +29707,8 @@ native table would mix two control libraries.
   for every filtering member in one call
 - Columns: `/column-menu`, `/column-groups`, `/resizable-columns`,
   `/fit-columns`, `/multi-sort`, `/column-selection`, and `/column-layout`
-  for every column-layout member in one call
+  for `columnLayout()`, which applies a passed layout with no control, and
+  every column-layout member in one call
 - Rows: `/selection`, `/row-actions`, `/bulk-actions`, `/row-detail`,
   `/nested-table`, `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`,
   `/tree`, `/extra-rows`, `/cell-span`, `/row-appearance`
@@ -35129,8 +35130,24 @@ a complete layout and handle the real `(columnLayoutChange)` output by
 updating your signal. A controlled input that never changes will keep rendering
 the old layout.
 
+A passed layout is applied by a layout feature: `columnLayout()` from
+`/column-layout`, or `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
+none of them draws its declared columns under the layout's `names`, and says so
+in development.
+
+```ts
+import { columnLayout } from "@adapttable/ng-zorro/column-layout";
+
+readonly features = [columnLayout()];
+readonly layout = { hidden: ["email"], pinned: { name: "start" } };
+// <adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+```
+
 ## What each feature adds
 
+- `columnLayout()` applies the hidden columns, order, pins and widths of a
+  passed layout and draws no control
 - `columnMenu()` exposes visibility, ordering, pinning and auto-size controls
 - `resizableColumns()` adds pointer and keyboard resize handles
 - `fitColumns()` shares available container width using the columns' flex
@@ -39286,32 +39303,33 @@ The base `@adapttable/vue-unstyled` entry exports `DataTable` and its types.
 Pass a `readonly ComposedFeature<TRow>[]` through `features`. Import each
 factory from its own entry, which is what states which behaviors a table needs.
 
-| Native import suffix   | Exports and purpose                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                 |
-| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                  |
-| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`. |
-| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                              |
-| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                         |
-| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                     |
-| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                   |
-| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                            |
-| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                     |
-| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                 |
-| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                        |
-| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                         |
-| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                           |
-| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                    |
-| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                              |
-| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                              |
-| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                      |
-| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                  |
-| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                       |
-| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                |
-| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                    |
-| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                  |
-| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                        |
-| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                               |
+| Native import suffix   | Exports and purpose                                                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                     |
+| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                      |
+| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`.     |
+| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                                  |
+| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                             |
+| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                         |
+| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                       |
+| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                                |
+| `/column-layout`       | `columnLayout`: applies a passed layout's hidden columns, order, pins and widths, with no control; `columnLayoutFamily`: the columns menu, resizing and fitting. |
+| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                         |
+| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                     |
+| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                            |
+| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                             |
+| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                               |
+| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                        |
+| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                                  |
+| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                                  |
+| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                          |
+| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                      |
+| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                           |
+| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                    |
+| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                        |
+| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                      |
+| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                            |
+| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                                   |
 
 Use the individual native column and row entries in the table above. Import
 grouping from native `/grouping` so its group renderer is included.
@@ -42298,19 +42316,19 @@ once the owning scope is live, and hold their default on the server.
 
 `DataTable<TRow>` from `@adapttable/vue-unstyled` uses `DataTableProps<TRow>`:
 
-| Prop group          | Props and behavior                                                                                                                                                                                                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                                                                    |
-| Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                  |
-| Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
-| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the table's own frontend source. `paginationMode` also reaches a supplied `useServerData` or `useQuerySource` source that has none of its own.                                                              |
-| Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
-| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`.                |
-| Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |
-| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                |
-| Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                       |
-| Local source status | `isLoading`, `isFetching`, `error`, `refetch`; a supplied source owns its status.                                                                                                                                                                                                            |
-| Extensions          | `features?: readonly ComposedFeature<NoInfer<TRow>>[]`. Compose factories from the native feature entries; the row type is inferred from the data/columns contract.                                                                                                                          |
+| Prop group          | Props and behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                                                                                                                                                                                                                          |
+| Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                                                                                                                                                                                                                                      |
+| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the table's own frontend source. `paginationMode` also reaches a supplied `useServerData` or `useQuerySource` source that has none of its own.                                                                                                                                                                                                                                                                      |
+| Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels.                                                                                                                                                                                                         |
+| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. A passed layout's hidden columns, order, pins and widths apply with a layout feature: `columnLayout()` from `/column-layout`, or the columns menu, resizing, fitting, collapsible groups, context menu or Saved Views. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`. |
+| Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                                                                                                                                                                                                                           |
+| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Local source status | `isLoading`, `isFetching`, `error`, `refetch`; a supplied source owns its status.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Extensions          | `features?: readonly ComposedFeature<NoInfer<TRow>>[]`. Compose factories from the native feature entries; the row type is inferred from the data/columns contract.                                                                                                                                                                                                                                                                                                                                  |
 
 `summaryRow?: SummaryRowFn<TRow>` builds a column-aligned footer from the current
 source row scope. A visible column `footer` or the table `footer` slot also
@@ -43288,6 +43306,32 @@ replace the prop. The binding exposes the same request as
 the menu's visibility, pinning, order and display names unchanged. Layout
 state retains the existing URL and Saved Views behavior; the column-search
 query and open submenu are temporary UI state.
+
+A passed layout is applied by a layout feature. `columnLayout()` from the
+kit's `/column-layout` entry applies its hidden columns, order, pins and widths
+and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A
+table with none of them reads only the layout's `names`, and says so in
+development.
+
+```vue
+<script setup lang="ts">
+import { DataTable } from "@adapttable/vue-unstyled";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
+
+const features = [columnLayout()];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+    :default-column-layout="{ hidden: ['notes'], pinned: { name: 'start' } }"
+  />
+</template>
+```
 
 Column names are display metadata. Renaming never changes a column key or
 writes row data. Blank names show the localized required message. Names are
