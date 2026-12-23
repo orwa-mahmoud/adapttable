@@ -269,7 +269,7 @@ describe("mantine ColumnMenu", () => {
 
     // The actions row gets the same eye toggle as data rows…
     const eye = byLabel("Hide column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "true");
+    expect(eye).toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
 
@@ -312,7 +312,7 @@ describe("mantine ColumnMenu", () => {
     await screen.findByText("Reset columns");
 
     const eye = byLabel("Show column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "false");
+    expect(eye).not.toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
 

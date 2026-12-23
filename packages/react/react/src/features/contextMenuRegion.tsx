@@ -24,6 +24,8 @@ function contextMenuOptions<TRow>(
   rowPinning: RowPinningState<unknown> | undefined
 ): Omit<ContextMenuLiveSlotProps<unknown>, "children"> {
   const { chrome, gridFocus, source } = view;
+  const { columnLayout } = chrome;
+  const isPinned = (key: string) => columnLayout.pinOffset(key) !== undefined;
   const copy = (
     target: Parameters<typeof contextMenuCopyTarget>[1],
     cut?: true
@@ -56,7 +58,10 @@ function contextMenuOptions<TRow>(
         source.setSort(key, dir);
       },
       onHide: (key: string) => {
-        chrome.columnLayout.toggleVisible(key);
+        columnLayout.toggleVisible(key);
+      },
+      onTogglePin: (key: string) => {
+        columnLayout.setPinned(key, isPinned(key) ? undefined : "start");
       },
       onFilter: () => {
         view.setFiltersOpen(true);
@@ -64,6 +69,7 @@ function contextMenuOptions<TRow>(
     },
     sortBy: source.sortBy,
     sortDir: source.sortDir,
+    isPinned,
     rowPins: rowPinning?.actions,
     featureHost: view.featureHost,
     container: view.fullscreen.container,

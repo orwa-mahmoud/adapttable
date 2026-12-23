@@ -134,7 +134,7 @@ describe("GroupHeaderRow (unstyled)", () => {
   it("uses expand aria-label when collapsed", () => {
     renderRow({ entry: makeGroupEntry({ collapsed: true }) });
     expect(
-      screen.getByRole("button", { name: labels.expandGroup })
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
     ).toHaveAttribute("aria-expanded", "false");
     expect(
       document.querySelector('[data-adapttable-part="group-row"]')
@@ -144,7 +144,7 @@ describe("GroupHeaderRow (unstyled)", () => {
   it("uses collapse aria-label when expanded", () => {
     renderRow({ entry: makeGroupEntry({ collapsed: false }) });
     expect(
-      screen.getByRole("button", { name: labels.collapseGroup })
+      screen.getByRole("button", { name: `${labels.collapseGroup}: Core` })
     ).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -240,7 +240,9 @@ describe("GroupHeaderCard (unstyled)", () => {
     expect(
       screen.getByText(labels.groupCount(LEAF_IDS.length))
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: labels.expandGroup }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
+    );
     expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
     fireEvent.click(screen.getByRole("checkbox", { name: labels.selectAll }));
     expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);

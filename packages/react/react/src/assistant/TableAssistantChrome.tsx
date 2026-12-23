@@ -17,10 +17,10 @@ import { type ApprovalReview, type TableLabels } from "@adapttable/core";
 import {
   approvalReview,
   ASSISTANT_LABELS,
-  assistantBadgeTone,
-  assistantComposerState,
   ASSISTANT_LAUNCHER_MARK_STYLE,
   ASSISTANT_LAUNCHER_WAITING_STYLE,
+  assistantBadgeTone,
+  assistantComposerState,
   assistantLauncherName,
   assistantQuestion,
   assistantRejoinable,
@@ -1045,12 +1045,7 @@ export function TableAssistantChrome({
         onSend={composer.send}
         onStop={assistant.stop}
         sticky={resolved !== "panel"}
-        {...(composer.answering
-          ? {
-              placeholder: resolveFeatureLabels(labels, ASSISTANT_GROUPS)
-                .assistantAnswerPlaceholder,
-            }
-          : {})}
+        answering={composer.answering}
         {...(speech ? { speech } : {})}
         {...(examples.items.length > 0 ? { examples } : {})}
       />

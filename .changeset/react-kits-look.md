@@ -25,3 +25,8 @@ React tables use more of their library's own components, and phone cards read at
 - **Base UI and Radix**: a cell's select editor closes when you leave it without choosing.
 - **MUI and Mantine**: a cell that refuses a tick says why beside the box, and MUI's multi-select editor shows its validation message.
 - **Ant Design**: a boolean cell opened from the keyboard has the focus, so Space ticks it.
+- A group's toggle says which group it opens or closes: "Collapse group: Asia".
+- The density button is named with its value, "Density: Compact".
+- The Columns and Saved views buttons tell a screen reader that they open a dialog. A column's eye and pin say their state once, in their name.
+- The command palette scrolls the highlighted command into view and says when no command matches.
+- Detail, group, tree and column group chevrons point the way the table reads and turn at once where motion is reduced.
