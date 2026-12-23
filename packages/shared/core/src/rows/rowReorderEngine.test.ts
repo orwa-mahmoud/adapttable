@@ -882,7 +882,36 @@ describe("drag and drop", () => {
     });
     reorder.drop(drop, 2, C, 0);
     expect(drop.preventDefault).toHaveBeenCalled();
-    expect(onRowReorder).toHaveBeenCalledWith(0, 2, A);
+    expect(onRowReorder).toHaveBeenCalledWith(0, 1, A);
+  });
+
+  it("lands on the side of the row its drop line shows", () => {
+    const { reorder, onRowReorder } = setup();
+    const dropAt = (from: number, to: number, edge: "top" | "bottom") => {
+      const transfer = dataTransfer();
+      reorder.dragStart(dragEvent(transfer), ROWS[from]!.id, from);
+      reorder.drop(
+        dragEvent(transfer, {
+          clientY: edge === "top" ? 1 : 39,
+          bounds: { top: 0, height: 40 },
+        }),
+        to,
+        ROWS[to]!,
+        10
+      );
+    };
+    dropAt(0, 2, "bottom");
+    expect(onRowReorder).toHaveBeenLastCalledWith(10, 12, A);
+    dropAt(3, 1, "bottom");
+    expect(onRowReorder).toHaveBeenLastCalledWith(13, 12, D);
+    dropAt(3, 1, "top");
+    expect(onRowReorder).toHaveBeenLastCalledWith(13, 11, D);
+    onRowReorder.mockClear();
+    // Between its neighbours is where the row already sits.
+    dropAt(1, 2, "top");
+    dropAt(1, 0, "bottom");
+    expect(onRowReorder).not.toHaveBeenCalled();
+    expect(reorder.getSnapshot().lifted).toBeNull();
   });
 
   it("ignores a drag over before anything is lifted", () => {
