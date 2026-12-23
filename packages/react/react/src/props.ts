@@ -12,6 +12,7 @@ import {
   type RowHeight,
   type RowStyle,
   type SummaryRowFn as NeutralSummaryRowFn,
+  type TableDensity,
   type TableLabels,
   type TableOptions,
   type TableToolbarSlots,
@@ -233,6 +234,14 @@ export interface FeatureProps<TRow> extends Pick<
    * closed.
    */
   defaultExpandedRowIds?: readonly string[];
+  /** The rows whose panel is open, for an app that holds them. */
+  expandedRowIds?: readonly string[];
+  /** Told of the open rows after each change. */
+  onExpandedRowIdsChange?: (ids: string[]) => void;
+  /** The tree branches open at the start, when the table holds them. */
+  defaultExpandedIds?: readonly string[];
+  /** The groups closed at the start, when the table holds them. */
+  defaultCollapsedGroupIds?: readonly string[];
   /**
    * A real table under a row instead of a blank panel. Name it after the row
    * and mount the kit's own `<DataTable>` with the defaults handed in:
@@ -529,6 +538,12 @@ export interface FeatureProps<TRow> extends Pick<
    */
   densityChooser?: boolean;
   /**
+   * The density the table starts at when it has no `density` prop. Defaults to
+   * `"comfortable"`. A density in the address, picked with `densityChooser()`,
+   * comes first.
+   */
+  defaultDensity?: TableDensity;
+  /**
    * A fullscreen toggle in the toolbar. Defaults to off.
    *
    * Fullscreen hides everything outside the table, which is what makes it
@@ -707,4 +722,10 @@ export interface BaseDataTableProps<TRow> extends Omit<
    * Omit it and the built-in card renders, byte for byte.
    */
   renderCard?: ReactMobileCardRenderer<TRow>;
+  /**
+   * The density the table starts at when it has no `density` prop. Defaults to
+   * `"comfortable"`. A density in the address, picked with `densityChooser()`,
+   * comes first.
+   */
+  defaultDensity?: TableDensity;
 }

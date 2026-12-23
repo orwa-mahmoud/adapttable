@@ -33,12 +33,13 @@ export {
  */
 export function useResolvedDensity(input: {
   readonly density?: TableDensity;
+  readonly defaultDensity?: TableDensity;
   readonly onDensityChange?: (next: TableDensity) => void;
 }): ResolvedDensity {
   const state = useFeatureState(DENSITY_STATE);
   const controlledDensity = input.density;
   const controlled = controlledDensity !== undefined;
-  const featureDensity = state?.density;
+  const featureDensity = state?.density ?? input.defaultDensity;
   const setFeatureDensity = state?.setDensity;
   const notify = input.onDensityChange;
   const onDensityChange = useCallback(
