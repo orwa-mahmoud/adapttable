@@ -43,7 +43,8 @@ function useElementFiltersPanel(props: {
               default: () => funnelGlyph({ focusable: "false" }, {}),
             }
           ),
-          control.label,
+          // A span beside the icon takes Element Plus's own spacing.
+          h("span", control.label),
           control.count
             ? h(
                 ElTag,

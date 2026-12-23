@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { scheduleTick } from "@adapttable/vue/adapter";
 import { ElOption, ElSelect, type SelectInstance } from "element-plus";
-import { shallowRef } from "vue";
+import { computed, shallowRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -18,6 +18,10 @@ const {
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<SelectInstance>();
+/** What the select shows while nothing is chosen: its empty choice, by name. */
+const placeholder = computed(
+  () => props.options.find((option) => option.value === "")?.label
+);
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
   scheduleTick(() => control.value?.$forceUpdate());
@@ -37,6 +41,7 @@ defineExpose({
 <template>
   <ElSelect
     ref="control"
+    :placeholder="placeholder"
     v-bind="$attrs"
     :model-value="props.value"
     :disabled="disabled"

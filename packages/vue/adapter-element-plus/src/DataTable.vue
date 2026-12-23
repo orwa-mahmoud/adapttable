@@ -196,7 +196,8 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 0;
 }
 
-.adapttable-element-plus .el-button + .el-button {
+.adapttable-element-plus .el-button + .el-button,
+.adapttable-element-plus-card-body .el-button + .el-button {
   margin-inline: 0;
 }
 
@@ -212,6 +213,26 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-element-plus [data-adapttable-part="toolbar"],
 .adapttable-element-plus [data-adapttable-part="footer"] {
   padding: 1rem;
+}
+
+/* The page buttons sit at the end of the line. */
+.adapttable-element-plus [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-element-plus
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-element-plus [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 1rem;
 }
 
 .adapttable-element-plus [data-adapttable-part="scroll-box"] {
@@ -281,6 +302,15 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--el-color-primary-light-9);
 }
 
+/* Element Plus sets this gap on the left side only. */
+.adapttable-element-plus .el-button .el-icon + span {
+  margin-inline: 6px 0;
+}
+
+.adapttable-element-plus [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+}
+
 .adapttable-element-plus [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;
@@ -346,7 +376,10 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 
 .adapttable-element-plus-filter-popover [data-adapttable-part="filters-header"],
-.adapttable-element-plus-filter-popover
+.adapttable-element-plus-filter-popover [data-adapttable-part="filters-footer"],
+.el-drawer[data-adapttable-part="filters-panel"]
+  [data-adapttable-part="filters-header"],
+.el-drawer[data-adapttable-part="filters-panel"]
   [data-adapttable-part="filters-footer"] {
   display: flex;
   flex-wrap: wrap;

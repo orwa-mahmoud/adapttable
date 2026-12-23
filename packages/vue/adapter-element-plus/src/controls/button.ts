@@ -44,7 +44,11 @@ const ElementButton = defineComponent(
         {
           ...nativeAttrs,
           nativeType,
-          type: incoming.tone === "primary" ? "primary" : undefined,
+          // The current page takes the primary colour, as in ElPagination.
+          type:
+            incoming.tone === "primary" || incoming["aria-current"] === "page"
+              ? "primary"
+              : undefined,
           ref: control,
         },
         props.loading
