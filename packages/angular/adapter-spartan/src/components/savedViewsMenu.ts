@@ -50,7 +50,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
     @let l = props().labels;
     <div
       brnPopover
-      align="end"
+      [align]="'end'"
       [adaptHlmPopoverLabel]="l.savedViews"
       [state]="popover.open() ? 'open' : 'closed'"
       (stateChanged)="popover.setOpen($event === 'open')"
@@ -63,6 +63,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         brnPopoverTrigger
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         data-spartan-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -75,14 +76,21 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
+          data-adapttable-part="views-panel"
           data-spartan-part="views-panel"
           [style]="panelStyle()"
         >
           @for (view of views()?.views() ?? []; track view.name) {
-            <div data-spartan-part="views-row" [style]="rowStyle">
+            <div
+              data-adapttable-part="views-row"
+              data-spartan-part="views-row"
+              [style]="rowStyle"
+            >
               <button
                 adaptHlmButton
                 type="button"
+                data-adapttable-part="views-item"
+                style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                 data-spartan-part="views-item"
                 (click)="apply(view.name)"
               >
@@ -91,6 +99,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               <button
                 adaptHlmButton
                 type="button"
+                data-adapttable-part="views-delete"
                 data-spartan-part="views-delete"
                 [attr.aria-label]="l.deleteView + ': ' + view.name"
                 (click)="views()?.remove(view.name)"
@@ -99,14 +108,20 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </button>
             </div>
           }
-          <div adaptHlmSeparator data-spartan-part="views-divider"></div>
           <div
+            adaptHlmSeparator
+            data-adapttable-part="views-divider"
+            data-spartan-part="views-divider"
+          ></div>
+          <div
+            data-adapttable-part="views-save-row"
             data-spartan-part="views-save-row"
             [style]="rowStyle"
             style="flex-wrap: wrap"
           >
             <input
               adaptHlmInput
+              data-adapttable-part="views-input"
               data-spartan-part="views-input"
               style="flex: 1 1 120px; min-inline-size: 120px"
               [attr.aria-label]="l.viewName"
@@ -117,6 +132,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
             <button
               adaptHlmButton
               type="button"
+              data-adapttable-part="views-save"
               data-spartan-part="views-save"
               [disabled]="trimmed() === ''"
               (click)="save()"

@@ -65,7 +65,7 @@ import { HlmButton, HlmNativeOption, HlmNativeSelect } from "../helm/controls";
           })
         }}</span>
       }
-      <div data-spartan-part="pager">
+      <div data-spartan-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,

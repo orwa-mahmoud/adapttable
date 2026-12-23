@@ -132,7 +132,7 @@ class AdaptHeaderFilterRange {
         data-adapttable-part="filter-header-input"
         [attr.aria-label]="props().label"
         [class]="props().className"
-        style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; padding: 4px 8px; border: 1px solid currentColor; border-radius: 6px; background: Canvas; overflow: hidden; list-style: none"
+        style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; padding: 4px 8px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px; background: Canvas; overflow: hidden; list-style: none"
       >
         <span
           style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"

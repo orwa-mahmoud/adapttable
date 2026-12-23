@@ -150,6 +150,20 @@
   padding-block: 0.5rem;
 }
 
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+[data-adapttable-kit="spartan"]
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-adapttable-kit="spartan"] [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
 [data-adapttable-kit="spartan"] [data-adapttable-part="footer"] {
   padding-inline: 0.75rem;
 }
@@ -211,9 +225,12 @@
 [data-adapttable-kit="spartan"] [data-adapttable-part="header-cell"] {
   position: relative;
 }
+/* Inline, so the heading follows the column's own text alignment. */
 [data-adapttable-kit="spartan"] .at-spartan-header {
-  display: flex;
+  display: inline-flex;
   min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
   align-items: center;
   gap: 0.25rem;
 }
@@ -264,6 +281,7 @@
 [data-adapttable-kit="spartan"] [data-adapttable-part="cards"] {
   display: grid;
   gap: 0.75rem;
+  padding: 0.75rem;
 }
 /* The Helm card: one bordered surface with a header, content and footer. */
 [data-adapttable-kit="spartan"] .at-spartan-card {
@@ -575,8 +593,12 @@
 [data-adapttable-kit="spartan"] [data-adapttable-part="toolbar"] {
   padding: 0.75rem;
 }
+[data-adapttable-kit="spartan"] [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
 
-/* A pinned column's pin button fills with the primary colour. */
+/* The current page and a pinned column's pin fill with the primary colour. */
+.at-spartan-button[data-spartan-part="page-number"][aria-current="page"],
 .at-spartan-button[data-spartan-part="column-menu-pin"][aria-pressed="true"] {
   border-color: var(--at-spartan-primary);
   background: var(--at-spartan-primary);

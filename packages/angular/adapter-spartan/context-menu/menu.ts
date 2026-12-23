@@ -90,6 +90,7 @@ export class AdaptContextMenuSeparator {
       brnPopover
       [adaptHlmPopoverLabel]="props().label"
       state="open"
+      align="start"
       [attachTo]="props().at"
       (stateChanged)="$event === 'closed' && props().onClose()"
     >
