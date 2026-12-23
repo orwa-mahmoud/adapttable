@@ -29,6 +29,12 @@ const VIEWPORT = { width: 960, height: 900 };
 /** Frame pixels for one CSS pixel: text stays sharp when a clip is scaled. */
 const SCALE = 2;
 
+/**
+ * How long one action may wait for its target. A step whose control is missing
+ * fails with its name, long before the page's own time is up.
+ */
+const ACTION_TIMEOUT_MS = 20_000;
+
 /** How long the last picture stands before the recording stops. */
 const FINAL_HOLD_MS = 600;
 
@@ -79,6 +85,7 @@ async function playOnce(
     // A changed cell flashes only where motion is allowed.
     reducedMotion: "no-preference",
   });
+  context.setDefaultTimeout(ACTION_TIMEOUT_MS);
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(`page error: ${error.message}`));
