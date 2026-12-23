@@ -2547,7 +2547,7 @@ export function People({ rows, columns, onArchive }) {
     notes: {
       mantine:
         "Every box is a Mantine Checkbox, indeterminate state included, and the bulk bar that appears above the table is built from Mantine Buttons.",
-      mui: "Every box is a MUI Checkbox in a checkbox-padded TableCell, indeterminate included, and the bulk bar is a Stack of contained Buttons with a Tooltip explaining any action it has to disable.",
+      mui: "Every box is an MUI Checkbox in a checkbox-padded TableCell, indeterminate included, and the bulk bar is a Stack of contained Buttons with a Tooltip explaining any action it has to disable.",
       chakra:
         "Every box is Chakra's Checkbox — v3 spells the mixed state as a checked value rather than a flag — and the bulk bar is an HStack of Buttons above the table.",
       antd: "The row boxes come from antd's own rowSelection API rather than a column the adapter draws, so the part name lands inside the cell here; the bulk bar is an antd Alert banner with its action slot, which is antd's own batch-operation pattern.",
@@ -3073,7 +3073,7 @@ export function People({ rows, columns, setRows }) {
     notes: {
       mantine:
         "The feed beside the table is the host's chrome; the rows themselves are Mantine table rows, and a patched budget is the same cell with a new value.",
-      mui: "The feed is the host's chrome; a patched budget is a MUI TableCell that re-renders with the new number, inside the same TableRow that was already there.",
+      mui: "The feed is the host's chrome; a patched budget is an MUI TableCell that re-renders with the new number, inside the same TableRow that was already there.",
       chakra:
         "The feed is the host's chrome; a patched budget is a Chakra Table.Cell that re-renders with the new number, inside the same Table.Row.",
       antd: "The feed is the host's chrome; a patched budget re-renders through antd's own Table cell, so the row stays an antd record rather than being swapped for a new one.",
@@ -3239,7 +3239,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
     notes: {
       mantine:
         "Pin and delete live in a Mantine Menu, and a Team merge is one Table.Td with rowspan — the same row chrome as the rest of a Mantine table. The drag grip lives on the row-reordering page.",
-      mui: "Pin and delete live in a MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.",
+      mui: "Pin and delete live in an MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.",
       chakra:
         "Pin and delete live in a Chakra Menu, and a Team merge is one Table.Cell with rowSpan. The drag grip lives on the row-reordering page.",
       antd: "Pin and delete live in an antd Dropdown, and a Team merge is rowspan through antd's onCell hook so the span happens inside antd's Table. The drag grip lives on the row-reordering page.",
@@ -3631,7 +3631,7 @@ export function Tasks({ rows, setRows, columns }) {
     notes: {
       mantine:
         "The grip is a Mantine ActionIcon and the confirmation is a Mantine Menu — Space, arrows and Escape stay on the same control the rest of a Mantine table already uses.",
-      mui: "The grip is an IconButton and the confirmation is a MUI Menu of MenuItems, so a keyboard drop lands in the same overlay pattern as the row-action menu.",
+      mui: "The grip is an IconButton and the confirmation is an MUI Menu of MenuItems, so a keyboard drop lands in the same overlay pattern as the row-action menu.",
       chakra:
         "The grip is a Chakra IconButton and the confirmation is a Chakra Menu; pending host confirmation disables the handle rather than leaving a second drag live.",
       antd: "The grip is antd's own handle column and the confirmation is an antd Dropdown, so a drop that needs approval uses the same overlay antd already uses for row actions.",
@@ -4151,6 +4151,9 @@ const otherKitsPhrase = (adapter) => {
   return `${word} other ${count === 1 ? "kit" : "kits"}`;
 };
 
+/** Kit names that open with a vowel sound: "an MUI table", "an NG-ZORRO grid". */
+const OPENS_WITH_VOWEL_SOUND = /^(?:[aeiou]|mui\b|ngx?\b)/iu;
+
 /**
  * Fill `{kit}`, `{pkg}` and `{peer}` from an adapter, `{featureCount}` with how
  * many feature pages it has and `{otherKits}` with how many other kits share its
@@ -4164,6 +4167,10 @@ const otherKitsPhrase = (adapter) => {
  */
 export const fillTemplate = (text, adapter, framework = frameworkOf(adapter)) =>
   text
+    .replaceAll(
+      /\b(a) (?=\{kit\})/giu,
+      OPENS_WITH_VOWEL_SOUND.test(adapter.label) ? "$1n " : "$1 "
+    )
     .replaceAll(
       "{kit} {framework}",
       adapter.label

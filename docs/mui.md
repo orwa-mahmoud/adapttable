@@ -75,7 +75,7 @@ server, see [data tiers](./data-tiers.md).
 
 - Dark mode follows the MUI theme.
 - `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
-- Below the mobile breakpoint each row is a MUI `Card`.
+- Below the mobile breakpoint each row is an MUI `Card`.
 - `slots` replaces the skeleton and the empty state, and the table's size follows
   `density`.
 
