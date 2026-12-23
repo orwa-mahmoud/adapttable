@@ -8,8 +8,9 @@ import {
   type KitMobileCardsProps,
   type KitSummaryField,
 } from "@adapttable/react/adapter";
-import { Box, Card, Stack, Text } from "@chakra-ui/react";
+import { Box, Card, HStack, Stack, Text } from "@chakra-ui/react";
 import {
+  type ComponentProps,
   createContext,
   type CSSProperties,
   type ReactElement,
@@ -18,17 +19,28 @@ import {
 } from "react";
 
 import { subtleText } from "../styles";
+import { useAccentColor } from "./accent";
 import { Checkbox } from "./primitives";
 import { RowActionButtons } from "./RowActionButtons";
 
 /** The card class the host gave, for the summary card the binding draws. */
 const CardClass = createContext<string | undefined>(undefined);
 
-/** A card's content: its controls, fields, detail, editor and actions. */
+/** Whether a region drew anything. */
+const drawn = (node: ReactNode): boolean =>
+  node !== null && node !== undefined && node !== false;
+
+/**
+ * A card in Chakra's own parts: `Card.Header` with the tree and select
+ * controls, the row's `Card.Title` and the expand toggle; the fields in
+ * `Card.Body`; reordering, editing and the row's actions in `Card.Footer`
+ * under a border; then the detail.
+ */
 function CardFrame({
   tree,
   select,
   expand,
+  title,
   body,
   reorder,
   rowEdit,
@@ -36,17 +48,55 @@ function CardFrame({
   detail,
   compact,
 }: Readonly<KitCardRegions>) {
+  const header = drawn(tree) || drawn(select) || drawn(title) || drawn(expand);
+  const footer = drawn(reorder) || drawn(rowEdit) || drawn(actions);
+  const pad = compact ? 3 : 4;
   return (
-    <Card.Body p={compact ? 3 : 4}>
-      {tree}
-      {select}
-      {expand && <Box mb={2}>{expand}</Box>}
-      {body}
-      {reorder}
-      {detail}
-      {rowEdit}
-      {actions}
-    </Card.Body>
+    <>
+      {header && (
+        <Card.Header
+          p={pad}
+          pb={0}
+          flexDirection="row"
+          alignItems="center"
+          gap={2}
+        >
+          {tree}
+          {select}
+          <Card.Title
+            as="div"
+            flex="1"
+            minW={0}
+            fontSize="md"
+            fontWeight="semibold"
+          >
+            {title}
+          </Card.Title>
+          {expand}
+        </Card.Header>
+      )}
+      <Card.Body p={pad}>{body}</Card.Body>
+      {footer && (
+        <Card.Footer
+          px={pad}
+          py={compact ? 1 : 2}
+          borderTopWidth="1px"
+          flexWrap="wrap"
+          gap={2}
+        >
+          {reorder}
+          <HStack gap={2} wrap="wrap" ms="auto">
+            {rowEdit}
+            {actions}
+          </HStack>
+        </Card.Footer>
+      )}
+      {drawn(detail) && (
+        <Card.Body p={pad} pt={0}>
+          {detail}
+        </Card.Body>
+      )}
+    </>
   );
 }
 
@@ -57,12 +107,17 @@ function FieldLabel({
   return <Text fontSize="xs" {...subtleText} {...rest} />;
 }
 
-/** Cells are any React node, often block elements, so the value is a div. */
-function FieldValue({
-  labelled: _labelled,
-  ...rest
-}: Readonly<KitCardTextProps>) {
-  return <Text as="div" fontSize="sm" {...rest} />;
+/**
+ * Cells are any React node, often block elements, so the value is a div. An
+ * unlabelled value takes the type of where it sits: the title's in the
+ * header, the body's among the fields.
+ */
+function FieldValue({ labelled, ...rest }: Readonly<KitCardTextProps>) {
+  return labelled ? (
+    <Text as="div" fontSize="sm" {...rest} />
+  ) : (
+    <Box {...rest} />
+  );
 }
 
 function Select({
@@ -70,9 +125,7 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  return (
-    <Checkbox aria-label={label} checked={checked} onToggle={onToggle} mb={2} />
-  );
+  return <Checkbox aria-label={label} checked={checked} onToggle={onToggle} />;
 }
 
 function SummaryCard({
@@ -110,22 +163,27 @@ function SummaryCard({
 }
 
 const LOOK: KitCardsLook = {
+  // One field to a line, at body size.
   grid: (compact) => ({
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 7rem), 1fr))",
-    gap: compact ? "0.5rem" : "0.75rem",
+    gap: compact ? "0.25rem" : "0.5rem",
     minWidth: 0,
+    fontSize: "var(--chakra-font-sizes-sm)",
   }),
-  field: (labelled, compact) => ({
-    minWidth: 0,
-    overflowWrap: "anywhere",
-    gridColumn: labelled ? undefined : "1 / -1",
-    background: labelled ? "var(--chakra-colors-bg-muted)" : undefined,
-    borderRadius: "var(--chakra-radii-md)",
-    ...(labelled ? { padding: compact ? "0.375rem" : "0.5rem" } : undefined),
-  }),
-  actions: {},
-  detail: { paddingTop: "0.25rem" },
+  // The label beside its value; an unlabelled value spans the line.
+  field: (labelled, compact) =>
+    labelled
+      ? {
+          display: "grid",
+          gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+          columnGap: compact ? "0.5rem" : "1rem",
+          alignItems: "baseline",
+          minWidth: 0,
+          overflowWrap: "anywhere",
+        }
+      : { minWidth: 0, overflowWrap: "anywhere" },
+  actions: { display: "flex", flexWrap: "wrap", gap: "0.5rem" },
+  detail: {},
 };
 
 const useLook = (): KitCardsLook => LOOK;
@@ -145,7 +203,20 @@ function CardHost(props: {
     return <Box aria-hidden h={height == null ? undefined : `${height}px`} />;
   }
   if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <Card.Root {...props} />;
+  return <SelectableCard {...props} />;
+}
+
+const SELECTED = { borderColor: "colorPalette.solid" } as const;
+
+/** A row's card; a selected one takes the accent colour on its border. */
+function SelectableCard(props: Readonly<ComponentProps<typeof Card.Root>>) {
+  return (
+    <Card.Root
+      colorPalette={useAccentColor()}
+      _selected={SELECTED}
+      {...props}
+    />
+  );
 }
 
 interface ChakraCardsProps {
@@ -163,6 +234,7 @@ const Cards = /* @__PURE__ */ createMobileCards<ChakraCardsProps>({
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,
+  splitTitle: true,
   compact: (props) => props.size === "sm",
   cardProps: (entry, props) => ({
     variant: "outline",
