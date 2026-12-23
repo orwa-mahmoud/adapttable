@@ -20,11 +20,15 @@ const STICKY_CELL =
  * `DataTable` from `@adapttable/shadcn`. Override any part by merging your own
  * classes over it.
  *
+ * The `pivot*` keys are the pivot panel's, in `PivotPanel.tsx`: a table
+ * without one does not load them.
+ *
  * @public
  */
 export const shadcnClassNames = {
   root: "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
-  toolbar: "flex flex-wrap items-center gap-2 p-3 border-b border-border",
+  toolbar:
+    "flex flex-wrap items-center gap-2 p-3 border-b border-border text-sm",
   searchField:
     "flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1 focus-within:ring-offset-background",
   searchIcon: "text-muted-foreground",
@@ -167,7 +171,7 @@ export const shadcnClassNames = {
     "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden",
   rowActionsMenu: "relative inline-block",
   rowActionsList:
-    "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm",
+    "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm [&>button]:text-popover-foreground",
   footer:
     "flex flex-wrap items-center gap-2 border-t border-border p-3 text-sm text-muted-foreground",
   pager: "ms-auto flex flex-wrap items-center gap-1",
@@ -281,7 +285,9 @@ export const shadcnClassNames = {
   fullWidthRow: "border-b border-border bg-muted/30",
   fullWidthCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
-  cards: "m-0 grid list-none gap-2 p-3",
+  // As many cards on a line as fit; a tree keeps one, so its indent reads.
+  cards:
+    "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2 p-3 has-[[data-adapttable-part=tree-toggle]]:grid-cols-1",
   cardActions: "flex flex-wrap justify-end gap-1",
   // ── Header groups (column banding) ──────────────────────────────
   headerGroupRow: "border-b border-border",
@@ -307,6 +313,8 @@ export const shadcnClassNames = {
     "flex-1 truncate rounded-md px-2 py-1.5 text-start text-[13px] font-medium hover:bg-muted/60",
   viewsDelete:
     "inline-grid place-items-center rounded p-[3px] text-muted-foreground hover:bg-muted hover:text-foreground",
+  viewsBadge:
+    "shrink-0 whitespace-nowrap rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground",
   viewsSaveRow: "px-1 py-0.5",
   // `flex-1 min-w-0` lets the input give up its intrinsic width so the save
   // button keeps its place on the row instead of overflowing the panel.
@@ -436,4 +444,4 @@ export const shadcnClassNames = {
   error: "flex flex-col items-center gap-1.5 px-4 py-10 text-center text-sm",
   retryButton:
     "mt-1 rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent",
-} satisfies Required<DataTableClassNames>;
+} satisfies Required<Omit<DataTableClassNames, `pivot${string}`>>;
