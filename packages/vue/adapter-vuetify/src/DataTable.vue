@@ -150,17 +150,21 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          h(VIcon, {
-            icon: [
-              "M9.5 3a6.5 6.5 0 1 0 3.98 11.64L19.84 21 21 19.84l-6.36-6.36A6.5 6.5 0 0 0 9.5 3m0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9",
-            ],
-            "aria-hidden": "true",
-            "data-adapttable-part": "search-icon",
-            class: classNames.searchIcon,
-          }),
-          h(VuetifyInput, { attrs, value, type: "search", onChange }),
-        ]
+        h(
+          VuetifyInput,
+          { attrs, value, type: "search", onChange },
+          {
+            "prepend-inner": () =>
+              h(VIcon, {
+                icon: [
+                  "M9.5 3a6.5 6.5 0 1 0 3.98 11.64L19.84 21 21 19.84l-6.36-6.36A6.5 6.5 0 0 0 9.5 3m0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9",
+                ],
+                "aria-hidden": "true",
+                "data-adapttable-part": "search-icon",
+                class: classNames.searchIcon,
+              }),
+          }
+        )
       ),
     ...pagerControls,
     Loading: (loading) => h(LoadingState, loading),

@@ -62,25 +62,14 @@
   padding: 16px;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field draws its own search icon; it pushes the toolbar controls to the
+ * end of the row. */
 .adapttable-vuetify [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 240px;
   max-inline-size: 420px;
   margin-inline-end: auto;
-}
-.adapttable-vuetify [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 12px;
-  z-index: 1;
-  opacity: var(--v-medium-emphasis-opacity);
-  pointer-events: none;
-}
-.adapttable-vuetify [data-adapttable-part="search-field"] .v-field__input {
-  padding-inline-start: 40px;
 }
 
 .adapttable-vuetify [data-adapttable-part="search-field"] .v-input {
@@ -152,13 +141,6 @@
   display: grid;
   gap: 12px;
   padding: 12px;
-}
-
-.adapttable-vuetify-card [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
-  gap: 12px;
-  padding-block: 6px;
 }
 
 .adapttable-vuetify-card [data-adapttable-part="card-label"] {
@@ -267,67 +249,13 @@
   min-inline-size: min(22rem, calc(100vw - 2rem));
   overflow: auto;
 }
+/* The drawer meets the edges of the viewport; Vuetify keeps a margin around
+ * a centred dialog. Its place, size, scrim and motion are the dialog's own. */
 .v-dialog > .v-overlay__content.adapttable-vuetify-filter-drawer-overlay {
-  --adapttable-drawer-offset: 100%;
-  position: fixed;
-  inset: 0;
-  display: block;
-  inline-size: 100%;
-  max-inline-size: none;
-  block-size: 100dvh;
-  max-block-size: none;
   margin: 0;
-  pointer-events: none;
 }
-.v-dialog
-  > .v-overlay__content.adapttable-vuetify-filter-drawer-overlay[dir="rtl"] {
-  --adapttable-drawer-offset: -100%;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-active,
-.adapttable-vuetify-filter-drawer-transition-leave-active {
-  transition: opacity 180ms ease;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-active
-  > .adapttable-vuetify-filter-drawer,
-.adapttable-vuetify-filter-drawer-transition-leave-active
-  > .adapttable-vuetify-filter-drawer {
-  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
-}
-.adapttable-vuetify-filter-drawer-transition-enter-from,
-.adapttable-vuetify-filter-drawer-transition-leave-to {
-  opacity: 0;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-from
-  > .adapttable-vuetify-filter-drawer,
-.adapttable-vuetify-filter-drawer-transition-leave-to
-  > .adapttable-vuetify-filter-drawer {
-  transform: translateX(var(--adapttable-drawer-offset));
-}
-@media (prefers-reduced-motion: reduce) {
-  .adapttable-vuetify-filter-drawer-transition-enter-active,
-  .adapttable-vuetify-filter-drawer-transition-leave-active,
-  .adapttable-vuetify-filter-drawer-transition-enter-active
-    > .adapttable-vuetify-filter-drawer,
-  .adapttable-vuetify-filter-drawer-transition-leave-active
-    > .adapttable-vuetify-filter-drawer {
-    transition: none;
-  }
-}
-.adapttable-vuetify-filter-drawer-overlay
-  > .adapttable-vuetify-filter-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 38%);
-  pointer-events: auto;
-}
-.adapttable-vuetify-filter-drawer-overlay > .adapttable-vuetify-filter-drawer {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  inline-size: min(27.5rem, 100%);
+.adapttable-vuetify-filter-drawer {
   padding: 1.25rem;
-  overflow: auto;
-  pointer-events: auto;
 }
 .adapttable-vuetify-filter-popover [data-adapttable-part="filters-form"],
 .adapttable-vuetify-filter-drawer [data-adapttable-part="filters-form"] {

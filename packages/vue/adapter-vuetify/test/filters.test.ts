@@ -209,32 +209,89 @@ it("uses real select option activation for boolean and single-choice fields", as
   expect(state.extra.value.name).toBe("Grace");
 });
 
-it.each(["numberRange", "dateRange"] as const)(
-  "preserves the shared %s operator and native input types",
-  async (type) => {
-    const state = bag();
-    const host = mount(() =>
-      h(VuetifyFilterField<Person>, {
-        def: { key: type === "numberRange" ? "age" : "date", type },
-        source: state.source.value,
-        labels,
-      })
-    );
-    await option(
-      node(host, `${part("filter-operator")} input:not([type=hidden])`),
-      labels.opBetween
-    );
-    const fields = host.querySelectorAll<HTMLInputElement>(
-      `${part("filter-input")} input`
-    );
-    expect(fields).toHaveLength(2);
-    expect(fields[0]?.type).toBe(type === "numberRange" ? "number" : "date");
-    await write(fields[0]!, type === "numberRange" ? "20" : "2026-10-01");
-    await write(fields[1]!, type === "numberRange" ? "40" : "2026-10-03");
-    expect(state.setExtras.mock.calls.length).toBeGreaterThanOrEqual(2);
-    expect(fields[0]?.value).toBe(type === "numberRange" ? "20" : "2026-10-01");
+it("preserves the shared numberRange operator and native number inputs", async () => {
+  const state = bag();
+  const host = mount(() =>
+    h(VuetifyFilterField<Person>, {
+      def: { key: "age", type: "numberRange" },
+      source: state.source.value,
+      labels,
+    })
+  );
+  await option(
+    node(host, `${part("filter-operator")} input:not([type=hidden])`),
+    labels.opBetween
+  );
+  const fields = host.querySelectorAll<HTMLInputElement>(
+    `${part("filter-input")} input`
+  );
+  expect(fields).toHaveLength(2);
+  expect(fields[0]?.type).toBe("number");
+  await write(fields[0]!, "20");
+  await write(fields[1]!, "40");
+  expect(state.setExtras.mock.calls.length).toBeGreaterThanOrEqual(2);
+  expect(fields[0]?.value).toBe("20");
+});
+
+/** Types a day the way the date field's own placeholder spells it. */
+async function typeDay(input: HTMLInputElement, day: string) {
+  await settle();
+  input.focus();
+  input.value = input.placeholder
+    .replace(/y+/, day.slice(0, 4))
+    .replace(/m+/, day.slice(5, 7))
+    .replace(/d+/, day.slice(8, 10));
+  await key(input, "Enter");
+}
+
+it("hands a dateRange filter YYYY-MM-DD text from Vuetify's date fields", async () => {
+  const state = bag();
+  const host = mount(() =>
+    h(VuetifyFilterField<Person>, {
+      def: { key: "date", type: "dateRange" },
+      source: state.source.value,
+      labels,
+    })
+  );
+  await option(
+    node(host, `${part("filter-operator")} input:not([type=hidden])`),
+    labels.opBetween
+  );
+  const fields = host.querySelectorAll<HTMLInputElement>(
+    `${part("filter-input")} input`
+  );
+  expect(fields).toHaveLength(2);
+  for (const field of fields) {
+    expect(field.closest(".v-date-input")).not.toBeNull();
+    expect(
+      field.closest(part("filter-input"))?.classList.contains("own-input")
+    ).toBe(true);
   }
-);
+  await typeDay(fields[0]!, "2026-10-01");
+  await typeDay(fields[1]!, "2026-10-03");
+  const held = JSON.stringify(state.extra.value);
+  expect(held).toContain("2026-10-01");
+  expect(held).toContain("2026-10-03");
+  // The field shows the day in the reader's format, not the stored text.
+  expect(fields[0]?.value).not.toBe("");
+  expect(fields[0]?.value).toContain("2026");
+});
+
+it("draws a column header's date bound with Vuetify's date field", async () => {
+  const state = bag();
+  const host = mount(() =>
+    h(VuetifyFilterHeaderControl<Person>, {
+      def: { key: "date", type: "dateRange" },
+      source: state.source.value,
+      labels,
+    })
+  );
+  await settle();
+  const fields = host.querySelectorAll<HTMLInputElement>(".v-date-input input");
+  expect(fields.length).toBeGreaterThanOrEqual(1);
+  await typeDay(fields[0]!, "2026-10-02");
+  expect(JSON.stringify(state.extra.value)).toContain("2026-10-02");
+});
 
 it("labels real multi-select checkboxes and respects rejected native activation", async () => {
   const state = bag(false);

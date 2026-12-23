@@ -17,6 +17,10 @@ const props = defineProps<{
   /** A class for the native field, beside the one the wrapper takes. */
   readonly inputClass?: string;
 }>();
+defineSlots<{
+  /** Drawn inside the field, before the text: Vuetify's own `prepend-inner`. */
+  "prepend-inner"?: () => unknown;
+}>();
 let active = true;
 onBeforeUnmount(() => {
   active = false;
@@ -94,5 +98,9 @@ function change(value: unknown): void {
     hide-details
     class="adapttable-vuetify-field"
     @update:model-value="change"
-  />
+  >
+    <template v-if="$slots['prepend-inner']" #prepend-inner>
+      <slot name="prepend-inner" />
+    </template>
+  </VTextField>
 </template>

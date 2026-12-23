@@ -198,33 +198,40 @@ it("uses Vuetify's outside gesture boundary without closing after an inside pres
   expect(document.querySelector(part("filters-backdrop"))).toBeNull();
 });
 
-it("makes the marked Vuetify backdrop the actual drawer gesture surface", async () => {
+it("marks Vuetify's own scrim as the drawer backdrop and takes its outside press", async () => {
   const state = fixture(true);
   await delay();
   const backdrop = node(document, part("filters-backdrop"));
   const panel = node(document, part("filters-panel"));
-  expect(backdrop.classList.contains("v-sheet")).toBe(true);
-  expect(backdrop.getAttribute("aria-hidden")).toBe("true");
-  panel.dispatchEvent(
-    new PointerEvent("pointerdown", { button: 0, bubbles: true })
-  );
+  expect(backdrop.classList.contains("v-overlay__scrim")).toBe(true);
+  expect(backdrop.contains(panel)).toBe(false);
+  panel.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
   backdrop.click();
-  await settle();
+  await delay();
   expect(state.close).not.toHaveBeenCalled();
-  backdrop.dispatchEvent(
-    new PointerEvent("pointerdown", { button: 0, bubbles: true })
-  );
+  backdrop.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
   backdrop.click();
-  await settle();
+  await delay();
   expect(state.close).toHaveBeenCalledExactlyOnceWith("outside");
   expect(state.open.value).toBe(true);
   state.accept.value = true;
-  backdrop.dispatchEvent(
-    new PointerEvent("pointerdown", { button: 0, bubbles: true })
-  );
+  backdrop.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
   backdrop.click();
-  await settle();
+  await delay();
   expect(state.open.value).toBe(false);
+  expect(document.querySelector(part("filters-backdrop"))).toBeNull();
+});
+
+it("places the drawer panel at the end edge with Vuetify's dialog props", async () => {
+  fixture(true);
+  await delay();
+  const dialog = node(document, ".v-dialog");
+  expect(dialog.classList.contains("v-overlay--justify-end")).toBe(true);
+  const content = node(dialog, ".v-overlay__content");
+  expect(content.style.height).toBe("100%");
+  expect(content.style.maxHeight).toBe("100%");
+  expect(content.style.width).toBe("440px");
+  expect(content.style.maxWidth).toBe("100%");
 });
 
 it("retires an open overlay and its keyboard listeners on owner removal", async () => {
@@ -257,13 +264,47 @@ it("leaves backdrop activation to an opening nested menu", async () => {
   );
   input.focus();
   await key(input, "Enter");
+  await delay();
+  expect(document.querySelector(".v-select--active-menu")).not.toBeNull();
   const backdrop = node(document, part("filters-backdrop"));
-  backdrop.dispatchEvent(
-    new PointerEvent("pointerdown", { button: 0, bubbles: true })
-  );
+  backdrop.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
   backdrop.click();
-  await settle();
+  await delay();
   expect(state.close).not.toHaveBeenCalled();
+});
+
+it("puts classNames.filtersBackdrop on the drawer's scrim", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const app = createApp({
+    render: () =>
+      h(DataTable<{ id: string; name: string }>, {
+        data: [{ id: "a", name: "Ada" }],
+        columns: [{ key: "name", header: "Person" }],
+        rowKey: (row) => row.id,
+        urlSync: false,
+        forceMobile: false,
+        searchable: false,
+        classNames: { filtersBackdrop: "host-backdrop" },
+        features: [
+          filters<{ id: string; name: string }>(
+            [{ key: "name", type: "text", label: "Person" }],
+            { mode: "drawer" }
+          ),
+        ],
+      }),
+  }).use(vuetify());
+  app.mount(host);
+  cleanups.push(() => {
+    app.unmount();
+    host.remove();
+  });
+  await settle();
+  node<HTMLButtonElement>(host, part("filters-button")).click();
+  await delay();
+  const backdrop = node(document, part("filters-backdrop"));
+  expect(backdrop.classList.contains("v-overlay__scrim")).toBe(true);
+  expect(backdrop.classList.contains("host-backdrop")).toBe(true);
 });
 
 it("retires a queued outside gesture when its surface unmounts", async () => {
