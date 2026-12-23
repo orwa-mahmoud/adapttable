@@ -108,6 +108,10 @@ export const arTable: TableLocaleLabels = {
   autoSizeColumns: "ملاءمة الأعمدة للمحتوى",
   autoSizeColumn: "ملاءمة العمود للمحتوى",
   resizeColumn: "تغيير حجم العمود",
+  columnResized: ({ column, width }) =>
+    `عرض العمود ${column} الآن ${String(width)} بكسل`,
+  columnMoved: ({ column, position, total }) =>
+    `نُقل العمود ${column} إلى الموضع ${String(position)} من ${String(total)}`,
   showColumn: "إظهار العمود",
   hideColumn: "إخفاء العمود",
   searchColumns: "البحث في الأعمدة",

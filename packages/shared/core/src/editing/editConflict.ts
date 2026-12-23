@@ -118,6 +118,13 @@ export function editConflictStoreWith(
     return changes;
   }
 
+  function columnOf<TRow>(
+    columns: readonly EditableColumnLike<TRow>[],
+    key: string
+  ): EditableColumnLike<TRow> | undefined {
+    return columns.find((column) => column.key === key);
+  }
+
   /** Whether the live value is the one the draft would save. */
   function saysTheSame<TRow>(
     column: EditableColumnLike<TRow> | undefined,
@@ -306,18 +313,16 @@ export function editConflictStoreWith(
       // A change that says what the reader typed is their own save arriving,
       // or someone agreeing with them. The seed stays, so a save the host then
       // takes back leaves the draft standing.
-      const asking = input.moved.filter((change) => {
-        const draft = input.drafts[change.columnKey];
-        return (
-          draft !== change.previous &&
+      const asking = input.moved.filter(
+        (change) =>
+          input.drafts[change.columnKey] !== change.previous &&
           !saysTheSame(
-            input.columns.find((column) => column.key === change.columnKey),
-            draft,
+            columnOf(input.columns, change.columnKey),
+            input.drafts[change.columnKey],
             change.incoming,
             input.row
           )
-        );
-      });
+      );
       if (asking.length === 0) {
         dropRow(input.rowId);
         return;

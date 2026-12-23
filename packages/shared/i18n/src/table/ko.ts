@@ -106,6 +106,10 @@ export const koTable: TableLocaleLabels = {
   autoSizeColumns: "내용에 맞게 열 너비 조정",
   autoSizeColumn: "내용에 맞게 열 너비 조정",
   resizeColumn: "열 너비 조절",
+  columnResized: ({ column, width }) =>
+    `${column} 열 너비: ${String(width)}픽셀`,
+  columnMoved: ({ column, position, total }) =>
+    `${column} 열을 ${String(total)}개 중 ${String(position)}번째로 옮겼습니다`,
   showColumn: "열 표시",
   hideColumn: "열 숨기기",
   searchColumns: "열 검색",

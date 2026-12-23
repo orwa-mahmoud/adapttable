@@ -106,6 +106,10 @@ export const jaTable: TableLocaleLabels = {
   autoSizeColumns: "列幅を内容に合わせる",
   autoSizeColumn: "列幅を内容に合わせる",
   resizeColumn: "列のサイズ変更",
+  columnResized: ({ column, width }) =>
+    `列 ${column} の幅は ${String(width)} ピクセルです`,
+  columnMoved: ({ column, position, total }) =>
+    `列 ${column} を ${String(total)} 列中 ${String(position)} 番目へ移動しました`,
   showColumn: "列を表示",
   hideColumn: "列を非表示",
   searchColumns: "列を検索",

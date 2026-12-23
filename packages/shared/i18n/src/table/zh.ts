@@ -106,6 +106,9 @@ export const zhTable: TableLocaleLabels = {
   autoSizeColumns: "列宽自适应内容",
   autoSizeColumn: "列宽自适应内容",
   resizeColumn: "调整列宽",
+  columnResized: ({ column, width }) => `列 ${column} 宽 ${String(width)} 像素`,
+  columnMoved: ({ column, position, total }) =>
+    `已将列 ${column} 移到第 ${String(position)} 列，共 ${String(total)} 列`,
   showColumn: "显示列",
   hideColumn: "隐藏列",
   searchColumns: "搜索列",

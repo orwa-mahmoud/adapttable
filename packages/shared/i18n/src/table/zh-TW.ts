@@ -106,6 +106,9 @@ export const zhTWTable: TableLocaleLabels = {
   autoSizeColumns: "欄寬自動符合內容",
   autoSizeColumn: "欄寬自動符合內容",
   resizeColumn: "調整欄寬",
+  columnResized: ({ column, width }) => `欄 ${column} 寬 ${String(width)} 像素`,
+  columnMoved: ({ column, position, total }) =>
+    `已將欄 ${column} 移到第 ${String(position)} 欄，共 ${String(total)} 欄`,
   showColumn: "顯示欄位",
   hideColumn: "隱藏欄位",
   searchColumns: "搜尋欄位",

@@ -571,6 +571,14 @@ export interface TableLabels {
   autoSizeColumn?: string;
   /** Accessible label for a column-resize handle. */
   resizeColumn?: string;
+  /** Live region: a key gave the column this width, in pixels. */
+  columnResized?: (change: { column: string; width: number }) => string;
+  /** Live region: a key moved the column to this 1-based position. */
+  columnMoved?: (change: {
+    column: string;
+    position: number;
+    total: number;
+  }) => string;
   /** Accessible label prefix for the column-menu visibility toggle (show). */
   showColumn?: string;
   /** Accessible label prefix for the column-menu visibility toggle (hide). */

@@ -107,6 +107,10 @@ export const itTable: TableLocaleLabels = {
   autoSizeColumns: "Adatta colonne al contenuto",
   autoSizeColumn: "Adatta colonna al contenuto",
   resizeColumn: "Ridimensiona colonna",
+  columnResized: ({ column, width }) =>
+    `La colonna ${column} è larga ${String(width)} pixel`,
+  columnMoved: ({ column, position, total }) =>
+    `Colonna ${column} spostata in posizione ${String(position)} di ${String(total)}`,
   showColumn: "Mostra colonna",
   hideColumn: "Nascondi colonna",
   searchColumns: "Cerca colonne",

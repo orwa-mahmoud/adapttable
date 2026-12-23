@@ -8,7 +8,9 @@
 "@adapttable/base-ui": patch
 "@adapttable/bootstrap-vue-next": patch
 "@adapttable/chakra": patch
+"@adapttable/core": patch
 "@adapttable/element-plus": patch
+"@adapttable/i18n": patch
 "@adapttable/mantine": patch
 "@adapttable/mui": patch
 "@adapttable/ng-bootstrap": patch
@@ -43,3 +45,4 @@ Menus and filter panels open in place and read clearly.
 - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
 - A select filter set to a number shows that option in Ant Design.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
+- Moving a column from its grip with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.
