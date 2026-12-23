@@ -5,8 +5,9 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from "react";
+
+import { useChangedState } from "../hooks/useChangedState";
 
 export {
   documentOffsetTop,
@@ -27,16 +28,17 @@ export function useMeasuredWindowScrollMargin(
   scrollMargin: number;
   observe: (node: HTMLElement | null) => void;
 } {
-  const [scrollMargin, setScrollMargin] = useState(0);
+  const [scrollMargin, setScrollMargin] = useChangedState(0);
   const nodeRef = useRef<HTMLElement | null>(null);
 
   const read = useCallback(() => {
     if (!enabled) return;
-    const next = measureWindowScrollMargin(
-      nodeRef.current ?? fallbackRoot?.current ?? null
+    setScrollMargin(
+      measureWindowScrollMargin(
+        nodeRef.current ?? fallbackRoot?.current ?? null
+      )
     );
-    setScrollMargin((prev) => (prev === next ? prev : next));
-  }, [enabled, fallbackRoot]);
+  }, [enabled, fallbackRoot, setScrollMargin]);
 
   const observe = useCallback(
     (node: HTMLElement | null) => {
@@ -48,7 +50,7 @@ export function useMeasuredWindowScrollMargin(
       }
       read();
     },
-    [enabled, read]
+    [enabled, read, setScrollMargin]
   );
 
   useLayoutEffect(() => {
@@ -57,7 +59,7 @@ export function useMeasuredWindowScrollMargin(
       return;
     }
     read();
-  }, [enabled, read]);
+  }, [enabled, read, setScrollMargin]);
 
   // An ancestor's ref attaches after this component's layout effects, so the
   // table root is read again, and observed, once every ref is in place.

@@ -22,8 +22,9 @@
  */
 
 import type { FullscreenState } from "@adapttable/core/binding";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 
+import { useChangedState } from "../hooks/useChangedState";
 import { useKept } from "../hooks/useKept";
 export type { FullscreenState } from "@adapttable/core/binding";
 
@@ -41,7 +42,7 @@ function canFullscreen(): boolean {
  * @public
  */
 export function useFullscreen(element: HTMLElement | null): FullscreenState {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useChangedState(false);
   const supported = canFullscreen();
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function useFullscreen(element: HTMLElement | null): FullscreenState {
     return () => {
       document.removeEventListener("fullscreenchange", sync);
     };
-  }, [element, supported]);
+  }, [element, supported, setActive]);
 
   const exit = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();

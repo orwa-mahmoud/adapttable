@@ -24,9 +24,10 @@ import {
   columnWindowPlan,
   readColumnViewport,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { ColumnDef } from "../columnDef";
+import { useChangedState } from "../hooks/useChangedState";
 
 /**
  * What {@link useColumnWindow} needs.
@@ -84,7 +85,7 @@ export function useColumnWindow<TRow>(
     getScrollElement,
     overscan = 3,
   } = options;
-  const [viewport, setViewport] = useState<ColumnViewport>({
+  const [viewport, setViewport, last] = useChangedState<ColumnViewport>({
     start: 0,
     width: 0,
   });
@@ -100,12 +101,9 @@ export function useColumnWindow<TRow>(
     const next = readColumnViewport(element);
     // Same numbers, same object: a fresh one every scroll event would
     // re-render the whole table at 60fps for nothing.
-    setViewport((current) =>
-      current.start === next.start && current.width === next.width
-        ? current
-        : next
-    );
-  }, []);
+    const { start, width } = last.current;
+    if (start !== next.start || width !== next.width) setViewport(next);
+  }, [last, setViewport]);
 
   useEffect(() => {
     if (!enabled) return undefined;

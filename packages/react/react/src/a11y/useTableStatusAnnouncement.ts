@@ -8,7 +8,7 @@
  * moves, and hands the result to the table's one status region.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export type { SortDirection } from "@adapttable/core";
 
@@ -17,6 +17,8 @@ import {
   type TableStatusAnnouncementOptions,
   type TableStatusSignature,
 } from "@adapttable/core/binding";
+
+import { useChangedState } from "../hooks/useChangedState";
 
 export {
   resolveTableStatus,
@@ -34,7 +36,7 @@ export {
 export function useTableStatusAnnouncement(
   options: TableStatusAnnouncementOptions
 ): string {
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement, setAnnouncement] = useChangedState("");
   const previous = useRef<TableStatusSignature | undefined>(undefined);
   const latest = useRef(options);
   latest.current = options;
@@ -54,6 +56,6 @@ export function useTableStatusAnnouncement(
     // silent settle would never alter the DOM text, and `aria-live` fires on
     // nothing.
     setAnnouncement(next);
-  }, [sortBy, sortDir, total, pageCount, page, limit, shown]);
+  }, [sortBy, sortDir, total, pageCount, page, limit, shown, setAnnouncement]);
   return announcement;
 }

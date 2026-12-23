@@ -34,6 +34,7 @@ import {
 
 import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import { KEYED_WINDOW, type KeyedWindow } from "../features/slotKeys";
+import { useChangedState } from "../hooks/useChangedState";
 import { useIsMobile } from "../hooks/useIsMobile";
 import type { KitTableProps } from "../kit/tableComposition";
 import type { DataTableShellResult } from "../shell/shellContract";
@@ -206,7 +207,7 @@ export function CustomLayout<TRow>({
   const boxRef = useRef<HTMLDivElement | null>(null);
   const windowRef = useRef<KeyedWindow | undefined>(undefined);
   const pendingFocus = useRef<number | undefined>(undefined);
-  const [measured, setMeasured] = useState(1);
+  const [measured, setMeasured] = useChangedState(1);
   const perLine = Math.max(mode.itemsPerLine ?? measured, 1);
   const [focusIndex, setFocusIndex] = useState(0);
   const rovingIndex = Math.min(focusIndex, Math.max(rows.length - 1, 0));
@@ -215,7 +216,7 @@ export function CustomLayout<TRow>({
     if (mode.itemsPerLine !== undefined) return;
     const next = measuredPerLine(containerRef.current, windowed);
     if (next !== undefined) setMeasured(next);
-  }, [mode.itemsPerLine, windowed]);
+  }, [mode.itemsPerLine, windowed, setMeasured]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
   // One callback for every render: a new one would detach and reattach the
   // container each time, setting the state above twice per render.

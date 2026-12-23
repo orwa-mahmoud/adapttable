@@ -9,6 +9,8 @@ import {
 } from "@adapttable/core/binding";
 import { useLayoutEffect, useState } from "react";
 
+import { useChangedState } from "../hooks/useChangedState";
+
 /**
  * Watch the header's rail cells while `active`.
  *
@@ -21,13 +23,15 @@ export function useRailWidths(
   active: boolean
 ): [(node: HTMLElement | null) => void, MeasuredRailWidths | undefined] {
   const [head, setHead] = useState<HTMLElement | null>(null);
-  const [widths, setWidths] = useState<MeasuredRailWidths | undefined>();
+  const [widths, setWidths] = useChangedState<MeasuredRailWidths | undefined>(
+    undefined
+  );
   useLayoutEffect(() => {
     if (!active || !head) {
       setWidths(undefined);
       return undefined;
     }
     return observeRailWidths(head, setWidths);
-  }, [active, head]);
+  }, [active, head, setWidths]);
   return [setHead, widths];
 }

@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { useChangedState } from "../hooks/useChangedState";
 import { useKept } from "../hooks/useKept";
 
 export const unmeasuredElementRef = () => undefined;
@@ -20,11 +21,14 @@ export function useOffsetHeight(
   enabled = true
 ): [(node: HTMLElement | null) => void, number] {
   const [node, setNode] = useState<HTMLElement | null>(null);
-  const [height, setHeight] = useState(0);
-  const ref = useCallback((next: HTMLElement | null) => {
-    setNode(next);
-    if (next) setHeight(next.getBoundingClientRect().height);
-  }, []);
+  const [height, setHeight] = useChangedState(0);
+  const ref = useCallback(
+    (next: HTMLElement | null) => {
+      setNode(next);
+      if (next) setHeight(next.getBoundingClientRect().height);
+    },
+    [setHeight]
+  );
   useEffect(() => {
     if (!node || typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(() => {
@@ -32,7 +36,7 @@ export function useOffsetHeight(
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [node]);
+  }, [node, setHeight]);
   return useKept<[(node: HTMLElement | null) => void, number]>(
     enabled ? [ref, height] : [unmeasuredElementRef, 0]
   );

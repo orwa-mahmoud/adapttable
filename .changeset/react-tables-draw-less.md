@@ -16,5 +16,6 @@ A React table does less work each time it draws.
 - Chakra mounts a row's action tooltips and menu when they first open: a table with three inline actions on 100 rows keeps no hidden portals, where it kept 300.
 - A custom view layout counts its items per line when the rows, the mode or a size changes, not after every render.
 - Features written inline, `features={[selection()]}`, no longer draw every row and card again each time the host component renders: only the rows that changed do.
+- A table renders once, not twice, for its first update after it mounts.
 - A plugin written inline, `features={[myPlugin()]}`, keeps its export writers, editors, filter types, commands, menu items and panels when the host component renders again.
 - `tableRenderModel` accepts any `table` that has `columns`, `labels` and `selection`.

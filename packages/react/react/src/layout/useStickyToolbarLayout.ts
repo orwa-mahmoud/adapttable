@@ -10,9 +10,9 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 
+import { useChangedState } from "../hooks/useChangedState";
 import { useKept } from "../hooks/useKept";
 
 export { resolveStickyToolbar } from "@adapttable/core/binding";
@@ -32,7 +32,7 @@ export function useStickyToolbarLayout(
   headerOffset: number;
 } {
   const nodeRef = useRef<HTMLElement | null>(null);
-  const [height, setHeight] = useState(0);
+  const [height, setHeight] = useChangedState(0);
 
   const read = useCallback(() => {
     const node = nodeRef.current;
@@ -40,9 +40,8 @@ export function useStickyToolbarLayout(
       setHeight(0);
       return;
     }
-    const next = measuredToolbarHeight(node);
-    setHeight((prev) => (prev === next ? prev : next));
-  }, [enabled]);
+    setHeight(measuredToolbarHeight(node));
+  }, [enabled, setHeight]);
 
   const toolbarRef = useCallback(
     (node: HTMLElement | null) => {
@@ -65,7 +64,7 @@ export function useStickyToolbarLayout(
     return () => {
       ro.disconnect();
     };
-  }, [enabled, read]);
+  }, [enabled, read, setHeight]);
 
   const toolbarStyle: CSSProperties | undefined = useMemo(
     () => stickyToolbarStyle(enabled, stickyTop),

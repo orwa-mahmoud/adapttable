@@ -8,7 +8,9 @@ import {
   type ChecklistWindowState,
   nextChecklistViewport,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+
+import { useChangedState } from "../hooks/useChangedState";
 export type { ChecklistWindowState } from "@adapttable/core/binding";
 
 /**
@@ -23,7 +25,10 @@ export function useChecklistWindow(
   count: number,
   enabled: boolean
 ): ChecklistWindowState {
-  const [viewport, setViewport] = useState({ scrollTop: 0, width: 0 });
+  const [viewport, setViewport, last] = useChangedState({
+    scrollTop: 0,
+    width: 0,
+  });
   const element = useRef<HTMLDivElement | null>(null);
 
   const read = useCallback(() => {
@@ -31,8 +36,8 @@ export function useChecklistWindow(
     if (!node) return;
     // Same numbers, same object: a fresh one per scroll event would re-render
     // every checkbox at 60fps for nothing.
-    setViewport((current) => nextChecklistViewport(current, node));
-  }, []);
+    setViewport(nextChecklistViewport(last.current, node));
+  }, [last, setViewport]);
 
   const ref = useCallback(
     (node: HTMLDivElement | null) => {
