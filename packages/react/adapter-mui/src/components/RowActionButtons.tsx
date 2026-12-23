@@ -10,8 +10,6 @@ import {
   ListItemText,
   Menu as MuiMenu,
   MenuItem,
-  Paper,
-  type PaperProps,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -19,6 +17,7 @@ import { type ReactNode, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { muiColor } from "./DesktopTable";
+import { paperWith } from "./paperWith";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -78,9 +77,9 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-function ActionsMenuPaper(props: Readonly<PaperProps>) {
-  return <Paper {...props} data-adapttable-part="row-actions-menu" />;
-}
+const MENU_SLOT_PROPS = {
+  paper: /* @__PURE__ */ paperWith("row-actions-menu", {}),
+};
 
 const ERROR_TEXT = { color: "error.main" } as const;
 
@@ -114,7 +113,7 @@ function Menu({
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slots={{ paper: ActionsMenuPaper }}
+        slotProps={MENU_SLOT_PROPS}
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => (

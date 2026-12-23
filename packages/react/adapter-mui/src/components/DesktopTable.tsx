@@ -121,9 +121,9 @@ function paintFor(
 ): KitDesktopPaint {
   const paper = palette.background.paper;
   const pinBg = pinnedBodyPaint(paper);
-  const onPaper: CSSProperties = { backgroundColor: paper };
+  const onPaper: CSSProperties = { background: pinBg };
   return {
-    // The rails always sit on paper; a pinned one also sticks.
+    // The rails always sit on tinted paper; a pinned one also sticks.
     rail: (side, pinned, inset) =>
       pinnedEdgeCellStyle(side, pinned, PIN_Z.body, pinBg, inset) ?? onPaper,
     cell: (pin) => (pin ? { ...pin, background: pinBg } : undefined),
@@ -170,15 +170,25 @@ export function Row({
   selected,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  const palette = useTheme().palette;
+  const theme = useTheme();
+  const palette = (theme.vars ?? theme).palette;
   if (kind !== "body") return <TableRow ref={elementRef} {...rest} />;
   let sx = rowTints.get(palette);
   if (!sx) {
+    const { action, primary } = palette;
+    const tint = (opacity: string) =>
+      `color-mix(in srgb, ${primary.main} calc((${opacity}) * 100%), transparent)`;
+    const selectedOpacity = String(action.selectedOpacity);
     sx = {
+      "&:hover > td": { "--adapttable-pin-tint": action.hover },
       "&.Mui-selected > td": {
-        "--adapttable-pin-tint": palette.action.selected,
+        "--adapttable-pin-tint": tint(selectedOpacity),
       },
-      "&:hover > td": { "--adapttable-pin-tint": palette.action.hover },
+      "&.Mui-selected:hover > td": {
+        "--adapttable-pin-tint": tint(
+          `${selectedOpacity} + ${action.hoverOpacity}`
+        ),
+      },
     };
     rowTints.set(palette, sx);
   }
@@ -193,7 +203,7 @@ export function Row({
   );
 }
 
-/** Each palette's tint rules for a body row, one object for every row. */
+/** Each palette's tint rules for a body row, MUI's own row colours, one object for every row. */
 const rowTints = new WeakMap<object, SxProps<Theme>>();
 
 /** A table cell: the rails take MUI's checkbox padding, actions end-align. */

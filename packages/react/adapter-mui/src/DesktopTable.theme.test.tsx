@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
+import { selection } from "./selection";
 
 interface Row {
   id: string;
@@ -42,5 +43,20 @@ describe("pinned paint and the theme (MUI)", () => {
     );
     expect(style()).toContain("rgb(4, 5, 6)");
     expect(style()).not.toContain("rgb(1, 2, 3)");
+  });
+
+  it("tints the selection cell with the rest of a selected row", () => {
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLUMNS}
+        rowKey={rowKey}
+        urlSync={false}
+        forceMobile={false}
+        features={[selection({ defaultSelectedIds: ["a"] })]}
+      />
+    );
+    const cell = screen.getByText("Alice").closest("tr")!.querySelector("td");
+    expect(cell!.getAttribute("style")).toContain("--adapttable-pin-tint");
   });
 });

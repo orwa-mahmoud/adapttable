@@ -6,7 +6,6 @@
 import {
   type KitButtonProps,
   type KitCheckboxProps,
-  type KitDataAttributes,
   type KitDividerProps,
   type KitIconButtonProps,
   type KitMenuProps,
@@ -28,12 +27,13 @@ import {
   ListItemText,
   Menu as MuiMenu,
   MenuItem,
-  type PaperProps,
   Popover as MuiPopover,
   TextField,
   Typography,
 } from "@mui/material";
 import { useId, useRef, useState } from "react";
+
+import { paperWith } from "./paperWith";
 
 function iconColor(tone: KitTone | undefined): "default" | "primary" | "error" {
   if (tone === "danger") return "error";
@@ -232,18 +232,6 @@ const BOTTOM_START = {
 } as const;
 const POPOVER_PAPER = { px: 1, py: 0.5 } as const;
 const MENU_PAPER = { minWidth: "12rem", p: 1 } as const;
-
-/** Paper props carrying the structure's part name. */
-function paperWith(
-  part: string | undefined,
-  props: PaperProps
-): PaperProps & KitDataAttributes {
-  const paper: PaperProps & KitDataAttributes = {
-    ...props,
-    "data-adapttable-part": part,
-  };
-  return paper;
-}
 
 /** A floating panel anchored to its trigger. @public */
 export function Popover({
