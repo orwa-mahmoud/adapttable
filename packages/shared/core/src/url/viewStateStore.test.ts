@@ -68,6 +68,36 @@ describe("createTableViewStore — infinite mode", () => {
     });
   });
 
+  it("keeps the loaded page under a list filter and a filter tree", () => {
+    const { adapter, store } = tableStore("", {
+      paginationMode: "infinite",
+      arrayExtraKeys: ["status"],
+      numberExtraKeys: ["min"],
+    });
+    const tree = {
+      combinator: "or" as const,
+      conditions: [{ key: "team", op: "in", value: ["a", "b"] }],
+    };
+    store.setExtras({ status: ["open", "late"], min: 5 });
+    store.setFilterTree(tree);
+    store.setPage(3);
+    const before = store.getSnapshot();
+    adapter.setSearch(`${adapter.getSearch()}&other.page=2`);
+    // Read before and after the store takes the URL in.
+    expect(store.getSnapshot().page).toBe(3);
+    store.subscribe(() => undefined);
+    expect(store.getSnapshot()).toMatchObject({ page: 3, filterTree: tree });
+    expect(store.getSnapshot().extra).toBe(before.extra);
+
+    const params = new URLSearchParams(adapter.getSearch());
+    params.set("f_status", "open");
+    adapter.setSearch(params.toString());
+    expect(store.getSnapshot()).toMatchObject({
+      page: 1,
+      extra: { status: ["open"], min: 5 },
+    });
+  });
+
   it("keeps page and limit in the URL in paged mode", () => {
     const { adapter, store } = tableStore("", {
       defaults: { limit: 30 },
