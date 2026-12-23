@@ -363,8 +363,16 @@ const FUNCTIONS: Record<
     FORMULA_BLANK,
 };
 
+/** Text with nothing in it: `""`, which no number equals. */
+function isEmptyText(value: FormulaValue): boolean {
+  return value.kind === "text" && value.value.trim() === "";
+}
+
 /** Compare two values the way a spreadsheet does — numbers if both are. */
 function compare(left: FormulaValue, right: FormulaValue): number {
+  if (isEmptyText(left) || isEmptyText(right)) {
+    return textOf(left).localeCompare(textOf(right));
+  }
   const a = asNumber(left);
   const b = asNumber(right);
   if (a.kind === "number" && b.kind === "number") return a.value - b.value;
