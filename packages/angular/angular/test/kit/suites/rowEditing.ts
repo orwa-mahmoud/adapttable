@@ -116,6 +116,9 @@ export function rowEditingTests(
         all("row-edit-begin")[0]!.click();
         await settle();
         expect(editors().map((field) => field.value)).toEqual(["Ship", "3"]);
+        expect(
+          editors().map((field) => field.getAttribute("aria-label"))
+        ).toEqual(["Edit cell: Title", "Edit cell: Points"]);
         expect(document.activeElement).toBe(editors()[0]);
         expect(all("row-edit-begin")).toHaveLength(1);
         expect(one("row-edit-save").getAttribute("aria-label")).toBe(

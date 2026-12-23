@@ -11,9 +11,10 @@ import {
   editableCellController,
   type EditableCellEditing,
 } from "@adapttable/angular";
-import type {
-  EditableCellActivateProps as NeutralEditableCellActivateProps,
-  EditableCellButtonProps,
+import {
+  type EditableCellActivateProps as NeutralEditableCellActivateProps,
+  type EditableCellButtonProps,
+  editFieldName,
 } from "@adapttable/core/binding";
 import {
   cellConflictAsk,
@@ -107,7 +108,7 @@ function ignore(): void {
         [rowId]="rowId()"
         [column]="column()"
         [display]="display()"
-        [editLabel]="editLabel()"
+        [editLabel]="fieldLabel()"
         [editor]="editor()"
         [ask]="bundleConflictAsk()"
         [conflictLabels]="editing()?.conflictLabels"
@@ -120,7 +121,7 @@ function ignore(): void {
           [rowEditing]="rowEditing"
           [column]="column()"
           [display]="display()"
-          [editLabel]="editLabel()"
+          [editLabel]="fieldLabel()"
           [takesFocus]="takesRowFocus()"
           [editor]="editor()"
           [ask]="bundleConflictAsk()"
@@ -256,6 +257,11 @@ export class AdaptEditableCellGate<TRow> {
 
   protected readonly bundleConflictAsk = computed(() =>
     cellConflictAsk(this.editing(), this.rowId(), this.column().key)
+  );
+
+  /** A form holds many fields, so each one's name says its column. */
+  protected readonly fieldLabel = computed(() =>
+    editFieldName(this.column(), { editCell: this.editLabel() })
   );
 
   protected readonly takesRowFocus = computed(() =>
