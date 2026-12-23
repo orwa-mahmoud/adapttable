@@ -552,6 +552,8 @@ describe("useVirtualChromeBodyData with a grid of cards", () => {
         data: ROWS,
         columns: cols,
         urlAdapter: adapter,
+        // Every row in the first load, so the list has its twenty lines.
+        defaults: { limit: ROWS.length },
         paginationMode: "infinite",
       });
       const props = {

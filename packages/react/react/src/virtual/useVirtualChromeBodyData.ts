@@ -39,6 +39,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -102,6 +103,12 @@ export function useVirtualChromeBody<TRow>(
   const fetchNext = useFetchNextPage(bodyChrome);
   const scrollBoxRef = useRef<HTMLElement | null>(scrollBox);
   const getScrollBox = useCallback(() => scrollBoxRef.current, []);
+  // A body drawn beside this window gets a new box after the empty message or
+  // the loading view took the old one's place. Before the virtualizers' own
+  // effects, which read the box.
+  useLayoutEffect(() => {
+    if (scrollBox) scrollBoxRef.current = scrollBox;
+  }, [scrollBox]);
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
     const owner = chrome.rootRef.current?.ownerDocument.defaultView;
@@ -256,16 +263,16 @@ function useCardLineItems<TRow>(
     const rowKey = rowKeyRef.current;
     const open = (id: string): boolean => expandedIds?.has(id) === true;
     if (groups) {
-      return groups.map((entry) => ({
+      return groups.map((entry): CardLineItem => ({
         key: entry.key,
         full: entry.kind !== "row" || open(rowKey(entry.row)),
       }));
     }
-    if (tree) return tree.map((entry) => ({ key: entry.key }));
+    if (tree) return tree.map((entry): CardLineItem => ({ key: entry.key }));
     const startsLine = new Set(
       afterExtra === "" ? [] : afterExtra.split(ROW_ID_SEPARATOR)
     );
-    return scrollRows.map((row) => {
+    return scrollRows.map((row): CardLineItem => {
       const key = rowKey(row);
       return { key, full: open(key), startsLine: startsLine.has(key) };
     });
@@ -320,18 +327,13 @@ function useBodyWindows<TRow>(
     keys: cards ? lineKeys : groupKeys,
     enabled: eligible && (groupingArmed || cards),
     ...(cards
-      ? {
-          estimateSize: cardLineEstimate(lines, scrollOpts.estimateSize),
-          overscan: cardLineOverscan(
-            props.virtualOverscan ?? VIRTUAL_OVERSCAN,
-            perLine
-          ),
+      ? cardLineOptions(lines, cardItems.length, {
+          perLine,
           gap: grid.gap,
-          indexAttribute: CARD_LINE_ATTRIBUTE,
-          itemCount: cardItems.length,
-          lastItemOf: (line: number) => lastCardLineItem(lines, line) ?? line,
-        }
-      : {}),
+          overscan: props.virtualOverscan,
+          estimateSize: scrollOpts.estimateSize,
+        })
+      : undefined),
   });
   const treeWindow = useKeyedVirtualizer({
     keys: treeKeys,
@@ -346,58 +348,29 @@ function useBodyWindows<TRow>(
     ...scrollOpts,
   });
 
-  // One callback for one plan: a new plan asks every card for its line again.
-  const measureLine = keyedWindow.virtualization.measureElement;
-  const measureCard = useMemo(
-    () =>
-      cards && measureLine
-        ? cardLineMeasure(measureLine, lines, cardItems)
-        : undefined,
-    [cardItems, cards, lines, measureLine]
+  const cardWindow = useCardWindow(
+    cards,
+    lines,
+    cardItems,
+    keyedWindow.virtualization
   );
-  const cardWindow = cards
-    ? cardLineWindow(lines, keyedWindow.virtualization, measureCard)
-    : undefined;
-  const flatCards = cardWindow !== undefined && !groupingArmed && !treeArmed;
-  const firstCard = flatCards ? (cardWindow.indices[0] ?? 0) : 0;
-  const cardCount = flatCards ? cardWindow.indices.length : 0;
-  // The rows of the lines in view are one run, so its start and length name
-  // it: the same run hands back the same entries.
-  const cardRows = useMemo(
-    () =>
-      cardRowWindow(scrollRows, rowKey, {
-        enabled: true,
-        indices: Array.from(
-          { length: cardCount },
-          (_, offset) => firstCard + offset
-        ),
-        paddingTop: 0,
-        paddingBottom: 0,
-      }).rows,
-    [cardCount, firstCard, rowKey, scrollRows]
+  const flatCards = useFlatCardWindow(
+    groupingArmed || treeArmed ? undefined : cardWindow,
+    scrollRows,
+    rowKey
   );
   const scrollToCard = (index: number): void => {
     const line = cardLineOf(lines, index);
     if (line >= 0) keyedWindow.scrollToIndex(line);
   };
 
-  const groupWindow = cardWindow
-    ? { virtualization: cardWindow, scrollToIndex: scrollToCard }
-    : keyedWindow;
-  const treeWindowed =
-    cardWindow && treeArmed
-      ? { virtualization: cardWindow, scrollToIndex: scrollToCard }
-      : treeWindow;
-  const virtualization: TableVirtualization<TRow> =
-    flatCards && cardWindow
-      ? {
-          enabled: cardWindow.enabled,
-          rows: cardRows,
-          paddingTop: cardWindow.paddingTop,
-          paddingBottom: cardWindow.paddingBottom,
-          measureElement: cardWindow.measureElement,
-        }
-      : flatWindow.virtualization;
+  const cardLines = cardWindow && {
+    virtualization: cardWindow,
+    scrollToIndex: scrollToCard,
+  };
+  const groupWindow = cardLines ?? keyedWindow;
+  const treeWindowed = treeArmed ? (cardLines ?? treeWindow) : treeWindow;
+  const virtualization = flatCards ?? flatWindow.virtualization;
   const scrollToRow = useRowScroll({
     rowKey,
     flat: flatCards
@@ -414,6 +387,79 @@ function useBodyWindows<TRow>(
     treeVirtualization: treeWindowed.virtualization,
     virtualization,
     scrollToRow,
+  };
+}
+
+/** What the virtualizer needs to count a card list's lines. */
+function cardLineOptions(
+  lines: ReturnType<typeof planCardLines>,
+  itemCount: number,
+  grid: {
+    readonly perLine: number;
+    readonly gap: number;
+    readonly overscan: number | undefined;
+    readonly estimateSize: (index: number) => number;
+  }
+) {
+  return {
+    estimateSize: cardLineEstimate(lines, grid.estimateSize),
+    overscan: cardLineOverscan(grid.overscan ?? VIRTUAL_OVERSCAN, grid.perLine),
+    gap: grid.gap,
+    indexAttribute: CARD_LINE_ATTRIBUTE,
+    itemCount,
+    lastItemOf: (line: number) => lastCardLineItem(lines, line) ?? line,
+  };
+}
+
+/** The window of a card list, in cards, or nothing for any other body. */
+function useCardWindow(
+  cards: boolean,
+  lines: ReturnType<typeof planCardLines>,
+  cardItems: readonly CardLineItem[],
+  lineWindow: KeyedVirtualization
+): KeyedVirtualization | undefined {
+  // One callback for one plan: a new plan asks every card for its line again.
+  const measureLine = lineWindow.measureElement;
+  const measureCard = useMemo(
+    () =>
+      cards && measureLine
+        ? cardLineMeasure(measureLine, lines, cardItems)
+        : undefined,
+    [cardItems, cards, lines, measureLine]
+  );
+  return cards ? cardLineWindow(lines, lineWindow, measureCard) : undefined;
+}
+
+/** The rows of a flat card list's window, or nothing for any other body. */
+function useFlatCardWindow<TRow>(
+  cards: KeyedVirtualization | undefined,
+  scrollRows: readonly TRow[],
+  rowKey: (row: TRow) => string
+): TableVirtualization<TRow> | undefined {
+  const firstCard = cards?.indices[0] ?? 0;
+  const cardCount = cards?.indices.length ?? 0;
+  // The rows of the lines in view are one run, so its start and length name
+  // it: the same run hands back the same entries.
+  const rows = useMemo(
+    () =>
+      cardRowWindow(scrollRows, rowKey, {
+        enabled: true,
+        indices: Array.from(
+          { length: cardCount },
+          (_, offset) => firstCard + offset
+        ),
+        paddingTop: 0,
+        paddingBottom: 0,
+      }).rows,
+    [cardCount, firstCard, rowKey, scrollRows]
+  );
+  if (!cards) return undefined;
+  return {
+    enabled: cards.enabled,
+    rows,
+    paddingTop: cards.paddingTop,
+    paddingBottom: cards.paddingBottom,
+    measureElement: cards.measureElement,
   };
 }
 
