@@ -246,6 +246,78 @@ describe("a paste into a column with a typed editor", () => {
     expect(values("maybe\n1,240", 1)).toEqual([]);
     expect(values("\ncold", 2)).toEqual([["1", "tags", []]]);
   });
+
+  describe("with choices, days and times", () => {
+    interface Shift {
+      readonly id: string;
+      readonly state: string;
+      readonly day: string;
+      readonly start: string;
+      readonly hour: string;
+    }
+    const shifts: Shift[] = [
+      { id: "1", state: "", day: "", start: "", hour: "" },
+      { id: "2", state: "", day: "", start: "", hour: "" },
+    ];
+    const shiftColumns: ColumnModel<Shift>[] = [
+      {
+        key: "state",
+        editable: true,
+        editor: {
+          type: "select",
+          options: [
+            { value: "a", label: "Active" },
+            { value: "Active", label: "Really active" },
+            { value: "off", label: "Closed" },
+          ],
+        },
+      },
+      { key: "day", editable: true, editor: "date" },
+      { key: "start", editable: true, editor: "datetime" },
+      { key: "hour", editable: true, editor: "time" },
+    ];
+    const pasted = (text: string, col: number) =>
+      pasteRangeEdits({
+        text,
+        range: at(0, col),
+        rows: shifts,
+        columns: shiftColumns,
+      }).map((edit) => edit.value);
+
+    it("reads a choice by its value, then by its label", () => {
+      expect(pasted("a\nClosed", 0)).toEqual(["a", "off"]);
+      expect(pasted("Active", 0)).toEqual(["Active"]);
+      expect(pasted("Lost", 0)).toEqual([]);
+    });
+
+    it("reads the part each date editor holds", () => {
+      expect(pasted("2026-03-15\n2026-03-15 09:30", 1)).toEqual([
+        "2026-03-15",
+        "2026-03-15",
+      ]);
+      expect(pasted("2026-03-15 09:30\n2026-03-15", 2)).toEqual([
+        "2026-03-15T09:30",
+        "2026-03-15T00:00",
+      ]);
+      expect(pasted("09:30:00\n2026-03-15T09:30", 3)).toEqual([
+        "09:30",
+        "09:30",
+      ]);
+    });
+
+    it("keeps the seconds and the zone a stored time carries", () => {
+      expect(pasted("2026-03-15T09:30:05.000Z", 2)).toEqual([
+        "2026-03-15T09:30:05.000Z",
+      ]);
+    });
+
+    it("keeps the cell for text that is no date or time", () => {
+      expect(pasted("hello\n2026-02-31", 1)).toEqual([]);
+      expect(pasted("09:30\n2026-03-15 25:00", 2)).toEqual([]);
+      expect(pasted("9:30 PM\n2026-03-15", 3)).toEqual([]);
+      expect(pasted("09:30 PM", 3)).toEqual([]);
+    });
+  });
 });
 
 describe("cellPasteHandler", () => {

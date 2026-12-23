@@ -391,9 +391,9 @@ export function isLostPage(trail: CursorTrail, page: number): boolean {
 }
 
 /**
- * The answer whose cursor was last recorded, and the page it answered. When
- * the page moves on and this answer is still the one on screen, its token
- * opens the page now requested, not the one after it.
+ * The answer whose cursor was last recorded, and the page and query it
+ * answered. When either moves on and this answer is still the one on screen,
+ * its token says nothing about the page now requested.
  *
  * @internal
  */
@@ -402,10 +402,12 @@ export interface RecordedAnswer {
   readonly answer: unknown;
   readonly token: string | null;
   readonly page: number;
+  /** The query's {@link cursorTrailKey}. */
+  readonly trailKey: string;
 }
 
 /**
- * Whether the answer on screen was already recorded for another page.
+ * Whether the answer on screen was already recorded for another page or query.
  *
  * @internal
  */
@@ -417,7 +419,7 @@ export function isEarlierAnswer(
     recorded !== undefined &&
     recorded.answer === current.answer &&
     recorded.token === current.token &&
-    recorded.page !== current.page
+    (recorded.page !== current.page || recorded.trailKey !== current.trailKey)
   );
 }
 

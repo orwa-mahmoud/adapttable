@@ -478,6 +478,42 @@ describe("createServerSource", () => {
       expect(next.query.cursor).toBeUndefined();
     });
 
+    it("pages on when the reader returns to a query before the other answers", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const first = config({ total: 0, supports: cursor, nextCursor: "t2" });
+      render(source, first, store);
+      // Another search is asked for and dropped; the first answer stays.
+      store.set({ search: "ada" });
+      render(source, first, store);
+      expect(render(source, first, store).pageCount).toBe(1);
+      store.set({ search: "" });
+      render(source, first, store);
+      expect(render(source, first, store).pageCount).toBe(2);
+      source.setPage(2);
+      expect(store.view.page).toBe(2);
+      expect(source.update(first, store.view).query.cursor).toBe("t2");
+    });
+
+    it("keeps a later page's token out of the first page it returns to", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (rows: readonly Row[], nextCursor: string) =>
+        config({ rows, total: 0, supports: cursor, nextCursor });
+      render(source, answer(rowsOf("a"), "t2"), store);
+      source.setPage(2);
+      const second = answer(rowsOf("b"), "t3");
+      render(source, second, store);
+      store.set({ search: "ada" });
+      render(source, second, store);
+      store.set({ search: "" });
+      render(source, second, store);
+      expect(store.view.page).toBe(1);
+      expect(render(source, second, store).pageCount).toBe(1);
+      source.setPage(2);
+      expect(store.view.page).toBe(1);
+    });
+
     it("draws nothing again for a token it already has", () => {
       const source = createServerSource<Row>();
       const store = viewStore();

@@ -183,6 +183,9 @@ describe("installCommand", () => {
     expect(installCommand("yarn", ["a"])).toBe("yarn add a");
     expect(installCommand("bun", ["a"])).toBe("bun add a");
     expect(installCommand("npm", ["a"])).toBe("npm install a");
+    expect(installCommand("npm", ["a@^1.2.0", "b@>=8 <10"])).toBe(
+      'npm install a@^1.2.0 "b@>=8 <10"'
+    );
   });
 });
 
