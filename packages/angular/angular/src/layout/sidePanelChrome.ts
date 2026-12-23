@@ -49,8 +49,9 @@ export interface SidePanelSlots {
 /**
  * Place a panel beside the table body.
  *
- * Absent a panel, the body is projected unchanged: the region exists only
- * while something is beside it.
+ * Absent a panel, the body is projected unchanged, unless the region is
+ * `reserved`: then it stands with the body alone, and a panel that opens or
+ * closes leaves the table, its scroll position and its focus where they are.
  *
  * @public
  */
@@ -72,7 +73,7 @@ export interface SidePanelSlots {
         <ng-container [ngTemplateOutlet]="projected" />
       }
     </ng-template>
-    @if (panel(); as docked) {
+    @if (panel() || reserved()) {
       <div
         data-adapttable-part="table-region"
         style="display: flex; gap: 12px; align-items: flex-start"
@@ -84,7 +85,7 @@ export interface SidePanelSlots {
         >
           <ng-container [ngTemplateOutlet]="body" />
         </div>
-        <ng-container [ngTemplateOutlet]="docked" />
+        <ng-container [ngTemplateOutlet]="panel() ?? null" />
       </div>
     } @else {
       <ng-container [ngTemplateOutlet]="body" />
@@ -96,6 +97,8 @@ export class AdaptSidePanelLayout {
   readonly panel = input<TemplateRef<unknown>>();
   /** Which edge the panel sits on. */
   readonly side = input<SidePanelSide>("end");
+  /** Keeps the region while no panel is open. */
+  readonly reserved = input(false);
   private readonly published = inject(ADAPTTABLE_VIEW_BODY, {
     optional: true,
   });

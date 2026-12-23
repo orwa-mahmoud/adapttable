@@ -704,6 +704,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       featureOptionsOf(tableFeaturesOf(this.injector, this.features()))
         .sidePanel as SidePanelOptions | undefined
   );
+  /** Whether a feature brings a side panel, open or not. @internal */
+  protected readonly hasSidePanel = computed(
+    () => this.liveSidePanel() !== undefined
+  );
   /** Which edge the docked panel sits on. */
   protected readonly dockedSide: Signal<SidePanelSide> = computed(
     () => this.liveSidePanel()?.side ?? this.sidePanelSide()

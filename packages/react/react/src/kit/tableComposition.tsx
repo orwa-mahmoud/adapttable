@@ -409,6 +409,7 @@ export function TableComposition<TRow>({
                       <FeatureSlot slot={MAIN_AREA} props={{ view, props }} />
                       <OptionalSidePanel
                         side={sidePanel?.side}
+                        reserved={sidePanel != null}
                         body={bodyOf(kit, view, sticky.headerOffset, props)}
                         panel={
                           sidePanel?.open != null && (

@@ -228,7 +228,11 @@
         />
       }
     </ng-template>
-    <adapt-table-region [panel]="dockedPanel()" [side]="dockedSide()">
+    <adapt-table-region
+      [panel]="dockedPanel()"
+      [side]="dockedSide()"
+      [reserved]="hasSidePanel()"
+    >
       @if (v.table.errorState(); as failure) {
         <adapt-error-state
           [error]="failure.error"

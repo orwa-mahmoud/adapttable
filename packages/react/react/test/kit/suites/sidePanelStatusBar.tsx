@@ -40,6 +40,7 @@ export function sidePanelStatusBarTests(
      */
     describe(`side panel and status bar (${kit.name})`, () => {
       const onOpenChange = vi.fn();
+      const BULK = [{ key: "x", label: "X", onClick: () => undefined }];
       const table = (extra?: Record<string, unknown>) =>
         render(
           <>
@@ -116,6 +117,31 @@ export function sidePanelStatusBarTests(
         expect(
           document.querySelector('[data-adapttable-part="side-panel"]')
         ).toBeNull();
+      });
+
+      it("leaves the table where it is while the panel opens and closes", () => {
+        const tree = (open: string | null) => (
+          <DataTable
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            bulkActions={BULK}
+            sidePanel={{ ...panel, open }}
+          />
+        );
+        const { rerender } = render(tree(null));
+        const box = screen.getAllByRole("checkbox", { name: "Select row" })[0]!;
+        box.focus();
+        expect(box).toHaveFocus();
+
+        rerender(tree("one"));
+        expect(screen.getByText("panel one")).toBeInTheDocument();
+        expect(box).toHaveFocus();
+
+        rerender(tree(null));
+        expect(screen.queryByText("panel one")).toBeNull();
+        expect(box).toHaveFocus();
       });
 
       it("docks to the start when asked, and marks the open tab", () => {
