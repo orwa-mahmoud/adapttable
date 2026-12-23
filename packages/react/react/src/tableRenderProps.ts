@@ -338,7 +338,6 @@ export interface TableRenderModel<TRow> {
 export function tableRenderModel<TRow>(
   props: Pick<
     SharedTableRenderProps<TRow>,
-    | "table"
     | "rows"
     | "rowActions"
     | "getRowId"
@@ -358,7 +357,12 @@ export function tableRenderModel<TRow>(
     | "grouping"
     | "extraRows"
     | "assembly"
-  >
+  > & {
+    readonly table: Pick<
+      UseDataTableResult<TRow>,
+      "columns" | "labels" | "selection"
+    >;
+  }
 ): TableRenderModel<TRow> {
   return chromeRenderModel(props);
 }

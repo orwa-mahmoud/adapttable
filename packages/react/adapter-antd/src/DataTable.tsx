@@ -93,6 +93,7 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type Key,
+  memo,
   type ReactNode,
   type Ref,
   type TdHTMLAttributes,
@@ -101,6 +102,7 @@ import {
   useContext,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 
@@ -609,9 +611,30 @@ function selectionCellNode<TRow>(
   return <>{originNode}</>;
 }
 
+/** The array antd proposed on the last checkbox click. */
+interface ProposedKeys {
+  keys?: readonly Key[];
+}
+
+/**
+ * The selected keys for antd: the array it proposed itself, when the table
+ * selected exactly those. antd copies the keys into state of its own, so an
+ * equal array of another identity draws every row a second time.
+ */
+function antdSelectedKeys(
+  selectedIds: ReadonlySet<string>,
+  { keys }: ProposedKeys
+): Key[] {
+  return keys?.length === selectedIds.size &&
+    keys.every((key) => selectedIds.has(String(key)))
+    ? (keys as Key[])
+    : [...selectedIds];
+}
+
 /** Build antd's rowSelection from the headless selection state. */
 function buildRowSelection<TRow>(
   selection: SelectionState | null | undefined,
+  proposed: ProposedKeys,
   getRowId: (row: TRow) => string,
   labels: Required<TableLabels>,
   fixedLeft: boolean,
@@ -622,7 +645,10 @@ function buildRowSelection<TRow>(
   return {
     // Pin the checkbox column alongside any left-fixed data column.
     fixed: fixedLeft ? "left" : undefined,
-    selectedRowKeys: [...selection.selectedIds],
+    selectedRowKeys: antdSelectedKeys(selection.selectedIds, proposed),
+    onChange: (keys) => {
+      proposed.keys = keys;
+    },
     onSelect: (record) => {
       if (isAdaptTableGroupRow(record) || isAdaptTableExtraRow(record)) return;
       if (
@@ -951,16 +977,14 @@ function AntdGroupingWindow<TRow>({
   const eligible =
     grouping !== undefined &&
     isBodyEligible({ ...chrome, grouping, tree: undefined });
-  const windowed = (indices: readonly number[]) => {
-    if (!grouping) return children(undefined);
-    return children({
-      ...grouping,
-      entries: windowGroupedEntries(grouping.entries, indices),
-    });
-  };
   const finish = (window: KeyedWindow) => (
     <>
-      {windowed(window.indices)}
+      {children(
+        grouping && {
+          ...grouping,
+          entries: windowGroupedEntries(grouping.entries, window.indices),
+        }
+      )}
       <KeyedScrollRegistration
         target={scrollTarget}
         keys={keys}
@@ -982,7 +1006,7 @@ function AntdGroupingWindow<TRow>({
   return filled ? (
     <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />
   ) : (
-    windowed(keys.map((_, index) => index))
+    children(grouping)
   );
 }
 
@@ -1056,44 +1080,8 @@ interface DataTableBodyRegionProps<TRow> {
   tableRef?: Ref<AntdTableRef>;
 }
 
-/** Desktop antd `<Table>` body — extracted to keep `DataTable` flat. */
-function DesktopTableBody<TRow>({
-  tableLabel,
-  columns,
-  dataSource,
-  getRowId,
-  size,
-  bordered,
-  virtualize,
-  grouping,
-  sticky,
-  handleVirtualScroll,
-  rowSelection,
-  expandable,
-  summary,
-  handleChange,
-  rowClassName,
-  rowStyle,
-  rowHeight,
-  editing,
-  onRowClick,
-  gridFocus,
-  prefetch,
-  hasPinned,
-  maxHeight,
-  minWidth,
-  emptyNode,
-  rowReorder,
-  reorderIndices,
-  windowStart,
-  rowPinning,
-  pinnedSummaryTop = [],
-  pinnedSummaryBottom = [],
-  pinRowSticky,
-  labels,
-  tableRef,
-  treeEntries,
-}: Readonly<{
+/** What the desktop table draws from. */
+type DesktopTableBodyProps<TRow> = Readonly<{
   /** Cell-navigation getters; inert unless `cellNavigation` is on. */
   gridFocus?: GridFocusState;
   /** The tree's entries while the rows are an ungrouped tree. */
@@ -1133,7 +1121,49 @@ function DesktopTableBody<TRow>({
   pinnedSummaryBottom?: readonly TRow[];
   pinRowSticky: boolean;
   labels: Required<TableLabels>;
-}>) {
+}>;
+
+/**
+ * Desktop antd `<Table>` body, drawn again only when something it shows
+ * changed: antd renders every row and cell whenever its table renders.
+ */
+const DesktopTableBody = memo(function DesktopTableBody<TRow>({
+  tableLabel,
+  columns,
+  dataSource,
+  getRowId,
+  size,
+  bordered,
+  virtualize,
+  grouping,
+  sticky,
+  handleVirtualScroll,
+  rowSelection,
+  expandable,
+  summary,
+  handleChange,
+  rowClassName,
+  rowStyle,
+  rowHeight,
+  editing,
+  onRowClick,
+  gridFocus,
+  prefetch,
+  hasPinned,
+  maxHeight,
+  minWidth,
+  emptyNode,
+  rowReorder,
+  reorderIndices,
+  windowStart,
+  rowPinning,
+  pinnedSummaryTop = [],
+  pinnedSummaryBottom = [],
+  pinRowSticky,
+  labels,
+  tableRef,
+  treeEntries,
+}: DesktopTableBodyProps<TRow>) {
   const [theadRef, headerHeight] = useOffsetHeight();
   const partsRef = useAntdTableParts(
     tableRef,
@@ -1307,7 +1337,7 @@ function DesktopTableBody<TRow>({
   ) : (
     body
   );
-}
+}) as <TRow>(props: DesktopTableBodyProps<TRow>) => ReactNode;
 
 /**
  * antd owns the `<table>` element, so its part name — plus `role="grid"` and
@@ -1802,7 +1832,7 @@ function AntdViewBody<TRow>({
   const chromeProps = view.chromeProps;
   const gridFocus = view.gridFocus;
   const table = view.table;
-  const { labels, selection } = table;
+  const { columns: tableColumns, labels, selection } = table;
   const source = c.source;
   const { confirm, getRowId } = c;
   const density = view.density;
@@ -1818,183 +1848,321 @@ function AntdViewBody<TRow>({
   const inScrollBox =
     props.maxHeight != null || (virtualBody && c.body === "desktop");
   const resolvedTableLabel = table.getTableProps()["aria-label"];
-  const handleVirtualScroll = virtualScrollEndHandler(
-    source,
-    virtualBody && !c.isPaged && !source.error
+  const handleVirtualScroll = useMemo(
+    () =>
+      virtualScrollEndHandler(
+        source,
+        virtualBody && !c.isPaged && !source.error
+      ),
+    [source, virtualBody, c.isPaged]
   );
-  const reorderIndices = rowReorder
-    ? new Map(
-        renderedRowsOf({ source: c.source, grouping: grouped, tree }).map(
-          (row, index) => [getRowId(row), index]
-        )
-      )
-    : undefined;
   const treeEntries = tree?.entries;
-  const treeEntryByRow = new Map<TRow, TreeEntry<TRow>>(
-    treeEntries?.map((entry) => [entry.row, entry])
+  const reorderIndices = useMemo(
+    () =>
+      rowReorder
+        ? new Map(
+            renderedRowsOf({
+              source: { rows: source.rows },
+              grouping: grouped,
+              tree: treeEntries && { entries: treeEntries },
+            }).map((row, index) => [getRowId(row), index])
+          )
+        : undefined,
+    [rowReorder, source.rows, grouped, treeEntries, getRowId]
   );
-  const dataSourceBase: readonly GroupedDataRecord<TRow>[] = grouping
-    ? buildGroupedDataSource(grouping.entries)
-    : (treeEntries?.map((entry) => entry.row) ?? source.rows);
-  const {
-    dataSource: partitionedSource,
-    pinnedTopRows,
-    pinnedBottomRows,
-    pinnedSummaryTop,
-    pinnedSummaryBottom,
-  } = antdPinnedDataSource(
-    grouping,
-    treeEntries,
-    view.tableProps.rowPinning,
-    source.rows,
-    getRowId,
-    dataSourceBase,
-    c.pinnedRows
-  );
+  const { rowPinning, editing, expansion, renderRowDetail } = view.tableProps;
   const featureAssembly = (
     props as Partial<{ assembly: RenderModelAssembly<TRow> }>
   ).assembly;
-  const dataSource = resolveAntdDataSource(
-    grouping,
-    partitionedSource,
-    props.extraRows,
-    getRowId,
-    featureAssembly?.insertExtraRows
-  );
-  const { cellsByRow } = tableRenderModel({
-    table,
-    rows: treeEntries?.map((entry) => entry.row) ?? source.rows,
-    rowActions,
-    getRowId,
-    renderRowDetail: props.renderRowDetail,
-    expansion: view.tableProps.expansion,
-    editing: view.tableProps.editing,
-    rowReorder,
+  const insertExtraRows = featureAssembly?.insertExtraRows;
+  const { extraRows, getCellSpan } = props;
+  // antd draws every row again whenever its table renders, so what the table
+  // is given is built once per input and stays the same object in between.
+  const {
+    dataSource,
     pinnedTopRows,
     pinnedBottomRows,
     pinnedSummaryTop,
     pinnedSummaryBottom,
-    getCellSpan: props.getCellSpan,
-    pinOffset: c.columnLayout.pinOffset,
-    grouping: grouped,
-    // Features that replace an assembly heavy — cell spanning, extra rows —
-    // write it onto the props the feature pass returns. antd assembles its own
-    // table, so it reads that here the way the shared shell does.
-    assembly: featureAssembly,
-  });
-  const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
-  const columns = buildColumns<TRow>({
-    groupedHeaderRows: resolveAssembly<TRow>(featureAssembly).groupedHeaderRows,
-    gridFocus,
-    getHeaderCellProps: table.getHeaderCellProps,
-    columns: table.columns,
-    rowActions,
-    rowActionsLayout: props.rowActionsLayout,
-    renderRowActions: props.renderRowActions,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
-    confirm,
-    labels,
-    editing: view.tableProps.editing,
-    rows: c.editingRows,
-    groupingPanel: view.tableProps.groupingPanel,
+  } = useMemo(() => {
+    const pinned = antdPinnedDataSource(
+      grouping,
+      treeEntries,
+      rowPinning,
+      source.rows,
+      getRowId,
+      grouping
+        ? buildGroupedDataSource(grouping.entries)
+        : (treeEntries?.map((entry) => entry.row) ?? source.rows),
+      c.pinnedRows
+    );
+    return {
+      ...pinned,
+      dataSource: resolveAntdDataSource(
+        grouping,
+        pinned.dataSource,
+        extraRows,
+        getRowId,
+        insertExtraRows
+      ),
+    };
+  }, [
+    grouping,
+    treeEntries,
+    rowPinning,
+    source.rows,
     getRowId,
-    pinned: c.columnLayout.state.pinned,
-    setWidth: props.resizableColumns ? c.columnLayout.setWidth : undefined,
-    onRenameColumn:
-      hasColumnHeaderRename && props.onColumnRename
-        ? c.columnLayout.setName
-        : undefined,
-    columnWidths: c.columnLayout.state.widths,
-    resizeLabel: labels.resizeColumn,
-    sortLevels: source.sortLevels,
-    // Shift-click multi-sort is opt-in; without it antd keeps full control
-    // of header clicks (single-sort via `onChange`).
-    onToggleSortLevel: chainToggler(props.multiSort, source),
-    fitColumns: props.fitColumns,
-    tree: tree
-      ? {
-          columnKey: tree.columnKey,
-          entryFor: (row: TRow) => treeEntryByRow.get(row),
-          toggle: tree.expansion.toggle,
-        }
-      : undefined,
-    grouping: grouping
-      ? {
-          collapsed: grouping.collapsed,
-          dataColumnCount: table.columns.length,
-          showMore: grouping.showMore,
-        }
-      : undefined,
-    collapsibleColumnGroups: props.collapsibleColumnGroups === true,
-    collapsedColumnGroups: c.columnLayout.state.collapsedGroups,
-    columnGroups: c.columnGroups,
-    onToggleColumnGroup: c.columnLayout.toggleColumnGroup,
-    rowReorder,
-    reorderIndices,
-    windowStart,
-    cellsByRow,
-    pinnedSummaryTop,
-    pinnedSummaryBottom,
-    cellSpanAppearance: props.cellSpanAppearance,
-    headerFilters: filtersMode === "header",
-    filterDefs: chromeProps.filterDefs,
-    isCellFlashing: props.isCellFlashing,
-    filterSource: chromeProps.source,
-    filterRegistry: chromeProps.filterRegistry,
-    closeHeaderFilterOnSelect: props.closeHeaderFilterOnSelect === true,
-  });
+    c.pinnedRows,
+    extraRows,
+    insertExtraRows,
+  ]);
+  const { pinOffset } = c.columnLayout;
+  // Only what a cell's place depends on: a selection, an open detail panel or
+  // an editor leaves the cells, and with them antd's columns, as they are.
+  const cellsByRow = useMemo(
+    () =>
+      tableRenderModel({
+        table: { columns: tableColumns, labels, selection: null },
+        rows: treeEntries?.map((entry) => entry.row) ?? source.rows,
+        getRowId,
+        pinnedTopRows,
+        pinnedBottomRows,
+        pinnedSummaryTop,
+        pinnedSummaryBottom,
+        getCellSpan,
+        pinOffset,
+        grouping: grouped,
+        // Features that replace an assembly heavy — cell spanning, extra rows —
+        // write it onto the props the feature pass returns. antd assembles its
+        // own table, so it reads that here the way the shared shell does.
+        assembly: featureAssembly,
+      }).cellsByRow,
+    [
+      tableColumns,
+      labels,
+      treeEntries,
+      source.rows,
+      getRowId,
+      pinnedTopRows,
+      pinnedBottomRows,
+      pinnedSummaryTop,
+      pinnedSummaryBottom,
+      getCellSpan,
+      pinOffset,
+      grouped,
+      featureAssembly,
+    ]
+  );
+  const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
+  const {
+    pinned,
+    widths,
+    collapsedGroups: collapsedColumnGroups,
+  } = c.columnLayout.state;
+  const treeColumn = useMemo(() => {
+    if (!tree) return undefined;
+    const entryByRow = new Map(tree.entries.map((entry) => [entry.row, entry]));
+    return {
+      columnKey: tree.columnKey,
+      entryFor: (row: TRow) => entryByRow.get(row),
+      toggle: tree.expansion.toggle,
+    };
+  }, [tree]);
+  const {
+    rowActionsLayout,
+    renderRowActions,
+    fitColumns,
+    cellSpanAppearance,
+    isCellFlashing,
+    multiSort,
+  } = props;
+  const collapsibleColumnGroups = props.collapsibleColumnGroups === true;
+  const closeHeaderFilterOnSelect = props.closeHeaderFilterOnSelect === true;
+  const setWidth = props.resizableColumns ? c.columnLayout.setWidth : undefined;
+  const onRenameColumn =
+    hasColumnHeaderRename && props.onColumnRename
+      ? c.columnLayout.setName
+      : undefined;
+  const { groupingPanel } = view.tableProps;
+  const { getHeaderCellProps } = table;
+  const { columnGroups, editingRows } = c;
+  const { toggleColumnGroup } = c.columnLayout;
+  const {
+    filterDefs,
+    filterRegistry,
+    source: filterSource,
+    summaryRow,
+  } = chromeProps;
+  const columns = useMemo(
+    () =>
+      buildColumns<TRow>({
+        groupedHeaderRows:
+          resolveAssembly<TRow>(featureAssembly).groupedHeaderRows,
+        gridFocus,
+        getHeaderCellProps,
+        columns: tableColumns,
+        rowActions,
+        rowActionsLayout,
+        renderRowActions,
+        sortBy: source.sortBy,
+        sortDir: source.sortDir,
+        confirm,
+        labels,
+        editing,
+        rows: editingRows,
+        groupingPanel,
+        getRowId,
+        pinned,
+        setWidth,
+        onRenameColumn,
+        columnWidths: widths,
+        resizeLabel: labels.resizeColumn,
+        sortLevels: source.sortLevels,
+        // Shift-click multi-sort is opt-in; without it antd keeps full control
+        // of header clicks (single-sort via `onChange`).
+        onToggleSortLevel: chainToggler(multiSort, source),
+        fitColumns,
+        tree: treeColumn,
+        grouping: grouping
+          ? {
+              collapsed: grouping.collapsed,
+              dataColumnCount: tableColumns.length,
+              showMore: grouping.showMore,
+            }
+          : undefined,
+        collapsibleColumnGroups,
+        collapsedColumnGroups,
+        columnGroups,
+        onToggleColumnGroup: toggleColumnGroup,
+        rowReorder,
+        reorderIndices,
+        windowStart,
+        cellsByRow,
+        pinnedSummaryTop,
+        pinnedSummaryBottom,
+        cellSpanAppearance,
+        headerFilters: filtersMode === "header",
+        filterDefs,
+        isCellFlashing,
+        filterSource,
+        filterRegistry,
+        closeHeaderFilterOnSelect,
+      }),
+    [
+      featureAssembly,
+      gridFocus,
+      getHeaderCellProps,
+      tableColumns,
+      rowActions,
+      rowActionsLayout,
+      renderRowActions,
+      source,
+      confirm,
+      labels,
+      editing,
+      editingRows,
+      groupingPanel,
+      getRowId,
+      pinned,
+      setWidth,
+      onRenameColumn,
+      widths,
+      multiSort,
+      fitColumns,
+      treeColumn,
+      grouping,
+      collapsibleColumnGroups,
+      collapsedColumnGroups,
+      columnGroups,
+      toggleColumnGroup,
+      rowReorder,
+      reorderIndices,
+      windowStart,
+      cellsByRow,
+      pinnedSummaryTop,
+      pinnedSummaryBottom,
+      cellSpanAppearance,
+      filtersMode,
+      filterDefs,
+      isCellFlashing,
+      filterSource,
+      filterRegistry,
+      closeHeaderFilterOnSelect,
+    ]
+  );
   // A tree is already flat by the time antd sees it: core walks the hierarchy
   // and hands back the visible rows in reading order, so antd's own
   // `childrenColumnName` recursion stays out of it and one expansion state
   // drives every adapter.
-  const pinnedSides = Object.values(c.columnLayout.state.pinned);
+  const pinnedSides = Object.values(pinned);
   const hasPinned = pinnedSides.length > 0;
   const hasStartPin = pinnedSides.includes("start");
   const minWidth = antdMinWidth(
-    table.columns,
-    c.columnLayout.state.widths,
-    Boolean(table.selection),
+    tableColumns,
+    widths,
+    Boolean(selection),
     hasRowActions,
     Boolean(rowReorder)
   );
-  const handleChange = sortChangeHandler(source);
-  const rowSelection = buildRowSelection(
-    selection,
-    getRowId,
-    labels,
-    hasStartPin,
-    pinnedSummaryTop,
-    pinnedSummaryBottom
+  const handleChange = useMemo(() => sortChangeHandler(source), [source]);
+  const [proposed] = useState<ProposedKeys>(() => ({}));
+  const rowSelection = useMemo(
+    () =>
+      buildRowSelection(
+        selection,
+        proposed,
+        getRowId,
+        labels,
+        hasStartPin,
+        pinnedSummaryTop,
+        pinnedSummaryBottom
+      ),
+    [
+      selection,
+      proposed,
+      getRowId,
+      labels,
+      hasStartPin,
+      pinnedSummaryTop,
+      pinnedSummaryBottom,
+    ]
   );
-  const expandable = buildExpandable(
-    view.tableProps.renderRowDetail,
-    view.tableProps.expansion,
-    getRowId,
-    labels
+  const expandable = useMemo(
+    () => buildExpandable(renderRowDetail, expansion, getRowId, labels),
+    [renderRowDetail, expansion, getRowId, labels]
   );
   // The summary row pads one leading cell per column antd injects (expand
   // first, then selection) so its cells stay aligned under the data columns.
-  const summary = buildSummary(
-    chromeProps.summaryRow,
-    table.columns,
-    summaryLeadingCells(rowSelection, expandable, Boolean(rowReorder)),
-    hasRowActions
+  const leadingCells = summaryLeadingCells(
+    rowSelection,
+    expandable,
+    Boolean(rowReorder)
   );
-  const sticky: TableProps<unknown>["sticky"] = props.stickyHeader
-    ? { offsetHeader: inScrollBox ? 0 : headerOffset }
-    : undefined;
+  const summary = useMemo(
+    () => buildSummary(summaryRow, tableColumns, leadingCells, hasRowActions),
+    [summaryRow, tableColumns, leadingCells, hasRowActions]
+  );
+  const stickyOffset = inScrollBox ? 0 : headerOffset;
+  const sticky = useMemo<TableProps<unknown>["sticky"]>(
+    () => (props.stickyHeader ? { offsetHeader: stickyOffset } : undefined),
+    [props.stickyHeader, stickyOffset]
+  );
   // The filtered empty-state may carry its own slot: `noResults` wins there,
   // and falls through to `empty` so passing only `empty` still covers both.
   const emptySlot =
     (c.emptyVariant === "noResults" ? props.slots?.noResults : undefined) ??
     props.slots?.empty;
-  const emptyNode = emptySlot ?? (
-    <EmptyState
-      variant={c.emptyVariant}
-      labels={labels}
-      onClearFilters={c.clearSearchAndFilters}
-    />
+  const { emptyVariant, clearSearchAndFilters } = c;
+  const emptyNode = useMemo(
+    () =>
+      emptySlot ?? (
+        <EmptyState
+          variant={emptyVariant}
+          labels={labels}
+          onClearFilters={clearSearchAndFilters}
+        />
+      ),
+    [emptySlot, emptyVariant, labels, clearSearchAndFilters]
   );
   // Window the MOBILE card list through the seam — desktop rows still window
   // through antd's own native virtual `<Table>` when grouping is off, and when
@@ -2024,28 +2192,28 @@ function AntdViewBody<TRow>({
             slots={props.slots}
             columns={columns}
             rowActions={rowActions}
-            rowActionsLayout={props.rowActionsLayout}
-            renderRowActions={props.renderRowActions}
+            rowActionsLayout={rowActionsLayout}
+            renderRowActions={renderRowActions}
             confirm={confirm}
             getRowId={getRowId}
             labels={labels}
             emptyNode={emptyNode}
             grouping={grouping}
             tree={tree}
-            detailRender={view.tableProps.renderRowDetail}
-            detailExpansion={view.tableProps.expansion}
-            editing={view.tableProps.editing}
+            detailRender={renderRowDetail}
+            detailExpansion={expansion}
+            editing={editing}
             cardWindow={cardWindow}
             tableLabel={resolvedTableLabel}
             density={density}
             prefetch={props.prefetch}
             onRowClick={props.onRowClick}
             rowClassName={props.rowClassName}
-            isCellFlashing={props.isCellFlashing}
+            isCellFlashing={isCellFlashing}
             rowStyle={props.rowStyle}
             rowHeight={props.rowHeight}
             cardClassName={props.classNames?.card}
-            summaryRow={chromeProps.summaryRow}
+            summaryRow={summaryRow}
             renderCard={props.renderCard}
             skeletonRows={props.skeletonRows}
             size={size}
@@ -2066,12 +2234,12 @@ function AntdViewBody<TRow>({
             reorderIndices={reorderIndices}
             windowStart={windowStart}
             cardSetSize={cardSetSize}
-            rowPinning={view.tableProps.rowPinning}
+            rowPinning={rowPinning}
             pinnedTopRows={pinnedTopRows}
             pinnedBottomRows={pinnedBottomRows}
             pinnedSummaryTop={pinnedSummaryTop}
             pinnedSummaryBottom={pinnedSummaryBottom}
-            extraRows={props.extraRows}
+            extraRows={extraRows}
             pinRowSticky={pinRowSticky}
           />
         )}

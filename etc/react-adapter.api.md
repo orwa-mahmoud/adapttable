@@ -4090,6 +4090,7 @@ export function OptionalSidePanel(input: {
     readonly side?: "start" | "end";
     readonly body: ReactNode;
     readonly panel: ReactNode;
+    readonly reserved?: boolean;
 }): ReactNode;
 
 export { orderedCardEntries }
@@ -4189,6 +4190,9 @@ export { pinnedSummaryPart }
 export { pinnedSummaryRowId }
 
 export { pinnedSummarySideFromId }
+
+// @public
+export function pinnedSurfacePaint(background: string): Pick<KitDesktopPaint, "rail" | "cell">;
 
 export { PINNING_LIVE }
 
@@ -5187,7 +5191,9 @@ export interface TableRenderModel<TRow> {
 }
 
 // @public
-export function tableRenderModel<TRow>(props: Pick<SharedTableRenderProps<TRow>, "table" | "rows" | "rowActions" | "getRowId" | "rowEntries" | "renderRowDetail" | "expansion" | "columnWindow" | "editing" | "rowReorder" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "getCellSpan" | "pinOffset" | "tree" | "grouping" | "extraRows" | "assembly">): TableRenderModel<TRow>;
+export function tableRenderModel<TRow>(props: Pick<SharedTableRenderProps<TRow>, "rows" | "rowActions" | "getRowId" | "rowEntries" | "renderRowDetail" | "expansion" | "columnWindow" | "editing" | "rowReorder" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "getCellSpan" | "pinOffset" | "tree" | "grouping" | "extraRows" | "assembly"> & {
+    readonly table: Pick<UseDataTableResult<TRow>, "columns" | "labels" | "selection">;
+}): TableRenderModel<TRow>;
 
 export { TableRuntime }
 
