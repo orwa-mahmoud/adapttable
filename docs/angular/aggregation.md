@@ -65,8 +65,7 @@ export class InvoiceTotals {
 }
 ```
 
-See [getting started](./getting-started.md) for installation
-and first-release status. Use the equivalent
+See [getting started](./getting-started.md) for installation. Use the equivalent
 `@adapttable/angular-unstyled` imports for native controls; `aggregate` always
 comes from the binding.
 

@@ -10,6 +10,8 @@ provides real selection, choices, popovers, dialogs, menus and tabs.
 pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 ## Features
 
 - Feature composition with focused imports, individual feature entries and the
@@ -35,7 +37,7 @@ pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0
 
 Each visible control is an Ark UI part. Browser fullscreen depends on browser
 support; resize handles and header filters belong to desktop headers. Optional
-writers, assistant surfaces and the feature barrel stay outside the base entry.
+writers, assistant surfaces and feature entries stay outside the base entry.
 See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
 for imports and preset composition.
 
@@ -82,7 +84,7 @@ showing an unaccepted state.
 Ark UI does not supply a table or card widget. The adapter uses the binding's
 semantic table and card Chrome and fills its controls with Ark UI parts.
 `DataTableSurfaceChrome` is an optional assembly helper. Applications can use
-`useDataTableShell` or the headless composables from `@adapttable/vue` and
+`useDataTableShell` from `@adapttable/vue/adapter` or the headless composables from `@adapttable/vue` and
 render their own layout without this helper or this adapter.
 
 The stylesheet provides CSS custom properties including

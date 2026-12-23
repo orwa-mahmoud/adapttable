@@ -1,6 +1,12 @@
 # @adapttable/vuetify
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+```bash
+pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`.
 Vuetify imports CSS: Node SSR uses Vite host compilation with `vuetify` and
 `@adapttable/vuetify` in `ssr.noExternal`, for both ESM and CommonJS entries.
 
@@ -24,7 +30,7 @@ for composition and provider requirements.
 
 ## Features
 
-- Feature composition with 41 canonical factories and focused, opt-in imports.
+- Feature composition with one focused, opt-in import per feature factory.
 - Sorting, multi-sort, pagination, global search, selection and selection
   statistics, with host-controlled state.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.

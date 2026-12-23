@@ -152,8 +152,8 @@ export function LiveTable({ initial }: { initial: Person[] }) {
 
 ### The wire format is the patch shape
 
-A frame is one patch, or an array of them, as JSON — the same four shapes
-`applyRowPatches` already takes:
+A frame is one patch, or an array of them, as JSON — the same shapes
+`applyRowPatches` takes:
 
 ```json
 [
@@ -218,8 +218,8 @@ straight into a `useState` setter and never races a concurrent update.
 
 A number that quietly becomes a different number is a number nobody
 notices. `useChangedCellFlash` from the same `/stream` entry tracks the
-cells a patch changed and answers `isCellFlashing(rowId, columnKey)`. Pass
-that into the table; kits set `data-flash` on the cell and on the matching
+cells a patch changed and answers `isFlashing(rowId, columnKey)`. Pass
+that into the table as `isCellFlashing`; kits set `data-flash` on the cell and on the matching
 card value, and your stylesheet decides what the pulse looks like — the
 same seam `data-dirty` already uses.
 

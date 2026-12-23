@@ -2,14 +2,20 @@
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
+```bash
+pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.22
+```
+
+With npm, write `npm install` in place of `pnpm add`.
+
 shadcn-vue presentation for AdaptTable's headless Vue binding. Table state,
 feature lifetimes, query ownership, and structural Chrome belong to
 `@adapttable/vue`; this package supplies copied, licensed shadcn-vue controls.
 
 ## Features
 
-- Feature composition with 41 canonical factories, focused imports, an optional
-  individual feature entries, and the `standardFeatures()` preset.
+- Feature composition with focused imports from individual feature entries,
+  and the `standardFeatures()` preset.
 - Global search, sorting, multi-sort, pagination, controlled selection, and mobile cards.
 - Filtering, custom filter types, header filters, active chips, and AND/OR filter trees.
 - Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
@@ -25,7 +31,7 @@ feature lifetimes, query ownership, and structural Chrome belong to
 - Localized labels, RTL, SSR, and optional assistant and approval controls.
 
 Feature factories are separate opt-in entry points. The base table does not import
-the feature barrel, export writers, formula engine, or assistant surfaces.
+feature entries, export writers, the formula engine, or assistant surfaces.
 
 ## Usage
 
@@ -33,6 +39,7 @@ the feature barrel, export writers, formula engine, or assistant surfaces.
 <script setup lang="ts">
 import { DataTable, type ColumnDef } from "@adapttable/shadcn-vue";
 import { densityChooser } from "@adapttable/shadcn-vue/density";
+import { selection } from "@adapttable/shadcn-vue/selection";
 import "@adapttable/shadcn-vue/styles.css";
 
 interface Person {
@@ -45,7 +52,7 @@ const columns: readonly ColumnDef<Person>[] = [
   { key: "name", sortable: true },
   { key: "score", sortable: true },
 ];
-const features = [densityChooser()];
+const features = [densityChooser(), selection()];
 </script>
 
 <template>
@@ -54,7 +61,6 @@ const features = [densityChooser()];
     :columns="columns"
     :row-key="(row) => row.id"
     :features="features"
-    selectable
   />
 </template>
 ```

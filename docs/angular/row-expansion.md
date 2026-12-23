@@ -51,8 +51,7 @@ export class ExpandPeople {
 
 Use the NG-ZORRO root and `/row-detail` imports together for its disclosure
 control.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Renderer and lifecycle
 
@@ -60,7 +59,8 @@ The context contains `$implicit` and `row`. An `ng-template` can use
 `let-row`, while a component declares `row = input.required<TRow>()` as
 above. Only declared component inputs receive context values.
 
-The shell reads its features when it initializes. When using a template
+The shell reads its features when it initializes and again when the bound
+list changes. When using a template
 queried with `viewChild`, make sure the template exists before constructing
 the mounted table's feature list. Do not read a required view query in a
 field initializer before Angular has created that view. A component renderer
@@ -69,7 +69,7 @@ avoids that ordering issue.
 Several rows may be open at once. Expansion is keyed by stable row ID, so a
 row can leave the page and return with its panel still open during that
 table's lifetime. It is separate from tree expansion and group collapse and
-is not written into URL state or saved views. The optional ID array seeds
+is not written into URL state or saved views. The optional `defaultExpandedRowIds` list seeds
 the initial open set; it is not a controlled input.
 
 On collapse, the detail content is removed. A detail component should own

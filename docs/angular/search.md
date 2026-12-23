@@ -77,7 +77,7 @@ that belongs to the endpoint.
 
 ## Find within the current table
 
-`findInTable()` is opt-in from either kit's `/find-in-table` entry.
+`findInTable()` is opt-in from any kit's `/find-in-table` entry.
 `findInTable({ button: true })` also draws a toolbar trigger. It supplies a
 find field, match navigation and marked results. Its table-scoped shortcut
 is Ctrl/Cmd+F when focus is within the table; it is not an instruction to fetch

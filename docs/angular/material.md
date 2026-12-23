@@ -192,12 +192,5 @@ Material backdrop. RTL reaches the overlay content and positioning. Mobile
 cards preserve the editing, selection, detail, tree and action shell when a
 custom body renderer is supplied.
 
-## Verification
-
-The package carries the Angular conformance driver and feature regression
-suites, plus Material-specific control and overlay tests. Full package gates,
-coverage and browser acceptance must pass on the final integrated commit;
-source-level checks alone are not a release-readiness claim.
-
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)

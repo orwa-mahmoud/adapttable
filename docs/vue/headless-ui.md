@@ -7,7 +7,7 @@ popovers, dialogs, tabs and radio groups.
 
 ## Availability and versions
 
-This is a new package; its first release is `0.1.0`. Install
+Install
 `@adapttable/vue-headless-ui` and its UI-kit peers using
 [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete the
 application setup below.

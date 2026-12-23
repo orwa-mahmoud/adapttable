@@ -9,6 +9,8 @@ Vue owns reactivity and lifecycle; adapters supply every visible control.
 pnpm add @adapttable/vue vue@^3.5.0
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 For a ready table with native controls, install `@adapttable/vue-unstyled` and
 follow the [Vue getting-started guide](https://adapttable.orwamahmoud.com/vue/getting-started/).
 
@@ -94,7 +96,7 @@ Search, Select, Button, Loading, Desktop and Mobile renderers let each kit own
 its controls, table/card markup and appearance. `DataTableSurfaceSlots` and
 `DataTableSurfaceChromeProps` describe that construction boundary. Root
 composables and direct shell rendering remain available for completely custom
-UI without selecting this layout. See the [optional layout reference](../../../docs/vue/api.md#optional-adapter-layout).
+UI without selecting this layout. See the [optional layout reference](https://adapttable.orwamahmoud.com/vue/api/#optional-adapter-layout).
 
 The shell composes column-aligned summaries through `useSummaryCells`,
 `useTableSummaryModel`, `TableSummaryChrome` and `MobileSummaryChrome`.

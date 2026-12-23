@@ -104,7 +104,9 @@ locked to a chevron width so leftover table space cannot stretch it into a
 blank data column.
 
 `collapsedRender` wins over `collapsedKey`. State lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`. It reaches the URL (`colGroupCollapse`) when
+the layout is bound to `useColumnLayoutUrlState`; see
+[column management](./column-management.md). Group ids are
 `path.join("\u001f")` (`columnGroupId`) so a label may contain `/`.
 
 ## The flat `group` shortcut

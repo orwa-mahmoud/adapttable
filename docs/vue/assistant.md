@@ -106,14 +106,8 @@ own structurally compatible conversation state.
 ## Choose an assistant presentation
 
 The same `TableAssistant`, `AgentApproval`, `tableAssistant()` and
-`agentApproval()` API is exported by:
-
-- `@adapttable/vue-unstyled/assistant`, with native HTML controls.
-- `@adapttable/reka-ui/assistant`, with Reka primitives.
-- `@adapttable/vue-headless-ui/assistant`, with Headless UI Dialog, Menu and
-  Listbox components.
-- `@adapttable/shadcn-vue/assistant`, with shadcn Sheet, input, button and other
-  copied kit controls.
+`agentApproval()` API is exported by every kit's `/assistant` entry, drawn with
+that kit's controls.
 
 Replace both the table and assistant imports when adapting the example above.
 Keep `tableAgent`, `useTableAssistant` and optional `useSpeechInput` on
@@ -129,8 +123,7 @@ and defer browser transport, focus and speech resources until mounting. Removing
 or suspending the owning component retires its pending UI work.
 
 The [shadcn-vue action lab](/vue/demo/shadcn-vue/action-surfaces/) uses a local
-fixture to exercise the real assistant controls. It is not a live model session
-or a statement that browser CI has passed.
+fixture to exercise the real assistant controls with no live model.
 
 ## Approval and controlled state
 

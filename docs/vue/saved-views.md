@@ -86,7 +86,7 @@ const features = [
 reactive default IDs; `UseGroupCollapseUrlStateResult` is the ref/change pair
 above. `useDensityUrlState(options?, activity?)` accepts
 `UseDensityUrlStateOptions`, returning `UseDensityUrlStateResult` with a
-`density` ref, `onDensityChange` and `flush`. `Density` aliases `TableDensity`;
+`density` ref, `onDensityChange` and `flush`.
 `URL_WRITE_DEBOUNCE_MS` exposes the shared write delay.
 `useRowPinningUrlState(options?)` accepts `UseRowPinningUrlStateOptions`
 (`enabled`, adapter, sync and key) and returns

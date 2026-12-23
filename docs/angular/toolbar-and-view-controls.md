@@ -51,13 +51,12 @@ export class OrdersToolbar {
 ```
 
 The `window.print()` call runs on a user action, not during server rendering.
-The callback owns the print behavior; pass `true` as the second argument to
+The callback owns the print behavior; pass `{ button: true }` as the second argument to
 show its toolbar button. Without it, the print action can still be offered in
 the command palette.
 
 For NG-ZORRO, change all kit imports together to `@adapttable/ng-zorro`.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Toolbar templates
 
@@ -105,8 +104,7 @@ editing, virtualization, a command palette or every separately available
 feature.
 
 The result is an ordinary array. Import individual entries when a small import
-graph matters. Angular kits expose individual feature entries and a `/preset`; there is no kit `/preset` entry, and it is
-not React's headless feature aggregate.
+graph matters. Angular kits expose individual feature entries and a `/preset`.
 
 ## State, focus and browser support
 

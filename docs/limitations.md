@@ -74,8 +74,8 @@ and does not write a file that pretends to be complete. Beyond that,
 
 One table's URL state — and therefore one saved view — holds at most 8,192
 encoded characters (`MAX_TABLE_URL_STATE_LENGTH`); see
-[URL state](./url-state.md). `limit` is clamped to 1–500 (`MAX_LIMIT`);
-see [pagination](./pagination.md).
+[URL state](./url-state.md). A URL `limit` outside 1–500 (`MAX_LIMIT`) falls
+back to the default page size; see [pagination](./pagination.md).
 
 ## Bundle entrypoints
 
@@ -111,8 +111,9 @@ an application.
 ## Browser, SSR, and the e2e gate
 
 Supported runtimes: React 18 or 19, Node `>=22.12.0`, and the kit
-versions in [getting started](./getting-started.md). The table UI is
-React. Vue and Angular bindings are not in this tree.
+versions in [getting started](./getting-started.md). Those runtimes are the
+React packages'; the Vue and Angular bindings and their kits state theirs in
+their own getting-started guides.
 
 The per-PR Playwright project is **Chromium** against the built showcase
 (`playwright.config.ts`). Firefox, WebKit and a Pixel 5 mobile project

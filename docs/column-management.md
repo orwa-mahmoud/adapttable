@@ -108,7 +108,7 @@ export function People() {
 ## How it works
 
 - `columnMenu()` renders the built-in Columns menu: a search box, bulk show/hide/unpin, a visibility toggle per column, drag- or arrow-key reorder on each row's grip, a pin control, a per-column submenu (sort, pin, hide, auto-size, filter, rename, reset one), auto-size-all, and reset-all. Hiding a column never reorders the rest. `lockPosition` / `lockVisibility` / `lockWidth` / `lockPin` on a `ColumnDef` gray out the matching controls.
-- Set `renameable: true` on a column and provide `onColumnRename(key, name)` to offer **Rename column**. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
+- Set `renameable: true` on a column and compose `columnMenu({ onRename })` to offer **Rename column**; `onRename(key, name)` receives the stable key and the new name. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
 - Semantic-table adapters also put a small, named rename control beside the
   header caption for a direct path. Ant Design keeps the menu path because its
   native sorted title and sticky header clone own that hit target; keyboard

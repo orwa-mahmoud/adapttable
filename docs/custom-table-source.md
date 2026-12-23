@@ -225,7 +225,7 @@ when the source decides its own mode.
 | `sortDir`      | `"asc" \| "desc" \| undefined` | Active sort direction.                                                             |
 | `sortLevels`   | `readonly SortLevel[]`         | The multi-sort chain; empty unless multi-sort is in use.                           |
 | `extra`        | `ExtraFilters`                 | The filter bag: `Record<string, string \| string[] \| number \| undefined>`.       |
-| `groupBy`      | `string \| undefined`          | Row-grouping keys, comma-separated.                                                |
+| `groupBy`      | `readonly string[]`            | Row-grouping keys, outermost first; empty when not grouped.                        |
 
 ### Setters — `TableStateMutators`
 
@@ -242,7 +242,7 @@ Every setter that changes which rows are visible also resets to page 1.
 | `setExtras`       | `(updates: ExtraFilters) => void`                         | Set several filters in one commit; reset to page 1.                                    |
 | `clearExtras`     | `() => void`                                              | Clear every filter; keep search and sort; reset to page 1.                             |
 | `clearAll`        | `() => void`                                              | Clear search, sort, grouping, page and every filter in one commit.                     |
-| `setGroupBy`      | `(key: string \| undefined) => void`                      | Set or clear the grouping keys; reset to page 1.                                       |
+| `setGroupBy`      | `(keys: readonly string[]) => void`                       | Set the grouping keys; an empty list clears them; reset to page 1.                     |
 
 The table's Clear filters action calls `clearExtras()`, then
 `setFilterTree?.(undefined)`. The empty state reads "no results" rather than
@@ -305,7 +305,7 @@ interface View {
   search: string;
   sortLevels: readonly SortLevel[];
   extra: ExtraFilters;
-  groupBy: string | undefined;
+  groupBy: readonly string[];
 }
 
 const DEFAULT_LIMIT = 25;
@@ -315,7 +315,7 @@ const INITIAL: View = {
   search: "",
   sortLevels: [],
   extra: {},
-  groupBy: undefined,
+  groupBy: [],
 };
 
 /** absent → asc → desc → removed; a new key joins the end of the chain. */
@@ -410,7 +410,7 @@ changes and keep the same one when it does not — derived views compare arrays
 by identity.
 
 To back a custom source with an engine, build it with `createTableEngine` from
-`@adapttable/core` — see
+`@adapttable/core/engine` — see
 [the engine, and why it has no React in it](./concepts.md#the-framework-neutral-engine).
 
 ## Notes

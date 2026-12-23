@@ -78,10 +78,10 @@ the old layout.
 Use corresponding paths under `@adapttable/angular-unstyled` for native
 controls. The features are independent of sorting and row selection.
 
-The menu offers renaming when you provide `[onColumnRename]` and the column
-allows it with `renameable: true`. That callback receives the stable key and
-new display name. The layout keeps the name; the key used in server queries
-and row operations stays unchanged.
+The menu offers renaming when you pass `columnMenu({ onRename })` and the
+column allows it with `renameable: true`. `onRename(key, name)` receives the
+stable key and new display name. The layout keeps the name; the key used in
+server queries and row operations stays unchanged.
 
 `lockPosition`, `lockVisibility`, `lockWidth` and `lockPin` disable the
 corresponding user changes. Use `minWidth` and `maxWidth` for pixel bounds.

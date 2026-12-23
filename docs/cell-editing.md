@@ -663,8 +663,9 @@ its `title`).
 
 `useCellEditing`, `EditableCellGate` and the `MultiSelectEditor*` exports come
 from `@adapttable/react`; `isCellEditable`, `hasEditableColumns`,
-`parseCellEditValue`, `resolveCellEditor` and `resolveCommitValue` from
-`@adapttable/core`; `editorValidationProps` from `@adapttable/react/adapter`.
+`parseCellEditValue` and `resolveCellEditor` from `@adapttable/core/editing`;
+`resolveCommitValue` from `@adapttable/core/binding`; `editorValidationProps`
+from `@adapttable/react/adapter`.
 
 | Export                                                                                                                   | Purpose                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
@@ -729,7 +730,7 @@ export function People({ initial }: { initial: Person[] }) {
 }
 ```
 
-Four builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow` — and a
+Five builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow`, `rekeyRow` — and a
 batch is just an array, applied in order, so a later patch acts on what an
 earlier one did.
 
@@ -750,8 +751,8 @@ and a patch never changes the id of a row it did not touch.
 your data and this does not make it start.
 
 The patch shapes are exported for code that builds them dynamically:
-`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch` and
-`RemovePatch` as its members.
+`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch`,
+`RemovePatch` and `RekeyPatch` as its members.
 
 ## Notes
 

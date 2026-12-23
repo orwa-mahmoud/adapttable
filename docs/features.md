@@ -441,7 +441,7 @@ registry to learn and nothing global to collide over.
 `virtualize` ·
 `columnMenu` · `resizableColumns` · `columnGroups` · `collapsibleColumnGroups` · `exportCsv` ·
 `cellNavigation` · `findInTable` · `fullscreen` · `commandPalette` ·
-`contextMenu` · `sidePanel` · `bulkActions` · `filters` · `filterTypes` ·
+`contextMenu` · `sidePanel` · `selection` · `bulkActions` · `filters` · `filterTypes` ·
 `headerFilters` · `savedViews` · `selectionStats` · `densityChooser` ·
 `print` · `statusBar` · `undoRedoButtons` · `multiSort` · `fitColumns` ·
 `columnSelectionCheckbox` · `rowActions` · `feature` (ad-hoc patch) ·

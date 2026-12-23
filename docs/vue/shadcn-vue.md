@@ -54,13 +54,13 @@ const features = [selection(), densityChooser()];
 
 ## Kit components
 
-| Component                                   | Entry points                   | Renders                                                                       |
-| ------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
-| `FilterField`                               | `/filters`, `/features`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
-| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`, `/features`        | A definition's built-in field, without the registry lookup.                   |
-| `FilterTree`                                | `/filters`, `/features`        | The AND/OR filter tree builder with shadcn controls.                          |
-| `FilterChips`, `FilterChipsProps`           | `/filters`, `/features`        | The active filter chips with remove and clear buttons.                        |
-| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters`, `/features` | A column header filter button and its popover.                                |
+| Component                                   | Entry points      | Renders                                                                       |
+| ------------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `FilterField`                               | `/filters`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
+| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`        | A definition's built-in field, without the registry lookup.                   |
+| `FilterTree`                                | `/filters`        | The AND/OR filter tree builder with shadcn controls.                          |
+| `FilterChips`, `FilterChipsProps`           | `/filters`        | The active filter chips with remove and clear buttons.                        |
+| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters` | A column header filter button and its popover.                                |
 
 ## Controls and styling
 

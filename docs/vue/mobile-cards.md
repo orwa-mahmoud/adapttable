@@ -1,6 +1,6 @@
 # Responsive Vue tables and mobile cards
 
-Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across ten adapters.
+Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across every Vue kit.
 
 Cards are automatic below `mobileBreakpoint` (768px by default). Omit
 `forceMobile` to follow the viewport, set it to `true` to always show cards, or

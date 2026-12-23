@@ -15,6 +15,8 @@ needs agent, assistant or speech bindings:
 pnpm add @adapttable/ai-angular @adapttable/ai @adapttable/angular @adapttable/core
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 ## Features
 
 - Observe a mounted table and execute its enabled capabilities through
@@ -85,4 +87,4 @@ Signals keep callbacks, locale, languages and mode current; destruction
 releases the microphone. Omit `voice` for an unavailable handle.
 
 See [the project documentation](https://adapttable.orwamahmoud.com/) and
-[the Angular integration examples](../../../examples/README.md).
+[the Angular integration examples](https://github.com/orwa-mahmoud/adapttable/blob/main/examples/README.md).

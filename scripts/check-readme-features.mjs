@@ -17,7 +17,7 @@
  * adapter README mentions it. That is the point: shipping a feature includes
  * telling people it exists.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -26,7 +26,10 @@ import {
   packageRel,
   REPO_ROOT as root,
 } from "./packages.mjs";
-import { readmeFeatureMentioned } from "./readme-feature-rules.mjs";
+import {
+  linksLeavingPackage,
+  readmeFeatureMentioned,
+} from "./readme-feature-rules.mjs";
 
 /**
  * Feature docs pages → the pattern that proves a README mentions them.
@@ -182,6 +185,19 @@ for (const pkg of needSectionOnly) {
   if (!/^## Features\n/m.test(readme)) {
     problems.push(
       `${packageRel(pkg, root)}/README.md has no "## Features" section.`
+    );
+  }
+}
+
+// npm shows a README beside its own package's files only.
+for (const { rel } of listPackages(root)) {
+  const relative = `${rel}/README.md`;
+  if (!existsSync(join(root, relative))) continue;
+  const readme = readFileSync(join(root, relative), "utf8");
+  for (const { line, target } of linksLeavingPackage(readme)) {
+    problems.push(
+      `${relative}:${line} links to ${target}, which leaves the package — ` +
+        `use an absolute URL.`
     );
   }
 }

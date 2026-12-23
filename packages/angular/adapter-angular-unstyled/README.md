@@ -4,7 +4,7 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
 
 The Angular AdaptTable drawn with native HTML over
-[`@adapttable/angular`](../angular/README.md). It supplies the controls and
+[`@adapttable/angular`](https://www.npmjs.com/package/@adapttable/angular). It supplies the controls and
 responsive table/card layouts; you supply the theme with CSS or Tailwind,
 using the shared `data-adapttable-part` names and `classNames` hooks.
 
@@ -14,6 +14,8 @@ participates in the kit contracts.
 ```bash
 pnpm add @adapttable/angular-unstyled @adapttable/angular
 ```
+
+With npm, write `npm install` in place of `pnpm add`.
 
 [Angular demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/) ·
 [API reference](https://adapttable.orwamahmoud.com/react/api/#the-angular-native-kit)

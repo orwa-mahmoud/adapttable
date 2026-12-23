@@ -47,8 +47,10 @@ the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
 current loading model.
 
-`rowDetail<TRow>(render, defaultExpandedRowIds?, options?)` renders a `VNodeChild`
-panel below a data row. `nestedTable<TRow>(nested, defaultExpandedRowIds?, options?)`
+`rowDetail<TRow>(render, options?)` renders a `VNodeChild`
+panel below a data row. `options` takes `defaultExpandedRowIds`, or the
+controlled pair `expandedRowIds` / `onExpandedRowIdsChange`.
+`nestedTable<TRow>(nested, options?)`
 uses a `NestedTableFor<TRow>`, a row callback returning `NestedTable | undefined`.
 A `NestedTable` contains an optional label and `table(defaults): VNodeChild`:
 
@@ -88,7 +90,7 @@ with `urlSync: false` and `searchable: false` by default;
 accessible region renderer and falls back to ordinary detail content when no
 nested table is returned.
 
-These headless composables come from the binding `/features` entry (also
+These headless composables come from `@adapttable/vue` (also
 re-exported by the corresponding native hierarchy entries):
 
 | Composable                                               | Controlled state and actions                                                                                                                                                                              |

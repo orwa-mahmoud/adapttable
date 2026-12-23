@@ -2,17 +2,16 @@
 
 These packages are published on npm.
 
-Every Vue adapter provides kit-owned grouping configuration and row-reordering
-controls, plus the shared virtualization feature. Unstyled, Reka UI, Headless UI
-and shadcn-vue also export a controlled `PivotPanel`; the other styled adapters leave pivot
-configuration controls to the host. Optional Vue entries use the same
+Every Vue adapter provides kit-owned grouping configuration, row-reordering
+controls and a controlled `PivotPanel`, plus the shared virtualization feature.
+Optional Vue entries use the same
 framework-neutral formula, pivot, stream, sparkline, reorder and virtualization
 models as the other bindings.
 
 The examples below use Unstyled. For another kit, import `groupingPanel`,
 `rowReorder` and `virtualize` from that adapter's corresponding focused entries.
 Use `@adapttable/vue/pivot`, `/formula`, `/sparkline` and `/stream` for shared data
-helpers. Reka UI and shadcn-vue also forward formula, sparkline and stream helpers
+helpers. Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
 through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
@@ -159,7 +158,7 @@ const features = [
 
 ## Reusing the reorder and grouping contracts in a kit
 
-`useRowReorder(input)` from `@adapttable/vue/features` takes a ref/getter of the
+`useRowReorder(input)` from `@adapttable/vue` takes a ref/getter of the
 neutral `RowReorderControllerOptions<TRow>` and returns
 `ComputedRef<VueRowReorderModel<TRow>>`. Call it during setup. The model holds the
 current snapshot, session-bound controller actions, `rowAttrs` and
@@ -252,7 +251,7 @@ public `virtualize(options)` feature to own measurements and subscriptions.
 `VueRowReorderModel<TRow>`. `rowReorderControlKey<TRow>()` is the single control
 slot carrying `RowReorderControlProps<TRow>`: row move context, the current
 model, resolved labels, `mobile` and optional class names. Both are exported
-by `@adapttable/vue/features` and `/adapter`. The shell reads the model and
+by `@adapttable/vue/adapter`. The shell reads the model and
 supplies the current row context; the kit fills the control key with
 `RowReorderChrome` and its required Handle, Button and Menu controls.
 
@@ -278,7 +277,7 @@ selected operation to `onChange` rather than changing `config` in place.
 
 `buildFormulaColumns<TRow extends object>(specs)` returns
 `VueFormulaColumnsResult<TRow>` from `@adapttable/vue/formula`, also re-exported
-by the native `/formula` entry. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
+by the `/formula` entry of Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
 by column key) and `cycles` (keys involved in dependency cycles), but its `columns` are
 `readonly ColumnDef<TRow>[]` with Vue-compatible string headers. Inspect both
 error and cycle fields before combining those columns with the table's ordinary

@@ -21,7 +21,7 @@ for composition and provider requirements.
 
 ## Features
 
-- Feature composition with 41 canonical factories and focused, opt-in imports.
+- Feature composition with one focused, opt-in import per feature factory.
 - Sorting, multi-sort, pagination, global search, selection and selection
   statistics, with host-controlled state.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
@@ -186,8 +186,7 @@ Quasar is MIT licensed. The controls are tested against Quasar 2.34.0.
 ## Package formats
 
 The root entry and every feature entry documented below provide ESM and
-CommonJS, each with matching TypeScript declarations. There are 41 canonical
-feature factories plus the optional PDF and XLSX export factories.
+CommonJS, each with matching TypeScript declarations.
 The `styles.css` export is a separate stylesheet and is marked as a side effect
 so bundlers retain its import. Package consumers are checked with Vue 3.5.0
 and Vue 3.5.43 using the real Quasar 2.34.0 SDK.

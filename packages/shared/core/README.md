@@ -14,6 +14,8 @@ contract, with no React or UI-kit imports in its graph.
 pnpm add @adapttable/core
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 You usually want a styled adapter on top (`@adapttable/mantine`,
 `@adapttable/mui`, `@adapttable/chakra`, `@adapttable/unstyled`). Reach for
 `@adapttable/react` when you want hooks and prop-getters to render your own
@@ -124,9 +126,9 @@ One dataset, re-rendered by each adapter — these clips are the cross-kit tour.
 
 - **Data** — [client vs server tiers](https://adapttable.orwamahmoud.com/data-tiers/) · [pagination & infinite scroll](https://adapttable.orwamahmoud.com/react/pagination/) · [URL-synced state](https://adapttable.orwamahmoud.com/react/url-state/)
 - **Interaction** — [filtering](https://adapttable.orwamahmoud.com/react/filtering/) · [sorting](https://adapttable.orwamahmoud.com/react/sorting/) · [selection & bulk actions](https://adapttable.orwamahmoud.com/react/selection/) · [row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/) · [inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/) · [row reordering](https://adapttable.orwamahmoud.com/react/row-reordering/) · [row pinning](https://adapttable.orwamahmoud.com/react/row-pinning/) · [pinned summary rows](https://adapttable.orwamahmoud.com/react/pinned-summary-rows/) · [row and column spanning](https://adapttable.orwamahmoud.com/react/row-spanning/) · [full-width and separator rows](https://adapttable.orwamahmoud.com/react/full-width-rows/) · [row styling and heights](https://adapttable.orwamahmoud.com/react/row-styling/)
-- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [sparkline columns](https://adapttable.orwamahmoud.com/react/sparkline/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#csv-export)
+- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [sparkline columns](https://adapttable.orwamahmoud.com/react/sparkline/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#export)
 - **More** — [i18n & RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/) · [virtualization](https://adapttable.orwamahmoud.com/react/virtualization/) · [customization](https://adapttable.orwamahmoud.com/react/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
 
 ## License
 
-[MIT](../../../LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

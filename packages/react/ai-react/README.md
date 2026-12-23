@@ -8,6 +8,13 @@ manifest from a table. `useTableAssistant` owns the conversation.
 Use these bindings with any model/backend bridge. A ready chat surface lives
 in each kit's optional `@adapttable/<kit>/assistant` subpath; it is not required.
 
+```bash
+npm install @adapttable/ai-react
+```
+
+With pnpm, write `pnpm add` in place of `npm install`. The table itself comes
+from a kit such as `@adapttable/mantine`.
+
 ```ts
 import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
 ```

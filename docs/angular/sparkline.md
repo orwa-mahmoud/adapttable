@@ -2,7 +2,7 @@
 
 `sparklineColumn` adds a small SVG chart as an Angular column renderer.
 It lives on the optional binding entry `@adapttable/angular/sparkline`, so it
-works with either Angular kit without a separate chart library.
+works with any Angular kit without a separate chart library.
 
 ## Draw a series in a column
 

@@ -62,8 +62,7 @@ export class PinnedPeople {
 
 The NG-ZORRO equivalent imports its table from `@adapttable/ng-zorro` and
 the feature from `@adapttable/ng-zorro/row-pinning`.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Which rows can be pinned
 
@@ -98,7 +97,7 @@ then requests a new value from the host instead of mutating the supplied
 lists.
 
 `RowPinningFeatureOptions.pinnedRowIds` accepts `MaybeSignal<RowPinState>`:
-a state object or an Angular signal of one. Both kit shells follow that
+a state object or an Angular signal of one. Every kit shell follows that
 signal after mounting. In the example, row-menu actions request the next
 lists through `onPinnedRowIdsChange`, and the host writes them with
 `signal.set`. The host's buttons write the same signal directly. Pass

@@ -143,10 +143,9 @@ The handle the hook returns:
 | `stop`        | `() => void`                 | Stop and deliver what was captured                                           |
 | `setLanguage` | `(language: string) => void` | Choose the language for the next utterance and remember it in `localStorage` |
 
-The controller is built once per mount. Changing `voice` after it exists does
-not rebuild it; remount the component to apply a different mode or language
-list. `setDraft` and `onClip` are read live, so fresh callbacks on every
-render are fine.
+A change to `voice.mode` or to the offered languages replaces the controller;
+an equivalent list keeps it, and active dictation with it. `setDraft` and
+`onClip` are read live, so fresh callbacks on every render are fine.
 
 ## `createSpeechInput(options)`
 
@@ -338,8 +337,8 @@ one. The composer, Enter and Send are unchanged. On the server the hook's
 snapshot is `unsupported`, so server-rendered markup has no mic either.
 
 A refused microphone permission sets the status to `denied`. The panel keeps
-the mic and does not print the error; a host that wants to explain the refusal
-reads `speech.state.status` and `speech.state.error`.
+the mic and shows `speech.state.error` below the composer; a host that wants
+its own words reads `speech.state.status` and `speech.state.error`.
 
 ### Privacy
 

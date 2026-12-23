@@ -6,7 +6,7 @@ Available on npm. Install a compatible binding and kit release together; their
 versions are independent and the kit declares its binding/core dependencies.
 
 Built for Angular 22 with `@angular/aria` and `@angular/cdk` `^22.2.1` (MIT).
-The framework binding is [`@adapttable/angular`](../angular/README.md).
+The framework binding is [`@adapttable/angular`](https://www.npmjs.com/package/@adapttable/angular).
 
 ## Installation
 

@@ -47,9 +47,11 @@ export class PrintableLines {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 Use the matching `@adapttable/ng-zorro` imports for NG-ZORRO controls.
-See [getting started](./getting-started.md) for installation and first-release
-status. `print(callback, { button: true })` adds a separate print
+See [getting started](./getting-started.md) for installation. `print(callback, { button: true })` adds a separate print
 button; the host callback runs on activation and owns the browser print flow.
 It does not start automatically during SSR.
 

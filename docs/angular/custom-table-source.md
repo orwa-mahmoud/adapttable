@@ -118,7 +118,7 @@ Do not fabricate an engine merely to claim capabilities.
 The table follows both the current `[source]` input and a signal supplied as
 that input. Replacing the source redirects rendered rows and reader actions to
 the new source; later changes from the old signal no longer drive the table.
-Removing the input returns to the live `data` and `mode` tier. The active
+Removing the input returns to the live `data` tier. The active
 built-in tier owns URL persistence, while inactive tiers keep private state
 and cannot rewrite the visible query.
 

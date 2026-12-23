@@ -73,7 +73,7 @@ indent and disclosure; leaves use an equal-width spacer. Without
 `onExpandedIdsChange` can observe changes without taking control.
 
 `TreeFeatureOptions.expandedIds` accepts `MaybeSignal<readonly string[]>`:
-an array or an Angular signal of IDs. Both kit shells follow the signal
+an array or an Angular signal of IDs. Every kit shell follows the signal
 passed to `tree()` after mounting. Pass the signal itself, as above, rather
 than the snapshot returned by `this.expandedIds()`. The change callback
 requests the next IDs; the host accepts them with `signal.set`. Updating

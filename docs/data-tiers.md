@@ -121,13 +121,8 @@ written by hand.
 
 #### What the query carries, and how it grows
 
-Every server source receives one consolidated `TableQuery`:
-
-```ts
-{
-  (page, limit, search, sortBy, sortDir, sortLevels, filters);
-}
-```
+Every server source receives one consolidated `TableQuery`: `page`, `limit`,
+`search`, `sortBy`, `sortDir`, `sortLevels` and `filters`.
 
 That is the whole baseline, and it will not change. Capabilities beyond it —
 grouping, aggregates, nested filter trees, facet counts, cursor pagination —

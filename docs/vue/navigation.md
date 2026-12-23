@@ -49,7 +49,7 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. Automatic focus recovery after removing the focused row or column is not yet implemented. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When the focused cell's element is replaced and focus falls back to the page, focus returns to the cell now at that address; when no cell is there, focus stays where the browser left it. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 
@@ -71,7 +71,7 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 
 The binding entries expose UI-free models and structural Chrome. Adapter implementations supply every visible search field, button, checkbox, fill handle and status element through required typed slots. There is no native fallback in the binding. Native controls belong to `@adapttable/vue-unstyled`.
 
-The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-focus-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
+The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
 
 ## A grid model for a custom Vue adapter
 

@@ -427,7 +427,8 @@ export interface FeatureProps<TRow> extends Pick<
   /**
    * Column-group headers gain a collapse toggle. Each group decides what
    * remains: an arrow stub, `collapsedKey`, or `collapsedRender`. State
-   * lives on `columnLayout.collapsedGroups` and the URL (`colGroupCollapse`).
+   * lives on `columnLayout.collapsedGroups`, and in the URL
+   * (`colGroupCollapse`) when the layout is bound to `useColumnLayoutUrlState`.
    * Omit and group headers stay static.
    */
   collapsibleColumnGroups?: boolean;

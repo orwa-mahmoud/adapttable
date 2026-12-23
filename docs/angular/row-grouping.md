@@ -65,8 +65,7 @@ For fixed groups, replace the panel factory with `grouping(["team", "status"])`
 from `/grouping`. The panel already owns grouping; a second `grouping()` feature
 is unnecessary. For NG-ZORRO, use its matching root, `/grouping` and
 `/grouping-panel` entries.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Grouping state, URL persistence and client-side pagination
 

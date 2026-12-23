@@ -3,7 +3,7 @@
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22. Packed releases are tested on Node 22.22.3 and Node 24.
 
 The Angular AdaptTable rendered with NG-ZORRO components over the headless
-[`@adapttable/angular`](../angular/README.md) binding. Tables, cards, inputs,
+[`@adapttable/angular`](https://www.npmjs.com/package/@adapttable/angular) binding. Tables, cards, inputs,
 selects, checkboxes, buttons and overlays use `ng-zorro-antd`; the binding
 owns state, structure, keyboard behavior and localized labels.
 

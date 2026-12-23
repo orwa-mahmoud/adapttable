@@ -283,13 +283,12 @@ your own body:
 - `bodyRowEntries(rows, tree)` → `BodyRowEntry<TRow>[]` — the rows a body
   renders: the tree's visible entries when a tree is armed, the windowed rows
   otherwise. One `.map` either way.
-- `TreeCell` (on the antd, Base UI, Chakra, Mantine, MUI, Radix and unstyled
-  adapters, props `TreeCellProps<TRow>`) — wraps the
+- `TreeCell` (on every React kit, props `TreeCellProps<TRow>`) — wraps the
   tree column's cell in its chevron and its indent, and passes every
   other column through untouched. The indent goes on the wrapper around the
   content, so a name moves with its depth rather than sitting at the same margin
   as its parent's. Layout is `TreeCellChrome` on `@adapttable/react/adapter`.
-- `TreeToggle` (on the same adapters, props `TreeToggleProps<TRow>`) — the
+- `TreeToggle` (on every React kit, props `TreeToggleProps<TRow>`) — the
   chevron itself: `aria-expanded`, a localized accessible name, and an
   equal-width spacer on a leaf. Layout is `TreeToggleChrome`.
 

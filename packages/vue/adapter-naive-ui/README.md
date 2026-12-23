@@ -29,7 +29,7 @@ for composition and provider requirements.
 
 ## Features
 
-- Feature composition with 41 canonical factories and focused, opt-in imports.
+- Feature composition with one focused, opt-in import per feature factory.
 - Sorting, multi-sort, pagination, global search, selection and selection
   statistics, with host-controlled state.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
@@ -179,6 +179,8 @@ This package requires Vue `^3.5.0` and Naive UI `^2.45.3`.
 ```sh
 pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0
 ```
+
+With npm, write `npm install` in place of `pnpm add`.
 
 ## Native control refs
 

@@ -389,7 +389,7 @@ composed — row and selected counts need `statusBar()`. The table's root
 element always carries the active kinds in `data-adapttable-notices`.
 
 `print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
-things, not one: the handler, and `true` as the second argument to draw the
+things, not one: the handler, and `{ button: true }` as the second argument to draw the
 button. Either alone draws nothing — a button that opens no dialog would be worse than
 no button, and a handler on its own is the palette's Print command. The caption is `labels.print`, the same string the command
 uses.
@@ -482,11 +482,13 @@ state and starts at `"comfortable"`. To control density yourself, pass `density`
 as the source of truth and `onDensityChange` to observe requests:
 
 ```tsx
+import { useState } from "react";
+import { DataTable } from "@adapttable/mantine";
 import { densityChooser } from "@adapttable/mantine/density";
 import { fullscreen } from "@adapttable/mantine/fullscreen";
-import type { Density } from "@adapttable/mantine/density";
+import type { TableDensity } from "@adapttable/react";
 
-const [density, setDensity] = useState<Density>("comfortable");
+const [density, setDensity] = useState<TableDensity>("comfortable");
 
 <DataTable
   density={density}
@@ -575,7 +577,7 @@ key, and the palette then stays closed. See
 [command palette and context menu](./command-palette.md).
 
 `printTable` opens a browser dialog, so printing is the host's call to make.
-Compose `print(onPrint)` and it becomes a command; pass `true` as the second
+Compose `print(onPrint)` and it becomes a command; pass `{ button: true }` as the second
 argument to also draw the toolbar button; leave it out and it is not offered.
 
 ## Context menus
@@ -894,7 +896,7 @@ as `file`; a binary format leaves `csv` empty and carries its bytes in
 `file.parts`.
 
 Headless helpers remain available: `rowsToCsv`, `downloadCsv`, and
-`downloadTableCsv` from `@adapttable/core`.
+`downloadTableCsv` from `@adapttable/core/export`.
 
 ### Exporting from your backend
 
@@ -1021,6 +1023,7 @@ follows Unstyled) paint from one shared plan on
 ```ts
 import {
   createDesktopRow,
+  createDesktopTable,
   DESKTOP_ACTIONS_WIDTH,
   DESKTOP_EXPANSION_WIDTH,
   DESKTOP_SELECTION_WIDTH,
@@ -1036,10 +1039,11 @@ columns — defaults `DESKTOP_SELECTION_WIDTH`, `DESKTOP_EXPANSION_WIDTH`,
 leaves (`DesktopHeaderLeaf`), pin state (`DesktopTablePin`), and body
 slots (`DesktopBodySlot` — rows as `DesktopRowSlot`, groups as
 `DesktopGroupSlot` / `DesktopGroupEntry`, extras as `DesktopExtraSlot`,
-virtual pads as `DesktopVirtualPadSlot`). `createDesktopRow` is the
-memoized row the kits mount; `DesktopRowWiring` is the per-row bundle it
-receives. Layout changes land once in the plan; each kit still owns
-pixels.
+virtual pads as `DesktopVirtualPadSlot`). `createDesktopTable(kit)` builds
+the table those kits mount from that plan and the kit's own elements.
+`createDesktopRow` is the memoized row under it, for a table that needs a
+different structure; `DesktopRowWiring` is the per-row bundle it receives.
+Layout changes land once in the plan; each kit still owns pixels.
 
 `tableRenderModel` and `getRowProps` stay first-class — this helper is
 add-only.

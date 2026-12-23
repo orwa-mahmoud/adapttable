@@ -80,10 +80,7 @@ The rows remain host-owned. This example turns URL synchronization off; see the
 
 ## Feature surface
 
-The implementation includes the full 40-entry feature surface, the optional
+The implementation includes every feature entry, the optional
 assistant, desktop and responsive mobile cards, RTL, SSR fixtures and host-owned
 writes. Filters use an anchored, backdrop-free card by default; drawer mode
 blocks the background and traps focus. Individual feature imports remain opt-in.
-
-The implementation and its focused CDK fixtures require integrated Angular 22
-compiler, coverage and browser verification before any release claim.

@@ -59,10 +59,12 @@ export class InvoiceExport {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 The same factory is available from `@adapttable/ng-zorro/export`, paired with
 that kit's root `AdaptDataTable`.
-See [Getting started](./getting-started.md) for installation
-and first-release status.
+See [Getting started](./getting-started.md) for installation.
 
 ## Choose rows and columns explicitly
 

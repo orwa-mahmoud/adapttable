@@ -71,10 +71,8 @@ Angular hosts import `AdaptDataTable` from `@adapttable/angular-unstyled` or
 `standardFeatures()` composes the default feature set, as in the React and
 Vue kits. Templates and component
 renderers stay in the binding; neutral values and operations stay in core.
-The Angular kits and `@adapttable/ai-angular` are prepared for their first
-public `0.1.0` release; the binding is `@adapttable/angular`. Publishable
-packages do not imply registry availability: npm publication remains a
-separate owner-controlled step.
+The Angular kits and `@adapttable/ai-angular` are published on npm; the
+binding is `@adapttable/angular`.
 
 ## Neutral contracts
 
@@ -483,18 +481,18 @@ The focused entries are listed in
 listed in [the API reference](docs/api.md#composed-ownership). This section
 does not copy either list.
 
-Importing either constructor from the root `@adapttable/core` entry still
-works. That import is additive: an application that already imports
-`createTableEngine` from the root does not change its import and does not
-rebuild to keep the same behavior. A program that wants the basic
-constructor's smaller graph imports `@adapttable/core/engine` and rebuilds
-its application bundle. Bindings import a value from the one focused door
+`createBasicTableEngine` is on the root `@adapttable/core` entry and on
+`@adapttable/core/engine`. `createTableEngine` is on
+`@adapttable/core/engine` only, so the grouping model stays out of a program
+that imports the root. Bindings import a value from the one focused door
 that publishes it. A kit imports only its binding.
 
 ```ts
-import { createTableEngine } from "@adapttable/core";
 import { planFeatureRegistration } from "@adapttable/core/binding";
-import { createBasicTableEngine } from "@adapttable/core/engine";
+import {
+  createBasicTableEngine,
+  createTableEngine,
+} from "@adapttable/core/engine";
 
 const rows = [
   { id: "1", name: "Ada" },

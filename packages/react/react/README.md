@@ -11,6 +11,8 @@ framework-neutral engine — models, sort, filter, page, revisions — lives in
 pnpm add @adapttable/react @adapttable/core
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Requires React and React DOM 18 or 19.
 
@@ -43,7 +45,7 @@ import for a host that wires Chrome itself.
 
 - `useDataTable` — prop-getters and headless table state
 - `useFrontendData` / `useServerData` / `useQuerySource` — sources
-- `useTableEngine` — subscribe to a `TableEngine` from `@adapttable/core`
+- `useTableEngine` (from `@adapttable/react/adapter`) — subscribe to a `TableEngine` from `@adapttable/core`
 - `ColumnDef` — React column (extends core `ColumnModel`)
 - Chrome components and feature providers — `@adapttable/react/adapter`,
   `@adapttable/react/features`

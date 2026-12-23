@@ -60,10 +60,7 @@ real measured sizes (like the `140` above) when your cells differ.
   window code loads when the table crosses that count, so a shorter table
   does not download it.
   The browser's Find skips rows that are not mounted; the table's own find
-  searches the data. The counts are `WINDOW_ROW_THRESHOLDS`, read through
-  `windowByDefault`. `explicitWindowChoice` is the host's `virtualize` prop
-  or composed feature. The types are `WindowBinding`, `WindowLayout`,
-  `WindowThresholds`, `WindowDefaultInput` and `WindowFeatureChoice`.
+  searches the data.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass

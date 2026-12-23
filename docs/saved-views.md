@@ -209,6 +209,7 @@ The card names four parts for styling and testing: `saved-views-panel` and
 // Needs your kit's provider once at the root (e.g. <MantineProvider>).
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
 import { columnMenu } from "@adapttable/mantine/column-menu";
+import { filters } from "@adapttable/mantine/filters";
 import { savedViews } from "@adapttable/mantine/saved-views";
 
 interface Person {
@@ -265,7 +266,11 @@ export function PeopleTable() {
         { key: "status", filter: { type: "multiSelect", options: "auto" } },
         { key: "salary", filter: "numberRange", sortable: true },
       ]}
-      features={[columnMenu(), savedViews({ storageKey: "people-views" })]}
+      features={[
+        columnMenu(),
+        filters([]),
+        savedViews({ storageKey: "people-views" }),
+      ]}
     />
   );
 }
@@ -330,10 +335,11 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
   // views.remove("Active EU")
   ```
 
-- Column layout, density, pinned rows and collapsed groups are part of a
-  view only when they live in the URL (wire `useColumnLayoutUrlState`,
-  `useDensityUrlState`, `useRowPinningUrlState`, `useGroupCollapseUrlState`);
-  the localStorage-backed layout from `useColumnLayoutStorageState` is not
+- Column layout, density and collapsed groups are part of a view only when
+  they live in the URL (wire `useColumnLayoutUrlState`, `useDensityUrlState`,
+  `useGroupCollapseUrlState`). Pinned rows are part of it when `rowPinning()`
+  holds them itself, or when your own state is wired with
+  `useRowPinningUrlState`. The localStorage-backed layout from `useColumnLayoutStorageState` is not
   captured.
 - Views are local to the browser by default. Pass `storage` to persist them
   elsewhere; a full or denied storage degrades gracefully — the in-memory

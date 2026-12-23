@@ -12,7 +12,10 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { readmeFeatureMentioned } from "./readme-feature-rules.mjs";
+import {
+  linksLeavingPackage,
+  readmeFeatureMentioned,
+} from "./readme-feature-rules.mjs";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const roots = [];
@@ -196,6 +199,37 @@ describe("README command uses package framework and existing feature scope", () 
     assert.match(
       result.output,
       /docs\/new-feature.md is a feature page with no entry/
+    );
+  });
+});
+
+describe("README links stay inside their package", () => {
+  it("finds markdown and HTML links that climb out", () => {
+    assert.deepEqual(
+      linksLeavingPackage(
+        [
+          "[MIT](../../../LICENSE)",
+          "[binding](../angular/README.md) and [docs](https://example.com/../x)",
+          '<img src="../../media/demo.gif" alt="" />',
+          "[own file](./LICENSE) and [section](#usage)",
+        ].join("\n")
+      ),
+      [
+        { line: 1, target: "../../../LICENSE" },
+        { line: 2, target: "../angular/README.md" },
+        { line: 3, target: "../../media/demo.gif" },
+      ]
+    );
+  });
+
+  it("fails the command on a package README that links outside itself", () => {
+    const result = audit(
+      fixture({ cli: `${readme()}\n[MIT](../../../LICENSE)\n` })
+    );
+    assert.equal(result.status, 1);
+    assert.match(
+      result.output,
+      /packages\/shared\/cli\/README.md:\d+ links to \.\.\/\.\.\/\.\.\/LICENSE/
     );
   });
 });

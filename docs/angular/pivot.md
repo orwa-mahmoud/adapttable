@@ -79,8 +79,7 @@ The initializer runs in an Angular injection context. `config` and `collapsed`
 are signals and must be called when rendering or calculating. Use
 `@adapttable/ng-zorro/pivot` with the NG-ZORRO root table for that kit's panel
 and row-header controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Configure pivot axes, measures and URL state
 
