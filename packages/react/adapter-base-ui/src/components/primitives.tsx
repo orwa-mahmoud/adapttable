@@ -217,7 +217,7 @@ export function NativeSelect({
         data-size={size}
         data-variant="outline"
         data-slot="select-trigger"
-        style={width ? { width } : undefined}
+        style={width ? { width, minWidth: 0 } : undefined}
         {...rest}
       >
         <Select.Value data-slot="select-value" placeholder={placeholder} />

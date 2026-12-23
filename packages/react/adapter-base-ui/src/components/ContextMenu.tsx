@@ -80,11 +80,12 @@ function Item({ item, onSelect }: ContextMenuItemProps) {
     <Button
       role="menuitem"
       variant="ghost"
-      size="1"
+      size="2"
       disabled={item.disabled}
       color={item.danger === true ? "red" : undefined}
       data-adapttable-part="context-menu-item"
       onClick={onSelect}
+      style={{ justifyContent: "flex-start", textAlign: "start" }}
     >
       {item.label}
     </Button>

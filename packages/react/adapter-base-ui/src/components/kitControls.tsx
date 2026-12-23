@@ -169,8 +169,9 @@ export function FilterHeaderTrigger<TRow>(
           <BasePopover.Popup
             {...sessionProps}
             aria-label={headerFilterLabel(props.def, props.labels)}
+            className="adapttable-popup"
             data-adapttable-part="filter-header-cell"
-            style={{ minWidth: "20rem", padding: 8 }}
+            style={{ minWidth: "min(20rem, calc(100vw - 1rem))" }}
           >
             <AutoFilterForm
               defs={[props.def]}

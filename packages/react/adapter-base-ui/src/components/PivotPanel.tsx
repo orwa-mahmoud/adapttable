@@ -115,6 +115,8 @@ const slots: PivotPanelSlots = {
     <NativeSelect
       aria-label={label}
       value={value}
+      // Leaves the field its name and its three buttons on one line.
+      width="6rem"
       options={options.map((option) => ({ value: option, label: option }))}
       onValueChange={(next) => {
         onChange(next as (typeof options)[number]);

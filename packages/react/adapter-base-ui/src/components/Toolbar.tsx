@@ -79,7 +79,7 @@ function SortSelect({
   return (
     <NativeSelect
       size="2"
-      width="160px"
+      width="128px"
       aria-label={label}
       data-adapttable-part="sort-select"
       placeholder={label}
