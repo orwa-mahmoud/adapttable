@@ -488,8 +488,8 @@ export function parseColumnDraft<TRow>(
 
 /**
  * Pasted or filled text as the value a column stores: what typing the same
- * text commits. A spreadsheet writes `TRUE` for a boolean, and several choices
- * as a list with commas.
+ * text commits. A spreadsheet writes `TRUE` for a boolean, several choices as a
+ * list with commas, and a choice by the label it shows.
  *
  * @param column - The column the text lands in.
  * @param text - The cell's text.
@@ -521,18 +521,56 @@ function editorDraft(editor: CellEditor, text: string): string | undefined {
     const flag = trimmed.toLowerCase();
     return flag === "true" || flag === "false" ? flag : undefined;
   }
-  if (!isMultiSelectEditor(editor) || text.includes(MULTI_SEPARATOR)) {
-    return text;
+  if (editor === "date" || editor === "datetime" || editor === "time") {
+    return clockDraft(editor, trimmed);
   }
-  const options = normalizeEditorOptions(editor.options);
-  const chosen = trimmed.split(",").map((part) => {
-    const name = part.trim();
-    return options.find(({ value, label }) => value === name || label === name)
-      ?.value;
-  });
+  if (typeof editor !== "object" || editor.type === "custom") return text;
+  if (editor.type === "select") return choiceNamed(editor.options, trimmed);
+  if (text.includes(MULTI_SEPARATOR)) return text;
+  const chosen = trimmed
+    .split(",")
+    .map((part) => choiceNamed(editor.options, part.trim()));
   return chosen.includes(undefined)
     ? undefined
     : formatMultiDraft(chosen as string[]);
+}
+
+/** The value of the choice `name` stands for: its value, else its label. */
+function choiceNamed(
+  options: readonly CellEditorOption[] | readonly string[],
+  name: string
+): string | undefined {
+  const choices = normalizeEditorOptions(options);
+  const choice =
+    choices.find(({ value }) => value === name) ??
+    choices.find(({ label }) => label === name);
+  return choice?.value;
+}
+
+/** A time of day, with the seconds and the zone a stored one may carry. */
+const CLOCK_TIME_RE =
+  /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/;
+
+/** Whether `text` is a day of the calendar, written `YYYY-MM-DD`. */
+function isCalendarDay(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const at = Date.parse(text);
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(text);
+}
+
+/** The part of `text` a date, datetime or time input holds, when it has one. */
+function clockDraft(
+  editor: "date" | "datetime" | "time",
+  text: string
+): string | undefined {
+  const parts = text.split(/[T ]/);
+  const day = isCalendarDay(parts[0] ?? "") ? parts.shift() : undefined;
+  const [time, ...rest] = parts;
+  if (rest.length > 0) return undefined;
+  if (time !== undefined && !CLOCK_TIME_RE.test(time)) return undefined;
+  if (editor === "time") return time?.slice(0, 5);
+  if (day === undefined || editor === "date") return day;
+  return `${day}T${time ?? "00:00"}`;
 }
 
 /** An empty number field is nothing, not zero. */
