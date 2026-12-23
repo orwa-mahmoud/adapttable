@@ -12,8 +12,6 @@ import {
   type ColumnGroupToggleProps,
   type ColumnHeaderRenameSlotProps,
   type ColumnSelectCheckboxChromeProps,
-  EDITABLE_CELL,
-  type EditableCellSlotProps,
   EXPAND_TOGGLE,
   type ExpandToggleSlotProps,
   FeatureSlot,
@@ -40,27 +38,7 @@ import {
 } from "@adapttable/react/adapter";
 import type { ReactNode } from "react";
 
-import { cellDisplay } from "./DisplayCell";
 import type { AdaptTableGroupRow } from "./grouping";
-
-export function OptionalEditableCell<TRow>(
-  props: Readonly<EditableCellSlotProps<TRow>>
-): ReactNode {
-  // Computed here, not in the row: the accessor call belongs to this cell's
-  // own memo scope, so re-rendering a row for selection or expansion leaves
-  // its data cells alone.
-  const display =
-    props.display ?? cellDisplay(props.column, props.row, props.rowIndex);
-  const filled = useFeatureSlotFilled(EDITABLE_CELL);
-  return filled ? (
-    <FeatureSlot
-      slot={EDITABLE_CELL}
-      props={{ ...props, display } as unknown as EditableCellSlotProps<unknown>}
-    />
-  ) : (
-    display
-  );
-}
 
 export function OptionalTreeCell<TRow>(
   props: Readonly<TreeCellProps<TRow>>

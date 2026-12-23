@@ -7,6 +7,7 @@ import {
 } from "@adapttable/react";
 import {
   type AssemblyFns,
+  CellContent,
   cellFlashAttr,
   type ConfirmHandler,
   type ExtraRow,
@@ -52,7 +53,6 @@ import {
 } from "react";
 
 import {
-  OptionalEditableCell,
   OptionalExpandToggle,
   OptionalGroupHeaderCard,
   OptionalRowEditActions,
@@ -208,7 +208,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
     column,
     label: resolveMobileLabel(column),
     value: (
-      <OptionalEditableCell
+      <CellContent
         // Built inside the map, so it needs its own key: React reads these
         // as a list even though a card renders them one at a time.
         key={column.key}

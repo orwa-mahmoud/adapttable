@@ -392,5 +392,33 @@ export function dataTableMemoTests(
         expect(screen.queryByText("Alice")).toBeNull();
       });
     });
+
+    describe(`<DataTable> (${kit.name}) cell text`, () => {
+      for (const [place, forceMobile] of [
+        ["a table", false],
+        ["a card", true],
+      ] as const) {
+        it(`keeps a raw negative number's sign in front of it in ${place}`, () => {
+          interface Account {
+            id: string;
+            balance: number;
+          }
+          const accounts: ColumnDef<Account>[] = [
+            { key: "balance", header: "Balance", accessor: (r) => r.balance },
+          ];
+          render(
+            <DataTable
+              data={[{ id: "1", balance: -5 }]}
+              columns={accounts}
+              rowKey={(r: Account) => r.id}
+              urlSync={false}
+              forceMobile={forceMobile}
+            />
+          );
+          // The mark holds the sign on the left in a right-to-left table.
+          expect(document.body.textContent).toContain("\u200E-5");
+        });
+      }
+    });
   });
 }

@@ -7,6 +7,7 @@ import {
   ACTIONS_COLUMN_KEY,
   type AssemblyFns,
   type BodyCell,
+  CellContent,
   cellFlashAttr,
   cellHighlightStyle,
   cellsForRow,
@@ -65,7 +66,6 @@ import {
   OptionalColumnGroupToggle,
   OptionalColumnHeaderRename,
   OptionalColumnSelect,
-  OptionalEditableCell,
   OptionalFillHandle,
   OptionalFilterHeader,
   OptionalGroupHeaderRow,
@@ -644,7 +644,7 @@ function renderLeafDataCell<TRow>(
         labels={options.labels}
         onToggle={options.tree?.toggle}
       >
-        <OptionalEditableCell
+        <CellContent
           editing={options.editing}
           row={record}
           column={column}
