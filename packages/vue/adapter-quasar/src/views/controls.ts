@@ -8,6 +8,7 @@ import { QBadge, QCard, QCardSection } from "quasar";
 import { h } from "vue";
 
 import { QuasarColumnPanel } from "../columns/QuasarColumnPanel";
+import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
 import { QuasarViewInput } from "./QuasarViewInput";
 
@@ -44,19 +45,7 @@ function caption(control: Row, names: DataTableClassNames) {
       style: control.layout.caption,
     },
     [
-      control.isEditing
-        ? control.name
-        : h(
-            QuasarButton,
-            {
-              attrs: {
-                title: control.applyLabel,
-                class: names.viewsItem,
-                onClick: control.onApply,
-              },
-            },
-            () => control.name
-          ),
+      control.isEditing ? control.name : applyButton(control, names),
       control.isDefault
         ? h(
             QBadge,
@@ -74,6 +63,20 @@ function caption(control: Row, names: DataTableClassNames) {
     ]
   );
 }
+function applyButton(control: Row, names: DataTableClassNames) {
+  const hint = quasarHint({ text: control.applyLabel, name: control.name });
+  return h(
+    QuasarButton,
+    {
+      attrs: {
+        ...hint.attrs,
+        class: names.viewsItem,
+        onClick: control.onApply,
+      },
+    },
+    () => [control.name, hint.tooltip]
+  );
+}
 function buttons(control: Row, names: DataTableClassNames) {
   return h(
     "div",
@@ -81,14 +84,19 @@ function buttons(control: Row, names: DataTableClassNames) {
       "data-adapttable-part": "saved-view-controls",
       style: control.layout.controls,
     },
-    control.controls.map((action) =>
-      h(
+    control.controls.map((action) => {
+      const hint = quasarHint({
+        text: action.label,
+        name: action.label,
+        disabled: !action.onPress,
+      });
+      return h(
         QuasarButton,
         {
           attrs: {
+            ...hint.attrs,
             key: action.key,
             class: names.viewsDelete,
-            title: action.label,
             "aria-label": action.label,
             "aria-pressed": action.pressed,
             disabled: !action.onPress,
@@ -96,9 +104,9 @@ function buttons(control: Row, names: DataTableClassNames) {
             style: control.layout.control,
           },
         },
-        () => action.icon
-      )
-    )
+        () => [action.icon, hint.tooltip]
+      );
+    })
   );
 }
 export function quasarSavedViewsPanelSlots(

@@ -13,6 +13,7 @@ import QuasarSelect from "../controls/QuasarSelect.vue";
 import { QuasarDesktop } from "./desktop";
 import { quasarLoading } from "./loading";
 import { QuasarMobile } from "./mobile";
+import { QuasarEmpty, QuasarError, QuasarRefreshing } from "./states";
 
 /** Optional ready-to-assemble surface; consumers can use the headless binding alone. */
 export function quasarSurfaceControls<TRow>(
@@ -72,6 +73,9 @@ export function quasarSurfaceControls<TRow>(
       ),
     ...pagerControls,
     Loading: quasarLoading,
+    Empty: QuasarEmpty,
+    Error: QuasarError,
+    Refreshing: QuasarRefreshing,
     Desktop: (props) => QuasarDesktop({ ...props, slots: controls }),
     Mobile: (props) => QuasarMobile({ ...props, slots: controls }),
   };
