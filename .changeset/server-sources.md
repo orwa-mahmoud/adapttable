@@ -16,3 +16,5 @@ Server sources page by cursor, follow the table's mode and write their query.
 - A React table hidden while its request runs, as in a kept tab, asks for its rows again when it is shown.
 - An infinite server list keeps the pages it has loaded when the next one fails. Retry, or scrolling on once the error is cleared, asks for the failed page again and adds it below.
 - A live change of the last loaded page, made while the next page of an infinite server list loads, updates that page in place.
+- A React table drawing a source you built (`useServerData`, or `useFrontendData` outside the table) moves its selection, pins, open details and drafts with a row that `rekeyRow` gives a new id.
+- In React, an infinite list keeps the pages it has loaded when a router hands the table a new `urlAdapter` for each address.

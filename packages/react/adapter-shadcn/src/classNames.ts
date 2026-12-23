@@ -71,7 +71,7 @@ export const shadcnClassNames = {
   commandInput:
     "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
   commandItem:
-    "flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none",
+    "flex w-full items-center rounded-sm px-2 py-1.5 text-start text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none",
   commandEmpty: "px-2 py-3 text-sm text-muted-foreground",
   contextMenu:
     "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
@@ -83,7 +83,7 @@ export const shadcnClassNames = {
   sidePanelTab:
     "inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground",
   sidePanelClose:
-    "ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    "ms-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
   statusBar:
     "flex flex-wrap items-center gap-x-4 gap-y-1 px-1 py-2 text-xs text-muted-foreground tabular-nums",
   statusItem: "whitespace-nowrap",

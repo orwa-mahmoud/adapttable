@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 
+import { outsideComposition } from "../editing/composition";
 import type { SavedViewsSlotProps } from "../features/slotKeys";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { useSavedViews } from "../url/useSavedViews";
@@ -95,6 +96,17 @@ export function createSavedViewsMenu(
     const anchorRef = useRef<HTMLButtonElement | null>(null);
     const nameRef = useRef<HTMLInputElement | null>(null);
     const trimmed = name.trim();
+    const canSave =
+      trimmed !== "" &&
+      !views.some((view) => view.name === trimmed && view.readOnly === true);
+    const saveNamed = () => {
+      if (!canSave) return;
+      save(trimmed);
+      setName("");
+      // The save button turns disabled; focus stays in the panel, on the
+      // field, so the next name can be typed and Escape still closes it.
+      nameRef.current?.focus();
+    };
     // One owner for Escape: it closes from wherever focus sits in the panel
     // and hands focus back to the button.
     useEscapeClose(open, () => {
@@ -149,6 +161,7 @@ export function createSavedViewsMenu(
               <IconButton
                 aria-label={`${labels.deleteView}: ${view.name}`}
                 data-adapttable-part={VIEWS_PARTS.remove}
+                disabled={view.readOnly === true}
                 onClick={() => remove(view.name)}
               >
                 {kit.deleteIcon}
@@ -174,19 +187,15 @@ export function createSavedViewsMenu(
               value={name}
               style={look.nameInput}
               onValueChange={setName}
+              onKeyDown={outsideComposition((event) => {
+                if (event.key === "Enter") saveNamed();
+              })}
             />
             <Button
               variant="filled"
-              disabled={trimmed === ""}
+              disabled={!canSave}
               data-adapttable-part={VIEWS_PARTS.save}
-              onClick={() => {
-                save(trimmed);
-                setName("");
-                // The save button turns disabled; focus stays in the panel,
-                // on the field, so the next name can be typed and Escape
-                // still closes it.
-                nameRef.current?.focus();
-              }}
+              onClick={saveNamed}
             >
               {labels.saveView}
             </Button>

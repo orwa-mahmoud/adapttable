@@ -8,8 +8,9 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import type { ReactNode } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
-import { Button, Flex, IconButton } from "../ui";
+import { Button, Flex, IconButton, Text } from "../ui";
 import { useAccentColor } from "./accent";
+import { MENU_DANGER, MENU_POPUP } from "./floatingLook";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -64,14 +65,6 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-const MENU_POPUP = {
-  minWidth: 160,
-  padding: 4,
-  background: "var(--at-surface, #fff)",
-  border: "1px solid var(--at-border, #d0d7de)",
-  borderRadius: 8,
-} as const;
-
 function Menu({
   label,
   minTargetSize,
@@ -96,8 +89,13 @@ function Menu({
         }
       />
       <BaseMenu.Portal container={portalContainer}>
-        <BaseMenu.Positioner side="bottom" align="end">
+        <BaseMenu.Positioner
+          className="adapttable-popup-positioner"
+          side="bottom"
+          align="end"
+        >
           <BaseMenu.Popup
+            className="adapttable-popup"
             data-adapttable-part="row-actions-menu"
             style={MENU_POPUP}
             onClick={(event) => event.stopPropagation()}
@@ -109,18 +107,23 @@ function Menu({
                 data-adapttable-part="action-button"
                 title={item.reason}
                 onClick={item.onSelect}
+                className="adapttable-select-item"
                 style={{
                   ...targetOf(item.minTargetSize),
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  width: "100%",
-                  padding: "6px 8px",
-                  color: item.color === "red" ? "#c10007" : undefined,
+                  ...(item.color === "red" ? MENU_DANGER : undefined),
                 }}
               >
                 {item.icon}
-                {item.label}
+                {item.reason ? (
+                  <Flex direction="column" align="start">
+                    <Text>{item.label}</Text>
+                    <Text size="1" color="gray">
+                      {item.reason}
+                    </Text>
+                  </Flex>
+                ) : (
+                  item.label
+                )}
               </BaseMenu.Item>
             ))}
           </BaseMenu.Popup>

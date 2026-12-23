@@ -221,8 +221,8 @@ const slots: GroupingPanelSlots = {
     <Group
       gap={0}
       wrap="nowrap"
-      pl={12}
-      pr={4}
+      ps={12}
+      pe={4}
       mih={36}
       maw="100%"
       style={{
@@ -236,13 +236,13 @@ const slots: GroupingPanelSlots = {
       <Text
         size="sm"
         fw={600}
-        pr={readOnly ? 8 : 0}
+        pe={readOnly ? 8 : 0}
         style={{ whiteSpace: "nowrap" }}
       >
         {label}
       </Text>
       {readOnly ? (
-        <Text size="xs" c="dimmed" pr={8} style={{ whiteSpace: "nowrap" }}>
+        <Text size="xs" c="dimmed" pe={8} style={{ whiteSpace: "nowrap" }}>
           {readOnlyLabel}
         </Text>
       ) : (

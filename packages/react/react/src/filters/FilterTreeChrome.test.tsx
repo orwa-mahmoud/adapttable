@@ -195,8 +195,10 @@ describe("FilterTreeChrome", () => {
     fireEvent.change(screen.getByLabelText("Relative"), {
       target: { value: "last" },
     });
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 
   it("starts from Add group and a list operator", () => {

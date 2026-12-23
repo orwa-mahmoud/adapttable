@@ -4,6 +4,7 @@ import { Button, Dialog, Flex } from "@radix-ui/themes";
 import { type ReactNode } from "react";
 
 import type { RadixAccentColor } from "../types";
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 
 /** Filters dialog (Radix has no Drawer — a real modal with backdrop + focus trap). */
@@ -73,6 +74,7 @@ export function FilterDrawer({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         dir={dir}
         className={drawerClass}

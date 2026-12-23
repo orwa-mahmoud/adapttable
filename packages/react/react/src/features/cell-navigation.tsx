@@ -30,6 +30,7 @@ import { GridFocusAnnouncer } from "../focus/GridFocusAnnouncer";
 import { type GridFocusState, useGridFocus } from "../focus/useGridFocus";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { GRID_FOCUS_ANNOUNCER_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import { useFeatureState } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
@@ -46,12 +47,13 @@ function CellNavStage<TRow>({
 }: LiveStageProps<TRow>): ReactNode {
   const props = shell.chromeProps;
   const chrome = shell.chrome;
+  const source = useDrawnSource(shell);
   const editing = useFeatureState(EDITING_STATE) as
     EditableCellEditing<TRow> | undefined;
   const navProps = {
     options: {
       ...cellNavigationInput({
-        source: chrome.source,
+        source,
         pinnedRows: chrome.pinnedRows,
         columns: drawnColumns(chrome),
         columnsWindowed: shell.tableProps.columnWindow.enabled,

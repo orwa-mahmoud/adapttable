@@ -8,6 +8,7 @@
  * eight times.
  */
 
+import type { ContextMenuTarget } from "@adapttable/core";
 import { defaultLabels } from "@adapttable/core/binding";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -214,6 +215,76 @@ describe("useTableContextMenu — the routes an adapter must not have to wire", 
     row.append(cell);
     screen.getByRole("table").append(row);
     fireEvent.contextMenu(cell, { clientX: 5, clientY: 5 });
+    expect(screen.getByTestId("open")).toHaveTextContent("closed");
+  });
+});
+
+describe("useTableContextMenu — rows that change while the menu is open", () => {
+  const onArchive = vi.fn();
+  const extra = {
+    items: (target: ContextMenuTarget<Row>) =>
+      target.kind === "header"
+        ? []
+        : [
+            {
+              key: "archive",
+              label: "Archive",
+              onSelect: () => {
+                onArchive(target.row);
+              },
+            },
+          ],
+  };
+
+  function LiveHarness({ rows }: Readonly<{ rows: readonly Row[] }>) {
+    const menu = useTableContextMenu<Row>({
+      contextMenu: extra,
+      columns: COLUMNS,
+      labels: defaultLabels,
+      rowFor: (id) => rows.find((r) => r.id === id),
+      actions: {},
+    });
+    return (
+      <div {...menu.regionProps}>
+        <div data-adapttable-part="row" data-row-id="r1">
+          <div data-adapttable-part="cell" data-column-key="name">
+            Ada
+          </div>
+        </div>
+        <output data-testid="open">{menu.at ? "open" : "closed"}</output>
+        {menu.items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => item.onSelect?.()}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  beforeEach(() => {
+    onArchive.mockClear();
+  });
+
+  it("hands an entry the row as it reads now", () => {
+    const { rerender } = render(<LiveHarness rows={ROWS} />);
+    fireEvent.contextMenu(screen.getByText("Ada"), { clientX: 5, clientY: 5 });
+    const renamed = { id: "r1", name: "Ada Lovelace" };
+    rerender(<LiveHarness rows={[renamed]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    expect(onArchive).toHaveBeenCalledExactlyOnceWith(renamed);
+  });
+
+  it("closes when its row is gone", () => {
+    const { rerender } = render(<LiveHarness rows={ROWS} />);
+    fireEvent.contextMenu(screen.getByText("Ada"), { clientX: 5, clientY: 5 });
+    rerender(<LiveHarness rows={[]} />);
+
+    expect(screen.queryByRole("button", { name: "Archive" })).toBeNull();
     expect(screen.getByTestId("open")).toHaveTextContent("closed");
   });
 });

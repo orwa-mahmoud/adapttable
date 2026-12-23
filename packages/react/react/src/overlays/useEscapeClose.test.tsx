@@ -81,6 +81,13 @@ describe("who answers Escape", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("leaves Escape to an input method that composes a word", () => {
+    const onClose = vi.fn();
+    render(<Overlay onClose={onClose} />);
+    fireEvent.keyDown(document.body, { key: "Escape", isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("ignores every other key", () => {
     const onClose = vi.fn();
     render(<Overlay onClose={onClose} />);

@@ -3,6 +3,7 @@ import { Button, Flex, Popover, Text } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 
 import type { RadixAccentColor } from "../types";
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 
 /** Props for {@link FilterPopover}. */
@@ -54,6 +55,7 @@ export function FilterPopover({
     >
       <Popover.Trigger>{children}</Popover.Trigger>
       <Popover.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         data-testid="adapttable-filter-popover"
         aria-label={labels.filters}

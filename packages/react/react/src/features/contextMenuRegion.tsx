@@ -10,6 +10,7 @@ import { contextMenuCopyTarget } from "../focus/contextMenuCopy";
 import { type RootRegionProps, TABLE_ROOT_REGION } from "../kit/rootRegion";
 import type { RowPinningState } from "../rows/rowPinning";
 import type { DataTableShellResult } from "../useDataTableShell";
+import { useDrawnSource } from "./drawnRows";
 import { useFeatureState } from "./featureState";
 import { slotRender } from "./providers";
 import type { ContextMenuLiveSlotProps } from "./slotKeys";
@@ -19,6 +20,7 @@ import { ROW_PINNING_STATE } from "./stateKeys";
 function contextMenuOptions<TRow>(
   view: DataTableShellResult<TRow>,
   props: RootRegionProps<TRow>["props"],
+  drawn: readonly TRow[],
   rowPinning: RowPinningState<unknown> | undefined
 ): Omit<ContextMenuLiveSlotProps<unknown>, "children"> {
   const { chrome, gridFocus, source } = view;
@@ -35,8 +37,9 @@ function contextMenuOptions<TRow>(
     contextMenu: props.contextMenu,
     columns: chrome.allColumns,
     labels: view.labels,
+    // The id a drawn row carries, which `selection({ getId })` can change.
     rowFor: (rowId: string) =>
-      source.rows.find((row) => props.rowKey(row) === rowId),
+      drawn.find((row) => chrome.getRowId(row) === rowId),
     actions: {
       onCopy: (target) => {
         copy(target);
@@ -74,8 +77,11 @@ function ContextMenuRegion<TRow>({
   children,
 }: Readonly<RootRegionProps<TRow>>): ReactNode {
   const rowPinning = useFeatureState(ROW_PINNING_STATE);
+  const drawn = useDrawnSource(view).rows;
   return (
-    <ContextMenuLiveGate props={contextMenuOptions(view, props, rowPinning)}>
+    <ContextMenuLiveGate
+      props={contextMenuOptions(view, props, drawn, rowPinning)}
+    >
       {children}
     </ContextMenuLiveGate>
   );

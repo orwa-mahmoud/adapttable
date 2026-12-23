@@ -27,7 +27,7 @@ import {
   contextMenuItems,
   isContextMenuArmed,
 } from "@adapttable/core/binding";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import { useFeatureHost } from "../features/featureHostContext";
@@ -130,11 +130,25 @@ export function useTableContextMenu<TRow>(
   );
 
   const extra = typeof contextMenu === "object" ? contextMenu.items : undefined;
+  // The menu keeps the row's id, not the row: a row that changed while the
+  // menu is open is handed over as it reads now, and one that is gone closes
+  // the menu.
+  const opened = open?.target;
+  const row =
+    opened && opened.kind !== "header" ? rowFor(opened.rowId) : undefined;
+  const target = useMemo<ContextMenuTarget<TRow> | undefined>(() => {
+    if (!opened || opened.kind === "header") return opened;
+    return row === undefined ? undefined : { ...opened, row };
+  }, [opened, row]);
+  const gone = opened !== undefined && target === undefined;
+  useEffect(() => {
+    if (gone) controller.close();
+  }, [gone, controller]);
   const items = useMemo(
     () =>
-      open
+      target
         ? contextMenuItems<TRow>({
-            target: open.target,
+            target,
             columns,
             labels,
             actions,
@@ -146,7 +160,7 @@ export function useTableContextMenu<TRow>(
           })
         : [],
     [
-      open,
+      target,
       columns,
       labels,
       actions,
@@ -159,7 +173,7 @@ export function useTableContextMenu<TRow>(
     ]
   );
 
-  const at = open?.at ?? null;
+  const at = target ? (open?.at ?? null) : null;
   return useMemo(
     () => ({ regionProps, items, at, close: controller.close }),
     [regionProps, items, at, controller]

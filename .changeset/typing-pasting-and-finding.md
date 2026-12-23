@@ -21,3 +21,5 @@
 - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
 - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
 - A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
+- A saved view's name, a renamed column and an open filter panel leave Enter and Escape to the input method too.
+- In a grouped or tree React table, the keyboard, paste, fill, copy, find, the selection's figures and a range export act on the row you see. The table's row count and its scroll to a row follow the same rows.

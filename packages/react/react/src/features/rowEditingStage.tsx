@@ -14,6 +14,7 @@ import {
 } from "./editingStageKeys";
 import { featureHostOf } from "./featureHost";
 import { slotRender } from "./providers";
+import { useUnitSaves } from "./unitSaves";
 
 function RowEditingStage({
   enabled,
@@ -21,13 +22,22 @@ function RowEditingStage({
   columns,
   lifecycle,
   conflict,
+  dirty,
   rows,
   children,
 }: EditUnitStageProps<ReturnType<typeof useRowEditing<unknown>>>): ReactNode {
+  const track = useUnitSaves(dirty);
+  const { onRowEdit } = props;
   const rowEditing = useRowEditing({
     enabled,
     columns,
-    onRowEdit: props.onRowEdit,
+    onRowEdit:
+      onRowEdit &&
+      ((row, patch) =>
+        track(
+          [{ row, rowId: props.rowKey(row), patch }],
+          onRowEdit(row, patch)
+        )),
     onEditStart: lifecycle.onEditStart,
     onEditCancel: lifecycle.onEditCancel,
     onEditCommit: lifecycle.onEditCommit,

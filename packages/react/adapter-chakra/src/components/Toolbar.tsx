@@ -140,7 +140,7 @@ const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
         {label}
         {count > 0 && (
           <Badge
-            ml={2}
+            ms={2}
             colorPalette={accent}
             borderRadius="full"
             data-adapttable-part="filters-count"

@@ -8,6 +8,7 @@ import {
 } from "@adapttable/react/adapter";
 import { Dialog, Text, TextField } from "@radix-ui/themes";
 
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 
 /**
@@ -34,6 +35,7 @@ function Surface({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         aria-label={label}
         className={className}

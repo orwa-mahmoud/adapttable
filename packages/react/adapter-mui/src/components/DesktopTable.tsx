@@ -278,7 +278,7 @@ function SortLabel({
         <Box
           component="span"
           data-adapttable-part="sort-index"
-          sx={{ fontSize: 10, ml: 0.5 }}
+          sx={{ fontSize: 10, marginInlineStart: 0.5 }}
         >
           {index}
         </Box>
