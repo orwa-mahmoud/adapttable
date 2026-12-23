@@ -37,6 +37,10 @@ interface OutsideEvent {
   readonly detail: { readonly originalEvent: Event };
   preventDefault(): void;
 }
+interface ParentClosedEvent {
+  readonly detail: { readonly targetLayer?: HTMLElement | null };
+  preventDefault(): void;
+}
 
 /** Ark owns collision placement, focus trapping, dismissal and layer order. */
 export const ArkSurface = defineComponent(
@@ -85,6 +89,12 @@ export const ArkSurface = defineComponent(
       }
       reason = "outside";
     };
+    // Ark takes a surface opened while another is closing for its child and
+    // closes both. Only one opened from inside the closing surface is.
+    const parentClosed = (event: ParentClosedEvent) => {
+      if (!event.detail.targetLayer?.contains(props.anchor ?? null))
+        event.preventDefault();
+    };
     // Ark finds its content by id to focus into it and to dismiss it; a
     // binding-owned id replaces Ark's, so Ark is told to use it.
     const contentId = () => {
@@ -103,6 +113,7 @@ export const ArkSurface = defineComponent(
         reason = "escape";
       },
       onInteractOutside: interactOutside,
+      onRequestDismiss: parentClosed,
     });
     const contentProps = () =>
       mergeProps(targetAttrs(), {
