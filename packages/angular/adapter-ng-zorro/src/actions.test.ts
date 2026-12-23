@@ -10,6 +10,8 @@ import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { rowActions } from "@adapttable/ng-zorro/row-actions";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { NzTooltipDirective } from "ng-zorro-antd/tooltip";
 
 import { actionsTests } from "../../angular/test/kit/suites/actions";
 import { kit } from "../testing/kit";
@@ -110,7 +112,9 @@ describe("the NG-ZORRO Angular bulk actions", () => {
         onClick: () => undefined,
       },
     ];
-    const { part, parts, settle } = await mount([bulkActions(actions)]);
+    const { fixture, part, parts, settle } = await mount([
+      bulkActions(actions),
+    ]);
     expect(part("bulk-bar")).toBeNull();
     parts<HTMLInputElement>("checkbox")[1]!.click();
     await settle();
@@ -121,6 +125,11 @@ describe("the NG-ZORRO Angular bulk actions", () => {
     expect(locked?.disabled).toBe(true);
     expect(archive?.classList.contains("ant-btn")).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so NG-ZORRO's tooltip sits around it.
+    const hint = fixture.debugElement
+      .queryAll(By.directive(NzTooltipDirective))
+      .find((node) => node.nativeElement === locked?.parentElement);
+    expect(hint?.injector.get(NzTooltipDirective).title).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

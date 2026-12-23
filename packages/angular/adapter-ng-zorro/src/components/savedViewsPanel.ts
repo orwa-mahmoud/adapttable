@@ -25,6 +25,7 @@ import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzInputModule } from "ng-zorro-antd/input";
 import { NzTagModule } from "ng-zorro-antd/tag";
+import { NzTooltipDirective } from "ng-zorro-antd/tooltip";
 import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 /** One row's layout, as the chrome computed it. */
@@ -159,7 +160,13 @@ class AdaptSavedViewsSurface {
 @Component({
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptSavedViewGlyph, NgTemplateOutlet, NzButtonModule, NzTagModule],
+  imports: [
+    AdaptSavedViewGlyph,
+    NgTemplateOutlet,
+    NzButtonModule,
+    NzTagModule,
+    NzTooltipDirective,
+  ],
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -174,7 +181,8 @@ class AdaptSavedViewsSurface {
         <button
           nz-button
           type="button"
-          [attr.title]="props().applyLabel"
+          nz-tooltip
+          [nzTooltipTitle]="props().applyLabel"
           [style]="nameStyle()"
           (click)="props().onApply()"
         >
@@ -205,7 +213,8 @@ class AdaptSavedViewsSurface {
             [style]="props().layout.control"
             [attr.aria-label]="control.label"
             [attr.aria-pressed]="control.pressed"
-            [attr.title]="control.label"
+            nz-tooltip
+            [nzTooltipTitle]="control.label"
             (click)="run()"
           >
             <adapt-saved-view-glyph [glyph]="control.glyph" />
