@@ -46,7 +46,7 @@ export interface HydratingKit {
    */
   readonly searchable?: boolean;
   /** Providers the kit's library needs at the application root. */
-  readonly providers?: () => readonly Provider[];
+  readonly providers?: () => readonly (Provider | EnvironmentProviders)[];
   /** `@angular/platform-server`'s two functions, from the kit's own install. */
   readonly server: {
     readonly renderApplication: (
@@ -224,7 +224,7 @@ export function serverSourceHydrationTests(
    * The app's hydration providers. Angular picks the server's or the
    * browser's half when they are created, so each render creates its own.
    */
-  const hydration = (): Provider[] => [
+  const hydration = (): (Provider | EnvironmentProviders)[] => [
     ...(kit.providers?.() ?? []),
     provideZonelessChangeDetection(),
     provideClientHydration(),
