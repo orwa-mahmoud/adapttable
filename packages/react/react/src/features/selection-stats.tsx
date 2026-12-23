@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import { STATUS_BAR_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
@@ -34,11 +35,12 @@ function SelectionStatsStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
+  const source = useDrawnSource(shell);
   const statsProps = {
     range: live.gridFocus.range,
-    rows: shell.chrome.source.rows,
+    rows: source.rows,
     columns: drawnColumns(shell.chrome),
-    firstRowIndex: sourceWindowStart(shell.chrome.source),
+    firstRowIndex: sourceWindowStart(source),
     children: (stats: LiveStageProps<TRow>["live"]["stats"]) =>
       children({ ...live, stats }),
   } satisfies SelectionStatsLiveSlotProps<TRow>;
