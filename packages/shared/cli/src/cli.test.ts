@@ -1114,3 +1114,22 @@ describe("a UI library older than its adapter accepts", () => {
     }
   );
 });
+
+describe("a kit whose first table is over ng new's build budget", () => {
+  // Measured in a new Angular 22 application: these two pass the 1 MB at
+  // which `ng new` stops a production build.
+  it.each(["ng-zorro", "angular-material"] as const)(
+    "tells a %s reader which budget to raise, and to what",
+    (kit) => {
+      const { io, logs } = makeIO(
+        JSON.stringify({ dependencies: HOSTS.angular }),
+        [],
+        ["angular.json"]
+      );
+      runInit(io, { kit });
+      expect(logs.join("\n")).toMatch(
+        /configurations\.production.*maximumError to \d+(\.\d+)?MB/
+      );
+    }
+  );
+});
