@@ -23,7 +23,9 @@ columns rather than one cell. Cells carrying a tab, a newline or a quote are
 quoted the way those applications quote them.
 
 Values resolve exactly as an export's do, `exportValue` included, so a copy and
-a downloaded file cannot disagree about what a cell contains.
+a downloaded file cannot disagree about what a cell contains. A date is copied as
+the day the cell shows, and several choices as a list, `New, Hot`, which pastes
+back as the same choices.
 
 **Ctrl/Cmd+X** copies the same text and then calls `cellNavigation({ onCut })` with the range. The table
 clears nothing itself: what "cut" removes is your decision, and a cut that

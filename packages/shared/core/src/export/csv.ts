@@ -31,8 +31,11 @@ export interface RowsToCsvOptions<TRow> {
   escapeFormulas?: boolean;
 }
 
-/** A cell value as text: primitives stringify, a date is the day a reader sees, anything else is empty. */
-function cellText(value: unknown): string {
+/**
+ * A cell value as text: primitives stringify, a date is the day a reader sees,
+ * anything else is empty. Internal: a file and a copy write the same text.
+ */
+export function cellText(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);

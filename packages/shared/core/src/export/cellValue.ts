@@ -7,7 +7,8 @@ import { defaultCsvValue } from "./csv";
 /**
  * A column's own `exportValue` wins, because it exists precisely to say the
  * file should carry something other than the screen. Without one, the default
- * display-value resolution stands.
+ * display-value resolution stands. Several choices are written as a list with
+ * commas, which a paste reads back.
  */
 export function exportCellValue<TRow>(
   row: TRow,
@@ -17,5 +18,14 @@ export function exportCellValue<TRow>(
   const value = defaultCsvValue(row, column);
   if (value !== "") return value;
   const path = getPath(row, column.key);
+  if (isTextList(path)) return path.join(", ");
   return path instanceof Date && !Number.isNaN(path.getTime()) ? path : value;
+}
+
+/** Several choices in one cell, as a multi-select editor stores them. */
+function isTextList(value: unknown): value is readonly (string | number)[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === "string" || typeof item === "number")
+  );
 }

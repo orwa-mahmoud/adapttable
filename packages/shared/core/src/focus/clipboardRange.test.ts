@@ -148,6 +148,22 @@ describe("clipboardRangeText", () => {
     expect(text).toBe("1240");
   });
 
+  it("copies a date as the day it shows and several choices as a list", () => {
+    interface Task {
+      readonly due: Date;
+      readonly tags: readonly string[];
+    }
+    const text = clipboardRangeText<Task>({
+      range: range([0, 0], [0, 1]),
+      rows: [{ due: new Date(2026, 0, 2), tags: ["New", "Hot"] }],
+      columns: [
+        { key: "due", header: "Due" },
+        { key: "tags", header: "Tags" },
+      ],
+    });
+    expect(text).toBe("2026-01-02\tNew, Hot");
+  });
+
   it("copies an empty field when exportValue is not a primitive", () => {
     const text = clipboardRangeText({
       range: range([0, 0], [0, 0]),
