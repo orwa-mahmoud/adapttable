@@ -49,6 +49,12 @@ import {
   type TableRowModel,
 } from "../layout/tableModels";
 import type { ExtraRow } from "./extraRows";
+import { markProjectedRow } from "./projectedRowMarks";
+export {
+  projectedRowHeight,
+  projectedRowPinned,
+  projectedRowSpans,
+} from "./projectedRowMarks";
 export interface HeadlessRowsOptions<TRow> {
   readonly getCellSpan?: GetCellSpan<TRow>;
   readonly cellSpanAppearance?: CellSpanAppearance;
@@ -64,40 +70,6 @@ export interface HeadlessRowsOptions<TRow> {
    */
   readonly assembly?: Partial<AssemblyFns<TRow>>;
 }
-/**
- * Whether a projected row has a cell spanning more than one row, known from
- * the body geometry without building the row's cells.
- */
-const ROW_SPANS = new WeakMap<object, boolean>();
-
-/** Whether this projected row has a cell spanning rows, if the projection knows. */
-export function projectedRowSpans(row: object): boolean | undefined {
-  return ROW_SPANS.get(row);
-}
-
-/**
- * Whether a projected row stays out of the scrolled window — a pinned row or a
- * pinned summary — known without building the row's attributes.
- */
-const ROW_PINNED = new WeakMap<object, boolean>();
-
-/** Whether this projected row is pinned, if the projection knows. */
-export function projectedRowPinned(row: object): boolean | undefined {
-  return ROW_PINNED.get(row);
-}
-
-/** A projected row's explicit height (`rowHeight`), read without its attributes. */
-const ROW_HEIGHT = new WeakMap<object, () => number | undefined>();
-
-/**
- * A projected row's explicit height, `null` when it has none, or `undefined`
- * when the row was not built by this projection.
- */
-export function projectedRowHeight(row: object): number | null | undefined {
-  const height = ROW_HEIGHT.get(row);
-  return height === undefined ? undefined : (height() ?? null);
-}
-
 /**
  * A column's cell attributes with the span of one that an assembled body
  * states on every cell, by the column's attributes object and by whether the
@@ -373,14 +345,11 @@ export function projectHeadlessRows<TRow>(
         return cellModels();
       },
     };
-    ROW_PINNED.set(model, isSummary === true || rowPinSide !== undefined);
-    ROW_HEIGHT.set(model, () =>
-      resolveRowHeight(options.rowHeight, row, index)
-    );
-    ROW_SPANS.set(
-      model,
-      rowCells.some((cell) => cell.rowSpan > 1)
-    );
+    markProjectedRow(model, {
+      pinned: isSummary === true || rowPinSide !== undefined,
+      spans: rowCells.some((cell) => cell.rowSpan > 1),
+      height: () => resolveRowHeight(options.rowHeight, row, index),
+    });
     return model;
   };
   const leadingColumns = [

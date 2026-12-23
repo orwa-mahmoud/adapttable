@@ -1,6 +1,5 @@
 import {
   type DesktopTableModel,
-  type TableBodySlot,
   type TableRowModel,
 } from "../layout/tableModels";
 import {
@@ -14,12 +13,11 @@ export { bodyWindowModelKey } from "./contracts";
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
   type AssemblyFns,
-  cardPositionAttributes,
   columnScrollTarget,
   columnWindowPlan,
   coreVirtualize,
   EndReachedLatch,
-  gridRowAttributes,
+  firstWindow,
   gridRowCount,
   keyedWindow,
   measureWindowScrollMargin,
@@ -41,17 +39,26 @@ import {
   watchEffect,
 } from "vue";
 
-import type { ElementRef } from "../attrs";
 import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import {
-  projectedRowHeight,
-  projectedRowPinned,
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
+import {
+  bodySections,
+  slotRows,
+  slotSizing,
+  WINDOW_OVERSCAN,
+  windowedCards,
+  windowedDesktop,
+  type WindowedRows,
+  windowEntrySize,
+  type WindowSizeOptions,
+} from "./bodyWindowSlots";
 import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
+export { type WindowedRows, windowBodySlots } from "./bodyWindowSlots";
 export type VirtualizeOptions = VirtualizeInput &
   (boolean | { readonly maxHeight?: number });
 export interface BodyWindowModel<TRow> {
@@ -60,201 +67,6 @@ export interface BodyWindowModel<TRow> {
   readonly scrollToRow: (rowId: string) => void;
   readonly scrollToColumn: (columnKey: string) => void;
 }
-function pinned<TRow>(slot: TableBodySlot<TRow>): boolean {
-  if (slot.kind !== "row") return false;
-  // The projection knows which rows are pinned without building their
-  // attributes; a body built elsewhere is read from its attributes.
-  const known = projectedRowPinned(slot.wiring);
-  if (known !== undefined) return known;
-  const part = slot.wiring.attrs["data-adapttable-part"];
-  return (
-    slot.wiring.summary === true ||
-    (typeof part === "string" && part.startsWith("pinned-"))
-  );
-}
-/**
- * A row's explicit height for the size estimate: from the projection when it
- * built the row, so no row attributes are built for rows never drawn; from the
- * row's style otherwise.
- */
-function explicitHeight<TRow>(row: TableRowModel<TRow>): number {
-  const projected = projectedRowHeight(row);
-  if (projected !== undefined) return projected ?? Number.NaN;
-  const style = row.attrs.style as { height?: number | string } | undefined;
-  return Number.parseFloat(String(style?.height ?? ""));
-}
-function bodySections<TRow>(slots: readonly TableBodySlot<TRow>[]) {
-  const firstScroll = slots.findIndex((slot) => !pinned(slot));
-  return {
-    before:
-      firstScroll < 0 ? slots : slots.slice(0, firstScroll).filter(pinned),
-    scroll: slots.filter((slot) => !pinned(slot)),
-    after: firstScroll < 0 ? [] : slots.slice(firstScroll).filter(pinned),
-  };
-}
-function slotRows<TRow>(
-  slots: readonly TableBodySlot<TRow>[]
-): readonly TableRowModel<TRow>[] {
-  return slots.flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : []));
-}
-/** What a window added to a row, and the row it made of it. */
-interface WindowedRow<TRow> {
-  readonly index: number;
-  readonly stamp: unknown;
-  readonly row: ElementRef<Element> | undefined;
-  readonly detail: ElementRef<Element> | undefined;
-  readonly wiring: TableRowModel<TRow>;
-}
-/**
- * The rows one surface's window made, by the row each came from. A row a
- * scroll step leaves where it was is handed back as the same object, so it
- * is not drawn again.
- */
-export type WindowedRows<TRow> = WeakMap<
-  TableRowModel<TRow>,
-  WindowedRow<TRow>
->;
-/**
- * The body's slots with the scrolled section cut to a window.
- *
- * @param kept - The rows an earlier pass made; give the same map on every
- *   pass over one surface.
- * @param stamp - What `rowAria` reads beside the row: a row made under
- *   another stamp is made again.
- */
-export function windowBodySlots<TRow>(
-  slots: readonly TableBodySlot<TRow>[],
-  window: KeyedVirtualization,
-  columnCount: number,
-  measure: (
-    index: number,
-    detail: boolean,
-    key: string
-  ) => (node: Element | null) => void,
-  sections = bodySections(slots),
-  rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"],
-  kept: WindowedRows<TRow> = new WeakMap(),
-  stamp?: unknown
-): readonly TableBodySlot<TRow>[] {
-  if (!window.enabled) return slots;
-  const { before, scroll, after } = sections;
-  const windowed = (
-    base: TableRowModel<TRow>,
-    index: number,
-    row?: ElementRef<Element>,
-    detail?: ElementRef<Element>
-  ): TableRowModel<TRow> => {
-    const known = kept.get(base);
-    // The refs are compared too: an owner that left and came back hands out
-    // new ones for the same key and index.
-    if (
-      known?.index === index &&
-      known.stamp === stamp &&
-      known.row === row &&
-      known.detail === detail
-    )
-      return known.wiring;
-    // The row's own getters stay getters, so what it reads lazily is still
-    // read when it is drawn. Written out where it is used: the window is a
-    // file of its own, and a helper shared with the table's first file would
-    // have to be kept apart in that file for it.
-    const lazy = (get: () => unknown): PropertyDescriptor => ({
-      get,
-      enumerable: true,
-      configurable: true,
-    });
-    const wiring = Object.defineProperties(
-      {},
-      {
-        ...Object.getOwnPropertyDescriptors(base),
-        attrs: lazy(() => ({
-          ...base.attrs,
-          ...rowAria?.(base),
-          ...(row ? { "data-index": index, ref: row } : {}),
-        })),
-        ...(detail
-          ? {
-              detail: lazy(
-                () => base.detail && { ...base.detail, measure: detail }
-              ),
-            }
-          : {}),
-      }
-    ) as TableRowModel<TRow>;
-    kept.set(base, { index, stamp, row, detail, wiring });
-    return wiring;
-  };
-  const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
-    if (!rowAria || slot.kind !== "row" || slot.wiring.summary) return slot;
-    return { ...slot, wiring: windowed(slot.wiring, -1) };
-  };
-  const visible = window.indices.flatMap((index): TableBodySlot<TRow>[] => {
-    const slot = scroll[index];
-    if (!slot) return [];
-    // Asked for on every pass: the refs drop an owner a pass did not name.
-    const ref = measure(index, false, slot.key);
-    return [
-      slot.kind === "row"
-        ? {
-            ...slot,
-            wiring: windowed(
-              slot.wiring,
-              index,
-              ref,
-              measure(index, true, slot.key)
-            ),
-          }
-        : { ...slot, attrs: { "data-index": index, ref } },
-    ];
-  });
-  return [
-    ...before.map(describePinned),
-    {
-      kind: "virtualPad",
-      key: "pad-top",
-      height: window.paddingTop,
-      colSpan: columnCount,
-    },
-    ...visible,
-    {
-      kind: "virtualPad",
-      key: "pad-bottom",
-      height: window.paddingBottom,
-      colSpan: columnCount,
-    },
-    ...after.map(describePinned),
-  ];
-}
-/**
- * The viewport a page-scrolled window assumes before it can measure one. A
- * fixed height keeps the server render and the client's first render the same.
- */
-const INITIAL_VIEWPORT = 800;
-
-/**
- * The first rows a viewport of this height shows, plus the overscan, with the
- * rest of the body as padding below them.
- */
-function initialWindow(
-  count: number,
-  estimate: (index: number) => number,
-  viewport: number,
-  overscan: number
-): KeyedVirtualization {
-  const indices: number[] = [];
-  let height = 0;
-  while (indices.length < count && height < viewport) {
-    height += estimate(indices.length);
-    indices.push(indices.length);
-  }
-  for (let extra = 0; extra < overscan && indices.length < count; extra++)
-    indices.push(indices.length);
-  let paddingBottom = 0;
-  for (let index = indices.length; index < count; index++)
-    paddingBottom += estimate(index);
-  return { enabled: true, indices, paddingTop: 0, paddingBottom };
-}
-
 function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   let disposed = false;
   const printing = shallowRef(false);
@@ -265,14 +77,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     );
   const options = computed(
     () =>
-      context.options.value as {
+      context.options.value as WindowSizeOptions & {
         virtualize?: boolean;
         virtualizeColumns?: boolean;
-        estimateRowSize?: number;
-        estimateCardSize?: number;
-        virtualOverscan?: number;
         virtualScrollMargin?: number;
-        maxHeight?: number | string;
       }
   );
   const mobile = context.table.isMobile;
@@ -452,28 +260,15 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "post" }
   );
   const items = shallowRef<readonly VirtualItem[]>([]);
+  // Whether the live virtualizer has been given this table's rows. A window
+  // mounted over a table already on screen is drawn once before that.
+  const reported = shallowRef(false);
   // The virtualizer asks for every row's size and key again after each
   // measurement, so both are plain tables built once per body, not reactive
   // reads per row.
-  const sizing = computed(() => {
-    const fallback = mobile.value
-      ? (options.value.estimateCardSize ?? 240)
-      : (options.value.estimateRowSize ?? 56);
-    const slots = scrollSlots.value;
-    const sizes = new Float64Array(slots.length);
-    const keys = new Array<string>(slots.length);
-    slots.forEach((slot, index) => {
-      const measured =
-        slot.kind === "row" ? explicitHeight(slot.wiring) : Number.NaN;
-      sizes[index] =
-        Number.isFinite(measured) && measured > 0 ? measured : fallback;
-      keys[index] = slot.key;
-    });
-    return {
-      estimate: (index: number): number => sizes[index] ?? fallback,
-      key: (index: number): string | number => keys[index] ?? index,
-    };
-  });
+  const sizing = computed(() =>
+    slotSizing(scrollSlots.value, windowEntrySize(options.value, mobile.value))
+  );
   // The pair measurer and the row refs exist before the virtualizers: the
   // pair connects the measurer as soon as the table is live.
   const pairs = new RowPairMeasureController((index, size) =>
@@ -506,7 +301,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       count: scrollSlots.value.length,
       estimateSize: sizing.value.estimate,
       getItemKey: sizing.value.key,
-      overscan: options.value.virtualOverscan ?? 5,
+      overscan: options.value.virtualOverscan ?? WINDOW_OVERSCAN,
     }),
     enabled: () => enabled.value,
     elementMode: () => elementMode.value,
@@ -521,6 +316,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     },
     afterUpdate: () => {
       items.value = pair.current().getVirtualItems();
+      if (enabled.value) reported.value = true;
     },
     connect: () => pairs.connect(),
   });
@@ -549,23 +345,23 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
     const { estimate } = sizing.value;
-    const initialHeight =
-      typeof options.value.maxHeight === "number"
-        ? options.value.maxHeight
-        : INITIAL_VIEWPORT;
     // Until the table is live and measured — the first client render, a
-    // server render — a requested window holds the first rows that fit, not
-    // every row of the body.
+    // server render, the pass that mounts a window over rows already on
+    // screen — a requested window holds the first rows that fit: not every
+    // row of the body, and not an empty body that would drop those rows.
     let window: KeyedVirtualization;
     if (printing.value) {
       window = { enabled: false, indices: [], paddingTop: 0, paddingBottom: 0 };
-    } else if (requested.value && !enabled.value) {
-      window = initialWindow(
-        scrollSlots.value.length,
+    } else if (requested.value && !(enabled.value && reported.value)) {
+      // A fixed height where none is given keeps the server render and the
+      // client's first render the same.
+      const { maxHeight } = options.value;
+      window = firstWindow({
+        count: scrollSlots.value.length,
         estimate,
-        initialHeight,
-        options.value.virtualOverscan ?? 5
-      );
+        overscan: options.value.virtualOverscan ?? WINDOW_OVERSCAN,
+        viewport: typeof maxHeight === "number" ? maxHeight : undefined,
+      });
     } else {
       window = keyedWindow({
         enabled: enabled.value,
@@ -579,63 +375,44 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     // Only the surface on screen is cut to the window: the other one is not
     // drawn, and building it would build every card beside every row.
     const cards = mobile.value;
-    const desktopSlots = cards
+    const windowedRows = cards
       ? undefined
-      : windowBodySlots(
-          body.value.desktop.bodySlots ?? [],
+      : windowedDesktop(body.value.desktop, {
           window,
-          body.value.desktop.columnCount,
-          (index, detail, key) =>
+          rowCount,
+          measure: (index, detail, key) =>
             refs.ref("desktop", key, index, detail ? "detail" : "row"),
-          desktopSections.value,
-          (row) =>
-            gridRowAttributes({ enabled: false, windowed: true }, row.index),
-          keptRows
-        );
-    const mobileSlots = cards
-      ? windowBodySlots(
-          body.value.mobile.bodySlots ?? [],
+          sections: desktopSections.value,
+          kept: keptRows,
+        });
+    const cardRows = cards
+      ? windowedCards(body.value.mobile, {
           window,
-          1,
-          (index, _detail, key) => refs.ref("mobile", key, index, "row"),
-          mobileSections.value,
-          (row) => cardPositionAttributes(rowCount, row.index, true),
-          keptCards,
-          rowCount
-        )
+          rowCount,
+          measure: (index, _detail, key) =>
+            refs.ref("mobile", key, index, "row"),
+          sections: mobileSections.value,
+          kept: keptCards,
+        })
       : undefined;
     refs.finish();
-    const desktop = body.value.desktop;
-    const desktopColumns = desktopSlots
-      ? windowBodyColumns(
-          {
-            ...desktop,
-            attrs:
-              window.enabled && desktop.attrs.role !== "treegrid"
-                ? { ...desktop.attrs, "aria-rowcount": rowCount }
-                : desktop.attrs,
-            rows: window.enabled ? slotRows(desktopSlots) : desktop.rows,
-            bodySlots: desktopSlots,
-          },
-          {
-            enabled: !printing.value && columnsWindowed.value,
-            viewport: viewport.value,
-            widths: context.table.columnWidths.value,
-            pinnedKeys: new Set(
-              Object.keys(context.table.layout.value.state.pinned)
-            ),
-            pinnedSides: context.table.layout.value.state.pinned,
-            ...injectedWidths.value,
-            collapsedGroups: context.table.layout.value.state.collapsedGroups,
-            groupedHeaderPlan: context.table.groupedHeaderPlan.value,
-            collapsible: context.table.headerPlan.value?.some((level) =>
-              level.some(
-                (cell) => cell.kind === "group" && cell.cell.collapsible
-              )
-            ),
-          }
-        )
-      : desktop;
+    const desktopColumns = windowedRows
+      ? windowBodyColumns(windowedRows, {
+          enabled: !printing.value && columnsWindowed.value,
+          viewport: viewport.value,
+          widths: context.table.columnWidths.value,
+          pinnedKeys: new Set(
+            Object.keys(context.table.layout.value.state.pinned)
+          ),
+          pinnedSides: context.table.layout.value.state.pinned,
+          ...injectedWidths.value,
+          collapsedGroups: context.table.layout.value.state.collapsedGroups,
+          groupedHeaderPlan: context.table.groupedHeaderPlan.value,
+          collapsible: context.table.headerPlan.value?.some((level) =>
+            level.some((cell) => cell.kind === "group" && cell.cell.collapsible)
+          ),
+        })
+      : body.value.desktop;
     return {
       logicalRows: logicalRows.value,
       projection: {
@@ -643,14 +420,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         // A getter: the cards of a table drawing rows are built only if
         // something asks for them.
         get mobile() {
-          const all = body.value.mobile;
-          return mobileSlots
-            ? {
-                ...all,
-                rows: window.enabled ? slotRows(mobileSlots) : all.rows,
-                bodySlots: mobileSlots,
-              }
-            : all;
+          return cardRows ?? body.value.mobile;
         },
       },
       scrollToColumn: (columnKey) => {
@@ -719,7 +489,7 @@ export function useKeyedWindow(input: KeyedWindowInput): {
         count: keys.length,
         estimateSize: () => input.estimateSize(),
         getItemKey: (index: number) => keys[index] ?? index,
-        overscan: input.overscan() ?? 5,
+        overscan: input.overscan() ?? WINDOW_OVERSCAN,
       };
     },
     enabled: () => input.active(),
