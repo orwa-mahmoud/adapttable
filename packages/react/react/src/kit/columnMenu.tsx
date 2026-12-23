@@ -165,7 +165,6 @@ function RowControls({
         data-adapttable-part="column-menu-visibility"
         data-active={hidden ? undefined : ""}
         aria-label={`${hidden ? labels.showColumn : labels.hideColumn}: ${name}`}
-        aria-pressed={!hidden}
         tone={hidden ? "neutral" : "primary"}
         disabled={!canHide}
         onClick={onToggleVisible}
@@ -183,7 +182,6 @@ function RowControls({
       <IconButton
         data-adapttable-part="column-menu-pin"
         data-active={pinned ? "" : undefined}
-        aria-pressed={pinned}
         aria-label={`${pinLabel}: ${name}`}
         variant={pinned ? "filled" : "text"}
         tone={pinned ? "primary" : "neutral"}

@@ -39,7 +39,6 @@ export function anchoredTrigger({
         {...trigger}
         elementRef={mergeRefs(anchorRef, elementRef)}
         variant="outlined"
-        aria-haspopup="true"
         data-adapttable-part={part}
         data-active={open ? "" : undefined}
       >
