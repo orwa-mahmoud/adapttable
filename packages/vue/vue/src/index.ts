@@ -40,6 +40,8 @@ export type {
 export { useColumnLayoutStorageState } from "./columns/useColumnLayoutStorageState";
 export type {
   DirtyEdits,
+  EditHistoryHandle,
+  EditHistoryOptions,
   TableEditingModel,
   TableEditingOptions,
   UseDirtyCellsOptions,
