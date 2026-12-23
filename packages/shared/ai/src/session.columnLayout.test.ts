@@ -343,6 +343,26 @@ describe("view.setColumnOrder", () => {
     expect(setColumnOrder).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["nothing", {}],
+    ["a column with no index", { key: "salary" }],
+    ["an index with no column", { index: 0 }],
+  ])("refuses %s, and says what the move takes", async (_name, args) => {
+    const setColumnOrder = vi.fn();
+    const moveColumn = vi.fn();
+    const session = createAgentSession({
+      observe: observation,
+      apply: { setColumnOrder, moveColumn },
+    });
+    const result = await session.execute("view.setColumnOrder", args, 1, "o5");
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/\{ key, index \} or \{ order \}/);
+    expect(setColumnOrder).not.toHaveBeenCalled();
+    expect(moveColumn).not.toHaveBeenCalled();
+  });
+
   it("falls back to rewriting the order when only setColumnOrder is wired", async () => {
     const setColumnOrder = vi.fn();
     const session = createAgentSession({

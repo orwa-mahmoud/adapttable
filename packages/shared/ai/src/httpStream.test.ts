@@ -170,6 +170,25 @@ describe("accumulating a reply", () => {
     );
   });
 
+  it("still says a stream failed when the backend gave no reason", () => {
+    const reply = replay([
+      record("text-delta", { text: "Half" }),
+      record("error"),
+    ]);
+
+    let failure: unknown;
+    try {
+      reply.finish(AGENT_SCHEMA_VERSION);
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(AgentStreamError);
+    expect(failure).toMatchObject({
+      code: "stream-error",
+      message: "the backend reported a failure mid-stream",
+    });
+  });
+
   it("refuses a stream that will not stop", () => {
     const reply = createStreamReply();
     const delta = { kind: "text-delta" as const, data: { text: "x" } };
