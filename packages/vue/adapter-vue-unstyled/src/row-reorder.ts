@@ -19,6 +19,12 @@ export {
   type RowReorderOptions,
   useRowReorder,
 } from "@adapttable/vue";
+
+// Made once: a row is drawn again only when what draws it changes.
+const REORDER_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowReorderControlKey<unknown>(),
+  (props) => h(NativeRowReorder<unknown>, { ...props })
+);
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function rowReorder<TRow>(
@@ -30,8 +36,6 @@ export function rowReorder<TRow>(
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
 ): TableFeature<TRow> {
   return extendFeature(bindingRowReorder(onRowReorder, options), [
-    slotRender(rowReorderControlKey<TRow>(), (props) =>
-      h(NativeRowReorder<TRow>, { ...props })
-    ),
+    REORDER_DRAW,
   ]);
 }

@@ -31,11 +31,16 @@ import NuxtBatchEditBar from "./editing/NuxtBatchEditBar.vue";
 import NuxtEditableCell from "./editing/NuxtEditableCell.vue";
 import { NuxtHistoryButtons } from "./editing/NuxtHistoryButtons";
 import NuxtRowEditActions from "./editing/NuxtRowEditActions.vue";
-function cellSlot<TRow>() {
-  return slotRender(editableCellSlotKey<TRow>(), (props) =>
-    h(NuxtEditableCell<TRow>, { ...props })
-  );
-}
+
+// Made once: a row is drawn again only when what draws it changes.
+const CELL_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ editableCellSlotKey<unknown>(),
+  (props) => h(NuxtEditableCell<unknown>, { ...props })
+);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
+  (props) => h(NuxtRowEditActions<unknown>, { ...props })
+);
 /** The row is the table's own when the feature is written inside it. @public */
 export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Nuxt editors keep draft, validation and host writes in the shared binding. */
@@ -47,7 +52,7 @@ export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [cellSlot<TRow>()]);
+  return extendFeature(bindingEditing(onCellEdit, extras), [CELL_DRAW]);
 }
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
@@ -60,10 +65,8 @@ export function rowEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingRowEditing(onRowEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(rowEditActionsSlotKey<TRow>(), (props) =>
-      h(NuxtRowEditActions<TRow>, { ...props })
-    ),
+    CELL_DRAW,
+    ROW_ACTIONS_DRAW,
   ]);
 }
 /** The row is the table's own when the feature is written inside it. @public */
@@ -77,7 +80,7 @@ export function batchEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    cellSlot<TRow>(),
+    CELL_DRAW,
     slotRender(batchEditBarSlotKey<TRow>(), (props) =>
       h(NuxtBatchEditBar<TRow>, { ...props })
     ),

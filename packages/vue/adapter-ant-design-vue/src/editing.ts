@@ -34,11 +34,15 @@ import {
 } from "./editing/AntdEditingActions";
 import { AntdHistoryButtons } from "./editing/AntdHistoryButtons";
 
-function cellSlot<TRow>() {
-  return slotRender(editableCellSlotKey<TRow>(), (props) =>
-    h(AntdEditableCell<TRow>, { ...props })
-  );
-}
+// Made once: a row is drawn again only when what draws it changes.
+const CELL_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ editableCellSlotKey<unknown>(),
+  (props) => h(AntdEditableCell<unknown>, { ...props })
+);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
+  (props) => h(AntdRowEditActions<unknown>, { ...props })
+);
 
 /** The row is the table's own when the feature is written inside it. @public */
 export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
@@ -51,7 +55,7 @@ export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [cellSlot<TRow>()]);
+  return extendFeature(bindingEditing(onCellEdit, extras), [CELL_DRAW]);
 }
 
 /** The row is the table's own when the feature is written inside it. @public */
@@ -66,10 +70,8 @@ export function rowEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingRowEditing(onRowEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(rowEditActionsSlotKey<TRow>(), (props) =>
-      h(AntdRowEditActions<TRow>, { ...props })
-    ),
+    CELL_DRAW,
+    ROW_ACTIONS_DRAW,
   ]);
 }
 
@@ -85,7 +87,7 @@ export function batchEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    cellSlot<TRow>(),
+    CELL_DRAW,
     slotRender(batchEditBarSlotKey<TRow>(), (props) =>
       h(AntdBatchEditBar<TRow>, { ...props })
     ),

@@ -33,10 +33,16 @@ import BatchEditBar from "./editing/BatchEditBar.vue";
 import EditableCell from "./editing/EditableCell.vue";
 import RowEditActions from "./editing/RowEditActions.vue";
 
-const cell = <TRow>() =>
-  slotRender(editableCellSlotKey<TRow>(), (props) =>
-    h(EditableCell<TRow>, { ...props })
-  );
+// Made once: a row is drawn again only when what draws it changes.
+const CELL_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ editableCellSlotKey<unknown>(),
+  (props) => h(EditableCell<unknown>, { ...props })
+);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
+  (props) => h(RowEditActions<unknown>, { ...props })
+);
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function editing<TRow>(
@@ -47,7 +53,7 @@ export function editing<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [cell<TRow>()]);
+  return extendFeature(bindingEditing(onCellEdit, extras), [CELL_DRAW]);
 }
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
@@ -60,10 +66,8 @@ export function rowEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingRowEditing(onRowEdit, extras), [
-    cell<TRow>(),
-    slotRender(rowEditActionsSlotKey<TRow>(), (props) =>
-      h(RowEditActions<TRow>, { ...props })
-    ),
+    CELL_DRAW,
+    ROW_ACTIONS_DRAW,
   ]);
 }
 /** The row is the table's own when the feature is written inside it. @public */
@@ -77,7 +81,7 @@ export function batchEditing<TRow>(
   extras: EditingOptions<TRow> = {}
 ): TableFeature<TRow> {
   return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    cell<TRow>(),
+    CELL_DRAW,
     slotRender(batchEditBarSlotKey<TRow>(), (props) =>
       h(BatchEditBar<TRow>, { ...props })
     ),

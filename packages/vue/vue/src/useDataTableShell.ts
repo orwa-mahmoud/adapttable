@@ -13,6 +13,7 @@ import {
   AGENT_APPROVAL_STATE,
   COLUMN_SELECT,
   columnSelectLabel,
+  createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
   type FeatureHostState,
@@ -180,6 +181,14 @@ function sameNavigationCells<TRow>(
     })
   );
 }
+
+/** The slots a row draws itself. */
+const ROW_SLOTS: ReadonlySet<string> = new Set([
+  editableCellSlotKey().id,
+  FILL_HANDLE_CONTROL.id,
+  rowEditActionsSlotKey().id,
+  rowReorderControlKey().id,
+]);
 
 const keyOfRow = (row: { readonly key: string }): string => row.key;
 const sameKey = (key: string): string => key;
@@ -749,7 +758,7 @@ export function useDataTableShell<TRow>(
       attrs,
       addon: gridFocus.value?.enabled
         ? (className?: string) =>
-            renderFeatureSlot(FILL_HANDLE_CONTROL, slotFills.value, {
+            renderFeatureSlot(FILL_HANDLE_CONTROL, rowFills.value, {
               focus: gridFocus.value!,
               windowIndex: rowIndex,
               firstRowIndex: table.windowStart.value,
@@ -941,7 +950,7 @@ export function useDataTableShell<TRow>(
       ? {
           ...cell,
           render: (display) =>
-            renderFeatureSlot(editableCellSlotKey<TRow>(), slotFills.value, {
+            renderFeatureSlot(editableCellSlotKey<TRow>(), rowFills.value, {
               editing: bundleFor(row.key),
               row: row.row,
               rowId: row.key,
@@ -993,7 +1002,7 @@ export function useDataTableShell<TRow>(
           )
         ),
         reorder: (mobile) =>
-          renderFeatureSlot(rowReorderControlKey<TRow>(), slotFills.value, {
+          renderFeatureSlot(rowReorderControlKey<TRow>(), rowFills.value, {
             model: reorder,
             labels: table.labels.value,
             row: model.row,
@@ -1035,7 +1044,7 @@ export function useDataTableShell<TRow>(
               ? () =>
                   renderFeatureSlot(
                     rowEditActionsSlotKey<TRow>(),
-                    slotFills.value,
+                    rowFills.value,
                     rowEditing.props
                   )
               : undefined,
@@ -1239,6 +1248,14 @@ export function useDataTableShell<TRow>(
   // reconciliation. A throwing computed can cache undefined and mask that
   // contract error on the error boundary's next render.
   const slotFills = computed(() => featureSlotFillsOf(declarations.value));
+  // What a row draws, apart from the toolbar's drawings: a feature written
+  // inline in a template hands over a new one of those on each host render.
+  const keepRowFills = createFillsKeeper<VNodeChild>();
+  const rowFills = computed(() =>
+    keepRowFills(
+      new Map([...slotFills.value].filter(([slot]) => ROW_SLOTS.has(slot)))
+    )
+  );
   // Follows a replaced source's engine itself; the source owns the engine.
   const publisher = new TableRuntimePublisher<TRow>();
   let disposed = false;

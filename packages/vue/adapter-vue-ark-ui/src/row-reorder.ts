@@ -15,6 +15,12 @@ import { h, type MaybeRefOrGetter } from "vue";
 
 import RowReorder from "./reorder/RowReorder.vue";
 
+// Made once: a row is drawn again only when what draws it changes.
+const REORDER_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowReorderControlKey<unknown>(),
+  (props) => h(RowReorder<unknown>, { ...props })
+);
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function rowReorder<TRow>(
@@ -26,9 +32,7 @@ export function rowReorder<TRow>(
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
 ): TableFeature<TRow> {
   return extendFeature(bindingRowReorder(onRowReorder, options), [
-    slotRender(rowReorderControlKey<TRow>(), (props) =>
-      h(RowReorder<TRow>, { ...props })
-    ),
+    REORDER_DRAW,
   ]);
 }
 export {

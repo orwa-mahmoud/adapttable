@@ -18,49 +18,52 @@ import { h } from "vue";
 import { quasarAttrs } from "./controls/controlAttrs";
 import QuasarCheckbox from "./controls/QuasarCheckbox.vue";
 
+// Made once: a row is drawn again only when what draws it changes.
+const FILL_HANDLE_DRAW = /* @__PURE__ */ slotRender(
+  FILL_HANDLE_CONTROL,
+  (props) =>
+    FillHandleChrome({
+      ...props,
+      slots: {
+        Handle: ({ handleProps, label, className }) =>
+          h(
+            "span",
+            {
+              "data-adapttable-part": "fill-handle-anchor",
+              style: { position: "relative", display: "block", height: 0 },
+            },
+            [
+              h(QBadge, {
+                ...quasarAttrs(handleProps),
+                color: "primary",
+                rounded: false,
+                "data-adapttable-part": "fill-handle",
+                "aria-hidden": true,
+                title: label,
+                class: className,
+                style: {
+                  position: "absolute",
+                  width: "8px",
+                  height: "8px",
+                  minHeight: "8px",
+                  padding: 0,
+                  insetInlineEnd: "-4px",
+                  bottom: "-4px",
+                  cursor: "crosshair",
+                  zIndex: 1,
+                },
+              }),
+            ]
+          ),
+      },
+    })
+);
+
 /** The binding owns navigation, range selection, fill requests and announcements. */
 export function cellNavigation<TRow = unknown>(
   options: CellNavigationOptions<TRow> = {}
 ): StaticTableFeature {
-  return extendFeature(bindingCellNavigation(options), [
-    slotRender(FILL_HANDLE_CONTROL, (props) =>
-      FillHandleChrome({
-        ...props,
-        slots: {
-          Handle: ({ handleProps, label, className }) =>
-            h(
-              "span",
-              {
-                "data-adapttable-part": "fill-handle-anchor",
-                style: { position: "relative", display: "block", height: 0 },
-              },
-              [
-                h(QBadge, {
-                  ...quasarAttrs(handleProps),
-                  color: "primary",
-                  rounded: false,
-                  "data-adapttable-part": "fill-handle",
-                  "aria-hidden": true,
-                  title: label,
-                  class: className,
-                  style: {
-                    position: "absolute",
-                    width: "8px",
-                    height: "8px",
-                    minHeight: "8px",
-                    padding: 0,
-                    insetInlineEnd: "-4px",
-                    bottom: "-4px",
-                    cursor: "crosshair",
-                    zIndex: 1,
-                  },
-                }),
-              ]
-            ),
-        },
-      })
-    ),
-  ]);
+  return extendFeature(bindingCellNavigation(options), [FILL_HANDLE_DRAW]);
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
   return extendFeature(bindingColumnSelectionCheckbox(), [
