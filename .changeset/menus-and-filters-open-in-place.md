@@ -36,3 +36,4 @@ Menus and filter panels open in place and read clearly.
 - Base UI's command palette opens in the kit's own dialog above its backdrop, lists one command to a line, and closes on a press outside.
 - A blocked row action or menu entry does not run when it is clicked in Chakra.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
+- A select filter set to a number shows that option in Ant Design.
