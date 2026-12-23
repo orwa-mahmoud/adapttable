@@ -25,3 +25,5 @@
 - In React, a row saved as one or in a batch is marked unsaved until your handler has saved it, and is one step for undo beside `editing()`.
 - A row or a batch is no longer asked about its own save: a live value that says what the reader typed, also in another spelling such as 1,300 and 1300, is no conflict.
 - A row form or a batch closes when its save succeeds, also when the handler or the columns are written inline and the table renders while the save runs.
+- When a batch save fails after the app has taken some of the rows, a retry sends each row as it reads now.
+- A row deleted through `applyRowPatches` no longer counts as unsaved or failed.
