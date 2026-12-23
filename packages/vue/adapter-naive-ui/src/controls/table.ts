@@ -6,6 +6,7 @@ import { h } from "vue";
 
 import { naiveButton } from "./button";
 import { naiveCheckbox } from "./checkbox";
+import { naiveTooltip } from "./tooltip";
 
 /** Required table controls are Naive components; structure remains in Chrome. */
 export function naiveTableControls<TRow>(): Pick<
@@ -28,16 +29,17 @@ export function naiveTableControls<TRow>(): Pick<
         ...props,
         slots: {
           Button: ({ label, expanded, className, onClick }) =>
-            naiveButton(
-              {
-                "data-adapttable-part": "column-group-toggle",
-                "aria-expanded": expanded,
-                "aria-label": label,
-                title: label,
-                class: className,
-                onClick,
-              },
-              icon(expanded)
+            naiveTooltip(label, () =>
+              naiveButton(
+                {
+                  "data-adapttable-part": "column-group-toggle",
+                  "aria-expanded": expanded,
+                  "aria-label": label,
+                  class: className,
+                  onClick,
+                },
+                icon(expanded)
+              )
             ),
         },
       }),

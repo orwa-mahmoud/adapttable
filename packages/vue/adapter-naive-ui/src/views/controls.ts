@@ -9,6 +9,7 @@ import { h } from "vue";
 import { NaiveManagedPopover } from "../columns/NaiveManagedPopover";
 import { naiveButton } from "../controls/button";
 import { naiveInput } from "../controls/input";
+import { naiveTooltip } from "../controls/tooltip";
 import type { DataTableClassNames } from "../types";
 
 type Row = Parameters<SavedViewsPanelSlots["Row"]>[0];
@@ -22,13 +23,15 @@ function caption(props: Row, names: DataTableClassNames) {
     [
       props.isEditing
         ? props.name
-        : naiveButton(
-            {
-              title: props.applyLabel,
-              class: names.viewsItem,
-              onClick: props.onApply,
-            },
-            props.name
+        : naiveTooltip(props.applyLabel, () =>
+            naiveButton(
+              {
+                "aria-description": props.applyLabel,
+                class: names.viewsItem,
+                onClick: props.onApply,
+              },
+              props.name
+            )
           ),
       props.isDefault
         ? h(
@@ -55,18 +58,24 @@ function controls(props: Row, names: DataTableClassNames) {
       style: props.layout.controls,
     },
     props.controls.map((control) =>
-      naiveButton(
-        {
-          key: control.key,
-          class: names.viewsDelete,
-          title: control.label,
-          "aria-label": control.label,
-          "aria-pressed": control.pressed,
-          disabled: !control.onPress,
-          onClick: control.onPress,
-          style: props.layout.control,
-        },
-        control.icon
+      naiveTooltip(
+        control.label,
+        () =>
+          naiveButton(
+            {
+              class: names.viewsDelete,
+              // A disabled button takes no pointer, so its hint stays the
+              // native one.
+              title: control.onPress ? undefined : control.label,
+              "aria-label": control.label,
+              "aria-pressed": control.pressed,
+              disabled: !control.onPress,
+              onClick: control.onPress,
+              style: props.layout.control,
+            },
+            control.icon
+          ),
+        { key: control.key, disabled: !control.onPress }
       )
     )
   );
