@@ -51,6 +51,21 @@ function ownsItsKeys(target: unknown): boolean {
   );
 }
 
+/** What opens over the grid and is walked with the arrows. */
+const POPUP_SELECTOR = '[role="menu"], [role="listbox"], [role="dialog"]';
+
+/**
+ * Whether a key was pressed in a popup of the grid: one drawn inside it, or
+ * one drawn elsewhere whose events reach the grid through its component.
+ */
+function isInPopup(container: HTMLElement | null, target: unknown): boolean {
+  if (!container || !(target instanceof Element)) return false;
+  if (!container.contains(target)) return true;
+  const popup = target.closest(POPUP_SELECTOR);
+  // The grid may sit in a dialog itself.
+  return popup !== null && popup !== container && container.contains(popup);
+}
+
 /** A row number the grid keeps, and the id of the row it stood for. */
 interface HeldRow {
   readonly row: number;
@@ -728,6 +743,7 @@ export function composeGridNavigation<TRow>(
   const keyDown = (event: GridKeyEvent): void => {
     if (!session.options.enabled || event.altKey) return;
     if (ownsItsKeys(event.target)) return;
+    if (isInPopup(session.container, event.target)) return;
     const { active } = session.snapshot;
     const from = active ?? { row: session.firstRow(), col: 0 };
     if (parts?.modifiedKey?.(session, event, from)) return;

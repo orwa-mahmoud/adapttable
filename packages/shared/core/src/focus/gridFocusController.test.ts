@@ -183,6 +183,36 @@ describe("key dispatch", () => {
     expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
   });
 
+  it("leaves the arrows to a menu opened over the grid", () => {
+    const grid = createGridFocusController(base());
+    const page = document.createElement("div");
+    page.setAttribute("role", "dialog");
+    const container = document.createElement("div");
+    const cell = document.createElement("div");
+    cell.setAttribute(GRID_CELL_ATTR, "1:0");
+    container.append(cell);
+    page.append(container);
+    const inside = document.createElement("div");
+    inside.setAttribute("role", "menu");
+    const portalled = inside.cloneNode() as HTMLElement;
+    for (const menu of [inside, portalled]) {
+      menu.append(document.createElement("button"));
+    }
+    container.append(inside);
+    document.body.append(page, portalled);
+    grid.attach(container);
+    grid.focusCell({ row: 1, col: 0 });
+    for (const menu of [inside, portalled]) {
+      const down = key("ArrowDown", { target: menu.firstChild });
+      grid.keyDown(down);
+      expect(down.preventDefault).not.toHaveBeenCalled();
+      expect(grid.getSnapshot().active).toEqual({ row: 1, col: 0 });
+    }
+    // A table in a dialog still answers its own cells' keys.
+    grid.keyDown(key("ArrowDown", { target: cell }));
+    expect(grid.getSnapshot().active).toEqual({ row: 2, col: 0 });
+  });
+
   it("leaves the keys typed into a field in the table to the field", () => {
     const onPaste = vi.fn();
     const grid = createGridFocusController(base({ onPaste }));
