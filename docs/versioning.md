@@ -39,9 +39,9 @@ package's `CHANGELOG.md`.
 
 | Package                                                                                                                                                              | Major line |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `@adapttable/core`, the React kits, `@adapttable/i18n`                                                                                                               | `4.x`      |
-| `@adapttable/cli`                                                                                                                                                    | `3.x`      |
-| `@adapttable/react`                                                                                                                                                  | `2.x`      |
+| `@adapttable/core`, the React kits                                                                                                                                   | `5.x`      |
+| `@adapttable/i18n`                                                                                                                                                   | `4.x`      |
+| `@adapttable/react`, `@adapttable/cli`                                                                                                                               | `3.x`      |
 | `@adapttable/vue`, `@adapttable/angular`, their kits, `@adapttable/server`, `@adapttable/ai`, `@adapttable/ai-react`, `@adapttable/ai-vue`, `@adapttable/ai-angular` | `0.x`      |
 
 The packages at `1.0` and above are **stable**. The full SemVer contract above

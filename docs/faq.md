@@ -117,9 +117,10 @@ all — your call.
 
 ## Does it support virtualization?
 
-Yes. Compose `virtualize()` for row and card virtualization, and tune
-`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its native virtual table mode through the
-same feature.
+Yes. A plain list draws only the rows on screen from 100 rows, with nothing to
+add. Compose `virtualize()` for grouped rows, trees and server rows, and to tune
+`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its
+native virtual table mode through the same feature.
 
 ## How do I add URL-synced (shareable, deep-linkable) table state?
 
@@ -217,8 +218,10 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes — AdaptTable is **stable at 3.0** and follows semantic versioning, so
-breaking changes ship only in a major release. It is strict-TypeScript, dual
+Yes. Core, the React binding and the React kits are **stable** and follow
+semantic versioning, so breaking changes ship only in a major release. The Vue
+and Angular packages are `0.x`, where a minor may carry one
+([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
 88–100%).
