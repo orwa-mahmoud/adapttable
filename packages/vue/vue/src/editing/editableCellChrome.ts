@@ -15,6 +15,7 @@ import {
   editorKeyRestoresFocus,
   editorValidationProps,
   focusEditorOnMount,
+  isBooleanEditor,
   isEditActivateKey,
   stopEditKeys,
 } from "@adapttable/core/editing";
@@ -289,7 +290,13 @@ export function useEditableCellModel<TRow>(
           // Refs arrive before mount; only focus itself requires activity.
           if (!disposed && ticket === revision.value) editorRef(node);
         },
-        onChange: controller.setDraft,
+        onChange: (value) => {
+          controller.setDraft(value);
+          // A tick is the whole edit, so it saves as leaving the cell would.
+          if (!isBooleanEditor(controller.editor)) return;
+          if (unit.value.unit === "cell") restore = true;
+          controller.commitOnBlur();
+        },
         onBlur: controller.commitOnBlur,
         onKeyDown: (event) => {
           if (!editingAllowed()) return;

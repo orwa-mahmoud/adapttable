@@ -549,3 +549,38 @@ describe("what a caller may leave out", () => {
     expect(result.isError).toBeUndefined();
   });
 });
+
+describe("a page or a table that breaks", () => {
+  it.each([
+    [new Error("the table is gone"), "the table is gone"],
+    ["offline", "offline"],
+  ])("hands a thrown %s back as an error", async (cause, message) => {
+    const fake = fakeContext();
+    const session = tableSession();
+    vi.spyOn(session, "execute").mockRejectedValue(cause);
+    registerWebMcpTools(session, { modelContext: fake.context });
+    const result = await fake.tools
+      .get("adapttable.orders.view.setPage")
+      ?.execute({ page: 2 });
+    expect(result?.isError).toBe(true);
+    expect(payload(result!)).toEqual({ error: message });
+  });
+
+  it("says the tools could not be registered when the page gives no reason", () => {
+    const onWarning = vi.fn();
+    const registration = registerWebMcpTools(tableSession(), {
+      modelContext: {
+        registerTool: () => {
+          const reason: unknown = "blocked";
+          throw reason;
+        },
+      },
+      onWarning,
+    });
+    expect(registration.names).toEqual([]);
+    expect(onWarning).toHaveBeenCalledExactlyOnceWith({
+      code: "registration-failed",
+      message: "the page could not register model-context tools",
+    });
+  });
+});

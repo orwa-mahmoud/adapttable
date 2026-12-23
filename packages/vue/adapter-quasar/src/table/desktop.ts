@@ -306,7 +306,8 @@ export function QuasarDesktop<TRow>({
                   paint(item.expandCellAttrs ?? {}, "expand-cell", [
                     names.td,
                     names.expandCell,
-                  ])
+                  ]),
+                  item
                 ),
                 rowDisclosure(item)
               )
@@ -314,20 +315,32 @@ export function QuasarDesktop<TRow>({
           model.reorderLabel
             ? part(
                 "cell",
-                railCellAttrs(model, "reorder", false, {
-                  "data-adapttable-part": "reorder-cell",
-                  class: [names.td, names.reorderCell],
-                }),
+                railCellAttrs(
+                  model,
+                  "reorder",
+                  false,
+                  {
+                    "data-adapttable-part": "reorder-cell",
+                    class: [names.td, names.reorderCell],
+                  },
+                  item
+                ),
                 item.reorder?.(false)
               )
             : null,
           model.headerCheckboxAttrs
             ? part(
                 "cell",
-                railCellAttrs(model, "selection", false, {
-                  "data-adapttable-part": "selection-cell",
-                  class: names.selectionCell,
-                }),
+                railCellAttrs(
+                  model,
+                  "selection",
+                  false,
+                  {
+                    "data-adapttable-part": "selection-cell",
+                    class: names.selectionCell,
+                  },
+                  item
+                ),
                 rowCheckbox(item)
               )
             : null,
@@ -335,7 +348,7 @@ export function QuasarDesktop<TRow>({
           ...item.cells.map((cell) =>
             part(
               "cell",
-              tableCellProps(cell, names.td),
+              tableCellProps(cell, names.td, item),
               quasarCellContent(cell, item, slots, names, !model.expandLabel)
             )
           ),
@@ -343,10 +356,16 @@ export function QuasarDesktop<TRow>({
           model.actionsLabel
             ? part(
                 "cell",
-                railCellAttrs(model, "actions", false, {
-                  "data-adapttable-part": "actions-cell",
-                  class: names.actionsCell,
-                }),
+                railCellAttrs(
+                  model,
+                  "actions",
+                  false,
+                  {
+                    "data-adapttable-part": "actions-cell",
+                    class: names.actionsCell,
+                  },
+                  item
+                ),
                 [
                   item.editActions?.(),
                   item.actionControls?.length

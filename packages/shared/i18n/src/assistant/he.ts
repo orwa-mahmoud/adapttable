@@ -51,7 +51,7 @@ export const heAssistant: AssistantLocaleLabels = {
   proposalChange: ({ row, column, before, after }) => {
     const field = column ? `${row} · ${column}` : row;
     if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
+    return `${field}: ${before ?? "—"} ← ${after ?? "—"}`;
   },
   assistantTitle: "עוזר הטבלה",
   assistantOpen: "שאל את ה-AI",

@@ -213,6 +213,10 @@ describe("RowEditCell", () => {
     act(() => {
       fireEvent.change(input, { target: { value: "Ship it" } });
     });
+    // Enter inside a composition picks a word; it does not save the row.
+    act(() => {
+      fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    });
     expect(onRowEdit).not.toHaveBeenCalled();
     act(() => {
       fireEvent.keyDown(input, { key: "Enter" });

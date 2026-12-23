@@ -73,7 +73,7 @@ export function antdSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withAntdHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       antdButton(
                         {

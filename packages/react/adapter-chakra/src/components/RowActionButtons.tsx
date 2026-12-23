@@ -9,6 +9,8 @@ import {
   HStack,
   IconButton,
   Menu as ChakraMenu,
+  Stack,
+  Text,
 } from "@chakra-ui/react";
 import { type ReactNode, useState } from "react";
 
@@ -111,7 +113,16 @@ function Menu({
                   onClick={item.onSelect}
                 >
                   {item.icon}
-                  {item.label}
+                  {item.reason ? (
+                    <Stack gap="0" align="flex-start">
+                      <Text as="span">{item.label}</Text>
+                      <Text as="span" fontSize="xs" color="fg.muted">
+                        {item.reason}
+                      </Text>
+                    </Stack>
+                  ) : (
+                    item.label
+                  )}
                 </ChakraMenu.Item>
               ))}
             </ChakraMenu.Content>

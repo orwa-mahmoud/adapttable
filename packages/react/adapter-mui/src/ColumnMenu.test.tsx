@@ -187,15 +187,9 @@ describe("mui ColumnMenu", () => {
     const bravo = screen.getByText("Bravo");
     expect(bravo).toHaveStyle({ textDecoration: "line-through" });
     // The eye toggle for a hidden column offers to show it.
-    expect(byLabel("Show column: Bravo")).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    expect(byLabel("Show column: Bravo")).not.toHaveAttribute("data-active");
     // A visible column offers to hide it.
-    expect(byLabel("Hide column: Charlie")).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    expect(byLabel("Hide column: Charlie")).toHaveAttribute("data-active");
   });
 
   it("lists a trailing Actions row with the eye + a one-click end-pin", async () => {
@@ -243,10 +237,7 @@ describe("mui ColumnMenu", () => {
     expect(screen.getByText("Actions")).toHaveStyle({
       textDecoration: "line-through",
     });
-    expect(byLabel("Show column: Actions")).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    expect(byLabel("Show column: Actions")).not.toHaveAttribute("data-active");
     // Pinned right → the single pin action is "Unpin".
     fireEvent.click(byLabel("Unpin: Actions"));
     expect(layout.setPinned).toHaveBeenCalledWith("actions", undefined);

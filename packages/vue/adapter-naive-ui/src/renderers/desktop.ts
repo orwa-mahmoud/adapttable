@@ -305,7 +305,8 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
               key: entry.key,
               attrs: userSizedAttrs(entry.attrs, entry.context.column),
             },
-            names.td
+            names.td,
+            item
           ),
           () =>
             naiveCellContent(entry, item, controls, names, !model.expandLabel)
@@ -325,7 +326,8 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
                     mergeVueAttrs(item.expandCellAttrs ?? {}, {
                       class: [names.td, names.expandCell],
                       "data-adapttable-part": "expand-cell",
-                    })
+                    }),
+                    item
                   ),
                   () =>
                     item.detail
@@ -343,19 +345,31 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
               : null,
             model.reorderLabel
               ? cell(
-                  railCellAttrs(model, "reorder", false, {
-                    class: [names.td, names.reorderCell],
-                    "data-adapttable-part": "reorder-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "reorder",
+                    false,
+                    {
+                      class: [names.td, names.reorderCell],
+                      "data-adapttable-part": "reorder-cell",
+                    },
+                    item
+                  ),
                   () => item.reorder?.(false)
                 )
               : null,
             model.headerCheckboxAttrs
               ? cell(
-                  railCellAttrs(model, "selection", false, {
-                    class: names.selectionCell,
-                    "data-adapttable-part": "selection-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "selection",
+                    false,
+                    {
+                      class: names.selectionCell,
+                      "data-adapttable-part": "selection-cell",
+                    },
+                    item
+                  ),
                   () =>
                     item.checkboxAttrs
                       ? selection(item.checkboxAttrs, false)
@@ -367,10 +381,16 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
             spacer(false, "end"),
             model.actionsLabel
               ? cell(
-                  railCellAttrs(model, "actions", false, {
-                    class: names.actionsCell,
-                    "data-adapttable-part": "actions-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "actions",
+                    false,
+                    {
+                      class: names.actionsCell,
+                      "data-adapttable-part": "actions-cell",
+                    },
+                    item
+                  ),
                   () => [
                     item.editActions?.(),
                     item.actionControls?.length

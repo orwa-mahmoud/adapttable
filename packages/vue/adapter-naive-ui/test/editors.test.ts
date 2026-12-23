@@ -98,7 +98,7 @@ it("uses the real numeric input, preserving invalid raw drafts and their accessi
   );
 });
 
-it("uses NCheckbox's semantic focus target and commits exactly once", async () => {
+it("uses NCheckbox's semantic focus target and saves its tick at once", async () => {
   const view = fixture(
     { key: "value", editable: true, editor: "boolean" },
     true
@@ -109,8 +109,6 @@ it("uses NCheckbox's semantic focus target and commits exactly once", async () =
   expect(document.activeElement).toBe(checkbox);
   checkbox.click();
   await tick();
-  expect(checkbox.getAttribute("aria-checked")).toBe("false");
-  await key(checkbox, "Enter");
   expect(view.commit).toHaveBeenCalledExactlyOnceWith(
     view.current,
     "value",

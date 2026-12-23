@@ -68,7 +68,7 @@ function caption(control: Row, names: DataTableClassNames) {
   );
 }
 function applyButton(control: Row, names: DataTableClassNames) {
-  const hint = quasarHint({ text: control.applyLabel, name: control.name });
+  const hint = quasarHint({ text: control.applyLabel, name: control.viewName });
   return h(
     QuasarButton,
     {

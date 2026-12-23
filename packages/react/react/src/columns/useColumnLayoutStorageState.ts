@@ -5,7 +5,7 @@ import {
   type UseColumnLayoutStorageStateResult,
   writeStoredColumnLayout,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useKept } from "../hooks/useKept";
 import { type ColumnLayoutState, EMPTY_COLUMN_LAYOUT } from "./useColumnLayout";
@@ -60,9 +60,14 @@ export function useColumnLayoutStorageState(
   // storage in the initializer made the client's first render differ from
   // the server's whenever a layout was saved (hydration mismatch).
   const [layout, setLayout] = useState<ColumnLayoutState>(fallback);
+  const latestFallback = useRef(fallback);
+  latestFallback.current = fallback;
   useEffect(() => {
-    const stored = readStoredColumnLayout(storage, storageKey);
-    if (stored !== null) setLayout(stored);
+    // A key with nothing saved starts from the default, not from the layout
+    // the last key showed.
+    setLayout(
+      readStoredColumnLayout(storage, storageKey) ?? latestFallback.current
+    );
     // `storage` is module-stable (localStorage) or caller-provided.
   }, [storage, storageKey]);
 

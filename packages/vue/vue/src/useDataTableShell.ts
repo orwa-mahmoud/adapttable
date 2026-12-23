@@ -13,6 +13,7 @@ import {
   AGENT_APPROVAL_STATE,
   COLUMN_SELECT,
   columnSelectLabel,
+  commitRowRekeys,
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
@@ -26,8 +27,6 @@ import {
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
-  rekeyedIds,
-  rekeyIdSet,
   REORDER_COLUMN_KEY,
   resolveUrlAdapter,
   rowPositions,
@@ -140,6 +139,7 @@ import type {
 } from "./shell/shellContract";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
+import { sourceRows } from "./source/sourceRows";
 import {
   bodyWindowModelKey,
   groupingPanelControlKey,
@@ -147,8 +147,9 @@ import {
   rowReorderControlKey,
   rowReorderModelKey,
 } from "./specialized/contracts";
+import type { VueRowReorderModel } from "./specialized/rowReorder";
 import { useOptionFields, useScopeActivity } from "./store";
-import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
+import { TABLE_STORE, withTableStore } from "./tableStore";
 import { useDataTable } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
 import { viewsModelKey } from "./views/contracts";
@@ -312,6 +313,13 @@ export function useDataTableShell<TRow>(
     isMobile,
     tableStore
   );
+  // Whichever source the table draws, its rekeyed rows move what the table
+  // keeps by row id. It runs ahead of every reader of the rows.
+  watch(
+    () => sourceRows(source.value),
+    (rows, previous) => commitRowRekeys(tableStore, previous, rows),
+    { flush: "sync" }
+  );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
   const readWindowFacts = (): typeof windowFacts.value => {
@@ -383,32 +391,38 @@ export function useDataTableShell<TRow>(
       resolved.value.selectedIds !== undefined ||
       resolved.value.onSelectionChange !== undefined
   );
-  const selectionState = useRowSelection(() => ({
-    enabled: selectionEnabled,
-    rows: rowInventory.value.visibleRows,
-    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    selectedIds: resolved.value.selectedIds,
-    defaultSelectedIds: resolved.value.defaultSelectedIds,
-    onSelectionChange: resolved.value.onSelectionChange,
-    labels: resolved.value.labels,
-    acrossPages:
-      source.value.capabilities?.fullDataset === true ||
-      source.value.allFilteredRows !== undefined,
-  }));
-  // A selected row stays selected under its new id; the host hears the move.
-  followRowRekeys<TRow>(tableStore, (log) => {
-    const current = selectionState.selectedIds.value;
-    const next = rekeyIdSet(
-      current,
-      rekeyedIds(log, (row: TRow) =>
-        (resolved.value.selectionGetId ?? resolved.value.rowKey)(row)
-      )
-    );
-    if (next !== current) selectionState.replace([...next]);
-  });
+  const selectionState = withTableStore(tableStore, () =>
+    useRowSelection(() => ({
+      enabled: selectionEnabled,
+      rows: rowInventory.value.visibleRows,
+      rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
+      selectedIds: resolved.value.selectedIds,
+      defaultSelectedIds: resolved.value.defaultSelectedIds,
+      onSelectionChange: resolved.value.onSelectionChange,
+      labels: resolved.value.labels,
+      acrossPages: sourceCapabilities(source.value).selectAcrossPages,
+    }))
+  );
   const selection = computed(() =>
     selectionEnabled.value ? selectionState : undefined
   );
+  // What the table draws names its rows by their keys.
+  const byRowKey = computed(() =>
+    resolved.value.selectionGetId ? resolved.value.selectionByRowKey : undefined
+  );
+  const rowSelection = computed(() => {
+    const current = selection.value;
+    if (!current || !byRowKey.value) return current;
+    return byRowKey.value(current, () => ({
+      rows: [
+        ...(source.value.allFilteredRows ?? source.value.rows),
+        ...rowInventory.value.loadedRows,
+        ...rowInventory.value.visibleRows,
+      ],
+      rowKey: resolved.value.rowKey,
+      getId: resolved.value.selectionGetId ?? resolved.value.rowKey,
+    }));
+  });
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
@@ -419,7 +433,7 @@ export function useDataTableShell<TRow>(
     store: tableStore,
     forceMobile: isMobile,
     source: viewSource,
-    selection: selection.value,
+    selection: rowSelection.value,
     stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
   }));
   watch(
@@ -613,7 +627,7 @@ export function useDataTableShell<TRow>(
   );
   const baseDesktop = useDesktopTableModel(
     table,
-    () => selection.value,
+    () => rowSelection.value,
     () => toValue(resolved.value.fitColumns) ?? false,
     () => (detail.value ? table.labels.value.expandRow : undefined)
   );
@@ -651,7 +665,7 @@ export function useDataTableShell<TRow>(
         grouping: grouping.value,
         tree: tree.value,
         detail: detail.value,
-        selection: selection.value,
+        selection: rowSelection.value,
       }) ?? {
         desktop: actionsDesktop.value,
         get mobile() {
@@ -965,7 +979,12 @@ export function useDataTableShell<TRow>(
             }),
         }
       : cell;
-  const decorateRow = (original: TableRowModel<TRow>): TableRowModel<TRow> => {
+  const reorderIndex = (rowId: string): number =>
+    visibleRowPositions.value.find(rowId) ?? -1;
+  const decorateRow = (
+    original: TableRowModel<TRow>,
+    reorder: VueRowReorderModel<TRow> | undefined
+  ): TableRowModel<TRow> => {
     const ownsRow =
       original.detail || rowActionControls.value
         ? rowControlOwner(original.row)
@@ -986,9 +1005,8 @@ export function useDataTableShell<TRow>(
         },
       });
     }
-    const reorder = rowReorder.value;
     if (reorder && !original.summary) {
-      const localIndex = visibleRowPositions.value.find(original.key) ?? -1;
+      const localIndex = reorderIndex(original.key);
       const model = original;
       original = {
         ...model,
@@ -1068,7 +1086,7 @@ export function useDataTableShell<TRow>(
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
   const selectable = computed(() => selection.value !== undefined);
-  const currentSelection = () => selection.value;
+  const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
     (previous) => {
       const next = mergedActions.value.rowActions;
@@ -1079,16 +1097,26 @@ export function useDataTableShell<TRow>(
     }
   );
   const decorator = (element: "row" | "card") =>
-    keptByRow((wiring: TableRowModel<TRow>) =>
-      computed(() => {
-        const drawn = decorateNavigation(decorateRow(wiring));
+    keptByRow((wiring: TableRowModel<TRow>) => {
+      // A drag reports each row it passes; only the rows it marks change.
+      const reorder = computed<VueRowReorderModel<TRow> | undefined>(
+        (previous) => {
+          const next = rowReorder.value;
+          return previous &&
+            next?.drawsRowAs?.(previous, wiring.key, reorderIndex(wiring.key))
+            ? previous
+            : next;
+        }
+      );
+      return computed(() => {
+        const drawn = decorateNavigation(decorateRow(wiring, reorder.value));
         // Whether rows are selectable, not the selection itself: a row reads
         // its own selected state when it is drawn.
         return selectable.value
           ? withLiveSelection(drawn, currentSelection, element)
           : drawn;
-      })
-    );
+      });
+    });
   const decorated = { row: decorator("row"), card: decorator("card") };
   const decorate = (
     wiring: TableRowModel<TRow>,
@@ -1195,7 +1223,9 @@ export function useDataTableShell<TRow>(
                   })
               : undefined,
             rename:
-              resolved.value.enableColumnMenu && header.column.renameable
+              resolved.value.enableColumnMenu &&
+              header.column.renameable &&
+              table.canRenameColumns.value
                 ? (
                     children: VNodeChild,
                     classNames?: Readonly<Record<string, string | undefined>>
@@ -1359,6 +1389,7 @@ export function useDataTableShell<TRow>(
   };
   const lifecycleInput = {
     selection,
+    rowSelection,
     bodyRows,
     scrollToRow: (index: number) => {
       const row = bodyRows.value[index - table.windowStart.value];

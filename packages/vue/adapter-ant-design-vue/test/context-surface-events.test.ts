@@ -1,3 +1,5 @@
+import "./drawn-observer";
+
 import { MenuItem } from "ant-design-vue";
 import { expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";

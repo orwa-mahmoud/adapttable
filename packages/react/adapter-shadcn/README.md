@@ -62,12 +62,12 @@ change.
 - **Global search box** — debounced; matches each row's searchable text on client data and hands the term to the backend on a server tier. Turn it off with `searchable={false}`.
 - **URL-synced** search / sort / filters / page — shareable, deep-linkable links.
 - **Sorting** via sortable headers.
-- **Filtering** — a `Sheet` or `Popover` of filters plus removable `Badge` chips, with a filter count on the trigger. Nested AND/OR filter tree in the same panel.
+- **Filtering** — a drawer or popover of filters plus removable chips, with a filter count on the trigger. Nested AND/OR filter tree in the same panel.
 - **Header filters** (`headerFilters()`) — a funnel in each filtered column's header opens the same field as the Filters panel, bound to the same state, URL params and chips.
 - **Host-drawn controls** — `useFilter`, `useSort` and `useSearch` from `@adapttable/react/features` bind your page's own filter, sort and search controls to the table; a filter marked `external` leaves the built-in filter UI.
 - **Custom layouts** (`views()`) — your own list or grid in place of the body, with keyboard navigation, an active row in the URL and windowing; the `cards` mode shows this kit's cards at every width.
 - **Custom filter types** (`filterTypes([...])`) — register a `FilterTypeSpec` with its own widget, operators and predicate; it gets the form field, header funnel, URL params and chips.
-- **Selection + bulk actions** using shadcn `Checkbox`es, composed with `bulkActions(...)`.
+- **Selection + bulk actions** using shadcn-styled checkboxes, composed with `bulkActions(...)`.
 - **Row actions** with optional confirm, `isHidden` / `isDisabled` per row.
 - **Row expansion** — inline detail panels via `rowDetail(...)`.
 - **Nested tables** (`nestedTable(...)`) — a full `DataTable` with its own columns, sorting and paging inside an expanded row.
@@ -101,7 +101,7 @@ change.
 - **Virtualization** (`virtualize(...)`) — opt-in row/card windowing for very large lists.
 - **Pagination** — numbered pagination, or infinite scroll (auto by device).
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
-- **States** — `Skeleton` loading, error with retry, and an empty state.
+- **States** — skeleton loading, error with retry, and an empty state.
 - **RTL** via `dir`; **dark mode** via your Tailwind `dark:` class strategy.
 - **Customisation** — `classNames` over the shadcn preset, part by part, `slots`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
 

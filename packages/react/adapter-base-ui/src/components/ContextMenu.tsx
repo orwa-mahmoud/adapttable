@@ -5,33 +5,18 @@ import {
   type ContextMenuSlots,
   type ContextMenuSurfaceProps,
 } from "@adapttable/react/adapter";
-import { Popover } from "@base-ui/react/popover";
+import { Menu } from "@base-ui/react/menu";
+import { useMemo } from "react";
 
-import { Button } from "../ui";
+import { cx } from "../ui";
+import { MENU_DANGER, MENU_POPUP, MENU_SEPARATOR } from "./floatingLook";
 import { PortalContainerProvider, usePortalContainer } from "./portalContainer";
 
 /**
- * The kit's own overlay, opened at the point the pointer was.
- *
- * This kit builds its column menu on a Popover rather than a Menu
- * primitive, so the context menu follows it — same portalling, same
- * dismissal, same elevated surface its users already know. The trigger is a
- * zero-size element parked at the click point, because an overlay attaches
- * to an element and a right-click only has coordinates.
- *
- * `role="menu"` and the entries' `menuitem` roles are set here: a Popover
- * has no menu semantics of its own, and a list of actions that does not
- * announce itself as one is a menu only to people who can see it.
+ * Base UI's own `Menu`, open for as long as it is mounted and anchored to the
+ * point the pointer was: focus, the arrow keys, typeahead and dismissal are
+ * the library's.
  */
-const anchorStyle = (at: { x: number; y: number }) =>
-  ({
-    position: "fixed",
-    left: at.x,
-    top: at.y,
-    width: 0,
-    height: 0,
-  }) as const;
-
 function Surface({
   at,
   label,
@@ -40,63 +25,60 @@ function Surface({
   className,
 }: Readonly<ContextMenuSurfaceProps>) {
   const portalContainer = usePortalContainer();
+  const anchor = useMemo(
+    () => ({ getBoundingClientRect: () => new DOMRect(at.x, at.y, 0, 0) }),
+    [at.x, at.y]
+  );
   return (
-    <Popover.Root
+    <Menu.Root
       open
+      // A right-click elsewhere in the table opens the menu there.
+      modal={false}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
     >
-      <Popover.Trigger
-        render={<span aria-hidden="true" style={anchorStyle(at)} />}
-      />
-      <Popover.Portal container={portalContainer}>
-        <Popover.Positioner side="bottom" align="start">
-          <Popover.Popup
-            role="menu"
+      <Menu.Portal container={portalContainer}>
+        <Menu.Positioner
+          className="adapttable-popup-positioner"
+          side="bottom"
+          align="start"
+          anchor={anchor}
+        >
+          <Menu.Popup
             aria-label={label}
-            className={className}
+            className={cx("adapttable-popup", className)}
             data-adapttable-part="context-menu"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              minWidth: 160,
-              padding: 4,
-              background: "var(--at-surface, #fff)",
-              border: "1px solid var(--at-border, #d0d7de)",
-              borderRadius: 8,
-            }}
+            style={MENU_POPUP}
           >
             {children}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
 function Item({ item, onSelect }: ContextMenuItemProps) {
   return (
-    <Button
-      role="menuitem"
-      variant="ghost"
-      size="2"
+    <Menu.Item
+      className="adapttable-select-item"
+      closeOnClick={false}
       disabled={item.disabled}
-      color={item.danger === true ? "red" : undefined}
+      style={item.danger === true ? MENU_DANGER : undefined}
       data-adapttable-part="context-menu-item"
       onClick={onSelect}
-      style={{ justifyContent: "flex-start", textAlign: "start" }}
     >
       {item.label}
-    </Button>
+    </Menu.Item>
   );
 }
 
 function Separator() {
   return (
-    <hr
+    <Menu.Separator
       data-adapttable-part="context-menu-separator"
-      style={{ margin: "4px 0", border: 0, borderTop: "1px solid #e5e7eb" }}
+      style={MENU_SEPARATOR}
     />
   );
 }

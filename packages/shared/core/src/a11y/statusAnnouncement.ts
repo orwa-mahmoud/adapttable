@@ -22,6 +22,7 @@
  * heard again.
  */
 import type { SortDirection } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import { computePagination } from "../pagination/paginationMath";
 import type { TableLabels } from "../types";
 
@@ -51,6 +52,10 @@ export interface TableStatusAnnouncementOptions {
   sortDir?: SortDirection;
   /** Human name of the sorted column, for the sentence. */
   sortColumnName?: string;
+  /** Every level of a sort by several columns; it wins over `sortBy`. */
+  sortLevels?: readonly SortLevel[];
+  /** Human name of a column, for the sentence of each level. */
+  columnName?: (key: string) => string | undefined;
 }
 
 /**
@@ -59,27 +64,44 @@ export interface TableStatusAnnouncementOptions {
  * @public
  */
 export interface TableStatusSignature {
-  /** The sorted column and direction. */
+  /** Every sorted column with its direction, outermost first; `:` for none. */
   readonly sort: string;
   /** The row count and the rendered window's bounds. */
   readonly result: string;
 }
 
+/** The sort in force, outermost level first; empty when there is none. */
+function sortInForce(
+  options: TableStatusAnnouncementOptions
+): readonly SortLevel[] {
+  const { sortBy, sortDir, sortLevels } = options;
+  if (sortLevels && sortLevels.length > 0) return sortLevels;
+  return sortBy === undefined || sortDir === undefined
+    ? []
+    : [{ key: sortBy, dir: sortDir }];
+}
+
 /**
- * Build the sentence for a sort that just changed.
+ * Build the sentence for a sort that just changed: one phrase per level.
  *
  * @param options - See {@link TableStatusAnnouncementOptions}.
  * @returns The phrase.
  */
 function sortSentence(options: TableStatusAnnouncementOptions): string {
-  const { labels, sortBy, sortDir, sortColumnName } = options;
-  if (sortBy === undefined || sortDir === undefined) {
-    return labels.sortingCleared;
-  }
-  return labels.sortedBy({
-    column: sortColumnName ?? sortBy,
-    ascending: sortDir === "asc",
-  });
+  const { labels, sortBy, sortColumnName, columnName } = options;
+  const levels = sortInForce(options);
+  if (levels.length === 0) return labels.sortingCleared;
+  return levels
+    .map(({ key, dir }) =>
+      labels.sortedBy({
+        column:
+          columnName?.(key) ??
+          (key === sortBy ? sortColumnName : undefined) ??
+          key,
+        ascending: dir === "asc",
+      })
+    )
+    .join(". ");
 }
 
 /**
@@ -139,7 +161,10 @@ export function resolveTableStatus(
     pageCount: options.pageCount,
   });
   const signature: TableStatusSignature = {
-    sort: `${options.sortBy ?? ""}:${options.sortDir ?? ""}`,
+    sort:
+      sortInForce(options)
+        .map(({ key, dir }) => `${key}:${dir}`)
+        .join(",") || ":",
     result:
       options.pageCount === undefined
         ? `${total}:${bounds.fromIndex}:${bounds.toIndex}`

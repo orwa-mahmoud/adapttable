@@ -74,6 +74,32 @@ describe("resolveTableStatus", () => {
     ).toBe("Sorting cleared");
   });
 
+  it("names every level of a sort by several columns", () => {
+    const names: Record<string, string> = { name: "Name", age: "Age" };
+    const columnName = (key: string) => names[key];
+    const name = { key: "name", dir: "asc" } as const;
+    const age = { key: "age", dir: "asc" } as const;
+    const single = { sortBy: "name", sortDir: "asc", columnName } as const;
+    const chain = { sortLevels: [name, age], columnName };
+    expect(change(single, chain)).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending"
+    );
+    expect(
+      change(chain, { ...chain, sortLevels: [name, { ...age, dir: "desc" }] })
+    ).toBe("Sorted by Name, ascending. Sorted by Age, descending");
+    expect(
+      change(chain, {
+        ...chain,
+        sortLevels: [name, age, { key: "city", dir: "asc" }],
+      })
+    ).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending. Sorted by city, ascending"
+    );
+    expect(change(chain, { ...chain, sortLevels: [] })).toBe("Sorting cleared");
+    // The chain's only level is the sort the reader already heard.
+    expect(change(single, { ...chain, sortLevels: [name] })).toBe("");
+  });
+
   it("treats a column with no direction as no sort at all", () => {
     expect(change({ sortBy: "name", sortDir: "asc" }, { sortBy: "name" })).toBe(
       "Sorting cleared"

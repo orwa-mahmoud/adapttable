@@ -178,7 +178,10 @@ silently replaced with a React kit or native-HTML fallback.
   `MatFormField`; native choice controls: Material's `matNativeControl` in
   `MatFormField`; multi-choice header controls: `MatSelect`
 - Selection and boolean controls: `MatCheckbox`, with binding refs and semantic
-  part names attached to the real input; tree disclosure: `MatExpansionPanel`
+  part names attached to the real input; the AND/OR filter
+  builder: `MatExpansionPanel`
+- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`,
+  `MatBadge` and `MatDivider`
 - Active-filter tokens: `MatChip`; mobile rows and assistant panels: `MatCard`
 - Row-action and assistant-example menus: `MatMenu`; filter cards, column/view
   controls, header filters, context and row-move menus: CDK connected overlays
@@ -200,9 +203,7 @@ custom body renderer is supplied.
 ## Verification
 
 The package carries the Angular conformance driver and feature regression
-suites, plus Material-specific control and overlay tests. Full package gates,
-coverage and browser acceptance must pass on the final integrated commit;
-source-level checks alone are not a release-readiness claim.
+suites, plus Material-specific control and overlay tests.
 
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)

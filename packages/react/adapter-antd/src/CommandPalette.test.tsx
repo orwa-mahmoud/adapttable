@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { commandPaletteTests } from "../../react/test/kit/suites/commandPalette";
@@ -49,8 +49,14 @@ describe("command palette (antd)", () => {
     table();
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
 
-    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveClass("ant-modal");
+    // antd gives every generated id one fixed value under a test run, so the
+    // name is followed inside the dialog.
+    const title = within(dialog).getByText("Command palette");
+    expect(title.closest("[id]")?.id).toBe(
+      dialog.getAttribute("aria-labelledby")
+    );
     expect(palette()).toContainElement(dialog);
   });
 
@@ -58,7 +64,7 @@ describe("command palette (antd)", () => {
     table();
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
 
-    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    const dialog = screen.getByRole("dialog");
     const input = document.querySelector(
       '[data-adapttable-part="command-input"]'
     );

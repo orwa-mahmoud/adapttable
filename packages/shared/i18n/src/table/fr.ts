@@ -237,6 +237,8 @@ export const frTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} cellules restaurées`,
   editRedone: (cells) => `${cells} cellules rétablies`,
   editNothingToUndo: "Rien à annuler",
+  editUndoFailed: "Échec de l’annulation",
+  editRedoFailed: "Échec du rétablissement",
   findInTable: "Rechercher dans le tableau",
   findPlaceholder: "Rechercher dans le tableau",
   findMatchCount: (current, total) =>

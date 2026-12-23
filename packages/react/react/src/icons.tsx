@@ -1,10 +1,12 @@
 import {
   expandChevronIcon,
   FILTERS_ICON,
+  isRtlElement,
   SEARCH_ICON,
 } from "@adapttable/core/binding";
-import type { ReactElement } from "react";
+import { type ReactElement, useLayoutEffect, useRef, useState } from "react";
 
+import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import { IconSvg } from "./iconSvg";
 
 /**
@@ -33,9 +35,12 @@ export function SearchIcon(): ReactElement {
 }
 
 /**
- * Inline expand chevron: points into the row (flipped for RTL) and rotates to
- * point down while the detail panel is open. Shared by every adapter's
- * desktop row + mobile card so the expand affordance is identical.
+ * Inline expand chevron: points into the row and turns to point down while
+ * what it opens is open. Shared by every adapter's detail, group and tree
+ * toggles, on rows and cards alike.
+ *
+ * Without `dir` it follows the direction of the element it is drawn in, and it
+ * turns at once where motion is reduced.
  *
  * @public
  */
@@ -43,5 +48,18 @@ export function ExpandChevron({
   open,
   dir,
 }: Readonly<{ open: boolean; dir?: "rtl" | "ltr" }>): ReactElement {
-  return <IconSvg icon={expandChevronIcon({ open, dir })} />;
+  const still = usePrefersReducedMotion();
+  const host = useRef<HTMLSpanElement>(null);
+  const [rtl, setRtl] = useState(false);
+  // Read once it is in the page: the direction may come from any element above.
+  useLayoutEffect(() => {
+    if (dir === undefined) setRtl(isRtlElement(host.current));
+  }, [dir]);
+  const icon = expandChevronIcon({ open, dir: dir ?? (rtl ? "rtl" : "ltr") });
+  const { transform } = icon.style ?? {};
+  return (
+    <span ref={host} aria-hidden="true" style={{ display: "contents" }}>
+      <IconSvg icon={still ? { ...icon, style: { transform } } : icon} />
+    </span>
+  );
 }

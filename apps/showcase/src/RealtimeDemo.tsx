@@ -38,6 +38,7 @@ export function RealtimeDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
                   dark={dark}
                   urlKey="rt"
                   realtime
+                  rowSelection
                   density="compact"
                   focused
                 />

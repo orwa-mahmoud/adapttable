@@ -30,6 +30,7 @@ import {
   sourceViewKey,
   takeRetainedFrame,
 } from "./retainedFrame";
+import { sourceOf } from "./sourceRows";
 import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
 /**
@@ -286,9 +287,15 @@ export function useServerData<TRow>(
     seenRevision.current = revision;
     markFrameCommitted(held);
   });
-  // The request in flight is aborted when the table unmounts; a remount
-  // sends it again.
-  useEffect(() => source.dispose, [source]);
+  // The request in flight is aborted when the table unmounts or is hidden;
+  // forgetting the commit sends it again when the table is back.
+  useEffect(
+    () => () => {
+      source.dispose();
+      seenRevision.current = null;
+    },
+    [source]
+  );
 
   const honorsAggregates =
     Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations);
@@ -330,50 +337,52 @@ export function useServerData<TRow>(
   // One object while nothing in it changes, so a host that re-renders for
   // its own state hands the table the same source.
   return useMemo(
-    () => ({
-      rows: frameRows,
-      total,
-      pageCount,
-      page,
-      limit,
-      defaultLimit,
-      search,
-      sortBy,
-      sortDir,
-      groupBy,
-      groupAggregateOverrides,
-      groupAggregations,
-      queryAggregates: aggregates,
-      aggregateOperations,
-      honorsAggregates,
-      extra,
-      facets,
-      filterTree,
-      isLoading,
-      isFetching: loading,
-      isFetchingNextPage,
-      hasNextPage,
-      error,
-      paginationMode: resolvedMode,
-      requestPaginationMode,
-      setPage,
-      setLimit,
-      setSort,
-      setGroupBy,
-      initializeGroupBy,
-      setGroupAggregateOverrides,
-      sortLevels,
-      toggleSortLevel,
-      setSearch,
-      setExtra,
-      setExtras,
-      setFilterTree,
-      clearExtras,
-      clearAll,
-      fetchNextPage,
-      refetch,
-    }),
+    () =>
+      sourceOf(rows, {
+        rows: frameRows,
+        total,
+        pageCount,
+        page,
+        limit,
+        defaultLimit,
+        search,
+        sortBy,
+        sortDir,
+        groupBy,
+        groupAggregateOverrides,
+        groupAggregations,
+        queryAggregates: aggregates,
+        aggregateOperations,
+        honorsAggregates,
+        extra,
+        facets,
+        filterTree,
+        isLoading,
+        isFetching: loading,
+        isFetchingNextPage,
+        hasNextPage,
+        error,
+        paginationMode: resolvedMode,
+        requestPaginationMode,
+        setPage,
+        setLimit,
+        setSort,
+        setGroupBy,
+        initializeGroupBy,
+        setGroupAggregateOverrides,
+        sortLevels,
+        toggleSortLevel,
+        setSearch,
+        setExtra,
+        setExtras,
+        setFilterTree,
+        clearExtras,
+        clearAll,
+        fetchNextPage,
+        refetch,
+      }),
     [
+      rows,
       frameRows,
       total,
       pageCount,

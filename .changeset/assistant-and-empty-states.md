@@ -10,6 +10,7 @@
 "@adapttable/chakra": patch
 "@adapttable/core": minor
 "@adapttable/element-plus": patch
+"@adapttable/i18n": patch
 "@adapttable/mantine": patch
 "@adapttable/mui": patch
 "@adapttable/naive-ui": patch
@@ -36,3 +37,6 @@
 The assistant's button is a 56 px circle in every kit, and `assistantButtonStyle` on the binding entry gives a kit of your own the same size. A change that waits for approval shows as a dot on the button's corner. On a phone the assistant keeps clear of the screen's edge in seven Vue kits.
 
 "No results" sits in the middle of the table with its clear button below in eight Angular kits, BootstrapVue Next, Vuestic UI, Element Plus and Quasar. Naive UI's row menu opens over the cards instead of being cut off by their list.
+
+- In Arabic, Farsi, Hebrew and Urdu the arrow in an approval points from the old value to the new one.
+- While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.

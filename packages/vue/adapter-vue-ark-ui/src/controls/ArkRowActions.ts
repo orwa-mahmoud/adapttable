@@ -1,6 +1,8 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -26,6 +28,7 @@ import { arkTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -68,7 +71,14 @@ const ArkRowMenu = /* @__PURE__ */ defineComponent(
           default: () => [
             trigger(),
             wanted.value
-              ? arkMenuContent({ "aria-label": props.label }, props.items)
+              ? arkMenuContent(
+                  {
+                    "aria-label": props.label,
+                    "data-adapttable-part": "row-actions-list",
+                    class: props.classNames.rowActionsList,
+                  },
+                  props.items
+                )
               : null,
           ],
         }
@@ -92,6 +102,15 @@ const ArkRowMenu = /* @__PURE__ */ defineComponent(
   },
   { name: "ArkRowMenu", props: ["label", "classNames", "items"] }
 );
+
+/** What a menu entry shows: the action's icon, when it has one, and its label. */
+function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild {
+  if (!rowActionIconOnly(action)) return action.label;
+  return h("span", { class: "adapttable-ark-ui-menu-item-label" }, [
+    h("span", { "aria-hidden": "true" }, [rowActionContent(action)]),
+    action.label,
+  ]);
+}
 
 /** Binding guards own availability; Ark owns menu navigation and dismissal. */
 export const ArkRowActions = /* @__PURE__ */ withProps(
@@ -125,8 +144,13 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
       delete attrs.disabled;
       delete attrs.type;
       return arkMenuItem(
-        { ...attrs, value: action.key, disabled },
-        () => action.label
+        {
+          ...attrs,
+          value: action.key,
+          disabled,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
+        },
+        () => menuContent(action)
       );
     };
     return h(ArkRowMenu, {

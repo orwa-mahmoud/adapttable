@@ -76,6 +76,9 @@ export function densityFullscreenTests(
 
       it("offers the density chooser and reports the choice", () => {
         table({ densityChooser: true, onDensityChange });
+        expect(part("density-toggle")).toHaveAccessibleName(
+          "Density: Comfortable"
+        );
         fireEvent.click(part("density-toggle")!);
 
         expect(onDensityChange).toHaveBeenCalledWith("compact");

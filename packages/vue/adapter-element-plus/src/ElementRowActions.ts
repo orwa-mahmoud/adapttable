@@ -1,7 +1,9 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  isDangerColor,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -56,8 +58,14 @@ const ElementRowActionsPresentation = defineComponent(
         {
           ...mergeProps({ onClick: returnToTrigger }, attrs(action)),
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         },
-        { default: () => action.label }
+        {
+          default: () => action.label,
+          ...(rowActionIconOnly(action)
+            ? { icon: () => rowActionContent(action) }
+            : {}),
+        }
       );
     return () => {
       if (props.layout !== "menu" || props.controls.length === 0)
@@ -92,7 +100,10 @@ const ElementRowActionsPresentation = defineComponent(
           dropdown: () =>
             h(
               ElDropdownMenu,
-              {},
+              {
+                "data-adapttable-part": "row-actions-list",
+                class: props.classNames.rowActionsList,
+              },
               { default: () => props.controls.map(menuItem) }
             ),
         }

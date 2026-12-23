@@ -44,9 +44,7 @@ export const savedViews: ClipStep = {
     await stage.click(menu);
     await stage.show(stage.surfacePart("views-panel").first());
     await stage.type(nameField(stage), VIEW);
-    if (stage.kit.framework === "angular") {
-      await stage.click(stage.surfacePart("views-save").first());
-    } else await stage.press("Enter");
+    await stage.click(stage.surfacePart("views-save").first());
     await expect(savedView(stage)).toBeVisible();
     await stage.hold(600);
 

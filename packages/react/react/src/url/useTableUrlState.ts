@@ -13,7 +13,11 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useKept } from "../hooks/useKept";
-import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
+import {
+  givenAdapter,
+  type UrlStateAdapter,
+  useResolvedAdapter,
+} from "./adapter";
 import { viewStateResult } from "./viewStateResult";
 export type { UseTableUrlStateResult } from "@adapttable/core/binding";
 
@@ -103,6 +107,7 @@ export function useTableUrlStateFor(
     store: tableStore,
   } = options;
   const resolved = useResolvedAdapter(urlAdapter, urlSync ?? true);
+  const explicit = urlAdapter !== undefined;
   const config: TableViewStateConfig = {
     defaults,
     numberExtraKeys,
@@ -123,12 +128,12 @@ export function useTableUrlStateFor(
           // too — the real URL applies right after hydration. An EXPLICIT
           // adapter is assumed to be SSR-consistent (e.g. a router adapter
           // that knows the request URL).
-          serverSearch: () => (urlAdapter ? urlAdapter.getSearch() : ""),
+          serverSearch: () => (explicit ? resolved.getSearch() : ""),
         },
         initialConfig,
         { store: tableStore }
       ),
-    [resolved, urlKey, urlAdapter, initialConfig, tableStore]
+    [resolved, urlKey, explicit, initialConfig, tableStore]
   );
   store.configure(config);
   const state: TableViewState = useSyncExternalStore(
@@ -140,6 +145,15 @@ export function useTableUrlStateFor(
   // Two tables on one adapter without distinct urlKeys silently clobber each
   // other's params — the store warns in development.
   useEffect(() => store.claimNamespace(), [store]);
+  // Tables are compared by the app's own adapter, which each of them wraps.
+  const given = givenAdapter(resolved);
+  useEffect(() => {
+    if (given === resolved) return undefined;
+    return createTableViewStore(
+      { adapter: given, urlKey, serverSearch: () => "" },
+      {}
+    ).claimNamespace();
+  }, [given, resolved, urlKey]);
 
   return useKept(viewStateResult(state, store));
 }

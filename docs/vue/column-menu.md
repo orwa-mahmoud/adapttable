@@ -54,6 +54,8 @@ development.
 import { DataTable } from "@adapttable/vue-unstyled";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 
+const rows = [{ id: "a", name: "Ada", notes: "Remote" }];
+const columns = [{ key: "name" }, { key: "notes" }];
 const features = [columnLayout()];
 </script>
 

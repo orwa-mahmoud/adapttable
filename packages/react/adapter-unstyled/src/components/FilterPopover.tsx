@@ -78,7 +78,7 @@ export function FilterPopover({
       onCloseRef.current();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing) return;
       onCloseRef.current();
       rootRef.current?.querySelector("button")?.focus();
     };

@@ -233,6 +233,8 @@ export const jaTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} 件のセルを元に戻しました`,
   editRedone: (cells) => `${cells} 件のセルをやり直しました`,
   editNothingToUndo: "元に戻す操作はありません",
+  editUndoFailed: "元に戻せませんでした",
+  editRedoFailed: "やり直せませんでした",
   findInTable: "表内を検索",
   findPlaceholder: "表内を検索",
   findMatchCount: (current, total) =>

@@ -190,6 +190,26 @@ interface CardItemProps<TRow> extends MobileCardBodyProps<TRow> {
   prefetch?: (row: TRow) => void;
 }
 
+/** An antd card's style: the row's own, filling its place in the list. */
+function cardStyle(
+  row: CSSProperties | undefined,
+  selected: boolean,
+  selectedColor: string
+): CSSProperties {
+  return {
+    ...row,
+    // Cards on one line are equally tall, their actions at the bottom.
+    display: "flex",
+    flexDirection: "column",
+    // Ant Design's block card cannot use an intrinsic min-height to
+    // override a fixed desktop row height. Keep that height as a floor.
+    height: "100%",
+    minHeight: row?.height ?? row?.minHeight,
+    // A selected card takes the theme's primary colour on its border.
+    ...(selected ? { borderColor: selectedColor } : undefined),
+  };
+}
+
 /** One card. Memoized by {@link cardItemPropsEqual} at the call site. */
 function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
   const {
@@ -266,21 +286,9 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
       <Card
         size="small"
         className={className}
-        style={{
-          ...style,
-          // Cards on one line are equally tall, their actions at the bottom.
-          display: "flex",
-          flexDirection: "column",
-          // Ant Design's block card cannot use an intrinsic min-height to
-          // override a fixed desktop row height. Keep that height as a floor.
-          height: "100%",
-          minHeight: style?.height ?? style?.minHeight,
-          // A selected card takes the theme's primary colour on its border.
-          ...(selected ? { borderColor: token.colorPrimary } : undefined),
-        }}
+        style={cardStyle(style, selected, token.colorPrimary)}
         styles={CARD_STYLES}
         data-stagger=""
-        data-selected={selected ? "" : undefined}
         data-dirty={rowIsDirty(editing, id) ? "" : undefined}
         {...rowClickProps(row, onRowClick, rowIndex)}
         onMouseEnter={prefetch ? () => prefetch(row) : undefined}
@@ -509,6 +517,7 @@ function cardSlotKit<TRow>({
           "aria-setsize": itemProps["aria-setsize"],
           "data-adapttable-part": itemProps["data-adapttable-part"],
           "aria-label": itemProps["aria-label"],
+          "data-selected": itemProps["data-selected"],
           // The row's own style goes on the antd card; the item takes only its
           // place in the list.
           style: {

@@ -147,10 +147,6 @@ function Kicker({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 /**
- * The seam: where the page's own chrome stops and the adapter's begins, with
- * the package that renders everything below it named on the line.
- */
-/**
  * The page's writing direction, read again whenever a demo changes its
  * language in the URL.
  */
@@ -177,6 +173,10 @@ function KitHost({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
+/**
+ * The seam: where the page's own chrome stops and the adapter's begins, with
+ * the package that renders everything below it named on the line.
+ */
 function Seam({ pkg }: Readonly<{ pkg: string }>) {
   return (
     <p className="mx-seam">

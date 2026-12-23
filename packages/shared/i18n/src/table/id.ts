@@ -235,6 +235,8 @@ export const idTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} sel dipulihkan`,
   editRedone: (cells) => `${cells} sel diulangi`,
   editNothingToUndo: "Tidak ada yang bisa diurungkan",
+  editUndoFailed: "Gagal mengurungkan",
+  editRedoFailed: "Gagal mengulangi",
   findInTable: "Cari di tabel",
   findPlaceholder: "Cari di tabel",
   findMatchCount: (current, total) =>

@@ -32,7 +32,8 @@ function contextSlots(
           class: names.contextMenuItem,
           onClick: onSelect,
         },
-        item.label
+        item.label,
+        item.danger ? { type: "error" } : {}
       ),
     Separator: () =>
       h(NDivider, {

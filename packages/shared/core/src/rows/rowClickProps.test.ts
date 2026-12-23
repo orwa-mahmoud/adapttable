@@ -77,6 +77,12 @@ describe("rowClickProps", () => {
       "<input type='checkbox' />",
       "<span role='checkbox'></span>",
       "<label><span>Pick</span></label>",
+      "<summary><span>More</span></summary>",
+      "<div contenteditable='true'><b>Note</b></div>",
+      "<span role='switch'></span>",
+      "<span role='combobox'></span>",
+      "<span role='option'></span>",
+      "<span role='menuitem'></span>",
     ]) {
       const holder = document.createElement("div");
       holder.innerHTML = html;

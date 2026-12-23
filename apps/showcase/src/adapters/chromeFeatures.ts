@@ -55,6 +55,7 @@ export interface KitChromeFactories {
   ) => StaticTableFeature;
   undoRedoButtons: () => StaticTableFeature;
   bulkActions: (actions: readonly BulkAction[]) => StaticTableFeature;
+  selection: () => StaticTableFeature;
   collapsibleColumnGroups: () => StaticTableFeature;
   columnMenu: (options?: {
     readonly onRename?: (key: string, name: string) => void;
@@ -130,6 +131,8 @@ export interface KitChromeFlags {
   urlKey?: string;
   /** Bulk actions are what turn row selection on. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   bulkActionList: readonly BulkAction[];
   /** Column groups collapse unless a page turned them off. */
   collapsibleColumnGroups?: boolean;
@@ -240,6 +243,7 @@ function panelChrome(
         ]
       : []),
     ...(flags.sidePanel ? [kit.sidePanel(flags.sidePanel)] : []),
+    ...(flags.rowSelection ? [kit.selection()] : []),
     ...((flags.bulkActions ?? rich)
       ? [kit.bulkActions(flags.bulkActionList)]
       : []),

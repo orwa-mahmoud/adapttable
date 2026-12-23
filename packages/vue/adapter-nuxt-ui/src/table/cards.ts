@@ -66,7 +66,7 @@ export const NuxtMobileCards = /* @__PURE__ */ withProps(
         ...model,
         attrs: mergeVueAttrs(model.attrs, { class: "adapttable-nuxt-cards" }),
       },
-      slots: { ...slots, Card: nuxtRowCard<TRow> },
+      slots,
       classNames,
     });
   },

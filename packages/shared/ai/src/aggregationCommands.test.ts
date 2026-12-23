@@ -233,3 +233,61 @@ describe("applying an aggregation an agent asked for", () => {
     expect(setAggregateOverrides).not.toHaveBeenCalled();
   });
 });
+
+describe("taking an aggregate off", () => {
+  it("removes a reader's own aggregate and leaves the others", () => {
+    const setAggregateOverrides = vi.fn();
+    applyAggregations(
+      inputs({
+        setAggregateOverrides,
+        aggregateOverrides: { salary: "sum", bonus: "avg" },
+      }),
+      { remove: ["salary"] }
+    );
+    const next = setAggregateOverrides.mock.calls[0]?.[0] as object;
+    expect(next).toEqual({ bonus: "avg" });
+  });
+
+  it("suppresses one the developer declared, so it does not come back", () => {
+    const setAggregateOverrides = vi.fn();
+    applyAggregations(
+      inputs({
+        columns: [
+          column("salary", {
+            aggregatable: { operations: ["sum"], default: "sum" },
+          }),
+        ],
+        setAggregateOverrides,
+      }),
+      { remove: ["salary"] }
+    );
+    const next = setAggregateOverrides.mock.calls[0]?.[0] as object;
+    // Kept as an entry: an absent key would let the declared sum return.
+    expect(next).toHaveProperty("salary");
+    expect(next).not.toMatchObject({ salary: "sum" });
+  });
+});
+
+describe("an operation of the host's own", () => {
+  const median = {
+    id: "median",
+    label: "Median",
+    description: "The middle value",
+    calculate: () => 0,
+  };
+
+  it("offers it in the host's words", () => {
+    const offered = aggregationsFor(
+      inputs({
+        columns: [column("salary", { aggregatable: { operations: [median] } })],
+      })
+    );
+    expect(offered?.columns[0]?.operations).toEqual([
+      { id: "median", label: "Median", description: "The middle value" },
+    ]);
+  });
+
+  it("offers nothing on a table with no columns", () => {
+    expect(aggregationsFor(inputs({ columns: undefined }))).toBeUndefined();
+  });
+});

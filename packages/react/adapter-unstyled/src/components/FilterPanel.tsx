@@ -75,7 +75,7 @@ export function FilterPanel({
     const trigger = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.isComposing) {
         onCloseRef.current();
         return;
       }

@@ -789,12 +789,6 @@ export {
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
 export {
-  FLOATING_MENU_STYLE,
-  floatMenu,
-  type PlaceFloatingMenu,
-  placeMenuAtPoint,
-} from "@adapttable/core/binding";
-export {
   type EscapeCloseOptions,
   useEscapeClose,
 } from "./overlays/useEscapeClose";
@@ -831,6 +825,7 @@ export type { RowReorderHandler, RowReorderLabels } from "./rows/rowReorder";
 export {
   REORDER_COLUMN_WIDTH,
   ROW_DND_MIME,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
   rowReorderSignature,
   type RowReorderState,
@@ -1034,6 +1029,12 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+  placeMenuAtPoint,
+} from "@adapttable/core/binding";
 export {
   approvalReview,
   assistantButtonStyle,
@@ -1370,6 +1371,7 @@ export {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
   isColumnGroupSummaryKey,
+  isDangerColor,
   isExtraEntry,
   LINE_START_STYLE,
   mobileCardListStyle,
@@ -1493,6 +1495,7 @@ export {
   useColumnDragState,
 } from "./columns/columnReorder";
 export { resolveNeutralColumnHeaders } from "./columns/resolveColumns";
+export { commitOrCancelKeys } from "./editing/composition";
 export type { EditableCellActivateProps as EditableCellActivateControlProps } from "./editing/EditableCellGate";
 export type { TableEditHistoryProps } from "./editing/editHistory";
 export { readCellValue, useTableEditHistory } from "./editing/editHistory";

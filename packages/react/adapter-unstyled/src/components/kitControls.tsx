@@ -44,8 +44,8 @@ import {
   REORDER_BUTTON,
   ReorderButton,
   Select,
-  TextInput,
   SURFACE_BORDER,
+  TextInput,
 } from "./kitPrimitives";
 import { placeOverlayFromTriggerStart } from "./overlayPlacement";
 
@@ -381,6 +381,11 @@ function RowMoveMenu({
               onClick={item.onSelect}
             >
               {item.label}
+              {item.disabledReason ? (
+                <small style={{ display: "block" }}>
+                  {item.disabledReason}
+                </small>
+              ) : null}
             </button>
           ))
         )}

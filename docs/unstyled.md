@@ -46,7 +46,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "team", filter: { type: "select", options: "auto" } },
 ];
 
-const features = [filters<Person>([]), selection<Person>()];
+const features = [filters<Person>([]), selection()];
 
 export function PeopleTable() {
   return (

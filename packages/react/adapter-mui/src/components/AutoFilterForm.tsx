@@ -137,7 +137,7 @@ function TextFilter<TRow>({
             onChange={(e) => write(op, e.target.value)}
             slotProps={{
               htmlInput: {
-                "aria-label": labels.value,
+                "aria-label": label,
                 "data-adapttable-part": "filter-input",
               },
             }}
@@ -218,7 +218,15 @@ function MultiSelectFilter<TRow>({ def, source }: Readonly<FieldProps<TRow>>) {
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
-  const chosen = options.filter((option) => selected.includes(option.value));
+  // A value the options do not list, from a link or a saved view, stays chosen
+  // under its own name.
+  const chosen = selected.map(
+    (value) =>
+      options.find((option) => option.value === value) ?? {
+        value,
+        label: value,
+      }
+  );
   return (
     <>
       {loading ? <CircularProgress color="inherit" size={16} /> : null}

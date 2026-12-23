@@ -31,6 +31,39 @@ writing them.
 + readonly features = [columnLayout(), selection()];
 ```
 
-```html
-<adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+The migrated component:
+
+```ts
+import { Component } from "@angular/core";
+import type { ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
+import { selection } from "@adapttable/angular-unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  notes: string;
+}
+
+@Component({
+  selector: "app-people",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      [defaultColumnLayout]="layout"
+    />
+  `,
+})
+export class PeopleComponent {
+  readonly people: Person[] = [{ id: "ada", name: "Ada", notes: "Remote" }];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "notes" }];
+  readonly rowKey = (person: Person) => person.id;
+  readonly features = [columnLayout(), selection()];
+  readonly layout = { hidden: ["notes"] };
+}
 ```

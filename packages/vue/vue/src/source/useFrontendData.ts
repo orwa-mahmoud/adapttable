@@ -38,6 +38,7 @@ import {
   useSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
+import { SOURCE_ROWS } from "./sourceRows";
 
 /** Inputs for the frontend source. Callback functions are never getters. @public */
 export interface UseFrontendDataOptions<TRow>
@@ -180,6 +181,7 @@ export function useFrontendDataWith<TRow>(
           return {
             ...view,
             ...actions,
+            [SOURCE_ROWS]: data,
             rows: frame.rows,
             allFilteredRows: frame.allFilteredRows,
             allSearchedRows: frame.allSearchedRows,

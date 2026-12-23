@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 ```
 
 In the browser, `serializeTableQuery(query)` writes that request from the query
-a server source hands `onQueryChange` or `getRows`. It comes from
+a server source hands `onQueryChange`. It comes from
 `@adapttable/react`, `@adapttable/vue`, `@adapttable/angular` or
 `@adapttable/core/query`:
 

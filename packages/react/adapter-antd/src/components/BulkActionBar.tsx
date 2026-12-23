@@ -5,14 +5,13 @@
  */
 import {
   createBulkBar,
+  isDangerColor,
   type KitBulkBarFrameProps,
   type KitBulkButtonProps,
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
 import { Alert, Button as AntButton, Space, Typography } from "antd";
 import { isValidElement } from "react";
-
-import { isDangerColor } from "../colors";
 
 /** The count or the scope offer as the message; failures turn it red. */
 function Frame({

@@ -87,22 +87,6 @@ test("a patch lands in the top six, not only on row 1", async ({ page }) => {
   expect(texts.some((text) => text.includes(name))).toBe(true);
 });
 
-test("a selection survives the updates", async ({ page }) => {
-  await page.goto(`/${KIT}/realtime/`);
-  const root = demo(page).locator(`[data-adapter="${KIT}"]`);
-  await expect(root.first()).toBeVisible();
-  // Wait for the feed to prove patches are actually flowing.
-  await expect(feed(page).locator("li").first()).toBeVisible({
-    timeout: 10_000,
-  });
-  const before = await root.locator("tbody tr:visible").count();
-  await expect
-    .poll(async () => feed(page).locator("li").count(), { timeout: 10_000 })
-    .toBeGreaterThan(1);
-  // Rows keep coming back, not disappearing under the patches.
-  expect(await root.locator("tbody tr:visible").count()).toBe(before);
-});
-
 test("a patched cell carries data-flash", async ({ page }) => {
   await page.goto(`/${KIT}/realtime/`);
   await expect(page.locator("[data-flash]").first()).toBeVisible({
@@ -134,5 +118,31 @@ for (const kit of KITS) {
     await expect(page.locator("[data-flash]").first()).toBeVisible({
       timeout: 15_000,
     });
+  });
+
+  test(`${kit}: a selection survives the updates`, async ({ page }) => {
+    await page.goto(`/${kit}/realtime/`);
+    const root = demo(page).locator(`[data-adapter="${kit}"]`);
+    const rows = root.locator("tbody tr:visible");
+    await expect(rows).toHaveCount(10);
+    // The Space key: some kits cover the input with a box of their own.
+    await rows.first().getByRole("checkbox").press("Space");
+    const checked = rows.filter({
+      has: page.getByRole("checkbox", { checked: true }),
+    });
+    await expect(checked).toHaveCount(1);
+    const person = await checked
+      .locator('[data-column-key="person"] strong')
+      .innerText();
+
+    // Two more patches land, which prove the feed is running.
+    const landed = await feed(page).locator("li").count();
+    await expect
+      .poll(async () => feed(page).locator("li").count(), { timeout: 10_000 })
+      .toBeGreaterThan(landed + 1);
+
+    await expect(checked).toHaveCount(1);
+    await expect(checked).toContainText(person);
+    await expect(rows).toHaveCount(10);
   });
 }

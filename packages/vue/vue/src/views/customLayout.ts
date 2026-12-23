@@ -204,12 +204,39 @@ export function useCustomLayout<TRow>(input: {
     const next = measuredPerLine(container.value, windowed.value);
     if (next !== undefined && next !== measured.value) measured.value = next;
   };
+  let observer: ResizeObserver | undefined;
+  let watchedItem: Element | null = null;
+  // The first drawn item is watched beside the container: a host that resizes
+  // its items changes the lines without resizing the container.
+  const watchFirstItem = (): void => {
+    const item = container.value?.querySelector(ITEM) ?? null;
+    if (observer === undefined || item === watchedItem) return;
+    if (watchedItem !== null) observer.unobserve(watchedItem);
+    if (item !== null) observer.observe(item);
+    watchedItem = item;
+  };
+  watch(
+    container,
+    (node, _previous, cleanup) => {
+      if (node === null || typeof ResizeObserver === "undefined") return;
+      const own = new ResizeObserver(measure);
+      own.observe(node);
+      observer = own;
+      cleanup(() => {
+        own.disconnect();
+        observer = undefined;
+        watchedItem = null;
+      });
+    },
+    { flush: "post" }
+  );
   // After every patch: rows, a mode or a width can each change the lines,
   // and a keyboard move may wait on an item the window has now drawn.
   watch(
     [rows, container, () => window.value?.value, mode],
     () => {
       measure();
+      watchFirstItem();
       if (pendingFocus === undefined) return;
       const element = itemAt(container.value, pendingFocus);
       if (element === null) return;
@@ -217,16 +244,6 @@ export function useCustomLayout<TRow>(input: {
       element.focus();
     },
     { flush: "post", immediate: true }
-  );
-  watch(
-    container,
-    (node, _previous, cleanup) => {
-      if (node === null || typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(node);
-      cleanup(() => observer.disconnect());
-    },
-    { flush: "post" }
   );
   onScopeDispose(() => {
     container.value = null;
@@ -245,7 +262,7 @@ export function useCustomLayout<TRow>(input: {
 
   const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
     const id = rowId(row);
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const count = rows.value.length;
     const roving = Math.min(focusIndex.value, Math.max(count - 1, 0));
     return {
@@ -343,7 +360,7 @@ export function useCustomLayout<TRow>(input: {
     const table = context.table;
     const source = context.source.value;
     const labels = table.labels.value;
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const loading = source.isLoading;
     const empty = !loading && rows.value.length === 0;
     const lines = windowed.value ? window.value?.value : undefined;

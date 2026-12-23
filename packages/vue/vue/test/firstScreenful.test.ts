@@ -19,7 +19,11 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
-import { cellSpan, extraRows } from "../src/features/headlessFactories";
+import {
+  cellSpan,
+  extraRows,
+  selection,
+} from "../src/features/headlessFactories";
 import type {
   FeatureMountContext,
   TableFeature,
@@ -296,6 +300,10 @@ describe("a long table while its row window is on the way", () => {
       .spyOn(window, "scrollTo")
       .mockImplementation(() => undefined);
     const data = rowsOf(1200);
+    // A scroll goes no further than the page does; jsdom's page has no height.
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
+      data.length * ROW_PX
+    );
     let scrollToRow: FeatureMountContext<Row>["scrollToRow"];
     const probe: TableFeature<Row> = {
       id: "scroll-probe",
@@ -304,9 +312,7 @@ describe("a long table while its row window is on the way", () => {
       },
     };
     const { root, shell } = mountTable(() => data, {
-      selectable: true,
-      defaultSelectedIds: ["3"],
-      features: [probe],
+      features: [selection({ defaultSelectedIds: ["3"] }), probe],
     });
     await nextTick();
     const before = drawnIds(root);

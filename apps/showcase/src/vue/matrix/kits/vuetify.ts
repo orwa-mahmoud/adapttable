@@ -93,12 +93,14 @@ export const kit: ShowcaseKit = {
       "onUpdate:modelValue": onChange,
     }),
   install: (app, appearance) => {
+    const locale = appearance.locale === "ar" ? "ar" : "en";
     vuetify = createVuetify({
       theme: { defaultTheme: appearance.dark ? "dark" : "light" },
       locale: {
-        locale: appearance.locale === "ar" ? "ar" : "en",
+        locale,
         messages: { ar, en },
-        rtl: { ar: true },
+        // The page's direction, which a reader may set apart from the language.
+        rtl: { [locale]: appearance.dir === "rtl" },
       },
       icons: { defaultSet: "mdi", aliases, sets: { mdi } },
     });

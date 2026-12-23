@@ -34,6 +34,7 @@ import { resizableColumns as resizableColumns_ } from "@adapttable/unstyled/resi
 import { rowActions as rowActions_ } from "@adapttable/unstyled/row-actions";
 import { rowReorder as rowReorder_ } from "@adapttable/unstyled/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/unstyled/saved-views";
+import { selection as selection_ } from "@adapttable/unstyled/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/unstyled/side-panel";
 import {
   selectionStats as selectionStats_,
@@ -73,6 +74,7 @@ const KIT_CHROME = {
   filters: filters_,
   filterTypes: filterTypes_,
   findInTable: findInTable_,
+  selection: selection_,
   selectionStats: selectionStats_,
   sidePanel: sidePanel_,
   statusBar: statusBar_,
@@ -260,6 +262,7 @@ export function UnstyledLike({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -330,6 +333,8 @@ export function UnstyledLike({
   /** Bulk actions, which are what turn row selection on. Defaults to on
    *  unless the page is focused. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -392,6 +397,7 @@ export function UnstyledLike({
       undoRedoButtons,
       urlKey,
       bulkActions,
+      rowSelection,
       columnMenu,
       commandPalette,
       contextMenu,
@@ -434,6 +440,7 @@ export function UnstyledLike({
       undoRedoButtons,
       urlKey,
       bulkActions,
+      rowSelection,
       columnMenu,
       commandPalette,
       contextMenu,
@@ -525,6 +532,7 @@ interface UnstyledLikeTableOptions {
   readonly undoRedoButtons?: boolean;
   readonly urlKey?: string;
   readonly bulkActions?: boolean;
+  readonly rowSelection?: boolean;
   readonly columnMenu?: boolean;
   readonly commandPalette?: boolean;
   readonly contextMenu?: boolean;
@@ -595,6 +603,7 @@ function UnstyledLikeTable({
           undoRedoButtons: o.undoRedoButtons,
           urlKey: o.urlKey,
           bulkActions: o.bulkActions,
+          rowSelection: o.rowSelection,
           bulkActionList: makeBulkActions(o.locale, demoRowHandlers),
           collapsibleColumnGroups,
           columnMenu: o.columnMenu,

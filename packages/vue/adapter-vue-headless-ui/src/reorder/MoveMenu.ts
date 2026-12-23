@@ -2,6 +2,7 @@ import {
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
+import { DialogDescription } from "@headlessui/vue";
 import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
 
 import { headlessButton } from "../controls/basic";
@@ -99,9 +100,9 @@ export const HeadlessMoveMenu = defineComponent(
               {
                 default: () => [
                   h(
-                    "p",
+                    DialogDescription,
                     { class: "at-headless-dialog-description" },
-                    confirmation?.description
+                    { default: () => confirmation?.description }
                   ),
                   h("div", { class: "at-headless-dialog-actions" }, [
                     headlessButton(

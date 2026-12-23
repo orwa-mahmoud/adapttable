@@ -1,5 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
-import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isDangerColor,
+  isElementRef,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { type ButtonInstance, ElButton } from "element-plus";
 import {
   defineComponent,
@@ -10,6 +14,14 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
+
+/** ElButton's type: `primary` for the tone and the current page, as in
+ * ElPagination, and `danger` for a destructive action. */
+function buttonType(attrs: Attrs): "primary" | "danger" | undefined {
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page")
+    return "primary";
+  return isDangerColor(String(attrs["data-color"])) ? "danger" : undefined;
+}
 
 const ElementButton = defineComponent(
   (
@@ -44,11 +56,8 @@ const ElementButton = defineComponent(
         {
           ...nativeAttrs,
           nativeType,
-          // The current page takes the primary colour, as in ElPagination.
-          type:
-            incoming.tone === "primary" || incoming["aria-current"] === "page"
-              ? "primary"
-              : undefined,
+          type: buttonType(incoming),
+          plain: buttonType(incoming) === "danger",
           ref: control,
         },
         props.loading

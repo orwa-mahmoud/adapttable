@@ -32,6 +32,7 @@ import { resizableColumns as resizableColumns_ } from "@adapttable/radix/resizab
 import { rowActions as rowActions_ } from "@adapttable/radix/row-actions";
 import { rowReorder as rowReorder_ } from "@adapttable/radix/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/radix/saved-views";
+import { selection as selection_ } from "@adapttable/radix/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/radix/side-panel";
 import {
   selectionStats as selectionStats_,
@@ -77,6 +78,7 @@ const KIT_CHROME = {
   filters: filters_,
   filterTypes: filterTypes_,
   findInTable: findInTable_,
+  selection: selection_,
   selectionStats: selectionStats_,
   sidePanel: sidePanel_,
   statusBar: statusBar_,
@@ -200,6 +202,7 @@ export function RadixDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -269,6 +272,8 @@ export function RadixDemo({
   /** Bulk actions, which are what turn row selection on. Defaults to on
    *  unless the page is focused. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -392,6 +397,7 @@ export function RadixDemo({
                 undoRedoButtons,
                 urlKey,
                 bulkActions,
+                rowSelection,
                 bulkActionList: makeBulkActions(locale, demoRowHandlers),
                 collapsibleColumnGroups: columns.collapsibleColumnGroups,
                 columnMenu,

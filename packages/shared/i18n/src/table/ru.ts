@@ -239,6 +239,8 @@ export const ruTable: TableLocaleLabels = {
   editUndone: (cells) => `Восстановлено ячеек: ${cells}`,
   editRedone: (cells) => `Повторено ячеек: ${cells}`,
   editNothingToUndo: "Отменять нечего",
+  editUndoFailed: "Не удалось отменить",
+  editRedoFailed: "Не удалось повторить",
   findInTable: "Поиск в таблице",
   findPlaceholder: "Поиск в таблице",
   findMatchCount: (current, total) =>

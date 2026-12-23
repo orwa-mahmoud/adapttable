@@ -233,6 +233,8 @@ export const arTable: TableLocaleLabels = {
   editUndone: (cells) => `تمت استعادة ${cells} خلية`,
   editRedone: (cells) => `تمت إعادة ${cells} خلية`,
   editNothingToUndo: "لا شيء للتراجع عنه",
+  editUndoFailed: "تعذّر التراجع",
+  editRedoFailed: "تعذّرت الإعادة",
   findInTable: "البحث في الجدول",
   findPlaceholder: "البحث في الجدول",
   findMatchCount: (current, total) =>

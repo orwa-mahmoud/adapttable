@@ -59,7 +59,9 @@ export const BvnLoadingState = /* @__PURE__ */ withProps(
       "table",
       {
         "data-adapttable-part": "loading-table",
-        class: names.loadingTable,
+        // The classes of the table that replaces it: its rows keep their
+        // lines and padding.
+        class: ["table align-middle mb-0", names.loadingTable],
         style: { width: "100%", tableLayout: "fixed" },
         "aria-hidden": "true",
       },

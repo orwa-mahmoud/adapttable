@@ -267,7 +267,7 @@ export function createCellEditSession<TRow = unknown>(
       const { active } = state.get();
       if (!active) return;
       if (rows.some((row) => rowKey(row) === active.rowId)) return;
-      clear();
+      cancel();
     },
     rekey(moves) {
       const { active, draft } = state.get();

@@ -93,6 +93,8 @@ strings — `'changePage'`, `'sort'`, `'search'`, `'filterChange'`,
 callback receiving one consolidated query:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+
 const source = useServerData<Person>({
   rows,
   total,
