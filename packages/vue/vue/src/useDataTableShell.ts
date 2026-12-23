@@ -13,6 +13,7 @@ import {
   AGENT_APPROVAL_STATE,
   COLUMN_SELECT,
   columnSelectLabel,
+  commitRowRekeys,
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
@@ -140,6 +141,7 @@ import type {
 } from "./shell/shellContract";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
+import { sourceRows } from "./source/sourceRows";
 import {
   bodyWindowModelKey,
   groupingPanelControlKey,
@@ -312,6 +314,13 @@ export function useDataTableShell<TRow>(
     urlAdapter,
     isMobile,
     tableStore
+  );
+  // Whichever source the table draws, its rekeyed rows move what the table
+  // keeps by row id. It runs ahead of every reader of the rows.
+  watch(
+    () => sourceRows(source.value),
+    (rows, previous) => commitRowRekeys(tableStore, previous, rows),
+    { flush: "sync" }
   );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());

@@ -35,6 +35,7 @@ import {
   useServerSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
+import { SOURCE_ROWS, type SourceRows } from "./sourceRows";
 
 /** Request metadata supplied by the neutral server source. @public */
 export interface TableQueryInfo {
@@ -176,9 +177,10 @@ export function useServerTier<TRow>(
         },
         { ...view, setPage: actions.setPage }
       );
-      const snapshot: TableSource<TRow> = {
+      const snapshot: TableSource<TRow> & SourceRows<TRow> = {
         ...view,
         ...actions,
+        [SOURCE_ROWS]: rows,
         rows: frame.rows,
         total,
         pageCount: frame.pageCount,
