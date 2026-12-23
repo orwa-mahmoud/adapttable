@@ -478,18 +478,6 @@ adapt-showcase-matrix-page *::after {
   text-align: start;
 }
 
-/* The phone-width frame the mobile-cards page renders into. */
-.mx-ng .mx-phone {
-  max-width: 390px;
-  margin-inline: auto;
-}
-
-/* The line under a table where the page says what the host received. */
-.mx-ng [data-demo-log] {
-  margin-top: var(--sp-3);
-  color: var(--ink-2);
-}
-
 /* The pivot uses the native kit's fieldsets and keeps each zone on a phone. */
 .mx-ng--unstyled [data-adapttable-part="pivot-panel"] {
   display: grid;
