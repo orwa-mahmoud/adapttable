@@ -37,15 +37,6 @@
 .adapttable-naive [data-adapttable-part="card"] {
   margin-block: 0.5rem;
 }
-.adapttable-naive [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
-  gap: 0.75rem;
-  padding-block: 0.25rem;
-}
-.adapttable-naive [data-adapttable-part="card-label"] {
-  color: var(--adapttable-naive-muted);
-}
 .adapttable-naive [data-adapttable-part="rows-per-page"] {
   min-inline-size: 5rem;
 }
