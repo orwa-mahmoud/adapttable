@@ -2,6 +2,7 @@
  * The assistant panel in Chakra UI — `@adapttable/chakra/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -58,13 +59,12 @@ function AssistantButton({
   tooltip,
   variant = "secondary",
 }: Readonly<TableAssistantButtonProps>) {
-  const launcher = part === "assistant-launcher";
   if (iconOnly) {
     return (
       <IconButton
         type="button"
-        size={launcher ? "xl" : "sm"}
-        rounded={launcher ? "full" : undefined}
+        size="sm"
+        style={assistantButtonStyle(part)}
         variant={variant === "primary" ? "solid" : "ghost"}
         aria-label={label}
         title={tooltip}

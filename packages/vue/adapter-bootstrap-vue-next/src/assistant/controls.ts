@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { BBadge } from "bootstrap-vue-next";
 import { h } from "vue";
@@ -33,6 +34,7 @@ export const bvnAssistantControls: TableAssistantSlots = {
             "data-adapttable-part": props.part,
             "aria-label": props.label,
             "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
             class: props.className,
             disabled: props.disabled,
             onClick: props.onClick,

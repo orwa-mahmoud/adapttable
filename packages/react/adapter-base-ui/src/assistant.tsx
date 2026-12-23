@@ -2,6 +2,7 @@
  * The assistant panel in Base UI — `@adapttable/base-ui/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -50,14 +51,11 @@ function AssistantButton({
   tooltip,
   variant = "secondary",
 }: Readonly<TableAssistantButtonProps>) {
-  const launcher = part === "assistant-launcher";
   if (iconOnly) {
     return (
       <IconButton
         type="button"
-        {...(launcher
-          ? { style: { width: 56, height: 56, borderRadius: "50%" } }
-          : {})}
+        style={assistantButtonStyle(part)}
         title={tooltip}
         aria-label={label}
         aria-expanded={expanded}

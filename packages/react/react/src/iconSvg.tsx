@@ -1,5 +1,10 @@
 import type { IconDescriptor, IconShape } from "@adapttable/core/binding";
-import { createElement, type ReactElement, type SVGProps } from "react";
+import {
+  createElement,
+  type CSSProperties,
+  type ReactElement,
+  type SVGProps,
+} from "react";
 
 /** One shape of a core glyph as a React element. */
 function shapeElement({ tag, ...attributes }: IconShape): ReactElement {
@@ -17,11 +22,12 @@ function shapeElement({ tag, ...attributes }: IconShape): ReactElement {
  */
 export function IconSvg({
   icon,
-}: Readonly<{ icon: IconDescriptor }>): ReactElement {
+  style,
+}: Readonly<{ icon: IconDescriptor; style?: CSSProperties }>): ReactElement {
   const { shapes, ...attributes } = icon;
   return createElement(
     "svg",
-    { ...attributes, "aria-hidden": "true" },
+    { ...attributes, style, "aria-hidden": "true" },
     ...shapes.map(shapeElement)
   );
 }

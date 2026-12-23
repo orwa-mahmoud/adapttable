@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { NCard, NTag } from "naive-ui";
 import { h, type StyleValue, type VNodeChild } from "vue";
@@ -51,6 +52,7 @@ export const naiveAssistantControls: TableAssistantSlots = {
           "data-adapttable-part": props.part,
           "aria-label": props.label,
           "aria-expanded": props.expanded,
+          style: assistantButtonStyle(props.part),
           "aria-description":
             props.tooltip === props.label ? undefined : props.tooltip,
           title: props.disabled ? props.tooltip : undefined,

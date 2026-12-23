@@ -5,6 +5,7 @@
  * a real modal with the focus trap and backdrop the primitive already owns.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -65,7 +66,7 @@ function AssistantButton({
         type="button"
         size={launcher ? "4" : "1"}
         radius={launcher ? "full" : undefined}
-        {...(launcher ? { style: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         variant={variant === "primary" ? "solid" : "ghost"}
         color={variant === "primary" ? undefined : "gray"}
         aria-label={label}

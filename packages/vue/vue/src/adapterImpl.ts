@@ -646,7 +646,12 @@ export {
   toggleCollapsedColumnGroup,
   unpinAllColumns,
 } from "@adapttable/core/binding";
-export { BASE_LABELS, resolveCellSpan } from "@adapttable/core/binding";
+export {
+  assistantButtonStyle,
+  BASE_LABELS,
+  resolveCellSpan,
+  type TableAssistantControlStyle,
+} from "@adapttable/core/binding";
 export {
   CARD_CELL_STYLE,
   CARD_GRID_COLUMNS,

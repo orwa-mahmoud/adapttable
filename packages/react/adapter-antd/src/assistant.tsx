@@ -2,6 +2,7 @@
  * The assistant panel in Ant Design — `@adapttable/antd/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -66,7 +67,7 @@ function AssistantButton({
         // are neither.
         size={launcher ? "large" : "small"}
         shape={launcher ? "circle" : undefined}
-        {...(launcher ? { style: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         icon={icon}
         aria-label={label}
         aria-expanded={expanded}

@@ -51,7 +51,9 @@ export function speakerMark(
       : undefined;
   }
   content ??= assistantIcon(
-    role === "user" ? PERSON_AVATAR_ICON : ASSISTANT_AVATAR_ICON
+    role === "user" ? PERSON_AVATAR_ICON : ASSISTANT_AVATAR_ICON,
+    // Over any size a kit gives the icons of a button.
+    { inlineSize: "100%", blockSize: "100%" }
   );
   return h(
     "span",

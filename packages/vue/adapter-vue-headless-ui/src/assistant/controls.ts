@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -17,6 +18,7 @@ export const headlessAssistantControls: TableAssistantSlots = {
         "data-adapttable-part": props.part,
         "aria-label": props.label,
         "aria-expanded": props.expanded,
+        style: assistantButtonStyle(props.part),
         title: props.tooltip,
         class: props.className,
         disabled: props.disabled,

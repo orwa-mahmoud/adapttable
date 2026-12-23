@@ -85,7 +85,7 @@ export const BvnAssistantSheet = defineComponent(
           // The sheet holds Tab inside itself (see `trapTab`).
           noTrap: true,
           noCloseOnEsc: true,
-          bodyClass: "p-0",
+          bodyClass: "p-3",
           "aria-label": props.label,
           "aria-labelledby": undefined,
           "data-adapttable-part": props.part,

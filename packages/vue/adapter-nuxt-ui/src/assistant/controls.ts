@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import UBadge from "@nuxt/ui/components/Badge.vue";
 import { h, type StyleValue, type VNodeChild } from "vue";
@@ -58,6 +59,7 @@ export const nuxtAssistantControls: TableAssistantSlots = {
               "data-adapttable-part": props.part,
               "aria-label": props.label,
               "aria-expanded": props.expanded,
+              style: assistantButtonStyle(props.part),
               class: props.className,
               disabled: props.disabled,
               onClick: props.onClick,

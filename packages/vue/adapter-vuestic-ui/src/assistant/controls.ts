@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VaChip } from "vuestic-ui";
@@ -33,6 +34,7 @@ export const vuesticAssistantControls: TableAssistantSlots = {
             "data-adapttable-part": props.part,
             "aria-label": props.label,
             "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
             class: [
               props.iconOnly && props.icon
                 ? "adapttable-vuestic-ui-icon-button"

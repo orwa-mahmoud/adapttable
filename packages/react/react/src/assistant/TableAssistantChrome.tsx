@@ -19,6 +19,7 @@ import {
   ASSISTANT_LABELS,
   assistantBadgeTone,
   assistantComposerState,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
   assistantLauncherName,
   assistantQuestion,
   assistantRejoinable,
@@ -290,10 +291,7 @@ function Launcher({
       icon={
         <span
           data-adapttable-part="assistant-launcher-mark"
-          // 56px, which is the size a corner launcher has settled on: big
-          // enough to hit without aiming, small enough not to sit on the
-          // page like a second window.
-          style={{ display: "flex", fontSize: "1.85em" }}
+          style={ASSISTANT_LAUNCHER_MARK_STYLE}
         >
           <SpeakerMark mine={false} hidden={false} {...face} />
           {waiting ? (

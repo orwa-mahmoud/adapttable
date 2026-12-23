@@ -1,14 +1,15 @@
 import type { IconDescriptor } from "@adapttable/core/binding";
-import { h } from "vue";
+import { h, type StyleValue } from "vue";
 
 /** Draw core-owned glyph data; controls remain required kit slots. */
-export function assistantIcon(descriptor: IconDescriptor) {
+export function assistantIcon(descriptor: IconDescriptor, style?: StyleValue) {
   const { shapes, strokeWidth, strokeLinecap, strokeLinejoin, ...attrs } =
     descriptor;
   return h(
     "svg",
     {
       ...attrs,
+      style,
       "aria-hidden": "true",
       focusable: "false",
       "stroke-width": strokeWidth,

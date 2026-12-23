@@ -67,9 +67,12 @@ export {
 } from "./assistant/assistantModel";
 export {
   ASSISTANT_FLOATING_MIN_WIDTH,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  assistantButtonStyle,
   assistantFloatingFits,
   assistantFloatingStyle,
   assistantLauncherStyle,
+  type TableAssistantControlStyle,
   type TableAssistantPlacement,
 } from "./assistant/assistantPlacement";
 export type {

@@ -58,6 +58,7 @@ import {
     [attr.aria-expanded]="props().expanded"
     [attr.data-adapttable-part]="props().part"
     [attr.data-variant]="props().variant"
+    [attr.data-icon-only]="props().iconOnly ? '' : null"
     [class]="props().className"
     [disabled]="props().disabled === true"
     [style]="launcherStyle()"
@@ -257,6 +258,7 @@ export class AdaptAssistantLanguageChip {
       [attr.aria-label]="props().label"
       [title]="props().label"
       [attr.data-adapttable-part]="props().part"
+      data-icon-only
       [class]="props().className"
       [attr.aria-disabled]="props().disabled ? 'true' : null"
       [disabled]="props().disabled === true"

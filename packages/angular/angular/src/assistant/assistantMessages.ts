@@ -95,7 +95,10 @@ const ASSISTANT_MARK_PARTS = {
       } @else if (custom()) {
         <adapt-assistant-content [content]="avatar()" />
       } @else {
-        <svg [adaptIcon]="defaultIcon()"></svg>
+        <svg
+          [adaptIcon]="defaultIcon()"
+          style="inline-size:100%;block-size:100%"
+        ></svg>
       }
     </span>
   `,

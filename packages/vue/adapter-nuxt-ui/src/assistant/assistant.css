@@ -11,7 +11,11 @@
   .adapttable-nuxt-assistant-sheet {
     display: flex;
     flex-direction: column;
+    padding: 1rem;
     overflow-y: auto;
+  }
+  .adapttable-nuxt-assistant-sheet [data-adapttable-part="assistant-back"] {
+    justify-content: center;
   }
   .adapttable-nuxt-assistant-input {
     inline-size: 100%;

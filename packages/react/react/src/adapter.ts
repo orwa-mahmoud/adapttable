@@ -1034,7 +1034,11 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
-export { approvalReview } from "@adapttable/core/binding";
+export {
+  approvalReview,
+  assistantButtonStyle,
+  type TableAssistantControlStyle,
+} from "@adapttable/core/binding";
 export { resolveContextTarget } from "@adapttable/core/binding";
 export { bindFeatureHostFn } from "@adapttable/core/binding";
 export { paginationSlots } from "@adapttable/core/binding";

@@ -2,6 +2,7 @@
  * The assistant panel in Mantine — `@adapttable/mantine/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -56,7 +57,6 @@ function AssistantButton({
   variant = "secondary",
 }: Readonly<TableAssistantButtonProps>) {
   const theme = useMantineTheme();
-  const launcher = part === "assistant-launcher";
   if (iconOnly) {
     // Mantine's own icon control, so the header's controls are the size and
     // shape a Mantine reader already knows.
@@ -65,8 +65,8 @@ function AssistantButton({
         type="button"
         // A corner launcher is round and hand-sized; the header's controls
         // are neither.
-        size={launcher ? 56 : "md"}
-        radius={launcher ? "xl" : undefined}
+        size="md"
+        style={assistantButtonStyle(part)}
         variant={variant === "primary" ? "filled" : "subtle"}
         color={variant === "primary" ? undefined : "gray"}
         aria-label={label}

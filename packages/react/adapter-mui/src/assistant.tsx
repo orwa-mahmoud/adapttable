@@ -2,6 +2,7 @@
  * The assistant panel in MUI — `@adapttable/mui/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -64,7 +65,7 @@ function AssistantButton({
       <IconButton
         type="button"
         size={launcher ? "large" : "small"}
-        {...(launcher ? { sx: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         aria-label={label}
         aria-expanded={expanded}
         data-adapttable-part={part}

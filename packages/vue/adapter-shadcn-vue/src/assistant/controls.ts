@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -27,6 +28,7 @@ export const shadcnAssistantControls: TableAssistantSlots = {
           "data-adapttable-part": props.part,
           "aria-label": props.label,
           "aria-expanded": props.expanded,
+          style: assistantButtonStyle(props.part),
           "aria-description": tooltip === props.label ? undefined : tooltip,
           // A disabled button takes no pointer, so it keeps the native hint.
           title: props.disabled ? tooltip : undefined,

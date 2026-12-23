@@ -7,6 +7,7 @@ import {
   assistantFloatingFits,
   assistantFloatingStyle,
   assistantIsBusy,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
   assistantLauncherName,
   assistantLauncherStyle,
   assistantQuestion,
@@ -223,27 +224,23 @@ function launcher(
           onClick: () => props.onOpenChange(true),
           iconOnly: true,
           tooltip: copy.assistantOpen,
-          icon: h(
-            "span",
-            { style: { display: "inline-flex", alignItems: "center" } },
-            [
-              speakerMark(
-                props.avatars?.assistant,
-                "assistant",
-                "assistant-launcher-mark"
-              ),
-              pending
-                ? h(
-                    "span",
-                    {
-                      "aria-hidden": "true",
-                      "data-adapttable-part": "assistant-launcher-waiting",
-                    },
-                    "•"
-                  )
-                : null,
-            ]
-          ),
+          icon: h("span", { style: ASSISTANT_LAUNCHER_MARK_STYLE }, [
+            speakerMark(
+              props.avatars?.assistant,
+              "assistant",
+              "assistant-launcher-mark"
+            ),
+            pending
+              ? h(
+                  "span",
+                  {
+                    "aria-hidden": "true",
+                    "data-adapttable-part": "assistant-launcher-waiting",
+                  },
+                  "•"
+                )
+              : null,
+          ]),
         })
       : null;
   return h(
@@ -527,6 +524,7 @@ function contents(
         "--adapttable-assistant-accent": props.accent,
         display: "flex",
         flexDirection: "column",
+        gap: "0.5em",
         minHeight: 0,
         height: "100%",
       },

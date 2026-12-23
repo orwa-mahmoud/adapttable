@@ -64,7 +64,7 @@ export const AntdAssistantSheet = defineComponent(
           autofocus: false,
           maskClosable: true,
           title: undefined,
-          bodyStyle: { padding: 0 },
+          bodyStyle: { padding: "16px" },
           rootClassName: "adapttable-ant-design-vue-assistant-sheet",
           // Chrome places the initial focus and returns it to the launcher;
           // the drawer only keeps the page behind it inert while open.
