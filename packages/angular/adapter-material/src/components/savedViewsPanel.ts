@@ -24,6 +24,7 @@ import {
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
+import { MatTooltip } from "@angular/material/tooltip";
 
 /** One row's layout, as the chrome computed it. */
 interface SavedViewsLayoutView {
@@ -149,7 +150,7 @@ class AdaptSavedViewsSurface {
 @Component({
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, AdaptSavedViewGlyph, NgTemplateOutlet],
+  imports: [MatButtonModule, MatTooltip, AdaptSavedViewGlyph, NgTemplateOutlet],
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -164,7 +165,7 @@ class AdaptSavedViewsSurface {
         <button
           mat-button
           type="button"
-          [attr.title]="props().applyLabel"
+          [matTooltip]="props().applyLabel"
           [style]="nameStyle()"
           (click)="props().onApply()"
         >
@@ -195,7 +196,7 @@ class AdaptSavedViewsSurface {
             [style]="props().layout.control"
             [attr.aria-label]="control.label"
             [attr.aria-pressed]="control.pressed"
-            [attr.title]="control.label"
+            [matTooltip]="control.label"
             (click)="run()"
           >
             <adapt-saved-view-glyph [glyph]="control.glyph" />

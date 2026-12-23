@@ -110,14 +110,39 @@
             data-adapttable-part="filters-button"
             (click)="f.click()"
           >
-            <span
-              class="adapt-material-filters-icon"
-              style="display: inline-flex"
-              ><svg [adaptIcon]="filtersIcon"></svg
-            ></span>
+            @if (f.count() > 0) {
+              <span
+                class="adapt-material-filters-icon"
+                style="display: inline-flex"
+                [matBadge]="f.count()"
+                ><svg [adaptIcon]="filtersIcon"></svg
+              ></span>
+            } @else {
+              <span
+                class="adapt-material-filters-icon"
+                style="display: inline-flex"
+                ><svg [adaptIcon]="filtersIcon"></svg
+              ></span>
+            }
             {{ v.table.labels().filters }}
             @if (f.count() > 0) {
-              <span class="adapt-material-filters-count">{{ f.count() }}</span>
+              <!-- Material hides a badge from assistive technology, so the
+                   count is also part of the button's name. -->
+              <span
+                class="adapt-material-filters-count"
+                style="
+                  position: absolute;
+                  width: 1px;
+                  height: 1px;
+                  padding: 0;
+                  margin: -1px;
+                  overflow: hidden;
+                  clip: rect(0, 0, 0, 0);
+                  white-space: nowrap;
+                  border: 0;
+                "
+                >{{ f.count() }}</span
+              >
             }
           </button>
         </ng-template>
@@ -210,10 +235,11 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <progress
+      <mat-progress-bar
+        mode="indeterminate"
         [attr.aria-label]="v.table.labels().loading"
         class="adapt-material-refresh-indicator"
-      ></progress>
+      />
     }
 
     <ng-template #featureSidePanel>
