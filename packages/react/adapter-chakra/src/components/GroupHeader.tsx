@@ -6,6 +6,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Card as ChakraCard,
@@ -23,6 +24,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
     <IconButton
       size="xs"
       variant="ghost"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}

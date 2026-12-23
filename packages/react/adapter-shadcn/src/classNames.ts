@@ -249,11 +249,15 @@ export const shadcnClassNames = {
   // min-w-0: a grid item sizes to its content unless told otherwise, and a
   // card with a long value would otherwise be wider than the list holding
   // it, pushing the page sideways on a phone.
-  card: "min-w-0 list-none rounded-xl border border-border bg-card p-3 shadow-sm [[data-density=compact]_&]:p-2",
+  // The row's title is the field inside the header line; the rule before
+  // the footer is the card's own `hr`. A selected card takes the primary
+  // colour on its own border.
+  card: "min-w-0 list-none space-y-2 rounded-xl border border-border bg-card p-3 shadow-sm data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary [[data-density=compact]_&]:space-y-1 [[data-density=compact]_&]:p-2 [&>div>div>[data-adapttable-part=card-row]]:text-base [&>div>div>[data-adapttable-part=card-row]]:font-semibold [&>hr]:border-border",
+  // One field to a line, the label beside its value.
   cardRow:
-    "flex flex-col items-stretch gap-1 rounded-md bg-muted/50 p-2 text-sm [&:not(:has([data-adapttable-part=card-label]))]:bg-transparent [&:not(:has([data-adapttable-part=card-label]))]:p-0",
+    "grid min-w-0 grid-cols-[minmax(6rem,2fr)_3fr] items-baseline gap-x-4 text-sm [&:not(:has([data-adapttable-part=card-label]))]:block",
   cardLabel: "text-xs font-medium text-muted-foreground",
-  cardValue: "min-w-0 text-start font-medium",
+  cardValue: "min-w-0 text-start",
   // ── Structure & scroll ──────────────────────────────────────────
   thead: "bg-card",
   headerRow: "align-middle",
@@ -277,7 +281,7 @@ export const shadcnClassNames = {
   fullWidthCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
   cards: "m-0 grid list-none gap-2 p-3",
-  cardActions: "mt-2 flex justify-end gap-1 border-t border-border pt-2",
+  cardActions: "flex flex-wrap justify-end gap-1",
   // ── Header groups (column banding) ──────────────────────────────
   headerGroupRow: "border-b border-border",
   headerGroupCell:
@@ -330,7 +334,7 @@ export const shadcnClassNames = {
   reorderCell: `w-10 px-1 py-2.5 ${STICKY_CELL}`,
   rowReorderHandle:
     "inline-grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent data-[dragging]:cursor-grabbing",
-  rowReorderButtons: "mt-2 flex items-center gap-1",
+  rowReorderButtons: "flex items-center gap-1",
   rowReorderUp:
     "inline-grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent disabled:opacity-50",
   rowReorderDown:
@@ -343,7 +347,7 @@ export const shadcnClassNames = {
   detailRow: "border-b border-border bg-muted/30",
   detailCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
-  cardDetail: "mt-2 border-t border-border pt-2 text-sm",
+  cardDetail: "border-t border-border pt-2 text-sm",
   // ── Row grouping ────────────────────────────────────────────────
   groupRow: "border-b border-border bg-muted/40",
   groupCell: "px-3 py-2 font-medium",
@@ -355,7 +359,7 @@ export const shadcnClassNames = {
   groupMoreCell: "px-3 py-2 text-sm text-muted-foreground",
   groupCard: "mb-1 rounded-lg bg-muted/40 px-3 py-2 font-medium",
   groupToggle:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent [[data-adapttable-part=group-card]_&]:h-11 [[data-adapttable-part=group-card]_&]:w-11",
   groupSelect: "h-4 w-4 accent-primary",
   groupLabel: "text-sm font-semibold",
   groupCount: "text-xs text-muted-foreground",
@@ -400,9 +404,10 @@ export const shadcnClassNames = {
     "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent",
   treeSpacer: "inline-block h-6 w-6",
   // ── Cell editing ────────────────────────────────────────────────
-  editCellActivate: "w-full cursor-text text-start",
+  editCellActivate:
+    "w-full cursor-text text-start [[data-adapttable-part=card]_&]:min-h-11",
   editCellEditor:
-    "h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring",
+    "h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring [[data-adapttable-part=card]_&]:h-11",
   // ── Load more (infinite) ────────────────────────────────────────
   loadMore: "flex justify-center p-3",
   loadMoreButton:

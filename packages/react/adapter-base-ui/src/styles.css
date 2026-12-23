@@ -258,6 +258,17 @@
   background: var(--adapttable-surface);
 }
 
+/* A selected row card takes the accent on its own border. */
+.adapttable-card[data-selected] {
+  border-color: var(--adapttable-accent);
+  box-shadow: 0 0 0 1px var(--adapttable-accent);
+}
+
+/* An inline editor in a row card is a 44 px touch target. */
+[data-adapttable-part="card"] [data-adapttable-part="edit-cell-editor"] {
+  min-height: 44px;
+}
+
 .adapttable-separator {
   border: 0;
   border-top: 1px solid var(--adapttable-border);

@@ -7,10 +7,15 @@ import {
   type KitCellInputProps,
   multiDraftFromSelect,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Checkbox as MuiCheckbox, MenuItem, TextField } from "@mui/material";
 
 import { editableCellSlots } from "./kitControls";
+
+/** MUI's medium field in a card, where it is a touch target. */
+const useFieldSize = (): "small" | "medium" =>
+  useMobileTarget() ? "medium" : "small";
 
 function Checkbox({
   ctrl,
@@ -28,6 +33,7 @@ function Checkbox({
   };
   return (
     <MuiCheckbox
+      style={useMobileTarget()}
       slotProps={{ input }}
       checked={checked}
       onChange={(_, next) => onCheckedChange(next)}
@@ -46,7 +52,7 @@ function MultiSelect({
     <TextField
       inputRef={ctrl.focusRef}
       select
-      size="small"
+      size={useFieldSize()}
       fullWidth
       value={readMultiDraft(ctrl.draft)}
       onKeyDown={onKeyDown}
@@ -84,7 +90,7 @@ function Select({
     <TextField
       inputRef={ctrl.focusRef}
       select
-      size="small"
+      size={useFieldSize()}
       fullWidth
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}
@@ -115,7 +121,7 @@ function Input({
   return (
     <TextField
       inputRef={ctrl.focusRef}
-      size="small"
+      size={useFieldSize()}
       fullWidth
       type={type}
       value={ctrl.draft}

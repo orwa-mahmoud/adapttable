@@ -10,6 +10,7 @@ import {
   type KitCellCheckboxProps,
   type KitCellEditorProps,
   type KitCellInputProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   type ReactElement,
@@ -21,6 +22,12 @@ import {
 import { TextField } from "../ui";
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+
+/**
+ * The body-size field in a card, where the stylesheet holds it to a 44 px
+ * touch target; the kit's smallest field in the table.
+ */
+const useFieldSize = (): "1" | "2" => (useMobileTarget() ? "2" : "1");
 
 /** The multi-select editor's options, as Base UI checkboxes. */
 function MultiSelectOption({
@@ -118,7 +125,7 @@ function Select({
   return (
     <FocusOnMount focusRef={ctrl.focusRef}>
       <NativeSelect
-        size="1"
+        size={useFieldSize()}
         width="100%"
         aria-label={label}
         data-adapttable-part="edit-cell-editor"
@@ -148,7 +155,7 @@ function Input({
         data-adapttable-part="edit-cell-editor"
         {...aria}
         aria-label={label}
-        size="1"
+        size={useFieldSize()}
         type={type}
         value={ctrl.draft}
         onChange={(event) => ctrl.setDraft(event.target.value)}

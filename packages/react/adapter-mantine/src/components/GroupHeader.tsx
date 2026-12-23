@@ -5,6 +5,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -22,6 +23,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       variant="subtle"
       color="gray"
       size="sm"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
