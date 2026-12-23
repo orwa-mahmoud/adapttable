@@ -8,14 +8,13 @@
  */
 
 import {
-  devWarn,
   type LiveStage,
   TableRuntimePublisher,
+  warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
 import { type ReactNode, useEffect, useState } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
-import { layoutNeedsFeature } from "../columns/unappliedColumnLayout";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import { useFeatureState } from "./featureState";
 import { PublishTableRuntime, useChromeStages } from "./providers";
@@ -62,11 +61,7 @@ function RuntimePublisher<TRow, TProps extends StageTableProps<TRow>>({
   // is known at this point and nowhere earlier.
   const passedLayout = props.columnLayout ?? props.defaultColumnLayout;
   useEffect(() => {
-    if (!columnLayoutLive && layoutNeedsFeature(passedLayout)) {
-      devWarn(
-        "a column layout is passed but no layout feature is composed — its hidden columns, order, pins and widths are not applied. Add `columnLayout()` from the kit's `/column-layout` entry to the table's features."
-      );
-    }
+    if (!columnLayoutLive) warnUnappliedColumnLayout(passedLayout);
   }, [columnLayoutLive, passedLayout]);
   publisher.stage(
     chrome,

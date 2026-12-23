@@ -10,10 +10,7 @@ import { describe, expect, it } from "vitest";
 import { injectDataTable } from "../dataTable";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
-import {
-  appliesColumnLayout,
-  layoutNeedsFeature,
-} from "./unappliedColumnLayout";
+import { appliesColumnLayout } from "./layoutFeatures";
 
 interface Row {
   id: string;
@@ -76,21 +73,6 @@ describe("a passed column layout", () => {
     expect(table.columns()[0]?.header).toBe("Account owner");
     expect(table.layout().pinOffset("id")).toBeUndefined();
     expect(table.layout().state.widths).toEqual({});
-  });
-});
-
-describe("layoutNeedsFeature", () => {
-  it("holds for a hidden column, an order, a pin or a width", () => {
-    expect(layoutNeedsFeature({ hidden: ["a"] })).toBe(true);
-    expect(layoutNeedsFeature({ order: ["a"] })).toBe(true);
-    expect(layoutNeedsFeature({ pinned: { a: "end" } })).toBe(true);
-    expect(layoutNeedsFeature({ widths: { a: 80 } })).toBe(true);
-  });
-
-  it("does not hold for display names, collapsed groups or no layout", () => {
-    expect(layoutNeedsFeature({ names: { a: "A" } })).toBe(false);
-    expect(layoutNeedsFeature({ collapsedGroups: ["g"] })).toBe(false);
-    expect(layoutNeedsFeature(undefined)).toBe(false);
   });
 });
 

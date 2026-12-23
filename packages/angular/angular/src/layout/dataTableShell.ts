@@ -115,7 +115,6 @@ import {
   CONTEXT_MENU_LIVE,
   createTableStore,
   defaultConfirm,
-  devWarn,
   type FeatureListEntry,
   featureLocaleLabelsOf,
   FILTER_DRAWER,
@@ -161,6 +160,7 @@ import {
   TREE_CELL,
   undoRedoToolbarProps,
   VIEWS_FEATURE,
+  warnUnappliedColumnLayout,
   withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
@@ -197,10 +197,7 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
-import {
-  appliesColumnLayout,
-  layoutNeedsFeature,
-} from "../columns/unappliedColumnLayout";
+import { appliesColumnLayout } from "../columns/layoutFeatures";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
 import {
   type FiltersMode,
@@ -1294,11 +1291,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         effect(
           () => {
             const passed = this.columnLayout() ?? this.defaultColumnLayout();
-            if (!layoutApplied() && layoutNeedsFeature(passed)) {
-              devWarn(
-                "a column layout is passed but no layout feature is composed — its hidden columns, order, pins and widths are not applied. Add `columnLayout()` from the kit's `/column-layout` entry to the table's features."
-              );
-            }
+            if (!layoutApplied()) warnUnappliedColumnLayout(passed);
           },
           { injector }
         )

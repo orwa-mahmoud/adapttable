@@ -27,7 +27,6 @@ import {
   declaredColumnLayout,
   deriveSortByOptions,
   desktopChromeMetrics,
-  devWarn,
   fetchNextBodyPage,
   gridContainerAttributes,
   gridRowAttributes,
@@ -54,6 +53,7 @@ import {
   tableErrorState,
   type TableStatusSignature,
   warnDuplicateColumnKeys,
+  warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -75,7 +75,6 @@ import {
   resolveColumns,
 } from "./columnDef";
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
-import { layoutNeedsFeature } from "./columns/unappliedColumnLayout";
 import { keptByRow } from "./rows/keptByRow";
 import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
@@ -186,13 +185,8 @@ export function useDataTable<TRow>(
   // feature applies is known then and not before.
   watchEffect(
     () => {
-      if (
-        liveLayout.value === undefined &&
-        layoutNeedsFeature(passedLayout.value)
-      )
-        devWarn(
-          "a column layout is passed but no layout feature is composed — its hidden columns, order, pins and widths are not applied. Add `columnLayout()` from the kit's `/column-layout` entry to the table's features."
-        );
+      if (liveLayout.value === undefined)
+        warnUnappliedColumnLayout(passedLayout.value);
     },
     { flush: "post" }
   );

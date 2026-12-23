@@ -14340,6 +14340,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "warnUnappliedColumnLayout",
+      "kind": "runtime",
+      "module": "columns/unappliedColumnLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "columns/unappliedColumnLayout.ts#warnUnappliedColumnLayout",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "watchClickedOpener",
       "kind": "runtime",
       "module": "overlays/clickedOpener.ts",

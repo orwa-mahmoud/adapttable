@@ -9049,6 +9049,7 @@
       "walkFilterTreeConditions",
       "warnDataTierMisuse",
       "warnDuplicateColumnKeys",
+      "warnUnappliedColumnLayout",
       "watchClickedOpener",
       "watchOverlayDismiss",
       "WidthColumn",

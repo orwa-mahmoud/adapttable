@@ -1484,6 +1484,7 @@ export {
 } from "./columns/columnWidths";
 export { declaredColumnLayout } from "./columns/declaredColumnLayout";
 export { localizedColumnPath } from "./columns/resolveColumns";
+export { warnUnappliedColumnLayout } from "./columns/unappliedColumnLayout";
 export type {
   ResponsiveColumns,
   ResponsiveFit,
