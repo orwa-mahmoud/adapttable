@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@angular/compiler";
 
+import { AdaptFilterHeaderRow } from "@adapttable/angular-aria/header-filters";
 import { standardFeatures } from "@adapttable/angular-aria/preset";
 import {
   provideServerRendering,
@@ -14,6 +15,7 @@ import { AdaptDataTable } from "./dataTable";
 for (const test of serverSourceHydrationTests({
   name: "Angular Aria",
   Table: AdaptDataTable,
+  FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
 }))

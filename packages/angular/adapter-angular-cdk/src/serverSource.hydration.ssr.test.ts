@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@angular/compiler";
 
+import { AdaptFilterHeaderRow } from "@adapttable/angular-cdk/header-filters";
 import { standardFeatures } from "@adapttable/angular-cdk/preset";
 import {
   provideServerRendering,
@@ -14,6 +15,7 @@ import { AdaptDataTable } from "./dataTable";
 for (const test of serverSourceHydrationTests({
   name: "Angular CDK",
   Table: AdaptDataTable,
+  FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
 }))

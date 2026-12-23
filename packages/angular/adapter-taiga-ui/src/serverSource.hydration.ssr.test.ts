@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@angular/compiler";
 
+import { AdaptFilterHeaderRow } from "@adapttable/taiga-ui/header-filters";
 import { standardFeatures } from "@adapttable/taiga-ui/preset";
 import { signal } from "@angular/core";
 import {
@@ -17,6 +18,7 @@ import { provideAdaptTaiga } from "./taigaRoot";
 for (const test of serverSourceHydrationTests({
   name: "Taiga UI",
   Table: AdaptDataTable,
+  FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
   searchable: false,

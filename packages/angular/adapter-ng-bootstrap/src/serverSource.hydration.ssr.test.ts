@@ -2,6 +2,7 @@
 import "@angular/localize/init";
 import "@angular/compiler";
 
+import { AdaptFilterHeaderRow } from "@adapttable/ng-bootstrap/header-filters";
 import { standardFeatures } from "@adapttable/ng-bootstrap/preset";
 import {
   provideServerRendering,
@@ -15,6 +16,7 @@ import { AdaptDataTable } from "./dataTable";
 for (const test of serverSourceHydrationTests({
   name: "ng-bootstrap",
   Table: AdaptDataTable,
+  FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
 }))

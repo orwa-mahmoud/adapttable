@@ -3,6 +3,7 @@ import {
   injectServerData,
   type TableQueryHandler,
 } from "@adapttable/angular";
+import { defaultLabels } from "@adapttable/angular/adapter";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -34,6 +35,8 @@ export interface HydratingKit {
   readonly name: string;
   /** The kit's table. */
   readonly Table: Type<unknown>;
+  /** The kit's filter row, for a header the app writes itself. */
+  readonly FilterRow: Type<unknown>;
   /** The kit's standard features, as an app composes them. */
   readonly features: () => readonly unknown[];
   /**
@@ -59,7 +62,8 @@ export interface HydratingKit {
 /**
  * The shared `serverSource.hydration.ssr.test.ts` suite: a table over a
  * server source hydrating over its server render, with the first page sent in
- * the HTML, with none, and on a phone.
+ * the HTML, with none, and on a phone; and the filter row in a table the app
+ * writes itself.
  *
  * Each kit's runner sits under its `vitest.ssr.config.ts`, in a browser window
  * with no browser testing platform, so the server platform can render first.
@@ -180,6 +184,42 @@ export function serverSourceHydrationTests(
     });
   }
 
+  /** A table of the app's own, with the kit's filter row in its head. */
+  @Component({
+    selector: "app-root",
+    imports: [kit.FilterRow],
+    template: `
+      <table>
+        <thead
+          adaptFilterHeaderRow
+          [columns]="columns"
+          [defs]="defs"
+          [source]="form"
+          [labels]="labels"
+        >
+          <tr>
+            <th scope="col">City</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Amman</td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+  })
+  class OwnTableApp {
+    readonly columns = [{ key: "name" }];
+    readonly defs = [{ key: "name", type: "text" as const, label: "City" }];
+    readonly labels = defaultLabels;
+    readonly form = {
+      extra: {},
+      setExtra: () => undefined,
+      setExtras: () => undefined,
+    };
+  }
+
   /**
    * The app's hydration providers. Angular picks the server's or the
    * browser's half when they are created, so each render creates its own.
@@ -198,11 +238,14 @@ export function serverSourceHydrationTests(
   const SHELL = "<html><head></head><body><app-root></app-root></body></html>";
 
   /** Load the server's page at `url`, as the browser parses it. */
-  async function loadServerPage(url: string): Promise<string> {
+  async function loadServerPage(
+    url: string,
+    App: Type<unknown> = ServerApp
+  ): Promise<string> {
     const html = await kit.server.renderApplication(
       (context) =>
         bootstrapApplication(
-          ServerApp,
+          App,
           {
             providers: [...hydration(), kit.server.provideServerRendering()],
           },
@@ -339,6 +382,20 @@ export function serverSourceHydrationTests(
         await second.whenStable();
         expect(names()).toEqual(["Amman", "Dubai"]);
         second.destroy();
+      });
+
+      it("keeps the filter row in the head of a table the app writes", async () => {
+        await loadServerPage("/cities", OwnTableApp);
+        const cell = document.querySelector("tbody td");
+        const [row] = parts("filter-header-row");
+        expect(row?.parentElement?.localName).toBe("thead");
+        const app = await bootstrapApplication(OwnTableApp, {
+          providers: hydration(),
+        });
+        await app.whenStable();
+        expect(document.querySelector("tbody td")).toBe(cell);
+        expect(parts("filter-header-row")).toEqual([row]);
+        app.destroy();
       });
     });
   });

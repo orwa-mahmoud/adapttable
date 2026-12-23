@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 import "@angular/compiler";
 
+import { AdaptFilterHeaderRow } from "@adapttable/ngx-bootstrap/header-filters";
 import { standardFeatures } from "@adapttable/ngx-bootstrap/preset";
 import {
   provideServerRendering,
@@ -15,6 +16,7 @@ import { AdaptDataTable } from "./dataTable";
 for (const test of serverSourceHydrationTests({
   name: "ngx-bootstrap",
   Table: AdaptDataTable,
+  FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
 }))

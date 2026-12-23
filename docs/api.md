@@ -4427,7 +4427,8 @@ groups)` builds that layout; the layout features file it under
   `injectFilterOptions` a definition's choices as a `FilterOptionsState`; and
   `textFilterFor`, `rangeFilterFor` and `booleanFilterFor` the per-field
   widgets a kit's form draws. `checklistSlice` and `nextChecklistViewport`
-  window a long checklist. `AdaptFilterHeaderChrome` and
+  window a long checklist. `AdaptFilterHeaderChrome` (an element, or
+  `adaptFilterHeaderChrome` on a `<tr>`) and
   `AdaptFilterHeaderControlChrome` are the compact header-filter row.
   `FilterHeaderSlots` names the kit's search, select, range and multi
   controls (`FilterHeaderSearchProps`, `FilterHeaderSelectProps`,
@@ -4719,7 +4720,8 @@ factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,
 `AdaptFilterDrawer`, `AdaptFilterPopover`, `AdaptFilterChips`,
-`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow`,
+`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow` (an element,
+or `adaptFilterHeaderRow` on a `<thead>` you write),
 `AdaptFilterHeaderControl`, `bulkActions` (`AdaptBulkBar`),
 `rowActions` (`RowActionsFeatureOptions`), `densityChooser`
 (`AdaptDensityButton`), `fullscreen` (`AdaptFullscreenButton`), `exportCsv`

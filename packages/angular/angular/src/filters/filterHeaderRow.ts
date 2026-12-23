@@ -40,6 +40,7 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
   input,
@@ -325,86 +326,120 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
 }
 
 /**
+ * How a part that may sit on its own tag or on a native table element lays
+ * out. Its own tag has no box, so the rows and cells inside it join the table
+ * around it; a `<thead>` or `<tr>` keeps the display the table gives it.
+ *
+ * @returns The host's `display`, or null to leave it alone.
+ *
+ * @public
+ */
+export function injectTableHostDisplay(): "contents" | null {
+  const { localName } =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  return localName.includes("-") ? "contents" : null;
+}
+
+/**
  * Second header row of per-column quick filters. Pads and spacers match the
  * leaf header so sticky, pin offsets and column windowing stay aligned.
  * Renders nothing when the row is disabled or there is no definition.
  *
+ * On a `<tr adaptFilterHeaderChrome>` that element is the row itself, which a
+ * server-rendered table needs: a browser moves an unknown tag out of a table
+ * while it reads the page.
+ *
  * @public
  */
 @Component({
-  selector: "adapt-filter-header-chrome",
-  imports: [AdaptColumnSpacer, AdaptFilterHeaderControlChrome],
+  selector: "adapt-filter-header-chrome, tr[adaptFilterHeaderChrome]",
+  imports: [
+    AdaptColumnSpacer,
+    AdaptFilterHeaderControlChrome,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
+  host: {
+    "[style.display]": "display",
+    "[attr.data-adapttable-part]": "isRow() ? 'filter-header-row' : null",
+    "[attr.aria-label]": "isRow() ? labels().headerFilters : null",
+    "[attr.hidden]": "display === null && !shown() ? '' : null",
+    "[class]": "isRow() ? rowClass() : undefined",
+  },
   template: `
-    @if (shown()) {
+    @if (isRow()) {
+      <ng-container [ngTemplateOutlet]="cells" />
+    } @else if (shown()) {
       <tr
         data-adapttable-part="filter-header-row"
         [attr.aria-label]="labels().headerFilters"
         [class]="rowClass()"
       >
-        @if (expandable()) {
-          <td
-            data-adapttable-part="expand-header"
-            [class]="padClass(classNames()?.expandHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (showReorder()) {
-          <td
-            data-adapttable-part="reorder-header"
-            [class]="padClass(classNames()?.reorderHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (selection()) {
-          <td
-            data-adapttable-part="selection-header"
-            [class]="padClass(classNames()?.selectionHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
-        }
-        @for (column of columns(); track column.key) {
-          <th
-            data-adapttable-part="filter-header-cell"
-            [attr.data-column-key]="column.key"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [attr.data-pinned]="pinned(column.key)"
-            [class]="cellClass()"
-            [style]="styled(column)"
-          >
-            @if (defFor(column.key); as def) {
-              <adapt-filter-header-control-chrome
-                [def]="def"
-                [source]="source()"
-                [labels]="labels()"
-                [slots]="slots()"
-                [className]="classNames()?.filterHeaderInput"
-                [menuClassName]="classNames()?.filterHeaderMenu"
-                [registry]="registry()"
-              />
-            }
-          </th>
-        }
-        @if (columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
-        }
-        @if (showActions()) {
-          <td
-            data-adapttable-part="actions-header"
-            [class]="padClass(classNames()?.actionsHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
+        <ng-container [ngTemplateOutlet]="cells" />
       </tr>
     }
+    <ng-template #cells>
+      @if (expandable()) {
+        <td
+          data-adapttable-part="expand-header"
+          [class]="padClass(classNames()?.expandHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (showReorder()) {
+        <td
+          data-adapttable-part="reorder-header"
+          [class]="padClass(classNames()?.reorderHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (selection()) {
+        <td
+          data-adapttable-part="selection-header"
+          [class]="padClass(classNames()?.selectionHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (columnSpacers(); as spacers) {
+        <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
+      }
+      @for (column of columns(); track column.key) {
+        <th
+          data-adapttable-part="filter-header-cell"
+          [attr.data-column-key]="column.key"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [attr.data-pinned]="pinned(column.key)"
+          [class]="cellClass()"
+          [style]="styled(column)"
+        >
+          @if (defFor(column.key); as def) {
+            <adapt-filter-header-control-chrome
+              [def]="def"
+              [source]="source()"
+              [labels]="labels()"
+              [slots]="slots()"
+              [className]="classNames()?.filterHeaderInput"
+              [menuClassName]="classNames()?.filterHeaderMenu"
+              [registry]="registry()"
+            />
+          }
+        </th>
+      }
+      @if (columnSpacers(); as spacers) {
+        <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
+      }
+      @if (showActions()) {
+        <td
+          data-adapttable-part="actions-header"
+          [class]="padClass(classNames()?.actionsHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+    </ng-template>
   `,
 })
 export class AdaptFilterHeaderChrome<TRow> {
@@ -451,9 +486,17 @@ export class AdaptFilterHeaderChrome<TRow> {
   /** Per-part classes for the row. */
   readonly classNames = input<FilterHeaderClassNames>();
 
+  /** The host's `display`: null when the host is a table row. */
+  protected readonly display = injectTableHostDisplay();
+
   /** The row is drawn only when it is enabled and has a definition. */
   protected readonly shown = computed(
     () => this.enabled() && drawnFilterDefs(this.defs()).length > 0
+  );
+
+  /** Whether the host element is the row, and there is a row to draw. */
+  protected readonly isRow = computed(
+    () => this.display === null && this.shown()
   );
 
   /** Class for the row. */

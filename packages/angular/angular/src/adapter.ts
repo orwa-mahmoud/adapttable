@@ -192,6 +192,7 @@ export {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
   type FilterHeaderSlots,
+  injectTableHostDisplay,
 } from "./filters/filterHeaderRow";
 export {
   AdaptFilterTreeChrome,

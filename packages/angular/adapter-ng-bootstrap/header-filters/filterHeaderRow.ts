@@ -16,6 +16,7 @@ import {
   type FilterHeaderSearchProps,
   type FilterHeaderSelectProps,
   type FilterHeaderSlots,
+  injectTableHostDisplay,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
@@ -199,15 +200,20 @@ export class AdaptFilterHeaderControl<TRow> {
 /**
  * The filter row under the column headers, drawn with this kit's controls.
  *
+ * In a table the server renders, put it on the head and keep your own header
+ * row inside: `<thead adaptFilterHeaderRow …><tr>…</tr></thead>`.
+ *
  * @public
  */
 @Component({
-  selector: "adapt-filter-header-row",
+  selector: "adapt-filter-header-row, thead[adaptFilterHeaderRow]",
   imports: [AdaptFilterHeaderChrome],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
+  host: { "[style.display]": "display" },
   template: `
-    <adapt-filter-header-chrome
+    <ng-content />
+    <tr
+      adaptFilterHeaderChrome
       [enabled]="enabled()"
       [columns]="columns()"
       [defs]="defs()"
@@ -225,7 +231,7 @@ export class AdaptFilterHeaderControl<TRow> {
       [stickyAttr]="stickyAttr()"
       [classNames]="classNames()"
       [slots]="slots"
-    />
+    ></tr>
   `,
 })
 export class AdaptFilterHeaderRow<TRow> {
@@ -269,6 +275,9 @@ export class AdaptFilterHeaderRow<TRow> {
   readonly stickyAttr = input<true>();
   /** Per-part classes for the row. */
   readonly classNames = input<FilterHeaderClassNames>();
+
+  /** The host's `display`: null when the host is a table head. */
+  protected readonly display = injectTableHostDisplay();
 
   /** This kit's native controls. */
   protected readonly slots = SLOTS;

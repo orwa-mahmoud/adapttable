@@ -83,6 +83,27 @@ resolved `labels`; optional `registry`, leading-column flags, column-window
 spacers and sticky/pinning callbacks keep its cells aligned with the header.
 The single control requires one definition, a source and resolved labels.
 
+Put the row on the table's head, with your own header row inside it:
+
+```html
+<thead
+  adaptFilterHeaderRow
+  [columns]="columns"
+  [defs]="defs"
+  [source]="source"
+  [labels]="labels"
+>
+  <tr>
+    <th scope="col">Name</th>
+  </tr>
+</thead>
+```
+
+The `<adapt-filter-header-row>` tag inside a `<thead>` draws the same row in an
+application that renders in the browser only. A page the server renders needs
+the attribute, because a browser moves an unknown tag out of a table while it
+reads the HTML.
+
 These controls are Angular standalone components with property-bound inputs.
 The headless binding's `AdaptFilterHeaderChrome` takes required kit slots;
 it does not supply native controls for a themed adapter. See
