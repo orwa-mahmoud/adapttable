@@ -26878,7 +26878,7 @@ From your Angular application root (the folder containing `angular.json` and
 `package.json`), run:
 
 ```sh
-npx @adapttable/cli@3.2.0 init
+npx @adapttable/cli init
 ```
 
 The CLI recognizes an Angular project when **both** `angular.json` and an
@@ -26886,7 +26886,8 @@ The CLI recognizes an Angular project when **both** `angular.json` and an
 this order: Angular Material, ng-bootstrap, Spartan, Taiga UI, NG-ZORRO,
 Angular Aria, ngx-bootstrap, then Angular CDK. Install your preferred UI kit
 before running the command. It chooses Angular unstyled when no kit signal
-is present. There is no `--kit` option.
+is present. Pass `--kit` to choose one yourself, for example
+`npx @adapttable/cli init --kit angular-material`.
 
 It writes a standalone `PeopleTable` to `src/app/peopleTable.ts` and prints the
 package installation command. Run that printed command, then import

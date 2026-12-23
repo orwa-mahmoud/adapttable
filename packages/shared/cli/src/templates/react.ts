@@ -1,6 +1,7 @@
 import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
+  DOCS_ORIGIN,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -68,4 +69,6 @@ export const REACT_TEMPLATE: FrameworkTemplate = {
       ...(setup ? [`   ${setup}`] : []),
     ];
   },
+  // One page covers every React kit's packages and provider.
+  guideUrl: () => `${DOCS_ORIGIN}/react/getting-started/`,
 };

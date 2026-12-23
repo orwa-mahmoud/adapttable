@@ -1,6 +1,7 @@
 import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
+  DOCS_ORIGIN,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -41,21 +42,29 @@ ${columnRows("    ")}  ];
 /** The styles and providers a kit needs in its host, by kit. */
 const KIT_SETUP: Partial<Record<Kit, string>> = {
   "angular-aria":
-    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/angular-aria/styles.css. See /angular/aria/.",
+    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/angular-aria/styles.css.",
   "angular-cdk":
-    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/angular-cdk/styles.css. See /angular/angular-cdk/.",
+    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/angular-cdk/styles.css.",
   "ngx-bootstrap":
-    "Use zoneless Angular 22 and import @adapttable/ngx-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript. See /angular/ngx-bootstrap/.",
+    "Use zoneless Angular 22 and import @adapttable/ngx-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript.",
   "angular-material":
-    "Configure an Angular Material Sass theme and import @adapttable/angular-material/styles.css plus @angular/cdk/overlay-prebuilt.css. See /angular/material/.",
+    "Configure an Angular Material Sass theme and import @adapttable/angular-material/styles.css plus @angular/cdk/overlay-prebuilt.css.",
   "ng-bootstrap":
-    "Add @angular/localize/init to the build's polyfills in angular.json (ng add @angular/localize does it) and import @adapttable/ng-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript. See /angular/ng-bootstrap/.",
+    "Add @angular/localize/init to the build's polyfills in angular.json (ng add @angular/localize does it) and import @adapttable/ng-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript.",
   spartan:
-    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/spartan/styles.css; the kit's stylesheet is plain CSS and needs no Tailwind build. See /angular/spartan/.",
+    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/spartan/styles.css; the kit's stylesheet is plain CSS and needs no Tailwind build.",
   "taiga-ui":
-    "Register provideAdaptTaiga() from @adapttable/taiga-ui in bootstrap providers, and add node_modules/@taiga-ui/icons/src to the build's assets in angular.json with the output assets/taiga-ui/icons. See /angular/taiga-ui/.",
+    "Register provideAdaptTaiga() from @adapttable/taiga-ui in bootstrap providers, and add node_modules/@taiga-ui/icons/src to the build's assets in angular.json with the output assets/taiga-ui/icons.",
   "ng-zorro":
     'NG-ZORRO requires Angular 22 and ng-zorro-antd 22.1.1-compatible peers. Match any missing Angular peers to your installed Angular version. Add @import "ng-zorro-antd/ng-zorro-antd.min.css"; to your global stylesheet, and provideNzI18n(en_US) from ng-zorro-antd/i18n to your bootstrap providers so its own texts are English.',
+};
+
+/** The docs page that covers a kit's setup, where its slug is not the kit id. */
+const GUIDE_SLUGS: Readonly<Partial<Record<Kit, string>>> = {
+  "angular-unstyled": "getting-started",
+  "ng-zorro": "getting-started",
+  "angular-material": "material",
+  "angular-aria": "aria",
 };
 
 /** The Angular starter: one standalone component, imported by a host component. */
@@ -63,8 +72,6 @@ export const ANGULAR_TEMPLATE: FrameworkTemplate = {
   label: "Angular",
   bindings: ["@adapttable/angular"],
   keepsHostPeers: true,
-  notice:
-    "   Note: Angular kits are prepared for their first public release. Check registry availability before installing; use built local packages until your registry provides the Angular binding and kit.",
   component,
   componentPath: "src/app/peopleTable.ts",
   setupFiles: () => [],
@@ -75,4 +82,6 @@ export const ANGULAR_TEMPLATE: FrameworkTemplate = {
       ...(setup ? [`   ${setup}`] : []),
     ];
   },
+  guideUrl: (info) =>
+    `${DOCS_ORIGIN}/angular/${GUIDE_SLUGS[info.kit] ?? info.kit}/`,
 };

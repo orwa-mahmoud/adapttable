@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -17,6 +18,8 @@ import { InitError, type InitIO, runInit } from "./init";
 import { choosePackageManager, installCommand } from "./packageManager";
 import { packagesFor, scaffoldFiles, starterComponent } from "./scaffold";
 import { workspaceFolders } from "./typeCheckInPackage";
+
+const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
 
 describe("detectFramework", () => {
   it("requires both the Angular dependency and workspace file", () => {
@@ -422,13 +425,7 @@ describe("runInit", () => {
     );
     expect(logs.join("\n")).toContain("detected Angular (Angular unstyled)");
     expect(logs.join("\n")).toContain(
-      "Angular kits are prepared for their first public release"
-    );
-    expect(logs.join("\n")).toContain(
       "add PeopleTable to its imports, and render <people-table />"
-    );
-    expect(logs.join("\n")).toContain(
-      "Check registry availability before installing; use built local packages"
     );
     expect(logs.join("\n")).not.toContain("private workspace packages");
     expect(logs.join("\n")).not.toContain("MantineProvider");
@@ -463,12 +460,6 @@ describe("runInit", () => {
     );
     expect(written["src/app/peopleTable.ts"]).toContain(
       'from "@adapttable/ng-zorro"'
-    );
-    expect(logs.join("\n")).toContain(
-      "Angular kits are prepared for their first public release"
-    );
-    expect(logs.join("\n")).toContain(
-      "Check registry availability before installing; use built local packages"
     );
     expect(logs.join("\n")).not.toContain("private workspace packages");
     expect(logs.join("\n")).toContain("NG-ZORRO requires Angular 22");
@@ -637,7 +628,7 @@ const angularReleaseKits = [
   },
 ];
 
-describe("Angular kit first-public-release discovery", () => {
+describe("Angular kit discovery", () => {
   it.each(angularReleaseKits)(
     "detects $signal only in Angular and includes its public install target",
     ({ signal, version, kit, adapter, peers }) => {
@@ -713,10 +704,6 @@ describe.each([
       const output = logs.join("\n");
       expect(output).toContain("1. Install the packages:");
       expect(output).toContain(result.installCommand);
-      expect(output).toContain(
-        "Angular kits are prepared for their first public release"
-      );
-      expect(output).toContain("Check registry availability before installing");
       expect(output).toContain(
         "add PeopleTable to its imports, and render <people-table />"
       );
@@ -1041,4 +1028,42 @@ describe("the printed install line", () => {
     expect(packages).toContain("@taiga-ui/kit@5.30.0");
     expect(packages).toContain("@taiga-ui/icons@5.30.0");
   });
+});
+
+describe("the guide init points at", () => {
+  const output = (info: KitInfo) => {
+    const framework = info.framework ?? "react";
+    const { io, logs } = makeIO(
+      JSON.stringify({ dependencies: HOSTS[framework] }),
+      [],
+      framework === "angular" ? ["angular.json"] : []
+    );
+    runInit(io, { kit: info.kit });
+    return logs.join("\n");
+  };
+
+  it.each(KITS)("is a page of the docs for $kit", (info) => {
+    const framework = info.framework ?? "react";
+    const printed = output(info);
+    const link =
+      /Docs: https:\/\/adapttable\.orwamahmoud\.com\/(react|vue|angular)\/([a-z0-9-]+)\/$/m.exec(
+        printed
+      );
+    expect(link?.[1]).toBe(framework);
+    const folder = framework === "react" ? "" : `${framework}/`;
+    const page = `docs/${folder}${link?.[2]}.md`;
+    expect(existsSync(join(REPO, page)), page).toBe(true);
+    expect(printed).not.toContain("github.com/orwa-mahmoud/adapttable");
+    // A path with no site in front of it opens nothing from a terminal.
+    expect(printed).not.toMatch(/See \/[a-z]/);
+  });
+
+  it.each(KITS.filter((info) => info.framework === "angular"))(
+    "does not send a $kit reader to look for unpublished packages",
+    (info) => {
+      expect(output(info)).not.toMatch(
+        /first public release|registry availability|local packages/i
+      );
+    }
+  );
 });

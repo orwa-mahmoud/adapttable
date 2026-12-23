@@ -18,6 +18,7 @@ import {
   type PackageManager,
 } from "./packageManager";
 import { packagesFor, scaffoldFiles, templateFor } from "./scaffold";
+import { DOCS_ORIGIN } from "./starter";
 
 /**
  * The filesystem + logging surface `runInit` depends on (injectable).
@@ -173,7 +174,7 @@ function selectedKit(
 ): KitInfo {
   if (framework === "vue" && Object.hasOwn(deps, "nuxt")) {
     throw new InitError(
-      "Vue init currently scaffolds plain Vue/Vite apps. For a Nuxt app, use the kit's Nuxt module/provider setup at https://adapttable.orwamahmoud.com/vue/getting-started/; no files were written."
+      `Vue init currently scaffolds plain Vue/Vite apps. For a Nuxt app, use the kit's Nuxt module/provider setup at ${DOCS_ORIGIN}/vue/getting-started/; no files were written.`
     );
   }
   if (kit !== undefined) {
@@ -244,7 +245,6 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
   io.log(headline(info, template.label, options.kit !== undefined, deps));
   const chakraNote = chakraVersionWarning(info.kit, deps["@chakra-ui/react"]);
   if (chakraNote) io.log(chakraNote);
-  if (template.notice) io.log(template.notice);
   io.log("");
   io.log(
     info.privatePreview
@@ -268,7 +268,7 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
   }
   io.log("");
   for (const line of template.hostSetup(info)) io.log(line);
-  io.log("   Docs: https://github.com/orwa-mahmoud/adapttable");
+  io.log(`   Docs: ${template.guideUrl(info)}`);
 
   return {
     framework,
