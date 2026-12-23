@@ -7,6 +7,7 @@ import { type CSSProperties, useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import { FeatureProviders } from "../features/providers";
 import { useFrontendData } from "../source/useFrontendData";
@@ -46,12 +47,15 @@ const PAINT: KitDesktopPaint = {
 
 /** The style of every data cell drawn since the last reset. */
 const drawn: (CSSProperties | undefined)[] = [];
+/** The id of every body row drawn since the last reset. */
+const drawnRows: unknown[] = [];
 
 const DesktopTable = createDesktopTable<object>({
   widths: { expansion: 40, selection: 40, actions: 80 },
-  Row: ({ kind: _kind, elementRef, selected: _selected, ...rest }) => (
-    <tr ref={elementRef} {...rest} />
-  ),
+  Row: ({ kind, elementRef, selected: _selected, ...rest }) => {
+    if (kind === "body") drawnRows.push(rest["data-row-id"]);
+    return <tr ref={elementRef} {...rest} />;
+  },
   Cell: ({ kind, ...rest }) => {
     if (kind === "data") drawn.push(rest.style);
     return <td {...rest} />;
@@ -95,10 +99,13 @@ const kit: KitTable = {
 
 type Override = Partial<Omit<KitTableProps<Row>, "mode" | "source">>;
 
+const SELECTABLE: Override = { features: [selection()] };
+
 function Table({ override }: { readonly override?: Override }) {
   const [urlAdapter] = useState(() => createMemoryAdapter(""));
+  const [data, setData] = useState(ROWS);
   const source = useFrontendData<Row>({
-    data: ROWS,
+    data,
     urlAdapter,
     columns: COLUMNS,
   });
@@ -111,6 +118,18 @@ function Table({ override }: { readonly override?: Override }) {
   });
   return (
     <FeatureProviders props={props}>
+      <button
+        type="button"
+        onClick={() =>
+          setData((rows) =>
+            rows.map((row) =>
+              row.id === "a" ? { ...row, name: "Adele" } : row
+            )
+          )
+        }
+      >
+        Rename Ada
+      </button>
       <TableComposition<Row> props={props} kit={kit} />
     </FeatureProviders>
   );
@@ -118,21 +137,42 @@ function Table({ override }: { readonly override?: Override }) {
 
 const cellOf = (text: string) => screen.getByText(text).closest("td")!;
 
-beforeEach(() => {
+const reset = (): void => {
   drawn.length = 0;
-});
+  drawnRows.length = 0;
+};
+
+beforeEach(reset);
 
 describe("the shared desktop table", () => {
   it("draws no data cell again for a search keystroke", () => {
     render(<Table />);
     expect(drawn.length).toBeGreaterThan(0);
-    drawn.length = 0;
+    reset();
     const search = screen.getByRole("searchbox");
     act(() => {
       fireEvent.change(search, { target: { value: "a" } });
     });
     expect(search).toHaveValue("a");
     expect(drawn).toHaveLength(0);
+    expect(drawnRows).toHaveLength(0);
+  });
+
+  it("draws only the row whose selection changed", () => {
+    render(<Table override={SELECTABLE} />);
+    reset();
+    fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
+    expect(screen.getAllByLabelText("Select row")[0]).toBeChecked();
+    expect(drawnRows).toEqual(["a"]);
+  });
+
+  it("draws only the row the host replaced, with its new value", () => {
+    render(<Table />);
+    reset();
+    fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
+    expect(screen.getByText("Adele")).toBeInTheDocument();
+    expect(screen.queryByText("Ada")).toBeNull();
+    expect(drawnRows).toEqual(["a"]);
   });
 
   it("gives every cell of a plain column the same style object", () => {

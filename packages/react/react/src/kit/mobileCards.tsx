@@ -9,6 +9,8 @@
  * list in its library's rhythm.
  */
 
+"use no memo";
+
 import { cellFlashAttr, mobileCardListStyle } from "@adapttable/core/binding";
 import {
   type ComponentType,

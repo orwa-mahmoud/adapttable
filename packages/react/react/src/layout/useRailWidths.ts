@@ -2,6 +2,8 @@
  * The rails' rendered widths, read from the table header while anything is
  * pinned, so pinned columns sit exactly past them.
  */
+"use no memo";
+
 import {
   type MeasuredRailWidths,
   observeRailWidths,

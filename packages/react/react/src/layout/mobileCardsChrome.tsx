@@ -5,6 +5,8 @@
  * A kit fills the card slot with its own card element and the fields inside
  * it. The kit's public card list keeps the same props and forwards them here.
  */
+"use no memo";
+
 import {
   type CSSProperties,
   type ElementType,

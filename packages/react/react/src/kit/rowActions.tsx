@@ -6,6 +6,8 @@
  * choice between a strip of buttons and a menu. A kit hands over how one
  * action looks, the strip around them, the menu and its icons.
  */
+"use no memo";
+
 import {
   type ConfirmHandler,
   type RowAction,

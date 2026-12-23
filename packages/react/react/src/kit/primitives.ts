@@ -10,6 +10,8 @@
  * Refs travel as `elementRef`, not `ref`, so a primitive written as a plain
  * function works under React 18 as well as 19.
  */
+"use no memo";
+
 import type {
   ButtonHTMLAttributes,
   ComponentType,

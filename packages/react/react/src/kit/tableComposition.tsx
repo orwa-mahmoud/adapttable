@@ -8,6 +8,8 @@
  * ({@link KitTable}) and one frame that lays the finished regions out in its
  * library's surface and spacing.
  */
+"use no memo";
+
 import {
   type TableDensity,
   type TableErrorState,

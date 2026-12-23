@@ -7,6 +7,8 @@
  * rest of the walk the attributes it adds to the root. Fills nest in feature
  * order; when two add the same attribute, the later one's value is used.
  */
+"use no memo";
+
 import { featureSlotKey, rowSlotKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 

@@ -1,3 +1,5 @@
+"use no memo";
+
 /** The host's class for a part the binding draws, when the kit has a map. */
 
 /**

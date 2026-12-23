@@ -1,3 +1,5 @@
+"use no memo";
+
 /**
  * Each feature's controls, built once from a kit's primitives.
  *

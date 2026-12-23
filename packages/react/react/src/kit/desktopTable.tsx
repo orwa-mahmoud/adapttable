@@ -9,6 +9,8 @@
  * actions, and the paint that keeps rails and pinned cells opaque in its own
  * colours.
  */
+"use no memo";
+
 import {
   PINNED_SUMMARY_BOTTOM_PART,
   PINNED_SUMMARY_TOP_PART,

@@ -3,6 +3,8 @@
  *
  * Lives here so desktop assembly never imports pinned-row chrome.
  */
+"use no memo";
+
 import { useCallback, useEffect, useState } from "react";
 
 export const unmeasuredElementRef = () => undefined;

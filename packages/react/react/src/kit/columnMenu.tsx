@@ -6,6 +6,8 @@
  * Escape. The kit's primitives draw every control, and its look gives the
  * spacing that keeps the menu in its library's rhythm.
  */
+"use no memo";
+
 import {
   ACTIONS_COLUMN_KEY,
   type ColumnMenuItem,
