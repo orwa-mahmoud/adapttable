@@ -6,6 +6,7 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import { type FilterDef } from "@adapttable/react/adapter";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
@@ -45,9 +46,11 @@ function Harness(props: {
     Omit<Parameters<typeof DataTable<Row>>[0], "mode" | "source">
   >;
 }) {
+  // The adapter holds the sort, so the host makes it once.
+  const [urlAdapter] = useState(() => createMemoryAdapter(""));
   const source = useFrontendData<Row>({
     data: ROWS,
-    urlAdapter: createMemoryAdapter(""),
+    urlAdapter,
     columns,
     paginationMode: "paged",
     defaults: { limit: 5 },

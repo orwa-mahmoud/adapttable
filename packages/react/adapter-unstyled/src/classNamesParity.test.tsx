@@ -7,6 +7,7 @@ import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import type * as AdapterModule from "@adapttable/react/adapter";
 import { type FilterDef, useDataTableShell } from "@adapttable/react/adapter";
 import { act, fireEvent, render } from "@testing-library/react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FilterHeaderRow } from "./components/kitControls";
@@ -243,9 +244,11 @@ function Harness(props: {
   limit?: number;
   override?: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">>;
 }) {
+  // The adapter holds the table's state, so the host makes it once.
+  const [urlAdapter] = useState(() => createMemoryAdapter(props.url ?? ""));
   const source = useFrontendData<Row>({
     data: props.data ?? ROWS,
-    urlAdapter: createMemoryAdapter(props.url ?? ""),
+    urlAdapter,
     columns,
     paginationMode: props.mode ?? "paged",
     isLoading: props.isLoading,

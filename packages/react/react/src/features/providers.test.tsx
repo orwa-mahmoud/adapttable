@@ -174,10 +174,12 @@ describe("FeatureProviders", () => {
   });
 
   // A factory is normally called inline in the host's render, so it returns a
-  // NEW feature object every time. That must not reach the tree as a new
-  // component type — React would remount it and a drag in flight would die.
+  // NEW feature object every time, around the one component its module holds.
+  // The new object must not remount it, or a drag in flight would die.
   it("does not remount when a factory is called again with the same options", () => {
     const log: string[] = [];
+    const { provider } = publishing("counter", COUNTER, 1, log);
+    const counter = (): TableFeature => ({ id: "counter", provider });
     function Host() {
       const [, force] = useState(0);
       return (
@@ -185,9 +187,7 @@ describe("FeatureProviders", () => {
           <button type="button" onClick={() => force((n) => n + 1)}>
             rerender
           </button>
-          <FeatureProviders
-            props={resolved([publishing("counter", COUNTER, 1, log)])}
-          >
+          <FeatureProviders props={resolved([counter()])}>
             <Readout />
           </FeatureProviders>
         </>
