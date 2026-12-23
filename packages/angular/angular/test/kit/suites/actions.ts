@@ -51,6 +51,7 @@ export function actionsTests(
           [defaults]="{ limit: 5 }"
           [features]="features()"
           [confirm]="confirm"
+          [classNames]="{ rowActionsList: 'host-list' }"
         />
       `,
     })
@@ -226,6 +227,21 @@ export function actionsTests(
         });
         expect(buttons() - closed).toBe(2);
         create.mockRestore();
+      });
+
+      it("gives the open menu's list the host's class", async () => {
+        const { parts, settle } = await mount([
+          rowActions(actions, { layout: "menu" }),
+        ]);
+        parts<HTMLElement>("row-actions-trigger")[0]!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(
+            document.querySelectorAll(
+              '.host-list [data-adapttable-part="action-button"]'
+            )
+          ).toHaveLength(2);
+        });
       });
 
       it("puts the actions on each phone card", async () => {

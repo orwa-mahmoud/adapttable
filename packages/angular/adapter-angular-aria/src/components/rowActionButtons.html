@@ -31,7 +31,9 @@
     <div
       #list
       ngMenu
+      data-adapttable-part="row-actions-list"
       class="adapt-aria-menu"
+      [class]="classNames().rowActionsList"
       [style]="listStyle"
       [softDisabled]="false"
       [attr.aria-label]="labels().rowActionsMenu"
