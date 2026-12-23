@@ -4,14 +4,21 @@ import {
   type ExportCsvOptions,
 } from "@adapttable/angular";
 import { type ExportTable } from "@adapttable/angular/adapter";
+import { buildFormulaColumns } from "@adapttable/angular/formula";
+import { type ExportPayload } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { pdfWriter } from "@adapttable/core/pdf";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
+import {
+  drawnText,
+  latinTestFont,
+} from "../../../../../shared/core/src/export/testPdf";
 import { type AngularKitUnderTest, isChecked } from "../kit";
 
 /**
@@ -422,6 +429,152 @@ export function exportPrintTests(
     afterEach(() => {
       document.body.replaceChildren();
       vi.unstubAllGlobals();
+    });
+
+    interface Member {
+      id: string;
+      age: number;
+      active: boolean;
+    }
+
+    @Component({
+      selector: "state-word",
+      template: `{{ value() ? "on" : "off" }}`,
+    })
+    class StateWord {
+      readonly value = input<unknown>();
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features"
+        [urlSync]="false"
+        [forceMobile]="false"
+      />`,
+    })
+    class TypedHost {
+      readonly tables: ExportTable[] = [];
+      readonly rows: Member[] = [
+        { id: "1", age: 36, active: true },
+        { id: "2", age: 45, active: false },
+      ];
+      readonly columns: ColumnDef<Member>[] = [
+        { key: "age" },
+        { key: "active", cell: StateWord },
+      ];
+      readonly rowKey = (row: Member) => row.id;
+      readonly features = [
+        exportCsv<Member>({
+          writer: {
+            extension: "csv",
+            build: ({ table }) => {
+              this.tables.push(table);
+              return {
+                text: "export",
+                parts: ["export"],
+                mimeType: "text/plain",
+              };
+            },
+          },
+        }),
+      ];
+    }
+
+    it("gives the file and a cell component the value of a key column", async () => {
+      vi.stubGlobal("URL", {
+        ...URL,
+        createObjectURL: () => "blob:export",
+        revokeObjectURL: () => undefined,
+      });
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+        () => undefined
+      );
+      const fixture = TestBed.createComponent(TypedHost);
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(
+        [...element.querySelectorAll(kitSelector("cell"))].map((cell) =>
+          cell.textContent?.trim()
+        )
+      ).toEqual(["36", "on", "45", "off"]);
+      element
+        .querySelector<HTMLButtonElement>(kitSelector("export-csv-button"))!
+        .click();
+      const { tables } = fixture.componentInstance;
+      await vi.waitFor(() => expect(tables).toHaveLength(1));
+      expect(tables[0]!.rows).toEqual([
+        [36, true],
+        [45, false],
+      ]);
+    });
+
+    interface Priced {
+      id: string;
+      name: string;
+      price: number;
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features"
+        [urlSync]="false"
+        [forceMobile]="false"
+      />`,
+    })
+    class RtlPdfHost {
+      readonly files: ExportPayload[] = [];
+      readonly rows: Priced[] = [{ id: "1", name: "Person 3", price: 505.25 }];
+      readonly columns: ColumnDef<Priced>[] = [
+        { key: "name" },
+        ...buildFormulaColumns<Priced>([
+          { key: "unitTotal", formula: "=price * 2" },
+        ]).columns,
+      ];
+      readonly rowKey = (row: Priced) => row.id;
+      readonly features = [
+        exportCsv<Priced>({
+          writer: pdfWriter({ font: latinTestFont(), direction: "rtl" }),
+          onAfterExport: ({ file }) => {
+            this.files.push(file);
+          },
+        }),
+      ];
+    }
+
+    it("names a formula column in words and writes numbers forwards in a right-to-left PDF", async () => {
+      vi.stubGlobal("URL", {
+        ...URL,
+        createObjectURL: () => "blob:rtl",
+        revokeObjectURL: () => undefined,
+      });
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+        () => undefined
+      );
+      const fixture = TestBed.createComponent(RtlPdfHost);
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(element.querySelector("thead")?.textContent).toContain(
+        "Unit Total"
+      );
+      element
+        .querySelector<HTMLButtonElement>(kitSelector("export-csv-button"))!
+        .click();
+      const { files } = fixture.componentInstance;
+      await vi.waitFor(() => expect(files).toHaveLength(1));
+      for (const text of ["Unit Total", "Person 3", "1010.5"])
+        expect(drawnText(files[0]!.parts[0], text)).toBe(text);
     });
   });
 }

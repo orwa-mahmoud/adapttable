@@ -44,7 +44,7 @@ import {
 } from "../filters/useActiveFilterChips";
 import { useExtraChips } from "../filters/useExtraChips";
 import { useKept } from "../hooks/useKept";
-import { paintNode } from "../paintText";
+import { paintColumn } from "../paintText";
 import { type SelectionState, useSelection } from "../selection/useSelection";
 import { useSearchInput } from "./useSearchInput";
 
@@ -460,7 +460,7 @@ export function useDataTable<TRow>(
     (column: ColumnDef<TRow>, row: TRow, rowIndex: number): ReactNode =>
       column.Cell
         ? createElement(column.Cell, { row, rowIndex })
-        : (paintNode(column.accessor?.(row)) ?? null),
+        : (paintColumn(column, row) ?? null),
     []
   );
 

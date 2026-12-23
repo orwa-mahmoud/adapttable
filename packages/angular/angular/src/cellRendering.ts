@@ -8,6 +8,7 @@ import {
   type ColumnDef,
   type Renderer,
 } from "@adapttable/angular";
+import { columnValue } from "@adapttable/core/binding";
 import { cellValue } from "@adapttable/core/engine";
 import { reflectComponentType, TemplateRef, type Type } from "@angular/core";
 
@@ -66,6 +67,6 @@ export function cellContext<TRow>(
     column,
     // Without an accessor a column reads as core reads it: its plain text,
     // then its export or sort value, then its key's path.
-    value: column.accessor ? column.accessor(row) : cellValue(row, column),
+    value: column.accessor ? columnValue(column, row) : cellValue(row, column),
   };
 }

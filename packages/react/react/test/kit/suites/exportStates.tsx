@@ -1,13 +1,23 @@
-import { type ExportWriter } from "@adapttable/core/binding";
+import {
+  type ExportPayload,
+  type ExportTable,
+  type ExportWriter,
+} from "@adapttable/core/binding";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { csvWriter, deferredExportWriter } from "@adapttable/core/export";
+import { pdfWriter } from "@adapttable/core/pdf";
 import { type ColumnDef } from "@adapttable/react";
+import { buildFormulaColumns } from "@adapttable/react/formula";
 import { act, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
+import {
+  drawnText,
+  latinTestFont,
+} from "../../../../../shared/core/src/export/testPdf";
 import type { ReactKitUnderTest } from "../kit";
 
 /**
@@ -173,6 +183,93 @@ export function exportStatesTests(
           .spyOn(HTMLAnchorElement.prototype, "click")
           .mockImplementation(() => undefined);
       }
+
+      it("gives the file the value of a key column and shows it unchanged", async () => {
+        const click = downloads();
+        const tables: ExportTable[] = [];
+        const { container } = render(
+          <DataTable
+            data={[
+              { id: "1", age: 36, active: true },
+              { id: "2", age: 45, active: false },
+            ]}
+            columns={[
+              { key: "age" },
+              { key: "active" },
+              {
+                key: "id",
+                Cell: ({ row }: { row: { id: string } }) => <b>{row.id}</b>,
+              },
+            ]}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            exportCsv={{
+              writer: {
+                extension: "csv",
+                build: (context) => {
+                  tables.push(context.table);
+                  return csvWriter.build(context);
+                },
+              },
+            }}
+          />
+        );
+        expect(
+          [...container.querySelectorAll("tbody td")].map(
+            (cell) => cell.textContent
+          )
+        ).toEqual(["36", "true", "1", "45", "false", "2"]);
+        await act(async () => {
+          part("export-csv-button")?.click();
+          await Promise.resolve();
+        });
+        await vi.waitFor(() => {
+          expect(tables).toHaveLength(1);
+        });
+        expect(tables[0]?.rows).toEqual([
+          [36, true, "1"],
+          [45, false, "2"],
+        ]);
+        click.mockRestore();
+      });
+
+      it("names a formula column in words and writes numbers forwards in a right-to-left PDF", async () => {
+        const click = downloads();
+        const files: ExportPayload[] = [];
+        const people = [{ id: "1", name: "Person 3", price: 505.25 }];
+        render(
+          <DataTable
+            data={people}
+            columns={[
+              { key: "name" },
+              ...buildFormulaColumns<(typeof people)[number]>([
+                { key: "unitTotal", formula: "=price * 2" },
+              ]).columns,
+            ]}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            exportCsv={{
+              writer: pdfWriter({ font: latinTestFont(), direction: "rtl" }),
+              onAfterExport: ({ file }) => {
+                files.push(file);
+              },
+            }}
+          />
+        );
+        expect(
+          screen.getByRole("columnheader", { name: "Unit Total" })
+        ).toBeInTheDocument();
+        await act(async () => {
+          part("export-csv-button")?.click();
+          await Promise.resolve();
+        });
+        await vi.waitFor(() => {
+          expect(files).toHaveLength(1);
+        });
+        for (const text of ["Unit Total", "Person 3", "1010.5"])
+          expect(drawnText(files[0]?.parts[0], text)).toBe(text);
+        click.mockRestore();
+      });
 
       it("starts loading the writer once the table is mounted", async () => {
         const load = vi.fn(() => Promise.resolve(csvWriter));

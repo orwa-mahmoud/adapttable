@@ -2,16 +2,22 @@ import {
   type ComposedFeature,
   type ExportAllControls,
   type ExportPayload,
+  type ExportTable,
   useServerData,
 } from "@adapttable/vue";
+import { buildFormulaColumns } from "@adapttable/vue/formula";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, effectScope, h, KeepAlive, shallowRef } from "vue";
 
+import {
+  drawnText,
+  latinTestFont,
+} from "../../../shared/core/src/export/testPdf";
 import { DataTable } from "../src";
 import { commandPalette } from "../src/command-palette";
 import { exportCsv } from "../src/export";
 import { exportCsv as legacyExportCsv } from "../src/export-csv";
-import { exportPdf } from "../src/export-pdf";
+import { exportPdf, pdfWriter } from "../src/export-pdf";
 import { exportXlsx } from "../src/export-xlsx";
 import { standardFeatures } from "../src/preset";
 import { selection } from "../src/selection";
@@ -383,4 +389,124 @@ describe.each([
     expect(host.querySelector(part("export-csv-button"))).toBeNull();
     expect(host.querySelector("a[download]")).toBeNull();
   });
+});
+
+it("gives the file and a cell renderer the value of a key column", async () => {
+  interface Person {
+    readonly id: string;
+    readonly age: number;
+    readonly active: boolean;
+  }
+  const people: readonly Person[] = [
+    { id: "a", age: 36, active: true },
+    { id: "b", age: 45, active: false },
+  ];
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override readonly createObjectURL = () => "blob:typed";
+      static override readonly revokeObjectURL = vi.fn();
+    }
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+    () => undefined
+  );
+  const tables: ExportTable[] = [];
+  try {
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns: [
+          { key: "age" },
+          { key: "active", cell: ({ value }) => (value ? "on" : "off") },
+        ],
+        rowKey: (row: Person) => row.id,
+        urlSync: false,
+        searchable: false,
+        forceMobile: false,
+        features: [
+          exportCsv<Person>({
+            writer: {
+              extension: "csv",
+              build: ({ table }) => {
+                tables.push(table);
+                return {
+                  text: "export",
+                  parts: ["export"],
+                  mimeType: "text/plain",
+                };
+              },
+            },
+          }),
+        ],
+      })
+    );
+    await tick();
+    expect(
+      [...host.querySelectorAll("tbody td")].map((cell) =>
+        cell.textContent?.trim()
+      )
+    ).toEqual(["36", "on", "45", "off"]);
+    await click(host, "export-csv-button");
+    await vi.waitFor(() => {
+      expect(tables).toHaveLength(1);
+    });
+    expect(tables[0]?.rows).toEqual([
+      [36, true],
+      [45, false],
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("names a formula column in words and writes numbers forwards in a right-to-left PDF", async () => {
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override readonly createObjectURL = () => "blob:rtl";
+      static override readonly revokeObjectURL = vi.fn();
+    }
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+    () => undefined
+  );
+  const files: ExportPayload[] = [];
+  const people = [{ id: "1", name: "Person 3", price: 505.25 }];
+  type Person = (typeof people)[number];
+  try {
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns: [
+          { key: "name" },
+          ...buildFormulaColumns<Person>([
+            { key: "unitTotal", formula: "=price * 2" },
+          ]).columns,
+        ],
+        rowKey: (row: Person) => row.id,
+        urlSync: false,
+        searchable: false,
+        forceMobile: false,
+        features: [
+          exportCsv<Person>({
+            writer: pdfWriter({ font: latinTestFont(), direction: "rtl" }),
+            onAfterExport: ({ file }) => {
+              files.push(file);
+            },
+          }),
+        ],
+      })
+    );
+    await tick();
+    expect(host.querySelector("thead")?.textContent).toContain("Unit Total");
+    await click(host, "export-csv-button");
+    await vi.waitFor(() => {
+      expect(files).toHaveLength(1);
+    });
+    for (const text of ["Unit Total", "Person 3", "1010.5"])
+      expect(drawnText(files[0]?.parts[0], text)).toBe(text);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

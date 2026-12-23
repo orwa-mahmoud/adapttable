@@ -31,6 +31,7 @@ import {
   clearChromeFilters,
   clearSearchAndFilters,
   columnFlexShares,
+  columnValue,
   computePagination,
   type CssProperties,
   deriveSortByOptions,
@@ -683,7 +684,7 @@ export function injectDataTable<TRow>(
       );
     },
     rowKey,
-    cellValue: (column, row) => column.accessor?.(row) ?? null,
+    cellValue: (column, row) => columnValue(column, row) ?? null,
     reportPinBoxWidth: (px) => {
       pinBoxWidth.set(px);
     },

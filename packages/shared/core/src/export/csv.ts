@@ -1,3 +1,4 @@
+import { storedValue } from "../columns/columnValue";
 import type { ColumnMetadata } from "../contracts/columns";
 import { isBrowser } from "../utils/env";
 import { getPath } from "../utils/path";
@@ -13,7 +14,8 @@ export interface RowsToCsvOptions<TRow> {
    * Resolve a cell's CSV value. Defaults to the column's `accessor` when it
    * yields a primitive, falling back to `sortValue`, else an empty string —
    * so JSX cells export their underlying value instead of `[object Object]`.
-   * A column with only a `key` writes the row's value at that key.
+   * A column with only a `key` writes the row's value at that key, a number
+   * as a number.
    */
   getValue?: (row: TRow, column: ColumnMetadata<TRow>) => unknown;
   /** Field delimiter. Defaults to `","`. */
@@ -93,6 +95,9 @@ export function defaultCsvValue<TRow>(
   // What the column reads is the value the table shows. A binding that drew
   // something instead of returning data fails `isTypedCell` and falls through.
   const fromAccessor = column.accessor?.(row);
+  // A column with only a key paints text; the file gets the value behind it.
+  const stored = storedValue(column, row);
+  if (isTypedCell(stored)) return stored;
   if (isTypedCell(fromAccessor)) return fromAccessor;
   const fromSort = column.sortValue?.(row);
   if (isTypedCell(fromSort)) return fromSort;

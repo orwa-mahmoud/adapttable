@@ -122,6 +122,16 @@ function formatValue(
   return text;
 }
 
+/** What a file gets: a number stays one unless the host formats it. */
+function fileValue(
+  value: FormulaValue,
+  format: FormulaColumnSpec["format"]
+): string | number {
+  return !format && value.kind === "number"
+    ? value.value
+    : formatValue(value, format);
+}
+
 /**
  * Build columns from user-typed formulas.
  *
@@ -190,7 +200,7 @@ export function buildFormulaColumns<TRow extends object>(
    *
    * This is `computed()`'s cache rule, applied here rather than through it:
    * a formula column needs its display text, its sort key and its export
-   * value to differ — "30", 30, "30" — and `computed` derives all three from
+   * value to differ — "$30", 30, "$30" — and `computed` derives all three from
    * one value by design. The dependency graph above is still the shared one;
    * only this memo is local.
    *
@@ -223,16 +233,17 @@ export function buildFormulaColumns<TRow extends object>(
     key: spec.key,
     header: spec.header ?? humanizeKey(spec.key),
     // The cell shows text; the comparator gets the value underneath it, so
-    // "$1,240.00" never sorts before "$90.00"; the export gets the text a
-    // spreadsheet cell should hold. `accessor` and `formatValue` are the same
-    // text: a formula column has no data path to read, so without the
-    // accessor a binding would render the row key and find nothing there.
+    // "$1,240.00" never sorts before "$90.00"; the export gets the number a
+    // spreadsheet can sum, or the host's own text. `accessor` and
+    // `formatValue` are the same text: a formula column has no data path to
+    // read, so without the accessor a binding would render the row key and
+    // find nothing there.
     accessor: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
     formatValue: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
     // Sorts on the VALUE, never on the cell text: a number orders numerically
     // however it is formatted, and text orders as text.
     sortValue: (row: TRow) => formulaSortValue(cached(row, spec.key)),
-    exportValue: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
+    exportValue: (row: TRow) => fileValue(cached(row, spec.key), spec.format),
     sortable: true,
   }));
 

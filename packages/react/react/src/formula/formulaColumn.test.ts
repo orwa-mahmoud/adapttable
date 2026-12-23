@@ -214,7 +214,7 @@ describe("buildFormulaColumns", () => {
       { key: "total", formula: "=quantity * unitPrice" },
     ]);
 
-    expect(columns[0]?.exportValue?.(ROW)).toBe("30");
+    expect(columns[0]?.exportValue?.(ROW)).toBe(30);
   });
 
   it("recomputes when a field it reads changes, and not otherwise", () => {

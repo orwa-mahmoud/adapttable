@@ -1514,6 +1514,10 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   with a left-to-right mark so it reads minus first in a right-to-left
   table; `cellPaintText` applies it to any painted value and falls back to
   `columnPathText`.
+- `columnValue(column, row)` is the value a custom cell receives: what the
+  accessor returns, or the row's own value for a column that names only its
+  `key`. `storedValue(column, row)` is that second value alone, `undefined`
+  for a column with an accessor of its own.
 - `paginationControlOf` builds the `PaginationControl` a host-drawn pager
   reads: the page, the page count, the page size and its options, and the
   actions that move them.

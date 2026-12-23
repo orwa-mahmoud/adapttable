@@ -21,6 +21,7 @@ import {
   clearSearchAndFilters,
   columnFlexShares,
   columnPinInsets,
+  columnValue,
   computePagination,
   deriveSortByOptions,
   desktopChromeMetrics,
@@ -483,7 +484,7 @@ export function useDataTable<TRow>(
     cellValue: <TValue>(
       column: ColumnDef<TRow, TValue>,
       row: TRow
-    ): TValue | undefined => column.accessor?.(row),
+    ): TValue | undefined => columnValue(column, row),
     toggleSort,
     setSearch,
     setSearchValue,

@@ -12,7 +12,7 @@ import {
   EDITABLE_CELL,
   type EditableCellSlotProps,
 } from "../features/slotKeys";
-import { paintNode } from "../paintText";
+import { paintColumn } from "../paintText";
 
 /**
  * The cell's own display content.
@@ -31,7 +31,7 @@ export function cellDisplay<TRow>(
   return column.Cell ? (
     <column.Cell row={row} rowIndex={rowIndex} />
   ) : (
-    paintNode(column.accessor?.(row))
+    paintColumn(column, row)
   );
 }
 

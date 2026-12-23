@@ -28,7 +28,7 @@ describe("a formula column's four surfaces", () => {
     const column = columns[0]!;
     expect(column.accessor?.(ROW)).toBe("60");
     expect(column.formatValue?.(ROW)).toBe("60");
-    expect(column.exportValue?.(ROW)).toBe("60");
+    expect(column.exportValue?.(ROW)).toBe(60);
     // The comparator gets the number underneath the text.
     expect(column.sortValue?.(ROW)).toBe(60);
     expect(column.sortable).toBe(true);
