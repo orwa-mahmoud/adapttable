@@ -385,6 +385,11 @@ export {
   treeCardStyle,
   windowGroupedEntries,
 } from "@adapttable/core";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+} from "@adapttable/core/binding";
 export { offersAllMatching } from "@adapttable/core/binding";
 export {
   CARD_CELL_STYLE,

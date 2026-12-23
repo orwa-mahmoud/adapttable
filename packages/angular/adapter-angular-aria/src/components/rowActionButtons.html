@@ -16,7 +16,7 @@
     [class]="classNames().rowActionsMenu"
     (focusin)="menuDrawn.set(true)"
     (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
-    (toggle)="menuDrawn.set(true)"
+    (toggle)="toggled(menu)"
   >
     <summary
       data-adapttable-part="row-actions-trigger"
@@ -29,7 +29,10 @@
       ⋮
     </summary>
     <div
+      #list
       ngMenu
+      class="adapt-aria-menu"
+      [style]="listStyle"
       [softDisabled]="false"
       [attr.aria-label]="labels().rowActionsMenu"
     >

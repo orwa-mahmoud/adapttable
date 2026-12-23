@@ -160,6 +160,7 @@ export interface DataTableClassNames {
   readonly cardActions?: string;
   readonly actionButton?: string;
   readonly rowActionsMenu?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsTrigger?: string;
   readonly addRow?: string;
   readonly groupRow?: string;

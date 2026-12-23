@@ -35,26 +35,29 @@
     >
       ⋮</button
     ><ng-template #menuContent>
-      @for (item of items(); track item.action.key) {
-        <button
-          tuiButton
-          size="s"
-          appearance="secondary"
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [style.color]="item.action.color ? null : 'var(--tui-text-primary)'"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
-      }
+      <div style="display: grid; padding: 0.25rem">
+        @for (item of items(); track item.action.key) {
+          <button
+            tuiButton
+            size="s"
+            appearance="flat"
+            style="justify-content: start"
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [style.color]="item.action.color ? null : 'var(--tui-text-primary)'"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            {{ item.action.label }}
+          </button>
+        }
+      </div>
     </ng-template></span
   >
 } @else {

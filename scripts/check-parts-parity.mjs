@@ -205,6 +205,9 @@ const FALLBACK_ONLY = {
   // Its own shortcuts menu: a native disclosure wrapping a <menu> of buttons,
   // where a themed kit reaches the same affordance through its own Menu.
   "assistant shortcuts": ["assistant-examples-list"],
+  // The list a native `<details>` row menu floats; a themed kit's own Menu
+  // draws that surface.
+  "row menu": ["row-actions-list"],
 };
 
 /**

@@ -181,8 +181,9 @@ export const tailwindClassNames: DataTableClassNames = {
   actionsCell: `px-3 py-2.5 text-end ${STICKY_CELL}`,
   rowActionsTrigger:
     "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 [&::-webkit-details-marker]:hidden dark:hover:bg-zinc-800",
-  rowActionsMenu:
-    "relative inline-block [&>button]:block [&>button]:w-full [&>button]:px-2 [&>button]:text-start",
+  rowActionsMenu: "relative inline-block",
+  rowActionsList:
+    "min-w-[10rem] rounded-md border border-gray-200 bg-white p-1 text-gray-700 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm",
   expandHeader:
     "w-8 border-b border-gray-200 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800",
   expandCell: `w-8 px-2 py-2.5 ${STICKY_CELL}`,

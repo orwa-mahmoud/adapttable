@@ -669,7 +669,7 @@ hand-authored `row.detail` models without that label keep their inline toggle.
 Additional class hooks land on their corresponding functional elements:
 
 - Chips: `chips`, `chip`, `chipRemove`.
-- Actions and headers: `actionButton`, `rowActionsMenu`, `rowActionsTrigger`,
+- Actions and headers: `actionButton`, `rowActionsMenu`, `rowActionsList`, `rowActionsTrigger`,
   `headerCaptionControl`, `sortIndex`, `headerActions`, `expandHeader`,
   `expandCell`.
 - Loading: `loadingTable`, `loadingHeaderRow`, `loadingHeaderCell`, `loadingRow`,

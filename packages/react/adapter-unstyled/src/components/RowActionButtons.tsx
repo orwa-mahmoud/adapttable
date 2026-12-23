@@ -1,6 +1,8 @@
 /** A row's actions, decided by the binding and drawn as native buttons. */
 import {
   createRowActionButtons,
+  FLOATING_MENU_STYLE,
+  floatMenu,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
@@ -14,6 +16,7 @@ import {
 
 import { useClassNames } from "./classNamesContext";
 import { iconForRowAction, MoreVerticalIcon } from "./icons";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -51,7 +54,13 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   return children;
 }
 
-/** The actions in a native disclosure that closes once one is chosen, or on Escape. */
+/** An action fills its line of the menu, whatever width its button class gives. */
+const ITEM_STYLE = { width: "auto" };
+
+/**
+ * The actions in a native disclosure, one above the other in a list beside the
+ * trigger. It closes once one is chosen, on Escape, or on a press outside.
+ */
 function Menu({
   label,
   minTargetSize,
@@ -59,6 +68,7 @@ function Menu({
 }: Readonly<KitRowActionMenuProps>) {
   const classNames = useClassNames();
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   // Escape closes the open menu wherever focus sits inside it, and hands focus
   // back to the trigger, as this kit's other disclosures do.
@@ -72,7 +82,16 @@ function Menu({
       menu.querySelector("summary")?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    const menu = detailsRef.current;
+    const list = listRef.current;
+    const settle =
+      menu && list
+        ? floatMenu(menu, list, placeOverlayBelowTrigger)
+        : undefined;
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      settle?.();
+    };
   }, [open]);
   return (
     <details
@@ -91,26 +110,34 @@ function Menu({
       >
         <MoreVerticalIcon />
       </summary>
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          disabled={item.disabled}
-          title={item.reason ?? (item.icon ? item.label : undefined)}
-          aria-label={item.label}
-          style={targetOf(item.minTargetSize)}
-          data-adapttable-part="action-button"
-          data-color={item.color}
-          className={classNames.actionButton}
-          onClick={(event: MouseEvent) => {
-            event.stopPropagation();
-            detailsRef.current?.removeAttribute("open");
-            item.onSelect();
-          }}
-        >
-          {item.icon ?? item.label}
-        </button>
-      ))}
+      <div
+        ref={listRef}
+        data-adapttable-part="row-actions-list"
+        className={classNames.rowActionsList}
+        style={FLOATING_MENU_STYLE}
+      >
+        {items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={item.disabled}
+            title={item.reason}
+            aria-label={item.label}
+            style={{ ...ITEM_STYLE, ...targetOf(item.minTargetSize) }}
+            data-adapttable-part="action-button"
+            data-color={item.color}
+            className={classNames.actionButton}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation();
+              detailsRef.current?.removeAttribute("open");
+              item.onSelect();
+            }}
+          >
+            {item.icon}
+            {item.label}
+          </button>
+        ))}
+      </div>
     </details>
   );
 }

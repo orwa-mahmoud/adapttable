@@ -200,6 +200,28 @@
   box-shadow: 0 10px 36px #0003;
   padding: 0.85rem;
 }
+/* The row menu: a column of quiet entries beside its trigger. */
+.adapt-aria .adapt-aria-menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  background: var(--adapt-aria-surface);
+  color: var(--adapt-aria-ink);
+  border: 1px solid var(--adapt-aria-line);
+  border-radius: 0.65rem;
+  box-shadow: 0 10px 36px #0003;
+}
+.adapt-aria .adapt-aria-menu > button {
+  border-color: transparent;
+  text-align: start;
+}
+.adapt-aria summary[data-adapttable-part="row-actions-trigger"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  border-radius: 0.4rem;
+}
 .adapt-aria-popup {
   max-block-size: min(70vh, 32rem);
   overflow: auto;

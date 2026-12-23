@@ -856,6 +856,7 @@ const KEYS = [
   "actionButton",
   "rowActionsTrigger",
   "rowActionsMenu",
+  "rowActionsList",
   "reorderHeader",
   "reorderCell",
   "rowReorderHandle",

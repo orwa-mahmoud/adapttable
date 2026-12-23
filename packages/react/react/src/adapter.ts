@@ -789,6 +789,11 @@ export {
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
 export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+} from "@adapttable/core/binding";
+export {
   type EscapeCloseOptions,
   useEscapeClose,
 } from "./overlays/useEscapeClose";

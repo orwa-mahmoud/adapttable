@@ -10,6 +10,8 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
+  FLOATING_MENU_STYLE,
+  floatMenu,
   resolveDisabledReason,
   resolveRenderer,
   rowActionIcon,
@@ -18,16 +20,21 @@ import {
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   type ElementRef,
+  inject,
+  Injector,
   input,
+  type OnDestroy,
   signal,
   viewChild,
 } from "@angular/core";
 
 import type { DataTableClassNames } from "../types";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
@@ -41,7 +48,7 @@ import type { DataTableClassNames } from "../types";
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
-export class AdaptRowActions<TRow> {
+export class AdaptRowActions<TRow> implements OnDestroy {
   /** The host's icon for an action, drawn in place of its label. */
   protected readonly actionIcon = rowActionIcon;
   /** Minimum native control size for the mobile card surface. */
@@ -80,6 +87,11 @@ export class AdaptRowActions<TRow> {
    * A press or focus on the trigger comes a render before the menu opens.
    */
   protected readonly menuDrawn = signal(false);
+  protected readonly listStyle = FLOATING_MENU_STYLE;
+  private readonly list = viewChild<ElementRef<HTMLElement>>("list");
+  private readonly injector = inject(Injector);
+  /** Ends the open menu's float. */
+  private settle: (() => void) | undefined;
 
   protected readonly items = computed(() =>
     visibleRowActions(this.actions(), this.row()).map((action) => {
@@ -92,6 +104,26 @@ export class AdaptRowActions<TRow> {
       };
     })
   );
+
+  /** Draws the open menu's list and floats it beside the trigger until it closes. */
+  protected toggled(menu: HTMLDetailsElement): void {
+    this.menuDrawn.set(true);
+    this.settle?.();
+    this.settle = undefined;
+    if (!menu.open) return;
+    afterNextRender(
+      () => {
+        const list = this.list()?.nativeElement;
+        if (menu.open && list && !this.settle)
+          this.settle = floatMenu(menu, list, placeOverlayBelowTrigger);
+      },
+      { injector: this.injector }
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.settle?.();
+  }
 
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();

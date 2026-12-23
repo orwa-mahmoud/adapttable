@@ -4778,7 +4778,7 @@ The root exports `DataTableClassNames` for the `classNames` input. Card hooks
 are `cards`, `card`, `cardRow`, `cardLabel`, `cardValue`, `cardActions`,
 `cardDetail` and `summaryCard`; selection, tree and reorder hooks are
 `checkbox`, `treeToggle`, `treeSpacer`, `rowReorderButtons`, `rowReorderUp`
-and `rowReorderDown`. `actionButton`, `rowActionsMenu` and
+and `rowReorderDown`. `actionButton`, `rowActionsMenu`, `rowActionsList` and
 `rowActionsTrigger` style the native actions on desktop and phones.
 `separatorRow`, `separatorCell`, `fullWidthRow`, `fullWidthCell` and
 `virtualSpacer` cover structural rows. Classes supplement the shared

@@ -387,6 +387,8 @@ export interface DataTableClassNames {
   rowActionsTrigger?: string;
   /** The row-actions menu surface (`rowActionsLayout="menu"`). */
   rowActionsMenu?: string;
+  /** The floating list of actions inside that menu. */
+  rowActionsList?: string;
   /** The leading row-reorder header cell. */
   reorderHeader?: string;
   /** The leading row-reorder body cell on each row. */

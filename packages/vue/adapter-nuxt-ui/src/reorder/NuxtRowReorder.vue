@@ -29,11 +29,5 @@ Render.props = renderProps;
     max-width: min(28rem, calc(100vw - 2rem));
     overflow-y: auto;
   }
-  .adapttable-nuxt-row-menu-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.375rem;
-  }
 }
 </style>

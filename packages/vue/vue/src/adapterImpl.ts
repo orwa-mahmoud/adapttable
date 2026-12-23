@@ -662,6 +662,11 @@ export {
   textFilterSpecs,
 } from "@adapttable/core/binding";
 export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+} from "@adapttable/core/binding";
+export {
   createMenuNavigation,
   type MenuNavigationAction,
   type MenuNavigationController,

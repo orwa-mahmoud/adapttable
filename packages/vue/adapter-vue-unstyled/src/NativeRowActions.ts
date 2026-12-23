@@ -1,12 +1,33 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  FLOATING_MENU_STYLE,
+  floatMenu,
   rowActionContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
-import { Fragment, h, mergeProps, type VNodeChild } from "vue";
+import { Fragment, h, mergeProps, type VNode, type VNodeChild } from "vue";
 
+import { placeNativeOverlay } from "./overlayPlacement";
 import type { DataTableClassNames } from "./types";
+
+/** What ends each open menu's float. */
+const floats = new WeakMap<Element, () => void>();
+
+function settle(menu: Element): void {
+  floats.get(menu)?.();
+  floats.delete(menu);
+}
+
+/** An open menu's list floats beside its trigger until the menu closes. */
+function onToggle(event: Event): void {
+  const menu = event.currentTarget;
+  if (!(menu instanceof HTMLDetailsElement)) return;
+  settle(menu);
+  const list = menu.lastElementChild;
+  if (menu.open && list instanceof HTMLElement)
+    floats.set(menu, floatMenu(menu, list, placeNativeOverlay));
+}
 
 /** The native menu keeps the binding's guarded action controls intact. */
 export const NativeRowActions = /* @__PURE__ */ withProps(
@@ -46,6 +67,10 @@ export const NativeRowActions = /* @__PURE__ */ withProps(
         "data-adapttable-part": "row-actions-menu",
         class: props.classNames.rowActionsMenu,
         onPointerdown: (event: PointerEvent) => event.stopPropagation(),
+        onToggle,
+        onVnodeBeforeUnmount: ({ el }: VNode) => {
+          if (el instanceof Element) settle(el);
+        },
         onKeydown: (event: KeyboardEvent) => {
           if (
             event.key !== "Escape" ||
@@ -65,12 +90,21 @@ export const NativeRowActions = /* @__PURE__ */ withProps(
           {
             "data-adapttable-part": "row-actions-trigger",
             class: props.classNames.rowActionsTrigger,
+            style: { listStyle: "none" },
             "aria-label": props.label,
             onClick: (event: MouseEvent) => event.stopPropagation(),
           },
           "⋮"
         ),
-        ...actions,
+        h(
+          "div",
+          {
+            "data-adapttable-part": "row-actions-list",
+            class: props.classNames.rowActionsList,
+            style: FLOATING_MENU_STYLE,
+          },
+          actions
+        ),
       ]
     );
   },

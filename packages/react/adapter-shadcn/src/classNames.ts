@@ -165,8 +165,9 @@ export const shadcnClassNames = {
     "h-8 w-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50",
   rowActionsTrigger:
     "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden",
-  rowActionsMenu:
-    "relative inline-block [&>button]:block [&>button]:w-full [&>button]:px-2 [&>button]:text-start",
+  rowActionsMenu: "relative inline-block",
+  rowActionsList:
+    "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm",
   footer:
     "flex flex-wrap items-center gap-2 border-t border-border p-3 text-sm text-muted-foreground",
   pager: "ms-auto flex flex-wrap items-center gap-1",

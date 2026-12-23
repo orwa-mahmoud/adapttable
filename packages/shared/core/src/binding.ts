@@ -1950,6 +1950,8 @@ export {
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";
+export type { PlaceFloatingMenu } from "./overlays/floatingMenu";
+export { FLOATING_MENU_STYLE, floatMenu } from "./overlays/floatingMenu";
 export { focusWasDropped, restoreFocusSoon } from "./overlays/restoreFocus";
 export {
   computePagination,

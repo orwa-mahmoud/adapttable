@@ -28,6 +28,7 @@ import {
   input,
   signal,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzDropdownModule } from "ng-zorro-antd/dropdown";
@@ -52,6 +53,18 @@ import type { DataTableClassNames } from "../types";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
+  // NG-ZORRO styles a menu entry as a list item. A real button keeps the
+  // keyboard, so it drops the browser's own frame and lets that style show.
+  styles: `
+    :where(button.adapt-zorro-menu-item) {
+      inline-size: 100%;
+      border: 0;
+      background: none;
+      font: inherit;
+      text-align: start;
+    }
+  `,
+  encapsulation: ViewEncapsulation.None,
 })
 export class AdaptRowActions<TRow> {
   /** The host's icon for an action, drawn in place of its label. */

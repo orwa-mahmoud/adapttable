@@ -45,10 +45,11 @@ const surfaceAttrs = computed<HTMLAttributes>(() => ({
   dir: props.dir,
   "data-adapttable-part": "row-actions-menu",
   class: props.classNames?.rowActionsMenu,
+  style: { padding: "4px" },
   onKeydown: dismiss,
   onPointerdown: (event: PointerEvent) => event.stopPropagation(),
 }));
-const Actions = () =>
+const Actions = ({ menu = false }: { readonly menu?: boolean }) =>
   h(
     Fragment,
     null,
@@ -57,12 +58,16 @@ const Actions = () =>
         mergeProps(control.attrs, {
           key: control.key,
           class: props.classNames?.actionButton,
+          style: menu
+            ? { width: "100%", justifyContent: "flex-start" }
+            : undefined,
           onClick: (event: MouseEvent) => {
             event.stopPropagation();
             open.value = false;
           },
         }),
-        rowActionContent(control)
+        menu ? control.label : rowActionContent(control),
+        { quaternary: menu }
       )
     )
   );
@@ -96,7 +101,9 @@ const Trigger = () =>
     @update:show="open = $event"
   >
     <template #trigger><Trigger /></template>
-    <Actions />
+    <div style="display: flex; flex-direction: column">
+      <Actions :menu="true" />
+    </div>
   </NPopover>
   <Actions v-else />
 </template>

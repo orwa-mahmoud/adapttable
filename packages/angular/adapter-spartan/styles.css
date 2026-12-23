@@ -500,6 +500,19 @@
   max-block-size: min(32rem, calc(100dvh - 2rem));
   overflow: auto;
 }
+/* A menu is a column of quiet entries. */
+.at-spartan-menu {
+  display: flex;
+  flex-direction: column;
+  inline-size: auto;
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+}
+[data-adapttable-kit="spartan"].at-spartan-menu > .at-spartan-button {
+  border-color: transparent;
+  justify-content: flex-start;
+  font-weight: 400;
+}
 .at-spartan-drawer-overlay {
   inset-inline-end: 0;
   margin-inline-start: auto;

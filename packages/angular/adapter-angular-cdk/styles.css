@@ -170,6 +170,17 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
   max-block-size: calc(100dvh - 16px);
   overflow: auto;
 }
+/* A menu is a column of quiet entries. */
+.adapt-cdk-menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+}
+.adapt-cdk-menu > button[data-adapttable-cdk-control] {
+  border-color: transparent;
+  text-align: start;
+}
 .adapt-cdk-surface-header {
   display: flex;
   align-items: center;

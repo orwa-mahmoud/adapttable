@@ -16986,6 +16986,7 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 | `row` / `cell`                         | One body `<tr>` and one `<td>`.                                                              |
 | `actionsCell` / `actionButton`         | The trailing actions cell and one action button.                                             |
 | `rowActionsTrigger` / `rowActionsMenu` | The 3-dot control and its menu (`rowActionsLayout="menu"`). Menu items reuse `actionButton`. |
+| `rowActionsList`                       | The floating list inside that menu, one action above the other.                              |
 
 ### Row expansion
 
@@ -24202,7 +24203,7 @@ The root exports `DataTableClassNames` for the `classNames` input. Card hooks
 are `cards`, `card`, `cardRow`, `cardLabel`, `cardValue`, `cardActions`,
 `cardDetail` and `summaryCard`; selection, tree and reorder hooks are
 `checkbox`, `treeToggle`, `treeSpacer`, `rowReorderButtons`, `rowReorderUp`
-and `rowReorderDown`. `actionButton`, `rowActionsMenu` and
+and `rowReorderDown`. `actionButton`, `rowActionsMenu`, `rowActionsList` and
 `rowActionsTrigger` style the native actions on desktop and phones.
 `separatorRow`, `separatorCell`, `fullWidthRow`, `fullWidthCell` and
 `virtualSpacer` cover structural rows. Classes supplement the shared
@@ -42477,7 +42478,7 @@ hand-authored `row.detail` models without that label keep their inline toggle.
 Additional class hooks land on their corresponding functional elements:
 
 - Chips: `chips`, `chip`, `chipRemove`.
-- Actions and headers: `actionButton`, `rowActionsMenu`, `rowActionsTrigger`,
+- Actions and headers: `actionButton`, `rowActionsMenu`, `rowActionsList`, `rowActionsTrigger`,
   `headerCaptionControl`, `sortIndex`, `headerActions`, `expandHeader`,
   `expandCell`.
 - Loading: `loadingTable`, `loadingHeaderRow`, `loadingHeaderCell`, `loadingRow`,

@@ -337,6 +337,32 @@ adapt-showcase-matrix-page *::after {
   color: var(--ink);
 }
 
+/* The row menu: a column of quiet entries beside its trigger. */
+.mx-ng--unstyled [data-adapttable-part="row-actions-trigger"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.mx-ng--unstyled [data-adapttable-part="row-actions-list"] {
+  min-width: 160px;
+  padding: var(--sp-1);
+  border: 1px solid var(--ng-line);
+  border-radius: var(--r-md);
+  background: var(--ng-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+}
+
+.mx-ng--unstyled [data-adapttable-part="row-actions-list"] > button {
+  border-color: transparent;
+  text-align: start;
+}
+
 .mx-ng--unstyled [data-adapttable-part="filters-backdrop"] {
   background: oklch(0 0 0 / 0.35);
 }

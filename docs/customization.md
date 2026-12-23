@@ -131,6 +131,7 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 | `row` / `cell`                         | One body `<tr>` and one `<td>`.                                                              |
 | `actionsCell` / `actionButton`         | The trailing actions cell and one action button.                                             |
 | `rowActionsTrigger` / `rowActionsMenu` | The 3-dot control and its menu (`rowActionsLayout="menu"`). Menu items reuse `actionButton`. |
+| `rowActionsList`                       | The floating list inside that menu, one action above the other.                              |
 
 ### Row expansion
 

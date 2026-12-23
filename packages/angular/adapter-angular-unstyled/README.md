@@ -188,7 +188,7 @@ The root's `DataTableClassNames` type describes `classNames`:
   `cardDetail`, `summaryCard`
 - Controls: `checkbox`, `treeToggle`, `treeSpacer`, `rowReorderButtons`,
   `rowReorderUp`, `rowReorderDown`
-- Actions on desktop and cards: `actionButton`, `rowActionsMenu`,
+- Actions on desktop and cards: `actionButton`, `rowActionsMenu`, `rowActionsList`,
   `rowActionsTrigger`
 - Structural rows: `separatorRow`, `separatorCell`, `fullWidthRow`,
   `fullWidthCell`, `virtualSpacer`

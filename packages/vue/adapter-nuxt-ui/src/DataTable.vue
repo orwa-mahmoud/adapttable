@@ -235,6 +235,13 @@ function scrollRef(element: HTMLElement | null): void {
 @source inline("px-2 py-1.5 text-xs p-3 sm:p-3");
 
 @layer components {
+  /* The row actions and row move menus: a tight column of entries. */
+  .adapttable-nuxt-row-menu-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
   .adapttable-nuxt {
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius);
@@ -305,6 +312,16 @@ function scrollRef(element: HTMLElement | null): void {
   }
   .adapttable-nuxt-table th {
     text-align: start;
+  }
+  /* The checkbox column stays as narrow as its checkbox, so the data columns
+   * take the spare width. */
+  .adapttable-nuxt-table
+    :is(
+      [data-adapttable-part="selection-header"],
+      [data-adapttable-part="selection-cell"]
+    ) {
+    inline-size: 1%;
+    white-space: nowrap;
   }
   .adapttable-nuxt-table tbody tr:hover {
     background: var(--ui-bg-muted);
