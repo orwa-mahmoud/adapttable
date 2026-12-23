@@ -260,6 +260,9 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "post" }
   );
   const items = shallowRef<readonly VirtualItem[]>([]);
+  // Whether the live virtualizer has been given this table's rows. A window
+  // mounted over a table already on screen is drawn once before that.
+  const reported = shallowRef(false);
   // The virtualizer asks for every row's size and key again after each
   // measurement, so both are plain tables built once per body, not reactive
   // reads per row.
@@ -313,6 +316,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     },
     afterUpdate: () => {
       items.value = pair.current().getVirtualItems();
+      if (enabled.value) reported.value = true;
     },
     connect: () => pairs.connect(),
   });
@@ -342,12 +346,13 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     refs.begin();
     const { estimate } = sizing.value;
     // Until the table is live and measured — the first client render, a
-    // server render — a requested window holds the first rows that fit, not
-    // every row of the body.
+    // server render, the pass that mounts a window over rows already on
+    // screen — a requested window holds the first rows that fit: not every
+    // row of the body, and not an empty body that would drop those rows.
     let window: KeyedVirtualization;
     if (printing.value) {
       window = { enabled: false, indices: [], paddingTop: 0, paddingBottom: 0 };
-    } else if (requested.value && !enabled.value) {
+    } else if (requested.value && !(enabled.value && reported.value)) {
       // A fixed height where none is given keeps the server render and the
       // client's first render the same.
       const { maxHeight } = options.value;
