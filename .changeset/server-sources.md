@@ -14,3 +14,4 @@ Server sources page by cursor, follow the table's mode and write their query.
 - `serializeTableQuery(query)` writes the query a server source hands your handler as a query string: page, search, sort, filters, the filter tree, grouping, aggregates and the cursor. `parseTableQuery` of `@adapttable/server` reads it back.
 - A React table hidden while its request runs, as in a kept tab, asks for its rows again when it is shown.
 - A React table drawing a source you built (`useServerData`, or `useFrontendData` outside the table) moves its selection, pins, open details and drafts with a row that `rekeyRow` gives a new id.
+- In React, an infinite list keeps the pages it has loaded when a router hands the table a new `urlAdapter` for each address.
