@@ -20,3 +20,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Base UI**: a pivot measure keeps its name, aggregation and buttons on one line. **shadcn**: the line that shows where a dragged row lands takes the theme's primary colour in a Tailwind CSS 4 app.
 - The command palette fits a 320 px screen in Ant Design, Base UI and Unstyled.
 - **Base UI** tables measure their rows, cards and scroll box on React 18 as on React 19.
+- **Base UI and Radix**: a cell's select editor closes when you leave it without choosing.

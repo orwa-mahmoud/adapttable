@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
+  useRef,
 } from "react";
 
 import { ChevronDownIcon } from "../svg";
@@ -166,6 +167,7 @@ export function NativeSelect({
   placeholder,
   disabled,
   onValueChange,
+  onLeave,
   options,
   width,
   className,
@@ -176,6 +178,8 @@ export function NativeSelect({
   placeholder?: string;
   disabled?: boolean;
   onValueChange: (value: string) => void;
+  /** Called when focus leaves the select while its list is closed. */
+  onLeave?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   options: readonly SelectOption[];
   width?: string;
@@ -189,6 +193,8 @@ export function NativeSelect({
   "data-conflict"?: "";
 }>) {
   const portalContainer = usePortalContainer();
+  // An open list holds the focus, so the trigger blurs without being left.
+  const listOpen = useRef(false);
   const items = Object.fromEntries(
     options.map((option) => [
       option.value === "" ? EMPTY_VALUE : option.value,
@@ -201,6 +207,9 @@ export function NativeSelect({
       value={selected}
       items={items}
       disabled={disabled}
+      onOpenChange={(open) => {
+        listOpen.current = open;
+      }}
       onValueChange={(next, details) => {
         // This select is controlled by its caller, so the only value change
         // worth forwarding is one the user made. The kit also reconciles the
@@ -218,6 +227,9 @@ export function NativeSelect({
         data-variant="outline"
         data-slot="select-trigger"
         style={width ? { width, minWidth: 0 } : undefined}
+        onBlur={() => {
+          if (!listOpen.current) onLeave?.();
+        }}
         {...rest}
       >
         <Select.Value data-slot="select-value" placeholder={placeholder} />
