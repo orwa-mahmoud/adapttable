@@ -7,7 +7,7 @@ Taiga UI controls for the headless Angular AdaptTable binding.
 Available on npm. Install a compatible binding and kit release together; their
 versions are independent and the kit declares its binding/core dependencies.
 
-The adapter uses Taiga UI 5.26.0 (Apache-2.0), with Angular 22 and RxJS 7.
+The adapter uses Taiga UI `^5.26.0` (Apache-2.0), with Angular 22 and RxJS 7.
 The adapter's own source remains MIT. No Taiga implementation code is vendored.
 
 ## Installation and host setup
@@ -15,24 +15,42 @@ The adapter's own source remains MIT. No Taiga implementation code is vendored.
 Install the kit and its Taiga peers in an Angular 22 app:
 
 ```sh
-pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/design-tokens@~0.320.0 @taiga-ui/event-plugins@^5
+npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`.
 
 For local source development, link `@adapttable/taiga-ui@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
 versions are independent; the adapter resolves its exact binding/core dependencies.
 
-Use matching 5.26.0 versions of `@taiga-ui/core`, `@taiga-ui/kit`,
-`@taiga-ui/cdk`, `@taiga-ui/i18n`, and `@taiga-ui/styles`, together with their
-published peers. The styles package requires `@taiga-ui/design-tokens`.
-Use `@taiga-ui/icons@5.26.0` and copy its `src` assets to your application's
-`assets/taiga-ui/icons` destination, or configure Taiga's icon resolver.
-Angular `common`, `core`, `forms`, `router`, `platform-browser`, and `cdk`
-are required peers. Build tools must support Less.
+Keep `@taiga-ui/core`, `@taiga-ui/kit`, `@taiga-ui/cdk`, `@taiga-ui/i18n`,
+`@taiga-ui/styles` and `@taiga-ui/icons` on one shared version, together with
+their published peers; the styles package brings `@taiga-ui/design-tokens`
+with it. Angular `common`, `core`, `forms`, `router`, `platform-browser`, and
+`cdk` are required peers, and `ng new` installs all but the CDK. The kit's theme
+ships compiled, so the build needs no Less.
+
+Copy Taiga's icons into the build output, or configure Taiga's icon resolver:
+add the second entry to `projects.<name>.architect.build.options.assets` in
+`angular.json`:
+
+```json
+{
+  "assets": [
+    { "glob": "**/*", "input": "public" },
+    {
+      "glob": "**/*",
+      "input": "node_modules/@taiga-ui/icons/src",
+      "output": "assets/taiga-ui/icons"
+    }
+  ]
+}
+```
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
-bootstrap providers. It enables Taiga's event plugins and stable options without
-
+bootstrap providers, and in the providers of a component test. It enables
+Taiga's event plugins and stable options without
 writing theme attributes to `document.body`, disabling scrollbars globally, or
 adding document metadata. Use `AdaptTaigaRoot` for the scoped theme instead.
 

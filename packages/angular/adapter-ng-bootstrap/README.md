@@ -22,19 +22,25 @@ JavaScript bundle for this adapter. ng-bootstrap owns widget behavior.
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add @ng-bootstrap/ng-bootstrap@^21 @angular/forms@^22 @angular/localize@^22 @popperjs/core@^2.11.8 rxjs@^7.4
-pnpm add @adapttable/ng-bootstrap @adapttable/angular
+npx ng add @angular/localize
+npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8
 ```
+
+With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place
+of `npm install`. The schematic installs the `@angular/localize` release that
+matches the application's Angular and adds `@angular/localize/init` to the
+build's `polyfills` in `angular.json`. The kit also uses Angular Forms and RxJS,
+which `ng new` installs.
 
 For local source development, link `@adapttable/ng-bootstrap@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
 versions are independent; the adapter resolves its exact binding/core dependencies.
 
-Import the package CSS once in the application entry or global stylesheet pipeline:
+Import the package CSS once in the application's global stylesheet,
+`src/styles.css`:
 
-```ts
-import "@angular/localize/init";
-import "@adapttable/ng-bootstrap/styles.css";
+```css
+@import "@adapttable/ng-bootstrap/styles.css";
 ```
 
 The CSS is scoped even when loaded globally. It is not sufficient to import Bootstrap's

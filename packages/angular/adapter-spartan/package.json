@@ -227,10 +227,7 @@
     "@angular/cdk": "^22.0.0",
     "@angular/forms": "^22.0.0",
     "@spartan-ng/brain": "^1.5.0",
-    "tailwindcss": "^4.0.0",
-    "clsx": "^2.1.1",
-    "rxjs": "^7.8.0",
-    "tw-animate-css": "^1.0.0"
+    "rxjs": "^7.8.0"
   },
   "dependencies": {
     "@adapttable/angular": "0.16.0",

@@ -1,20 +1,19 @@
 # Taiga UI for Angular
 
 `@adapttable/taiga-ui` renders the Angular binding's table and feature slots
-with Taiga UI 5.26.0. The kit is available on npm.
+with Taiga UI `^5.26.0`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies. Taiga UI is Apache-2.0;
 the adapter source is MIT.
 
 ## Setup
 
-Use Angular 22, Taiga UI's matching 5.26.0 core/kit/cdk/i18n/styles packages,
-and their published peers. Configure Taiga icon assets at
-`assets/taiga-ui/icons`, or supply your application's Taiga icon resolver.
-Your build must support Less.
+Use Angular 22 and Taiga UI's core, kit, cdk, i18n, styles and icons packages
+on one shared version, `^5.26.0`, with their published peers. Copy Taiga's
+icons to `assets/taiga-ui/icons` in the build output, or supply your
+application's Taiga icon resolver.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options, and
-
 keeps component styles in the document while Taiga's dropdowns animate closed,
 without writing theme attributes to `document.body`, disabling scrollbars
 globally, or adding document metadata. Use `AdaptTaigaRoot` for the scoped theme
@@ -23,28 +22,55 @@ instead.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2
-npm install --save-dev less@^4
+npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22
 ```
 
-Keep Angular Common, Core and Platform Browser on compatible Angular 22
-versions. Configure the host build to process Less and copy
-`node_modules/@taiga-ui/icons/src` to `assets/taiga-ui/icons` in its output.
-The adapter compiles its scoped Less theme; do not add a document-wide Taiga reset.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms, Router and RxJS, which `ng new` installs. Its theme ships
+compiled and scoped to the table, so the build needs no Less and no
+document-wide Taiga reset.
+
+Copy Taiga's icons into the build output: add the second entry to
+`projects.<name>.architect.build.options.assets` in `angular.json`, after the
+`public` folder `ng new` lists there:
+
+```json
+{
+  "assets": [
+    { "glob": "**/*", "input": "public" },
+    {
+      "glob": "**/*",
+      "input": "node_modules/@taiga-ui/icons/src",
+      "output": "assets/taiga-ui/icons"
+    }
+  ]
+}
+```
 
 Merge these providers into the config passed to `bootstrapApplication`:
 
 ```ts
 import type { ApplicationConfig } from "@angular/core";
 import { provideAdaptTaiga } from "@adapttable/taiga-ui";
-import { TUI_ASSETS_PATH } from "@taiga-ui/core";
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    ...provideAdaptTaiga(),
-    { provide: TUI_ASSETS_PATH, useValue: "assets/taiga-ui/icons" },
-  ],
+  providers: [...provideAdaptTaiga()],
 };
+```
+
+Taiga reads its icons from `assets/taiga-ui/icons` by default; an application
+that serves them from another path provides `TUI_ASSETS_PATH` from
+`@taiga-ui/core` with that path.
+
+A component test needs the same providers; without them it fails with
+`NG0201: No provider found for InjectionToken TUI_OPTIONS`. Register them
+before the test creates its component:
+
+```ts
+import { TestBed } from "@angular/core/testing";
+import { provideAdaptTaiga } from "@adapttable/taiga-ui";
+
+TestBed.configureTestingModule({ providers: [...provideAdaptTaiga()] });
 ```
 
 The table includes a nested-safe Taiga root. This complete host wraps its table
@@ -66,7 +92,7 @@ interface Person {
   standalone: true,
   imports: [AdaptDataTable, AdaptTaigaRoot],
   template: `
-    <adapt-taiga-root theme="dark" dir="rtl">
+    <adapt-taiga-root>
       <adapt-data-table
         [data]="people"
         [columns]="columns"
@@ -91,7 +117,8 @@ export class PeopleTable {
 }
 ```
 
-The component's `theme` and `dir` inputs also accept `light` and `ltr`.
+The root's `theme` input takes `light` or `dark` and its `dir` input `ltr` or
+`rtl`; without them it follows the page.
 It accepts projected children or a `content` template for dynamically mounted
 applications. Only the Taiga root receives Taiga's scoped theme mixin; no
 application-wide reset or global theme variables are installed.

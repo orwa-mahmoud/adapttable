@@ -26810,7 +26810,9 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? Read the [0.5 migration guide](migrating-to-0-5.md)
-before changing imports. The new entry paths require the 0.5 release.
+before changing imports. The new entry paths require the 0.5 release. Moving
+from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
+names that moved, and its codemod rewrites the imports.
 
 ## Install an Angular table package
 
@@ -26824,12 +26826,13 @@ npm install @adapttable/angular-unstyled @adapttable/angular
 For an Angular 22 application using NG-ZORRO:
 
 ```sh
-npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
 ```
 
-Keep the host's Angular packages on compatible versions. The NG-ZORRO kit
-also requires Angular Common, Core and Platform Browser 22, normally already
-present in an Angular 22 application. Use Node `^22.22.3`, `^24.15.0` or
+With pnpm, write `pnpm add` in place of `npm install`. `ng new` already
+installs Angular Common, Core, Forms, Platform Browser, Router and RxJS, which
+the kits use; an application that removed one adds it back at the version of
+its `@angular/core`. Use Node `^22.22.3`, `^24.15.0` or
 `>=26.0.0` for the Angular 22 setup. The native kit and binding also support
 Angular 20 and 21; use the Node version supported by your Angular release.
 
@@ -26840,9 +26843,9 @@ npm install @adapttable/ai-angular @adapttable/ai
 ```
 
 The binding supports Angular 20, 21 and 22. NG-ZORRO's kit targets Angular 22
-and NG-ZORRO 22.1.1, including its Angular CDK, Common, Core, Forms,
+and NG-ZORRO `^22.1.1`, including its Angular CDK, Common, Core, Forms,
 Platform Browser and Router peers. Load NG-ZORRO's theme once in the host's
-global stylesheet:
+global stylesheet, `src/styles.css`:
 
 ```css
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
@@ -26860,7 +26863,80 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-The native kit does not supply a theme stylesheet.
+The native kit does not supply a theme stylesheet. Every element carries a
+`data-adapttable-part` name; a few rules on those names in `src/styles.css`
+give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Production builds
 
@@ -26878,6 +26954,49 @@ transfer with gzip. Serving the same Oxc build with Brotli brought it to
 slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
 the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
 6.60 s on mobile. These measurements include the showcase and its UI kit.
+
+### Bundle budgets
+
+`ng new` gives the production build a budget for the initial bundle: a warning
+at 500 kB and an error at 1 MB, counted before compression. A new application
+that holds only the first table of each kit's guide builds to these sizes
+(Angular 22.3.4, measured 2026-12-23):
+
+| Kit              | Initial bundle |
+| ---------------- | -------------- |
+| Native           | 515 kB         |
+| Angular CDK      | 702 kB         |
+| Angular Aria     | 717 kB         |
+| ng-bootstrap     | 813 kB         |
+| Spartan          | 830 kB         |
+| ngx-bootstrap    | 844 kB         |
+| Taiga UI         | 961 kB         |
+| Angular Material | 1.03 MB        |
+| NG-ZORRO         | 1.66 MB        |
+
+Every kit is over the warning. Angular Material and NG-ZORRO are over the
+error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
+alone is 574 kB of its size.
+
+Set the budget to your application's own size in `angular.json`, under
+`projects.<name>.architect.build.configurations.production`:
+
+```json
+{
+  "budgets": [
+    {
+      "type": "initial",
+      "maximumWarning": "2MB",
+      "maximumError": "2.5MB"
+    },
+    {
+      "type": "anyComponentStyle",
+      "maximumWarning": "4kB",
+      "maximumError": "8kB"
+    }
+  ]
+}
+```
 
 ## Published Angular kits
 
@@ -27183,36 +27302,44 @@ labels; this kit owns buttons, fields, checkboxes, chips, cards, menus and overl
 `@adapttable/angular-material` is available on npm. Keep the kit and
 binding releases compatible with the dependencies declared by the kit.
 
-The initial integration targets Angular **22**, Angular Material **22.2.1**
-and CDK **22.2.1**. Material requires the same CDK version. Keep Material and
-CDK together; AdaptTable packages have independent versions. Node.js must meet
-Angular 22's supported floor: 22.22.3+, 24.15.0+, or Node 26+.
+The kit targets Angular **22**, Angular Material `^22.2.1` and CDK `^22.2.1`.
+Each Material release requires the CDK release of the same version, so install
+the two in one command and update them together; AdaptTable packages have
+independent versions. Node.js must meet Angular 22's supported floor: 22.22.3+,
+24.15.0+, or Node 26+.
 
-Use Angular **22.1 or newer** with Material 22.2.1. In the 2026-10-15
-packed-consumer audit, Angular 22.0.0 failed because Material imports
-`isFieldTree` from `@angular/forms/signals`, which that Forms version does not
-export. The same application built successfully with Angular 22.1.0 and
-22.2.0. Keep the application's Angular framework packages on matching versions;
-the declared peer ranges alone do not exclude this incompatible combination.
+Use Angular **22.1 or newer**. Material 22.2 and newer import `isFieldTree`
+from `@angular/forms/signals`, which Angular Forms 22.0 does not export, and
+the declared peer ranges alone do not exclude that combination. On Angular
+22.0, update the framework first with `ng update @angular/core @angular/cli`.
 
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0
+npm install @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-The host must also provide compatible `@angular/common`, `@angular/core`,
-`@angular/forms`, `@angular/platform-browser` and `rxjs` peers. Use the host's
-existing Angular application setup; this adapter does not install a second
-Angular runtime or import another adapter. No adapter-specific application
-provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+`@angular/common`, `@angular/core`, `@angular/forms`,
+`@angular/platform-browser` and `rxjs`, which `ng new` installs. This adapter
+does not install a second Angular runtime or import another adapter. No
+adapter-specific application provider is required.
+
+A table with Material is larger than the 1 MB that `ng new` allows a production
+build; set the [bundle budget](./getting-started.md#bundle-budgets) with it.
 
 ## Styling
 
-Load the host's Angular Material theme and the kit's structural styles once:
+`mat.theme` is Sass, and `ng new` writes `src/styles.css`. Rename that file to
+`src/styles.scss` and change `"styles": ["src/styles.css"]` to
+`["src/styles.scss"]` in `angular.json`, or create the application with
+`ng new --style=scss`. The theme and the kit's structural styles then go in
+that one file, the imports first:
 
 ```scss
 @use "@angular/material" as mat;
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-material/styles.css";
 
 html {
   @include mat.theme(
@@ -27244,12 +27371,7 @@ html.dark {
 }
 ```
 
-```css
-@import "@angular/cdk/overlay-prebuilt.css";
-@import "@adapttable/angular-material/styles.css";
-```
-
-Import CSS after the theme in the application's global style entry. The kit
+The kit
 styles are scoped to `.adapt-material` and `.adapt-material-overlay`; they do
 not reset the page or choose a global theme. For locally scoped themes, include
 `.adapt-material-overlay` in the same theme because Material/CDK portals mount
@@ -27385,23 +27507,27 @@ Keep the kit and binding releases compatible with their declared dependencies.
 
 Use Angular 22, ng-bootstrap 21, Bootstrap CSS 5.3.8 and Popper 2.11.8, matching
 [the official compatibility table](https://github.com/ng-bootstrap/ng-bootstrap#dependencies).
-ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS.
-Install in an existing Angular 22 application:
+ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS;
+`ng new` installs Forms and RxJS. In an existing Angular 22 application, add
+Angular's localize package with its schematic first, then the kit:
 
 ```sh
-npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0
+npx ng add @angular/localize
+npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. The adapter ships its scoped Bootstrap stylesheet, so a separate
-Bootstrap package or JavaScript bundle is not required. Import
-`@angular/localize/init` once in the application's entry before bootstrapping.
-No kit-specific application provider is required.
+With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place
+of `npm install`. `ng add` asks before it installs; a script passes
+`--skip-confirmation`. The schematic installs the `@angular/localize` release that
+matches the application's Angular and adds `@angular/localize/init` to the
+build's `polyfills` in `angular.json`, where ng-bootstrap's translated labels
+need it; the application's code does not import it. The adapter ships its
+scoped Bootstrap stylesheet, so a separate Bootstrap package or JavaScript
+bundle is not required. No kit-specific application provider is required.
 
 ## Render the table
 
 ```ts
-import "@angular/localize/init";
 import { Component } from "@angular/core";
 import { type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-bootstrap";
@@ -27420,8 +27546,7 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    theme="dark"
-    dir="rtl"
+    [urlSync]="false"
     tableLabel="People"
   />`,
 })
@@ -27438,14 +27563,16 @@ export class PeopleTable {
 }
 ```
 
-Use the same optional Angular features and callbacks as the other Angular kits,
+`theme="dark"` selects Bootstrap's dark colour mode and `dir="rtl"` mirrors the
+table. Use the same optional Angular features and callbacks as the other Angular kits,
 imported from `@adapttable/ng-bootstrap/<feature>`. The host still owns every data
 write. Mobile cards, density, direction, labels and part/class hooks retain the
 binding's contracts.
 
 ## Isolated Bootstrap styles
 
-Load this kit's stylesheet once through the application's global CSS pipeline:
+Load this kit's stylesheet once in the application's global stylesheet,
+`src/styles.css`:
 
 ```css
 @import "@adapttable/ng-bootstrap/styles.css";
@@ -27500,8 +27627,8 @@ The Angular binding provides signals, controllers and structural Chrome. The
 Spartan adapter fills interactive slots with Brain-backed controls and supplies
 its own plain-CSS styling. It does not import the React or Angular unstyled adapters.
 
-Verified on 2026-10-02: `@spartan-ng/brain@1.5.0` declares Angular, Forms, Common
-and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
+The kit targets Angular 22 and `@spartan-ng/brain` `^1.5.0`. Brain declares
+Angular, Forms, Common and CDK compatibility with `>=21.0.0 <23.0.0`. See
 [Spartan's support policy](https://www.spartan.ng/documentation/version-support).
 
 ## Application setup
@@ -27509,14 +27636,17 @@ and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1
+npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Brain's Luxon peer is optional and is not needed for this kit's native
-date input. No kit-specific application provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Brain lists Tailwind CSS and
+`tw-animate-css` as its own peers; the table's styles use neither. Brain's Luxon
+peer is optional and is not needed for this kit's native date input. No
+kit-specific application provider is required.
 
-Import the kit stylesheet (plain CSS — no Tailwind pipeline, cascade layer,
+Import the kit stylesheet in the application's global stylesheet,
+`src/styles.css` (plain CSS — no Tailwind pipeline, cascade layer,
 or host theme variables required, so it also works from an SCSS entry):
 
 ```css
@@ -27619,20 +27749,19 @@ remain in the shared engine/binding. Styling does not change those contracts.
 # Taiga UI for Angular
 
 `@adapttable/taiga-ui` renders the Angular binding's table and feature slots
-with Taiga UI 5.26.0. The kit is available on npm.
+with Taiga UI `^5.26.0`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies. Taiga UI is Apache-2.0;
 the adapter source is MIT.
 
 ## Setup
 
-Use Angular 22, Taiga UI's matching 5.26.0 core/kit/cdk/i18n/styles packages,
-and their published peers. Configure Taiga icon assets at
-`assets/taiga-ui/icons`, or supply your application's Taiga icon resolver.
-Your build must support Less.
+Use Angular 22 and Taiga UI's core, kit, cdk, i18n, styles and icons packages
+on one shared version, `^5.26.0`, with their published peers. Copy Taiga's
+icons to `assets/taiga-ui/icons` in the build output, or supply your
+application's Taiga icon resolver.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options, and
-
 keeps component styles in the document while Taiga's dropdowns animate closed,
 without writing theme attributes to `document.body`, disabling scrollbars
 globally, or adding document metadata. Use `AdaptTaigaRoot` for the scoped theme
@@ -27641,28 +27770,55 @@ instead.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2
-npm install --save-dev less@^4
+npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22
 ```
 
-Keep Angular Common, Core and Platform Browser on compatible Angular 22
-versions. Configure the host build to process Less and copy
-`node_modules/@taiga-ui/icons/src` to `assets/taiga-ui/icons` in its output.
-The adapter compiles its scoped Less theme; do not add a document-wide Taiga reset.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms, Router and RxJS, which `ng new` installs. Its theme ships
+compiled and scoped to the table, so the build needs no Less and no
+document-wide Taiga reset.
+
+Copy Taiga's icons into the build output: add the second entry to
+`projects.<name>.architect.build.options.assets` in `angular.json`, after the
+`public` folder `ng new` lists there:
+
+```json
+{
+  "assets": [
+    { "glob": "**/*", "input": "public" },
+    {
+      "glob": "**/*",
+      "input": "node_modules/@taiga-ui/icons/src",
+      "output": "assets/taiga-ui/icons"
+    }
+  ]
+}
+```
 
 Merge these providers into the config passed to `bootstrapApplication`:
 
 ```ts
 import type { ApplicationConfig } from "@angular/core";
 import { provideAdaptTaiga } from "@adapttable/taiga-ui";
-import { TUI_ASSETS_PATH } from "@taiga-ui/core";
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    ...provideAdaptTaiga(),
-    { provide: TUI_ASSETS_PATH, useValue: "assets/taiga-ui/icons" },
-  ],
+  providers: [...provideAdaptTaiga()],
 };
+```
+
+Taiga reads its icons from `assets/taiga-ui/icons` by default; an application
+that serves them from another path provides `TUI_ASSETS_PATH` from
+`@taiga-ui/core` with that path.
+
+A component test needs the same providers; without them it fails with
+`NG0201: No provider found for InjectionToken TUI_OPTIONS`. Register them
+before the test creates its component:
+
+```ts
+import { TestBed } from "@angular/core/testing";
+import { provideAdaptTaiga } from "@adapttable/taiga-ui";
+
+TestBed.configureTestingModule({ providers: [...provideAdaptTaiga()] });
 ```
 
 The table includes a nested-safe Taiga root. This complete host wraps its table
@@ -27684,7 +27840,7 @@ interface Person {
   standalone: true,
   imports: [AdaptDataTable, AdaptTaigaRoot],
   template: `
-    <adapt-taiga-root theme="dark" dir="rtl">
+    <adapt-taiga-root>
       <adapt-data-table
         [data]="people"
         [columns]="columns"
@@ -27709,7 +27865,8 @@ export class PeopleTable {
 }
 ```
 
-The component's `theme` and `dir` inputs also accept `light` and `ltr`.
+The root's `theme` input takes `light` or `dark` and its `dir` input `ltr` or
+`rtl`; without them it follows the page.
 It accepts projected children or a `content` template for dynamically mounted
 applications. Only the Taiga root receives Taiga's scoped theme mixin; no
 application-wide reset or global theme variables are installed.
@@ -27753,7 +27910,7 @@ for the full entry inventory and application setup.
 # Angular CDK adapter
 
 `@adapttable/angular-cdk` is an Angular 22 adapter based on MIT-licensed
-`@angular/cdk` 22.2.1. The kit is available on npm.
+`@angular/cdk` `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 CDK provides accessibility and overlay primitives, not a visual component theme.
@@ -27773,11 +27930,12 @@ remain available on the same public elements.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Load these imports in the application's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Load these imports in the
+application's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";
@@ -27848,7 +28006,7 @@ binding releases compatible with the dependencies declared by the kit.
 
 ## Setup
 
-Use Angular 22, ngx-bootstrap **22.0.0**, and RxJS 7.4 or newer within v7.
+Use Angular 22, ngx-bootstrap `^22.0.0`, and RxJS 7.4 or newer within v7.
 ngx-bootstrap 22 requires zoneless Angular; do not load zone.js in this entry.
 Load `@adapttable/ngx-bootstrap/styles.css` once in the kit-specific entry.
 The adapter compiles Bootstrap **5.3.8** into a host-scoped stylesheet and
@@ -27858,12 +28016,13 @@ No Angular localize initializer or Popper dependency is required by this kit.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4.0
+npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Import the scoped stylesheet in the host's global styles, alongside
-its existing application styles:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Import the scoped stylesheet
+in the host's global styles, `src/styles.css`, alongside its existing
+application styles:
 
 ```css
 @import "@adapttable/ngx-bootstrap/styles.css";
@@ -27969,7 +28128,7 @@ These checks also cover the documented upstream event-replay limitation.
 # Angular Aria adapter
 
 `@adapttable/angular-aria` targets Angular 22 and the MIT-licensed Angular
-Aria/CDK 22.2.1 pair. The kit is available on npm.
+Aria and CDK, `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 ## Architecture and controls
@@ -27995,13 +28154,13 @@ tokens or use the common part attributes and class-name hooks.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Aria and CDK must stay on their matching 22.2.1 versions.
-No kit-specific application provider is required. Add these imports to the
-host's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. Each Aria release
+requires the CDK release of the same version, so install the two in one command
+and update them together. No kit-specific application provider is required. Add
+these imports to the host's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";
@@ -35316,6 +35475,8 @@ that locale's field. Set the HTML language on the surrounding page or host for
 assistive technology.
 
 ## Switch between English and Arabic
+
+The ready labels are a package of their own: `npm install @adapttable/i18n`.
 
 ```ts
 import { Component, computed, signal } from "@angular/core";

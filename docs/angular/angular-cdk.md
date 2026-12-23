@@ -1,7 +1,7 @@
 # Angular CDK adapter
 
 `@adapttable/angular-cdk` is an Angular 22 adapter based on MIT-licensed
-`@angular/cdk` 22.2.1. The kit is available on npm.
+`@angular/cdk` `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 CDK provides accessibility and overlay primitives, not a visual component theme.
@@ -21,11 +21,12 @@ remain available on the same public elements.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Load these imports in the application's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Load these imports in the
+application's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";
