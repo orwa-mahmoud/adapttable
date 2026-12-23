@@ -218,10 +218,17 @@ describe("rowReorderDropStyle", () => {
     expect(rowReorderDropStyle({ "data-drop": "inside" }).boxShadow).toBe(
       "inset 0 0 0 2px currentColor"
     );
-    expect(rowReorderDropStyle({})).toEqual({
-      opacity: undefined,
-      boxShadow: undefined,
-    });
+  });
+
+  it("leaves a row's own shadow and opacity alone while nothing is dragged", () => {
+    const own = { boxShadow: "0 0 4px red", opacity: 0.8 };
+    expect({ ...own, ...rowReorderDropStyle({}) }).toEqual(own);
+    expect(
+      {
+        ...own,
+        ...rowReorderDropStyle({ "data-drop": "before" }),
+      }.opacity
+    ).toBe(0.8);
   });
 });
 

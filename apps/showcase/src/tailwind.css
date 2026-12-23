@@ -30,20 +30,11 @@
 
 /* Preflight is skipped (above), so restore border-box sizing and a button
    reset — but only on unstyled surfaces, so Mantine / MUI / Chakra / AntD
-   keep their own chrome. Portalled filters / columns / views leave `root`
-   for `document.body` and need the same substitutes. */
+   keep their own chrome. Every part counts as a surface: portalled panels
+   leave `root` for `document.body`, and a cell finds a part one step up,
+   where a list of surfaces is searched up the whole tree for each element. */
 @layer base {
-  :is(
-    [data-adapttable-part="root"],
-    [data-adapttable-part="column-menu-panel"],
-    [data-adapttable-part="views-panel"],
-    [data-adapttable-part="saved-views-panel"],
-    [data-adapttable-part="pivot-panel"],
-    [data-adapttable-part="context-menu"],
-    [data-adapttable-part="command-palette"],
-    [data-adapttable-part="filters-popover"],
-    [data-adapttable-part="filters-panel"]
-  ) {
+  [data-adapttable-part] {
     /* Do not set border-style on the host. A solid style with the UA
        `medium` width paints a black card on kits that never asked for one
        (Radix Box, kit popovers). Descendants zero the width so a `border`
