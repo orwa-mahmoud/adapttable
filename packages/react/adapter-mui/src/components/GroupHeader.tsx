@@ -1,4 +1,5 @@
 /** Group rows and cards, drawn by the binding with MUI's elements. */
+import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   createGroupHeader,
   type KitGroupCardProps,
@@ -20,13 +21,14 @@ import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 
 function GroupChevron({ expanded }: Readonly<{ expanded: boolean }>) {
+  const still = usePrefersReducedMotion();
   return (
     <Box
       component="span"
       aria-hidden
       sx={{
         display: "inline-flex",
-        transition: "transform 150ms",
+        transition: still ? undefined : "transform 150ms",
         transform: expanded ? "rotate(90deg)" : undefined,
       }}
     >

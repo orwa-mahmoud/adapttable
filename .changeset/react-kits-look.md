@@ -26,3 +26,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Mantine**: a blocked row action shows its reason on hover, with an icon or without.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - The number of selected rows is announced as it changes in every kit.
+- Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.
