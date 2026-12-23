@@ -1,6 +1,7 @@
 import type { ColumnModelEditor, SortableValue } from "../contracts/columns";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { DisplayValue } from "../display";
+import { dateTimeText } from "../export/dateText";
 import {
   currentFeatureHost,
   type FeatureHostState,
@@ -438,20 +439,12 @@ function stringifyEditSeed(value: unknown): string {
   if (Array.isArray(value)) {
     return formatMultiDraft(value.map(String));
   }
-  // A Date seeds the date editors in the shape their inputs hold. Local parts,
-  // not the ISO string: `toISOString` shifts to UTC, which moves the day for
-  // most of the world.
+  // A Date seeds the date editors with the day and time every other cell text
+  // gives it, in the `YYYY-MM-DDTHH:mm` shape their inputs hold.
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return localDateTimeParts(value);
+    return dateTimeText(value).replace(" ", "T");
   }
   return "";
-}
-
-/** `YYYY-MM-DDTHH:mm` in local time — a `datetime` input's own format. */
-function localDateTimeParts(value: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const date = `${String(value.getFullYear())}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
-  return `${date}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
 }
 
 /**
