@@ -15,6 +15,8 @@
  * attempt.
  */
 
+import { isRecord } from "../utils/isRecord";
+
 /**
  * What a lazy-children controller reads.
  *
@@ -83,11 +85,11 @@ const EMPTY: ReadonlySet<string> = /* @__PURE__ */ new Set();
  * Whether `row` holds an empty list the row asked for did not: a load that
  * found no children, written into the row by the host.
  */
-function gainedEmptyList<TRow>(asked: TRow, row: TRow): boolean {
-  const before: Record<string, unknown> = { ...asked };
-  return Object.entries({ ...row }).some(
+function gainedEmptyList(asked: unknown, row: unknown): boolean {
+  if (!isRecord(asked) || !isRecord(row)) return false;
+  return Object.entries(row).some(
     ([key, value]) =>
-      Array.isArray(value) && value.length === 0 && !Array.isArray(before[key])
+      Array.isArray(value) && value.length === 0 && !Array.isArray(asked[key])
   );
 }
 
