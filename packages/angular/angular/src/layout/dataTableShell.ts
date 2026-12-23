@@ -1519,7 +1519,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
-    const filterFields = featureOptions.filterFields !== false;
+    const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
     const filters =
       filtersOn || headerOn
