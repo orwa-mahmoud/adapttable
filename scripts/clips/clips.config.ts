@@ -10,7 +10,7 @@ import { defineConfig } from "@playwright/test";
 
 import { REPO_ROOT } from "./paths.mjs";
 
-/** The port the built showcase is served on while recording. */
+/** The port this run serves the built showcase on; it must be free. */
 const PORT = Number(process.env.CLIPS_PORT ?? 4321);
 
 export default defineConfig({
@@ -32,7 +32,9 @@ export default defineConfig({
     command: `node scripts/serve-showcase.mjs --port ${String(PORT)}`,
     cwd: REPO_ROOT,
     url: `http://localhost:${String(PORT)}`,
-    reuseExistingServer: true,
+    // A server that is already on the port may serve another build, so the
+    // run stops there; CLIPS_PORT names a free port.
+    reuseExistingServer: false,
     timeout: 600_000,
   },
 });

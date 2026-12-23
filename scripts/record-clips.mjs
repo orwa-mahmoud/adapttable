@@ -9,6 +9,9 @@
  *   node scripts/record-clips.mjs --feature pivot         one feature, every kit
  *   node scripts/record-clips.mjs --dry-run               play, record nothing
  *
+ * The run serves its own build on port 4321, or on the port `CLIPS_PORT`
+ * names, and stops when another server holds that port.
+ *
  * The kits and features come from `apps/showcase/matrix.mjs`. Each page of
  * the built showcase is played by Playwright with a visible pointer, its
  * frames are cropped to the table, and ffmpeg (in a package manager's folder,
