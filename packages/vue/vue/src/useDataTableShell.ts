@@ -123,7 +123,7 @@ import {
   GRID_FOCUS_MODEL,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
-import { withLiveSelection } from "./rows/liveRowState";
+import { withLiveSelection, withRowFields } from "./rows/liveRowState";
 import { useRowSelection } from "./selection/selection";
 import type {
   DataTableHandle,
@@ -151,26 +151,6 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
-/**
- * A row model with fields added or replaced. The row's own getters stay
- * getters, so what it reads lazily is still read when it is drawn; `getters`
- * add fields of that kind.
- */
-function withRowFields<TRow>(
-  row: TableRowModel<TRow>,
-  fields: Partial<TableRowModel<TRow>>,
-  getters: Readonly<Record<string, () => unknown>> = {}
-): TableRowModel<TRow> {
-  const descriptors: PropertyDescriptorMap = {
-    ...Object.getOwnPropertyDescriptors(row),
-  };
-  for (const [key, value] of Object.entries(fields))
-    descriptors[key] = { value, enumerable: true, configurable: true };
-  for (const [key, get] of Object.entries(getters))
-    descriptors[key] = { get, enumerable: true, configurable: true };
-  return Object.defineProperties({}, descriptors) as TableRowModel<TRow>;
-}
-
 /**
  * Whether two navigation cell lists draw the same: each cell's own fields are
  * the same, its attributes have the same entries, and it has a fill handle in

@@ -2,6 +2,26 @@ import type { Attrs } from "../attrs";
 import type { TableRowModel } from "../layout/tableModels";
 import type { RowSelection } from "../selection/selection";
 
+/**
+ * A row model with fields added or replaced. The row's own getters stay
+ * getters, so what it reads lazily is still read when it is drawn; `getters`
+ * add fields of that kind.
+ */
+export function withRowFields<TRow>(
+  row: TableRowModel<TRow>,
+  fields: Partial<TableRowModel<TRow>>,
+  getters: Readonly<Record<string, () => unknown>> = {}
+): TableRowModel<TRow> {
+  const descriptors: PropertyDescriptorMap = {
+    ...Object.getOwnPropertyDescriptors(row),
+  };
+  for (const [key, value] of Object.entries(fields))
+    descriptors[key] = { value, enumerable: true, configurable: true };
+  for (const [key, get] of Object.entries(getters))
+    descriptors[key] = { get, enumerable: true, configurable: true };
+  return Object.defineProperties({}, descriptors) as TableRowModel<TRow>;
+}
+
 /** Which element a row is drawn as, and the attribute that marks it selected. */
 export type RowElement = "row" | "card";
 
@@ -37,19 +57,5 @@ export function withLiveSelection<TRow>(
       ? { ...base, ...selectedAttrs(element, current.isSelected(row.key)) }
       : base;
   };
-  return Object.defineProperties(
-    {
-      key: row.key,
-      row: row.row,
-      index: row.index,
-      attrs: base,
-      get cells() {
-        return row.cells;
-      },
-    },
-    {
-      ...Object.getOwnPropertyDescriptors(row),
-      attrs: { get: attrs, enumerable: true, configurable: true },
-    }
-  );
+  return withRowFields(row, {}, { attrs });
 }
