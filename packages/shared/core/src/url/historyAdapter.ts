@@ -10,6 +10,23 @@
 import { isBrowser } from "../utils/env";
 import type { UrlStateAdapter } from "./urlStateAdapter";
 
+/** The key the Next.js App Router marks its own history entries with. */
+const NEXT_APP_MARK = "__NA";
+
+/**
+ * The state of the entry whose address is replaced: a router keeps its
+ * position, its key and the scroll there, and needs them on Back and Forward.
+ * Without its mark, the Next.js App Router reads the new address and puts its
+ * own part of the state back; with it, it takes the write for its own.
+ */
+function entryState(state: unknown): unknown {
+  if (typeof state !== "object" || state === null) return state;
+  if (!(NEXT_APP_MARK in state)) return state;
+  return Object.fromEntries(
+    Object.entries(state).filter(([key]) => key !== NEXT_APP_MARK)
+  );
+}
+
 /**
  * Browser History-API adapter. A single instance is shared per `window`
  * (the query string is global state), so this is safe to memoise as a
@@ -37,7 +54,7 @@ export function createHistoryAdapter(): UrlStateAdapter {
       if (options?.push) {
         history.pushState(null, "", url);
       } else {
-        history.replaceState(null, "", url);
+        history.replaceState(entryState(history.state), "", url);
       }
       notify();
     },

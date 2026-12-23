@@ -11,3 +11,4 @@
 - A tree branch loaded on demand loads again when it is opened after a refresh that left its children out.
 - With `routerUrlAdapter`, a second change made before the route has changed keeps the first: sorting and then turning the page leaves both in the URL.
 - With `routerUrlAdapter`, a change that leaves the URL as it is, such as loading more of an infinite list, starts no navigation.
+- A table beside a router leaves the router's own data in the history entry, so Back and Forward go on working in Vue Router, React Router and Next.js.
