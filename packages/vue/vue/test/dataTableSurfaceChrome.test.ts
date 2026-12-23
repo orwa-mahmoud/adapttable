@@ -639,11 +639,21 @@ describe("the table body's own component", () => {
     expect(region?.querySelector("kit-desktop-body")).not.toBeNull();
     expect(region?.querySelector("kit-side-panel")).not.toBeNull();
 
+    // The table stays where it is while the panel closes and opens: the
+    // same element, with focus still inside it.
+    const body = withPanel.root.querySelector<HTMLElement>("kit-desktop-body");
+    if (!body) throw new Error("No body");
+    body.tabIndex = 0;
+    body.focus();
     open.value = null;
     await nextTick();
-    expect(
-      withPanel.root.querySelector('[data-adapttable-part="table-region"]')
-    ).toBeNull();
-    expect(withPanel.root.querySelector("kit-desktop-body")).not.toBeNull();
+    expect(withPanel.root.querySelector("kit-side-panel")).toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
+    open.value = "notes";
+    await nextTick();
+    expect(withPanel.root.querySelector("kit-side-panel")).not.toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
   });
 });

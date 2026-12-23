@@ -451,6 +451,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
               sidePanelLayout,
               {
                 open: shell.sidePanel.value?.open != null,
+                reserved: true,
                 side: shell.sidePanel.value?.side,
                 mobile: table.isMobile.value,
                 panel: () => shell.renderSidePanel({ ...names }),

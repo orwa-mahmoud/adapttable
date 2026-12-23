@@ -3606,11 +3606,13 @@ export interface SidePanelControlModel extends Omit<SidePanelOptions, "open"> {
 // @public (undocumented)
 export const SidePanelLayoutChrome: DefineSetupFnComponent<    {
 readonly open: boolean;
+readonly reserved?: boolean;
 readonly side?: "start" | "end";
 readonly mobile?: boolean;
 readonly panel: () => VNodeChild;
 }, {}, {}, {
 readonly open: boolean;
+readonly reserved?: boolean;
 readonly side?: "start" | "end";
 readonly mobile?: boolean;
 readonly panel: () => VNodeChild;
