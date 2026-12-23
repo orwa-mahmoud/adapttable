@@ -10,6 +10,8 @@ Vue tables answer as the React and Angular ones do.
 - A server source with a `total` offers "select all matching" and reaches every page.
 - `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
 - `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
+- A boolean cell saves on the tick, and focus goes back to its cell.
+- A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.
