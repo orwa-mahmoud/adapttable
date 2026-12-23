@@ -37,7 +37,13 @@ interface SparklineDraw<TRow> {
   readonly label?: (values: readonly number[], row: TRow) => string;
 }
 
-const draws = new WeakMap<object, SparklineDraw<unknown>>();
+/** Where a sparkline column carries how it draws, so a copy of it keeps it. */
+const SPARKLINE_DRAW = Symbol("adapttable.sparkline");
+
+/** A column that may carry its sparkline's draw options. */
+interface SparklineColumn<TRow> extends ColumnDef<TRow> {
+  readonly [SPARKLINE_DRAW]?: SparklineDraw<TRow>;
+}
 
 /**
  * Props for {@link AdaptSparkline} when a host draws the chart itself.
@@ -150,7 +156,7 @@ export class AdaptSparkline {
   /** The row, when this is a column cell. */
   readonly row = input<unknown>(undefined);
   /** The column, when this is a column cell. */
-  readonly column = input<ColumnDef<unknown> | undefined>(undefined);
+  readonly column = input<SparklineColumn<unknown> | undefined>(undefined);
   /** Which mark to draw. A column's own kind wins. */
   readonly kind = input<SparklineKind>("line");
   /** SVG width. A column's own width wins. */
@@ -162,7 +168,9 @@ export class AdaptSparkline {
   /** Accessible summary. A column's own label wins, then this. */
   readonly label = input<string | undefined>(undefined);
 
-  private readonly draw = computed(() => draws.get(this.column() ?? {}) ?? {});
+  private readonly draw = computed(
+    (): SparklineDraw<unknown> => this.column()?.[SPARKLINE_DRAW] ?? {}
+  );
 
   /** The series the host passed, or the cell value when this is a column. */
   private readonly raw = computed((): readonly number[] => {
@@ -223,7 +231,8 @@ export class AdaptSparkline {
 export function sparklineColumn<TRow>(
   spec: SparklineColumnSpec<TRow>
 ): ColumnDef<TRow> {
-  const column: ColumnDef<TRow> = {
+  // The table draws from a copy of each column; a symbol key travels with it.
+  const column: SparklineColumn<TRow> = {
     ...spec.column,
     key: spec.key,
     header: spec.header ?? spec.column?.header,
@@ -231,13 +240,13 @@ export function sparklineColumn<TRow>(
     cell: AdaptSparkline,
     sortValue: (row) => sparklineSortValue(spec.values(row)),
     exportValue: (row) => sparklineExportValue(spec.values(row)),
+    [SPARKLINE_DRAW]: {
+      kind: spec.kind,
+      width: spec.width,
+      height: spec.height,
+      color: spec.color,
+      label: spec.label,
+    },
   };
-  draws.set(column, {
-    kind: spec.kind,
-    width: spec.width,
-    height: spec.height,
-    color: spec.color,
-    label: spec.label as SparklineDraw<unknown>["label"],
-  });
   return column;
 }
