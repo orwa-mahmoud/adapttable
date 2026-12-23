@@ -98,10 +98,16 @@ const PAINTS = [
 const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
   PAINTS[stickyHeader ? 1 : 0];
 
-/** Chakra's alpha tint on a selected row, in both colour modes. */
+/**
+ * Chakra's alpha tint on a selected row, in both colour modes, handed to its
+ * pinned cells too.
+ */
 const SELECTED_ROW = {
-  bg: "blackAlpha.100",
-  _dark: { bg: "whiteAlpha.200" },
+  css: {
+    "--adapttable-pin-tint": "colors.blackAlpha.100",
+    bg: "var(--adapttable-pin-tint)",
+    _dark: { "--adapttable-pin-tint": "colors.whiteAlpha.200" },
+  },
 };
 
 /** A body row: a selected one takes Chakra's alpha tint. */

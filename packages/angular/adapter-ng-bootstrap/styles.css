@@ -5137,6 +5137,13 @@
   background: var(--bs-tertiary-bg);
 }
 
+/* A selected row is Bootstrap's active row. */
+
+.adapttable-ng-bootstrap .table > tbody > tr[data-selected] > * {
+  --bs-table-color-state: var(--bs-table-active-color);
+  --bs-table-bg-state: var(--bs-table-active-bg);
+}
+
 .adapttable-ng-bootstrap svg {
   inline-size: 1rem;
   block-size: 1rem;

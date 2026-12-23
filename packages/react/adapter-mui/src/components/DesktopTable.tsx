@@ -11,6 +11,7 @@ import {
   PIN_Z,
   pinnedEdgeCellStyle,
   type SharedTableRenderProps,
+  tintedSurface,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -68,15 +69,6 @@ export function useStableToggle(
   return useCallback((id: string) => ref.current?.toggle(id), []);
 }
 
-/**
- * A pinned body cell: the paper surface, with the row's hover or selected tint
- * laid over it through `--adapttable-pin-tint`, so the cell lights up with the
- * rest of its row.
- */
-function pinnedBodyPaint(paper: string): string {
-  return `linear-gradient(var(--adapttable-pin-tint, transparent), var(--adapttable-pin-tint, transparent)), ${paper}`;
-}
-
 const RESIZE_HANDLE: CSSProperties = {
   position: "absolute",
   insetInlineEnd: 0,
@@ -120,7 +112,7 @@ function paintFor(
   stickyHeader: boolean
 ): KitDesktopPaint {
   const paper = palette.background.paper;
-  const pinBg = pinnedBodyPaint(paper);
+  const pinBg = tintedSurface(paper);
   const onPaper: CSSProperties = { background: pinBg };
   return {
     // The rails always sit on tinted paper; a pinned one also sticks.

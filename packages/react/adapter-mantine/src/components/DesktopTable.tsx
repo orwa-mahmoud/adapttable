@@ -29,6 +29,7 @@ import {
   PIN_HOVER_CSS,
   PINNED_BODY_PAINT,
   SELECTED_CELL_STYLE,
+  SELECTED_ROW_STYLE,
   SURFACE,
 } from "../surface";
 import { RowActionButtons } from "./RowActionButtons";
@@ -136,13 +137,21 @@ const PAINTS = [
 const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
   PAINTS[stickyHeader ? 1 : 0];
 
+/** A table row: a selected one takes Mantine's light primary. */
 export function Row({
   kind: _kind,
-  selected: _selected,
+  selected,
   elementRef,
+  style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  return <Table.Tr ref={elementRef} {...rest} />;
+  return (
+    <Table.Tr
+      ref={elementRef}
+      style={selected ? { ...SELECTED_ROW_STYLE, ...style } : style}
+      {...rest}
+    />
+  );
 }
 
 /** A body or summary cell: rails centre, actions end, totals read semibold. */

@@ -204,6 +204,10 @@
   font-weight: 600;
   background: var(--at-spartan-muted);
 }
+/* A selected row sits on the muted surface, as Spartan's table draws it. */
+[data-adapttable-kit="spartan"] tr[data-selected] > td {
+  background: var(--at-spartan-muted);
+}
 [data-adapttable-kit="spartan"] [data-adapttable-part="header-cell"] {
   position: relative;
 }

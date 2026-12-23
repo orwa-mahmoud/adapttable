@@ -250,6 +250,18 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
     var(--adapt-cdk-background, Canvas)
   );
 }
+/* A selected row takes a tint of the accent, on its pinned cells too. */
+[data-adapttable-kit="angular-cdk"] tbody > tr[data-selected] > td,
+[data-adapttable-kit="angular-cdk"]
+  tbody
+  > tr[data-selected]
+  > td[data-pinned] {
+  background: color-mix(
+    in srgb,
+    var(--adapt-cdk-accent, #3158b6) 10%,
+    var(--adapt-cdk-background, Canvas)
+  );
+}
 button[data-adapttable-cdk-control] {
   cursor: pointer;
   transition: background-color 0.15s;

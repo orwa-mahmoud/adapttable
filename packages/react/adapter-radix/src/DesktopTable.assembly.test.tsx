@@ -10,6 +10,7 @@ import {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
   resolveLabels,
+  tintedSurface,
 } from "@adapttable/react/adapter";
 import { Theme } from "@radix-ui/themes";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -128,7 +129,9 @@ describe("DesktopTable assembly paint (Radix)", () => {
       'td[data-column-key="name"]'
     )!;
     expect(nameCell.style.position).toBe("sticky");
-    expect(nameCell.style.background).toBe("var(--color-background)");
+    expect(nameCell.style.background).toBe(
+      tintedSurface("var(--color-background)")
+    );
 
     const actionsTh = screen.getByRole("columnheader", { name: "Actions" });
     expect(actionsTh.style.position).toBe("sticky");
@@ -157,6 +160,9 @@ describe("DesktopTable assembly paint (Radix)", () => {
     fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
     const selected = screen.getByText("Alice").closest("tr")!;
     expect(selected.style.background).toBe("var(--gray-a3)");
+    expect(selected.style.getPropertyValue("--adapttable-pin-tint")).toBe(
+      "var(--gray-a3)"
+    );
   });
 
   it("renders grouped header actions, a Cell, and a row-span through the body", () => {

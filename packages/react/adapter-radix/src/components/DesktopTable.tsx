@@ -12,6 +12,7 @@ import {
   PIN_Z,
   pinnedEdgeCellStyle,
   pinnedSurfacePaint,
+  selectedRowStyle,
   sortArrow,
 } from "@adapttable/react/adapter";
 import { Badge, Box, Table, Text } from "@radix-ui/themes";
@@ -152,7 +153,7 @@ const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
   PAINTS[stickyHeader ? 1 : 0];
 
 /** A selected body row's tint. */
-const SELECTED_ROW: CSSProperties = { background: "var(--gray-a3)" };
+const SELECTED_ROW = /* @__PURE__ */ selectedRowStyle("var(--gray-a3)");
 
 /** A body row: a selected one takes the kit's grey tint. */
 export function Row({

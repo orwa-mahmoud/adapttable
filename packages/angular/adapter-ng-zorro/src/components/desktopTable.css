@@ -52,9 +52,6 @@ nz-table td[data-pinned],
 nz-table tr[data-row-pin] > td {
   background-color: var(--adapttable-ng-zorro-surface, inherit);
 }
-nz-table tr[data-selected] > td[data-pinned] {
-  background: var(--adapttable-ng-zorro-selected, #e6f7ff);
-}
 nz-table [data-adapttable-part="cell"][data-pinned][data-cell-selected] {
   background: var(--adapttable-ng-zorro-selected, #e6f7ff);
 }

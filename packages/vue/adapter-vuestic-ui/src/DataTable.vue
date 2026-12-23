@@ -342,6 +342,11 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--adapttable-vuestic-ui-fill);
 }
 
+/* A selected row takes a tint of Vuestic's primary colour. */
+.adapttable-vuestic-ui tbody tr[aria-selected="true"] > td {
+  background: var(--adapttable-vuestic-ui-primary-bg);
+}
+
 .adapttable-vuestic-ui [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;

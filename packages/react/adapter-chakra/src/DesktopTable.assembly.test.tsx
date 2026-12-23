@@ -5,6 +5,7 @@
 import {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
+  tintedSurface,
 } from "@adapttable/react/adapter";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -217,7 +218,7 @@ describe("DesktopTable assembly paint (Chakra)", () => {
     const nameCell = container.querySelector<HTMLElement>(
       'td[data-column-key="name"]'
     )!;
-    expect(nameCell.style.background).toBe(PIN_BG);
+    expect(nameCell.style.background).toBe(tintedSurface(PIN_BG));
     expect(nameCell.style.position).toBe("sticky");
 
     expect(screen.getByTestId("name-actions")).toBeInTheDocument();

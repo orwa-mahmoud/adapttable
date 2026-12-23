@@ -135,6 +135,10 @@
   overflow-wrap: anywhere;
   box-sizing: border-box;
 }
+/* The cells of a selected row show the row's own tint. */
+.adapt-aria tr[aria-selected="true"] > td {
+  background: inherit;
+}
 /* Comfortable cell padding plus the bordered icon button is 74px.
    React's expand column is about 65px, and the check stays at 72. */
 .adapt-aria

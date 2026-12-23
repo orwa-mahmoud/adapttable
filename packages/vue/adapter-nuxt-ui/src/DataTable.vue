@@ -317,6 +317,12 @@ function scrollRef(element: HTMLElement | null): void {
   .adapttable-nuxt-table tbody tr:hover > [data-pinned] {
     background: var(--ui-bg-muted);
   }
+  /* A selected row takes Nuxt UI's selected-row surface, opaque so its pinned
+   * cells carry it too. */
+  .adapttable-nuxt-table tbody tr[aria-selected="true"],
+  .adapttable-nuxt-table tbody tr[aria-selected="true"] > [data-pinned] {
+    background: color-mix(in oklab, var(--ui-bg-elevated) 50%, var(--ui-bg));
+  }
 }
 
 /* Unlayered, so these size Nuxt UI buttons past its padding and height

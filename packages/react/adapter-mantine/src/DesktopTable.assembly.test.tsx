@@ -274,6 +274,16 @@ describe("DesktopTable assembly paint (Mantine)", () => {
     fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
     expect(screen.getByText("1 selected")).toBeInTheDocument();
   });
+
+  it("tints a selected row and hands the tint to its pinned cells", () => {
+    mount(fullChrome);
+    const row = screen.getByText("Alice").closest("tr")!;
+    expect(row.style.background).toBe("");
+    fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
+    const tint = "var(--mantine-primary-color-light)";
+    expect(row.style.background).toBe(tint);
+    expect(row.style.getPropertyValue("--adapttable-pin-tint")).toBe(tint);
+  });
 });
 
 describe("DesktopTable layered chrome", () => {

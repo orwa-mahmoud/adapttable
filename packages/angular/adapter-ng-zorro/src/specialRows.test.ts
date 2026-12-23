@@ -5,6 +5,7 @@
  */
 import type { AdaptTableFeature, ColumnInput } from "@adapttable/angular";
 import { rowAppearance } from "@adapttable/ng-zorro/row-appearance";
+import { selection } from "@adapttable/ng-zorro/selection";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
@@ -99,5 +100,14 @@ describe("the NG-ZORRO table's row appearance", () => {
     expect(second!.classList.contains("is-kernel")).toBe(false);
     expect(third!.classList.contains("ant-table-row")).toBe(true);
     expect(third!.classList.contains("is-kernel")).toBe(true);
+  });
+
+  it("gives a selected row NG-ZORRO's own selected class", async () => {
+    features = [selection({ defaultSelectedIds: ["2"] })];
+    await mount();
+    const marked = parts("row").map((row) =>
+      row.classList.contains("ant-table-row-selected")
+    );
+    expect(marked).toEqual([false, true, false]);
   });
 });

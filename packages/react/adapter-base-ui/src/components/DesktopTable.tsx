@@ -11,6 +11,7 @@ import {
   PIN_Z,
   pinnedEdgeCellStyle,
   pinnedSurfacePaint,
+  selectedRowStyle,
   sortArrow,
 } from "@adapttable/react/adapter";
 import type { CSSProperties, ReactNode } from "react";
@@ -99,9 +100,11 @@ const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
   PAINTS[stickyHeader ? 1 : 0];
 
 /** A selected body row's tint. */
-const SELECTED_ROW: CSSProperties = { background: "var(--gray-a3)" };
+const SELECTED_ROW = /* @__PURE__ */ selectedRowStyle(
+  "color-mix(in srgb, var(--adapttable-accent, #2563eb) 10%, transparent)"
+);
 
-/** A body row: a selected one takes the kit's grey tint. */
+/** A body row: a selected one takes a tint of the kit's accent. */
 export function Row({
   kind,
   elementRef,
@@ -180,7 +183,7 @@ const SORT_BUTTON: CSSProperties = {
 const SORT_INDEX: CSSProperties = {
   borderRadius: "9999px",
   padding: "0 0.4em",
-  background: "var(--gray-a3)",
+  background: "var(--adapttable-soft, #f4f4f5)",
 };
 
 /** The caption as a bare button with an arrow and a level badge. */

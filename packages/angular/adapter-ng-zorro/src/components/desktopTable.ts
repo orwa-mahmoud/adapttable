@@ -100,13 +100,19 @@ export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
     );
   }
 
-  /** NG-ZORRO's row class, kept when the row also carries its own class. */
+  /**
+   * NG-ZORRO's row classes, its selected one included, kept when the row also
+   * carries its own class.
+   */
   protected withRowClass(attrs: Attrs): Attrs {
     const held = this.classedRows.get(attrs);
     if (held !== undefined) return held;
     const own = attrs.class;
     const names = new Set([
       "ant-table-row",
+      ...(attrs["data-selected"] === undefined
+        ? []
+        : ["ant-table-row-selected"]),
       ...(typeof own === "string" ? own.split(/\s+/).filter(Boolean) : []),
     ]);
     const classed = { ...attrs, class: [...names].join(" ") };

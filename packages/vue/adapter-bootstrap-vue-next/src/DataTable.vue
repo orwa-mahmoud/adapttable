@@ -281,6 +281,12 @@ function setScrollElement(element: HTMLElement | null): void {
   background-color: var(--bs-body-bg);
 }
 
+/* A selected row is Bootstrap's active row. */
+.adapttable-bootstrap-vue-next .table > tbody > tr[aria-selected="true"] > * {
+  --bs-table-color-state: var(--bs-table-active-color);
+  --bs-table-bg-state: var(--bs-table-active-bg);
+}
+
 .adapttable-bootstrap-vue-next [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;

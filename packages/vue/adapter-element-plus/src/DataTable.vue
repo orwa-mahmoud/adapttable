@@ -276,6 +276,11 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--el-fill-color-light);
 }
 
+/* A selected row takes the colour Element Plus gives its current row. */
+.adapttable-element-plus tbody tr[aria-selected="true"] > td {
+  background: var(--el-color-primary-light-9);
+}
+
 .adapttable-element-plus [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;

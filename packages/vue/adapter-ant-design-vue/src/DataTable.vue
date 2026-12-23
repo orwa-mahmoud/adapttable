@@ -314,6 +314,11 @@ function setScrollElement(element: HTMLElement | null): void {
   background: var(--adapttable-ant-design-vue-fill);
 }
 
+/* A selected row takes Ant Design's own selected-row colour. */
+.adapttable-ant-design-vue tbody tr[aria-selected="true"] > td {
+  background: var(--adapttable-ant-design-vue-primary-bg);
+}
+
 .adapttable-ant-design-vue [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;

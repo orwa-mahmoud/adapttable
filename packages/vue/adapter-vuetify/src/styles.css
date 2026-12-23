@@ -48,6 +48,15 @@
   background: rgb(var(--v-theme-surface));
 }
 
+/* A selected row takes the theme's primary at Vuetify's activated opacity. */
+.adapttable-vuetify table > tbody > tr[aria-selected="true"] > td {
+  background: color-mix(
+    in srgb,
+    rgb(var(--v-theme-primary)) calc(var(--v-activated-opacity, 0.12) * 100%),
+    rgb(var(--v-theme-surface))
+  );
+}
+
 .adapttable-vuetify [data-adapttable-part="toolbar"],
 .adapttable-vuetify [data-adapttable-part="footer"],
 .adapttable-vuetify [data-adapttable-part="pager"] {
