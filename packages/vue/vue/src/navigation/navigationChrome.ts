@@ -171,6 +171,7 @@ const ColumnSelectStructure = /*#__PURE__*/ defineComponent(
           style: {
             display: "inline-flex",
             alignItems: "center",
+            verticalAlign: "middle",
             opacity: shown ? 1 : 0,
             transition: "opacity 120ms ease",
           },

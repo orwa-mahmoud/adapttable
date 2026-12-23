@@ -23,6 +23,7 @@ import {
 
 import { type Attrs, mergeVueAttrs } from "../attrs";
 import {
+  columnGroupCaption,
   type CellContext,
   type FooterContext,
   type HeaderContext,
@@ -547,14 +548,16 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
       const toggle = model.groupToggleProps(cell);
       const caption = columnGroupHeaderCaption(cell);
       return [
-        caption,
-        toggle
-          ? control(
-              slots.ColumnGroupToggle,
-              { ...toggle, className: classNames.columnGroupToggle },
-              "ColumnGroupToggle"
-            )
-          : null,
+        columnGroupCaption(
+          caption,
+          toggle
+            ? control(
+                slots.ColumnGroupToggle,
+                { ...toggle, className: classNames.columnGroupToggle },
+                "ColumnGroupToggle"
+              )
+            : null
+        ),
       ];
     };
     const headerRows = model.headerPlan?.length
@@ -843,6 +846,7 @@ const CARD_LINE = {
 };
 /** The row's title takes the rest of the card's first line. */
 const CARD_TITLE = { flex: "1 1 auto", minWidth: 0 };
+
 /** The row's edit and actions sit together at the end of their line. */
 const CARD_LINE_END = { ...CARD_LINE, marginInlineStart: "auto" };
 

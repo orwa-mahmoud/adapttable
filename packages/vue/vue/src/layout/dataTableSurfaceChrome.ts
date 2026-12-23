@@ -283,6 +283,15 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   return h(Fragment, null, [body]);
 }
 
+/** The phone's sort choice and its label on one line, wide enough to read. */
+const SORT_FIELD = {
+  display: "flex",
+  flex: "1 1 10rem",
+  alignItems: "center",
+  gap: "0.5rem",
+};
+const SORT_SELECT = { flex: "1 1 6rem", minWidth: "6rem" };
+
 function toolbarContent<TRow>(
   props: DataTableSurfaceChromeProps<TRow>
 ): VNodeChild {
@@ -314,10 +323,11 @@ function toolbarContent<TRow>(
           : null,
         table.isMobile.value && table.sortByOptions.value.length
           ? [
-              h("div", [
+              h("div", { style: SORT_FIELD }, [
                 h("span", labels.sortBy),
                 slots.Select({
                   attrs: {
+                    style: SORT_SELECT,
                     "aria-label": labels.sortBy,
                     "data-adapttable-part": "sort-select",
                     class: names.sortSelect,
@@ -325,7 +335,7 @@ function toolbarContent<TRow>(
                   label: labels.sortBy,
                   value: table.sortBy.value ?? "",
                   options: [
-                    { value: "", label: "" },
+                    { value: "", label: "—" },
                     ...table.sortByOptions.value,
                   ],
                   onChange: (value) =>
@@ -340,20 +350,20 @@ function toolbarContent<TRow>(
                   type: "button",
                   disabled: !table.sortBy.value,
                   "aria-label":
-                    table.sortDir.value === "asc"
-                      ? labels.sortDescending
-                      : labels.sortAscending,
+                    table.sortDir.value === "desc"
+                      ? labels.sortAscending
+                      : labels.sortDescending,
                   "data-adapttable-part": "sort-direction",
                   class: names.sortDirectionButton,
                   onClick: () =>
                     shell.source.value.setSort(
                       table.sortBy.value,
-                      table.sortDir.value === "asc" ? "desc" : "asc"
+                      table.sortDir.value === "desc" ? "asc" : "desc"
                     ),
                 },
-                table.sortDir.value === "asc"
-                  ? labels.sortAscending
-                  : labels.sortDescending
+                table.sortDir.value === "desc"
+                  ? labels.sortDescending
+                  : labels.sortAscending
               ),
             ]
           : null,

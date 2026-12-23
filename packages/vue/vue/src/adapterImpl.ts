@@ -119,6 +119,7 @@ export type {
   ColumnGroupToggleChromeProps,
   ColumnGroupToggleSlots,
 } from "./columns/columnGroupToggle";
+export { columnGroupCaption } from "./columnDef";
 export { ColumnGroupToggleChrome } from "./columns/columnGroupToggle";
 export type {
   ColumnMenuButtonProps,
@@ -665,6 +666,7 @@ export {
   FLOATING_MENU_STYLE,
   floatMenu,
   type PlaceFloatingMenu,
+  placeMenuAtPoint,
 } from "@adapttable/core/binding";
 export {
   createMenuNavigation,

@@ -23,6 +23,13 @@ import {
   type SelectionCheckboxControl,
   selectionCheckboxControl,
 } from "../selection/checkboxControl";
+/** One total of a group card: the column's name, then its value at the end. */
+const AGGREGATE_LINE = {
+  display: "flex",
+  justifyContent: "space-between",
+  gap: "0.75rem",
+} as const;
+
 export interface GroupRowChromeProps<TRow> {
   readonly slot: ChromeGroupSlot<TRow> & {
     readonly model?: GroupRowModel<TRow>;
@@ -250,7 +257,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
           caption
         ),
         ...entries.map((cell) =>
-          h("div", { key: cell.column.key }, [
+          h("div", { key: cell.column.key, style: AGGREGATE_LINE }, [
             resolveMobileLabel(cell.column),
             aggregate(cell.column.key, cell.node),
           ])

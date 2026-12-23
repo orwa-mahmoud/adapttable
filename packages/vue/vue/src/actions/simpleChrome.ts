@@ -166,6 +166,7 @@ export function HistoryButtonsChrome(
     "span",
     {
       class: props.classNames?.editHistory,
+      style: { display: "inline-flex", alignItems: "center", gap: "0.25rem" },
     },
     [
       props.onUndo

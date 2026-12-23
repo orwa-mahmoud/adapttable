@@ -191,7 +191,10 @@ export function pivotTableModel(
             "data-pivot-kind": row.kind,
             style: pivotRowIndentStyle(row, options.indent ?? PIVOT_ROW_INDENT),
           },
-          options.renderRowHeader?.(row) ?? pivotRowCaption(row, labels)
+          // The grand total is the table's footer line, so it keeps its label.
+          (row.kind === "grandTotal"
+            ? undefined
+            : options.renderRowHeader?.(row)) ?? pivotRowCaption(row, labels)
         ),
       formatValue: (row) => pivotRowCaption(row, labels),
     },

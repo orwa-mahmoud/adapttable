@@ -420,7 +420,7 @@ function idleCell<TRow>(
   ]);
 }
 function editingFrame(display: VNodeChild, editor: VNodeChild[]): VNodeChild {
-  return h("span", { style: "display: grid; min-width: 0" }, [
+  return h("span", { style: "display: grid; flex: 1 1 auto; min-width: 0" }, [
     h("span", { "aria-hidden": "true", style: EDITING_HOLD }, [display]),
     h(
       "span",
@@ -557,6 +557,8 @@ export function EditableCellChrome<TRow>(props: {
         model.unit === "batch" ? "batch-edit-cell" : undefined,
       "data-changed": model.unit === "batch" && model.changed ? "" : undefined,
       ...rootStyling(model, props.classNames),
+      // The editor takes the cell's width, not only the value's.
+      style: ctrl.mode === "editing" ? { inlineSize: "100%" } : undefined,
     },
     children
   );

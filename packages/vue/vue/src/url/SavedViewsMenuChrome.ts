@@ -186,6 +186,12 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
               attrs: {
                 ...parts("views-item", names.viewsItem),
                 type: "button",
+                style: {
+                  flex: "1 1 auto",
+                  minWidth: 0,
+                  justifyContent: "flex-start",
+                  textAlign: "start",
+                },
                 onClick: () => {
                   if (!canAct() || !model.views.value.includes(view)) return;
                   model.apply(view.name);
