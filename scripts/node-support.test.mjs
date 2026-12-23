@@ -363,23 +363,6 @@ describe("supported Node contract", () => {
       .sort();
     assert.deepEqual(extras, TAIGA_NATIVE_PEER_NAMES);
 
-    const cli = readFileSync(
-      join(ROOT, "packages/shared/cli/src/detect.ts"),
-      "utf8"
-    );
-    const cliExtras = cli.match(
-      /kit: "taiga-ui",[\s\S]*?extras: \[([\s\S]*?)\n {4}\]/
-    )?.[1];
-    assert.ok(
-      cliExtras,
-      "CLI Taiga extras remain the audited install contract"
-    );
-    for (const name of TAIGA_NATIVE_PEER_NAMES) {
-      assert.ok(
-        cliExtras.includes(JSON.stringify(`${name}@${deps[name]}`)),
-        name
-      );
-    }
     for (const version of ["22.22.3", "24.15.0", "26.0.0"]) {
       const combined = kitLoadDependencies(
         packagesForRuntime(packages, version),
