@@ -256,7 +256,7 @@ describe("the Columns menu beside other features", () => {
       columnMenu(),
       filters<City>(),
       groupingPanel(),
-      rowReorder<City>({ onRowReorder: () => undefined }),
+      rowReorder<City>(() => undefined),
     ];
   }
 
