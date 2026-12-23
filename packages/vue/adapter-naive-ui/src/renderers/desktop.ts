@@ -487,6 +487,10 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
       NTable,
       mergeVueAttrs(model.attrs, {
         size: props.density === "compact" ? "small" : "medium",
+        // The scroll box draws the one frame, so it stays in place while a
+        // wide table scrolls sideways inside it.
+        bordered: false,
+        bottomBordered: false,
         class: names.table,
         "data-adapttable-part": "table",
       }),
