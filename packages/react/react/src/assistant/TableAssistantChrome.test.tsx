@@ -2208,6 +2208,22 @@ describe("what a before-and-after pair is spoken as", () => {
   });
   showActions();
 
+  it.each([
+    ["ltr", ""],
+    ["rtl", "scaleX(-1)"],
+  ])("points its arrow at the new value (%s)", (dir, transform) => {
+    document.body.dir = dir;
+    try {
+      withReceipt("executed");
+      const arrow = part("assistant-receipt-before")!
+        .nextElementSibling as HTMLElement;
+      expect(arrow).toHaveTextContent("→");
+      expect(arrow.style.transform).toBe(transform);
+    } finally {
+      document.body.removeAttribute("dir");
+    }
+  });
+
   it("calls a refused edit a proposal, not a change", () => {
     withReceipt("rejected");
 
