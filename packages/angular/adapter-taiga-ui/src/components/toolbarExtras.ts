@@ -13,7 +13,7 @@ import {
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { TuiHintDirective } from "@taiga-ui/core";
+import { TuiHintDirective, TuiLoader } from "@taiga-ui/core";
 import { TuiProgressBar } from "@taiga-ui/kit";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
@@ -191,6 +191,7 @@ const EXPORT_SLOTS: ExportProgressSlots = {
   imports: [
     ...TAIGA_CONTROLS,
     TuiHintDirective,
+    TuiLoader,
     AdaptExportAnnouncer,
     AdaptExportProgressChrome,
   ],
@@ -218,7 +219,13 @@ const EXPORT_SLOTS: ExportProgressSlots = {
             (click)="start()"
           >
             @if (p.exportBusy) {
-              <span aria-hidden="true" data-taiga-part="export-spinner"></span>
+              <tui-loader
+                aria-hidden="true"
+                size="xs"
+                [inheritColor]="true"
+                data-taiga-part="export-spinner"
+                style="display: inline-flex"
+              />
             }
             {{ p.exportLabel }}
           </button>
