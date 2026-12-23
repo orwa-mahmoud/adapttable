@@ -18,6 +18,7 @@ import { forwardRef, type ReactNode } from "react";
 
 import { Box, Button, Flex, Progress, Spinner, Text } from "../ui";
 import { useAccentColor } from "./accent";
+import { FLOATING_SHADOW } from "./floatingLook";
 
 /** A toolbar button: soft and grey at the toolbar's size. */
 const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
@@ -106,7 +107,7 @@ function ExportProgressSurface({
         width: 320,
         maxWidth: "calc(100vw - 32px)",
         padding: 16,
-        boxShadow: "var(--shadow-5)",
+        boxShadow: FLOATING_SHADOW,
       }}
     >
       <Flex direction="column" gap="3">

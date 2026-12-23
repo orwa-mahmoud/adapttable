@@ -18,8 +18,11 @@
 "@adapttable/vue": minor
 "@adapttable/vue-unstyled": patch
 "@adapttable/vuestic-ui": patch
+"@adapttable/base-ui": patch
 ---
 
 A right-click menu opens at the pointer and stays inside the window, at every scroll position and in right-to-left tables. It takes focus when it opens, walks with the arrow keys and closes on Escape in every kit, and Chakra UI draws it with its own `Menu`.
 
 For a kit of your own: `placeMenuAtPoint`, on each binding's `./adapter` entry and `@adapttable/core/binding`, does the placing, and `useMenuKeyboard`, on `@adapttable/react/adapter`, gives that keyboard to a menu drawn in a plain element.
+
+- Base UI draws the right-click menu, the row menu and the move menu with its own `Menu`.
