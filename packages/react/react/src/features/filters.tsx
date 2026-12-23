@@ -21,6 +21,7 @@ import {
 } from "../filters/useActiveFilterChips";
 import { useExtraChips } from "../filters/useExtraChips";
 import { useFilterTreeChips } from "../filters/useFilterTreeChips";
+import { useScrollToTableTop } from "../hooks/useScrollToTableTop";
 import { FILTER_DRAWER_RENDER } from "./areaRegions";
 import { FILTER_CHIPS_BAR_RENDER } from "./barRegions";
 import { FILTER_ENGINE } from "./filterEngineKey";
@@ -98,6 +99,15 @@ function LiveFilterChips<TRow>({
       ),
     };
   }, [extraChips, hostChips, treeChips, props.activeFilterCount]);
+  // The shell above scrolls for the search, the sort and the page; the count
+  // of active filters is known only from here.
+  useScrollToTableTop({
+    ref: chrome.rootRef,
+    deps: [state.activeFilterCount],
+    enabled: props.scrollToTopOnChange,
+    offset: props.stickyTop,
+    gap: props.scrollTopGap,
+  });
   return (
     <FeatureStateScope stateKey={FILTER_CHIPS_STATE} value={state}>
       {children(chrome)}
