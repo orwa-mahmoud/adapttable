@@ -232,7 +232,9 @@ part and `classNames.filtersBackdrop` does not apply.
 
 Import `editing`, `rowEditing`, `batchEditing`, `editHistory`, and
 `undoRedoButtons` from `@adapttable/quasar/editing`. QInput, QSelect, and
-QCheckbox provide the editors. Shared models own validation, draft parsing,
+QCheckbox provide the editors. A date editor and a date filter use a masked
+QInput with QDate in a QPopupProxy; both hold plain `YYYY-MM-DD` text, so
+saved views and the URL keep that form. Shared models own validation, draft parsing,
 conflict decisions, asynchronous saves, rollback, and history. Host rows are
 never mutated by the adapter. Row or batch editing with history also requires
 an `editing` callback for replay, as required by the binding.
