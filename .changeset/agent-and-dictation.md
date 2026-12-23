@@ -7,3 +7,4 @@
 - When a browser grants the microphone but cannot record it, dictation reports an error instead of a refusal, and the microphone is released.
 - The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
 - Dictation restarted right after it was stopped keeps listening, and Stop and a removed table both release the microphone.
+- Stop pressed while the browser asks for the microphone is kept: nothing is recorded once the reader allows it.

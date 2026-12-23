@@ -151,6 +151,8 @@ export function createSpeechInput(
   let recorder: { stop: () => void; state: string } | undefined;
   let stopTracks: (() => void) | undefined;
   let startedAt = 0;
+  /** Counts recordings, so a late answer reaches only the one it is for. */
+  let attempt = 0;
 
   const listeners = new Set<() => void>();
   let snapshot: SpeechState | undefined;
@@ -238,7 +240,8 @@ export function createSpeechInput(
   const deliverClip = (
     blob: Blob,
     recordedType: string,
-    durationMs: number
+    durationMs: number,
+    recording: number
   ): void => {
     void toBase64(blob).then(
       (base64) => {
@@ -248,10 +251,12 @@ export function createSpeechInput(
           base64,
           durationMs,
         });
+        if (recording !== attempt) return;
         status = "idle";
         publish();
       },
       () => {
+        if (recording !== attempt) return;
         fail("error", "the recording could not be read");
       }
     );
@@ -262,6 +267,7 @@ export function createSpeechInput(
       fail("unsupported");
       return;
     }
+    const recording = ++attempt;
     status = "listening";
     error = undefined;
     publish();
@@ -295,7 +301,7 @@ export function createSpeechInput(
         const blob = new Blob(chunks, { type: live.mimeType });
         status = "processing";
         publish();
-        deliverClip(blob, live.mimeType, durationMs);
+        deliverClip(blob, live.mimeType, durationMs, recording);
       };
       live.start();
       recorder = live;
@@ -305,7 +311,8 @@ export function createSpeechInput(
         const release = (): void => {
           for (const track of stream.getTracks()) track.stop();
         };
-        if (disposed) {
+        // Stopped while the browser was asking: nobody is talking any more.
+        if (disposed || recording !== attempt) {
           release();
           return;
         }
@@ -321,7 +328,8 @@ export function createSpeechInput(
         }
       },
       () => {
-        if (!disposed) fail("denied", "microphone access was refused");
+        if (disposed || recording !== attempt) return;
+        fail("denied", "microphone access was refused");
       }
     );
   };
@@ -363,7 +371,9 @@ export function createSpeechInput(
       if (disposed) return;
       recognition?.stop();
       if (recorder?.state === "recording") recorder.stop();
-      if (status === "listening" && mode === "browser") {
+      else if (status === "listening") {
+        // Browser mode, or a recording still waiting for the microphone.
+        attempt++;
         status = "idle";
         publish();
       }

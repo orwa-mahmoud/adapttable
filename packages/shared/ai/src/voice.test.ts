@@ -262,6 +262,79 @@ describe("recording for a backend", () => {
     expect(track.stop).toHaveBeenCalled();
   });
 
+  it("records nothing when stopped while the browser asks for the microphone", async () => {
+    let grant!: (stream: unknown) => void;
+    const track = { stop: vi.fn() };
+    setGlobal("navigator", {
+      language: "en-US",
+      mediaDevices: {
+        getUserMedia: () =>
+          new Promise((resolve) => {
+            grant = resolve;
+          }),
+      },
+    });
+    const made = vi.fn();
+    setGlobal("MediaRecorder", function Recorder() {
+      made();
+      return { start: vi.fn(), stop: vi.fn(), state: "recording" };
+    });
+    const speech = createSpeechInput({ mode: "backend" });
+    speech.start();
+    speech.stop();
+    expect(speech.getState().status).toBe("idle");
+    grant({ getTracks: () => [track] });
+    await Promise.resolve();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(made).not.toHaveBeenCalled();
+    expect(speech.getState().status).toBe("idle");
+  });
+
+  it("keeps a new recording listening while the last clip is read", async () => {
+    let read!: (bytes: ArrayBuffer) => void;
+    const recorders: { state: string; onstop: (() => void) | null }[] = [];
+    vi.spyOn(Blob.prototype, "arrayBuffer").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          read = resolve;
+        })
+    );
+    setGlobal("navigator", {
+      language: "en-US",
+      mediaDevices: {
+        getUserMedia: () =>
+          Promise.resolve({ getTracks: () => [{ stop: vi.fn() }] }),
+      },
+    });
+    setGlobal("MediaRecorder", function Recorder() {
+      const live = {
+        state: "recording",
+        mimeType: "audio/webm",
+        onstop: null as (() => void) | null,
+        start: vi.fn(),
+        stop: () => {
+          live.state = "inactive";
+          live.onstop?.();
+        },
+      };
+      recorders.push(live);
+      return live;
+    });
+    const onClip = vi.fn();
+    const speech = createSpeechInput({ mode: "backend", onClip });
+    speech.start();
+    await Promise.resolve();
+    speech.stop();
+    expect(speech.getState().status).toBe("processing");
+    speech.start();
+    await Promise.resolve();
+    expect(recorders).toHaveLength(2);
+    read(new ArrayBuffer(1));
+    await vi.waitFor(() => expect(onClip).toHaveBeenCalledOnce());
+    expect(speech.getState().status).toBe("listening");
+    vi.restoreAllMocks();
+  });
+
   it("reports a refused microphone", async () => {
     setGlobal("navigator", {
       mediaDevices: { getUserMedia: () => Promise.reject(new Error("no")) },
