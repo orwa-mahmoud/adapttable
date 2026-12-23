@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {
   type FilterPanelSurfaceProps,
+  useDataTableClassNames,
+  useElementClass,
+  useElementRef,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { QCard, QCardSection, QDialog, QMenu } from "quasar";
-import { computed, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 
 /** See `rtlScrollbarGutter` in the Element Plus adapter: same gutter gap. */
 function rtlScrollbarGutter(dir: string | undefined): string {
@@ -34,6 +37,26 @@ const popoverAttrs = computed(() => ({
   dir: props.dir,
   "data-adapttable-part": props.part ?? "filters-popover",
 }));
+const names = useDataTableClassNames();
+const drawer = shallowRef<InstanceType<typeof QCard> | null>(null);
+/** QDialog draws its own backdrop beside the drawer it holds. */
+function backdrop(): HTMLElement | null {
+  const card: unknown = drawer.value?.$el;
+  if (!(card instanceof HTMLElement)) return null;
+  return (
+    card
+      .closest(".q-dialog")
+      ?.querySelector<HTMLElement>(".q-dialog__backdrop") ?? null
+  );
+}
+let marked: HTMLElement | null = null;
+function markBackdrop(element: HTMLElement | null): void {
+  marked?.removeAttribute("data-adapttable-part");
+  marked = element;
+  element?.setAttribute("data-adapttable-part", "filters-backdrop");
+}
+useElementRef(backdrop, () => markBackdrop);
+useElementClass(backdrop, () => names.value.filtersBackdrop);
 const close = () => {
   if (active.value && props.open) props.onClose();
 };
@@ -63,6 +86,7 @@ watch(visible, (open) => {
     "
   >
     <QCard
+      ref="drawer"
       v-bind="drawerAttrs"
       :class="['adapttable-quasar-filter-drawer', className]"
     >

@@ -457,6 +457,7 @@ function mountContext() {
         classNames: {
           contextMenu: "consumer-context",
           contextMenuItem: "consumer-context-item",
+          contextMenuSeparator: "consumer-context-separator",
         },
       }),
   });
@@ -475,6 +476,12 @@ it("uses shadcn-styled menu items, semantic disabled navigation, portal and retu
   expect(menu.getAttribute("role")).toBe("menu");
   expect(menu.getAttribute("data-slot")).toBe("context-menu-content");
   expect(menu.classList.contains("consumer-context")).toBe(true);
+  const lines = [
+    ...menu.querySelectorAll('[data-adapttable-part="context-menu-separator"]'),
+  ];
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines)
+    expect(line.classList.contains("consumer-context-separator")).toBe(true);
   expect(menu.getAttribute("dir")).toBe("rtl");
   const disabledItem = [
     ...menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),
