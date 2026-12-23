@@ -19,6 +19,7 @@ import type {
   SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
+import { cellValue } from "../engine/cellValue";
 import {
   createTableEngine,
   type CreateTableEngineOptions,
@@ -268,12 +269,15 @@ const toSortable = (value: unknown): SortableValue =>
 
 /**
  * Dev-only: surface a sort that cannot resolve values (a silent no-op).
- * The most common cause is forgetting to pass `columns`.
+ * The most common cause is forgetting to pass `columns`. A column that names
+ * only its key sorts by the value at that key; a row without one says nothing
+ * about the others.
  */
 function warnUnresolvableSort<TRow>(
   sortBy: string,
   column: ColumnMetadata<TRow> | undefined,
   rows: readonly TRow[],
+  locale: string | undefined,
   getSortValue?: (row: TRow, columnKey: string) => SortableValue
 ): void {
   if (getSortValue) return;
@@ -284,13 +288,13 @@ function warnUnresolvableSort<TRow>(
     return;
   }
   const first = rows[0];
-  if (
-    !column.sortValue &&
-    first !== undefined &&
-    toSortable(column.accessor?.(first)) === null
-  ) {
+  if (column.sortValue || first === undefined) return;
+  const value = column.accessor
+    ? column.accessor(first)
+    : cellValue(first, column, locale);
+  if (value != null && toSortable(value) === null) {
     devWarn(
-      `column "${sortBy}" has no sortable value — its accessor returns a non-primitive; add a \`sortValue\` extractor to the column.`
+      `column "${sortBy}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`
     );
   }
 }
@@ -594,6 +598,7 @@ export function createFrontendSourceWith<TRow>(
         sortBy,
         config.columns?.find((column) => column.key === sortBy),
         sorted,
+        config.locale,
         config.getSortValue
       );
     }

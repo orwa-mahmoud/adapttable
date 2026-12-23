@@ -648,6 +648,32 @@ describe("createFrontendSource", () => {
     );
   });
 
+  it.each([
+    ["names only its key", ROWS],
+    ["has no value in the first row", [{ ...ROWS[0]!, name: null }, ROWS[1]!]],
+  ])("does not warn for a sorted column that %s", (_case, data) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    createFrontendSource<Row>().update(
+      config({ data: data as Row[], columns: [{ key: "name" }] }),
+      { ...VIEW, sortBy: "name", sortDir: "desc" }
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("warns when a key column holds something that cannot sort", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    createFrontendSource<Row>().update(
+      config({
+        data: [{ ...ROWS[0]!, name: { first: "Ada" } }] as unknown as Row[],
+        columns: [{ key: "name" }],
+      }),
+      { ...VIEW, sortBy: "name", sortDir: "desc" }
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('column "name" has no sortable value')
+    );
+  });
+
   it("does not warn when getSortValue resolves the sort", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(
