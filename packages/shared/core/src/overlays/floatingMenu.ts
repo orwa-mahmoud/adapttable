@@ -77,3 +77,25 @@ export function floatMenu(
     if (layered) list.removeAttribute("popover");
   };
 }
+
+/**
+ * Open a menu at a pointer position, moved back inside the window where it
+ * would run past an edge. The menu's own style makes it `position: fixed`.
+ *
+ * @param menu - The menu element, already on the page.
+ * @param at - The pointer position, counted from the window's top left corner.
+ *
+ * @public
+ */
+export function placeMenuAtPoint(
+  menu: HTMLElement,
+  at: { readonly x: number; readonly y: number }
+): void {
+  const view = menu.ownerDocument.defaultView;
+  if (!view) return;
+  const box = menu.getBoundingClientRect();
+  const left = Math.max(0, Math.min(at.x, view.innerWidth - box.width));
+  const top = Math.max(0, Math.min(at.y, view.innerHeight - box.height));
+  menu.style.left = `${String(left)}px`;
+  menu.style.top = `${String(top)}px`;
+}
