@@ -5,7 +5,7 @@
  * one Tab stop for the whole list and arrow keys to move within it, which is
  * the listbox pattern rather than a table full of tab stops.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { rowClickProps } from "./rowClickProps";
 
@@ -134,9 +134,145 @@ describe("rowClickProps", () => {
     expect(document.activeElement).toBe(rows[1]);
   });
 
+  it("does nothing for a stop that is no longer among its siblings' stops", () => {
+    const rows = list(2);
+    delete rows[0]!.dataset.adapttableRow;
+    const props = rowClickProps(ROW, vi.fn(), 0);
+    rows[0]!.focus();
+    props?.onKeyDown(keyEvent("ArrowDown", rows[0]!));
+    expect(rows[1]?.tabIndex).toBe(-1);
+  });
+
   it("does nothing for a row with no parent to walk", () => {
     const orphan = document.createElement("div");
     const props = rowClickProps(ROW, vi.fn(), 0);
     expect(() => props?.onKeyDown(keyEvent("ArrowDown", orphan))).not.toThrow();
+  });
+
+  describe("cards laid out several to a line", () => {
+    const WIDTH = 300;
+    const HEIGHT = 120;
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /**
+     * Seven cards, three to a line, with the boxes a grid would give them.
+     * Right to left, the first card of a line sits at the right.
+     */
+    function grid(dir: "ltr" | "rtl" = "ltr"): HTMLElement[] {
+      const cards = list(7);
+      const parent = cards[0]!.parentElement;
+      const real = globalThis.getComputedStyle;
+      vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
+        target === parent
+          ? ({ direction: dir } as CSSStyleDeclaration)
+          : real(target)
+      );
+      for (const [index, card] of cards.entries()) {
+        const column = index % 3;
+        const left = (dir === "rtl" ? 2 - column : column) * WIDTH;
+        const top = Math.floor(index / 3) * HEIGHT;
+        card.getBoundingClientRect = () =>
+          ({
+            top,
+            left,
+            width: WIDTH,
+            height: HEIGHT,
+            right: left + WIDTH,
+            bottom: top + HEIGHT,
+          }) as DOMRect;
+      }
+      return cards;
+    }
+
+    const press = (key: string, from: HTMLElement) => {
+      const event = keyEvent(key, from);
+      rowClickProps(ROW, vi.fn(), 0)?.onKeyDown(event);
+      return event;
+    };
+
+    it("moves Down and Up to the card above or below, not the next one", () => {
+      const cards = grid();
+      press("ArrowDown", cards[1]!);
+      expect(document.activeElement).toBe(cards[4]);
+      expect(cards[1]?.tabIndex).toBe(-1);
+      expect(cards[4]?.tabIndex).toBe(0);
+      press("ArrowUp", cards[4]!);
+      expect(document.activeElement).toBe(cards[1]);
+    });
+
+    it("moves to the nearest card of a shorter last line, and stops there", () => {
+      const cards = grid();
+      press("ArrowDown", cards[4]!);
+      expect(document.activeElement).toBe(cards[6]);
+      press("ArrowDown", cards[6]!);
+      expect(document.activeElement).toBe(cards[6]);
+      press("ArrowUp", cards[6]!);
+      expect(document.activeElement).toBe(cards[3]);
+    });
+
+    it("steps Left and Right in reading order, across the end of a line", () => {
+      const cards = grid();
+      const right = press("ArrowRight", cards[2]!);
+      expect(document.activeElement).toBe(cards[3]);
+      expect(right.preventDefault).toHaveBeenCalled();
+      press("ArrowLeft", cards[3]!);
+      expect(document.activeElement).toBe(cards[2]);
+    });
+
+    it("leaves Left alone on the first card and Right on the last", () => {
+      const cards = grid();
+      cards[0]!.focus();
+      const left = press("ArrowLeft", cards[0]!);
+      expect(document.activeElement).toBe(cards[0]);
+      expect(left.preventDefault).not.toHaveBeenCalled();
+      cards[6]!.focus();
+      const right = press("ArrowRight", cards[6]!);
+      expect(document.activeElement).toBe(cards[6]);
+      expect(right.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it("swaps Left and Right in a right-to-left list, and keeps Down on screen", () => {
+      const cards = grid("rtl");
+      press("ArrowLeft", cards[0]!);
+      expect(document.activeElement).toBe(cards[1]);
+      press("ArrowRight", cards[1]!);
+      expect(document.activeElement).toBe(cards[0]);
+      press("ArrowDown", cards[0]!);
+      expect(document.activeElement).toBe(cards[3]);
+    });
+  });
+
+  it("leaves Left and Right to a table, which scrolls sideways with them", () => {
+    const body = document.createElement("tbody");
+    const table = document.createElement("table");
+    table.append(body);
+    document.body.append(table);
+    const rows = [0, 1].map(() => {
+      const row = document.createElement("tr");
+      row.dataset.adapttableRow = "";
+      row.tabIndex = -1;
+      body.append(row);
+      return row;
+    });
+    rows[0]!.focus();
+    for (const key of ["ArrowRight", "ArrowLeft"]) {
+      const event = keyEvent(key, rows[0]!);
+      rowClickProps(ROW, vi.fn(), 0)?.onKeyDown(event);
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(rows[0]);
+    }
+    const grid = document.createElement("div");
+    grid.setAttribute("role", "row");
+    grid.dataset.adapttableRow = "";
+    const sibling = grid.cloneNode() as HTMLElement;
+    const group = document.createElement("div");
+    group.append(grid, sibling);
+    document.body.append(group);
+    const event = keyEvent("ArrowRight", grid);
+    rowClickProps(ROW, vi.fn(), 0)?.onKeyDown(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
   });
 });

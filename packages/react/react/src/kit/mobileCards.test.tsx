@@ -164,3 +164,109 @@ describe("the shared card list", () => {
     expect(drawn.cards).toBe(1);
   });
 });
+
+describe("a card's title line", () => {
+  const TITLED: ColumnDef<Row>[] = [
+    { key: "id", header: "Id", accessor: (row) => row.id },
+    {
+      key: "name",
+      header: "Name",
+      mobileLabel: "",
+      accessor: (row) => row.name,
+    },
+  ];
+
+  /** A card list whose frame puts the title above the body. */
+  function cardsOf(splitTitle: boolean | undefined) {
+    return createMobileCards<object>({
+      CardFrame: ({ title, body }) => (
+        <>
+          <header data-testid="title">{title}</header>
+          <div data-testid="body">{body}</div>
+        </>
+      ),
+      splitTitle,
+      FieldLabel: ({ labelled: _labelled, ...rest }) => <span {...rest} />,
+      FieldValue: ({ labelled: _labelled, ...rest }) => <span {...rest} />,
+      Select: () => null,
+      RowActions: () => null,
+      SummaryCard: () => null,
+      summaryPlacement: "after-list",
+      useLook: () => LOOK,
+      compact: () => false,
+      cardProps: () => ({}),
+      extraCell: (_part, content) => content,
+      useChrome: () => ({}),
+    });
+  }
+
+  function TitledTable({
+    cards: Cards,
+    renderCard,
+  }: Readonly<{
+    cards: ReturnType<typeof cardsOf>;
+    renderCard?: KitTableProps<Row>["renderCard"];
+  }>) {
+    const [urlAdapter] = useState(() => createMemoryAdapter(""));
+    const source = useFrontendData<Row>({
+      data: ROWS.slice(0, 1),
+      urlAdapter,
+      columns: TITLED,
+    });
+    const props = useTableFeatures<KitTableProps<Row>>({
+      columns: TITLED,
+      rowKey,
+      source,
+      forceMobile: true,
+      renderCard,
+    });
+    return (
+      <FeatureProviders props={props}>
+        <TableComposition<Row>
+          props={props}
+          kit={{ ...kit, body: (view) => <Cards {...view.tableProps} /> }}
+        />
+      </FeatureProviders>
+    );
+  }
+
+  it("hands a kit that splits it the first field without a label, in a field's own parts", () => {
+    render(<TitledTable cards={cardsOf(true)} />);
+    const title = screen.getByTestId("title");
+    expect(title).toHaveTextContent("Ada");
+    expect(
+      title.querySelector('[data-adapttable-part="card-row"]')
+    ).not.toBeNull();
+    expect(
+      title.querySelector('[data-adapttable-part="card-value"]')
+    ).not.toBeNull();
+    const body = screen.getByTestId("body");
+    expect(body).toHaveTextContent("a");
+    expect(body).not.toHaveTextContent("Ada");
+    expect(
+      body.querySelectorAll('[data-adapttable-part="card-row"]')
+    ).toHaveLength(1);
+  });
+
+  it("keeps that field in the body for a kit that does not split it", () => {
+    render(<TitledTable cards={cardsOf(undefined)} />);
+    expect(screen.getByTestId("title")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("body")).toHaveTextContent("Ada");
+    expect(
+      screen
+        .getByTestId("body")
+        .querySelectorAll('[data-adapttable-part="card-row"]')
+    ).toHaveLength(2);
+  });
+
+  it("gives a card the host draws itself no title", () => {
+    render(
+      <TitledTable
+        cards={cardsOf(true)}
+        renderCard={(row) => <p>{`own card of ${row.name}`}</p>}
+      />
+    );
+    expect(screen.getByTestId("title")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("body")).toHaveTextContent("own card of Ada");
+  });
+});

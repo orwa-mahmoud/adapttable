@@ -445,6 +445,14 @@ export interface KeyedWindowSlotProps<TWindow = unknown, TNode = unknown> {
   getScrollElement?: () => Element | null;
   /** Called once when the window reaches the last entry, for infinite lists. */
   onEndReached?: () => void;
+  /**
+   * How many items the list holds, when a key stands for several of them: a
+   * line of cards. The end of the list is then counted in items, so a page
+   * that only fills the last line still arms the next load.
+   */
+  itemCount?: number;
+  /** The last item under the key at an index, when `itemCount` is given. */
+  lastItemOf?: (index: number) => number;
   /** Finish with the window this slot produced. */
   children: (window: TWindow) => TNode;
 }

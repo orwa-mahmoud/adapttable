@@ -2094,6 +2094,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         grouping,
         tree,
         rowDetail,
+        extraRows,
         pinning,
         featureOptions.virtualize,
         virtualizer,
@@ -2125,6 +2126,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           printing: this.nativePrinting,
           awaited: this.awaitedWindow,
           viewport: () => this.firstScreenfulHeight(),
+          rowDetail,
+          extraRows,
           injector,
         })
     );

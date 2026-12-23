@@ -209,6 +209,7 @@ export {
 } from "./filters/checklistChrome";
 export type {
   FilterChipButtonProps,
+  FilterChipProps,
   FilterChipsClassNames,
   FilterChipsSlots,
 } from "./filters/filterChipsChrome";
@@ -295,6 +296,10 @@ export {
 export type {
   DataTableSurfaceChromeProps,
   DataTableSurfaceSlots,
+  SurfaceActionProps,
+  SurfaceEmptyProps,
+  SurfaceErrorProps,
+  SurfaceRefreshingProps,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
 export { FUNNEL_PATH, funnelGlyph, PIN_PATH, pinGlyph } from "./layout/glyphs";
@@ -344,6 +349,7 @@ export {
   type TableRowViewContext,
 } from "./layout/rowView";
 export type {
+  CardRegions,
   SelectionCheckboxProps,
   SortButtonProps,
   TableChromeClassNames,
@@ -640,6 +646,16 @@ export {
   unpinAllColumns,
 } from "@adapttable/core/binding";
 export { BASE_LABELS, resolveCellSpan } from "@adapttable/core/binding";
+export {
+  CARD_CELL_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "@adapttable/core/binding";
 export {
   filterEngineForDeclared,
   rangeFilterSpecs,

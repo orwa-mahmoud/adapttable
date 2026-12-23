@@ -8,6 +8,7 @@
  */
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
+  CARD_LINE_ATTRIBUTE,
   cardPositionAttributes,
   DEFAULT_CARD_SIZE_PX,
   DEFAULT_ROW_SIZE_PX,
@@ -95,6 +96,7 @@ interface WindowedRow<TRow> {
   readonly stamp: unknown;
   readonly row: ElementRef<Element> | undefined;
   readonly detail: ElementRef<Element> | undefined;
+  readonly line: number | undefined;
   readonly wiring: TableRowModel<TRow>;
 }
 /**
@@ -109,10 +111,15 @@ export type WindowedRows<TRow> = WeakMap<
 /**
  * The body's slots with the scrolled section cut to a window.
  *
+ * @param measure - The ref that measures the slot at an index, or nothing
+ *   for one that is not measured: a card inside a line of cards.
  * @param kept - The rows an earlier pass made; give the same map on every
  *   pass over one surface.
  * @param stamp - What `rowAria` reads beside the row: a row made under
  *   another stamp is made again.
+ * @param lineOf - For a card list windowed by lines: the line a slot begins,
+ *   if it begins one. A spacer of no height is then left out, because a card
+ *   list puts its gap around every element it holds.
  */
 export function windowBodySlots<TRow>(
   slots: readonly TableBodySlot<TRow>[],
@@ -122,19 +129,23 @@ export function windowBodySlots<TRow>(
     index: number,
     detail: boolean,
     key: string
-  ) => (node: Element | null) => void,
+  ) => ((node: Element | null) => void) | undefined,
   sections = bodySections(slots),
   rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"],
   kept: WindowedRows<TRow> = new WeakMap(),
-  stamp?: unknown
+  stamp?: unknown,
+  lineOf?: (index: number) => number | undefined
 ): readonly TableBodySlot<TRow>[] {
   if (!window.enabled) return slots;
   const { before, scroll, after } = sections;
+  const lineAttrs = (line: number | undefined): Record<string, number> =>
+    line === undefined ? {} : { [CARD_LINE_ATTRIBUTE]: line };
   const windowed = (
     base: TableRowModel<TRow>,
     index: number,
     row?: ElementRef<Element>,
-    detail?: ElementRef<Element>
+    detail?: ElementRef<Element>,
+    line?: number
   ): TableRowModel<TRow> => {
     const known = kept.get(base);
     // The refs are compared too: an owner that left and came back hands out
@@ -143,7 +154,8 @@ export function windowBodySlots<TRow>(
       known?.index === index &&
       known.stamp === stamp &&
       known.row === row &&
-      known.detail === detail
+      known.detail === detail &&
+      known.line === line
     )
       return known.wiring;
     // The row's own getters stay getters, so what it reads lazily is still
@@ -162,7 +174,10 @@ export function windowBodySlots<TRow>(
         attrs: lazy(() => ({
           ...base.attrs,
           ...rowAria?.(base),
-          ...(row ? { "data-index": index, ref: row } : {}),
+          // A card inside a line of cards keeps its index and is not measured.
+          ...(index >= 0 ? { "data-index": index } : {}),
+          ...(row ? { ref: row } : {}),
+          ...lineAttrs(line),
         })),
         ...(detail
           ? {
@@ -173,7 +188,7 @@ export function windowBodySlots<TRow>(
           : {}),
       }
     ) as TableRowModel<TRow>;
-    kept.set(base, { index, stamp, row, detail, wiring });
+    kept.set(base, { index, stamp, row, detail, line, wiring });
     return wiring;
   };
   const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
@@ -185,6 +200,7 @@ export function windowBodySlots<TRow>(
     if (!slot) return [];
     // Asked for on every pass: the refs drop an owner a pass did not name.
     const ref = measure(index, false, slot.key);
+    const line = lineOf?.(index);
     return [
       slot.kind === "row"
         ? {
@@ -193,27 +209,32 @@ export function windowBodySlots<TRow>(
               slot.wiring,
               index,
               ref,
-              measure(index, true, slot.key)
+              measure(index, true, slot.key),
+              line
             ),
           }
-        : { ...slot, attrs: { "data-index": index, ref } },
+        : {
+            ...slot,
+            attrs: {
+              "data-index": index,
+              ...(ref ? { ref } : {}),
+              ...lineAttrs(line),
+            },
+          },
     ];
   });
+  const pad = (
+    key: "pad-top" | "pad-bottom",
+    height: number
+  ): TableBodySlot<TRow>[] =>
+    lineOf !== undefined && height <= 0
+      ? []
+      : [{ kind: "virtualPad", key, height, colSpan: columnCount }];
   return [
     ...before.map(describePinned),
-    {
-      kind: "virtualPad",
-      key: "pad-top",
-      height: window.paddingTop,
-      colSpan: columnCount,
-    },
+    ...pad("pad-top", window.paddingTop),
     ...visible,
-    {
-      kind: "virtualPad",
-      key: "pad-bottom",
-      height: window.paddingBottom,
-      colSpan: columnCount,
-    },
+    ...pad("pad-bottom", window.paddingBottom),
     ...after.map(describePinned),
   ];
 }
@@ -261,11 +282,13 @@ export interface WindowCut<TRow> {
     index: number,
     detail: boolean,
     key: string
-  ) => (node: Element | null) => void;
+  ) => ((node: Element | null) => void) | undefined;
   /** The surface's sections. */
   readonly sections: BodySections<TRow>;
   /** The rows an earlier pass over this surface made. */
   readonly kept: WindowedRows<TRow>;
+  /** For cards windowed by lines: the line an entry begins, if it begins one. */
+  readonly lineOf?: (index: number) => number | undefined;
 }
 
 /**
@@ -318,7 +341,8 @@ export function windowedCards<TRow>(
     cut.sections,
     (row) => cardPositionAttributes(rowCount, row.index, true),
     cut.kept,
-    rowCount
+    rowCount,
+    cut.lineOf
   );
   return {
     ...mobile,

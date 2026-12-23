@@ -21,6 +21,8 @@ export interface VirtualizerPairInput {
     readonly estimateSize: (index: number) => number;
     readonly getItemKey: (index: number) => string | number;
     readonly overscan: number;
+    /** The space the list's own CSS puts between two items, in pixels. */
+    readonly gap?: number;
   };
   readonly enabled: () => boolean;
   /** Scroll inside a box rather than the page. */

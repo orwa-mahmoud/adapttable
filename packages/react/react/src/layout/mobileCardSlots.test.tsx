@@ -1,5 +1,10 @@
 import { pinnedSummaryRowId } from "@adapttable/core";
-import { defaultConfirm, insertExtraRows } from "@adapttable/core/binding";
+import {
+  cardLineMeasure,
+  defaultConfirm,
+  insertExtraRows,
+  planCardLines,
+} from "@adapttable/core/binding";
 import { renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -179,6 +184,136 @@ describe("mobileCardSlots", () => {
       content: "g1",
     });
     expect(cards[1]?.key).toBe("a");
+  });
+});
+
+describe("a card list laid out in lines", () => {
+  const GROUPED = {
+    entries: [
+      {
+        kind: "group",
+        key: "g1",
+        label: "All",
+        level: 0,
+        leafIds: ["a", "b"],
+        collapsed: false,
+      },
+      { kind: "row", key: "a", row: ROWS[0]!, index: 0 },
+      { kind: "row", key: "b", row: ROWS[1]!, index: 1 },
+    ] as unknown as NonNullable<
+      MobileCardListProps<Row>["grouping"]
+    >["entries"],
+    collapsed: { toggle: vi.fn() },
+    showMore: vi.fn(),
+  };
+
+  it("measures a line by its first card, which says which line it is", () => {
+    const items = [{ key: "a" }, { key: "b" }];
+    const measureElement = cardLineMeasure(
+      vi.fn(),
+      planCardLines(items, 2),
+      items
+    );
+    const kit = recordingKit();
+    slots({ measureElement }, kit);
+    expect(kit.entries[0]?.itemProps).toMatchObject({
+      ref: measureElement,
+      "data-card-line": 0,
+      "data-index": 0,
+    });
+    expect(kit.entries[1]?.itemProps.ref).toBeUndefined();
+    expect(kit.entries[1]?.itemProps["data-card-line"]).toBeUndefined();
+    expect(kit.entries[1]?.itemProps["data-index"]).toBe(1);
+  });
+
+  it("measures every card of a list that is not windowed by lines", () => {
+    const measureElement = vi.fn();
+    const kit = recordingKit();
+    slots({ measureElement }, kit);
+    for (const entry of kit.entries) {
+      expect(entry.itemProps.ref).toBe(measureElement);
+      expect(entry.itemProps["data-card-line"]).toBeUndefined();
+    }
+  });
+
+  it("measures a group heading as a line of its own, and its cards by their line", () => {
+    const items = [{ key: "g1", full: true }, { key: "a" }, { key: "b" }];
+    const measureElement = cardLineMeasure(
+      vi.fn(),
+      planCardLines(items, 2),
+      items
+    );
+    const kit = recordingKit();
+    const cards = slots({ grouping: GROUPED, measureElement }, kit);
+    expect(cards[0]).toMatchObject({
+      key: "g1",
+      fullLine: true,
+      line: 0,
+      measure: measureElement,
+    });
+    expect(kit.entries[0]?.itemProps["data-card-line"]).toBe(1);
+    expect(kit.entries[1]?.itemProps.ref).toBeUndefined();
+  });
+
+  it("leaves a group heading unmeasured when the window counts cards", () => {
+    const cards = slots(
+      { grouping: GROUPED, measureElement: vi.fn() },
+      recordingKit()
+    );
+    expect(cards[0]?.fullLine).toBe(true);
+    expect(cards[0]?.measure).toBeUndefined();
+    expect(cards[0]?.line).toBeUndefined();
+  });
+
+  it("gives an open card and an extra row a whole line", () => {
+    const kit = recordingKit();
+    const expansion = {
+      isExpanded: (id: string) => id === "b",
+      toggle: vi.fn(),
+    } as unknown as MobileCardListProps<Row>["expansion"];
+    const cards = slots(
+      {
+        expansion,
+        renderRowDetail: () => "detail",
+        extraRows: [{ key: "sep", kind: "separator", beforeRowId: "b" }],
+        assembly: { insertExtraRows },
+      },
+      kit
+    );
+    expect(cards.find((card) => card.key === "sep")?.fullLine).toBe(true);
+    expect(kit.entries[0]?.itemProps.style.gridColumn).toBeUndefined();
+    expect(kit.entries[1]?.itemProps.style.gridColumn).toBe("1 / -1");
+  });
+
+  it("starts a line with the first card after the pinned ones, and the first below", () => {
+    const kit = recordingKit();
+    const [a, b] = ROWS as [Row, Row];
+    const c: Row = { id: "c", name: "Cy" };
+    const d: Row = { id: "d", name: "Dee" };
+    slots(
+      {
+        rows: [a, b, c, d],
+        pinnedTopRows: [a],
+        pinnedBottomRows: [d],
+      },
+      kit
+    );
+    const startOf = (id: string) =>
+      kit.entries.find((entry) => entry.key === id)?.itemProps.style
+        .gridColumnStart;
+    expect(startOf("a")).toBeUndefined();
+    expect(startOf("b")).toBe("1");
+    expect(startOf("c")).toBeUndefined();
+    expect(startOf("d")).toBe("1");
+  });
+
+  it("places no card by hand in a list with nothing pinned", () => {
+    const kit = recordingKit();
+    slots({}, kit);
+    for (const entry of kit.entries) {
+      expect(entry.itemProps.style.gridColumnStart).toBeUndefined();
+      expect(entry.itemProps.style.gridColumn).toBeUndefined();
+    }
   });
 });
 

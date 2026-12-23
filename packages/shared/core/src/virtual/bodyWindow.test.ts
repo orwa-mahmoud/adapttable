@@ -923,6 +923,51 @@ describe("rowWindow", () => {
   });
 });
 
+describe("a list that spaces its items with a gap", () => {
+  // Ten lines of 100 px with 12 px between them: 1108 px in all. Line 2
+  // starts at 224 and line 3 ends at 436.
+  const spaced: WindowVirtualizer = {
+    getTotalSize: () => 1108,
+    options: { gap: 12 },
+    measureElement: vi.fn(),
+  };
+
+  it("leaves one gap out of each spacer, so the slice lands on its own start", () => {
+    const result = keyedWindow({
+      enabled: true,
+      count: 10,
+      virtualizer: spaced,
+      items: [item(2, 224, 100), item(3, 336, 100)],
+      estimateSize: 100,
+    });
+    expect(result.paddingTop).toBe(212);
+    expect(result.paddingBottom).toBe(660);
+  });
+
+  it("draws no spacer above the first line or below the last", () => {
+    const top = keyedWindow({
+      enabled: true,
+      count: 10,
+      virtualizer: spaced,
+      items: [item(0, 0, 100)],
+      estimateSize: 100,
+    });
+    expect(top.paddingTop).toBe(0);
+    const bottom = rowWindow({
+      enabled: true,
+      rows: [],
+      count: 10,
+      virtualizer: spaced,
+      items: [item(9, 1008, 100)],
+      estimateSize: 100,
+      expandable: false,
+      measureRowPair: undefined,
+    });
+    expect(bottom.paddingBottom).toBe(0);
+    expect(bottom.paddingTop).toBe(996);
+  });
+});
+
 describe("keyedWindow", () => {
   it("covers every index with no spacers when off", () => {
     expect(

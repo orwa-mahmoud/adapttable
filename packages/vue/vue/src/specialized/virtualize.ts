@@ -13,6 +13,11 @@ export { bodyWindowModelKey } from "./contracts";
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
   type AssemblyFns,
+  type CardLine,
+  cardLineEstimate,
+  cardLineOf,
+  cardLineOverscan,
+  cardLineWindow,
   columnScrollTarget,
   columnWindowPlan,
   coreVirtualize,
@@ -20,8 +25,10 @@ import {
   firstWindow,
   gridRowCount,
   keyedWindow,
+  lastCardLineItem,
   measureWindowScrollMargin,
   observeTablePrint,
+  planCardLines,
   readColumnViewport,
   RowPairMeasureController,
   VIRTUAL_OVERSCAN,
@@ -43,6 +50,7 @@ import {
 import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import {
+  projectedRowOpen,
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
@@ -56,6 +64,7 @@ import {
   windowEntrySize,
   type WindowSizeOptions,
 } from "./bodyWindowSlots";
+import { useCardGrid } from "./cardGrid";
 import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
 export { type WindowedRows, windowBodySlots } from "./bodyWindowSlots";
@@ -128,6 +137,14 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       context.source.value.paginationMode === "paged" &&
       context.table.labels.value.noticeVirtualizePaged
   );
+  // A card list scrolls a line at a time: several cards share a line where
+  // the list is wide enough, so the window counts lines.
+  const grid = useCardGrid({
+    enabled: () => enabled.value && mobile.value,
+    root: () => context.root.value,
+    drawn: () =>
+      scrollSlots.value.length > 0 ? context.table.bodyRegion.value : "none",
+  });
   const columnsWindowed = computed(
     () => options.value.virtualizeColumns === true && !mobile.value
   );
@@ -266,8 +283,53 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   // The virtualizer asks for every row's size and key again after each
   // measurement, so both are plain tables built once per body, not reactive
   // reads per row.
-  const sizing = computed(() =>
-    slotSizing(scrollSlots.value, windowEntrySize(options.value, mobile.value))
+  const sizing = computed(
+    (): {
+      /** What the virtualizer counts: slots, or the lines of a card list. */
+      readonly count: number;
+      readonly estimate: (index: number) => number;
+      readonly key: (index: number) => string | number;
+      readonly overscan: number;
+      readonly gap: number;
+      /** The lines of a card list; absent, the window counts slots. */
+      readonly lines: readonly CardLine[] | undefined;
+    } => {
+      const cards = mobile.value;
+      const slots = scrollSlots.value;
+      const overscan = options.value.virtualOverscan ?? VIRTUAL_OVERSCAN;
+      const { estimate, key } = slotSizing(
+        slots,
+        windowEntrySize(options.value, cards)
+      );
+      if (!cards)
+        return {
+          count: slots.length,
+          estimate,
+          key,
+          overscan,
+          gap: 0,
+          lines: undefined,
+        };
+      // A tree draws one card to a line: the indent shows the hierarchy.
+      const perLine =
+        body.value.mobile.oneCardPerLine === true ? 1 : grid.value.perLine;
+      // What is not a card takes a whole line, and so does an open card.
+      const lines = planCardLines(
+        slots.map((slot) => ({
+          key: slot.key,
+          full: slot.kind !== "row" || projectedRowOpen(slot.wiring) === true,
+        })),
+        perLine
+      );
+      return {
+        count: lines.length,
+        estimate: cardLineEstimate(lines, estimate),
+        key: (index) => lines[index]?.key ?? index,
+        overscan: cardLineOverscan(overscan, perLine),
+        gap: grid.value.gap,
+        lines,
+      };
+    }
   );
   // The pair measurer and the row refs exist before the virtualizers: the
   // pair connects the measurer as soon as the table is live.
@@ -298,10 +360,11 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   );
   const pair = useVirtualizerPair({
     settings: () => ({
-      count: scrollSlots.value.length,
+      count: sizing.value.count,
       estimateSize: sizing.value.estimate,
       getItemKey: sizing.value.key,
-      overscan: options.value.virtualOverscan ?? VIRTUAL_OVERSCAN,
+      overscan: sizing.value.overscan,
+      gap: sizing.value.gap,
     }),
     enabled: () => enabled.value,
     elementMode: () => elementMode.value,
@@ -328,23 +391,36 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       endLatch = new EndReachedLatch();
     }
   );
-  watch([items, enabled, () => context.table.canLoadMore.value], () => {
-    if (
-      !printing.value &&
-      context.table.canLoadMore.value &&
-      endLatch.check(
-        enabled.value,
-        scrollSlots.value.length,
-        items.value.at(-1)?.index
+  // The end of the list is counted in slots: a page that only fills the last
+  // line of cards leaves the line count as it was, so the slot count is
+  // watched too.
+  watch(
+    [
+      items,
+      enabled,
+      () => context.table.canLoadMore.value,
+      () => scrollSlots.value.length,
+    ],
+    () => {
+      const last = items.value.at(-1)?.index;
+      const { lines } = sizing.value;
+      if (
+        !printing.value &&
+        context.table.canLoadMore.value &&
+        endLatch.check(
+          enabled.value,
+          scrollSlots.value.length,
+          lines ? lastCardLineItem(lines, last) : last
+        )
       )
-    )
-      context.table.loadMore();
-  });
+        context.table.loadMore();
+    }
+  );
   const keptRows: WindowedRows<TRow> = new WeakMap();
   const keptCards: WindowedRows<TRow> = new WeakMap();
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
-    const { estimate } = sizing.value;
+    const { estimate, count, overscan, lines } = sizing.value;
     // Until the table is live and measured — the first client render, a
     // server render, the pass that mounts a window over rows already on
     // screen — a requested window holds the first rows that fit: not every
@@ -357,20 +433,29 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       // client's first render the same.
       const { maxHeight } = options.value;
       window = firstWindow({
-        count: scrollSlots.value.length,
+        count,
         estimate,
-        overscan: options.value.virtualOverscan ?? VIRTUAL_OVERSCAN,
+        overscan,
         viewport: typeof maxHeight === "number" ? maxHeight : undefined,
       });
     } else {
       window = keyedWindow({
         enabled: enabled.value,
-        count: scrollSlots.value.length,
+        count,
         virtualizer: current(),
         items: items.value,
         estimateSize: estimate,
       });
     }
+    // A window over lines of cards is handed on as the cards on them.
+    if (lines && window.enabled) window = cardLineWindow(lines, window);
+    // The line a slot begins, if it begins one: its first card is the one
+    // measured, at the line's own place in the window.
+    const lineStart = (index: number): number | undefined => {
+      if (!lines) return undefined;
+      const line = cardLineOf(lines, index);
+      return lines[line]?.start === index ? line : undefined;
+    };
     const rowCount = gridRowCount(context.source.value);
     // Only the surface on screen is cut to the window: the other one is not
     // drawn, and building it would build every card beside every row.
@@ -389,10 +474,15 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       ? windowedCards(body.value.mobile, {
           window,
           rowCount,
-          measure: (index, _detail, key) =>
-            refs.ref("mobile", key, index, "row"),
+          measure: (index, _detail, key) => {
+            const line = lineStart(index);
+            return line === undefined
+              ? undefined
+              : refs.ref("mobile", key, line, "row");
+          },
           sections: mobileSections.value,
           kept: keptCards,
+          lineOf: lineStart,
         })
       : undefined;
     refs.finish();
@@ -451,8 +541,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         const index = scrollSlots.value.findIndex(
           (slot) => slot.kind === "row" && slot.wiring.key === rowId
         );
-        if (enabled.value && index >= 0)
-          current().scrollToIndex(index, { align: "auto" });
+        // The window counts lines of cards; a row is found on its line.
+        const target = lines && index >= 0 ? cardLineOf(lines, index) : index;
+        if (enabled.value && target >= 0)
+          current().scrollToIndex(target, { align: "auto" });
       },
     };
   });
@@ -506,13 +598,20 @@ export function useKeyedWindow(input: KeyedWindowInput): {
       items.value = pair.current().getVirtualItems();
     },
   });
+  // The end of the list is counted in items: where a key stands for a line
+  // of rows, a page that only fills the last line leaves the key count as it
+  // was, so the item count is watched too.
   const endLatch = new EndReachedLatch();
-  watch([items, active], () => {
+  watch([items, active, () => input.itemCount?.()], () => {
+    const last = items.value.at(-1)?.index;
+    const itemCount = input.itemCount?.();
     if (
       endLatch.check(
         active.value,
-        input.keys().length,
-        items.value.at(-1)?.index
+        itemCount ?? input.keys().length,
+        last === undefined || itemCount === undefined
+          ? last
+          : (input.lastItemOf?.(last) ?? last)
       )
     )
       input.onEndReached?.();

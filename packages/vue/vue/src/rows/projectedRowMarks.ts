@@ -14,6 +14,8 @@ export interface ProjectedRowMarks {
   readonly spans: boolean;
   /** The row's explicit height (`rowHeight`), if it has one. */
   readonly height: () => number | undefined;
+  /** Whether a card's detail is open, read without building the detail. */
+  readonly open?: () => boolean;
 }
 
 const MARKS = new WeakMap<object, ProjectedRowMarks>();
@@ -36,6 +38,14 @@ export function projectedRowSpans(row: object): boolean | undefined {
 /** Whether this projected row is pinned, if the projection knows. */
 export function projectedRowPinned(row: object): boolean | undefined {
   return MARKS.get(row)?.pinned;
+}
+
+/**
+ * Whether this projected card's detail is open, or `undefined` when the
+ * projection does not say.
+ */
+export function projectedRowOpen(row: object): boolean | undefined {
+  return MARKS.get(row)?.open?.();
 }
 
 /**

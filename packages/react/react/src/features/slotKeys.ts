@@ -16,6 +16,7 @@
 import type { CellEdit } from "@adapttable/core";
 import {
   BULK_BAR as NEUTRAL_BULK_BAR,
+  type CardLineItem,
   type CellNavLiveSlotProps as NeutralCellNavLiveSlotProps,
   type ChromeBodySlotProps as NeutralChromeBodySlotProps,
   type ChromeExtraSlotProps as NeutralChromeExtraSlotProps,
@@ -290,6 +291,13 @@ export type KeyedWindowSlotProps = NeutralKeyedWindowSlotProps<
    * the rows on screen.
    */
   listRoot?: RefObject<Element | null>;
+  /**
+   * The list's entries, when it is a card list: the window then counts the
+   * lines its grid draws, read from the `cards` part inside `listRoot`.
+   * `keys` are not read; the window's indexes, its measure callback and its
+   * scroll all speak in these entries.
+   */
+  cards?: readonly CardLineItem[];
 };
 
 /**

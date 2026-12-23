@@ -1,9 +1,12 @@
 /** Structural table markup. Every interactive control is an adapter slot. */
 import {
+  CARD_CELL_STYLE,
+  cardListStyle,
   columnGroupHeaderCaption,
   type ColumnGroupToggleProps,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
+  FULL_LINE_STYLE,
   groupedHeaderAlign,
   type HeaderGroupCell,
 } from "@adapttable/core/binding";
@@ -156,8 +159,50 @@ export interface SortButtonProps<TRow> {
 export interface SelectionCheckboxProps extends SelectionCheckboxControl {
   readonly header: boolean;
 }
+/**
+ * The regions of one card, built; a kit's `Card` slot places them in its own
+ * card component.
+ *
+ * @public
+ */
+export interface CardRegions<TRow> {
+  /**
+   * For the kit's card element: the part, the row's state and position, its
+   * key, its ref and its place in the list.
+   */
+  readonly attrs: Attrs;
+  /** The row the card shows. */
+  readonly row: TRow;
+  /** Whether the row is selected. */
+  readonly selected: boolean;
+  /** Whether the row's detail is open. */
+  readonly expanded: boolean;
+  /** The select control, while rows can be selected. */
+  readonly select: VNodeChild;
+  /** The detail toggle, while rows have a detail. */
+  readonly expand: VNodeChild;
+  /**
+   * The row's title: its first field without a label, in the same parts as
+   * any field. Absent when no column is unlabelled, and for a card the host
+   * draws itself.
+   */
+  readonly title: VNodeChild;
+  /** The other fields, labelled, or the host's own card. */
+  readonly fields: VNodeChild;
+  /** Move-up and move-down, while rows can be reordered. */
+  readonly reorder: VNodeChild;
+  /** The row's edit and row actions, in their part. */
+  readonly actions: VNodeChild;
+  /** The row's detail, in its part, while open. */
+  readonly detail: VNodeChild;
+}
 export interface TableChromeSlots<TRow> {
   readonly card?: NonNullable<DataTableSlots<TRow>["card"]>;
+  /**
+   * The kit's own card around a row's regions. Without it the list draws a
+   * plain `article` with the regions one after another.
+   */
+  readonly Card?: (regions: CardRegions<TRow>) => VNodeChild;
   readonly SortButton: (props: SortButtonProps<TRow>) => VNodeChild;
   readonly SelectionCheckbox: (props: SelectionCheckboxProps) => VNodeChild;
   readonly RowActions?: (props: {
@@ -794,132 +839,232 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
     readonly classNames?: TableChromeClassNames;
   }): VNodeChild {
     const { model, slots, classNames = NO_CLASS_NAMES } = props;
-    const card = (row: TableRowModel<TRow>): VNode =>
+    const select = (row: TableRowModel<TRow>): VNodeChild =>
+      row.checkboxAttrs
+        ? control(
+            slots.SelectionCheckbox,
+            {
+              ...selectionCheckboxControl(row.checkboxAttrs),
+              attrs: mergeVueAttrs(row.checkboxAttrs, {
+                class: classNames.selectionCheckbox,
+                "data-adapttable-part": "checkbox",
+              }),
+              header: false,
+            },
+            "SelectionCheckbox"
+          )
+        : null;
+    const label = (cell: TableCellModel<TRow>): VNodeChild =>
+      cell.context.column.mobileLabel ?? cell.context.column.header ?? cell.key;
+    const hostCard = (
+      row: TableRowModel<TRow>,
+      inlineDetail: boolean
+    ): VNodeChild =>
+      slots.card?.({
+        row: row.row,
+        index: row.index,
+        selected: row.checkboxAttrs?.checked === true,
+        expanded: row.detail?.expanded === true,
+        fields: row.cells.map((cell) => ({
+          column: cell.context.column,
+          label: label(cell),
+          value: cellContent(cell, row, slots, classNames, inlineDetail),
+        })),
+      });
+    const fields = (
+      row: TableRowModel<TRow>,
+      cells: readonly TableCellModel<TRow>[],
+      inlineDetail: boolean
+    ): VNode =>
       h(
-        "article",
+        "dl",
         {
-          ...mergeVueAttrs(row.attrs, { class: classNames.card }),
-          key: row.key,
+          class: classNames.cardFields,
         },
-        [
-          row.checkboxAttrs
-            ? control(
-                slots.SelectionCheckbox,
+        cells.map((cell) =>
+          h(
+            "div",
+            {
+              key: cell.key,
+              class: classNames.cardRow,
+              "data-adapttable-part": "card-row",
+            },
+            [
+              h(
+                "dt",
                 {
-                  ...selectionCheckboxControl(row.checkboxAttrs),
-                  attrs: mergeVueAttrs(row.checkboxAttrs, {
-                    class: classNames.selectionCheckbox,
-                    "data-adapttable-part": "checkbox",
-                  }),
-                  header: false,
+                  key: `${cell.key}-label`,
+                  class: classNames.cardLabel,
+                  "data-adapttable-part": "card-label",
                 },
-                "SelectionCheckbox"
-              )
-            : null,
-          row.reorder?.(true),
-          slots.card
-            ? slots.card({
-                row: row.row,
-                index: row.index,
-                selected: row.checkboxAttrs?.checked === true,
-                expanded: row.detail?.expanded === true,
-                fields: row.cells.map((cell) => ({
-                  column: cell.context.column,
-                  label:
-                    cell.context.column.mobileLabel ??
-                    cell.context.column.header ??
-                    cell.key,
-                  value: cellContent(cell, row, slots, classNames, true),
-                })),
-              })
-            : h(
-                "dl",
-                {
-                  class: classNames.cardFields,
-                },
-                row.cells.map((cell) =>
-                  h(
-                    "div",
-                    {
-                      key: cell.key,
-                      class: classNames.cardRow,
-                      "data-adapttable-part": "card-row",
-                    },
-                    [
-                      h(
-                        "dt",
-                        {
-                          key: `${cell.key}-label`,
-                          class: classNames.cardLabel,
-                          "data-adapttable-part": "card-label",
-                        },
-                        cell.context.column.mobileLabel ??
-                          cell.context.column.header ??
-                          cell.key
-                      ),
-                      h(
-                        "dd",
-                        {
-                          ...mergeVueAttrs(cell.attrs, {
-                            class: classNames.cardValue,
-                          }),
-                          key: cell.key,
-                          "data-adapttable-part": "card-value",
-                        },
-                        [cellContent(cell, row, slots, classNames, true)]
-                      ),
-                    ]
-                  )
-                )
+                label(cell)
               ),
-          row.detail?.expanded
-            ? h(
-                "div",
+              h(
+                "dd",
                 {
-                  "data-adapttable-part": "card-detail",
-                  class: classNames.cardDetail,
+                  ...mergeVueAttrs(cell.attrs, {
+                    class: classNames.cardValue,
+                  }),
+                  key: cell.key,
+                  "data-adapttable-part": "card-value",
                 },
-                [row.detail.render()]
-              )
-            : null,
-          row.actionControls || row.editActions
-            ? h(
-                "div",
-                {
-                  class: classNames.cardActions,
-                  "data-adapttable-part": "card-actions",
-                },
-                [
-                  row.editActions?.(),
-                  row.actionControls?.length
-                    ? control(
-                        slots.RowActions,
-                        {
-                          row: row.row,
-                          controls: row.actionControls,
-                          mobile: true,
-                        },
-                        "RowActions"
-                      )
-                    : null,
-                ]
-              )
-            : null,
-        ]
+                [cellContent(cell, row, slots, classNames, inlineDetail)]
+              ),
+            ]
+          )
+        )
       );
+    const detail = (row: TableRowModel<TRow>): VNodeChild =>
+      row.detail?.expanded
+        ? h(
+            "div",
+            {
+              "data-adapttable-part": "card-detail",
+              class: classNames.cardDetail,
+            },
+            [row.detail.render()]
+          )
+        : null;
+    const actions = (row: TableRowModel<TRow>): VNodeChild =>
+      row.actionControls || row.editActions
+        ? h(
+            "div",
+            {
+              class: classNames.cardActions,
+              "data-adapttable-part": "card-actions",
+            },
+            [
+              row.editActions?.(),
+              row.actionControls?.length
+                ? control(
+                    slots.RowActions,
+                    {
+                      row: row.row,
+                      controls: row.actionControls,
+                      mobile: true,
+                    },
+                    "RowActions"
+                  )
+                : null,
+            ]
+          )
+        : null;
+    // The card's own attributes: an open card takes a whole line of the
+    // list, because a detail often holds a table.
+    const cardAttrs = (
+      row: TableRowModel<TRow>,
+      place: Attrs | undefined
+    ): Record<string, unknown> => ({
+      ...mergeVueAttrs(row.attrs, {
+        ...place,
+        class: classNames.card,
+        style: {
+          ...CARD_CELL_STYLE,
+          ...(place?.style as object | undefined),
+          ...(row.detail?.expanded ? FULL_LINE_STYLE : undefined),
+        },
+      }),
+      key: row.key,
+    });
+    // A kit's own card: the regions are built and the kit places them. The
+    // title is the first field without a label; a labelled column is never
+    // promoted. The detail toggle is a region of its own, not part of a field.
+    const kitCard = (
+      draw: NonNullable<TableChromeSlots<TRow>["Card"]>,
+      row: TableRowModel<TRow>,
+      place: Attrs | undefined
+    ): VNodeChild => {
+      const titleCell = slots.card
+        ? undefined
+        : row.cells.find((cell) => cell.context.column.mobileLabel === "");
+      return draw({
+        attrs: cardAttrs(row, place),
+        row: row.row,
+        selected: row.checkboxAttrs?.checked === true,
+        expanded: row.detail?.expanded === true,
+        select: select(row),
+        expand: row.detail
+          ? control(
+              slots.RowDetailToggle,
+              {
+                attrs: mergeVueAttrs(row.detail.toggleAttrs, {
+                  class: [classNames.expandButton, classNames.expandToggle],
+                }),
+                expanded: row.detail.expanded,
+              },
+              "RowDetailToggle"
+            )
+          : null,
+        title: titleCell
+          ? h(
+              "div",
+              {
+                class: classNames.cardRow,
+                "data-adapttable-part": "card-row",
+              },
+              [
+                h(
+                  "div",
+                  {
+                    ...mergeVueAttrs(titleCell.attrs, {
+                      class: classNames.cardValue,
+                    }),
+                    "data-adapttable-part": "card-value",
+                  },
+                  [cellContent(titleCell, row, slots, classNames, false)]
+                ),
+              ]
+            )
+          : null,
+        fields: slots.card
+          ? hostCard(row, false)
+          : fields(
+              row,
+              row.cells.filter((cell) => cell !== titleCell),
+              false
+            ),
+        reorder: row.reorder?.(true),
+        actions: actions(row),
+        detail: detail(row),
+      });
+    };
+    const card = (row: TableRowModel<TRow>, place?: Attrs): VNodeChild =>
+      slots.Card
+        ? kitCard(slots.Card, row, place)
+        : h("article", cardAttrs(row, place), [
+            select(row),
+            row.reorder?.(true),
+            slots.card ? hostCard(row, true) : fields(row, row.cells, true),
+            detail(row),
+            actions(row),
+          ]);
     // Each card in a component of its own: it redraws for its own changes. It
     // reads nothing from the model.
-    const cardView = (row: TableRowModel<TRow>): VNode =>
-      tableRowView(row, { model: slots, controls: slots, classNames }, () =>
-        card(row)
+    const cardView = (row: TableRowModel<TRow>, place?: Attrs): VNode =>
+      tableRowView(
+        row,
+        { model: slots, controls: slots, classNames, place },
+        () => card(row, place)
       );
     const bodySlot = (slot: TableBodySlot<TRow>): VNodeChild => {
-      if (slot.kind === "row") return cardView(slot.wiring);
+      // A row slot's own attributes say where its card sits in the list.
+      if (slot.kind === "row") return cardView(slot.wiring, slot.attrs);
+      // What is not a card takes a whole line of the list.
       if (slot.kind === "group")
         return h(Fragment, { key: slot.key }, [
           control(
             slots.GroupRow,
-            { slot, columnCount: 1, mobile: true, classNames },
+            {
+              slot: {
+                ...slot,
+                attrs: mergeVueAttrs(slot.attrs ?? {}, {
+                  style: FULL_LINE_STYLE,
+                }),
+              },
+              columnCount: 1,
+              mobile: true,
+              classNames,
+            },
             "GroupRow"
           ),
         ]);
@@ -928,7 +1073,7 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
           key: slot.key,
           "aria-hidden": "true",
           class: classNames.virtualSpacer,
-          style: { height: `${String(slot.height)}px` },
+          style: { height: `${String(slot.height)}px`, ...FULL_LINE_STYLE },
           "data-adapttable-part": "virtual-spacer",
         });
       const parts = EXTRA_ROW_PARTS[slot.extraKind];
@@ -939,7 +1084,7 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
             ...slot.attrs,
             key: slot.key,
             role: "listitem",
-            style: slot.fillStyle,
+            style: { ...slot.fillStyle, ...FULL_LINE_STYLE },
             "data-adapttable-part": parts.row,
           },
           {}
@@ -947,15 +1092,23 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
         [h("div", { "data-adapttable-part": parts.cell }, [slot.render?.()])]
       );
     };
-    return h("div", mergeVueAttrs(model.attrs, { class: classNames.cards }), [
+    // The list is a grid of equal cards. A list with the host's own class is
+    // the host's to lay out.
+    const list = classNames.cards
+      ? model.attrs
+      : mergeVueAttrs(model.attrs, {
+          style: cardListStyle(model.oneCardPerLine === true),
+        });
+    return h("div", mergeVueAttrs(list, { class: classNames.cards }), [
       ...(model.bodySlots
         ? model.bodySlots.map(bodySlot)
-        : model.rows.map(cardView)),
+        : model.rows.map((row) => cardView(row))),
       model.summary
         ? h(MobileSummaryChrome<TRow>, {
             model: model.summary,
             footer: slots.footer,
             classNames,
+            style: FULL_LINE_STYLE,
           })
         : null,
     ]);
