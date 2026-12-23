@@ -4803,6 +4803,7 @@
       "columnMenu"
     ],
     "kit/column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "kit/column-selection": [
@@ -6612,6 +6613,7 @@
       "ColumnGroupShow",
       "ColumnHeaderContext",
       "ColumnHeaderController",
+      "columnLayout",
       "ColumnLayoutState",
       "columnMenu",
       "ColumnMenuAction",

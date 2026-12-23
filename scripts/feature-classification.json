@@ -261,6 +261,20 @@
       "note": "Pointer-driven widths applied to header cells the kit already renders.",
       "requiresConfig": false
     },
+    "columnLayout": {
+      "id": "column-layout",
+      "replacesProps": [],
+      "classification": "headless",
+      "subpath": "column-layout",
+      "implementation": [
+        "react/src/features/column-layout-live.tsx",
+        "core/src/columns/columnLayoutController.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": false,
+      "note": "Applies the layout a table is given: hidden columns, order, pins and widths. No chrome.",
+      "requiresConfig": false
+    },
     "columnGroups": {
       "id": "column-groups",
       "replacesProps": [],

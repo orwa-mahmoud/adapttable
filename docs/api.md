@@ -54,6 +54,13 @@ per-column aggregation choices.
 | `maxHeight`            | `number`                            | —       | Fixed-height scroll box (px) enabling sideways scrolling + column pinning; omit for page scroll.                               |
 | `sortByOptions`        | `SortByOption[]`                    | —       | Options for a mobile sort-by select.                                                                                           |
 
+A passed layout is applied by a layout feature. `columnLayout()` from
+`@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
+widths and draws no control; `columnMenu()`, `resizableColumns()`,
+`fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
+apply it too. A table with none of them reads only the layout's `names`, and
+says so in development.
+
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
 `@adapttable/<kit>/column-menu` receives `(key, name)` for a `renameable`
 column's accepted display name.
@@ -2975,6 +2982,7 @@ options those factories set.
 | `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
 | `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |

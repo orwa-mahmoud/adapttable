@@ -9899,6 +9899,14 @@
       "behavior": ""
     },
     {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/antd/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/column-layout",
+      "behavior": ""
+    },
+    {
       "export": "columnLayoutFamily",
       "currentImport": "@adapttable/antd/column-layout",
       "kind": "value",
@@ -10608,6 +10616,14 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/base-ui/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/base-ui/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/column-layout",
       "behavior": ""
     },
     {
@@ -11328,6 +11344,14 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/chakra/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/chakra/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/column-layout",
       "behavior": ""
     },
     {
@@ -44003,6 +44027,14 @@
       "behavior": ""
     },
     {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/mantine/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/column-layout",
+      "behavior": ""
+    },
+    {
       "export": "columnLayoutFamily",
       "currentImport": "@adapttable/mantine/column-layout",
       "kind": "value",
@@ -44843,6 +44875,14 @@
       "behavior": ""
     },
     {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/mui/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/column-layout",
+      "behavior": ""
+    },
+    {
       "export": "columnLayoutFamily",
       "currentImport": "@adapttable/mui/column-layout",
       "kind": "value",
@@ -45552,6 +45592,14 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/radix/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/radix/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/column-layout",
       "behavior": ""
     },
     {
@@ -56123,6 +56171,14 @@
       "behavior": ""
     },
     {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "ColumnLayoutState",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -63384,6 +63440,14 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/unstyled/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnLayout",
+      "currentImport": "@adapttable/unstyled/column-layout",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/column-layout",
       "behavior": ""
     },
     {

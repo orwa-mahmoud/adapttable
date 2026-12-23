@@ -10,6 +10,7 @@ import { DataTableShellView } from "./features/chromeBodyGate";
 import { densityChooser } from "./features/density";
 import { editing } from "./features/editing";
 import {
+  columnLayout,
   columnMenu,
   headerFilters,
   resizableColumns,
@@ -888,6 +889,141 @@ describe("savedViews owns the column layout it restores", () => {
     expect(
       view.current.chrome.columnLayout.visibleColumns.map((c) => c.key)
     ).toEqual(["name"]);
+  });
+});
+
+/**
+ * A passed layout is applied by a layout feature. `columnLayout()` is the one
+ * that applies it and adds nothing else; a table that passes a layout with no
+ * such feature says so in development.
+ */
+describe("a passed column layout", () => {
+  const layoutColumns: ColumnDef<Row>[] = [
+    { key: "name", header: "Name", accessor: (r) => r.name, renameable: true },
+    { key: "note", header: "Note", accessor: () => "" },
+    { key: "id", header: "Id", accessor: (r) => r.id },
+  ];
+  const layout = {
+    hidden: ["note"],
+    order: ["id", "name"],
+    pinned: { id: "start" as const },
+    widths: { name: 240 },
+  };
+  const NOTICE = "no layout feature is composed";
+
+  /**
+   * Run `body` with the development warnings captured and reset around it;
+   * `warned()` is everything the table has said so far.
+   */
+  function withWarnings(body: (warned: () => string) => void) {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      body(() => warn.mock.calls.flat().join("\n"));
+    } finally {
+      warn.mockRestore();
+      resetDevWarnings();
+    }
+  }
+
+  it("applies its hidden columns, order, pins and widths with columnLayout()", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([columnLayout()], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+      const { table, tableProps } = view.current;
+
+      expect(table.columns.map((c) => c.key)).toEqual(["id", "name"]);
+      expect(tableProps.pinOffset?.("id")).toEqual({
+        side: "start",
+        inset: 0,
+      });
+      expect(tableProps.pinOffset?.("name")).toBeUndefined();
+      expect(tableProps.columnWidths).toEqual({ name: 240 });
+      // It applies the layout and brings no way to change it.
+      expect(tableProps.setWidth).toBeUndefined();
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+
+  it("applies a controlled layout with columnLayout()", () => {
+    const view = renderLiveShell([columnLayout()], {
+      columns: layoutColumns,
+      columnLayout: layout,
+      onColumnLayoutChange: vi.fn(),
+    });
+
+    expect(view.current.table.columns.map((c) => c.key)).toEqual([
+      "id",
+      "name",
+    ]);
+    expect(view.current.tableProps.columnWidths).toEqual({ name: 240 });
+  });
+
+  it("names the feature to add when no layout feature is composed", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+
+      // The table draws the declared columns: nothing applied the layout.
+      expect(view.current.table.columns.map((c) => c.key)).toEqual([
+        "name",
+        "note",
+        "id",
+      ]);
+      expect(warned()).toContain(NOTICE);
+      expect(warned()).toContain("Add `columnLayout()`");
+    });
+  });
+
+  it("says the same for a controlled layout", () => {
+    withWarnings((warned) => {
+      renderLiveShell([], {
+        columns: layoutColumns,
+        columnLayout: { hidden: ["note"], order: [], pinned: {}, widths: {} },
+        onColumnLayoutChange: vi.fn(),
+      });
+
+      expect(warned()).toContain(NOTICE);
+    });
+  });
+
+  it("stays quiet when another layout feature applies it", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([resizableColumns()], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+
+      expect(view.current.table.columns.map((c) => c.key)).toEqual([
+        "id",
+        "name",
+      ]);
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+
+  it("stays quiet for display names, which every table applies", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([], {
+        columns: layoutColumns,
+        defaultColumnLayout: { names: { name: "Account owner" } },
+      });
+
+      expect(view.current.table.columns[0]?.header).toBe("Account owner");
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+
+  it("stays quiet when no layout is passed", () => {
+    withWarnings((warned) => {
+      renderLiveShell([], { columns: layoutColumns });
+
+      expect(warned()).not.toContain(NOTICE);
+    });
   });
 });
 
