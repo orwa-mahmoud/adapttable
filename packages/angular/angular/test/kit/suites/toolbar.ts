@@ -306,11 +306,12 @@ export function toolbarTests(
         const { part, settle } = await mount([densityChooser()]);
         expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
         const toggle = part<HTMLButtonElement>("density-toggle");
-        expect(toggle?.getAttribute("aria-label")).toBe("Density");
+        expect(toggle?.getAttribute("aria-label")).toBe("Density: Comfortable");
         toggle!.click();
         await settle();
         expect(part("root")?.getAttribute("data-density")).toBe("compact");
         expect(toggle?.textContent?.trim()).toBe("Compact");
+        expect(toggle?.getAttribute("aria-label")).toBe("Density: Compact");
         toggle!.click();
         await settle();
         expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
