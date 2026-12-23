@@ -19,3 +19,4 @@
 - When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose.
 - Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
 - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
+- Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
