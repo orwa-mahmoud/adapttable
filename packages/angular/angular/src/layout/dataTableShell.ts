@@ -1961,6 +1961,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 return {
                   selectedIds: selection?.selectedIds(),
                   getRowId: (row: TRow) => this.rowKey()(row),
+                  getSelectionId: liveOptions().selectionGetId as
+                    ((row: TRow) => string) | undefined,
                   allColumns: table.allColumns(),
                   range: grid?.range(),
                   rangeColumns: table.columns(),
