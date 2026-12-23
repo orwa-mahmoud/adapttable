@@ -23,6 +23,7 @@ const controls: FilterHeaderSlots = {
     h(VuetifyInput, {
       ...control,
       type: "search",
+      inputClass: control.className,
       attrs: {
         dir: props.dir,
         "data-adapttable-part": "filter-header-input",

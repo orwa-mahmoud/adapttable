@@ -465,6 +465,7 @@ export type {
 export { SavedViewsPanelChrome } from "./url/SavedViewsPanelChrome";
 export type { UseDataTableShellResult } from "./useDataTableShell";
 export { useDataTableShell } from "./useDataTableShell";
+export { useElementClass } from "./useElementClass";
 export { useElementRef } from "./useElementRef";
 export type {
   DensityControlProps,

@@ -83,6 +83,7 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       placeholder: control.placeholder,
       class: control.className,
+      inputClass: control.className,
       onChange: control.onChange,
     }),
   Select: (control) =>

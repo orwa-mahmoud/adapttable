@@ -17,6 +17,7 @@ const {
   disabled = false,
   inputStyle = undefined,
   inputRef = undefined,
+  inputClass = undefined,
   ...props
 } = defineProps<{
   value: string;
@@ -34,6 +35,8 @@ const {
   disabled?: boolean;
   inputStyle?: CSSProperties;
   inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+  /** A class for the native field, beside the one the wrapper takes. */
+  inputClass?: string;
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const attrs = useAttrs();
@@ -77,6 +80,8 @@ const hostAttrs = computed((): Record<string, unknown> => {
   return {
     ...host,
     style: [attrs.style, inputStyle],
+    // Vuestic UI's text input takes the native field's class as a prop.
+    ...(kitNamesField && inputClass ? { inputClass } : {}),
     ...(kitNamesField
       ? {
           inputAriaLabel: text(attrs["aria-label"]) ?? "",

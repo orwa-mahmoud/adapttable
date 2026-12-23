@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useElementRef } from "@adapttable/vue/adapter";
+import { useElementClass, useElementRef } from "@adapttable/vue/adapter";
 import { ElInput, type InputInstance } from "element-plus";
 import { computed, type CSSProperties, mergeProps, shallowRef } from "vue";
 
@@ -9,6 +9,7 @@ const {
   disabled = false,
   inputStyle = undefined,
   inputRef = undefined,
+  inputClass = undefined,
   ...props
 } = defineProps<{
   value: string;
@@ -26,6 +27,8 @@ const {
   disabled?: boolean;
   inputStyle?: CSSProperties;
   inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+  /** A class for the native field, beside the one the wrapper takes. */
+  inputClass?: string;
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<InputInstance>();
@@ -33,6 +36,10 @@ const input = computed(() => control.value?.input ?? control.value?.textarea);
 useElementRef(
   () => input.value,
   () => inputRef
+);
+useElementClass(
+  () => input.value,
+  () => inputClass
 );
 defineExpose({ input, focus: () => control.value?.focus() });
 </script>
