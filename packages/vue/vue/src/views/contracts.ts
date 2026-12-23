@@ -42,6 +42,14 @@ export interface KeyedWindowInput {
   readonly active: () => boolean;
   /** Called once when the window reaches the last entry. */
   readonly onEndReached?: () => void;
+  /**
+   * How many items the list holds, when a key stands for several of them: a
+   * line of rows. The end of the list is then counted in items, so a page
+   * that only fills the last line still arms the next load.
+   */
+  readonly itemCount?: () => number;
+  /** The last item under the key at an index, when `itemCount` is given. */
+  readonly lastItemOf?: (index: number) => number;
 }
 
 /** A window over a keyed list, and a scroll that brings an entry into it. */

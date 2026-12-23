@@ -16,13 +16,15 @@ export interface TableRowViewContext {
   readonly controls?: object;
   /** The class names the row is drawn with. */
   readonly classNames?: object;
+  /** Where a card sits in its list, when its place is not the next one. */
+  readonly place?: object;
 }
 
 const TableRowView = /*#__PURE__*/ defineComponent({
   name: "AdaptTableRow",
   // The props a change of which redraws the row; `tableRowView` is the only
   // caller, so nothing is validated or defaulted at runtime.
-  props: ["row", "model", "controls", "classNames"],
+  props: ["row", "model", "controls", "classNames", "place"],
   setup(_props, { slots }) {
     // One root when the row draws one, so the markup is the row's own.
     return () => {

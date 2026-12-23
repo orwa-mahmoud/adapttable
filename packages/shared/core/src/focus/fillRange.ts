@@ -117,30 +117,54 @@ export interface FillRangeOptions<TRow> {
  * @returns A reader for each position past the seed, starting at 1.
  */
 function continueSeries(seed: readonly string[]): (step: number) => string {
-  const delta = arithmeticStep(seed);
-  if (delta === null) return (step) => seed[(step - 1) % seed.length] ?? "";
-  const last = Number(seed.at(-1));
-  return (step) => String(last + delta * step);
+  const series = arithmeticSeries(seed);
+  if (series === null) return (step) => seed[(step - 1) % seed.length] ?? "";
+  const { last, delta, places } = series;
+  return (step) => String(roundTo(last + delta * step, places));
+}
+
+/** How many decimal places a number is written with, exponent form included. */
+function decimalPlaces(value: number): number {
+  const [digits = "", exponent = "0"] = String(value).split("e");
+  const fraction = digits.split(".")[1] ?? "";
+  return Math.max(0, fraction.length - Number(exponent));
+}
+
+/** Drop binary noise: 0.1 + 0.2 is 0.3 at one decimal place. */
+function roundTo(value: number, places: number): number {
+  // `toFixed` accepts at most 100 places.
+  return places > 100 ? value : Number(value.toFixed(places));
 }
 
 /**
- * The constant step of a run of numbers, or `null` when it is not one.
+ * The run of numbers a seed counts along, or `null` when it is not one.
+ *
+ * Steps are compared at the precision the seed is written with, because in
+ * binary 0.3 - 0.2 and 0.2 - 0.1 are different numbers.
  *
  * @param seed - The source values.
- * @returns The step between consecutive values, or `null`.
+ * @returns The last value, the step and the decimal places, or `null`.
  */
-function arithmeticStep(seed: readonly string[]): number | null {
+function arithmeticSeries(
+  seed: readonly string[]
+): { last: number; delta: number; places: number } | null {
   if (seed.length < 2) return null;
   const numbers = seed.map((value) =>
     value.trim() === "" ? Number.NaN : Number(value)
   );
   if (!numbers.every((value) => Number.isFinite(value))) return null;
-  const step = numbers[1]! - numbers[0]!;
+  const places = numbers.reduce(
+    (most, value) => Math.max(most, decimalPlaces(value)),
+    0
+  );
+  const delta = roundTo(numbers[1]! - numbers[0]!, places);
   const constant = numbers.every((value, i) => {
     const previous = numbers[i - 1];
-    return previous === undefined || value - previous === step;
+    return (
+      previous === undefined || roundTo(value - previous, places) === delta
+    );
   });
-  return constant ? step : null;
+  return constant ? { last: numbers.at(-1)!, delta, places } : null;
 }
 
 /**

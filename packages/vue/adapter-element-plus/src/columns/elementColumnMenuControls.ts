@@ -26,13 +26,17 @@ function glyph(icon: NonNullable<ColumnMenuButtonProps["icon"]>) {
     : h("span", { "aria-hidden": "true" }, icons[icon]);
 }
 function button(control: ColumnMenuButtonProps) {
+  // A pinned column's pin button is Element Plus's filled primary button.
+  const pinned =
+    control.attrs["data-adapttable-part"] === "column-menu-pin" &&
+    control.attrs["aria-pressed"] === true;
   return elementButton(
     {
       "aria-label": control.label,
       ...control.attrs,
       ...(control.compact ? { size: "small" } : {}),
-      ...(control.variant === "quiet" ? { text: true } : {}),
-      ...(control.variant === "primary" ? { tone: "primary" } : {}),
+      ...(control.variant === "quiet" && !pinned ? { text: true } : {}),
+      ...(control.variant === "primary" || pinned ? { tone: "primary" } : {}),
     },
     control.icon ? glyph(control.icon) : control.label
   );

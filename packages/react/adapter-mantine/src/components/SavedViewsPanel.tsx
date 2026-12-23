@@ -17,6 +17,7 @@ import {
   Stack,
   Text,
   TextInput,
+  Tooltip,
 } from "@mantine/core";
 
 const slots: SavedViewsPanelSlots = {
@@ -98,19 +99,20 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="compact-sm"
-            justify="start"
-            title={applyLabel}
-            style={{ flex: "1 1 auto", minWidth: 0 }}
-            onClick={onApply}
-          >
-            <Text fz="sm" fw={isDefault ? 650 : 400} truncate>
-              {viewName}
-            </Text>
-          </Button>
+          <Tooltip label={applyLabel} withArrow openDelay={200}>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              justify="start"
+              style={{ flex: "1 1 auto", minWidth: 0 }}
+              onClick={onApply}
+            >
+              <Text fz="sm" fw={isDefault ? 650 : 400} truncate>
+                {viewName}
+              </Text>
+            </Button>
+          </Tooltip>
         )}
         <Group gap={4} wrap="nowrap">
           {readOnly && (
@@ -132,19 +134,25 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <ActionIcon
+          <Tooltip
             key={control.key}
-            size="sm"
-            variant={control.pressed ? "light" : "subtle"}
-            color={control.danger ? "red" : "gray"}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            disabled={!control.onPress}
-            onClick={control.onPress}
+            label={control.label}
+            withArrow
+            openDelay={200}
           >
-            {control.icon}
-          </ActionIcon>
+            <ActionIcon
+              size="sm"
+              variant={control.pressed ? "light" : "subtle"}
+              color={control.danger ? "red" : "gray"}
+              style={layout.control}
+              aria-label={control.label}
+              aria-pressed={control.pressed}
+              disabled={!control.onPress}
+              onClick={control.onPress}
+            >
+              {control.icon}
+            </ActionIcon>
+          </Tooltip>
         ))}
       </div>
     </div>

@@ -5,15 +5,15 @@ import type {
 import { h } from "vue";
 
 import AntdCheckbox from "../controls/AntdCheckbox.vue";
-import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
+import { antdValueField } from "../controls/valueField";
 
 export function antdFilterControls(
   names: () => DataTableClassNames
 ): FilterFieldSlots {
   return {
     Input: (control) =>
-      h(AntdInput, {
+      antdValueField({
         ...control.attrs,
         value: control.value,
         type: control.type,

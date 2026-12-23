@@ -1,9 +1,12 @@
 import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
+  mergeVueAttrs,
+  MobileCardsChrome,
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
+import { Alert, Empty, Spin } from "ant-design-vue";
 import { h } from "vue";
 
 import { AntdLoadingState } from "./AntdLoadingState";
@@ -12,7 +15,6 @@ import AntdSelect from "./controls/AntdSelect.vue";
 import { antdButton } from "./controls/button";
 import { antdIcon } from "./controls/icon";
 import { AntdDesktopTable } from "./presentation/AntdDesktopTable";
-import { AntdMobileCards } from "./presentation/AntdMobileCards";
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function antdSurfaceControls<TRow>(
@@ -31,42 +33,83 @@ export function antdSurfaceControls<TRow>(
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          antdIcon(
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            h(
-              "svg",
-              {
-                viewBox: "0 0 24 24",
-                width: "1em",
-                height: "1em",
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            )
-          ),
-          h(AntdInput, {
+        h(
+          AntdInput,
+          {
             ...inputAttrs,
             type: "search",
             value,
             "aria-label": label,
+            inputClass: classNames.searchInput,
             onChange,
-          }),
-        ]
+          },
+          {
+            // Ant Design Vue's own prefix places the icon inside the field.
+            prefix: () =>
+              antdIcon(
+                {
+                  "aria-hidden": "true",
+                  "data-adapttable-part": "search-icon",
+                  class: classNames.searchIcon,
+                },
+                h(
+                  "svg",
+                  {
+                    viewBox: "0 0 24 24",
+                    width: "1em",
+                    height: "1em",
+                    fill: "none",
+                    stroke: "currentColor",
+                  },
+                  [
+                    h("circle", { cx: 10, cy: 10, r: 6 }),
+                    h("path", { d: "m15 15 5 5" }),
+                  ]
+                )
+              ),
+          }
+        )
       );
     },
     ...pagerControls,
     Loading: (props) => h(AntdLoadingState, props),
     Desktop: (props) => h(AntdDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) => h(AntdMobileCards<TRow>, { ...props, controls }),
+    Mobile: (props) =>
+      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    Empty: ({ attrs, message, clear }) =>
+      h("div", attrs, [
+        h(
+          Empty,
+          { image: Empty.PRESENTED_IMAGE_SIMPLE, description: message },
+          clear
+            ? { default: () => antdButton(clear.attrs, clear.label) }
+            : undefined
+        ),
+      ]),
+    Error: ({ attrs, title, message, retry }) =>
+      h("div", attrs, [
+        h(
+          Alert,
+          {
+            type: "error",
+            showIcon: true,
+            message: title,
+            description: message,
+          },
+          retry
+            ? {
+                action: () =>
+                  antdButton({ ...retry.attrs, size: "small" }, retry.label),
+              }
+            : undefined
+        ),
+      ]),
+    Refreshing: ({ attrs, label }) =>
+      h(
+        "div",
+        mergeVueAttrs(attrs, { class: "adapttable-ant-design-vue-refreshing" }),
+        [h(Spin, { size: "small" }), label]
+      ),
   };
 }
 

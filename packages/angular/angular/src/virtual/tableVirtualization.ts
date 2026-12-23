@@ -94,6 +94,11 @@ export interface TableVirtualizationOptions<TRow> {
   /** Window virtualizer scroll margin, usually sticky header height. */
   readonly scrollMargin?: Signal<number> | number;
   /**
+   * The space the list's own CSS puts between two items, in pixels. The
+   * window counts it in the list's height and leaves it out of the spacers.
+   */
+  readonly gap?: Signal<number> | number;
+  /**
    * Scroll container accessor. When provided, the virtual window tracks
    * THIS element's scrolling (a `maxHeight` box) instead of the page.
    */
@@ -125,6 +130,17 @@ function readNumber(
   return typeof value === "number" ? value : value();
 }
 
+function readText(
+  value: Signal<string> | string | undefined,
+  fallback: string
+): string {
+  if (value === undefined) return fallback;
+  return typeof value === "string" ? value : value();
+}
+
+/** The attribute a measured element states its index in, by default. */
+const DEFAULT_INDEX_ATTRIBUTE = "data-index";
+
 function readEstimate(
   value:
     | Signal<number | ((index: number) => number)>
@@ -146,6 +162,17 @@ type ActiveVirtualizer = Pick<
   | "resizeItem"
   | "scrollToIndex"
 >;
+
+/**
+ * How far a scroll box is scrolled when a window starts tracking it. The
+ * virtualizer scrolls the box to its starting offset as it attaches, so a
+ * box the reader already scrolled starts from where it is.
+ */
+function scrolledOffset(
+  getScrollElement: (() => Element | null) | undefined
+): number {
+  return getScrollElement?.()?.scrollTop ?? 0;
+}
 
 function pickVirtualizer(
   elementMode: boolean,
@@ -196,6 +223,7 @@ export function injectTableVirtualizer<TRow>(
     const overscan = (): number =>
       readNumber(options.overscan, VIRTUAL_OVERSCAN);
     const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
+    const gap = (): number => readNumber(options.gap, 0);
     const expandable = (): boolean => readFlag(options.expandable, false);
     const elementMode = options.getScrollElement !== undefined;
     // The virtualizer memoises measurements on `getItemKey`, so the key reads
@@ -214,14 +242,17 @@ export function injectTableVirtualizer<TRow>(
       getItemKey,
       overscan: overscan(),
       scrollMargin: scrollMargin(),
+      gap: gap(),
     }));
     const elementVirtualizer = injectVirtualizer(() => ({
       count: options.rows().length,
       enabled: enabled() && elementMode,
       scrollElement: options.getScrollElement?.() ?? undefined,
+      initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
       getItemKey,
       overscan: overscan(),
+      gap: gap(),
     }));
     const activeVirtualizer = (): ActiveVirtualizer =>
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
@@ -260,7 +291,7 @@ export function injectTableVirtualizer<TRow>(
         virtualizer: {
           getTotalSize: () => vz.getTotalSize(),
           measureElement,
-          options: { scrollMargin: scrollMargin() },
+          options: { scrollMargin: scrollMargin(), gap: gap() },
         },
         items: active ? items : [],
         estimateSize: estimateSize(),
@@ -300,10 +331,29 @@ export interface KeyedVirtualizationOptions {
   readonly overscan?: Signal<number> | number;
   /** Where the list starts in the page, for a window-scrolled list. */
   readonly scrollMargin?: Signal<number> | number;
+  /**
+   * The space the list's own CSS puts between two entries, in pixels. The
+   * window counts it in the list's height and leaves it out of the spacers.
+   */
+  readonly gap?: Signal<number> | number;
+  /**
+   * The attribute a measured element states its index in; `data-index` when
+   * omitted. A list of card lines uses its own, and keeps `data-index` for
+   * the row.
+   */
+  readonly indexAttribute?: Signal<string> | string;
   /** The scroll box, when the list scrolls inside one rather than the page. */
   readonly getScrollElement?: () => Element | null;
   /** Called when the virtual window reaches the last entry. */
   readonly onEndReached?: () => void;
+  /**
+   * How many items the list holds, when a key stands for several of them: a
+   * line of cards. The end of the list is then counted in items, so a page
+   * that only fills the last line still arms the next load.
+   */
+  readonly itemCount?: Signal<number | undefined>;
+  /** The last item under the key at an index, when `itemCount` is given. */
+  readonly lastItemOf?: (index: number) => number;
   /** The injector to run in. Omit to use the current injection context. */
   readonly injector?: Injector;
 }
@@ -345,6 +395,9 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
     const overscan = (): number =>
       readNumber(options.overscan, VIRTUAL_OVERSCAN);
     const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
+    const gap = (): number => readNumber(options.gap, 0);
+    const indexAttribute = (): string =>
+      readText(options.indexAttribute, DEFAULT_INDEX_ATTRIBUTE);
     const elementMode = options.getScrollElement !== undefined;
     const getItemKey = (index: number): string =>
       options.keys()[index] ?? String(index);
@@ -356,24 +409,38 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       getItemKey,
       overscan: overscan(),
       scrollMargin: scrollMargin(),
+      gap: gap(),
+      indexAttribute: indexAttribute(),
     }));
     const elementVirtualizer = injectVirtualizer(() => ({
       count: options.keys().length,
       enabled: enabled() && elementMode,
       scrollElement: options.getScrollElement?.() ?? undefined,
+      initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
       getItemKey,
       overscan: overscan(),
+      gap: gap(),
+      indexAttribute: indexAttribute(),
     }));
     const activeVirtualizer = (): ActiveVirtualizer =>
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
 
     const measureElement = measureAfterRender(activeVirtualizer);
     const endLatch = new EndReachedLatch();
+    // The end of the list is counted in items: where a key stands for a line
+    // of cards, a page that only fills the last line leaves the key count as
+    // it was, and a count of keys would never ask for the next page.
     effect(() => {
       const items = activeVirtualizer().getVirtualItems();
       const active = enabled() && items.length > 0;
-      if (endLatch.check(active, options.keys().length, items.at(-1)?.index)) {
+      const itemCount = options.itemCount?.();
+      const lastKey = items.at(-1)?.index;
+      const last =
+        lastKey === undefined || itemCount === undefined
+          ? lastKey
+          : (options.lastItemOf?.(lastKey) ?? lastKey);
+      if (endLatch.check(active, itemCount ?? options.keys().length, last)) {
         options.onEndReached?.();
       }
     });
@@ -388,7 +455,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
         virtualizer: {
           getTotalSize: () => vz.getTotalSize(),
           measureElement,
-          options: { scrollMargin: scrollMargin() },
+          options: { scrollMargin: scrollMargin(), gap: gap() },
         },
         items: on && items.length > 0 ? items : [],
         estimateSize: estimateSize(),

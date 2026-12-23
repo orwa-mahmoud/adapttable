@@ -20,8 +20,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/react/adapter";
@@ -91,7 +91,7 @@ export function FilterHeaderTrigger<TRow>(
           type="button"
           size="xs"
           variant={active ? "solid" : "ghost"}
-          aria-label={filterLabel(props.def)}
+          aria-label={headerFilterLabel(props.def, props.labels)}
           data-adapttable-part="filter-header-trigger"
           data-active={active ? "" : undefined}
         >
@@ -102,7 +102,7 @@ export function FilterHeaderTrigger<TRow>(
         <ChakraPopover.Positioner>
           <ChakraPopover.Content
             {...sessionProps}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             width="max-content"
             minWidth="20rem"
             p={2}
@@ -245,7 +245,6 @@ function RowMoveMenu({
                     key={item.id}
                     value={item.id}
                     disabled={item.disabled}
-                    title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
                     onClick={item.onSelect}
                     onKeyDown={(event) => {
@@ -254,7 +253,16 @@ function RowMoveMenu({
                       item.onSelect();
                     }}
                   >
-                    {item.label}
+                    {item.disabledReason ? (
+                      <Stack gap="0" align="flex-start">
+                        <Text as="span">{item.label}</Text>
+                        <Text as="span" fontSize="xs" color="fg.muted">
+                          {item.disabledReason}
+                        </Text>
+                      </Stack>
+                    ) : (
+                      item.label
+                    )}
                   </Menu.Item>
                 ))
               )}

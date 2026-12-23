@@ -197,6 +197,28 @@ describe("SavedViewsPanel", () => {
     ).toHaveTextContent("Default");
   });
 
+  it("explains a control in MUI's own tooltip, and leaves the control its name", async () => {
+    renderPanel();
+
+    const rename = screen.getAllByRole("button", { name: "Rename view" })[0]!;
+    fireEvent.mouseOver(rename);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Rename view");
+    expect(rename).toHaveAccessibleName("Rename view");
+    expect(rename).not.toHaveAttribute("title");
+  });
+
+  it("says what pressing a view's name does, in MUI's own tooltip", async () => {
+    renderPanel();
+
+    const apply = screen.getByRole("button", { name: "Mine" });
+    fireEvent.mouseOver(apply);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Apply view");
+    // Described by the tooltip, still named by the view.
+    expect(apply).toHaveAccessibleName("Mine");
+  });
+
   it("says so when nothing has been saved", () => {
     renderPanel([]);
 

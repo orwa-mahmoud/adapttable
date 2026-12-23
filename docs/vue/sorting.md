@@ -2,12 +2,13 @@
 
 Sort Vue table columns, compose multi-sort and search reactive data with shared query state and native controls.
 
-Search and sorting are built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. This example starts with Name ascending and allows multi-sort. The browser URL can override initial defaults.
+Search and sorting are built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. This example starts with Name ascending and composes `multiSort()` so Shift-click adds a column to the sort. The browser URL can override initial defaults.
 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 
 interface Person {
   id: string;
@@ -23,6 +24,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [multiSort()];
 </script>
 
 <template>
@@ -32,7 +34,7 @@ const rowKey = (row: Person) => row.id;
     :row-key="rowKey"
     table-label="People"
     url-key="people"
-    :multi-sort="true"
+    :features="features"
     :defaults="{ sortBy: 'name', sortDir: 'asc' }"
   />
 </template>

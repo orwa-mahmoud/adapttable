@@ -22,6 +22,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatDivider } from "@angular/material/divider";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 
@@ -37,6 +38,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
   imports: [
     AdaptMaterialPopover,
     MatButtonModule,
+    MatDivider,
     MatFormFieldModule,
     MatInputModule,
   ],
@@ -85,7 +87,10 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 </button>
               </div>
             }
-            <hr class="adapt-material-views-divider" />
+            <mat-divider
+              class="adapt-material-views-divider"
+              style="margin-block: 8px"
+            />
             <div class="adapt-material-views-save-row" [style]="rowStyle">
               <mat-form-field appearance="outline" subscriptSizing="dynamic"
                 ><input

@@ -14,6 +14,7 @@ import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 
 import { ChevronRightIcon } from "../icons";
 import { GroupMoreButton } from "./kitControls";
+import { useMobileTarget } from "./mobileTarget";
 
 /** Marker field on synthetic antd dataSource rows that represent a group header. */
 export const ADAPTTABLE_GROUP = "__adapttableGroup" as const;
@@ -181,6 +182,8 @@ export function GroupToggle({
     <Button
       type="text"
       size="small"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={expanded ? labels.collapseGroup : labels.expandGroup}

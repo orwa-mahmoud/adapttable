@@ -154,6 +154,16 @@
     },
     "./package.json": "./package.json"
   },
+  "imports": {
+    "#auto-window": {
+      "development": {
+        "import": "./dist/dev/autoWindow.js",
+        "require": "./dist/dev/autoWindow.cjs"
+      },
+      "import": "./dist/autoWindow.js",
+      "require": "./dist/autoWindow.cjs"
+    }
+  },
   "scripts": {
     "build": "node ../../../scripts/build-library.mjs",
     "dev": "tsdown --watch",

@@ -95,10 +95,11 @@ export function useGridFocus<TRow>(
 
   // Move the DOM to wherever state says focus is. Keyed on the address AND on
   // the rendered rows, so a cell that arrives from a scroll gets focused on the
-  // render that mounts it rather than being lost.
+  // render that mounts it rather than being lost. The column count is there for
+  // a hidden column, which can take the active cell with it.
   useEffect(() => {
     controller.syncFocus();
-  }, [controller, enabled, active, rows, firstRowIndex]);
+  }, [controller, enabled, active, rows, firstRowIndex, columns.length]);
 
   // A pointer released outside the table would otherwise leave the drag armed,
   // so the next hover over any cell would extend a selection nobody started.

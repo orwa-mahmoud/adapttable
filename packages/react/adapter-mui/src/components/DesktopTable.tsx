@@ -26,13 +26,7 @@ import {
   type Theme,
   useTheme,
 } from "@mui/material";
-import {
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useRef,
-} from "react";
+import { type CSSProperties, type ReactNode, useCallback, useRef } from "react";
 
 import { RowActionButtons } from "./RowActionButtons";
 
@@ -287,35 +281,15 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function MuiScrollHost(props: ComponentProps<typeof Box>) {
-  return <Box {...props} />;
-}
-
-function MuiTableHost(props: ComponentProps<typeof Table>) {
-  return <Table {...props} />;
-}
-
-function MuiHeadHost(props: ComponentProps<typeof TableHead>) {
-  return <TableHead {...props} />;
-}
-
-function MuiBodyHost(props: ComponentProps<typeof TableBody>) {
-  return <TableBody {...props} />;
-}
-
-function MuiRowHost(props: ComponentProps<typeof TableRow>) {
-  return <TableRow {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: MuiScrollHost,
-  Table: MuiTableHost,
-  Head: MuiHeadHost,
-  Body: MuiBodyHost,
-  Row: MuiRowHost,
+  ScrollBox: Box,
+  Table,
+  Head: TableHead,
+  Body: TableBody,
+  Row: TableRow,
 };
 
 /** Desktop MUI table. */

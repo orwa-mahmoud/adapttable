@@ -14,8 +14,8 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
   selector: "adapt-error-state",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="alert" data-adapttable-part="error">
-      <strong>{{ labels().errorTitle }}</strong>
+    <div class="alert alert-danger" role="alert" data-adapttable-part="error">
+      <strong class="alert-heading">{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
       <small>{{ error().message }}</small>
       @if (retry(); as retry) {

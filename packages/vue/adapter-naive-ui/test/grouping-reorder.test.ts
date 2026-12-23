@@ -148,6 +148,16 @@ it("renders read-only aggregates and chip drag targets through native surfaces",
   expect(item.hasAttribute("data-read-only")).toBe(true);
   expect(item.querySelector("input,button")).toBeNull();
   const chip = find(host, part("grouping-chip-handle"));
+  const tag = find<HTMLElement>(host, part("grouping-chip"));
+  expect(tag.classList.contains("n-tag")).toBe(true);
+  expect(tag.contains(chip)).toBe(true);
+  expect(tag.querySelector(part("grouping-chip-remove"))).not.toBeNull();
+  // The drop targets are outlined in the theme's own colours.
+  const panel = find<HTMLElement>(host, part("grouping-panel"));
+  expect(panel.style.getPropertyValue("--adapttable-naive-primary")).not.toBe(
+    ""
+  );
+  expect(panel.style.getPropertyValue("--adapttable-naive-error")).not.toBe("");
   chip.dispatchEvent(new Event("dragstart", { bubbles: true }));
   await tick();
   expect(

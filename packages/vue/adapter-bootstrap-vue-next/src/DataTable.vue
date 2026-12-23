@@ -34,6 +34,7 @@ import { provideClassNames } from "./classNamesContext";
 import { bvnButton } from "./controls/button";
 import { bvnSelectionCheckbox } from "./controls/checkbox";
 import { useBootstrapVueNextLibrary } from "./libraryEnvironment";
+import { bvnCard } from "./presentation/BvnMobileCards";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
@@ -111,6 +112,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content }) => bvnButton(attrs, content),
     SelectionCheckbox: bvnSelectionCheckbox,
+    Card: bvnCard,
     ColumnGroupToggle: bvnColumnGroupToggle,
     ResizeHandle: ({ attrs }) => bvnButton(attrs, null),
     RowActions: ({ controls: actions }) => {
@@ -301,11 +303,6 @@ function setScrollElement(element: HTMLElement | null): void {
   box-shadow: var(--bs-box-shadow-sm);
 }
 
-.adapttable-bootstrap-vue-next :is(button, input, select):focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 2px;
-}
-
 @media (max-width: 40rem) {
   .adapttable-bootstrap-vue-next .btn {
     min-block-size: 2.75rem;
@@ -394,31 +391,10 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-bootstrap-vue-next-table {
   overflow: visible;
-  background: var(--bs-body-bg);
-  border-color: var(--bs-border-color);
 }
 
 .adapttable-bootstrap-vue-next-mobile-card[data-adapttable-part="card"] {
   padding: 0;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-label"] {
-  color: var(--bs-secondary-color);
-  font-weight: 500;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-value"] {
-  margin: 0;
-  overflow-wrap: anywhere;
-  min-inline-size: 0;
 }
 
 .adapttable-bootstrap-vue-next
@@ -426,32 +402,19 @@ function setScrollElement(element: HTMLElement | null): void {
   [data-adapttable-part="edit-cell-activate"] {
   max-inline-size: 100%;
   height: auto;
-  min-block-size: 2rem;
+  min-block-size: 2.75rem;
   white-space: normal;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field pushes the toolbar controls to the end of the row; its icon is
+ * the input group's own prepend. */
 .adapttable-bootstrap-vue-next [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 14rem;
   max-inline-size: 28rem;
   min-inline-size: 0;
   margin-inline-end: auto;
-}
-.adapttable-bootstrap-vue-next [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.625rem;
-  z-index: 1;
-  color: var(--bs-tertiary-color);
-  pointer-events: none;
-}
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="search-field"]
-  .form-control {
-  padding-inline-start: 2rem;
 }
 
 .adapttable-bootstrap-vue-next[data-density="compact"]
@@ -660,13 +623,6 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   color: var(--bs-danger);
 }
-/* A pinned column's pin button fills with the primary colour. */
-.adapttable-bootstrap-vue-next-column-panel
-  [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
-  border-color: var(--bs-primary);
-  background-color: var(--bs-primary);
-  color: var(--bs-white);
-}
 .adapttable-bootstrap-vue-next-column-panel [data-active] {
   color: var(--bs-primary);
   background: var(--bs-primary-bg-subtle);
@@ -682,28 +638,12 @@ function setScrollElement(element: HTMLElement | null): void {
     > [data-adapttable-part="card-label"]:empty
   ) {
   display: block;
+  color: var(--bs-secondary-color);
 }
 .adapttable-bootstrap-vue-next [data-adapttable-part="card-label"]:empty {
   display: none;
 }
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
-}
 
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="group-card"]
-  > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 .adapttable-bootstrap-vue-next
   [data-adapttable-part="group-card"]
   [data-adapttable-part="group-aggregate"] {
@@ -736,21 +676,19 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 .adapttable-bootstrap-vue-next [data-adapttable-part="chip"] {
   display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
   max-inline-size: 100%;
-  padding-inline-start: 0.625rem;
-  border: 1px solid var(--bs-primary-border-subtle);
-  border-radius: 6px;
-  background: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
 }
-.adapttable-bootstrap-vue-next [data-adapttable-part="chip"]:last-child {
-  padding-inline-start: 0;
-  border: 0;
-  background: transparent;
+.adapttable-bootstrap-vue-next [data-adapttable-part="chip"] > .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  padding-block: 0;
+  padding-inline-end: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .adapttable-bootstrap-vue-next [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -758,52 +696,47 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) {
   .adapttable-bootstrap-vue-next [data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
+.adapttable-bootstrap-vue-next-refreshing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--bs-secondary-color);
+}
+.adapttable-bootstrap-vue-next [data-adapttable-part="error"] {
+  padding: 1rem;
+}
+
+/* Card fields: one to a line, the label beside its value. */
 .adapttable-bootstrap-vue-next dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+  gap: 0.5rem;
+  margin: 0;
   min-inline-size: 0;
 }
 .adapttable-bootstrap-vue-next dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  gap: 0.5rem;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(--bs-tertiary-bg);
   overflow-wrap: anywhere;
-}
-.adapttable-bootstrap-vue-next
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
-  font-size: 1rem;
-  font-weight: 600;
 }
 .adapttable-bootstrap-vue-next
   dl
   > [data-adapttable-part="card-row"]
   > [data-adapttable-part="card-label"] {
-  color: inherit;
-  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.875em;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
 }
 .adapttable-bootstrap-vue-next
   dl
@@ -814,26 +747,91 @@ function setScrollElement(element: HTMLElement | null): void {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-actions"] {
+.adapttable-bootstrap-vue-next[data-density="compact"]
+  dl:has(> [data-adapttable-part="card-row"]),
+.adapttable-bootstrap-vue-next[data-density="compact"]
+  dl
+  > [data-adapttable-part="card-row"] {
+  gap: 0.25rem;
+}
+
+/* The card's head: the select control, the row's title, which wraps, and the
+ * detail toggle at the end. */
+.adapttable-bootstrap-vue-next-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adapttable-bootstrap-vue-next-card-head > [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.adapttable-bootstrap-vue-next-card-head [data-adapttable-part="card-value"] {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The footer: reorder at the start, edit and row actions at the end. */
+.adapttable-bootstrap-vue-next-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adapttable-bootstrap-vue-next-card-footer
+  > [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  margin-inline-start: auto;
 }
-.adapttable-bootstrap-vue-next [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: -2px;
+/* The card's header and footer keep Bootstrap's own padding and divider. */
+.adapttable-bootstrap-vue-next-mobile-card :is(.card-header, .card-footer) {
+  padding-block: 0.375rem;
+}
+.adapttable-bootstrap-vue-next[data-density="compact"]
+  .adapttable-bootstrap-vue-next-mobile-card
+  :is(.card-header, .card-footer) {
+  padding-block: 0.125rem;
 }
 
+/* A selected card takes the primary border on the card itself. */
+.adapttable-bootstrap-vue-next [data-adapttable-part="card"][data-selected] {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 1px var(--bs-primary);
+}
+
+/* What spans the card list, drawn as a card of its own. */
 .adapttable-bootstrap-vue-next
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
+  [data-adapttable-part="cards"]
+  > :is(
+    [data-adapttable-part="separator-row"],
+    [data-adapttable-part="full-width-row"]
+  ) {
+  padding: 0.75rem;
+  border: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+}
+
+/* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-bootstrap-vue-next
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
+  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  :is(
+    .btn,
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
+    [data-adapttable-part="row-edit-begin"],
+    [data-adapttable-part="row-edit-save"],
+    [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
+    [data-adapttable-part="expand-button"],
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="group-toggle"]
+  ) {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
@@ -860,17 +858,5 @@ function setScrollElement(element: HTMLElement | null): void {
   > .form-check-input {
   position: relative;
   z-index: 1;
-}
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="card"]
-  :is(
-    [data-adapttable-part="row-edit-begin"],
-    [data-adapttable-part="row-edit-save"],
-    [data-adapttable-part="row-edit-cancel"],
-    [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
-  ) {
-  min-width: 44px;
-  min-height: 44px;
 }
 </style>

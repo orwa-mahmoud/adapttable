@@ -6,6 +6,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Card as UiCard, IconButton, Text as UiText } from "@radix-ui/themes";
 
@@ -19,6 +20,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       size="1"
       variant="ghost"
       color="gray"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}

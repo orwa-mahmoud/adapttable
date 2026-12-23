@@ -140,7 +140,6 @@ describe("Vuestic UI editing feature", () => {
   it.each([
     ["text", "text"],
     ["number", "number"],
-    ["date", "date"],
     ["datetime", "datetime-local"],
     ["time", "time"],
   ] as const)("uses the binding's %s input type", async (editor, type) => {
@@ -149,6 +148,15 @@ describe("Vuestic UI editing feature", () => {
       [{ key: "name", editable: true, editor }]
     );
     expect((await activate(root)).getAttribute("type")).toBe(type);
+  });
+  it("edits a calendar day in Vuestic UI's date input", async () => {
+    const root = table(
+      [editing<Row>(vi.fn())],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = await activate(root);
+    expect(editor.closest(".va-date-input")).not.toBeNull();
+    expect(editor.getAttribute("type")).not.toBe("date");
   });
   it("keeps validation on the native input and preserves a rejected save for rollback", async () => {
     const save = vi.fn();

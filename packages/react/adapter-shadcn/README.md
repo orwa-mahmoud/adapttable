@@ -103,7 +103,7 @@ change.
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
 - **States** — `Skeleton` loading, error with retry, and an empty state.
 - **RTL** via `dir`; **dark mode** via your Tailwind `dark:` class strategy.
-- **Customisation** — the components are copied into your project — edit them directly, plus `slots`, `className`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
+- **Customisation** — `classNames` over the shadcn preset, part by part, `slots`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
 
 ## Customizing
 

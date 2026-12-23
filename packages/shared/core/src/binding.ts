@@ -2235,6 +2235,37 @@ export {
   type ViewsOptions,
 } from "./views/viewModes";
 export {
+  CARD_CELL_STYLE,
+  CARD_COLUMN_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_MIN_WIDTH_REM,
+  type CardGrid,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+  observeCardGrid,
+  ONE_CARD_PER_LINE,
+  readCardGrid,
+  sameCardGrid,
+} from "./layout/cardGrid";
+export {
+  CARD_LINE_ATTRIBUTE,
+  type CardLine,
+  cardLineEstimate,
+  type CardLineItem,
+  cardLineItems,
+  type CardLineMark,
+  cardLineMark,
+  cardLineMeasure,
+  cardLineOf,
+  cardLineOverscan,
+  cardLineWindow,
+  cardRowWindow,
+  lastCardLineItem,
+  planCardLines,
+} from "./virtual/cardLines";
+export {
   bindMobileCardList,
   mobileCardListStyle,
 } from "./virtual/mobileCardList";
@@ -2242,7 +2273,7 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
-export { estimateFromRowHeight } from "./virtual/windowMath";
+export { estimateFromRowHeight } from "./virtual/itemSize";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {

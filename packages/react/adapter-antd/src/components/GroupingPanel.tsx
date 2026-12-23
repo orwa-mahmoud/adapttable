@@ -15,7 +15,7 @@ import {
 } from "@adapttable/react/adapter";
 import { Button, Card, Flex, Select, Tag, Typography } from "antd";
 
-const TOUCH_TARGET = 40;
+const TOUCH_TARGET = 44;
 
 /** Closed add control: the shown placeholder plus the kit chevron. */
 function addControlWidth(label: string): string {

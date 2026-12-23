@@ -18,26 +18,65 @@ import {
 } from "./classNamesContext";
 import { RowActionButtons } from "./RowActionButtons";
 
-/** A card's regions in reading order, straight inside the list item. */
+/** Whether a region drew anything. */
+const drawn = (node: ReactNode): boolean =>
+  node !== null && node !== undefined && node !== false;
+
+const LINE: CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "0.5rem",
+};
+
+/** The row's title takes the rest of the header line. */
+const TITLE: CSSProperties = { flex: "1 1 auto", minWidth: 0 };
+
+/** Edit and the row's actions sit together at the line's end. */
+const AT_END: CSSProperties = { ...LINE, marginInlineStart: "auto" };
+
+/**
+ * A card's regions in reading order, straight inside the list item: a
+ * header line with the tree and select controls, the row's title and the
+ * expand toggle; the fields; a rule, then one line with reordering at its
+ * start and editing and the row's actions at its end; then the detail.
+ */
 function CardFrame({
   tree,
   select,
   expand,
+  title,
   body,
   reorder,
   rowEdit,
   actions,
   detail,
 }: Readonly<KitCardRegions>) {
+  const header = drawn(tree) || drawn(select) || drawn(title) || drawn(expand);
+  const footer = drawn(reorder) || drawn(rowEdit) || drawn(actions);
   return (
     <>
-      {tree}
-      {select}
-      {expand}
+      {header && (
+        <div style={LINE}>
+          {tree}
+          {select}
+          <div style={TITLE}>{title}</div>
+          {expand}
+        </div>
+      )}
       {body}
-      {reorder}
-      {rowEdit}
-      {actions}
+      {footer && (
+        <>
+          <hr />
+          <div style={LINE}>
+            {reorder}
+            <div style={AT_END}>
+              {rowEdit}
+              {actions}
+            </div>
+          </div>
+        </>
+      )}
       {detail}
     </>
   );
@@ -128,17 +167,20 @@ function SummaryCard({
 }
 
 const LOOK: KitCardsLook = {
-  grid: () => ({
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 7rem), 1fr))",
-    gap: "0.75rem",
-    minWidth: 0,
-  }),
-  field: (labelled) => ({
-    minWidth: 0,
-    overflowWrap: "anywhere",
-    gridColumn: labelled ? undefined : "1 / -1",
-  }),
+  // One field to a line.
+  grid: () => ({ display: "grid", gap: "0.5rem", minWidth: 0 }),
+  // The label beside its value; an unlabelled value spans the line.
+  field: (labelled) =>
+    labelled
+      ? {
+          display: "grid",
+          gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+          columnGap: "1rem",
+          alignItems: "baseline",
+          minWidth: 0,
+          overflowWrap: "anywhere",
+        }
+      : { minWidth: 0, overflowWrap: "anywhere" },
   actions: {},
   detail: {},
 };
@@ -190,6 +232,7 @@ export const MobileCards =
     summaryPlacement: "after-list",
     useLook,
     usePartClass,
+    splitTitle: true,
     compact: () => false,
     cardProps: (entry, { classNames }) => ({
       // The native list item is already a list item.

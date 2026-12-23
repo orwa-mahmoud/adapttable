@@ -1,5 +1,6 @@
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -171,6 +172,33 @@ describe("the files a migration reads", () => {
   );
 });
 
+describe("adapttable migrate-column-layout", () => {
+  it("finds the layout in a component's own template file", async () => {
+    const root = project();
+    const component =
+      'import { AdaptDataTable } from "@adapttable/ng-zorro";\n@Component({ templateUrl: "./people.html" })\nexport class People {\n  readonly features = [];\n}\n';
+    write(root, "people.ts", component);
+    write(
+      root,
+      "people.html",
+      '<adapt-data-table [features]="features" [columnLayout]="layout" />\n'
+    );
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
+      1
+    );
+    expect(readFileSync(join(root, "people.ts"), "utf8")).toBe(component);
+    expect(await runCli(["migrate-column-layout", "."], root)).toBe(0);
+    expect(readFileSync(join(root, "people.ts"), "utf8")).toContain(
+      "readonly features = [columnLayout()];"
+    );
+    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
+      0
+    );
+    vi.restoreAllMocks();
+  });
+});
+
 describe("adapttable commands", () => {
   const source = 'import { useDataTable } from "@adapttable/core";\n';
 
@@ -264,6 +292,70 @@ describe("adapttable commands", () => {
     expect(await runCli(["init", "--kit", "not-a-kit"], root)).toBe(1);
     expect(await runCli(["init", "--sideways"], root)).toBe(1);
     expect(await runCli(["init", "--kit", "angular-material"], root)).toBe(1);
+    vi.restoreAllMocks();
+  });
+
+  it("prints usage for --help after a command, and runs nothing", async () => {
+    const root = project();
+    write(root, "package.json", '{"dependencies":{"react":"18"}}\n');
+    write(root, "table.ts", source);
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message: string) => {
+      logs.push(String(message));
+    });
+    expect(await runCli(["init", "--help"], root)).toBe(0);
+    expect(await runCli(["init", "--force", "-h"], root)).toBe(0);
+    expect(await runCli(["migrate-v3", "table.ts", "--help"], root)).toBe(0);
+    expect(logs).toHaveLength(3);
+    expect(logs.every((line) => line.includes("Usage:"))).toBe(true);
+    expect(existsSync(join(root, "src"))).toBe(false);
+    expect(readFileSync(join(root, "table.ts"), "utf8")).toBe(source);
+    vi.restoreAllMocks();
+  });
+
+  it("prints its own version", async () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8")
+    ) as { version: string };
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    expect(await runCli(["--version"])).toBe(0);
+    expect(log.mock.calls).toEqual([[manifest.version]]);
+    vi.restoreAllMocks();
+  });
+
+  it("reads --kit=<kit> as it reads --kit <kit>", async () => {
+    const root = project();
+    write(root, "package.json", '{"dependencies":{"react":"18"}}\n');
+    const errors: string[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation((message: string) => {
+      errors.push(String(message));
+    });
+    expect(await runCli(["init", "--kit=mui"], root)).toBe(0);
+    expect(readFileSync(join(root, "src/PeopleTable.tsx"), "utf8")).toContain(
+      "@adapttable/mui"
+    );
+    expect(await runCli(["init", "--kit=not-a-kit"], root)).toBe(1);
+    expect(errors).toEqual(["adapttable: Unknown kit: not-a-kit"]);
+    expect(await runCli(["init", "--kit="], root)).toBe(1);
+    vi.restoreAllMocks();
+  });
+
+  it("prints the workspace's install command inside a workspace package", async () => {
+    const root = project();
+    const web = join(root, "packages", "web");
+    mkdirSync(web, { recursive: true });
+    write(root, "pnpm-workspace.yaml", "packages: [packages/*]\n");
+    write(root, "pnpm-lock.yaml", "");
+    write(web, "package.json", '{"dependencies":{"@mui/material":"7"}}\n');
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message: string) => {
+      logs.push(String(message));
+    });
+    expect(await runCli(["init"], web)).toBe(0);
+    expect(logs).toContain(
+      "   pnpm add @adapttable/core @adapttable/mui @emotion/react@^11.5.0 @emotion/styled@^11.3.0"
+    );
     vi.restoreAllMocks();
   });
 

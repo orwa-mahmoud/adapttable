@@ -251,6 +251,45 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("NG-ZORRO card", () => {
+  it("places the title, the fields and the selection in NG-ZORRO's card", async () => {
+    const { settle } = await mount();
+    const card = part("card");
+    const surface = card.querySelector("nz-card");
+    const title = surface?.querySelector(".ant-card-head-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    const body = surface?.querySelector(".ant-card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+
+    expect(surface?.classList).not.toContain("adapt-ng-zorro-card-selected");
+    card.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await settle();
+    expect(card.hasAttribute("data-selected")).toBe(true);
+    expect(card.querySelector("nz-card")?.classList).toContain(
+      "adapt-ng-zorro-card-selected"
+    );
+  });
+
+  it("draws the row actions in the card's action bar", async () => {
+    await mount({
+      features: [
+        rowActions([{ key: "inspect", label: "Inspect", onClick: vi.fn() }]),
+      ],
+    });
+    const card = part("card");
+    const bar = card.querySelector("nz-card .ant-card-actions");
+    expect(
+      bar?.querySelector('[data-adapttable-part="card-actions"]')
+    ).not.toBeNull();
+  });
+});
+
 describe("mobile card reach", () => {
   it.each([280, "18rem", 0])(
     "makes the bounded card list keyboard-focusable for maxHeight=%s",

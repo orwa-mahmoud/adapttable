@@ -297,8 +297,12 @@ export interface ExportQuery {
   sortBy: string | undefined;
   /** Direction for `sortBy`. */
   sortDir: SortDirection | undefined;
+  /** The complete multi-sort chain, in priority order. */
+  sortLevels: readonly SortLevel[];
   /** The active filter values. */
   filters: ExtraFilters;
+  /** The active nested AND/OR filters, when present. */
+  filterTree: QueryFilterGroup | undefined;
   /** The keys rows are grouped on, outermost first. */
   groupBy: readonly string[];
 }

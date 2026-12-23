@@ -19,8 +19,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   type KitButtonProps,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
@@ -142,7 +142,7 @@ export function FilterHeaderTrigger<TRow>(
           <ActionIcon
             variant={active ? "light" : "subtle"}
             size="sm"
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
             data-active={active ? "" : undefined}
           >
@@ -353,7 +353,6 @@ function RowMoveMenu({
             <Menu.Item
               key={item.id}
               disabled={item.disabled}
-              title={item.disabledReason}
               data-adapttable-part="row-move-menu-item"
               onClick={item.onSelect}
               onKeyDown={(event) => {
@@ -363,6 +362,11 @@ function RowMoveMenu({
               }}
             >
               {item.label}
+              {item.disabledReason ? (
+                <Text component="span" display="block" size="xs" c="dimmed">
+                  {item.disabledReason}
+                </Text>
+              ) : null}
             </Menu.Item>
           ))}
         </Menu.Dropdown>

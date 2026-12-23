@@ -25,6 +25,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { BrnPopover, BrnPopoverContent } from "@spartan-ng/brain/popover";
+import { BrnSeparator } from "@spartan-ng/brain/separator";
 
 const SEPARATOR_PROPS = {};
 
@@ -64,12 +65,14 @@ export class AdaptContextMenuItem {
 /** The divider between groups of entries. */
 @Component({
   selector: "adapt-context-menu-separator",
+  imports: [BrnSeparator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <hr
+    <div
+      brnSeparator
+      class="at-spartan-separator"
       data-adapttable-part="context-menu-separator"
-      style="border: 0; border-top: 1px solid currentColor"
-    />
+    ></div>
   `,
 })
 export class AdaptContextMenuSeparator {

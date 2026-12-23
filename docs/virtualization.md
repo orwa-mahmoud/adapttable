@@ -4,10 +4,11 @@
 
 ▶ **See it working:** [scroll 50,000 rows in the live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/scale/) — a real table you can scroll, not a recording.
 
-Long lists opt into row/card windowing with one feature: `virtualize()` from
-`@adapttable/<kit>/virtualize`. Fifty
-thousand rows render as a handful of DOM nodes, on the page or inside a
-fixed-height box.
+A long list draws only the rows and cards on screen: fifty thousand rows render
+as a handful of DOM nodes, on the page or inside a fixed-height box. A plain
+list does this by itself [once it is long](#how-it-works). One feature,
+`virtualize()` from `@adapttable/<kit>/virtualize`, turns it on for every other
+table and sets its sizes.
 
 ## Example
 
@@ -46,21 +47,26 @@ real measured sizes (like the `140` above) when your cells differ.
 
 ## How it works
 
-- A table windows on its own above a measured row count, in infinite mode,
-  when it holds the full filtered set and is neither grouped nor a tree:
-  Vue desktops from 1,000 rows. The count follows
-  the layout the table paints; a cards view stays direct at any width, since no
-  phone layout windows by default, and a host view that replaces the body stays
-  direct. React stays
-  direct unless the host composes `virtualize()`. Vue phones and Angular
-  stay direct, because no measured size reached first rows sooner with a
-  scroll tail no worse. A grouping, a tree, a paged table, and a source that
-  already owns its page
-  stay direct. `virtualize()` and `virtualize(false)` still decide. The
-  window code loads when the table crosses that count, so a shorter table
-  does not download it.
-  The browser's Find skips rows that are not mounted; the table's own find
-  searches the data.
+- **A long table windows on its own**, with no feature and no prop:
+
+  |         | Desktop rows    | Phone cards              |
+  | ------- | --------------- | ------------------------ |
+  | React   | from 500 rows   | from 100 rows            |
+  | Vue     | from 1,000 rows | with `virtualize()` only |
+  | Angular | from 1,000 rows | from 500 rows            |
+
+  It applies when the
+  table scrolls (it is not paged), holds every row of its filtered data, and is
+  neither grouped nor a tree. The window's code loads when the table reaches that
+  length, so a shorter table does not download it, and the first screenful is
+  drawn while it loads.
+
+- **`virtualize()` turns the window on at any length**, for grouped rows, trees and
+  rows a server sends too, and sets its sizes. **`virtualize(false)` draws every
+  row.** Either one decides over the row count.
+- Ant Design windows with `virtualize()` only, and draws every row without it.
+- The browser's own Find sees only the rows on screen; the table's
+  [find](./cell-navigation.md#find-in-table) searches all of its data. Printing prints every row.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass
@@ -161,7 +167,7 @@ loaded laptop as an idle one, which is what makes them worth publishing: run
 
 ## Notes
 
-- Virtualization is optional — leave it off for small lists or paged tables.
+- A paged table draws one page of rows, so it has nothing to window.
 - `virtualize()` and `rowDetail(...)` work together. A `<tr>` cannot contain the
   panel that belongs to it, so an open detail renders as a sibling row — and the
   pair is measured as a pair, with the combined height handed to the virtualizer.

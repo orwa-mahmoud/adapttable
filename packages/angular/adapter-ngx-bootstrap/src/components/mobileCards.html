@@ -55,6 +55,47 @@
     [classNames]="classNames"
   />
 </ng-template>
+<ng-template
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
+>
+  @if (summaryList) {
+    <div class="card adapt-ngx-bootstrap-card">
+      <div class="card-body">
+        <ng-container *ngTemplateOutlet="content" />
+      </div>
+    </div>
+  } @else {
+    <div
+      class="card adapt-ngx-bootstrap-card"
+      [class.border-primary]="selected"
+      [class.adapt-ngx-bootstrap-card-selected]="selected"
+    >
+      <div class="card-header adapt-ngx-bootstrap-card-header">
+        <ng-container *ngTemplateOutlet="controls" />
+        @if (title) {
+          <div class="card-title adapt-ngx-bootstrap-card-title">
+            <ng-container *ngTemplateOutlet="title" />
+          </div>
+        }
+      </div>
+      <div class="card-body">
+        <ng-container *ngTemplateOutlet="body" />
+      </div>
+      <div class="card-footer adapt-ngx-bootstrap-card-footer">
+        <ng-container *ngTemplateOutlet="footer" />
+      </div>
+      <ng-container *ngTemplateOutlet="detail" />
+    </div>
+  }
+</ng-template>
 <adapt-mobile-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -63,5 +104,6 @@
     spacer: spacer,
     checkbox: checkbox,
     rowActions: rowActions,
+    card: card,
   }"
 />

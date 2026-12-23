@@ -18,6 +18,7 @@ import {
   watch,
 } from "vue";
 
+import { useAntdTokenStyle } from "../antdTheme";
 import {
   AntdAnchoredPopover,
   presentPopoverContent,
@@ -31,6 +32,8 @@ export const AntdColumnMenuPanel = defineComponent(
     readonly initialFocus?: string;
   }) => {
     const active = useScopeActivity();
+    // The panel mounts outside the table, so it carries the theme's tokens itself.
+    const tokenStyle = useAntdTokenStyle();
     const inheritedDirection = shallowRef<"ltr" | "rtl">();
     const readDirection = () => {
       if (props.control.attrs.dir !== undefined) return;
@@ -178,7 +181,11 @@ export const AntdColumnMenuPanel = defineComponent(
                   class: "adapttable-ant-design-vue-column-panel",
                   // Inline, so the table's direction wins over the `-rtl`
                   // class Ant Design Vue adds under an RTL provider.
-                  style: { overflow: "visible", direction: dir },
+                  style: {
+                    ...tokenStyle.value,
+                    overflow: "visible",
+                    direction: dir,
+                  },
                   onKeydown: keydown,
                 }),
                 bodyStyle: {

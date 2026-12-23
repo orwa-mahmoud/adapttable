@@ -40,6 +40,11 @@ import { MatButtonModule } from "@angular/material/button";
     .tree-chevron:dir(rtl) {
       transform: scaleX(-1);
     }
+    /* In a card the chevron takes a whole fingertip. */
+    :host-context([data-adapttable-part="card"]) button {
+      min-width: 44px;
+      min-height: 44px;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },

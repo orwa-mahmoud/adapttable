@@ -46,7 +46,10 @@ export type {
   FilterHeaderSelectProps,
 } from "@adapttable/core/binding";
 export { filterDefForColumn } from "@adapttable/core/binding";
-export { hasActiveHeaderFilter } from "@adapttable/core/binding";
+export {
+  hasActiveHeaderFilter,
+  headerFilterLabel,
+} from "@adapttable/core/binding";
 
 /**
  * Overlay a sticky `top` on a cell or pad style.

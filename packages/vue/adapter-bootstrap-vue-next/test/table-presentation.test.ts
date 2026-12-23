@@ -92,6 +92,18 @@ describe("BootstrapVue Next semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".form-control")).not.toBeNull();
+    // The icon is the input group's own prepend, before the field it belongs to.
+    const group = node(
+      root,
+      '[data-adapttable-part="search-field"] > .input-group'
+    );
+    expect(group.contains(input)).toBe(true);
+    expect(
+      node(
+        group,
+        '.input-group-text [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();
@@ -162,6 +174,34 @@ describe("BootstrapVue Next semantic table presentation", () => {
     await tick();
     expect(selectedIds.value).toEqual(["b"]);
     expect(card.dataset.selected).toBe("");
+  });
+
+  it("places a card's title in the card header and its labelled fields in the body", async () => {
+    const { root } = mount(() =>
+      h(DataTable<Row>, {
+        ...base,
+        columns: [
+          { key: "name", header: "Name", mobileLabel: "" },
+          { key: "score", header: "Score" },
+        ],
+        features: [selection()],
+        forceMobile: true,
+      })
+    );
+    await tick();
+    const list = node<HTMLElement>(root, '[data-adapttable-part="cards"]');
+    expect(list.style.display).toBe("grid");
+    const card = node<HTMLElement>(list, '[data-adapttable-part="card"]');
+    const head = node<HTMLElement>(card, ".card-header");
+    expect(
+      node(head, '[data-adapttable-part="card-value"]').textContent
+    ).toContain("Bea");
+    expect(node(head, "input[type=checkbox]")).not.toBeNull();
+    const body = node<HTMLElement>(card, ".card-body");
+    const labels = [
+      ...body.querySelectorAll('[data-adapttable-part="card-label"]'),
+    ].map((label) => label.textContent);
+    expect(labels).toEqual(["Score"]);
   });
 
   it("retains prepared native colspans instead of delegating to a vendor data engine", async () => {

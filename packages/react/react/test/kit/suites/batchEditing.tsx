@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -149,6 +149,38 @@ export function batchEditingTests(
         expect(part("batch-edit-count")).toHaveTextContent("1 في الانتظار");
         expect(screen.getByText("حفظ الكل")).toBeInTheDocument();
         expect(screen.getByText("إلغاء الكل")).toBeInTheDocument();
+      });
+
+      it("applies the options written beside the handler", async () => {
+        const onBatchEdit = vi.fn();
+        const onValidationFail = vi.fn();
+        render(
+          <DataTable
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            features={[
+              kit.features.batchEditing<Task>(onBatchEdit, {
+                validateRow: (row) =>
+                  row.points < 0
+                    ? { points: "Points cannot be negative" }
+                    : undefined,
+                onValidationFail,
+              }),
+            ]}
+          />
+        );
+        fireEvent.change(editors()[1]!, { target: { value: "-1" } });
+        fireEvent.click(part("batch-edit-save")!);
+        await waitFor(() => {
+          expect(onValidationFail).toHaveBeenCalledOnce();
+        });
+        expect(onValidationFail.mock.calls[0]?.[0]).toMatchObject({
+          rowId: "1",
+          error: "Points cannot be negative",
+        });
+        expect(onBatchEdit).not.toHaveBeenCalled();
       });
 
       it("renders no fields at all without the props", () => {

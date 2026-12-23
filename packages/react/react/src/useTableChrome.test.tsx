@@ -8,7 +8,11 @@ import { printToolbar, undoRedoToolbar } from "./chrome/toolbarChrome";
 import type { ColumnDef } from "./columnDef";
 import { ChromeExtrasGate } from "./features/chromeExtrasGate";
 import { dirtyIndicators } from "./features/editing";
-import { bulkActions, pinnedSummaryRows } from "./features/factories";
+import {
+  bulkActions,
+  pinnedSummaryRows,
+  selection,
+} from "./features/factories";
 import { useFeatureState } from "./features/featureState";
 import { filters } from "./features/filters";
 import { grouping } from "./features/grouping";
@@ -667,6 +671,59 @@ describe("useTableChrome", () => {
     act(() => result.current.table.selection?.toggle("b"));
     expect(onSelectionChange).toHaveBeenCalledWith(["a", "b"]);
     expect(result.current.table.selection?.isSelected("b")).toBe(false);
+  });
+
+  it("starts from defaultSelectedIds beside bulk actions and reports those rows", () => {
+    const onSelectionChange = vi.fn<(ids: string[]) => void>();
+    const adapter = createMemoryAdapter("");
+    const { result } = renderHook(() => {
+      const source = useFrontendData<Row>({
+        data: ROWS,
+        urlAdapter: adapter,
+        columns,
+        paginationMode: "paged",
+      });
+      return useTableChrome<Row>({
+        source,
+        columns,
+        rowKey: (r) => r.id,
+        bulkActions: [{ key: "del", label: "Delete", onClick: vi.fn() }],
+        defaultSelectedIds: ["a"],
+        onSelectionChange,
+      });
+    });
+    expect(result.current.table.selection?.isSelected("a")).toBe(true);
+    expect(result.current.table.selection?.selectedCount).toBe(1);
+    // One report on mount, and it names the row that starts selected.
+    expect(onSelectionChange.mock.calls).toEqual([[["a"]]]);
+  });
+
+  it("asks the host once to clear a controlled selection a search emptied", () => {
+    const onSelectionChange = vi.fn<(ids: string[]) => void>();
+    const adapter = createMemoryAdapter("");
+    const { result } = renderLiveChrome<Row>(
+      [
+        selection({ selectedIds: ["a"], onSelectionChange }),
+        bulkActions([{ key: "del", label: "Delete", onClick: vi.fn() }]),
+      ],
+      () => ({
+        source: useFrontendData<Row>({
+          data: ROWS,
+          urlAdapter: adapter,
+          columns,
+          paginationMode: "paged",
+        }),
+        columns,
+        rowKey: (r) => r.id,
+      })
+    );
+    expect(result.current.table.selection?.isSelected("a")).toBe(true);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+
+    // The base chrome and the composed selection both watch the result set;
+    // the host hears one request between them.
+    act(() => result.current.table.source.setSearch("zzz"));
+    expect(onSelectionChange.mock.calls).toEqual([[[]]]);
   });
 
   it("uncontrolled selection: the automatic reset notifies the observer", () => {

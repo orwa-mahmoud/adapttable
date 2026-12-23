@@ -3341,6 +3341,7 @@ export interface KitDesktopTable<TExtra> {
         readonly "data-adapttable-part": string;
         readonly children: ReactNode;
     }>;
+    readonly HeaderCaption?: ComponentType<Pick<KitSortLabelProps, "title" | "children">>;
     readonly HeaderCell: ComponentType<KitDesktopHeaderCellProps>;
     readonly Row: ComponentType<KitDesktopRowProps>;
     readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;

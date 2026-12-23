@@ -5,6 +5,7 @@ import {
 import { QSpinner } from "quasar";
 import { h } from "vue";
 
+import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
 import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
 import { part } from "./parts";
@@ -31,21 +32,23 @@ export function quasarTableControls<TRow>(): Pick<
       ColumnGroupToggleChrome({
         ...props,
         slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            h(
+          Button: ({ label, expanded, className, onClick }) => {
+            const hint = quasarHint({ text: label, name: label });
+            return h(
               QuasarButton,
               {
                 attrs: {
+                  ...hint.attrs,
                   "data-adapttable-part": "column-group-toggle",
                   "aria-label": label,
                   "aria-expanded": expanded,
-                  title: label,
                   class: className,
                   onClick,
                 },
               },
-              { default: () => glyph(expanded) }
-            ),
+              { default: () => [glyph(expanded), hint.tooltip] }
+            );
+          },
         },
       }),
     TreeToggle: ({ attrs, expanded, loading }) =>

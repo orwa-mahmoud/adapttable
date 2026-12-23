@@ -6,6 +6,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Card as ChakraCard,
@@ -23,6 +24,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
     <IconButton
       size="xs"
       variant="ghost"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
@@ -62,14 +65,19 @@ function Card({
   );
 }
 
-const LINE = { display: "flex", alignItems: "center", gap: "0.5rem" } as const;
+/** Chakra's space scale, with its default for a system that renames it. */
+const LINE = {
+  display: "flex",
+  alignItems: "center",
+  gap: "var(--chakra-spacing-2, 0.5rem)",
+} as const;
 
 const LOOK: KitGroupLook = {
   row: { fontWeight: 600 },
   labelCell: {},
   head: { ...LINE, width: "100%" },
   cardHead: LINE,
-  cardAggregate: { ...LINE, marginTop: "0.25rem" },
+  cardAggregate: { ...LINE, marginTop: "var(--chakra-spacing-1, 0.25rem)" },
 };
 
 const useLook = (): KitGroupLook => LOOK;

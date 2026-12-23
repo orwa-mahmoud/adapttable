@@ -8,7 +8,7 @@
 import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
 import { render, renderHook } from "@testing-library/react";
 import { act, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type TableChrome } from "./chrome/tableChromeContract";
 import type { ColumnDef } from "./columnDef";
@@ -484,10 +484,13 @@ describe("useVirtualChromeBodyData mobile card measurement", () => {
       const chrome = useTableChrome<Row>(props);
       return useVirtualChromeBodyData(chrome, props);
     });
-    // Cards nest the detail inside the card, so the card is the item.
-    expect(result.current.virtualization.measureElement).toBe(
-      ACTIVE_WINDOW.measureElement
-    );
+    // Cards nest the detail inside the card, so the card is the item: one
+    // element handed to the virtualizer, never a pair.
+    const measure = result.current.virtualization.measureElement;
+    const card = document.createElement("li");
+    card.dataset.index = "0";
+    measure?.(card);
+    expect(ACTIVE_WINDOW.measureElement).toHaveBeenCalledWith(card);
     expect(result.current.virtualization.measureRowPair).toBeUndefined();
   });
 
@@ -516,6 +519,188 @@ describe("useVirtualChromeBodyData mobile card measurement", () => {
     });
     expect(result.current.virtualization.measureElement).toBeUndefined();
     expect(result.current.virtualization.measureRowPair).toBeDefined();
+  });
+});
+
+describe("useVirtualChromeBodyData with a grid of cards", () => {
+  /** Sixty cards, three to a line with 12 px between lines: twenty lines. */
+  const LINES = {
+    getVirtualItems: () => [{ index: 1, start: 144, end: 276, key: "3:3" }],
+    getTotalSize: () => 2868,
+    measureElement: vi.fn(),
+    options: { scrollMargin: 0, gap: 12 },
+  };
+
+  beforeEach(() => {
+    LINES.measureElement.mockClear();
+    vi.mocked(useWindowVirtualizer).mockReturnValue(
+      LINES as unknown as ReturnType<typeof useWindowVirtualizer>
+    );
+    vi.mocked(useVirtualizer).mockReturnValue(
+      IDLE as unknown as ReturnType<typeof useVirtualizer>
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderCards() {
+    const adapter = createMemoryAdapter("");
+    return renderHook(() => {
+      const source = useFrontendData<Row>({
+        data: ROWS,
+        columns: cols,
+        urlAdapter: adapter,
+        paginationMode: "infinite",
+      });
+      const props = {
+        source,
+        columns: cols,
+        rowKey: (r: Row) => r.id,
+        virtualize: true as const,
+        forceMobile: true,
+      };
+      const chrome = useTableChrome<Row>(props);
+      return { chrome, body: useVirtualChromeBodyData(chrome, props) };
+    });
+  }
+
+  /** Put a card list the browser drew three columns for inside the table. */
+  function drawThreeColumns(chrome: TableChrome<Row>): void {
+    const root = document.createElement("div");
+    const list = document.createElement("ul");
+    list.dataset.adapttablePart = "cards";
+    root.append(list);
+    const real = globalThis.getComputedStyle;
+    vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
+      target === list
+        ? ({
+            display: "grid",
+            gridTemplateColumns: "300px 300px 300px",
+            rowGap: "12px",
+            columnGap: "12px",
+          } as CSSStyleDeclaration)
+        : real(target)
+    );
+    (chrome.rootRef as { current: Element | null }).current = root;
+  }
+
+  /** The options the lines' virtualizer was last given. */
+  const lineOptions = () =>
+    vi.mocked(useWindowVirtualizer).mock.calls.at(-3)![0];
+
+  it("counts one card to a line until the list has been read", () => {
+    const { result } = renderCards();
+    expect(lineOptions().count).toBe(ROWS.length);
+    expect(result.current.body.virtualization.rows.map((r) => r.key)).toEqual([
+      "1",
+    ]);
+  });
+
+  it("windows the lines the grid draws and hands back the cards on them", () => {
+    const { result, rerender } = renderCards();
+    drawThreeColumns(result.current.chrome);
+    rerender();
+
+    const options = lineOptions();
+    expect(options).toMatchObject({
+      count: 20,
+      gap: 12,
+      indexAttribute: "data-card-line",
+      // Eight extra cards either side are three extra lines.
+      overscan: 3,
+    });
+    expect(options.getItemKey!(1)).toBe("3:3");
+    const { virtualization } = result.current.body;
+    expect(virtualization.enabled).toBe(true);
+    expect(virtualization.rows.map((entry) => entry.key)).toEqual([
+      "3",
+      "4",
+      "5",
+    ]);
+    expect(virtualization.rows.map((entry) => entry.index)).toEqual([3, 4, 5]);
+    // One gap sits between a spacer and the line beside it.
+    expect(virtualization.paddingTop).toBe(132);
+    expect(virtualization.paddingBottom).toBe(2580);
+  });
+
+  it("measures a line by its first card only", () => {
+    const { result, rerender } = renderCards();
+    drawThreeColumns(result.current.chrome);
+    rerender();
+    const measure = result.current.body.virtualization.measureElement!;
+    const first = document.createElement("li");
+    first.dataset.index = "3";
+    const second = document.createElement("li");
+    second.dataset.index = "4";
+    measure(first);
+    measure(second);
+    expect(first.getAttribute("data-card-line")).toBe("1");
+    expect(LINES.measureElement).toHaveBeenCalledTimes(1);
+    expect(LINES.measureElement).toHaveBeenCalledWith(first);
+  });
+
+  it("keeps the same measure callback while the lines stay as they are", () => {
+    const { result, rerender } = renderCards();
+    drawThreeColumns(result.current.chrome);
+    rerender();
+    const before = result.current.body.virtualization.measureElement;
+    rerender();
+    expect(result.current.body.virtualization.measureElement).toBe(before);
+  });
+
+  it("leaves a table's rows to the row virtualizer", () => {
+    vi.mocked(useWindowVirtualizer).mockReturnValue(
+      ACTIVE_WINDOW as unknown as ReturnType<typeof useWindowVirtualizer>
+    );
+    renderBody(undefined);
+    expect(lineOptions()).toMatchObject({
+      enabled: false,
+      indexAttribute: "data-index",
+    });
+  });
+
+  it("windows a grouped card list by its entries, headings included", () => {
+    const groupCols: ColumnDef<Row>[] = [
+      { key: "name" },
+      { key: "team", accessor: () => "A" },
+    ];
+    vi.mocked(useWindowVirtualizer).mockReturnValue({
+      getVirtualItems: () => [
+        { index: 0, start: 0, end: 48, key: "group:A" },
+        { index: 1, start: 48, end: 180, key: "1" },
+      ],
+      getTotalSize: () => 444,
+      measureElement: vi.fn(),
+      options: { scrollMargin: 0 },
+    } as unknown as ReturnType<typeof useWindowVirtualizer>);
+    const adapter = createMemoryAdapter("");
+    const { result } = renderLiveBody([grouping("team")], () => {
+      const source = useFrontendData<Row>({
+        data: ROWS.slice(0, 3),
+        columns: groupCols,
+        urlAdapter: adapter,
+        paginationMode: "infinite",
+      });
+      return {
+        source,
+        columns: groupCols,
+        rowKey: (r: Row) => r.id,
+        virtualize: true as const,
+        forceMobile: true,
+        groupBy: "team",
+      };
+    });
+    // One heading and three cards: four lines at one card to a line.
+    expect(lineOptions()).toMatchObject({
+      count: 4,
+      enabled: true,
+      indexAttribute: "data-card-line",
+    });
+    expect(result.current.body.groupingEntries).toHaveLength(2);
+    expect(result.current.body.virtualization.rows).toEqual([]);
+    expect(result.current.body.virtualization.enabled).toBe(true);
   });
 });
 

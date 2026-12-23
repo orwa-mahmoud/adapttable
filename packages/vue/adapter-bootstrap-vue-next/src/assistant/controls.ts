@@ -6,6 +6,7 @@ import { BBadge } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { bvnButton } from "../controls/button";
+import { withBvnHint } from "../controls/hint";
 import BvnInput from "../controls/BvnInput.vue";
 import BvnSelect from "../controls/BvnSelect.vue";
 import { BvnCard } from "../presentation/BvnCard";
@@ -22,21 +23,27 @@ const BADGE_VARIANT = {
 
 export const bvnAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    bvnButton(
-      {
-        type: "button",
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withBvnHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        bvnButton(
+          {
+            ...hint,
+            type: "button",
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            class: props.className,
+            disabled: props.disabled,
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(BvnInput, {

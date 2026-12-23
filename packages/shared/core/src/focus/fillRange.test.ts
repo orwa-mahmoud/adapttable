@@ -141,6 +141,46 @@ describe("fillRangeEdits", () => {
     );
   });
 
+  it.each([
+    [
+      [0.1, 0.2],
+      ["0.3", "0.4", "0.5"],
+    ],
+    [
+      [0.1, 0.2, 0.3],
+      ["0.4", "0.5", "0.6"],
+    ],
+    [
+      [19.99, 20.09, 20.19],
+      ["20.29", "20.39", "20.49"],
+    ],
+    [
+      [0.3, 0.2, 0.1],
+      ["0", "-0.1", "-0.2"],
+    ],
+    [
+      [1, 1.25],
+      ["1.5", "1.75", "2"],
+    ],
+    [
+      [1e-7, 2e-7, 3e-7],
+      ["4e-7", "5e-7", "6e-7"],
+    ],
+    // A step that really differs is still a block to repeat, not a series.
+    [
+      [0.1, 0.2, 0.31],
+      ["0.1", "0.2", "0.31"],
+    ],
+  ])("continues %j as the decimals are written", (seed, expected) => {
+    const edits = fillRangeEdits({
+      source: rect(0, 0, seed.length - 1, 0),
+      to: { row: seed.length + 2, col: 0 },
+      rows: [...seed, 0, 0, 0].map((price) => ({ price })),
+      columns: [{ key: "price", header: "Price", editable: true }],
+    });
+    expect(edits.map((edit) => edit.value)).toEqual(expected);
+  });
+
   it("repeats rather than guessing a step from one number", () => {
     const edits = fill(rect(2, 1, 2, 1), { row: 4, col: 1 });
     expect(edits.map((edit) => edit.value)).toEqual([9, 9]);

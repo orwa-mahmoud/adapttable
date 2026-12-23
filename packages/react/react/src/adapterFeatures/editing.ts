@@ -105,7 +105,8 @@ export interface AdapterEditingFeatures {
   readonly undoRedoButtons: () => StaticTableFeature;
   /** Hold edits until the batch is saved or discarded. */
   readonly batchEditing: <TRow>(
-    onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown
+    onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
+    extras?: EditingOptions<TRow>
   ) => TableFeature<TRow>;
 }
 
@@ -249,8 +250,10 @@ export function createAdapterBatchEditing(
     ...editableCellChrome(EditableCell),
     slotRender(BATCH_EDIT_BAR, (props) => createElement(BatchEditBar, props)),
   ];
-  const batchEditing: AdapterEditingFeatures["batchEditing"] = (onBatchEdit) =>
-    extendFeature(coreBatchEditing(onBatchEdit), chrome);
+  const batchEditing: AdapterEditingFeatures["batchEditing"] = (
+    onBatchEdit,
+    extras
+  ) => extendFeature(coreBatchEditing(onBatchEdit, extras), chrome);
   return batchEditing as RowTypedEditingFeatures["batchEditing"];
 }
 

@@ -21,6 +21,8 @@ export interface VirtualizerPairInput {
     readonly estimateSize: (index: number) => number;
     readonly getItemKey: (index: number) => string | number;
     readonly overscan: number;
+    /** The space the list's own CSS puts between two items, in pixels. */
+    readonly gap?: number;
   };
   readonly enabled: () => boolean;
   /** Scroll inside a box rather than the page. */
@@ -55,6 +57,9 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...common(),
     enabled: false,
     getScrollElement: input.scrollElement,
+    // A virtualizer scrolls to its starting offset as it attaches, so it
+    // starts where the reader already is.
+    initialOffset: () => input.scrollElement()?.scrollTop ?? 0,
     observeElementRect,
     observeElementOffset,
     scrollToFn: elementScroll,
@@ -63,6 +68,7 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...common(),
     enabled: false,
     getScrollElement: () => (typeof window === "undefined" ? null : window),
+    initialOffset: () => (typeof window === "undefined" ? 0 : window.scrollY),
     observeElementRect: observeWindowRect,
     observeElementOffset: observeWindowOffset,
     scrollToFn: windowScroll,

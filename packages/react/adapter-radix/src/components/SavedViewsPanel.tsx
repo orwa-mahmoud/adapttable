@@ -18,6 +18,8 @@ import {
   TextField,
 } from "@radix-ui/themes";
 
+import { Tooltip } from "./primitives";
+
 const slots: SavedViewsPanelSlots = {
   Surface: ({
     children,
@@ -100,21 +102,22 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            size="1"
-            variant="ghost"
-            color="gray"
-            title={applyLabel}
-            style={{
-              flex: "1 1 auto",
-              justifyContent: "flex-start",
-              minWidth: 0,
-              fontWeight: isDefault ? 600 : 400,
-            }}
-            onClick={onApply}
-          >
-            {viewName}
-          </Button>
+          <Tooltip label={applyLabel}>
+            <Button
+              size="1"
+              variant="ghost"
+              color="gray"
+              style={{
+                flex: "1 1 auto",
+                justifyContent: "flex-start",
+                minWidth: 0,
+                fontWeight: isDefault ? 600 : 400,
+              }}
+              onClick={onApply}
+            >
+              {viewName}
+            </Button>
+          </Tooltip>
         )}
         {readOnly && (
           <Badge
@@ -133,20 +136,20 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <IconButton
-            key={control.key}
-            size="1"
-            variant={control.pressed ? "soft" : "ghost"}
-            color={control.danger ? "red" : "gray"}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            title={control.label}
-            disabled={!control.onPress}
-            onClick={control.onPress}
-          >
-            {control.icon}
-          </IconButton>
+          <Tooltip key={control.key} label={control.label}>
+            <IconButton
+              size="1"
+              variant={control.pressed ? "soft" : "ghost"}
+              color={control.danger ? "red" : "gray"}
+              style={layout.control}
+              aria-label={control.label}
+              aria-pressed={control.pressed}
+              disabled={!control.onPress}
+              onClick={control.onPress}
+            >
+              {control.icon}
+            </IconButton>
+          </Tooltip>
         ))}
       </div>
     </div>

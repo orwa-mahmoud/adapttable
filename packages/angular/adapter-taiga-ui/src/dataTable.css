@@ -49,6 +49,16 @@
   gap: 0.5rem;
   padding: 0.75rem;
 }
+/* The filter chips are Taiga chips, laid out as one wrapping line. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+  list-style: none;
+}
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="scroll-box"] {
   max-inline-size: 100%;
   overflow: auto;
@@ -94,13 +104,6 @@
   [data-adapttable-part="search-field"]
   > tui-textfield {
   flex: 1 1 auto;
-}
-[data-adapttable-kit="taiga-ui"]
-  :is([data-adapttable-part="mobile-card"], [data-adapttable-part="card"]) {
-  border: 1px solid var(--tui-border-normal);
-  border-radius: var(--tui-radius-m);
-  padding: var(--adapt-cell-pad);
-  margin-block: 0.5rem;
 }
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="th-content"] {
   display: flex;

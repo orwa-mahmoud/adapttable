@@ -210,7 +210,8 @@ const TEXT_TYPE = {
   danger: "danger",
 } as const;
 
-const CAPTION: CSSProperties = { fontSize: 12 };
+/** antd's small type; the literal is its default, for a theme without variables. */
+const CAPTION: CSSProperties = { fontSize: "var(--ant-font-size-sm, 12px)" };
 
 /** Text in antd's type: body unless the binding asks otherwise. */
 export function Text({
@@ -253,7 +254,7 @@ const PANEL: CSSProperties = {
   minWidth: 160,
   background: "var(--ant-color-bg-elevated, Canvas)",
   boxShadow: "var(--ant-box-shadow-secondary)",
-  borderRadius: 8,
+  borderRadius: "var(--ant-border-radius-lg, 8px)",
 };
 
 /**

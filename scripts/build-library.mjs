@@ -191,29 +191,78 @@ function mapFiles(dir, skip, out = []) {
 }
 
 /**
+ * The workspace dependency whose built file a package carries inside its own,
+ * or undefined when `filename` belongs to no declared dependency.
+ */
+function bundledDependency(filename, packageDir) {
+  const { dependencies = {} } = JSON.parse(
+    readFileSync(join(packageDir, "package.json"), "utf8")
+  );
+  for (const name of Object.keys(dependencies)) {
+    const link = join(packageDir, "node_modules", name);
+    if (!existsSync(link)) continue;
+    const dist = join(realpathSync(link), "dist");
+    if (within(dist, filename)) return { name, sources: join(dist, "sources") };
+  }
+  return undefined;
+}
+
+/**
+ * Follow a map through the maps of the dependencies bundled into its file, so
+ * it names their original sources and not their built files.
+ */
+function throughBundledDependencies(map, mapFile, packageDir) {
+  const sourceDir = join(packageDir, "src");
+  const base = dirname(mapFile);
+  const bundled = map.sources.some((source) => {
+    const file = resolve(base, source);
+    return !within(sourceDir, file) && bundledDependency(file, packageDir);
+  });
+  if (!bundled) return map;
+  const composed = remapping(absoluteMap(map, mapFile), (url) => {
+    const file = fileURLToPath(url);
+    const own = `${file}.map`;
+    if (within(sourceDir, file) || !bundledDependency(file, packageDir))
+      return null;
+    return existsSync(own)
+      ? absoluteMap(JSON.parse(readFileSync(own, "utf8")), own)
+      : null;
+  });
+  return {
+    ...composed,
+    file: map.file,
+    sources: composed.sources.map((url) => relative(base, fileURLToPath(url))),
+  };
+}
+
+/**
  * The file a map should name for one of its sources.
  *
  * Every production, development, ESM, CommonJS and declaration map would
  * otherwise carry the same source text. The text is written once under
  * `dist/sources`, which ships inside the package, and the map points at it.
  */
-function publishedSource(mapFile, source, content, sourceDir, publishedDir) {
+function publishedSource(mapFile, source, content, packageDir, publishedDir) {
+  const sourceDir = join(packageDir, "src");
   const absolute = resolve(dirname(mapFile), source);
   if (within(publishedDir, absolute)) {
     return relative(dirname(mapFile), absolute).split(sep).join("/");
   }
+  let name = relative(sourceDir, absolute);
   if (!within(sourceDir, absolute)) {
-    throw new Error(
-      `Source map points outside the package source: ${mapFile} -> ${source}`
-    );
+    const dependency = bundledDependency(absolute, packageDir);
+    if (!dependency || !within(dependency.sources, absolute)) {
+      throw new Error(
+        `Source map points outside the package source: ${mapFile} -> ${source}`
+      );
+    }
+    name = join(dependency.name, relative(dependency.sources, absolute));
   }
   const text = content ?? readFileSync(absolute, "utf8");
-  const dest = join(publishedDir, relative(sourceDir, absolute));
+  const dest = join(publishedDir, name);
   mkdirSync(dirname(dest), { recursive: true });
   if (existsSync(dest) && readFileSync(dest, "utf8") !== text) {
-    throw new Error(
-      `Source map text disagrees for ${relative(sourceDir, absolute)}`
-    );
+    throw new Error(`Source map text disagrees for ${name}`);
   }
   if (!existsSync(dest)) writeFileSync(dest, text);
   return relative(dirname(mapFile), dest).split(sep).join("/");
@@ -226,16 +275,19 @@ function publishedSource(mapFile, source, content, sourceDir, publishedDir) {
  * @param {string} packageDir
  */
 export function shareMapSources(outDir, packageDir) {
-  const sourceDir = join(packageDir, "src");
   const publishedDir = join(outDir, "sources");
   for (const mapFile of mapFiles(outDir, publishedDir)) {
-    const map = JSON.parse(readFileSync(mapFile, "utf8"));
+    const map = throughBundledDependencies(
+      JSON.parse(readFileSync(mapFile, "utf8")),
+      mapFile,
+      packageDir
+    );
     const sources = map.sources.map((source, index) =>
       publishedSource(
         mapFile,
         source,
         map.sourcesContent?.[index],
-        sourceDir,
+        packageDir,
         publishedDir
       )
     );

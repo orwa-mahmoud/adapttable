@@ -64,12 +64,7 @@ export class AdaptContextMenuItem {
   selector: "adapt-context-menu-separator",
   imports: [MatDividerModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-divider
-      data-adapttable-part="context-menu-separator"
-      style="border: 0; border-top: 1px solid currentColor"
-    />
-  `,
+  template: ` <mat-divider data-adapttable-part="context-menu-separator" /> `,
 })
 export class AdaptContextMenuSeparator {
   /** Present so the chrome can hand every slot a props input. */

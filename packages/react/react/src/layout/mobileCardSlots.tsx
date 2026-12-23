@@ -19,10 +19,15 @@ import {
   type TreeEntry,
 } from "@adapttable/core";
 import {
+  CARD_CELL_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  cardLineMark,
   cardPositionAttributes,
   EXTRA_ROW_PARTS,
+  FULL_LINE_STYLE,
   type GroupedFlatEntry,
   isExtraEntry,
+  LINE_START_STYLE,
   orderedCardEntries,
   preparedBodyEntries,
   resolveRowStyle,
@@ -314,12 +319,22 @@ export function mobileCardSlots<TRow>(
   // Expansion opens a detail panel; without one there is nothing to open.
   const expansion = renderRowDetail ? expansionState : undefined;
 
+  // What a slot's element carries when the list is windowed by lines: the
+  // line it begins and the callback that measures it.
+  const lineOf = (key: string): Pick<MobileCardSlot, "line" | "measure"> => {
+    const mark = cardLineMark(measureElement, key);
+    return mark.line === undefined
+      ? {}
+      : { line: mark.line, measure: mark.measure };
+  };
+
   const cardFor = (
     row: TRow,
     index: number,
     key: string,
     treeEntry?: TreeEntry<TRow>,
-    sourceIndex = index
+    sourceIndex = index,
+    startsLine = false
   ): MobileCardSlot => {
     const side = pinnedSummarySideFromId(key);
     const pinned = side !== undefined;
@@ -329,9 +344,16 @@ export function mobileCardSlots<TRow>(
     const part = side ? pinnedSummaryPart(side) : undefined;
     const ariaLabel = pinned ? labels.pinnedSummaryRow : undefined;
     const selected = Boolean(only(selection?.isSelected)?.(id));
+    const expanded = Boolean(only(expansion?.isExpanded)?.(id));
     const rowStyleValue = resolveRowStyle(rowStyle, rowHeight, row, index);
     const rowClass = rowClassName?.(row, index);
     const windowed = rowWindowed === true || cardSetSize > rows.length;
+    // In a list windowed by lines only a line's first card is measured.
+    const mark = cardLineMark(measureElement, key);
+    // An open card takes a whole line: a detail often holds a table.
+    let place: CSSProperties | undefined;
+    if (expanded) place = FULL_LINE_STYLE;
+    else if (startsLine) place = LINE_START_STYLE;
     return kit.card({
       key,
       row,
@@ -340,8 +362,9 @@ export function mobileCardSlots<TRow>(
       selected,
       rowClass,
       itemProps: {
-        ref: measureElement,
+        ref: mark.measure,
         "data-index": index,
+        [CARD_LINE_ATTRIBUTE]: mark.line,
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits and how many there are; a complete list
         // needs neither, because assistive tech can simply count.
@@ -359,6 +382,8 @@ export function mobileCardSlots<TRow>(
         ...rowClickProps(row, only(onRowClick), index),
         style: {
           minHeight: "max-content",
+          ...CARD_CELL_STYLE,
+          ...place,
           ...treeCardStyle(treeEntry?.level ?? 0),
           ...rowStyleValue,
         },
@@ -379,7 +404,7 @@ export function mobileCardSlots<TRow>(
         flashSignature: rowFlashSignature(isCellFlashing, id, columns),
         isCellFlashing,
         selected,
-        expanded: Boolean(only(expansion?.isExpanded)?.(id)),
+        expanded,
         onToggleSelect: only(selection?.toggle),
         onToggleExpand: only(expansion?.toggle),
         renderDetail: only(renderRowDetail),
@@ -410,6 +435,8 @@ export function mobileCardSlots<TRow>(
   }): MobileCardSlot => ({
     key: entry.key,
     part: EXTRA_ROW_PARTS[entry.kind].row,
+    fullLine: true,
+    ...lineOf(entry.key),
     props: {
       role: entry.kind === "separator" ? "separator" : "listitem",
       "aria-label":
@@ -428,6 +455,9 @@ export function mobileCardSlots<TRow>(
     for (const [index, row] of pinnedSummaryTop.entries()) {
       slots.push(cardFor(row, index, pinnedSummaryRowId("top", index)));
     }
+    // The first card after the pinned ones begins a line, windowed or not,
+    // so the list does not shift when a spacer arrives above it.
+    let startsLine = pinnedSummaryTop.length > 0;
     for (const entry of grouping.entries) {
       if (isExtraEntry(entry)) {
         slots.push(extraSlot(entry));
@@ -438,15 +468,36 @@ export function mobileCardSlots<TRow>(
       ) {
         slots.push({
           key: entry.key,
+          fullLine: true,
+          ...lineOf(entry.key),
           props: kit.groupProps ?? { "data-passthrough": "" },
           content: kit.groupCard(entry, grouping),
         });
       } else {
-        slots.push(cardFor(entry.row, entry.index, entry.key));
+        slots.push(
+          cardFor(
+            entry.row,
+            entry.index,
+            entry.key,
+            undefined,
+            entry.index,
+            startsLine
+          )
+        );
       }
+      startsLine = false;
     }
     for (const [index, row] of pinnedSummaryBottom.entries()) {
-      slots.push(cardFor(row, index, pinnedSummaryRowId("bottom", index)));
+      slots.push(
+        cardFor(
+          row,
+          index,
+          pinnedSummaryRowId("bottom", index),
+          undefined,
+          index,
+          index === 0
+        )
+      );
     }
     return slots;
   }
@@ -463,6 +514,19 @@ export function mobileCardSlots<TRow>(
     ),
     tree
   );
+  // The first card after the pinned ones begins a line, and so does the
+  // first one pinned below: windowed or not, so the list does not shift when
+  // a spacer arrives between them. A tree draws no pinned cards.
+  const pinnedAbove = tree ? 0 : pinnedSummaryTop.length + pinnedTopRows.length;
+  const pinnedBelow = tree
+    ? 0
+    : pinnedBottomRows.length + pinnedSummaryBottom.length;
+  const lineStarts = new Set<string>();
+  const afterPinned = pinnedAbove > 0 ? entries[pinnedAbove] : undefined;
+  const firstBelow =
+    pinnedBelow > 0 ? entries[entries.length - pinnedBelow] : undefined;
+  if (afterPinned) lineStarts.add(afterPinned.key);
+  if (firstBelow) lineStarts.add(firstBelow.key);
   const flat = assembly?.insertExtraRows
     ? assembly.insertExtraRows(entries, extraRows, (entry) => entry.key)
     : entries;
@@ -474,7 +538,8 @@ export function mobileCardSlots<TRow>(
           slot.index,
           slot.key,
           slot.treeEntry,
-          slot.sourceIndex
+          slot.sourceIndex,
+          lineStarts.has(slot.key)
         )
   );
 }

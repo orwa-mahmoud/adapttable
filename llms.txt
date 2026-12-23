@@ -1,10 +1,10 @@
 # AdaptTable
 
-> AdaptTable provides MIT-licensed React, Vue and Angular data tables. React kits include Mantine, MUI, Chakra UI, Ant Design, Radix Themes, Base UI, shadcn/ui and unstyled Tailwind; Vue kits include native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify; Angular kits include unstyled, Angular Material, Angular CDK, Angular Aria, ng-bootstrap, ngx-bootstrap, NG-ZORRO, Spartan and Taiga UI. In v4, `@adapttable/core` is the framework-neutral engine; `@adapttable/react` supplies React hooks, `@adapttable/vue` Vue composables and `@adapttable/angular` Angular signals and structural rendering. Native kit adapters support responsive mobile cards, client/server data, URL state and individually imported features. Optional features include filtering, editing, row grouping, pivot tables, formulas, virtualization, export and provider-neutral AI tools. Applications own their data and persistence.
+> AdaptTable provides MIT-licensed React, Vue and Angular data tables. React kits include Mantine, MUI, Chakra UI, Ant Design, Radix Themes, Base UI, shadcn/ui and unstyled Tailwind; Vue kits include native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify; Angular kits include unstyled, Angular Material, Angular CDK, Angular Aria, ng-bootstrap, ngx-bootstrap, NG-ZORRO, Spartan and Taiga UI. `@adapttable/core` is the framework-neutral engine; `@adapttable/react` supplies React hooks, `@adapttable/vue` Vue composables and `@adapttable/angular` Angular signals and structural rendering. Native kit adapters support responsive mobile cards, client/server data, URL state and individually imported features. Optional features include filtering, editing, row grouping, pivot tables, formulas, virtualization, export and provider-neutral AI tools. Applications own their data and persistence.
 
 ## Version and integration boundaries
 
-This index describes the v4 documentation. Check the installed package version before applying examples; use the migration guides for v1, v2 and v3. React hooks come from `@adapttable/react` or a documented adapter re-export, not from core. Angular injection functions and renderer types come from `@adapttable/angular`. Individual features use kit subpaths; each kit's `standardFeatures()` composes its documented common set, and families (`editingFamily`, `filteringFamily`, `columnLayoutFamily`) compose one area each. A behaviour turns on only by composing its feature; table props never enable one. The Angular binding, all nine kits and `@adapttable/ai-angular` are published on npm. Vue has a published public binding and thirteen kits — native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through `@adapttable/ai-vue`. The Vue packages are published on npm.
+This index describes the current documentation: core and the React kits 5.x, `@adapttable/react` 3.x, Vue and Angular 0.x. Check the installed package version before applying examples; use the migration guides for v1 to v4. React hooks come from `@adapttable/react` or a documented adapter re-export, not from core. Angular injection functions and renderer types come from `@adapttable/angular`. Individual features use kit subpaths; each kit's `standardFeatures()` composes its documented common set, and families (`editingFamily`, `filteringFamily`, `columnLayoutFamily`) compose one area each. A behaviour turns on only by composing its feature; table props never enable one. The Angular binding, all nine kits and `@adapttable/ai-angular` are published on npm. Vue has a published public binding and thirteen kits — native Unstyled, Ant Design Vue, Ark UI, BootstrapVue Next, Element Plus, Headless UI, Naive UI, Nuxt UI, Quasar, Reka UI, shadcn-vue, Vuestic UI and Vuetify — each covering the full feature set with its own controls, plus optional agents, assistant UI and speech through `@adapttable/ai-vue`. The Vue packages are published on npm.
 
 Use AdaptTable when you want TanStack-Table-style headless freedom but batteries-included for your specific UI kit — with URL state, RTL, a real filter UX, virtualization, and mobile layouts that do not break responsively.
 
@@ -95,6 +95,14 @@ const {
 
 - [Overview](https://adapttable.orwamahmoud.com/): what AdaptTable is, in one page
 - [Get started with AdaptTable — React table for your UI kit](https://adapttable.orwamahmoud.com/react/getting-started/): install (npx @adapttable/cli init), providers, first table
+- [Mantine React data table](https://adapttable.orwamahmoud.com/react/mantine/): Mantine's own components, setup, peers, a first table and theming
+- [MUI React data table](https://adapttable.orwamahmoud.com/react/mui/): Material UI's own components, setup, peers, a first table and theming
+- [Chakra UI React data table](https://adapttable.orwamahmoud.com/react/chakra/): Chakra UI's own components, setup, peers, a first table and theming
+- [Ant Design React data table](https://adapttable.orwamahmoud.com/react/antd/): Ant Design's own components, setup, peers, a first table and theming
+- [Radix Themes React data table](https://adapttable.orwamahmoud.com/react/radix/): Radix Themes' own components, setup, peers, a first table and theming
+- [Base UI React data table](https://adapttable.orwamahmoud.com/react/base-ui/): Base UI's unstyled components, setup, peers, a first table and theming
+- [shadcn/ui React data table](https://adapttable.orwamahmoud.com/react/shadcn/): shadcn/ui's classes and design tokens, setup, peers, a first table and theming
+- [Unstyled React data table for Tailwind and CSS](https://adapttable.orwamahmoud.com/react/unstyled/): native HTML, for Tailwind or your own CSS, setup, peers, a first table and theming
 - [React table columns — ColumnDef, sort, pin, custom cells](https://adapttable.orwamahmoud.com/react/columns/): keys, headers, custom header/footer, grouped/collapsible headers, Cell, align, responsive, per-locale paths
 - [React table column groups — spanning headers, collapsible](https://adapttable.orwamahmoud.com/react/column-groups/): tree parents with children, collapse to a stub, a kept child, or collapsedRender
 - [React table sparkline columns — bar, line, area](https://adapttable.orwamahmoud.com/react/sparkline/): optional `@adapttable/react/sparkline` entry, inline SVG, export falls back to the numbers
@@ -170,7 +178,10 @@ const {
 ## Angular docs
 
 - [Get started with Angular](https://adapttable.orwamahmoud.com/angular/getting-started/): workspace availability, peers, AdaptDataTable, signals and first table
+- [Migrate to Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/): A layout feature applies a passed column layout, and the command that adds it.
 - [Migrate to Angular 0.5](https://adapttable.orwamahmoud.com/angular/migrating-to-0-5/): Move binding imports to their canonical root, features and adapter entries.
+- [NG-ZORRO Angular table](https://adapttable.orwamahmoud.com/angular/ng-zorro/): NG-ZORRO components, stylesheet and language setup, and a first table
+- [Unstyled Angular table](https://adapttable.orwamahmoud.com/angular/angular-unstyled/): native HTML with part names for your own CSS, setup and a first table
 - [Angular feature composition](https://adapttable.orwamahmoud.com/angular/features/): kit subpaths, TableFeature, families and standardFeatures
 - [Angular data tiers](https://adapttable.orwamahmoud.com/angular/data-tiers/): client data, server queries and query-library signals
 - [Headless Angular tables](https://adapttable.orwamahmoud.com/angular/headless/): injectDataTable, signal readers and attribute helpers
@@ -241,6 +252,7 @@ const {
 - [Vue saved views and table preferences](https://adapttable.orwamahmoud.com/vue/saved-views/): Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.
 
 - [Get started with Vue](https://adapttable.orwamahmoud.com/vue/getting-started/): package availability, Vue 3.5 peers, native first table, reactive sources, controlled state and SSR boundaries
+- [Migrate to Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/): a layout feature applies a passed column layout, the command that adds it, and when a row is drawn again
 - [Ant Design Vue table](https://adapttable.orwamahmoud.com/vue/ant-design-vue/): Ant Design Vue controls and card surfaces, setup, peers and kit components
 - [Ark UI Vue table](https://adapttable.orwamahmoud.com/vue/ark-ui/): Ark UI components with a neutral theme, setup, peers and kit components
 - [BootstrapVue Next table](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/): BootstrapVue Next components, Bootstrap 5 styles and plugin setup, peers and kit components
@@ -251,6 +263,7 @@ const {
 - [Reka UI Vue table](https://adapttable.orwamahmoud.com/vue/reka-ui/): accessible Reka UI primitives with a neutral theme, setup, peers and kit components
 - [Headless UI Vue table](https://adapttable.orwamahmoud.com/vue/headless-ui/): Headless UI components with a neutral theme, setup, peers and kit components
 - [shadcn-vue table](https://adapttable.orwamahmoud.com/vue/shadcn-vue/): shadcn-vue presentation over Reka UI, standard shadcn tokens, setup and kit components
+- [Unstyled Vue table](https://adapttable.orwamahmoud.com/vue/vue-unstyled/): native HTML with part names for your own CSS, setup and a first table
 - [Vuestic UI Vue table](https://adapttable.orwamahmoud.com/vue/vuestic-ui/): Vuestic UI components, color presets and plugin setup, peers and kit components
 - [Vuetify Vue table](https://adapttable.orwamahmoud.com/vue/vuetify/): Vuetify controls, plugin setup, peers and kit components
 - [Vue feature composition](https://adapttable.orwamahmoud.com/vue/features/): native import map, filter and editing contracts, grouped/tree/detail rows, layout and row features, required UI slots and URL/Saved Views boundaries

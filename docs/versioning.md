@@ -39,17 +39,16 @@ package's `CHANGELOG.md`.
 
 | Package                                                                                                                                                              | Major line |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `@adapttable/core`, the React kits, `@adapttable/i18n`                                                                                                               | `4.x`      |
-| `@adapttable/cli`                                                                                                                                                    | `3.x`      |
-| `@adapttable/react`                                                                                                                                                  | `2.x`      |
+| `@adapttable/core`, the React kits                                                                                                                                   | `5.x`      |
+| `@adapttable/i18n`                                                                                                                                                   | `4.x`      |
+| `@adapttable/react`, `@adapttable/cli`                                                                                                                               | `3.x`      |
 | `@adapttable/vue`, `@adapttable/angular`, their kits, `@adapttable/server`, `@adapttable/ai`, `@adapttable/ai-react`, `@adapttable/ai-vue`, `@adapttable/ai-angular` | `0.x`      |
 
 The packages at `1.0` and above are **stable**. The full SemVer contract above
 applies to them: breaking changes to the public API surface (below) ship only
 in a major release, with a migration note in the relevant package's
-`CHANGELOG.md`. `@adapttable/server`, `@adapttable/ai` and
-`@adapttable/ai-react` are `0.x`: under SemVer a `0.x` minor may carry a
-breaking change, and its changelog names it. In
+`CHANGELOG.md`. The packages at `0.x` follow SemVer's rule for that line: a
+minor may carry a breaking change, and its changelog names it. In
 practice such changes are rare — most releases are additive minors and safe
 patches.
 

@@ -14,12 +14,7 @@ import {
   sortArrow,
 } from "@adapttable/react/adapter";
 import { Box, chakra, Table, Text } from "@chakra-ui/react";
-import type {
-  ComponentProps,
-  CSSProperties,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 import { Checkbox } from "./kitPrimitives";
 import { RowActionButtons } from "./RowActionButtons";
@@ -207,35 +202,15 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function ChakraScrollHost(props: ComponentProps<typeof Box>) {
-  return <Box {...props} />;
-}
-
-function ChakraTableHost(props: ComponentProps<typeof Table.Root>) {
-  return <Table.Root {...props} />;
-}
-
-function ChakraHeadHost(props: ComponentProps<typeof Table.Header>) {
-  return <Table.Header {...props} />;
-}
-
-function ChakraBodyHost(props: ComponentProps<typeof Table.Body>) {
-  return <Table.Body {...props} />;
-}
-
-function ChakraRowHost(props: ComponentProps<typeof Table.Row>) {
-  return <Table.Row {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: ChakraScrollHost,
-  Table: ChakraTableHost,
-  Head: ChakraHeadHost,
-  Body: ChakraBodyHost,
-  Row: ChakraRowHost,
+  ScrollBox: Box,
+  Table: Table.Root,
+  Head: Table.Header,
+  Body: Table.Body,
+  Row: Table.Row,
 };
 
 function gridFrame(scrollBox: ReactNode, role: unknown): ReactElement {

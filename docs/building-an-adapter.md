@@ -595,12 +595,13 @@ and a root built by hand places them itself:
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's
 [`kit/featureSlots.tsx`](../packages/react/react/src/kit/featureSlots.tsx)
-and the tables `createDesktopTable` and `createMobileCards` build place `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
+and the tables `createDesktopTable` and `createMobileCards` build place
+`EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
 `EXPAND_TOGGLE`, `FILTER_HEADER`, `ROW_EDIT_ACTIONS`, `ROW_REORDER_HANDLE`,
 `ROW_REORDER_BUTTONS`, `COLUMN_GROUP_TOGGLE`, `COLUMN_SELECT`,
-`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. The table
-imports those wrappers instead of the kit implementations — omitting a feature
-omits its components.
+`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. They
+reach a feature only through its slot, never through the kit's
+implementation — omitting a feature omits its components.
 
 ## Parts and `classNames`
 
@@ -675,7 +676,8 @@ complete adapter for native HTML. Its layout is the one to copy:
 Each themed kit (`packages/react/adapter-mantine`, `adapter-mui`, `adapter-chakra`,
 `adapter-antd`, `adapter-radix`, `adapter-base-ui`) has the same shape with
 its kit's components in place of native elements. Ant Design renders the
-desktop table through antd's own `<Table>` instead of the shared assembly.
+desktop table through antd's own `<Table>` instead of `createDesktopTable`,
+and keeps its slot wrappers in its own `components/featureSlots.tsx`.
 
 ## Neutral helpers the bindings share
 

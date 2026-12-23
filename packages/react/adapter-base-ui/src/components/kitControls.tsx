@@ -20,8 +20,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/react/adapter";
@@ -156,7 +156,7 @@ export function FilterHeaderTrigger<TRow>(
             type="button"
             size="1"
             variant={active ? "soft" : "ghost"}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
             data-active={active ? "" : undefined}
           >
@@ -168,7 +168,7 @@ export function FilterHeaderTrigger<TRow>(
         <BasePopover.Positioner side="bottom" align="start" sideOffset={4}>
           <BasePopover.Popup
             {...sessionProps}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-cell"
             style={{ minWidth: "20rem", padding: 8 }}
           >

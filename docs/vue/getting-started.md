@@ -17,7 +17,9 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed. Moving from core v4 to v5?
+No repository checkout or workspace build is needed. Upgrading a table from
+before 0.13? Read [Migrate Vue tables to 0.13](./migrating-to-0-13.md). Moving
+from core v4 to v5?
 [Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
 its codemod rewrites the imports.
 
@@ -225,6 +227,20 @@ A leaf column's `key` supplies the default accessor and caption. Add `accessor`
 when the value does not come from that property path. Supply stable, unique row
 IDs through `rowKey`. Replace the host's row array to publish changes; the table
 never owns or mutates the data.
+
+A row is drawn again when its object changes. To change a row, put a new object
+in its place, or hand the table reactive row objects:
+
+```ts
+function setScore(id: string, score: number) {
+  rows.value = rows.value.map((row) =>
+    row.id === id ? { ...row, score } : row
+  );
+}
+```
+
+Writing to a plain row object and handing over a new array that holds the same
+object leaves that row as it was drawn.
 
 `selection({ selectedIds, onSelectionChange })` keeps the selected ids in the
 host. To reject a request, leave `selectedIds` unchanged. The same request

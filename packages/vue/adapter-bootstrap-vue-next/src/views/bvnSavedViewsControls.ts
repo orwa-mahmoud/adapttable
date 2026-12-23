@@ -8,6 +8,7 @@ import { h } from "vue";
 
 import { BvnColumnMenuPanel } from "../columns/BvnColumnMenuPanel";
 import { bvnButton } from "../controls/button";
+import { withBvnHint } from "../controls/hint";
 import BvnInput from "../controls/BvnInput.vue";
 import { BvnCard } from "../presentation/BvnCard";
 import type { DataTableClassNames } from "../types";
@@ -71,14 +72,18 @@ export function bvnSavedViewsPanelSlots(
             [
               props.isEditing
                 ? props.name
-                : bvnButton(
-                    {
-                      type: "button",
-                      title: props.applyLabel,
-                      class: names().viewsItem,
-                      onClick: props.onApply,
-                    },
-                    [props.name]
+                : withBvnHint(
+                    { text: props.applyLabel, name: props.name },
+                    (hint) =>
+                      bvnButton(
+                        {
+                          ...hint,
+                          type: "button",
+                          class: names().viewsItem,
+                          onClick: props.onApply,
+                        },
+                        [props.name]
+                      )
                   ),
               props.isDefault
                 ? h(
@@ -109,19 +114,27 @@ export function bvnSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              bvnButton(
+              withBvnHint(
                 {
                   key: control.key,
-                  type: "button",
-                  class: names().viewsDelete,
-                  title: control.label,
-                  "aria-label": control.label,
-                  "aria-pressed": control.pressed,
+                  text: control.label,
+                  name: control.label,
                   disabled: !control.onPress,
-                  onClick: control.onPress,
-                  style: props.layout.control,
                 },
-                [control.icon]
+                (hint) =>
+                  bvnButton(
+                    {
+                      ...hint,
+                      type: "button",
+                      class: names().viewsDelete,
+                      "aria-label": control.label,
+                      "aria-pressed": control.pressed,
+                      disabled: !control.onPress,
+                      onClick: control.onPress,
+                      style: props.layout.control,
+                    },
+                    [control.icon]
+                  )
               )
             )
           ),

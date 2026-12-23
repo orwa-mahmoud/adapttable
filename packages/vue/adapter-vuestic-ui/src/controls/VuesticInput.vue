@@ -38,6 +38,10 @@ const {
   /** A class for the native field, beside the one the wrapper takes. */
   inputClass?: string;
 }>();
+defineSlots<{
+  /** Drawn inside the field, before the text, by Vuestic UI's own slot. */
+  prependInner?: () => unknown;
+}>();
 const emit = defineEmits<{ change: [value: string] }>();
 const attrs = useAttrs();
 const control = shallowRef<ComponentPublicInstance>();
@@ -148,5 +152,9 @@ defineExpose({ input, focus: () => input.value?.focus() });
 
 <template>
   <VaTextarea v-if="type === 'textarea'" :ref="setControl" v-bind="hostAttrs" />
-  <VaInput v-else :ref="setControl" v-bind="hostAttrs" :type="type" />
+  <VaInput v-else :ref="setControl" v-bind="hostAttrs" :type="type">
+    <template v-if="$slots.prependInner" #prependInner>
+      <slot name="prependInner" />
+    </template>
+  </VaInput>
 </template>

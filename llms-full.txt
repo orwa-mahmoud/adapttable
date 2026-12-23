@@ -461,6 +461,695 @@ Full surface: [API reference](./api.md) ·
 
 ---
 
+# Mantine React data table
+
+`@adapttable/mantine` draws AdaptTable with Mantine's own components: `Table`,
+`Paper`, `Card`, `Popover`, `Drawer`, `Checkbox`, `Select` and `Pagination`. It
+follows your Mantine theme, and adds no styling system of its own.
+
+Moving from mantine-datatable? See the
+[migration guide](./migrate-from-mantine-datatable.md).
+
+## Install
+
+```bash
+pnpm add @adapttable/mantine @adapttable/core @mantine/core @mantine/hooks
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Mantine 7.2, 8 or 9, with React 18 or 19. Mantine 9 needs React 19.2 or newer.
+
+## Application setup
+
+Load Mantine's stylesheet once and wrap the application in `MantineProvider`:
+
+```tsx
+import "@mantine/core/styles.css";
+import { MantineProvider } from "@mantine/core";
+
+<MantineProvider>
+  <App />
+</MantineProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/mantine";
+import { filters } from "@adapttable/mantine/filters";
+import { selection } from "@adapttable/mantine/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows Mantine's color scheme.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Mantine `Card`.
+- `classNames` styles any part, and `slots` replaces the skeleton and the empty
+  state.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine).
+
+---
+
+# MUI React data table
+
+`@adapttable/mui` draws AdaptTable with Material UI's own components: `Table`,
+`Paper`, `Card`, `Popover`, `Drawer`, `Checkbox` and `TextField`. It follows
+your MUI theme, and needs no MUI X licence.
+
+Moving from MUI X DataGrid? See the
+[migration guide](./migrate-from-mui-x-datagrid.md).
+
+## Install
+
+```bash
+pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Material UI 6.1.2 or newer, 7, 8 or 9, with React 18 or 19.
+
+## Application setup
+
+The table works with the default theme. Wrap the application in `ThemeProvider`
+to use your own:
+
+```tsx
+import { createTheme, ThemeProvider } from "@mui/material";
+
+<ThemeProvider theme={createTheme()}>
+  <App />
+</ThemeProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/mui";
+import { filters } from "@adapttable/mui/filters";
+import { selection } from "@adapttable/mui/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows the MUI theme.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a MUI `Card`.
+- `slots` replaces the skeleton and the empty state, and the table's size follows
+  `density`.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/mui/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mui).
+
+---
+
+# Chakra UI React data table
+
+`@adapttable/chakra` draws AdaptTable with Chakra UI's own components: `Table`,
+`Card`, `Popover`, `Drawer`, `Checkbox` and `NativeSelect`. It follows your
+Chakra system.
+
+## Install
+
+```bash
+pnpm add @adapttable/chakra @adapttable/core @chakra-ui/react @emotion/react
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Chakra UI 3.13 or newer, with React 18 or 19.
+
+## Application setup
+
+Wrap the application in `ChakraProvider`, with the built-in system or your own:
+
+```tsx
+import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
+
+<ChakraProvider value={defaultSystem}>
+  <App />
+</ChakraProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/chakra";
+import { filters } from "@adapttable/chakra/filters";
+import { selection } from "@adapttable/chakra/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows Chakra's color mode, and `accentColor` tints the table's
+  accents.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Chakra card.
+- `slots` replaces the skeleton and the empty state, and `size` sets the size of
+  the controls.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/chakra/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/chakra).
+
+---
+
+# Ant Design React data table
+
+`@adapttable/antd` draws AdaptTable with Ant Design's own components: `Table`,
+`Card`, `Popover`, `Drawer`, `Checkbox` and `Select`. It drives antd's `Table`
+from one data source, in the browser or on a server.
+
+## Install
+
+```bash
+pnpm add @adapttable/antd @adapttable/core antd
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Ant Design 6, with React 18 or 19.
+
+## Application setup
+
+The table works without a provider. Add `ConfigProvider` for a theme or a
+locale:
+
+```tsx
+import { ConfigProvider } from "antd";
+
+<ConfigProvider>
+  <App />
+</ConfigProvider>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/antd";
+import { filters } from "@adapttable/antd/filters";
+import { selection } from "@adapttable/antd/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows antd's `theme.darkAlgorithm`.
+- Set `direction="rtl"` on `ConfigProvider` and `dir="rtl"` on the table for a
+  right-to-left page.
+- Below the mobile breakpoint each row is an antd `Card`.
+- `slots` replaces the skeleton and the empty state, and `size` and `bordered`
+  reach antd's `Table`.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/antd/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/antd).
+
+---
+
+# Radix Themes React data table
+
+`@adapttable/radix` draws AdaptTable with Radix Themes' own components: `Table`,
+`Card`, `Popover`, `Dialog`, `Checkbox` and `Select`. It follows the surrounding
+`<Theme>`.
+
+## Install
+
+```bash
+pnpm add @adapttable/radix @adapttable/core @radix-ui/themes
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Radix Themes 3, with React 18 or 19.
+
+## Application setup
+
+Load the Themes stylesheet once and wrap the application in `<Theme>`:
+
+```tsx
+import "@radix-ui/themes/styles.css";
+import { Theme } from "@radix-ui/themes";
+
+<Theme>
+  <App />
+</Theme>;
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/radix";
+import { filters } from "@adapttable/radix/filters";
+import { selection } from "@adapttable/radix/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Appearance, accent and radius come from `<Theme>`, and `accentColor` tints the
+  table's own accents.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a Radix `Card`.
+- `slots` replaces the skeleton and the empty state, and `size` sets the size of
+  the controls.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/radix/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix).
+
+---
+
+# Base UI React data table
+
+`@adapttable/base-ui` draws AdaptTable over Base UI's unstyled components:
+`Popover`, `Drawer`, `Select`, `Checkbox`, `Input` and `Tooltip`. It adds a small
+neutral stylesheet that you can restyle part by part.
+
+## Install
+
+```bash
+pnpm add @adapttable/base-ui @adapttable/core @base-ui/react
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+Base UI 1.6 or newer, with React 18 or 19.
+
+## Application setup
+
+There is no provider to add. The table adds its stylesheet to the page when it
+loads. An application that loads its CSS from files can import the same rules
+once:
+
+```ts
+import "@adapttable/base-ui/styles.css";
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/base-ui";
+import { filters } from "@adapttable/base-ui/filters";
+import { selection } from "@adapttable/base-ui/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows your theme tokens.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a card.
+- `slots` replaces the skeleton and the empty state, and every part has a
+  `data-adapttable-part` name for your CSS.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/base-ui/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui).
+
+---
+
+# shadcn/ui React data table
+
+`@adapttable/shadcn` is a styled table for a shadcn/ui application, in one
+import. It draws native HTML with shadcn's classes and design tokens, so it
+follows the theme you already have.
+
+## Install
+
+```bash
+pnpm add @adapttable/shadcn @adapttable/core
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+React 18 or 19, Tailwind CSS, and shadcn/ui's CSS variables.
+
+## Application setup
+
+There is no provider to add. Tailwind must scan the package's classes, so name it
+in your CSS entry. The path is relative to that file:
+
+```css
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+```
+
+An application without shadcn/ui also needs the colours the classes name:
+[Get started](./getting-started.md) lists them.
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/shadcn";
+import { filters } from "@adapttable/shadcn/filters";
+import { selection } from "@adapttable/shadcn/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- Dark mode follows your Tailwind `dark:` strategy.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a shadcn-styled card.
+- `classNames` restyles the parts you name and leaves the rest of the preset.
+  `shadcnClassNames` is the whole class map.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/shadcn/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn).
+
+---
+
+# Unstyled React data table for Tailwind and CSS
+
+`@adapttable/unstyled` draws semantic HTML and ships no styles. Every part has a
+`data-adapttable-part` name and a `classNames` key, for Tailwind or your own CSS.
+
+## Install
+
+```bash
+pnpm add @adapttable/unstyled @adapttable/core
+```
+
+With npm, write `npm install` in place of `pnpm add`. It works with
+React 18 or 19.
+
+## Application setup
+
+There is no provider and no stylesheet. Style the parts with classes, as below, or
+with CSS that selects their names:
+
+```css
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+}
+```
+
+## A first table
+
+```tsx
+import { DataTable, type ColumnDef } from "@adapttable/unstyled";
+import { filters } from "@adapttable/unstyled/filters";
+import { selection } from "@adapttable/unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const PEOPLE: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core" },
+  { id: "2", name: "Grace Hopper", team: "Data" },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+];
+
+const features = [filters<Person>([]), selection<Person>()];
+
+export function PeopleTable() {
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(person) => person.id}
+      features={features}
+      classNames={{
+        table: "w-full text-sm",
+        headerCell: "px-3 py-2 text-start font-medium",
+        row: "border-b data-[selected]:bg-blue-50",
+        cell: "px-3 py-2",
+      }}
+    />
+  );
+}
+```
+
+Search, sorting, pages, URL state and the phone layout are built in. Filters,
+selection and every other feature are imports you add to `features`:
+[feature composition](./features.md) explains how. For rows that come from a
+server, see [data tiers](./data-tiers.md).
+
+## Theme, direction and phones
+
+- State is on the elements: `data-selected` on a row, `data-sorted` on a sorted
+  header, `data-density` and `data-mobile` on the root.
+- `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
+- Below the mobile breakpoint each row is a card.
+- `slots` replaces the skeleton and the empty state.
+
+[Customization](./customization.md) lists the parts.
+
+## Try it
+
+- [Live demo](https://adapttable.orwamahmoud.com/react/demo/tailwind/), with a page for each feature.
+- [Starter project on StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled).
+
+---
+
 # AdaptTable concepts — headless core, TableSource, adapters
 
 ▶ **See it working:** [the live demo](https://adapttable.orwamahmoud.com/react/demo/) — one dataset, one feature set, re-rendered by every real adapter.
@@ -595,10 +1284,11 @@ const sentinelRef = useInfiniteScroll({
 It is SSR- and test-safe: where `IntersectionObserver` is unavailable it
 no-ops, leaving the Load more button as the path forward.
 
-## Optional virtualization
+## Virtualization
 
-Long infinite lists can opt into row/card windowing with the `virtualize()`
-feature. `@adapttable/react` exports the underlying `useTableVirtualization`,
+A long plain list [draws only the rows on screen](./virtualization.md#how-it-works).
+The `virtualize()` feature does the same for grouped rows, trees and server
+rows, and sets the row and card sizes. `@adapttable/react` exports the underlying `useTableVirtualization`,
 and the ready adapters wire it into their desktop rows and mobile cards. With
 no `maxHeight` the window tracks the page scroll; add `maxHeight` and the same
 feature virtualizes inside the scroll box instead — fifty thousand rows in a
@@ -627,8 +1317,8 @@ export function People({ people }: { people: Person[] }) {
 }
 ```
 
-Virtualization is optional. Leave it off for small lists or paged tables; turn
-it on for long infinite lists.
+`virtualize(false)` draws every row. A paged table draws one page, so it has
+nothing to window.
 
 ## Responsive cards
 
@@ -823,7 +1513,7 @@ control of its own.
 | `@adapttable/<kit>/tree`                | `tree`                                                                                                        | kit      |
 | `@adapttable/<kit>/virtualize`          | `virtualize`                                                                                                  | headless |
 | `@adapttable/<kit>/column-menu`         | `columnMenu`                                                                                                  | kit      |
-| `@adapttable/<kit>/column-layout`       | `columnLayoutFamily`                                                                                          | kit      |
+| `@adapttable/<kit>/column-layout`       | `columnLayout`, `columnLayoutFamily`                                                                          | kit      |
 | `@adapttable/<kit>/resizable-columns`   | `resizableColumns`                                                                                            | headless |
 | `@adapttable/<kit>/fit-columns`         | `fitColumns`                                                                                                  | headless |
 | `@adapttable/<kit>/column-groups`       | `columnGroups`, `collapsibleColumnGroups`                                                                     | kit      |
@@ -3357,12 +4047,13 @@ and a root built by hand places them itself:
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's
 [`kit/featureSlots.tsx`](../packages/react/react/src/kit/featureSlots.tsx)
-and the tables `createDesktopTable` and `createMobileCards` build place `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
+and the tables `createDesktopTable` and `createMobileCards` build place
+`EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
 `EXPAND_TOGGLE`, `FILTER_HEADER`, `ROW_EDIT_ACTIONS`, `ROW_REORDER_HANDLE`,
 `ROW_REORDER_BUTTONS`, `COLUMN_GROUP_TOGGLE`, `COLUMN_SELECT`,
-`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. The table
-imports those wrappers instead of the kit implementations — omitting a feature
-omits its components.
+`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. They
+reach a feature only through its slot, never through the kit's
+implementation — omitting a feature omits its components.
 
 ## Parts and `classNames`
 
@@ -3437,7 +4128,8 @@ complete adapter for native HTML. Its layout is the one to copy:
 Each themed kit (`packages/react/adapter-mantine`, `adapter-mui`, `adapter-chakra`,
 `adapter-antd`, `adapter-radix`, `adapter-base-ui`) has the same shape with
 its kit's components in place of native elements. Ant Design renders the
-desktop table through antd's own `<Table>` instead of the shared assembly.
+desktop table through antd's own `<Table>` instead of `createDesktopTable`,
+and keeps its slot wrappers in its own `components/featureSlots.tsx`.
 
 ## Neutral helpers the bindings share
 
@@ -5167,8 +5859,10 @@ focus back to the trigger after Escape.
   shared link or a [saved view](./saved-views.md) reopens with the same
   funnels active. See [URL state](./url-state.md).
 - **Keyboard and screen readers.** The funnel is a real button, reached with
-  **Tab** and named by the definition's label (`filterLabel`: the `label`,
-  or the humanized key). **Escape** closes the overlay.
+  **Tab** and announced with the table's `filters` label and the
+  definition's own (the `label`, or the humanized key), for example
+  "Filters: Name". Its overlay carries the same name, and the column's sort
+  button keeps the bare column name. **Escape** closes the overlay.
 - **The standard preset.** `standardFeatures()` includes `headerFilters()`,
   so a table composed from the preset opens its filters from the headers.
   The preset composes `filters(…)` only when its `filters` option is given —
@@ -8535,6 +9229,11 @@ A table with a hundred cells should not be a hundred tab stops. Compose
 grid semantics and a screen reader that says where you are. See
 [feature composition](./features.md).
 
+When a page change, a filter or a hidden column takes the active cell away, the
+nearest cell left becomes the tab stop, so the grid stays reachable. DOM focus
+follows only if it was lost with the cell; it never leaves the control you are
+using.
+
 **Related:** [Accessible React data table](./accessibility.md) ·
 [Cell editing](./cell-editing.md) · [Virtualization](./virtualization.md) ·
 [Columns](./columns.md)
@@ -11254,6 +11953,7 @@ export function People() {
 - `resizableColumns()` adds a handle to every header: drag it, or focus it and press ←/→ (16 px per step, 60 px minimum). Direction-aware, so it widens the right way in RTL.
 - The row-actions column is first-class under the reserved key `"actions"` (`ACTIONS_COLUMN_KEY`): the menu lists it with a visibility toggle and an end-pin toggle — `hidden: ["actions"]` hides it, `pinned: { actions: "end" }` pins it to the end on its own, no data-column pin required. It never reorders or resizes; it always trails.
 - The layout state is `{ hidden, order, pinned, widths, names?, collapsedGroups? }` (`ColumnLayoutState`), keyed by column key. Uncontrolled by default; seed it with `defaultColumnLayout`, or own it with `columnLayout` + `onColumnLayoutChange` — the same controlled/uncontrolled split as a form input. `names` and `collapsedGroups` are omitted when they carry no override.
+- A passed layout is applied by a layout feature. `columnLayout()` applies its hidden columns, order, pins and widths and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A table with none of them reads only the layout's `names`, and says so in development.
 - Two ready-made persistence hooks feed the controlled mode: `useColumnLayoutUrlState({ urlKey })` keeps the layout in the query string (`colHide` / `colPin` / `colOrder` / `colW` / `colName` / `colGroupCollapse` — shareable links and Saved Views), and `useColumnLayoutStorageState({ storageKey })` keeps it in localStorage (user preference).
 
 ## Options
@@ -11263,6 +11963,7 @@ export function People() {
 | `columnMenu()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/column-menu`; composes the Columns menu (show/hide, pin, reorder).                              |
 | `resizableColumns()`                                        | —                                     | off     | Factory from `@adapttable/<kit>/resizable-columns`; drag/keyboard column-resize handles.                                        |
 | `fitColumns()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/fit-columns`; columns share the container width.                                                |
+| `columnLayout()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-layout`; applies a passed layout and draws no control.                                   |
 | `columnGroups()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; grouped columns draw spanning headers. See [column groups](./column-groups.md). |
 | `collapsibleColumnGroups()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; spanning headers that collapse. See [column groups](./column-groups.md).        |
 | `columnSelectionCheckbox()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-selection`; a checkbox in each header selects that column. Needs `cellNavigation()`.     |
@@ -11727,10 +12428,11 @@ See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).
 
 ▶ **See it working:** [scroll 50,000 rows in the live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/scale/) — a real table you can scroll, not a recording.
 
-Long lists opt into row/card windowing with one feature: `virtualize()` from
-`@adapttable/<kit>/virtualize`. Fifty
-thousand rows render as a handful of DOM nodes, on the page or inside a
-fixed-height box.
+A long list draws only the rows and cards on screen: fifty thousand rows render
+as a handful of DOM nodes, on the page or inside a fixed-height box. A plain
+list does this by itself [once it is long](#how-it-works). One feature,
+`virtualize()` from `@adapttable/<kit>/virtualize`, turns it on for every other
+table and sets its sizes.
 
 ## Example
 
@@ -11769,21 +12471,26 @@ real measured sizes (like the `140` above) when your cells differ.
 
 ## How it works
 
-- A table windows on its own above a measured row count, in infinite mode,
-  when it holds the full filtered set and is neither grouped nor a tree:
-  Vue desktops from 1,000 rows. The count follows
-  the layout the table paints; a cards view stays direct at any width, since no
-  phone layout windows by default, and a host view that replaces the body stays
-  direct. React stays
-  direct unless the host composes `virtualize()`. Vue phones and Angular
-  stay direct, because no measured size reached first rows sooner with a
-  scroll tail no worse. A grouping, a tree, a paged table, and a source that
-  already owns its page
-  stay direct. `virtualize()` and `virtualize(false)` still decide. The
-  window code loads when the table crosses that count, so a shorter table
-  does not download it.
-  The browser's Find skips rows that are not mounted; the table's own find
-  searches the data.
+- **A long table windows on its own**, with no feature and no prop:
+
+  |         | Desktop rows    | Phone cards              |
+  | ------- | --------------- | ------------------------ |
+  | React   | from 500 rows   | from 100 rows            |
+  | Vue     | from 1,000 rows | with `virtualize()` only |
+  | Angular | from 1,000 rows | from 500 rows            |
+
+  It applies when the
+  table scrolls (it is not paged), holds every row of its filtered data, and is
+  neither grouped nor a tree. The window's code loads when the table reaches that
+  length, so a shorter table does not download it, and the first screenful is
+  drawn while it loads.
+
+- **`virtualize()` turns the window on at any length**, for grouped rows, trees and
+  rows a server sends too, and sets its sizes. **`virtualize(false)` draws every
+  row.** Either one decides over the row count.
+- Ant Design windows with `virtualize()` only, and draws every row without it.
+- The browser's own Find sees only the rows on screen; the table's
+  [find](./cell-navigation.md#find-in-table) searches all of its data. Printing prints every row.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass
@@ -11884,7 +12591,7 @@ loaded laptop as an idle one, which is what makes them worth publishing: run
 
 ## Notes
 
-- Virtualization is optional — leave it off for small lists or paged tables.
+- A paged table draws one page of rows, so it has nothing to window.
 - `virtualize()` and `rowDetail(...)` work together. A `<tr>` cannot contain the
   panel that belongs to it, so an open detail renders as a sibling row — and the
   pair is measured as a pair, with the combined height handed to the virtualizer.
@@ -12536,8 +13243,8 @@ import { exportCsv } from "@adapttable/mantine/export";
 ```
 
 A server source normally holds one page. `fetchAll` is the explicit
-browser-built alternative: it pages the current query, then runs the normal
-writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
+browser-built alternative: it pages the current query — search, flat and nested
+filters, and the complete sort chain — then runs the normal writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
 that cap calls `onCapped` and never pretends a partial file is complete.
 
 ```tsx
@@ -18771,6 +19478,13 @@ per-column aggregation choices.
 | `maxHeight`            | `number`                            | —       | Fixed-height scroll box (px) enabling sideways scrolling + column pinning; omit for page scroll.                               |
 | `sortByOptions`        | `SortByOption[]`                    | —       | Options for a mobile sort-by select.                                                                                           |
 
+A passed layout is applied by a layout feature. `columnLayout()` from
+`@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
+widths and draws no control; `columnMenu()`, `resizableColumns()`,
+`fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
+apply it too. A table with none of them reads only the layout's `names`, and
+says so in development.
+
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
 `@adapttable/<kit>/column-menu` receives `(key, name)` for a `renameable`
 column's accepted display name.
@@ -20368,9 +21082,28 @@ shares, so a new binding calls them rather than re-deriving them.
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,
   `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
   has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
-  that choice. `WindowVirtualizer`, `asSizeEstimator`,
+  that choice. `firstWindow` (`FIRST_WINDOW_VIEWPORT_PX`) is the first
+  screenful a table draws while its window loads, and `drawnItemSize` reads
+  how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+- **The card grid.** A card list fits as many equal cards on a line as its own
+  width allows. `cardListStyle(tree)` is the list element's style:
+  `CARD_GRID_STYLE` (`CARD_GRID_COLUMNS`, cards of at least
+  `CARD_MIN_WIDTH_REM`), or `CARD_COLUMN_STYLE` for a tree, one card to a line.
+  A card takes `CARD_CELL_STYLE`; what is not a card (a group heading, a spacer,
+  an open card, the summary) takes `FULL_LINE_STYLE`; a card that must begin a
+  line takes `LINE_START_STYLE`. Kits get these from their binding's `/adapter`
+  entry. `readCardGrid` reads how many cards the browser put on a line and the
+  space between lines (`CardGrid`, `ONE_CARD_PER_LINE`, `sameCardGrid`), and
+  `observeCardGrid` tells when that changes.
+- **Card lines.** A windowed card list counts lines. `planCardLines` turns the
+  list's entries (`CardLineItem`) into lines (`CardLine`); `cardLineOf`,
+  `cardLineItems` and `lastCardLineItem` go between an entry and its line;
+  `cardLineEstimate` and `cardLineOverscan` are the window's sizes in lines; and
+  `cardLineWindow` and `cardRowWindow` turn the lines in view back into entries
+  and rows. `cardLineMark` (`CardLineMark`, `CARD_LINE_ATTRIBUTE`) and
+  `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
@@ -20613,7 +21346,8 @@ button. `ExportRowScope` names the row scopes — including `"range"`, the
 highlighted cell rectangle — `ExportContext` carries the selection, full column
 set and range those scopes need, `ExportInfo` is what the lifecycle hooks
 receive. Handing an export to a backend sends an `ExportRequest`, whose
-`ExportQuery` carries the view's search, filters, sort and grouping — with
+`ExportQuery` carries the view's search, flat and nested filters, primary and
+multi-sort, and grouping — with
 `page` and `limit` undefined for `scope: "all"`, so "everything" cannot be
 answered with one page. `onExportAll` instead receives an `ExportAllQuery`:
 the page-free search, flat and nested filters, primary and multi-sort,
@@ -21690,6 +22424,7 @@ options those factories set.
 | `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
 | `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
@@ -22127,7 +22862,9 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and `RowActions`, the
+selection `Checkbox`, `SortLabel` (`KitSortLabelProps`), `RowActions` and an
+optional `HeaderCaption` that draws an unsortable column's caption and tooltip
+with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
 table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(background)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
@@ -22856,11 +23593,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableData(options)` chooses the tier a table runs on from
   `TableDataOptions`: a prebuilt `source` (`injectServerData`'s among them),
   or `data`, which the frontend tier searches, sorts and pages — and
-  `onViewChange` is told of each of its changes, not of the first render. Given the filter `engine`, it merges the declared `filters`
-  with the columns' `filter` shorthands, loads each filter's own option list
-  once, and counts checklist facets from the rows when no server answered
-  them. It returns `TableDataResult`: the `source` and the filter `runtime`,
-  as signals.
+  `onViewChange` is told of each of its changes, not of the first render. It merges the declared `filters`
+  with the columns' `filter` shorthands, filters `data` by them, loads each
+  filter's own option list once, and counts checklist facets from the rows
+  when no server answered them; `engine` replaces the built-in filter engine.
+  It returns `TableDataResult`: the `source` and the filter `runtime`, as
+  signals.
+- `injectTableDataLean(options)` is the same resolver for a shell that
+  composes features: it builds filters only with the `engine` it is handed,
+  so a table without the filters feature carries no filter engine.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
@@ -24264,9 +25005,10 @@ all — your call.
 
 ## Does it support virtualization?
 
-Yes. Compose `virtualize()` for row and card virtualization, and tune
-`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its native virtual table mode through the
-same feature.
+Yes. A long plain list draws only the rows on screen,
+[with nothing to add](./virtualization.md#how-it-works). Compose `virtualize()` for grouped rows, trees and server rows, and to tune
+`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its
+native virtual table mode through the same feature.
 
 ## How do I add URL-synced (shareable, deep-linkable) table state?
 
@@ -24364,8 +25106,10 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes — AdaptTable is **stable at 3.0** and follows semantic versioning, so
-breaking changes ship only in a major release. It is strict-TypeScript, dual
+Yes. Core, the React binding and the React kits are **stable** and follow
+semantic versioning, so breaking changes ship only in a major release. The Vue
+and Angular packages are `0.x`, where a minor may carry one
+([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
 88–100%).
@@ -24459,9 +25203,11 @@ grouping, editing or a dataset the table cannot see.
 
 ## Client-side size and export
 
-Without `virtualize`, the body renders every row in the current view. At
-10,000 rows that is 10,000 `<tr>`s; the virtualized measurement on the
-same set is 10 DOM rows and stays at 10 from 1k to 100k
+A long plain list [windows on its own](./virtualization.md#how-it-works).
+A grouped table, a tree, a list whose rows come from a server, and an Ant Design
+table window with `virtualize()`; without it, the body renders every row in the
+current view. At 10,000 rows that is 10,000 `<tr>`s; the virtualized measurement
+on the same set is 10 DOM rows and stays at 10 from 1k to 100k
 ([virtualization](./virtualization.md)). That is a measurement, not a
 supported-row SLA. A server page plus virtualize is the path for large
 sets.
@@ -24609,7 +25355,7 @@ libraries.
 | URL-synced state (shareable links)             |     ✗     |          ✗           |         ✗         |       ✗        |           **✓**           |
 | Filter drawer + removable chips                |     ✗     |          ✗           |         ✗         |    partial     |      **✓ built-in**       |
 | Infinite scroll **and** paged (auto by device) |     ✓     |      ✓ (manual)      |      partial      |    ✓ (paid)    |   **✓ auto by device**    |
-| Optional row/card virtualization               |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |   **✓ built-in opt-in**   |
+| Row/card virtualization                        |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |  **✓ on for long lists**  |
 | i18n + **RTL / Arabic** first-class            |  partial  |          ✗           |         ✗         |    partial     |           **✓**           |
 | Dark mode                                      |     ✓     |         n/a          |         ✓         |       ✓        |      **✓ seamless**       |
 | MIT / free                                     | open-core |          ✓           |         ✓         |   open-core    |           **✓**           |
@@ -26969,17 +27715,16 @@ package's `CHANGELOG.md`.
 
 | Package                                                                                                                                                              | Major line |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `@adapttable/core`, the React kits, `@adapttable/i18n`                                                                                                               | `4.x`      |
-| `@adapttable/cli`                                                                                                                                                    | `3.x`      |
-| `@adapttable/react`                                                                                                                                                  | `2.x`      |
+| `@adapttable/core`, the React kits                                                                                                                                   | `5.x`      |
+| `@adapttable/i18n`                                                                                                                                                   | `4.x`      |
+| `@adapttable/react`, `@adapttable/cli`                                                                                                                               | `3.x`      |
 | `@adapttable/vue`, `@adapttable/angular`, their kits, `@adapttable/server`, `@adapttable/ai`, `@adapttable/ai-react`, `@adapttable/ai-vue`, `@adapttable/ai-angular` | `0.x`      |
 
 The packages at `1.0` and above are **stable**. The full SemVer contract above
 applies to them: breaking changes to the public API surface (below) ship only
 in a major release, with a migration note in the relevant package's
-`CHANGELOG.md`. `@adapttable/server`, `@adapttable/ai` and
-`@adapttable/ai-react` are `0.x`: under SemVer a `0.x` minor may carry a
-breaking change, and its changelog names it. In
+`CHANGELOG.md`. The packages at `0.x` follow SemVer's rule for that line: a
+minor may carry a breaking change, and its changelog names it. In
 practice such changes are rare — most releases are additive minors and safe
 patches.
 
@@ -27237,8 +27982,10 @@ AdaptTable combines a headless Angular binding with a kit that draws the
 controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
-Upgrading an existing binding? Read the [0.5 migration guide](migrating-to-0-5.md)
-before changing imports. The new entry paths require the 0.5 release. Moving
+Upgrading an existing binding? The [0.17 guide](migrating-to-0-17.md) covers
+column layouts. Coming from before 0.5, read the
+[0.5 migration guide](migrating-to-0-5.md) first: the new entry paths require
+that release. Moving
 from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
 names that moved, and its codemod rewrites the imports.
 
@@ -27592,6 +28339,45 @@ holds and `onSelectionChange`. Keep callback functions stable on the component.
 Continue with [Data tiers](./data-tiers.md), [Columns](./columns.md),
 [Accessibility](./accessibility.md), or the
 [Angular API reference](../api.md#the-angular-binding).
+
+---
+
+# Migrate Angular tables to 0.17
+
+`@adapttable/angular` 0.17 changes one thing: a passed column layout is applied
+by a layout feature. Kits have version numbers of their own; the release that
+depends on the 0.17 binding has the change.
+
+## Add the feature that applies a column layout
+
+A kit table applies the hidden columns, order, pins and widths of
+`[columnLayout]` or `[defaultColumnLayout]` when one of these features is
+composed: `columnLayout()`, `columnMenu()`, `resizableColumns()`,
+`fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`.
+A table with none of them draws its declared columns under the layout's display
+names, and says so in development. `injectDataTable` applies the layout it is
+given, with no feature.
+
+```bash
+npx @adapttable/cli migrate-column-layout src
+```
+
+The command adds `columnLayout()` to each table that passes a layout and has no
+such feature, in components with an inline template or a template file. It draws
+no control, so the table looks as it did. A table whose features the command
+cannot find is listed with its line, and `--check` lists the changes without
+writing them.
+
+```diff
++ import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
+
+- readonly features = [selection()];
++ readonly features = [columnLayout(), selection()];
+```
+
+```html
+<adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+```
 
 ---
 
@@ -28630,6 +29416,169 @@ for usage, feature entries, styling hooks and the precise primitive mapping.
 
 ---
 
+# NG-ZORRO Angular table
+
+`@adapttable/ng-zorro` draws AdaptTable's Angular binding with NG-ZORRO
+components: tables, cards, inputs, selects, checkboxes, buttons and overlays. The
+binding owns state, structure, keyboard behaviour and labels.
+
+## Install
+
+```bash
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
+```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit is available on
+npm, and targets Angular 22 and NG-ZORRO `^22.1.1`.
+
+## Application setup
+
+Load NG-ZORRO's stylesheet once, from the application's global CSS:
+
+```css
+@import "ng-zorro-antd/ng-zorro-antd.min.css";
+```
+
+Register NG-ZORRO's language in the bootstrap providers. Without it, the text of
+its pagination and widgets is Chinese:
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { en_US, provideNzI18n } from "ng-zorro-antd/i18n";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNzI18n(en_US)],
+};
+```
+
+A production build with NG-ZORRO is larger than the 1 MB that `ng new` allows.
+[Bundle budgets](./getting-started.md#bundle-budgets) has the value to set.
+
+## Minimal table
+
+```ts
+import { Component } from "@angular/core";
+import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
+import { selection } from "@adapttable/ng-zorro/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  age: number;
+}
+
+@Component({
+  selector: "people-table",
+  imports: [AdaptDataTable, AdaptCellTemplate],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      tableLabel="People"
+    >
+      <ng-template adaptCellTemplate="name" let-value="value">
+        <strong>{{ value }}</strong>
+      </ng-template>
+    </adapt-data-table>
+  `,
+})
+export class PeopleTable {
+  readonly people: Person[] = [];
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", sortable: true },
+    { key: "age", sortable: true },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [selection(), cellNavigation()];
+}
+```
+
+Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
+pages from a server. Import each feature from its own entry and add it to
+`features`: the [Angular feature guide](./features.md) covers composition.
+
+The table uses your NG-ZORRO theme, and `classNames` styles any part.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/), with a
+page for each feature.
+
+---
+
+# Unstyled Angular table
+
+`@adapttable/angular-unstyled` draws AdaptTable's Angular binding with native
+HTML and ships no theme. Style the parts with `classNames`, or with CSS that
+selects their `data-adapttable-part` names.
+
+## Install
+
+```bash
+npm install @adapttable/angular-unstyled @adapttable/angular
+```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit is available on
+npm, with no UI library to set up and no provider to add.
+
+## Minimal table
+
+```ts
+import { Component } from "@angular/core";
+import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
+import { selection } from "@adapttable/angular-unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  age: number;
+}
+
+@Component({
+  selector: "people-table",
+  imports: [AdaptDataTable, AdaptCellTemplate],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      tableLabel="People"
+    >
+      <ng-template adaptCellTemplate="name" let-value="value">
+        <strong>{{ value }}</strong>
+      </ng-template>
+    </adapt-data-table>
+  `,
+})
+export class PeopleTable {
+  readonly people: Person[] = [];
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", sortable: true },
+    { key: "age", sortable: true },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [selection(), cellNavigation()];
+}
+```
+
+Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
+pages from a server. Import each feature from its own entry and add it to
+`features`: the [Angular feature guide](./features.md) covers composition.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/), with a
+page for each feature.
+
+---
+
 # Angular table features, presets and composition
 
 Features are ordinary `AdaptTableFeature` objects composed by the table.
@@ -29070,9 +30019,45 @@ field, not a `supports` option. An array of one remote page is not a complete
 frontend dataset. Do not advertise full-data export, totals or grouping that
 the source cannot fulfill.
 
-`injectTableData` is the higher-level resolver used by adapters. It returns
+`injectTableData` is the higher-level resolver. It returns
 `{ source, runtime }`; `runtime` is the declarative filter runtime, not a
-second source. All `inject*` builders need an injection context or their
+second source. Pass `filters`, or give a column a `filter`, and the frontend
+tier filters `data` by them with the built-in filter engine:
+
+```ts
+import { Injectable, signal } from "@angular/core";
+import { type ColumnDef, injectTableData } from "@adapttable/angular";
+
+interface Invoice {
+  id: string;
+  customer: string;
+}
+
+@Injectable()
+export class InvoicesState {
+  readonly invoices = signal<Invoice[]>([
+    { id: "1", customer: "Ada" },
+    { id: "2", customer: "Grace" },
+  ]);
+  readonly columns: ColumnDef<Invoice>[] = [{ key: "customer" }];
+  readonly data = injectTableData<Invoice>({
+    data: this.invoices,
+    columns: this.columns,
+    filters: [{ key: "customer", type: "text", label: "Customer" }],
+    getRowId: (invoice) => invoice.id,
+    urlSync: false,
+  });
+
+  /** Leaves the invoices whose customer matches. */
+  showCustomer(name: string): void {
+    this.data.source().setExtra("customer", name);
+  }
+}
+```
+
+An adapter's shell calls `injectTableDataLean` instead, which takes the same
+options and builds filters only with the `engine` the composed filters
+feature publishes. All `inject*` builders need an injection context or their
 explicit `injector` option. Keep one controller for the table's lifetime.
 
 See [Pagination](./pagination.md), [Custom sources](./custom-table-source.md),
@@ -29508,7 +30493,8 @@ stylesheet.
 For a shell assembled directly, keep persistent state separate from feature composition:
 
 1. Resolve inherited and local features, their options and slot fills
-2. Create `injectTableData`, preserving its source and filter runtime
+2. Create `injectTableDataLean`, handing it the filter `engine` only while a
+   filters feature is composed, and keep its source and filter runtime
 3. Create `injectDataTable` with the source signal, column inputs, labels,
    direction and any controlled state
 4. Build the live table runtime and per-table feature state, then call
@@ -34316,6 +35302,12 @@ See [URL state](./url-state.md) for namespace isolation and
 scrollable extent of the full loaded set. It reduces DOM work; it does not fetch
 the entire dataset or make a server page contain rows the host never loaded.
 
+A plain list needs no feature: from 1,000 rows on a desktop, and from 500 on a
+phone, it draws only the rows or cards on screen, when it is not paged, holds every row of its filtered data, and is
+neither grouped nor a tree. Compose `virtualize()` for the other tables and to
+set the sizes, or `virtualize(false)` to draw every row. The browser's own Find
+sees only the rows on screen; printing prints every row.
+
 ```ts
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
@@ -36388,7 +37380,9 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed. Moving from core v4 to v5?
+No repository checkout or workspace build is needed. Upgrading a table from
+before 0.13? Read [Migrate Vue tables to 0.13](./migrating-to-0-13.md). Moving
+from core v4 to v5?
 [Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
 its codemod rewrites the imports.
 
@@ -36596,6 +37590,20 @@ A leaf column's `key` supplies the default accessor and caption. Add `accessor`
 when the value does not come from that property path. Supply stable, unique row
 IDs through `rowKey`. Replace the host's row array to publish changes; the table
 never owns or mutates the data.
+
+A row is drawn again when its object changes. To change a row, put a new object
+in its place, or hand the table reactive row objects:
+
+```ts
+function setScore(id: string, score: number) {
+  rows.value = rows.value.map((row) =>
+    row.id === id ? { ...row, score } : row
+  );
+}
+```
+
+Writing to a plain row object and handing over a new array that holds the same
+object leaves that row as it was drawn.
 
 `selection({ selectedIds, onSelectionChange })` keeps the selected ids in the
 host. To reject a request, leave `selectedIds` unchanged. The same request
@@ -37911,6 +38919,80 @@ README lists every feature entry point and its shadcn-vue control.
 
 ---
 
+# Unstyled Vue table
+
+`@adapttable/vue-unstyled` draws AdaptTable's Vue binding with native HTML and
+ships no theme. Style the parts with `classNames`, or with CSS that selects
+their `data-adapttable-part` names.
+
+## Install
+
+```sh
+pnpm add @adapttable/vue-unstyled vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`. The kit installs its
+matching binding and core. Peers: Vue `^3.5.0`. Node.js 22.12.0 or newer.
+
+## Application setup
+
+A table with filter drawers needs the kit's small stylesheet, which gives the
+drawer its panel and its backdrop. Load it once from the client entry:
+
+```ts
+import "@adapttable/vue-unstyled/styles.css";
+```
+
+## A first table
+
+```vue
+<script setup lang="ts">
+import { shallowRef } from "vue";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { selection } from "@adapttable/vue-unstyled/selection";
+
+interface Person {
+  id: string;
+  name: string;
+  score: number;
+}
+const rows = shallowRef<readonly Person[]>([
+  { id: "ada", name: "Ada", score: 10 },
+]);
+const selectedIds = shallowRef<string[]>([]);
+function changeSelection(ids: string[]) {
+  selectedIds.value = ids;
+}
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "score", sortable: true },
+];
+const rowKey = (person: Person) => person.id;
+</script>
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :url-sync="false"
+    table-label="People"
+    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+  />
+</template>
+```
+
+Import each feature from its own entry and add it to `features`. The
+[Vue feature guide](./features.md) covers composition, and the
+[package README](../../packages/vue/adapter-vue-unstyled/README.md) lists every
+part, slot and entry.
+
+## Try it
+
+[Live demo](https://adapttable.orwamahmoud.com/vue/demo/unstyled/), with a page
+for each feature.
+
+---
+
 # Vuestic UI table
 
 `@adapttable/vuestic-ui` renders AdaptTable's Vue binding with Vuestic UI
@@ -38113,6 +39195,79 @@ const columns: readonly ColumnDef<Person>[] = [
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Vuetify control.
+
+---
+
+# Migrate Vue tables to 0.13
+
+`@adapttable/vue` 0.13 changes two things: a passed column layout is applied by
+a layout feature, and a row is drawn again when its object changes. Kits have
+version numbers of their own; the release that depends on the 0.13 binding has
+both changes.
+
+## Add the feature that applies a column layout
+
+A kit table applies the hidden columns, order, pins and widths of
+`columnLayout` or `defaultColumnLayout` when one of these features is composed:
+`columnLayout()`, `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
+none of them draws its declared columns under the layout's display names, and
+says so in development.
+
+```bash
+npx @adapttable/cli migrate-column-layout src
+```
+
+The command adds `columnLayout()` to each table that passes a layout and has no
+such feature. It draws no control, so the table looks as it did. A table whose
+features the command cannot find is listed with its line, and `--check` lists
+the changes without writing them.
+
+```vue
+<script setup lang="ts">
+import type { ColumnLayoutState } from "@adapttable/core";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
+
+interface Person {
+  id: string;
+  name: string;
+  email: string;
+}
+
+const rows: Person[] = [{ id: "ada", name: "Ada", email: "ada@example.com" }];
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "email" }];
+const layout: Partial<ColumnLayoutState> = { hidden: ["email"] };
+const features = [columnLayout()];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="(person: Person) => person.id"
+    :features="features"
+    :default-column-layout="layout"
+  />
+</template>
+```
+
+## Replace a row to change it
+
+Every table draws a row again when its object changes. A table with windowing,
+grouping, tree rows, row details, pinned rows or row styling follows the same
+rule as a plain one: writing to a plain row object and handing over a new array
+that holds the same object leaves the row as it was drawn.
+
+```diff
+- rows.value[0].score = 40;
+- rows.value = [...rows.value];
++ rows.value = rows.value.map((row, index) =>
++   index === 0 ? { ...row, score: 40 } : row
++ );
+```
+
+Reactive row objects need no change: a write to one redraws its row.
 
 ---
 
@@ -38578,12 +39733,13 @@ These labs use fictional in-browser data and host-owned writes. The showcase bro
 
 Sort Vue table columns, compose multi-sort and search reactive data with shared query state and native controls.
 
-Search and sorting are built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. This example starts with Name ascending and allows multi-sort. The browser URL can override initial defaults.
+Search and sorting are built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. This example starts with Name ascending and composes `multiSort()` so Shift-click adds a column to the sort. The browser URL can override initial defaults.
 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 
 interface Person {
   id: string;
@@ -38599,6 +39755,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [multiSort()];
 </script>
 
 <template>
@@ -38608,7 +39765,7 @@ const rowKey = (row: Person) => row.id;
     :row-key="rowKey"
     table-label="People"
     url-key="people"
-    :multi-sort="true"
+    :features="features"
     :defaults="{ sortBy: 'name', sortDir: 'asc' }"
   />
 </template>
@@ -41377,6 +42534,17 @@ one, it becomes required at render time: missing controls throw rather than
 silently rendering native HTML. Optional `cell` and `header` content slots do
 not replace these interactive control contracts.
 
+A kit draws a phone card with its library's own card through the optional
+`Card` slot. It receives `CardRegions`: the card element's attributes and the
+title, controls, fields, reorder buttons, actions and detail as rendered
+content. The surface takes optional `Chip` (`FilterChipProps`), `Empty`
+(`SurfaceEmptyProps`), `Error` (`SurfaceErrorProps`) and `Refreshing`
+(`SurfaceRefreshingProps`) slots; `SurfaceActionProps` is the button inside an
+empty or error state. Without a slot, Chrome draws the part itself. The list
+and its cards take `cardListStyle`, `CARD_GRID_STYLE`, `CARD_GRID_COLUMNS`,
+`CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`, `LINE_START_STYLE`
+and `CARD_LINE_ATTRIBUTE` from the same entry.
+
 `TableChromeClassNames` covers table/selection/card keys plus
 `columnGroupToggle`, `resizeHandle`, `filterHeaderInput`, `actionsHeader`,
 `actionsCell` and `cardActions`. Chrome supplies structure and semantic parts;
@@ -42285,7 +43453,7 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When the focused cell's element is replaced and focus falls back to the page, focus returns to the cell now at that address; when no cell is there, focus stays where the browser left it. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When a page change, a filter or a hidden column removes the active cell, the nearest remaining cell becomes the tab stop. Focus follows only when it was lost with the cell's element, whether the cell was removed or replaced; it stays on the control the reader is using. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 
@@ -42704,6 +43872,11 @@ through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
 ## Rows and columns in a window
+
+On a desktop, a plain list draws only the rows on screen from 1,000 rows, when it
+is not paged, holds every row of its filtered data, and is neither grouped nor a
+tree. For phone cards, shorter lists and the other tables, and to set the sizes,
+use the feature; `virtualize(false)` draws every row.
 
 Import `virtualize` from `@adapttable/vue-unstyled/virtualize` and include
 `virtualize({ maxHeight: 360, virtualizeColumns: true })` in the table's features.

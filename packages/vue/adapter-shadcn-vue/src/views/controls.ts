@@ -7,6 +7,7 @@ import { h } from "vue";
 
 import { useManagedPanel } from "../columns/ManagedPanel";
 import { shadcnInput } from "../controls";
+import { shadcnTooltip } from "../lib/tooltip";
 import { shadcnAction } from "../tableControls";
 
 export function useShadcnSavedMenuSlots(): SavedViewsMenuSlots {
@@ -68,13 +69,15 @@ export function shadcnSavedPanelSlots(
             [
               control.isEditing
                 ? control.name
-                : shadcnAction(
-                    {
-                      title: control.applyLabel,
-                      class: names().viewsItem,
-                      onClick: control.onApply,
-                    },
-                    control.name
+                : shadcnTooltip(control.applyLabel, () =>
+                    shadcnAction(
+                      {
+                        "aria-description": control.applyLabel,
+                        class: names().viewsItem,
+                        onClick: control.onApply,
+                      },
+                      control.name
+                    )
                   ),
               control.isDefault
                 ? h(
@@ -99,18 +102,24 @@ export function shadcnSavedPanelSlots(
               style: control.layout.controls,
             },
             control.controls.map((action) =>
-              shadcnAction(
-                {
-                  key: action.key,
-                  class: names().viewsDelete,
-                  title: action.label,
-                  "aria-label": action.label,
-                  "aria-pressed": action.pressed,
-                  disabled: !action.onPress,
-                  onClick: action.onPress,
-                  style: control.layout.control,
-                },
-                action.icon
+              shadcnTooltip(
+                action.label,
+                () =>
+                  shadcnAction(
+                    {
+                      class: names().viewsDelete,
+                      // A disabled button takes no pointer and no focus, so
+                      // its hint stays the native one.
+                      title: action.onPress ? undefined : action.label,
+                      "aria-label": action.label,
+                      "aria-pressed": action.pressed,
+                      disabled: !action.onPress,
+                      onClick: action.onPress,
+                      style: control.layout.control,
+                    },
+                    action.icon
+                  ),
+                action.key
               )
             )
           ),

@@ -7,11 +7,9 @@
  * does not ask it.
  */
 
-import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
 import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
 import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
 import { rowPositions } from "../rows/rowPositions";
-import type { RowHeight } from "../rows/rowStyle";
 import type { RowPairMeasurer } from "./rowPairModel";
 import type { BodyChrome } from "./viewportState";
 import type {
@@ -109,8 +107,11 @@ export function rowScrollTarget<TRow>(
 export interface WindowVirtualizer {
   /** Total list size, estimated where unmeasured. */
   getTotalSize(): number;
-  /** Options; only the scroll margin is read. */
-  readonly options: { readonly scrollMargin?: number };
+  /** Options; the scroll margin and the space between items are read. */
+  readonly options: {
+    readonly scrollMargin?: number;
+    readonly gap?: number;
+  };
   /** Measure one rendered item. */
   readonly measureElement: (node: Element | null) => void;
 }
@@ -143,7 +144,13 @@ export function pendingListSize(
   return count * asSizeEstimator(estimateSize)(0);
 }
 
-/** The spacers either side of a live slice. */
+/**
+ * The spacers either side of a live slice.
+ *
+ * A list that spaces its items with a CSS gap draws one more gap between a
+ * spacer and the item beside it, so each spacer is shorter by that gap and
+ * the slice stays where the virtualizer placed it.
+ */
 function slicePadding(
   virtualizer: WindowVirtualizer,
   items: readonly Pick<VirtualItemMeta, "start" | "end">[]
@@ -152,11 +159,12 @@ function slicePadding(
   const last = items.at(-1);
   if (!first || !last) return { paddingTop: 0, paddingBottom: 0 };
   const margin = virtualizer.options.scrollMargin ?? 0;
+  const gap = virtualizer.options.gap ?? 0;
   return {
-    paddingTop: Math.max(0, first.start - margin),
+    paddingTop: Math.max(0, first.start - margin - gap),
     paddingBottom: Math.max(
       0,
-      virtualizer.getTotalSize() - (last.end - margin)
+      virtualizer.getTotalSize() - (last.end - margin) - gap
     ),
   };
 }
@@ -559,58 +567,6 @@ export function virtualizeIgnoredOnPage<TRow>(
 ): boolean {
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return virtualize && chrome.source.paginationMode === "paged" && !expanded;
-}
-
-/**
- * Virtualizer estimate from a constant or per-row height.
- *
- * @public
- */
-export function estimateFromRowHeight<TRow>(
-  rowHeight: RowHeight<TRow> | undefined,
-  fallback: number,
-  rowAt: (index: number) => { row: TRow; index: number } | undefined
-): (index: number) => number {
-  if (rowHeight === undefined) return () => fallback;
-  if (typeof rowHeight === "number") return () => rowHeight;
-  return (index: number) => {
-    const found = rowAt(index);
-    if (!found) return fallback;
-    return rowHeight(found.row, found.index);
-  };
-}
-
-/**
- * A card's height on a phone, a row's on a desktop — or the host's
- * `rowHeight` — for the item at a window index.
- *
- * @public
- */
-export function estimateBodyItemSize<TRow>(
-  chrome: Pick<BodyChrome<TRow>, "isMobile" | "grouping" | "tree">,
-  options: {
-    readonly estimateCardSize?: number;
-    readonly estimateRowSize?: number;
-    readonly rowHeight?: RowHeight<TRow>;
-  },
-  scrollRows: readonly TRow[]
-): (index: number) => number {
-  const fallback = chrome.isMobile
-    ? (options.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
-    : (options.estimateRowSize ?? DEFAULT_ROW_SIZE_PX);
-  return estimateFromRowHeight(options.rowHeight, fallback, (index) => {
-    if (chrome.grouping) {
-      const entry = chrome.grouping.entries[index];
-      if (entry?.kind === "row") return { row: entry.row, index: entry.index };
-      return undefined;
-    }
-    if (chrome.tree) {
-      const entry = chrome.tree.entries[index];
-      return entry ? { row: entry.row, index } : undefined;
-    }
-    const row = scrollRows[index];
-    return row === undefined ? undefined : { row, index };
-  });
 }
 
 /**

@@ -1663,6 +1663,23 @@ shares, so a new binding calls them rather than re-deriving them.
   how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+- **The card grid.** A card list fits as many equal cards on a line as its own
+  width allows. `cardListStyle(tree)` is the list element's style:
+  `CARD_GRID_STYLE` (`CARD_GRID_COLUMNS`, cards of at least
+  `CARD_MIN_WIDTH_REM`), or `CARD_COLUMN_STYLE` for a tree, one card to a line.
+  A card takes `CARD_CELL_STYLE`; what is not a card (a group heading, a spacer,
+  an open card, the summary) takes `FULL_LINE_STYLE`; a card that must begin a
+  line takes `LINE_START_STYLE`. Kits get these from their binding's `/adapter`
+  entry. `readCardGrid` reads how many cards the browser put on a line and the
+  space between lines (`CardGrid`, `ONE_CARD_PER_LINE`, `sameCardGrid`), and
+  `observeCardGrid` tells when that changes.
+- **Card lines.** A windowed card list counts lines. `planCardLines` turns the
+  list's entries (`CardLineItem`) into lines (`CardLine`); `cardLineOf`,
+  `cardLineItems` and `lastCardLineItem` go between an entry and its line;
+  `cardLineEstimate` and `cardLineOverscan` are the window's sizes in lines; and
+  `cardLineWindow` and `cardRowWindow` turn the lines in view back into entries
+  and rows. `cardLineMark` (`CardLineMark`, `CARD_LINE_ATTRIBUTE`) and
+  `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
@@ -1905,7 +1922,8 @@ button. `ExportRowScope` names the row scopes — including `"range"`, the
 highlighted cell rectangle — `ExportContext` carries the selection, full column
 set and range those scopes need, `ExportInfo` is what the lifecycle hooks
 receive. Handing an export to a backend sends an `ExportRequest`, whose
-`ExportQuery` carries the view's search, filters, sort and grouping — with
+`ExportQuery` carries the view's search, flat and nested filters, primary and
+multi-sort, and grouping — with
 `page` and `limit` undefined for `scope: "all"`, so "everything" cannot be
 answered with one page. `onExportAll` instead receives an `ExportAllQuery`:
 the page-free search, flat and nested filters, primary and multi-sort,
@@ -3420,7 +3438,9 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and `RowActions`, the
+selection `Checkbox`, `SortLabel` (`KitSortLabelProps`), `RowActions` and an
+optional `HeaderCaption` that draws an unsortable column's caption and tooltip
+with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
 table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(background)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
@@ -4149,11 +4169,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableData(options)` chooses the tier a table runs on from
   `TableDataOptions`: a prebuilt `source` (`injectServerData`'s among them),
   or `data`, which the frontend tier searches, sorts and pages — and
-  `onViewChange` is told of each of its changes, not of the first render. Given the filter `engine`, it merges the declared `filters`
-  with the columns' `filter` shorthands, loads each filter's own option list
-  once, and counts checklist facets from the rows when no server answered
-  them. It returns `TableDataResult`: the `source` and the filter `runtime`,
-  as signals.
+  `onViewChange` is told of each of its changes, not of the first render. It merges the declared `filters`
+  with the columns' `filter` shorthands, filters `data` by them, loads each
+  filter's own option list once, and counts checklist facets from the rows
+  when no server answered them; `engine` replaces the built-in filter engine.
+  It returns `TableDataResult`: the `source` and the filter `runtime`, as
+  signals.
+- `injectTableDataLean(options)` is the same resolver for a shell that
+  composes features: it builds filters only with the `engine` it is handed,
+  so a table without the filters feature carries no filter engine.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and

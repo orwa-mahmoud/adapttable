@@ -24,6 +24,7 @@ const parts = [
   "popover",
   "spinners",
   "offcanvas",
+  "placeholders",
   "helpers",
 ];
 
@@ -109,7 +110,7 @@ export async function buildAngularBootstrapKitStyles({
   });
   css.walkDecls(/animation/u, (decl) => {
     decl.value = decl.value.replace(
-      /\b(spinner-border|spinner-grow|progress-bar-stripes)\b/gu,
+      /\b(spinner-border|spinner-grow|progress-bar-stripes|placeholder-glow|placeholder-wave)\b/gu,
       `${animationPrefix}-$1`
     );
   });

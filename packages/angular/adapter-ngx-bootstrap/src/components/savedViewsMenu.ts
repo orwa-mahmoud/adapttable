@@ -108,7 +108,10 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
                 </button>
               </div>
             }
-            <hr data-ngx-bootstrap-part="views-divider" />
+            <hr
+              class="dropdown-divider"
+              data-ngx-bootstrap-part="views-divider"
+            />
             <div data-ngx-bootstrap-part="views-save-row" [style]="rowStyle">
               <input
                 #nameInput

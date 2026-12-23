@@ -24,6 +24,7 @@ import {
 import UApp from "@nuxt/ui/components/App.vue";
 import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
 
+import { withNuxtHint } from "./controls/hint";
 import NuxtButton from "./controls/NuxtButton.vue";
 import { provideNuxtPortalContainer } from "./controls/portalContext";
 import { nuxtSelection } from "./controls/selection";
@@ -119,19 +120,21 @@ function controls(): TableChromeSlots<TRow> {
         ...control,
         slots: {
           Button: ({ label, expanded, className, onClick }) =>
-            h(
-              NuxtButton,
-              {
-                attrs: {
-                  "data-adapttable-part": "column-group-toggle",
-                  "aria-expanded": expanded,
-                  "aria-label": label,
-                  title: label,
-                  class: className,
-                  onClick,
+            withNuxtHint({ text: label, name: label }, (hint) =>
+              h(
+                NuxtButton,
+                {
+                  attrs: {
+                    ...hint,
+                    "data-adapttable-part": "column-group-toggle",
+                    "aria-expanded": expanded,
+                    "aria-label": label,
+                    class: className,
+                    onClick,
+                  },
                 },
-              },
-              () => h("span", { "aria-hidden": "true" }, expanded ? "−" : "+")
+                () => h("span", { "aria-hidden": "true" }, expanded ? "−" : "+")
+              )
             ),
         },
       }),
@@ -267,19 +270,6 @@ function scrollRef(element: HTMLElement | null): void {
     gap: 0.75rem;
     padding: 0.75rem;
   }
-  .adapttable-nuxt [data-adapttable-part="card-row"] {
-    display: grid;
-    grid-template-columns: minmax(6rem, 1fr) 2fr;
-    gap: 0.75rem;
-  }
-  .adapttable-nuxt [data-adapttable-part="card-label"] {
-    color: var(--ui-text-muted);
-  }
-  .adapttable-nuxt [data-adapttable-part="card-value"] {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
   .adapttable-nuxt button:not([role="checkbox"]) {
     min-height: 2.25rem;
   }
@@ -291,10 +281,6 @@ function scrollRef(element: HTMLElement | null): void {
   .adapttable-nuxt[data-density="compact"] [data-adapttable-part="cards"] {
     gap: 0.5rem;
     padding: 0.5rem;
-  }
-  .adapttable-nuxt[data-density="compact"] [data-adapttable-part="card-row"] {
-    gap: 0.5rem;
-    font-size: 0.8125rem;
   }
   .adapttable-nuxt[data-density="compact"] button:not([role="checkbox"]) {
     min-height: 2rem;
@@ -361,27 +347,6 @@ function scrollRef(element: HTMLElement | null): void {
   background: var(--ui-primary);
 }
 
-/* An omitted mobile label leaves the value the full card width. */
-.adapttable-nuxt
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  display: block;
-}
-.adapttable-nuxt [data-adapttable-part="card-label"]:empty {
-  display: none;
-}
-.adapttable-nuxt
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
-}
-
 .adapttable-nuxt [data-adapttable-part="group-card"] > div:first-child {
   display: flex;
   align-items: center;
@@ -420,20 +385,14 @@ function scrollRef(element: HTMLElement | null): void {
 .adapttable-nuxt [data-adapttable-part="chip"] {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
   max-inline-size: 100%;
-  padding-inline-start: 0.625rem;
-  border: 1px solid var(--ui-border);
-  border-radius: 6px;
-  background: var(--ui-bg-elevated);
-  color: var(--ui-text);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
 }
-.adapttable-nuxt [data-adapttable-part="chip"]:last-child {
-  padding-inline-start: 0;
-  border: 0;
-  background: transparent;
+.adapttable-nuxt-chip {
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  padding-block: 0;
+  padding-inline-end: 0;
+  overflow-wrap: anywhere;
 }
 .adapttable-nuxt [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -448,87 +407,123 @@ function scrollRef(element: HTMLElement | null): void {
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
-.adapttable-nuxt dl:has(> [data-adapttable-part="card-row"]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  min-inline-size: 0;
-}
-.adapttable-nuxt dl > [data-adapttable-part="card-row"] {
+/* One card: a header line with the select control, the title and the detail
+   toggle; one field per line, label beside value; a footer line for reorder
+   and the row's actions. */
+.adapttable-nuxt-card {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(--ui-bg-muted);
-  overflow-wrap: anywhere;
 }
-.adapttable-nuxt
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
+.adapttable-nuxt-card > :nth-child(2) {
+  flex: 1 1 auto;
+}
+.adapttable-nuxt-card[data-selected] {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--ui-primary);
+}
+.adapttable-nuxt-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adapttable-nuxt-card-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   font-size: 1rem;
   font-weight: 600;
-}
-.adapttable-nuxt
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-label"] {
-  font-size: 0.75rem;
   line-height: 1.5;
-  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.adapttable-nuxt
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-value"] {
-  display: block;
+.adapttable-nuxt-card dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+.adapttable-nuxt-card [data-adapttable-part="card-row"] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  min-inline-size: 0;
+}
+.adapttable-nuxt-card [data-adapttable-part="card-label"] {
+  color: var(--ui-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.adapttable-nuxt-card [data-adapttable-part="card-value"] {
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-nuxt [data-adapttable-part="card-actions"] {
+/* A second field without a label sits under the title, the card's width. */
+.adapttable-nuxt-card
+  [data-adapttable-part="card-row"]:has(
+    > [data-adapttable-part="card-label"]:empty
+  ) {
+  display: block;
+}
+.adapttable-nuxt-card [data-adapttable-part="card-label"]:empty {
+  display: none;
+}
+.adapttable-nuxt-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adapttable-nuxt-card [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  margin-inline-start: auto;
 }
-.adapttable-nuxt [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: -2px;
+.adapttable-nuxt-card [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+/* The summary and a row that takes the whole line sit on a card's surface. */
+.adapttable-nuxt-cards
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="full-width-row"],
+    [data-adapttable-part="separator-row"]
+  ) {
+  padding: 1rem;
+  border: 1px solid var(--ui-border);
+  border-radius: calc(var(--ui-radius) * 2);
+  background: var(--ui-bg);
+}
+.adapttable-nuxt[data-density="compact"] .adapttable-nuxt-card dl {
+  gap: 0.25rem;
+  font-size: 0.8125rem;
 }
 
-.adapttable-nuxt
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
-.adapttable-nuxt
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
-.adapttable-nuxt
-  [data-adapttable-part="card"]
+/* Every control in a card is a 44 px touch target, whatever the viewport:
+   the list shows on tablets and in narrow panes too. */
+.adapttable-nuxt-card button,
+.adapttable-nuxt [data-adapttable-part="group-card"] button,
+.adapttable-nuxt-card
   :is(
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
   ) {
-  min-width: 44px;
-  min-height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  flex-shrink: 0;
+}
+.adapttable-nuxt-refreshing-label {
+  display: block;
+  font-size: 0.8125rem;
 }
 </style>

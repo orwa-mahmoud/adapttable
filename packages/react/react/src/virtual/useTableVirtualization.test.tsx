@@ -513,6 +513,74 @@ describe("useKeyedVirtualization", () => {
     expect(onEndReached).toHaveBeenCalledTimes(2);
   });
 
+  it("counts the end in items when a key stands for a line of cards", () => {
+    // Five cards at three to a line are two lines, and so are six: the line
+    // count does not move when a page only fills the last line.
+    const onEndReached = vi.fn();
+    const lines = ["3:a", "3:d"];
+    vi.mocked(useWindowVirtualizer).mockReturnValue({
+      getVirtualItems: () => [{ index: 1, key: "3:d", start: 144, end: 276 }],
+      getTotalSize: () => 276,
+      measureElement: vi.fn(),
+      options: { scrollMargin: 0 },
+    } as unknown as ReturnType<typeof useWindowVirtualizer>);
+
+    const { rerender } = renderHook(
+      ({ items }: { items: number }) =>
+        useKeyedVirtualization({
+          keys: lines,
+          enabled: true,
+          onEndReached,
+          itemCount: items,
+          lastItemOf: (line) => Math.min((line + 1) * 3, items) - 1,
+        }),
+      { initialProps: { items: 5 } }
+    );
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    rerender({ items: 5 });
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    rerender({ items: 6 });
+    expect(onEndReached).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not reach the end while the last line is out of view", () => {
+    const onEndReached = vi.fn();
+    vi.mocked(useWindowVirtualizer).mockReturnValue({
+      getVirtualItems: () => [{ index: 0, key: "3:a", start: 0, end: 132 }],
+      getTotalSize: () => 276,
+      measureElement: vi.fn(),
+      options: { scrollMargin: 0 },
+    } as unknown as ReturnType<typeof useWindowVirtualizer>);
+    renderHook(() =>
+      useKeyedVirtualization({
+        keys: ["3:a", "3:d"],
+        enabled: true,
+        onEndReached,
+        itemCount: 5,
+        lastItemOf: (line) => Math.min((line + 1) * 3, 5) - 1,
+      })
+    );
+    expect(onEndReached).not.toHaveBeenCalled();
+  });
+
+  it("tells the virtualizer the list's gap and where a line states its index", () => {
+    renderHook(() =>
+      useKeyedVirtualization({
+        keys,
+        enabled: true,
+        gap: 12,
+        indexAttribute: "data-card-line",
+      })
+    );
+    expect(vi.mocked(useWindowVirtualizer).mock.calls.at(-1)![0]).toMatchObject(
+      { gap: 12, indexAttribute: "data-card-line" }
+    );
+    renderHook(() => useKeyedVirtualization({ keys, enabled: true }));
+    expect(vi.mocked(useWindowVirtualizer).mock.calls.at(-1)![0]).toMatchObject(
+      { gap: 0, indexAttribute: "data-index" }
+    );
+  });
+
   it("uses the element virtualizer when getScrollElement is provided", () => {
     const box = document.createElement("div");
     const measureElement = vi.fn();

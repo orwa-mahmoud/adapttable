@@ -2,8 +2,10 @@ import {
   type EditableCellEditorProps,
   editorInputType,
   formatMultiDraft,
+  FULLSCREEN_MODEL,
   readMultiDraft,
   scheduleTick,
+  useFeatureState,
   useScopeActivity,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -19,8 +21,8 @@ import {
 } from "vue";
 
 import { focusControlRef } from "../controls/focusRef";
+import { vuesticValueField } from "../controls/valueField";
 import VuesticCheckbox from "../controls/VuesticCheckbox.vue";
-import VuesticInput from "../controls/VuesticInput.vue";
 import VuesticMultiSelect from "../controls/VuesticMultiSelect.vue";
 import VuesticSelect from "../controls/VuesticSelect.vue";
 
@@ -81,6 +83,7 @@ const editorRuntimeProps = {
 const VuesticCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
     const active = useScopeActivity();
+    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
     const mounted = shallowRef(false);
     const host = shallowRef<HTMLElement | null>(null);
     /** The focused field: a native input or text area, or a select's combobox. */
@@ -190,13 +193,24 @@ const VuesticCellEditorPresentation = defineComponent(
           onChange: props.onChange,
         });
       }
-      return h(VuesticInput, {
-        ...attrs,
-        type: editorInputType(editor),
-        value: props.controller.draft,
-        inputRef,
-        onChange: props.onChange,
-      });
+      // The calendar mounts outside the scroll box, so a short table or a
+      // pinned cell does not clip it, and it counts as the editor's own popup.
+      return vuesticValueField(
+        {
+          ...attrs,
+          type: editorInputType(editor),
+          value: props.controller.draft,
+          inputRef,
+          onChange: props.onChange,
+        },
+        {
+          teleported: true,
+          appendTo: fullscreen.value?.container ?? undefined,
+          onOpenChange: (open) => {
+            popup.value = open;
+          },
+        }
+      );
     }
     return () =>
       h(

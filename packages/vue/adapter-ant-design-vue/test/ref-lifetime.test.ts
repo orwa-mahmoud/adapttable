@@ -1,5 +1,6 @@
 import type { ElementRef } from "@adapttable/vue";
 import {
+  MobileCardsChrome,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -19,7 +20,7 @@ import AntdCheckbox from "../src/controls/AntdCheckbox.vue";
 import { antdButton } from "../src/controls/button";
 import { antdSelectionCheckbox } from "../src/controls/checkbox";
 import { AntdCard } from "../src/presentation/AntdCard";
-import { AntdMobileCards } from "../src/presentation/AntdMobileCards";
+import { antdCard } from "../src/presentation/AntdMobileCards";
 import { node } from "./mount";
 
 const cleanups: (() => void)[] = [];
@@ -171,8 +172,8 @@ describe("Ant Design Vue native target ref ownership", () => {
           urlSync: false,
         }));
         return () =>
-          h(AntdMobileCards<Row>, {
-            controls,
+          h(MobileCardsChrome<Row>, {
+            slots: { ...controls, Card: antdCard },
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

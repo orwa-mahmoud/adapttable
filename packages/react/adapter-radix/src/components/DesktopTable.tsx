@@ -14,9 +14,8 @@ import {
   pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
-import { Box, Table, Text } from "@radix-ui/themes";
+import { Badge, Box, Table, Text } from "@radix-ui/themes";
 import {
-  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   useCallback,
@@ -235,12 +234,6 @@ const SORT_BUTTON: CSSProperties = {
   alignItems: "center",
 };
 
-const SORT_INDEX: CSSProperties = {
-  borderRadius: "9999px",
-  padding: "0 0.4em",
-  background: "var(--gray-a3)",
-};
-
 /** The caption as a bare button with an arrow and a level badge. */
 function SortLabel({
   active,
@@ -264,52 +257,31 @@ function SortLabel({
         {sortArrow(active && dir ? ARIA_SORT[dir] : "none") + "︎"}
       </Text>
       {index !== undefined && (
-        <Text
-          as="span"
+        <Badge
           aria-hidden
           data-sort-index={index}
           size="1"
-          weight="bold"
+          color="gray"
+          radius="full"
           ml="1"
-          style={SORT_INDEX}
         >
           {index}
-        </Text>
+        </Badge>
       )}
     </button>
   );
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function RadixScrollHost(props: ComponentProps<typeof Box>) {
-  return <Box {...props} />;
-}
-
-function RadixTableHost(props: ComponentProps<typeof Table.Root>) {
-  return <Table.Root {...props} />;
-}
-
-function RadixHeadHost(props: ComponentProps<typeof Table.Header>) {
-  return <Table.Header {...props} />;
-}
-
-function RadixBodyHost(props: ComponentProps<typeof Table.Body>) {
-  return <Table.Body {...props} />;
-}
-
-function RadixRowHost(props: ComponentProps<typeof Table.Row>) {
-  return <Table.Row {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: RadixScrollHost,
-  Table: RadixTableHost,
-  Head: RadixHeadHost,
-  Body: RadixBodyHost,
-  Row: RadixRowHost,
+  ScrollBox: Box,
+  Table: Table.Root,
+  Head: Table.Header,
+  Body: Table.Body,
+  Row: Table.Row,
 };
 
 /** The selection checkboxes, at Radix's default size. */

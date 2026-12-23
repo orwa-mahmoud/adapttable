@@ -1,9 +1,17 @@
 import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
+  mergeVueAttrs,
+  MobileCardsChrome,
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
+import {
+  BAlert,
+  BInputGroup,
+  BInputGroupText,
+  BSpinner,
+} from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { BvnLoadingState } from "./BvnLoadingState";
@@ -12,7 +20,6 @@ import BvnInput from "./controls/BvnInput.vue";
 import BvnSelect from "./controls/BvnSelect.vue";
 import { bvnIcon } from "./controls/icon";
 import { BvnDesktopTable } from "./presentation/BvnDesktopTable";
-import { BvnMobileCards } from "./presentation/BvnMobileCards";
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function bvnSurfaceControls<TRow>(
@@ -31,42 +38,82 @@ export function bvnSurfaceControls<TRow>(
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          bvnIcon(
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            h(
-              "svg",
-              {
-                viewBox: "0 0 24 24",
-                width: "1em",
-                height: "1em",
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            )
-          ),
-          h(BvnInput, {
-            ...inputAttrs,
-            type: "search",
-            value,
-            "aria-label": label,
-            onChange,
-          }),
-        ]
+        h(
+          BInputGroup,
+          { size: "sm" },
+          {
+            // BootstrapVue Next's own input group holds the icon before the field.
+            prepend: () =>
+              h(
+                BInputGroupText,
+                { tag: "span" },
+                {
+                  default: () =>
+                    bvnIcon(
+                      {
+                        "aria-hidden": "true",
+                        "data-adapttable-part": "search-icon",
+                        class: classNames.searchIcon,
+                      },
+                      h(
+                        "svg",
+                        {
+                          viewBox: "0 0 24 24",
+                          width: "1em",
+                          height: "1em",
+                          fill: "none",
+                          stroke: "currentColor",
+                        },
+                        [
+                          h("circle", { cx: 10, cy: 10, r: 6 }),
+                          h("path", { d: "m15 15 5 5" }),
+                        ]
+                      )
+                    ),
+                }
+              ),
+            default: () =>
+              h(BvnInput, {
+                ...inputAttrs,
+                type: "search",
+                value,
+                "aria-label": label,
+                onChange,
+              }),
+          }
+        )
       );
     },
     ...pagerControls,
     Loading: (props) => h(BvnLoadingState, props),
     Desktop: (props) => h(BvnDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) => h(BvnMobileCards<TRow>, { ...props, controls }),
+    Mobile: (props) =>
+      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    Error: ({ attrs, title, message, retry }) =>
+      h("div", attrs, [
+        h(
+          BAlert,
+          { modelValue: true, variant: "danger", title },
+          {
+            default: () => [
+              message,
+              retry
+                ? h("div", { class: "mt-2" }, [
+                    bvnButton(retry.attrs, retry.label),
+                  ])
+                : null,
+            ],
+          }
+        ),
+      ]),
+    Refreshing: ({ attrs, label }) =>
+      h(
+        "div",
+        mergeVueAttrs(attrs, {
+          class: "adapttable-bootstrap-vue-next-refreshing",
+        }),
+        [h(BSpinner, { small: true, "aria-hidden": "true" }), label]
+      ),
   };
 }
 

@@ -354,9 +354,19 @@ export interface DataTableProps<TRow> {
   readonly getSearchText?: (row: TRow) => string;
   readonly columnLayout?: ColumnLayoutState;
   readonly defaultColumnLayout?: Partial<ColumnLayoutState>;
+  /**
+   * @deprecated Compose the `multiSort()` feature in `features` instead.
+   */
   readonly multiSort?: boolean;
+  /**
+   * @deprecated Compose the `fitColumns()` feature in `features` instead.
+   */
   readonly fitColumns?: boolean;
   readonly columnWidths?: Readonly<Record<string, number>>;
+  /**
+   * @deprecated Compose the `collapsibleColumnGroups()` feature in `features`
+   * instead; without it the group headers have no collapse toggle.
+   */
   readonly collapsibleColumnGroups?: boolean;
   /** Number of loading rows or cards; defaults to the current page size. */
   readonly skeletonRows?: number;

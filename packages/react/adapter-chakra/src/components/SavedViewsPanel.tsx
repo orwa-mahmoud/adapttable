@@ -11,6 +11,7 @@ import {
 import { Badge, Box, Button, IconButton, Input, Text } from "@chakra-ui/react";
 
 import { subtleText } from "../styles";
+import { Tooltip } from "./primitives";
 
 const slots: SavedViewsPanelSlots = {
   Surface: ({
@@ -100,18 +101,19 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            size="xs"
-            variant="ghost"
-            flex="1 1 auto"
-            minWidth="0"
-            justifyContent="flex-start"
-            fontWeight={isDefault ? "semibold" : "normal"}
-            title={applyLabel}
-            onClick={onApply}
-          >
-            {viewName}
-          </Button>
+          <Tooltip label={applyLabel}>
+            <Button
+              size="xs"
+              variant="ghost"
+              flex="1 1 auto"
+              minWidth="0"
+              justifyContent="flex-start"
+              fontWeight={isDefault ? "semibold" : "normal"}
+              onClick={onApply}
+            >
+              {viewName}
+            </Button>
+          </Tooltip>
         )}
         {readOnly && (
           <Badge
@@ -130,20 +132,20 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <IconButton
-            key={control.key}
-            size="xs"
-            variant="ghost"
-            colorPalette={control.danger ? "red" : undefined}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            title={control.label}
-            disabled={!control.onPress}
-            onClick={control.onPress}
-          >
-            {control.icon}
-          </IconButton>
+          <Tooltip key={control.key} label={control.label}>
+            <IconButton
+              size="xs"
+              variant="ghost"
+              colorPalette={control.danger ? "red" : undefined}
+              style={layout.control}
+              aria-label={control.label}
+              aria-pressed={control.pressed}
+              disabled={!control.onPress}
+              onClick={control.onPress}
+            >
+              {control.icon}
+            </IconButton>
+          </Tooltip>
         ))}
       </div>
     </div>

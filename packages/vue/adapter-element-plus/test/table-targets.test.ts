@@ -1,5 +1,6 @@
 import type { ColumnDef, TableRowModel } from "@adapttable/vue";
 import {
+  MobileCardsChrome,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -8,7 +9,7 @@ import { defineComponent, h, nextTick } from "vue";
 
 import { elementButton } from "../src/controls/button";
 import { elementSelectionCheckbox } from "../src/controls/checkbox";
-import { ElementMobileCards } from "../src/presentation/ElementMobileCards";
+import { elementCard } from "../src/presentation/ElementMobileCards";
 import { mount, node } from "./mount";
 
 interface Row {
@@ -55,14 +56,14 @@ describe("Element Plus mobile semantic targets", () => {
           : undefined,
       };
       const { root } = mount(() =>
-        ElementMobileCards<Row>({
+        h(MobileCardsChrome<Row>, {
           model: {
             attrs: { role: "list" },
             rows: [row],
             summary: undefined,
             bodySlots: undefined,
           },
-          controls: paint,
+          slots: { ...paint, Card: elementCard },
         })
       );
       await nextTick();
@@ -83,8 +84,8 @@ describe("Element Plus mobile semantic targets", () => {
           urlSync: false,
         }));
         return () =>
-          h(ElementMobileCards<Row>, {
-            controls,
+          h(MobileCardsChrome<Row>, {
+            slots: { ...controls, Card: elementCard },
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

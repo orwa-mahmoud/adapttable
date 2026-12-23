@@ -52,6 +52,38 @@
     [classNames]="classNames"
   />
 </ng-template>
+<ng-template
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+>
+  @if (summaryList) {
+    <ng-container *ngTemplateOutlet="content" />
+  } @else {
+    <div class="adapt-aria-card">
+      <div class="adapt-aria-card-header">
+        <ng-container *ngTemplateOutlet="controls" />
+        @if (title) {
+          <div class="adapt-aria-card-title">
+            <ng-container *ngTemplateOutlet="title" />
+          </div>
+        }
+      </div>
+      <div class="adapt-aria-card-body">
+        <ng-container *ngTemplateOutlet="body" />
+      </div>
+      <div class="adapt-aria-card-footer">
+        <ng-container *ngTemplateOutlet="footer" />
+      </div>
+      <ng-container *ngTemplateOutlet="detail" />
+    </div>
+  }
+</ng-template>
 <adapt-mobile-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -60,5 +92,6 @@
     spacer: spacer,
     checkbox: checkbox,
     rowActions: rowActions,
+    card: card,
   }"
 />

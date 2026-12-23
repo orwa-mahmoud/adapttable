@@ -93,6 +93,13 @@ describe("Element Plus semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".el-input")).not.toBeNull();
+    // The icon is the input's own prefix, inside the field it belongs to.
+    expect(
+      node(
+        root,
+        '[data-adapttable-part="search-field"] .el-input__prefix [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();
@@ -163,6 +170,42 @@ describe("Element Plus semantic table presentation", () => {
     await tick();
     expect(selectedIds.value).toEqual(["b"]);
     expect(card.dataset.selected).toBe("");
+  });
+
+  it("places a card's title in the card header and its labelled fields in the body", async () => {
+    const { root } = mount(() =>
+      h(DataTable<Row>, {
+        ...base,
+        columns: [
+          { key: "name", header: "Name", mobileLabel: "" },
+          { key: "score", header: "Score" },
+        ],
+        features: [selection()],
+        forceMobile: true,
+      })
+    );
+    await tick();
+    const list = node<HTMLElement>(root, '[data-adapttable-part="cards"]');
+    expect(list.style.display).toBe("grid");
+    const card = node<HTMLElement>(list, '[data-adapttable-part="card"]');
+    const head = node<HTMLElement>(card, ".el-card__header");
+    expect(
+      node(head, '[data-adapttable-part="card-value"]').textContent
+    ).toContain("Bea");
+    expect(node(head, "input[type=checkbox]")).not.toBeNull();
+    const body = node<HTMLElement>(card, ".el-card__body");
+    const labels = [
+      ...body.querySelectorAll('[data-adapttable-part="card-label"]'),
+    ].map((label) => label.textContent);
+    expect(labels).toEqual(["Score"]);
+  });
+
+  it("shows Element Plus's own empty state when there are no rows", async () => {
+    const { root } = mount(() => h(DataTable<Row>, { ...base, data: [] }));
+    await tick();
+    const empty = node<HTMLElement>(root, '[data-adapttable-part="empty"]');
+    expect(empty.getAttribute("role")).toBe("status");
+    expect(node(empty, ".el-empty")).not.toBeNull();
   });
 
   it("retains prepared native colspans instead of delegating to a vendor data engine", async () => {

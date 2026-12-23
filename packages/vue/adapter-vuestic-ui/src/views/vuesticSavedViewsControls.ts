@@ -8,6 +8,7 @@ import { VaChip } from "vuestic-ui";
 
 import { VuesticColumnMenuPanel } from "../columns/VuesticColumnMenuPanel";
 import { vuesticButton } from "../controls/button";
+import { withVuesticHint } from "../controls/hint";
 import VuesticInput from "../controls/VuesticInput.vue";
 import { VuesticCard } from "../presentation/VuesticCard";
 import type { DataTableClassNames } from "../types";
@@ -71,14 +72,18 @@ export function vuesticSavedViewsPanelSlots(
             [
               props.isEditing
                 ? props.name
-                : vuesticButton(
-                    {
-                      type: "button",
-                      title: props.applyLabel,
-                      class: names().viewsItem,
-                      onClick: props.onApply,
-                    },
-                    [props.name]
+                : withVuesticHint(
+                    { text: props.applyLabel, name: props.name },
+                    (hint) =>
+                      vuesticButton(
+                        {
+                          ...hint,
+                          type: "button",
+                          class: names().viewsItem,
+                          onClick: props.onApply,
+                        },
+                        [props.name]
+                      )
                   ),
               props.isDefault
                 ? h(
@@ -112,19 +117,27 @@ export function vuesticSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              vuesticButton(
+              withVuesticHint(
                 {
                   key: control.key,
-                  type: "button",
-                  class: names().viewsDelete,
-                  title: control.label,
-                  "aria-label": control.label,
-                  "aria-pressed": control.pressed,
+                  text: control.label,
+                  name: control.label,
                   disabled: !control.onPress,
-                  onClick: control.onPress,
-                  style: props.layout.control,
                 },
-                [control.icon]
+                (hint) =>
+                  vuesticButton(
+                    {
+                      ...hint,
+                      type: "button",
+                      class: names().viewsDelete,
+                      "aria-label": control.label,
+                      "aria-pressed": control.pressed,
+                      disabled: !control.onPress,
+                      onClick: control.onPress,
+                      style: props.layout.control,
+                    },
+                    [control.icon]
+                  )
               )
             )
           ),

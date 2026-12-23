@@ -296,7 +296,7 @@ describe("BootstrapVue Next remaining feature controls", () => {
     );
     await tick();
     const first = node<HTMLElement>(view.root, part("saved-view-row"));
-    node<HTMLButtonElement>(first, 'button[title="Rename view"]').click();
+    node<HTMLButtonElement>(first, 'button[aria-label="Rename view"]').click();
     await tick();
     const input = node<HTMLInputElement>(first, "input");
     await write(input, "Renamed");

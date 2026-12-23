@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { estimateFromRowHeight } from "../virtual/windowMath";
+import { estimateFromRowHeight } from "../virtual/itemSize";
 import type { BodyCell } from "./cellSpan";
 import type { EditableCellEditing } from "./rowEditingDigest";
 import {

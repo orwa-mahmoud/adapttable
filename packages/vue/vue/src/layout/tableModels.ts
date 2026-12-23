@@ -98,23 +98,29 @@ export interface MobileCardsModel<TRow> {
   readonly attrs: Attrs;
   readonly rows: readonly TableRowModel<TRow>[];
   readonly bodySlots?: readonly TableBodySlot<TRow>[];
+  /** One card on a line whatever the width: the list of a tree. */
+  readonly oneCardPerLine?: boolean;
 }
 /**
- * A row's cells, built the first time they are read and current after that.
+ * A value built the first time it is read and current after that.
  *
  * A row model is created for every row of the table, but a windowed body
  * renders only the rows on screen. Building each row's cells — a value and
  * attributes per column — on first read means a large dataset builds cells for
- * the rows that are drawn, not for every row. The cells are a computed, so a
+ * the rows that are drawn, not for every row. The value is a computed, so a
  * host accessor or layout change still reaches the rows that were read.
+ *
+ * @param build - Builds the value.
+ * @param track - The computed to hold it in; `keptAttrs` for attributes.
  */
-export function lazyCells<TRow>(
-  build: () => readonly TableCellModel<TRow>[]
-): () => readonly TableCellModel<TRow>[] {
-  let cells: ComputedRef<readonly TableCellModel<TRow>[]> | undefined;
+export function lazily<T>(
+  build: () => T,
+  track: (build: () => T) => ComputedRef<T> = computed
+): () => T {
+  let value: ComputedRef<T> | undefined;
   return () => {
-    cells ??= computed(build);
-    return cells.value;
+    value ??= track(build);
+    return value.value;
   };
 }
 
@@ -229,7 +235,7 @@ function keptRowModels<TRow>(
       index,
       keptAttrs(() => table.rowAttrs(row, index, {})),
       () => checkbox.value,
-      lazyCells(() => desktopCells(table, row, index))
+      lazily(() => desktopCells(table, row, index))
     );
   });
 }
@@ -335,7 +341,7 @@ function keptCardModels<TRow>(
         role: "listitem",
       })),
       () => row.checkboxAttrs,
-      lazyCells(() => cardCells(row))
+      lazily(() => cardCells(row))
     )
   );
 }

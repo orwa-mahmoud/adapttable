@@ -90,6 +90,43 @@ describe("virtualize fills the keyed window", () => {
   });
 });
 
+describe("a keyed window over a card list", () => {
+  function CardList() {
+    return (
+      <FeatureSlot
+        slot={KEYED_WINDOW}
+        props={{
+          // A card list is counted from its entries; the keys are not read.
+          keys: [],
+          cards: [{ key: "team", full: true }, { key: "a" }, { key: "b" }],
+          enabled: false,
+          estimateSize: 132,
+          children: (window) => (
+            <p data-testid="cards" data-scroll={typeof window.scrollToIndex}>
+              {window.indices.join(",")}
+            </p>
+          ),
+        }}
+      />
+    );
+  }
+
+  it("hands back every card, by its own index, while windowing is off", () => {
+    render(
+      <FeatureProviders
+        props={applyTableFeatures({ features: [virtualize()] })}
+      >
+        <CardList />
+      </FeatureProviders>
+    );
+    expect(screen.getByTestId("cards")).toHaveTextContent("0,1,2");
+    expect(screen.getByTestId("cards")).toHaveAttribute(
+      "data-scroll",
+      "function"
+    );
+  });
+});
+
 /** Where the list starts on the page, and how far the page is scrolled. */
 const LIST_TOP = 2000;
 const SCROLLED = 2500;

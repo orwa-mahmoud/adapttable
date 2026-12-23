@@ -10,6 +10,7 @@
   --at-spartan-primary: #18181b;
   --at-spartan-primary-foreground: #fafafa;
   --at-spartan-ring: #71717a;
+  --at-spartan-destructive: #dc2626;
   --at-spartan-radius: 0.5rem;
   --at-spartan-cell-padding: 0.75rem;
   color: var(--at-spartan-foreground);
@@ -29,6 +30,7 @@
   --at-spartan-primary: #fafafa;
   --at-spartan-primary-foreground: #18181b;
   --at-spartan-ring: #a1a1aa;
+  --at-spartan-destructive: #f87171;
   color-scheme: dark;
 }
 
@@ -259,19 +261,51 @@
   display: grid;
   gap: 0.75rem;
 }
-[data-adapttable-kit="spartan"] [data-adapttable-part="card"] {
-  border-radius: 0.5rem;
-  border: 1px solid;
-  padding: 0.75rem;
-  border-color: var(--at-spartan-border);
-}
-[data-adapttable-kit="spartan"] [data-adapttable-part="card-row"] {
+/* The Helm card: one bordered surface with a header, content and footer. */
+[data-adapttable-kit="spartan"] .at-spartan-card {
   display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.25rem;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--at-spartan-border);
+  border-radius: calc(var(--at-spartan-radius) + 0.25rem);
+  background: var(--at-spartan-background);
+  color: var(--at-spartan-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 5%);
+}
+[data-adapttable-kit="spartan"] .at-spartan-card[data-state="selected"] {
+  border-color: var(--at-spartan-primary);
+  box-shadow: inset 0 0 0 1px var(--at-spartan-primary);
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.5rem 1rem 0;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-content {
+  flex: 1 1 auto;
+  padding: 0.75rem 1rem;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--at-spartan-border);
+}
+[data-adapttable-kit="spartan"]
+  :is(.at-spartan-card-header, .at-spartan-card-footer):empty {
+  display: none;
 }
 [data-adapttable-kit="spartan"] [data-adapttable-part="card-value"] {
   overflow-wrap: anywhere;
@@ -322,17 +356,130 @@
   padding-inline: 0;
   list-style: none;
 }
-[data-adapttable-kit="spartan"] [data-adapttable-part="chip"] {
+/* The Helm badge, in its secondary variant. */
+[data-adapttable-kit="spartan"] .at-spartan-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  max-inline-size: 100%;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  background: var(--at-spartan-muted);
+  color: var(--at-spartan-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* The Helm alert, in its destructive variant. */
+[data-adapttable-kit="spartan"] .at-spartan-alert {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
   border: 1px solid var(--at-spartan-border);
   border-radius: var(--at-spartan-radius);
-  padding-inline-start: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--at-spartan-background);
+  color: var(--at-spartan-destructive);
+  font-size: 0.875rem;
+}
+[data-adapttable-kit="spartan"] .at-spartan-alert > :is(p, small) {
+  margin: 0;
+}
+
+/* The Helm separator. */
+[data-adapttable-kit="spartan"] .at-spartan-separator {
+  flex: none;
+  margin-block: 0.5rem;
+  background: var(--at-spartan-border);
+}
+[data-adapttable-kit="spartan"]
+  .at-spartan-separator[data-orientation="horizontal"] {
+  block-size: 1px;
+  inline-size: 100%;
+}
+[data-adapttable-kit="spartan"]
+  .at-spartan-separator[data-orientation="vertical"] {
+  block-size: 100%;
+  inline-size: 1px;
+  margin: 0 0.5rem;
+}
+
+/* The Helm progress bar. */
+[data-adapttable-kit="spartan"] .at-spartan-progress {
+  display: block;
+  overflow: hidden;
+  block-size: 0.5rem;
+  inline-size: 100%;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--at-spartan-primary) 20%, transparent);
+}
+[data-adapttable-kit="spartan"] [data-spartan-part="refresh-indicator"] {
+  block-size: 0.25rem;
+  border-radius: 0;
+}
+[data-adapttable-kit="spartan"] .at-spartan-progress-indicator {
+  display: block;
+  block-size: 100%;
+  background: var(--at-spartan-primary);
+  transition: inline-size 150ms;
+}
+[data-adapttable-kit="spartan"]
+  .at-spartan-progress-indicator[data-state="indeterminate"] {
+  inline-size: 40%;
+  animation: at-spartan-progress-indeterminate 1.5s ease-in-out infinite;
+}
+@keyframes at-spartan-progress-indeterminate {
+  from {
+    margin-inline-start: -40%;
+  }
+  to {
+    margin-inline-start: 100%;
+  }
 }
 [data-adapttable-kit="spartan"] [data-adapttable-part="chip-remove"] {
   min-block-size: 1.75rem;
   padding: 0.125rem 0.375rem;
+}
+
+/* The Helm spinner: a ring in the text's own colour. */
+[data-adapttable-kit="spartan"] .at-spartan-spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  block-size: 1em;
+  inline-size: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 9999px;
+  animation: at-spartan-spin 1s linear infinite;
+}
+@keyframes at-spartan-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* The Helm tooltip. It opens in an overlay outside the table, so its colours
+   fall back to the kit's own when the table's variables are out of reach. */
+.at-spartan-tooltip {
+  display: block;
+  max-inline-size: min(20rem, calc(100vw - 1rem));
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: var(--at-spartan-primary, #18181b);
+  color: var(--at-spartan-primary-foreground, #fafafa);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  overflow-wrap: anywhere;
+}
+:is(.dark, [data-theme="dark"]) .at-spartan-tooltip {
+  background: var(--at-spartan-primary, #fafafa);
+  color: var(--at-spartan-primary-foreground, #18181b);
+}
+.at-spartan-tooltip-arrow {
+  display: none;
 }
 
 .at-spartan-surface {
@@ -391,8 +538,9 @@
   [data-adapttable-kit="spartan"] [data-adapttable-part="search-field"] {
     flex-basis: 100%;
   }
-  [data-adapttable-kit="spartan"] .at-spartan-button {
-    min-block-size: 2.5rem;
+  [data-adapttable-kit="spartan"] .at-spartan-button,
+  [data-adapttable-kit="spartan"] [data-adapttable-part="chip-remove"] {
+    min-block-size: 2.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

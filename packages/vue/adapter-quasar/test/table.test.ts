@@ -441,7 +441,9 @@ describe("Quasar prepared table renderer", () => {
     expect(wrapper.findAllComponents(QCard)).toHaveLength(2);
     expect(wrapper.findAll("article")).toHaveLength(2);
     expect(wrapper.get("article").attributes("role")).toBe("listitem");
-    expect(wrapper.get("dl").classes()).toContain("q-card__section");
+    expect(
+      wrapper.get("dl").element.closest(".q-card__section")
+    ).not.toBeNull();
     expect(wrapper.findAll("dt").map((label) => label.text())).toEqual([
       "Name",
       "Score",
@@ -474,7 +476,6 @@ describe("Quasar prepared table renderer", () => {
     const action = vi.fn();
     const detail = vi.fn();
     const tree = vi.fn();
-    const measured = vi.fn();
     const row: TableRowModel<Row> = {
       ...original,
       attrs: { role: "listitem", "data-adapttable-part": "card" },
@@ -496,7 +497,6 @@ describe("Quasar prepared table renderer", () => {
           onClick: detail,
         },
         render: () => "Prepared child",
-        measure: measured,
       },
       cells: original.cells.map((cell, index) =>
         index === 0
@@ -587,9 +587,9 @@ describe("Quasar prepared table renderer", () => {
     expect(
       wrapper.get('[data-adapttable-part="summary-card"]').text()
     ).not.toContain("Empty");
-    expect(measured).toHaveBeenLastCalledWith(
-      wrapper.get('[data-adapttable-part="card-detail"]').element
-    );
+    expect(
+      wrapper.get('[data-adapttable-part="card-detail"]').text()
+    ).toContain("Prepared child");
     await wrapper
       .get('[data-adapttable-part="expand-toggle"]')
       .trigger("click");
@@ -634,6 +634,36 @@ describe("Quasar prepared table renderer", () => {
     await wrapper.get('[data-adapttable-part="sort-button"]').trigger("click");
     await settle();
     expect(wrapper.get("tbody").text()).toContain("Ada");
+  });
+
+  it("draws the search icon in the field's own prepend slot", async () => {
+    const wrapper = host(DataTable<Row>, {
+      props: {
+        data: rows,
+        columns,
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        forceMobile: false,
+        classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
+      },
+    });
+    await settle();
+    const field = wrapper.get('[data-adapttable-part="search-field"]');
+    const icon = wrapper.get('[data-adapttable-part="search-icon"]');
+    expect(field.classes()).toContain("host-search");
+    expect(icon.classes()).toContain("q-icon");
+    expect(icon.classes()).toContain("host-icon");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    expect(
+      icon.element.parentElement?.classList.contains("q-field__prepend")
+    ).toBe(true);
+    expect(
+      wrapper
+        .get('input[type="search"]')
+        .element.closest(".q-field")
+        ?.contains(icon.element)
+    ).toBe(true);
+    expect(field.element.contains(icon.element)).toBe(true);
   });
 
   it.each([

@@ -226,7 +226,7 @@ const slots: GroupingPanelSlots = {
       mih={36}
       maw="100%"
       style={{
-        borderRadius: 999,
+        borderRadius: "var(--mantine-radius-xl)",
         background: "var(--mantine-color-default-hover)",
         minWidth: 0,
       }}

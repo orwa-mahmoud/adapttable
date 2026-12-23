@@ -15,6 +15,7 @@ import {
   type TemplateRef,
   viewChild,
 } from "@angular/core";
+import { TuiHintDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 
@@ -149,7 +150,12 @@ class AdaptSavedViewsSurface {
 @Component({
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [...TAIGA_CONTROLS, AdaptSavedViewGlyph, NgTemplateOutlet],
+  imports: [
+    ...TAIGA_CONTROLS,
+    TuiHintDirective,
+    AdaptSavedViewGlyph,
+    NgTemplateOutlet,
+  ],
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -166,7 +172,7 @@ class AdaptSavedViewsSurface {
           size="s"
           appearance="secondary"
           type="button"
-          [attr.title]="props().applyLabel"
+          [tuiHint]="props().applyLabel"
           [style]="nameStyle()"
           (click)="props().onApply()"
         >
@@ -199,7 +205,7 @@ class AdaptSavedViewsSurface {
             [style]="props().layout.control"
             [attr.aria-label]="control.label"
             [attr.aria-pressed]="control.pressed"
-            [attr.title]="control.label"
+            [tuiHint]="control.label"
             (click)="run()"
           >
             <adapt-saved-view-glyph [glyph]="control.glyph" />

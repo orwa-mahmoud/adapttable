@@ -62,25 +62,14 @@
   padding: 16px;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field draws its own search icon; it pushes the toolbar controls to the
+ * end of the row. */
 .adapttable-vuetify [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 240px;
   max-inline-size: 420px;
   margin-inline-end: auto;
-}
-.adapttable-vuetify [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 12px;
-  z-index: 1;
-  opacity: var(--v-medium-emphasis-opacity);
-  pointer-events: none;
-}
-.adapttable-vuetify [data-adapttable-part="search-field"] .v-field__input {
-  padding-inline-start: 40px;
 }
 
 .adapttable-vuetify [data-adapttable-part="search-field"] .v-input {
@@ -152,17 +141,6 @@
   display: grid;
   gap: 12px;
   padding: 12px;
-}
-
-.adapttable-vuetify-card [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
-  gap: 12px;
-  padding-block: 6px;
-}
-
-.adapttable-vuetify-card [data-adapttable-part="card-label"] {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 @media (max-width: 600px) {
@@ -267,67 +245,13 @@
   min-inline-size: min(22rem, calc(100vw - 2rem));
   overflow: auto;
 }
+/* The drawer meets the edges of the viewport; Vuetify keeps a margin around
+ * a centred dialog. Its place, size, scrim and motion are the dialog's own. */
 .v-dialog > .v-overlay__content.adapttable-vuetify-filter-drawer-overlay {
-  --adapttable-drawer-offset: 100%;
-  position: fixed;
-  inset: 0;
-  display: block;
-  inline-size: 100%;
-  max-inline-size: none;
-  block-size: 100dvh;
-  max-block-size: none;
   margin: 0;
-  pointer-events: none;
 }
-.v-dialog
-  > .v-overlay__content.adapttable-vuetify-filter-drawer-overlay[dir="rtl"] {
-  --adapttable-drawer-offset: -100%;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-active,
-.adapttable-vuetify-filter-drawer-transition-leave-active {
-  transition: opacity 180ms ease;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-active
-  > .adapttable-vuetify-filter-drawer,
-.adapttable-vuetify-filter-drawer-transition-leave-active
-  > .adapttable-vuetify-filter-drawer {
-  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
-}
-.adapttable-vuetify-filter-drawer-transition-enter-from,
-.adapttable-vuetify-filter-drawer-transition-leave-to {
-  opacity: 0;
-}
-.adapttable-vuetify-filter-drawer-transition-enter-from
-  > .adapttable-vuetify-filter-drawer,
-.adapttable-vuetify-filter-drawer-transition-leave-to
-  > .adapttable-vuetify-filter-drawer {
-  transform: translateX(var(--adapttable-drawer-offset));
-}
-@media (prefers-reduced-motion: reduce) {
-  .adapttable-vuetify-filter-drawer-transition-enter-active,
-  .adapttable-vuetify-filter-drawer-transition-leave-active,
-  .adapttable-vuetify-filter-drawer-transition-enter-active
-    > .adapttable-vuetify-filter-drawer,
-  .adapttable-vuetify-filter-drawer-transition-leave-active
-    > .adapttable-vuetify-filter-drawer {
-    transition: none;
-  }
-}
-.adapttable-vuetify-filter-drawer-overlay
-  > .adapttable-vuetify-filter-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 38%);
-  pointer-events: auto;
-}
-.adapttable-vuetify-filter-drawer-overlay > .adapttable-vuetify-filter-drawer {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  inline-size: min(27.5rem, 100%);
+.adapttable-vuetify-filter-drawer {
   padding: 1.25rem;
-  overflow: auto;
-  pointer-events: auto;
 }
 .adapttable-vuetify-filter-popover [data-adapttable-part="filters-form"],
 .adapttable-vuetify-filter-drawer [data-adapttable-part="filters-form"] {
@@ -380,12 +304,14 @@
 .adapttable-vuetify [data-adapttable-part="chip"] {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-inline-start: 0.5rem;
-  border-radius: 999px;
-  background: rgba(var(--v-theme-primary), 0.1);
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.8125rem;
+}
+.adapttable-vuetify [data-adapttable-part="chip"] .v-chip__append {
+  margin-inline: 0.25rem -0.5rem;
+}
+@media (pointer: coarse) {
+  .adapttable-vuetify [data-adapttable-part="chip"] .v-chip {
+    min-block-size: 44px;
+  }
 }
 
 .adapttable-vuetify-managed-popover {
@@ -455,27 +381,6 @@
   overflow-wrap: anywhere;
 }
 
-/* An omitted mobile label leaves the value the full card width. */
-.adapttable-vuetify
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  display: block;
-}
-.adapttable-vuetify [data-adapttable-part="card-label"]:empty {
-  display: none;
-}
-.adapttable-vuetify
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
-}
-
 .adapttable-vuetify [data-adapttable-part="group-card"] > div:first-child {
   display: flex;
   align-items: center;
@@ -501,101 +406,133 @@
   font-size: 0.875em;
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
-.adapttable-vuetify dl:has(> [data-adapttable-part="card-row"]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  min-inline-size: 0;
-}
-.adapttable-vuetify dl > [data-adapttable-part="card-row"] {
+/* One card: a header line with the select control, the title and the detail
+   toggle; one field per line, label beside value; a footer line for reorder
+   and the row's actions. */
+.adapttable-vuetify-card {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
-  min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  overflow-wrap: anywhere;
+  block-size: 100%;
 }
-.adapttable-vuetify
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
+.adapttable-vuetify-card[data-selected] {
+  border-color: rgb(var(--v-theme-primary));
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-primary));
+}
+.adapttable-vuetify-card-header {
+  gap: 0.5rem;
+  padding-block-end: 0;
+}
+.adapttable-vuetify-card-header [data-adapttable-part="card-value"] {
+  min-inline-size: 0;
   font-size: 1rem;
   font-weight: 600;
-}
-.adapttable-vuetify
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-label"] {
-  font-size: 0.75rem;
   line-height: 1.5;
-  font-weight: 500;
-}
-.adapttable-vuetify
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-value"] {
-  display: block;
-  min-inline-size: 0;
-  margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-vuetify [data-adapttable-part="card-actions"] {
+.adapttable-vuetify-card-body {
+  flex: 1 1 auto;
+}
+.adapttable-vuetify-card-body dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+.adapttable-vuetify-card [data-adapttable-part="card-row"] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  min-inline-size: 0;
+}
+.adapttable-vuetify-card [data-adapttable-part="card-label"] {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.adapttable-vuetify-card [data-adapttable-part="card-value"] {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+/* A second field without a label sits under the title, the card's width. */
+.adapttable-vuetify-card
+  [data-adapttable-part="card-row"]:has(
+    > [data-adapttable-part="card-label"]:empty
+  ) {
+  display: block;
+}
+.adapttable-vuetify-card [data-adapttable-part="card-label"]:empty {
+  display: none;
+}
+.adapttable-vuetify-card-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-block-start: thin solid
+    rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.adapttable-vuetify-card [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  margin-inline-start: auto;
 }
-.adapttable-vuetify [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: -2px;
+.adapttable-vuetify-card [data-adapttable-part="card-detail"] {
+  padding: 0 1rem 1rem;
+}
+/* A row that takes the whole line of the list sits on Vuetify's surface. */
+.adapttable-vuetify-cards
+  > :is(
+    [data-adapttable-part="full-width-row"],
+    [data-adapttable-part="separator-row"]
+  ) {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+.adapttable-vuetify[data-density="compact"] .adapttable-vuetify-cards {
+  gap: 6px;
+  padding: 6px;
+}
+.adapttable-vuetify[data-density="compact"] .adapttable-vuetify-card-body dl {
+  gap: 0.25rem;
 }
 
-.adapttable-vuetify
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
-.adapttable-vuetify
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
-
-/* Editing and hierarchy actions remain comfortable in embedded phone cards. */
-.adapttable-vuetify
-  [data-adapttable-part="card"]
+/* Every control in a card is a 44 px touch target, whatever the viewport:
+   the list shows on tablets and in narrow panes too. */
+.adapttable-vuetify-card .v-btn,
+.adapttable-vuetify [data-adapttable-part="group-card"] .v-btn,
+.adapttable-vuetify-card
   :is(
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
-  ) {
-  min-width: 44px;
-  min-height: 44px;
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
+  ),
+.adapttable-vuetify
+  [data-adapttable-part="group-card"]
+  [data-adapttable-part="group-toggle"] {
+  min-inline-size: 44px;
+  min-block-size: 44px;
   flex-shrink: 0;
 }
-
-.adapttable-vuetify [data-adapttable-part="card"] .v-selection-control__input {
+.adapttable-vuetify-card [data-adapttable-part="edit-cell-activate"] {
+  display: inline-flex;
+  align-items: center;
+}
+.adapttable-vuetify-card .v-selection-control__input {
   width: 44px;
   height: 44px;
 }
-.adapttable-vuetify
-  [data-adapttable-part="card"]
-  .v-selection-control__input
-  input {
+.adapttable-vuetify-card .v-selection-control__input input {
   width: 100%;
   height: 100%;
 }

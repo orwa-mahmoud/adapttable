@@ -4,8 +4,17 @@
  * The list, the virtual spacers and the summary card's place live here.
  * A kit fills the card slot with its own card element and the fields inside
  * it. The kit's public card list keeps the same props and forwards them here.
+ *
+ * The list is a grid: as many equal cards on a line as its own width allows.
+ * Whatever is not a card (a spacer, a group heading, an extra row, the
+ * summary) takes a line of its own.
  */
 
+import {
+  CARD_LINE_ATTRIBUTE,
+  cardListStyle,
+  FULL_LINE_STYLE,
+} from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ElementType,
@@ -67,6 +76,18 @@ export interface MobileCardSlot {
   readonly props?: Record<string, unknown>;
   /** What the card shows. */
   readonly content: ReactNode;
+  /**
+   * Takes a whole line of the list: a group heading, an extra row, the
+   * summary. A row's card says so in its own style instead.
+   */
+  readonly fullLine?: boolean;
+  /**
+   * The line this slot begins, in a list windowed by lines. With it, the
+   * slot's element carries the line and is the one measured.
+   */
+  readonly line?: number;
+  /** The window's measure callback for that line. */
+  readonly measure?: (node: Element | null) => void;
 }
 
 /**
@@ -87,8 +108,14 @@ export interface MobileCardsChromeProps {
   readonly classNames?: MobileCardsChromeClassNames;
   /** Props for the list element, after the structure's own. */
   readonly listProps?: Record<string, unknown>;
-  /** List style. The default clears the list's margin and padding. */
+  /**
+   * List style, over the structure's own: no margin, no padding, and a grid
+   * of equal cards. A kit adds its gap and padding. A native list with the
+   * host's own `cards` class is the host's to lay out, and gets no grid.
+   */
   readonly listStyle?: CSSProperties;
+  /** One card on a line whatever the width: the list of a tree. */
+  readonly oneCardPerLine?: boolean;
   /** Kit elements. Absent parts use the native element. */
   readonly hosts?: Partial<MobileCardsHosts>;
   /** Pixel height standing in for cards above the window. */
@@ -99,6 +126,23 @@ export interface MobileCardsChromeProps {
   readonly cards: readonly MobileCardSlot[];
   /** Summary card contents. Absent, there is no summary card. */
   readonly summary?: ReactNode;
+}
+
+/** A slot's own style, with the whole line when it takes one. */
+function slotStyle(card: MobileCardSlot): CSSProperties | undefined {
+  const own = card.props?.style;
+  const base =
+    typeof own === "object" && own !== null
+      ? (own as CSSProperties)
+      : undefined;
+  return card.fullLine === true ? { ...FULL_LINE_STYLE, ...base } : base;
+}
+
+/** What a slot's element carries when it begins a line of the window. */
+function slotLine(card: MobileCardSlot): Record<string, unknown> | undefined {
+  return card.line === undefined
+    ? undefined
+    : { ref: card.measure, [CARD_LINE_ATTRIBUTE]: card.line };
 }
 
 /**
@@ -113,15 +157,30 @@ export function MobileCardsChrome(
   const Section = props.hosts?.Section ?? "section";
   const List = props.hosts?.List ?? "ul";
   const Card = props.hosts?.Card ?? "li";
+  // A kit's own list element is not a native list, so the structure may put
+  // an element of its own between the list and an item.
+  const hosted = props.hosts?.List !== undefined;
+  const grid =
+    !hosted && names.cards !== undefined
+      ? undefined
+      : cardListStyle(props.oneCardPerLine === true);
   const top = props.paddingTop ?? 0;
   const bottom = props.paddingBottom ?? 0;
-  const spacer = (height: number): ReactElement => (
-    <Card
-      data-adapttable-part="virtual-spacer"
-      className={names.virtualSpacer}
-      style={{ display: "block", height }}
-    />
-  );
+  const spacer = (height: number): ReactElement =>
+    hosted ? (
+      <div
+        aria-hidden="true"
+        data-adapttable-part="virtual-spacer"
+        className={names.virtualSpacer}
+        style={{ height, ...FULL_LINE_STYLE }}
+      />
+    ) : (
+      <Card
+        data-adapttable-part="virtual-spacer"
+        className={names.virtualSpacer}
+        style={{ display: "block", height, ...FULL_LINE_STYLE }}
+      />
+    );
   return (
     <Section
       {...props.regionProps}
@@ -134,21 +193,35 @@ export function MobileCardsChrome(
         {...props.listProps}
         data-adapttable-part="cards"
         className={names.cards}
-        style={{ margin: 0, padding: 0, ...props.listStyle }}
+        style={{ margin: 0, padding: 0, ...grid, ...props.listStyle }}
       >
         {top > 0 && spacer(top)}
-        {props.cards.map((card) => (
-          <Card
-            key={card.key}
-            data-adapttable-part={card.part ?? "card"}
-            className={names.card}
-            {...card.props}
-          >
-            {card.content}
-          </Card>
-        ))}
+        {props.cards.map((card) =>
+          // A slot that draws its own element has none to take the line, so
+          // the structure gives it one.
+          hosted && card.props?.["data-passthrough"] != null ? (
+            <div key={card.key} style={FULL_LINE_STYLE} {...slotLine(card)}>
+              {card.content}
+            </div>
+          ) : (
+            <Card
+              key={card.key}
+              data-adapttable-part={card.part ?? "card"}
+              className={names.card}
+              {...card.props}
+              {...slotLine(card)}
+              style={slotStyle(card)}
+            >
+              {card.content}
+            </Card>
+          )
+        )}
         {bottom > 0 && spacer(bottom)}
-        {props.summary}
+        {hosted && props.summary != null && props.summary !== false ? (
+          <div style={FULL_LINE_STYLE}>{props.summary}</div>
+        ) : (
+          props.summary
+        )}
       </List>
     </Section>
   );

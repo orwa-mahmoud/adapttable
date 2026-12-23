@@ -26,13 +26,12 @@ export const shadcnClassNames: DataTableClassNames = {
   columnGroup: "h-11 border-b border-border px-3 text-start font-medium",
   cards:
     "grid min-w-0 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]",
-  card: "min-w-0 gap-3 border-border p-4",
-  cardFields: "m-0 grid gap-3",
-  cardRow:
-    "grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-baseline gap-3",
-  cardLabel: "text-muted-foreground",
-  cardValue: "m-0 min-w-0 break-words text-end font-medium",
-  cardActions: "flex flex-wrap items-center gap-2 border-t border-border pt-3",
+  card: "min-w-0 gap-3 border-border py-4 data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary",
+  cardFields: "m-0 grid gap-2",
+  cardRow: "grid grid-cols-[minmax(6rem,2fr)_3fr] items-baseline gap-x-3",
+  cardLabel: "text-[0.8125rem] text-muted-foreground",
+  cardValue: "m-0 min-w-0 break-words",
+  cardActions: "ms-auto flex flex-wrap items-center gap-2",
   footer:
     "flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground",
   pager: "flex flex-wrap items-center gap-2",

@@ -18,7 +18,9 @@ import { csvWriter } from "./exportWriter";
 import {
   EXPORT_FETCH_ALL_MAX_ROWS,
   exportAllFallsBackToPage,
+  type ExportAllQuery,
   type ExportQuery,
+  type ExportRequest,
   fetchAllExportRows,
   makeExportCsvHandler,
   resolveExportCsv,
@@ -212,6 +214,48 @@ describe("fetchAllExportRows", () => {
     await fetchAllExportRows(source({ limit: 7 }), { fetchPage });
     expect(fetchPage.mock.calls[0]?.[0]).toMatchObject({ limit: 7 });
     expect(EXPORT_FETCH_ALL_MAX_ROWS).toBe(50_000);
+  });
+});
+
+describe("the query an export sends", () => {
+  const over30 = { key: "age", op: "gt", value: 30 };
+  const unfinished = { key: "team", op: "eq", value: "" };
+  const sortLevels = [
+    { key: "team", dir: "asc" as const },
+    { key: "age", dir: "desc" as const },
+  ];
+  const filtered = source({
+    sortLevels,
+    filterTree: { combinator: "and", conditions: [over30, unfinished] },
+  });
+  // What the table's own request carries: an unfinished condition is left out.
+  const view = {
+    sortLevels,
+    filterTree: { combinator: "and", conditions: [over30] },
+  };
+
+  it("carries the filter tree and the sort chain to every fetched page", async () => {
+    const fetchPage = vi.fn((query: ExportQuery) =>
+      Promise.resolve(query.page === 1 ? ROWS : [])
+    );
+    await fetchAllExportRows(filtered, { fetchPage, pageSize: 2 });
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    for (const [query] of fetchPage.mock.calls) {
+      expect(query).toMatchObject(view);
+    }
+  });
+
+  it("carries them to `request` and `onExportAll` alike", async () => {
+    const request = vi.fn((_info: ExportRequest<Row>) => undefined);
+    const onExportAll = vi.fn((_query: ExportAllQuery) => undefined);
+    await makeExportCsvHandler({ request }, filtered, COLUMNS)?.();
+    await makeExportCsvHandler(
+      { scope: "all", onExportAll },
+      filtered,
+      COLUMNS
+    )?.();
+    expect(request.mock.calls[0]?.[0].query).toMatchObject(view);
+    expect(onExportAll.mock.calls[0]?.[0]).toMatchObject(view);
   });
 });
 

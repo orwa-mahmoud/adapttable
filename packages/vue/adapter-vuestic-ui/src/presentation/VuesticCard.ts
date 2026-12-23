@@ -9,7 +9,7 @@ import {
   type PropType,
   shallowRef,
 } from "vue";
-import { VaCard, VaCardContent } from "vuestic-ui";
+import { VaCard, VaCardActions, VaCardContent, VaCardTitle } from "vuestic-ui";
 
 /** The Vuestic UI card root stays the semantic row and measurement target. */
 export const VuesticCard = defineComponent(
@@ -38,7 +38,15 @@ export const VuesticCard = defineComponent(
           ref: control,
         },
         {
-          default: () =>
+          // Vuestic UI's own title and actions, when the caller fills them.
+          default: () => [
+            slots.header
+              ? h(
+                  VaCardTitle,
+                  { class: "adapttable-vuestic-ui-card-title" },
+                  { default: () => slots.header?.() }
+                )
+              : null,
             h(
               VaCardContent,
               {
@@ -47,6 +55,14 @@ export const VuesticCard = defineComponent(
               },
               { default: () => slots.default?.() }
             ),
+            slots.footer
+              ? h(
+                  VaCardActions,
+                  { class: "adapttable-vuestic-ui-card-actions-bar" },
+                  { default: () => slots.footer?.() }
+                )
+              : null,
+          ],
         }
       );
     };

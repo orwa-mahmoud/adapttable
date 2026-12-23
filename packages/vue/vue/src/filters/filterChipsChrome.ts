@@ -12,9 +12,22 @@ export interface FilterChipButtonProps {
   readonly attrs: Attrs;
   readonly label: string;
 }
+/** One active filter, for a kit's own chip component. */
+export interface FilterChipProps {
+  /** The filter, as the chip reads. */
+  readonly label: string;
+  /** The chip's remove control: its attributes and its accessible name. */
+  readonly remove: FilterChipButtonProps;
+}
 export interface FilterChipsSlots {
   readonly Remove: (props: FilterChipButtonProps) => VNodeChild;
   readonly Clear: (props: FilterChipButtonProps) => VNodeChild;
+  /**
+   * The kit's own chip, drawn inside the list item in place of the label and
+   * the `Remove` control. Without it the item holds the label as text beside
+   * `Remove`.
+   */
+  readonly Chip?: (props: FilterChipProps) => VNodeChild;
 }
 /** The binding owns the list; adapters supply every remove/clear control. */
 export function FilterChipsChrome(
@@ -38,29 +51,29 @@ export function FilterChipsChrome(
       class: names.chips,
     },
     [
-      ...props.chips.map((chip) =>
-        h(
+      ...props.chips.map((chip) => {
+        const remove: FilterChipButtonProps = {
+          label: props.labels.removeFilter(chip.label),
+          attrs: {
+            type: "button",
+            "aria-label": props.labels.removeFilter(chip.label),
+            "data-adapttable-part": "chip-remove",
+            class: names.chipRemove,
+            onClick: chip.onRemove,
+          },
+        };
+        return h(
           "li",
           {
             key: chip.key,
             "data-adapttable-part": "chip",
             class: names.chip,
           },
-          [
-            chip.label,
-            props.slots.Remove({
-              label: props.labels.removeFilter(chip.label),
-              attrs: {
-                type: "button",
-                "aria-label": props.labels.removeFilter(chip.label),
-                "data-adapttable-part": "chip-remove",
-                class: names.chipRemove,
-                onClick: chip.onRemove,
-              },
-            }),
-          ]
-        )
-      ),
+          props.slots.Chip
+            ? [props.slots.Chip({ label: chip.label, remove })]
+            : [chip.label, props.slots.Remove(remove)]
+        );
+      }),
       h("li", { "data-adapttable-part": "chip", class: names.chip }, [
         props.slots.Clear({
           label: props.labels.clearAll,

@@ -234,7 +234,7 @@ async function firstRows(page, items, person) {
   return timings;
 }
 
-const WINDOW_CHUNK = String.raw`\/assets\/(?:windowLoader|virtualize)-[^/]+\.js$`;
+const WINDOW_CHUNK = String.raw`\/assets\/(?:windowLoader|virtualize|AutoWindow)-[^/]+\.js$`;
 
 /**
  * Wait until the mounted rows match the arm, and stamp the first windowed frame.

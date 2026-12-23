@@ -20,6 +20,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatDivider } from "@angular/material/divider";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 
@@ -272,6 +273,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
   imports: [
     AdaptMaterialPopover,
     MatButtonModule,
+    MatDivider,
     MatFormFieldModule,
     MatInputModule,
     AdaptColumnMenuRow,
@@ -351,7 +353,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr class="adapt-material-column-menu-separator" />
+              <mat-divider
+                class="adapt-material-column-menu-separator"
+                style="margin-block: 8px"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row

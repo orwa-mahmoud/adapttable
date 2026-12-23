@@ -1,0 +1,179 @@
+/**
+ * Where the kits differ.
+ *
+ * The same table is drawn by thirty kits, and a control that is one element
+ * in one kit is another in the next: a select is native or the kit's own
+ * list, a filter surface is a popover, a drawer or a dialog, a pager button
+ * has a part name or only a label. Every such difference is settled here,
+ * once, so a feature's steps read the same for every kit.
+ */
+import { expect, type Locator } from "@playwright/test";
+
+import { selectAngularOption } from "../../e2e/angular-kit";
+import { chooseVueOption } from "../../e2e/vue-choice";
+import { partSelector, type Stage } from "./stage";
+
+/** One choice of a select: its value, and the label a reader sees. */
+export interface Choice {
+  readonly value: string;
+  readonly label: string;
+}
+
+/** The table's rows. */
+export const rows = (stage: Stage): Locator =>
+  stage.demo.locator(partSelector("row"));
+
+/** The row of one record. */
+export const rowOf = (stage: Stage, id: string): Locator =>
+  stage.demo.locator(`[data-row-id="${id}"]`).first();
+
+/** A button of the demo, by its exact name. */
+export const button = (stage: Stage, name: string): Locator =>
+  stage.demo.getByRole("button", { name, exact: true }).first();
+
+/** The table's search box: the part is the input, or holds it. */
+export function searchBox(stage: Stage): Locator {
+  const part = stage.demo.locator(partSelector("search")).first();
+  return part
+    .and(stage.page.locator("input"))
+    .or(part.locator("input"))
+    .or(stage.demo.getByRole("searchbox"))
+    .first();
+}
+
+/**
+ * The checkbox of a part that is one, or holds one: a native input, or a
+ * button with the checkbox role.
+ */
+export function checkboxOf(stage: Stage, part: Locator): Locator {
+  return part
+    .and(stage.page.getByRole("checkbox"))
+    .or(part.getByRole("checkbox"))
+    .first();
+}
+
+/** The selection checkbox of the row at an index. */
+export const rowCheckbox = (stage: Stage, index: number): Locator =>
+  checkboxOf(
+    stage,
+    stage.demo.locator(partSelector("selection-cell")).nth(index)
+  );
+
+/** The checkbox in the header that selects the page. */
+export const headerCheckbox = (stage: Stage): Locator =>
+  checkboxOf(
+    stage,
+    stage.demo.locator(partSelector("selection-header")).first()
+  );
+
+/** The surface the Filters button opens, whatever the kit draws it with. */
+export function filtersSurface(stage: Stage, name = "Filters"): Locator {
+  return stage.page
+    .locator(
+      [
+        partSelector("filters-popover"),
+        partSelector("filters-panel"),
+        '[data-spartan-part="filters-popover"]',
+        ".ant-popover",
+        ".adapt-material-filters-popover",
+      ].join(", ")
+    )
+    .or(stage.page.getByRole("dialog", { name, exact: true }))
+    .filter({ visible: true })
+    .first();
+}
+
+/**
+ * Close the filter surface. Vue and Angular draw a Done button; React's
+ * surface closes on Escape.
+ */
+export async function closeFilters(
+  stage: Stage,
+  surface: Locator
+): Promise<void> {
+  if (stage.kit.framework === "react") await stage.press("Escape", "Esc");
+  else await stage.click(stage.part("filters-done", surface).first());
+  await expect(surface).toBeHidden();
+}
+
+/** The surface the Columns button opens: a dialog in some kits, a group in others. */
+export function columnMenu(stage: Stage): Locator {
+  const named = stage.page
+    .getByRole("dialog", { name: "Columns", exact: true })
+    .or(stage.page.getByRole("group", { name: "Columns", exact: true }));
+  const surface =
+    stage.kit.framework === "angular"
+      ? stage.surfacePart("column-menu-panel").or(named)
+      : named;
+  return surface.filter({ visible: true }).first();
+}
+
+/** The button that goes to the next page. */
+export function nextPage(stage: Stage): Locator {
+  if (stage.kit.framework === "react") {
+    return stage.demo.getByRole("button", { name: /next/i }).first();
+  }
+  return stage.part("page-next").first();
+}
+
+/**
+ * An entry of an open menu, by its label: a menu item in most kits, a
+ * button or a labelled control in the others.
+ */
+export function menuEntry(stage: Stage, label: string): Locator {
+  const { page } = stage;
+  return page
+    .getByRole("menuitem", { name: label, exact: true })
+    .or(page.getByRole("button", { name: label, exact: true }))
+    .or(page.getByLabel(label, { exact: true }))
+    .filter({ visible: true })
+    .last();
+}
+
+/** The button that opens or closes a row's detail. */
+export function expander(stage: Stage, row: Locator): Locator {
+  if (stage.kit.framework === "angular") {
+    return stage.part("expand-button", row).first();
+  }
+  return row
+    .locator(partSelector("expand-button"))
+    .or(row.getByRole("button", { name: /^(Expand|Collapse) row$/ }))
+    .first();
+}
+
+/**
+ * Pick an option of a kit's select. A native select shows no list in a page
+ * recording, so only its value changes; a kit's own list opens and is
+ * clicked.
+ */
+export async function choose(
+  stage: Stage,
+  control: Locator,
+  choice: Choice
+): Promise<void> {
+  await stage.glide(control);
+  if (stage.kit.framework === "angular") {
+    await selectAngularOption(control, choice);
+    return;
+  }
+  if (stage.kit.framework === "vue") {
+    await chooseVueOption(stage.page, control, choice.value, choice.label);
+    return;
+  }
+  if (
+    await control.evaluate((element) => element instanceof HTMLSelectElement)
+  ) {
+    await control.selectOption({ label: choice.label });
+    return;
+  }
+  await control.click();
+  // Whatever the kit opens: a listbox, a menu, or Ant Design's own dropdown.
+  const option = stage.page
+    .locator(
+      '[role="listbox"]:visible, [role="menu"]:visible, .ant-select-dropdown:visible'
+    )
+    .last()
+    .getByText(choice.label, { exact: true })
+    .first();
+  await stage.click(option);
+}

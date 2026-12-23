@@ -21,6 +21,7 @@ import {
   filterTreeSnapshot,
   FIND_BAR,
   flattenFeatures,
+  gridRowCount,
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
@@ -47,6 +48,7 @@ import {
   getCurrentScope,
   type MaybeRefOrGetter,
   nextTick,
+  onBeforeMount,
   onScopeDispose,
   provide,
   shallowRef,
@@ -81,6 +83,7 @@ import {
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
 import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
+import { useFirstScreenful } from "./features/useFirstScreenful";
 import { createFeatureState, provideFeatureState } from "./featureState";
 import {
   groupingModelKey,
@@ -105,7 +108,7 @@ import {
   type TableBodyProjection,
 } from "./layout/modelChannels";
 import {
-  lazyCells,
+  lazily,
   type TableBodySlot,
   type TableCellModel,
   type TableRowModel,
@@ -245,12 +248,13 @@ export function useDataTableShell<TRow>(
     paged: false,
   });
   const windowCountReady = shallowRef(false);
-  const featureList = useDefaultWindowFeatures(
-    options,
-    windowFacts,
-    paintedMobileLayout,
-    hostViewActive
-  );
+  const { features: featureList, pending: windowPending } =
+    useDefaultWindowFeatures(
+      options,
+      windowFacts,
+      paintedMobileLayout,
+      hostViewActive
+    );
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
@@ -301,49 +305,55 @@ export function useDataTableShell<TRow>(
   );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
-  watch(
-    () => {
-      const flat = flattenFeatures(toValue(options.value.features) ?? []);
-      const composedGrouped =
-        flat?.some(
-          (feature) =>
-            feature.id === "grouping" || feature.id === "grouping-panel"
-        ) ?? false;
-      const composedTree =
-        flat?.some((feature) => feature.id === "tree") ?? false;
-      if (!windowCountReady.value) {
-        return {
-          rowCount: 0,
-          grouped: composedGrouped,
-          tree: composedTree,
-          fullDataset: false,
-          paged: false,
-        };
-      }
-      const current = source.value;
+  const readWindowFacts = (): typeof windowFacts.value => {
+    const flat = flattenFeatures(toValue(options.value.features) ?? []);
+    const composedGrouped =
+      flat?.some(
+        (feature) =>
+          feature.id === "grouping" || feature.id === "grouping-panel"
+      ) ?? false;
+    const composedTree =
+      flat?.some((feature) => feature.id === "tree") ?? false;
+    if (!windowCountReady.value) {
       return {
-        rowCount: current.rows.length,
-        grouped: composedGrouped || grouping.value !== undefined,
-        tree: composedTree || tree.value !== undefined,
-        fullDataset: sourceCapabilities(current).fullDataset,
-        paged: current.paginationMode === "paged",
+        rowCount: 0,
+        grouped: composedGrouped,
+        tree: composedTree,
+        fullDataset: false,
+        paged: false,
       };
-    },
-    (facts) => {
-      const previous = windowFacts.value;
-      if (
-        previous.rowCount === facts.rowCount &&
-        previous.grouped === facts.grouped &&
-        previous.tree === facts.tree &&
-        previous.fullDataset === facts.fullDataset &&
-        previous.paged === facts.paged
-      ) {
-        return;
-      }
-      windowFacts.value = facts;
-    },
-    { immediate: true, flush: "post" }
-  );
+    }
+    const current = source.value;
+    return {
+      rowCount: current.rows.length,
+      grouped: composedGrouped || grouping.value !== undefined,
+      tree: composedTree || tree.value !== undefined,
+      fullDataset: sourceCapabilities(current).fullDataset,
+      paged: current.paginationMode === "paged",
+    };
+  };
+  const applyWindowFacts = (facts: typeof windowFacts.value): void => {
+    const previous = windowFacts.value;
+    if (
+      previous.rowCount === facts.rowCount &&
+      previous.grouped === facts.grouped &&
+      previous.tree === facts.tree &&
+      previous.fullDataset === facts.fullDataset &&
+      previous.paged === facts.paged
+    ) {
+      return;
+    }
+    windowFacts.value = facts;
+  };
+  // Before the rows are drawn again, so a table that grows past the count
+  // draws its first screenful and not every row.
+  watch(readWindowFacts, applyWindowFacts, { immediate: true, flush: "pre" });
+  // A watcher armed in setup runs after the first render. The rows of that
+  // render are counted before it: in the browser only, never on a server.
+  if (getCurrentInstance())
+    onBeforeMount(() => {
+      applyWindowFacts(readWindowFacts());
+    });
   const detail = state.get(rowDetailModelKey<TRow>());
   const viewSource = computed(() =>
     projectedGroupingSource(source.value, { model: grouping.value })
@@ -640,9 +650,35 @@ export function useDataTableShell<TRow>(
         },
       }
   );
+  // While the window's file is on the way: the first screenful, with a
+  // spacer for the rest.
+  const firstScreenful = useFirstScreenful<TRow>({
+    pending: () => windowPending.value,
+    body: () => body.value,
+    cards: () => table.isMobile.value,
+    options: () => resolved.value,
+    rowCount: () => gridRowCount(source.value),
+  });
   const windowedBody = computed(
-    () => bodyWindow.value?.projection ?? body.value
+    () =>
+      bodyWindow.value?.projection ?? firstScreenful.value?.body ?? body.value
   );
+  // A row asked for while the window is on the way is scrolled to when the
+  // window can: the rows past the first screenful are not drawn before then.
+  let askedRow: string | undefined;
+  watch(
+    () => bodyWindow.value !== undefined,
+    (windowed) => {
+      const key = askedRow;
+      askedRow = undefined;
+      if (!windowed || key === undefined) return;
+      // After this flush, the window's virtualizer holds the table's rows.
+      void nextTick(() => bodyWindow.value?.scrollToRow(key));
+    }
+  );
+  watch(windowPending, (pending) => {
+    if (!pending && bodyWindow.value === undefined) askedRow = undefined;
+  });
   const bodyRows = computed(() =>
     body.value.desktop.bodySlots
       ? body.value.desktop.bodySlots.flatMap((slot) =>
@@ -1007,7 +1043,7 @@ export function useDataTableShell<TRow>(
         : original;
     if (!editingOn.value || row.summary) return row;
     rowTargets.set(row.key, row.row);
-    const editableCells = lazyCells(() =>
+    const editableCells = lazily(() =>
       row.cells.map((cell) => editableCell(row, cell))
     );
     return withRowFields(
@@ -1309,7 +1345,9 @@ export function useDataTableShell<TRow>(
     bodyRows,
     scrollToRow: (index: number) => {
       const row = bodyRows.value[index - table.windowStart.value];
-      if (row) bodyWindow.value?.scrollToRow(row.key);
+      if (!row) return;
+      if (bodyWindow.value) bodyWindow.value.scrollToRow(row.key);
+      else if (windowPending.value) askedRow = row.key;
     },
     scrollToColumn: (index: number) => {
       const column = table.columns.value[index];

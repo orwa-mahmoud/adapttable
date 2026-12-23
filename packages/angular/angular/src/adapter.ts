@@ -387,6 +387,16 @@ export {
 } from "@adapttable/core";
 export { offersAllMatching } from "@adapttable/core/binding";
 export {
+  CARD_CELL_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "@adapttable/core/binding";
+export {
   approvalReview,
   CHECKLIST_LIST_HEIGHT,
   devWarn,

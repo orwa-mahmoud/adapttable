@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { commandPaletteTests } from "../../react/test/kit/suites/commandPalette";
@@ -45,11 +45,25 @@ describe("command palette (antd)", () => {
   // Scoped by part: a table renders its own comboboxes, so the role alone
   // is ambiguous.
 
-  it("fills the width its limit allows", () => {
+  it("opens in antd's own modal, named for a screen reader", () => {
     table();
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
 
-    expect(getComputedStyle(palette()!).width).toBe("100%");
+    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    expect(dialog).toHaveClass("ant-modal");
+    expect(palette()).toContainElement(dialog);
+  });
+
+  it("keeps the search box and the list inside the modal", () => {
+    table();
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+
+    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    const input = document.querySelector(
+      '[data-adapttable-part="command-input"]'
+    );
+    expect(dialog).toContainElement(input as HTMLElement);
+    expect(input).toHaveFocus();
   });
 
   it("binds nothing when the prop is absent", () => {

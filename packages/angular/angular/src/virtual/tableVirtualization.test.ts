@@ -239,6 +239,15 @@ describe("injectTableVirtualizer in a scroll box", () => {
     expect(window.paddingBottom).toBe(15 * 40);
   });
 
+  it("starts from where the box is already scrolled", async () => {
+    layout.row = () => 40;
+    layout.scrollTop = 400;
+    const { host } = await mount(BoxHost);
+    expect(layout.scrollTop).toBe(400);
+    expect(rendered()).toEqual(["10", "11", "12", "13", "14"]);
+    expect(host.vz.virtualization().paddingTop).toBe(400);
+  });
+
   it("moves the window as the box scrolls, and says once when the end is in view", async () => {
     layout.row = () => 40;
     const { fixture, host } = await mount(BoxHost);

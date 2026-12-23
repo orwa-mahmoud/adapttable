@@ -13,6 +13,7 @@ import {
   input,
   type Signal,
 } from "@angular/core";
+import { TuiHintDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 
@@ -28,7 +29,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
  * @internal
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [...TAIGA_CONTROLS, TuiHintDirective],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -71,21 +72,27 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           {{ p.labels.clearAll }}
         </button>
         @for (action of actions(); track action.action.key) {
-          <button
-            tuiButton
-            size="s"
-            appearance="secondary"
-            type="button"
-            data-adapttable-part="bulk-button"
-            [attr.title]="action.reason ?? null"
-            [attr.data-color]="action.action.color ?? null"
-            [disabled]="
-              action.reason !== undefined || runner.pending() !== null
-            "
-            (click)="run(action.action)"
+          <span
+            [tuiHint]="action.reason"
+            [style.display]="action.reason ? 'inline-flex' : 'contents'"
           >
-            {{ action.action.label }}
-          </button>
+            <button
+              tuiButton
+              size="s"
+              appearance="secondary"
+              type="button"
+              data-adapttable-part="bulk-button"
+              [style.pointer-events]="action.reason ? 'none' : null"
+              [attr.title]="action.reason ?? null"
+              [attr.data-color]="action.action.color ?? null"
+              [disabled]="
+                action.reason !== undefined || runner.pending() !== null
+              "
+              (click)="run(action.action)"
+            >
+              {{ action.action.label }}
+            </button>
+          </span>
         }
         @if (errorMessage(); as message) {
           <span data-adapttable-part="bulk-error" role="alert">{{

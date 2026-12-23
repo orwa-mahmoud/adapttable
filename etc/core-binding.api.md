@@ -4979,12 +4979,14 @@ export function exportProgressView(progress: ExportProgressState, labels: TableL
 // @public
 export interface ExportQuery {
     filters: ExtraFilters;
+    filterTree: QueryFilterGroup | undefined;
     groupBy: readonly string[];
     limit: number | undefined;
     page: number | undefined;
     search: string;
     sortBy: string | undefined;
     sortDir: SortDirection | undefined;
+    sortLevels: readonly SortLevel[];
 }
 
 // @public

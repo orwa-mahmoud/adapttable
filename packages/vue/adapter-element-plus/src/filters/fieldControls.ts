@@ -5,15 +5,15 @@ import type {
 import { h } from "vue";
 
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
-import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { elementValueField } from "../controls/valueField";
 
 export function elementFilterControls(
   names: () => DataTableClassNames
 ): FilterFieldSlots {
   return {
     Input: (control) =>
-      h(ElementInput, {
+      elementValueField({
         ...control.attrs,
         value: control.value,
         type: control.type,

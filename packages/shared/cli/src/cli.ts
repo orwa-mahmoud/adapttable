@@ -10,8 +10,9 @@ import {
 import { dirname, extname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import type { KitInfo } from "./detect";
 import type { MigrationResult } from "./importMigration";
-import type { InitIO } from "./init";
+import type { InitIO, InitOptions } from "./init";
 import { InitError } from "./initError";
 
 /** What a migrate command does to one file: its source and its path in. */
@@ -49,6 +50,14 @@ const MIGRATIONS: Readonly<Record<string, () => Promise<FileMigration>>> = {
   "migrate-v4": async () => (await import("./migrateV4")).migrateV4File,
   "migrate-v5": () =>
     scriptMigration(async () => (await import("./migrateV5")).migrateV5Source),
+  "migrate-column-layout": async () => {
+    const { migrateColumnLayoutFile } = await import("./migrateColumnLayout");
+    return (source, file) =>
+      migrateColumnLayoutFile(source, (path) => {
+        const beside = resolve(dirname(file), path);
+        return existsSync(beside) ? readFileSync(beside, "utf8") : undefined;
+      });
+  },
 };
 
 const SOURCE_EXTENSIONS = new Set([
@@ -194,27 +203,42 @@ function runMigrate(
   return issueCount > 0 ? 1 : 0;
 }
 
+/** The options written after `init`; `--kit=<kit>` reads as `--kit <kit>`. */
+function initOptions(
+  argv: readonly string[],
+  kits: readonly KitInfo[]
+): InitOptions {
+  const args = argv.flatMap((argument) =>
+    argument.startsWith("--kit=") ? argument.split("=", 2) : [argument]
+  );
+  let kit;
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (argument === "--force") continue;
+    if (argument !== "--kit")
+      throw new InitError(`Unknown init option: ${argument}`);
+    const name = args[++index];
+    kit = kits.find((entry) => entry.kit === name)?.kit;
+    if (kit === undefined)
+      throw new InitError(`Unknown kit: ${name ?? "(missing --kit value)"}`);
+  }
+  return { force: args.includes("--force"), kit };
+}
+
 /** Scaffold a table into the project at `cwd`. */
 async function runInitCommand(
   argv: readonly string[],
   cwd: string
 ): Promise<void> {
-  const [{ runInit }, { KITS }] = await Promise.all([
+  const [{ runInit }, { KITS }, { findPackageManager }] = await Promise.all([
     import("./init"),
     import("./detect"),
+    import("./findPackageManager"),
   ]);
-  let kit;
-  for (let index = 1; index < argv.length; index++) {
-    const argument = argv[index];
-    if (argument === "--force") continue;
-    if (argument !== "--kit")
-      throw new InitError(`Unknown init option: ${argument}`);
-    const name = argv[++index];
-    kit = KITS.find((entry) => entry.kit === name)?.kit;
-    if (kit === undefined)
-      throw new InitError(`Unknown kit: ${name ?? "(missing --kit value)"}`);
-  }
-  runInit(createNodeIO(cwd), { force: argv.includes("--force"), kit });
+  runInit(createNodeIO(cwd), {
+    ...initOptions(argv.slice(1), KITS),
+    packageManager: findPackageManager(cwd),
+  });
 }
 
 async function main(argv: readonly string[], cwd: string): Promise<number> {
@@ -223,13 +247,21 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
   // command and show usage instead.
   if (
     command === undefined ||
-    command === "--help" ||
-    command === "-h" ||
-    command === "help"
+    command === "help" ||
+    argv.includes("--help") ||
+    argv.includes("-h")
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable migrate-column-layout [paths...] [--check]\n  adapttable --version\n\nScaffold a table, migrate the provably safe parts of v2, v3 or v4 source, or add the feature that applies a column layout to Vue and Angular tables."
     );
+    return 0;
+  }
+  if (command === "--version") {
+    const manifest = readFileSync(
+      new URL("../package.json", import.meta.url),
+      "utf8"
+    );
+    console.log((JSON.parse(manifest) as { version: string }).version);
     return 0;
   }
   const loadMigration = Object.hasOwn(MIGRATIONS, command)
@@ -237,7 +269,7 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
     : undefined;
   if (command !== "init" && loadMigration === undefined) {
     console.error(
-      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4 or adapttable migrate-v5`
+      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4, adapttable migrate-v5 or adapttable migrate-column-layout`
     );
     return 1;
   }

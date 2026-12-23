@@ -10,7 +10,14 @@ import {
   useTableFeatures,
   withKitEnvironment,
 } from "@adapttable/react/adapter";
-import { Box, Button, Flex, Progress, Stack, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  EmptyState,
+  Flex,
+  Progress,
+  Stack,
+} from "@chakra-ui/react";
 import { createContext, useContext } from "react";
 
 import { AccentColor, useAccentColor } from "./components/accent";
@@ -21,7 +28,6 @@ import { footer } from "./components/PaginationFooter";
 import { LoadingState } from "./components/TableSkeleton";
 import { Toolbar, ToolbarClassName } from "./components/Toolbar";
 import { useChakraLibrary } from "./libraryEnvironment";
-import { subtleText } from "./styles";
 import type { DataTableProps } from "./types";
 
 /** The table `size` the host chose; absent, the density picks it. */
@@ -148,29 +154,19 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
-  empty: (labels, onClear) =>
-    onClear ? (
-      <Stack
-        data-adapttable-part="empty"
-        role="status"
-        align="center"
-        py={10}
-        gap={3}
-      >
-        <Text {...subtleText}>{labels.noResults}</Text>
-        <ClearFilters label={labels.clearAll} onClear={onClear} />
-      </Stack>
-    ) : (
-      <Text
-        data-adapttable-part="empty"
-        role="status"
-        {...subtleText}
-        textAlign="center"
-        py={10}
-      >
-        {labels.noData}
-      </Text>
-    ),
+  empty: (labels, onClear) => (
+    <EmptyState.Root data-adapttable-part="empty" role="status" size="sm">
+      <EmptyState.Content>
+        {/* A paragraph: the table's empty state is no heading of the page. */}
+        <EmptyState.Title as="p">
+          {onClear ? labels.noResults : labels.noData}
+        </EmptyState.Title>
+        {onClear ? (
+          <ClearFilters label={labels.clearAll} onClear={onClear} />
+        ) : null}
+      </EmptyState.Content>
+    </EmptyState.Root>
+  ),
   error: (state, labels) => (
     <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
   ),

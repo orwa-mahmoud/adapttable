@@ -46,7 +46,7 @@ const SEPARATOR_PROPS = {};
       data-adapttable-part="context-menu-item"
       [disabled]="props().item.disabled === true"
       [attr.data-danger]="props().item.danger === true ? '' : null"
-      style="display: block; width: 100%; text-align: start; border: 0; background: transparent; color: inherit; font: inherit; padding: 0.4em 0.6em; cursor: pointer"
+      style="text-align: start"
       (click)="props().onSelect()"
     >
       {{ props().item.label }}
@@ -71,8 +71,8 @@ export class AdaptContextMenuItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hr
+      class="dropdown-divider"
       data-adapttable-part="context-menu-separator"
-      style="border: 0; border-top: 1px solid currentColor"
     />
   `,
 })

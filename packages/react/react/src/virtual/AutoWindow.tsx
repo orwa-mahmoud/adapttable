@@ -3,7 +3,9 @@
  *
  * It draws nothing. The body stays mounted while the window arrives, so the
  * focus, the selection and the scroll position stay with it. Reached only
- * through {@link ./windowLoader}.
+ * through {@link ./windowLoader}, which loads it as a file that holds copies
+ * of the modules it uses. A context of the table is therefore not visible
+ * here: what the window reads comes in as props.
  */
 
 import { drawnItemSize } from "@adapttable/core/binding";
@@ -16,6 +18,7 @@ import {
 } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
+import { FeatureStates } from "../features/featureState";
 import type { ComposedTableProps } from "../props";
 import { useVirtualChromeBody } from "./useVirtualChromeBodyData";
 import type { WindowedBodies } from "./windowedBodies";
@@ -27,6 +30,8 @@ export interface AutoWindowProps<TRow> {
   /** The box the rows already scroll in, when the table has one. */
   readonly scrollBox: HTMLElement | null;
   readonly bodies: WindowedBodies<TRow>;
+  /** What the table's features published. */
+  readonly featureStates: ReadonlyMap<string, unknown>;
 }
 
 function AutoWindowRows<TRow>({
@@ -34,7 +39,7 @@ function AutoWindowRows<TRow>({
   props,
   scrollBox,
   bodies,
-}: AutoWindowProps<TRow>): ReactNode {
+}: Omit<AutoWindowProps<TRow>, "featureStates">): ReactNode {
   const { isMobile, rootRef } = chrome;
   // The rows on the page say how tall a row is, so the space held for the rest
   // is right from the start and what the reader looks at stays in place.
@@ -67,8 +72,19 @@ function AutoWindowRows<TRow>({
   return null;
 }
 
+function AutoWindowScope<TRow>({
+  featureStates,
+  ...rows
+}: AutoWindowProps<TRow>): ReactNode {
+  return (
+    <FeatureStates states={featureStates}>
+      <AutoWindowRows {...rows} />
+    </FeatureStates>
+  );
+}
+
 /**
  * Runs the window's hooks and leaves the rows for the body beside it. Kept
  * while its props are, so the body's own passes do not run it again.
  */
-export const AutoWindow = memo(AutoWindowRows) as typeof AutoWindowRows;
+export const AutoWindow = memo(AutoWindowScope) as typeof AutoWindowScope;

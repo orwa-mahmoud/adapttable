@@ -20,6 +20,7 @@ import {
 import { NzAlertModule } from "ng-zorro-antd/alert";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzFlexModule } from "ng-zorro-antd/flex";
+import { NzTooltipDirective } from "ng-zorro-antd/tooltip";
 import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 /**
@@ -30,7 +31,13 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
  */
 @Component({
   selector: "adapt-bulk-bar",
-  imports: [NzAlertModule, NzButtonModule, NzFlexModule, NzTypographyModule],
+  imports: [
+    NzAlertModule,
+    NzButtonModule,
+    NzFlexModule,
+    NzTooltipDirective,
+    NzTypographyModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./bulkActionBar.html",
 })

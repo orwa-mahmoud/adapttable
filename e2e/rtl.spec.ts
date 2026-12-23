@@ -188,3 +188,21 @@ for (const kit of builtAdapters("angular")) {
     expect(Math.abs(after!.x - before!.x)).toBeLessThan(2);
   });
 }
+
+for (const kit of ["react", "vue", "angular"].flatMap((framework) =>
+  builtAdapters(framework)
+)) {
+  const features = featuresOf(kit);
+  const feature =
+    features.find((candidate) => candidate.slug === "filtering") ??
+    features[0]!;
+  test(`${kit.key}: ?dir=rtl turns the whole demo box`, async ({ page }) => {
+    await page.goto(`/${kit.key}/${feature.slug}/?dir=rtl`);
+    await expect(demo(page).first()).toBeVisible();
+    expect(
+      await demo(page)
+        .first()
+        .evaluate((element) => getComputedStyle(element).direction)
+    ).toBe("rtl");
+  });
+}

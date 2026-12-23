@@ -12,6 +12,7 @@ import { computed, Fragment, h, shallowRef, watch } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
+import { vuesticValueField } from "../controls/valueField";
 import VuesticCheckbox from "../controls/VuesticCheckbox.vue";
 import VuesticInput from "../controls/VuesticInput.vue";
 import VuesticSelect from "../controls/VuesticSelect.vue";
@@ -96,14 +97,22 @@ const controls: FilterHeaderSlots = {
       class: control.className,
       onChange: control.onChange,
     }),
+  // A calendar under a header cell mounts outside the scroll box, as the
+  // checklist does, so a short table does not clip it.
   Range: (control) =>
-    h(VuesticInput, {
-      value: control.value,
-      type: control.type,
-      dir: props.dir,
-      "aria-label": control.label,
-      onChange: control.onChange,
-    }),
+    vuesticValueField(
+      {
+        value: control.value,
+        type: control.type,
+        dir: props.dir,
+        "aria-label": control.label,
+        onChange: control.onChange,
+      },
+      {
+        teleported: true,
+        appendTo: fullscreen.value?.container ?? undefined,
+      }
+    ),
   Multi: (control) =>
     h(Fragment, { key: `${props.def.key}:${props.def.type}` }, [
       vuesticButton(

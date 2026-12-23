@@ -13,6 +13,7 @@ import { h, type VNodeChild } from "vue";
 
 import { Button } from "./components/button";
 import { shadcnControlAttrs, shadcnSelectionCheckbox } from "./controls";
+import { shadcnTooltip } from "./lib/tooltip";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
@@ -43,18 +44,19 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
         ...props,
         slots: {
           Button: ({ label, expanded, className, onClick }) =>
-            shadcnAction(
-              {
-                variant: "ghost",
-                size: "icon-sm",
-                class: className,
-                "data-adapttable-part": "column-group-toggle",
-                "aria-label": label,
-                "aria-expanded": expanded,
-                title: label,
-                onClick,
-              },
-              chevron(expanded)
+            shadcnTooltip(label, () =>
+              shadcnAction(
+                {
+                  variant: "ghost",
+                  size: "icon-sm",
+                  class: className,
+                  "data-adapttable-part": "column-group-toggle",
+                  "aria-label": label,
+                  "aria-expanded": expanded,
+                  onClick,
+                },
+                chevron(expanded)
+              )
             ),
         },
       }),

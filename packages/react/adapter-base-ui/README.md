@@ -100,7 +100,7 @@ Behavior lives in `@adapttable/core`; this package only renders Base UI primitiv
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
 - **States** — skeleton loading, error with retry, and an empty state.
 - **RTL** via `dir`; **dark mode** follows your theme tokens.
-- **Customisation** — `slots`, `className`, injectable `confirm` — Base UI ships unstyled, so every part is yours, and the full headless escape hatch via `@adapttable/react`.
+- **Customisation** — `slots`, `classNames`, `accentColor`, `size`, injectable `confirm` — Base UI ships unstyled, so every part is yours, and the full headless escape hatch via `@adapttable/react`.
 
 ## See it work
 

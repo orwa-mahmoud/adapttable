@@ -10,6 +10,8 @@ import { columnMenu } from "@adapttable/taiga-ui/column-menu";
 import { rowActions } from "@adapttable/taiga-ui/row-actions";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { TuiHintDirective } from "@taiga-ui/core";
 
 import { actionsTests } from "../../angular/test/kit/suites/actions";
 import { kit } from "../testing/kit";
@@ -106,7 +108,9 @@ describe("the Taiga UI Angular bulk actions", () => {
         onClick: () => undefined,
       },
     ];
-    const { part, parts, settle } = await mount([bulkActions(actions)]);
+    const { fixture, part, parts, settle } = await mount([
+      bulkActions(actions),
+    ]);
     expect(part("bulk-bar")).toBeNull();
     parts<HTMLInputElement>("checkbox")[1]!.click();
     await settle();
@@ -116,6 +120,11 @@ describe("the Taiga UI Angular bulk actions", () => {
     const [archive, locked] = parts<HTMLButtonElement>("bulk-button");
     expect(locked?.disabled).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so Taiga's hint sits around it.
+    const hint = fixture.debugElement
+      .queryAll(By.directive(TuiHintDirective))
+      .find((node) => node.nativeElement === locked?.parentElement);
+    expect(hint?.injector.get(TuiHintDirective).content()).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

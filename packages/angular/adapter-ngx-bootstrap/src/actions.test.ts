@@ -109,6 +109,14 @@ describe("the unstyled Angular bulk actions", () => {
     const [archive, locked] = parts<HTMLButtonElement>("bulk-button");
     expect(locked?.disabled).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so the hint opens from around it.
+    locked!.parentElement!.dispatchEvent(
+      new MouseEvent("mouseover", { bubbles: true })
+    );
+    await settle();
+    expect(
+      part("bulk-bar")?.querySelector(".tooltip-inner")?.textContent?.trim()
+    ).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

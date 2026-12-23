@@ -273,6 +273,27 @@ describe("DesktopTable layered chrome", () => {
     expect(screen.getAllByRole("button", { name: "Locked" })[0]).toBeDisabled();
   });
 
+  it("states a blocked action's reason as text in the actions menu", async () => {
+    mount({
+      rowActionsLayout: "menu",
+      rowActions: [
+        { key: "edit", label: "Edit", onClick: vi.fn() },
+        {
+          key: "locked",
+          label: "Locked",
+          isDisabled: () => true,
+          disabledReason: () => "No access",
+          onClick: vi.fn(),
+        },
+      ],
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "Row actions" })[0]!);
+
+    const blocked = await screen.findByRole("menuitem", { name: /Locked/ });
+    expect(blocked).toHaveTextContent("No access");
+    expect(blocked).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("opens a row detail and groups with the leading chrome still present", () => {
     const { container } = mount({
       ...fullChrome,

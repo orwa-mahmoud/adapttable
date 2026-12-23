@@ -16,6 +16,7 @@ import {
   ActionIcon,
   Button as MantineButton,
   Popover as MantinePopover,
+  rem,
   Select as MantineSelect,
   TextInput as MantineTextInput,
 } from "@mantine/core";
@@ -193,43 +194,51 @@ export function Popover({
   );
 }
 
+/** Mantine's own unit: lengths that follow the theme's `scale`. */
+const STEP = /* @__PURE__ */ rem(4);
+const GAP = /* @__PURE__ */ rem(6);
+
 const LOOK: KitColumnMenuLook = {
-  panel: { padding: 4, minWidth: 250, maxHeight: "min(70vh, 480px)" },
+  panel: {
+    padding: STEP,
+    minWidth: /* @__PURE__ */ rem(250),
+    maxHeight: `min(70vh, ${/* @__PURE__ */ rem(480)})`,
+  },
   heading: {
     fontWeight: 600,
     textTransform: "uppercase",
-    paddingInline: 4,
-    paddingBottom: 6,
+    paddingInline: STEP,
+    paddingBottom: GAP,
   },
-  search: { marginBottom: 6 },
+  search: { marginBottom: GAP },
   bulk: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
-    marginBottom: 6,
-    paddingInline: 4,
+    gap: STEP,
+    marginBottom: GAP,
+    paddingInline: STEP,
   },
   row: {
     display: "flex",
     flexWrap: "nowrap",
     alignItems: "center",
     justifyContent: "flex-start",
-    gap: 6,
-    padding: "2px 4px",
+    gap: GAP,
+    padding: `${/* @__PURE__ */ rem(2)} ${STEP}`,
   },
-  rowSpacer: { width: 22 },
+  rowSpacer: { width: /* @__PURE__ */ rem(22) },
   grip: {},
-  divider: { marginBlock: 4 },
-  submenu: { padding: "0 4px 4px" },
+  divider: { marginBlock: STEP },
+  submenu: { padding: `0 ${STEP} ${STEP}` },
   choice: {},
-  renameForm: { padding: 4 },
+  renameForm: { padding: STEP },
   renameActions: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
-    marginTop: 4,
+    gap: STEP,
+    marginTop: STEP,
   },
   accent: "var(--mantine-primary-color-filled)",
 };

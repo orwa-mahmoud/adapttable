@@ -187,6 +187,10 @@ export function useCustomLayout<TRow>(input: {
           onEndReached: () => {
             if (context.table.canLoadMore.value) context.table.loadMore();
           },
+          // A key is a line of rows: the end of the list is counted in rows.
+          itemCount: () => rows.value.length,
+          lastItemOf: (line) =>
+            Math.min((line + 1) * perLine.value, rows.value.length) - 1,
         })
       );
       cleanup(() => scope.stop());

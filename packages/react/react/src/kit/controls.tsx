@@ -606,6 +606,9 @@ function ActivateCell({
   onClick,
   onKeyDown,
 }: Readonly<EditableCellActivateProps<ReactNode>>) {
+  // In a card the value is a touch target: taller, and no wider than it was,
+  // so it still lines up with the fields beside it.
+  const touchHeight = useMobileTarget()?.minHeight;
   return (
     <button
       ref={activateRef}
@@ -619,7 +622,11 @@ function ActivateCell({
       onDoubleClick={onDoubleClick}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      style={ACTIVATE_STYLE}
+      style={
+        touchHeight === undefined
+          ? ACTIVATE_STYLE
+          : { ...ACTIVATE_STYLE, minHeight: touchHeight }
+      }
     >
       {display}
     </button>

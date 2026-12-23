@@ -7,11 +7,15 @@ import {
   type KitCellInputProps,
   multiDraftFromSelect,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Input as ChakraInput } from "@chakra-ui/react";
 
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as ChakraCheckbox, NativeSelect } from "./primitives";
+
+/** Chakra's 44 px field in a card, where it is a touch target. */
+const useFieldSize = (): "sm" | "lg" => (useMobileTarget() ? "lg" : "sm");
 
 function Checkbox({
   ctrl,
@@ -52,7 +56,7 @@ function MultiSelect({
   return (
     <NativeSelect
       multiple
-      size="sm"
+      size={useFieldSize()}
       w="100%"
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
@@ -76,7 +80,7 @@ function Select({
 }: Readonly<KitCellEditorProps>) {
   return (
     <NativeSelect
-      size="sm"
+      size={useFieldSize()}
       w="100%"
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
@@ -105,7 +109,7 @@ function Input({
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="sm"
+      size={useFieldSize()}
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}

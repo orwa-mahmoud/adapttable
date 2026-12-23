@@ -61,6 +61,7 @@ export const OWN_FILES = new Set([
   "src/components/columnMenu.ts",
   "src/components/filterPanel.ts",
   "src/components/filterPopover.ts",
+  "src/components/kitTooltip.ts",
   "src/components/paginationFooter.ts",
   "src/components/rowActionButtons.html",
   "src/components/rowActionButtons.ts",

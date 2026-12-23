@@ -117,7 +117,8 @@ stylesheet.
 For a shell assembled directly, keep persistent state separate from feature composition:
 
 1. Resolve inherited and local features, their options and slot fills
-2. Create `injectTableData`, preserving its source and filter runtime
+2. Create `injectTableDataLean`, handing it the filter `engine` only while a
+   filters feature is composed, and keep its source and filter runtime
 3. Create `injectDataTable` with the source signal, column inputs, labels,
    direction and any controlled state
 4. Build the live table runtime and per-table feature state, then call

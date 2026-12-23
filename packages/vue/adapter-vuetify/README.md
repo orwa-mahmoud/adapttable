@@ -213,7 +213,8 @@ Cancel controls; `batchEditing(onBatchEdit)` stages changes across rows until
 the batch Save action. Return a promise for asynchronous saves and supply new
 rows after the host accepts a write.
 
-Text, number and date/time editors use `VTextField`; booleans use
+Text, number, date-time and time editors use `VTextField`; a date editor uses
+`VDateInput` and commits plain `YYYY-MM-DD` text; booleans use
 `VCheckboxBtn`; select and multi-select editors use `VSelect`, including its
 menu, keyboard handling and native focus target. Validation remains in the
 binding and its accessible error message is associated with the actual input.
@@ -223,16 +224,19 @@ Custom editors receive the existing binding controller. `editHistory`,
 ## Filters
 
 Import `filters` from `@adapttable/vuetify/filters` and supply the binding's
-filter definitions. Text, numeric and date fields use `VTextField`; operators
+filter definitions. Text and numeric fields use `VTextField`; a date field uses
+`VDateInput`, shows the day in the reader's format and hands the filter plain
+`YYYY-MM-DD` text, so saved views and the URL keep that form; operators
 and single choices use `VSelect`; multiple choices use `VCheckboxBtn`. The
 searchable checklist uses binding-owned facets and windowing, with `VChip`
 counts. Set `{ tree: true }` to include the advanced AND/OR builder inside a
 Vuetify expansion panel.
 
 The default filter surface is a `VMenu` anchored to its trigger with no
-backdrop. Set `{ mode: "drawer" }` for a `VDialog` whose content contains the
-actual dimming `VSheet` backdrop and a `VCard` side panel. Vuetify owns the
-portal, scroll blocking, focus trap and overlay stack. The binding owns open
+backdrop. Set `{ mode: "drawer" }` for a `VDialog` placed at the end edge with a
+`VCard` side panel. Vuetify draws the scrim, which carries the
+`filters-backdrop` part and `classNames.filtersBackdrop`, and owns the
+portal, scroll blocking, focus trap, overlay stack and outside press. The binding owns open
 state and filter writes. Nested select menus retain their keyboard and
 pointer behavior.
 

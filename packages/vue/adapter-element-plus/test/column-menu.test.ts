@@ -100,6 +100,7 @@ describe("Element Plus Columns and rename controls", () => {
         row(panel, "Name"),
         part("column-menu-pin")
       );
+      expect(pin.classList.contains("el-button--primary")).toBe(false);
       pin.click();
       await tick();
       expect(view.changed).toHaveBeenCalledTimes(1);
@@ -116,6 +117,9 @@ describe("Element Plus Columns and rename controls", () => {
       await tick();
       expect(node(row(panel, "Name"), part("column-menu-pin"))).toBe(pin);
       expect(pin.getAttribute("aria-pressed")).toBe("true");
+      // A pinned column's pin button is the kit's own filled primary button.
+      expect(pin.classList.contains("el-button--primary")).toBe(true);
+      expect(pin.classList.contains("is-text")).toBe(false);
       expect(
         node(view.root, 'th[data-column-key="name"]').getAttribute(
           "data-pinned"

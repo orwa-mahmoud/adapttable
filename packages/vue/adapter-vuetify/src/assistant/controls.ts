@@ -7,6 +7,7 @@ import { VCard } from "vuetify/components/VCard";
 import { VChip } from "vuetify/components/VChip";
 
 import { vuetifyButton } from "../controls";
+import { withVuetifyHint } from "../controls/hint";
 import VuetifySelect from "../controls/VuetifySelect.vue";
 import { VuetifyAssistantComposer } from "./Composer";
 import { VuetifyExamplesMenu } from "./ExamplesMenu";
@@ -43,21 +44,27 @@ const surface = (
 
 export const vuetifyAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    vuetifyButton(
-      {
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-        size: props.part === "assistant-launcher" ? "default" : "small",
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withVuetifyHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        vuetifyButton(
+          {
+            ...hint,
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            class: props.className,
+            disabled: props.disabled,
+            onClick: props.onClick,
+            size: props.part === "assistant-launcher" ? "default" : "small",
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) => h(VuetifyAssistantComposer, props),
   Badge: (props) =>

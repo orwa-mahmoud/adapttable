@@ -93,7 +93,7 @@ from a server-paginated query — the component doesn't change.
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
 - **States** — `Skeleton` loading, `Alert` error with retry, and an empty state.
 - **RTL** via `dir`; **dark mode** follows the MUI theme.
-- **Customisation** — `slots` (skeleton, empty), `className`, `size`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
+- **Customisation** — `slots` (skeleton, empty), `className`, `classNames`, injectable `confirm`, and the full headless escape hatch via `@adapttable/react`.
 
 ## See it work
 

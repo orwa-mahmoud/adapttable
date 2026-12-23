@@ -4,8 +4,8 @@ import type {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
+import { vuesticValueField } from "../controls/valueField";
 import VuesticCheckbox from "../controls/VuesticCheckbox.vue";
-import VuesticInput from "../controls/VuesticInput.vue";
 import VuesticSelect from "../controls/VuesticSelect.vue";
 
 export function vuesticFilterControls(
@@ -13,7 +13,7 @@ export function vuesticFilterControls(
 ): FilterFieldSlots {
   return {
     Input: (control) =>
-      h(VuesticInput, {
+      vuesticValueField({
         ...control.attrs,
         value: control.value,
         type: control.type,

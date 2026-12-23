@@ -127,7 +127,11 @@
               ></span>
               {{ v.table.labels().filters }}
               @if (f.count() > 0) {
-                <span data-taiga-part="filters-count">{{ f.count() }}</span>
+                <tui-badge-notification
+                  size="s"
+                  data-taiga-part="filters-count"
+                  >{{ f.count() }}</tui-badge-notification
+                >
               }
             </button>
           </ng-template>
@@ -223,6 +227,8 @@
 
       @if (v.table.isRefreshing()) {
         <progress
+          tuiProgressBar
+          size="s"
           [attr.aria-label]="v.table.labels().loading"
           data-taiga-part="refresh-indicator"
         ></progress>

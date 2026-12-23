@@ -4,6 +4,12 @@
 scrollable extent of the full loaded set. It reduces DOM work; it does not fetch
 the entire dataset or make a server page contain rows the host never loaded.
 
+A plain list needs no feature: from 1,000 rows on a desktop, and from 500 on a
+phone, it draws only the rows or cards on screen, when it is not paged, holds every row of its filtered data, and is
+neither grouped nor a tree. Compose `virtualize()` for the other tables and to
+set the sizes, or `virtualize(false)` to draw every row. The browser's own Find
+sees only the rows on screen; printing prints every row.
+
 ```ts
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";

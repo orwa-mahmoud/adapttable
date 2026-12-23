@@ -254,6 +254,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("Taiga card", () => {
+  it("places the title, the fields and the selection in the kit's card", async () => {
+    const { settle } = await mount();
+    const card = part("card");
+    const surface = card.querySelector(".adapt-taiga-card");
+    const title = surface?.querySelector(
+      ".adapt-taiga-card-header .adapt-taiga-card-title"
+    );
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    const body = surface?.querySelector(".adapt-taiga-card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+
+    expect(surface?.classList).not.toContain("adapt-taiga-card-selected");
+    card.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await settle();
+    expect(card.hasAttribute("data-selected")).toBe(true);
+    expect(card.querySelector(".adapt-taiga-card")?.classList).toContain(
+      "adapt-taiga-card-selected"
+    );
+  });
+});
+
 describe("mobile card reach", () => {
   it.each([280, "18rem", 0])(
     "makes the bounded native list keyboard-focusable for maxHeight=%s",

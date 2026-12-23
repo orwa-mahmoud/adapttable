@@ -97,6 +97,8 @@ describe("Naive DataTable optional shared outer layout", () => {
       host.querySelectorAll('[data-adapttable-part="scroll-box"]')
     ).toHaveLength(1);
     expect(host.querySelectorAll("table.n-table")).toHaveLength(1);
+    // The scroll box draws the frame; the table inside adds no second one.
+    expect(host.querySelector("table.n-table--bordered")).toBeNull();
     expect(host.querySelector(".n-data-table")).toBeNull();
     expect(host.querySelector("table")!.getAttribute("aria-label")).toBe(
       "Team people"

@@ -4,9 +4,10 @@
   color: inherit;
   min-width: 0;
 }
+/* Quasar's own dark surface, the one its cards and tables take. */
 .adapttable-quasar .q-dark,
 .body--dark .adapttable-quasar {
-  --adapttable-quasar-surface: #1d1d1d;
+  --adapttable-quasar-surface: var(--q-dark);
 }
 .adapttable-quasar [data-adapttable-part="toolbar"],
 .adapttable-quasar [data-adapttable-part="footer"],
@@ -17,10 +18,9 @@
   gap: 0.5rem;
   padding-block: 0.75rem;
 }
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field draws its own search icon; it pushes the toolbar controls to the
+ * end of the row. */
 .adapttable-quasar [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 15rem;
@@ -31,31 +31,24 @@
 .adapttable-quasar [data-adapttable-part="search-field"] > * {
   flex: 1 1 auto;
 }
-.adapttable-quasar [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.75rem;
-  z-index: 1;
-  flex: none;
-  opacity: 0.7;
-  pointer-events: none;
-}
-.adapttable-quasar [data-adapttable-part="search-field"] .q-field__control {
-  padding-inline-start: 2.5rem;
-}
-.adapttable-quasar .q-btn {
+/* Every button is touch-sized at every width; the tree spacer and the expand
+ * column are sized to match. The panels below are drawn outside the table
+ * root. */
+:is(
+    .adapttable-quasar,
+    .adapttable-quasar-density-toggle,
+    .adapttable-quasar-export,
+    .adapttable-quasar-column-panel,
+    .adapttable-quasar-views-panel,
+    .adapttable-quasar-filter-popover,
+    .adapttable-quasar-filter-drawer
+  )
+  .q-btn {
   min-block-size: 44px;
   min-inline-size: 44px;
 }
 .adapttable-quasar-density-toggle {
   max-inline-size: 100%;
-}
-.adapttable-quasar-density-toggle .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-}
-.adapttable-quasar-export .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 .adapttable-quasar-export [data-adapttable-part="export-progress-actions"] {
   flex-wrap: wrap;
@@ -110,27 +103,7 @@
 }
 .adapttable-quasar-cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-}
-.adapttable-quasar-card-fields {
-  margin: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-.adapttable-quasar-card-row {
-  display: grid;
-  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
-  gap: 0.75rem;
-  align-items: baseline;
-}
-.adapttable-quasar-card-row dt {
-  font-weight: 600;
-}
-.adapttable-quasar-card-row dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .adapttable-quasar-tree {
   display: inline-flex;
@@ -165,14 +138,6 @@
 .adapttable-quasar-column-panel {
   inline-size: 28rem;
   max-inline-size: min(100%, calc(100vw - 1rem));
-}
-.adapttable-quasar-column-panel .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-}
-.adapttable-quasar-views-panel .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 .adapttable-quasar-column-panel [data-adapttable-part="column-menu-item"] {
   display: grid;
@@ -262,16 +227,11 @@
 .q-dialog__inner:has(> .adapttable-quasar-filter-drawer) {
   max-inline-size: 100%;
 }
-.adapttable-quasar-filter-drawer {
+/* Quasar's maximized dialog runs the full height of the edge it is placed
+   at and scrolls; the panel keeps a drawer's width. */
+.q-dialog__inner > .adapttable-quasar-filter-drawer {
   inline-size: 24rem;
   max-inline-size: 100%;
-  block-size: 100dvh;
-  overflow: auto;
-}
-:is(.adapttable-quasar-filter-popover, .adapttable-quasar-filter-drawer)
-  .q-btn {
-  min-block-size: 44px;
-  min-inline-size: 44px;
 }
 :is(
     .adapttable-quasar,
@@ -301,8 +261,7 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
-.adapttable-quasar
-  :is([data-adapttable-part="chips"], [data-adapttable-part="batch-edit-bar"]) {
+.adapttable-quasar [data-adapttable-part="batch-edit-bar"] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -316,27 +275,6 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.5;
-  font-weight: 600;
-}
-
-/* An omitted mobile label leaves the value the full card width. */
-.adapttable-quasar
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  display: block;
-}
-.adapttable-quasar [data-adapttable-part="card-label"]:empty {
-  display: none;
-}
-.adapttable-quasar
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
   font-weight: 600;
 }
 
@@ -378,20 +316,15 @@
 .adapttable-quasar [data-adapttable-part="chip"] {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
   max-inline-size: 100%;
-  padding-inline-start: 0.625rem;
-  border: 1px solid color-mix(in srgb, var(--q-primary) 25%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--q-primary) 8%, transparent);
-  color: inherit;
-  font-size: 0.8125rem;
+}
+.adapttable-quasar-chip {
+  margin: 0;
+  max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
-.adapttable-quasar [data-adapttable-part="chip"]:last-child {
-  padding-inline-start: 0;
-  border: 0;
-  background: transparent;
+.adapttable-quasar-chip .q-chip__content {
+  gap: 0.25rem;
 }
 .adapttable-quasar [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -406,96 +339,147 @@
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
-.adapttable-quasar dl:has(> [data-adapttable-part="card-row"]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  min-inline-size: 0;
-}
-.adapttable-quasar dl > [data-adapttable-part="card-row"] {
+/* One card: a header line with the select control, the title and the detail
+   toggle; one field per line, label beside value; a footer line for reorder
+   and the row's actions. */
+.adapttable-quasar-card {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  overflow-wrap: anywhere;
 }
-.adapttable-quasar
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
+.adapttable-quasar-card[data-selected] {
+  border-color: var(--q-primary);
+  box-shadow: inset 0 0 0 1px var(--q-primary);
+}
+.adapttable-quasar-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block-end: 0;
+}
+.adapttable-quasar-card-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   font-size: 1rem;
   font-weight: 600;
-}
-.adapttable-quasar
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-label"] {
-  font-size: 0.75rem;
   line-height: 1.5;
-  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.adapttable-quasar
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-value"] {
-  display: block;
+.adapttable-quasar-card-body {
+  flex: 1 1 auto;
+}
+.adapttable-quasar-card-body dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+.adapttable-quasar-card [data-adapttable-part="card-row"] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  min-inline-size: 0;
+}
+.adapttable-quasar-card [data-adapttable-part="card-label"] {
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.adapttable-quasar-card [data-adapttable-part="card-value"] {
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-quasar [data-adapttable-part="card-actions"] {
+/* A second field without a label sits under the title, the card's width. */
+.adapttable-quasar-card
+  [data-adapttable-part="card-row"]:has(
+    > [data-adapttable-part="card-label"]:empty
+  ) {
+  display: block;
+}
+.adapttable-quasar-card [data-adapttable-part="card-label"]:empty {
+  display: none;
+}
+.adapttable-quasar-card-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-quasar-card [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  margin-inline-start: auto;
 }
-.adapttable-quasar [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--q-primary);
-  outline-offset: -2px;
+.adapttable-quasar-card [data-adapttable-part="card-detail"] {
+  padding: 0 16px 16px;
+}
+/* The summary and a row that takes the whole line sit on Quasar's card. */
+.adapttable-quasar-cards
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="full-width-row"],
+    [data-adapttable-part="separator-row"]
+  ) {
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  background: var(--adapttable-quasar-surface);
+}
+.body--dark
+  .adapttable-quasar-cards
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="full-width-row"],
+    [data-adapttable-part="separator-row"]
+  ) {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.adapttable-quasar[data-density="compact"] .adapttable-quasar-cards {
+  gap: 6px;
+}
+.adapttable-quasar[data-density="compact"] .adapttable-quasar-card-body dl {
+  gap: 0.25rem;
 }
 
-.adapttable-quasar
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
-.adapttable-quasar
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
-
-/* Editing and hierarchy actions remain comfortable in embedded phone cards. */
-.adapttable-quasar
-  [data-adapttable-part="card"]
+/* Every control in a card is a 44 px touch target, whatever the viewport:
+   the list shows on tablets and in narrow panes too. */
+.adapttable-quasar-card .q-btn,
+.adapttable-quasar-card .q-checkbox,
+.adapttable-quasar [data-adapttable-part="group-card"] .q-btn,
+.adapttable-quasar-card
   :is(
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
   ) {
-  min-width: 44px;
-  min-height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   flex-shrink: 0;
 }
 
-.adapttable-quasar [data-adapttable-part="card"] .q-checkbox {
-  min-width: 44px;
-  min-height: 44px;
+/* The table's empty and error states are Quasar banners. */
+.adapttable-quasar-empty {
+  margin: 0.75rem 0;
+}
+.adapttable-quasar-error {
+  margin: 0.75rem 0;
+  background: color-mix(in srgb, var(--q-negative) 12%, transparent);
+}
+.adapttable-quasar-error-title {
+  display: block;
+  color: var(--q-negative);
+}
+.adapttable-quasar-refreshing-label {
+  display: block;
+  font-size: 0.8125rem;
 }
 
 /* A pinned column's pin button fills with the primary colour. */

@@ -37,6 +37,8 @@ let nextPaletteId = 0;
   template: `
     <ng-template #content>
       <div
+        class="dropdown-menu show"
+        style="position: static; inline-size: 100%; --bs-dropdown-border-width: 0"
         [attr.aria-label]="props().label"
         [class]="props().className"
         [attr.dir]="props().dir"
@@ -70,22 +72,25 @@ class AdaptCommandSurface {
   selector: "adapt-command-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <input
-      class="form-control form-control-sm"
-      #box
-      type="text"
-      data-adapttable-part="command-input"
-      role="combobox"
-      aria-expanded="true"
-      [attr.aria-controls]="field()['aria-controls']"
-      [attr.aria-activedescendant]="field()['aria-activedescendant']"
-      [attr.aria-label]="field()['aria-label']"
-      [attr.placeholder]="field().placeholder"
-      [value]="field().value"
-      style="font: inherit; width: 100%; padding: 0.5em; box-sizing: border-box"
-      (input)="changed($event)"
-      (keydown)="field().onKeyDown($event)"
-    />
+    <div
+      style="padding-inline: var(--bs-dropdown-item-padding-x); padding-block-end: var(--bs-dropdown-padding-y)"
+    >
+      <input
+        class="form-control form-control-sm"
+        #box
+        type="text"
+        data-adapttable-part="command-input"
+        role="combobox"
+        aria-expanded="true"
+        [attr.aria-controls]="field()['aria-controls']"
+        [attr.aria-activedescendant]="field()['aria-activedescendant']"
+        [attr.aria-label]="field()['aria-label']"
+        [attr.placeholder]="field().placeholder"
+        [value]="field().value"
+        (input)="changed($event)"
+        (keydown)="field().onKeyDown($event)"
+      />
+    </div>
   `,
 })
 export class AdaptCommandInput {
@@ -125,7 +130,7 @@ export class AdaptCommandInput {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
-      class="btn btn-outline-secondary btn-sm"
+      class="dropdown-item"
       type="button"
       data-adapttable-part="command-item"
       role="option"
@@ -134,7 +139,8 @@ export class AdaptCommandInput {
       [attr.aria-disabled]="props().itemProps['aria-disabled']"
       [disabled]="props().command.disabled === true"
       [attr.data-active]="props().active ? '' : null"
-      style="display: block; width: 100%; text-align: start; border: 0; background: transparent; color: inherit; font: inherit; padding: 0.4em 0.6em; cursor: pointer"
+      [class.active]="props().active"
+      style="text-align: start"
       (click)="props().itemProps.onClick()"
       (mouseenter)="props().itemProps.onMouseEnter()"
     >

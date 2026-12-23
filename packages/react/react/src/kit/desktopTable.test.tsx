@@ -77,6 +77,11 @@ const DesktopTable = createDesktopTable<object>({
       {children}
     </button>
   ),
+  HeaderCaption: ({ title, children }) => (
+    <span data-testid="kit-caption" data-tooltip={title}>
+      {children}
+    </span>
+  ),
   RowActions: () => null,
   usePaint: () => PAINT,
   useChrome: () => ({}),
@@ -173,6 +178,24 @@ describe("the shared desktop table", () => {
     expect(screen.getByText("Adele")).toBeInTheDocument();
     expect(screen.queryByText("Ada")).toBeNull();
     expect(drawnRows).toEqual(["a"]);
+  });
+
+  it("draws an unsortable header's tooltip with the kit's caption", () => {
+    render(
+      <Table
+        override={{
+          columns: [
+            { ...COLUMNS[0]!, headerTooltip: "Full name" },
+            { ...COLUMNS[1]!, sortable: true },
+          ],
+        }}
+      />
+    );
+    const caption = screen.getByTestId("kit-caption");
+
+    expect(caption).toHaveTextContent("Name");
+    expect(caption).toHaveAttribute("data-tooltip", "Full name");
+    expect(caption.closest("[title]")).toBeNull();
   });
 
   it("gives every cell of a plain column the same style object", () => {

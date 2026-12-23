@@ -27,6 +27,7 @@ import {
   declaredColumnLayout,
   deriveSortByOptions,
   desktopChromeMetrics,
+  devWarn,
   fetchNextBodyPage,
   gridContainerAttributes,
   gridRowAttributes,
@@ -129,6 +130,9 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
+/** Warned when `collapsibleColumnGroups` is set and no feature draws the group headers. */
+export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
+  "collapsibleColumnGroups is set but no column-group feature is composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
 ) {
@@ -169,6 +173,13 @@ export function useDataTable<TRow>(
   );
   const groupedHeaderPlan = computed(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
+  );
+  watch(
+    () => collapsed.value && !groupedHeaderPlan.value,
+    (orphaned) => {
+      if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
+    },
+    { immediate: true }
   );
   // Without a layout feature the columns stay as declared, under the display
   // names of the layout the table was given.

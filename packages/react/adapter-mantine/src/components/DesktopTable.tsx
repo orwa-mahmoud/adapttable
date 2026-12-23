@@ -19,13 +19,7 @@ import {
   Group,
   Table,
 } from "@mantine/core";
-import type {
-  ComponentProps,
-  CSSProperties,
-  ReactElement,
-  ReactNode,
-  RefObject,
-} from "react";
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from "react";
 
 import { type Density, DENSITY_SPACING } from "../density";
 import { ChevronDownIcon, ChevronUpIcon, SelectorIcon } from "../icons";
@@ -249,30 +243,14 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function MantineTableHost(props: ComponentProps<typeof Table>) {
-  return <Table {...props} />;
-}
-
-function MantineHeadHost(props: ComponentProps<typeof Table.Thead>) {
-  return <Table.Thead {...props} />;
-}
-
-function MantineBodyHost(props: ComponentProps<typeof Table.Tbody>) {
-  return <Table.Tbody {...props} />;
-}
-
-function MantineRowHost(props: ComponentProps<typeof Table.Tr>) {
-  return <Table.Tr {...props} />;
-}
-
 const HOSTS = {
-  Table: MantineTableHost,
-  Head: MantineHeadHost,
-  Body: MantineBodyHost,
-  Row: MantineRowHost,
+  Table,
+  Head: Table.Thead,
+  Body: Table.Tbody,
+  Row: Table.Tr,
 };
 
 function gridFrame(scrollBox: ReactNode, role: unknown): ReactElement {

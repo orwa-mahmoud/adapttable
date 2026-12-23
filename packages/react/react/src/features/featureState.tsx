@@ -56,3 +56,26 @@ export function useFeatureState<T>(
 ): T | undefined {
   return useContext(FeatureStateContext).get(stateKey.id) as T | undefined;
 }
+
+/** Every feature state published above, to hand to a copy of this module. */
+export function useFeatureStates(): ReadonlyMap<string, unknown> {
+  return useContext(FeatureStateContext);
+}
+
+/**
+ * Publish states read with {@link useFeatureStates}. The row window ships as a
+ * file of its own, with a context of its own, and reads them from here.
+ */
+export function FeatureStates({
+  states,
+  children,
+}: {
+  readonly states: ReadonlyMap<string, unknown>;
+  readonly children: ReactNode;
+}): ReactNode {
+  return (
+    <FeatureStateContext.Provider value={states}>
+      {children}
+    </FeatureStateContext.Provider>
+  );
+}

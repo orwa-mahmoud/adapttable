@@ -97,6 +97,8 @@ export interface UseDataTableOptions<TRow> {
   selectionGetId?: (row: TRow) => string;
   /** Controlled selection value (see `BaseDataTableProps.selectedIds`). */
   selectedIds?: readonly string[];
+  /** The rows that start selected while the table holds the selection. */
+  defaultSelectedIds?: readonly string[];
   /** Change handler for the controlled selection. */
   onSelectedIdsChange?: (selectedIds: string[]) => void;
   /** Per-filter-key chip label resolvers (drives the chip strip). */
@@ -309,6 +311,7 @@ export function useDataTable<TRow>(
     bulkActions,
     selectionGetId,
     selectedIds,
+    defaultSelectedIds,
     onSelectedIdsChange,
     filterLabels = EMPTY_LABELS,
     multiSort = false,
@@ -385,6 +388,7 @@ export function useDataTable<TRow>(
     resetKey: selectionResetKey(source),
     enabled: hasBulk,
     selectedIds,
+    defaultSelectedIds,
     onSelectionChange: onSelectedIdsChange,
   });
   const selection = hasBulk ? selectionState : null;

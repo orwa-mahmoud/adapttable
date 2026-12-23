@@ -407,6 +407,9 @@ export function CustomLayout<TRow>({
         scrollMargin: props.virtualScrollMargin,
         getScrollElement: inBox ? () => boxRef.current : undefined,
         onEndReached: () => fetchNextBodyPage(source),
+        // A key is a line of rows: the end of the list is counted in rows.
+        itemCount: rows.length,
+        lastItemOf: (line) => Math.min((line + 1) * perLine, rows.length) - 1,
         listRoot: boxRef,
         children: drawLayoutWindow({
           windowRef,

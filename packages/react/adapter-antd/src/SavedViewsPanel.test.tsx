@@ -197,6 +197,28 @@ describe("SavedViewsPanel", () => {
     ).toHaveTextContent("Default");
   });
 
+  it("explains a control in antd's own tooltip, and leaves the control its name", async () => {
+    renderPanel();
+
+    const rename = screen.getAllByRole("button", { name: "Rename view" })[0]!;
+    fireEvent.mouseEnter(rename);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Rename view");
+    expect(rename).toHaveAccessibleName("Rename view");
+    expect(rename).not.toHaveAttribute("title");
+  });
+
+  it("says what pressing a view's name does, in antd's own tooltip", async () => {
+    renderPanel();
+
+    const apply = screen.getByRole("button", { name: "Mine" });
+    fireEvent.mouseEnter(apply);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Apply view");
+    // Described by the tooltip, still named by the view.
+    expect(apply).toHaveAccessibleName("Mine");
+  });
+
   it("says so when nothing has been saved", () => {
     renderPanel([]);
 

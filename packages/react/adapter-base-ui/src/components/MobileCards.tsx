@@ -13,41 +13,76 @@ import {
   createContext,
   type CSSProperties,
   type ReactElement,
+  type ReactNode,
   useContext,
   useId,
 } from "react";
 
-import { Box, Card, Flex, Text } from "../ui";
+import { Box, Card, Flex, Separator, Text } from "../ui";
 import { Checkbox } from "./primitives";
 import { RowActionButtons } from "./RowActionButtons";
 
 /** The card class the host gave, for the summary card the binding draws. */
 const CardClass = createContext<string | undefined>(undefined);
 
-/** A card's regions, straight inside the card. */
+/** Whether a region drew anything. */
+const drawn = (node: ReactNode): boolean =>
+  node !== null && node !== undefined && node !== false;
+
+/**
+ * A card in three parts: a header line with the tree and select controls,
+ * the row's title and the expand toggle; the fields; then reordering,
+ * editing and the row's actions on one line under a separator, and the
+ * detail.
+ */
 function CardFrame({
   tree,
   select,
   expand,
+  title,
   body,
   reorder,
   rowEdit,
   actions,
   detail,
+  compact,
 }: Readonly<KitCardRegions>) {
+  const header = drawn(tree) || drawn(select) || drawn(title) || drawn(expand);
+  const footer = drawn(reorder) || drawn(rowEdit) || drawn(actions);
   return (
-    <>
-      {tree}
-      {select}
-      {expand && <Box mb="2">{expand}</Box>}
+    <Flex direction="column" gap={compact ? "2" : "3"}>
+      {header && (
+        <Flex align="center" gap="2">
+          {tree}
+          {select}
+          <Text as="div" size="3" weight="bold" style={TITLE}>
+            {title}
+          </Text>
+          {expand}
+        </Flex>
+      )}
       {body}
-      {reorder}
+      {footer && (
+        <>
+          <Separator />
+          <Flex align="center" gap="2" wrap="wrap">
+            {reorder}
+            <Flex align="center" gap="2" wrap="wrap" style={AT_END}>
+              {rowEdit}
+              {actions}
+            </Flex>
+          </Flex>
+        </>
+      )}
       {detail}
-      {rowEdit}
-      {actions}
-    </>
+    </Flex>
   );
 }
+
+const TITLE: CSSProperties = { flex: 1, minWidth: 0, fontSize: "1rem" };
+
+/** Edit and the row's actions sit together at the line's end. */
+const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
 const INHERIT_COLOR: CSSProperties = { color: "inherit" };
 
@@ -58,12 +93,13 @@ function FieldLabel({
   return <Text as="div" size="1" style={INHERIT_COLOR} {...rest} />;
 }
 
-/** Cells are any React node, often block elements, so the value is a div. */
-function FieldValue({
-  labelled: _labelled,
-  ...rest
-}: Readonly<KitCardTextProps>) {
-  return <Text as="div" size="2" {...rest} />;
+/**
+ * Cells are any React node, often block elements, so the value is a div. An
+ * unlabelled value takes the type of where it sits: the title's in the
+ * header, the body's among the fields.
+ */
+function FieldValue({ labelled, ...rest }: Readonly<KitCardTextProps>) {
+  return labelled ? <Text as="div" size="2" {...rest} /> : <Box {...rest} />;
 }
 
 const SELECT_TARGET: CSSProperties = {
@@ -83,16 +119,14 @@ function Select({
 }: Readonly<KitCardSelectProps>) {
   const id = useId();
   return (
-    <Box mb="2">
-      <label htmlFor={id} style={SELECT_TARGET}>
-        <Checkbox
-          id={id}
-          aria-label={label}
-          checked={checked}
-          onToggle={onToggle}
-        />
-      </label>
-    </Box>
+    <label htmlFor={id} style={SELECT_TARGET}>
+      <Checkbox
+        id={id}
+        aria-label={label}
+        checked={checked}
+        onToggle={onToggle}
+      />
+    </label>
   );
 }
 
@@ -132,23 +166,27 @@ function SummaryCard({
 }
 
 const LOOK: KitCardsLook = {
-  grid: () => ({
+  // One field to a line, 8 px apart, at body size.
+  grid: (compact) => ({
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 7rem), 1fr))",
-    gap: "0.75rem",
+    gap: compact ? "0.25rem" : "0.5rem",
     minWidth: 0,
+    fontSize: "0.875rem",
   }),
-  field: (labelled) => ({
-    minWidth: 0,
-    overflowWrap: "anywhere",
-    gridColumn: labelled ? undefined : "1 / -1",
-    background: labelled ? "var(--adapttable-soft)" : undefined,
-    borderRadius: "var(--adapttable-radius)",
-    // No top padding: the label sits against the top of its tinted box.
-    padding: labelled ? "0 0.5rem 0.5rem" : undefined,
-  }),
-  actions: {},
-  detail: { paddingTop: "0.25rem" },
+  // The label beside its value; an unlabelled value spans the line.
+  field: (labelled, compact) =>
+    labelled
+      ? {
+          display: "grid",
+          gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+          columnGap: compact ? "0.5rem" : "1rem",
+          alignItems: "baseline",
+          minWidth: 0,
+          overflowWrap: "anywhere",
+        }
+      : { minWidth: 0, overflowWrap: "anywhere" },
+  actions: { display: "flex", flexWrap: "wrap", gap: "var(--adapttable-gap)" },
+  detail: {},
 };
 
 const useLook = (): KitCardsLook => LOOK;
@@ -185,6 +223,7 @@ const Cards = /* @__PURE__ */ createMobileCards<BaseUiCardsProps>({
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,
+  splitTitle: true,
   compact: (props) => props.size === "1",
   cardProps: (entry, props) => ({
     size: props.size === "1" ? "1" : "2",
