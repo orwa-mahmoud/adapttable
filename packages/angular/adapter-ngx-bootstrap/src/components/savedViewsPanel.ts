@@ -23,6 +23,8 @@ import {
   viewChild,
 } from "@angular/core";
 
+import { AdaptTooltip } from "./kitTooltip";
+
 /** One row's layout, as the chrome computed it. */
 interface SavedViewsLayoutView {
   readonly row: Readonly<Record<string, string>>;
@@ -147,7 +149,7 @@ class AdaptSavedViewsSurface {
 @Component({
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptSavedViewGlyph, NgTemplateOutlet],
+  imports: [AdaptSavedViewGlyph, AdaptTooltip, NgTemplateOutlet],
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -162,7 +164,7 @@ class AdaptSavedViewsSurface {
         <button
           class="btn btn-outline-secondary btn-sm"
           type="button"
-          [attr.title]="props().applyLabel"
+          [adaptTooltip]="props().applyLabel"
           [style]="nameStyle()"
           (click)="props().onApply()"
         >
@@ -193,7 +195,7 @@ class AdaptSavedViewsSurface {
             [style]="props().layout.control"
             [attr.aria-label]="control.label"
             [attr.aria-pressed]="control.pressed"
-            [attr.title]="control.label"
+            [adaptTooltip]="control.label"
             (click)="run()"
           >
             <adapt-saved-view-glyph [glyph]="control.glyph" />

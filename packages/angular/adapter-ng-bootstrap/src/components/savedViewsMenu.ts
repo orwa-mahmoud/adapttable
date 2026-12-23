@@ -85,7 +85,10 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 </button>
               </div>
             }
-            <hr data-ng-bootstrap-part="views-divider" />
+            <hr
+              class="dropdown-divider"
+              data-ng-bootstrap-part="views-divider"
+            />
             <div data-ng-bootstrap-part="views-save-row" [style]="rowStyle">
               <input
                 class="form-control form-control-sm"

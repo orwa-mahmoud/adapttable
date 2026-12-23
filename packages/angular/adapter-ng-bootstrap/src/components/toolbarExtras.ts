@@ -19,6 +19,8 @@ import {
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
+import { AdaptTooltip } from "./kitTooltip";
+
 /** Switches between comfortable and compact rows. @internal */
 @Component({
   selector: "adapt-density-button",
@@ -88,9 +90,10 @@ export class AdaptFullscreenButton {
   template: `
     @let p = props();
     <section
+      class="card card-body"
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText"
+      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px)"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>
@@ -106,13 +109,23 @@ export class AdaptFullscreenButton {
         }
       </div>
       @if (p.status === "busy") {
-        <progress
+        <div
+          class="progress"
+          role="progressbar"
           data-adapttable-part="export-progress-bar"
-          max="100"
-          [attr.value]="p.progress ?? null"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="p.progress ?? null"
           [attr.aria-label]="p.progressLabel"
-          style="display: block; width: 100%; margin-block: 12px"
-        ></progress>
+          style="margin-block: 12px"
+        >
+          <div
+            class="progress-bar"
+            [class.progress-bar-striped]="p.progress === undefined"
+            [class.progress-bar-animated]="p.progress === undefined"
+            [style.width.%]="p.progress ?? 100"
+          ></div>
+        </div>
       }
       @if (p.message) {
         <p data-adapttable-part="export-progress-message">{{ p.message }}</p>
@@ -169,30 +182,37 @@ const EXPORT_SLOTS: ExportProgressSlots = {
 /** Exports the current view, and says how it went. @internal */
 @Component({
   selector: "adapt-export-button",
-  imports: [AdaptExportAnnouncer, AdaptExportProgressChrome],
+  imports: [AdaptExportAnnouncer, AdaptExportProgressChrome, AdaptTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          class="btn btn-outline-secondary btn-sm"
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          [adaptTooltip]="reason"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
         >
-          @if (p.exportBusy) {
-            <span
-              aria-hidden="true"
-              data-ng-bootstrap-part="export-spinner"
-            ></span>
-          }
-          {{ p.exportLabel }}
-        </button>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <span
+                class="spinner-border spinner-border-sm"
+                aria-hidden="true"
+                data-ng-bootstrap-part="export-spinner"
+              ></span>
+            }
+            {{ p.exportLabel }}
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

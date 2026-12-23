@@ -122,7 +122,7 @@
 .adapttable-ng-bootstrap [aria-current="page"],
 .adapttable-ng-bootstrap .btn[aria-pressed="true"] {
   background: var(--bs-primary);
-  color: #fff;
+  color: var(--bs-white);
   border-color: var(--bs-primary);
 }
 .adapttable-ng-bootstrap [data-ng-bootstrap-part="filters-title"] {
@@ -185,24 +185,41 @@
   background: var(--bs-body-bg);
 }
 .adapttable-ng-bootstrap [data-adapttable-part="status-bar"] {
-  border-block-start: 1px solid var(--bs-border-color);
+  border-block-start: var(--bs-border-width) solid var(--bs-border-color);
   padding: 0.5rem;
   font-size: 0.875rem;
   color: var(--bs-secondary-color);
 }
-.adapttable-ng-bootstrap [data-adapttable-part="context-menu"],
-.adapttable-ng-bootstrap [data-adapttable-part="command-palette"] {
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  background: var(--bs-body-bg);
-  color: var(--bs-body-color);
-  box-shadow: var(--bs-box-shadow);
-  padding: 0.5rem;
+/* A filter chip and the filter count are Bootstrap badges, drawn as pills. */
+.adapttable-ng-bootstrap [data-adapttable-part="chip"].badge,
+.adapttable-ng-bootstrap [data-ng-bootstrap-part="filters-count"] {
+  --bs-badge-border-radius: var(--bs-border-radius-pill);
 }
-.adapttable-ng-bootstrap [data-adapttable-part="error"] {
-  color: var(--bs-danger-text-emphasis);
-  background: var(--bs-danger-bg-subtle);
-  padding: 1rem;
+.adapttable-ng-bootstrap [data-adapttable-part="chip"].badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* Bootstrap sizes its close button in ems; a badge's small type would leave
+   it under the smallest target a pointer can hit. */
+.adapttable-ng-bootstrap [data-adapttable-part="chip-remove"].btn-close {
+  font-size: 1rem;
+}
+@media (pointer: coarse) {
+  .adapttable-ng-bootstrap [data-adapttable-part="chip-remove"].btn-close {
+    padding: 0.875rem;
+  }
+}
+.adapttable-ng-bootstrap [data-ng-bootstrap-part="refresh-indicator"] {
+  --bs-progress-height: 0.25rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adapttable-ng-bootstrap .placeholder-glow .placeholder {
+    animation: none;
+  }
 }
 @media (max-width: 575px) {
   .adapttable-ng-bootstrap [data-adapttable-part="search-field"] {
@@ -218,17 +235,6 @@
   }
 }
 
-.adapttable-ng-bootstrap .visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 .adapttable-ng-bootstrap [data-adapttable-part="cards"],
 .adapttable-ng-bootstrap [data-adapttable-part="chips"] {
   list-style: none;

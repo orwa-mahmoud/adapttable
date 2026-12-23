@@ -118,9 +118,11 @@
             ></span>
             {{ v.table.labels().filters }}
             @if (f.count() > 0) {
-              <span data-ng-bootstrap-part="filters-count">{{
-                f.count()
-              }}</span>
+              <span
+                class="badge text-bg-secondary"
+                data-ng-bootstrap-part="filters-count"
+                >{{ f.count() }}</span
+              >
             }
           </button>
         </ng-template>
@@ -213,10 +215,17 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <progress
+      <div
+        class="progress"
+        role="progressbar"
         [attr.aria-label]="v.table.labels().loading"
         data-ng-bootstrap-part="refresh-indicator"
-      ></progress>
+      >
+        <div
+          class="progress-bar progress-bar-striped progress-bar-animated"
+          style="width: 100%"
+        ></div>
+      </div>
     }
 
     <ng-template #featureSidePanel>

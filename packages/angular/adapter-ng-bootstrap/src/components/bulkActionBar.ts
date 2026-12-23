@@ -18,6 +18,8 @@ import {
   type Signal,
 } from "@angular/core";
 
+import { AdaptTooltip } from "./kitTooltip";
+
 /**
  * The selection bar: how many rows are selected, "select all matching"
  * across pages, clear, and one button per bulk action.
@@ -26,6 +28,7 @@ import {
  */
 @Component({
   selector: "adapt-bulk-bar",
+  imports: [AdaptTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -63,19 +66,24 @@ import {
           {{ p.labels.clearAll }}
         </button>
         @for (action of actions(); track action.action.key) {
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            type="button"
-            data-adapttable-part="bulk-button"
-            [attr.title]="action.reason ?? null"
-            [attr.data-color]="action.action.color ?? null"
-            [disabled]="
-              action.reason !== undefined || runner.pending() !== null
-            "
-            (click)="run(action.action)"
+          <span
+            [adaptTooltip]="action.reason"
+            [style.display]="action.reason ? 'inline-flex' : 'contents'"
           >
-            {{ action.action.label }}
-          </button>
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              type="button"
+              data-adapttable-part="bulk-button"
+              [attr.title]="action.reason ?? null"
+              [attr.data-color]="action.action.color ?? null"
+              [disabled]="
+                action.reason !== undefined || runner.pending() !== null
+              "
+              (click)="run(action.action)"
+            >
+              {{ action.action.label }}
+            </button>
+          </span>
         }
         @if (errorMessage(); as message) {
           <span data-adapttable-part="bulk-error" role="alert">{{

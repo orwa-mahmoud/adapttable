@@ -2,7 +2,7 @@
 /**
  * Loading skeleton for the table and the card list.
  *
- * Semantic placeholders only: a kit that ships styles paints the lines. The
+ * The lines are Bootstrap placeholders and a card is a Bootstrap card. The
  * first column is wider than the last so a row still reads as a row.
  */
 import type { TableLabels } from "@adapttable/angular";
@@ -34,21 +34,12 @@ function loadingLineWidth(column: number, total: number): string {
       gap: 12px;
     }
     [data-adapttable-part="loading-card"] {
-      display: grid;
       gap: 8px;
-      padding: 16px;
-      border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-      border-radius: 8px;
-    }
-    [data-adapttable-part="loading-line"] {
-      display: block;
-      height: 12px;
-      border-radius: 4px;
-      background: color-mix(in srgb, currentColor 14%, transparent);
     }
   `,
   template: `
     <div
+      class="placeholder-glow"
       aria-busy="true"
       aria-live="polite"
       data-ngx-bootstrap-part="loading"
@@ -71,6 +62,7 @@ function loadingLineWidth(column: number, total: number): string {
                   data-adapttable-part="loading-header-cell"
                 >
                   <span
+                    class="placeholder"
                     data-ngx-bootstrap-part="loading-line"
                     data-adapttable-part="loading-line"
                     [style.width]="lineWidth(column)"
@@ -91,6 +83,7 @@ function loadingLineWidth(column: number, total: number): string {
                     data-adapttable-part="loading-cell"
                   >
                     <span
+                      class="placeholder"
                       data-ngx-bootstrap-part="loading-line"
                       data-adapttable-part="loading-line"
                       [style.width]="lineWidth(column)"
@@ -108,11 +101,13 @@ function loadingLineWidth(column: number, total: number): string {
         >
           @for (row of rowKeys(); track row) {
             <div
+              class="card card-body"
               data-ngx-bootstrap-part="loading-card"
               data-adapttable-part="loading-card"
             >
               @for (column of cardColumns(); track column) {
                 <span
+                  class="placeholder"
                   data-ngx-bootstrap-part="loading-line"
                   data-adapttable-part="loading-line"
                   [style.width]="lineWidth(column)"
@@ -122,10 +117,7 @@ function loadingLineWidth(column: number, total: number): string {
           }
         </div>
       }
-      <span
-        style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0"
-        >{{ labels().loading }}</span
-      >
+      <span class="visually-hidden">{{ labels().loading }}</span>
     </div>
   `,
 })

@@ -20,9 +20,12 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import { CHECKLIST_SLOTS } from "./checklistFilter";
 
-/** A field's column stack: the caption is a flex item, so `gap` applies. */
+/**
+ * A field's column stack. The caption is a flex item, so the bottom margin of
+ * Bootstrap's `form-label` is the space above the control.
+ */
 const FIELD_STACK =
-  "display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; grid-column: 1 / -1";
+  "display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; grid-column: 1 / -1";
 
 /** A fresh id for a field's caption, which its group is labelled by. */
 
@@ -38,7 +41,9 @@ const FIELD_STACK =
       [attr.aria-labelledby]="id"
       [style]="stack"
     >
-      <div data-adapttable-part="filter-label" [id]="id">{{ w.label }}</div>
+      <div class="form-label" data-adapttable-part="filter-label" [id]="id">
+        {{ w.label }}
+      </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px">
         <select
           class="form-select form-select-sm"
@@ -84,7 +89,9 @@ export class AdaptTextFilterField<
   template: `
     @let w = widget();
     <label data-adapttable-part="filter-field" [style]="stack">
-      <span data-adapttable-part="filter-label">{{ w.label }}</span>
+      <span class="form-label" data-adapttable-part="filter-label">{{
+        w.label
+      }}</span>
       <select
         class="form-select form-select-sm"
         data-adapttable-part="filter-select"
@@ -121,7 +128,9 @@ export class AdaptBooleanFilterField<
   template: `
     @let value = current();
     <label data-adapttable-part="filter-field" [style]="stack">
-      <span data-adapttable-part="filter-label">{{ caption() }}</span>
+      <span class="form-label" data-adapttable-part="filter-label">{{
+        caption()
+      }}</span>
       <select
         class="form-select form-select-sm"
         data-adapttable-part="filter-select"
@@ -161,7 +170,9 @@ export class AdaptSelectFilterField<
       [attr.aria-labelledby]="id"
       [style]="stack"
     >
-      <div data-adapttable-part="filter-label" [id]="id">{{ caption() }}</div>
+      <div class="form-label" data-adapttable-part="filter-label" [id]="id">
+        {{ caption() }}
+      </div>
       <div
         data-ng-bootstrap-part="filter-checkbox-group"
         style="display: flex; flex-direction: column; gap: 8px; overflow: auto"
@@ -205,7 +216,9 @@ export class AdaptMultiSelectFilterField<
       [attr.aria-labelledby]="id"
       [style]="stack"
     >
-      <div data-adapttable-part="filter-label" [id]="id">{{ w.label }}</div>
+      <div class="form-label" data-adapttable-part="filter-label" [id]="id">
+        {{ w.label }}
+      </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px">
         <select
           class="form-select form-select-sm"
