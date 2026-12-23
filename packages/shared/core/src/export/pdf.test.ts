@@ -16,6 +16,7 @@ import { buildExportTable } from "./exportWriter";
 import { pdfWriter } from "./pdf";
 import { buildTablePdf } from "./tablePdf";
 import { fontCovering } from "./testFont";
+import { drawnIn, pdfText } from "./testPdf";
 
 interface Row {
   name: string;
@@ -40,11 +41,6 @@ afterEach(() => {
   document.documentElement.removeAttribute("dir");
 });
 
-/** Latin-1 decode — PDF syntax is ASCII and the binary marker is bytes. */
-function latin1(bytes: Uint8Array): string {
-  return new TextDecoder("latin1").decode(bytes);
-}
-
 function parseXref(text: string): { offset: number; lines: string[] } {
   const at = text.lastIndexOf("startxref");
   const offset = Number(text.slice(at).split("\n")[1]);
@@ -65,7 +61,7 @@ function objectOffsets(text: string): number[] {
 }
 
 function assertWellFormed(bytes: Uint8Array): string {
-  const text = latin1(bytes);
+  const text = pdfText(bytes);
   expect(text.startsWith("%PDF-1.4")).toBe(true);
   expect(text.endsWith("%%EOF\n")).toBe(true);
   expect(text).toContain("/Type /Catalog");
@@ -88,7 +84,7 @@ function assertWellFormed(bytes: Uint8Array): string {
 }
 
 const pdfOf = (rows: Row[] = ROWS, columns = COLUMNS) =>
-  latin1(buildTablePdf({ rows, columns }));
+  pdfText(buildTablePdf({ rows, columns }));
 
 describe("buildTablePdf", () => {
   it("writes a well-formed one-page workbook of the table", () => {
@@ -117,7 +113,7 @@ describe("buildTablePdf", () => {
   });
 
   it("writes an empty cell as a box, not as [object Object]", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: [{ key: "name", header: "Name", exportValue: () => null }],
@@ -129,7 +125,7 @@ describe("buildTablePdf", () => {
   });
 
   it("prefers a column's exportValue, exactly as CSV does", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: [
@@ -147,7 +143,7 @@ describe("buildTablePdf", () => {
   });
 
   it("falls back to a column's key when its header is not text", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: [{ key: "name", header: 1, exportValue: (row) => row.name }],
@@ -157,7 +153,7 @@ describe("buildTablePdf", () => {
   });
 
   it("writes a date-only value as an ISO day", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: [{ due: new Date("2026-08-15T00:00:00.000Z") }],
         columns: [
@@ -173,7 +169,7 @@ describe("buildTablePdf", () => {
   });
 
   it("writes a date-and-time in local time, without the T separator", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: [{ due: new Date(2026, 7, 15, 13, 45) }],
         columns: [
@@ -189,7 +185,7 @@ describe("buildTablePdf", () => {
   });
 
   it("carries Unicode in ActualText and paints a WinAnsi stand-in", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: [{ name: "Ada € — 😀", age: 1, zip: "", active: true }],
         columns: COLUMNS,
@@ -204,15 +200,15 @@ describe("buildTablePdf", () => {
 
   it("names the four paper sizes a host can ask for", () => {
     expect(
-      latin1(buildTablePdf({ rows: ROWS, columns: COLUMNS, pageSize: "a4" }))
+      pdfText(buildTablePdf({ rows: ROWS, columns: COLUMNS, pageSize: "a4" }))
     ).toContain("/MediaBox [0 0 595 842]");
     expect(
-      latin1(
+      pdfText(
         buildTablePdf({ rows: ROWS, columns: COLUMNS, pageSize: "letter" })
       )
     ).toContain("/MediaBox [0 0 612 792]");
     expect(
-      latin1(
+      pdfText(
         buildTablePdf({
           rows: ROWS,
           columns: COLUMNS,
@@ -221,7 +217,7 @@ describe("buildTablePdf", () => {
       )
     ).toContain("/MediaBox [0 0 792 612]");
     expect(
-      latin1(
+      pdfText(
         buildTablePdf({
           rows: ROWS,
           columns: COLUMNS,
@@ -232,14 +228,14 @@ describe("buildTablePdf", () => {
   });
 
   it("puts the first column on the right under RTL", () => {
-    const ltr = latin1(
+    const ltr = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
         direction: "ltr",
       })
     );
-    const rtl = latin1(
+    const rtl = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
@@ -268,7 +264,7 @@ describe("buildTablePdf", () => {
   });
 
   it("titles the first page and numbers every page", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
@@ -300,7 +296,7 @@ describe("buildTablePdf", () => {
   });
 
   it("bolds group and total rows and indents their leaves", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
@@ -324,7 +320,7 @@ describe("buildTablePdf", () => {
   });
 
   it("starts a top-level group on a new page when asked", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
@@ -344,7 +340,7 @@ describe("buildTablePdf", () => {
   });
 
   it("appends a grand-total row from summary values", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: COLUMNS,
@@ -355,7 +351,7 @@ describe("buildTablePdf", () => {
   });
 
   it("sizes columns from the table so a wide first column moves the second", () => {
-    const narrow = latin1(
+    const narrow = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: [
@@ -374,7 +370,7 @@ describe("buildTablePdf", () => {
         ],
       })
     );
-    const wide = latin1(
+    const wide = pdfText(
       buildTablePdf({
         rows: ROWS,
         columns: [
@@ -404,7 +400,7 @@ describe("buildTablePdf", () => {
   });
 
   it("truncates a cell that will not fit its column", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: [
           {
@@ -470,7 +466,7 @@ describe("buildTablePdf", () => {
       { role: "data" as const, row: rows[29]!, level: 1 },
       { role: "data" as const, row: rows[30]!, level: 1 },
     ];
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({ rows, columns: COLUMNS, view, pageSize: "a4-landscape" })
     );
     expect(text).toContain("(Late)");
@@ -505,7 +501,7 @@ describe("pdfWriter", () => {
     });
     const [part] = titled.parts;
     const bytes = part instanceof Uint8Array ? part : new Uint8Array();
-    expect(latin1(bytes)).toContain("/Title (Roster)");
+    expect(pdfText(bytes)).toContain("/Title (Roster)");
 
     const odd = pdfWriter().build({
       table: buildExportTable(ROWS, COLUMNS),
@@ -513,7 +509,7 @@ describe("pdfWriter", () => {
     });
     const [oddPart] = odd.parts;
     const oddBytes = oddPart instanceof Uint8Array ? oddPart : new Uint8Array();
-    expect(latin1(oddBytes)).toContain("/Title (.pdf)");
+    expect(pdfText(oddBytes)).toContain("/Title (.pdf)");
   });
 
   it("honours writer options for direction and page breaks", () => {
@@ -527,7 +523,7 @@ describe("pdfWriter", () => {
     });
     const [part] = payload.parts;
     const bytes = part instanceof Uint8Array ? part : new Uint8Array();
-    const text = latin1(bytes);
+    const text = pdfText(bytes);
     expect(text).toContain("/MediaBox [0 0 612 792]");
   });
 });
@@ -594,7 +590,7 @@ describe("buildTablePdf with an embedded font", () => {
   ];
 
   const arabicPdf = (rows: ArabicRow[], direction?: "ltr" | "rtl") =>
-    latin1(
+    pdfText(
       buildTablePdf({
         rows,
         columns: ARABIC_COLUMNS,
@@ -602,33 +598,6 @@ describe("buildTablePdf with an embedded font", () => {
         direction,
       })
     );
-
-  /** Glyph index to character, read out of the document's `/ToUnicode`. */
-  function toUnicode(text: string): Map<number, number> {
-    const map = new Map<number, number>();
-    for (const match of text.matchAll(/<([0-9A-F]{4})> <([0-9A-F]{4})>/g)) {
-      map.set(
-        Number.parseInt(match[1] ?? "", 16),
-        Number.parseInt(match[2] ?? "", 16)
-      );
-    }
-    return map;
-  }
-
-  /** The characters one cell drew, in the order it drew them. */
-  function drawnIn(text: string, logical: string): number[] {
-    const marker = `/Span << /ActualText <FEFF${[...logical]
-      .map((ch) =>
-        (ch.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")
-      )
-      .join("")}> >> BDC\n`;
-    const at = text.indexOf(marker);
-    expect(at).toBeGreaterThan(-1);
-    const operand = /^<([0-9A-F]*)>/.exec(text.slice(at + marker.length));
-    const glyphs = (operand?.[1] ?? "").match(/.{4}/g) ?? [];
-    const map = toUnicode(text);
-    return glyphs.map((hex) => map.get(Number.parseInt(hex, 16)) ?? 0);
-  }
 
   it("still writes a well-formed file", () => {
     assertWellFormed(
@@ -668,8 +637,12 @@ describe("buildTablePdf with an embedded font", () => {
   it("writes numbers and Latin names forwards on a right-to-left page", () => {
     const text = arabicPdf([{ label: "Person 3", note: "1010.5" }], "rtl");
 
-    expect(String.fromCodePoint(...drawnIn(text, "Person 3"))).toBe("Person 3");
-    expect(String.fromCodePoint(...drawnIn(text, "1010.5"))).toBe("1010.5");
+    expect(String.fromCodePoint(...(drawnIn(text, "Person 3") ?? []))).toBe(
+      "Person 3"
+    );
+    expect(String.fromCodePoint(...(drawnIn(text, "1010.5") ?? []))).toBe(
+      "1010.5"
+    );
   });
 
   it("draws a right-to-left cell in right-to-left order", () => {
@@ -677,8 +650,8 @@ describe("buildTablePdf with an embedded font", () => {
     const order = drawnIn(text, "مرحبا");
 
     // The alef is typed last and drawn first; the meem the other way round.
-    expect(order.at(0)).toBe(0xfe8e);
-    expect(order.at(-1)).toBe(0xfee3);
+    expect(order?.at(0)).toBe(0xfe8e);
+    expect(order?.at(-1)).toBe(0xfee3);
   });
 
   it("keeps a Latin run forwards inside a right-to-left cell", () => {
@@ -702,7 +675,7 @@ describe("buildTablePdf with an embedded font", () => {
   });
 
   it("carries a non-Latin title into the document metadata", () => {
-    const text = latin1(
+    const text = pdfText(
       buildTablePdf({
         rows: [{ label: "x", note: "y" }],
         columns: ARABIC_COLUMNS,
@@ -744,7 +717,7 @@ describe("buildTablePdf with an embedded font", () => {
     const part = built.parts[0];
 
     expect(
-      latin1(part instanceof Uint8Array ? part : new Uint8Array())
+      pdfText(part instanceof Uint8Array ? part : new Uint8Array())
     ).toContain("/FontFile2");
   });
 });
@@ -766,6 +739,6 @@ describe("the file a table with no font writes", () => {
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
       "cfaf9b6b49af63d028a99ae1b43aecd511f5b658454e7db389649bed11d0d760"
     );
-    expect(latin1(bytes)).not.toContain("/FontFile2");
+    expect(pdfText(bytes)).not.toContain("/FontFile2");
   });
 });
