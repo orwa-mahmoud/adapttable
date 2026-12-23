@@ -1720,6 +1720,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
+        reducedMotion: this.reducedMotion,
         injector,
       });
     });
