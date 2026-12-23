@@ -22,3 +22,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Base UI** tables measure their rows, cards and scroll box on React 18 as on React 19.
 - **Base UI and Radix**: a cell's select editor closes when you leave it without choosing.
 - **MUI and Mantine**: a cell that refuses a tick says why beside the box, and MUI's multi-select editor shows its validation message.
+- **Ant Design**: a boolean cell opened from the keyboard has the focus, so Space ticks it.
