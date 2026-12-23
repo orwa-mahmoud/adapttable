@@ -73,6 +73,12 @@ export interface GridFocusInjectOptions<TRow> {
   readonly table: DataTable<TRow>;
   /** Whether cell navigation is on. Off, the table is a plain table. */
   readonly enabled: MaybeSignal<boolean>;
+  /**
+   * The rows in the order they are drawn, which a cell's row number counts.
+   * Give it when groups, a tree or pinned rows draw them in another order
+   * than the source holds them. Defaults to the table's rows.
+   */
+  readonly rows?: Signal<readonly TRow[]>;
   /** Ask a virtual window to render a dataset row before moving DOM focus. */
   readonly scrollToRow?: (rowIndex: number) => void;
   /** Enter or F2 on a cell. */
@@ -177,10 +183,19 @@ export function injectGridFocus<TRow>(
   const injector = options.injector ?? inject(Injector);
   const { table } = options;
   const enabled = computed(() => readMaybe(options.enabled));
+  const rows = options.rows ?? table.rows;
+  const windowed = (): boolean =>
+    table.source().total > table.source().rows.length;
+  // A page of a longer list counts the whole list. Otherwise the last row is
+  // the last one drawn: a closed group's rows have no place in the grid.
+  const rowCount = computed(() => {
+    const drawn = table.windowStart() + rows().length;
+    return windowed() ? Math.max(table.source().total, drawn) : drawn;
+  });
 
   const channels = computed(() =>
     cellNavigationChannels<TRow>({
-      rows: table.rows(),
+      rows: rows(),
       columns: table.columns(),
       firstRowIndex: table.windowStart(),
       pinOffset: table.layout().pinOffset,
@@ -195,9 +210,9 @@ export function injectGridFocus<TRow>(
 
   const configuration = computed((): GridFocusControllerOptions<TRow> => ({
     enabled: enabled(),
-    rowCount: table.source().total,
+    rowCount: rowCount(),
     columns: table.columns(),
-    rows: table.rows(),
+    rows: rows(),
     getRowId: table.rowKey,
     firstRowIndex: table.windowStart(),
     dir: table.dir(),
@@ -271,9 +286,6 @@ export function injectGridFocus<TRow>(
     },
     { injector }
   );
-
-  const windowed = (): boolean =>
-    table.source().total > table.source().rows.length;
 
   const cellAttrs = (
     column: ColumnDef<TRow>,
@@ -349,7 +361,7 @@ export function injectGridFocus<TRow>(
           enabled: enabled(),
           range: snapshot().range,
           firstRowIndex: table.windowStart(),
-          loadedRows: table.rows().length,
+          loadedRows: rows().length,
         },
         col
       ),
@@ -363,7 +375,7 @@ export function injectGridFocus<TRow>(
           enabled: true,
           windowed: windowed(),
           columnsWindowed: table.featureOptions.virtualizeColumns === true,
-          rowCount: table.source().total,
+          rowCount: rowCount(),
           colCount: table.columns().length,
         }),
         onKeyDown: (event: KeyboardEvent) => {

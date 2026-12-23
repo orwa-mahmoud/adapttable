@@ -60,8 +60,8 @@ export interface BodyWindow<TRow> {
   /** The row window — every row when virtualization is off. */
   readonly virtualization: TableVirtualization<TRow>;
   /**
-   * Scroll the flat virtual window to a loaded-row index. Absent when the
-   * body is not a flat virtual list.
+   * Scroll the virtual window to a row, counted among the rows that scroll in
+   * the order they are drawn. Absent when the body is not a virtual list.
    */
   readonly scrollToRowIndex?: (index: number) => void;
   /** The grouped entries in the window, while grouping renders. */
@@ -259,12 +259,18 @@ export function windowedBody<TRow>(
     injector,
   });
   const scrollToItem = (index: number): void => {
-    if (!untracked(cards)) {
-      flat.scrollToIndex(index);
-      return;
+    const item =
+      untracked(kind) === "grouped"
+        ? groupedRowEntry(untracked(groupEntries) ?? [], index)
+        : index;
+    if (untracked(cards)) {
+      const line = cardLineOf(untracked(lines), item);
+      if (line >= 0) keyed.scrollToIndex(line);
+    } else if (untracked(kind) === "flat") {
+      flat.scrollToIndex(item);
+    } else if (item >= 0) {
+      keyed.scrollToIndex(item);
     }
-    const line = cardLineOf(untracked(lines), index);
-    if (line >= 0) keyed.scrollToIndex(line);
   };
   // The virtualizer measures a render after it is created. A window that
   // arrived by itself keeps the rows already drawn until that first slice,
@@ -338,11 +344,20 @@ export function windowedBody<TRow>(
     const resolved = resolveBodyVirtualization(window, flat.virtualization());
     return {
       virtualization: awaitsSlice() ? held() : resolved,
-      scrollToRowIndex: kind() === "flat" ? scrollToRowIndex : undefined,
+      scrollToRowIndex: kind() === "none" ? undefined : scrollToRowIndex,
       groupingEntries: entries && windowGroupedEntries(entries, window.indices),
       treeEntries: nodes && windowGroupedEntries(nodes, window.indices),
     };
   });
+}
+
+/** Where the grouped entries hold the row at `index`, group rows aside. */
+function groupedRowEntry(
+  entries: readonly { readonly kind: string }[],
+  index: number
+): number {
+  let row = -1;
+  return entries.findIndex((entry) => entry.kind === "row" && ++row === index);
 }
 
 /** The entries of a card list no line is planned for. */

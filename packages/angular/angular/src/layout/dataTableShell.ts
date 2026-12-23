@@ -141,6 +141,7 @@ import {
   resolveStickyToolbar,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
+  rowPositions,
   sameItems,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
@@ -296,12 +297,13 @@ function findStateFor<TRow>(options: {
   readonly urlAdapter: ReturnType<typeof urlAdapterFor>;
   readonly urlSync: boolean;
   readonly urlKey: string | undefined;
+  readonly rows: Signal<readonly TRow[]>;
   readonly injector: Injector;
 }): Signal<FindInTableState> | undefined {
   const { implementation, table } = options;
   if (!options.enabled || !implementation) return undefined;
   return implementation.state<TRow>({
-    rows: computed(() => table.source().rows),
+    rows: options.rows,
     columns: table.columns,
     firstRowIndex: computed(() => table.windowStart()),
     urlAdapter: options.urlAdapter,
@@ -453,6 +455,10 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
         }
       >
     | undefined;
+  /** A row's place among the rows as drawn, given its window index. */
+  readonly drawnIndex: (index: number, rowId: string) => number;
+  /** The rows in the order they are drawn. */
+  readonly drawnRows: Signal<readonly TRow[]>;
   /**
    * A cell's attributes, with find's match marks when the grid is not
    * painting them itself.
@@ -1600,6 +1606,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             labels: table.labels(),
           }))
         : undefined;
+    const rowKey = computed(() => this.rowKey());
+    // The rows in the order they are drawn: what a cell's row number counts.
+    // Groups, a tree and pinned rows, composed below, set another order than
+    // the source's.
+    const drawnRowsRef = resources.use("drawn-rows-ref", [], () =>
+      signal<Signal<readonly TRow[] | undefined> | undefined>(undefined)
+    );
+    const drawnRows = resources.use("drawn-rows", [], () =>
+      computed(() => drawnRowsRef()?.() ?? table.source().rows)
+    );
     const find = resources.use(
       "find",
       [findCode, featureOptions.findInTable, urlAdapter, this.urlKey()],
@@ -1611,6 +1627,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           urlAdapter,
           urlSync: true,
           urlKey: this.urlKey(),
+          rows: drawnRows,
           injector,
         })
     );
@@ -1641,10 +1658,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         const created = createGrid({
           table,
           enabled: true,
+          rows: drawnRows,
           scrollToRow: (index) => this.scrollToGridRow?.(index),
           find,
           onActivate: (cell) => {
-            const rows = table.rows();
+            const rows = drawnRows();
             const row = rows[cell.row - table.windowStart()];
             const column = table.columns()[cell.col];
             if (row === undefined || column === undefined) return;
@@ -1877,6 +1895,27 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           )
         : undefined;
     });
+    drawnRowsRef.set(
+      computed(() => {
+        const pins = pinnedRows();
+        if (pins && pins.top.length + pins.bottom.length > 0) {
+          return [...pins.top, ...pins.scroll, ...pins.bottom];
+        }
+        const groups = grouping?.();
+        const nodes = tree?.();
+        return groups || nodes
+          ? renderedRowsOf({
+              source: table.source(),
+              grouping: groups,
+              tree: nodes,
+            })
+          : undefined;
+      })
+    );
+    const drawnIndex = (index: number, rowId: string): number =>
+      drawnRowsRef()?.() === undefined
+        ? index
+        : (rowPositions(drawnRows(), rowKey()).find(rowId) ?? index);
     const summaryRows = featureOptions.pinnedRows as
       PinnedRows<TRow> | undefined;
     const extraRows = featureOptions.extraRows as
@@ -1903,7 +1942,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           ? undefined
           : exportCsv?.<TRow>({
               exportCsv: exportOption,
-              source: table.source,
+              // A range names its rows by their place on screen.
+              source:
+                typeof exportOption === "object" &&
+                exportOption.scope === "range"
+                  ? computed(() => ({ ...table.source(), rows: drawnRows() }))
+                  : table.source,
               // Columns hidden for this device stay in the file.
               columns: computed(() => table.layout().visibleColumns),
               context: computed(() => {
@@ -2076,10 +2120,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           live: computed(() => {
             const options = liveOptions();
             return {
-              rows: renderedRowsOf({
-                source: viewSource(),
-                grouping: grouping?.(),
-              }),
+              rows: drawnRows(),
               columns: table.allColumns(),
               rowKey: this.rowKey(),
               rowVersion:
@@ -2136,6 +2177,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
+    const scrollRows = computed(
+      () => pinnedRows()?.scroll ?? table.source().rows
+    );
     const bodyWindow = resources.use(
       "body-window",
       [
@@ -2159,9 +2203,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           grouping,
           tree,
           expandable: rowDetail !== undefined,
-          scrollRows: computed(
-            () => pinnedRows()?.scroll ?? table.source().rows
-          ),
+          scrollRows,
           featureOptions,
           virtualizer,
           rowKey: (row) => this.rowKey()(row),
@@ -2180,14 +2222,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         })
     );
     this.scrollToGridRow = (index) => {
-      const row = table.rows()[index - table.windowStart()];
+      const row = drawnRows()[index - table.windowStart()];
       if (row === undefined) return;
-      const rows = pinnedRows()?.scroll ?? table.source().rows;
-      const localIndex = rows.indexOf(row);
+      const localIndex = (pinnedRows()?.scroll ?? drawnRows()).indexOf(row);
       const window = bodyWindow();
+      const entries: readonly object[] =
+        window.groupingEntries ??
+        window.treeEntries ??
+        window.virtualization.rows;
       const drawn =
         localIndex < 0 ||
-        window.virtualization.rows.some((entry) => entry.row === row);
+        entries.some((entry) => "row" in entry && entry.row === row);
       // Past the first screenful, the row waits for the window that can
       // scroll to it. A later request replaces the one still waiting.
       const waits =
@@ -2215,13 +2260,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       scrollFindWindow({
         implementation: findCode,
         find,
-        rows: computed(() => table.source().rows),
+        rows: drawnRows,
         firstRowIndex: computed(() => table.windowStart()),
-        scrollToIndex: () => bodyWindow().scrollToRowIndex,
+        scrollToIndex: () => (index) =>
+          this.scrollToGridRow?.(table.windowStart() + index),
         injector,
       })
     );
-    const rowKey = computed(() => this.rowKey());
     const rowActionList = computed(() => mergedActions().rowActions);
     const columnWindow = resources.use(
       "column-window",
@@ -2254,6 +2299,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columnWindow,
       selection,
       grid,
+      drawnRows,
+      drawnIndex,
       editing,
       reorder,
       grouping,
@@ -2338,7 +2385,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       col: number,
       rowId?: string
     ): Attrs => {
-      const attrs = cellAttrs(column, index, col);
+      const place = rowId === undefined ? index : drawnIndex(index, rowId);
+      const attrs = cellAttrs(column, place, col);
       if (rowId === undefined || !isCellFlashing(rowId, column.key)) {
         return attrs;
       }
@@ -2382,6 +2430,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       findBar,
       commandPalette,
       contextMenu,
+      drawnIndex,
+      drawnRows,
       markedCellAttrs,
       filters,
       bulkBar,
@@ -2605,7 +2655,7 @@ function statusBarSlotProps<TRow>(
         ? selectionStatsOf({
             enabled: true,
             range: view.grid?.range() ?? null,
-            rows: source.rows,
+            rows: view.drawnRows(),
             columns: view.table.columns(),
             firstRowIndex: view.table.windowStart(),
           })

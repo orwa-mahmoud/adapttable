@@ -84,6 +84,7 @@ import {
   insertExtrasBeforeRows,
   pinnedRowPart,
   pinnedRowSticky,
+  renderedRowsOf,
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
@@ -261,13 +262,14 @@ function editableCellsFor<TRow>(options: {
   readonly table: DataTable<TRow>;
   readonly editing: Signal<EditableCellEditing<TRow>>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
+  readonly drawnRows: Signal<readonly TRow[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
 }): Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>> {
   return computed(() => {
     const { table } = options;
     const editing = options.editing();
     const labels = table.labels();
-    const rows = table.rows();
+    const rows = options.drawnRows();
     const columns = table.columns();
     const rowKey = options.rowKey();
     const cells = new Map<string, EditableCellSlotProps<unknown>>();
@@ -507,6 +509,10 @@ interface SurfaceBodyInput<TRow> {
   readonly columnWindow: Signal<ColumnWindow<TRow>>;
   readonly selection: RowSelection | undefined;
   readonly grid: GridFocus<TRow> | undefined;
+  /** The rows in the order they are drawn: Tab edits them one after another. */
+  readonly drawnRows: Signal<readonly TRow[]>;
+  /** A row's place among the rows as drawn, which the grid numbers. */
+  readonly drawnIndex: (index: number, rowId: string) => number;
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
   readonly reorder: Signal<RowReorderState<TRow>> | undefined;
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
@@ -825,7 +831,10 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                   appearance(
                     {
                       ...(grid && args.summary !== true
-                        ? grid.rowAttrs(args.row, args.index)
+                        ? grid.rowAttrs(
+                            args.row,
+                            input.drawnIndex(args.index, args.id)
+                          )
                         : table.rowAttrs(args.row, args.index)),
                       ...(!grid && rowWindowed
                         ? gridRowAttributes(
@@ -909,7 +918,13 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
   const editableCells =
     editing === undefined
       ? undefined
-      : editableCellsFor({ table, editing, rows: bodyRows, rowKey });
+      : editableCellsFor({
+          table,
+          editing,
+          rows: bodyRows,
+          drawnRows: input.drawnRows,
+          rowKey,
+        });
   const actionsCells = actionsCellsFor({
     table,
     editing,
@@ -1161,6 +1176,10 @@ function surfaceViewFor<TRow>(
     columnWindow,
     selection: undefined,
     grid,
+    drawnRows: computed(() =>
+      renderedRowsOf({ source: table.source(), grouping: grouping?.() })
+    ),
+    drawnIndex: (index) => index,
     editing,
     reorder: undefined,
     grouping,

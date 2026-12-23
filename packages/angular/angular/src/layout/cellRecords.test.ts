@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { ADAPTTABLE_CONTEXT_MENU } from "../actions/tableContextMenu";
 import type { AdaptTableFeature } from "../featureHost";
 import { editing } from "../features/editing";
-import { selection } from "../features/factories";
+import { columnLayout, selection } from "../features/factories";
 import { injectFrontendData } from "../source/frontendData";
 import { AdaptDataTableShell } from "./dataTableShell";
 
@@ -81,7 +81,7 @@ describe("a body cell's attributes", () => {
   });
 
   it("follow a new column width", async () => {
-    const { fixture, view, cell } = await mount();
+    const { fixture, view, cell } = await mount(undefined, [columnLayout()]);
     const before = cell();
     view().table.layout().setWidth("name", 240);
     await fixture.whenStable();
