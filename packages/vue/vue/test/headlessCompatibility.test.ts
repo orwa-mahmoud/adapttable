@@ -388,11 +388,12 @@ describe("rendering helpers", () => {
 
 describe("lifetime and adapter controls", () => {
   it("anchors resize handles without replacing pinned header positioning", () => {
-    const test = shell([]);
+    const layout = columnLayout();
+    const test = shell([layout]);
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).not.toMatchObject({ position: "relative" });
-    test.current.value = [resizableColumns()];
+    test.current.value = [layout, resizableColumns()];
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "relative" });
@@ -400,7 +401,7 @@ describe("lifetime and adapter controls", () => {
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "sticky" });
-    test.current.value = [];
+    test.current.value = [layout];
     expect(
       required(test.table.desktop.value.headers[0]).resizeAttrs
     ).toBeUndefined();

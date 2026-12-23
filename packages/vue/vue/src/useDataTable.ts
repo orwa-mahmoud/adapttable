@@ -176,7 +176,9 @@ export function useDataTable<TRow>(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
   watch(
-    () => collapsed.value && !groupedHeaderPlan.value,
+    () =>
+      collapsed.value &&
+      options.value.assembly?.groupedHeaderPlan === undefined,
     (orphaned) => {
       if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
     },
