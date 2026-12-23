@@ -232,6 +232,8 @@ export const csTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} buněk obnoveno`,
   editRedone: (cells) => `${cells} buněk znovu provedeno`,
   editNothingToUndo: "Není co vrátit",
+  editUndoFailed: "Vrácení změny se nezdařilo",
+  editRedoFailed: "Opakování změny se nezdařilo",
   findInTable: "Hledat v tabulce",
   findPlaceholder: "Hledat v tabulce",
   findMatchCount: (current, total) =>

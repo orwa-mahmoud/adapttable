@@ -230,6 +230,8 @@ export const zhTWTable: TableLocaleLabels = {
   editUndone: (cells) => `已復原 ${cells} 個儲存格`,
   editRedone: (cells) => `已重做 ${cells} 個儲存格`,
   editNothingToUndo: "沒有可復原的操作",
+  editUndoFailed: "復原失敗",
+  editRedoFailed: "重做失敗",
   findInTable: "在表格中尋找",
   findPlaceholder: "在表格中尋找",
   findMatchCount: (current, total) =>

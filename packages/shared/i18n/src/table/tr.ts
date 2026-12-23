@@ -236,6 +236,8 @@ export const trTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} hücre geri alındı`,
   editRedone: (cells) => `${cells} hücre yinelendi`,
   editNothingToUndo: "Geri alınacak bir şey yok",
+  editUndoFailed: "Geri alınamadı",
+  editRedoFailed: "Yinelenemedi",
   findInTable: "Tabloda bul",
   findPlaceholder: "Tabloda bul",
   findMatchCount: (current, total) =>

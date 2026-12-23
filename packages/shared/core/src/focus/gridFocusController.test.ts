@@ -14,6 +14,7 @@ import {
 
 import type { ColumnModel } from "../contracts/columns";
 import type { CellEdit } from "./cellEdits";
+import { createEditHistory } from "../editing/editHistory";
 import {
   createGridFocusController,
   GRID_CELL_ATTR,
@@ -391,6 +392,30 @@ describe("history keys", () => {
     expect(grid.getSnapshot().announcement).toBe("1 cell redone");
     grid.keyDown(key("y", { ctrlKey: true }));
     expect(onRedo).toHaveBeenCalledTimes(2);
+  });
+
+  it("says when the host refuses an undo or a redo", async () => {
+    const onCellEdit = vi.fn();
+    const history = createEditHistory<Row>({
+      enabled: true,
+      columns: COLUMNS,
+      onCellEdit,
+    });
+    history.record([{ row: ROWS[0]!, columnKey: "name", value: "Augusta" }]);
+    const grid = createGridFocusController(
+      base({ onUndo: () => history.undo(), onRedo: () => history.redo() })
+    );
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).not.toBe("1 cell restored");
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Undo failed");
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).toBe("1 cell restored");
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("y", { ctrlKey: true }));
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Redo failed");
   });
 
   it("says when there is nothing to undo", () => {

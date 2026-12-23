@@ -240,6 +240,8 @@ export const deTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} Zellen wiederhergestellt`,
   editRedone: (cells) => `${cells} Zellen wiederholt`,
   editNothingToUndo: "Nichts rückgängig zu machen",
+  editUndoFailed: "Rückgängigmachen fehlgeschlagen",
+  editRedoFailed: "Wiederholen fehlgeschlagen",
   findInTable: "In Tabelle suchen",
   findPlaceholder: "In Tabelle suchen",
   findMatchCount: (current, total) =>

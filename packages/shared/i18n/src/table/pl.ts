@@ -237,6 +237,8 @@ export const plTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} komórek przywróconych`,
   editRedone: (cells) => `${cells} komórek ponowionych`,
   editNothingToUndo: "Nic do cofnięcia",
+  editUndoFailed: "Nie udało się cofnąć",
+  editRedoFailed: "Nie udało się ponowić",
   findInTable: "Szukaj w tabeli",
   findPlaceholder: "Szukaj w tabeli",
   findMatchCount: (current, total) =>

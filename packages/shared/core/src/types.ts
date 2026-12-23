@@ -1040,6 +1040,10 @@ export interface TableLabels {
   editRedone?: (cells: number) => string;
   /** Announced when the key was pressed and the history was empty. */
   editNothingToUndo?: string;
+  /** Announced when the host refuses an undo; the change is still there. */
+  editUndoFailed?: string;
+  /** Announced when the host refuses a redo. */
+  editRedoFailed?: string;
   /** Accessible name of the find input, and the find bar's own name. */
   findInTable?: string;
   /** Placeholder inside the find input. */

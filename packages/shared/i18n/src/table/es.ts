@@ -236,6 +236,8 @@ export const esTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} celdas restauradas`,
   editRedone: (cells) => `${cells} celdas rehechas`,
   editNothingToUndo: "Nada que deshacer",
+  editUndoFailed: "No se pudo deshacer",
+  editRedoFailed: "No se pudo rehacer",
   findInTable: "Buscar en la tabla",
   findPlaceholder: "Buscar en la tabla",
   findMatchCount: (current, total) =>
