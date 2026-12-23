@@ -68,7 +68,6 @@ import {
   SIDE_PANEL_MODEL,
 } from "./actions/contracts";
 import { keptAttrs, mergeVueAttrs, sameAttrs, toVueAttrs } from "./attrs";
-import { autoSizeOnDemand } from "./columns/autoSize";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
 import { sameDrawnView } from "./editing/editableUnitModel";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
@@ -144,7 +143,7 @@ import {
 } from "./specialized/contracts";
 import { useOptionFields, useScopeActivity } from "./store";
 import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
-import { useTableState } from "./useDataTable";
+import { useDataTable } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
 import { viewsModelKey } from "./views/contracts";
 export type {
@@ -394,18 +393,14 @@ export function useDataTableShell<TRow>(
   const selection = computed(() =>
     selectionEnabled.value ? selectionState : undefined
   );
-  const table = useTableState(
-    () => ({
-      ...resolved.value,
-      store: tableStore,
-      forceMobile: isMobile,
-      source: viewSource,
-      selection: selection.value,
-      stickyTop:
-        resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
-    }),
-    autoSizeOnDemand
-  );
+  const table = useDataTable(() => ({
+    ...resolved.value,
+    store: tableStore,
+    forceMobile: isMobile,
+    source: viewSource,
+    selection: selection.value,
+    stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
+  }));
   watch(
     () => {
       const current = source.value;
