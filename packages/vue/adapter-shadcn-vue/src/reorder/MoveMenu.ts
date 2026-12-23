@@ -40,7 +40,11 @@ export const ShadcnMoveMenu = defineComponent(
     const captureTrigger = (element: Element | null) => {
       trigger.value = element instanceof HTMLElement ? element : null;
     };
+    // The confirmation is drawn from the first move that asks on, and stays:
+    // it returns focus as it closes. A row nobody moved holds no dialog.
+    let asked = false;
     return () => {
+      asked ||= props.confirmation !== undefined;
       const ticket = generation;
       const current = () => active.value && ticket === generation;
       const confirmation = props.confirmation;
@@ -171,16 +175,18 @@ export const ShadcnMoveMenu = defineComponent(
           },
           { default: menuChildren }
         ),
-        h(
-          AlertDialogRoot,
-          {
-            open: active.value && confirmation !== undefined,
-            "onUpdate:open": (value: boolean) => {
-              if (!value) cancel();
-            },
-          },
-          { default: confirmPortal }
-        ),
+        asked
+          ? h(
+              AlertDialogRoot,
+              {
+                open: active.value && confirmation !== undefined,
+                "onUpdate:open": (value: boolean) => {
+                  if (!value) cancel();
+                },
+              },
+              { default: confirmPortal }
+            )
+          : null,
       ]);
     };
   },

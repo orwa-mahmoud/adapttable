@@ -1,4 +1,5 @@
 import {
+  type FeatureStateKey,
   handleSidePanelBodyKey,
   handleSidePanelTabKey,
   type SidePanelModel,
@@ -18,12 +19,15 @@ import {
 } from "vue";
 
 import { toVueAttrs } from "../attrs";
+import { pairedStateKey } from "../featureState";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
-import type {
-  ActionPresentation,
-  SidePanelControlModel,
-  SidePanelPanel,
+import {
+  type ActionPresentation,
+  SIDE_PANEL_LAYOUT,
+  SIDE_PANEL_STATE,
+  type SidePanelControlModel,
+  type SidePanelPanel,
 } from "./contracts";
 
 export type SidePanelSlots = NeutralSlots<
@@ -375,3 +379,15 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     },
   }
 );
+
+/**
+ * The side panel's model. Publishing it publishes the layout that draws the
+ * table beside the panel too, so a table loads that layout only when a
+ * feature, the binding's or a host's own, gives it a side panel.
+ */
+export const SIDE_PANEL_MODEL: FeatureStateKey<SidePanelControlModel> =
+  /*#__PURE__*/ pairedStateKey(
+    SIDE_PANEL_STATE,
+    SIDE_PANEL_LAYOUT,
+    SidePanelLayoutChrome
+  );

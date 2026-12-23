@@ -6,7 +6,14 @@ import {
 } from "@adapttable/vue/adapter";
 import { MenuRoot, MenuTrigger } from "@ark-ui/vue";
 import { ark } from "@ark-ui/vue/factory";
-import { Fragment, h, mergeProps } from "vue";
+import {
+  defineComponent,
+  Fragment,
+  h,
+  mergeProps,
+  shallowRef,
+  type VNodeChild,
+} from "vue";
 
 import { arkButton } from "./basic";
 import {
@@ -22,6 +29,69 @@ interface ActionClassNames {
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
+
+/**
+ * A row's menu: Ark's root and trigger, and its list from the first sign
+ * that the menu is wanted (the pointer or focus reaching it, a press or a
+ * key). A row whose menu nobody went near holds no positioner, no list and
+ * no portal.
+ */
+const ArkRowMenu = /* @__PURE__ */ defineComponent(
+  (props: {
+    readonly label: string;
+    readonly classNames: ActionClassNames;
+    readonly items: () => VNodeChild;
+  }) => {
+    const wanted = shallowRef(false);
+    const want = () => {
+      wanted.value = true;
+    };
+    const trigger = () =>
+      h(
+        MenuTrigger,
+        {
+          "data-adapttable-part": "row-actions-trigger",
+          class: [
+            "adapttable-ark-ui-button",
+            "adapttable-ark-ui-icon-button",
+            props.classNames.rowActionsTrigger,
+          ],
+          "aria-label": props.label,
+        },
+        { default: () => "⋮" }
+      );
+    const menu = () =>
+      h(
+        MenuRoot,
+        { ...MENU_PRESENCE, positioning: MENU_POSITIONING, onOpenChange: want },
+        {
+          default: () => [
+            trigger(),
+            wanted.value
+              ? arkMenuContent({ "aria-label": props.label }, props.items)
+              : null,
+          ],
+        }
+      );
+    return () =>
+      arkTarget(
+        ark.div,
+        {
+          "data-adapttable-part": "row-actions-menu",
+          class: props.classNames.rowActionsMenu,
+          onPointerenter: want,
+          onFocusin: want,
+          onPointerdownCapture: want,
+          onClickCapture: want,
+          onKeydownCapture: want,
+          onPointerdown: (event: PointerEvent) => event.stopPropagation(),
+          onClick: (event: MouseEvent) => event.stopPropagation(),
+        },
+        { default: menu }
+      );
+  },
+  { name: "ArkRowMenu", props: ["label", "classNames", "items"] }
+);
 
 /** Binding guards own availability; Ark owns menu navigation and dismissal. */
 export const ArkRowActions = /* @__PURE__ */ withProps(
@@ -59,43 +129,11 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
         () => action.label
       );
     };
-    const trigger = () =>
-      h(
-        MenuTrigger,
-        {
-          "data-adapttable-part": "row-actions-trigger",
-          class: [
-            "adapttable-ark-ui-button",
-            "adapttable-ark-ui-icon-button",
-            props.classNames.rowActionsTrigger,
-          ],
-          "aria-label": props.label,
-        },
-        { default: () => "⋮" }
-      );
-    const menu = () =>
-      h(
-        MenuRoot,
-        { ...MENU_PRESENCE, positioning: MENU_POSITIONING },
-        {
-          default: () => [
-            trigger(),
-            arkMenuContent({ "aria-label": props.label }, () =>
-              props.controls.map(item)
-            ),
-          ],
-        }
-      );
-    return arkTarget(
-      ark.div,
-      {
-        "data-adapttable-part": "row-actions-menu",
-        class: props.classNames.rowActionsMenu,
-        onPointerdown: (event: PointerEvent) => event.stopPropagation(),
-        onClick: (event: MouseEvent) => event.stopPropagation(),
-      },
-      { default: menu }
-    );
+    return h(ArkRowMenu, {
+      label: props.label,
+      classNames: props.classNames,
+      items: () => props.controls.map(item),
+    });
   },
   ["controls", "layout", "label", "classNames"]
 );

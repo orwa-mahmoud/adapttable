@@ -58,9 +58,13 @@ describe("Vuestic UI menu keyboard", () => {
     const trigger = node<HTMLButtonElement>(root, part("row-actions-trigger"));
     trigger.focus();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // A menu nobody opened holds its trigger only.
+    const menu = node<HTMLElement>(root, part("row-actions-menu"));
+    expect(menu.querySelector(".va-dropdown")).toBeNull();
     key(trigger, "ArrowDown");
     await tick();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(menu.querySelector(".va-dropdown")).not.toBeNull();
     const items = [
       ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
     ];
@@ -80,6 +84,8 @@ describe("Vuestic UI menu keyboard", () => {
     await tick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+    // Once opened, the dropdown stays for the next opening.
+    expect(menu.querySelector(".va-dropdown")).not.toBeNull();
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();
   });
