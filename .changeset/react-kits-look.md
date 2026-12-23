@@ -1,0 +1,21 @@
+---
+"@adapttable/antd": patch
+"@adapttable/base-ui": patch
+"@adapttable/chakra": patch
+"@adapttable/mantine": patch
+"@adapttable/mui": patch
+"@adapttable/radix": patch
+"@adapttable/shadcn": patch
+"@adapttable/unstyled": patch
+---
+
+React tables use more of their library's own components, and phone cards read at a glance.
+
+- **Cards** open with the row's title beside the select, tree and expand controls, list one field to a line with the label beside its value, and end with one line of buttons. A long value wraps, a selected card shows the kit's primary colour on its own border, and inline editors and group toggles are 44 px touch targets.
+- **Mantine, MUI, Chakra, Radix and Ant Design** show saved views with the library's own tooltips, and spacing, corners and stacking follow the theme. A blocked row move shows its reason as text in the menu, on touch screens too.
+- **Mantine, MUI, Chakra and Radix** draw the desktop table with the library's own table elements, measured on React 18 as on React 19.
+- **MUI**: the row actions menu opens at its button on a raised surface, a blocked action states its reason as the entry's second line, and the selection and actions cells take the row's hover and selected tint.
+- **Ant Design**: the command palette is a `Modal` and header filters a `Popover`. A row's checkbox carries `labels.selectRow` for screen readers, and a negative number keeps its sign in front in a right-to-left table.
+- **Chakra** shows its `EmptyState`. **Radix** uses an `IconButton` and a `Badge` in grouping and sorting, with 44 px chips.
+- **Base UI**: a pivot measure keeps its name, aggregation and buttons on one line. **shadcn**: the line that shows where a dragged row lands takes the theme's primary colour in a Tailwind CSS 4 app.
+- The command palette fits a 320 px screen in Ant Design, Base UI and Unstyled.

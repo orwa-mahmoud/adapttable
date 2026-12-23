@@ -1,17 +1,17 @@
 ---
-"@adapttable/i18n": minor
-"@adapttable/core": patch
-"@adapttable/react": minor
-"@adapttable/vue": minor
 "@adapttable/angular": patch
-"@adapttable/chakra": patch
 "@adapttable/antd": patch
+"@adapttable/chakra": patch
+"@adapttable/core": patch
 "@adapttable/element-plus": patch
+"@adapttable/i18n": minor
 "@adapttable/naive-ui": patch
 "@adapttable/nuxt-ui": patch
 "@adapttable/quasar": patch
+"@adapttable/react": minor
 "@adapttable/reka-ui": patch
 "@adapttable/shadcn-vue": patch
+"@adapttable/vue": minor
 "@adapttable/vue-ark-ui": patch
 "@adapttable/vuetify": patch
 ---

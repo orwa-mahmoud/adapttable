@@ -1,0 +1,9 @@
+---
+"@adapttable/angular": patch
+"@adapttable/angular-unstyled": patch
+"@adapttable/ng-zorro": patch
+---
+
+- A server-rendered table hydrates on a phone: it starts from the desktop table the server drew, then turns into cards. `injectMediaQuery`, `injectIsMobile` and `injectPrefersReducedMotion` answer `false` during a component's hydrating draw, as they do on the server.
+- An NG-ZORRO loading skeleton drawn by the server hydrates with its table head in place.
+- In the native kit, the Filters popover, the column menu and the saved views menu open and follow their button where `ResizeObserver` does not exist.

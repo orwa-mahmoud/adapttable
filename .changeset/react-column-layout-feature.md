@@ -1,11 +1,11 @@
 ---
-"@adapttable/react": minor
 "@adapttable/antd": minor
 "@adapttable/base-ui": minor
 "@adapttable/chakra": minor
 "@adapttable/mantine": minor
 "@adapttable/mui": minor
 "@adapttable/radix": minor
+"@adapttable/react": minor
 "@adapttable/shadcn": minor
 "@adapttable/unstyled": minor
 ---

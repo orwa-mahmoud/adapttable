@@ -1,5 +1,4 @@
 ---
-"@adapttable/react": patch
 "@adapttable/angular": patch
 "@adapttable/angular-aria": patch
 "@adapttable/angular-cdk": patch
@@ -8,8 +7,10 @@
 "@adapttable/ng-bootstrap": patch
 "@adapttable/ng-zorro": patch
 "@adapttable/ngx-bootstrap": patch
+"@adapttable/react": patch
 "@adapttable/spartan": patch
 "@adapttable/taiga-ui": patch
+"@adapttable/vue": patch
 ---
 
-Opening or closing the side panel leaves the table as it is, with its scroll position and focus.
+Opening or closing the side panel leaves the table as it is, with its rows, scroll position and focus. In Vue, a feature of your own that publishes `SIDE_PANEL_MODEL` gets the table laid out beside its panel, as a table with `sidePanel()` does.

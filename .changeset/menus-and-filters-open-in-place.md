@@ -1,0 +1,36 @@
+---
+"@adapttable/angular": patch
+"@adapttable/angular-aria": patch
+"@adapttable/angular-cdk": patch
+"@adapttable/angular-material": patch
+"@adapttable/angular-unstyled": patch
+"@adapttable/antd": patch
+"@adapttable/base-ui": patch
+"@adapttable/bootstrap-vue-next": patch
+"@adapttable/chakra": patch
+"@adapttable/element-plus": patch
+"@adapttable/mantine": patch
+"@adapttable/mui": patch
+"@adapttable/ng-bootstrap": patch
+"@adapttable/ng-zorro": patch
+"@adapttable/ngx-bootstrap": patch
+"@adapttable/react": patch
+"@adapttable/shadcn": patch
+"@adapttable/spartan": patch
+"@adapttable/taiga-ui": patch
+"@adapttable/unstyled": patch
+"@adapttable/vue": patch
+"@adapttable/vue-headless-ui": patch
+"@adapttable/vue-unstyled": patch
+"@adapttable/vuestic-ui": patch
+"@adapttable/vuetify": patch
+---
+
+Menus and filter panels open in place and read clearly.
+
+- Column menus, saved views and row menus stay inside the page in MUI, ng-bootstrap and ngx-bootstrap.
+- A header filter opens over its own column in Unstyled, Vue Unstyled and Headless UI, and on a solid surface in Base UI. Chakra keeps the filter button on the caption's line, and Vuestic UI's header buttons read as the header.
+- The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
+- A filter with nothing chosen says so in MUI, Mantine and Ant Design.
+- A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.
+- Base UI's command palette opens in the kit's own dialog above its backdrop, lists one command to a line, and closes on a press outside.

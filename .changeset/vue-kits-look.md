@@ -1,0 +1,28 @@
+---
+"@adapttable/ant-design-vue": patch
+"@adapttable/bootstrap-vue-next": patch
+"@adapttable/element-plus": patch
+"@adapttable/naive-ui": patch
+"@adapttable/nuxt-ui": patch
+"@adapttable/quasar": patch
+"@adapttable/reka-ui": patch
+"@adapttable/shadcn-vue": patch
+"@adapttable/vue": patch
+"@adapttable/vue-ark-ui": patch
+"@adapttable/vue-headless-ui": patch
+"@adapttable/vue-unstyled": patch
+"@adapttable/vuestic-ui": patch
+"@adapttable/vuetify": patch
+---
+
+Vue tables use more of their library's own components, and phone cards read at a glance.
+
+- **Cards** open with the select control, the row's title and the detail toggle, list one field to a line with the label beside its value, and end with reordering, editing and the row's actions. The nine styled kits draw them with the library's own card. A selected card takes the primary border, a long value wraps, and every control is a 44 px target. A kit of your own without a `Card` slot gets the same card.
+- **Library components**: filter chips, the empty table, a failed load, the refresh line and icon-button hints. In Ant Design Vue, Element Plus, Vuestic UI, Vuetify and Quasar, date filters and date cells open the library's date picker; values stay `YYYY-MM-DD` text. Vuetify and Quasar open filters in their own dialog drawer, and Nuxt UI draws export progress with its progress bar.
+- **Editing**: a cell editor takes the whole width of its cell, and an editable value that wraps starts at the line's start.
+- **Selects** with nothing chosen say what they are for in the pivot, grouping and sort controls, and Ark UI and Headless UI selects show their arrow. On a phone the sort line keeps its label, choice and direction readable.
+- **Pivot**: a measure's name, aggregation and buttons share one line, each zone has a single frame that suits dark mode, and the grand total row keeps its label when the row headers have a custom renderer.
+- `classNames.filterHeaderInput` reaches the header filter's native input in Element Plus, Vuestic UI and Vuetify. `@adapttable/vue/adapter` gains `useElementClass`, which keeps a class on a native element a UI library draws inside its own wrapper.
+- Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
+
+A plain table's first load is 2.8 to 3.2 KiB gzip larger in Vuetify, Quasar, Naive UI, Nuxt UI and shadcn-vue, and 0.7 to 1.9 KiB in the other eight kits.

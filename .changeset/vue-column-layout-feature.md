@@ -1,6 +1,4 @@
 ---
-"@adapttable/vue": minor
-"@adapttable/vue-unstyled": minor
 "@adapttable/ant-design-vue": minor
 "@adapttable/bootstrap-vue-next": minor
 "@adapttable/element-plus": minor
@@ -9,8 +7,10 @@
 "@adapttable/quasar": minor
 "@adapttable/reka-ui": minor
 "@adapttable/shadcn-vue": minor
+"@adapttable/vue": minor
 "@adapttable/vue-ark-ui": minor
 "@adapttable/vue-headless-ui": minor
+"@adapttable/vue-unstyled": minor
 "@adapttable/vuestic-ui": minor
 "@adapttable/vuetify": minor
 ---

@@ -1,0 +1,14 @@
+---
+"@adapttable/angular": minor
+"@adapttable/core": minor
+"@adapttable/ng-zorro": patch
+"@adapttable/ngx-bootstrap": patch
+"@adapttable/react": minor
+"@adapttable/vue": minor
+---
+
+Server sources page by cursor, follow the table's mode and write their query.
+
+- A cursor source that cannot count its rows has a working pager in the paged mode: it reads "Page 2 of 3" for the pages visited plus the next one, and Next stops at the last page. A link to a page whose token is gone opens page 1. A `TableSource` of your own can set `pageCount` for the same pager.
+- `paginationMode="infinite"` on the table makes a server or query source load more instead of drawing a pager. A source given its own `paginationMode` keeps it, and a source of your own can follow the table through the optional `requestPaginationMode` method of `TableSource`.
+- `serializeTableQuery(query)` writes the query a server source hands your handler as a query string: page, search, sort, filters, the filter tree, grouping, aggregates and the cursor. `parseTableQuery` of `@adapttable/server` reads it back.
