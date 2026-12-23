@@ -9,7 +9,10 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  keepFocusNear,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -98,7 +101,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
                   type="button"
                   data-adapttable-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  (click)="remove(view.name)"
                 >
                   <span>× </span>
                 </button>
@@ -197,6 +200,11 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
   }
 
   protected save(): void {

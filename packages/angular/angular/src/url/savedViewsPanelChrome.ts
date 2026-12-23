@@ -27,6 +27,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  Injector,
   input,
   signal,
   TemplateRef,
@@ -34,6 +35,7 @@ import {
   viewChild,
 } from "@angular/core";
 
+import { keepFocusNear } from "../focus/keepFocusNear";
 import { AdaptControl } from "../control";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
@@ -272,6 +274,8 @@ export class AdaptSavedViewsPanelChrome {
   /** Class on the card. */
   readonly className = input<string>();
 
+  private readonly injector = inject(Injector);
+
   private readonly rename = createSavedViewRenameController();
 
   private readonly renameState = signal(this.rename.getSnapshot());
@@ -340,6 +344,7 @@ export class AdaptSavedViewsPanelChrome {
 
   /** Hand the draft to the host and close the field. */
   protected commitRename(): void {
+    this.keepFocus();
     this.rename.commit((from, to) => {
       this.onRename()(from, to);
     });
@@ -347,12 +352,17 @@ export class AdaptSavedViewsPanelChrome {
 
   /** Close the field without renaming. */
   protected cancelRename(): void {
+    this.keepFocus();
     this.rename.cancel();
   }
 
   /** Keep the half-typed name. */
   protected setDraft(next: string): void {
     this.rename.setDraft(next);
+  }
+
+  private keepFocus(): void {
+    keepFocusNear("saved-views-panel", this.injector);
   }
 
   private rowModel(
@@ -402,6 +412,7 @@ export class AdaptSavedViewsPanelChrome {
           this.onSetDefault()(view.name);
         },
         onRemove: () => {
+          this.keepFocus();
           this.onRemove()(view.name);
         },
       }),

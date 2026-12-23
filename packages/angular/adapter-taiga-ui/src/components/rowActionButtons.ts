@@ -18,8 +18,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
   signal,
+  viewChild,
 } from "@angular/core";
 import { TuiHintDirective } from "@taiga-ui/core";
 
@@ -53,6 +55,10 @@ export class AdaptRowActions<TRow> {
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
   protected readonly menuOpen = signal(false);
+  private readonly trigger = viewChild<
+    ElementRef<HTMLButtonElement>,
+    ElementRef<HTMLButtonElement>
+  >("trigger", { read: ElementRef });
   /** The row. */
   readonly row = input.required<TRow>();
   /** Its actions. */
@@ -96,6 +102,7 @@ export class AdaptRowActions<TRow> {
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
     this.menuOpen.set(false);
+    this.trigger()?.nativeElement.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 }

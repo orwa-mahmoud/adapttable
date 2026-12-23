@@ -15,7 +15,15 @@ import {
   FilterTriggerToggleState,
   showSimpleFilterFields,
 } from "@adapttable/core/binding";
-import { computed, type Signal, signal, type TemplateRef } from "@angular/core";
+import {
+  computed,
+  type Injector,
+  type Signal,
+  signal,
+  type TemplateRef,
+} from "@angular/core";
+
+import { keepFocusNear } from "../focus/keepFocusNear";
 
 /** Where the Filters button's panel opens. @public */
 export type FiltersMode = "popover" | "drawer";
@@ -73,6 +81,8 @@ export interface FiltersViewInput<TRow> {
   readonly extraChips: Signal<readonly ActiveFilterChip[]>;
   readonly form: Signal<TemplateRef<unknown> | undefined>;
   readonly trigger: Signal<TemplateRef<unknown> | undefined>;
+  /** Waits for the drawing that removes a chip, so focus stays near it. */
+  readonly injector?: Injector;
 }
 
 /**
@@ -91,6 +101,9 @@ export function filtersViewFor<TRow>(
   const chips = filterChipsFor(source, runtime, table.labels, input.extraChips);
   const close = (): void => {
     open.set(false);
+  };
+  const keepFocus = (): void => {
+    if (input.injector) keepFocusNear("chips", input.injector);
   };
   const simpleFields = showSimpleFilterFields(input.header, input.fields);
 
@@ -133,8 +146,17 @@ export function filtersViewFor<TRow>(
       children: input.trigger(),
     })),
     chips: computed(() => ({
-      chips: chips().chips,
-      onClearAll: table.clearFilters,
+      chips: chips().chips.map((chip) => ({
+        ...chip,
+        onRemove: () => {
+          keepFocus();
+          chip.onRemove();
+        },
+      })),
+      onClearAll: () => {
+        keepFocus();
+        table.clearFilters();
+      },
       labels: table.labels(),
     })),
     header: input.header,

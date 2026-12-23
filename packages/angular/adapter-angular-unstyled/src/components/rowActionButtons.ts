@@ -127,7 +127,9 @@ export class AdaptRowActions<TRow> implements OnDestroy {
 
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.menu()?.nativeElement.removeAttribute("open");
+    const menu = this.menu()?.nativeElement;
+    menu?.removeAttribute("open");
+    menu?.querySelector("summary")?.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 
