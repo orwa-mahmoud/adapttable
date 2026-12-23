@@ -29,6 +29,7 @@ import {
 import {
   Button as AntButton,
   ConfigProvider,
+  Flex,
   Popover as AntPopover,
   Typography as AntTypography,
 } from "antd";
@@ -291,17 +292,21 @@ function MoveConfirmation({
     cancelRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div data-adapttable-part="row-move-menu-content" style={MOVE_PANEL}>
+    <Flex
+      vertical
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+      onClick={stopClick}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        // Closing the popover is the single cancel path: its `onOpenChange`
+        // abandons the pending move.
+        onClose();
+      }}
+    >
       <div
         role="alertdialog"
-        onClick={stopClick}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          // Closing the popover is the single cancel path: its `onOpenChange`
-          // abandons the pending move.
-          onClose();
-        }}
         aria-label={confirmation.title}
         data-adapttable-part="row-move-confirmation"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
@@ -331,7 +336,7 @@ function MoveConfirmation({
           </AntButton>
         </div>
       </div>
-    </div>
+    </Flex>
   );
 }
 
