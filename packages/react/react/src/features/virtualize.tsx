@@ -60,7 +60,7 @@ function VirtualChromeBody<TRow>({
  * The keyed window a kit that assembles its own body asks for. Mounted only
  * when this feature fills {@link KEYED_WINDOW}.
  */
-function KeyedWindow({
+export function KeyedWindow({
   children,
   listRoot,
   ...options
@@ -78,13 +78,8 @@ function KeyedWindow({
   return children({ ...virtualization, scrollToIndex });
 }
 
-/**
- * The keyed window a kit's own body asks for grouped or keyed lists: the
- * virtualizer for those entries, and nothing else.
- *
- * @public
- */
-export const KEYED_WINDOW_RENDER = /* @__PURE__ */ slotRender(
+/** The keyed window beside the body, for a kit that draws its own body. */
+const KEYED_WINDOW_RENDER = /* @__PURE__ */ slotRender(
   KEYED_WINDOW,
   (slotProps) => <KeyedWindow {...slotProps} />
 );

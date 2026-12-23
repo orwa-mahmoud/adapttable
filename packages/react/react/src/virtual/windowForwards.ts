@@ -10,8 +10,12 @@
 
 import type { TableVirtualization } from "@adapttable/core";
 import type { KeyedVirtualization } from "@adapttable/core/binding";
+import { createElement } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
+import { type FeatureRender, slotRender } from "../features/providers";
+import { KEYED_WINDOW, type KeyedWindowSlotProps } from "../features/slotKeys";
+import { KeyedWindow } from "../features/virtualize";
 import type { ComposedTableProps } from "../props";
 import type { ChromeBodyData } from "./chromeBodyShared";
 import {
@@ -24,11 +28,15 @@ import { useVirtualChromeBodyData as virtualChromeBodyData } from "./useVirtualC
 export type { UseTableVirtualizationOptions };
 
 /**
- * The keyed window fill. The same value both window entries export.
+ * The keyed window fill: the virtualizer for a kit body's own grouped or keyed
+ * entries, and nothing else.
  *
  * @public
  */
-export { KEYED_WINDOW_RENDER } from "../features/virtualize";
+export const KEYED_WINDOW_RENDER: FeatureRender<KeyedWindowSlotProps> =
+  /* @__PURE__ */ slotRender(KEYED_WINDOW, (slotProps: KeyedWindowSlotProps) =>
+    createElement(KeyedWindow, slotProps)
+  );
 
 /**
  * Headless window for adapter tables.

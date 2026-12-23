@@ -27,7 +27,7 @@ import { flushSync } from "react-dom";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
-import { useFeatureState } from "../features/featureState";
+import { useFeatureState, useFeatureStates } from "../features/featureState";
 import { ROW_PINNING_STATE } from "../features/stateKeys";
 import type { ComposedTableProps } from "../props";
 import {
@@ -190,6 +190,7 @@ export function AutoWindowBody<TRow>({
 }): ReactNode {
   const plain = usePlainChromeBodyData(chrome, props);
   const bodyChrome = useBodyChrome(chrome);
+  const featureStates = useFeatureStates();
   const mountedInBrowser = useMountedInBrowser();
   const wanted = windowsByItself(bodyChrome, props);
   const Window = useSyncExternalStore(
@@ -231,6 +232,7 @@ export function AutoWindowBody<TRow>({
           props={props}
           scrollBox={scrollBox}
           bodies={bodies}
+          featureStates={featureStates}
         />
       ) : null}
       <BodyRows
