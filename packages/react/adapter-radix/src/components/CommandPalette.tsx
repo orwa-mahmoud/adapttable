@@ -68,8 +68,8 @@ function Item({ command, active, itemProps }: CommandPaletteItemProps) {
       {...itemProps}
       size="2"
       style={{
-        padding: "6px 8px",
-        borderRadius: 6,
+        padding: "var(--space-1) var(--space-2)",
+        borderRadius: "var(--radius-2)",
         cursor: "pointer",
         background: active ? "var(--gray-a3)" : undefined,
         opacity: command.disabled === true ? 0.5 : undefined,

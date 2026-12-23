@@ -149,29 +149,25 @@ const slots: GroupingPanelSlots = {
           overflow: "hidden",
         }}
       >
-        <button
+        <IconButton
           type="button"
+          variant="ghost"
+          color="gray"
           data-adapttable-part="grouping-chip-handle"
           {...dragProps}
           {...keyboardProps}
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
             minWidth: TOUCH_TARGET,
             minHeight: TOUCH_TARGET,
+            // A ghost button pulls itself outwards by its own padding; the
+            // handle sits on the chip's edge, where that would be clipped.
             margin: 0,
-            padding: 0,
-            border: 0,
-            borderRadius: 0,
-            background: "transparent",
-            color: "inherit",
             cursor: "grab",
             touchAction: "none",
           }}
         >
           <GripIcon />
-        </button>
+        </IconButton>
         <Text
           as="span"
           size="2"
