@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   explicitWindowChoice,
-  WINDOW_ROW_THRESHOLDS,
   windowByDefault,
   type WindowThresholds,
 } from "./windowDefault";
