@@ -1,8 +1,6 @@
 /** Test queries for kit-owned widgets whose internal parts belong to NG-ZORRO. */
 const KIT_SELECTORS: Readonly<Record<string, string>> = {
   checkbox: 'adapt-selection-checkbox:not([part]) input[type="checkbox"]',
-  "sort-button":
-    '[data-adapttable-part="header-cell"] button[aria-label]:not([data-adapttable-part])',
   "sort-index": "button[data-sort-index] > span:nth-of-type(2)",
   "sort-select": '[data-adapttable-part="toolbar"] > span > nz-select',
   "rows-per-page": "adapt-pagination-footer nz-select",
