@@ -16,6 +16,7 @@ import {
   pinnedRowPart,
   resolveAssembly,
   rowFlashSignature,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
 } from "./leanAssembly";
 
@@ -178,6 +179,21 @@ describe("pinnedRowPart", () => {
     expect(pinnedRowPart("top")).toBe("pinned-top");
     expect(pinnedRowPart("bottom")).toBe("pinned-bottom");
     expect(pinnedRowPart(undefined)).toBeUndefined();
+  });
+});
+
+describe("rowReorderDropCellStyle", () => {
+  it("draws the row's drop edge on a cell, and both edges for a drop inside", () => {
+    expect(rowReorderDropCellStyle(undefined)).toBeUndefined();
+    expect(rowReorderDropCellStyle("before")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("after")).toEqual({
+      boxShadow: "inset 0 -2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("inside")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor, inset 0 -2px 0 0 currentColor",
+    });
   });
 });
 

@@ -290,4 +290,18 @@ export function rowReorderDropStyle(
   };
 }
 
+/**
+ * The same edge for each cell of the row. A cell with a background of its own
+ * covers what its row paints.
+ */
+export function rowReorderDropCellStyle(
+  edge: "before" | "inside" | "after" | undefined
+): CssProperties | undefined {
+  if (edge === undefined) return undefined;
+  const above = "inset 0 2px 0 0 currentColor";
+  const below = "inset 0 -2px 0 0 currentColor";
+  if (edge === "inside") return { boxShadow: `${above}, ${below}` };
+  return { boxShadow: edge === "before" ? above : below };
+}
+
 export { rowReorderSignature } from "../rows/rowReorderModel";

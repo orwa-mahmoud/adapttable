@@ -459,6 +459,7 @@ export {
   REORDER_COLUMN_WIDTH,
   resolveRowStyle,
   rowPinSignature,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
   rowReorderSignature,
   rowSpanSignature,
