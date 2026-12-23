@@ -267,3 +267,42 @@ describe("what it still refuses, and what it tells the caller", () => {
     expect(applied.setSearch).toHaveBeenCalledWith("  Priya NAIR ");
   });
 });
+
+describe("a row addressed by its position", () => {
+  it("refuses a position read before the table moved, without asking the host", async () => {
+    const applied = apply();
+    const result = await session(applied, { viewRevision: 4 }).execute(
+      "rows.resolve",
+      { position: 1, scope: "visible", expectedRevision: 3 },
+      4,
+      "r1"
+    );
+    expect(result.error?.code).toBe("revision-mismatch");
+    expect(result.error?.message).toBe("expected revision 3, table is at 4");
+    expect(applied.resolveRow).not.toHaveBeenCalled();
+  });
+
+  it("reads a position with no revision against the table it was sent to", async () => {
+    const applied = apply();
+    const result = await session(applied, { viewRevision: 4 }).execute(
+      "rows.resolve",
+      { position: 1 },
+      4,
+      "r2"
+    );
+    expect(result.result).toMatchObject({ rowKey: "r1" });
+    expect(applied.resolveRow).toHaveBeenCalledWith({
+      position: 1,
+      scope: "visible",
+      expectedRevision: 4,
+    });
+  });
+
+  it("refuses a call that names neither a key nor a position", async () => {
+    const applied = apply();
+    const result = await session(applied).execute("rows.resolve", {}, 1, "r3");
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/rowKey or 1-based position/);
+    expect(applied.resolveRow).not.toHaveBeenCalled();
+  });
+});

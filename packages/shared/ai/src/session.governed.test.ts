@@ -1976,6 +1976,34 @@ describe("the aggregations an agent may change", () => {
     expect(hooks.setAggregations).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["an empty operation", { set: { salary: "" } }, /"salary" is not a named/],
+    ["nothing to change", { set: {}, remove: [] }, /is required/],
+    [
+      "a removal of a column it does not summarise",
+      { remove: ["name"] },
+      /"name" cannot be removed/,
+    ],
+    [
+      "a change together with a restore",
+      { restoreDefaults: true, set: { salary: "avg" } },
+      /cannot be combined/,
+    ],
+  ])("refuses %s, and says why", async (_name, args, message) => {
+    const { hooks, session } = aggregating();
+
+    const result = await session.execute(
+      "view.setAggregations",
+      args,
+      1,
+      "agg"
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.message).toMatch(message);
+    expect(hooks.setAggregations).not.toHaveBeenCalled();
+  });
+
   it("refuses a removal list that is not a list", async () => {
     const { session } = aggregating();
 
