@@ -163,7 +163,7 @@ describe("FilterHeaderChrome", () => {
   it("writes a multi-select from the compact menu", () => {
     render(<Harness />);
     const tagsTrigger = screen
-      .getAllByLabelText("Tags")
+      .getAllByLabelText(`Tags: ${defaultLabels.boolAny}`)
       .find((element) => element.tagName === "SUMMARY");
     if (!tagsTrigger) throw new Error("Tags filter trigger was not rendered");
     fireEvent.click(tagsTrigger);
