@@ -1,4 +1,4 @@
-import { Skeleton, Table } from "antd";
+import { Card, Flex, Skeleton, Table } from "antd";
 
 import { SR_ONLY } from "./srOnly";
 
@@ -60,15 +60,17 @@ export function SkeletonTable({
       data-adapttable-part="loading"
     >
       {mobile ? (
-        <div data-adapttable-part="loading-cards">
+        <Flex vertical gap="small" data-adapttable-part="loading-cards">
           {cards.map((row) => (
-            <div key={row} data-adapttable-part="loading-card">
-              {skeletonColumns.slice(0, 4).map((column) => (
-                <div key={column.key}>{column.render()}</div>
-              ))}
-            </div>
+            <Card key={row} size="small" data-adapttable-part="loading-card">
+              <Flex vertical gap="small">
+                {skeletonColumns.slice(0, 4).map((column) => (
+                  <div key={column.key}>{column.render()}</div>
+                ))}
+              </Flex>
+            </Card>
           ))}
-        </div>
+        </Flex>
       ) : (
         <div data-adapttable-part="loading-table">
           <Table

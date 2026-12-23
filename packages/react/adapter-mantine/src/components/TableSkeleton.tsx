@@ -1,4 +1,4 @@
-import { Skeleton, Table, VisuallyHidden } from "@mantine/core";
+import { Card, Skeleton, Stack, Table, VisuallyHidden } from "@mantine/core";
 
 /**
  * Props for {@link TableSkeleton}.
@@ -29,7 +29,6 @@ export function TableSkeleton({
 }: Readonly<TableSkeletonProps>) {
   const colKeys = Array.from({ length: Math.max(columns, 1) }, (_, i) => i);
   const rowKeys = Array.from({ length: rows }, (_, i) => i);
-  const lines = Math.min(4, colKeys.length);
   return (
     <div
       role="status"
@@ -38,20 +37,27 @@ export function TableSkeleton({
       data-adapttable-part="loading"
     >
       {mobile ? (
-        <div data-adapttable-part="loading-cards">
+        <Stack gap="sm" data-adapttable-part="loading-cards">
           {rowKeys.map((r) => (
-            <div key={r} data-adapttable-part="loading-card">
-              {colKeys.slice(0, lines).map((c) => (
-                <Skeleton
-                  key={c}
-                  height={14}
-                  radius="sm"
-                  width={c === 0 ? "70%" : "55%"}
-                />
-              ))}
-            </div>
+            <Card
+              key={r}
+              withBorder
+              padding="md"
+              data-adapttable-part="loading-card"
+            >
+              <Stack gap="sm">
+                {colKeys.slice(0, 4).map((c) => (
+                  <Skeleton
+                    key={c}
+                    height={14}
+                    radius="sm"
+                    width={c === 0 ? "70%" : "55%"}
+                  />
+                ))}
+              </Stack>
+            </Card>
           ))}
-        </div>
+        </Stack>
       ) : (
         <Table data-adapttable-part="loading-table">
           <Table.Thead>

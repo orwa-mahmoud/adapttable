@@ -205,6 +205,13 @@ describe("chrome.tsx branches", () => {
     expect(
       container.querySelector('[data-adapttable-part="loading-table"]')
     ).not.toBeNull();
+    // One bar per column in the kit's own table: a header row and two rows.
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tr')
+    ).toHaveLength(3);
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tbody td')
+    ).toHaveLength(4);
   });
 
   it("LoadingState marks cards when the table is in the card layout", () => {

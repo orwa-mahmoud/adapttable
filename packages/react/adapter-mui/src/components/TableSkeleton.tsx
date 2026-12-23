@@ -1,5 +1,15 @@
 /** Loading skeleton for the table and the card list. */
-import { Box, Skeleton, Stack } from "@mui/material";
+import {
+  Box,
+  Card,
+  Skeleton,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 
 /** Inline equivalent of `@mui/utils` visuallyHidden (avoids an extra dep). */
 const srOnly = {
@@ -14,6 +24,9 @@ const srOnly = {
   border: 0,
 } as const;
 
+/** The first column holds the row's title, so its bar is the longest. */
+const lineWidth = (column: number) => (column === 0 ? "70%" : "55%");
+
 /** Skeleton loading placeholder. */
 export function LoadingState({
   rows,
@@ -26,13 +39,8 @@ export function LoadingState({
   loadingLabel?: string;
   mobile?: boolean;
 }>) {
-  const lineCount = mobile
-    ? Math.min(4, Math.max(columns, 1))
-    : Math.max(columns, 1);
-  const bars = () =>
-    Array.from({ length: lineCount }, (_, c) => (
-      <Skeleton key={c} variant="text" width={c === 0 ? "30%" : "20%"} />
-    ));
+  const columnKeys = Array.from({ length: Math.max(columns, 1) }, (_, c) => c);
+  const rowKeys = Array.from({ length: rows }, (_, r) => r);
   return (
     <Box
       role="status"
@@ -42,26 +50,43 @@ export function LoadingState({
       data-testid="adapttable-loading"
     >
       {mobile ? (
-        <Box data-adapttable-part="loading-cards">
-          {Array.from({ length: rows }, (_, r) => (
-            <Stack
+        <Stack data-adapttable-part="loading-cards" useFlexGap spacing={1.5}>
+          {rowKeys.map((r) => (
+            <Card
               key={r}
+              variant="outlined"
               data-adapttable-part="loading-card"
-              spacing={1}
-              sx={{ py: 1 }}
+              sx={{ p: 2 }}
             >
-              {bars()}
-            </Stack>
+              {columnKeys.slice(0, 4).map((c) => (
+                <Skeleton key={c} variant="text" width={lineWidth(c)} />
+              ))}
+            </Card>
           ))}
-        </Box>
+        </Stack>
       ) : (
-        <Box data-adapttable-part="loading-table">
-          {Array.from({ length: rows }, (_, r) => (
-            <Stack key={r} direction="row" spacing={2} sx={{ py: 1 }}>
-              {bars()}
-            </Stack>
-          ))}
-        </Box>
+        <Table aria-hidden="true" data-adapttable-part="loading-table">
+          <TableHead>
+            <TableRow>
+              {columnKeys.map((c) => (
+                <TableCell key={c}>
+                  <Skeleton variant="text" width={lineWidth(c)} />
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rowKeys.map((r) => (
+              <TableRow key={r}>
+                {columnKeys.map((c) => (
+                  <TableCell key={c}>
+                    <Skeleton variant="text" width={lineWidth(c)} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
       {loadingLabel ? (
         <Box component="span" sx={srOnly}>
