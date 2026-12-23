@@ -61,6 +61,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
             }}
           </h3>
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ng-bootstrap-part="filters-clear"
@@ -80,6 +81,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
           style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
         >
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
             (click)="p.onClose()"

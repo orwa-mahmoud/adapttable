@@ -51,6 +51,7 @@ import { AdaptMaterialPopover } from "./materialPopover";
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               mat-button
               type="button"
               class="adapt-material-filters-clear"
@@ -70,7 +71,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
             class="adapt-material-filters-footer"
             style="flex: none; padding-block-start: 8px"
           >
-            <button mat-flat-button type="button" (click)="p.onClose()">
+            <button
+              data-adapttable-part="filters-done"
+              mat-flat-button
+              type="button"
+              (click)="p.onClose()"
+            >
               {{ p.labels.filtersDone }}
             </button>
           </footer>

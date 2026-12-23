@@ -132,6 +132,7 @@ export class AdaptFiltersForm {
         style="display: flex; align-items: center; justify-content: space-between; gap: 12px"
       >
         <button
+          data-adapttable-part="filters-clear"
           nz-button
           type="button"
           [disabled]="p.activeFilterCount === 0"
@@ -139,7 +140,13 @@ export class AdaptFiltersForm {
         >
           <span>{{ p.labels.clearAll }} </span>
         </button>
-        <button nz-button nzType="primary" type="button" (click)="p.onClose()">
+        <button
+          data-adapttable-part="filters-done"
+          nz-button
+          nzType="primary"
+          type="button"
+          (click)="p.onClose()"
+        >
           <span>{{ p.labels.filtersDone }} </span>
         </button>
       </footer>

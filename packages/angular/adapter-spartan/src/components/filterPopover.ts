@@ -72,6 +72,7 @@ import { HlmPopoverLabel } from "../helm/popover";
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               adaptHlmButton
               type="button"
               data-spartan-part="filters-clear"
@@ -90,7 +91,12 @@ import { HlmPopoverLabel } from "../helm/popover";
           <footer
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
-            <button adaptHlmButton type="button" (click)="p.onClose()">
+            <button
+              data-adapttable-part="filters-done"
+              adaptHlmButton
+              type="button"
+              (click)="p.onClose()"
+            >
               {{ p.labels.filtersDone }}
             </button>
           </footer>
