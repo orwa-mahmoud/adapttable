@@ -366,6 +366,7 @@ it("keeps a rejected native close open and preserves outside focus after an acce
 });
 
 it("installs the optional factory and direct header rename on the actual table", async () => {
+  const renamed = vi.fn();
   const wrapper = mount(DataTable<ColumnRow>, {
     props: {
       data: [{ id: 1, name: "Ada" }],
@@ -373,7 +374,7 @@ it("installs the optional factory and direct header rename on the actual table",
       rowKey: (row) => String(row.id),
       forceMobile: false,
       urlSync: false,
-      features: [columnMenu()],
+      features: [columnMenu({ onRename: renamed })],
     },
     attachTo: document.body,
     global: { plugins: [Quasar] },
@@ -384,6 +385,7 @@ it("installs the optional factory and direct header rename on the actual table",
   expect(input.tagName).toBe("INPUT");
   await text("header-rename-input", "Display name");
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Display name");
   expect(wrapper.text()).toContain("Display name");
   expect(document.body.querySelector(part("header-rename-form"))).toBeNull();
   expect(wrapper.findComponent(ColumnHeaderRenameChrome).exists()).toBe(true);

@@ -226,9 +226,10 @@ describe("native grid controls", () => {
   });
 });
 it("integrates Columns with the shared shell and direct header rename", async () => {
+  const renamed = vi.fn();
   const { columnMenu } = await import("../src/column-menu");
   const { root, props } = mount({
-    features: [columnMenu()],
+    features: [columnMenu({ onRename: renamed })],
     columns: [
       { key: "name", header: "Name", renameable: true },
       { key: "score", header: "Score" },
@@ -261,6 +262,7 @@ it("integrates Columns with the shared shell and direct header rename", async ()
   input.value = "Renamed";
   input.dispatchEvent(new Event("input", { bubbles: true }));
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Renamed");
   expect(
     root.querySelector('th[data-column-key="name"]')?.textContent
   ).toContain("Renamed");

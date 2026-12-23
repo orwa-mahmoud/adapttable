@@ -1223,7 +1223,9 @@ export function useDataTableShell<TRow>(
                   })
               : undefined,
             rename:
-              resolved.value.enableColumnMenu && header.column.renameable
+              resolved.value.enableColumnMenu &&
+              header.column.renameable &&
+              table.canRenameColumns.value
                 ? (
                     children: VNodeChild,
                     classNames?: Readonly<Record<string, string | undefined>>
