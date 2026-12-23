@@ -119,6 +119,49 @@ export function contextMenuTests(
         expect(menu()).not.toBeNull();
       });
 
+      const openOn = (target: Element) => {
+        fireEvent.contextMenu(target, { clientX: 5, clientY: 5 });
+      };
+
+      it("opens on a tree's child row, handing the host that row", () => {
+        const items = vi.fn((_target: unknown) => []);
+        render(
+          <DataTable<Row & { children?: Row[] }>
+            data={[{ ...ROWS[0]!, children: [{ id: "r2", name: "Bea" }] }]}
+            columns={COLS}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            features={[
+              kit.features.tree({
+                getChildren: (r) => r.children,
+                expandedIds: ["r1"],
+              }),
+            ]}
+            contextMenu={{ items }}
+          />
+        );
+        openOn(screen.getByText("Bea"));
+
+        expect(menu()).not.toBeNull();
+        expect(items.mock.calls.at(-1)?.[0]).toMatchObject({
+          row: { name: "Bea" },
+        });
+      });
+
+      it("opens on a row that is selected by an id of its own", () => {
+        table({
+          features: [
+            kit.features.selection({ getId: (r: Row) => `sku-${r.id}` }),
+          ],
+          contextMenu: {
+            items: () => [{ key: "audit", label: "Audit", onSelect: vi.fn() }],
+          },
+        });
+        openOn(screen.getByText("Ada"));
+
+        expect(screen.getByText("Audit")).toBeInTheDocument();
+      });
+
       it("appends the host's own entries", () => {
         table({
           contextMenu: {
