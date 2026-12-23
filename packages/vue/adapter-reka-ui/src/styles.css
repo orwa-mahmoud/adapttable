@@ -272,6 +272,20 @@
   padding: 16px;
   border-block-end: 1px solid var(--at-reka-border);
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.at-reka
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.at-reka [data-adapttable-part="bulk-bar"] {
+  padding: 10px 16px;
+}
 /* The search icon sits inside the field, as every kit draws it. */
 .at-reka-search {
   position: relative;
@@ -354,6 +368,19 @@
 }
 .at-reka [data-adapttable-part="card"] {
   margin: 12px;
+  padding: 16px;
+  border: 1px solid var(--at-reka-border);
+  border-radius: 10px;
+}
+/* What stands between the cards keeps their gutter; a pinned total is a card
+   of its own. */
+.at-reka [data-adapttable-part="cards"] > :not([data-adapttable-part="card"]) {
+  margin-inline: 12px;
+}
+.at-reka
+  [data-adapttable-part="cards"]
+  > [data-adapttable-part="summary-card"] {
+  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
   border-radius: 10px;
