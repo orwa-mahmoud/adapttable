@@ -37,6 +37,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useKept } from "../hooks/useKept";
 import type { FilterFormSource } from "./filterForm";
 
 export {
@@ -163,6 +164,10 @@ export function useHeaderFilterOverlay<TRow>(
     controller.getSnapshot
   );
   const open = isHeaderFilterOpen(host, persistKey, localOpen);
+  const sessionProps = useMemo(
+    () => ({ [HEADER_FILTER_SESSION_ATTR]: id }),
+    [id]
+  );
   const source = bindHeaderFilterDismiss(props.source, {
     def: props.def,
     closeOnSelect: props.closeOnSelect === true,
@@ -178,11 +183,11 @@ export function useHeaderFilterOverlay<TRow>(
       nestedSelector: options?.nestedSelector,
     })
   );
-  return {
+  return useKept({
     open,
     setOpen: controller.setOpen,
     source,
-    sessionProps: { [HEADER_FILTER_SESSION_ATTR]: id },
+    sessionProps,
     resetKey,
-  };
+  });
 }

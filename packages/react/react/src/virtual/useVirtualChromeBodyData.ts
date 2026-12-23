@@ -35,6 +35,7 @@ import type { ComposedTableProps } from "../props";
 import {
   type BodyChrome,
   type ChromeBodyData,
+  NO_ROWS,
   useBodyChrome,
   useBodyLoadMore,
   useFetchNextPage,
@@ -186,8 +187,8 @@ export function useVirtualChromeBody<TRow>(
     virtualScrollRef,
     pinnedTopRows: partitioned.top,
     pinnedBottomRows: partitioned.bottom,
-    pinnedSummaryTop: chrome.pinnedRows?.top ?? [],
-    pinnedSummaryBottom: chrome.pinnedRows?.bottom ?? [],
+    pinnedSummaryTop: chrome.pinnedRows?.top ?? NO_ROWS,
+    pinnedSummaryBottom: chrome.pinnedRows?.bottom ?? NO_ROWS,
     columnWindow: printing ? undefined : columnWindow,
   };
   return { body, scrollToRow };

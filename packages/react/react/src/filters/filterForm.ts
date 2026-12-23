@@ -16,7 +16,7 @@ import {
   rangeFilterWidget,
   textFilterWidget,
 } from "@adapttable/core/binding";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export type {
   BooleanChoice,
@@ -66,7 +66,10 @@ export function useRangeFilterWidget<TRow>(
   useEffect(() => {
     setOp(storedOp);
   }, [def.key, def.type, storedOp, stored.a, stored.b]);
-  return { ...rangeFilterWidget(def, source, op), setOp };
+  return useMemo(
+    () => ({ ...rangeFilterWidget(def, source, op), setOp }),
+    [def, source, op]
+  );
 }
 
 /**
@@ -87,7 +90,10 @@ export function useTextFilterWidget<TRow>(
   const [localOp, setLocalOp] = useState<TextOp>(() =>
     initialTextFilterOp(def, source.extra)
   );
-  return textFilterWidget(def, source, localOp, setLocalOp);
+  return useMemo(
+    () => textFilterWidget(def, source, localOp, setLocalOp),
+    [def, source, localOp]
+  );
 }
 
 /**

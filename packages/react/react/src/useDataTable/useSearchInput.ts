@@ -7,6 +7,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useDebounce } from "../hooks/useDebounce";
+import { useKept } from "../hooks/useKept";
 export type { SearchInputState } from "@adapttable/core/binding";
 
 /**
@@ -102,5 +103,5 @@ export function useSearchInput(
     [commit, disarm]
   );
 
-  return { value: typed, setValue };
+  return useKept({ value: typed, setValue });
 }

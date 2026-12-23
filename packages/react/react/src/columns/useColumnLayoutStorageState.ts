@@ -9,6 +9,7 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { type ColumnLayoutState, EMPTY_COLUMN_LAYOUT } from "./useColumnLayout";
 export type { LayoutStorage } from "@adapttable/core";
 export type { UseColumnLayoutStorageStateResult } from "@adapttable/core/binding";
@@ -75,5 +76,5 @@ export function useColumnLayoutStorageState(
     [storage, storageKey, fallback]
   );
 
-  return { layout, onLayoutChange };
+  return useKept({ layout, onLayoutChange });
 }

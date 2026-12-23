@@ -33,6 +33,9 @@ import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
 import type { ComposedTableProps } from "../props";
 import type { ColumnWindow } from "./useColumnWindow";
 
+/** The rows of a body that has none, one list for every render. */
+export const NO_ROWS: never[] = [];
+
 /**
  * Result of the chrome-body path — plain or virtualized.
  *

@@ -5,6 +5,7 @@ import { devWarn } from "@adapttable/core/binding";
 import { useEffect, useState } from "react";
 
 import { useEventCallback } from "../hooks/useEventCallback";
+import { useKept } from "../hooks/useKept";
 
 /**
  * Resolved choices for a select/multiSelect control.
@@ -75,7 +76,11 @@ export function useFilterOptions<TRow>(
     );
   }, [isLeftoverAuto, def.key]);
 
-  if (Array.isArray(source)) return { options: source, loading: false };
-  if (isLoader) return { options: loaded ?? EMPTY, loading };
-  return { options: EMPTY, loading: false };
+  const listed: readonly FilterOption[] | undefined = Array.isArray(source)
+    ? source
+    : undefined;
+  return useKept({
+    options: listed ?? (isLoader && loaded ? loaded : EMPTY),
+    loading: isLoader && loading,
+  });
 }

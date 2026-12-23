@@ -7,6 +7,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { useKept } from "../hooks/useKept";
+
 export const unmeasuredElementRef = () => undefined;
 
 /**
@@ -32,5 +34,7 @@ export function useOffsetHeight(
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return enabled ? [ref, height] : [unmeasuredElementRef, 0];
+  return useKept<[(node: HTMLElement | null) => void, number]>(
+    enabled ? [ref, height] : [unmeasuredElementRef, 0]
+  );
 }

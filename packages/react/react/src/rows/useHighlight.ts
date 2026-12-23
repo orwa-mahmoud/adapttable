@@ -29,8 +29,9 @@ import {
   highlightDuration,
   type HighlightState,
 } from "@adapttable/core/binding";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 export type { HighlightedCell } from "@adapttable/core";
 export type { HighlightState } from "@adapttable/core/binding";
@@ -57,13 +58,19 @@ export function useHighlight(enabled: boolean): HighlightState {
   // Timers must not outlive the table.
   useEffect(() => store.dispose, [store]);
 
-  return {
+  const lit = useMemo(
+    () => ({
+      isRowHighlighted: (rowId: string) => rows.has(rowId),
+      isCellHighlighted: (rowId: string, columnKey: string) =>
+        cells.has(highlightCellKey(rowId, columnKey)),
+    }),
+    [rows, cells]
+  );
+  return useKept({
     flashRow: store.flashRow,
     flashCell: store.flashCell,
     clear: store.clear,
-    isRowHighlighted: (rowId) => rows.has(rowId),
-    isCellHighlighted: (rowId, columnKey) =>
-      cells.has(highlightCellKey(rowId, columnKey)),
+    ...lit,
     animated: enabled && !reduced,
-  };
+  });
 }

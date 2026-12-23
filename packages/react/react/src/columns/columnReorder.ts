@@ -21,6 +21,8 @@ import {
   startColumnDrag,
 } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
+
 export { COLUMN_DND_MIME } from "@adapttable/core/binding";
 
 /**
@@ -197,11 +199,11 @@ export function useColumnDragState(): ColumnDragState {
     (key, index) => columnDragRowAttrs(drag, overIndex, key, index),
     [drag, overIndex]
   );
-  return {
+  return useKept({
     draggingKey: drag?.key ?? null,
     overIndex,
     rowDragProps,
     dropProps,
     rowAttrs,
-  };
+  });
 }

@@ -14,6 +14,7 @@ import {
 } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
 import { viewStateResult } from "./viewStateResult";
 export type { UseTableUrlStateResult } from "@adapttable/core/binding";
@@ -142,5 +143,5 @@ export function useTableUrlStateFor(
   // other's params — the store warns in development.
   useEffect(() => store.claimNamespace(), [store]);
 
-  return viewStateResult(state, store);
+  return useKept(viewStateResult(state, store));
 }

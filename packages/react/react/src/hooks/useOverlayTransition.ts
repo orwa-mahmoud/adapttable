@@ -3,6 +3,7 @@
 import { OVERLAY_MOTION } from "@adapttable/core/binding";
 import { useEffect, useState } from "react";
 
+import { useKept } from "./useKept";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 export { OVERLAY_MOTION };
@@ -92,5 +93,5 @@ export function useOverlayTransition(
     return () => clearTimeout(timer);
   }, [open, reducedMotion, exitMs]);
 
-  return { rendered, state };
+  return useKept({ rendered, state });
 }

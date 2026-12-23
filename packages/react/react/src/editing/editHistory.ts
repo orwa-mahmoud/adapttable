@@ -29,6 +29,7 @@ export { type EditHistoryEntry, type EditHistoryState } from "@adapttable/core";
 export { asBatchGesture, asGesture } from "@adapttable/core/editing";
 
 import type { ColumnDef } from "../columnDef";
+import { useKept } from "../hooks/useKept";
 import type { EditHistoryOptions } from "../props";
 import { TableStoreContext } from "../state/tableStoreContext";
 
@@ -132,5 +133,5 @@ export function useTableEditHistory<TRow>(props: TableEditHistoryProps<TRow>): {
     () => recordingCellEdit(onCellEdit, record),
     [onCellEdit, record]
   );
-  return { history, onCellEdit: recording };
+  return useKept({ history, onCellEdit: recording });
 }

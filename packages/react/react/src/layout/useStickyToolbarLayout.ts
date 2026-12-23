@@ -10,9 +10,12 @@ import {
   type RefCallback,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+
+import { useKept } from "../hooks/useKept";
 
 export { resolveStickyToolbar } from "@adapttable/core/binding";
 
@@ -66,14 +69,14 @@ export function useStickyToolbarLayout(
     };
   }, [enabled, read]);
 
-  const toolbarStyle: CSSProperties | undefined = stickyToolbarStyle(
-    enabled,
-    stickyTop
+  const toolbarStyle: CSSProperties | undefined = useMemo(
+    () => stickyToolbarStyle(enabled, stickyTop),
+    [enabled, stickyTop]
   );
 
-  return {
+  return useKept({
     toolbarRef,
     toolbarStyle,
     headerOffset: stickyHeaderOffset(enabled, stickyTop, height),
-  };
+  });
 }

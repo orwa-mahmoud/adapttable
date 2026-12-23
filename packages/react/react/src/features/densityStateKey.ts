@@ -16,6 +16,7 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { useFeatureState } from "./providers";
 
 export {
@@ -52,8 +53,8 @@ export function useResolvedDensity(input: {
     },
     [controlled, notify, setFeatureDensity]
   );
-  return {
+  return useKept({
     density: resolveDensity(controlledDensity, featureDensity),
     onDensityChange,
-  };
+  });
 }

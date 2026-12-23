@@ -18,6 +18,7 @@ import {
   type UseGroupCollapseUrlStateResult,
 } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseGroupCollapseUrlStateResult } from "@adapttable/core/binding";
@@ -54,5 +55,5 @@ export function useGroupCollapseUrlState(
     groupCollapseSlice,
     { defaultCollapsedGroupIds: options.defaultCollapsedGroupIds }
   );
-  return { collapsedGroupIds, onCollapsedGroupIdsChange };
+  return useKept({ collapsedGroupIds, onCollapsedGroupIdsChange });
 }

@@ -6,6 +6,7 @@ import {
 } from "@adapttable/core/binding";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
+import { useKept } from "../hooks/useKept";
 import type { UseTableUrlStateOptions } from "./useTableUrlState";
 import { viewStateResult } from "./viewStateResult";
 
@@ -54,5 +55,5 @@ export function useLocalTableViewState(
     store.getSnapshot,
     store.getServerSnapshot
   );
-  return viewStateResult(state, store);
+  return useKept(viewStateResult(state, store));
 }

@@ -24,6 +24,8 @@
 
 import type { FullscreenState } from "@adapttable/core/binding";
 import { useCallback, useEffect, useState } from "react";
+
+import { useKept } from "../hooks/useKept";
 export type { FullscreenState } from "@adapttable/core/binding";
 
 /** Whether this document can do fullscreen at all. */
@@ -74,11 +76,11 @@ export function useFullscreen(element: HTMLElement | null): FullscreenState {
     void element.requestFullscreen().catch(() => undefined);
   }, [element, supported]);
 
-  return {
+  return useKept({
     active,
     supported,
     toggle,
     exit,
     container: active && element ? element : undefined,
-  };
+  });
 }

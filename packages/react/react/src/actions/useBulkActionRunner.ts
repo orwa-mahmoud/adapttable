@@ -12,6 +12,8 @@ export { type BulkActionOutcome } from "@adapttable/core";
 
 import { createBulkActionRunner } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
+
 export { bulkActionErrorMessage } from "@adapttable/core/binding";
 
 /**
@@ -76,5 +78,5 @@ export function useBulkActionRunner({
     runner.getSnapshot,
     runner.getSnapshot
   );
-  return { pending, error, run: runner.run };
+  return useKept({ pending, error, run: runner.run });
 }

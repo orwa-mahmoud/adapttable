@@ -45,6 +45,7 @@ import {
   type ChipLabelResolver,
 } from "../filters/useActiveFilterChips";
 import { useExtraChips } from "../filters/useExtraChips";
+import { useKept } from "../hooks/useKept";
 import { paintNode } from "../paintText";
 import { type SelectionState, useSelection } from "../selection/useSelection";
 import { useSearchInput } from "./useSearchInput";
@@ -480,7 +481,7 @@ export function useDataTable<TRow>(
     [searchValue, setSearchValue, labels]
   );
 
-  return {
+  return useKept({
     rows: source.rows,
     isEmpty: source.rows.length === 0 && !source.isLoading,
     columns,
@@ -507,5 +508,5 @@ export function useDataTable<TRow>(
     getSearchInputProps,
     getRowKey: rowKey,
     getCellContent,
-  };
+  });
 }

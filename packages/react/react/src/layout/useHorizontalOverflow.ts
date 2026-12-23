@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 
+import { useKept } from "../hooks/useKept";
+
 /**
  * Result of {@link useHorizontalOverflow}.
  *
@@ -71,5 +73,5 @@ export function useHorizontalOverflow<
     observerRef.current = observer;
     measure();
   }, []);
-  return { ref, overflowing, boxWidth };
+  return useKept({ ref, overflowing, boxWidth });
 }

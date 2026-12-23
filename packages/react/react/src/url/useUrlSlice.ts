@@ -10,6 +10,7 @@ import { type UrlSliceSpec } from "@adapttable/core";
 import { createUrlSliceStore } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
 
 /**
@@ -71,5 +72,5 @@ export function useUrlSlice<T, TConfig extends object>(
   // Flush a change still waiting on its debounce when the table unmounts, so
   // the last one a reader made before navigating is not lost.
   useEffect(() => () => store.flush(), [store]);
-  return [value, store.set, store.getSnapshot] as const;
+  return useKept([value, store.set, store.getSnapshot] as const);
 }
