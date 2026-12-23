@@ -104,12 +104,3 @@ reset the shared navigation or another kit's controls.
 
 ng-bootstrap intentionally uses Bootstrap CSS for controls it does not expose as
 Angular widgets. No controls are borrowed from another AdaptTable kit.
-
-## Validation status
-
-The kit includes conformance, feature and native-control regression tests plus a
-selector-by-selector stylesheet isolation test. Final integration must verify
-all package gates and browser interactions, including kit switching, fixed and
-sticky cells, narrow cards, both themes, RTL, Escape, focus restoration and
-repeated overlay opens. Those integrated checks are required before public
-release; the registry installation example does not claim they have passed.

@@ -198,7 +198,7 @@ JavaScript predicates are not sent to an endpoint or stored in a URL.
 ## Component renderers and live props
 
 `FilterWidgetRenderProps` and `renderRegisteredFilter` are public exports
-from `@adapttable/angular`. The helper calls the registered renderer with
+from `@adapttable/angular/adapter`. The helper calls the registered renderer with
 `{ def, source, labels, className }`. `source` is a `FilterFormSource`: read
 current values from `source.extra` and write through `source.setExtra`.
 The labels are fully resolved. The automatic form passes `className` as

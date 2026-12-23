@@ -75,8 +75,7 @@ export class ProjectCommands {
 ```
 
 Use the root and feature entries under `@adapttable/ng-zorro` for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status. A command is
+See [getting started](./getting-started.md) for installation. A command is
 `{ key, label, onSelect }`, with optional `disabled`, `danger` and
 `separatorBefore`. `onSelect` is a function, not an Angular event output. Labels
 for custom commands are already-localized text supplied by the application.
@@ -98,8 +97,8 @@ not conflict with your surrounding app. The palette supports search, active
 item keyboard movement, Enter activation and Escape dismissal. Disabled
 commands remain identifiable but cannot run.
 
-`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Both kit
-shells follow the signal passed to the feature after mounting. In the example,
+`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Every kit
+shell follows the signal passed to the feature after mounting. In the example,
 the toolbar trigger, shortcut, Escape and selection request open-state changes
 through `onOpenChange`; the host accepts them with `this.paletteOpen.set(open)`.
 The host can also call `this.paletteOpen.set(true)` or `.set(false)` itself.

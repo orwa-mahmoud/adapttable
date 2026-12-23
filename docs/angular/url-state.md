@@ -55,10 +55,12 @@ exists.
 ## State and defaults
 
 The base store includes page, limit, search (`q`), sorting, grouping and
-simple filter keys (`f_*`). The AND/OR tree uses `ft`. Feature slices include
-column visibility/order/widths/pins/names, column-group collapse, collapsed
-row groups, row pins (`rowPin`), density, find, pivot and formulas.
-Only composed features consume their associated state.
+simple filter keys (`f_*`). The AND/OR tree uses `ft`. Row pins (`rowPin`),
+density, find, pivot and formulas join when their feature is composed. Column
+visibility, order, widths, pins, names and column-group collapse reach the URL
+only when you bind `injectColumnLayoutUrlState` to `[columnLayout]` and
+`(columnLayoutChange)`, as [column management](./column-management.md) shows.
+Collapsed row groups need `injectGroupCollapseUrlState`.
 
 `[defaults]` supplies values while the URL has no value for that key.
 Clearing a defaulted value records an explicit empty parameter so it does
@@ -80,9 +82,10 @@ keeps the view state in the table's store. `injectLocalTableViewState`
 `arrayExtraKeys`, `injector`) returns the same `state()` signal and setters as
 `injectTableUrlState` from memory alone.
 
-Use `injectColumnLayoutUrlState`, `injectDensityUrlState`,
-`injectGroupCollapseUrlState` and `injectRowPinningUrlState` from the binding
-when building a custom shell. Pivot and formula slices come from
+`injectColumnLayoutUrlState` and `injectGroupCollapseUrlState` serve a kit
+table and a custom shell alike. `injectDensityUrlState` and
+`injectRowPinningUrlState` are for a custom shell or for state your component
+holds. Pivot and formula slices come from
 `@adapttable/angular/pivot` and `@adapttable/angular/formula`. All slices for
 one table must share its adapter and namespace. Debounced slice writes flush
 when their injection context is destroyed.

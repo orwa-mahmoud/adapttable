@@ -48,8 +48,7 @@ export class HeaderFilters {
 ```
 
 Use matching `@adapttable/ng-zorro` imports for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Placement and dismissal
 
@@ -87,5 +86,5 @@ it does not supply native controls for a themed adapter. See
 
 Filter values and operators persist through [URL state](./url-state.md) and
 [saved views](./saved-views.md). Pass `[labels]` for translated names and
-`dir="rtl"` for the table's reading direction. Configure features before
-mounting; changing the feature list is not a live mode switch.
+`dir="rtl"` for the table's reading direction. Bind a new feature list to
+change them; unchanged features keep their state.

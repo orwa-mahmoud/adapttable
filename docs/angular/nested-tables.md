@@ -98,8 +98,8 @@ template-based feature only after the template query is available.
 
 ## Expansion, loading and scope
 
-The second factory argument is an optional array of initially expanded
-parent IDs. Expansion uses the same state as [row detail](./row-expansion.md)
+The optional second argument is `{ defaultExpandedRowIds }`, the parent IDs
+that start expanded. Expansion uses the same state as [row detail](./row-expansion.md)
 and works on desktop rows and mobile cards. A returned `undefined` means
 that row has no nested table content; it does not remove the feature's
 disclosure column. A detail renderer can provide fallback content when both

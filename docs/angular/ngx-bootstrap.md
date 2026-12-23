@@ -113,11 +113,3 @@ regression checks the rejected action, same-app manual retry and absence of
 duplicate updates. Other SSR, hydration and interaction checks remain required.
 See the [upstream pagination implementation](https://github.com/valor-software/ngx-bootstrap/blob/v22.0.0/src/pagination/pagination.component.ts)
 and [Angular hydration guidance](./ssr-rsc.md).
-
-## Verification
-
-The package includes native overlay/control fixtures, the feature-conformance
-suite, server-rendering and hydration tests, and CSS isolation/license checks.
-Final acceptance requires the integrated Angular compiler, tests and browser
-checks for mobile, RTL, keyboard focus, portal placement and kit switching.
-These checks also cover the documented upstream event-replay limitation.

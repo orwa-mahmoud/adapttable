@@ -58,8 +58,7 @@ export class LargeInventory {
 
 All supported kits expose `/virtualize`; change the root and feature imports together to
 `@adapttable/ng-zorro` for NG-ZORRO.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Enable the appropriate window
 

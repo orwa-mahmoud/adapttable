@@ -4,7 +4,7 @@ The 0.5 release gives each Angular API one public home. It preserves the
 existing Angular names and feature behavior while separating application
 contracts, opt-in feature factories and adapter construction. This is a
 pre-1.0 breaking import-path change. The new paths require the 0.5 binding;
-they are not available in the published 0.4 binding.
+the 0.4 binding does not have them.
 
 ## Choose the entry by its role
 
@@ -115,8 +115,4 @@ Use the kit's factory when you want its native controls. The binding's
 for the kit's feature composition.
 
 Upgrade the binding and the affected kit releases together, following their
-published dependency ranges. Package versions remain independent: this
-binding change targets 0.5, while the native kits' new header-action support
-targets their next 0.2 minor. The release changesets also update Angular AI's
-binding dependency without adding an unrelated AI capability. No package is
-moved to 1.0 by this migration.
+published dependency ranges.

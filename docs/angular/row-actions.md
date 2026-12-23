@@ -66,8 +66,8 @@ export class RowActions {
 }
 ```
 
-Both kit imports can use `@adapttable/ng-zorro` instead. These are workspace
-packages; consult [getting started](./getting-started.md) before setup.
+Both imports can come from `@adapttable/ng-zorro`, or any other kit, instead. See
+[getting started](./getting-started.md) for installation.
 
 ## Actions and mutations
 

@@ -53,8 +53,7 @@ export class StyledTasks {
 
 Use `@adapttable/ng-zorro` and its `/row-appearance` entry for the NG-ZORRO
 table.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Callback values
 
@@ -65,7 +64,7 @@ An explicit row height takes precedence over a height in the style object.
 Use record identity or values for business meaning: sorting and paging can
 change the index.
 
-Callbacks belong to the feature initialized with the table. Host data can
+Callbacks belong to the bound feature; bind a new one to change them. Host data can
 change reactively; use immutable row updates so Angular and the source see
 those changes. Avoid expensive formatting or remote work inside a style
 callback because layout can read it repeatedly.

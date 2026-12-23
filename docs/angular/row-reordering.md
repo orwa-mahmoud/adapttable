@@ -49,8 +49,7 @@ export class OrderedTasks {
 This example has a flat, unfiltered, unsorted list, so the source order and
 host array order agree. `applyRowReorder` returns a copy. For NG-ZORRO, use
 its root and `/row-reorder` imports; the neutral host helper stays in core.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Index and write contracts
 
