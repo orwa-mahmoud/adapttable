@@ -7,9 +7,9 @@ import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
   COLUMN_MENU,
   type ColumnMenuOptions,
-  coreColumnMenu,
   slotRender,
 } from "@adapttable/angular/adapter";
+import { columnMenu as bindingColumnMenu } from "@adapttable/angular/features";
 import { COLUMN_MENU_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptColumnMenu } from "@adapttable/angular-material";
 
@@ -20,7 +20,7 @@ import { AdaptColumnMenu } from "@adapttable/angular-material";
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
-  return extendFeature(coreColumnMenu(options), [
+  return extendFeature(bindingColumnMenu(options), [
     COLUMN_MENU_ENTRY,
     slotRender(COLUMN_MENU, () => AdaptColumnMenu),
   ]);

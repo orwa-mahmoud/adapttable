@@ -21,4 +21,5 @@ layout feature is composed — `columnLayout()`, the columns menu, resizing,
 fitting, collapsible column groups, the context menu or Saved Views. A table
 with none of them draws its declared columns under the layout's display names,
 and says so in development. Add `columnLayout()` to its `features` to apply the
-layout. `injectDataTable` applies the layout it is given.
+layout. `injectDataTable` applies the layout it is given;
+`injectDataTableLean` is the same table for a kit whose features bring it.

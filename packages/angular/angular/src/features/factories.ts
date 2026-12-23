@@ -7,6 +7,8 @@
  */
 import {
   type AdaptTableFeature,
+  columnLayoutFor,
+  FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -224,6 +226,15 @@ export function rowAppearance<TRow>(
   return coreRowAppearance<unknown>({ ...options });
 }
 
+/** A feature that reads or changes the column layout brings what applies it. */
+function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureImplementation(
+    base,
+    FEATURE_IMPLEMENTATIONS.columnLayout,
+    columnLayoutFor
+  );
+}
+
 /**
  * The Columns menu: show, hide, reorder, pin, rename and auto-size columns.
  *
@@ -232,7 +243,7 @@ export function rowAppearance<TRow>(
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
-  return coreColumnMenu(options);
+  return layoutFeature(coreColumnMenu(options));
 }
 
 /**
@@ -252,7 +263,7 @@ export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
  * @public
  */
 export function columnLayout(): AdaptTableFeature {
-  return coreFeature("column-layout");
+  return layoutFeature(coreFeature("column-layout"));
 }
 
 /**
@@ -263,7 +274,7 @@ export function columnLayout(): AdaptTableFeature {
  * @public
  */
 export function resizableColumns(): AdaptTableFeature {
-  return coreResizableColumns();
+  return layoutFeature(coreResizableColumns());
 }
 
 /**
@@ -274,7 +285,7 @@ export function resizableColumns(): AdaptTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): AdaptTableFeature {
-  return coreCollapsibleColumnGroups();
+  return layoutFeature(coreCollapsibleColumnGroups());
 }
 
 /**
@@ -318,7 +329,7 @@ export function contextMenu<TRow>(
 ): AdaptTableFeature {
   // An Angular feature is row-agnostic; the row type is checked here, at the
   // factory's signature, as grouping() does.
-  return coreContextMenu<TRow>(options) as AdaptTableFeature;
+  return layoutFeature(coreContextMenu<TRow>(options) as AdaptTableFeature);
 }
 
 /**
@@ -413,7 +424,7 @@ export function headerFilters(
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return coreSavedViews(options);
+  return layoutFeature(coreSavedViews(options));
 }
 
 /**
@@ -473,7 +484,7 @@ export function multiSort(): AdaptTableFeature {
  * @public
  */
 export function fitColumns(): AdaptTableFeature {
-  return coreFitColumns();
+  return layoutFeature(coreFitColumns());
 }
 
 /**

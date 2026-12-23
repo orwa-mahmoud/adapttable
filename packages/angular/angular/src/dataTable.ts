@@ -162,15 +162,29 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly features?: MaybeSignalOptional<
     readonly FeatureListEntry<AdaptTableFeature>[]
   >;
-  /**
-   * Whether the hidden columns, order, pins and widths of `columnLayout` or
-   * `defaultColumnLayout` apply. A kit's table passes whether a layout
-   * feature is composed; omitted, they apply. When they do not, the table
-   * draws the declared columns under the layout's display names.
-   */
-  readonly applyColumnLayout?: MaybeSignalOptional<boolean>;
   /** The injector to run in. Omit to use the current injection context. */
   readonly injector?: Injector;
+}
+
+/**
+ * Options for {@link injectDataTableLean}.
+ *
+ * @public
+ */
+export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
+  /**
+   * The live column layout a composed layout feature brings. While it is
+   * `undefined`, the table draws the declared columns under the display names
+   * of `columnLayout` or `defaultColumnLayout`.
+   */
+  readonly liveColumnLayout: Signal<ColumnLayout<TRow> | undefined>;
+}
+
+/** What the live column layout is built over. */
+interface LayoutParts<TRow> {
+  readonly allColumns: Signal<readonly ColumnDef<TRow>[]>;
+  readonly columnGroups: Signal<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
+  readonly collapsible: boolean;
 }
 
 /**
@@ -368,6 +382,39 @@ export function injectDataTable<TRow>(
 ): DataTable<TRow> {
   if (!options.injector) assertInInjectionContext(injectDataTable);
   const injector = options.injector ?? inject(Injector);
+  return dataTableWith(options, injector, (parts) =>
+    columnLayoutFor(parts.allColumns, options, injector, parts)
+  );
+}
+
+/**
+ * The headless table for a table that composes its features: everything
+ * `injectDataTable` does, with no column layout of its own. A table whose
+ * features apply no layout never loads the layout controller.
+ *
+ * @param options - See {@link DataTableLeanOptions}.
+ * @returns Signals and attribute getters; see {@link DataTable}.
+ *
+ * @public
+ */
+export function injectDataTableLean<TRow>(
+  options: DataTableLeanOptions<TRow>
+): DataTable<TRow> {
+  if (!options.injector) assertInInjectionContext(injectDataTableLean);
+  return dataTableWith(
+    options,
+    options.injector ?? inject(Injector),
+    () => options.liveColumnLayout
+  );
+}
+
+function dataTableWith<TRow>(
+  options: DataTableOptions<TRow>,
+  injector: Injector,
+  layoutOver: (
+    parts: LayoutParts<TRow>
+  ) => Signal<ColumnLayout<TRow> | undefined>
+): DataTable<TRow> {
   const { source, rowKey } = options;
 
   const dir = computed(() => readMaybe(options.dir ?? "ltr"));
@@ -429,7 +476,8 @@ export function injectDataTable<TRow>(
     );
   }
 
-  const liveLayout = columnLayoutFor(allColumns, options, injector, {
+  const liveLayout = layoutOver({
+    allColumns,
     columnGroups,
     get collapsible() {
       return collapsibleGroups();
@@ -447,12 +495,7 @@ export function injectDataTable<TRow>(
   const declaredLayout = computed((): ColumnLayout<TRow> =>
     declaredColumnLayout(applyColumnNames(allColumns(), passedNames()))
   );
-  const layout = computed(() =>
-    options.applyColumnLayout === undefined ||
-    readMaybe(options.applyColumnLayout) !== false
-      ? liveLayout()
-      : declaredLayout()
-  );
+  const layout = computed(() => liveLayout() ?? declaredLayout());
   const columns = computed(() =>
     visibleColumns(
       layout().visibleColumns as ColumnDef<TRow>[],

@@ -53,10 +53,17 @@ export interface ColumnLayoutOptions {
 export type ColumnLayout<TRow> = UseColumnLayoutResult<TRow>;
 
 /**
- * The column layout for a table's columns.
+ * The column layout for a table's columns. A layout feature brings it to a
+ * kit's table; `injectDataTable` calls it with the options it is given.
  *
+ * @param columns - Every declared column.
+ * @param options - The host's layout options.
+ * @param injector - Owns the layout's effects.
+ * @param groups - The header groups, and whether they collapse.
  * @returns The layout as a signal, recomputed when the state or the
  *   columns move.
+ *
+ * @public
  */
 export function columnLayoutFor<TRow>(
   columns: Signal<readonly ColumnDef<TRow>[]>,

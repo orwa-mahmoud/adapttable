@@ -9,6 +9,7 @@ import {
   COLUMN_MENU_TOOLBAR_STATE,
   type ColumnDef,
   type ColumnInput,
+  type ColumnLayout,
   createFeatureResources,
   type DataTable,
   type DataTableClassNames,
@@ -29,7 +30,7 @@ import {
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
   type GridFocus,
-  injectDataTable,
+  injectDataTableLean,
   injectDensity,
   type injectEditHistory,
   injectFullscreen,
@@ -198,7 +199,6 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
-import { appliesColumnLayout } from "../columns/layoutFeatures";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
 import {
   type FiltersMode,
@@ -1410,24 +1410,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         projectedGroupingSource(source(), { model: groupingRef()?.() })
       )
     );
-    // Without a layout feature the columns stay as declared, under the
-    // display names of the layout the table was given.
-    const layoutApplied = resources.use("layout-applied", [], () =>
-      computed(() => appliesColumnLayout(liveFeatures()))
+    // The live layout arrives with a layout feature. Without one the columns
+    // stay as declared, under the display names of the layout the table was
+    // given.
+    const layoutRef = resources.use("layout-ref", [], () =>
+      signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
     );
     if (ngDevMode) {
       resources.use("unapplied-layout-notice", [], (injector) =>
         effect(
           () => {
             const passed = this.columnLayout() ?? this.defaultColumnLayout();
-            if (!layoutApplied()) warnUnappliedColumnLayout(passed);
+            if (!layoutRef()) warnUnappliedColumnLayout(passed);
           },
           { injector }
         )
       );
     }
     const table = resources.use("table", [], (injector) =>
-      injectDataTable<TRow>({
+      injectDataTableLean<TRow>({
         source: viewSource,
         columns: this.columns,
         rowKey: (row) => this.rowKey()(row),
@@ -1448,20 +1449,43 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           this.onClearFilters()?.();
         },
         columnLayout: this.columnLayout,
-        onColumnLayoutChange: (next) => {
-          this.columnLayoutChange.emit(next);
-        },
         defaultColumnLayout: this.defaultColumnLayout(),
-        applyColumnLayout: layoutApplied,
-        get onColumnRename() {
-          const rename = liveOptions().onColumnRename;
-          return typeof rename === "function"
-            ? (rename as (key: string, name: string) => void)
-            : undefined;
-        },
+        liveColumnLayout: computed(() => layoutRef()?.()),
         injector,
       })
     );
+    const layoutFor = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.columnLayout
+    );
+    const liveLayout =
+      layoutFor &&
+      resources.use("column-layout", [layoutFor], (injector) =>
+        layoutFor<TRow>(
+          table.allColumns,
+          {
+            columnLayout: this.columnLayout,
+            onColumnLayoutChange: (next) => {
+              this.columnLayoutChange.emit(next);
+            },
+            defaultColumnLayout: this.defaultColumnLayout(),
+            get onColumnRename() {
+              const rename = liveOptions().onColumnRename;
+              return typeof rename === "function"
+                ? (rename as (key: string, name: string) => void)
+                : undefined;
+            },
+          },
+          injector,
+          {
+            columnGroups: table.columnGroups,
+            get collapsible() {
+              return liveOptions().collapsibleColumnGroups === true;
+            },
+          }
+        )
+      );
+    layoutRef.set(liveLayout);
     resources.use("rows-change", [], (injector) =>
       effect(
         () => {
@@ -2428,7 +2452,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return {
             filterDefs: data.runtime().defs,
             filterRegistry: data.runtime().registry,
-            columnLayoutLive: appliesColumnLayout(liveFeatures()),
+            columnLayoutLive: layoutRef() !== undefined,
             selection: current?.selection?.state(),
             tree: current?.tree?.(),
             views: viewsLayout?.contribution(),

@@ -23605,6 +23605,12 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableDataLean(options)` is the same resolver for a shell that
   composes features: it builds filters only with the `engine` it is handed,
   so a table without the filters feature carries no filter engine.
+- `injectDataTableLean(options)` is `injectDataTable` for a shell that
+  composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
+  layout a composed feature brings, so a table without a layout feature
+  carries no layout controller. `columnLayoutFor(columns, options, injector,
+groups)` builds that layout; the layout features file it under
+  `FEATURE_IMPLEMENTATIONS.columnLayout`.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
@@ -30500,8 +30506,11 @@ For a shell assembled directly, keep persistent state separate from feature comp
 1. Resolve inherited and local features, their options and slot fills
 2. Create `injectTableDataLean`, handing it the filter `engine` only while a
    filters feature is composed, and keep its source and filter runtime
-3. Create `injectDataTable` with the source signal, column inputs, labels,
-   direction and any controlled state
+3. Create `injectDataTableLean` with the source signal, column inputs, labels,
+   direction and any controlled state. Its `liveColumnLayout` is the layout a
+   composed feature brings: call the feature's
+   `FEATURE_IMPLEMENTATIONS.columnLayout` over the table's columns, and pass
+   `undefined` while no feature brings one
 4. Build the live table runtime and per-table feature state, then call
    `mountTableFeatures` with the runtime, state and injector
 5. Render desktop or card structure and `AdaptSlot` outlets, each carrying

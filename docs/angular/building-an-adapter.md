@@ -119,8 +119,11 @@ For a shell assembled directly, keep persistent state separate from feature comp
 1. Resolve inherited and local features, their options and slot fills
 2. Create `injectTableDataLean`, handing it the filter `engine` only while a
    filters feature is composed, and keep its source and filter runtime
-3. Create `injectDataTable` with the source signal, column inputs, labels,
-   direction and any controlled state
+3. Create `injectDataTableLean` with the source signal, column inputs, labels,
+   direction and any controlled state. Its `liveColumnLayout` is the layout a
+   composed feature brings: call the feature's
+   `FEATURE_IMPLEMENTATIONS.columnLayout` over the table's columns, and pass
+   `undefined` while no feature brings one
 4. Build the live table runtime and per-table feature state, then call
    `mountTableFeatures` with the runtime, state and injector
 5. Render desktop or card structure and `AdaptSlot` outlets, each carrying

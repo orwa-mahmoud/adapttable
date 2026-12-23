@@ -31,6 +31,7 @@ import {
 import type { asBatchGesture } from "@adapttable/core/editing";
 import type { Signal } from "@angular/core";
 
+import type { columnLayoutFor } from "./columns/columnLayout";
 import type { editableCellController } from "./editing/editableCellController";
 import type { injectEditHistory } from "./editing/editHistory";
 import type { editingBundleFor } from "./editing/editingBundle";
@@ -208,6 +209,8 @@ export interface VirtualizeImplementation {
  * @public
  */
 export const FEATURE_IMPLEMENTATIONS = {
+  /** The live column layout, from every feature that reads or changes it. */
+  columnLayout: featureStateKey<typeof columnLayoutFor>("column-layout"),
   /** The editing controllers, from the editing features. */
   editing: featureStateKey<typeof editingBundleFor>("editing"),
   /** Opens one cell's editor from the keyboard, from the editing features. */

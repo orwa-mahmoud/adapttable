@@ -37,12 +37,15 @@ export {
 export { type ColumnDrag, injectColumnDrag } from "./columns/columnDrag";
 export {
   type ColumnLayout,
+  columnLayoutFor,
   type ColumnLayoutOptions,
 } from "./columns/columnLayout";
 export {
   type DataTable,
+  type DataTableLeanOptions,
   type DataTableOptions,
   injectDataTable,
+  injectDataTableLean,
 } from "./dataTable";
 export {
   type DirtyCellsInjectOptions,

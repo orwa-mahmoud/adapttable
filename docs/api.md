@@ -4180,6 +4180,12 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableDataLean(options)` is the same resolver for a shell that
   composes features: it builds filters only with the `engine` it is handed,
   so a table without the filters feature carries no filter engine.
+- `injectDataTableLean(options)` is `injectDataTable` for a shell that
+  composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
+  layout a composed feature brings, so a table without a layout feature
+  carries no layout controller. `columnLayoutFor(columns, options, injector,
+groups)` builds that layout; the layout features file it under
+  `FEATURE_IMPLEMENTATIONS.columnLayout`.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
