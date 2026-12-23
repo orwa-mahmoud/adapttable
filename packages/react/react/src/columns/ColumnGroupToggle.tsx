@@ -2,6 +2,7 @@ import { type TableLabels } from "@adapttable/core";
 import {
   type ColumnGroupToggleProps,
   type ColumnGroupToggleSlots as NeutralColumnGroupToggleSlots,
+  controlName,
   type HeaderGroupCell,
 } from "@adapttable/core/binding";
 import type { ReactElement, ReactNode } from "react";
@@ -61,5 +62,5 @@ function toggleLabel(
   const action = cell.collapsed
     ? labels.expandColumnGroup
     : labels.collapseColumnGroup;
-  return cell.label ? `${action}: ${cell.label}` : action;
+  return controlName(action, cell.label ?? undefined);
 }

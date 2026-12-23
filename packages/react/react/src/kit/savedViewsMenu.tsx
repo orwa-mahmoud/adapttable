@@ -7,6 +7,7 @@
  * above a row that saves the current state under a typed name.
  */
 
+import { controlName } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,
@@ -161,7 +162,7 @@ export function createSavedViewsMenu(
                 {view.name}
               </Button>
               <IconButton
-                aria-label={`${labels.deleteView}: ${view.name}`}
+                aria-label={controlName(labels.deleteView, view.name)}
                 data-adapttable-part={VIEWS_PARTS.remove}
                 disabled={view.readOnly === true}
                 onClick={() => {

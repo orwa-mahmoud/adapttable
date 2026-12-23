@@ -10,6 +10,7 @@
  */
 
 import { type GroupedFlatEntry, type TableLabels } from "@adapttable/core";
+import { controlName } from "@adapttable/core/binding";
 import {
   groupAggregateEntries,
   groupLeafCount,
@@ -226,7 +227,10 @@ export function createGroupHeader(kit: KitGroupHeader): {
         ) : (
           <Toggle
             expanded={!entry.collapsed}
-            label={`${entry.collapsed ? labels.expandGroup : labels.collapseGroup}: ${entry.label}`}
+            label={controlName(
+              entry.collapsed ? labels.expandGroup : labels.collapseGroup,
+              entry.label
+            )}
             onToggle={() => props.onToggleCollapse(entry.key)}
           />
         )}
