@@ -64,6 +64,10 @@ space needed to finish the selection. Escape and outside presses dismiss
 the overlay. NG-ZORRO's nested choice overlays are treated as part of the
 filter interaction.
 
+Each funnel is a button a screen reader announces with the table's `filters`
+label and the filter's own, for example "Filters: Name", and its overlay
+carries the same name. The column's sort button keeps the bare column name.
+
 Composing both features keeps the toolbar Filters button and the Advanced
 tree. The toolbar form hides the duplicate simple field list in this mode.
 Mobile cards have no column-header funnels; retain the toolbar feature and

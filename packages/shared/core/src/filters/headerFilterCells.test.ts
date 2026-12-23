@@ -12,6 +12,7 @@ import {
   hasActiveHeaderFilter,
   headerFilterBooleanOptions,
   headerFilterCellKind,
+  headerFilterLabel,
   headerFilterMultiModel,
   headerFilterRangeModel,
   headerFilterSelectModel,
@@ -138,5 +139,14 @@ describe("headerFilterRangeModel", () => {
     expect(between.showUpper).toBe(true);
     between.writeUpper("9");
     expect(write).toHaveBeenLastCalledWith("between", "1", "9");
+  });
+});
+
+describe("headerFilterLabel", () => {
+  it("says the button filters, then names the filter", () => {
+    expect(headerFilterLabel({ key: "name" }, labels)).toBe("Filters: Name");
+    expect(
+      headerFilterLabel({ key: "city", label: "Ville" }, { filters: "Filtres" })
+    ).toBe("Filtres: Ville");
   });
 });

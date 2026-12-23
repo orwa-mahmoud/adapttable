@@ -166,7 +166,7 @@ async function mountTrigger(prepare?: (host: TriggerHost) => void) {
   fixture.autoDetectChanges();
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
-  const trigger = getByLabelText<HTMLButtonElement>(element, "Team");
+  const trigger = getByLabelText<HTMLButtonElement>(element, "Filters: Team");
   const panel = () =>
     document.querySelector<HTMLElement>(
       '[data-adapttable-part="filter-header-cell"]'

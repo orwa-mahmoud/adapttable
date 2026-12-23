@@ -371,6 +371,27 @@ export function filtersTests(
         ).not.toBeNull();
       });
 
+      it("announces a header funnel as a filter for its column", async () => {
+        const { element, fixture, settle } = await mount([
+          filters(DEFS),
+          headerFilters(),
+        ]);
+        const name = () => {
+          const funnel = element.querySelector(
+            `[data-column-key="name"] ${kitSelector("filter-header-trigger")}`
+          );
+          return (
+            funnel?.matches("[aria-label]")
+              ? funnel
+              : funnel?.querySelector("[aria-label]")
+          )?.getAttribute("aria-label");
+        };
+        expect(name()).toBe("Filters: Name");
+        fixture.componentRef.setInput("labels", { filters: "Filtres" });
+        await settle();
+        expect(name()).toBe("Filtres: Name");
+      });
+
       it("draws no Filters button when every filter is external", async () => {
         const { part } = await mount([
           filters(DEFS.map((def) => ({ ...def, external: true }))),

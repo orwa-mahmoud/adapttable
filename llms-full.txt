@@ -20075,7 +20075,8 @@ FilterTreeEditorActions`, `filterTreeCombinatorOptions`,
   (`HeaderFilterMultiModel`), `headerFilterBooleanOptions`,
   `headerFilterRangeModel` (`HeaderFilterRangeModel`) and
   `HeaderFilterOption`. `hasActiveHeaderFilter` says when a column's funnel
-  lights.
+  lights, and `headerFilterLabel(def, labels)` is the funnel's accessible
+  name, "Filters: Name".
 
 ### Row feature runtimes
 
@@ -30524,6 +30525,10 @@ completed single-control write. Multi-value and range editing retain the
 space needed to finish the selection. Escape and outside presses dismiss
 the overlay. NG-ZORRO's nested choice overlays are treated as part of the
 filter interaction.
+
+Each funnel is a button a screen reader announces with the table's `filters`
+label and the filter's own, for example "Filters: Name", and its overlay
+carries the same name. The column's sort button keeps the bare column name.
 
 Composing both features keeps the toolbar Filters button and the Advanced
 tree. The toolbar form hides the duplicate simple field list in this mode.

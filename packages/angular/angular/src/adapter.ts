@@ -517,6 +517,7 @@ export {
   groupRowParts,
   hasActiveHeaderFilter,
   headerFilterInsideSelector,
+  headerFilterLabel,
   type HeaderGroupCell,
   hideAllColumns,
   type HtmlGroupedHeaderCell,

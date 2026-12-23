@@ -87,6 +87,24 @@ export function hasActiveHeaderFilter<TRow>(
 }
 
 /**
+ * What a column's header filter button and its overlay are called: the
+ * table's Filters label, then the filter's own, as in "Filters: Name". The
+ * column's sort button beside it carries the bare name.
+ *
+ * @param def - The filter definition.
+ * @param labels - The table's labels.
+ * @returns The accessible name.
+ *
+ * @public
+ */
+export function headerFilterLabel(
+  def: Pick<FilterDef, "key" | "label">,
+  labels: Pick<TableLabels, "filters">
+): string {
+  return `${labels.filters}: ${filterLabel(def)}`;
+}
+
+/**
  * One option in a header filter's select or multi menu.
  *
  * @public

@@ -1358,7 +1358,8 @@ FilterTreeEditorActions`, `filterTreeCombinatorOptions`,
   (`HeaderFilterMultiModel`), `headerFilterBooleanOptions`,
   `headerFilterRangeModel` (`HeaderFilterRangeModel`) and
   `HeaderFilterOption`. `hasActiveHeaderFilter` says when a column's funnel
-  lights.
+  lights, and `headerFilterLabel(def, labels)` is the funnel's accessible
+  name, "Filters: Name".
 
 ### Row feature runtimes
 
