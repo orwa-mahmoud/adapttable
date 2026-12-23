@@ -1,5 +1,6 @@
 import { FakeSocket } from "@adapttable/core/binding";
 import { act, renderHook } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -43,6 +44,30 @@ function mount(over: Partial<UseRowPatchStreamOptions<Row>> = {}) {
  * become patches, patches go back through the host's own setter.
  */
 describe("useRowPatchStream", () => {
+  it("takes the setter of an ordinary rows state", () => {
+    const sockets: FakeSocket[] = [];
+    const initial: Row[] = [{ id: "a", name: "Ada" }];
+    const { result } = renderHook(() => {
+      const [rows, setRows] = useState(initial);
+      useRowPatchStream({
+        websocket: "wss://test/rows",
+        getRowId: (row) => row.id,
+        onPatch: setRows,
+        createWebSocket: (url) => {
+          const socket = new FakeSocket(url);
+          sockets.push(socket);
+          return socket;
+        },
+      });
+      return rows;
+    });
+    act(() => sockets[0]?.open());
+    act(() => {
+      sockets[0]?.push('{"type":"update","id":"a","changes":{"name":"Ada L"}}');
+    });
+    expect(result.current).toEqual([{ id: "a", name: "Ada L" }]);
+  });
+
   it("keeps a live socket when an inline protocol list has unchanged values", () => {
     const sockets: FakeSocket[] = [];
     let rows: readonly Row[] = ROWS;

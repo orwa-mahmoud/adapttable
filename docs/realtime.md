@@ -16,19 +16,42 @@ their object identity, so React does not redraw the whole page, and scroll,
 sort, filters and selection survive.
 
 ```tsx
-import { DataTable } from "@adapttable/mantine";
 import { applyRowPatches, updateRow } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
+import { useEffect, useState } from "react";
 
-export function People({ rows, columns, setRows }) {
-  const byId = (row) => row.id;
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
 
-  // Your socket / poll calls this when a row changes.
-  const onMessage = (id, budget) =>
-    setRows(applyRowPatches(rows, [updateRow(id, { budget })], byId));
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function People({ initial }: { initial: Person[] }) {
+  const [rows, setRows] = useState(initial);
+
+  useEffect(() => {
+    // Your socket or poll: one message names a row and its new budget.
+    const feed = new BroadcastChannel("budgets");
+    feed.onmessage = ({ data }: MessageEvent<Person>) =>
+      setRows((current) =>
+        applyRowPatches(
+          current,
+          [updateRow(data.id, { budget: data.budget })],
+          byId
+        )
+      );
+    return () => feed.close();
+  }, []);
 
   return <DataTable data={rows} columns={columns} rowKey={byId} />;
 }
 ```
+
+`applyRowPatches` hands back the kind of array it was given: an ordinary array
+for rows in a `useState([…])`, a `readonly` one for rows you hold read-only.
 
 `insertRow`, `updateRow`, `upsertRow` and `removeRow` build the batch. A later
 patch sees what an earlier one did.
@@ -97,21 +120,31 @@ patches and go back through your setter — filters, sort, grouping and
 aggregates happen the way they do for any other change.
 
 ```tsx
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { useRowPatchStream } from "@adapttable/react/stream";
-import { DataTable } from "@adapttable/mantine";
+import { useState } from "react";
 
-function LiveTable({ initial, columns }) {
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function LiveTable({ initial }: { initial: Person[] }) {
   const [rows, setRows] = useState(initial);
   const stream = useRowPatchStream({
     websocket: "wss://api.example.com/rows",
-    getRowId: (row) => row.id,
+    getRowId: byId,
     onPatch: setRows,
   });
 
   return (
     <>
       {stream.status === "reconnecting" && <span>Reconnecting…</span>}
-      <DataTable data={rows} columns={columns} rowKey={(row) => row.id} />
+      <DataTable data={rows} columns={columns} rowKey={byId} />
     </>
   );
 }
@@ -199,19 +232,29 @@ result also offers `isRowFlashing(rowId)`, `flashProps(rowId, columnKey)`
 for custom cells, and `clear()`.
 
 ```tsx
+import { rowPatchLog } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import {
   useChangedCellFlash,
   useRowPatchStream,
 } from "@adapttable/react/stream";
-import { rowPatchLog } from "@adapttable/core";
-import { DataTable } from "@adapttable/mantine";
+import { useState } from "react";
 
-function LiveTable({ initial, columns }) {
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function LiveTable({ initial }: { initial: Person[] }) {
   const [rows, setRows] = useState(initial);
   const flash = useChangedCellFlash({ enabled: true });
   useRowPatchStream({
     websocket: "wss://api.example.com/rows",
-    getRowId: (row) => row.id,
+    getRowId: byId,
     onPatch: (update) => {
       setRows((prev) => {
         const next = update(prev);
@@ -226,7 +269,7 @@ function LiveTable({ initial, columns }) {
     <DataTable
       data={rows}
       columns={columns}
-      rowKey={(row) => row.id}
+      rowKey={byId}
       isCellFlashing={flash.isFlashing}
     />
   );

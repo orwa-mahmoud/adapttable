@@ -1997,7 +1997,8 @@ series as text so CSV and xlsx never get an SVG. See
 `InsertPatch`, `UpdatePatch`, `UpsertPatch` and `RemovePatch` as its members.
 `applyRowPatchesWithLog` returns a `RowPatchLog` of `RowPatchEvent`s;
 `rowPatchLog` reads the log attached to the result array (a spread copy
-drops it). **Incremental re-evaluation.** `createIncrementalView` builds
+drops it). The result is the kind of array that went in: ordinary for ordinary
+rows, `readonly` for rows held read-only. **Incremental re-evaluation.** `createIncrementalView` builds
 an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
@@ -2022,7 +2023,8 @@ row patches and go back through the host's own setter.
 `StreamSocket` / `StreamSocketEvent` a host can supply itself.
 `parseRowPatchFrame` reads the table's patch shape as JSON and drops
 anything malformed; `STREAMED_ROW_PATCHES` is how a frame's patches are
-applied, reading an id-changing update as a rekey. `RowPatchStreamStatus` is what the connection is
+applied, reading an id-changing update as a rekey, and `rowPatchUpdater`
+builds the `RowPatchUpdater` that `onPatch` receives. `RowPatchStreamStatus` is what the connection is
 doing, with `isStreamLive` and `isStreamSettled` as the two questions
 worth asking. `useChangedCellFlash` (`UseChangedCellFlashOptions` in,
 `ChangedCellFlashState` out) tracks the cells a patch just changed so

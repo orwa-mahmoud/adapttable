@@ -48,6 +48,7 @@ export type {
   RowPatchEvent,
   RowPatchLog,
   RowPatchOptions,
+  RowPatchUpdater,
   UpdatePatch,
   UpsertPatch,
 } from "../contracts/rows";
@@ -451,6 +452,23 @@ export function rowRekeys<TRow>(
  *
  * @public
  */
+export function applyRowPatches<TRow>(
+  rows: TRow[],
+  patches: readonly RowPatch<TRow>[],
+  getRowId: (row: TRow) => string,
+  options?: RowPatchOptions
+): TRow[];
+/**
+ * Apply patches to rows the caller only reads.
+ *
+ * @public
+ */
+export function applyRowPatches<TRow>(
+  rows: readonly TRow[],
+  patches: readonly RowPatch<TRow>[],
+  getRowId: (row: TRow) => string,
+  options?: RowPatchOptions
+): readonly TRow[];
 export function applyRowPatches<TRow>(
   rows: readonly TRow[],
   patches: readonly RowPatch<TRow>[],

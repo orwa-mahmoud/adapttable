@@ -18,18 +18,18 @@
  * ```
  */
 
-import {
-  applyRowPatches,
-  type RowPatch,
-  type RowPatchStreamReconnect,
-  type RowPatchStreamStatus,
-  type StreamSocket,
+import type {
+  RowPatch,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  StreamSocket,
 } from "@adapttable/core";
 import type { RowPatchStreamState } from "@adapttable/core/binding";
 import {
   openRowPatchStream,
   parseRowPatchFrame,
-  STREAMED_ROW_PATCHES,
+  type RowPatchUpdater,
+  rowPatchUpdater,
 } from "@adapttable/core/stream";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 export type { RowPatchStreamState } from "@adapttable/core/binding";
@@ -56,7 +56,7 @@ export interface UseRowPatchStreamOptions<TRow> {
    * Apply the patched rows. Receives an updater, so it drops straight into
    * a `useState` setter and never races a concurrent update.
    */
-  onPatch: (update: (rows: readonly TRow[]) => readonly TRow[]) => void;
+  onPatch: (update: RowPatchUpdater<TRow>) => void;
   /**
    * Turn a frame into patches. Defaults to `parseRowPatchFrame`, which
    * reads the table's own patch shape as JSON. Supply this when the server
@@ -151,9 +151,7 @@ export function useRowPatchStream<TRow>(
         const parse = current.parse ?? parseRowPatchFrame<TRow>;
         const patches = parse(frame);
         if (patches.length === 0) return;
-        current.onPatch((rows) =>
-          applyRowPatches(rows, patches, current.getRowId, STREAMED_ROW_PATCHES)
-        );
+        current.onPatch(rowPatchUpdater(patches, current.getRowId));
         current.onPatches?.(patches);
       },
     });

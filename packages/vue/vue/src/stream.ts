@@ -1,11 +1,10 @@
 /** Host-owned row updates, with resource ownership tied to the Vue scope. */
-import {
-  applyRowPatches,
-  type RowPatch,
-  type RowPatchStreamHandle,
-  type RowPatchStreamReconnect,
-  type RowPatchStreamStatus,
-  type StreamSocket,
+import type {
+  RowPatch,
+  RowPatchStreamHandle,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  StreamSocket,
 } from "@adapttable/core";
 import {
   CHANGED_CELL_FLASH_MS,
@@ -15,7 +14,8 @@ import {
 import {
   openRowPatchStream,
   parseRowPatchFrame,
-  STREAMED_ROW_PATCHES,
+  type RowPatchUpdater,
+  rowPatchUpdater,
 } from "@adapttable/core/stream";
 import {
   computed,
@@ -39,6 +39,7 @@ export type {
   RowPatchStreamHandle,
   RowPatchStreamReconnect,
   RowPatchStreamStatus,
+  RowPatchUpdater,
   StreamSocket,
   StreamSocketEvent,
   UpdatePatch,
@@ -58,9 +59,7 @@ export interface UseRowPatchStreamOptions<TRow> {
   readonly protocols?: string | string[];
   readonly reconnect?: RowPatchStreamReconnect;
   readonly getRowId: (row: TRow) => string;
-  readonly onPatch: (
-    update: (rows: readonly TRow[]) => readonly TRow[]
-  ) => void;
+  readonly onPatch: (update: RowPatchUpdater<TRow>) => void;
   readonly parse?: (frame: string) => readonly RowPatch<TRow>[];
   readonly enabled?: boolean;
   readonly onPatches?: (patches: readonly RowPatch<TRow>[]) => void;
@@ -128,14 +127,7 @@ export function useRowPatchStream<TRow>(
           const latest = options.value;
           const patches = (latest.parse ?? parseRowPatchFrame<TRow>)(frame);
           if (!patches.length) return;
-          latest.onPatch((rows) =>
-            applyRowPatches(
-              rows,
-              patches,
-              latest.getRowId,
-              STREAMED_ROW_PATCHES
-            )
-          );
+          latest.onPatch(rowPatchUpdater(patches, latest.getRowId));
           if (current && !disposed) latest.onPatches?.(patches);
         },
       });

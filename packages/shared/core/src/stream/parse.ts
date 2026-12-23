@@ -13,7 +13,12 @@
  * be able to empty a table.
  */
 
-import type { RowPatch, RowPatchOptions } from "../contracts/rows";
+import type {
+  RowPatch,
+  RowPatchOptions,
+  RowPatchUpdater,
+} from "../contracts/rows";
+import { applyRowPatches } from "../rows/patch";
 import { isRecord } from "../utils/isRecord";
 
 export type { RowPatch };
@@ -27,6 +32,28 @@ export type { RowPatch };
 export const STREAMED_ROW_PATCHES: RowPatchOptions = Object.freeze({
   rekeyUpdates: true,
 });
+
+/**
+ * The change one frame's patches make, as an updater for the host's setter.
+ *
+ * @typeParam TRow - The row type.
+ * @param patches - The patches the frame carried.
+ * @param getRowId - How a row's id is derived; the table's own `rowKey`.
+ * @returns The updater.
+ *
+ * @public
+ */
+export function rowPatchUpdater<TRow>(
+  patches: readonly RowPatch<TRow>[],
+  getRowId: (row: TRow) => string
+): RowPatchUpdater<TRow> {
+  function update(rows: TRow[]): TRow[];
+  function update(rows: readonly TRow[]): readonly TRow[];
+  function update(rows: readonly TRow[]): readonly TRow[] {
+    return applyRowPatches(rows, patches, getRowId, STREAMED_ROW_PATCHES);
+  }
+  return update;
+}
 
 /** One entry of a frame, before it is known to be a patch. */
 
