@@ -112,7 +112,9 @@ adapt-showcase-matrix-page *::after {
 }
 
 .mx-ng--unstyled
-  button:not([data-adapttable-part="filters-backdrop"]):hover:not(:disabled) {
+  button:not(.seg__btn, [data-adapttable-part="filters-backdrop"]):hover:not(
+    :disabled
+  ) {
   background: var(--ng-raised);
 }
 
@@ -290,18 +292,6 @@ adapt-showcase-matrix-page *::after {
   background: var(--ng-wash);
 }
 
-.mx-ng--unstyled [data-adapttable-part="row"][data-dragging] {
-  opacity: 0.55;
-}
-
-.mx-ng--unstyled [data-adapttable-part="row"][data-drop="before"] {
-  box-shadow: inset 0 2px 0 var(--ng-accent);
-}
-
-.mx-ng--unstyled [data-adapttable-part="row"][data-drop="after"] {
-  box-shadow: inset 0 -2px 0 var(--ng-accent);
-}
-
 .mx-ng--unstyled [data-adapttable-part="row-reorder-handle"] {
   cursor: grab;
   color: var(--ink-3);
@@ -333,6 +323,17 @@ adapt-showcase-matrix-page *::after {
   gap: var(--sp-3);
   padding: var(--sp-6) var(--sp-4);
   color: var(--ink-2);
+}
+
+.mx-ng--unstyled [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+
+.mx-ng--unstyled [data-adapttable-part="error"] > p {
+  margin: 0;
 }
 
 /* Overlays: the filters popover and drawer, and the menus. */
@@ -484,7 +485,8 @@ adapt-showcase-matrix-page *::after {
 }
 
 /* Mobile cards. */
-.mx-ng--unstyled [data-adapttable-part="cards"] {
+.mx-ng--unstyled
+  :is([data-adapttable-part="cards"], [data-adapttable-part="loading-cards"]) {
   display: grid;
   gap: var(--sp-3);
   margin: 0;
