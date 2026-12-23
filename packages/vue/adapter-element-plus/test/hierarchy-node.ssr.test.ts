@@ -80,6 +80,7 @@ describe("Element Plus hierarchy Node SSR", () => {
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [
@@ -92,8 +93,10 @@ describe("Element Plus hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
-    expect(html).toMatch(/<label[^>]*data-adapttable-part="group-select"/);
+    // Element Plus names a checkbox by the text inside its label.
+    expect(html).toMatch(
+      /<label[^>]*data-adapttable-part="group-select">(?:(?!<\/label>)[\s\S])*Select all localized/
+    );
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();
   });

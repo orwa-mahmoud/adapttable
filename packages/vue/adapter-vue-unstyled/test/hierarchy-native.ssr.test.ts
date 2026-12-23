@@ -92,6 +92,7 @@ describe("native optional rendering without browser globals", () => {
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [selection({ selectedIds: ["a"] }), grouping("team")],
@@ -100,7 +101,7 @@ describe("native optional rendering without browser globals", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
+    expect(html).toContain('aria-label="Select all localized"');
     expect(html).toContain('data-adapttable-part="group-select"');
   });
 });

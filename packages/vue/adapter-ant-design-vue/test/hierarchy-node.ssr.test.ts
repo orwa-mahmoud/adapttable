@@ -77,6 +77,7 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [
@@ -89,7 +90,10 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
+    // The kit names a checkbox by the text of its label.
+    expect(html).toMatch(
+      /data-adapttable-part="group-select"(?:(?!data-adapttable-part)[\s\S])*Select all localized/
+    );
     expect(html).toMatch(/<input[^>]*data-adapttable-part="group-select"/);
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();
