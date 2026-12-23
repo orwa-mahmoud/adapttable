@@ -8,12 +8,13 @@ import {
   type KitMobileCardsProps,
   type KitSummaryField,
 } from "@adapttable/react/adapter";
-import { Box, Card, Flex, Text } from "@radix-ui/themes";
+import { Box, Card, Flex, Separator, Text } from "@radix-ui/themes";
 import {
   type ComponentProps,
   createContext,
   type CSSProperties,
   type ReactElement,
+  type ReactNode,
   useContext,
   useId,
 } from "react";
@@ -24,30 +25,65 @@ import { RowActionButtons } from "./RowActionButtons";
 /** The card class the host gave, for the summary card the binding draws. */
 const CardClass = createContext<string | undefined>(undefined);
 
-/** A card's regions, straight inside the card. */
+/** Whether a region drew anything. */
+const drawn = (node: ReactNode): boolean =>
+  node !== null && node !== undefined && node !== false;
+
+/**
+ * A card in Radix Themes' own parts: a header `Flex` with the tree and select
+ * controls, the row's title at `size="3"` and the expand toggle; the fields;
+ * reordering, editing and the row's actions on one line under a `Separator`;
+ * then the detail.
+ */
 function CardFrame({
   tree,
   select,
   expand,
+  title,
   body,
   reorder,
   rowEdit,
   actions,
   detail,
+  compact,
 }: Readonly<KitCardRegions>) {
+  const header = drawn(tree) || drawn(select) || drawn(title) || drawn(expand);
+  const footer = drawn(reorder) || drawn(rowEdit) || drawn(actions);
+  const gap = compact ? "2" : "3";
   return (
-    <>
-      {tree}
-      {select}
-      {expand && <Box mb="2">{expand}</Box>}
+    <Flex direction="column" gap={gap}>
+      {header && (
+        <Flex align="center" gap="2">
+          {tree}
+          {select}
+          <Text as="div" size="3" weight="bold" style={TITLE}>
+            {title}
+          </Text>
+          {expand}
+        </Flex>
+      )}
       {body}
-      {reorder}
+      {footer && (
+        <>
+          <Separator size="4" />
+          <Flex align="center" gap="2" wrap="wrap">
+            {reorder}
+            <Flex align="center" gap="2" wrap="wrap" style={AT_END}>
+              {rowEdit}
+              {actions}
+            </Flex>
+          </Flex>
+        </>
+      )}
       {detail}
-      {rowEdit}
-      {actions}
-    </>
+    </Flex>
   );
 }
+
+const TITLE: CSSProperties = { flex: 1, minWidth: 0 };
+
+/** Edit and the row's actions sit together at the line's end. */
+const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
 function FieldLabel({
   labelled: _labelled,
@@ -56,12 +92,13 @@ function FieldLabel({
   return <Text as="div" size="1" color="gray" {...rest} />;
 }
 
-/** Cells are any React node, often block elements, so the value is a div. */
-function FieldValue({
-  labelled: _labelled,
-  ...rest
-}: Readonly<KitCardTextProps>) {
-  return <Text as="div" size="2" {...rest} />;
+/**
+ * Cells are any React node, often block elements, so the value is a div. An
+ * unlabelled value takes the type of where it sits: the title's in the
+ * header, the body's among the fields.
+ */
+function FieldValue({ labelled, ...rest }: Readonly<KitCardTextProps>) {
+  return labelled ? <Text as="div" size="2" {...rest} /> : <Box {...rest} />;
 }
 
 const SELECT_TARGET: CSSProperties = {
@@ -81,16 +118,14 @@ function Select({
 }: Readonly<KitCardSelectProps>) {
   const id = useId();
   return (
-    <Box mb="2">
-      <label htmlFor={id} style={SELECT_TARGET}>
-        <Checkbox
-          id={id}
-          aria-label={label}
-          checked={checked}
-          onToggle={onToggle}
-        />
-      </label>
-    </Box>
+    <label htmlFor={id} style={SELECT_TARGET}>
+      <Checkbox
+        id={id}
+        aria-label={label}
+        checked={checked}
+        onToggle={onToggle}
+      />
+    </label>
   );
 }
 
@@ -130,22 +165,28 @@ function SummaryCard({
 }
 
 const LOOK: KitCardsLook = {
-  grid: () => ({
+  // One field to a line, 8 px apart, at body size.
+  grid: (compact) => ({
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 7rem), 1fr))",
-    gap: "0.75rem",
+    gap: compact ? "var(--space-1)" : "var(--space-2)",
     minWidth: 0,
+    fontSize: "var(--font-size-2)",
+    lineHeight: "var(--line-height-2)",
   }),
-  field: (labelled) => ({
-    minWidth: 0,
-    overflowWrap: "anywhere",
-    gridColumn: labelled ? undefined : "1 / -1",
-    background: labelled ? "var(--gray-a2)" : undefined,
-    borderRadius: "var(--radius-2)",
-    padding: labelled ? "var(--space-2)" : undefined,
-  }),
-  actions: {},
-  detail: { paddingTop: "var(--space-1)" },
+  // The label beside its value; an unlabelled value spans the line.
+  field: (labelled, compact) =>
+    labelled
+      ? {
+          display: "grid",
+          gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+          columnGap: compact ? "var(--space-2)" : "var(--space-4)",
+          alignItems: "baseline",
+          minWidth: 0,
+          overflowWrap: "anywhere",
+        }
+      : { minWidth: 0, overflowWrap: "anywhere" },
+  actions: { display: "flex", flexWrap: "wrap", gap: "var(--space-2)" },
+  detail: {},
 };
 
 const useLook = (): KitCardsLook => LOOK;
@@ -158,14 +199,19 @@ function CardHost(
   props: ComponentProps<typeof Card> & {
     readonly "data-passthrough"?: string;
     readonly "data-adapttable-part"?: string;
+    readonly "data-selected"?: string;
   }
 ) {
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return <Box aria-hidden style={{ height: props.style?.height }} />;
   }
   if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <Card {...props} />;
+  if (props["data-selected"] == null) return <Card {...props} />;
+  // A selected card takes the accent colour around its own rounded edge.
+  return <Card {...props} style={{ ...props.style, ...SELECTED }} />;
 }
+
+const SELECTED: CSSProperties = { boxShadow: "0 0 0 2px var(--accent-9)" };
 
 interface RadixCardsProps {
   readonly size: "1" | "2" | "3";
@@ -182,6 +228,7 @@ const Cards = /* @__PURE__ */ createMobileCards<RadixCardsProps>({
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,
+  splitTitle: true,
   compact: (props) => props.size === "1",
   cardProps: (entry, props) => ({
     size: props.size === "1" ? "1" : "2",

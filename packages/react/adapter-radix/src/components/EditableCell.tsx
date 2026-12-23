@@ -10,11 +10,23 @@ import {
   type KitCellCheckboxProps,
   type KitCellEditorProps,
   type KitCellInputProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { TextField } from "@radix-ui/themes";
 
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+
+/**
+ * Radix's largest field in a card, held to a 44 px touch target there; the
+ * kit's smallest field in the table.
+ */
+function useFieldSize() {
+  const target = useMobileTarget();
+  return target
+    ? ({ size: "3", minHeight: target.minHeight } as const)
+    : ({ size: "1", minHeight: undefined } as const);
+}
 
 /** The multi-select editor's options, as Radix Themes checkboxes. */
 function MultiSelectOption({
@@ -50,7 +62,7 @@ function Checkbox({
 }: Readonly<KitCellCheckboxProps>) {
   return (
     <UiCheckbox
-      size="1"
+      size={useFieldSize().size}
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
       {...aria}
@@ -81,9 +93,11 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const field = useFieldSize();
   return (
     <NativeSelect
-      size="1"
+      size={field.size}
+      minHeight={field.minHeight}
       width="100%"
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
@@ -107,13 +121,19 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const field = useFieldSize();
   return (
     <TextField.Root
       ref={ctrl.focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="1"
+      size={field.size}
+      style={
+        field.minHeight === undefined
+          ? undefined
+          : { minHeight: field.minHeight }
+      }
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}
