@@ -20,7 +20,8 @@ AdaptTable — detected Mantine.
 
 2. Scaffolded: src/PeopleTable.tsx
 
-3. Render <PeopleTable /> and you're done.
+3. Import { PeopleTable } from "./PeopleTable" and render <PeopleTable /> in your app.
+   Import "@mantine/core/styles.css" once and wrap your app in <MantineProvider>.
 ```
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
@@ -47,10 +48,15 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   the matching adapter (every optional behavior is one feature import away — see
   the docs). Pass `--force` to overwrite an existing file.
   Use `--kit <kit>` to choose a kit explicitly within the detected framework.
-- **One step it can't do for you:** wrap your app in the kit's provider
-  (`MantineProvider`, MUI's `ThemeProvider`, `ChakraProvider`, antd's
-  `ConfigProvider`, Radix's `Theme`) if it isn't already — that's the
-  most common React first-run failure. Angular setup is below.
+- **Says how it chose the kit.** `detected Mantine` when the project lists the
+  kit, `using Mantine (--kit mantine)` when you named it, and
+  `no UI kit found in package.json; using native HTML controls` when it fell
+  back to `@adapttable/unstyled`.
+- **One step it can't do for you:** the kit's own provider and stylesheet.
+  The last step it prints names yours: `MantineProvider` and Mantine's
+  stylesheet, Chakra's `ChakraProvider`, Radix's `Theme` and stylesheet, the
+  Tailwind `@source` line for shadcn/ui; Material UI, Ant Design, Base UI and
+  the unstyled kit render without one. Angular setup is below.
 
 ## Vue/Vite setup
 

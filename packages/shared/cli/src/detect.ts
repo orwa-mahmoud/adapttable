@@ -398,6 +398,25 @@ const FRAMEWORK_KITS: Readonly<
 };
 
 /**
+ * Whether a project names the kit: one of its signal packages is a dependency,
+ * or it is anything but the kit a project with no signal gets.
+ *
+ * @param info - The kit detection settled on.
+ * @param dependencies - Merged `dependencies` + `devDependencies` map.
+ * @returns `false` when the kit is only the framework's fallback.
+ */
+export function kitWasFound(
+  info: KitInfo,
+  dependencies: Readonly<Record<string, string>>
+): boolean {
+  const { fallback } = FRAMEWORK_KITS[info.framework ?? "react"];
+  return (
+    info.kit !== fallback ||
+    info.signals.some((pkg) => Object.hasOwn(dependencies, pkg))
+  );
+}
+
+/**
  * The shadcn/ui kit — selected by `runInit` when a `components.json` is found.
  *
  * @public

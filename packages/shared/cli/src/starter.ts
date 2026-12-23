@@ -20,8 +20,8 @@ export interface ScaffoldFile {
 /** How one framework's starter is written, installed and wired into a host. */
 export interface FrameworkTemplate {
   /**
-   * The framework's name in the detection headline, beside the kit's; absent
-   * where the kit's name alone is the headline.
+   * The framework's name in the headline, beside the kit's; absent where the
+   * kit's name alone is the headline.
    */
   readonly label?: string;
   /** Binding packages installed between core and the kit's adapter. */

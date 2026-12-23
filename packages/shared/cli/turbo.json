@@ -30,7 +30,15 @@
         "@adapttable/ng-bootstrap#build",
         "@adapttable/ngx-bootstrap#build",
         "@adapttable/spartan#build",
-        "@adapttable/taiga-ui#build"
+        "@adapttable/taiga-ui#build",
+        "@adapttable/mantine#build",
+        "@adapttable/mui#build",
+        "@adapttable/chakra#build",
+        "@adapttable/antd#build",
+        "@adapttable/radix#build",
+        "@adapttable/base-ui#build",
+        "@adapttable/shadcn#build",
+        "@adapttable/unstyled#build"
       ]
     },
     "test:coverage": {
@@ -62,7 +70,15 @@
         "@adapttable/ng-bootstrap#build",
         "@adapttable/ngx-bootstrap#build",
         "@adapttable/spartan#build",
-        "@adapttable/taiga-ui#build"
+        "@adapttable/taiga-ui#build",
+        "@adapttable/mantine#build",
+        "@adapttable/mui#build",
+        "@adapttable/chakra#build",
+        "@adapttable/antd#build",
+        "@adapttable/radix#build",
+        "@adapttable/base-ui#build",
+        "@adapttable/shadcn#build",
+        "@adapttable/unstyled#build"
       ]
     }
   }

@@ -5,6 +5,7 @@ import {
   type Kit,
   type KitInfo,
   KITS,
+  kitWasFound,
   mergeDependencies,
 } from "./detect";
 import { InitError } from "./initError";
@@ -104,6 +105,25 @@ function missingPackages(
   });
 }
 
+/**
+ * The first line init prints. A framework with a name in the headline was
+ * found, whatever its kit; a kit alone is "detected" only when the project
+ * names it.
+ */
+function headline(
+  info: KitInfo,
+  label: string | undefined,
+  chosen: boolean,
+  dependencies: Readonly<Record<string, string>>
+): string {
+  if (label !== undefined)
+    return `AdaptTable — detected ${label} (${info.label}).`;
+  if (chosen) return `AdaptTable — using ${info.label} (--kit ${info.kit}).`;
+  if (kitWasFound(info, dependencies))
+    return `AdaptTable — detected ${info.label}.`;
+  return `AdaptTable — no UI kit found in package.json; using native HTML controls (${info.adapter}).`;
+}
+
 /** Validate the native host before creating any file. */
 function selectedKit(
   io: InitIO,
@@ -181,11 +201,7 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
   }
 
   const template = templateFor(framework);
-  io.log(
-    template.label === undefined
-      ? `AdaptTable — detected ${info.label}.`
-      : `AdaptTable — detected ${template.label} (${info.label}).`
-  );
+  io.log(headline(info, template.label, options.kit !== undefined, deps));
   const chakraNote = chakraVersionWarning(info.kit, deps["@chakra-ui/react"]);
   if (chakraNote) io.log(chakraNote);
   if (template.notice) io.log(template.notice);

@@ -858,3 +858,65 @@ describe("required native peer closure", () => {
     ).toBe(false);
   });
 });
+
+describe("the React starter's guidance", () => {
+  const react = (dependencies: Record<string, string> = {}) =>
+    makeIO(
+      JSON.stringify({ dependencies: { react: "^19.2.0", ...dependencies } })
+    );
+  const reactKits = KITS.filter(
+    (info) => (info.framework ?? "react") === "react"
+  );
+  const PROVIDERS: Readonly<Record<string, string>> = {
+    mantine: "MantineProvider",
+    mui: "ThemeProvider",
+    chakra: "ChakraProvider",
+    antd: "ConfigProvider",
+    radix: "Theme",
+  };
+
+  it("does not claim to have found a kit the project does not have", () => {
+    const { io, logs } = react();
+    const result = runInit(io);
+    expect(result.kit).toBe("unstyled");
+    expect(logs.join("\n")).not.toMatch(/detected/i);
+    expect(logs.join("\n")).toContain("@adapttable/unstyled");
+  });
+
+  it("still names the kit it did find", () => {
+    const { io, logs } = react({ tailwindcss: "^4.0.0" });
+    runInit(io);
+    expect(logs[0]).toMatch(/detected Tailwind/);
+  });
+
+  it("names a kit found through components.json as found", () => {
+    const { io, logs } = makeIO(
+      JSON.stringify({ dependencies: { react: "^19.2.0" } }),
+      [],
+      ["components.json"]
+    );
+    runInit(io);
+    expect(logs[0]).toMatch(/detected shadcn\/ui/);
+  });
+
+  it("does not claim to have found a kit the reader chose", () => {
+    const { io, logs } = react();
+    runInit(io, { kit: "mantine" });
+    expect(logs.join("\n")).not.toMatch(/detected/i);
+    expect(logs[0]).toContain("Mantine");
+  });
+
+  it.each(reactKits)("names only $kit's own provider", ({ kit }) => {
+    const { io, logs } = react();
+    runInit(io, { kit });
+    const named = (logs.join("\n").match(/<\w+/g) ?? [])
+      .map((tag) => tag.slice(1))
+      .filter((tag) => tag !== "PeopleTable");
+    const own = PROVIDERS[kit];
+    expect([...new Set(named)]).toEqual(own ? [own] : []);
+  });
+
+  it.each(reactKits)("offers no prop the $kit table lacks", (info) => {
+    expect(starterComponent(info)).not.toContain("onQueryChange");
+  });
+});
