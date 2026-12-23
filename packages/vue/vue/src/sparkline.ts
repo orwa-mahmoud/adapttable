@@ -42,7 +42,7 @@ export function Sparkline({
       d: sparklineLinePath(series, width, height),
       fill: "none",
       stroke: color,
-      strokeWidth: 1.25,
+      "stroke-width": 1.25,
     });
   let mark: VNodeChild;
   if (kind === "bar")
@@ -58,7 +58,7 @@ export function Sparkline({
       h("path", {
         d: sparklineAreaPath(series, width, height),
         fill: color,
-        fillOpacity: 0.25,
+        "fill-opacity": 0.25,
       }),
       line(),
     ]);
