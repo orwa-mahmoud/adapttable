@@ -115,11 +115,11 @@ export {
   renderFooter,
   renderHeader,
 } from "./columnDef";
+export { columnGroupCaption } from "./columnDef";
 export type {
   ColumnGroupToggleChromeProps,
   ColumnGroupToggleSlots,
 } from "./columns/columnGroupToggle";
-export { columnGroupCaption } from "./columnDef";
 export { ColumnGroupToggleChrome } from "./columns/columnGroupToggle";
 export type {
   ColumnMenuButtonProps,

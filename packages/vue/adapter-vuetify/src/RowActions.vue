@@ -2,7 +2,9 @@
 import type { Attrs, RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  isDangerColor,
   RowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
 } from "@adapttable/vue/adapter";
 import {
@@ -51,9 +53,12 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
     action.attrs,
     { ...native },
     {
-      class: config.classNames.actionButton,
+      class: [
+        config.classNames.actionButton,
+        isDangerColor(action.action.color) ? "text-error" : undefined,
+      ],
       ...(menu
-        ? { title: action.label, tag: "button" }
+        ? { title: action.label, tag: "button", prependGap: 12 }
         : { variant: "text", size: "small" }),
     }
   );
@@ -77,7 +82,10 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
         :key="action.key"
         :component="VListItem"
         :attrs="actionAttrs(action, true)"
-      />
+        ><template v-if="rowActionIconOnly(action)" #prepend
+          ><span aria-hidden="true"
+            ><RowActionContent :control="action" /></span></template
+      ></VuetifySurface>
     </VList>
   </VMenu>
   <template v-else>

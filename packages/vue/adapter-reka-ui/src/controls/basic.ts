@@ -1,4 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
+import { isDangerColor } from "@adapttable/vue/adapter";
 import { Primitive } from "reka-ui";
 import { mergeProps, type VNodeChild } from "vue";
 
@@ -9,7 +10,14 @@ export function rekaButton(attrs: Attrs, children: VNodeChild) {
   return rekaTarget(
     Primitive,
     mergeProps(
-      { as: "button", type: "button", class: "at-reka-button" },
+      {
+        as: "button",
+        type: "button",
+        class: "at-reka-button",
+        "data-danger": isDangerColor(String(attrs["data-color"]))
+          ? ""
+          : undefined,
+      },
       attrs
     ),
     { default: () => children }

@@ -80,8 +80,13 @@ function actionAttrs(action: RowActionControl<TRow>) {
           v-for="action in controls"
           :key="action.key"
           :attrs="actionAttrs(action)"
-          :label="action.label"
-        />
+          :label="rowActionIconOnly(action) ? undefined : action.label"
+          ><template v-if="rowActionIconOnly(action)"
+            ><span class="q-mr-sm" aria-hidden="true"
+              ><RowActionContent :control="action" /></span
+            >{{ action.label }}</template
+          ></QuasarButton
+        >
       </div>
     </QMenu>
   </QuasarButton>

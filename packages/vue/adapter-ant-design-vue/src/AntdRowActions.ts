@@ -2,7 +2,9 @@ import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
   eventHandlers,
+  isDangerColor,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   withProps,
@@ -66,12 +68,23 @@ const AntdRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          danger: isDangerColor(action.action.color),
           onClick: (event: MouseEvent) => {
             returnToTrigger();
             for (const handler of handlers) handler(event);
           },
         },
-        { default: () => action.label }
+        {
+          default: () => action.label,
+          ...(rowActionIconOnly(action)
+            ? {
+                icon: () =>
+                  h("span", { "aria-hidden": "true" }, [
+                    rowActionContent(action),
+                  ]),
+              }
+            : {}),
+        }
       );
     };
     return () => {

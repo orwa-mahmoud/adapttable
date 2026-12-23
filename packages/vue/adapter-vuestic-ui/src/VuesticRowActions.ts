@@ -3,7 +3,9 @@ import {
   type DataTableClassNames,
   eventHandlers,
   FULLSCREEN_MODEL,
+  isDangerColor,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   useFeatureState,
@@ -70,13 +72,15 @@ const VuesticRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
           onClick: (event: MouseEvent) => {
             open.value = false;
             returnToTrigger();
             for (const handler of handlers) handler(event);
           },
         },
-        action.label
+        action.label,
+        rowActionIconOnly(action) ? () => rowActionContent(action) : undefined
       );
     };
     const menuKeydown = (event: KeyboardEvent) => {
