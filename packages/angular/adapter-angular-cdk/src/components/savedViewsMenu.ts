@@ -79,6 +79,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 data-adapttable-cdk-control
                 type="button"
                 data-adapttable-part="views-item"
+                style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                 (click)="apply(view.name)"
               >
                 {{ view.name }}

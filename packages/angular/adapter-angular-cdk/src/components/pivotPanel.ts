@@ -95,6 +95,28 @@ class AdaptPivotSurface {
       <ng-container [ngTemplateOutlet]="children" />
     }
   </fieldset>`,
+  styles: [
+    `
+      fieldset {
+        box-sizing: border-box;
+        block-size: 100%;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0.25rem 0.75rem 0.75rem;
+        border: 1px solid
+          var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
+        border-radius: 0.5rem;
+      }
+      legend {
+        float: none;
+        inline-size: auto;
+        margin: 0;
+        padding-inline: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+    `,
+  ],
 })
 class AdaptPivotZone {
   /** The zone's caption and its fields. */
@@ -141,6 +163,20 @@ class AdaptPivotZone {
       ✕
     </button>
   </div>`,
+  styles: [
+    `
+      div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+        margin-block-end: 0.5rem;
+      }
+      span {
+        margin-inline-end: auto;
+      }
+    `,
+  ],
 })
 class AdaptPivotField {
   /** The field and the actions on it. */

@@ -18,6 +18,20 @@
   min-inline-size: 0;
   padding: 0.75rem;
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+[data-adapttable-kit="angular-cdk"]
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"] {
   border-block-end: 1px solid
     var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
@@ -85,6 +99,9 @@
     var(--adapt-cdk-background, Canvas)
   );
 }
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="cards"] {
   display: grid;
   grid-auto-rows: max-content;
@@ -97,7 +114,11 @@
   padding: 12px;
 }
 [data-adapttable-kit="angular-cdk"]
-  :is([data-adapttable-part="card"], [data-adapttable-part="summary-card"]) {
+  :is(
+    [data-adapttable-part="card"],
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="cards"] > [data-adapttable-part^="pinned-summary-"]
+  ) {
   box-sizing: border-box;
   min-inline-size: 0;
   padding: 0.75rem;

@@ -85,6 +85,7 @@ function nameButtonStyle(isDefault: boolean): Record<string, string> {
   return {
     flex: "1 1 auto",
     minWidth: "0",
+    justifyContent: "flex-start",
     textAlign: "start",
     fontWeight: isDefault ? "600" : "400",
   };
