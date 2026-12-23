@@ -40,3 +40,4 @@ The first load and a dragged row look right in every kit.
 - A drop lands where that line is in a table given a `source` as well: on the upper edge of a row further down, the row goes above it.
 - In React, the line that shows where a dragged row lands also crosses the handle and pinned cells.
 - MUI's loading table no longer makes the page scroll sideways.
+- A row being dragged, or moved from the keyboard, stays in hand when a live change adds or removes rows above it, and a move whose row is gone is said to be cancelled.
