@@ -46,6 +46,7 @@ import { devWarn } from "../utils/devWarn";
 import { joinListParam, splitListParam } from "../utils/listParam";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
+import { stableKey } from "../utils/stableKey";
 import {
   FILTER_PREFIX,
   isEmptyFilterValue,
@@ -67,7 +68,11 @@ import {
   writeSortLevels,
 } from "./serialize";
 import type { UrlStateAdapter } from "./urlStateAdapter";
-import { parseTableUrlState, updateTableUrlState } from "./urlStateCodec";
+import {
+  parseTableUrlState,
+  proposeTableUrlState,
+  updateTableUrlState,
+} from "./urlStateCodec";
 
 /* ── Shared plumbing ───────────────────────────────────────────────── */
 
@@ -607,12 +612,34 @@ export function createUrlSliceStore<T, TConfig extends object>(
   const client = deriver();
   const server = deriver();
 
+  // A value the URL had no room for, and what the URL reads as without it.
+  // It stands until the next change, or until the URL carries another value.
+  let unwritten: { readonly value: T; readonly over: T } | undefined;
+
+  const read = (): T => {
+    const inUrl = client(adapter.getSearch(), version);
+    if (!unwritten) return inUrl;
+    const { value, over } = unwritten;
+    return inUrl === over || stableKey(inUrl) === stableKey(over)
+      ? value
+      : inUrl;
+  };
+
   const persist = (value: T): void => {
-    adapter.setSearch(
-      updateTableUrlState(adapter.getSearch(), ns, (params) =>
-        spec.write(params, value, ns, current)
-      )
+    unwritten = undefined;
+    const { search, accepted } = proposeTableUrlState(
+      adapter.getSearch(),
+      ns,
+      (params) => spec.write(params, value, ns, current)
     );
+    if (!accepted) {
+      unwritten = { value, over: client(search, version) };
+      devWarn(
+        `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload or a shared link will not have it.`
+      );
+    }
+    adapter.setSearch(search);
+    if (!accepted) notify();
   };
 
   const flush = (): void => {
@@ -627,10 +654,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
   };
 
   return {
-    getSnapshot: () =>
-      pending === NOTHING_PENDING
-        ? client(adapter.getSearch(), version)
-        : pending,
+    getSnapshot: () => (pending === NOTHING_PENDING ? read() : pending),
     getServerSnapshot: () =>
       pending === NOTHING_PENDING
         ? server(source.serverSearch?.() ?? "", version)

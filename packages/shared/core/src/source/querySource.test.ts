@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { FacetMap } from "../contracts/query";
+import type { FacetMap, SortLevel } from "../contracts/query";
 import type { TableQueryParams } from "../types";
 import { resetDevWarnings } from "../utils/devWarn";
 import type { InfiniteQueryLike } from "./dataTier";
 import { createQuerySource, type QuerySourceConfig } from "./querySource";
-import type { ServerSourceViewState } from "./serverSource";
+import { createServerSource, type ServerSourceViewState } from "./serverSource";
 
 interface Row {
   id: string;
@@ -88,6 +88,35 @@ describe("createQuerySource", () => {
     // An empty search is not sent at all.
     store.set({ search: "" });
     expect(source.params(config, store.view).search).toBeUndefined();
+  });
+
+  it("sends a sort chain in the shape the server source sends it", () => {
+    const sortLevels: SortLevel[] = [
+      { key: "team", dir: "asc" },
+      { key: "age", dir: "desc" },
+    ];
+    const store = viewStore({ sortLevels });
+    const query = createQuerySource<Row, TableQueryParams, Page>();
+    const params = query.params(PAGED, store.view);
+    const server = createServerSource<Row>().update(
+      { rows: [], total: 0, paginationMode: "paged" },
+      store.view
+    );
+    expect(params.sortLevels).toEqual(sortLevels);
+    expect(params.sortLevels).toEqual(server.query.sortLevels);
+    expect(params.sortBy).toBe(server.query.sortBy);
+  });
+
+  // The object is a query library's cache key, and an endpoint may refuse a
+  // parameter it does not know.
+  it("sends a single sort as sortBy and sortDir alone", () => {
+    const store = viewStore({ sortBy: "team", sortDir: "desc" });
+    const params = createQuerySource<Row, TableQueryParams, Page>().params(
+      PAGED,
+      store.view
+    );
+    expect(params).toMatchObject({ sortBy: "team", sortDir: "desc" });
+    expect(params).not.toHaveProperty("sortLevels");
   });
 
   it("asks for no counts when no filter needs them", () => {

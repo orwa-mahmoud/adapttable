@@ -5,6 +5,7 @@ import { createLazyChildrenController } from "./lazyChildren";
 interface Node {
   id: string;
   loaded?: boolean;
+  children?: Node[];
 }
 
 const getRowId = (row: Node) => row.id;
@@ -45,7 +46,9 @@ describe("createLazyChildrenController", () => {
     });
     const listener = vi.fn();
     controller.subscribe(listener);
-    controller.loadIfNeeded({ id: "a" });
+    const row = { id: "a" };
+    controller.loadIfNeeded(row);
+    // Rows refreshed while the fetch is out change nothing about it.
     controller.loadIfNeeded({ id: "a" });
     expect(onLoadChildren).toHaveBeenCalledTimes(1);
     expect([...controller.getSnapshot().loadingIds]).toEqual(["a"]);
@@ -56,9 +59,49 @@ describe("createLazyChildrenController", () => {
     expect(controller.getSnapshot().loadingIds.size).toBe(0);
     expect(controller.getSnapshot().failedIds.size).toBe(0);
     // A fetch that returned nothing is not repeated.
-    controller.loadIfNeeded({ id: "a" });
+    controller.loadIfNeeded(row);
     expect(onLoadChildren).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks again for a branch whose children a refresh dropped", async () => {
+    const onLoadChildren = vi.fn(() => Promise.resolve());
+    const controller = createLazyChildrenController<Node>({
+      getRowId,
+      hasLoadedChildren,
+      onLoadChildren,
+    });
+    const settled = () =>
+      vi.waitFor(() => {
+        expect(controller.getSnapshot().loadingIds.size).toBe(0);
+      });
+    controller.loadIfNeeded({ id: "a" });
+    await settled();
+    controller.loadIfNeeded({ id: "a" });
+    expect(onLoadChildren).toHaveBeenCalledTimes(2);
+    await settled();
+
+    // Reopened with its children in hand, then refreshed.
+    controller.loadIfNeeded({ id: "a", loaded: true });
+    controller.loadIfNeeded({ id: "a" });
+    expect(onLoadChildren).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not ask again for a row the load gave an empty list", async () => {
+    const onLoadChildren = vi.fn(() => Promise.resolve());
+    const controller = createLazyChildrenController<Node>({
+      getRowId,
+      hasLoadedChildren,
+      onLoadChildren,
+    });
+    controller.loadIfNeeded({ id: "a" });
+    await vi.waitFor(() => {
+      expect(controller.getSnapshot().loadingIds.size).toBe(0);
+    });
+    const empty = { id: "a", children: [] };
+    controller.loadIfNeeded(empty);
+    controller.loadIfNeeded({ ...empty });
+    expect(onLoadChildren).toHaveBeenCalledTimes(1);
   });
 
   it("records a rejected fetch, reports it, and retries on the next open", async () => {

@@ -18,6 +18,10 @@ import type {
   SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
+import {
+  parseFilterTree,
+  serializeFilterTree,
+} from "../filters/filterTreeCodec";
 import { isEmptyFilterValue } from "../filters/isEmptyFilterValue";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
 import { NO_GROUP_KEYS, sameGroupBy } from "../grouping/groupKeys";
@@ -25,6 +29,7 @@ import type { ResolvedPaginationMode, TableQueryParams } from "../types";
 import { readExtra, writeExtra } from "../url/serialize";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
+import { stableKey } from "../utils/stableKey";
 import {
   type ActionDefinition,
   defineAction,
@@ -325,9 +330,22 @@ export function keepLoadedPages(
   held: ViewOverrides,
   read: ViewOverrides
 ): ViewOverrides {
-  const loaded = withoutUnset({ ...read, page: held.page, limit: held.limit });
-  if (sameOverrides(loaded, held)) return held;
-  return withoutUnset({ ...read, limit: held.limit });
+  // A read parses its lists and its filter tree anew, so those compare by
+  // value, and an unchanged one stays the object the table holds.
+  const kept: Overrides = { ...read, limit: held.limit };
+  if (stableKey(read.extra) === stableKey(held.extra)) kept.extra = held.extra;
+  if (stableKey(read.filterTree) === stableKey(treeInUrl(held.filterTree))) {
+    kept.filterTree = held.filterTree;
+  }
+  const loaded = withoutUnset({ ...kept, page: held.page });
+  return sameOverrides(loaded, held) ? held : withoutUnset(kept);
+}
+
+/** A filter tree as a URL gives it back. */
+function treeInUrl(
+  tree: QueryFilterGroup | undefined
+): QueryFilterGroup | undefined {
+  return parseFilterTree(serializeFilterTree(tree));
 }
 
 /** The draft without keys set to `undefined`, so equal views compare equal. */

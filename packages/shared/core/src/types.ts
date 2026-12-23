@@ -13,7 +13,7 @@ import type {
   ExtraFilters,
   SortDirection,
 } from "./contracts/columns";
-import type { FacetMap } from "./contracts/query";
+import type { FacetMap, SortLevel } from "./contracts/query";
 import type { RowCallback } from "./contracts/rowCallback";
 import type { DisplayValue } from "./display";
 
@@ -309,6 +309,11 @@ export interface TableQueryParams {
   sortBy?: string;
   /** Direction for `sortBy`. */
   sortDir?: SortDirection;
+  /**
+   * The multi-column sort, first level first. Present only while the reader
+   * sorts by a chain, which leaves `sortBy` and `sortDir` empty.
+   */
+  sortLevels?: readonly SortLevel[];
   /** Row grouping keys, outermost first (URL-synced; frontend chrome only). */
   groupBy?: readonly string[];
   /**

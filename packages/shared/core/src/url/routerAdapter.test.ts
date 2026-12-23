@@ -8,6 +8,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { routerUrlAdapter } from "./routerAdapter";
+import { groupCollapseSlice } from "./viewStateSlices";
+import { createTableViewStore, createUrlSliceStore } from "./viewStateStore";
 
 describe("routerUrlAdapter", () => {
   it("reports the router's current search", () => {
@@ -71,5 +73,46 @@ describe("routerUrlAdapter", () => {
 
     expect(first.getSearch()).toBe("page=1");
     expect(second.getSearch()).toBe("page=2");
+  });
+});
+
+// React Router and the Next.js App Router give their new search only with the
+// render that follows a navigation, so the adapter outlives several writes.
+describe("a second change before the route has landed", () => {
+  function route(search = "") {
+    const navigate = vi.fn<(next: string) => void>();
+    const adapter = routerUrlAdapter({ search, navigate });
+    const landed = () =>
+      Object.fromEntries(new URLSearchParams(navigate.mock.lastCall?.[0]));
+    return { adapter, navigate, landed };
+  }
+
+  it("keeps the sort when the page is turned next", () => {
+    const { adapter, landed } = route();
+    const store = createTableViewStore({ adapter });
+    store.setSort("name", "desc");
+    store.setPage(2);
+    expect(landed()).toMatchObject({
+      sortBy: "name",
+      sortDir: "desc",
+      page: "2",
+    });
+  });
+
+  it("keeps the sort when a cursor source goes back to its first page", () => {
+    const { adapter, landed } = route();
+    const store = createTableViewStore({ adapter });
+    store.setSort("name", "desc");
+    store.setPage(1);
+    expect(landed()).toMatchObject({ sortBy: "name", sortDir: "desc" });
+  });
+
+  it("keeps one part of the table's state when another is written", () => {
+    const { adapter, landed } = route("tab=open");
+    const store = createTableViewStore({ adapter });
+    const groups = createUrlSliceStore({ adapter }, groupCollapseSlice, {});
+    store.setSearch("ada");
+    groups.set(["a"]);
+    expect(landed()).toMatchObject({ tab: "open", q: "ada", groupClosed: "a" });
   });
 });
