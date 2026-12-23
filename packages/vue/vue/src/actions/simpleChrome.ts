@@ -1,5 +1,6 @@
 import { h, type VNodeChild } from "vue";
 
+import { keepFocusNear } from "../keepFocusNear";
 import type {
   ActionButton,
   ActionPresentation,
@@ -43,6 +44,11 @@ export function BulkActionsChrome(props: BulkActionsChromeProps): VNodeChild {
         onClick,
       },
     });
+  /** The bar leaves the page with the selection it counts. */
+  const clear = () => {
+    keepFocusNear("bulk-bar", "bulk-bar");
+    model.clear();
+  };
   const banner = model.banner;
   return h(
     "div",
@@ -80,7 +86,7 @@ export function BulkActionsChrome(props: BulkActionsChromeProps): VNodeChild {
                 "select-all-button",
                 names?.selectAllButton,
                 banner.banner.command === "clear"
-                  ? model.clear
+                  ? clear
                   : model.selectAllMatching,
                 model.pending !== null
               ),
@@ -104,7 +110,7 @@ export function BulkActionsChrome(props: BulkActionsChromeProps): VNodeChild {
         labels.clearAll,
         undefined,
         names?.bulkClear,
-        model.clear,
+        clear,
         model.pending !== null
       ),
       model.pending

@@ -2,6 +2,7 @@ import type { ActiveFilterChipsSlotProps } from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
+import { keepFocusNear } from "../keepFocusNear";
 
 export interface FilterChipsClassNames {
   readonly chips?: string;
@@ -59,7 +60,10 @@ export function FilterChipsChrome(
             "aria-label": props.labels.removeFilter(chip.label),
             "data-adapttable-part": "chip-remove",
             class: names.chipRemove,
-            onClick: chip.onRemove,
+            onClick: () => {
+              keepFocusNear("chip", "chips");
+              chip.onRemove();
+            },
           },
         };
         return h(
@@ -81,7 +85,10 @@ export function FilterChipsChrome(
             type: "button",
             "data-adapttable-part": "chip-remove",
             class: names.chipRemove,
-            onClick: props.onClearAll,
+            onClick: () => {
+              keepFocusNear("chip", "chips");
+              props.onClearAll();
+            },
           },
         }),
       ]),

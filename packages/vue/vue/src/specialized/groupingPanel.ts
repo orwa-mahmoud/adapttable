@@ -44,6 +44,7 @@ import {
   type TableFeature,
 } from "../features/tableFeature";
 import { groupingModelKey } from "../hierarchy/models";
+import { keepFocusNear } from "../keepFocusNear";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { scheduleTick } from "../scheduleTick";
 import { withFrontendRowModel } from "../source/rowModel";
@@ -176,7 +177,10 @@ const GroupingPanelSurface = /*#__PURE__*/ defineComponent(
                   level: index + 1,
                   dragProps: state.chipDragProps(key),
                   keyboardProps: state.chipKeyboardProps(key, name(key)),
-                  onRemove: () => state.remove(key),
+                  onRemove: () => {
+                    keepFocusNear("grouping-item", "grouping-panel");
+                    state.remove(key);
+                  },
                   removeLabel: labels.removeGroupingColumn(name(key)),
                   "data-adapttable-part": "grouping-chip",
                 }),

@@ -256,11 +256,15 @@ describe("required Chrome controls", () => {
       "First",
       "Second",
     ]);
-    fixture.root
-      .querySelector<HTMLButtonElement>('[data-adapttable-part="views-delete"]')
-      ?.click();
+    const remove = fixture.root.querySelector<HTMLButtonElement>(
+      '[data-adapttable-part="views-delete"]'
+    );
+    remove?.focus();
+    remove?.click();
     await nextTick();
+    await new Promise(requestAnimationFrame);
     expect(state?.views.value.map((view) => view.name)).toEqual(["Second"]);
+    expect(document.activeElement?.textContent).toBe("Second");
     fixture.root
       .querySelector<HTMLButtonElement>('[data-adapttable-part="views-item"]')
       ?.click();
