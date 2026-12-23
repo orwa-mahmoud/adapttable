@@ -181,7 +181,7 @@ on 2026-12-23 with React and the UI kit external.
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | 19.5 KiB   |
 | every core export                          | 23.1 KiB   |
-| `DataTable` from an adapter                | ~61–66 KiB |
+| `DataTable` from an adapter                | ~61–67 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts

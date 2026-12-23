@@ -27,7 +27,7 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 61–66 KiB min+gzip (packed fixtures measured
+A plain adapter `DataTable` is 61–67 KiB min+gzip (packed fixtures measured
 2026-12-23 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
@@ -626,7 +626,7 @@ server, see [data tiers](./data-tiers.md).
 
 - Dark mode follows the MUI theme.
 - `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
-- Below the mobile breakpoint each row is a MUI `Card`.
+- Below the mobile breakpoint each row is an MUI `Card`.
 - `slots` replaces the skeleton and the empty state, and the table's size follows
   `density`.
 
@@ -23865,7 +23865,8 @@ groups)` builds that layout; the layout features file it under
   `injectFilterOptions` a definition's choices as a `FilterOptionsState`; and
   `textFilterFor`, `rangeFilterFor` and `booleanFilterFor` the per-field
   widgets a kit's form draws. `checklistSlice` and `nextChecklistViewport`
-  window a long checklist. `AdaptFilterHeaderChrome` and
+  window a long checklist. `AdaptFilterHeaderChrome` (an element, or
+  `adaptFilterHeaderChrome` on a `<tr>`) and
   `AdaptFilterHeaderControlChrome` are the compact header-filter row.
   `FilterHeaderSlots` names the kit's search, select, range and multi
   controls (`FilterHeaderSearchProps`, `FilterHeaderSelectProps`,
@@ -24157,7 +24158,8 @@ factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,
 `AdaptFilterDrawer`, `AdaptFilterPopover`, `AdaptFilterChips`,
-`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow`,
+`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow` (an element,
+or `adaptFilterHeaderRow` on a `<thead>` you write),
 `AdaptFilterHeaderControl`, `bulkActions` (`AdaptBulkBar`),
 `rowActions` (`RowActionsFeatureOptions`), `densityChooser`
 (`AdaptDensityButton`), `fullscreen` (`AdaptFullscreenButton`), `exportCsv`
@@ -25096,7 +25098,7 @@ on 2026-12-23 with React and the UI kit external.
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | 19.5 KiB   |
 | every core export                          | 23.1 KiB   |
-| `DataTable` from an adapter                | ~61–66 KiB |
+| `DataTable` from an adapter                | ~61–67 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
@@ -25396,7 +25398,7 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 61–66 KiB min+gzip (packed fixtures
+A plain AdaptTable adapter `DataTable` is 61–67 KiB min+gzip (packed fixtures
 measured 2026-12-23 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
@@ -26886,8 +26888,8 @@ feature call. `migrate-v4` reports each of these props on a table.
 
 A table takes `data` or a `source` and infers nothing from its other props.
 A server table builds its server source and hands it over, so a table over
-`data` ships no server code: 1.8 KiB less on first load and 5.9 KiB less in
-total for the Unstyled table in each framework.
+`data` ships no server code: 2.0 KiB less on first load and 6.2 KiB less in
+total for the React Unstyled table.
 
 | v3                                                                                  | v4                                                                                                                 |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -31563,6 +31565,27 @@ another shell input. The row requires `columns`, `defs`, `source` and fully
 resolved `labels`; optional `registry`, leading-column flags, column-window
 spacers and sticky/pinning callbacks keep its cells aligned with the header.
 The single control requires one definition, a source and resolved labels.
+
+Put the row on the table's head, with your own header row inside it:
+
+```html
+<thead
+  adaptFilterHeaderRow
+  [columns]="columns"
+  [defs]="defs"
+  [source]="source"
+  [labels]="labels"
+>
+  <tr>
+    <th scope="col">Name</th>
+  </tr>
+</thead>
+```
+
+The `<adapt-filter-header-row>` tag inside a `<thead>` draws the same row in an
+application that renders in the browser only. A page the server renders needs
+the attribute, because a browser moves an unknown tag out of a table while it
+reads the HTML.
 
 These controls are Angular standalone components with property-bound inputs.
 The headless binding's `AdaptFilterHeaderChrome` takes required kit slots;
@@ -40399,7 +40422,7 @@ taking the same definitions and options as `filters`) and the six widgets:
 `multiSelectFilterWidget`, `checklistFilterWidget` and `rangeFilterWidget`.
 A filter whose widget was not composed throws when its field draws, naming
 the filter and the widget to add. Measured 2026-12-23, a table with text
-filters only is 0.5–3.1 KiB (min+gzip) lighter than one with every widget.
+filters only is 0.6–3.1 KiB (min+gzip) lighter than one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them with `FilterFieldOptions` props. Adapter authors find a field's

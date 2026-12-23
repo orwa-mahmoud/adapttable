@@ -571,9 +571,9 @@ public surface imported at once, not the download of a table.
 | `core-basic-table`      | `createBasicTableEngine`               |   6.4 KiB |   6.4 KiB |
 | `core-simple-table`     | `createTableEngine`                    |  10.2 KiB |  10.2 KiB |
 | `react-simple-table`    | `useFrontendData` + `useDataTable`     |  19.5 KiB |  19.5 KiB |
-| `mui-table`             | MUI `DataTable`                        |  61.7 KiB |  75.3 KiB |
-| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  71.3 KiB |  84.9 KiB |
-| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 112.2 KiB | 125.8 KiB |
+| `mui-table`             | MUI `DataTable`                        |  61.8 KiB |  75.4 KiB |
+| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  71.4 KiB |  85.0 KiB |
+| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 112.4 KiB | 126.0 KiB |
 
 Measured 2026-12-23, min+gzip. The 13.6 KiB between a kit table's two numbers is
 the row window, which a plain list loads when it is long enough to need one.
