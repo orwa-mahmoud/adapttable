@@ -51,3 +51,4 @@ Menus and filter panels open in place and read clearly.
 - The Columns, Saved views, Filters and header filter panels take the focus when they open in Ant Design, Mantine, MUI, Unstyled and shadcn, so Tab goes on inside them, and Escape gives it back to their button.
 - The row move menu is walked with the arrow keys in Ant Design, Unstyled and shadcn, and the question before a move opens with the focus on the answer that keeps the row, in Mantine too.
 - The buttons beside a saved view say which view they act on: "Delete view: Overdue".
+- A select's list opens above the pinned rows and the header in Vuestic UI.
