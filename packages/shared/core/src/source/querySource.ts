@@ -306,6 +306,11 @@ export function createQuerySource<
     merged.search = nextView.search || undefined;
     merged.sortBy = nextView.sortBy;
     merged.sortDir = nextView.sortDir;
+    // Sent only for a chain, so the params of any other sort, which key the
+    // query library's cache, hold nothing about it.
+    if (nextView.sortLevels.length > 0) {
+      merged.sortLevels = nextView.sortLevels;
+    }
     merged.groupBy = groupBy;
     merged.filters = nextView.extra;
     // Everything past the baseline is gated on what the source declared. The
