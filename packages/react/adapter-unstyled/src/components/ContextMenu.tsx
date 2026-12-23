@@ -3,25 +3,20 @@ import {
   type ContextMenuChromeProps,
   type ContextMenuItemProps,
   type ContextMenuSlots,
+  useMenuKeyboard,
 } from "@adapttable/react/adapter";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import type { DataTableClassNames } from "../types";
 import { ClassNamesProvider, useClassNames } from "./classNamesContext";
-
-/** The entries, as elements, for the keyboard walk below. */
-function entriesOf(root: HTMLElement | null): HTMLElement[] {
-  return [...(root?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-}
 
 /**
  * The native menu.
  *
  * Every other kit anchors its own menu to the ref the chrome supplies and
  * gets focus management, portalling and dismissal from that kit. There is
- * no kit here, so this supplies them: focus lands on the first entry, the
- * arrows walk and wrap, and a mousedown outside dismisses. Escape is the
- * chrome's, and works from anywhere inside.
+ * no kit here, so the binding's menu keyboard places focus, walks the
+ * entries and answers Escape, and a mousedown outside dismisses.
  */
 function Surface({
   label,
@@ -34,9 +29,8 @@ function Surface({
   onClose: () => void;
   children: ReactNode;
 }>) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
   useEffect(() => {
-    entriesOf(ref.current)[0]?.focus();
     const dismiss = (event: MouseEvent) => {
       if (!ref.current?.contains(event.target as Node)) onClose();
     };
@@ -45,7 +39,7 @@ function Surface({
     return () => {
       document.removeEventListener("mousedown", dismiss, true);
     };
-  }, [onClose]);
+  }, [onClose, ref]);
   return (
     <div
       ref={ref}
@@ -55,14 +49,7 @@ function Surface({
       data-adapttable-part="context-menu"
       className={className}
       style={{ position: "fixed", zIndex: 1000 }}
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-        event.preventDefault();
-        const items = entriesOf(ref.current);
-        const at = items.indexOf(document.activeElement as HTMLElement);
-        const step = event.key === "ArrowDown" ? 1 : -1;
-        items[(at + step + items.length) % items.length]?.focus();
-      }}
+      onKeyDown={onKeyDown}
     >
       {children}
     </div>

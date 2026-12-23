@@ -4,6 +4,7 @@ import {
   type ContextMenuItemProps,
   type ContextMenuSlots,
   type ContextMenuSurfaceProps,
+  useMenuKeyboard,
 } from "@adapttable/react/adapter";
 import { Button, Divider, Popover } from "antd";
 
@@ -18,9 +19,10 @@ import { Button, Divider, Popover } from "antd";
  * popover only beside an anchor that has a size, so the pixel is real,
  * transparent, and passes pointer events through.
  *
- * `role="menu"` and the entries' `menuitem` roles are set here: a Popover
- * has no menu semantics of its own, and a list of actions that does not
- * announce itself as one is a menu only to people who can see it.
+ * `role="menu"`, the entries' `menuitem` roles and the menu's keyboard are
+ * added here: a Popover has no menu semantics of its own, and a list of
+ * actions that does not announce itself as one is a menu only to people who
+ * can see it.
  */
 const anchorStyle = (at: { x: number; y: number }) =>
   ({
@@ -32,6 +34,32 @@ const anchorStyle = (at: { x: number; y: number }) =>
     opacity: 0,
     pointerEvents: "none",
   }) as const;
+
+/** The menu itself, mounted with the popover's content. */
+function Entries({
+  label,
+  className,
+  onClose,
+  children,
+}: Readonly<
+  Pick<ContextMenuSurfaceProps, "label" | "className" | "onClose" | "children">
+>) {
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={label}
+      tabIndex={-1}
+      className={className}
+      data-adapttable-part="context-menu"
+      style={{ display: "flex", flexDirection: "column", minWidth: 160 }}
+      onKeyDown={onKeyDown}
+    >
+      {children}
+    </div>
+  );
+}
 
 function Surface({
   at,
@@ -45,19 +73,14 @@ function Surface({
       open
       trigger="click"
       placement="bottomLeft"
+      arrow={false}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
       content={
-        <div
-          role="menu"
-          aria-label={label}
-          className={className}
-          data-adapttable-part="context-menu"
-          style={{ display: "flex", flexDirection: "column", minWidth: 160 }}
-        >
+        <Entries label={label} className={className} onClose={onClose}>
           {children}
-        </div>
+        </Entries>
       }
     >
       <span aria-hidden="true" style={anchorStyle(at)} />
@@ -70,10 +93,11 @@ function Item({ item, onSelect }: ContextMenuItemProps) {
     <Button
       type="text"
       role="menuitem"
+      tabIndex={-1}
       block
       danger={item.danger}
       disabled={item.disabled}
-      style={{ textAlign: "start" }}
+      style={{ justifyContent: "flex-start" }}
       data-adapttable-part="context-menu-item"
       onClick={onSelect}
     >

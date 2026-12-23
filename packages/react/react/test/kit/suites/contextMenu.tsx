@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -76,6 +76,28 @@ export function contextMenuTests(
         );
 
         expect(menu()).not.toBeNull();
+      });
+
+      it("takes focus when it opens, and closes on Escape", async () => {
+        table();
+        fireEvent.contextMenu(
+          document.querySelector('[data-adapttable-part="header-cell"]')!,
+          { clientX: 5, clientY: 5 }
+        );
+        await waitFor(() => {
+          expect(
+            menu()?.closest('[role="menu"]')?.contains(document.activeElement)
+          ).toBe(true);
+        });
+
+        fireEvent.keyDown(document.activeElement!, {
+          key: "Escape",
+          code: "Escape",
+        });
+
+        await waitFor(() => {
+          expect(menu()).toBeNull();
+        });
       });
 
       it("opens on the dedicated menu key too", () => {

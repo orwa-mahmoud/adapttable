@@ -16,12 +16,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  Directive,
   effect,
-  type ElementRef,
+  ElementRef,
   inject,
   input,
   signal,
-  viewChild,
 } from "@angular/core";
 import {
   BsDropdownDirective,
@@ -80,11 +81,93 @@ export class AdaptContextMenuSeparator {
   readonly props = input.required<object>();
 }
 
-/** The menu surface: focus, the arrow walk, and the outside press. */
+const ENABLED_ENTRY =
+  '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])';
+
+/**
+ * The keyboard of the menu element: focus on the first entry, the walk with
+ * the arrows, Home and End, and Escape. It sits on the element itself, which
+ * ngx-bootstrap attaches to the application, outside the surface's own view.
+ */
+@Directive({
+  selector: "[adaptContextMenuKeyboard]",
+  host: { "(keydown)": "onKeyDown($event)" },
+})
+export class AdaptContextMenuKeyboard {
+  /** Closes the menu. */
+  readonly closeMenu = input.required<() => void>({
+    alias: "adaptContextMenuKeyboard",
+  });
+  private readonly menu =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private frame = 0;
+
+  constructor() {
+    const entering = afterEveryRender(() => {
+      if (!this.entries().length) return;
+      entering.destroy();
+      this.enter();
+    });
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
+  }
+
+  /**
+   * Focus the first entry. ngx-bootstrap keeps the menu invisible until it is
+   * placed, a frame after it is drawn, and an invisible entry cannot take
+   * focus, so a refused focus is asked for again on the next frame.
+   */
+  private enter(): void {
+    const first = this.entries()[0];
+    first?.focus({ preventScroll: true });
+    if (first && first !== this.menu.ownerDocument.activeElement)
+      this.frame = requestAnimationFrame(() => this.enter());
+  }
+
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeMenu()();
+      return;
+    }
+    const entries = this.entries();
+    if (!entries.length) return;
+    const current = entries.indexOf(
+      this.menu.ownerDocument.activeElement as HTMLElement
+    );
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+        next = (current + 1) % entries.length;
+        break;
+      case "ArrowUp":
+        next = (current - 1 + entries.length) % entries.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = entries.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    entries[next]?.focus();
+  }
+
+  private entries(): HTMLElement[] {
+    return [...this.menu.querySelectorAll<HTMLElement>(ENABLED_ENTRY)];
+  }
+}
+
+/** The menu surface: where it opens, and the outside press. */
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdaptContextMenuKeyboard,
     AdaptControl,
     BsDropdownDirective,
     BsDropdownToggleDirective,
@@ -113,8 +196,7 @@ export class AdaptContextMenuSeparator {
       <div
         class="dropdown-menu"
         *dropdownMenu
-        #menu
-        (keydown)="onKeyDown($event)"
+        [adaptContextMenuKeyboard]="props().onClose"
         role="menu"
         tabindex="-1"
         data-adapttable-part="context-menu"
@@ -156,7 +238,6 @@ export class AdaptContextMenuSurface {
     readonly Item: ContextMenuSlots["Item"];
     readonly Separator: ContextMenuSlots["Separator"];
   }>();
-  private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
   /** The divider takes no fields. */
   protected readonly separatorProps = SEPARATOR_PROPS;
 
@@ -164,60 +245,10 @@ export class AdaptContextMenuSurface {
     // The portal boundary is selected after rendering. Opening before then
     // makes ngx-bootstrap create an inline view that cannot move with it.
     afterNextRender(() => this.ready.set(true));
-    let focused = false;
-    afterEveryRender(() => {
-      const first = this.entries()[0];
-      if (!focused && first) {
-        focused = true;
-        first.focus();
-      }
-    });
   }
 
   protected closed(open: boolean): void {
     if (!open) this.props().onClose();
-  }
-
-  protected onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      this.props().onClose();
-      return;
-    }
-    const entries = this.entries();
-    if (!entries.length) return;
-    const current = entries.indexOf(
-      this.menu()?.nativeElement.ownerDocument.activeElement as HTMLElement
-    );
-    let next: number;
-    switch (event.key) {
-      case "ArrowDown":
-        next = (current + 1) % entries.length;
-        break;
-      case "ArrowUp":
-        next = (current - 1 + entries.length) % entries.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = entries.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    entries[next]?.focus();
-  }
-
-  private entries(): HTMLElement[] {
-    return [
-      ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])'
-      ) ?? []),
-    ];
   }
 }
 

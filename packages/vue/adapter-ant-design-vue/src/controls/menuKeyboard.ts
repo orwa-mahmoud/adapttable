@@ -69,6 +69,25 @@ export function handleMenuKey(event: KeyboardEvent): boolean {
 }
 
 /**
+ * Runs `focus` now when the list is drawn, or as soon as it is. Ant Design
+ * Vue mounts a dropdown hidden while it works out where it goes, and a hidden
+ * element cannot take focus.
+ */
+function onceDrawn(host: HTMLElement, focus: () => void): void {
+  const popup = host.closest<HTMLElement>(".ant-dropdown");
+  if (popup?.style.display !== "none") {
+    focus();
+    return;
+  }
+  const drawn = new ResizeObserver(() => {
+    if (host.isConnected && popup.style.display === "none") return;
+    drawn.disconnect();
+    focus();
+  });
+  drawn.observe(host);
+}
+
+/**
  * A template ref that moves focus into a menu once, when its list first
  * appears. A ref given inline is called again on every render, so the host
  * seen last is remembered and only a new list takes focus.
@@ -84,7 +103,9 @@ export function focusOnOpen(
     seen = host;
     if (host)
       schedule(() => {
-        if (host.isConnected && isCurrent()) focusFirstItem(host);
+        onceDrawn(host, () => {
+          if (host.isConnected && isCurrent()) focusFirstItem(host);
+        });
       });
   };
 }

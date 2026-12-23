@@ -3321,6 +3321,8 @@ Radix drawers share),
 focus is, since kits disagree about when they do it themselves — pass
 `ignoreWithin` a selector for controls inside that answer the key first, so
 one Escape closes one layer),
+`useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
+context menu drawn in an element with no menu keyboard of its own),
 `restoreFocusSoon` (hand focus back to the control an overlay was opened
 from, reclaiming it once if the kit's own focus handling drops it, and
 leaving focus a reader moved elsewhere alone), and the inline icon set

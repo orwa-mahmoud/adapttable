@@ -788,6 +788,7 @@ export {
   type EscapeCloseOptions,
   useEscapeClose,
 } from "./overlays/useEscapeClose";
+export { type MenuKeyboard, useMenuKeyboard } from "./overlays/useMenuKeyboard";
 export {
   type PivotAddProps,
   type PivotAggProps,
