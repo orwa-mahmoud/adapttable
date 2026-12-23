@@ -121,7 +121,7 @@ class AdaptHeaderFilterRange {
         data-adapttable-part="filter-header-input"
         [attr.aria-label]="props().label"
         [class]="props().className"
-        style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; padding: 4px 8px; border: 1px solid currentColor; border-radius: 6px; background: Canvas; overflow: hidden; list-style: none"
+        style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; padding: 4px 8px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px; background: Canvas; overflow: hidden; list-style: none"
       >
         <span
           style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
@@ -133,7 +133,7 @@ class AdaptHeaderFilterRange {
           data-adapttable-part="filter-header-menu"
           [attr.aria-label]="props().label"
           [class]="props().menuClassName"
-          style="   min-width: 100%; max-height: 220px; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: Canvas; color: CanvasText; border: 1px solid currentColor; border-radius: 6px"
+          style="   min-width: 100%; max-height: 220px; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px"
         >
           @for (option of props().options; track option.value) {
             <label style="display: flex; gap: 8px; align-items: center">

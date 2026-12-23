@@ -64,7 +64,7 @@ import {
         @if (overlay.open()) {
           <div
             data-adapttable-part="filter-header-cell"
-            style="   min-width: 20rem; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid currentColor"
+            style="   min-width: 20rem; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent)"
           >
             <adapt-auto-filter-form
               [defs]="[p.def]"

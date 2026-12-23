@@ -4,11 +4,13 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type ContextMenuSlots,
   injectTableContextMenu,
+  placeMenuAtPoint,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -92,11 +94,11 @@ export class AdaptContextMenuSeparator {
       [class]="props().className"
       [style.position]="'fixed'"
       [style.z-index]="1000"
-      [style.left.px]="props().at.x"
-      [style.top.px]="props().at.y"
+      [style.max-width.vw]="90"
+      [style.max-height.vh]="80"
+      [style.overflow]="'auto'"
       [style.min-width.px]="180"
-      [style.background]="'canvas'"
-      [style.color]="'canvastext'"
+      style="padding: 0.25rem; border: 1px solid var(--tui-border-normal); border-radius: var(--tui-radius-m); background: var(--tui-background-elevation-2); color: var(--tui-text-primary); box-shadow: var(--tui-shadow-medium)"
       (keydown)="onKey($event)"
     >
       @for (row of props().rows; track row.item.key) {
@@ -133,6 +135,10 @@ export class AdaptContextMenuSurface {
   protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
+    afterRenderEffect(() => {
+      const menu = this.menu()?.nativeElement;
+      if (menu) placeMenuAtPoint(menu, this.props().at);
+    });
     afterNextRender(() => {
       this.entries()[0]?.focus();
     });

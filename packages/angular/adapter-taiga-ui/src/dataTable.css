@@ -57,6 +57,27 @@
   gap: 0.5rem;
   padding: 0.75rem;
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+[data-adapttable-kit="taiga-ui"]
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="cards"] {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
 /* The filter chips are Taiga chips, laid out as one wrapping line. */
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="chips"] {
   display: flex;
@@ -99,8 +120,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  flex: 0 1 16rem;
+  flex: 1 1 10rem;
   min-inline-size: 0;
+  max-inline-size: 16rem;
   white-space: nowrap;
 }
 [data-adapttable-kit="taiga-ui"]

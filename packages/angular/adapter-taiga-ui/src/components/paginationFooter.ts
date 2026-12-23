@@ -35,9 +35,14 @@ import { TAIGA_CONTROLS } from "../taigaControls";
     @let p = pagination();
     @let l = resolvedLabels();
     <div data-adapttable-part="footer">
-      <label>
+      <label
+        style="display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap"
+      >
         {{ l.rowsPerPage }}
-        <tui-textfield [tuiTextfieldCleaner]="false"
+        <tui-textfield
+          tuiTextfieldSize="s"
+          style="inline-size: 5rem"
+          [tuiTextfieldCleaner]="false"
           ><input
             tuiSelect
             data-taiga-part="rows-per-page"
@@ -63,7 +68,11 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           })
         }}</span>
       }
-      <div data-taiga-part="pager">
+      <div
+        data-taiga-part="pager"
+        data-adapttable-part="pager"
+        style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-inline-start: auto"
+      >
         <span>{{
           l.pageOf({
             page: p.page,
@@ -95,7 +104,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
             <button
               tuiButton
               size="s"
-              appearance="secondary"
+              [appearance]="slot.item === p.page ? 'primary' : 'secondary'"
               type="button"
               data-taiga-part="page-number"
               data-adapttable-part="page-number"

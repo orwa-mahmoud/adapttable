@@ -5,6 +5,9 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   font: var(--tui-font-text-m);
+  // Taiga paints an app root's background one screen below it; under a table
+  // that would cover the rest of the page.
+  border-image: none;
 
   // The native fixed portal needs its own stacking level above host-page chrome.
   > tui-popups {

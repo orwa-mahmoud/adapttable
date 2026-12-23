@@ -105,8 +105,11 @@ const FOCUSABLE =
         [attr.data-dir]="p.dir ?? 'ltr'"
         style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; z-index: 200; display:flex; flex-direction:column; overflow:hidden"
       >
-        <header data-taiga-part="filters-header" style="flex:none">
-          <h3 tuiTitle="m" data-taiga-part="filters-title">
+        <header
+          data-taiga-part="filters-header"
+          style="flex: none; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px"
+        >
+          <h3 tuiTitle="s" data-taiga-part="filters-title">
             {{ p.labels.filters
             }}{{
               p.activeFilterCount > 0 ? " (" + p.activeFilterCount + ")" : ""
@@ -130,7 +133,10 @@ const FOCUSABLE =
         >
           <ng-container [ngTemplateOutlet]="p.filters" />
         </div>
-        <footer data-taiga-part="filters-footer" style="flex:none">
+        <footer
+          data-taiga-part="filters-footer"
+          style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"
+        >
           <button
             tuiButton
             size="s"

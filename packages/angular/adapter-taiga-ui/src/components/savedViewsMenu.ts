@@ -56,6 +56,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #tuiDropdownHost
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         data-taiga-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -65,14 +66,25 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       </button>
       <ng-template #menuContent>
         @if (popover.open()) {
-          <div #panel data-taiga-part="views-panel" [style]="panelStyle">
+          <div
+            #panel
+            data-adapttable-part="views-panel"
+            data-taiga-part="views-panel"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-taiga-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-taiga-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   tuiButton
                   size="s"
                   appearance="secondary"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-taiga-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -83,6 +95,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   size="s"
                   appearance="secondary"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-taiga-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
                   (click)="views()?.remove(view.name)"
@@ -91,12 +104,20 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 </button>
               </div>
             }
-            <hr data-taiga-part="views-divider" />
-            <div data-taiga-part="views-save-row" [style]="rowStyle">
+            <hr
+              data-adapttable-part="views-divider"
+              data-taiga-part="views-divider"
+            />
+            <div
+              data-adapttable-part="views-save-row"
+              data-taiga-part="views-save-row"
+              [style]="rowStyle"
+            >
               <tui-textfield style="flex: 1 1 0; min-inline-size: 0"
                 ><input
                   #nameInput
                   tuiInput
+                  data-adapttable-part="views-input"
                   data-taiga-part="views-input"
                   [attr.aria-label]="l.viewName"
                   [attr.placeholder]="l.viewName"
@@ -108,6 +129,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 size="s"
                 appearance="secondary"
                 type="button"
+                data-adapttable-part="views-save"
                 data-taiga-part="views-save"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
