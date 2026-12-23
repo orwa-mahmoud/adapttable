@@ -1,5 +1,6 @@
 import type { ElementRef } from "@adapttable/vue";
 import {
+  MobileCardsChrome,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -19,7 +20,7 @@ import { elementButton } from "../src/controls/button";
 import { elementSelectionCheckbox } from "../src/controls/checkbox";
 import ElementCheckbox from "../src/controls/ElementCheckbox.vue";
 import { ElementCard } from "../src/presentation/ElementCard";
-import { ElementMobileCards } from "../src/presentation/ElementMobileCards";
+import { elementCard } from "../src/presentation/ElementMobileCards";
 import { node } from "./mount";
 
 const cleanups: (() => void)[] = [];
@@ -176,8 +177,8 @@ describe("Element Plus native target ref ownership", () => {
           urlSync: false,
         }));
         return () =>
-          h(ElementMobileCards<Row>, {
-            controls,
+          h(MobileCardsChrome<Row>, {
+            slots: { ...controls, Card: elementCard },
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

@@ -34,6 +34,7 @@ import {
 import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
+import { elementCard } from "./presentation/ElementMobileCards";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
@@ -107,6 +108,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content }) => elementButton(attrs, content),
     SelectionCheckbox: elementSelectionCheckbox,
+    Card: elementCard,
     ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
     RowActions: ({ controls: actions }) => {
@@ -370,7 +372,7 @@ function setScrollElement(element: HTMLElement | null): void {
   [data-adapttable-part="edit-cell-activate"] {
   max-inline-size: 100%;
   height: auto;
-  min-block-size: var(--el-component-size);
+  min-block-size: 2.75rem;
   white-space: normal;
 }
 
@@ -615,19 +617,10 @@ function setScrollElement(element: HTMLElement | null): void {
     > [data-adapttable-part="card-label"]:empty
   ) {
   display: block;
+  color: var(--el-text-color-secondary);
 }
 .adapttable-element-plus [data-adapttable-part="card-label"]:empty {
   display: none;
-}
-.adapttable-element-plus
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
 }
 
 .adapttable-element-plus
@@ -662,21 +655,18 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 .adapttable-element-plus [data-adapttable-part="chip"] {
   display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
   max-inline-size: 100%;
-  padding-inline-start: 0.625rem;
-  border: 1px solid var(--el-color-primary-light-7);
-  border-radius: var(--el-border-radius-base);
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
 }
-.adapttable-element-plus [data-adapttable-part="chip"]:last-child {
-  padding-inline-start: 0;
-  border: 0;
-  background: transparent;
+.adapttable-element-plus [data-adapttable-part="chip"] > .el-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin: 0;
+  padding-inline-end: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .adapttable-element-plus [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -684,52 +674,51 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) {
   .adapttable-element-plus [data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
+.adapttable-element-plus-refreshing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--el-text-color-secondary);
+}
+.adapttable-element-plus
+  :is([data-adapttable-part="empty"], [data-adapttable-part="error"]) {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+/* Card fields: one to a line, the label beside its value. */
 .adapttable-element-plus dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+  gap: 0.5rem;
+  margin: 0;
   min-inline-size: 0;
 }
 .adapttable-element-plus dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  gap: 0.5rem;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: var(--el-border-radius-base);
-  background: var(--el-fill-color-light);
   overflow-wrap: anywhere;
-}
-.adapttable-element-plus
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
-  font-size: 1rem;
-  font-weight: 600;
 }
 .adapttable-element-plus
   dl
   > [data-adapttable-part="card-row"]
   > [data-adapttable-part="card-label"] {
-  color: inherit;
-  font-size: 0.75rem;
+  color: var(--el-text-color-secondary);
+  font-size: max(12px, var(--el-font-size-extra-small));
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
 }
 .adapttable-element-plus
   dl
@@ -740,26 +729,91 @@ function setScrollElement(element: HTMLElement | null): void {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-element-plus [data-adapttable-part="card-actions"] {
+.adapttable-element-plus[data-density="compact"]
+  dl:has(> [data-adapttable-part="card-row"]),
+.adapttable-element-plus[data-density="compact"]
+  dl
+  > [data-adapttable-part="card-row"] {
+  gap: 0.25rem;
+}
+
+/* The card's head: the select control, the row's title, which wraps, and the
+ * detail toggle at the end. */
+.adapttable-element-plus-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adapttable-element-plus-card-head > [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.adapttable-element-plus-card-head [data-adapttable-part="card-value"] {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The footer: reorder at the start, edit and row actions at the end. */
+.adapttable-element-plus-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adapttable-element-plus-card-footer > [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  margin-inline-start: auto;
 }
-.adapttable-element-plus [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: -2px;
+/* The card's header and footer keep Element Plus's own padding and divider. */
+.adapttable-element-plus-mobile-card .el-card__header,
+.adapttable-element-plus-mobile-card .el-card__footer {
+  padding: 0.5rem var(--el-card-padding, 1rem);
+}
+.adapttable-element-plus[data-density="compact"]
+  .adapttable-element-plus-mobile-card
+  :is(.el-card__header, .el-card__footer) {
+  padding-block: 0.25rem;
 }
 
+/* A selected card takes the primary border on the card itself. */
+.adapttable-element-plus [data-adapttable-part="card"][data-selected] {
+  border-color: var(--el-color-primary);
+  box-shadow: 0 0 0 1px var(--el-color-primary);
+}
+
+/* What spans the card list, drawn as a card of its own. */
 .adapttable-element-plus
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
+  [data-adapttable-part="cards"]
+  > :is(
+    [data-adapttable-part="separator-row"],
+    [data-adapttable-part="full-width-row"]
+  ) {
+  padding: 0.75rem;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+}
+
+/* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-element-plus
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
+  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  :is(
+    .el-button,
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
+    [data-adapttable-part="row-edit-begin"],
+    [data-adapttable-part="row-edit-save"],
+    [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
+    [data-adapttable-part="expand-button"],
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="group-toggle"]
+  ) {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
@@ -767,17 +821,5 @@ function setScrollElement(element: HTMLElement | null): void {
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
-}
-.adapttable-element-plus
-  [data-adapttable-part="card"]
-  :is(
-    [data-adapttable-part="row-edit-begin"],
-    [data-adapttable-part="row-edit-save"],
-    [data-adapttable-part="row-edit-cancel"],
-    [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
-  ) {
-  min-width: 44px;
-  min-height: 44px;
 }
 </style>
