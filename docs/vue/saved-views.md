@@ -46,7 +46,9 @@ table-owned writers.
 `rename(from, to)`, `move(name, -1 | 1)`, `setDefault(name)` and `reload()`.
 `SavedView`, `SavedViewVisibility`, `SavedViewMigration`, `SavedViewsStore`
 and `SAVED_VIEW_VERSION` describe the shared persisted format and migration
-contract. Saving/applying through the installed feature flushes pending
+contract. `setDefault` marks one view, which the panel labels; the mark opens
+nothing by itself, so call `apply` with the name of `defaultView` when the table
+should start on it. Saving/applying through the installed feature flushes pending
 feature state writes first.
 
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
