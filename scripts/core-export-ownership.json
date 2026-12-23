@@ -5265,6 +5265,160 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "CARD_CELL_STYLE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CARD_CELL_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CARD_COLUMN_STYLE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CARD_COLUMN_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CARD_GRID_COLUMNS",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CARD_GRID_COLUMNS",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CARD_GRID_STYLE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CARD_GRID_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CARD_LINE_ATTRIBUTE",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#CARD_LINE_ATTRIBUTE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CARD_MIN_WIDTH_REM",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CARD_MIN_WIDTH_REM",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineEstimate",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineEstimate",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineItems",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineItems",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineMark",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineMark",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineMeasure",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineMeasure",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineOf",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineOf",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineOverscan",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineOverscan",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardLineWindow",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardLineWindow",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardListStyle",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#cardListStyle",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "cardPositionAttributes",
       "kind": "runtime",
       "module": "layout/tableChromeState.ts",
@@ -5273,6 +5427,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "layout/tableChromeState.ts#cardPositionAttributes",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "cardRowWindow",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#cardRowWindow",
       "subpaths": ["./binding"]
     },
     {
@@ -8070,6 +8235,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "drawnItemSize",
+      "kind": "runtime",
+      "module": "virtual/firstWindow.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/firstWindow.ts#drawnItemSize",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "drawnSlotFills",
       "kind": "runtime",
       "module": "features/featureKeys.ts",
@@ -8292,23 +8468,23 @@
     {
       "name": "estimateBodyItemSize",
       "kind": "runtime",
-      "module": "virtual/windowMath.ts",
+      "module": "virtual/itemSize.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/windowMath.ts#estimateBodyItemSize",
+      "identity": "virtual/itemSize.ts#estimateBodyItemSize",
       "subpaths": ["./binding"]
     },
     {
       "name": "estimateFromRowHeight",
       "kind": "runtime",
-      "module": "virtual/windowMath.ts",
+      "module": "virtual/itemSize.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/windowMath.ts#estimateFromRowHeight",
+      "identity": "virtual/itemSize.ts#estimateFromRowHeight",
       "subpaths": ["./binding"]
     },
     {
@@ -9071,6 +9247,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FIRST_WINDOW_VIEWPORT_PX",
+      "kind": "runtime",
+      "module": "virtual/firstWindow.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/firstWindow.ts#FIRST_WINDOW_VIEWPORT_PX",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "firstWindow",
+      "kind": "runtime",
+      "module": "virtual/firstWindow.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/firstWindow.ts#firstWindow",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "fittedPinOffset",
       "kind": "runtime",
       "module": "columns/columnLayoutController.ts",
@@ -9167,6 +9365,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/frontendRowModel.ts#frontendRowModelOf",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "FULL_LINE_STYLE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#FULL_LINE_STYLE",
       "subpaths": ["./binding"]
     },
     {
@@ -9808,6 +10017,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "headerFilterLabel",
+      "kind": "runtime",
+      "module": "filters/headerFilterCells.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/headerFilterCells.ts#headerFilterLabel",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "headerFilterMultiModel",
       "kind": "runtime",
       "module": "filters/headerFilterCells.ts",
@@ -10424,6 +10644,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "lastCardLineItem",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#lastCardLineItem",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "LINE_START_STYLE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#LINE_START_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "lineCount",
       "kind": "runtime",
       "module": "focus/itemNavigation.ts",
@@ -10897,6 +11139,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "observeCardGrid",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#observeCardGrid",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "observeRailWidths",
       "kind": "runtime",
       "module": "layout/chromeModel.ts",
@@ -10949,6 +11202,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "state/tableStores.ts#offersAllMatching",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "ONE_CARD_PER_LINE",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#ONE_CARD_PER_LINE",
       "subpaths": ["./binding"]
     },
     {
@@ -11469,6 +11733,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "planCardLines",
+      "kind": "runtime",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#planCardLines",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "planFeatureRegistration",
       "kind": "runtime",
       "module": "features/featureRegistration.ts",
@@ -11642,6 +11917,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "layout/shellPipeline.ts#readableRowLabel",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "readCardGrid",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#readCardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -12984,6 +13270,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "export/sheetText.ts#safeSheetName",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "sameCardGrid",
+      "kind": "runtime",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#sameCardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -14942,6 +15239,50 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/sourceRefresh.ts#CachedSnapshot",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CardGrid",
+      "kind": "type",
+      "module": "layout/cardGrid.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/cardGrid.ts#CardGrid",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CardLine",
+      "kind": "type",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#CardLine",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CardLineItem",
+      "kind": "type",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#CardLineItem",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CardLineMark",
+      "kind": "type",
+      "module": "virtual/cardLines.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/cardLines.ts#CardLineMark",
       "subpaths": ["./binding"]
     },
     {

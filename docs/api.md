@@ -1663,6 +1663,23 @@ shares, so a new binding calls them rather than re-deriving them.
   how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+- **The card grid.** A card list fits as many equal cards on a line as its own
+  width allows. `cardListStyle(tree)` is the list element's style:
+  `CARD_GRID_STYLE` (`CARD_GRID_COLUMNS`, cards of at least
+  `CARD_MIN_WIDTH_REM`), or `CARD_COLUMN_STYLE` for a tree, one card to a line.
+  A card takes `CARD_CELL_STYLE`; what is not a card (a group heading, a spacer,
+  an open card, the summary) takes `FULL_LINE_STYLE`; a card that must begin a
+  line takes `LINE_START_STYLE`. Kits get these from their binding's `/adapter`
+  entry. `readCardGrid` reads how many cards the browser put on a line and the
+  space between lines (`CardGrid`, `ONE_CARD_PER_LINE`, `sameCardGrid`), and
+  `observeCardGrid` tells when that changes.
+- **Card lines.** A windowed card list counts lines. `planCardLines` turns the
+  list's entries (`CardLineItem`) into lines (`CardLine`); `cardLineOf`,
+  `cardLineItems` and `lastCardLineItem` go between an entry and its line;
+  `cardLineEstimate` and `cardLineOverscan` are the window's sizes in lines; and
+  `cardLineWindow` and `cardRowWindow` turn the lines in view back into entries
+  and rows. `cardLineMark` (`CardLineMark`, `CARD_LINE_ATTRIBUTE`) and
+  `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
