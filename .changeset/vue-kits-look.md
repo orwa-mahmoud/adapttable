@@ -26,6 +26,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - `classNames.contextMenuSeparator` reaches the right-click menu's lines in Reka UI, Ark UI, Headless UI and shadcn-vue.
 - `classNames.filterHeaderButton` and `filterHeaderTrigger` reach the header filter button in Vuetify.
 - `classNames.filtersBackdrop` reaches the filter drawer's backdrop in Quasar, which carries the `filters-backdrop` part.
+- A multiple choice in the header's filter row is named with its column and what is chosen, such as "Status: Active".
 - Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
 
