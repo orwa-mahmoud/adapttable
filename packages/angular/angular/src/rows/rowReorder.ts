@@ -8,6 +8,8 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   fromStore,
+  type MaybeSignal,
+  readMaybe,
 } from "@adapttable/angular";
 import {
   type RowDragEvent,
@@ -111,12 +113,29 @@ function toRowKey(event: KeyboardEvent): RowKeyEvent {
 export function injectRowReorder<TRow>(
   options: RowReorderStateOptions<TRow>
 ): Signal<RowReorderState<TRow>> | undefined {
-  const feature = rowReorderFeatureOf<TRow>(options.features);
+  return rowReorderOver(options);
+}
+
+/**
+ * {@link injectRowReorder} over features that may be declared again: a lifted
+ * row stays lifted, and its drop reaches the handler declared last.
+ *
+ * @param options - {@link RowReorderStateOptions}, whose features may be a
+ *   signal.
+ * @returns The state as a signal, or `undefined` when the feature is off.
+ */
+export function rowReorderOver<TRow>(
+  options: Omit<RowReorderStateOptions<TRow>, "features"> & {
+    readonly features: MaybeSignal<readonly AdaptTableFeature[]>;
+  }
+): Signal<RowReorderState<TRow>> | undefined {
+  const features = readMaybe(options.features);
+  const composed = rowReorderFeatureOf<TRow>(features);
   const code = featureImplementation(
-    options.features,
+    features,
     FEATURE_IMPLEMENTATIONS.rowReorder
   );
-  if (!feature || !code) return undefined;
+  if (!composed || !code) return undefined;
   if (!options.injector) assertInInjectionContext(injectRowReorder);
   const injector = options.injector ?? inject(Injector);
   const destroyRef = injector.get(DestroyRef);
@@ -126,10 +145,14 @@ export function injectRowReorder<TRow>(
     options.features,
     options.grouping
   );
-  const controllerOptions = () => ({
-    ...code.runtimeOptions(runtime, feature.onRowReorder, feature.options),
-    isRtl: isRtlElement,
-  });
+  const controllerOptions = () => {
+    const feature =
+      rowReorderFeatureOf<TRow>(readMaybe(options.features)) ?? composed;
+    return {
+      ...code.runtimeOptions(runtime, feature.onRowReorder, feature.options),
+      isRtl: isRtlElement,
+    };
+  };
   const controller = code.controller<TRow>(controllerOptions());
   effect(
     () => {

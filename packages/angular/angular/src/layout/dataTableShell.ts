@@ -216,6 +216,7 @@ import {
   type WindowFacts,
 } from "./defaultWindow";
 import type { KitEnvironment } from "./kitEnvironment";
+import { lastingOptions } from "./lastingOptions";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -230,12 +231,12 @@ export type {
   RowActionsCell,
 } from "./tableSurfaceHost";
 import { injectGroupingPanelState } from "../grouping/groupingPanelState";
-import { injectGrouping, type TableGrouping } from "../grouping/tableGrouping";
-import { injectRowReorder } from "../rows/rowReorder";
+import { groupingOver, type TableGrouping } from "../grouping/tableGrouping";
+import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
 import { injectRowDetail } from "../tree/tableRowDetail";
-import { injectTree } from "../tree/tableTree";
+import { treeOver } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -248,6 +249,7 @@ export interface DataTableSurface {
 function historyFor<TRow>(
   implementation: EditHistoryImplementation | undefined,
   featureOptions: Readonly<Record<string, unknown>>,
+  live: Signal<Readonly<Record<string, unknown>>>,
   columns: Signal<readonly ColumnDef<TRow>[]>,
   injector: Injector
 ): ReturnType<typeof injectEditHistory<TRow>> | undefined {
@@ -259,7 +261,8 @@ function historyFor<TRow>(
     return undefined;
   return implementation.inject<TRow>(
     computed(() => ({
-      editHistory: featureOptions.editHistory as boolean | EditHistoryOptions,
+      editHistory: live().editHistory as
+        boolean | EditHistoryOptions | undefined,
       columns: columns(),
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
@@ -1266,6 +1269,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       computed(() => featureOptionsOf(liveFeatures()))
     );
     const featureOptions = liveOptions();
+    const lasting = lastingOptions(
+      featureOptions,
+      liveOptions,
+      resources.use("lasting-options", [], () => new Map<string, unknown>())
+    );
     // A feature's code arrives with the feature: a table that composes none
     // of these never reaches their implementations.
     const editHistoryCode = featureImplementation(
@@ -1568,11 +1576,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const history = resources.use(
       "history",
-      [editHistoryCode, featureOptions.editHistory, featureOptions.onCellEdit],
+      [
+        editHistoryCode,
+        Boolean(featureOptions.editHistory),
+        lasting.onCellEdit,
+      ],
       (injector) =>
         historyFor(
           editHistoryCode,
-          featureOptions,
+          lasting,
+          liveOptions,
           computed(() => table.allColumns()),
           injector
         )
@@ -1608,10 +1621,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         editableCell,
         find,
         history,
-        featureOptions.onCellEdit,
-        featureOptions.onCellPaste,
-        featureOptions.onCellFill,
-        featureOptions.getCellSpan,
+        lasting.onCellEdit,
+        lasting.onCellPaste,
+        lasting.onCellFill,
+        lasting.getCellSpan,
       ],
       (injector) => {
         const createGrid = featureImplementation(
@@ -1659,10 +1672,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           host: computed(
             () =>
               ({
-                onCellEdit: featureOptions.onCellEdit,
-                onCellPaste: featureOptions.onCellPaste,
-                onCellFill: featureOptions.onCellFill,
-                getCellSpan: featureOptions.getCellSpan,
+                onCellEdit: lasting.onCellEdit,
+                onCellPaste: lasting.onCellPaste,
+                onCellFill: lasting.onCellFill,
+                getCellSpan: lasting.getCellSpan,
               }) as CellNavigationChannelsOptions<TRow>["host"]
           ),
           recordEdits: history?.().history.record,
@@ -1763,25 +1776,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "grouping",
       [
         features.some((feature) => feature.id === "grouping"),
-        features.find((feature) => feature.id === "grouping-panel"),
-        featureOptions.groupBy,
-        featureOptions.onGroupByChange,
-        featureOptions.groupFooters,
-        featureOptions.groupPageSize,
-        featureOptions.groupRowPageSize,
-        featureOptions.groupFilter,
-        featureOptions.groupSort,
-        featureOptions.groupAggregates,
+        features.some((feature) => feature.id === "grouping-panel"),
         featureOptions.collapsedGroupIds,
-        featureOptions.onCollapsedGroupIdsChange,
-        featureOptions.onGroupLoadMore,
-        featureOptions.extraRows,
+        featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        injectGrouping<TRow>({
+        groupingOver<TRow>({
           table,
           source,
-          features,
+          features: liveFeatures,
           injector,
         })
     );
@@ -1790,15 +1793,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "tree",
       [
         features.some((feature) => feature.id === "tree"),
-        featureOptions.getChildren,
-        featureOptions.getParentId,
-        featureOptions.hasChildren,
-        featureOptions.treeColumn,
-        featureOptions.onLoadChildren,
-        featureOptions.expandedIds,
-        featureOptions.onExpandedIdsChange,
+        lasting.getChildren,
+        lasting.getParentId,
+        lasting.hasChildren,
+        lasting.treeColumn,
+        lasting.onLoadChildren,
+        lasting.expandedIds,
+        lasting.onExpandedIdsChange,
       ],
-      (injector) => injectTree<TRow>({ table, source, features, injector })
+      (injector) =>
+        treeOver<TRow>({ table, source, features, injector }, lasting)
     );
     this.windowFacts.set(() => {
       const current = source();
@@ -1881,7 +1885,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       readonly ExtraRow[] | undefined;
     const getCellSpan = featureOptions.getCellSpan as
       GetCellSpan<TRow> | undefined;
-    const exportOption = featureOptions.exportCsv as
+    const exportOption = lasting.exportCsv as
       boolean | ExportCsvOptions<TRow> | undefined;
     const treeShape = featureOptions as TreeFeatureOptions<TRow>;
     const exporter = resources.use(
@@ -1893,7 +1897,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         grid,
         grouping,
         tree,
-        getCellSpan,
+        lasting.getCellSpan,
         table.featureHost,
       ],
       (injector) =>
@@ -1919,7 +1923,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                   range: grid?.range(),
                   rangeColumns: table.columns(),
                   firstRowIndex: table.windowStart(),
-                  getCellSpan,
+                  getCellSpan: lasting.getCellSpan as
+                    GetCellSpan<TRow> | undefined,
                   grouping: grouping?.(),
                   tree: currentTree
                     ? {
@@ -2028,12 +2033,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const reorder = resources.use(
       "reorder",
-      [features.find((feature) => feature.id === "row-reorder"), grouping],
+      [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        injectRowReorder({
+        rowReorderOver({
           table,
           source: viewSource,
-          features,
+          features: liveFeatures,
           grouping,
           injector,
         })
@@ -2047,24 +2052,24 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const editing = resources.use(
       "editing",
       [
-        featureOptions.onCellEdit,
-        featureOptions.rowEditing,
-        featureOptions.onRowEdit,
-        featureOptions.batchEditing,
-        featureOptions.onBatchEdit,
-        featureOptions.dirtyIndicators,
-        featureOptions.onDirtyChange,
-        featureOptions.onEditStart,
-        featureOptions.onEditCancel,
-        featureOptions.onEditCommit,
-        featureOptions.validateRow,
-        featureOptions.applyEdit,
-        featureOptions.onEditRollback,
-        featureOptions.formatEditError,
-        featureOptions.onEditError,
-        featureOptions.rowEditIcons,
-        featureOptions.onValidationFail,
-        featureOptions.editActivation,
+        lasting.onCellEdit,
+        lasting.rowEditing,
+        lasting.onRowEdit,
+        lasting.batchEditing,
+        lasting.onBatchEdit,
+        lasting.dirtyIndicators,
+        lasting.onDirtyChange,
+        lasting.onEditStart,
+        lasting.onEditCancel,
+        lasting.onEditCommit,
+        lasting.validateRow,
+        lasting.applyEdit,
+        lasting.onEditRollback,
+        lasting.formatEditError,
+        lasting.onEditError,
+        lasting.rowEditIcons,
+        lasting.onValidationFail,
+        lasting.editActivation,
         history,
         grouping,
       ],
@@ -2087,11 +2092,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 EditConflictHandler<TRow> | undefined,
             };
           }),
-          featureOptions: editingOptionsFor(
-            featureOptions,
-            history,
-            editHistoryCode
-          ),
+          featureOptions: editingOptionsFor(lasting, history, editHistoryCode),
           activation: computed(
             () =>
               featureOptionsOf(
