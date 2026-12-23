@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { formatMultiDraft } from "./cellEditing";
 import {
   createEditHistory,
   editHistoryView,
@@ -53,6 +54,45 @@ describe("createEditHistory", () => {
     expect(view().redo()).toBe(1);
     expect(onCellEdit).toHaveBeenLastCalledWith(ADA, "name", "Augusta");
     expect(history.redo()).toBe(0);
+  });
+
+  it("puts back the type a column stores, not its editor's text", () => {
+    const onCellEdit = vi.fn();
+    const row = { id: "1", budget: 1240, seats: 3, tags: ["new", "hot"] };
+    const history = createEditHistory<typeof row>({
+      enabled: true,
+      columns: [
+        {
+          key: "budget",
+          editValue: (item) => String(item.budget),
+          parseValue: (draft) => Number(draft),
+        },
+        {
+          key: "seats",
+          editable: true,
+          editor: "number",
+          editValue: (item) => String(item.seats),
+        },
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["new", "hot", "old"] },
+          editValue: (item) => formatMultiDraft(item.tags),
+        },
+      ],
+      onCellEdit,
+    });
+    history.record([
+      { row, columnKey: "budget", value: 1300 },
+      { row, columnKey: "seats", value: 4 },
+      { row, columnKey: "tags", value: ["old"] },
+    ]);
+    expect(history.undo()).toBe(3);
+    expect(onCellEdit.mock.calls).toEqual([
+      [row, "budget", 1240],
+      [row, "seats", 3],
+      [row, "tags", ["new", "hot"]],
+    ]);
   });
 
   it("skips an empty gesture, and a column it cannot read", () => {

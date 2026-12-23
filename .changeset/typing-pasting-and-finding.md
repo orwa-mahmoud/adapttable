@@ -16,3 +16,4 @@
 - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
 - Enter and Escape that belong to a Japanese, Chinese or Korean input method leave a React cell or row editor open.
 - When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose.
+- Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.

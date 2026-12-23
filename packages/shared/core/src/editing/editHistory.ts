@@ -16,6 +16,7 @@
 import type { CellEdit } from "../focus/cellEdits";
 import type { TableStore } from "../state/tableStore";
 import { getPath } from "../utils/path";
+import { type EditableColumnLike, parseColumnDraft } from "./cellEditing";
 import type { BatchRowEdit } from "./editContracts";
 import { PREPARE_RECORDING, recordedGesture } from "./recordedGesture";
 import { stateCell } from "./storePlumbing";
@@ -51,11 +52,13 @@ export interface EditHistoryControllerOptions<TRow> {
   /** How many gestures to remember. Defaults to 50. */
   readonly depth?: number;
   /** The columns, for reading a cell's value before it changes. */
-  readonly columns: readonly {
-    readonly key: string;
+  readonly columns: readonly (Pick<
+    EditableColumnLike<TRow>,
+    "key" | "editable" | "editor" | "parseValue"
+  > & {
     readonly editValue?: (row: TRow) => unknown;
     readonly sortValue?: (row: TRow) => unknown;
-  }[];
+  })[];
   /** The host's commit channel — every replay goes back out through it. */
   readonly onCellEdit?: CellEditHandler<TRow>;
 }
@@ -368,19 +371,27 @@ export function createEditHistoryStack<TRow>(
 
 /**
  * A cell's current value as an undo would restore it: the column's
- * `editValue`, else its `sortValue`, else the field at its key.
+ * `editValue` in the type an edit commits, else its `sortValue`, else the
+ * field at its key.
  *
  * @public
  */
 export function readCellValue<TRow>(
   row: TRow,
-  column: {
-    readonly key: string;
+  column: Pick<
+    EditableColumnLike<TRow>,
+    "key" | "editable" | "editor" | "parseValue"
+  > & {
     readonly editValue?: (row: TRow) => unknown;
     readonly sortValue?: (row: TRow) => unknown;
   }
 ): unknown {
-  if (column.editValue) return column.editValue(row);
+  if (column.editValue) {
+    const draft = column.editValue(row);
+    if (typeof draft !== "string") return draft;
+    const { key, editable, editor, parseValue } = column;
+    return parseColumnDraft({ key, editable, editor, parseValue }, draft, row);
+  }
   if (column.sortValue) return column.sortValue(row);
   return getPath(row, column.key);
 }
