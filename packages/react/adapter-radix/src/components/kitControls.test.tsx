@@ -132,11 +132,17 @@ describe("kit header filters (radix)", () => {
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
 
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+      })
+    ).toHaveTextContent("2");
 
     fireEvent.change(screen.getByLabelText("Core"), {
       target: { value: "true" },
@@ -291,7 +297,7 @@ describe("kit header filter trigger (radix)", () => {
 describe("kit multi-select header widget (radix)", () => {
   const openTags = () => {
     renderRadix(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {
