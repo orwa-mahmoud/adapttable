@@ -1,7 +1,8 @@
 /**
  * The real Vuestic UI kit used by every Vue page that boots it, with Vuestic's
- * stylesheet and the adapter's.
+ * icon font, its stylesheet and the adapter's.
  */
+import "../../kits/vuestic-ui-icons.css";
 import "vuestic-ui/dist/vuestic-ui.css";
 import "@adapttable/vuestic-ui/styles.css";
 
