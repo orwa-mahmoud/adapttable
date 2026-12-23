@@ -19,6 +19,7 @@ import {
   cellIdentity,
   cellIdentityParts,
   cellKeysByRow,
+  cellKeysOfRows,
   rekeyCellMap,
   rekeyCellSet,
 } from "./cellIdentity";
@@ -403,7 +404,10 @@ export interface CellSaveStore<TRow> {
   readonly clear: (rowId: string, columnKey: string) => void;
   /** Whether a rejected save can be put back. */
   readonly canRollback: () => boolean;
-  /** Move each rekeyed row's saving and failed cells to its new id. */
+  /**
+   * Move each rekeyed row's saving and failed cells to its new id, and drop
+   * the failures of a removed row.
+   */
   readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
 }
 
@@ -593,6 +597,9 @@ export function createCellSaveStore<TRow>(
     },
     rekey(moves) {
       const { ids } = moves;
+      for (const key of cellKeysOfRows(state.get().failures, moves.removed)) {
+        setFailure(key, undefined);
+      }
       const { saving, failures } = state.get();
       const movedSaving = rekeyCellSet(saving, ids);
       const movedFailures = rekeyCellMap(failures, ids);
