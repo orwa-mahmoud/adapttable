@@ -210,3 +210,15 @@ for (const kit of ["react", "vue", "angular"].flatMap((framework) =>
     ).toBe("rtl");
   });
 }
+
+test("tailwind: command palette entries start on the reading side", async ({
+  page,
+}) => {
+  await page.goto("/tailwind/filtering/?dir=rtl");
+  await expect(demo(page).locator("tbody tr").first()).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+K");
+  const entry = page.locator('[data-adapttable-part="command-item"]').first();
+  await expect(entry).toBeVisible();
+  await expect(entry).toHaveCSS("direction", "rtl");
+  await expect(entry).toHaveCSS("text-align", "start");
+});
