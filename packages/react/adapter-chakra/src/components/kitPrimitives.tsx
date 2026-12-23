@@ -106,7 +106,6 @@ export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     return (
       <ChakraIconButton
         ref={mergeRefs(ref, elementRef)}
@@ -131,7 +130,6 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <Input
       ref={elementRef}
@@ -159,7 +157,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <span
       className={className}
@@ -190,7 +187,6 @@ export function Checkbox({
   label,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   return (
     <ChakraCheckbox
       size={label == null ? undefined : "sm"}
@@ -283,7 +279,6 @@ export function Text({
   tone,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return (
     <ChakraText
       {...TEXT_VARIANT[variant]}
@@ -298,6 +293,5 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <Separator style={style} {...data} />;
 }

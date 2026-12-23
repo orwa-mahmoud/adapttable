@@ -5,7 +5,6 @@
  * {@link FeatureHostProvider}. Chrome that runs in the same render receives
  * it as an argument; it is not left on a module stack.
  */
-"use no memo";
 
 import { type FeatureHostState } from "@adapttable/core";
 import {

@@ -14,7 +14,6 @@
  * The parser and matcher live in core (`createShortcutHandler`); this hook
  * binds them to a DOM target for the life of the component.
  */
-"use no memo";
 
 import { type Shortcut } from "@adapttable/core";
 import {

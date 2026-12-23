@@ -1,5 +1,3 @@
-"use no memo";
-
 /**
  * Live row patches — `@adapttable/react/stream`.
  *

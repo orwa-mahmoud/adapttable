@@ -1,5 +1,3 @@
-"use no memo";
-
 import { PIN_Z, pinnedEdgeCellStyle } from "@adapttable/core/binding";
 import type { CSSProperties } from "react";
 

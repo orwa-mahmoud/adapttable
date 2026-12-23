@@ -18,7 +18,6 @@
  * Arabic is the one on the right. Sizing them as leading/trailing rather than
  * left/right is what makes a wide RTL table scroll correctly.
  */
-"use no memo";
 
 import {
   type ColumnViewport,

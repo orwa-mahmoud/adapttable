@@ -5,8 +5,6 @@
  * imports this feature never mounts or bundles that state.
  */
 
-"use no memo";
-
 import type { TableDensity } from "@adapttable/core";
 import { coreDensityChooser, DEFAULT_DENSITY } from "@adapttable/core/binding";
 import { type ReactNode, useMemo, useState } from "react";

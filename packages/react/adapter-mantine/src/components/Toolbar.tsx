@@ -23,7 +23,6 @@ import { FiltersIcon, SearchIcon } from "../icons";
 
 /** Search on one side, the controls on the other. */
 function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
-  "use no memo";
   return (
     <Group gap="sm" justify="space-between" align="center">
       {start}
@@ -43,7 +42,6 @@ const SEARCH_FIELD_PART = { "data-adapttable-part": "search-field" } as const;
 const NO_PORTAL = { withinPortal: false } as const;
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   return (
     <TextInput
       {...input}
@@ -63,7 +61,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <Select
       aria-label={label}
@@ -92,7 +89,6 @@ export function Button({
   busy,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   return (
     <MantineButton
       ref={elementRef}
@@ -126,7 +122,6 @@ export const FiltersButton = forwardRef(function FiltersButton(
   >,
   ref: Ref<HTMLButtonElement>
 ) {
-  "use no memo";
   return (
     <MantineButton
       ref={mergeRefs(ref, elementRef)}
@@ -158,7 +153,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <Group gap="xs" align="center">
       <Text fz="xs" c="dimmed">

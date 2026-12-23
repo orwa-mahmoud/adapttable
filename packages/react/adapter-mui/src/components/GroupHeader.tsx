@@ -46,7 +46,6 @@ function GroupChevron({ expanded }: Readonly<{ expanded: boolean }>) {
 }
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <IconButton
       size="small"
@@ -68,7 +67,6 @@ const TEXT_SX = { label: SEMIBOLD, aggregate: AT_END } as const;
 
 /** Body type throughout; the label semibold, the count and captions muted. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   if (kind === "aggregate" && style)
     return <Box component="span" style={style} {...rest} />;
   return (
@@ -93,7 +91,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <MuiCard {...data} variant="outlined">
       <CardContent sx={compact ? COMPACT_CONTENT : undefined}>

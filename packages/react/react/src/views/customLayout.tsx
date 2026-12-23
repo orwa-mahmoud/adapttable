@@ -3,7 +3,6 @@
  * keyboard, selection, the active row, the states and the cells — and, when
  * the table composes `virtualize()`, a window over lines of items.
  */
-"use no memo";
 
 import {
   DEFAULT_LINE_SIZE,
@@ -194,7 +193,6 @@ export function CustomLayout<TRow>({
   readonly mode: ViewModeDef<CustomLayoutRender<unknown>>;
   readonly state: ViewsFeatureState;
 }): ReactNode {
-  "use no memo";
   const { source, table, chrome, labels } = view;
   const rows = source.rows;
   const rowId = chrome.getRowId;

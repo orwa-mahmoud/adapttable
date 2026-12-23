@@ -24,7 +24,6 @@ const UPRIGHT: CSSProperties = { ...ROTATED, transform: "rotate(0deg)" };
 
 /** A native button with a chevron that turns as the group opens. */
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -46,7 +45,6 @@ const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
 /** Inline text; the count and a subtotal's caption are muted. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   const classNames = useClassNames();
   if (kind === "count" || kind === "caption")
     return (
@@ -69,7 +67,6 @@ function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
 
 /** The group's select-all, with the class of its part. */
 function Checkbox(props: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <NativeCheckbox
       className={useClassOfPart(props["data-adapttable-part"])}
@@ -86,7 +83,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <div {...data} className={useClassNames().groupCard} style={SEMIBOLD}>
       {head}

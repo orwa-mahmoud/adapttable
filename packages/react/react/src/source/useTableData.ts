@@ -5,8 +5,6 @@
  * table never downloads this module.
  */
 
-"use no memo";
-
 import {
   type UseTableDataOptions,
   type UseTableDataResult,

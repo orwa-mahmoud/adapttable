@@ -1,5 +1,3 @@
-"use no memo";
-
 import { shallowEqualByKeys } from "@adapttable/core/binding";
 import { useState } from "react";
 

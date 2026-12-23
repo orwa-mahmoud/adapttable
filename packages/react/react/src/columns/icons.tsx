@@ -1,5 +1,3 @@
-"use no memo";
-
 import { eyeIcon, GRIP_ICON, PIN_ICON } from "@adapttable/core/binding";
 import type { ReactElement } from "react";
 

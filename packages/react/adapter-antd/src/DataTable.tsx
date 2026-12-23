@@ -1730,7 +1730,6 @@ function AntdFrame({
   mobile,
   animate,
 }: Readonly<KitTableFrameProps>) {
-  "use no memo";
   const popupContainer = useCallback(
     () => fullscreenContainer ?? document.body,
     [fullscreenContainer]
@@ -1786,7 +1785,6 @@ function AntdBody<TRow>({
   headerOffset: number;
   props: KitTableProps<TRow>;
 }>) {
-  "use no memo";
   const props = kitProps as Readonly<ComposedProps<TRow>>;
   const rowScroll = useAntdRowScrollHandles();
   const grouping = useFeatureState(GROUPING_STATE) as
@@ -1824,7 +1822,6 @@ function AntdViewBody<TRow>({
   grouping: GroupingBundle<TRow> | undefined;
   rowScroll: AntdRowScroll;
 }>) {
-  "use no memo";
   const c = view.chrome;
   const grouped = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;

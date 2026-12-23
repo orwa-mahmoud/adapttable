@@ -38,7 +38,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     const part = rest["data-adapttable-part"];
     return (
       <button
@@ -65,7 +64,6 @@ export function IconButton({
   type = "button",
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const part = rest["data-adapttable-part"];
   const className = useClassOfPart(part);
   if (part === "column-menu-grip") {
@@ -96,7 +94,6 @@ export function Text({
   style: _style,
   ...rest
 }: Readonly<KitTextProps>) {
-  "use no memo";
   const part = rest["data-adapttable-part"];
   const className = useClassOfPart(part);
   const header = useClassOfPart("column-menu-header");
@@ -120,7 +117,6 @@ export function TextInput({
   style: _style,
   ...rest
 }: Readonly<KitTextInputProps>) {
-  "use no memo";
   return (
     <input
       ref={elementRef}
@@ -138,7 +134,6 @@ export interface PartAttribute {
 }
 
 export function Divider({ style: _style, ...data }: Readonly<KitDividerProps>) {
-  "use no memo";
   return (
     <hr className={useClassOfPart(data["data-adapttable-part"])} {...data} />
   );
@@ -157,7 +152,6 @@ export function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>): ReactElement {
-  "use no memo";
   const classOf = usePartClass();
   return (
     <>
@@ -215,7 +209,6 @@ export function anchoredPopover(
     dir,
     "aria-label": label,
   }) {
-    "use no memo";
     const classOf = usePartClass();
     const portalContainer = usePortalContainer();
     const { rootRef, triggerRef, panelRef } = useAnchoredPanel(open, () =>

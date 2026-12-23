@@ -30,7 +30,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -49,7 +48,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return children;
 }
 
@@ -59,7 +57,6 @@ function Menu({
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   const classNames = useClassNames();
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);

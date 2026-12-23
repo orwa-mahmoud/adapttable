@@ -5,7 +5,6 @@
  * imports it never carries keyboard-grid state. The hook mounts in-tree
  * as its live stage.
  */
-"use no memo";
 
 import { type CellRange } from "@adapttable/core";
 import {
@@ -44,7 +43,6 @@ function CellNavStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const props = shell.chromeProps;
   const chrome = shell.chrome;
   const editing = useFeatureState(EDITING_STATE) as

@@ -23,7 +23,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Alert
       {...rest}
@@ -51,7 +50,6 @@ function Frame({
 }
 
 function Text({ kind, children, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   if (kind === "scope")
     return <Typography.Text {...rest}>{children}</Typography.Text>;
   if (kind === "error") return <span {...rest}>{children}</span>;
@@ -67,7 +65,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind === "action") {
     return (
       <AntButton

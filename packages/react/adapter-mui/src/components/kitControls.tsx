@@ -48,7 +48,6 @@ export type {
 } from "@adapttable/react/adapter";
 /** The header filter's list of choices is at least a comfortable 160 px. */
 function HeaderPopover(props: Readonly<KitPopoverProps>) {
-  "use no memo";
   return <Popover {...props} style={{ ...props.style, minWidth: 160 }} />;
 }
 

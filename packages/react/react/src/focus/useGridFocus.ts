@@ -11,7 +11,6 @@
  * to it, moves DOM focus after each render, and turns core's attribute
  * builders into prop getters carrying React's event handlers.
  */
-"use no memo";
 
 import {
   type GridCell,

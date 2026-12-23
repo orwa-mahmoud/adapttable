@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   type ColumnMetadata,
   type FacetMap,
@@ -185,9 +183,7 @@ export function useServerData<TRow>(
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
   // does not. A refetch still commits: it changes the source revision, not
-  // the inputs. The compiler's cache would skip a real refresh and add
-  // weight, so this hook stays opted out.
-  "use no memo";
+  // the inputs.
   const {
     rows,
     total,

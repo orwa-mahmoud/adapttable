@@ -163,7 +163,6 @@ export function Row({
   style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind === "summary")
     return (
       <Table.Row ref={elementRef} data-summary="" style={style} {...rest} />
@@ -194,7 +193,6 @@ export function Cell({
   width: _width,
   ...rest
 }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
     return <Table.Cell justify="end" {...rest} />;
   return <Table.Cell justify={justifyOf(rest.style?.textAlign)} {...rest} />;
@@ -206,7 +204,6 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   if (kind === "actions")
     return <Table.ColumnHeaderCell justify="end" {...rest} />;
   return (
@@ -222,7 +219,6 @@ const SUMMARY_FOOT: CSSProperties = { verticalAlign: "inherit" };
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot style={SUMMARY_FOOT} {...props} />;
 }
 
@@ -254,7 +250,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -290,27 +285,22 @@ function SortLabel({
  * which remounts the table and retriggers scroll measurement.
  */
 function RadixScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
   return <Box {...props} />;
 }
 
 function RadixTableHost(props: ComponentProps<typeof Table.Root>) {
-  "use no memo";
   return <Table.Root {...props} />;
 }
 
 function RadixHeadHost(props: ComponentProps<typeof Table.Header>) {
-  "use no memo";
   return <Table.Header {...props} />;
 }
 
 function RadixBodyHost(props: ComponentProps<typeof Table.Body>) {
-  "use no memo";
   return <Table.Body {...props} />;
 }
 
 function RadixRowHost(props: ComponentProps<typeof Table.Row>) {
-  "use no memo";
   return <Table.Row {...props} />;
 }
 
@@ -329,7 +319,6 @@ function Checkbox({
   label: _label,
   ...rest
 }: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <UiCheckbox
       checked={checked}

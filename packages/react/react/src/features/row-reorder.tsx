@@ -6,7 +6,6 @@
  * keyboard handling or its announcements. Nothing in the base graph reaches
  * this module.
  */
-"use no memo";
 
 import { type RowReorderOptions } from "@adapttable/core";
 import { ROW_LABELS, rowReorderRuntimeOptions } from "@adapttable/core/binding";

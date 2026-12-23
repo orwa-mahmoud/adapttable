@@ -7,7 +7,6 @@
  * and the error after a failed run. A kit hands over its text, its buttons,
  * and a frame that lays the regions out.
  */
-"use no memo";
 
 import { type BulkAction } from "@adapttable/core";
 import { resolveDisabledReason } from "@adapttable/core/binding";

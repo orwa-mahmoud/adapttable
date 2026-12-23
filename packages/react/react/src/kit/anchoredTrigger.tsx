@@ -1,5 +1,4 @@
 /** The outlined button a kit panel opens from. */
-"use no memo";
 
 import type { ReactElement, ReactNode, RefObject } from "react";
 

@@ -5,7 +5,6 @@
  * component directly as well. This feature exists for hosts that would rather
  * compose it the way they compose every other optional part.
  */
-"use no memo";
 
 import { createElement } from "react";
 

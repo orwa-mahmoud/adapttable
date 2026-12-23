@@ -12,7 +12,6 @@
  * module names the React fill for it (`…Draw`), which a fill names when it
  * fills the slot, and each table asks with its own rows' props.
  */
-"use no memo";
 
 import type { CellEdit } from "@adapttable/core";
 import {

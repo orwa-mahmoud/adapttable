@@ -13,7 +13,6 @@
  * "undo that paste" — and it is why the batch routes come through here rather
  * than each cell recording itself.
  */
-"use no memo";
 
 import { type EditHistoryState } from "@adapttable/core";
 import {

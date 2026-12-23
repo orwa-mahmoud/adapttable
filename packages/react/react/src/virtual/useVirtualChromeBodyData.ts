@@ -4,7 +4,6 @@
  * Import only from the virtualize feature. The base table graph must not
  * reach this file.
  */
-"use no memo";
 
 import {
   type KeyedVirtualization,

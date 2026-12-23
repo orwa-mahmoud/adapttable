@@ -5,7 +5,6 @@
  * that never imports it never carries those hooks. They mount in-tree
  * through `PINNING_LIVE`.
  */
-"use no memo";
 
 import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
 import {

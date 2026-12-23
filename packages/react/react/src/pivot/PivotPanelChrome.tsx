@@ -15,7 +15,6 @@
  * the adapter fills with its own kit's component, so a Mantine panel is built
  * from Mantine buttons and an antd panel from antd buttons.
  */
-"use no memo";
 
 import {
   PIVOT_AGGREGATIONS,

@@ -7,7 +7,6 @@
  * carry them without a per-kit copy. The shapes are `@adapttable/core`'s, so
  * every binding draws the same glyph.
  */
-"use no memo";
 
 import {
   ASSISTANT_ACTIONS_ICON,

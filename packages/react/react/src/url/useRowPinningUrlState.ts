@@ -8,8 +8,6 @@
  * host has not taken control.
  */
 
-"use no memo";
-
 import {
   rowPinningSlice,
   type UseRowPinningUrlStateResult,

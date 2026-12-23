@@ -1,5 +1,3 @@
-"use no memo";
-
 import { createColumnRenameEditor } from "@adapttable/core/binding";
 import {
   type KeyboardEvent,
@@ -76,7 +74,6 @@ export function useColumnRenameEditor({
   renamedMessage,
 }: UseColumnRenameEditorOptions): ColumnRenameEditorState {
   // The editor is mutable and must see every render's name and messages.
-  "use no memo";
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const options = { key, name, onRename, requiredMessage, renamedMessage };

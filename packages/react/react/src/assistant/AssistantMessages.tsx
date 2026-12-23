@@ -11,7 +11,6 @@
  * from the arguments that actually ran; anything the host did not supply is
  * left out rather than guessed.
  */
-"use no memo";
 
 import { type TableLabels } from "@adapttable/core";
 import {

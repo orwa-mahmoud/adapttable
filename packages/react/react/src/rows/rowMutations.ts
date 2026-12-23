@@ -14,7 +14,6 @@
  * hideable and end-pinnable with the actions column, and confirmable through
  * the same dialog a host's own destructive action uses.
  */
-"use no memo";
 
 import { type RowAction, type TableLabels } from "@adapttable/core";
 import {

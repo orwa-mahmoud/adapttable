@@ -8,7 +8,6 @@
  * {@link editing}, {@link rowEditing} and {@link batchEditing} all fill
  * the same slot; apply() sets the channel each one owns.
  */
-"use no memo";
 
 import {
   type EditableColumnLike,

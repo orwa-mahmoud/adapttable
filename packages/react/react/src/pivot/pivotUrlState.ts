@@ -15,7 +15,6 @@
  * and writes through: a browser is only one end of a shared link, and the
  * other end is a server that never renders.
  */
-"use no memo";
 
 import { type PivotConfig } from "@adapttable/core";
 import {

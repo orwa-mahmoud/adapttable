@@ -6,7 +6,6 @@
  * The base names none of them. A table that composes none walks nothing and
  * never imports their modules.
  */
-"use no memo";
 
 import {
   type LiveStage,
@@ -47,7 +46,6 @@ function RuntimePublisher<TRow, TProps extends StageTableProps<TRow>>({
   readonly props: TProps;
   readonly children: WalkDone<TRow, TProps>;
 }): ReactNode {
-  "use no memo";
   // One publisher per table: it keeps the neutral table, and hands it a
   // binding that reads the latest published view.
   const [publisher] = useState(() => new TableRuntimePublisher<TRow>());

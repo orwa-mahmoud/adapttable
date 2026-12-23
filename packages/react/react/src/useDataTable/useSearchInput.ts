@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   commitSearchOnBlur,
   type SearchInputState,

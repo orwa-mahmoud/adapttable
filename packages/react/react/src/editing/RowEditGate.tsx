@@ -8,7 +8,6 @@
  * rather than in nine adapters, because a second copy of "which editor does this
  * column want" is a second place for the answer to drift.
  */
-"use no memo";
 
 import { type EditableColumnLike } from "@adapttable/core";
 import {

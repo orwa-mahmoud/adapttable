@@ -9,7 +9,6 @@
  *
  * Structure and part names live here; every visible control is a kit slot.
  */
-"use no memo";
 
 import {
   type ApprovalReview,

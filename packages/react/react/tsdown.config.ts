@@ -1,6 +1,5 @@
 import { fileURLToPath } from "node:url";
 
-import { babel } from "@rollup/plugin-babel";
 import { defineConfig } from "tsdown";
 
 import {
@@ -89,15 +88,7 @@ const library = (flavor: Flavor) =>
         ],
       },
     },
-    plugins: [
-      ...devWarningPlugins(flavor, SOURCE_DIR),
-      babel({
-        babelHelpers: "bundled",
-        extensions: [".ts", ".tsx"],
-        presets: ["@babel/preset-typescript"],
-        plugins: [["babel-plugin-react-compiler", { target: "18" }]],
-      }),
-    ],
+    plugins: devWarningPlugins(flavor, SOURCE_DIR),
   });
 
 export default FLAVORS.map(library);

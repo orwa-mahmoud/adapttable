@@ -1,5 +1,3 @@
-"use no memo";
-
 import { type ColumnDragRowAttrs } from "@adapttable/core";
 import {
   type DragEvent,

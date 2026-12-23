@@ -36,7 +36,6 @@ export function Button({
   justify,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   const trigger = variant === "outlined";
   return (
     <MantineButton
@@ -59,7 +58,6 @@ function IconButton({
   justify: _justify,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const on = tone === "primary";
   let look = "subtle";
   if (on) look = variant === "filled" ? "filled" : "light";
@@ -85,7 +83,6 @@ function Select({
   style: _style,
   ...rest
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <MantineSelect
       size="xs"
@@ -118,7 +115,6 @@ export function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>) {
-  "use no memo";
   return (
     <MantineTextInput
       ref={elementRef}
@@ -156,7 +152,6 @@ export function Popover({
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
-  "use no memo";
   return (
     <MantinePopover
       opened={open}

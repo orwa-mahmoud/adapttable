@@ -7,7 +7,6 @@
  * for one frame on every load, and under SSR (no `ResizeObserver`) it would
  * stay there.
  */
-"use no memo";
 
 import { type RefObject, useEffect, useState } from "react";
 

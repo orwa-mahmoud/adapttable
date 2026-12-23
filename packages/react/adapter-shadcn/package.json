@@ -478,7 +478,6 @@
   },
   "dependencies": {
     "@adapttable/unstyled": "5.0.0",
-    "react-compiler-runtime": "^1.0.0",
     "@adapttable/react": "3.0.0"
   },
   "peerDependencies": {

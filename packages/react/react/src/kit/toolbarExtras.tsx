@@ -9,7 +9,6 @@
  * draws them, an optional group holds undo and redo together, and the kit's
  * own surface shows a long export's progress.
  */
-"use no memo";
 
 import type { ComponentType, ReactElement, ReactNode } from "react";
 

@@ -6,7 +6,6 @@
  * paint already knows which child to mount — features are static — so SSR
  * and hydration see the same tree.
  */
-"use no memo";
 
 import type { EditHistoryState, GroupingPanelState } from "@adapttable/core";
 import { overlayChromeExtras } from "@adapttable/core/binding";
@@ -115,7 +114,6 @@ export function DataTableShellView<TRow>({
   readonly shell: DataTableShellResult<TRow>;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
-  "use no memo";
   return (
     <TableStoreContext.Provider value={shell.tableStore}>
       <ChromeExtrasGate chrome={shell.chrome} props={shell.chromeProps}>
@@ -144,7 +142,6 @@ function StagedShell<TRow>({
   readonly chromeProps: DataTableShellResult<TRow>["chromeProps"];
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
-  "use no memo";
   const editing = useFeatureState(EDITING_STATE);
   const detail = useFeatureState(ROW_DETAIL_STATE);
   const rowPinning = useFeatureState(ROW_PINNING_STATE);

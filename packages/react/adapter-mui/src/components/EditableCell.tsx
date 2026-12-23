@@ -20,7 +20,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   const input = {
     ref: ctrl.focusRef,
     "aria-label": label,
@@ -43,7 +42,6 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}
@@ -82,7 +80,6 @@ function Select({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}
@@ -115,7 +112,6 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}

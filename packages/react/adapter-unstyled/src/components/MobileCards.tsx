@@ -29,7 +29,6 @@ function CardFrame({
   actions,
   detail,
 }: Readonly<KitCardRegions>) {
-  "use no memo";
   return (
     <>
       {tree}
@@ -48,7 +47,6 @@ function FieldLabel({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <span className={useClassNames().cardLabel} {...rest} />;
 }
 
@@ -56,7 +54,6 @@ function FieldValue({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <span className={useClassNames().cardValue} {...rest} />;
 }
 
@@ -75,7 +72,6 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  "use no memo";
   return (
     <label style={SELECT_TARGET}>
       <input
@@ -96,7 +92,6 @@ const BLOCK: CSSProperties = { display: "block" };
 function SummaryCard({
   fields,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <li
@@ -155,7 +150,6 @@ function ExtraCell({
   part,
   children,
 }: Readonly<{ part: string; children: ReactNode }>) {
-  "use no memo";
   return (
     <div data-adapttable-part={part} className={useClassOfPart(part)}>
       {children}
@@ -173,7 +167,6 @@ function CardHost({
 }: Readonly<
   LiHTMLAttributes<HTMLLIElement> & { "data-adapttable-part"?: string }
 >) {
-  "use no memo";
   const own = useClassOfPart(rest["data-adapttable-part"]);
   return <li className={className ?? own} {...rest} />;
 }

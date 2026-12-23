@@ -1,5 +1,4 @@
 /** Keyboard and naming props for a native card scroll section. */
-"use no memo";
 
 import type { CSSProperties, HTMLAttributes } from "react";
 

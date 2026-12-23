@@ -55,7 +55,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
     ref
   ) {
-    "use no memo";
     return (
       <UiButton
         ref={mergeRefs(ref, elementRef)}
@@ -89,7 +88,6 @@ export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     return (
       <UiIconButton
         ref={mergeRefs(ref, elementRef)}
@@ -115,7 +113,6 @@ export function TextInput({
   style,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <TextField.Root
       ref={elementRef}
@@ -144,7 +141,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <span
       className={className}
@@ -170,7 +166,6 @@ export function Checkbox({
   label,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   return (
     <UiCheckbox
       size="1"
@@ -194,7 +189,6 @@ export function Text({
   color: _color,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return (
     <UiText
       as={as}
@@ -211,7 +205,6 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <Separator style={style} {...data} />;
 }
 

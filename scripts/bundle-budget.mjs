@@ -97,7 +97,6 @@ const KIB = 1024;
 const EXTERNAL = [
   /^react($|\/)/,
   /^react-dom($|\/)/,
-  /^react-compiler-runtime($|\/)/,
   /^@mantine\//,
   /^@mui\//,
   /^@emotion\//,

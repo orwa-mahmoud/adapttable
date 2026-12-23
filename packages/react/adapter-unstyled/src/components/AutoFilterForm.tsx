@@ -88,7 +88,6 @@ function GroupField({
   classNames,
   children,
 }: Readonly<GroupFieldProps>) {
-  "use no memo";
   const id = useId();
   return (
     <fieldset
@@ -115,7 +114,6 @@ function TextField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   return (
@@ -160,7 +158,6 @@ function BooleanField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <label
@@ -198,7 +195,6 @@ function SelectField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   // `def.options` may be a static array, an async loader, or a leftover
   // "auto" — never map it directly; the hook resolves all three shapes.
   const { options, loading } = useFilterOptions(def);
@@ -244,7 +240,6 @@ function MultiSelectField<TRow>({
   source,
   classNames = NO_CLASS_NAMES,
 }: Readonly<DefFieldProps<TRow>>) {
-  "use no memo";
   const selected = selectedValues(source.extra[def.key]);
   // Same contract as SelectField: the hook resolves arrays / loaders / "auto".
   const { options, loading } = useFilterOptions(def);
@@ -313,7 +308,6 @@ function RangeValueInput({
   onValue,
   classNames,
 }: Readonly<RangeValueInputProps>) {
-  "use no memo";
   return (
     <input
       type={type}
@@ -342,7 +336,6 @@ function RelativeTokenField({
   onValue,
   classNames,
 }: Readonly<RelativeTokenFieldProps>) {
-  "use no memo";
   const { preset, n } = splitRelativeToken(value);
   const counted = preset === "last" || preset === "next";
   return (
@@ -399,7 +392,6 @@ function RangeField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<RangeFieldProps<TRow>>) {
-  "use no memo";
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
   const boundType = inputType === "text" ? "text" : inputType;
@@ -546,8 +538,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   // The class overrides ride along; every unstyled widget draws them.
   const field = (def: FilterDef<unknown>): FilterWidgetProps => {
     const props = { def, source, labels, classNames };
@@ -607,7 +597,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

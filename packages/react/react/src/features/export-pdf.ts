@@ -1,7 +1,6 @@
 /**
  * PDF export — the export feature with core's PDF writer.
  */
-"use no memo";
 
 import { type ExportCsvOptions } from "@adapttable/core";
 import { deferredPdfWriter } from "@adapttable/core/export";

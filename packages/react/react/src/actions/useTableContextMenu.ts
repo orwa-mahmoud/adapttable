@@ -13,7 +13,6 @@
  * element contains the headers, rows and cells. `menu` is everything the
  * chrome needs. There is no third thing to remember.
  */
-"use no memo";
 
 import {
   type ContextMenuActions,

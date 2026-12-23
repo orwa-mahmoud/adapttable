@@ -4,7 +4,6 @@
  * Expansion, lazy children and the walked hierarchy live on this entry.
  * The hooks mount in-tree through `TREE_LIVE`.
  */
-"use no memo";
 
 import { buildTreeEntries, treeColumnKey } from "@adapttable/core";
 import {

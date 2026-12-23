@@ -4,8 +4,6 @@
  * fetch-once rule.
  */
 
-"use no memo";
-
 import {
   createLazyChildrenController,
   type LazyChildrenState,

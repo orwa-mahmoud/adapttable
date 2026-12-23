@@ -56,7 +56,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <HStack gap={1} justify="flex-end">
       {children}

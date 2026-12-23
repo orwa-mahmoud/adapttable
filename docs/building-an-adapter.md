@@ -617,9 +617,9 @@ peers, and the AdaptTable packages as dependencies pinned to exact versions:
   the adapter was built against, so an app installs the adapter alone.
 - Built entries start with `"use client"`, so a Next.js App Router page can
   import the table without a client wrapper of its own.
-- The built-in adapters also compile with the React Compiler, which is why
-  they depend on `react-compiler-runtime`; an adapter built without it does
-  not need that dependency.
+- The built-in adapters memoize by hand and ship without the React Compiler's
+  output, so they need no `react-compiler-runtime`. An adapter compiled with
+  it works too, and adds that dependency itself.
 
 ## Testing
 

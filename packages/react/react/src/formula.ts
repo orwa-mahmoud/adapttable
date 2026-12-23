@@ -1,5 +1,3 @@
-"use no memo";
-
 /**
  * Spreadsheet formulas — `@adapttable/core/formula`.
  *

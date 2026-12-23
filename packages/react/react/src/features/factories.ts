@@ -5,7 +5,6 @@
  * Each factory is a {@link TableFeature}: host plugins are the same type
  * in the same `features` array.
  */
-"use no memo";
 
 import {
   type BulkAction,

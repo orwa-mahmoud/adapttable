@@ -6,7 +6,6 @@
  * Core's rename editor owns the draft, validation, Enter and Escape and the
  * announcement; this file lays the form out and names its parts.
  */
-"use no memo";
 
 import type { ColumnMenuLabels } from "@adapttable/core";
 import {
@@ -123,8 +122,6 @@ export function RenameForm({
   /** The host's class for the form, by its part. */
   classOf: (part: string) => string | undefined;
 }>): ReactElement {
-  // Drawn fresh with its row: the compiler's cache would outweigh it.
-  "use no memo";
   const { Button, TextInput, Text, RenameField } = kit;
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {

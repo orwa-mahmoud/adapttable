@@ -1,5 +1,3 @@
-"use no memo";
-
 import { MOUNT_STAGGER } from "@adapttable/core/binding";
 import { type DependencyList, type RefObject, useEffect } from "react";
 

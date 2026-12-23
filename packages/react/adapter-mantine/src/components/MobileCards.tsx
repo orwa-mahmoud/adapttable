@@ -39,7 +39,6 @@ function CardFrame({
   detail,
   compact,
 }: Readonly<KitCardRegions>) {
-  "use no memo";
   return (
     <Stack gap={gapOf(compact)}>
       {(tree ?? select ?? expand) && (
@@ -64,13 +63,11 @@ function FieldLabel({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Text fz="xs" c="var(--mantine-color-text)" fw={500} {...rest} />;
 }
 
 /** Cells are any React node, often block elements, so the value is a div. */
 function FieldValue({ labelled, ...rest }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return (
     <Text
       component="div"
@@ -96,7 +93,6 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  "use no memo";
   const id = useId();
   return (
     <label htmlFor={id} style={SELECT_TARGET}>
@@ -118,7 +114,6 @@ function SummaryCard({
   fields,
   compact,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  "use no memo";
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -180,7 +175,6 @@ function CardHost(props: {
   readonly "data-passthrough"?: string;
   readonly "data-adapttable-part"?: string;
 }) {
-  "use no memo";
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return <div aria-hidden style={{ height: props.style?.height }} />;
   }

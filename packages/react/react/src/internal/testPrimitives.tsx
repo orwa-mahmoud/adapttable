@@ -3,7 +3,6 @@
  * Each draws the plainest element that carries what the structure hands it,
  * and writes its `variant` as `data-variant` so a test can read the choice.
  */
-"use no memo";
 
 import { type ReactNode, useEffect, useId, useState } from "react";
 

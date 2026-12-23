@@ -6,7 +6,6 @@
  * commits a ticked box in one gesture, and decides whether a validation
  * message shows on the input. A kit hands over its four inputs.
  */
-"use no memo";
 
 import {
   type EditableCellEditorCtrl,

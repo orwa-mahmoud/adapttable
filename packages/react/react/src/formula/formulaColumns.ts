@@ -1,7 +1,6 @@
 /**
  * The React face of the neutral formula-column builder.
  */
-"use no memo";
 
 import {
   type FormulaColumnSpec,

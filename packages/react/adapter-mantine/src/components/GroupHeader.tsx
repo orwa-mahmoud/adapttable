@@ -17,7 +17,6 @@ import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <ActionIcon
       variant="subtle"
@@ -41,7 +40,6 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
 
 /** The label semibold, count and captions dimmed, subtotals at the end. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   const muted = kind === "count" || kind === "caption";
   return (
     <MantineText
@@ -63,7 +61,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <MantineCard
       {...data}

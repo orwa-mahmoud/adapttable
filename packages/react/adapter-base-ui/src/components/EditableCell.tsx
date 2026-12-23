@@ -83,7 +83,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <UiCheckbox
       aria-label={label}
@@ -99,7 +98,6 @@ function Checkbox({
 
 /** Several choices, as a list of Base UI checkboxes. */
 function MultiSelect({ ctrl, label, onKeyDown }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <MultiSelectEditorChrome
       ctrl={ctrl}
@@ -117,7 +115,6 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <FocusOnMount focusRef={ctrl.focusRef}>
       <NativeSelect
@@ -145,7 +142,6 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <FocusOnMount focusRef={ctrl.focusRef}>
       <TextField.Root

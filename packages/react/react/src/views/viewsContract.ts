@@ -1,7 +1,6 @@
 /**
  * What a host's custom layout receives from a `views` table.
  */
-"use no memo";
 
 import type { RowCallback, TableLabels } from "@adapttable/core";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";

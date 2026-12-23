@@ -1,5 +1,3 @@
-"use no memo";
-
 import { resolveEditableCellDisplay } from "@adapttable/core/editing";
 import { createElement, type ReactNode } from "react";
 

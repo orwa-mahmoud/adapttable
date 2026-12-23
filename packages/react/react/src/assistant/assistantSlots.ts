@@ -10,7 +10,6 @@
  * The shapes live in `@adapttable/core`; this module binds them to React's
  * node, key event and inline style.
  */
-"use no memo";
 
 import type {
   TableAssistantAvatars as NeutralTableAssistantAvatars,

@@ -1,7 +1,6 @@
 /**
  * XLSX export — the export feature with core's XLSX writer.
  */
-"use no memo";
 
 import { type ExportCsvOptions } from "@adapttable/core";
 import { deferredXlsxWriter } from "@adapttable/core/export";

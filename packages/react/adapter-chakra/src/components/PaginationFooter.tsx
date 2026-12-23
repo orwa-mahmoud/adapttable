@@ -15,7 +15,6 @@ import { NativeSelect } from "./primitives";
 
 /** Page size and range at the start, "page n of m" and the pages at the end. */
 function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <HStack gap={3} justify="space-between" flexWrap="wrap">
       <HStack gap={2}>
@@ -31,7 +30,6 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Text fontSize="xs" {...subtleText}>
       {children}
@@ -46,7 +44,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>

@@ -43,7 +43,6 @@ const ViewsPopover = /* @__PURE__ */ panelPopover(false);
 
 /** antd's popover, on the side the menu's direction asks for. */
 function Popover(props: Readonly<KitPopoverProps>) {
-  "use no memo";
   const dir = useContext(MenuDir);
   return <ViewsPopover {...props} dir={props.dir ?? dir} />;
 }

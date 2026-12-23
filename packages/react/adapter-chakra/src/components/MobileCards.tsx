@@ -36,7 +36,6 @@ function CardFrame({
   detail,
   compact,
 }: Readonly<KitCardRegions>) {
-  "use no memo";
   return (
     <Card.Body p={compact ? 3 : 4}>
       {tree}
@@ -55,7 +54,6 @@ function FieldLabel({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Text fontSize="xs" {...subtleText} {...rest} />;
 }
 
@@ -64,7 +62,6 @@ function FieldValue({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Text as="div" fontSize="sm" {...rest} />;
 }
 
@@ -73,7 +70,6 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  "use no memo";
   return (
     <Checkbox aria-label={label} checked={checked} onToggle={onToggle} mb={2} />
   );
@@ -83,7 +79,6 @@ function SummaryCard({
   fields,
   compact,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  "use no memo";
   return (
     <Card.Root
       data-adapttable-part="summary-card"
@@ -145,7 +140,6 @@ function CardHost(props: {
   readonly "data-passthrough"?: string;
   readonly "data-adapttable-part"?: string;
 }) {
-  "use no memo";
   if (props["data-adapttable-part"] === "virtual-spacer") {
     const height = props.style?.height;
     return <Box aria-hidden h={height == null ? undefined : `${height}px`} />;
@@ -193,7 +187,6 @@ const Cards = /* @__PURE__ */ createMobileCards<ChakraCardsProps>({
 export function MobileCards<TRow>(
   props: Readonly<KitMobileCardsProps<TRow, ChakraCardsProps>>
 ): ReactElement {
-  "use no memo";
   return (
     <CardClass.Provider value={props.className}>
       <Cards {...props} />

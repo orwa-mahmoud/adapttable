@@ -11,7 +11,6 @@
  * but there is no sticky chrome. The order of the list still puts top pins
  * first and bottom pins last.
  */
-"use no memo";
 
 import {
   type RowAction,

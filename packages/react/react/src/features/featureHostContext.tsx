@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { FeatureHostState } from "@adapttable/core";
 import { createContext, type ReactNode, useContext } from "react";
 

@@ -74,7 +74,6 @@ const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
   },
   ref
 ) {
-  "use no memo";
   const accent = useAccentColor();
   if (variant === "outlined")
     return (
@@ -140,7 +139,6 @@ export function SavedViewsMenu({
   accentColor,
   ...props
 }: Readonly<SavedViewsMenuProps>): ReactElement {
-  "use no memo";
   // The save button takes the accent given here, not the table's.
   return (
     <AccentColor.Provider value={accentColor}>

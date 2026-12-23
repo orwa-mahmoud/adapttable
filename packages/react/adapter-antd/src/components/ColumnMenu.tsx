@@ -64,7 +64,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     const part = rest["data-adapttable-part"] ?? "";
     const trigger = TRIGGER_PARTS.has(part);
     let type: "default" | "primary" | "text" = "text";
@@ -109,7 +108,6 @@ export function IconButton({
   type: htmlType = "button",
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   if (rest["data-adapttable-part"] === "column-menu-grip") {
     return (
       <span
@@ -145,7 +143,6 @@ const LABEL: CSSProperties = { flex: 1, fontSize: 14 };
 
 /** A row's name, faded and struck through while its column is hidden. */
 function Text(props: Readonly<KitTextProps>) {
-  "use no memo";
   const { tone, style, ...rest } = props;
   if (rest["data-adapttable-part"] === "column-menu-label") {
     return (
@@ -170,7 +167,6 @@ function Select({
   style,
   "aria-label": ariaLabel,
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <Flex vertical gap={4} data-adapttable-part={rootPart} style={style}>
       <span style={{ fontSize: 12 }}>{label}</span>
@@ -192,7 +188,6 @@ function Select({
 
 /** The rule above the injected rows, and a wider one above the footer. */
 export function Divider({ style, ...data }: Readonly<KitDividerProps>) {
-  "use no memo";
   const injected = data["data-adapttable-part"] === "column-menu-separator";
   return (
     <AntDivider
@@ -222,7 +217,6 @@ export function renameFieldOf(
     onBlur,
     onKeyDown,
   }) {
-    "use no memo";
     const { token } = theme.useToken();
     return (
       <>
@@ -300,7 +294,6 @@ export function panelPopover(
     dir,
     "aria-label": label,
   }) {
-    "use no memo";
     return (
       <AntPopover
         trigger="click"

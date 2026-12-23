@@ -3,7 +3,6 @@
  * the stages produced: the chrome they pass on and the feature state they
  * publish, read by key.
  */
-"use no memo";
 
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import { render } from "@testing-library/react";

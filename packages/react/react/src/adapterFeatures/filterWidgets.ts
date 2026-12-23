@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   type FilterDef,
   type FilterFormSource,
@@ -62,7 +60,6 @@ export function FilterWidgetField<TProps extends FilterWidgetProps>({
   registry,
   widgets,
 }: Readonly<FilterWidgetFieldProps<TProps>>): ReactElement | null {
-  "use no memo";
   const custom = renderRegisteredFilter(
     field.def,
     field.source,

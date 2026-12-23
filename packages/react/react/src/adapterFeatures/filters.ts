@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { FilterDef } from "@adapttable/core";
 import type {
   FilterEngine,

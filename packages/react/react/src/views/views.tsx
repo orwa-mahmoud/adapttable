@@ -7,7 +7,6 @@
  * table's language on the runtime view, and a host mode replaces the body
  * through `VIEW_BODY`. A table that never imports this never reaches it.
  */
-"use no memo";
 
 import {
   activeRowSlice,
@@ -88,7 +87,6 @@ function ViewsStage<TRow>({
 }: Readonly<ChromeExtraSlotProps<TRow>> & {
   readonly options: ErasedViewsOptions;
 }): ReactNode {
-  "use no memo";
   const state = useFeatureState(VIEWS_STATE);
   const labels = chrome.table.labels;
   const modes = useMemo(

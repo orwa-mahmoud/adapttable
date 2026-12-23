@@ -52,7 +52,6 @@ function GroupField({
   id,
   children,
 }: Readonly<{ label: ReactNode; id: string; children: ReactNode }>) {
-  "use no memo";
   return (
     <Stack gap={4} data-adapttable-part="filter-field">
       <Text id={id} as="span" fontSize="sm">
@@ -89,7 +88,6 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  "use no memo";
   const { preset, n } = splitRelativeToken(value);
   const counted = preset === "last" || preset === "next";
   return (
@@ -144,7 +142,6 @@ function RangeField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const id = useId();
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
@@ -242,7 +239,6 @@ function TextFilterField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   return (
@@ -293,7 +289,6 @@ function BooleanFilterField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <FormField label={label} data-adapttable-part="filter-field">
@@ -320,7 +315,6 @@ function SelectFilterField<TRow>({
   source,
   labels,
 }: Readonly<FilterWidgetProps<TRow>>) {
-  "use no memo";
   // Static arrays resolve instantly; async loaders run once and report
   // `loading` so the select shows a native affordance.
   const { options, loading } = useFilterOptions(def);
@@ -356,7 +350,6 @@ function MultiSelectFilterField<TRow>({
   source,
   accentColor,
 }: Readonly<FilterWidgetProps<TRow> & { accentColor?: string }>) {
-  "use no memo";
   const id = useId();
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
@@ -466,8 +459,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   // The kit's own extras ride along; widgets that draw them read them.
   const field = (def: FilterDef<unknown>): FilterWidgetProps => {
     const props = { def, source, labels, accentColor };
@@ -502,7 +493,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

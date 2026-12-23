@@ -1,7 +1,6 @@
 /**
  * Removable chips for every leaf in the AND/OR filter tree.
  */
-"use no memo";
 
 import {
   type FilterDef,

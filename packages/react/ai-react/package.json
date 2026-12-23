@@ -54,8 +54,7 @@
   },
   "dependencies": {
     "@adapttable/ai": "0.10.0",
-    "@adapttable/react": "3.0.0",
-    "react-compiler-runtime": "^1.0.0"
+    "@adapttable/react": "3.0.0"
   },
   "peerDependencies": {
     "react": ">=18",

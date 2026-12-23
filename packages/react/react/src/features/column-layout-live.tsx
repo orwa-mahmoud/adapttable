@@ -5,7 +5,6 @@
  * This entry mounts {@link useColumnLayout} when a layout-owning feature
  * is composed.
  */
-"use no memo";
 
 import { autoSizeColumns as autoSizeAllColumns } from "@adapttable/core";
 import { type ReactNode, useCallback, useMemo } from "react";
@@ -28,9 +27,8 @@ function LiveColumnLayout<TRow>({
   props,
   children,
 }: Readonly<ChromeExtraSlotProps<TRow>>): ReactNode {
-  // Kept across renders explicitly: the values flow into a hook, and the
-  // compiler does not memoize across one, so a render would otherwise hand
-  // every row new columns.
+  // Kept across renders: a render that changes no column hands every row the
+  // columns it had.
   const flattened = useMemo(
     () => flattenColumns(props.columns),
     [props.columns]

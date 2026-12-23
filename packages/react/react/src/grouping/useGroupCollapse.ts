@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   groupCollapseActions,
   type GroupCollapseState,

@@ -19,7 +19,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={BAR} {...rest}>
       <Stack
@@ -49,7 +48,6 @@ const TEXT_COLOR = {
 } as const;
 
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   return <Typography variant="body2" color={TEXT_COLOR[kind]} {...rest} />;
 }
 
@@ -61,7 +59,6 @@ function Button({
   reason,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return <MuiButton size="small" variant="text" {...rest} />;
   }

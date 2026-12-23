@@ -57,7 +57,6 @@ function nameSearchParts(input: InputRef | null): void {
 }
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   return (
     <Input
       type="search"
@@ -82,7 +81,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <Select
       style={SORT_SELECT}
@@ -113,7 +111,6 @@ const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
   },
   ref
 ) {
-  "use no memo";
   const primary = variant === "filled";
   return (
     <AntButton
@@ -168,7 +165,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <Select
       style={ROWS_PER_PAGE}

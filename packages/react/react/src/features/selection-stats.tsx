@@ -5,7 +5,6 @@
  * when requested, in-tree through
  * its live stage.
  */
-"use no memo";
 
 import { selectionStats as compute } from "@adapttable/core";
 import {
@@ -34,7 +33,6 @@ function SelectionStatsStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const statsProps = {
     range: live.gridFocus.range,
     rows: shell.chrome.source.rows,

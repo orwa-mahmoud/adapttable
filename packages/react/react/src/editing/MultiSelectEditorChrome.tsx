@@ -12,7 +12,6 @@
  * checkbox. Three adapters rendering three copies of the same `<div role=
  * "group">` is the defect this exists to avoid.
  */
-"use no memo";
 
 import type {
   MultiSelectEditorCheckboxProps as NeutralMultiSelectEditorCheckboxProps,

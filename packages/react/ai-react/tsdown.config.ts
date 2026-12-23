@@ -14,12 +14,6 @@ export default defineConfig({
     dts: format === "es" ? ".d.ts" : ".d.cts",
   }),
   deps: {
-    neverBundle: [
-      "@adapttable/ai",
-      "@adapttable/react",
-      "react",
-      "react-dom",
-      "react-compiler-runtime",
-    ],
+    neverBundle: ["@adapttable/ai", "@adapttable/react", "react", "react-dom"],
   },
 });

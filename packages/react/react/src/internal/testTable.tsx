@@ -3,7 +3,6 @@
  * It runs the binding's own composition with the plainest drawing of every
  * region, so a test reaches real providers, stages and slots.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 

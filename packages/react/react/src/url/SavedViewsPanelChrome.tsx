@@ -28,8 +28,6 @@
  * own kit's component.
  */
 
-"use no memo";
-
 import {
   createSavedViewRenameController,
   resolveFeatureLabels,

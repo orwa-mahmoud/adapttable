@@ -22,7 +22,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <HStack gap={2} justify="space-between" flexWrap="wrap" {...rest}>
       {scope ? (
@@ -43,7 +42,6 @@ function Frame({
 }
 
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   return (
     <ChakraText
       fontSize="sm"
@@ -62,7 +60,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return (
       <ChakraButton

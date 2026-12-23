@@ -56,7 +56,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
 const SEARCH_BOX = { flex: 1, minWidth: 160, maxWidth: 360 } as const;
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   return (
     <Box style={SEARCH_BOX}>
       <TextField.Root
@@ -83,7 +82,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="2"
@@ -112,7 +110,6 @@ const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
   },
   ref
 ) {
-  "use no memo";
   const accent = useAccentColor();
   return (
     <UiButton
@@ -173,7 +170,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="2"

@@ -34,7 +34,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   const tone = muiColor(color);
   return (
     <Tooltip title={reason ?? label}>
@@ -71,7 +70,6 @@ function Action({
 const END = { justifyContent: "flex-end" } as const;
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={0.5} sx={END}>
       {children}
@@ -90,7 +88,6 @@ function Menu({
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <>

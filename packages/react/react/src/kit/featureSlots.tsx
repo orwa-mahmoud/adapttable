@@ -3,7 +3,6 @@
  * display in its own render, so re-rendering a row for selection or
  * expansion leaves its data cells alone.
  */
-"use no memo";
 
 import { type ReactNode, useMemo } from "react";
 

@@ -1,5 +1,3 @@
-"use no memo";
-
 import { type CellConflictAsk } from "@adapttable/core";
 import type {
   EditableCellActivateProps as NeutralEditableCellActivateProps,
@@ -159,7 +157,6 @@ export function CellConflictNotice({
   errorClassName,
   slots,
 }: Readonly<CellConflictNoticeProps>): ReactElement | null {
-  "use no memo";
   const Button = slots.Button;
   if (!ask || !labels) return null;
   const holdFocus = (event: { preventDefault: () => void }) => {
@@ -218,7 +215,6 @@ function ConflictNotice(
     slots: EditableCellSlots;
   }>
 ): ReactElement | null {
-  "use no memo";
   const { ctrl, errorId, errorClassName, slots } = props;
   return (
     <CellConflictNotice
@@ -267,14 +263,13 @@ export function multiDraftFromSelect(select: HTMLSelectElement): string {
 }
 
 /**
- * Opt out of the React Compiler: early returns swap trees of different memo sizes.
+ * One editable cell: the value with its edit button, or the open editor.
  *
  * @public
  */
 export function EditableCellGate<TRow>(
   props: EditableCellGateProps<TRow>
 ): ReactElement {
-  "use no memo";
   const activateRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef(false);
 

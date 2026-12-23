@@ -92,7 +92,6 @@ export function Row({
   className,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   const classNames = useClassNames();
   const own = useClassOfPart(rest["data-adapttable-part"]);
   return (
@@ -121,7 +120,6 @@ function dataCellClass(
 }
 
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   const classNames = useClassNames();
   const own = usePartClasses(rest["data-adapttable-part"]);
   return (
@@ -141,7 +139,6 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   return (
     <th className={usePartClasses(rest["data-adapttable-part"])} {...rest} />
   );
@@ -150,13 +147,11 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot className={useClassNames().summary} {...props} />;
 }
 
 /** The selection checkboxes, each named `checkbox` for the host's styles. */
 function Checkbox(props: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <NativeCheckbox
       data-adapttable-part="checkbox"
@@ -181,7 +176,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <button

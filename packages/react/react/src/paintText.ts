@@ -3,7 +3,6 @@
  * would stringify bare, and a bare negative number reads backwards in a
  * right-to-left table, so it goes through core's number text first.
  */
-"use no memo";
 
 import { numberCellText } from "@adapttable/core/binding";
 import type { ReactNode } from "react";

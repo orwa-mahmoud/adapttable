@@ -19,7 +19,6 @@ import { GroupMoreButton } from "./kitControls";
 import { Checkbox } from "./kitPrimitives";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <IconButton
       size="xs"
@@ -44,7 +43,6 @@ const TEXT_PROPS = {
 
 /** Inline text in the kit's type. */
 function Text({ kind, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   return <ChakraText as="span" {...TEXT_PROPS[kind]} {...rest} />;
 }
 
@@ -54,7 +52,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <ChakraCard.Root {...data} variant="outline" fontWeight="semibold">
       <ChakraCard.Body>

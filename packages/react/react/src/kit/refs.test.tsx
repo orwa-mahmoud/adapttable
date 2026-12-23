@@ -9,8 +9,6 @@ function Control(props: {
   readonly first?: Ref<HTMLButtonElement>;
   readonly second?: Ref<HTMLButtonElement>;
 }) {
-  // Kit controls opt out of the compiler, so nothing memoizes the call.
-  "use no memo";
   return (
     <button type="button" ref={mergeRefs(props.first, props.second)}>
       {props.label}

@@ -1,7 +1,6 @@
 /**
  * React column and header/footer render contracts.
  */
-"use no memo";
 
 import {
   type AggregateFormatContext,

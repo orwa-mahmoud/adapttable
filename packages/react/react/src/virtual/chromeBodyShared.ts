@@ -4,7 +4,6 @@
  * The plain path and the virtualize feature both assemble {@link ChromeBodyData}
  * from these. Only {@link ./useVirtualChromeBodyData} may reach TanStack.
  */
-"use no memo";
 
 import {
   type GroupedFlatEntry,
@@ -110,7 +109,6 @@ export type BodyChrome<TRow> = TableChrome<TRow> & {
 export function useBodyChrome<TRow>(
   chrome: TableChrome<TRow>
 ): BodyChrome<TRow> {
-  "use no memo";
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;
   const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;

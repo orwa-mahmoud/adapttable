@@ -11,7 +11,7 @@ onlyBuiltDependencies:
 
 # Transitive dependencies pinned by their parents' ranges, forced to patched
 # versions. None reach a published package — every @adapttable/* package ships
-# only @adapttable/* deps plus react-compiler-runtime, @tanstack/react-virtual,
+# only @adapttable/* deps plus @tanstack/react-virtual,
 # @tanstack/angular-virtual and tslib — so these are build/dev tooling only.
 overrides:
   "@adapttable/ai": "workspace:*"

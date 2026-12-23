@@ -51,8 +51,6 @@ export function Button({
   disabled,
   ...rest
 }: Readonly<KitButtonProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <MuiButton
       ref={elementRef}
@@ -81,8 +79,6 @@ export function IconButton({
   tone,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <MuiIconButton
       ref={elementRef}
@@ -123,8 +119,6 @@ export function TextInput({
   onBlur,
   ...data
 }: Readonly<KitTextInputProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <TextField
       id={id}
@@ -162,8 +156,6 @@ export function Select({
   style,
   ...data
 }: Readonly<KitSelectProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <TextField
       select
@@ -207,8 +199,6 @@ export function Checkbox({
   style,
   ...data
 }: Readonly<KitCheckboxProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   const box = (
     <MuiCheckbox
       size="small"
@@ -394,8 +384,6 @@ export function Text({
   color: _color,
   ...rest
 }: Readonly<KitTextProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <Typography
       variant={TEXT_VARIANT[variant]}
@@ -408,8 +396,6 @@ export function Text({
 
 /** A rule between groups. @public */
 export function Divider({ style, ...data }: Readonly<KitDividerProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return <MuiDivider style={style} {...data} />;
 }
 

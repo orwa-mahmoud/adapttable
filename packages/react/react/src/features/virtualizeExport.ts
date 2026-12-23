@@ -8,7 +8,6 @@
  * chunk in the first load. Calling through this function leaves a module the
  * entry can drop when the factory goes unused.
  */
-"use no memo";
 
 import type { StaticTableFeature } from "./tableFeature";
 import {

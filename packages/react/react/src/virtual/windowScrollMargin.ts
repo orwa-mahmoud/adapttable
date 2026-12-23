@@ -1,5 +1,3 @@
-"use no memo";
-
 import { measureWindowScrollMargin } from "@adapttable/core/binding";
 import {
   type RefObject,

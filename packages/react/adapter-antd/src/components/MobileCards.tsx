@@ -74,7 +74,6 @@ function AntdMobileCardHost(props: {
   readonly "data-passthrough"?: string;
   readonly "data-adapttable-part"?: string;
 }) {
-  "use no memo";
   if (props["data-passthrough"] != null) return <>{props.children}</>;
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return <li aria-hidden style={{ height: props.style?.height }} />;
@@ -575,8 +574,6 @@ export function MobileCards<TRow>(
     listStyle?: CSSProperties;
   }>
 ) {
-  // The compiler's cache around these slots is larger than the slots.
-  "use no memo";
   const {
     table,
     cardClassName,

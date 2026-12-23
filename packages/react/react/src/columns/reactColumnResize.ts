@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { ColumnResizeHandleProps as CoreColumnResizeHandleProps } from "@adapttable/core";
 import type { HTMLAttributes } from "react";
 

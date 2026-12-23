@@ -5,7 +5,6 @@
  * never imports it never carries the find walk. The hook mounts in-tree as
  * find's live stage.
  */
-"use no memo";
 
 import { type GridCell } from "@adapttable/core";
 import {
@@ -52,7 +51,6 @@ function FindMarksStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   if (live.gridFocus.enabled) return children(live);
   return children({
     ...live,
@@ -70,7 +68,6 @@ function FindStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const chrome = shell.chrome;
   const findProps = {
     enabled: shell.chromeProps.findInTable === true,

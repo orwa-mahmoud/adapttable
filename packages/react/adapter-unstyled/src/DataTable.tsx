@@ -125,8 +125,6 @@ function Body<TRow>({
   view,
   headerOffset,
 }: Readonly<{ view: DataTableShellResult<TRow>; headerOffset: number }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
   const classNames = useClassNames();
   if (view.chrome.body === "mobile") {
     return <MobileCards {...view.tableProps} classNames={classNames} />;
@@ -145,7 +143,6 @@ function Skeleton({
   labels: Required<TableLabels>;
   shape: KitSkeletonShape;
 }>) {
-  "use no memo";
   return (
     <LoadingState
       rows={rows}
@@ -166,7 +163,6 @@ function Empty({
   labels,
   onClear,
 }: Readonly<{ labels: Required<TableLabels>; onClear?: () => void }>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <output data-adapttable-part="empty" className={classNames.empty}>
@@ -189,7 +185,6 @@ function Failure({
   state,
   labels,
 }: Readonly<{ state: TableErrorState; labels: Required<TableLabels> }>) {
-  "use no memo";
   return (
     <ErrorState
       error={state.error}

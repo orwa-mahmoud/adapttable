@@ -8,7 +8,6 @@
  * rows-per-page choice. A kit hands over each control and a frame that lays
  * the search and the controls out.
  */
-"use no memo";
 
 import { pageSizeOptions, type SortByOption } from "@adapttable/core";
 import { toolbarSortOptions } from "@adapttable/core/binding";

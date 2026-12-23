@@ -1,7 +1,5 @@
 /** Headless selection-stat formatting; adapters own the visible status bar. */
 
-"use no memo";
-
 import {
   selectionStatParts,
   type SelectionStatsChromeProps as NeutralSelectionStatsChromeProps,

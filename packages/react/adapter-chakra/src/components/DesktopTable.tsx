@@ -116,7 +116,6 @@ export function Row({
   selected,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind !== "body") return <Table.Row ref={elementRef} {...rest} />;
   return (
     <Table.Row
@@ -138,7 +137,6 @@ const TIGHT_RAILS = new Set([
 
 /** A body or summary cell: tight rails, actions at the end. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "lead" && TIGHT_RAILS.has(rest["data-adapttable-part"] ?? ""))
     return <Table.Cell px={1} {...rest} />;
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
@@ -152,7 +150,6 @@ function HeaderCell({
   railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   if (kind === "lead" && TIGHT_RAILS.has(rest["data-adapttable-part"] ?? ""))
     return <Table.ColumnHeader width={`${railWidth}px`} px={1} {...rest} />;
   if (kind === "actions")
@@ -163,7 +160,6 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <Table.Footer {...props} />;
 }
 
@@ -178,7 +174,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <chakra.button
       type="button"
@@ -216,27 +211,22 @@ function SortLabel({
  * which remounts the table and retriggers scroll measurement.
  */
 function ChakraScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
   return <Box {...props} />;
 }
 
 function ChakraTableHost(props: ComponentProps<typeof Table.Root>) {
-  "use no memo";
   return <Table.Root {...props} />;
 }
 
 function ChakraHeadHost(props: ComponentProps<typeof Table.Header>) {
-  "use no memo";
   return <Table.Header {...props} />;
 }
 
 function ChakraBodyHost(props: ComponentProps<typeof Table.Body>) {
-  "use no memo";
   return <Table.Body {...props} />;
 }
 
 function ChakraRowHost(props: ComponentProps<typeof Table.Row>) {
-  "use no memo";
   return <Table.Row {...props} />;
 }
 

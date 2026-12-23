@@ -6,7 +6,6 @@
  * last one did, and the panel yanks them away. So it follows only when they
  * were already at the bottom, and otherwise offers to take them there.
  */
-"use no memo";
 
 import {
   type RefObject,

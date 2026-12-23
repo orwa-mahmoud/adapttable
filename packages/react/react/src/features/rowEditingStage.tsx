@@ -2,7 +2,6 @@
  * Row editing's part of the editing stage: the form state, the conflict check
  * for an open form and the cell a form draws. Only `rowEditing()` brings it.
  */
-"use no memo";
 
 import { type ReactNode, useEffect } from "react";
 

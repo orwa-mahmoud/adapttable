@@ -5,8 +5,6 @@
  * composed chooser without importing its provider or state hook.
  */
 
-"use no memo";
-
 import type { TableDensity } from "@adapttable/core";
 import {
   DENSITY_STATE,

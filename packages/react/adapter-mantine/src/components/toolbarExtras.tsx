@@ -142,7 +142,6 @@ function ExportProgressSurface({
 }
 
 function ButtonGroup({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return <MantineButton.Group>{children}</MantineButton.Group>;
 }
 

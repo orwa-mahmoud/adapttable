@@ -53,7 +53,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     const trigger = variant === "outlined";
     let look: "ghost" | "outline" | "soft" | "solid" = "ghost";
     if (trigger) look = "outline";
@@ -85,7 +84,6 @@ export function IconButton({
   busy: _busy,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const filled = variant === "filled";
   return (
     <UiIconButton
@@ -160,7 +158,6 @@ function Select({
   dir,
   "aria-label": ariaLabel,
 }: Readonly<KitSelectProps & { dir?: "ltr" | "rtl" }>) {
-  "use no memo";
   return (
     <Flex direction="column" gap="1" data-adapttable-part={rootPart}>
       <UiText as="span" size="1" color="gray">
@@ -236,7 +233,6 @@ export function ColumnMenu<TRow>({
   container,
   ...props
 }: Readonly<ColumnMenuProps<TRow>>): ReactElement {
-  "use no memo";
   const outer = usePortalContainer();
   return (
     <PortalContainerProvider value={container ?? outer}>

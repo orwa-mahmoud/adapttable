@@ -8,7 +8,6 @@
  * `@adapttable/core`. This module adds the hook that resolves one per
  * piece of URL state.
  */
-"use no memo";
 
 import { createMemoryAdapter, type UrlStateAdapter } from "@adapttable/core";
 import { useRef } from "react";

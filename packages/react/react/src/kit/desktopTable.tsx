@@ -9,7 +9,6 @@
  * actions, and the paint that keeps rails and pinned cells opaque in its own
  * colours.
  */
-"use no memo";
 
 import {
   PINNED_SUMMARY_BOTTOM_PART,
@@ -415,9 +414,6 @@ export function createDesktopTable<TExtra>(
   function RowBase<TRow>(
     props: Readonly<DesktopRowWiring<TRow> & RowExtras<TRow>>
   ): ReactElement {
-    // Rows memoize through the wiring's own equality; a cache inside would
-    // repeat it.
-    "use no memo";
     const {
       row,
       index,
@@ -737,7 +733,6 @@ export function createDesktopTable<TExtra>(
     assembly: DesktopTableAssembly<TRow>;
     props: KitDesktopTableProps<TRow, TExtra>;
   }>): ReactElement {
-    "use no memo";
     const { column } = leaf;
     const { labels } = props.table;
     const classOf = usePartClass();
@@ -846,8 +841,6 @@ export function createDesktopTable<TExtra>(
   return function DesktopTable<TRow>(
     props: Readonly<KitDesktopTableProps<TRow, TExtra>>
   ): ReactElement {
-    // The compiler's cache around these slots is larger than the slots.
-    "use no memo";
     const stickyHeader = props.stickyHeader ?? false;
     const assembly = useDesktopTableAssembly(props, { widths: kit.widths });
     const Row = useMemo(

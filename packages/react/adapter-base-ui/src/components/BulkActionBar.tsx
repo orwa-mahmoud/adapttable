@@ -18,7 +18,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Flex gap="2" justify="between" wrap="wrap" align="center" {...rest}>
       {scope ? (
@@ -39,7 +38,6 @@ function Frame({
 }
 
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   return (
     <UiText size="2" color={kind === "error" ? "red" : undefined} {...rest} />
   );
@@ -54,7 +52,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return (
       <UiButton

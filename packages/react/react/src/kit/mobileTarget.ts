@@ -5,7 +5,6 @@
  * row reads {@link useMobileTarget} and grows to a 44 px target there, while
  * the same control in the desktop table keeps its kit's size.
  */
-"use no memo";
 
 import { createContext, type CSSProperties, useContext } from "react";
 

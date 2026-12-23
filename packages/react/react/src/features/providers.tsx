@@ -27,7 +27,6 @@
  *   scoped to the tree that provided it — including a table nested inside
  *   another table's row detail.
  */
-"use no memo";
 
 import {
   drawnSlotFills,
@@ -200,7 +199,6 @@ export function PublishTableRuntime<TRow>({
   readonly reader: TableRuntimeReader<TRow>;
   readonly children: ReactNode;
 }): ReactNode {
-  "use no memo";
   const cell = useContext(TableRuntimeContext);
   const featureIds = useContext(FeatureIdsContext);
   const [layered] = useState<RuntimeLayer["layered"]>(() => ({

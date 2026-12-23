@@ -33,7 +33,6 @@ const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     return (
       <Button
         ref={mergeRefs(ref, elementRef)}
@@ -64,7 +63,6 @@ const AccentButton = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     return (
       <Button
         ref={mergeRefs(ref, elementRef)}

@@ -82,7 +82,6 @@ function HeaderButton({
   style: _style,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   return (
     <MantineButton
       ref={elementRef}

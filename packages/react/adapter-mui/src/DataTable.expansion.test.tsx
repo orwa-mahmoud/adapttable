@@ -279,9 +279,9 @@ describe("memoized desktop rows (MUI)", () => {
     expect(nameAccessor).not.toHaveBeenCalled();
     expect(cityAccessor).not.toHaveBeenCalled();
 
-    // Selecting one row re-renders only its checkbox cell. The React Compiler
-    // memoizes per cell (finer than the row-level memo), so the toggled row's
-    // data-cell accessors never re-run, while "1 selected" still updates.
+    // Selecting one row draws its checkbox again and "1 selected" updates. A
+    // data cell's display is kept while its column, row and position are the
+    // same, so the toggled row's accessors never re-run.
     fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
     expect(screen.getByText("1 selected")).toBeInTheDocument();
     expect(nameAccessor).not.toHaveBeenCalled();

@@ -4,7 +4,6 @@
  * The hook names the portal container overlays must use while the table is
  * promoted. A table that never imports it never listens for fullscreen.
  */
-"use no memo";
 
 import { coreFullscreen, liveStageKey } from "@adapttable/core/binding";
 import { type ReactNode, useEffect, useState } from "react";
@@ -46,7 +45,6 @@ function FullscreenStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   // The root exists only once the table has committed. Read from the ref
   // during render it is still null, and the button would do nothing until
   // something else happened to re-render the table. A passive effect runs

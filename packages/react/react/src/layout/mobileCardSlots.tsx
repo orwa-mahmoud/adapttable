@@ -4,7 +4,6 @@
  * memoized body compares. A kit supplies only its card host, its body and
  * the cells around extra rows and group headers.
  */
-"use no memo";
 
 import {
   type ConfirmHandler,

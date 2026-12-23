@@ -7,7 +7,6 @@
  * here leaves a module the table can drop, and both public paths export these
  * same functions.
  */
-"use no memo";
 
 import type { TableVirtualization } from "@adapttable/core";
 import type { KeyedVirtualization } from "@adapttable/core/binding";

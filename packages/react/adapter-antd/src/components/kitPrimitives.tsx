@@ -55,7 +55,6 @@ export function buttonOfType(
     },
     ref
   ) {
-    "use no memo";
     let type: AntButtonType = "default";
     if (variant === "text") type = quiet;
     else if (variant === "filled") type = "primary";
@@ -96,7 +95,6 @@ export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     let type: AntButtonType = "text";
     if (variant === "outlined") type = "default";
     else if (variant === "filled") type = "primary";
@@ -124,7 +122,6 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <Input
       ref={(input: InputRef | null) => {
@@ -156,7 +153,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <AntSelect
       size="small"
@@ -186,7 +182,6 @@ export function Checkbox({
   className,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   const rooted = rootPart !== undefined || style !== undefined;
   const box = (
     <AntCheckbox
@@ -227,7 +222,6 @@ export function Text({
   style,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   const text = (
     <Typography.Text
       type={tone ? TEXT_TYPE[tone] : undefined}
@@ -251,7 +245,6 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <AntDivider style={style} {...data} />;
 }
 

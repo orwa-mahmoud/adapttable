@@ -43,7 +43,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     const trigger = variant === "outlined";
     let look: "ghost" | "outline" | "soft" = "ghost";
     if (trigger || variant === "filled") look = "outline";
@@ -74,7 +73,6 @@ export function IconButton({
   busy: _busy,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const filled = variant === "filled";
   return (
     <UiIconButton

@@ -34,7 +34,6 @@ function CardFrame({
   detail,
   compact,
 }: Readonly<KitCardRegions>) {
-  "use no memo";
   return (
     <CardContent sx={compact ? COMPACT_CONTENT : undefined}>
       {tree}
@@ -53,7 +52,6 @@ function FieldLabel({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return (
     <Typography
       variant="caption"
@@ -69,7 +67,6 @@ function FieldValue({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Typography component="div" variant="body2" {...rest} />;
 }
 
@@ -84,7 +81,6 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  "use no memo";
   return (
     <Checkbox
       style={SELECT_TARGET}
@@ -99,7 +95,6 @@ function SummaryCard({
   fields,
   compact,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  "use no memo";
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -165,7 +160,6 @@ function CardHost(props: {
   readonly "data-passthrough"?: string;
   readonly "data-adapttable-part"?: string;
 }) {
-  "use no memo";
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return <Box aria-hidden sx={{ height: props.style?.height }} />;
   }

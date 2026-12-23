@@ -30,7 +30,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   if (!icon) {
     return (
       <Button
@@ -65,7 +64,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Group gap={4} justify="flex-end" wrap="nowrap">
       {children}
@@ -78,7 +76,6 @@ function Menu({
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   return (
     <MantineMenu withinPortal position="bottom-end" shadow="sm">
       <MantineMenu.Target>

@@ -3,7 +3,6 @@
  * above it. The context lives on its own so a source can read one key without
  * pulling the provider tree.
  */
-"use no memo";
 
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import { createContext, type ReactNode, useContext, useMemo } from "react";

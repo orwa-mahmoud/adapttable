@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   finishShellLive,
   gridRowCount,
@@ -80,7 +78,6 @@ function LiveChain<TRow>({
   readonly stages: readonly LiveStage<ReactNode>[];
   readonly index: number;
 }): ReactNode {
-  "use no memo";
   const stage = stages[index];
   if (stage === undefined) return children(live);
   const run = stage.render as (props: StageProps<TRow>) => ReactNode;
@@ -104,7 +101,6 @@ function PlainGridFocus<TRow>({
   live,
   children,
 }: StageProps<TRow>): ReactNode {
-  "use no memo";
   const chrome = shell.chrome;
   const pinned = chrome.pinnedRows;
   const firstRowIndex = windowStartOf(shell);
@@ -158,9 +154,6 @@ export function ShellLiveGate<TRow>({
   readonly shell: DataTableShellResult<TRow>;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
-  // Every stage rebuilds its props from the shell each render, so its
-  // stages and this gate are left uncompiled: a cache here would never hit.
-  "use no memo";
   const composed = useLiveStages();
   const stages = useMemo(() => liveStageWalk(composed), [composed]);
   const idle: ShellLive<TRow> = {
@@ -194,7 +187,6 @@ function PublishLiveOperations<TRow>({
   readonly live: ShellLive<TRow>;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
-  "use no memo";
   const input = liveShellOperations(shell, live);
   publishShellOverlay(shell.chrome, input);
   const prior = useCurrentTableRuntimeReader<TRow>();

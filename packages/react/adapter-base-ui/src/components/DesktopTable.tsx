@@ -109,7 +109,6 @@ export function Row({
   style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind === "summary")
     return (
       <Table.Row ref={elementRef} data-summary="" style={style} {...rest} />
@@ -136,7 +135,6 @@ function justifyOf(
 
 /** A body or summary cell, justified as its column; actions end the row. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
     return <Table.Cell justify="end" {...rest} />;
   return <Table.Cell justify={justifyOf(rest.style?.textAlign)} {...rest} />;
@@ -148,7 +146,6 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   if (kind === "actions")
     return <Table.ColumnHeaderCell justify="end" {...rest} />;
   return (
@@ -164,7 +161,6 @@ const SUMMARY_FOOT: CSSProperties = { verticalAlign: "inherit" };
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot style={SUMMARY_FOOT} {...props} />;
 }
 
@@ -196,7 +192,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <button
       type="button"

@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 
 /** Page size and range at the start, "page n of m" and the pager at the end. */
 function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <Group justify="space-between" align="center" wrap="wrap" gap="md" pt="xs">
       <Group gap="xs" align="center" wrap="nowrap">
@@ -27,7 +26,6 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Text fz="xs" c="dimmed">
       {children}
@@ -42,7 +40,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>
@@ -66,7 +63,6 @@ function RowsPerPage({
 
 /** Mantine's own pagination, its controls named in the table's labels. */
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
-  "use no memo";
   return (
     <Pagination
       total={totalPages}

@@ -3,7 +3,6 @@
  * control's props from the finished view and the table's props, which the
  * composition publishes, so the toolbar names neither control.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 
@@ -18,7 +17,6 @@ function SavedViewsRegion<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const savedViews = props.savedViews;
   if (!savedViews) return null;
   // Saved views capture the table's own URL params, so the menu defaults to
@@ -43,7 +41,6 @@ function ColumnMenuRegion<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome, source } = view;
   return (
     <FeatureSlot
@@ -74,14 +71,12 @@ function ColumnMenuRegion<TRow>({
 
 /** The saved-views menu's toolbar entry. */
 function SavedViewsEntry(): ReactNode {
-  "use no memo";
   const region = useFeatureState(TABLE_REGION_STATE);
   return region ? <SavedViewsRegion {...region} /> : null;
 }
 
 /** The column menu's toolbar entry; the menu is a desktop control. */
 function ColumnMenuEntry(): ReactNode {
-  "use no memo";
   const region = useFeatureState(TABLE_REGION_STATE);
   return region && !region.view.chrome.isMobile ? (
     <ColumnMenuRegion {...region} />

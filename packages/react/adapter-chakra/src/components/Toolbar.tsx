@@ -54,7 +54,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
 }
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   return (
     <InputGroup
       data-adapttable-part="search-field"
@@ -83,7 +82,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="sm"
@@ -151,7 +149,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="sm"

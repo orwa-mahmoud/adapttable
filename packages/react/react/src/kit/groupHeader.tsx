@@ -8,7 +8,6 @@
  * over its toggle, its text, the frame of a card, and its spacing; a row is
  * drawn with the kit's desktop row and cells.
  */
-"use no memo";
 
 import { type GroupedFlatEntry, type TableLabels } from "@adapttable/core";
 import {

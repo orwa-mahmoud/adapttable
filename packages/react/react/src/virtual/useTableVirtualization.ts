@@ -5,7 +5,6 @@
  * table composes {@link virtualize}. The base table graph must not reach this
  * file — types and pure helpers live in {@link ./virtualTableModel}.
  */
-"use no memo";
 
 import {
   type KeyedVirtualization,

@@ -49,7 +49,6 @@ function Button({
   style,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   if (variant === "outlined")
     return (
       <MantineButton

@@ -1,5 +1,4 @@
 /** Shared desktop-table assembly — wiring, not pixels. */
-"use no memo";
 
 import {
   type ConfirmHandler,

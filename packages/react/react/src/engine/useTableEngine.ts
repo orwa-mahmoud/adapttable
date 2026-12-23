@@ -2,7 +2,6 @@
  * React subscription adapter for {@link createTableEngine}.
  * The engine owns state; this hook re-renders on revision bumps.
  */
-"use no memo";
 
 import {
   type CreateTableEngineOptions,

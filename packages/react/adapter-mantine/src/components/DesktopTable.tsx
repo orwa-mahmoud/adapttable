@@ -148,13 +148,11 @@ export function Row({
   elementRef,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   return <Table.Tr ref={elementRef} {...rest} />;
 }
 
 /** A body or summary cell: rails centre, actions end, totals read semibold. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "lead") return <Table.Td ta="center" {...rest} />;
   if (kind === "actions") return <Table.Td ta="end" {...rest} />;
   if (kind === "summary") return <Table.Td fw={600} c="dimmed" {...rest} />;
@@ -167,7 +165,6 @@ function HeaderCell({
   railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   if (kind === "lead") return <Table.Th w={railWidth} ta="center" {...rest} />;
   if (kind === "actions") return <Table.Th ta="end" w={railWidth} {...rest} />;
   return <Table.Th {...rest} />;
@@ -176,7 +173,6 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <Table.Tfoot {...props} />;
 }
 
@@ -188,7 +184,6 @@ export function Checkbox({
   label: _label,
   ...rest
 }: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <MantineCheckbox
       {...rest}
@@ -229,7 +224,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <Group
       component="button"
@@ -259,22 +253,18 @@ function SortLabel({
  * which remounts the table and retriggers scroll measurement.
  */
 function MantineTableHost(props: ComponentProps<typeof Table>) {
-  "use no memo";
   return <Table {...props} />;
 }
 
 function MantineHeadHost(props: ComponentProps<typeof Table.Thead>) {
-  "use no memo";
   return <Table.Thead {...props} />;
 }
 
 function MantineBodyHost(props: ComponentProps<typeof Table.Tbody>) {
-  "use no memo";
   return <Table.Tbody {...props} />;
 }
 
 function MantineRowHost(props: ComponentProps<typeof Table.Tr>) {
-  "use no memo";
   return <Table.Tr {...props} />;
 }
 

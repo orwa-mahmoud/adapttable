@@ -1,5 +1,3 @@
-"use no memo";
-
 import { createElement, type ReactNode } from "react";
 
 import { type FeatureRender, slotRender } from "../features/providers";

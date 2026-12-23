@@ -3,8 +3,6 @@
  * the previous / next / close buttons the end user clicks.
  */
 
-"use no memo";
-
 import {
   FIND_LABELS,
   type FindBarProps,

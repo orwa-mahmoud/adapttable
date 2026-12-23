@@ -9,7 +9,6 @@
  * progress surface every adapter renders — so none of it can differ between
  * kits.
  */
-"use no memo";
 
 import {
   type ExportAllControls,

@@ -47,7 +47,6 @@ const CONTROLS = { alignItems: "center", flexWrap: "wrap" } as const;
 
 /** Search on one side, the controls on the other, wrapping when narrow. */
 function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={ROW}>
       {start}
@@ -62,7 +61,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
 const SEARCH_WIDTH = { flex: 1, minWidth: 160, maxWidth: 360 } as const;
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   return (
     <TextField
       data-adapttable-part="search-field"
@@ -95,7 +93,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <TextField
       select
@@ -125,7 +122,6 @@ function FiltersButton({
   onPointerDown,
   onClick,
 }: Readonly<KitFiltersButtonProps>) {
-  "use no memo";
   return (
     <Badge color="primary" badgeContent={count}>
       <MuiButton
@@ -151,7 +147,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <TextField
       select

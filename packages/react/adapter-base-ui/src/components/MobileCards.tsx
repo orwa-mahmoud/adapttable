@@ -35,7 +35,6 @@ function CardFrame({
   actions,
   detail,
 }: Readonly<KitCardRegions>) {
-  "use no memo";
   return (
     <>
       {tree}
@@ -56,7 +55,6 @@ function FieldLabel({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Text as="div" size="1" style={INHERIT_COLOR} {...rest} />;
 }
 
@@ -65,7 +63,6 @@ function FieldValue({
   labelled: _labelled,
   ...rest
 }: Readonly<KitCardTextProps>) {
-  "use no memo";
   return <Text as="div" size="2" {...rest} />;
 }
 
@@ -84,7 +81,6 @@ function Select({
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  "use no memo";
   const id = useId();
   return (
     <Box mb="2">
@@ -106,7 +102,6 @@ function SummaryCard({
   fields,
   compact,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  "use no memo";
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -168,7 +163,6 @@ function CardHost(
     readonly "data-adapttable-part"?: string;
   }
 ) {
-  "use no memo";
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return <Box aria-hidden style={{ height: props.style?.height }} />;
   }
@@ -216,7 +210,6 @@ const Cards = /* @__PURE__ */ createMobileCards<BaseUiCardsProps>({
 export function MobileCards<TRow>(
   props: Readonly<KitMobileCardsProps<TRow, BaseUiCardsProps>>
 ): ReactElement {
-  "use no memo";
   return (
     <CardClass.Provider value={props.className}>
       <Cards {...props} />

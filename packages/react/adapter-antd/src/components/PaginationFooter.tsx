@@ -19,7 +19,6 @@ import {
 } from "react";
 
 function Frame({ rowsPerPage, range, pages }: Readonly<KitPagerFrameProps>) {
-  "use no memo";
   return (
     <Flex justify="space-between" align="center" wrap gap={8}>
       <Flex align="center" gap={8}>
@@ -32,7 +31,6 @@ function Frame({ rowsPerPage, range, pages }: Readonly<KitPagerFrameProps>) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return <Typography.Text type="secondary">{children}</Typography.Text>;
 }
 
@@ -43,7 +41,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>
@@ -96,7 +93,6 @@ function Pages({
   onPageChange,
   labels,
 }: Readonly<KitPagesProps>) {
-  "use no memo";
   return (
     <Pagination
       current={page}

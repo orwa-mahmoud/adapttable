@@ -6,7 +6,6 @@
  * Escape. The kit's primitives draw every control, and its look gives the
  * spacing that keeps the menu in its library's rhythm.
  */
-"use no memo";
 
 import {
   ACTIONS_COLUMN_KEY,
@@ -159,8 +158,6 @@ function RowControls({
     onPin: () => void;
   }
 >): ReactElement {
-  // Drawn fresh with its row: the compiler's cache would outweigh it.
-  "use no memo";
   const { IconButton, Text } = kit;
   return (
     <>
@@ -220,8 +217,6 @@ function FixedRow<TRow>({
     side: "start" | "end";
   }
 >): ReactElement {
-  // Drawn fresh with its row: the compiler's cache would outweigh it.
-  "use no memo";
   const hidden = layout.isHidden(columnKey);
   const pinned = layout.state.pinned[columnKey] !== undefined;
   const pinLabel = side === "start" ? labels.pinStart : labels.pinEnd;
@@ -275,8 +270,6 @@ function Submenu({
     onClose: () => void;
   }
 >): ReactElement {
-  // Drawn fresh with its row: the compiler's cache would outweigh it.
-  "use no memo";
   const { Button, Select } = kit;
   return (
     <div

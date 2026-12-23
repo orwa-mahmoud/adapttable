@@ -16,7 +16,6 @@ import { Button as NativeButton } from "./kitPrimitives";
 
 /** The regions in order; the toolbar element itself is the table's. */
 function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
-  "use no memo";
   return (
     <>
       {start}
@@ -36,7 +35,6 @@ const INLINE_FLEX: CSSProperties = { display: "inline-flex" };
 const SEARCH_INPUT: CSSProperties = { flex: 1, minWidth: 0 };
 
 function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <span
@@ -68,7 +66,6 @@ function SortSelect({
   options,
   onValueChange,
 }: Readonly<KitToolbarSortProps>) {
-  "use no memo";
   return (
     <label>
       {label}{" "}
@@ -97,7 +94,6 @@ const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 /** The toolbar's buttons; add-row keeps its caption on one line. */
 const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
   function Button(props, ref) {
-    "use no memo";
     const part = props["data-adapttable-part"];
     return (
       <NativeButton
@@ -119,7 +115,6 @@ function FiltersButton({
   onPointerDown,
   onClick,
 }: Readonly<KitFiltersButtonProps>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <button
@@ -160,7 +155,6 @@ export function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <label>
       {label}{" "}

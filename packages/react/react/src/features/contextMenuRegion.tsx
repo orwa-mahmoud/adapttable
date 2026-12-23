@@ -2,7 +2,6 @@
  * The context menu's root region: builds the menu's inputs from the finished
  * view and wraps the table's root with whatever fills the menu slot.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 
@@ -74,7 +73,6 @@ function ContextMenuRegion<TRow>({
   props,
   children,
 }: Readonly<RootRegionProps<TRow>>): ReactNode {
-  "use no memo";
   const rowPinning = useFeatureState(ROW_PINNING_STATE);
   return (
     <ContextMenuLiveGate props={contextMenuOptions(view, props, rowPinning)}>

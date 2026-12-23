@@ -2,7 +2,6 @@
  * Tree-toggle layout. The leaf spacer stays here (display only). Adapters
  * pass the chevron button the end user clicks.
  */
-"use no memo";
 
 import {
   resolveFeatureLabels,

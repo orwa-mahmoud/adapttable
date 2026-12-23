@@ -102,8 +102,6 @@ function Body<TRow>({
   headerOffset: number;
   props: KitTableProps<TRow>;
 }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
   const size =
     useContext(TableSize) ?? (view.density === "compact" ? "1" : "2");
   const tableProps = { ...view.tableProps, size };

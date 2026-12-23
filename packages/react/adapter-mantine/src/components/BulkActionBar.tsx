@@ -21,7 +21,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Stack gap="xs" {...rest}>
       <Group justify="space-between" wrap="wrap" gap="sm">
@@ -43,7 +42,6 @@ function Frame({
 }
 
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   return (
     <MantineText fz="sm" c={kind === "error" ? "red" : undefined} {...rest} />
   );
@@ -57,7 +55,6 @@ function Button({
   reason,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return (
       <MantineButton

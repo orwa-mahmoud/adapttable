@@ -24,7 +24,6 @@ const SPREAD = {
 
 /** Page size and range on the left, the pager on the right. */
 function Frame({ rowsPerPage, range, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={SPREAD}>
       <Stack direction="row" spacing={1.5} useFlexGap sx={ALIGNED}>
@@ -37,7 +36,6 @@ function Frame({ rowsPerPage, range, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Typography variant="caption" color="text.secondary">
       {children}
@@ -54,7 +52,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <TextField
       select
@@ -75,7 +72,6 @@ function RowsPerPage({
 
 /** MUI's own pagination, named in the table's labels. */
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
-  "use no memo";
   return (
     <Pagination
       count={totalPages}

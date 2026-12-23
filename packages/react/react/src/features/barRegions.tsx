@@ -2,7 +2,6 @@
  * The bars under the toolbar, each built by the feature that draws it from the
  * finished view and the table's props.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 
@@ -24,7 +23,6 @@ import { EDITING_STATE, FILTER_CHIPS_STATE } from "./stateKeys";
 
 /** The removable chips of the active filters. */
 function FilterChipsBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome } = view;
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
   return (
@@ -41,7 +39,6 @@ function FilterChipsBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
 
 /** The pending batch of edits, while one is open. */
 function BatchEditBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const editing = useFeatureState(EDITING_STATE);
   const batch = editing?.batch;
   if (!batch) return null;
@@ -59,7 +56,6 @@ function BatchEditBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
 
 /** The agent's proposals waiting for approval. */
 function AgentApprovalBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const pending = useFeatureState(AGENT_APPROVAL_STATE);
   return (
     <FeatureSlot
@@ -74,7 +70,6 @@ function BulkActionsBar<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const selection = view.table.selection;
   const bulkActions = props.bulkActions;
   if (!selection || !bulkActions) return null;

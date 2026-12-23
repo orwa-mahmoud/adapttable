@@ -7,7 +7,6 @@
  * controls those cells host. The kit's public table keeps the same props
  * and forwards them here.
  */
-"use no memo";
 
 import type { HtmlGroupedHeaderCell } from "@adapttable/core/binding";
 import { type ElementType, type ReactElement, type ReactNode } from "react";

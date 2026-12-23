@@ -12,8 +12,6 @@
  * `prefers-reduced-motion` — a flash nobody asked for is a bug, not a feature.
  */
 
-"use no memo";
-
 import {
   CHANGED_CELL_FLASH_MS,
   type ChangedCellFlashState,

@@ -1,5 +1,3 @@
-"use no memo";
-
 import { type TableLabels } from "@adapttable/core";
 import {
   FilterTriggerToggleState,

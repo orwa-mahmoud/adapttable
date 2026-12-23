@@ -20,7 +20,6 @@
  * browser's own control, another element being promoted. A remembered flag
  * would say "on" while the page had already left.
  */
-"use no memo";
 
 import type { FullscreenState } from "@adapttable/core/binding";
 import { useCallback, useEffect, useState } from "react";

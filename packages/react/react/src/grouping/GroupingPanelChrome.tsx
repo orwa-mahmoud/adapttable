@@ -5,8 +5,6 @@
  * transitions, part names, and the invisible live region only.
  */
 
-"use no memo";
-
 import {
   deferGroupingDropToInner,
   focusAfterAggregationRemoval,

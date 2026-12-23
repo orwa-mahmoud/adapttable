@@ -27,8 +27,6 @@
  * without knowing what any of them are.
  */
 
-"use no memo";
-
 import {
   DEFAULT_SIDE_PANEL_ID_PREFIX,
   handleSidePanelBodyKey,

@@ -28,7 +28,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   return (
     <Tooltip
       title={reason ?? label}
@@ -55,7 +54,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return children;
 }
 
@@ -69,7 +67,6 @@ function Menu({
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   return (
     <Dropdown
       trigger={["click"]}

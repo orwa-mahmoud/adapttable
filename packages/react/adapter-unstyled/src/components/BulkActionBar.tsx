@@ -17,7 +17,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   const className = useClassOfPart(rest["data-adapttable-part"]);
   const bannerClassName = useClassOfPart(
     scope?.attributes["data-adapttable-part"]
@@ -40,7 +39,6 @@ function Frame({
 
 /** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   const className = useClassOfPart(rest["data-adapttable-part"]);
   if (kind === "count") return <output {...rest} />;
   return <span {...rest} className={className} />;
@@ -55,7 +53,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   const className = useClassOfPart(rest["data-adapttable-part"]);
   return (
     <button

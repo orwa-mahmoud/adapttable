@@ -5,7 +5,6 @@
  * that never imports it never carries that math. The hooks mount in-tree
  * through `GROUPING_LIVE`.
  */
-"use no memo";
 
 import {
   type GroupByInput,

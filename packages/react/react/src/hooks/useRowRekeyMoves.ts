@@ -1,5 +1,4 @@
 /** State kept by row id that follows its rows through a rekey. */
-"use no memo";
 
 import { onRowRekeyMoves, type RowRekeyable } from "@adapttable/core/binding";
 import { useContext, useLayoutEffect } from "react";

@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { IconDescriptor, IconShape } from "@adapttable/core/binding";
 import { createElement, type ReactElement, type SVGProps } from "react";
 

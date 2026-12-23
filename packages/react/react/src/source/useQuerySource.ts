@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   type ColumnMetadata,
   type InfiniteQueryLike,
@@ -149,9 +147,7 @@ export function useQuerySource<
   TPage = PaginatedResponse<TRow>,
 >(options: UseQuerySourceOptions<TRow, TParams, TPage>): TableSource<TRow> {
   // The source is mutable and must see every render's inputs; its own state
-  // re-renders through the subscription below, and the result is memoized
-  // explicitly, so the compiler's cache would only skip updates.
-  "use no memo";
+  // re-renders through the subscription below.
   const {
     usePaginatedQuery,
     selectPage,
@@ -209,8 +205,7 @@ export function useQuerySource<
   const { fetchNextPage, refetch } = source;
 
   // Memoised so the returned source keeps its identity across unrelated
-  // renders — a fresh object every render defeated downstream memoization
-  // (this hook opts out of the React Compiler, so it memoizes by hand).
+  // renders: a fresh object every render defeats downstream memoization.
   // The mutators are destructured because the url-state RESULT object is
   // itself fresh every render; its members are the stable parts.
   const {

@@ -1,5 +1,3 @@
-"use no memo";
-
 import { withContextMenuCellCopy } from "@adapttable/core/binding";
 import { createElement, Fragment, type ReactNode } from "react";
 

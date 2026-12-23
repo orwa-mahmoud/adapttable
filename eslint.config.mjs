@@ -122,10 +122,9 @@ export default defineConfig(
     rules: {
       ...react.configs.recommended.rules,
       ...react.configs["jsx-runtime"].rules,
-      // Classic Rules of Hooks. The React Compiler runs in the build (and test)
-      // and auto-optimizes per component — bailing to our code on the few
-      // hand-tuned hot paths it can't beat — so we do NOT enable v7's full
-      // compiler rule set (it would flag those intentionally-kept manual memos).
+      // Classic Rules of Hooks. The packages ship without the React Compiler
+      // and memoize by hand, so v7's compiler rule set, which flags manual
+      // memos, stays off.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       // TypeScript props are the contract. This rule still fires on

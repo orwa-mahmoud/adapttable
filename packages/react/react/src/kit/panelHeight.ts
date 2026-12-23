@@ -1,5 +1,3 @@
-"use no memo";
-
 /**
  * The height a panel under its trigger can take before it reaches the bottom
  * of the window.

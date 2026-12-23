@@ -1,5 +1,3 @@
-"use no memo";
-
 import { resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,
@@ -52,9 +50,6 @@ export type { FeatureNotice, FeatureNoticeKind } from "@adapttable/core";
 export function useTableChrome<TRow>(
   props: ComposedTableProps<TRow>
 ): TableChrome<TRow> {
-  // The costly parts are memoized by hand below; compiling the rest adds
-  // bytes without saving a render.
-  "use no memo";
   const {
     source,
     columns,

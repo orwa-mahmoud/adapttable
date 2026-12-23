@@ -25,7 +25,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <MantineCheckbox
       ref={ctrl.focusRef}
@@ -52,7 +51,6 @@ function MultiSelect({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <MantineMultiSelect
       error={error}
@@ -77,7 +75,6 @@ function Select({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <MantineSelect
       error={error}
@@ -104,7 +101,6 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <TextInput
       error={error}

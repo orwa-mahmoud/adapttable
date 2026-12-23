@@ -1,5 +1,3 @@
-"use no memo";
-
 import { columnHeaderLabel } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 

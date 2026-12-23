@@ -4,7 +4,6 @@
  * Wording and the part name stay here so they cannot drift. Adapters pass
  * the button the end user clicks.
  */
-"use no memo";
 
 import type {
   GroupMoreButtonProps,

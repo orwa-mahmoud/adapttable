@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   type ExtraFilters,
   type FrontendEngineFactory,
@@ -142,8 +140,6 @@ export interface UseFrontendDataOptions<TRow> extends Pick<
 export function useFrontendData<TRow>(
   options: UseFrontendDataOptions<TRow>
 ): TableSource<TRow> {
-  // A pass-through: the compiler's cache would outweigh the call it saves.
-  "use no memo";
   return useFrontendDataWith(options, useTableUrlStateFor);
 }
 
@@ -165,9 +161,7 @@ export function useFrontendDataWith<TRow>(
 ): TableSource<TRow> {
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
-  // does not. The compiler's cache would skip a real refresh and add weight,
-  // so this hook stays opted out.
-  "use no memo";
+  // does not.
   const {
     data,
     getRowId,

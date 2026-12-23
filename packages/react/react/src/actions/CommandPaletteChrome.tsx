@@ -24,7 +24,6 @@
  * What the kit owns is every visible piece: the dialog surface, the input,
  * the rows.
  */
-"use no memo";
 
 import { type Command } from "@adapttable/core";
 import {

@@ -17,7 +17,6 @@
  * });
  * ```
  */
-"use no memo";
 
 import {
   applyRowPatches,

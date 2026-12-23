@@ -1,5 +1,4 @@
 /** Hand one element to several refs. */
-"use no memo";
 
 import type { Ref, RefCallback } from "react";
 

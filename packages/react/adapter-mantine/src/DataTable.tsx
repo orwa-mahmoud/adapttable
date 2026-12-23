@@ -50,8 +50,6 @@ function Frame({
   overlays,
   labels,
 }: Readonly<KitTableFrameProps>) {
-  // Lays out regions that are new on every table render; a cache would miss.
-  "use no memo";
   return (
     <FullscreenPortals container={fullscreenContainer}>
       <Paper {...rootProps} ref={rootRef} p="xs" radius="md" withBorder>
@@ -112,8 +110,6 @@ function Body<TRow>({
   headerOffset: number;
   props: KitTableProps<TRow>;
 }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
   const desktopBodyRef = useRef<HTMLTableSectionElement>(null);
   const mobileBodyRef = useRef<HTMLDivElement>(null);
   const mobile = view.chrome.body === "mobile";

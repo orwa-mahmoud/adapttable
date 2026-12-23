@@ -1,5 +1,3 @@
-"use no memo";
-
 import { useCallback, useRef, useState } from "react";
 
 import { useKept } from "../hooks/useKept";

@@ -9,8 +9,6 @@
  * list in its library's rhythm.
  */
 
-"use no memo";
-
 import { cellFlashAttr, mobileCardListStyle } from "@adapttable/core/binding";
 import {
   type ComponentType,
@@ -269,9 +267,6 @@ export function createMobileCards<TExtra>(
   function CardBase<TRow>(
     props: Readonly<MobileCardBodyProps<TRow> & CardExtras>
   ): ReactElement {
-    // The card is memoized whole with its own equality; a cache inside would
-    // repeat it.
-    "use no memo";
     const {
       row,
       index,
@@ -487,8 +482,6 @@ export function createMobileCards<TExtra>(
   return function MobileCards<TRow>(
     props: Readonly<KitMobileCardsProps<TRow, TExtra>>
   ): ReactElement {
-    // The compiler's cache around these slots is larger than the slots.
-    "use no memo";
     const {
       table,
       rows,

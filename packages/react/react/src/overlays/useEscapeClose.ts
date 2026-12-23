@@ -17,8 +17,6 @@
  * closes the editor; the Escape after it closes the menu.
  */
 
-"use no memo";
-
 import { shouldEscapeClose } from "@adapttable/core/binding";
 import { useEffect, useRef } from "react";
 

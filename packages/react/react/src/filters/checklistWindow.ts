@@ -3,8 +3,6 @@
  * width, and derive the window core's `checklistWindow` computes.
  */
 
-"use no memo";
-
 import {
   checklistSlice,
   type ChecklistWindowState,

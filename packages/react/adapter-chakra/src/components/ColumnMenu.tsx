@@ -51,7 +51,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     const trigger = variant === "outlined";
     let look: "ghost" | "outline" | "solid" = "ghost";
     if (trigger) look = "outline";
@@ -79,7 +78,6 @@ function IconButton({
   busy: _busy,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const filled = variant === "filled";
   let color: string | undefined;
   if (filled) color = FILLED;
@@ -109,7 +107,6 @@ function Select({
   style,
   "aria-label": ariaLabel,
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <Field.Root disabled={disabled} className={className} style={style}>
       {label ? <Field.Label fontSize="xs">{label}</Field.Label> : null}
@@ -144,7 +141,6 @@ function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>): ReactElement {
-  "use no memo";
   return (
     <Field.Root invalid={error !== undefined}>
       <Field.Label
@@ -197,7 +193,6 @@ export function Popover({
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
-  "use no memo";
   return (
     <ChakraPopover.Root
       open={open}

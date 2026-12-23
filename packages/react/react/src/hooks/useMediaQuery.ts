@@ -1,5 +1,3 @@
-"use no memo";
-
 import { notifyLayoutChange } from "@adapttable/core/binding";
 import { useCallback, useSyncExternalStore } from "react";
 

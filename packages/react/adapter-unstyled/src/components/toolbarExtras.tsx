@@ -21,7 +21,6 @@ import { Button } from "./kitPrimitives";
 /** A toolbar button: native, with the class of its part. */
 const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
   function ToolbarButton(props, ref) {
-    "use no memo";
     return (
       <Button
         ref={ref}
@@ -41,7 +40,6 @@ const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
  */
 const ExportButton = forwardRef<HTMLButtonElement, KitButtonProps>(
   function ExportButton({ busy, children, ...rest }, ref) {
-    "use no memo";
     const classNames = useClassNames();
     return (
       <Button

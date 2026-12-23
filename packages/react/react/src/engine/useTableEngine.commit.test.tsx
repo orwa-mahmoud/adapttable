@@ -52,9 +52,6 @@ function Table({
   data: Person[];
   onEngine: (engine: TableEngine<Person>) => void;
 }) {
-  // The harness reads the engine directly, which the React Compiler would
-  // otherwise memoize on the engine identity — stable by design.
-  "use no memo";
   const engine = useTableEngine<Person>({
     data,
     columns,
@@ -246,7 +243,6 @@ function LiveOptions({
   getSearchText?: (row: Person) => string;
   onEngine: (engine: TableEngine<Person>) => void;
 }) {
-  "use no memo";
   const engine = useTableEngine<Person>({
     data: [ADA, ALAN, GRACE],
     columns,
@@ -274,7 +270,6 @@ function Identity({
   tableId: string;
   onEngine: (engine: TableEngine<Person>) => void;
 }) {
-  "use no memo";
   const engine = useTableEngine<Person>({
     data: [ADA],
     columns,

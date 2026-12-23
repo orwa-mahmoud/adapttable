@@ -1,5 +1,3 @@
-"use no memo";
-
 import { type BulkAction, type FilterDef } from "@adapttable/core";
 import { standardFeatureList } from "@adapttable/core/binding";
 

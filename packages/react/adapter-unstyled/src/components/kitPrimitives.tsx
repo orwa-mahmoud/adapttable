@@ -40,7 +40,6 @@ export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
     },
     ref
   ) {
-    "use no memo";
     return (
       <button
         ref={mergeRefs(ref, elementRef)}
@@ -82,7 +81,6 @@ export function LinkButton({
   type = "button",
   ...rest
 }: Readonly<KitButtonProps>): ReactElement {
-  "use no memo";
   return (
     <button
       ref={elementRef}
@@ -134,7 +132,6 @@ export function iconButtonOf(base: CSSProperties) {
     },
     ref
   ) {
-    "use no memo";
     return (
       <button
         ref={mergeRefs(ref, elementRef)}
@@ -180,7 +177,6 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <input
       ref={elementRef}
@@ -199,7 +195,6 @@ const FIND_INPUT: CSSProperties = { font: "inherit", padding: "0.25em 0.5em" };
 
 /** The find bar's field, in the text's own font. */
 export function FindInput(props: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return <TextInput {...props} style={{ ...FIND_INPUT, ...props.style }} />;
 }
 
@@ -213,7 +208,6 @@ export function Select({
   label: _label,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <select
       value={value}
@@ -249,7 +243,6 @@ export function Checkbox({
   style,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   const box = (
     <input
       type="checkbox"
@@ -284,7 +277,6 @@ export function Text({
   as: As = "span",
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return <As {...rest} />;
 }
 
@@ -293,6 +285,5 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <hr style={style} {...data} />;
 }

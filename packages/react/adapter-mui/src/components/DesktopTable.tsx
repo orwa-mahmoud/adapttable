@@ -176,7 +176,6 @@ export function Row({
   selected,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   const palette = useTheme().palette;
   if (kind !== "body") return <TableRow ref={elementRef} {...rest} />;
   let sx = rowTints.get(palette);
@@ -218,7 +217,6 @@ function tableCell(
 
 /** A body or summary cell. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   return tableCell(kind, rest);
 }
 
@@ -228,14 +226,12 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   return tableCell(kind, rest);
 }
 
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <TableFooter {...props} />;
 }
 
@@ -250,7 +246,6 @@ export function Checkbox({
   className,
   ...data
 }: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <MuiCheckbox
       {...data}
@@ -272,7 +267,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <TableSortLabel
       {...buttonProps}
@@ -297,27 +291,22 @@ function SortLabel({
  * which remounts the table and retriggers scroll measurement.
  */
 function MuiScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
   return <Box {...props} />;
 }
 
 function MuiTableHost(props: ComponentProps<typeof Table>) {
-  "use no memo";
   return <Table {...props} />;
 }
 
 function MuiHeadHost(props: ComponentProps<typeof TableHead>) {
-  "use no memo";
   return <TableHead {...props} />;
 }
 
 function MuiBodyHost(props: ComponentProps<typeof TableBody>) {
-  "use no memo";
   return <TableBody {...props} />;
 }
 
 function MuiRowHost(props: ComponentProps<typeof TableRow>) {
-  "use no memo";
   return <TableRow {...props} />;
 }
 

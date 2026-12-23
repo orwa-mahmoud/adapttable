@@ -2,7 +2,6 @@
  * Native slots for chrome unit tests. Not a product widget — not exported
  * from `@adapttable/core`. Recreates the markup the tests already assert.
  */
-"use no memo";
 
 import type { ChangeEvent, ReactNode } from "react";
 

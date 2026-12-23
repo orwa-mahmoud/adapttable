@@ -1,5 +1,3 @@
-"use no memo";
-
 import {
   type ExtraFilters,
   type FeatureHostState,
@@ -141,9 +139,6 @@ export function useTableDataWithEngine<TRow>(
   options: UseTableDataOptions<TRow>,
   engine: FilterEngine | undefined
 ): UseTableDataResult<TRow> {
-  // The controller is mutable and must see every render's inputs; its pieces
-  // are memoized inside it, so the compiler's cache would only skip updates.
-  "use no memo";
   const {
     source,
     data,

@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from "react";
 
 const FRAME: CSSProperties = { display: "grid", minWidth: 0 };

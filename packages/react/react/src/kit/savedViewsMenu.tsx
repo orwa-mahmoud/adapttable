@@ -6,7 +6,6 @@
  * (a click applies one and closes the panel, the trailing button deletes it)
  * above a row that saves the current state under a typed name.
  */
-"use no memo";
 
 import {
   type CSSProperties,

@@ -99,8 +99,8 @@ export function mobileCardsMemoTests(
 
         fireEvent.click(boxes[0]!);
 
-        // At most the toggled card re-rendered (the compiler may even skip its
-        // accessor work) — an unmemoized list would re-run every card here.
+        // At most the toggled card re-rendered: an unmemoized list would re-run
+        // every card.
         expect(accessor.mock.calls.length - before).toBeLessThanOrEqual(
           columns.length
         );

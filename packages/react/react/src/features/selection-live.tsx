@@ -1,7 +1,6 @@
 /**
  * Row selection — mounts only when a selection-owning feature is composed.
  */
-"use no memo";
 
 import { sourceCapabilities } from "@adapttable/core";
 import { selectionResetKey } from "@adapttable/core/binding";

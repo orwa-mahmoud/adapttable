@@ -5,7 +5,6 @@
  * library. The entry is a separate package path: a table that does not
  * import this file never pays for it.
  */
-"use no memo";
 
 import {
   finiteSparklineValues,

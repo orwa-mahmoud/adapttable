@@ -5,7 +5,6 @@
  * {@link ./useVirtualChromeBodyData} and is mounted only by the virtualize
  * feature's in-tree body.
  */
-"use no memo";
 
 import { bodyCanLoadMore, resolveVirtualRows } from "@adapttable/core/binding";
 import { useMemo } from "react";

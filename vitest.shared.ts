@@ -1,5 +1,5 @@
 import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { createInstrumenter } from "istanbul-lib-instrument";
 import { defineConfig, type Plugin } from "vitest/config";
 
@@ -15,10 +15,9 @@ import {
  * environment, React plugin, and the coverage thresholds the whole
  * monorepo holds itself to (near-100%, enforced in CI).
  *
- * Coverage counts the source. The counters are attached by Babel before the
- * React Compiler transforms the file, so a percentage here is a statement or
- * branch someone wrote, and the tests still run against the compiled output
- * the build ships.
+ * Coverage counts the source. Babel attaches the counters before anything
+ * else transforms the file, so a percentage here is a statement or branch
+ * someone wrote.
  */
 
 /** The product sources coverage measures, shared by the instrumenter. */
@@ -54,10 +53,10 @@ const istanbulPluginOptions = {
  * Whether this run is collecting coverage.
  *
  * Instrumenting rewrites the code under test, so it is installed only when
- * coverage was asked for: a plain `vitest run` executes the compiler's own
- * output, byte for byte what the build ships. Vitest exposes no environment
- * flag for this, so the request is read from the command line and
- * {@link coverageGate} fails the run if that reading is ever wrong.
+ * coverage was asked for: a plain `vitest run` executes the code as it is.
+ * Vitest exposes no environment flag for this, so the request is read from
+ * the command line and {@link coverageGate} fails the run if that reading is
+ * ever wrong.
  */
 function coverageRequested(argv: readonly string[]): boolean {
   let requested = false;
@@ -76,7 +75,7 @@ const collectingCoverage = coverageRequested(process.argv);
  *
  * A run that collects coverage without the counters reports zero and reads
  * as a broken suite; a run that installs them without collecting measures
- * nothing and tests something other than the shipped output. Both are
+ * nothing and tests something other than the source. Both are
  * silent, so both stop the run here instead.
  */
 function coverageGate(): Plugin {
@@ -99,8 +98,8 @@ function coverageGate(): Plugin {
 }
 
 /**
- * Vitest instruments in a `post` Vite plugin, which would read the React
- * Compiler's output rather than the source. The Babel pass below has already
+ * Vitest instruments in a `post` Vite plugin, which would read transformed
+ * code rather than the source. The Babel pass below has already
  * attached the counters, so this hands the code back untouched and stays the
  * only instrumenter.
  *
@@ -130,20 +129,13 @@ function passthroughInstrumenter(options: {
 }
 
 export const sharedConfig = defineConfig({
-  // Run the React Compiler in the test build too (matching the shipped prod
-  // build), so the memoization tests exercise the real compiled output.
   plugins: [
     coverageGate(),
     react(),
-    babel({
-      // Babel runs plugins before presets, so on a coverage run the counters
-      // are attached to the source constructs and the React Compiler then
-      // memoizes the instrumented code: the percentages read the source
-      // while the tests still exercise compiled output. Without `--coverage`
-      // the array is empty and the compiler is the only pass.
-      plugins: collectingCoverage ? [["istanbul", istanbulPluginOptions]] : [],
-      presets: [reactCompilerPreset({ target: "18" })],
-    }),
+    // Babel only attaches the counters; without `--coverage` it has no work.
+    ...(collectingCoverage
+      ? [babel({ plugins: [["istanbul", istanbulPluginOptions]] })]
+      : []),
   ],
   test: {
     globals: true,

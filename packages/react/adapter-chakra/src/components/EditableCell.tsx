@@ -21,7 +21,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <ChakraCheckbox
       size="sm"
@@ -37,7 +36,6 @@ function Checkbox({
 }
 
 function Options({ ctrl }: Readonly<Pick<KitCellEditorProps, "ctrl">>) {
-  "use no memo";
   return ctrl.selectOptions.map((option) => (
     <option key={option.value} value={option.value}>
       {option.label}
@@ -51,7 +49,6 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <NativeSelect
       multiple
@@ -77,7 +74,6 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="sm"
@@ -103,7 +99,6 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <ChakraInput
       ref={ctrl.focusRef}

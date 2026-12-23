@@ -1,5 +1,3 @@
-"use no memo";
-
 import { rowClickProps as coreRowClickProps } from "@adapttable/core/binding";
 import type { HTMLAttributes } from "react";
 

@@ -1,7 +1,6 @@
 /**
  * The React face of the neutral slot helpers.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 

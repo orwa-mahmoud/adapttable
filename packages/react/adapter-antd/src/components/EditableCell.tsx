@@ -28,7 +28,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <AntCheckbox
       data-adapttable-part="edit-cell-editor"
@@ -54,7 +53,6 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <AntSelect
       mode="multiple"
@@ -80,7 +78,6 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <AntSelect
       status={statusOf(ctrl.error)}
@@ -106,7 +103,6 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <AntInput
       status={statusOf(ctrl.error)}

@@ -1,5 +1,3 @@
-"use no memo";
-
 import type { RowDetailOptions } from "@adapttable/core";
 import { createElement } from "react";
 

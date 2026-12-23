@@ -2,7 +2,6 @@
  * The composition's areas, each part built by the feature that draws it from
  * the finished view and the table's props.
  */
-"use no memo";
 
 import type { ReactNode } from "react";
 
@@ -63,7 +62,6 @@ function CommandPalette<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome } = view;
   const exportState = useFeatureState(EXPORT_STATE);
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
@@ -85,7 +83,6 @@ function CommandPalette<TRow>({
 }
 
 function GroupingPanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const state = view.tableProps.groupingPanel;
   if (!state) return null;
   const { chrome } = view;
@@ -105,7 +102,6 @@ function GroupingPanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function SidePanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const sidePanel = props.sidePanel;
   if (sidePanel?.open == null) return null;
   return (
@@ -126,7 +122,6 @@ function SidePanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
   if (!view.filtersNode || props.filtersMode !== "drawer") return null;
   const { chrome } = view;
@@ -149,7 +144,6 @@ function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function StatusBar<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome, source, table } = view;
   return (
     <FeatureSlot
