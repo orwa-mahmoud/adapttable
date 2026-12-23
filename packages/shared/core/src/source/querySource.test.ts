@@ -380,6 +380,30 @@ describe("createQuerySource", () => {
       ).toBe("t9");
     });
 
+    it("pages on when the reader returns to a query before the other answers", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      const first = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      const draw = (query: InfiniteQueryLike<Page>) => {
+        source.params(CURSOR, store.view);
+        const frame = source.update({ query });
+        source.commit();
+        return frame;
+      };
+      draw(first);
+      // Another search is asked for and dropped; the first answer stays.
+      store.set({ search: "ada" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(1);
+      store.set({ search: "" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(2);
+      store.set({ page: 2 });
+      expect(
+        (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
+      ).toBe("t2");
+    });
+
     it("restarts the trail from page 1 when the query means something else", () => {
       const source = createQuerySource<Row, TableQueryParams, Page>();
       const store = viewStore();

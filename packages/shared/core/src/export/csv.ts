@@ -2,7 +2,7 @@ import { storedValue } from "../columns/columnValue";
 import type { ColumnMetadata } from "../contracts/columns";
 import { isBrowser } from "../utils/env";
 import { getPath } from "../utils/path";
-import { dateDayText } from "./dateText";
+import { dateCellText } from "./dateText";
 
 /**
  * Options for `rowsToCsv`.
@@ -32,8 +32,9 @@ export interface RowsToCsvOptions<TRow> {
 }
 
 /**
- * A cell value as text: primitives stringify, a date is the day a reader sees,
- * anything else is empty. Internal: a file and a copy write the same text.
+ * A cell value as text: primitives stringify, a date is the day a reader sees
+ * with the time when it has one, anything else is empty. Internal: a file and a
+ * copy write the same text.
  */
 export function cellText(value: unknown): string {
   if (typeof value === "string") return value;
@@ -41,7 +42,7 @@ export function cellText(value: unknown): string {
     return String(value);
   }
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return dateDayText(value);
+    return dateCellText(value);
   }
   return "";
 }

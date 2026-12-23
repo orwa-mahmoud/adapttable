@@ -7,7 +7,7 @@
  * imports nothing either.
  */
 
-import { dateDayText, dateTimeText, isDateOnly } from "./dateText";
+import { dateCellText } from "./dateText";
 
 /**
  * The direction the print document should use.
@@ -50,7 +50,7 @@ export function exportCellText(value: unknown): string {
   }
   if (typeof value === "boolean") return value ? "true" : "false";
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return isDateOnly(value) ? dateDayText(value) : dateTimeText(value);
+    return dateCellText(value);
   }
   return "";
 }

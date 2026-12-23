@@ -234,6 +234,20 @@ describe("rowClickProps", () => {
       expect(right.preventDefault).not.toHaveBeenCalled();
     });
 
+    it("leaves an arrow held with Alt, Ctrl or Cmd to the browser", () => {
+      const cards = grid();
+      const props = rowClickProps(ROW, vi.fn());
+      for (const held of ["altKey", "ctrlKey", "metaKey"] as const) {
+        for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]) {
+          const event = Object.assign(keyEvent(key, cards[4]!), {
+            [held]: true,
+          });
+          props?.onKeyDown(event);
+          expect(event.preventDefault).not.toHaveBeenCalled();
+        }
+      }
+    });
+
     it("swaps Left and Right in a right-to-left list, and keeps Down on screen", () => {
       const cards = grid("rtl");
       press("ArrowLeft", cards[0]!);

@@ -361,7 +361,7 @@ export function createServerSourceWith<TRow>(
     if (config.loading || cursorBase !== trailKey) return undefined;
     if (countsByTrail(config) && isLostPage(cursors, page)) return undefined;
     const token = config.nextCursor ?? null;
-    const answer = { answer: config.rows, token, page };
+    const answer = { answer: config.rows, token, page, trailKey };
     return isEarlierAnswer(recorded, answer) ? undefined : answer;
   }
 
@@ -416,15 +416,19 @@ export function createServerSourceWith<TRow>(
     // A new sort, filter, search, grouping or page size makes every token the
     // server issued meaningless. Drop the trail and start again from page 1.
     if (cursorMode && cursorBase !== trailKey) {
-      cursorBase = trailKey;
-      cursors = EMPTY_CURSOR_TRAIL;
       // The answer on screen belongs to the query before; none of its tokens
       // opens a page of this one.
-      recorded = {
-        answer: config.rows,
-        token: config.nextCursor ?? null,
-        page: 0,
-      };
+      const token = config.nextCursor ?? null;
+      if (recorded?.answer !== config.rows || recorded.token !== token) {
+        recorded = {
+          answer: config.rows,
+          token,
+          page: view.page,
+          trailKey: cursorBase ?? "",
+        };
+      }
+      cursorBase = trailKey;
+      cursors = EMPTY_CURSOR_TRAIL;
       changed = true;
       view.setPage(1);
     }
