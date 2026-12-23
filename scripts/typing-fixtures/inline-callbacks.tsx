@@ -23,6 +23,7 @@ import { rowDetail } from "@adapttable/mui/row-detail";
 import { rowReorder } from "@adapttable/mui/row-reorder";
 import { selection } from "@adapttable/mui/selection";
 import { tree } from "@adapttable/mui/tree";
+import { aggregate } from "@adapttable/react";
 import { feature } from "@adapttable/react/features";
 
 interface Person {
@@ -117,6 +118,18 @@ export const groupedFromPanel = (
         }),
       }),
     ]}
+  />
+);
+
+export const groupedByDeclaration = (
+  <DataTable
+    {...table}
+    features={[
+      groupingPanel("team", {
+        groupAggregates: aggregate({ name: "count" }, { columns }),
+      }),
+    ]}
+    summaryRow={aggregate({ name: "count" }, { columns })}
   />
 );
 

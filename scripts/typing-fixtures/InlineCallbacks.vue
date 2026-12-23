@@ -6,6 +6,7 @@
   once for each kit, with the kit's name in place of `vuetify`.
 -->
 <script setup lang="ts">
+import { aggregate } from "@adapttable/vue";
 import { feature } from "@adapttable/vue/features";
 import { type ColumnDef, DataTable } from "@adapttable/vuetify";
 import { batchEditing } from "@adapttable/vuetify/batch-editing";
@@ -99,6 +100,15 @@ const table = { data: rows, columns, rowKey: (row: Person) => row.id };
         }),
       }),
     ]"
+  />
+  <DataTable
+    v-bind="table"
+    :features="[
+      groupingPanel('team', {
+        groupAggregates: aggregate({ name: 'count' }, { columns }),
+      }),
+    ]"
+    :summary-row="aggregate({ name: 'count' }, { columns })"
   />
   <DataTable
     v-bind="table"

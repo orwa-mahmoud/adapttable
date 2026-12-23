@@ -15,4 +15,4 @@
 "@adapttable/vuetify": patch
 ---
 
-A callback written in a template's `features` knows the table's row: `:features="[editing((row) => save(row.id))]"` type-checks with no type argument, and so do `rowAppearance`, `cellSpan`, `grouping`, `rowDetail`, `tree`, `filters`, the families and the preset.
+A callback written in a template's `features` knows the table's row: `:features="[editing((row) => save(row.id))]"` type-checks with no type argument, and so do `rowAppearance`, `cellSpan`, `grouping`, `rowDetail`, `tree`, `filters`, the families and the preset. `aggregate({ budget: "sum" }, { columns })` takes its row from the columns, so it fits `groupAggregates` as written.

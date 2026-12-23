@@ -110,8 +110,8 @@ export function findWithNavTests(
         fireEvent.click(part("find-next")!);
         await waitFor(() => {
           expect(current()).toHaveTextContent("Adam");
+          expect(document.activeElement).toBe(current());
         });
-        expect(document.activeElement).toBe(current());
         expect(part("find-count")).toHaveTextContent("2 of 2");
 
         fireEvent.keyDown(findInput(), { key: "Enter" });
