@@ -8,6 +8,7 @@ import { h, type StyleValue, type VNodeChild } from "vue";
 import { naiveButton } from "../controls/button";
 import { naiveInput } from "../controls/input";
 import { naiveSelect } from "../controls/select";
+import { naiveTooltip } from "../controls/tooltip";
 import { NaiveExamplesMenu } from "./ExamplesMenu";
 import { NaiveAssistantSheet } from "./Sheet";
 
@@ -43,23 +44,30 @@ const surface = (
   );
 
 export const naiveAssistantControls: TableAssistantSlots = {
-  Button: (props) =>
-    naiveButton(
-      {
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ],
-      { size: props.part === "assistant-launcher" ? "medium" : "small" }
-    ),
+  Button: (props) => {
+    const button = () =>
+      naiveButton(
+        {
+          "data-adapttable-part": props.part,
+          "aria-label": props.label,
+          "aria-expanded": props.expanded,
+          "aria-description":
+            props.tooltip === props.label ? undefined : props.tooltip,
+          title: props.disabled ? props.tooltip : undefined,
+          class: props.className,
+          disabled: props.disabled,
+          onClick: props.onClick,
+        },
+        [
+          props.icon,
+          props.iconOnly && props.icon ? null : (props.children ?? props.label),
+        ],
+        { size: props.part === "assistant-launcher" ? "medium" : "small" }
+      );
+    return props.tooltip && !props.disabled
+      ? naiveTooltip(props.tooltip, button)
+      : button();
+  },
   Composer: (props) =>
     naiveInput({
       type: "textarea",
