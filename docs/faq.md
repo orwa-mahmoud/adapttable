@@ -175,25 +175,25 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-22 with React and the UI kit external.
+on 2026-12-23 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | 21.8 KiB   |
-| `DataTable` from an adapter                | ~64–72 KiB |
+| `useFrontendData` + `useDataTable` (react) | 19.5 KiB   |
+| every core export                          | 23.1 KiB   |
+| `DataTable` from an adapter                | ~61–66 KiB |
 
 The first row is the one to read: a working headless table with the React
-binding costs about as much as core's main entry alone, because the parts you
-never import never arrive. The every-export row imports the whole main entry at
-once and measures 21.8 KiB.
+binding costs less than everything core's main entry exports, because the parts
+you never import never arrive. The every-export row imports the whole main entry at
+once and measures 23.1 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
 the export writers on `@adapttable/core/export`, label resolution on
 `@adapttable/core/locale`, aggregation on `@adapttable/core/grouping`, the grouping engines on `@adapttable/core/engine`, and each specialty engine (pivot, formula,
 grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
-land within ~8 KiB of each other, so switching kits does not change what you
+land within ~5 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
 a package still installs that package.
 
@@ -201,7 +201,8 @@ The third row is what composition buys. Every optional feature lives on its own
 entry point, so a plain `DataTable` carries none of them: no drag machine, no
 virtualizer, no export writer, no filter engine. Each one arrives with the
 import that names it — `features={[grouping("team")]}` — and costs what it
-weighs. [Feature composition](./features.md) has the detail.
+weighs. A plain list long enough to be windowed by itself loads the row window
+then, about 14 KiB more. [Feature composition](./features.md) has the detail.
 
 These are not estimates. `pnpm budget` bundles each of those imports for real
 and fails the build if one crosses its ceiling, and it checks this table against

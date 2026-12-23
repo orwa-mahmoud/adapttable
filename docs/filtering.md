@@ -213,7 +213,7 @@ Every kit's filters entry exports `filtersWith` and the six widgets:
 (both `dateRange` and `numberRange`). A filter whose widget was not composed
 throws when its field draws, naming the filter and the widget to add. A type
 registered with its own `render` draws that, whatever was composed. Measured
-2026-11-18 on MUI, a table with text filters only is 4.4 KiB (min+gzip)
+2026-12-23 on MUI, a table with text filters only is 3.7 KiB (min+gzip)
 lighter than one with every widget.
 
 `filtersDeclared(widgets, specs)` builds the engine from the specs you pass

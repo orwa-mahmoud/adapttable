@@ -565,22 +565,22 @@ installs that package. Tree-shaking drops unused exports from an application
 bundle. The every-export row is `export *` from `@adapttable/core`: the whole
 public surface imported at once, not the download of a table.
 
-| Fixture (`--case`)      | What it imports                        |         2026-11-09 min+gzip | Ceiling |
-| ----------------------- | -------------------------------------- | --------------------------: | ------: |
-| `core-every-export`     | `export *` from `@adapttable/core`     |  21.8 KiB initial and total |  28 KiB |
-| `core-basic-table`      | `createBasicTableEngine`               |   4.7 KiB initial and total |   6 KiB |
-| `core-simple-table`     | `createTableEngine`                    |  10.3 KiB initial and total |  20 KiB |
-| `react-simple-table`    | `useFrontendData` + `useDataTable`     |  21.5 KiB initial and total |  35 KiB |
-| `mui-table`             | MUI `DataTable`                        |  71.2 KiB initial and total |  80 KiB |
-| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  83.3 KiB initial and total | 160 KiB |
-| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 133.3 KiB initial and total | 160 KiB |
+| Fixture (`--case`)      | What it imports                        |   Initial |     Total |
+| ----------------------- | -------------------------------------- | --------: | --------: |
+| `core-every-export`     | `export *` from `@adapttable/core`     |  23.1 KiB |  23.1 KiB |
+| `core-basic-table`      | `createBasicTableEngine`               |   6.4 KiB |   6.4 KiB |
+| `core-simple-table`     | `createTableEngine`                    |  10.2 KiB |  10.2 KiB |
+| `react-simple-table`    | `useFrontendData` + `useDataTable`     |  19.5 KiB |  19.5 KiB |
+| `mui-table`             | MUI `DataTable`                        |  61.7 KiB |  75.3 KiB |
+| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  71.3 KiB |  84.9 KiB |
+| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 112.2 KiB | 125.8 KiB |
 
-These seven fixtures emitted no lazy chunk, so initial and total are the same
-number. `core-every-export` is 21.8 KiB, measured 2026-12-22: the names a table
-uses, which are what core's main entry serves. The machinery the bindings use,
-export, aggregation and the grouping engines are on their own entries. The FAQ
-quotes that row as measured and rounds the headless row to ~21 KiB. The features page rounds the MUI pair to 72 KiB
-and 133 KiB. A later `pnpm budget` is what moves those published figures.
+Measured 2026-12-23, min+gzip. The 13.6 KiB between a kit table's two numbers is
+the row window, which a plain list loads when it is long enough to need one.
+Every ceiling is in `scripts/bundle-ceilings.json`, 3% over the measured size;
+`node scripts/bundle-budget.mjs --update` measures and rewrites it. Core's main
+entry serves the names a table uses. The machinery the bindings use, export,
+aggregation and the grouping engines are on their own entries.
 
 ## Supported Node
 
