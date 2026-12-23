@@ -532,7 +532,47 @@ export function appendedRows<TRow>(
   if (rows === stash.prevProp) {
     return { rows: stash.rows, appending: true, pending: true };
   }
+  if (rows.length === 0) {
+    return { rows: stash.rows, appending: true, pending: false };
+  }
   return { rows: [...stash.rows, ...rows], appending: true, pending: false };
+}
+
+/**
+ * An append and how far it got: `"asked"` until the next page answers,
+ * `"landed"` once it did, `"failed"` while the page has to be asked for again.
+ *
+ * @internal
+ */
+export interface TrackedAppend<TRow> extends AppendStash<TRow> {
+  readonly phase: "asked" | "landed" | "failed";
+}
+
+/**
+ * The append with the host's answer taken in. The same object while nothing
+ * about it changed.
+ *
+ * @internal
+ */
+export function trackAppend<TRow>(
+  append: TrackedAppend<TRow>,
+  answer: {
+    readonly rows: readonly TRow[];
+    readonly loading: boolean;
+    readonly failed: boolean;
+  }
+): TrackedAppend<TRow> {
+  const { rows, loading, failed } = answer;
+  const to = (phase: TrackedAppend<TRow>["phase"]) =>
+    phase === append.phase ? append : { ...append, phase };
+  if (rows.length > 0 && rows !== append.prevProp) return to("landed");
+  // No rows of the page are in hand: a host keeps the page before, or clears
+  // its rows, both while a request runs and after it failed.
+  if (loading) return append.phase === "landed" ? append : to("asked");
+  if (failed) return to("failed");
+  return append.phase === "asked" && rows !== append.prevProp
+    ? to("landed")
+    : append;
 }
 
 /**

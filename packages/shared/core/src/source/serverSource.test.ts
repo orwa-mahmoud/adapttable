@@ -583,23 +583,132 @@ describe("createServerSource", () => {
       expect(store.view.page).toBe(1);
     });
 
-    it("drops the stash when the query moves or the append fails", () => {
+    it("drops the loaded pages when the query moves", () => {
       const source = createServerSource<Row>();
       const store = viewStore();
       const pageOne = rowsOf("a", "b");
       render(source, config({ ...infinite, rows: pageOne }), store);
       source.fetchNextPage();
-      render(
-        source,
-        config({ ...infinite, rows: pageOne, error: new Error("x") }),
-        store
-      );
+      store.set({ search: "ada", page: 1 });
+      render(source, config({ ...infinite, rows: pageOne }), store);
       const after = render(
         source,
         config({ ...infinite, rows: rowsOf("c", "d") }),
         store
       );
       expect(after.rows.map((row) => row.id)).toEqual(["c", "d"]);
+    });
+
+    /** Pages 1 and 2 on screen, page 3 of 3 asked for. */
+    function askedForPageThree(overrides: Partial<ServerSourceConfig<Row>>) {
+      const listener = vi.fn<TableQueryListener>();
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const host = (patch: Partial<ServerSourceConfig<Row>>) =>
+        render(
+          source,
+          config({
+            ...infinite,
+            total: 6,
+            onQueryChange: listener,
+            ...overrides,
+            ...patch,
+          }),
+          store
+        );
+      host({ rows: rowsOf("a", "b"), nextCursor: "t2" });
+      source.fetchNextPage();
+      const pageTwo = rowsOf("c", "d");
+      host({ rows: pageTwo, nextCursor: "t3" });
+      source.fetchNextPage();
+      host({ rows: pageTwo, nextCursor: "t3", loading: true });
+      return { source, store, host, listener, pageTwo };
+    }
+    const ids = (frame: { readonly rows: readonly Row[] }) =>
+      frame.rows.map((row) => row.id);
+    const error = new Error("offline");
+
+    it.each([
+      ["keeps the last page's rows", {}, false],
+      ["clears its rows", {}, true],
+      ["pages by cursor", { supports: { cursor: true }, total: 0 }, false],
+    ] as const)(
+      "keeps the loaded pages when the next one fails and the host %s",
+      (_name, overrides, clears) => {
+        const { source, store, host, listener, pageTwo } =
+          askedForPageThree(overrides);
+        const kept = { rows: clears ? [] : pageTwo, nextCursor: "t3" };
+        const failed = host({ ...kept, error });
+        expect(ids(failed)).toEqual(["a", "b", "c", "d"]);
+        expect(failed.isFetchingNextPage).toBe(false);
+        expect(failed.hasNextPage).toBe(true);
+
+        // The app clears the error and the reader scrolls on: the page that
+        // failed is asked for again, not the one after it.
+        const cleared = host(kept);
+        expect(cleared.isFetchingNextPage).toBe(false);
+        expect(cleared.hasNextPage).toBe(true);
+        const sent = listener.mock.calls.length;
+        source.fetchNextPage();
+        expect(store.view.page).toBe(3);
+        const again = host({ ...kept, loading: true });
+        expect(again.isFetchingNextPage).toBe(true);
+        expect(listener).toHaveBeenCalledTimes(sent + 1);
+        expect(listener.mock.calls[sent]?.[0]).toMatchObject({ page: 3 });
+
+        const landed = host({ rows: rowsOf("e", "f"), nextCursor: null });
+        expect(ids(landed)).toEqual(["a", "b", "c", "d", "e", "f"]);
+        expect(landed.hasNextPage).toBe(false);
+      }
+    );
+
+    it("appends the failed page when a retry brings it", () => {
+      const { source, host, pageTwo } = askedForPageThree({});
+      host({ rows: pageTwo, error });
+      source.refetch();
+      // This host keeps its error until the answer is in.
+      expect(ids(host({ rows: pageTwo, error, loading: true }))).toEqual([
+        "a",
+        "b",
+        "c",
+        "d",
+      ]);
+      expect(ids(host({ rows: rowsOf("e", "f") }))).toEqual([
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+      ]);
+    });
+
+    it("asks for nothing when the failed page has no handler to send it", () => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      const { source, store, host, pageTwo } = askedForPageThree({
+        onQueryChange: undefined,
+      });
+      host({ rows: pageTwo, error });
+      const after = host({ rows: pageTwo });
+      source.fetchNextPage();
+      expect(store.view.page).toBe(3);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(ids(after)).toEqual(["a", "b", "c", "d"]);
+    });
+
+    it("keeps every page when a refresh of the last one fails", () => {
+      const { source, store, host } = askedForPageThree({ total: 10 });
+      const pageThree = rowsOf("e", "f");
+      host({ rows: pageThree });
+      host({ rows: pageThree, loading: true });
+      const failed = host({ rows: pageThree, error });
+      expect(ids(failed)).toEqual(["a", "b", "c", "d", "e", "f"]);
+      const after = host({ rows: pageThree });
+      expect(ids(after)).toEqual(["a", "b", "c", "d", "e", "f"]);
+      source.fetchNextPage();
+      expect(store.view.page).toBe(4);
     });
   });
 
