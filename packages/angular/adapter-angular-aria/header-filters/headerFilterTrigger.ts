@@ -62,7 +62,7 @@ import {
           role="dialog"
           [attr.aria-label]="caption()"
           data-adapttable-part="filter-header-cell"
-          style="position: fixed; z-index: 10050; width: 20rem; max-width: calc(100vw - 16px); box-sizing: border-box; overflow-y: auto; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid currentColor"
+          style="position: fixed; z-index: 10050; width: 20rem; max-width: calc(100vw - 16px); box-sizing: border-box; overflow-y: auto; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent)"
         >
           <adapt-auto-filter-form
             [defs]="[p.def]"

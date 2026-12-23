@@ -7,11 +7,13 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type ContextMenuSlots,
   injectTableContextMenu,
+  placeMenuAtPoint,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { Menu, MenuItem } from "@angular/aria/menu";
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -93,8 +95,9 @@ export class AdaptContextMenuSeparator {
       [class]="props().className"
       [style.position]="'fixed'"
       [style.z-index]="1000"
-      [style.left.px]="props().at.x"
-      [style.top.px]="props().at.y"
+      [style.max-width.vw]="90"
+      [style.max-height.vh]="80"
+      [style.overflow]="'auto'"
       [style.min-width.px]="180"
       [style.background]="'canvas'"
       [style.color]="'canvastext'"
@@ -134,6 +137,10 @@ export class AdaptContextMenuSurface {
   protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
+    afterRenderEffect(() => {
+      const menu = this.menu()?.nativeElement;
+      if (menu) placeMenuAtPoint(menu, this.props().at);
+    });
     afterNextRender(() => {
       this.entries()[0]?.focus();
     });

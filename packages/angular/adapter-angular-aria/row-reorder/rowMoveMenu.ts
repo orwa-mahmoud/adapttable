@@ -57,7 +57,7 @@ const REORDER_BUTTON = {
         role="menu"
         [attr.aria-label]="p.label"
         data-adapttable-part="row-move-menu-content"
-        style="position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; padding: 0.5rem; border: 1px solid currentColor; border-radius: 0.375rem; background: Canvas; color: CanvasText"
+        style="position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
       >
         @if (p.confirmation; as confirmation) {
           <div

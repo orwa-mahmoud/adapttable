@@ -84,6 +84,7 @@
     [data-adapttable-part="footer"],
     [data-adapttable-part="toolbar-extras"],
     [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"],
     [data-adapttable-part="search-field"],
     [data-adapttable-part="pager"]
   ) {
@@ -96,9 +97,12 @@
   padding: 0.75rem;
   border-block-end: 1px solid var(--adapt-aria-line);
 }
+.adapt-aria [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
 .adapt-aria [data-adapttable-part="footer"] {
   justify-content: space-between;
-  margin-block-start: 0.8rem;
+  padding: 0.75rem;
 }
 .adapt-aria [data-adapttable-part="search-field"] {
   position: relative;
@@ -166,11 +170,19 @@
   vertical-align: middle;
   margin-inline-start: 0.3rem;
 }
+.adapt-aria [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
 .adapt-aria [data-adapttable-part="cards"] {
   gap: 0.75rem;
+  padding: 0.75rem;
 }
 .adapt-aria
-  :is([data-adapttable-part="card"], [data-adapttable-part="summary-card"]) {
+  :is(
+    [data-adapttable-part="card"],
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="cards"] > [data-adapttable-part^="pinned-summary-"]
+  ) {
   min-inline-size: 0;
   background: var(--adapt-aria-surface);
   border: 1px solid var(--adapt-aria-line);
