@@ -73,9 +73,14 @@ function Grid(props: {
   headerCheckbox?: boolean;
   /** The rendered columns are a window over the full set. */
   columnsWindowed?: boolean;
+  /** Draw only the first N columns — what hiding a column does. */
+  columnLimit?: number;
 }) {
   const rows = props.rows ?? makeRows(3);
-  const columns = props.editable === true ? EDITABLE : COLUMNS;
+  const columns = (props.editable === true ? EDITABLE : COLUMNS).slice(
+    0,
+    props.columnLimit ?? COLUMNS.length
+  );
   const focus = useGridFocus<Row>({
     enabled: props.enabled ?? true,
     headerCheckbox: props.headerCheckbox,
@@ -103,7 +108,7 @@ function Grid(props: {
       <table {...focus.getGridProps()}>
         <thead>
           <tr>
-            {COLUMNS.map((column, col) => (
+            {columns.map((column, col) => (
               <th
                 key={column.key}
                 {...focus.getColumnHeaderProps(col, {
@@ -133,7 +138,7 @@ function Grid(props: {
         <tbody>
           {rendered.map((row, i) => (
             <tr key={row.id} {...focus.getRowProps(first + i)}>
-              {COLUMNS.map((column, col) => (
+              {columns.map((column, col) => (
                 <td
                   key={column.key}
                   {...focus.getCellProps({ row: first + i, col })}
@@ -193,6 +198,27 @@ describe("useGridFocus", () => {
     fireEvent.keyDown(screen.getByRole("grid"), { key: "ArrowDown" });
     expect(cellAt(1, 0)).toHaveAttribute("tabindex", "0");
     expect(cellAt(0, 0)).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("keeps one tab stop when the active cell leaves the table", () => {
+    const stops = () =>
+      Array.from(
+        document.querySelectorAll('[data-grid-cell][tabindex="0"]'),
+        (cell) => cell.getAttribute("data-grid-cell")
+      );
+    const rows = makeRows(3);
+    const { rerender } = render(<Grid rows={rows} />);
+    act(() => cellAt(2, 1)?.focus());
+    expect(stops()).toEqual(["2:1"]);
+    // A hidden column, with the rows untouched.
+    rerender(<Grid rows={rows} columnLimit={1} />);
+    expect(stops()).toEqual(["2:0"]);
+    expect(cellAt(2, 0)).toHaveFocus();
+    // Fewer rows, then another page.
+    rerender(<Grid rows={makeRows(2)} columnLimit={1} />);
+    expect(stops()).toEqual(["1:0"]);
+    rerender(<Grid rows={makeRows(3, 10)} firstRowIndex={10} rowCount={13} />);
+    expect(stops()).toEqual(["10:0"]);
   });
 
   it("swaps the arrows under RTL", () => {

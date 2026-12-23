@@ -49,7 +49,7 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. Automatic focus recovery after removing the focused row or column is not yet implemented. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When a page change, a filter or a hidden column removes the active cell, the nearest remaining cell becomes the tab stop. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 

@@ -49,3 +49,70 @@ it("focuses a revealed DOM window when its logical rows and column data stay unc
     root.querySelector('[data-grid-cell="1:0"]')
   );
 });
+
+it("keeps one tab stop when the active row or column leaves the table", async () => {
+  type Row = Record<"id" | "name", string>;
+  const make = (ids: string[]): Row[] => ids.map((id) => ({ id, name: id }));
+  const rows = shallowRef(make(["a", "b", "c"]));
+  const columns = shallowRef<{ key: keyof Row }[]>([
+    { key: "id" },
+    { key: "name" },
+  ]);
+  const Table = defineComponent({
+    setup() {
+      const grid = useGridFocus<Row>(() => ({
+        enabled: true,
+        rows: rows.value,
+        rowCount: rows.value.length,
+        columns: columns.value,
+      }));
+      return () =>
+        h("table", grid.value.getGridProps(), [
+          h(
+            "tbody",
+            rows.value.map((row, index) =>
+              h(
+                "tr",
+                { key: row.id },
+                columns.value.map((column, col) =>
+                  h(
+                    "td",
+                    {
+                      key: column.key,
+                      ...grid.value.getCellProps({ row: index, col }),
+                    },
+                    row[column.key]
+                  )
+                )
+              )
+            )
+          ),
+        ]);
+    },
+  });
+  const root = document.createElement("div");
+  document.body.append(root);
+  const app = createApp(Table);
+  app.mount(root);
+  stops.push(() => {
+    app.unmount();
+    root.remove();
+  });
+  const tabStops = () =>
+    Array.from(root.querySelectorAll('[tabindex="0"]'), (cell) =>
+      cell.getAttribute("data-grid-cell")
+    );
+  await nextTick();
+  root.querySelector<HTMLElement>('[data-grid-cell="2:1"]')!.focus();
+  await nextTick();
+  expect(tabStops()).toEqual(["2:1"]);
+  columns.value = [{ key: "id" }];
+  await nextTick();
+  await nextTick();
+  expect(tabStops()).toEqual(["2:0"]);
+  rows.value = make(["a"]);
+  await nextTick();
+  await nextTick();
+  expect(tabStops()).toEqual(["0:0"]);
+  expect(document.activeElement?.getAttribute("data-grid-cell")).toBe("0:0");
+});

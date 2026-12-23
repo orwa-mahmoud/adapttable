@@ -11,6 +11,11 @@ A table with a hundred cells should not be a hundred tab stops. Compose
 grid semantics and a screen reader that says where you are. See
 [feature composition](./features.md).
 
+When a page change, a filter or a hidden column takes the active cell away, the
+nearest cell left becomes the tab stop, so the grid stays reachable. DOM focus
+follows only if it was lost with the cell; it never leaves the control you are
+using.
+
 **Related:** [Accessible React data table](./accessibility.md) ·
 [Cell editing](./cell-editing.md) · [Virtualization](./virtualization.md) ·
 [Columns](./columns.md)
