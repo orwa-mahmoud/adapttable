@@ -20,6 +20,16 @@ const FRAMEWORK_GUIDES = Object.freeze({
 /** The published origin. Every absolute URL the site emits starts with it. */
 export const ORIGIN = "https://adapttable.orwamahmoud.com";
 
+/**
+ * The origin that serves the recorded clips: a Worker of its own that holds
+ * media files and nothing else. Every clip address in a README or a docs page
+ * starts with it.
+ */
+export const MEDIA_ORIGIN = "https://adapttable-media.orwamahmoud.com";
+
+/** The wrangler release that deploys the site and the media Worker. */
+export const WRANGLER_VERSION = "4.136.3";
+
 /** The framework section the current docs and demos are published in. */
 export const FRAMEWORK = "react";
 
@@ -176,3 +186,12 @@ export const demoRoute = (dir = "", framework = FRAMEWORK) => {
  * @returns {string}
  */
 export const siteUrl = (route) => `${ORIGIN}${route}`;
+
+/**
+ * An absolute URL of a file on the media origin.
+ *
+ * @param {string} path - The file's path below the origin, e.g.
+ *   `vue/element-plus/pivot-v1.mp4`.
+ * @returns {string}
+ */
+export const mediaUrl = (path) => `${MEDIA_ORIGIN}/${trimRouteSlashes(path)}`;
