@@ -270,10 +270,8 @@ export function useDataTableShell<TRow>(
     paged: chrome.source.paginationMode === "paged",
     sortBy: chrome.source.sortBy,
     sortDir: chrome.source.sortDir,
-    sortColumnName: sortedColumnName(
-      chrome.columnLayout.visibleColumns,
-      chrome.source.sortBy
-    ),
+    sortLevels: chrome.source.sortLevels,
+    columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });
 
   const result: DataTableShellResult<TRow> = {
