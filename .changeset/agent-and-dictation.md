@@ -5,3 +5,4 @@
 - A table with `tableAgent()` is about 4.9 KiB smaller (gzip): 40.0 to 35.1 KiB in React and 35.0 in Vue.
 - The assistant sets a filter of your own type with the values that type stores.
 - When a browser grants the microphone but cannot record it, dictation reports an error instead of a refusal, and the microphone is released.
+- The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
