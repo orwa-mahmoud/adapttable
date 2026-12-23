@@ -16,7 +16,7 @@ import {
 } from "vue";
 
 import { useClassNames } from "../classNamesContext";
-import { placeNativeOverlay } from "../overlayPlacement";
+import { placeNativeOverlay, SURFACE_BORDER } from "../overlayPlacement";
 import NativeFilterDialog from "./NativeFilterDialog.vue";
 
 function focusInitialControl(root: HTMLElement): void {
@@ -157,7 +157,13 @@ export const NativeFilterSurface = defineComponent(
             return;
           }
           if (!props.anchor) return;
-          placeNativeOverlay(element, props.anchor, props.dir);
+          placeNativeOverlay(
+            element,
+            props.anchor,
+            props.dir,
+            // A column's filter opens over that column, not beside the table.
+            props.part === "filter-header-cell" ? "start" : "end"
+          );
           position.value = {
             left: element.style.left,
             top: element.style.top,
@@ -312,7 +318,11 @@ export const NativeFilterSurface = defineComponent(
             maxInlineSize: "calc(100vw - 16px)",
             maxBlockSize: "calc(100dvh - 16px)",
             overflow: "hidden",
-            padding: 0,
+            padding: props.part === "filter-header-cell" ? "0.5rem" : 0,
+            border:
+              props.className || names.value.filtersPopover
+                ? undefined
+                : SURFACE_BORDER,
             margin: 0,
             inset: "auto",
             inlineSize: "22rem",
