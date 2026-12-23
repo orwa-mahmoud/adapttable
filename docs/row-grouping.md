@@ -193,6 +193,9 @@ the handler an `info.key` naming the request, and `responseKey` is where the
 answer's key comes back:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+import { useState } from "react";
+
 const [rows, setRows] = useState<Person[]>([]);
 const [answered, setAnswered] = useState<string>();
 
