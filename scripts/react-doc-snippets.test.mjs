@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -13,24 +14,61 @@ import { it } from "node:test";
 
 import ts from "typescript";
 
-import { entrySource } from "./feature-entry-source.mjs";
+import { sourcePaths } from "./feature-entry-source.mjs";
 import { REPO_ROOT } from "./packages.mjs";
 
 const DOCS = join(REPO_ROOT, "docs");
 const SHOWCASE = join(REPO_ROOT, "apps", "showcase");
 
-/** The guides whose complete examples are compiled. */
-const PAGES = ["realtime.md"];
+/**
+ * Guides, or one example of a guide named by its component, whose inline row
+ * callbacks wait for the row type the feature factories infer; they join the
+ * check with that inference.
+ */
+const HELD = new Set([
+  "cell-editing.md",
+  "nested-tables.md",
+  "row-grouping.md",
+  "toolbar-and-view-controls.md#Budgets",
+]);
+
+/**
+ * Modules a guide imports that the workspace does not install: another
+ * router, or the reader's own kit. An example that imports one is not compiled.
+ */
+const NOT_INSTALLED = new Set([
+  "@acme/ui",
+  "@tanstack/react-router",
+  "next/navigation",
+  "react-router",
+]);
+
+/** The React guides: every page at the top of `docs/`. */
+const PAGES = readdirSync(DOCS)
+  .filter((file) => file.endsWith(".md") && !HELD.has(file))
+  .sort();
+
+/** Whether every module the example imports resolves from one pasted file. */
+function standsAlone(code) {
+  return [...code.matchAll(/ from "([^"]+)"/g)].every(
+    ([, module]) => !module.startsWith(".") && !NOT_INSTALLED.has(module)
+  );
+}
+
+/** The component an example exports. */
+function componentName(code) {
+  return /^export (?:default )?function (\w+)/m.exec(code)?.[1];
+}
 
 /**
  * An example is complete when it imports what it uses and exports a component:
  * a reader can paste it into a file. Shorter blocks are excerpts of the page
- * around them.
+ * around them, and a block that imports a sibling file is one file of several.
  */
 function completeExamples() {
   return PAGES.flatMap((page) => {
     const markdown = readFileSync(join(DOCS, page), "utf8");
-    const found = [...markdown.matchAll(/^```tsx\r?\n([\s\S]*?)^```\s*$/gm)]
+    return [...markdown.matchAll(/^```tsx\r?\n([\s\S]*?)^```\s*$/gm)]
       .map((match) => ({
         page,
         code: match[1],
@@ -38,29 +76,20 @@ function completeExamples() {
       }))
       .filter(
         ({ code }) =>
-          /^import /m.test(code) && /^export (?:default )?function /m.test(code)
+          /^import /m.test(code) &&
+          componentName(code) !== undefined &&
+          standsAlone(code) &&
+          !HELD.has(`${page}#${componentName(code)}`)
       );
-    assert.ok(found.length > 0, `docs/${page} has no complete example`);
-    return found;
   });
 }
 
-/** Every entry the examples import, resolved to its authored source. */
-function sourcePaths(examples) {
-  const specifiers = new Set(
-    examples.flatMap(({ code }) =>
-      [...code.matchAll(/from "(@adapttable\/[\w/-]+)"/g)].map(
-        (match) => match[1]
-      )
-    )
-  );
-  return Object.fromEntries(
-    [...specifiers].map((specifier) => {
-      const source = entrySource(specifier);
-      assert.ok(source, `${specifier} is not a published entry`);
-      return [specifier, [source]];
-    })
-  );
+/**
+ * Every entry of the shared and React packages, resolved to its authored
+ * source, so an example is checked against the code and not against a build.
+ */
+function workspacePaths() {
+  return sourcePaths((pkg) => pkg.group === "shared" || pkg.group === "react");
 }
 
 function compile(examples) {
@@ -91,7 +120,7 @@ function compile(examples) {
         noEmit: true,
         skipLibCheck: true,
         types: [],
-        paths: sourcePaths(examples),
+        paths: workspacePaths(),
       }
     );
     return ts.getPreEmitDiagnostics(program).flatMap((diagnostic) => {
@@ -112,5 +141,7 @@ function compile(examples) {
 }
 
 it("compiles every complete React guide example", () => {
-  assert.deepEqual(compile(completeExamples()), []);
+  const examples = completeExamples();
+  assert.ok(examples.length > 0, "no React guide has a complete example");
+  assert.deepEqual(compile(examples), []);
 });
