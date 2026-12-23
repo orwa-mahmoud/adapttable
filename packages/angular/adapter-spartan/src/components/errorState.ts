@@ -4,7 +4,7 @@
 import type { TableLabels } from "@adapttable/angular";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import { HlmButton } from "../helm/controls";
+import { HlmAlert, HlmButton } from "../helm/controls";
 
 /**
  * The error a table shows in place of its rows.
@@ -12,11 +12,11 @@ import { HlmButton } from "../helm/controls";
  * @public
  */
 @Component({
-  imports: [HlmButton],
+  imports: [HlmAlert, HlmButton],
   selector: "adapt-error-state",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="alert" data-adapttable-part="error">
+    <div adaptHlmAlert role="alert" data-adapttable-part="error">
       <strong>{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
       <small>{{ error().message }}</small>

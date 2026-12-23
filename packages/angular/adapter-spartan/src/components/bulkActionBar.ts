@@ -18,7 +18,7 @@ import {
   type Signal,
 } from "@angular/core";
 
-import { HlmButton } from "../helm/controls";
+import { HlmButton, HlmTooltip } from "../helm/controls";
 
 /**
  * The selection bar: how many rows are selected, "select all matching"
@@ -27,7 +27,7 @@ import { HlmButton } from "../helm/controls";
  * @internal
  */
 @Component({
-  imports: [HlmButton],
+  imports: [HlmButton, HlmTooltip],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -66,19 +66,25 @@ import { HlmButton } from "../helm/controls";
           {{ p.labels.clearAll }}
         </button>
         @for (action of actions(); track action.action.key) {
-          <button
-            adaptHlmButton
-            type="button"
-            data-adapttable-part="bulk-button"
-            [attr.title]="action.reason ?? null"
-            [attr.data-color]="action.action.color ?? null"
-            [disabled]="
-              action.reason !== undefined || runner.pending() !== null
-            "
-            (click)="run(action.action)"
+          <span
+            [adaptHlmTooltip]="action.reason ?? null"
+            [style.display]="action.reason ? 'inline-flex' : 'contents'"
           >
-            {{ action.action.label }}
-          </button>
+            <button
+              adaptHlmButton
+              type="button"
+              data-adapttable-part="bulk-button"
+              [style.pointer-events]="action.reason ? 'none' : null"
+              [attr.title]="action.reason ?? null"
+              [attr.data-color]="action.action.color ?? null"
+              [disabled]="
+                action.reason !== undefined || runner.pending() !== null
+              "
+              (click)="run(action.action)"
+            >
+              {{ action.action.label }}
+            </button>
+          </span>
         }
         @if (errorMessage(); as message) {
           <span data-adapttable-part="bulk-error" role="alert">{{

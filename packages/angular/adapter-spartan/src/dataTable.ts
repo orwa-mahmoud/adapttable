@@ -16,6 +16,7 @@ import {
 import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { BrnProgress, BrnProgressIndicator } from "@spartan-ng/brain/progress";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -24,10 +25,13 @@ import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
 import {
+  HlmBadge,
   HlmButton,
   HlmInput,
   HlmNativeOption,
   HlmNativeSelect,
+  HlmProgress,
+  HlmProgressIndicator,
 } from "./helm/controls";
 
 export type {
@@ -41,10 +45,15 @@ export type {
 @Component({
   selector: "adapt-data-table",
   imports: [
+    BrnProgress,
+    BrnProgressIndicator,
+    HlmBadge,
     HlmButton,
     HlmInput,
     HlmNativeSelect,
     HlmNativeOption,
+    HlmProgress,
+    HlmProgressIndicator,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,

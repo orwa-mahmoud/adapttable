@@ -113,7 +113,9 @@
             ></span>
             {{ v.table.labels().filters }}
             @if (f.count() > 0) {
-              <span data-spartan-part="filters-count">{{ f.count() }}</span>
+              <span adaptHlmBadge data-spartan-part="filters-count">{{
+                f.count()
+              }}</span>
             }
           </button>
         </ng-template>
@@ -206,10 +208,13 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <progress
+      <brn-progress
+        adaptHlmProgress
         [attr.aria-label]="v.table.labels().loading"
         data-spartan-part="refresh-indicator"
-      ></progress>
+      >
+        <brn-progress-indicator adaptHlmProgressIndicator />
+      </brn-progress>
     }
 
     <ng-template #featureSidePanel>

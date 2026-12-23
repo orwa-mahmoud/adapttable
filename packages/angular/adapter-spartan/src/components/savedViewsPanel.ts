@@ -22,7 +22,7 @@ import {
   viewChild,
 } from "@angular/core";
 
-import { HlmButton, HlmInput } from "../helm/controls";
+import { HlmButton, HlmInput, HlmTooltip } from "../helm/controls";
 
 /** One row's layout, as the chrome computed it. */
 interface SavedViewsLayoutView {
@@ -148,7 +148,7 @@ class AdaptSavedViewsSurface {
 @Component({
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButton, AdaptSavedViewGlyph, NgTemplateOutlet],
+  imports: [HlmButton, HlmTooltip, AdaptSavedViewGlyph, NgTemplateOutlet],
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -163,7 +163,7 @@ class AdaptSavedViewsSurface {
         <button
           adaptHlmButton
           type="button"
-          [attr.title]="props().applyLabel"
+          [adaptHlmTooltip]="props().applyLabel"
           [style]="nameStyle()"
           (click)="props().onApply()"
         >
@@ -194,7 +194,7 @@ class AdaptSavedViewsSurface {
             [style]="props().layout.control"
             [attr.aria-label]="control.label"
             [attr.aria-pressed]="control.pressed"
-            [attr.title]="control.label"
+            [adaptHlmTooltip]="control.label"
             (click)="run()"
           >
             <adapt-saved-view-glyph [glyph]="control.glyph" />
