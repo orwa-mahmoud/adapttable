@@ -90,7 +90,7 @@ export function pasteGridSelection<TRow>(
           firstRowIndex: session.firstRow(),
         });
         count = edits.length;
-        return session.options.onPaste?.(edits);
+        return count > 0 ? session.options.onPaste?.(edits) : undefined;
       },
       () =>
         session.say(

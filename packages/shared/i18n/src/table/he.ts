@@ -232,6 +232,8 @@ export const heTable: TableLocaleLabels = {
   editUndone: (cells) => `שוחזרו ${cells} תאים`,
   editRedone: (cells) => `בוצעו מחדש ${cells} תאים`,
   editNothingToUndo: "אין מה לבטל",
+  editUndoFailed: "הביטול נכשל",
+  editRedoFailed: "הביצוע מחדש נכשל",
   findInTable: "חיפוש בטבלה",
   findPlaceholder: "חיפוש בטבלה",
   findMatchCount: (current, total) =>

@@ -235,6 +235,8 @@ export const ptTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} células restauradas`,
   editRedone: (cells) => `${cells} células refeitas`,
   editNothingToUndo: "Nada a desfazer",
+  editUndoFailed: "Falha ao desfazer",
+  editRedoFailed: "Falha ao refazer",
   findInTable: "Localizar na tabela",
   findPlaceholder: "Localizar na tabela",
   findMatchCount: (current, total) =>

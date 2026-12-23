@@ -234,6 +234,8 @@ export const urTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} خانے بحال ہوئے`,
   editRedone: (cells) => `${cells} خانے دوبارہ ہوئے`,
   editNothingToUndo: "کالعدم کرنے کو کچھ نہیں",
+  editUndoFailed: "کالعدم نہیں کیا جا سکا",
+  editRedoFailed: "دوبارہ نہیں کیا جا سکا",
   findInTable: "ٹیبل میں تلاش",
   findPlaceholder: "ٹیبل میں تلاش",
   findMatchCount: (current, total) =>

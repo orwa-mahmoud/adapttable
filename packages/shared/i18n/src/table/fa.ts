@@ -233,6 +233,8 @@ export const faTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} خانه بازیابی شد`,
   editRedone: (cells) => `${cells} خانه دوباره انجام شد`,
   editNothingToUndo: "چیزی برای واگرد نیست",
+  editUndoFailed: "واگرد ناموفق بود",
+  editRedoFailed: "انجام دوباره ناموفق بود",
   findInTable: "جستجو در جدول",
   findPlaceholder: "جستجو در جدول",
   findMatchCount: (current, total) =>

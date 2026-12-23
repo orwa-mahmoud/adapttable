@@ -238,6 +238,8 @@ export const itTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} celle ripristinate`,
   editRedone: (cells) => `${cells} celle ripetute`,
   editNothingToUndo: "Niente da annullare",
+  editUndoFailed: "Annullamento non riuscito",
+  editRedoFailed: "Ripristino non riuscito",
   findInTable: "Cerca nella tabella",
   findPlaceholder: "Cerca nella tabella",
   findMatchCount: (current, total) =>
