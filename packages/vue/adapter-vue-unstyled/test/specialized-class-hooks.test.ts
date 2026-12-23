@@ -436,8 +436,10 @@ describe("native specialized structural class hooks", () => {
       const spacers = host.querySelectorAll<HTMLElement>(
         part("virtual-spacer")
       );
-      expect(spacers).toHaveLength(2);
-      expect(host.querySelectorAll(".virtual-pad")).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      const count = mobile ? 1 : 2;
+      expect(spacers).toHaveLength(count);
+      expect(host.querySelectorAll(".virtual-pad")).toHaveLength(count);
       for (const spacer of spacers) {
         expect(spacer.classList.contains("virtual-pad")).toBe(true);
         expect(spacer.tagName).toBe(mobile ? "DIV" : "TR");

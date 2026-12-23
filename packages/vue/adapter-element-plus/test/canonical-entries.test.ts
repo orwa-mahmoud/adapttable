@@ -119,7 +119,8 @@ describe("Element Plus canonical public entries", () => {
       const spacers = [
         ...view.root.querySelectorAll<HTMLElement>(part("virtual-spacer")),
       ];
-      expect(spacers).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      expect(spacers).toHaveLength(mobile ? 1 : 2);
       for (const spacer of spacers) {
         expect(spacer.tagName).toBe(mobile ? "DIV" : "TR");
         expect(spacer.classList.contains("host-spacer")).toBe(true);
