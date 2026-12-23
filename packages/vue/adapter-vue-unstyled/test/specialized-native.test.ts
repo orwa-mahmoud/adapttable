@@ -196,11 +196,21 @@ describe("native specialized controls", () => {
       root,
       '[data-adapttable-part="row-reorder-handle"]'
     );
-    for (const key of [" ", "ArrowDown", " "]) {
+    const press = async (key: string) => {
       grip.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
       await settle();
-    }
+    };
+    const row = (id: string) =>
+      node<HTMLElement>(root, `[data-row-id="${id}"]`).style;
+    await press(" ");
+    expect(Number(row("a").opacity)).toBeLessThan(1);
+    expect(row("b").opacity).toBe("");
+    await press("ArrowDown");
+    expect(row("b").boxShadow).toContain("inset");
+    await press(" ");
     expect(changed).toHaveBeenCalledWith(0, 1, rows[0]);
+    expect(row("a").opacity).toBe("");
+    expect(row("b").boxShadow).toBe("");
     expect(root.querySelector('[data-row-id="a"]')).not.toBeNull();
     mobile.value = true;
     await settle();

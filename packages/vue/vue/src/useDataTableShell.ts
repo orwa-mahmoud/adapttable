@@ -983,15 +983,15 @@ export function useDataTableShell<TRow>(
       const model = original;
       original = {
         ...model,
-        attrs: {
-          ...model.attrs,
-          ...reorder.rowAttrs(
+        attrs: mergeVueAttrs(
+          model.attrs,
+          reorder.rowAttrs(
             model.key,
             localIndex,
             model.row,
             table.windowStart.value
-          ),
-        },
+          )
+        ),
         reorder: (mobile) =>
           renderFeatureSlot(rowReorderControlKey<TRow>(), slotFills.value, {
             model: reorder,

@@ -143,6 +143,8 @@ describe("injectRowReorder", () => {
     expect(host.reorder().lifted).toEqual({ rowId: "1", from: 0 });
     expect(host.reorder().announcement).toBe("Row 1 lifted");
     expect(host.reorder().rowAttrs("1", 0)["data-dragging"]).toBe("");
+    expect(host.reorder().rowAttrs("1", 0).style?.opacity).toBeLessThan(1);
+    expect(host.reorder().rowAttrs("2", 1).style).toBeUndefined();
 
     host.reorder().handleKeyDown(key("ArrowDown"), "1", 0, PEOPLE[0]!, 0, 3);
     expect(host.reorder().overIndex).toBe(1);
@@ -174,6 +176,7 @@ describe("injectRowReorder", () => {
     expect(over.defaultPrevented).toBe(true);
     expect(host.reorder().overIndex).toBe(2);
     expect(host.reorder().rowAttrs("3", 2)["data-drop"]).toBe("after");
+    expect(host.reorder().rowAttrs("3", 2).style?.boxShadow).toContain("inset");
 
     host.reorder().dropProps(2, PEOPLE[2]!, 0).onDrop(drag("drop", transfer));
     expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(0, 2, PEOPLE[0]);

@@ -25,6 +25,7 @@ import {
   type rowPinningControl,
   type rowReorderRowAttributes,
   type rowReorderRuntimeOptions,
+  type RowReorderState,
   type toggleTreeNode,
   type treeExportExpandedIds,
 } from "@adapttable/core/binding";
@@ -99,8 +100,10 @@ export interface RowReorderImplementation {
   readonly controller: typeof createRowReorderController;
   /** The controller's options from the live table. */
   readonly runtimeOptions: typeof rowReorderRuntimeOptions;
-  /** A row's lifted and drop-target attributes. */
-  readonly rowAttributes: typeof rowReorderRowAttributes;
+  /** A row's lifted and drop-target attributes, and the paint they carry. */
+  readonly rowAttributes: (
+    ...args: Parameters<typeof rowReorderRowAttributes>
+  ) => ReturnType<RowReorderState<unknown>["rowAttrs"]>;
   /** Whether a row waits on the host to confirm its move. */
   readonly isMovePending: typeof isRowMovePending;
 }

@@ -292,6 +292,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     return {
       dragging: marker?.["data-dragging"] ?? null,
       drop: marker?.["data-drop"] ?? null,
+      paint: marker?.style,
     };
   }
 
@@ -304,12 +305,16 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       readonly inert?: boolean;
       readonly dragging?: string | null;
       readonly drop?: string | null;
+      readonly paint?: object;
     }
   ) {
+    const own = part ? { ...attrs, "data-adapttable-part": part } : attrs;
     return {
       content,
       part,
-      attrs: part ? { ...attrs, "data-adapttable-part": part } : attrs,
+      attrs: wiring?.paint
+        ? { ...own, style: { ...(own.style as object), ...wiring.paint } }
+        : own,
       inert: wiring?.inert === true,
       dragging: wiring?.dragging ?? null,
       drop: wiring?.drop ?? null,

@@ -15,6 +15,7 @@ import {
   createRowReorderController,
   isRowMovePending,
   ROW_LABELS,
+  rowReorderDropStyle,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
@@ -25,7 +26,14 @@ import type { RowReorderFeature } from "./rowReorderContracts";
 const ROW_REORDER_IMPLEMENTATION: RowReorderImplementation = {
   controller: createRowReorderController,
   runtimeOptions: rowReorderRuntimeOptions,
-  rowAttributes: rowReorderRowAttributes,
+  rowAttributes: (state, rowId, localIndex) => {
+    const marks = rowReorderRowAttributes(state, rowId, localIndex);
+    // Only the lifted row and the row under it are painted.
+    return marks["data-dragging"] === undefined &&
+      marks["data-drop"] === undefined
+      ? marks
+      : { ...marks, style: rowReorderDropStyle(marks) };
+  },
   isMovePending: isRowMovePending,
 };
 

@@ -22,6 +22,7 @@ import {
   type RowMoveMenuSlotProps,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
+  rowReorderDropStyle,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
@@ -116,6 +117,18 @@ function sameSourceView<TRow>(
     keys.every((key) => Object.is(previousState[key], nextState[key]))
   );
 }
+/** The marks and the paint of the lifted row and of the row under it. */
+function rowMarks<TRow>(
+  snapshot: RowReorderSnapshot<TRow>,
+  id: string,
+  index: number
+): Attrs {
+  const marks = rowReorderRowAttributes(snapshot, id, index);
+  return marks["data-dragging"] === undefined &&
+    marks["data-drop"] === undefined
+    ? marks
+    : { ...marks, style: rowReorderDropStyle(marks) };
+}
 export function useRowReorder<TRow>(
   input: MaybeRefOrGetter<RowReorderControllerOptions<TRow>>
 ) {
@@ -171,7 +184,7 @@ export function useRowReorder<TRow>(
       ownsPending: (row) =>
         isRowMovePending(current.pendingMove, row, options.value.getRowId),
       rowAttrs: (id, index, row, windowStart) => ({
-        ...rowReorderRowAttributes(current, id, index),
+        ...rowMarks(current, id, index),
         onDragover: (event: DragEvent) => {
           const value = dragEvent(event);
           if (value) actions.dragOver(value, index);
