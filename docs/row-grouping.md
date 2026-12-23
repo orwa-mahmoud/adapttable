@@ -398,10 +398,10 @@ import { useGroupCollapseUrlState } from "@adapttable/react";
 const groups = useGroupCollapseUrlState({ urlKey: "people" });
 
 <DataTable
-  {...groups}
-  features={[groupingPanel("team")]}
+  data={rows}
   columns={columns}
   rowKey={rowKey}
+  features={[groupingPanel("team", groups)]}
 />;
 ```
 

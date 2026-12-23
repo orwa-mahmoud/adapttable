@@ -5,9 +5,11 @@ import {
 import {
   type ColumnDef,
   createMemoryAdapter,
+  type UrlStateAdapter,
   useFrontendData,
+  useGroupCollapseUrlState,
 } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useMemo } from "react";
 import { expect } from "vitest";
 
@@ -105,6 +107,46 @@ export function groupingPanelControlsTests(
         expect(
           screen.getByRole("button", { name: "Remove Team from grouping" })
         ).toBeInTheDocument();
+      });
+    });
+
+    function LinkedGroups({
+      urlAdapter,
+    }: Readonly<{ urlAdapter: UrlStateAdapter }>) {
+      const groups = useGroupCollapseUrlState({ urlAdapter, urlKey: "people" });
+      return (
+        <Table<Row>
+          data={ROWS}
+          columns={COLUMNS}
+          rowKey={(row) => row.id}
+          urlSync={false}
+          forceMobile={false}
+          features={[groupingPanel<Row>("team", groups)]}
+        />
+      );
+    }
+
+    const folded = (urlAdapter: UrlStateAdapter) =>
+      new URLSearchParams(urlAdapter.getSearch()).get("people.groupClosed");
+
+    describe(`folded groups in the ${kit.name} link`, () => {
+      it("writes a folded group to the URL and opens it folded again", async () => {
+        const urlAdapter = createMemoryAdapter("");
+        const first = render(<LinkedGroups urlAdapter={urlAdapter} />);
+        expect(screen.queryByText("Open")).not.toBeNull();
+
+        fireEvent.click(
+          document.querySelector('[data-adapttable-part="group-toggle"]')!
+        );
+        await waitFor(() => {
+          expect(folded(urlAdapter)).not.toBeNull();
+        });
+        expect(screen.queryByText("Open")).toBeNull();
+        first.unmount();
+
+        render(<LinkedGroups urlAdapter={urlAdapter} />);
+        expect(screen.queryByText("Open")).toBeNull();
+        expect(screen.queryByText("Done")).not.toBeNull();
       });
     });
   });
