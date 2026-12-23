@@ -424,16 +424,18 @@ export function createQuerySource<
     page: number
   ): RecordedAnswer | undefined {
     const lastPage = query.data?.pages.at(-1);
+    const trailKey = request?.trailKey;
     if (
       settings.supports?.cursor !== true ||
       lastPage === undefined ||
-      trailBase !== request?.trailKey ||
+      trailKey === undefined ||
+      trailBase !== trailKey ||
       (uncounted && isLostPage(cursors, page))
     ) {
       return undefined;
     }
     const token = settings.nextCursor?.(lastPage) ?? null;
-    const answered = { answer: lastPage, token, page };
+    const answered = { answer: lastPage, token, page, trailKey };
     return isEarlierAnswer(recorded, answered) ? undefined : answered;
   }
 
@@ -457,7 +459,6 @@ export function createQuerySource<
     if (cursorMode && trailBase !== request.trailKey) {
       trailBase = request.trailKey;
       cursors = EMPTY_CURSOR_TRAIL;
-      if (recorded) recorded = { ...recorded, page: 0 };
       changed = true;
       setPage(1);
     }

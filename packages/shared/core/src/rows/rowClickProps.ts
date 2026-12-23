@@ -162,6 +162,8 @@ export function rowClickProps<TRow>(
         onRowClick(row);
         return;
       }
+      // Alt+Left is Back and Cmd+Down is the end of the page: the browser's.
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const next = arrowRowStop(event.currentTarget, event.key);
