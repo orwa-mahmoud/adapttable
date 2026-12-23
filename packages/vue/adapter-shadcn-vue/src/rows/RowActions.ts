@@ -20,6 +20,7 @@ import { shadcnAction } from "../tableControls";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -80,8 +81,11 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
         DropdownMenuContent,
         {
           "data-slot": "dropdown-menu-content",
-          class:
+          "data-adapttable-part": "row-actions-list",
+          class: [
             "adapttable-shadcn-vue z-50 grid min-w-32 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            props.classNames.rowActionsList,
+          ],
           sideOffset: 4,
           collisionPadding: 8,
           align: "end",

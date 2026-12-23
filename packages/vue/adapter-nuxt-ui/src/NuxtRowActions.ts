@@ -203,7 +203,11 @@ const NuxtRowActionsPresentation = /*#__PURE__*/ defineComponent(
                   as: "div",
                   role: "menu",
                   "aria-label": props.label,
-                  class: "adapttable-nuxt-row-menu",
+                  "data-adapttable-part": "row-actions-list",
+                  class: [
+                    "adapttable-nuxt-row-menu",
+                    props.classNames.rowActionsList,
+                  ],
                   ui: { body: "adapttable-nuxt-row-menu-body" },
                   onKeydown: keydown,
                 },

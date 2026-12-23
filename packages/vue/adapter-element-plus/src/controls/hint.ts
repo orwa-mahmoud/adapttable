@@ -25,8 +25,15 @@ export function withElementHint(
   const description = text === name ? undefined : text;
   return h(
     ElTooltip,
-    // Beside its control, so it shows in a fullscreen table too.
-    { key, content: text, teleported: false, strategy: "fixed" },
+    // Beside its control, so it shows in a fullscreen table too. The tooltip
+    // takes no key: a key it takes never presses the control.
+    {
+      key,
+      content: text,
+      teleported: false,
+      strategy: "fixed",
+      triggerKeys: [],
+    },
     {
       default: () =>
         h("span", { style: { display: "inline-flex" } }, [

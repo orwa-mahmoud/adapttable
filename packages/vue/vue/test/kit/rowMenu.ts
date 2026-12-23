@@ -135,6 +135,45 @@ export function rowMenuTests(kit: VueRowMenuKit): readonly ConformanceTest[] {
       ).toEqual([false, true, false]);
     });
 
+    it("puts the menu's class round its trigger and the list's on the open list", async () => {
+      const { root, trigger, items } = await openMenu(
+        [{ key: "open", label: "Open", onClick: vi.fn() }],
+        { rowActionsMenu: "host-menu", rowActionsList: "host-list" }
+      );
+      const [menu, ...menus] = root.ownerDocument.querySelectorAll(
+        part("row-actions-menu")
+      );
+      const [list, ...lists] = root.ownerDocument.querySelectorAll(
+        part("row-actions-list")
+      );
+      expect([menus, lists]).toEqual([[], []]);
+      expect(menu?.classList.contains("host-menu")).toBe(true);
+      expect(menu?.contains(trigger)).toBe(true);
+      expect(list?.classList.contains("host-list")).toBe(true);
+      expect(items.every((item) => list?.contains(item))).toBe(true);
+      expect(list?.contains(trigger)).toBe(false);
+    });
+
+    it("says in the row menu why an action is blocked", async () => {
+      const { items } = await openMenu([
+        {
+          key: "archive",
+          label: "Archive",
+          onClick: vi.fn(),
+          disabledReason: () => "Still in use",
+        },
+        { key: "open", label: "Open", onClick: vi.fn() },
+      ]);
+      const says = (item: HTMLElement) =>
+        item.title === "Still in use" ||
+        item.textContent?.includes("Still in use") === true;
+      expect(items.map(says)).toEqual([true, false]);
+      expect(items.map((item) => item.getAttribute("aria-label"))).toEqual([
+        "Archive",
+        "Open",
+      ]);
+    });
+
     const dangerous = (elements: readonly Element[]) =>
       elements.map(
         (element) =>

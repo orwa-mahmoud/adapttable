@@ -21,6 +21,7 @@ import { rekaTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -74,7 +75,8 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
       h(
         DropdownMenuContent,
         {
-          class: "at-reka-menu",
+          "data-adapttable-part": "row-actions-list",
+          class: ["at-reka-menu", props.classNames.rowActionsList],
           sideOffset: 5,
           collisionPadding: 8,
           align: "end",
