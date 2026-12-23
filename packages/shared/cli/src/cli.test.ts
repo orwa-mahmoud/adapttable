@@ -329,7 +329,9 @@ describe("runInit", () => {
       []
     );
     runInit(io);
-    expect(logs.join("\n")).toContain("targets Chakra v3");
+    expect(logs.join("\n")).toContain(
+      "@adapttable/chakra needs @chakra-ui/react 3 or newer"
+    );
   });
 
   it("stays quiet for Chakra v3 (the supported major)", () => {
@@ -338,7 +340,7 @@ describe("runInit", () => {
       []
     );
     runInit(io);
-    expect(logs.join("\n")).not.toContain("targets Chakra v3");
+    expect(logs.join("\n")).not.toContain("or newer");
   });
 
   it("upgrades a Tailwind project with components.json to shadcn", () => {
@@ -1064,6 +1066,51 @@ describe("the guide init points at", () => {
       expect(output(info)).not.toMatch(
         /first public release|registry availability|local packages/i
       );
+    }
+  );
+});
+
+describe("a UI library older than its adapter accepts", () => {
+  const cases = KITS.flatMap((info) => {
+    const library = info.signals[0];
+    const accepted =
+      library === undefined
+        ? undefined
+        : manifestFor(info).peerDependencies?.[library];
+    if (library === undefined || accepted === undefined) return [];
+    const oldest = Math.min(...majors(accepted).map(Number));
+    return [{ kit: info.kit, info, library, oldest }];
+  });
+  const output = (info: KitInfo, library: string, major: number) => {
+    const framework = info.framework ?? "react";
+    const { io, logs } = makeIO(
+      JSON.stringify({
+        dependencies: { ...HOSTS[framework], [library]: `^${major}.0.0` },
+      }),
+      [],
+      framework === "angular" ? ["angular.json"] : []
+    );
+    expect(runInit(io).kit).toBe(info.kit);
+    return logs.join("\n");
+  };
+
+  it("covers every kit that has a UI library of its own", () => {
+    expect(cases).toHaveLength(25);
+  });
+
+  it.each(cases)(
+    "is called out for $kit below $library $oldest",
+    ({ info, library, oldest }) => {
+      expect(output(info, library, oldest - 1)).toContain(
+        `${info.adapter} needs ${library} ${oldest} or newer`
+      );
+    }
+  );
+
+  it.each(cases)(
+    "is not called out for $kit on $library $oldest",
+    ({ info, library, oldest }) => {
+      expect(output(info, library, oldest)).not.toContain("or newer");
     }
   );
 });

@@ -406,6 +406,37 @@ export function specifierName(specifier: string): string {
   return versionStart < 0 ? specifier : specifier.slice(0, versionStart);
 }
 
+/**
+ * The oldest major of its UI library an adapter accepts, for the kits whose
+ * install line names a newer one.
+ */
+const OLDEST_LIBRARY_MAJOR: Readonly<Partial<Record<Kit, number>>> = {
+  mantine: 7,
+  mui: 6,
+};
+
+/**
+ * The UI library a kit is built on and the oldest major of it the adapter
+ * accepts; `undefined` for a kit with no library of its own.
+ *
+ * @param info - The kit.
+ * @returns The library's package name and that major.
+ */
+export function oldestLibrary(
+  info: KitInfo
+): { readonly library: string; readonly major: number } | undefined {
+  const library = info.signals[0];
+  const specifier = info.extras.find(
+    (extra) => library !== undefined && specifierName(extra) === library
+  );
+  if (library === undefined || specifier === undefined) return undefined;
+  const named = /\d+/.exec(specifier.slice(library.length))?.[0];
+  const major =
+    OLDEST_LIBRARY_MAJOR[info.kit] ??
+    (named === undefined ? undefined : Number(named));
+  return major === undefined ? undefined : { library, major };
+}
+
 /** A kit by its identifier; every identifier names one entry in {@link KITS}. */
 export function kitInfo(kit: Kit): KitInfo {
   const info = KITS.find((entry) => entry.kit === kit);

@@ -8,6 +8,7 @@ import {
   kitWasFound,
   mergeDependencies,
   OLDER_HOST_EXTRAS,
+  oldestLibrary,
   specifierName,
   VERSION_LEADERS,
 } from "./detect";
@@ -77,17 +78,19 @@ export interface InitResult {
 export { InitError };
 
 /**
- * A heads-up when the detected Chakra is older than v3: `@adapttable/chakra`
- * targets Chakra v3, so a v2 project's scaffold would not compile as-is.
+ * A heads-up when the project's UI library is older than the adapter accepts:
+ * the starter would not compile against it as it is.
  */
-function chakraVersionWarning(
-  kit: string,
-  chakraSpec: string | undefined
+function olderLibraryWarning(
+  info: KitInfo,
+  deps: Readonly<Record<string, string>>
 ): string | undefined {
-  if (kit !== "chakra" || !chakraSpec) return undefined;
-  const major = /^\D*(\d+)/.exec(chakraSpec)?.[1];
-  if (major === undefined || Number(major) >= 3) return undefined;
-  return `   Note: @chakra-ui/react ${chakraSpec} detected — @adapttable/chakra targets Chakra v3. Upgrade @chakra-ui/react to v3, or use @adapttable/unstyled.`;
+  const oldest = oldestLibrary(info);
+  const range = oldest && deps[oldest.library];
+  const major = range === undefined ? undefined : /\d+/.exec(range)?.[0];
+  if (!oldest || major === undefined || Number(major) >= oldest.major)
+    return undefined;
+  return `   Note: ${oldest.library} ${range} detected — ${info.adapter} needs ${oldest.library} ${oldest.major} or newer. Upgrade it, or choose another kit with --kit.`;
 }
 
 /**
@@ -243,8 +246,8 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
 
   const template = templateFor(framework);
   io.log(headline(info, template.label, options.kit !== undefined, deps));
-  const chakraNote = chakraVersionWarning(info.kit, deps["@chakra-ui/react"]);
-  if (chakraNote) io.log(chakraNote);
+  const olderNote = olderLibraryWarning(info, deps);
+  if (olderNote) io.log(olderNote);
   io.log("");
   io.log(
     info.privatePreview
