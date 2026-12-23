@@ -950,7 +950,7 @@ describe("Quasar prepared table renderer", () => {
     await trigger.trigger("click");
     await settle();
     const menu = document.querySelector(
-      '[data-adapttable-part="row-actions-menu"]'
+      '[data-adapttable-part="row-actions-list"]'
     );
     expect(menu).not.toBeNull();
     const button = menu?.querySelector("button");

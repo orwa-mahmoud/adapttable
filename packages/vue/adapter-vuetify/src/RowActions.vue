@@ -80,28 +80,32 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
 </script>
 
 <template>
-  <VMenu v-if="layout === 'menu' && controls.length" location="bottom end">
-    <template #activator="{ props }">
-      <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
-        >⋮</VBtn
+  <span
+    v-if="layout === 'menu' && controls.length"
+    data-adapttable-part="row-actions-menu"
+    :class="classNames.rowActionsMenu"
+    ><VMenu location="bottom end">
+      <template #activator="{ props }">
+        <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
+          >⋮</VBtn
+        >
+      </template>
+      <VList
+        v-bind="menuAttrs"
+        data-adapttable-part="row-actions-list"
+        :class="classNames.rowActionsList"
       >
-    </template>
-    <VList
-      v-bind="menuAttrs"
-      data-adapttable-part="row-actions-menu"
-      :class="classNames.rowActionsMenu"
-    >
-      <VuetifySurface
-        v-for="action in controls"
-        :key="action.key"
-        :component="VListItem"
-        :attrs="actionAttrs(action, true)"
-        ><template v-if="rowActionIconOnly(action)" #prepend
-          ><span aria-hidden="true"
-            ><RowActionContent :control="action" /></span></template
-      ></VuetifySurface>
-    </VList>
-  </VMenu>
+        <VuetifySurface
+          v-for="action in controls"
+          :key="action.key"
+          :component="VListItem"
+          :attrs="actionAttrs(action, true)"
+          ><template v-if="rowActionIconOnly(action)" #prepend
+            ><span aria-hidden="true"
+              ><RowActionContent :control="action" /></span></template
+        ></VuetifySurface>
+      </VList> </VMenu
+  ></span>
   <template v-else>
     <VuetifySurface
       v-for="action in controls"

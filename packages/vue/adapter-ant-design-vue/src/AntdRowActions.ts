@@ -143,6 +143,8 @@ const AntdRowActionsPresentation = defineComponent(
                 h(
                   Menu,
                   {
+                    "data-adapttable-part": "row-actions-list",
+                    class: props.classNames.rowActionsList,
                     selectable: false,
                     ref: focusMenu,
                     onKeydown: (event: KeyboardEvent) => {

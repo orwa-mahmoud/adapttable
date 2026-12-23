@@ -27,6 +27,7 @@ const props = defineProps<{
   readonly dir?: Direction;
   readonly classNames?: {
     readonly actionButton?: string;
+    readonly rowActionsList?: string;
     readonly rowActionsMenu?: string;
     readonly rowActionsTrigger?: string;
   };
@@ -66,8 +67,8 @@ const surfaceAttrs = computed<HTMLAttributes>(() => ({
   role: "dialog",
   "aria-label": props.label,
   dir: props.dir,
-  "data-adapttable-part": "row-actions-menu",
-  class: props.classNames?.rowActionsMenu,
+  "data-adapttable-part": "row-actions-list",
+  class: props.classNames?.rowActionsList,
   style: { padding: "4px" },
   onKeydown: dismiss,
   onPointerdown: (event: PointerEvent) => event.stopPropagation(),
@@ -116,20 +117,23 @@ const Trigger = () =>
 </script>
 
 <template>
-  <NPopover
+  <span
     v-if="layout === 'menu' && controls.length"
-    v-bind="surfaceAttrs"
-    :show="open"
-    trigger="click"
-    :to="container()"
-    :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
-    :show-arrow="false"
-    @update:show="open = $event"
-  >
-    <template #trigger><Trigger /></template>
-    <div :ref="focusMenu" style="display: flex; flex-direction: column">
-      <Actions :menu="true" />
-    </div>
-  </NPopover>
+    data-adapttable-part="row-actions-menu"
+    :class="classNames?.rowActionsMenu"
+    ><NPopover
+      v-bind="surfaceAttrs"
+      :show="open"
+      trigger="click"
+      :to="container()"
+      :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
+      :show-arrow="false"
+      @update:show="open = $event"
+    >
+      <template #trigger><Trigger /></template>
+      <div :ref="focusMenu" style="display: flex; flex-direction: column">
+        <Actions :menu="true" />
+      </div> </NPopover
+  ></span>
   <Actions v-else />
 </template>

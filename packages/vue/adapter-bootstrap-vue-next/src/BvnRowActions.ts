@@ -59,7 +59,10 @@ const BvnRowActionsPresentation = defineComponent(
     };
     const ownKeys = (): HTMLElement | null => {
       const menu = menuElement(host.value?.ownerDocument, id);
-      if (!menu || !open.value) return null;
+      if (!menu) return null;
+      // The kit's list takes a class but no attributes.
+      menu.dataset.adapttablePart = "row-actions-list";
+      if (!open.value) return null;
       keys.take(menu, () => {
         close();
         returnToTrigger();
@@ -150,6 +153,7 @@ const BvnRowActionsPresentation = defineComponent(
               // Fixed, so the scroll box that holds the row never clips the menu.
               strategy: "fixed",
               boundary: "viewport",
+              menuClass: props.classNames.rowActionsList,
               toggleClass: props.classNames.rowActionsTrigger,
               toggleAttrs: {
                 "data-adapttable-part": "row-actions-trigger",

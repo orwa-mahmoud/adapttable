@@ -15,6 +15,7 @@ import { headlessTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -85,6 +86,10 @@ export const HeadlessRowActions = /* @__PURE__ */ withProps(
                   props.classNames.rowActionsTrigger,
                 ],
                 "aria-label": props.label,
+              },
+              itemsAttrs: {
+                "data-adapttable-part": "row-actions-list",
+                class: props.classNames.rowActionsList,
               },
             },
             {

@@ -160,6 +160,8 @@ const VuesticRowActionsPresentation = defineComponent(
                           vuesticMenuList(
                             {
                               ref: focusMenu,
+                              "data-adapttable-part": "row-actions-list",
+                              class: props.classNames.rowActionsList,
                               "aria-label": props.label,
                               onKeydown: menuKeydown,
                             },

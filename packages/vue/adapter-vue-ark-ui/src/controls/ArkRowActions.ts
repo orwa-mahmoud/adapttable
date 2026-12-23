@@ -28,6 +28,7 @@ import { arkTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -70,7 +71,14 @@ const ArkRowMenu = /* @__PURE__ */ defineComponent(
           default: () => [
             trigger(),
             wanted.value
-              ? arkMenuContent({ "aria-label": props.label }, props.items)
+              ? arkMenuContent(
+                  {
+                    "aria-label": props.label,
+                    "data-adapttable-part": "row-actions-list",
+                    class: props.classNames.rowActionsList,
+                  },
+                  props.items
+                )
               : null,
           ],
         }

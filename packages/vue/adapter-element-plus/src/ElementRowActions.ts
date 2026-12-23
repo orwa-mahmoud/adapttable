@@ -100,7 +100,10 @@ const ElementRowActionsPresentation = defineComponent(
           dropdown: () =>
             h(
               ElDropdownMenu,
-              {},
+              {
+                "data-adapttable-part": "row-actions-list",
+                class: props.classNames.rowActionsList,
+              },
               { default: () => props.controls.map(menuItem) }
             ),
         }
