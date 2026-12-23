@@ -535,6 +535,7 @@
         @for (column of v.columns(); track column.key) {
           <td
             data-adapttable-part="summary-cell"
+            [adaptAttrs]="v.table.cellAttrs(column)"
             [adaptFooter]="column"
             [adaptFooterValue]="v.summary()?.[column.key]"
           ></td>

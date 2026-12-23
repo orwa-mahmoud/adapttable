@@ -806,8 +806,10 @@ function dataTableWith<TRow>(
       }),
     rowAttrs: (row, index) => {
       const id = rowKey(row);
+      const selected = options.selection?.isSelected(id);
       return {
-        ...rowAttributes(id, index, options.selection?.isSelected(id)),
+        ...rowAttributes(id, index, selected),
+        "data-selected": selected === true ? "" : undefined,
         ...gridRowAttributes(
           { enabled: false, windowed: windowed() },
           windowStart() + index

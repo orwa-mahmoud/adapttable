@@ -55,7 +55,7 @@ export interface ColumnSelectSlots {
       data-adapttable-part="column-select"
       [class]="className() ?? ''"
       [attr.data-shown]="shown() ? '' : null"
-      style="display: inline-flex; align-items: center; transition: opacity 120ms ease"
+      style="display: inline-flex; align-items: center; vertical-align: middle; transition: opacity 120ms ease"
       [style.opacity]="shown() ? 1 : 0"
       (pointerenter)="near.set(true)"
       (pointerleave)="near.set(false)"

@@ -389,6 +389,7 @@ export {
   FLOATING_MENU_STYLE,
   floatMenu,
   type PlaceFloatingMenu,
+  placeMenuAtPoint,
 } from "@adapttable/core/binding";
 export { offersAllMatching } from "@adapttable/core/binding";
 export {

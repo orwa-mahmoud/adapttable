@@ -246,8 +246,6 @@ export abstract class AdaptMobileCardsModel<
     // A grid of equal cards, as many to a line as the list is wide; a tree
     // draws one, because its indent shows the hierarchy.
     style: {
-      margin: 0,
-      padding: 0,
       ...(this.hostOwnsList() && this.view().classNames().cards
         ? undefined
         : cardListStyle(this.view().tree?.() !== undefined)),

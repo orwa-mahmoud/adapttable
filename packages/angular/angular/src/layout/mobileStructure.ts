@@ -64,8 +64,13 @@ export interface AdaptMobileSlots {
   ],
   templateUrl: "./mobileStructure.html",
   // The kit draws the spacer; it takes a whole line of the list all the same.
+  // The list's reset is a rule, so a kit's own gutter wins over it.
   styles: [
     `
+      ul {
+        margin: 0;
+        padding: 0;
+      }
       :host ::ng-deep [data-adapttable-part="virtual-spacer"] {
         grid-column: 1 / -1;
       }

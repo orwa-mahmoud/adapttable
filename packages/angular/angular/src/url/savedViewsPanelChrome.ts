@@ -62,7 +62,7 @@ const ROW_LAYOUT: SavedViewsRowLayout = {
     flexWrap: "nowrap",
     alignItems: "center",
     gap: "6px",
-    flex: "1 1 9rem",
+    flex: "1 1 12rem",
     minWidth: "0",
   },
   controls: {
