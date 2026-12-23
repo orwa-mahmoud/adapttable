@@ -1,5 +1,7 @@
-import type { SelectionState } from "@adapttable/react";
-import { usePrefersReducedMotion } from "@adapttable/react";
+import {
+  type SelectionState,
+  usePrefersReducedMotion,
+} from "@adapttable/react";
 import {
   type ExtraEntry,
   type GroupAggregateOps,
