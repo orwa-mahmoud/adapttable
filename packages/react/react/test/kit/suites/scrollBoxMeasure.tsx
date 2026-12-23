@@ -8,6 +8,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 import { fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -121,6 +122,74 @@ export function scrollBoxMeasureTests(
 
         expect(screen.getByText("1 selected")).toBeInTheDocument();
         expect(watch.counts()).toEqual({ observed: 0, read: 0 });
+      });
+
+      it("keeps the table it observes for as long as the scroll box stays", () => {
+        const WIDE: ColumnDef<Row>[] = [
+          ...COLUMNS,
+          { key: "id", header: "Id", accessor: (r) => r.id },
+        ];
+        const adapter = createMemoryAdapter("");
+        function Harness() {
+          const [wide, setWide] = useState(false);
+          const [dense, setDense] = useState(false);
+          const columns = wide ? WIDE : COLUMNS;
+          const source = useFrontendData<Row>({
+            data: ROWS,
+            urlAdapter: adapter,
+            columns,
+            paginationMode: "paged",
+          });
+          return (
+            <>
+              <button type="button" onClick={() => setWide(true)}>
+                Add a column
+              </button>
+              <button type="button" onClick={() => setDense(true)}>
+                Make it dense
+              </button>
+              <DataTable
+                source={source}
+                columns={columns}
+                rowKey={rowKey}
+                forceMobile={false}
+                density={dense ? "compact" : undefined}
+                bulkActions={bulkActions}
+              />
+            </>
+          );
+        }
+        render(<Harness />);
+        const scrollBox = () =>
+          document.querySelector('[data-adapttable-part="scroll-box"]');
+        const box = scrollBox();
+        const table = box?.querySelector("table");
+        expect(table).toBeInstanceOf(HTMLTableElement);
+
+        // The overflow observer follows the table it found when the box
+        // mounted, so a box that stays must keep that same table.
+        const steps = [
+          () =>
+            fireEvent.change(screen.getByLabelText("Search"), {
+              target: { value: "a" },
+            }),
+          () => fireEvent.click(screen.getAllByLabelText("Select row")[0]!),
+          () =>
+            fireEvent.click(
+              screen.getByRole("button", { name: "Add a column" })
+            ),
+          () =>
+            fireEvent.click(
+              screen.getByRole("button", { name: "Make it dense" })
+            ),
+        ];
+        for (const step of steps) {
+          step();
+          if (scrollBox() === box) {
+            expect(scrollBox()?.querySelector("table")).toBe(table);
+          }
+        }
+        expect(screen.getByText("Id")).toBeInTheDocument();
       });
     });
   });
