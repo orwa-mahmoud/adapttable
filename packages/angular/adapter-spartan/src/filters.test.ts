@@ -429,7 +429,7 @@ describe("the Spartan Angular filters", () => {
     trigger.querySelector<HTMLButtonElement>("button")!.click();
     await settle();
     expect(part("filter-header-cell")).not.toBeNull();
-    expectNamedPopover(part("filter-header-cell")!, "City");
+    expectNamedPopover(part("filter-header-cell")!, "Filters: City");
     await type(part("filter-select", field("City")), "Amman");
     expect(ids()).toEqual(["2"]);
     expect(trigger.querySelector("button")?.hasAttribute("data-active")).toBe(

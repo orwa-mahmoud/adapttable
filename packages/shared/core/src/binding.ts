@@ -1735,6 +1735,7 @@ export {
   hasActiveHeaderFilter,
   headerFilterBooleanOptions,
   headerFilterCellKind,
+  headerFilterLabel,
   headerFilterMultiModel,
   headerFilterRangeModel,
   headerFilterSelectModel,

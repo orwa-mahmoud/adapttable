@@ -233,14 +233,14 @@ describe("standalone header-filter trigger", () => {
     await fixture.whenStable();
     const trigger = (
       fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[aria-label="Tags"]')!;
+    ).querySelector<HTMLButtonElement>('button[aria-label="Filters: Tags"]')!;
     trigger.focus();
     trigger.click();
     await fixture.whenStable();
     const surface = document.querySelector<HTMLElement>(
       '[data-adapttable-part="filter-header-cell"]'
     )!;
-    expectNamedPopover(surface, "Tags");
+    expectNamedPopover(surface, "Filters: Tags");
     const checkboxes = [
       ...surface.querySelectorAll<HTMLButtonElement>('button[role="checkbox"]'),
     ];
@@ -290,14 +290,14 @@ describe("standalone header-filter trigger", () => {
     expect(popover.align()).toBe("end");
     const trigger = (
       fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[aria-label="Team"]')!;
+    ).querySelector<HTMLButtonElement>('button[aria-label="Filters: Team"]')!;
     trigger.focus();
     trigger.click();
     await fixture.whenStable();
     const surface = document.querySelector<HTMLElement>(
       '[data-adapttable-part="filter-header-cell"]'
     )!;
-    expectNamedPopover(surface, "Team");
+    expectNamedPopover(surface, "Filters: Team");
     const select = surface.querySelector<HTMLSelectElement>(
       '[data-adapttable-part="filter-select"]'
     )!;

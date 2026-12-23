@@ -103,6 +103,7 @@ import {
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
   type AgentApprovalProps,
+  applyFeatureNoticesAttribute,
   type AssemblyFns,
   BATCH_EDIT_BAR,
   BULK_BAR,
@@ -742,11 +743,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       labels: this.labels(),
     };
   });
+  /** The composed features that cannot run, each with what to tell the reader. */
+  private readonly featureNotices = computed(() => {
+    const view = this.view();
+    return view
+      ? featureNoticesOf(view, featureOptionsOf(this.features()))
+      : [];
+  });
   /** Props for the status strip, while a feature fills it. */
   protected readonly statusBarProps = computed(() => {
     const view = this.view();
     if (!view?.table.hasSlot(STATUS_BAR)) return undefined;
-    return statusBarSlotProps(view, featureOptionsOf(this.features()));
+    return statusBarSlotProps(
+      view,
+      featureOptionsOf(this.features()),
+      this.featureNotices()
+    );
   });
   /**
    * Whether the empty table is empty because nothing matched.
@@ -1013,6 +1025,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         }
       });
     });
+    // The root names the features that cannot run, with or without a strip.
+    afterRenderEffect(() => {
+      applyFeatureNoticesAttribute(
+        this.root()?.nativeElement ?? null,
+        this.featureNotices()
+      );
+    });
     afterRenderEffect(() => {
       const current = this.view();
       const rows = current?.table.source().rows.length ?? 0;
@@ -1153,6 +1172,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       )
     );
     const urlAdapter = activeUrlAdapter();
+    // A table Angular hydrates starts from the server's answer, a desktop:
+    // the reduced-motion query asked for while the table was constructed
+    // noted its element for this one.
     const viewportMobile = resources.use("mobile", [], (injector) =>
       injectIsMobile({ injector, breakpoint: this.mobileBreakpoint() })
     );
@@ -2323,15 +2345,45 @@ function printContribution(
   return { onPrint: onPrint as () => void };
 }
 
-/** What the status strip shows for one table. */
-function statusBarSlotProps<TRow>(
+/** The composed features that cannot run on one table. */
+function featureNoticesOf<TRow>(
   view: TableView<TRow>,
   options: Readonly<Record<string, unknown>>
 ) {
-  const source = view.table.source();
-  const columns = view.table.columns();
   const keys = groupByKeys(options.groupBy);
-  const labels = view.table.labels();
+  return chromeFeatureNotices({
+    options: {
+      virtualize: options.virtualize === true,
+      onCellEdit: options.onCellEdit,
+      rowEditing: options.rowEditing === true,
+      onRowEdit: options.onRowEdit,
+      batchEditing: options.batchEditing === true,
+      onBatchEdit: options.onBatchEdit,
+      exportCsv: options.exportCsv as
+        boolean | ExportCsvOptions<TRow> | undefined,
+      pinnedRowIds: options.pinnedRowIds,
+      onPinnedRowIdsChange: options.onPinnedRowIdsChange,
+    },
+    source: view.table.source(),
+    groupByKeys: keys,
+    rowReorderRequested:
+      options.rowReorder != null && options.rowReorder !== false,
+    nestedArmed:
+      keys.length > 0 || options.tree != null || options.nestedTable != null,
+    hasEditableColumn: view.table
+      .columns()
+      .some((column) => column.editable != null),
+    labels: view.table.labels(),
+  });
+}
+
+/** What the status strip shows for one table. */
+function statusBarSlotProps<TRow>(
+  view: TableView<TRow>,
+  options: Readonly<Record<string, unknown>>,
+  notices: ReturnType<typeof chromeFeatureNotices>
+) {
+  const source = view.table.source();
   return {
     enabled: options.statusBar === true,
     shown: source.rows.length,
@@ -2345,32 +2397,11 @@ function statusBarSlotProps<TRow>(
             enabled: true,
             range: view.grid?.range() ?? null,
             rows: source.rows,
-            columns,
+            columns: view.table.columns(),
             firstRowIndex: view.table.windowStart(),
           })
         : null,
-    labels,
-    notices: chromeFeatureNotices({
-      options: {
-        virtualize: options.virtualize === true,
-        onCellEdit: options.onCellEdit,
-        rowEditing: options.rowEditing === true,
-        onRowEdit: options.onRowEdit,
-        batchEditing: options.batchEditing === true,
-        onBatchEdit: options.onBatchEdit,
-        exportCsv: options.exportCsv as
-          boolean | ExportCsvOptions<TRow> | undefined,
-        pinnedRowIds: options.pinnedRowIds,
-        onPinnedRowIdsChange: options.onPinnedRowIdsChange,
-      },
-      source,
-      groupByKeys: keys,
-      rowReorderRequested:
-        options.rowReorder != null && options.rowReorder !== false,
-      nestedArmed:
-        keys.length > 0 || options.tree != null || options.nestedTable != null,
-      hasEditableColumn: columns.some((column) => column.editable != null),
-      labels,
-    }),
+    labels: view.table.labels(),
+    notices,
   };
 }

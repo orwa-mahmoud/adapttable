@@ -19,7 +19,8 @@ export function statusBarTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { cellNavigation, grouping, selectionStats, statusBar } = kit.features;
+  const { cellNavigation, grouping, selectionStats, statusBar, virtualize } =
+    kit.features;
   return collectConformanceTests(({ describe, it }) => {
     /**
      * The each kit status bar: row counts, a selected row, and the figures.
@@ -80,6 +81,28 @@ export function statusBarTests(
       readonly rowKey = (row: Task) => row.id;
       readonly features = input<readonly AdaptTableFeature[]>([]);
     }
+
+    describe("the root's notices", () => {
+      it("names a feature that cannot run, with no status bar composed", async () => {
+        const fixture = TestBed.createComponent(StripHost);
+        // A paged table draws one page, so virtualizing it does nothing.
+        fixture.componentRef.setInput("features", [
+          virtualize({ estimateRowSize: 40 }),
+        ]);
+        document.body.append(fixture.nativeElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const kinds = () =>
+          document
+            .querySelector<HTMLElement>("[data-adapttable-notices]")
+            ?.dataset.adapttableNotices?.split(" ") ?? [];
+        expect(kinds()).toContain("virtualize-paged");
+        fixture.componentRef.setInput("features", []);
+        await fixture.whenStable();
+        expect(kinds()).not.toContain("virtualize-paged");
+        fixture.destroy();
+      });
+    });
 
     describe("status bar notices", () => {
       it("groups, aggregates a selection, and follows the grid", async () => {

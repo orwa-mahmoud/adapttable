@@ -84,13 +84,17 @@ export function menuPopover(
         placeOverlayBelowTrigger(panel, trigger, dir);
       };
       place();
-      const observer = new ResizeObserver(place);
-      observer.observe(panel);
-      observer.observe(trigger);
+      // Without the API the window's resize and scroll still move it.
+      const observer =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver(place);
+      observer?.observe(panel);
+      observer?.observe(trigger);
       window.addEventListener("resize", place);
       window.addEventListener("scroll", place, true);
       onCleanup(() => {
-        observer.disconnect();
+        observer?.disconnect();
         window.removeEventListener("resize", place);
         window.removeEventListener("scroll", place, true);
       });

@@ -10,7 +10,9 @@
       [nzShowPagination]="false"
       [nzTemplateMode]="true"
     >
-      <thead>
+      <!-- The table's own classes, as on the real table: NG-ZORRO then
+           leaves the head where the server drew it. -->
+      <thead class="ant-table-thead">
         <tr data-adapttable-part="loading-header-row">
           @for (column of columnKeys(); track column) {
             <th scope="col" data-adapttable-part="loading-header-cell">
@@ -26,7 +28,7 @@
           }
         </tr>
       </thead>
-      <tbody>
+      <tbody class="ant-table-tbody">
         @for (row of rowKeys(); track row) {
           <tr data-adapttable-part="loading-row">
             @for (column of columnKeys(); track column) {

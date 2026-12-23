@@ -142,13 +142,17 @@ export class AdaptFilterPopover {
         );
       };
       place();
-      const observer = new ResizeObserver(place);
-      observer.observe(card);
-      observer.observe(this.anchor().nativeElement);
+      // Without the API the window's resize and scroll still move it.
+      const observer =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver(place);
+      observer?.observe(card);
+      observer?.observe(this.anchor().nativeElement);
       window.addEventListener("resize", place);
       window.addEventListener("scroll", place, true);
       onCleanup(() => {
-        observer.disconnect();
+        observer?.disconnect();
         window.removeEventListener("resize", place);
         window.removeEventListener("scroll", place, true);
       });

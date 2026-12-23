@@ -2,7 +2,16 @@
  * Media queries as signals: they follow the viewport, read false where there
  * is no `matchMedia`, and work inside an injection context.
  */
-import { signal } from "@angular/core";
+import {
+  ApplicationRef,
+  Component,
+  createComponent,
+  EnvironmentInjector,
+  inject,
+  Injector,
+  type Signal,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -58,5 +67,63 @@ describe("injectMediaQuery", () => {
     );
     expect(reduced()).toBe(true);
     TestBed.resetTestingModule();
+  });
+});
+
+/** A component that asks for the viewport as it is made, and once more later. */
+@Component({ selector: "adapt-viewport-probe", template: "" })
+class ViewportProbe {
+  private readonly injector = inject(Injector);
+  readonly early = injectMediaQuery("(max-width: 768px)");
+  /** A second query, asked for after the constructor, as the table's is. */
+  late(): Signal<boolean> {
+    return injectMediaQuery("(max-width: 768px)", {
+      injector: this.injector,
+    });
+  }
+}
+
+describe("injectMediaQuery in a component Angular hydrates", () => {
+  function mount(serverDrawn: boolean) {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const hostElement = document.createElement("adapt-viewport-probe");
+    // The mark Angular's server render leaves on a component's element.
+    if (serverDrawn) hostElement.setAttribute("ngh", "0");
+    document.body.append(hostElement);
+    const application = TestBed.inject(ApplicationRef);
+    const probe = createComponent(ViewportProbe, {
+      environmentInjector: TestBed.inject(EnvironmentInjector),
+      hostElement,
+    });
+    return { application, hostElement, probe };
+  }
+
+  it("starts from the server's answer and takes the viewport's after the first draw", () => {
+    const { application, hostElement, probe } = mount(true);
+    // Hydration removes the mark once the component exists.
+    hostElement.removeAttribute("ngh");
+    const late = probe.instance.late();
+    expect(probe.instance.early()).toBe(false);
+    expect(late()).toBe(false);
+    application.attachView(probe.hostView);
+    application.tick();
+    expect(probe.instance.early()).toBe(true);
+    expect(late()).toBe(true);
+    // A query asked for after that draw reads the viewport at once.
+    expect(probe.instance.late()()).toBe(true);
+    probe.destroy();
+    hostElement.remove();
+  });
+
+  it("reads the viewport at once in a component drawn in the browser", () => {
+    const { probe, hostElement } = mount(false);
+    expect(probe.instance.early()).toBe(true);
+    expect(probe.instance.late()()).toBe(true);
+    probe.destroy();
+    hostElement.remove();
   });
 });

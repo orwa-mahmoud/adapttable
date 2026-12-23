@@ -6,9 +6,9 @@ import {
   AdaptIcon,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
-  filterLabel,
   FILTERS_ICON,
   hasActiveHeaderFilter,
+  headerFilterLabel,
 } from "@adapttable/angular/adapter";
 import {
   AdaptAutoFilterForm,
@@ -83,7 +83,10 @@ export class AdaptHeaderFilterTrigger {
 
   protected readonly icon = { ...FILTERS_ICON, width: 14, height: 14 };
   protected readonly registry = defaultFilterRegistry;
-  protected readonly caption = computed(() => filterLabel(this.props().def));
+  protected readonly caption = computed(() => {
+    const { def, labels } = this.props();
+    return headerFilterLabel(def, labels);
+  });
   protected readonly active = computed(() =>
     hasActiveHeaderFilter(this.props())
   );

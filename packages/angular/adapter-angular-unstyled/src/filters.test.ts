@@ -214,6 +214,31 @@ afterEach(() => {
 });
 
 describe("the unstyled Angular filters", () => {
+  it("opens the Filters popover and follows its anchor where ResizeObserver is missing", async () => {
+    const setup = globalThis.ResizeObserver;
+    vi.stubGlobal("ResizeObserver", undefined);
+    try {
+      const { part, openFilters } = await mount();
+      await openFilters();
+      const card = part("filters-popover")!;
+      const before = card.style.top;
+      expect(before).not.toBe("");
+      part("filters-anchor")!.getBoundingClientRect = () =>
+        ({
+          left: 300,
+          right: 400,
+          top: 100,
+          bottom: 120,
+          width: 100,
+        }) as DOMRect;
+      window.dispatchEvent(new Event("resize"));
+      expect(card.style.top).not.toBe(before);
+    } finally {
+      // The setup file's stand-in goes back for the tests that follow.
+      vi.stubGlobal("ResizeObserver", setup);
+    }
+  });
+
   it("opens an anchored popover from the Filters button, and closes it", async () => {
     const { part, openFilters, settle } = await mount();
     const button = part<HTMLButtonElement>("filters-button");

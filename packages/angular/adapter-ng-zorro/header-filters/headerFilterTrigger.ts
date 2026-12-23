@@ -7,9 +7,9 @@ import {
   AdaptIcon,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
-  filterLabel,
   FILTERS_ICON,
   hasActiveHeaderFilter,
+  headerFilterLabel,
 } from "@adapttable/angular/adapter";
 import {
   AdaptAutoFilterForm,
@@ -108,7 +108,10 @@ export class AdaptHeaderFilterTrigger {
   protected readonly registry = defaultFilterRegistry;
   protected readonly overlayStyle = { zIndex: OVERLAY_Z };
   protected readonly direction = signal<"ltr" | "rtl">("ltr");
-  protected readonly caption = computed(() => filterLabel(this.props().def));
+  protected readonly caption = computed(() => {
+    const { def, labels } = this.props();
+    return headerFilterLabel(def, labels);
+  });
   protected readonly active = computed(() =>
     hasActiveHeaderFilter(this.props())
   );

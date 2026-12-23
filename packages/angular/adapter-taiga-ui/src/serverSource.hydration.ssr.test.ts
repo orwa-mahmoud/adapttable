@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import "@angular/compiler";
+
+import { standardFeatures } from "@adapttable/taiga-ui/preset";
+import { signal } from "@angular/core";
+import {
+  provideServerRendering,
+  renderApplication,
+} from "@angular/platform-server";
+import { TUI_DARK_MODE } from "@taiga-ui/core";
+import { it } from "vitest";
+
+import { serverSourceHydrationTests } from "../../angular/test/kit/suites/serverSourceHydration";
+import { AdaptDataTable } from "./dataTable";
+import { provideAdaptTaiga } from "./taigaRoot";
+
+for (const test of serverSourceHydrationTests({
+  name: "Taiga UI",
+  Table: AdaptDataTable,
+  features: () => standardFeatures({ filters: [] }),
+  server: { renderApplication, provideServerRendering },
+  searchable: false,
+  providers: () => [
+    ...provideAdaptTaiga(),
+    {
+      // jsdom has no system media queries; Taiga reads its theme from this.
+      provide: TUI_DARK_MODE,
+      useFactory: () => {
+        const darkMode = signal(false);
+        return Object.assign(darkMode, {
+          reset: () => {
+            darkMode.set(false);
+          },
+        });
+      },
+    },
+  ],
+}))
+  it(test.name, test.run);
