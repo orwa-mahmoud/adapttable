@@ -33,7 +33,9 @@
     <ng-template #menuContent>
       <div
         cdkMenu
+        data-adapttable-part="row-actions-list"
         class="adapt-cdk-surface adapt-cdk-menu"
+        [class]="classNames().rowActionsList"
         [attr.aria-label]="labels().rowActionsMenu"
       >
         @for (item of items(); track item.action.key) {

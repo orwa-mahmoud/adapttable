@@ -27,6 +27,14 @@ const GROUP_CHEVRON_STYLE = `
   }
 `;
 
+/** A group card's toggle takes a whole fingertip. */
+const GROUP_CARD_STYLE = `
+  [data-adapttable-part="group-toggle"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+`;
+
 /**
  * The "show more" button inside a more row or card.
  *
@@ -97,7 +105,11 @@ export class AdaptGroupMore {
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
             [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
+              (view.expanded()
+                ? p.labels.collapseGroup
+                : p.labels.expandGroup) +
+              ': ' +
+              group.label
             "
             (click)="p.onToggleCollapse(group.key)"
           >
@@ -106,7 +118,11 @@ export class AdaptGroupMore {
             </span>
           </button>
           @if (p.selection) {
-            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
+            <input
+              data-adapttable-cdk-control
+              cdkMonitorElementFocus
+              [adaptAttrs]="selectionAttrs()"
+            />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -172,7 +188,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
  */
 @Component({
   selector: "adapt-group-header-card",
-  styles: GROUP_CHEVRON_STYLE,
+  styles: [GROUP_CHEVRON_STYLE, GROUP_CARD_STYLE],
   imports: [AdaptAttrs, A11yModule, AdaptGroupMoreButtonChrome, AdaptIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -192,7 +208,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
             [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
+              (view.expanded()
+                ? p.labels.collapseGroup
+                : p.labels.expandGroup) +
+              ': ' +
+              group.label
             "
             (click)="p.onToggleCollapse(group.key)"
           >
@@ -201,7 +221,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection) {
-            <input cdkMonitorElementFocus [adaptAttrs]="selectionAttrs()" />
+            <input
+              data-adapttable-cdk-control
+              cdkMonitorElementFocus
+              [adaptAttrs]="selectionAttrs()"
+            />
           }
         }
         <span [attr.data-adapttable-part]="view.parts().label">

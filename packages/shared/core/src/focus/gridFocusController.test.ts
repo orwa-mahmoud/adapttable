@@ -13,6 +13,7 @@ import {
 } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
+import { createEditHistory } from "../editing/editHistory";
 import type { CellEdit } from "./cellEdits";
 import {
   createGridFocusController,
@@ -171,6 +172,45 @@ describe("key dispatch", () => {
     const grid = createGridFocusController(base({ pageSize: 2 }));
     grid.keyDown(key("PageDown"));
     expect(grid.getSnapshot().active).toEqual({ row: 2, col: 0 });
+  });
+
+  it("leaves a key held with Alt to the browser", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const back = key("ArrowLeft", { altKey: true });
+    grid.keyDown(back);
+    expect(back.preventDefault).not.toHaveBeenCalled();
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
+  it("leaves the keys typed into a field in the table to the field", () => {
+    const onPaste = vi.fn();
+    const grid = createGridFocusController(base({ onPaste }));
+    grid.focusCell({ row: 1, col: 1 });
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 1 } });
+    for (const field of ["input", "textarea", "select"]) {
+      const target = document.createElement(field);
+      for (const event of [
+        key("ArrowLeft", { target }),
+        key("Home", { target }),
+        key("c", { target, ctrlKey: true }),
+        key("v", { target, ctrlKey: true }),
+        key("z", { target, metaKey: true }),
+      ]) {
+        grid.keyDown(event);
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      }
+    }
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
+  it("moves on from a checkbox in a cell, which uses no arrow keys", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const target = document.createElement("input");
+    target.type = "checkbox";
+    grid.keyDown(key("ArrowUp", { target }));
+    expect(grid.getSnapshot().active).toEqual({ row: 0, col: 1 });
   });
 
   it("flips the horizontal arrows right to left", () => {
@@ -352,6 +392,52 @@ describe("history keys", () => {
     expect(grid.getSnapshot().announcement).toBe("1 cell redone");
     grid.keyDown(key("y", { ctrlKey: true }));
     expect(onRedo).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks the host for nothing when no cell can take the values", async () => {
+    const onPaste = vi.fn();
+    const onFill = vi.fn();
+    clipboard.readText.mockResolvedValue("A\tB");
+    const grid = createGridFocusController(
+      base({
+        columns: COLUMNS.map((column) => ({ ...column, editable: false })),
+        onPaste,
+        onFill,
+      })
+    );
+    grid.focusCell({ row: 0, col: 0 });
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 1 } });
+    grid.keyDown(key("v", { ctrlKey: true }));
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("0 cells pasted");
+    grid.keyDown(key("d", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).toBe("0 cells filled");
+    expect(onPaste).not.toHaveBeenCalled();
+    expect(onFill).not.toHaveBeenCalled();
+  });
+
+  it("says when the host refuses an undo or a redo", async () => {
+    const onCellEdit = vi.fn();
+    const history = createEditHistory<Row>({
+      enabled: true,
+      columns: COLUMNS,
+      onCellEdit,
+    });
+    history.record([{ row: ROWS[0]!, columnKey: "name", value: "Augusta" }]);
+    const grid = createGridFocusController(
+      base({ onUndo: () => history.undo(), onRedo: () => history.redo() })
+    );
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).not.toBe("1 cell restored");
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Undo failed");
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).toBe("1 cell restored");
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("y", { ctrlKey: true }));
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Redo failed");
   });
 
   it("says when there is nothing to undo", () => {

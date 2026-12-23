@@ -1372,6 +1372,7 @@ export {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
   isColumnGroupSummaryKey,
+  isDangerColor,
   isExtraEntry,
   LINE_START_STYLE,
   mobileCardListStyle,

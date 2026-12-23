@@ -13,6 +13,7 @@ import {
   inject,
   Injector,
   type Signal,
+  untracked,
 } from "@angular/core";
 
 /**
@@ -60,21 +61,37 @@ interface DetailPatch<TRow> {
 export function injectRowDetail<TRow>(
   options: RowDetailInjectOptions
 ): Signal<TableRowDetail<TRow>> | undefined {
-  const { features } = options;
-  const armed = features.some(
+  const declared = featureOptionsOf(options.features);
+  return rowDetailOver(options, () => declared);
+}
+
+/**
+ * {@link injectRowDetail} over options read as they are now.
+ *
+ * @param options - See {@link RowDetailInjectOptions}.
+ * @param live - Reads the composed options the detail draws with.
+ * @returns The model as a signal, or `undefined` when neither is composed.
+ */
+export function rowDetailOver<TRow>(
+  options: RowDetailInjectOptions,
+  live: () => DetailPatch<TRow>
+): Signal<TableRowDetail<TRow>> | undefined {
+  const armed = options.features.some(
     (feature) => feature.id === "row-detail" || feature.id === "nested-table"
   );
   if (!armed) return undefined;
   if (!options.injector) assertInInjectionContext(injectRowDetail);
   const injector = options.injector ?? inject(Injector);
-  const declared = featureOptionsOf(features) as DetailPatch<TRow>;
   const expansion = injectRowExpansion({
-    defaultExpandedIds: declared.defaultExpandedRowIds,
+    defaultExpandedIds: untracked(live).defaultExpandedRowIds,
     injector,
   });
-  return computed(() => ({
-    expansion: expansion(),
-    render: declared.renderRowDetail,
-    nested: declared.nestedTable,
-  }));
+  return computed(() => {
+    const { renderRowDetail, nestedTable } = live();
+    return {
+      expansion: expansion(),
+      render: renderRowDetail,
+      nested: nestedTable,
+    };
+  });
 }

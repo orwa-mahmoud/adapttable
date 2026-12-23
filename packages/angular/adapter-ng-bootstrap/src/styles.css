@@ -142,7 +142,11 @@
   outline-offset: 2px;
 }
 .adapttable-ng-bootstrap [aria-current="page"],
-.adapttable-ng-bootstrap .btn[aria-pressed="true"] {
+.adapttable-ng-bootstrap .btn[aria-pressed="true"],
+.adapttable-ng-bootstrap
+  .btn[data-ng-bootstrap-part="column-menu-visibility"][data-active],
+.adapttable-ng-bootstrap
+  .btn[data-ng-bootstrap-part="column-menu-pin"][data-active] {
   background: var(--bs-primary);
   color: var(--bs-white);
   border-color: var(--bs-primary);
@@ -321,4 +325,14 @@
 .adapttable-ng-bootstrap [data-adapttable-part="resize-handle"]:focus-visible {
   outline: 2px solid var(--bs-primary);
   outline-offset: -2px;
+}
+
+/* Menus and selects start where the text does. */
+.adapttable-ng-bootstrap .dropdown-menu {
+  text-align: start;
+}
+.adapttable-ng-bootstrap .form-select:not([multiple]):dir(rtl) {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
 }

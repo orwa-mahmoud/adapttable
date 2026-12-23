@@ -218,6 +218,7 @@ Query example is in [Data tiers — Full control](./data-tiers.md#3-full-control
 | `bulkActions`         | `BulkAction[]`                      | —              | Any action turns selection on.                                                          |
 | `selectionGetId`      | `(row: TRow) => string`             | `rowKey`       | Selection id when it differs from the row key.                                          |
 | `selectedIds`         | `readonly string[]`                 | —              | Controlled selection.                                                                   |
+| `defaultSelectedIds`  | `readonly string[]`                 | —              | Rows selected at the start when the table holds the selection.                          |
 | `onSelectedIdsChange` | `(ids: string[]) => void`           | —              | Change handler for the controlled selection.                                            |
 | `filterLabels`        | `Record<string, ChipLabelResolver>` | —              | Chip label per filter key; drives `filterChips`.                                        |
 | `fitColumns`          | `boolean`                           | `false`        | Share the container width: `flex` columns get a percentage width.                       |

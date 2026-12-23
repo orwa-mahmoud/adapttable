@@ -1,0 +1,14 @@
+---
+"@adapttable/angular": patch
+"@adapttable/taiga-ui": patch
+---
+
+Features of an Angular table work together the way they do on their own.
+
+- With `filters()` and `headerFilters()` together, the filters panel opens on the condition builder; `filters({ fields: true })` draws the fields there as well.
+- The column menu opens the filters for its column, groups and ungroups beside `groupingPanel()`, and lists the reorder column to hide or pin.
+- With cell navigation, Ctrl or Cmd with a click on a header selects the column, and so does a plain click on a header that does not sort.
+- Exporting the selected rows follows `selection({ getId })`, nested rows included, and a right-click opens the menu of a child row.
+- A source you build yourself keeps selection, pins and open details when a row's id changes, and its groups read the table's language.
+- A custom layout counts its items per line again when you resize the items.
+- In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.

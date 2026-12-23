@@ -120,7 +120,6 @@ function mountAgent(
     });
   };
   const unsubscribe = controller.subscribe(() => {
-    if (stopped) return;
     untracked(publish);
     scheduleSync();
   });

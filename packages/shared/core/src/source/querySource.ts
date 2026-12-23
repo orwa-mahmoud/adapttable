@@ -306,6 +306,11 @@ export function createQuerySource<
     merged.search = nextView.search || undefined;
     merged.sortBy = nextView.sortBy;
     merged.sortDir = nextView.sortDir;
+    // Sent only for a chain, so the params of any other sort, which key the
+    // query library's cache, hold nothing about it.
+    if (nextView.sortLevels.length > 0) {
+      merged.sortLevels = nextView.sortLevels;
+    }
     merged.groupBy = groupBy;
     merged.filters = nextView.extra;
     // Everything past the baseline is gated on what the source declared. The
@@ -424,16 +429,18 @@ export function createQuerySource<
     page: number
   ): RecordedAnswer | undefined {
     const lastPage = query.data?.pages.at(-1);
+    const trailKey = request?.trailKey;
     if (
       settings.supports?.cursor !== true ||
       lastPage === undefined ||
-      trailBase !== request?.trailKey ||
+      trailKey === undefined ||
+      trailBase !== trailKey ||
       (uncounted && isLostPage(cursors, page))
     ) {
       return undefined;
     }
     const token = settings.nextCursor?.(lastPage) ?? null;
-    const answered = { answer: lastPage, token, page };
+    const answered = { answer: lastPage, token, page, trailKey };
     return isEarlierAnswer(recorded, answered) ? undefined : answered;
   }
 
@@ -457,7 +464,6 @@ export function createQuerySource<
     if (cursorMode && trailBase !== request.trailKey) {
       trailBase = request.trailKey;
       cursors = EMPTY_CURSOR_TRAIL;
-      if (recorded) recorded = { ...recorded, page: 0 };
       changed = true;
       setPage(1);
     }

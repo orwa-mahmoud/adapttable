@@ -4,6 +4,7 @@
  * Range, clipboard, fill and history are not imported here. A binding that
  * wants them composes those handlers through {@link createGridFocusController}.
  */
+import { isTextEntryTarget } from "../actions/shortcuts";
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
 import { isThenable, stateCell } from "../editing/storePlumbing";
@@ -11,7 +12,7 @@ import { GRID_LABELS } from "../labelGroups/gridLabels";
 import type { TableStore } from "../state/tableStore";
 import type { Direction, TableLabels } from "../types";
 import type { CellEdit } from "./cellEdits";
-import type { CellRange } from "./cellRange";
+import { type CellRange, isSingleCell, singleCellRange } from "./cellRange";
 import {
   type GridBounds,
   type GridCell,
@@ -40,6 +41,20 @@ export function gridCellAttr(cell: GridCell): string {
 /** Whether a key came from a cell itself, rather than a control inside one. */
 export function isGridCell(target: unknown): boolean {
   return target instanceof Element && target.hasAttribute(GRID_CELL_ATTR);
+}
+
+/** Whether a control inside the grid uses the arrows and edit keys itself. */
+function ownsItsKeys(target: unknown): boolean {
+  return (
+    isTextEntryTarget(target) &&
+    !(target instanceof HTMLInputElement && target.type === "checkbox")
+  );
+}
+
+/** A row number the grid keeps, and the id of the row it stood for. */
+interface HeldRow {
+  readonly row: number;
+  readonly id: string | undefined;
 }
 
 /** The last dataset row the browser holds. */
@@ -194,6 +209,8 @@ export interface GridFocusSnapshot {
 export interface GridKeyEvent extends GridKeyPress {
   /** Whether Shift was held — extends the selection. */
   shiftKey?: boolean;
+  /** Whether Alt was held — the key is the browser's, such as Alt+Left. */
+  altKey?: boolean;
   /** The element the key came from. */
   target?: unknown;
   /** Keep the browser's own handling of the key. */
@@ -494,6 +511,7 @@ export function composeGridNavigation<TRow>(
         return;
       }
       state.set(next);
+      holdRows();
     },
     batch: state.batch,
     say: (announcement) => {
@@ -544,6 +562,89 @@ export function composeGridNavigation<TRow>(
       }
     },
   };
+  // The rows the focused cell and the selection stand on, by id: a live change
+  // puts other rows at the same numbers, and the reader's row moved on.
+  let heldActive: HeldRow | undefined;
+  let heldAnchor: HeldRow | undefined;
+  let heldHead: HeldRow | undefined;
+  const rowIdAt = (row: number): string | undefined => {
+    const item = session.options.rows[row - session.firstRow()];
+    return item === undefined ? undefined : session.options.getRowId?.(item);
+  };
+  const holdRow = (
+    held: HeldRow | undefined,
+    row: number | undefined
+  ): HeldRow | undefined => {
+    if (row === undefined) return undefined;
+    if (held?.row === row && held.id !== undefined) return held;
+    return { row, id: rowIdAt(row) };
+  };
+  function holdRows(): void {
+    const { active, range } = session.snapshot;
+    heldActive = holdRow(heldActive, active?.row);
+    heldAnchor = holdRow(heldAnchor, range?.anchor.row);
+    heldHead = holdRow(heldHead, range?.head.row);
+  }
+  /** Where a held row is now; `undefined` once another row took its number. */
+  const rowNow = (held: HeldRow): number | undefined => {
+    const id = rowIdAt(held.row);
+    if (held.id === undefined || id === held.id) return held.row;
+    const { getRowId, rows } = session.options;
+    const index = rows.findIndex((item) => getRowId?.(item) === held.id);
+    if (index !== -1) return index + session.firstRow();
+    // Nothing loaded at that number: the row may only be out of the window.
+    return id === undefined ? held.row : undefined;
+  };
+  const activeNow = (active: GridCell, held: HeldRow): GridCell => {
+    const row = rowNow(held);
+    if (row === undefined || row === active.row) return active;
+    const next = { row, col: active.col };
+    // A row sent far away by a sort is not drawn: the reader keeps the place.
+    return session.container && !cellElement(next) ? active : next;
+  };
+  const rangeNow = (range: CellRange): CellRange | null => {
+    const anchor = heldAnchor && rowNow(heldAnchor);
+    const head = heldHead && rowNow(heldHead);
+    if (anchor === undefined || head === undefined) return null;
+    if (anchor === range.anchor.row && head === range.head.row) return range;
+    return {
+      anchor: { row: anchor, col: range.anchor.col },
+      head: { row: head, col: range.head.col },
+    };
+  };
+  /** The selection after a change: one on the focused cell goes with it. */
+  const rangeAfter = (
+    range: CellRange | null,
+    active: GridCell | null,
+    nextActive: GridCell | null
+  ): CellRange | null => {
+    if (!range) return null;
+    const onActive = isSingleCell(range) && sameGridCell(range.anchor, active);
+    if (!onActive || !nextActive) return rangeNow(range);
+    return nextActive === active ? range : singleCellRange(nextActive);
+  };
+  /** Forget an id once its number is loaded: the row there now is followed. */
+  const unloaded = (held: HeldRow | undefined): HeldRow | undefined =>
+    held && rowIdAt(held.row) === undefined ? held : undefined;
+  const followRows = (): void => {
+    const { active, range } = session.snapshot;
+    const nextActive =
+      active && heldActive ? activeNow(active, heldActive) : active;
+    const nextRange = rangeAfter(range, active, nextActive);
+    heldActive = unloaded(heldActive);
+    heldAnchor = unloaded(heldAnchor);
+    heldHead = unloaded(heldHead);
+    if (nextActive !== active) {
+      if (sameGridCell(session.pending, active)) session.pending = nextActive;
+      session.write({ active: nextActive });
+    }
+    if (nextRange !== range) {
+      session.write({ range: nextRange });
+      session.options.onRangeChange?.(nextRange);
+    }
+    holdRows();
+  };
+
   const selectRange = (next: CellRange | null): void => {
     if (parts?.selectRange) parts.selectRange(session, next);
     else session.write({ range: next });
@@ -611,6 +712,7 @@ export function composeGridNavigation<TRow>(
       session.write({});
     }
     if (!session.options.enabled) return;
+    session.batch(followRows);
     const target = session.pending;
     if (!target) {
       recoverActive();
@@ -624,7 +726,8 @@ export function composeGridNavigation<TRow>(
   };
 
   const keyDown = (event: GridKeyEvent): void => {
-    if (!session.options.enabled) return;
+    if (!session.options.enabled || event.altKey) return;
+    if (ownsItsKeys(event.target)) return;
     const { active } = session.snapshot;
     const from = active ?? { row: session.firstRow(), col: 0 };
     if (parts?.modifiedKey?.(session, event, from)) return;

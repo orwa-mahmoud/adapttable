@@ -36,7 +36,12 @@
     >
       ⋮
     </button>
-    <div ngbDropdownMenu role="menu" [id]="menuId">
+    <div
+      ngbDropdownMenu
+      role="menu"
+      [id]="menuId"
+      [class]="classNames().rowActionsList"
+    >
       @if (menuDrawn()) {
         @for (item of items(); track item.action.key) {
           <button

@@ -264,8 +264,8 @@ is omitted, and existing `KitInfo` values need no new required property.
 ## Features
 
 - **Detects your UI kit** from `package.json` — Mantine, MUI, Chakra, Ant Design, Radix,
-  Base UI, shadcn/ui (via `components.json`) or Tailwind for React; NG-ZORRO or
-  native controls for Angular.
+  Base UI, shadcn/ui (via `components.json`) or Tailwind for React; the
+  nine Angular kits; the thirteen Vue kits.
 - **Prints the exact install command** for the matching adapter plus the peer
   packages it needs; run it yourself with your package manager.
 - **Scaffolds a working table** wired to your kit, not a blank file: sortable out

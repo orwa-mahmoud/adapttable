@@ -8,6 +8,7 @@ import {
 import { isValidElement } from "react";
 
 import { Button as UiButton, Flex, Text as UiText } from "../ui";
+import { actionColor } from "./accent";
 import { Tooltip } from "./primitives";
 
 function Frame({
@@ -37,10 +38,12 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  return (
+  const text = (
     <UiText size="2" color={kind === "error" ? "red" : undefined} {...rest} />
   );
+  return kind === "count" ? <output>{text}</output> : text;
 }
 
 function Button({
@@ -66,7 +69,7 @@ function Button({
   }
   return (
     <Tooltip label={reason ?? ""} disabled={!reason}>
-      <UiButton size="1" color={color} {...rest}>
+      <UiButton size="1" color={actionColor(color)} {...rest}>
         {isValidElement(icon) ? icon : null}
         {children}
       </UiButton>

@@ -331,3 +331,60 @@ it("revokes retained edit actions when their owning scope is disposed", async ()
   expect(verdict.allowed).toBe(false);
   expect(value.commit).not.toHaveBeenCalled();
 });
+it.each(["cell", "row"] as const)(
+  "saves a ticked box of a %s at once only where the box is the edit",
+  async (unit) => {
+    const save = vi.fn();
+    const scope = effectScope();
+    const flag = { id: "1", active: false };
+    const column = {
+      key: "active",
+      editable: true,
+      editor: "boolean",
+    } as const;
+    const flags = [flag];
+    const flagColumns = [column];
+    const cell = scope.run(() => {
+      const model = useTableEditing<typeof flag>(() => ({
+        rows: flags,
+        columns: flagColumns,
+        rowKey: (row) => row.id,
+        ...(unit === "cell"
+          ? { onCellEdit: save }
+          : { rowEditing: true, onRowEdit: save }),
+      }));
+      return {
+        model,
+        view: useEditableCellModel<typeof flag>(() => ({
+          editing: model.bundle.value,
+          row: flag,
+          column,
+          rows: flags,
+          columns: flagColumns,
+          rowId: flag.id,
+          rowIndex: 0,
+          rowKey: (row: typeof flag) => row.id,
+          editLabel: "Edit active",
+          undoLabel: "Undo",
+          display: "no",
+        })),
+      };
+    })!;
+    if (unit === "cell") cell.view.value.controller.begin();
+    else cell.model.bundle.value.rowEditing?.begin(flag, flag.id);
+    await tick();
+    expect(cell.view.value.controller.mode).toBe("editing");
+
+    cell.view.value.editor.onChange("true");
+    await tick();
+
+    if (unit === "cell") {
+      expect(save).toHaveBeenCalledExactlyOnceWith(flag, "active", true);
+      expect(cell.view.value.controller.mode).not.toBe("editing");
+    } else {
+      expect(save).not.toHaveBeenCalled();
+      expect(cell.view.value.controller.draft).toBe("true");
+    }
+    scope.stop();
+  }
+);

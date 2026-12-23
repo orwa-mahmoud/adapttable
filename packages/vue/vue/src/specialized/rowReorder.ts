@@ -66,6 +66,17 @@ export interface VueRowReorderModel<TRow> {
     windowStart: number
   ) => Attrs;
   readonly ownsPending: (row: TRow) => boolean;
+  /** The configuration the callbacks belong to. */
+  readonly session?: object;
+  /**
+   * Whether a row draws the same with `previous`, so it keeps that model while
+   * a drag passes over other rows.
+   */
+  readonly drawsRowAs?: (
+    previous: VueRowReorderModel<TRow>,
+    rowId: string,
+    index: number
+  ) => boolean;
 }
 function dragEvent(event: DragEvent): RowDragEvent | undefined {
   if (!event.dataTransfer) return undefined;
@@ -171,7 +182,16 @@ export function useRowReorder<TRow>(
     const actions = controller.forSession();
     const source = options.value;
     const revision = projectionRevision;
+    const session = configuration.value;
     return {
+      session,
+      drawsRowAs: (previous, id, index) =>
+        previous.session === session &&
+        previous.snapshot.lifted === current.lifted &&
+        previous.snapshot.pendingMove === current.pendingMove &&
+        previous.snapshot.hostConfirmPending === current.hostConfirmPending &&
+        rowReorderRowAttributes(previous.snapshot, id, index)["data-drop"] ===
+          rowReorderRowAttributes(current, id, index)["data-drop"],
       controller: actions,
       snapshot: current,
       enabled,

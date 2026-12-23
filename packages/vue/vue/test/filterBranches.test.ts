@@ -240,6 +240,7 @@ describe("complete filter control contracts", () => {
   it("reports loader rejection and accepts static/auto definitions", async () => {
     const scope = effectScope();
     const fail = new Error("Unavailable");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const def = shallowRef<FilterDef<Row>>({
       key: "name",
       type: "select",
@@ -249,6 +250,10 @@ describe("complete filter control contracts", () => {
     await tick();
     await tick();
     expect(result.value.error).toBe(fail);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('options for filter "name" failed to load')
+    );
+    warn.mockRestore();
     def.value = { key: "name", type: "select", options: "auto" };
     expect(result.value).toEqual({ options: [], loading: false });
     scope.stop();

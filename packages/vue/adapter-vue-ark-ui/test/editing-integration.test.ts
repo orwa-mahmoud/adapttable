@@ -113,7 +113,7 @@ describe("Ark editing feature fills", () => {
     expect(document.activeElement).toBe(find(host, part("edit-cell-activate")));
   });
 
-  it("uses a real CheckboxRoot for boolean drafts and commits a boolean once", async () => {
+  it("uses a real CheckboxRoot for a boolean and saves its tick at once", async () => {
     const commit = vi.fn();
     const host = mount([editing<Row>(commit)], {
       key: "active",
@@ -132,14 +132,7 @@ describe("Ark editing feature fills", () => {
     ).not.toBeNull();
     checkbox.click();
     await flush();
-    expect(checkbox.checked).toBe(false);
-    expect(
-      checkbox
-        .closest('[data-scope="checkbox"][data-part="root"]')
-        ?.getAttribute("data-state")
-    ).toBe("unchecked");
-    key(checkbox, "Enter");
-    await flush();
+    expect(checkbox.isConnected).toBe(false);
     expect(commit).toHaveBeenCalledExactlyOnceWith(row, "active", false);
   });
 

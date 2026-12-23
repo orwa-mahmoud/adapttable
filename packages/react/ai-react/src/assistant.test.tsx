@@ -24,6 +24,7 @@ import {
 } from "@adapttable/react/adapter";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, StrictMode, useRef } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { useTableAssistant } from "./assistant";
@@ -245,6 +246,26 @@ describe("connection", () => {
     unmount();
     await Promise.resolve();
     await retainedSend("must not run");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("renders on the server closed and without connecting", () => {
+    const connect = vi.fn(() => Promise.resolve());
+    const send = vi.fn(() => Promise.resolve({ text: "" }));
+    function Panel() {
+      const assistant = useTableAssistant({
+        session: useHeldSession(),
+        transport: { connect, send },
+        messages: [{ id: "saved", role: "assistant", text: "Welcome", at: 1 }],
+      });
+      return (
+        <output>
+          {`${assistant.open ? "open" : "closed"}: ${assistant.messages[0]?.text}`}
+        </output>
+      );
+    }
+    expect(renderToString(<Panel />)).toContain("closed: Welcome");
+    expect(connect).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
 });
@@ -1130,6 +1151,26 @@ describe("panel state", () => {
     // The owner decides; the hook only asks.
     expect(result.current.open).toBe(false);
     expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("follows the owner's open when it changes", () => {
+    const onOpenChange = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ open }: { open?: boolean }) =>
+        useTableAssistant({ session: useHeldSession(), open, onOpenChange }),
+      { initialProps: {} }
+    );
+
+    expect(result.current.open).toBe(false);
+    rerender({ open: true });
+    expect(result.current.open).toBe(true);
+    act(() => {
+      result.current.setOpen(false);
+    });
+    expect(result.current.open).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    rerender({ open: false });
+    expect(result.current.open).toBe(false);
   });
 
   it("keeps the draft and the transcript across a close", async () => {

@@ -63,8 +63,9 @@ export interface FiltersViewInput<TRow> {
   readonly button: boolean;
   readonly header: boolean;
   /**
-   * Mount the per-field form in the Filters panel. Default on; `false`
-   * keeps only the AND/OR tree there, opened.
+   * Mount the per-field form in the Filters panel. Off keeps only the AND/OR
+   * tree there, opened. Not given, the fields show unless the headers carry
+   * them.
    */
   readonly fields?: boolean;
   readonly closeHeaderFilterOnSelect: boolean;

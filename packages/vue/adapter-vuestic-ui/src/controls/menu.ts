@@ -20,11 +20,12 @@ export function vuesticMenuList(attrs: MenuAttrs, items: VNodeChild): VNode {
 
 /**
  * One Vuestic UI menu item. A press and the keyboard both arrive as a click,
- * and a disabled item takes neither.
+ * and a disabled item takes neither. An icon stands in the item's icon cell.
  */
 export function vuesticMenuItem(
   attrs: MenuAttrs & { readonly disabled?: boolean },
-  content: VNodeChild
+  content: VNodeChild,
+  icon?: () => VNodeChild
 ): VNode {
   const { onClick, disabled, ...rest } = attrs;
   const handlers = eventHandlers<MouseEvent>(onClick);
@@ -38,7 +39,19 @@ export function vuesticMenuItem(
         for (const handler of handlers) handler(event);
       },
     },
-    { default: () => content }
+    {
+      default: () => content,
+      ...(icon
+        ? {
+            "left-icon": () =>
+              h(
+                "span",
+                { class: "va-menu-item__icon--left", "aria-hidden": "true" },
+                [icon()]
+              ),
+          }
+        : {}),
+    }
   );
 }
 

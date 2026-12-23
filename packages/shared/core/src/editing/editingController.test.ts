@@ -132,6 +132,24 @@ describe("createCellEditSession", () => {
     expect(session.getSnapshot().active).toBeNull();
   });
 
+  it("hands the host the text of an editor whose row left", () => {
+    const onEditCancel = vi.fn();
+    const session = createCellEditSession<Row>({ onEditCancel });
+    session.begin("1", "name", "Ada", ada);
+    session.setDraft("Augusta");
+    session.discardIfRowMissing([grace], (row) => (row as Row).id);
+    session.discardIfRowMissing([grace], (row) => (row as Row).id);
+    expect(onEditCancel).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        row: ada,
+        rowId: "1",
+        columnKey: "name",
+        value: "Augusta",
+        previousValue: "Ada",
+      })
+    );
+  });
+
   it("keeps or takes a live update under the open editor", () => {
     const session = createCellEditSession<Row>();
     session.keepLive(grace);

@@ -5,14 +5,13 @@
  */
 import {
   createBulkBar,
+  isDangerColor,
   type KitBulkBarFrameProps,
   type KitBulkButtonProps,
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
 import { Alert, Button as AntButton, Space, Typography } from "antd";
 import { isValidElement } from "react";
-
-import { isDangerColor } from "../colors";
 
 /** The count or the scope offer as the message; failures turn it red. */
 function Frame({
@@ -49,11 +48,12 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, children, ...rest }: Readonly<KitBulkTextProps>) {
   if (kind === "scope")
     return <Typography.Text {...rest}>{children}</Typography.Text>;
   if (kind === "error") return <span {...rest}>{children}</span>;
-  return <>{children}</>;
+  return <output {...rest}>{children}</output>;
 }
 
 function Button({

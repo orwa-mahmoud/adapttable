@@ -299,6 +299,44 @@ describe("AdaptCommandPaletteChrome", () => {
     fixture.destroy();
   });
 
+  it("brings the command the arrow keys reach into view", async () => {
+    const fixture = await mount();
+    fixture.componentInstance.commands.set([
+      { key: "first", label: "First", onSelect: vi.fn() },
+      { key: "second", label: "Second", onSelect: vi.fn() },
+    ]);
+    fixture.detectChanges();
+    const shown = vi.fn();
+    for (const item of document.querySelectorAll<HTMLElement>(
+      '[data-adapttable-part="command-item"]'
+    )) {
+      item.scrollIntoView = (options) => {
+        shown(item.textContent?.trim(), options);
+      };
+    }
+    part("command-input")!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(shown).toHaveBeenCalledExactlyOnceWith("Second", {
+      block: "nearest",
+    });
+    fixture.destroy();
+  });
+
+  it("says that nothing matches from a status that was already there", async () => {
+    const fixture = await mount();
+    const status = part("command-palette")!.querySelector("output");
+    expect(status?.textContent?.trim()).toBe("");
+    const input = part("command-input") as HTMLInputElement;
+    input.value = "zzz";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    expect(status?.contains(part("command-empty"))).toBe(true);
+    fixture.destroy();
+  });
+
   it("closes on an outside press and stays for one inside", async () => {
     const fixture = await mount();
     const surface = part("command-palette");

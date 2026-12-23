@@ -125,6 +125,15 @@ describe("useEditConflict", () => {
     take: vi.fn(),
   };
 
+  it("does not ask about a change that says what the reader typed", () => {
+    const { result } = mountEditConflict<Task>();
+    act(() => {
+      result.current.reconcile({ ...base, policy: "ask" });
+      result.current.reconcile({ ...base, draft: "Arrived", policy: "ask" });
+    });
+    expect(result.current.current).toBeNull();
+  });
+
   it("asks by default, then keep and take each run once", () => {
     const keep = vi.fn();
     const take = vi.fn();
@@ -357,6 +366,61 @@ describe("a row edited as one unit", () => {
 
     expect(take).toHaveBeenCalledWith(LIVE, ["title"]);
     expect(result.current.isRowConflict("1")).toBe(false);
+  });
+
+  it("does not ask about a change that says what the reader typed", () => {
+    const accept = vi.fn();
+    const take = vi.fn();
+    const { result } = mountEditConflict<Task>();
+    reconcile(result.current, [LIVE], { accept, take });
+    expect(result.current.isRowConflict("1")).toBe(true);
+    // Their own save arrives: the live row now reads the draft.
+    reconcile(
+      result.current,
+      [LIVE],
+      { accept, take },
+      { drafts: { title: "Arrived" } }
+    );
+    expect(result.current.isRowConflict("1")).toBe(false);
+    expect(accept).not.toHaveBeenCalled();
+    expect(take).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["1,300", 1300, false],
+    ["1,300", 1301, true],
+    ["about ten", 1300, true],
+  ])("compares %s with a live %s by value", (draft, live, asks) => {
+    interface Item {
+      id: string;
+      budget: number;
+    }
+    const { result } = mountEditConflict<Item>();
+    act(() => {
+      result.current.reconcileRow({
+        activeRowId: "1",
+        seeds: { budget: "1240" },
+        drafts: { budget: draft },
+        rows: [{ id: "1", budget: live }],
+        columns: [
+          {
+            key: "budget",
+            editable: true,
+            editValue: (row) => String(row.budget),
+            parseValue: (text) => {
+              const value = Number(text.replace(",", ""));
+              if (Number.isNaN(value)) throw new Error("not a number");
+              return value;
+            },
+          },
+        ],
+        rowKey: (row) => row.id,
+        policy: "ask",
+        accept: vi.fn(),
+        take: vi.fn(),
+      });
+    });
+    expect(result.current.isRowConflict("1")).toBe(asks);
   });
 
   it("answers one field at a time", () => {

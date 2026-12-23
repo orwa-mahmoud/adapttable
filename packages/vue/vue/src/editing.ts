@@ -28,6 +28,7 @@ import { computed, watch } from "vue";
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
 import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
+  type EditHistoryOptions,
   type TableEditingOptions,
   useTableEditing,
 } from "./editing/editingModels";
@@ -222,7 +223,7 @@ export function dirtyIndicators(): StaticTableFeature {
   return coreDirtyIndicators();
 }
 export function editHistory(
-  options: boolean | { readonly depth?: number } = true
+  options: boolean | EditHistoryOptions = true
 ): StaticTableFeature {
   return coreEditHistory(options);
 }

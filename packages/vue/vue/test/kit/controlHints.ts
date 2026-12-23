@@ -31,7 +31,7 @@ export interface VueControlHintKit {
 export function controlHintTests(
   kit: VueControlHintKit
 ): readonly ConformanceTest[] {
-  return collectConformanceTests(({ test }) => {
+  return collectConformanceTests(({ it }) => {
     const draw = async (
       render: () => VNode,
       check: (button: HTMLElement) => void
@@ -54,7 +54,7 @@ export function controlHintTests(
     };
 
     for (const collapsed of [false, true]) {
-      test(`a group toggle keeps its name and state when collapsed is ${collapsed}`, () =>
+      it(`a group toggle keeps its name and state when collapsed is ${collapsed}`, () =>
         draw(
           () =>
             kit.columnGroupToggle({
@@ -80,7 +80,32 @@ export function controlHintTests(
         ));
     }
 
-    test("a hint that says more than the name describes the control", () =>
+    // A browser presses a focused button on Enter and Space only when nothing
+    // cancelled the key.
+    for (const [key, code] of [
+      ["Enter", "Enter"],
+      ["Enter", "NumpadEnter"],
+      [" ", "Space"],
+    ] as const) {
+      it(`a hinted control is pressed with ${code}`, () =>
+        draw(
+          () => kit.hinted({ text: "Apply this view", name: "Mine" }),
+          (button) => {
+            button.focus();
+            const pressed = button.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key,
+                code,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            expect(pressed).toBe(true);
+          }
+        ));
+    }
+
+    it("a hint that says more than the name describes the control", () =>
       draw(
         () => kit.hinted({ text: "Apply this view", name: "Mine" }),
         (button) => {
@@ -91,7 +116,7 @@ export function controlHintTests(
         }
       ));
 
-    test("a disabled control keeps its hint as a title", () =>
+    it("a disabled control keeps its hint as a title", () =>
       draw(
         () => kit.hinted({ text: "Move up", name: "Move up", disabled: true }),
         (button) => expect(button.getAttribute("title")).toBe("Move up")

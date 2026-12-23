@@ -94,7 +94,7 @@ const controls: FilterHeaderSlots = {
         DropdownMenuTrigger,
         {
           "data-adapttable-part": "filter-header-input",
-          "aria-label": control.label,
+          "aria-label": `${control.label}: ${control.summary}`,
           dir: props.dir,
           class: ["at-reka-select", control.className],
         },

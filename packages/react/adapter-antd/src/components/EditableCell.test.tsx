@@ -91,6 +91,18 @@ describe("AntdCellEditor — boolean", () => {
     expect(box).toHaveAttribute("aria-describedby", "err-1");
     expect(box).toHaveAttribute("aria-busy", "true");
   });
+
+  it("hands its box out, so the cell can focus it on opening", () => {
+    const focused: ({ focus: () => void } | null)[] = [];
+    renderAntd(
+      <AntdCellEditor
+        ctrl={booleanCtrl({ focusRef: (node) => focused.push(node) })}
+        label="Core"
+      />
+    );
+    focused.find(Boolean)?.focus();
+    expect(screen.getByRole("checkbox", { name: "Core" })).toHaveFocus();
+  });
 });
 
 describe("AntdCellEditor — multi-select", () => {

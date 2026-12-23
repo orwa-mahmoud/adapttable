@@ -41,7 +41,8 @@ export function vuetifyBodyRows<TRow>(
             mergeVueAttrs(row.expandCellAttrs ?? {}, {
               "data-adapttable-part": "expand-cell",
               class: [names.td, names.expandCell],
-            })
+            }),
+            row
           ),
           [
             row.detail
@@ -62,10 +63,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "reorder", false, {
-            "data-adapttable-part": "reorder-cell",
-            class: [names.td, names.reorderCell],
-          }),
+          railCellAttrs(
+            model,
+            "reorder",
+            false,
+            {
+              "data-adapttable-part": "reorder-cell",
+              class: [names.td, names.reorderCell],
+            },
+            row
+          ),
           [row.reorder?.(false)]
         )
       );
@@ -73,10 +80,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "selection", false, {
-            "data-adapttable-part": "selection-cell",
-            class: names.selectionCell,
-          }),
+          railCellAttrs(
+            model,
+            "selection",
+            false,
+            {
+              "data-adapttable-part": "selection-cell",
+              class: names.selectionCell,
+            },
+            row
+          ),
           [
             row.checkboxAttrs
               ? controls.SelectionCheckbox({
@@ -94,7 +107,7 @@ export function vuetifyBodyRows<TRow>(
     cells.push(
       vuetifyColumnSpacer(model, "td", "start"),
       ...row.cells.map((cell) =>
-        h("td", tableCellProps(cell, names.td), [
+        h("td", tableCellProps(cell, names.td, row), [
           vuetifyCellContent(cell, row, controls, names, !model.expandLabel),
         ])
       ),
@@ -104,10 +117,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "actions", false, {
-            "data-adapttable-part": "actions-cell",
-            class: names.actionsCell,
-          }),
+          railCellAttrs(
+            model,
+            "actions",
+            false,
+            {
+              "data-adapttable-part": "actions-cell",
+              class: names.actionsCell,
+            },
+            row
+          ),
           [
             row.editActions?.(),
             row.actionControls?.length

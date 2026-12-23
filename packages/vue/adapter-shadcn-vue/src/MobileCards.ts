@@ -59,7 +59,7 @@ export const ShadcnMobileCards = /* @__PURE__ */ withProps(
   }): VNodeChild {
     return h(MobileCardsChrome<TRow>, {
       model: props.model,
-      slots: { ...props.controls, Card: shadcnCard<TRow> },
+      slots: props.controls,
       classNames: props.classNames,
     });
   },

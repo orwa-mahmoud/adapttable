@@ -42,7 +42,7 @@ Use `paginationMode="infinite"` for the infinite layout. A frontend source pages
 
 An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
 
-Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `:url-sync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
+Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `:url-sync="false"` for local-only state. With the default `paginationMode="auto"`, mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager
 

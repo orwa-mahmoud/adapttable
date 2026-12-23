@@ -77,6 +77,12 @@ describe("rowClickProps", () => {
       "<input type='checkbox' />",
       "<span role='checkbox'></span>",
       "<label><span>Pick</span></label>",
+      "<summary><span>More</span></summary>",
+      "<div contenteditable='true'><b>Note</b></div>",
+      "<span role='switch'></span>",
+      "<span role='combobox'></span>",
+      "<span role='option'></span>",
+      "<span role='menuitem'></span>",
     ]) {
       const holder = document.createElement("div");
       holder.innerHTML = html;
@@ -166,7 +172,7 @@ describe("rowClickProps", () => {
       const parent = cards[0]!.parentElement;
       const real = globalThis.getComputedStyle;
       vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
-        target === parent
+        Object.is(target, parent)
           ? ({ direction: dir } as CSSStyleDeclaration)
           : real(target)
       );
@@ -232,6 +238,20 @@ describe("rowClickProps", () => {
       const right = press("ArrowRight", cards[6]!);
       expect(document.activeElement).toBe(cards[6]);
       expect(right.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it("leaves an arrow held with Alt, Ctrl or Cmd to the browser", () => {
+      const cards = grid();
+      const props = rowClickProps(ROW, vi.fn());
+      for (const held of ["altKey", "ctrlKey", "metaKey"] as const) {
+        for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]) {
+          const event = Object.assign(keyEvent(key, cards[4]!), {
+            [held]: true,
+          });
+          props?.onKeyDown(event);
+          expect(event.preventDefault).not.toHaveBeenCalled();
+        }
+      }
     });
 
     it("swaps Left and Right in a right-to-left list, and keeps Down on screen", () => {

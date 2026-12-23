@@ -40,7 +40,7 @@ function controls(
         as: "div",
         role: "separator",
         "data-adapttable-part": "context-menu-separator",
-        class: "at-headless-menu-separator",
+        class: ["at-headless-menu-separator", names().contextMenuSeparator],
       }),
   };
 }

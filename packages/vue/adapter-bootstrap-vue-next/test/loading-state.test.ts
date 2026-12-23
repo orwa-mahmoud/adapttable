@@ -27,6 +27,8 @@ describe("Element loading placeholders", () => {
     const table = node<HTMLTableElement>(root, part("loading-table"));
     expect(table.tagName).toBe("TABLE");
     expect(table.classList.contains("host-table")).toBe(true);
+    // Bootstrap's table class gives the rows their lines and padding.
+    expect(table.classList.contains("table")).toBe(true);
     expect(table.getAttribute("aria-hidden")).toBe("true");
     expect(table.querySelectorAll("thead .host-heading")).toHaveLength(1);
     expect(table.querySelectorAll("th.host-header-cell")).toHaveLength(3);

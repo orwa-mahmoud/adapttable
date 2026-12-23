@@ -4,6 +4,7 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
+  type MaybeSignal,
   type MaybeSignalOptional,
   readMaybe,
 } from "@adapttable/angular";
@@ -28,9 +29,11 @@ import {
   inject,
   Injector,
   type Signal,
+  untracked,
 } from "@angular/core";
 
 import type { GroupingExtras } from "../features/groupingExtras";
+import { sameFields } from "../layout/sameFields";
 
 /**
  * The grouped table a kit renders: its keys, collapse state and flat
@@ -101,12 +104,30 @@ interface PanelFeature extends AdaptTableFeature {
 export function injectGrouping<TRow>(
   options: GroupingOptions<TRow>
 ): Signal<TableGrouping<TRow> | undefined> | undefined {
-  const { features, table } = options;
-  const panel = features.find(
-    (feature): feature is PanelFeature => feature.id === "grouping-panel"
-  );
+  return groupingOver(options);
+}
+
+/**
+ * {@link injectGrouping} over features that may be declared again: which
+ * groups are closed stays, and the model follows the options declared last.
+ *
+ * @param options - {@link GroupingOptions}, whose features may be a signal.
+ * @returns The model as a signal, or `undefined` when grouping is not composed.
+ */
+export function groupingOver<TRow>(
+  options: Omit<GroupingOptions<TRow>, "features"> & {
+    readonly features: MaybeSignal<readonly AdaptTableFeature[]>;
+  }
+): Signal<TableGrouping<TRow> | undefined> | undefined {
+  const { table } = options;
+  const features = readMaybe(options.features);
+  const panelOf = (
+    list: readonly AdaptTableFeature[]
+  ): PanelFeature | undefined =>
+    list.find((feature) => feature.id === "grouping-panel");
   const armed =
-    panel !== undefined || features.some((f) => f.id === "grouping");
+    panelOf(features) !== undefined ||
+    features.some((f) => f.id === "grouping");
   const code = featureImplementation(
     features,
     FEATURE_IMPLEMENTATIONS.grouping
@@ -115,20 +136,32 @@ export function injectGrouping<TRow>(
   if (!options.injector) assertInInjectionContext(injectGrouping);
   const injector = options.injector ?? inject(Injector);
 
-  const extras = featureOptionsOf(features) as GroupingExtras<TRow> & {
+  type Extras = GroupingExtras<TRow> & {
     readonly groupBy?: string | readonly string[];
     readonly extraRows?: readonly ExtraRow[];
   };
-  const panelDeclared = declaredAggregates(panel?.extras?.groupAggregates);
+  const live = computed(
+    () => featureOptionsOf(readMaybe(options.features)) as Extras
+  );
+  const panelDeclared = computed(() =>
+    declaredAggregates(
+      panelOf(readMaybe(options.features))?.extras?.groupAggregates
+    )
+  );
+  const { collapsedGroupIds, onCollapsedGroupIdsChange } = untracked(live);
   const collapse = code.collapse({
-    collapsedGroupIds: extras.collapsedGroupIds,
-    onCollapsedGroupIdsChange: extras.onCollapsedGroupIdsChange,
+    collapsedGroupIds,
+    onCollapsedGroupIdsChange:
+      onCollapsedGroupIdsChange &&
+      ((ids) => {
+        untracked(live).onCollapsedGroupIdsChange?.(ids);
+      }),
     injector,
   });
   const paging = code.paging({ injector });
 
   const groupByKeys = computed(
-    () => parseGroupBy(extras.groupBy ?? options.source().groupBy),
+    () => parseGroupBy(live().groupBy ?? options.source().groupBy),
     { equal: sameItems }
   );
   // Only the fields grouping reads, so a page or a search does not rebuild
@@ -151,11 +184,12 @@ export function injectGrouping<TRow>(
   const setGroupBy = (key: GroupByInput): void => {
     const keys = parseGroupBy(key);
     options.source().setGroupBy(keys);
-    extras.onGroupByChange?.(keys);
+    untracked(live).onGroupByChange?.(keys);
   };
   const projected = computed(() => {
     const collapsed = collapse();
     const pagingState = paging();
+    const extras = live();
     return code.project({
       groupByKeys: groupByKeys(),
       source: groupingSource(),
@@ -164,7 +198,7 @@ export function injectGrouping<TRow>(
       getRowId: (row) => table.rowKey(row),
       collapsedGroupIds: collapsed.collapsedGroupIds,
       groupAggregates: extras.groupAggregates,
-      panelDeclared,
+      panelDeclared: panelDeclared(),
       groupFooters: extras.groupFooters,
       groupSort: extras.groupSort,
       groupFilter: extras.groupFilter,
@@ -178,6 +212,7 @@ export function injectGrouping<TRow>(
   return computed((): TableGrouping<TRow> | undefined => {
     const collapsed = collapse();
     const pagingState = paging();
+    const extras = live();
     return code.bundle({
       groupBy: groupByKeys(),
       projection: projected(),
@@ -189,15 +224,4 @@ export function injectGrouping<TRow>(
       onGroupLoadMore: extras.onGroupLoadMore,
     });
   });
-}
-
-/** Whether two records hold the same value under every key. */
-function sameFields(left: object, right: object): boolean {
-  const leftRecord = left as Readonly<Record<string, unknown>>;
-  const rightRecord = right as Readonly<Record<string, unknown>>;
-  const keys = Object.keys(leftRecord);
-  return (
-    keys.length === Object.keys(rightRecord).length &&
-    keys.every((key) => Object.is(leftRecord[key], rightRecord[key]))
-  );
 }

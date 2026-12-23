@@ -29,6 +29,7 @@ import {
 import {
   ActionIcon,
   Button as MantineButton,
+  FocusTrap,
   Menu,
   Paper,
   Popover as MantinePopover,
@@ -36,7 +37,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -139,6 +140,15 @@ export function FilterHeaderTrigger<TRow>(
       nestedSelector: ".mantine-Popover-dropdown,.mantine-Combobox-dropdown",
     }
   );
+  // Closing draws the popover anew with its button, so the button that takes
+  // the focus back is the new one.
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const escaped = useRef(false);
+  useEffect(() => {
+    if (!escaped.current) return;
+    escaped.current = false;
+    triggerRef.current?.focus();
+  }, [resetKey]);
   return (
     <span
       {...sessionProps}
@@ -149,11 +159,13 @@ export function FilterHeaderTrigger<TRow>(
         key={resetKey}
         onChange={setOpen}
         closeOnClickOutside={false}
+        trapFocus
         position="bottom-start"
         shadow="md"
       >
         <MantinePopover.Target>
           <ActionIcon
+            ref={triggerRef}
             variant={active ? "light" : "subtle"}
             size="sm"
             aria-label={headerFilterLabel(props.def, props.labels)}
@@ -168,6 +180,10 @@ export function FilterHeaderTrigger<TRow>(
           data-adapttable-part="filter-header-cell"
           p="sm"
           miw="20rem"
+          onKeyDown={(event) => {
+            escaped.current =
+              event.key === "Escape" && !event.nativeEvent.isComposing;
+          }}
         >
           <AutoFilterForm
             defs={[props.def]}
@@ -283,51 +299,54 @@ function RowMoveMenu({
           </ActionIcon>
         </span>
         <Portal>
-          <Paper
-            shadow="md"
-            p="sm"
-            data-adapttable-part="row-move-menu-content"
-            style={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              minWidth: "12rem",
-              transform: "translate(-50%, -50%)",
-              zIndex: 400,
-            }}
-          >
-            <Stack
-              gap="xs"
-              role="alertdialog"
-              aria-label={confirmation.title}
-              data-adapttable-part="row-move-confirmation"
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                finish(confirmation.onCancel);
+          <FocusTrap>
+            <Paper
+              shadow="md"
+              p="sm"
+              data-adapttable-part="row-move-menu-content"
+              style={{
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                minWidth: "12rem",
+                transform: "translate(-50%, -50%)",
+                zIndex: 400,
               }}
             >
-              <Text fw={600} size="sm">
-                {confirmation.title}
-              </Text>
-              <Text size="sm">{confirmation.description}</Text>
-              <MantineButton
-                type="button"
-                size="compact-xs"
-                onClick={() => finish(confirmation.onConfirm)}
+              <Stack
+                gap="xs"
+                role="alertdialog"
+                aria-label={confirmation.title}
+                data-adapttable-part="row-move-confirmation"
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
+                  event.preventDefault();
+                  finish(confirmation.onCancel);
+                }}
               >
-                {confirmation.confirmLabel}
-              </MantineButton>
-              <MantineButton
-                type="button"
-                size="compact-xs"
-                variant="default"
-                onClick={() => finish(confirmation.onCancel)}
-              >
-                {confirmation.cancelLabel}
-              </MantineButton>
-            </Stack>
-          </Paper>
+                <Text fw={600} size="sm">
+                  {confirmation.title}
+                </Text>
+                <Text size="sm">{confirmation.description}</Text>
+                <MantineButton
+                  type="button"
+                  size="compact-xs"
+                  onClick={() => finish(confirmation.onConfirm)}
+                >
+                  {confirmation.confirmLabel}
+                </MantineButton>
+                <MantineButton
+                  type="button"
+                  size="compact-xs"
+                  variant="default"
+                  data-autofocus
+                  onClick={() => finish(confirmation.onCancel)}
+                >
+                  {confirmation.cancelLabel}
+                </MantineButton>
+              </Stack>
+            </Paper>
+          </FocusTrap>
         </Portal>
       </>
     );

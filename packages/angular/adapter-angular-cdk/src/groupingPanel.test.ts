@@ -164,6 +164,15 @@ function one<T extends HTMLElement = HTMLElement>(
 }
 
 describe("AdaptGroupingPanel", () => {
+  it("writes the remove target in the page's own text colour, light or dark", async () => {
+    const { element } = await mountPanel();
+    const zone = one(element, "grouping-remove-zone");
+    for (const text of ["rgb(24, 24, 27)", "rgb(244, 244, 245)"]) {
+      element.style.color = text;
+      expect(getComputedStyle(zone).color).toBe(text);
+    }
+  });
+
   it("adds a column from the add select", async () => {
     const { element, host } = await mountPanel();
     const add = one<HTMLSelectElement>(element, "grouping-add");

@@ -75,11 +75,42 @@ none of them draws its declared columns under the layout's `names`, and says so
 in development.
 
 ```ts
+import { Component } from "@angular/core";
+import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
 import { columnLayout } from "@adapttable/ng-zorro/column-layout";
 
-readonly features = [columnLayout()];
-readonly layout = { hidden: ["email"], pinned: { name: "start" } };
-// <adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+interface Person {
+  id: string;
+  name: string;
+  email: string;
+}
+
+@Component({
+  selector: "app-fixed-layout-table",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      [defaultColumnLayout]="layout"
+    />
+  `,
+})
+export class FixedLayoutTable {
+  readonly people: Person[] = [
+    { id: "ada", name: "Ada", email: "ada@example.com" },
+  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "email" }];
+  readonly rowKey = (person: Person) => person.id;
+  readonly features = [columnLayout()];
+  readonly layout: Partial<ColumnLayoutState> = {
+    hidden: ["email"],
+    pinned: { name: "start" },
+  };
+}
 ```
 
 ## What each feature adds

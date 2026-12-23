@@ -2,6 +2,16 @@ import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
 import { computed, defineComponent, h, type PropType, shallowRef } from "vue";
 import { VaDateInput } from "vuestic-ui";
 
+import { useNativeAttrs } from "./nativeAttrs";
+
+/** The attributes `VaDateInput` takes itself; the rest name its native field. */
+const KIT_ATTRS: ReadonlySet<string> = new Set([
+  "class",
+  "style",
+  "onFocus",
+  "onBlur",
+]);
+
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_TEXT = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -59,6 +69,18 @@ export const VuesticDateInput = defineComponent(
       () => input.value,
       () => props.inputRef
     );
+    /** The attributes that belong to the kit's date input, or to its field. */
+    const attrsOf = (owner: "kit" | "field") =>
+      Object.fromEntries(
+        Object.entries(attrs).filter(
+          ([name]) => KIT_ATTRS.has(name) === (owner === "kit")
+        )
+      );
+    // Vuestic UI's date input puts its attributes on its wrapper only.
+    useNativeAttrs(
+      () => input.value,
+      () => attrsOf("field")
+    );
     expose({ input, focus: () => input.value?.focus() });
     function openChange(next: boolean): void {
       if (open.value === next) return;
@@ -82,14 +104,23 @@ export const VuesticDateInput = defineComponent(
       input.value?.focus();
     }
     // A picked day arrives as text and a typed one as a date.
+    function valueText(value: unknown): string {
+      if (value instanceof Date) return dayText(value);
+      return typeof value === "string" ? value : "";
+    }
     function change(value: unknown): void {
-      if (value instanceof Date) props.onChange?.(dayText(value));
-      else props.onChange?.(typeof value === "string" ? value : "");
+      props.onChange?.(valueText(value));
+    }
+    function teleportTarget(): HTMLElement | string | undefined {
+      return props.teleported === true
+        ? props.appendTo
+        : (host.value ?? undefined);
     }
     // The wrapper has no box of its own. It finds the native input, and it
     // holds the calendar beside the field unless the caller mounts it elsewhere.
-    return () =>
-      h(
+    return () => {
+      const teleport = teleportTarget();
+      return h(
         "span",
         {
           ref: host,
@@ -98,23 +129,21 @@ export const VuesticDateInput = defineComponent(
         },
         [
           h(VaDateInput, {
-            ...attrs,
+            ...attrsOf("kit"),
             modelValue: DAY_TEXT.test(props.value) ? props.value : undefined,
             parseDate: parseDay,
             formatDate: dayText,
-            formatValue: dayText,
+            formatValue: valueText,
             manualInput: true,
-            disabled: props.disabled,
+            disabled: props.disabled === true,
             isOpen: open.value,
-            teleport:
-              props.teleported === true
-                ? props.appendTo
-                : (host.value ?? undefined),
+            ...(teleport === undefined ? {} : { teleport }),
             "onUpdate:isOpen": openChange,
             "onUpdate:modelValue": change,
           }),
         ]
       );
+    };
   },
   {
     name: "VuesticDateInput",

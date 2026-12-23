@@ -107,6 +107,10 @@ export const hiTable: TableLocaleLabels = {
   autoSizeColumns: "कॉलम को सामग्री के अनुसार करें",
   autoSizeColumn: "कॉलम को सामग्री के अनुसार करें",
   resizeColumn: "स्तंभ का आकार बदलें",
+  columnResized: ({ column, width }) =>
+    `स्तंभ ${column} की चौड़ाई ${String(width)} पिक्सेल है`,
+  columnMoved: ({ column, position, total }) =>
+    `स्तंभ ${column} ${String(total)} में से स्थान ${String(position)} पर गया`,
   showColumn: "स्तंभ दिखाएँ",
   hideColumn: "स्तंभ छिपाएँ",
   searchColumns: "स्तंभ खोजें",
@@ -235,6 +239,8 @@ export const hiTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} सेल पूर्ववत किए गए`,
   editRedone: (cells) => `${cells} सेल फिर से किए गए`,
   editNothingToUndo: "पूर्ववत करने के लिए कुछ नहीं",
+  editUndoFailed: "पूर्ववत नहीं किया जा सका",
+  editRedoFailed: "फिर से नहीं किया जा सका",
   findInTable: "तालिका में खोजें",
   findPlaceholder: "तालिका में खोजें",
   findMatchCount: (current, total) =>

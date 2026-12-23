@@ -11,6 +11,7 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Checkbox as MantineCheckbox,
+  Input as MantineInput,
   MultiSelect as MantineMultiSelect,
   Select as MantineSelect,
   TextInput,
@@ -33,20 +34,28 @@ function Checkbox({
   ctrl,
   label,
   aria,
+  error,
   checked,
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
+  const refused = error !== undefined;
   return (
-    <MantineCheckbox
-      ref={ctrl.focusRef}
-      data-adapttable-part="edit-cell-editor"
-      aria-label={label}
-      checked={checked}
-      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-      onKeyDown={onKeyDown}
-      {...aria}
-    />
+    <>
+      <MantineCheckbox
+        error={refused}
+        ref={ctrl.focusRef}
+        data-adapttable-part="edit-cell-editor"
+        aria-label={label}
+        checked={checked}
+        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
+        onKeyDown={onKeyDown}
+        {...aria}
+      />
+      {refused ? (
+        <MantineInput.Error id={ctrl.errorId}>{error}</MantineInput.Error>
+      ) : null}
+    </>
   );
 }
 

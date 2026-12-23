@@ -106,6 +106,9 @@ export const zhTable: TableLocaleLabels = {
   autoSizeColumns: "列宽自适应内容",
   autoSizeColumn: "列宽自适应内容",
   resizeColumn: "调整列宽",
+  columnResized: ({ column, width }) => `列 ${column} 宽 ${String(width)} 像素`,
+  columnMoved: ({ column, position, total }) =>
+    `已将列 ${column} 移到第 ${String(position)} 列，共 ${String(total)} 列`,
   showColumn: "显示列",
   hideColumn: "隐藏列",
   searchColumns: "搜索列",
@@ -229,6 +232,8 @@ export const zhTable: TableLocaleLabels = {
   editUndone: (cells) => `已恢复 ${cells} 个单元格`,
   editRedone: (cells) => `已重做 ${cells} 个单元格`,
   editNothingToUndo: "没有可撤销的操作",
+  editUndoFailed: "撤销失败",
+  editRedoFailed: "重做失败",
   findInTable: "在表格中查找",
   findPlaceholder: "在表格中查找",
   findMatchCount: (current, total) =>

@@ -52,6 +52,7 @@ export function ErrorState({
         </div>
         {onRetry && (
           <Button
+            data-adapttable-part="retry-button"
             size="xs"
             variant="light"
             color="red"

@@ -88,7 +88,7 @@ describe("shadcn editing feature fills", () => {
     expect(view.root.textContent).toContain("Ada");
     expect(view.root.textContent).not.toContain("Draft");
   });
-  it("uses the real checkbox model for boolean drafts", async () => {
+  it("uses the real checkbox model for a boolean and saves its tick at once", async () => {
     const commit = vi.fn();
     const view = mountFeatures([editing<Row>(commit)], {
       columns: [{ key: "active", editable: true, editor: "boolean" }],
@@ -98,9 +98,7 @@ describe("shadcn editing feature fills", () => {
     expect(checkbox.getAttribute("aria-checked")).toBe("true");
     checkbox.click();
     await tick();
-    expect(checkbox.getAttribute("aria-checked")).toBe("false");
-    key(checkbox, "Enter");
-    await tick();
+    expect(checkbox.isConnected).toBe(false);
     expect(commit).toHaveBeenCalledExactlyOnceWith(original, "active", false);
   });
   it("renders controlled single/multiple registry selects and keeps keyboard commit on the semantic target", async () => {

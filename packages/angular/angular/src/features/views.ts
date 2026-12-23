@@ -37,6 +37,7 @@ import {
   type ViewsContribution,
   type ViewsFeatureState,
   type ViewsOptions,
+  VIRTUAL_OVERSCAN,
 } from "@adapttable/core/binding";
 import {
   afterRenderEffect,
@@ -195,7 +196,7 @@ function attachViews<TRow>(
       estimateSize: computed(
         () => host()?.estimateLineSize ?? DEFAULT_LINE_SIZE
       ),
-      overscan: computed(() => input.virtualOverscan() ?? 5),
+      overscan: computed(() => input.virtualOverscan() ?? VIRTUAL_OVERSCAN),
       scrollMargin: computed(() => input.virtualScrollMargin() ?? margin()),
       getScrollElement: inBox ? () => box() : undefined,
       onEndReached: () => {
@@ -217,6 +218,17 @@ function attachViews<TRow>(
     const drawn = computed(
       () => (lines?.virtualization().indices.length ?? 0) > 0
     );
+    let observer: ResizeObserver | undefined;
+    let watchedItem: Element | null = null;
+    // The first drawn item beside the container: a host that resizes its
+    // items changes the lines without resizing the container.
+    const watchItem = (): void => {
+      const item = container()?.querySelector(ITEM) ?? null;
+      if (observer === undefined || item === watchedItem) return;
+      if (watchedItem !== null) observer.unobserve(watchedItem);
+      if (item !== null) observer.observe(item);
+      watchedItem = item;
+    };
     // Rows, a mode or the first line can each change the lines; a width that
     // does is the observer's.
     afterRenderEffect({
@@ -224,6 +236,7 @@ function attachViews<TRow>(
         rows();
         drawn();
         measure();
+        watchItem();
       },
     });
     afterRenderEffect(() => {
@@ -236,10 +249,10 @@ function attachViews<TRow>(
       pendingFocus.set(undefined);
       element.focus();
     });
-    let observer: ResizeObserver | undefined;
     const release = (): void => {
       observer?.disconnect();
       observer = undefined;
+      watchedItem = null;
     };
     inject(DestroyRef).onDestroy(release);
     // One function for the layout's life: a new one would let the element go

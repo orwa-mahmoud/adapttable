@@ -614,7 +614,7 @@
 
 /* The current page and a pinned column's pin fill with the primary colour. */
 .at-spartan-button[data-spartan-part="page-number"][aria-current="page"],
-.at-spartan-button[data-spartan-part="column-menu-pin"][aria-pressed="true"] {
+.at-spartan-button[data-spartan-part="column-menu-pin"][data-active] {
   border-color: var(--at-spartan-primary);
   background: var(--at-spartan-primary);
   color: var(--at-spartan-primary-foreground);

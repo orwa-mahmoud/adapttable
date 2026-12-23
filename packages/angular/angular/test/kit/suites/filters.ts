@@ -137,7 +137,7 @@ export function filtersTests(
     class Host {
       readonly features = input([filters(DEFS)]);
       readonly mode = input<FiltersMode>("popover");
-      readonly fields = input(true);
+      readonly fields = input<boolean | undefined>(true);
       readonly shown = computed(() =>
         declareFeatureOptions(this.features(), {
           filters: { filtersMode: this.mode(), filterFields: this.fields() },
@@ -351,6 +351,19 @@ export function filtersTests(
         expect(field("Name")).toBeUndefined();
         expect(field("City")).toBeDefined();
         expect(part("filter-tree")?.textContent).not.toContain("Name");
+      });
+
+      it("leaves the fields to the headers unless they are asked for", async () => {
+        const headed = await mount([filters(DEFS), headerFilters()]);
+        headed.fixture.componentRef.setInput("fields", undefined);
+        await headed.settle();
+        await headed.openFilters();
+        expect(headed.part("filter-tree")).not.toBeNull();
+        expect(headed.field("City")).toBeUndefined();
+        headed.fixture.destroy();
+        const both = await mount([filters(DEFS), headerFilters()]);
+        await both.openFilters();
+        expect(both.field("City")).toBeDefined();
       });
 
       it("leaves an external filter off the header funnel", async () => {

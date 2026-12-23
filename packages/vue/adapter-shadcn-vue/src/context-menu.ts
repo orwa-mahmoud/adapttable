@@ -43,7 +43,7 @@ function controls(
     Separator: () =>
       h(ContextMenuSeparator, {
         "data-adapttable-part": "context-menu-separator",
-        class: "-mx-1 my-1 h-px bg-border",
+        class: ["-mx-1 my-1 h-px bg-border", names().contextMenuSeparator],
       }),
   };
 }

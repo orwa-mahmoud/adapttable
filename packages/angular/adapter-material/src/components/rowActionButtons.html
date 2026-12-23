@@ -28,7 +28,10 @@
     >
       ⋮
     </button>
-    <mat-menu class="adapt-material-overlay" #menu="matMenu">
+    <mat-menu
+      [class]="'adapt-material-overlay ' + (classNames().rowActionsList ?? '')"
+      #menu="matMenu"
+    >
       <ng-template matMenuContent>
         @for (item of items(); track item.action.key) {
           <button

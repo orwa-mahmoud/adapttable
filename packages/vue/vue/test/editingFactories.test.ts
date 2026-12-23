@@ -1,5 +1,9 @@
 import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
-import { loadEditConflictStore, slotRender } from "@adapttable/core/binding";
+import {
+  loadEditConflictStore,
+  resetDevWarnings,
+  slotRender,
+} from "@adapttable/core/binding";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -19,6 +23,7 @@ import {
   EditableCellChrome,
   editableCellSlotKey,
   editHistory,
+  type EditHistoryHandle,
   editHistoryModelKey,
   editing,
   type EditingActionSlots,
@@ -544,7 +549,7 @@ describe("complete composed editing factories", () => {
     );
     view.stop();
   });
-  it("rejects missing row/batch kit controls and history without a replay channel", () => {
+  it("rejects missing row/batch kit controls", () => {
     const create = (feature: TableFeature<Row>) =>
       defineComponent({
         setup() {
@@ -567,13 +572,56 @@ describe("complete composed editing factories", () => {
       app.config.warnHandler = () => undefined;
       expect(() => app.mount(div)).toThrow("requires the adapter control slot");
     }
-    const div = document.createElement("div");
-    const app = createApp(
-      create(native(rowEditing<Row>(vi.fn(), { editHistory: true })))
-    );
-    app.config.warnHandler = () => undefined;
-    expect(() => app.mount(div)).toThrow("replay callback");
   });
+});
+it("edits rows without a replay channel, offers no undo and says why", async () => {
+  resetDevWarnings();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = vi.fn();
+  const view = mount([native(rowEditing<Row>(host)), editHistory()]);
+  await tick();
+  view.click("row-edit-begin");
+  await tick();
+  view.type(0, "saved");
+  view.click("row-edit-save");
+  await tick();
+  expect(host).toHaveBeenCalledTimes(1);
+  expect(view.shell.state.get(editHistoryModelKey<Row>()).value).toMatchObject({
+    enabled: false,
+    canUndo: false,
+  });
+  expect(warn.mock.calls.flat().join()).toContain("editHistory()");
+  view.stop();
+  warn.mockRestore();
+});
+it("hands the history to the host once mounted and whenever it can undo or redo", async () => {
+  const onChange = vi.fn((_history: EditHistoryHandle) => undefined);
+  const host = vi.fn();
+  const view = mount([
+    native(editing<Row>(host)),
+    native(rowEditing<Row>(vi.fn())),
+    editHistory({ onChange }),
+  ]);
+  await tick();
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ canUndo: false, canRedo: false })
+  );
+  view.click("row-edit-begin");
+  await tick();
+  view.type(0, "saved");
+  view.click("row-edit-save");
+  await tick();
+  expect(onChange).toHaveBeenCalledTimes(2);
+  const history = onChange.mock.lastCall![0];
+  expect(history).toMatchObject({ canUndo: true, canRedo: false });
+  expect(history.undo()).toBe(1);
+  await tick();
+  expect(host).toHaveBeenCalledWith(expect.anything(), "name", original.name);
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ canUndo: false, canRedo: true })
+  );
+  view.stop();
 });
 it("removes history replay and clears stale default state without removing editing", async () => {
   const host = vi.fn();

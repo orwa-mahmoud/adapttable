@@ -52,7 +52,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "team", filter: { type: "select", options: "auto" } },
 ];
 
-const features = [filters<Person>([]), selection<Person>()];
+const features = [filters<Person>([]), selection()];
 
 export function PeopleTable() {
   return (
@@ -76,8 +76,8 @@ server, see [data tiers](./data-tiers.md).
 - Dark mode follows Mantine's color scheme.
 - `dir="rtl"` on the table mirrors its layout, its drawers and its icons.
 - Below the mobile breakpoint each row is a Mantine `Card`.
-- `classNames` styles any part, and `slots` replaces the skeleton and the empty
-  state.
+- `classNames` styles the root, toolbar, table, card and footer, and `slots`
+  replaces the skeleton, the empty and no-results states and the error view.
 
 ## Try it
 

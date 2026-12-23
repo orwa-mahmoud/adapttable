@@ -247,7 +247,7 @@ describe("BootstrapVue Next editing feature", () => {
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
-  it("focuses the actual boolean checkbox and commits only after focus leaves", async () => {
+  it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();
     const root = table(
       [editing<Row>(save)],
@@ -258,13 +258,14 @@ describe("BootstrapVue Next editing feature", () => {
     expect(document.activeElement).toBe(editor);
     editor.click();
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(root.contains(document.activeElement)).toBe(true);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();
     await settle();
     outside.remove();
-    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(save).toHaveBeenCalledTimes(1);
   });
   it.each([
     ["row", false],

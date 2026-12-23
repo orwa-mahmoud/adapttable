@@ -38,6 +38,7 @@ const statusOf = (error: unknown) =>
   error === undefined ? undefined : "error";
 
 function Checkbox({
+  ctrl,
   label,
   aria,
   checked,
@@ -46,6 +47,7 @@ function Checkbox({
 }: Readonly<KitCellCheckboxProps>) {
   return (
     <AntCheckbox
+      ref={ctrl.focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       checked={checked}

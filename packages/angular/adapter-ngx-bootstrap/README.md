@@ -273,6 +273,3 @@ pivot, tree, row and column operations, saved views, export and optional AI slot
 retains its MIT license. `node --test scripts/styles.test.mjs` verifies all emitted
 selectors, animation names, theme variables and license metadata. Angular tests
 include shared conformance plus native overlay/control regression coverage.
-Browser acceptance must check narrow layouts, native overlay placement and focus,
-light/dark themes, RTL and switching back to existing kits. Full package and browser
-gates must pass on the final integrated release commit.

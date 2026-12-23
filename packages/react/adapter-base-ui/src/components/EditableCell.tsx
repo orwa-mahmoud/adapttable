@@ -115,7 +115,7 @@ function MultiSelect({ ctrl, label, onKeyDown }: Readonly<KitCellEditorProps>) {
   );
 }
 
-/** One choice: Base UI's select, committed as soon as it is chosen. */
+/** One choice: Base UI's select, committed once chosen or left. */
 function Select({
   ctrl,
   label,
@@ -133,6 +133,7 @@ function Select({
         value={ctrl.draft}
         options={ctrl.selectOptions}
         onKeyDown={onKeyDown}
+        onLeave={ctrl.commitOnBlur}
         onValueChange={(value) => {
           ctrl.setDraft(value);
           ctrl.commitOnBlur();

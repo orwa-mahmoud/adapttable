@@ -37,10 +37,8 @@ function loadingLineWidth(column: number, total: number): string {
       table-layout: fixed;
       border-collapse: collapse;
     }
-    :where(
-      [data-adapttable-part="loading-header-cell"],
-      [data-adapttable-part="loading-cell"]
-    ) {
+    :where([data-adapttable-part="loading-header-cell"]),
+    :where([data-adapttable-part="loading-cell"]) {
       padding: 12px 16px;
     }
     [data-adapttable-part="loading-cards"] {

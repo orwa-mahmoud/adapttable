@@ -48,7 +48,7 @@ const Trigger = () =>
     {
       ref: receiveTrigger,
       "data-adapttable-part": "filter-header-input",
-      "aria-label": props.control.label,
+      "aria-label": `${props.control.label}: ${props.control.summary}`,
       "aria-haspopup": "dialog",
       "aria-expanded": open.value,
       class: props.control.className,

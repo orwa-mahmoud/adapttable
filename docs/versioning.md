@@ -57,11 +57,11 @@ patches.
 Every entry point belongs to one tier, and the tier says what a minor release
 may change.
 
-| Tier            | Entries                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | A minor release                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Application API | `@adapttable/core` and its `/engine`, `/grouping`, `/locale`, `/editing`, `/selection`, `/query`, `/pivot`, `/formula`, `/incremental-flat`, `/stream`, `/pdf`, `/xlsx` and `/export` entries; each binding's main entry and its `/features`, `/pdf`, `/xlsx`, `/pivot`, `/formula`, `/stream` and `/sparkline` entries; `@adapttable/angular/window`; the kits' main entries and feature subpaths; `@adapttable/ai`, `@adapttable/server`, `@adapttable/i18n`, `@adapttable/cli` and the three AI bindings | adds names and optional options only                                                                      |
-| Kit contract    | `@adapttable/react/adapter`, `@adapttable/vue/adapter`, `@adapttable/angular/adapter`                                                                                                                                                                                                                                                                                                                                                                                                                       | adds names, optional members and optional slots only; a kit built for one minor keeps working on the next |
-| Internal        | `@adapttable/core/binding`, `@adapttable/core/window`, `@adapttable/core/conformance`, `@adapttable/ai/runtime`                                                                                                                                                                                                                                                                                                                                                                                             | may change; the bindings, kits and AI packages that build on them are released together                   |
+| Tier            | Entries                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | A minor release                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Application API | `@adapttable/core` and its `/engine`, `/grouping`, `/locale`, `/editing`, `/selection`, `/query`, `/pivot`, `/formula`, `/incremental-flat`, `/stream`, `/pdf`, `/xlsx` and `/export` entries; each binding's main entry and its `/features`, `/pdf`, `/xlsx`, `/pivot`, `/formula`, `/stream` and `/sparkline` entries; `@adapttable/vue/nested-table`; `@adapttable/angular/window`, `/virtualize` and `/router`; the kits' main entries and feature subpaths; `@adapttable/ai`, `@adapttable/server`, `@adapttable/i18n`, `@adapttable/cli` and the three AI bindings | adds names and optional options only                                                                      |
+| Kit contract    | `@adapttable/react/adapter` and `/window`, `@adapttable/vue/adapter` and the entries under it, `@adapttable/angular/adapter` and `/toolbar`                                                                                                                                                                                                                                                                                                                                                                                                                              | adds names, optional members and optional slots only; a kit built for one minor keeps working on the next |
+| Internal        | `@adapttable/core/binding`, `@adapttable/core/window`, `@adapttable/core/conformance`, `@adapttable/ai/runtime`                                                                                                                                                                                                                                                                                                                                                                                                                                                          | may change; the bindings, kits and AI packages that build on them are released together                   |
 
 An application that imports only from the first tier upgrades across minors
 without code changes. A new option, slot or member arrives optional with a
@@ -102,8 +102,7 @@ cannot omit one.
 The framework-neutral engine: `createBasicTableEngine` and the view it publishes;
 `TableSource`; the neutral column and filter models (`ColumnInput`,
 `ColumnFilter`, `ColumnLayoutState`, …); the data operations — filtering,
-sorting, paging, grouping, aggregation; URL-state codecs
-(`parseTableUrlState` / `applyTableUrlState` / `UrlStateAdapter` /
+sorting, paging; the URL-state contracts (`UrlStateAdapter`,
 `routerUrlAdapter`); the labels contract. No React in its import graph. The
 [API reference](./api.md) lists every export on this entry.
 
@@ -204,6 +203,8 @@ and the table share one package.
 `loadLabels`, `hasLocale`, `LocaleKey` and the direction helpers
 (`getDirection`, `isRtlLocale`, `primarySubtag`, `RTL_LANGUAGES`). `/catalog`
 has `getLabels` and `locales`; `/locales/<tag>` has one locale.
+`/table-labels` has `loadTableLabels`, a language without the assistant's
+strings, and `/assistant-labels` has `loadAssistantLabels`, those strings alone.
 
 ### `@adapttable/ai`
 
@@ -239,10 +240,10 @@ re-export it. Its subpaths are supported entries too:
 
 ### `@adapttable/cli`
 
-The `adapttable` binary — `init [--force]`, `migrate-v3 [paths...] [--check]`
-and `migrate-v4 [paths...] [--check]`
-— and the programmatic surface:
-`detectKit`, `runInit`, `choosePackageManager`, `installCommand`,
+The `adapttable` binary — `init [--force] [--kit <kit>]`, `migrate-v3`,
+`migrate-v4`, `migrate-v5` and `migrate-column-layout`, each migration as
+`[paths...] [--check]` — and the programmatic surface:
+`detectFramework` / `Framework`, `detectKit`, `runInit`, `choosePackageManager`, `installCommand`,
 `scaffoldFiles`, plus `KITS` / `Kit` / `KitInfo` / `SHADCN`,
 `packagesFor` / `mergeDependencies`, `starterComponent` / `ScaffoldFile` /
 `STARTER_PATH`, `PackageManager`, `InitError`, `InitOptions` /

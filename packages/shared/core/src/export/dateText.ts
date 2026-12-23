@@ -58,6 +58,11 @@ export function dateDayText(date: Date): string {
   return new Date(wallClockMs(date)).toISOString().slice(0, 10);
 }
 
+/** A date in a cell: its day, and its time when it has a clock. */
+export function dateCellText(date: Date): string {
+  return isDateOnly(date) ? dateDayText(date) : dateTimeText(date);
+}
+
 /** The day and time a reader sees, as `YYYY-MM-DD HH:mm`. */
 export function dateTimeText(date: Date): string {
   return new Date(wallClockMs(date))

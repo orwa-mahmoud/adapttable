@@ -242,7 +242,7 @@ describe("the NG-ZORRO Angular row actions", () => {
     const buttons = parts<HTMLButtonElement>("action-button", menu);
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
       "Edit",
-      "Blocked",
+      "Blocked Locked",
     ]);
     expect(buttons[1]!.disabled).toBe(true);
     buttons[0]!.click();

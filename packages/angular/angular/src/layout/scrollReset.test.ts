@@ -33,6 +33,7 @@ async function settle(): Promise<void> {
 function setup(options: {
   readonly root: HTMLElement | null;
   readonly enabled?: boolean;
+  readonly reducedMotion?: boolean;
 }) {
   const keys = signal<readonly (string | number)[]>(["", 1]);
   const enabled = signal(options.enabled ?? true);
@@ -45,6 +46,7 @@ function setup(options: {
     enabled,
     offset: () => 64,
     gap: () => 8,
+    reducedMotion: () => options.reducedMotion ?? false,
     injector: TestBed.inject(Injector),
   });
   return { keys, enabled, scrollBy };
@@ -64,6 +66,20 @@ describe("wireScrollReset", () => {
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({
       top: -372,
       behavior: "smooth",
+    });
+  });
+
+  it("jumps when the reader prefers reduced motion", async () => {
+    const { keys, scrollBy } = setup({
+      root: rootAt(-300),
+      reducedMotion: true,
+    });
+    await settle();
+    keys.set(["", 2]);
+    await settle();
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({
+      top: -372,
+      behavior: "instant",
     });
   });
 

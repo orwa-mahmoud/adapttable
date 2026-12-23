@@ -135,12 +135,14 @@ import {
   printToolbarProps,
   projectedGroupingSource,
   renderedRowsOf,
+  REORDER_COLUMN_KEY,
   reportFailure,
   requestDensityChange,
   resolveDensity,
   resolveStickyToolbar,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
+  rowPositions,
   sameItems,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
@@ -216,6 +218,7 @@ import {
   type WindowFacts,
 } from "./defaultWindow";
 import type { KitEnvironment } from "./kitEnvironment";
+import { lastingOptions } from "./lastingOptions";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -230,12 +233,12 @@ export type {
   RowActionsCell,
 } from "./tableSurfaceHost";
 import { injectGroupingPanelState } from "../grouping/groupingPanelState";
-import { injectGrouping, type TableGrouping } from "../grouping/tableGrouping";
-import { injectRowReorder } from "../rows/rowReorder";
+import { groupingOver, type TableGrouping } from "../grouping/tableGrouping";
+import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
-import { injectRowDetail } from "../tree/tableRowDetail";
-import { injectTree } from "../tree/tableTree";
+import { rowDetailOver } from "../tree/tableRowDetail";
+import { treeOver } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -248,6 +251,7 @@ export interface DataTableSurface {
 function historyFor<TRow>(
   implementation: EditHistoryImplementation | undefined,
   featureOptions: Readonly<Record<string, unknown>>,
+  live: Signal<Readonly<Record<string, unknown>>>,
   columns: Signal<readonly ColumnDef<TRow>[]>,
   injector: Injector
 ): ReturnType<typeof injectEditHistory<TRow>> | undefined {
@@ -259,7 +263,8 @@ function historyFor<TRow>(
     return undefined;
   return implementation.inject<TRow>(
     computed(() => ({
-      editHistory: featureOptions.editHistory as boolean | EditHistoryOptions,
+      editHistory: live().editHistory as
+        boolean | EditHistoryOptions | undefined,
       columns: columns(),
       onCellEdit: featureOptions.onCellEdit as
         CellEditHandler<TRow> | undefined,
@@ -293,12 +298,13 @@ function findStateFor<TRow>(options: {
   readonly urlAdapter: ReturnType<typeof urlAdapterFor>;
   readonly urlSync: boolean;
   readonly urlKey: string | undefined;
+  readonly rows: Signal<readonly TRow[]>;
   readonly injector: Injector;
 }): Signal<FindInTableState> | undefined {
   const { implementation, table } = options;
   if (!options.enabled || !implementation) return undefined;
   return implementation.state<TRow>({
-    rows: computed(() => table.source().rows),
+    rows: options.rows,
     columns: table.columns,
     firstRowIndex: computed(() => table.windowStart()),
     urlAdapter: options.urlAdapter,
@@ -450,6 +456,10 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
         }
       >
     | undefined;
+  /** A row's place among the rows as drawn, given its window index. */
+  readonly drawnIndex: (index: number, rowId: string) => number;
+  /** The rows in the order they are drawn. */
+  readonly drawnRows: Signal<readonly TRow[]>;
   /**
    * A cell's attributes, with find's match marks when the grid is not
    * painting them itself.
@@ -1266,6 +1276,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       computed(() => featureOptionsOf(liveFeatures()))
     );
     const featureOptions = liveOptions();
+    const lasting = lastingOptions(
+      featureOptions,
+      liveOptions,
+      resources.use("lasting-options", [], () => new Map<string, unknown>())
+    );
     // A feature's code arrives with the feature: a table that composes none
     // of these never reaches their implementations.
     const editHistoryCode = featureImplementation(
@@ -1427,6 +1442,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )
       );
     }
+    const columnRename = () => {
+      const rename = liveOptions().onColumnRename;
+      return typeof rename === "function"
+        ? (rename as (key: string, name: string) => void)
+        : undefined;
+    };
+    const locale = resources.use("locale", [], () =>
+      computed(() => this.locale() ?? this.kitEnvironment().locale)
+    );
     const table = resources.use("table", [], (injector) =>
       injectDataTableLean<TRow>({
         source: viewSource,
@@ -1436,7 +1460,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels,
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
-        locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
+        locale,
         searchDebounceMs: this.searchDebounceMs(),
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
@@ -1451,6 +1475,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columnLayout: this.columnLayout,
         defaultColumnLayout: this.defaultColumnLayout(),
         liveColumnLayout: computed(() => layoutRef()?.()),
+        get onColumnRename() {
+          return columnRename();
+        },
         injector,
       })
     );
@@ -1470,10 +1497,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             },
             defaultColumnLayout: this.defaultColumnLayout(),
             get onColumnRename() {
-              const rename = liveOptions().onColumnRename;
-              return typeof rename === "function"
-                ? (rename as (key: string, name: string) => void)
-                : undefined;
+              return columnRename();
             },
           },
           injector,
@@ -1499,7 +1523,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
-    const filterFields = featureOptions.filterFields !== false;
+    const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
     const filters =
       filtersOn || headerOn
@@ -1562,11 +1586,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const history = resources.use(
       "history",
-      [editHistoryCode, featureOptions.editHistory, featureOptions.onCellEdit],
+      [
+        editHistoryCode,
+        Boolean(featureOptions.editHistory),
+        lasting.onCellEdit,
+      ],
       (injector) =>
         historyFor(
           editHistoryCode,
-          featureOptions,
+          lasting,
+          liveOptions,
           computed(() => table.allColumns()),
           injector
         )
@@ -1581,6 +1610,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             labels: table.labels(),
           }))
         : undefined;
+    const rowKey = computed(() => this.rowKey());
+    // The rows in the order they are drawn: what a cell's row number counts.
+    // Groups, a tree and pinned rows, composed below, set another order than
+    // the source's.
+    const drawnRowsRef = resources.use("drawn-rows-ref", [], () =>
+      signal<Signal<readonly TRow[] | undefined> | undefined>(undefined)
+    );
+    const drawnRows = resources.use("drawn-rows", [], () =>
+      computed(() => drawnRowsRef()?.() ?? table.source().rows)
+    );
     const find = resources.use(
       "find",
       [findCode, featureOptions.findInTable, urlAdapter, this.urlKey()],
@@ -1592,6 +1631,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           urlAdapter,
           urlSync: true,
           urlKey: this.urlKey(),
+          rows: drawnRows,
           injector,
         })
     );
@@ -1602,10 +1642,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         editableCell,
         find,
         history,
-        featureOptions.onCellEdit,
-        featureOptions.onCellPaste,
-        featureOptions.onCellFill,
-        featureOptions.getCellSpan,
+        lasting.onCellEdit,
+        lasting.onCellPaste,
+        lasting.onCellFill,
+        lasting.getCellSpan,
       ],
       (injector) => {
         const createGrid = featureImplementation(
@@ -1622,10 +1662,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         const created = createGrid({
           table,
           enabled: true,
+          rows: drawnRows,
           scrollToRow: (index) => this.scrollToGridRow?.(index),
           find,
           onActivate: (cell) => {
-            const rows = table.rows();
+            const rows = drawnRows();
             const row = rows[cell.row - table.windowStart()];
             const column = table.columns()[cell.col];
             if (row === undefined || column === undefined) return;
@@ -1653,10 +1694,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           host: computed(
             () =>
               ({
-                onCellEdit: featureOptions.onCellEdit,
-                onCellPaste: featureOptions.onCellPaste,
-                onCellFill: featureOptions.onCellFill,
-                getCellSpan: featureOptions.getCellSpan,
+                onCellEdit: lasting.onCellEdit,
+                onCellPaste: lasting.onCellPaste,
+                onCellFill: lasting.onCellFill,
+                getCellSpan: lasting.getCellSpan,
               }) as CellNavigationChannelsOptions<TRow>["host"]
           ),
           recordEdits: history?.().history.record,
@@ -1679,6 +1720,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
+        reducedMotion: this.reducedMotion,
         injector,
       });
     });
@@ -1751,31 +1793,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName
         : undefined,
+      onFilterColumn: filters?.button ? () => filters.show() : undefined,
       hasRowActions: mergedActions().hasRowActions,
+      hasRowReorder: reorder !== undefined,
+      groupingPanel: groupingPanel?.().state,
     }));
     const grouping = resources.use(
       "grouping",
       [
         features.some((feature) => feature.id === "grouping"),
-        features.find((feature) => feature.id === "grouping-panel"),
-        featureOptions.groupBy,
-        featureOptions.onGroupByChange,
-        featureOptions.groupFooters,
-        featureOptions.groupPageSize,
-        featureOptions.groupRowPageSize,
-        featureOptions.groupFilter,
-        featureOptions.groupSort,
-        featureOptions.groupAggregates,
+        features.some((feature) => feature.id === "grouping-panel"),
         featureOptions.collapsedGroupIds,
-        featureOptions.onCollapsedGroupIdsChange,
-        featureOptions.onGroupLoadMore,
-        featureOptions.extraRows,
+        featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        injectGrouping<TRow>({
+        groupingOver<TRow>({
           table,
           source,
-          features,
+          features: liveFeatures,
+          locale,
           injector,
         })
     );
@@ -1784,15 +1820,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "tree",
       [
         features.some((feature) => feature.id === "tree"),
-        featureOptions.getChildren,
-        featureOptions.getParentId,
-        featureOptions.hasChildren,
-        featureOptions.treeColumn,
-        featureOptions.onLoadChildren,
-        featureOptions.expandedIds,
-        featureOptions.onExpandedIdsChange,
+        lasting.getChildren,
+        lasting.getParentId,
+        lasting.hasChildren,
+        lasting.treeColumn,
+        lasting.onLoadChildren,
+        lasting.expandedIds,
+        lasting.onExpandedIdsChange,
       ],
-      (injector) => injectTree<TRow>({ table, source, features, injector })
+      (injector) =>
+        treeOver<TRow>({ table, source, features, injector }, lasting)
     );
     this.windowFacts.set(() => {
       const current = source();
@@ -1817,11 +1854,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           (feature) =>
             feature.id === "row-detail" || feature.id === "nested-table"
         ),
-        featureOptions.renderRowDetail,
-        featureOptions.nestedTable,
-        featureOptions.defaultExpandedRowIds,
       ],
-      (injector) => injectRowDetail<TRow>({ features, injector })
+      (injector) =>
+        rowDetailOver<TRow>({ features, injector }, () => liveOptions())
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.
@@ -1869,15 +1904,36 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           )
         : undefined;
     });
+    drawnRowsRef.set(
+      computed(() => {
+        const pins = pinnedRows();
+        if (pins && pins.top.length + pins.bottom.length > 0) {
+          return [...pins.top, ...pins.scroll, ...pins.bottom];
+        }
+        const groups = grouping?.();
+        const nodes = tree?.();
+        return groups || nodes
+          ? renderedRowsOf({
+              source: table.source(),
+              grouping: groups,
+              tree: nodes,
+            })
+          : undefined;
+      })
+    );
+    const drawnIndex = (index: number, rowId: string): number =>
+      drawnRowsRef()?.() === undefined
+        ? index
+        : (rowPositions(drawnRows(), rowKey()).find(rowId) ?? index);
     const summaryRows = featureOptions.pinnedRows as
       PinnedRows<TRow> | undefined;
     const extraRows = featureOptions.extraRows as
       readonly ExtraRow[] | undefined;
     const getCellSpan = featureOptions.getCellSpan as
       GetCellSpan<TRow> | undefined;
-    const exportOption = featureOptions.exportCsv as
+    const exportOption = lasting.exportCsv as
       boolean | ExportCsvOptions<TRow> | undefined;
-    const treeShape = featureOptions as TreeFeatureOptions<TRow>;
+    const treeShape = lasting as TreeFeatureOptions<TRow>;
     const exporter = resources.use(
       "export",
       [
@@ -1887,7 +1943,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         grid,
         grouping,
         tree,
-        getCellSpan,
+        lasting.getCellSpan,
         table.featureHost,
       ],
       (injector) =>
@@ -1895,7 +1951,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           ? undefined
           : exportCsv?.<TRow>({
               exportCsv: exportOption,
-              source: table.source,
+              // A range names its rows by their place on screen.
+              source:
+                typeof exportOption === "object" &&
+                exportOption.scope === "range"
+                  ? computed(() => ({ ...table.source(), rows: drawnRows() }))
+                  : table.source,
               // Columns hidden for this device stay in the file.
               columns: computed(() => table.layout().visibleColumns),
               context: computed(() => {
@@ -1909,11 +1970,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 return {
                   selectedIds: selection?.selectedIds(),
                   getRowId: (row: TRow) => this.rowKey()(row),
+                  getSelectionId: liveOptions().selectionGetId as
+                    ((row: TRow) => string) | undefined,
                   allColumns: table.allColumns(),
                   range: grid?.range(),
                   rangeColumns: table.columns(),
                   firstRowIndex: table.windowStart(),
-                  getCellSpan,
+                  getCellSpan: lasting.getCellSpan as
+                    GetCellSpan<TRow> | undefined,
                   grouping: grouping?.(),
                   tree: currentTree
                     ? {
@@ -2022,15 +2086,19 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const reorder = resources.use(
       "reorder",
-      [features.find((feature) => feature.id === "row-reorder"), grouping],
+      [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        injectRowReorder({
+        rowReorderOver({
           table,
           source: viewSource,
-          features,
+          features: liveFeatures,
           grouping,
           injector,
         })
+    );
+    // The column menu lists a hidden reorder column; only a visible one draws.
+    const reorderHidden = resources.use("reorder-hidden", [table], () =>
+      computed(() => table.layout().isHidden(REORDER_COLUMN_KEY))
     );
     // Editing code comes with the editing features; a table without one
     // never reaches it.
@@ -2041,24 +2109,24 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const editing = resources.use(
       "editing",
       [
-        featureOptions.onCellEdit,
-        featureOptions.rowEditing,
-        featureOptions.onRowEdit,
-        featureOptions.batchEditing,
-        featureOptions.onBatchEdit,
-        featureOptions.dirtyIndicators,
-        featureOptions.onDirtyChange,
-        featureOptions.onEditStart,
-        featureOptions.onEditCancel,
-        featureOptions.onEditCommit,
-        featureOptions.validateRow,
-        featureOptions.applyEdit,
-        featureOptions.onEditRollback,
-        featureOptions.formatEditError,
-        featureOptions.onEditError,
-        featureOptions.rowEditIcons,
-        featureOptions.onValidationFail,
-        featureOptions.editActivation,
+        lasting.onCellEdit,
+        lasting.rowEditing,
+        lasting.onRowEdit,
+        lasting.batchEditing,
+        lasting.onBatchEdit,
+        lasting.dirtyIndicators,
+        lasting.onDirtyChange,
+        lasting.onEditStart,
+        lasting.onEditCancel,
+        lasting.onEditCommit,
+        lasting.validateRow,
+        lasting.applyEdit,
+        lasting.onEditRollback,
+        lasting.formatEditError,
+        lasting.onEditError,
+        lasting.rowEditIcons,
+        lasting.onValidationFail,
+        lasting.editActivation,
         history,
         grouping,
       ],
@@ -2067,10 +2135,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           live: computed(() => {
             const options = liveOptions();
             return {
-              rows: renderedRowsOf({
-                source: viewSource(),
-                grouping: grouping?.(),
-              }),
+              rows: drawnRows(),
               columns: table.allColumns(),
               rowKey: this.rowKey(),
               rowVersion:
@@ -2081,11 +2146,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 EditConflictHandler<TRow> | undefined,
             };
           }),
-          featureOptions: editingOptionsFor(
-            featureOptions,
-            history,
-            editHistoryCode
-          ),
+          featureOptions: editingOptionsFor(lasting, history, editHistoryCode),
           activation: computed(
             () =>
               featureOptionsOf(
@@ -2131,6 +2192,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
+    const scrollRows = computed(
+      () => pinnedRows()?.scroll ?? table.source().rows
+    );
     const bodyWindow = resources.use(
       "body-window",
       [
@@ -2154,9 +2218,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           grouping,
           tree,
           expandable: rowDetail !== undefined,
-          scrollRows: computed(
-            () => pinnedRows()?.scroll ?? table.source().rows
-          ),
+          scrollRows,
           featureOptions,
           virtualizer,
           rowKey: (row) => this.rowKey()(row),
@@ -2175,14 +2237,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         })
     );
     this.scrollToGridRow = (index) => {
-      const row = table.rows()[index - table.windowStart()];
+      const row = drawnRows()[index - table.windowStart()];
       if (row === undefined) return;
-      const rows = pinnedRows()?.scroll ?? table.source().rows;
-      const localIndex = rows.indexOf(row);
+      const localIndex = (pinnedRows()?.scroll ?? drawnRows()).indexOf(row);
       const window = bodyWindow();
+      const entries: readonly object[] =
+        window.groupingEntries ??
+        window.treeEntries ??
+        window.virtualization.rows;
       const drawn =
         localIndex < 0 ||
-        window.virtualization.rows.some((entry) => entry.row === row);
+        entries.some((entry) => "row" in entry && entry.row === row);
       // Past the first screenful, the row waits for the window that can
       // scroll to it. A later request replaces the one still waiting.
       const waits =
@@ -2210,13 +2275,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       scrollFindWindow({
         implementation: findCode,
         find,
-        rows: computed(() => table.source().rows),
+        rows: drawnRows,
         firstRowIndex: computed(() => table.windowStart()),
-        scrollToIndex: () => bodyWindow().scrollToRowIndex,
+        scrollToIndex: () => (index) =>
+          this.scrollToGridRow?.(table.windowStart() + index),
         injector,
       })
     );
-    const rowKey = computed(() => this.rowKey());
     const rowActionList = computed(() => mergedActions().rowActions);
     const columnWindow = resources.use(
       "column-window",
@@ -2249,8 +2314,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columnWindow,
       selection,
       grid,
+      drawnRows,
+      drawnIndex,
       editing,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       grouping,
       rowDetail,
       pinnedRows,
@@ -2318,6 +2387,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pinning,
       grid,
       filters,
+      rows: drawnRows,
       rowKey: (row) => this.rowKey()(row),
       onCellCut: computed(() => {
         const cut = featureOptionsOf(
@@ -2333,7 +2403,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       col: number,
       rowId?: string
     ): Attrs => {
-      const attrs = cellAttrs(column, index, col);
+      const place = rowId === undefined ? index : drawnIndex(index, rowId);
+      const attrs = cellAttrs(column, place, col);
       if (rowId === undefined || !isCellFlashing(rowId, column.key)) {
         return attrs;
       }
@@ -2377,6 +2448,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       findBar,
       commandPalette,
       contextMenu,
+      drawnIndex,
+      drawnRows,
       markedCellAttrs,
       filters,
       bulkBar,
@@ -2387,7 +2460,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       toolbarEntry: computed(() => ({ labels: table.labels() })),
       rowMutations,
       groupingPanel,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       tree,
       treeCellFilled: table.slotFills.has(TREE_CELL.id),
       columnSelect:
@@ -2472,10 +2547,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               ? { items: table.featureHost.contextMenuItems }
               : undefined,
             commandPalette: paletteContribution(
-              featureOptions.commandPalette,
+              options.commandPalette,
               table.featureHost.commands
             ),
-            print: printContribution(featureOptions),
+            print: printContribution(options),
             rowActions: options.rowActions as
               readonly RowAction<TRow>[] | undefined,
             bulkActions: options.bulkActions as
@@ -2600,7 +2675,7 @@ function statusBarSlotProps<TRow>(
         ? selectionStatsOf({
             enabled: true,
             range: view.grid?.range() ?? null,
-            rows: source.rows,
+            rows: view.drawnRows(),
             columns: view.table.columns(),
             firstRowIndex: view.table.windowStart(),
           })

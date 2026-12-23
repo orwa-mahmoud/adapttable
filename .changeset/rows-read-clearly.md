@@ -37,3 +37,4 @@ Headings, rows, selection and page buttons line up.
 - Cells are centred in their row in Radix, Nuxt UI, Vuestic UI and the Bootstrap kits, and a merged cell has a lighter fill.
 - A column-group toggle and a header's filter icon keep a small gap from the caption, in right-to-left tables too.
 - Row menus open under their button, stay on the page and list one action per line.
+- With several sorted columns a screen reader hears every one of them, "Sorted by Name, ascending. Sorted by Age, descending", when a level is added, turned around or removed.

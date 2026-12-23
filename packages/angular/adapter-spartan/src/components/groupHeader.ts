@@ -107,7 +107,11 @@ export class AdaptGroupMore {
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
             [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
+              (view.expanded()
+                ? p.labels.collapseGroup
+                : p.labels.expandGroup) +
+              ': ' +
+              group.label
             "
             (click)="p.onToggleCollapse(group.key)"
           >
@@ -214,7 +218,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
             [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
+              (view.expanded()
+                ? p.labels.collapseGroup
+                : p.labels.expandGroup) +
+              ': ' +
+              group.label
             "
             (click)="p.onToggleCollapse(group.key)"
           >

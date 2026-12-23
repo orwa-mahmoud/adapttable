@@ -2,7 +2,9 @@
 import type { Attrs, RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  isDangerColor,
   RowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
 } from "@adapttable/vue/adapter";
 import {
@@ -42,6 +44,16 @@ function triggerAttrs(activator: Record<string, unknown>): Attrs {
     }
   );
 }
+/** VListItem's `title` is its text, so why an action is blocked goes under it. */
+function menuItemText(action: RowActionControl<TRow>): Attrs {
+  const { title } = action.attrs;
+  const reason = title === action.label ? undefined : title;
+  return {
+    title: action.label,
+    subtitle: reason,
+    "aria-description": reason,
+  };
+}
 function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
   const native: ButtonHTMLAttributes = {
     type: "button",
@@ -51,9 +63,16 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
     action.attrs,
     { ...native },
     {
-      class: config.classNames.actionButton,
+      class: [
+        config.classNames.actionButton,
+        isDangerColor(action.action.color) ? "text-error" : undefined,
+      ],
       ...(menu
-        ? { title: action.label, tag: "button" }
+        ? {
+            ...menuItemText(action),
+            tag: "button",
+            prependGap: 12,
+          }
         : { variant: "text", size: "small" }),
     }
   );
@@ -61,25 +80,32 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
 </script>
 
 <template>
-  <VMenu v-if="layout === 'menu' && controls.length" location="bottom end">
-    <template #activator="{ props }">
-      <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
-        >⋮</VBtn
+  <span
+    v-if="layout === 'menu' && controls.length"
+    data-adapttable-part="row-actions-menu"
+    :class="classNames.rowActionsMenu"
+    ><VMenu location="bottom end">
+      <template #activator="{ props }">
+        <VBtn v-bind="triggerAttrs(props)" icon size="small" variant="text"
+          >⋮</VBtn
+        >
+      </template>
+      <VList
+        v-bind="menuAttrs"
+        data-adapttable-part="row-actions-list"
+        :class="classNames.rowActionsList"
       >
-    </template>
-    <VList
-      v-bind="menuAttrs"
-      data-adapttable-part="row-actions-menu"
-      :class="classNames.rowActionsMenu"
-    >
-      <VuetifySurface
-        v-for="action in controls"
-        :key="action.key"
-        :component="VListItem"
-        :attrs="actionAttrs(action, true)"
-      />
-    </VList>
-  </VMenu>
+        <VuetifySurface
+          v-for="action in controls"
+          :key="action.key"
+          :component="VListItem"
+          :attrs="actionAttrs(action, true)"
+          ><template v-if="rowActionIconOnly(action)" #prepend
+            ><span aria-hidden="true"
+              ><RowActionContent :control="action" /></span></template
+        ></VuetifySurface>
+      </VList> </VMenu
+  ></span>
   <template v-else>
     <VuetifySurface
       v-for="action in controls"

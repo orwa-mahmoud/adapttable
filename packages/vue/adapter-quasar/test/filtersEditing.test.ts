@@ -7,6 +7,7 @@ import {
   type TableSource,
 } from "@adapttable/vue";
 import {
+  type DataTableClassNames,
   provideDataTableClassNames,
   resolveLabels,
 } from "@adapttable/vue/adapter";
@@ -136,10 +137,12 @@ function field(def: FilterDef<Row>, accept = true) {
 function table(
   features: readonly ComposedFeature<Row>[],
   columns: readonly ColumnDef<Row>[] = [{ key: "name", editable: true }],
-  mobile = false
+  mobile = false,
+  classNames: DataTableClassNames = {}
 ) {
   return host(() =>
     h(DataTable<Row>, {
+      classNames,
       data: rows,
       columns,
       rowKey: (row) => row.id,
@@ -378,15 +381,21 @@ describe("Quasar filters and editors", () => {
     expect(wrapper.get("tbody").text()).toContain("Grace");
   });
   it("uses QDialog for the drawer and QMenu for header close-on-select", async () => {
-    const wrapper = table([
-      filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
-    ]);
+    const wrapper = table(
+      [filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" })],
+      undefined,
+      false,
+      { filtersBackdrop: "host-backdrop" }
+    );
     await wrapper.get(part("filters-button")).trigger("click");
     await settle();
     expect(wrapper.getComponent(QDialog).props("position")).toBe("right");
     // Maximized, the dialog runs the full height of the edge it sits at.
     expect(wrapper.getComponent(QDialog).props("maximized")).toBe(true);
     expect(document.body.querySelector(part("filters-panel"))).not.toBeNull();
+    const backdrop = document.body.querySelector(part("filters-backdrop"));
+    expect(backdrop?.classList.contains("q-dialog__backdrop")).toBe(true);
+    expect(backdrop?.classList.contains("host-backdrop")).toBe(true);
     await clickPart("filters-close");
     await settle();
     const state = bag();
@@ -575,9 +584,11 @@ describe("Quasar filters and editors", () => {
           .getComponent(QSelect)
           .vm.toggleOption({ value: "b", label: "B" });
       await settle();
-      await wrapper
-        .get(part("edit-cell-editor"))
-        .trigger("keydown", { key: "Enter", keyCode: 13 });
+      // A tick saves by itself; a choice from a list waits for Enter.
+      if (editor !== "boolean")
+        await wrapper
+          .get(part("edit-cell-editor"))
+          .trigger("keydown", { key: "Enter", keyCode: 13 });
       await settle();
       expect(save).toHaveBeenCalledTimes(1);
     }
@@ -745,7 +756,7 @@ describe("Quasar filters and editors", () => {
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
   });
-  it("commits a checkbox only after focus leaves its complete control", async () => {
+  it("commits a checkbox on the tick, once", async () => {
     const save = vi.fn();
     const wrapper = table(
       [editing<Row>(save)],
@@ -754,7 +765,7 @@ describe("Quasar filters and editors", () => {
     const editor = await activate(wrapper);
     await editor.trigger("click");
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();

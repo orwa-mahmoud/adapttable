@@ -157,6 +157,39 @@ describe("edit.cells refuses an edit it cannot address", () => {
     expect(result.error?.message).toMatch(/column is required/);
   });
 
+  it("refuses text for a number column rather than storing a guess", async () => {
+    const editCells = vi.fn();
+    const session = createAgentSession({
+      observe: () =>
+        observation({
+          columns: [
+            ...COLUMNS,
+            {
+              id: "salary",
+              label: "Salary",
+              type: "number",
+              readable: true,
+              writable: true,
+              sortable: true,
+            },
+          ],
+        }),
+      apply: apply({ editCells }),
+    });
+    const result = await session.execute(
+      "edit.cells",
+      { edits: [{ rowKey: "r1", column: "salary", value: "185 thousand" }] },
+      1,
+      "e-number"
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toBe(
+      'column "salary" takes a number, not "185 thousand"'
+    );
+    expect(editCells).not.toHaveBeenCalled();
+  });
+
   it("refuses an edit to a column the table does not expose as writable", async () => {
     const session = createAgentSession({
       observe: () => observation(),
@@ -170,6 +203,24 @@ describe("edit.cells refuses an edit it cannot address", () => {
     );
     expect(result.ok).toBe(false);
     expect(result.error?.message).toMatch(/ssn/);
+  });
+
+  it("says so when no column on the table can be written", async () => {
+    const session = createAgentSession({
+      observe: () =>
+        observation({
+          columns: COLUMNS.map((column) => ({ ...column, writable: false })),
+        }),
+      apply: apply(),
+    });
+    const result = await session.execute(
+      "edit.cells",
+      { edits: [{ rowKey: "r1", column: "name", value: "x" }] },
+      1,
+      "e-none"
+    );
+    expect(result.error?.code).toBe("column-not-writable");
+    expect(result.error?.message).toMatch(/no column on this table is/);
   });
 
   it("refuses the write when the table moves while the plan is being built", async () => {

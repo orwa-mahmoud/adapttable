@@ -20,7 +20,13 @@ export function ErrorState({
       </Callout.Text>
       {onRetry && (
         <Box mt="2">
-          <Button size="1" color="red" variant="soft" onClick={onRetry}>
+          <Button
+            size="1"
+            color="red"
+            variant="soft"
+            data-adapttable-part="retry-button"
+            onClick={onRetry}
+          >
             {labels.retry}
           </Button>
         </Box>

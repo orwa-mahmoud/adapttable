@@ -1,3 +1,4 @@
+import { usePrefersReducedMotion } from "@adapttable/react";
 import { useMobileTarget } from "@adapttable/react/adapter";
 import { Box, IconButton } from "@mui/material";
 
@@ -6,6 +7,7 @@ export function ExpandChevron({
   expanded,
   dir,
 }: Readonly<{ expanded: boolean; dir?: "ltr" | "rtl" }>) {
+  const transition = usePrefersReducedMotion() ? undefined : "transform 150ms";
   let transform: string | undefined;
   if (expanded) transform = "rotate(90deg)";
   else if (dir === "rtl") transform = "rotate(180deg)";
@@ -13,7 +15,7 @@ export function ExpandChevron({
     <Box
       component="span"
       aria-hidden
-      sx={{ display: "inline-flex", transition: "transform 150ms", transform }}
+      sx={{ display: "inline-flex", transition, transform }}
     >
       <svg
         width="1em"

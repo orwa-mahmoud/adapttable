@@ -107,6 +107,10 @@ export const esTable: TableLocaleLabels = {
   autoSizeColumns: "Ajustar columnas al contenido",
   autoSizeColumn: "Ajustar columna al contenido",
   resizeColumn: "Redimensionar columna",
+  columnResized: ({ column, width }) =>
+    `La columna ${column} mide ${String(width)} píxeles de ancho`,
+  columnMoved: ({ column, position, total }) =>
+    `Columna ${column} movida a la posición ${String(position)} de ${String(total)}`,
   showColumn: "Mostrar columna",
   hideColumn: "Ocultar columna",
   searchColumns: "Buscar columnas",
@@ -236,6 +240,8 @@ export const esTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} celdas restauradas`,
   editRedone: (cells) => `${cells} celdas rehechas`,
   editNothingToUndo: "Nada que deshacer",
+  editUndoFailed: "No se pudo deshacer",
+  editRedoFailed: "No se pudo rehacer",
   findInTable: "Buscar en la tabla",
   findPlaceholder: "Buscar en la tabla",
   findMatchCount: (current, total) =>

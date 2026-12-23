@@ -1,6 +1,7 @@
 /** The bulk action bar, decided by the binding and drawn with MUI. */
 import {
   createBulkBar,
+  isDangerColor,
   type KitBulkBarFrameProps,
   type KitBulkButtonProps,
   type KitBulkTextProps,
@@ -49,8 +50,16 @@ const TEXT_COLOR = {
   error: "error",
 } as const;
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  return <Typography variant="body2" color={TEXT_COLOR[kind]} {...rest} />;
+  return (
+    <Typography
+      component={kind === "count" ? "output" : "p"}
+      variant="body2"
+      color={TEXT_COLOR[kind]}
+      {...rest}
+    />
+  );
 }
 
 function Button({
@@ -70,7 +79,7 @@ function Button({
         <MuiButton
           size="small"
           variant="contained"
-          color={color as "primary" | undefined}
+          color={isDangerColor(color) ? "error" : (color as "primary")}
           startIcon={icon}
           sx={START_ICON}
           {...rest}

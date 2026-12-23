@@ -54,8 +54,8 @@ See [getting started](./getting-started.md) for installation.
 ## Index and write contracts
 
 The callback receives `(from, to, row)`. For flat rows of a table given
-`data`, `from` and `to` are indices in that array, whatever search, filters or
-sort hide or move, so `applyRowReorder(rows, from, to)` moves the dragged row.
+`data`, `from` and `to` are indices in that array, whatever search or filters
+hide, so `applyRowReorder(rows, from, to)` moves the dragged row.
 For a table given a `source`, they are indices in the source and include its
 page/window offset. They are never DOM row positions. For grouped and tree
 rows, same-scope reorder uses positions within the sibling group or parent.

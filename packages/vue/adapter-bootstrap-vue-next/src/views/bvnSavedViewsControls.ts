@@ -8,8 +8,8 @@ import { h } from "vue";
 
 import { BvnColumnMenuPanel } from "../columns/BvnColumnMenuPanel";
 import { bvnButton } from "../controls/button";
-import { withBvnHint } from "../controls/hint";
 import BvnInput from "../controls/BvnInput.vue";
+import { withBvnHint } from "../controls/hint";
 import { BvnCard } from "../presentation/BvnCard";
 import type { DataTableClassNames } from "../types";
 export const bvnSavedViewsMenuSlots: SavedViewsMenuSlots = {
@@ -76,7 +76,7 @@ export function bvnSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withBvnHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       bvnButton(
                         {

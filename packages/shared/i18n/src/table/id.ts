@@ -106,6 +106,10 @@ export const idTable: TableLocaleLabels = {
   autoSizeColumns: "Sesuaikan kolom dengan isi",
   autoSizeColumn: "Sesuaikan kolom dengan isi",
   resizeColumn: "Ubah ukuran kolom",
+  columnResized: ({ column, width }) =>
+    `Lebar kolom ${column} ${String(width)} piksel`,
+  columnMoved: ({ column, position, total }) =>
+    `Kolom ${column} dipindahkan ke posisi ${String(position)} dari ${String(total)}`,
   showColumn: "Tampilkan kolom",
   hideColumn: "Sembunyikan kolom",
   searchColumns: "Cari kolom",
@@ -235,6 +239,8 @@ export const idTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells} sel dipulihkan`,
   editRedone: (cells) => `${cells} sel diulangi`,
   editNothingToUndo: "Tidak ada yang bisa diurungkan",
+  editUndoFailed: "Gagal mengurungkan",
+  editRedoFailed: "Gagal mengulangi",
   findInTable: "Cari di tabel",
   findPlaceholder: "Cari di tabel",
   findMatchCount: (current, total) =>

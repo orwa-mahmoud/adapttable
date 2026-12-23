@@ -6,6 +6,7 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import type * as AdapterModule from "@adapttable/react/adapter";
 import { type FilterDef, useDataTableShell } from "@adapttable/react/adapter";
+import { EMPTY_PIVOT_CONFIG } from "@adapttable/react/pivot";
 import { act, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -210,22 +211,7 @@ const CORE_OWNED = new Set([
   "grouping-aggregation-option",
 ]);
 
-/**
- * Keys on parts named otherwise, drawn by the panels an app places itself:
- * their own test renders them.
- */
-const PANEL_CLASSES = [
-  "viewsBadge",
-  "pivotPanel",
-  "pivotZone",
-  "pivotZoneLabel",
-  "pivotField",
-  "pivotButton",
-  "pivotSelect",
-] as const;
-
-const STATE_CLASSES = new Set<string>([
-  ...PANEL_CLASSES,
+const STATE_CLASSES = new Set([
   "cellSelected",
   "cellSpan",
   "groupFooterRow",
@@ -238,6 +224,20 @@ const STATE_CLASSES = new Set<string>([
   "columnMenuChoice",
   "columnMenuChoiceLabel",
   "columnMenuChoiceSelect",
+]);
+
+/**
+ * Keys of the panels a host mounts beside the table. No table state draws
+ * them, so the panels' own test below does.
+ */
+const PANEL_KEYS = new Set<string>([
+  "viewsBadge",
+  "pivotPanel",
+  "pivotZone",
+  "pivotZoneLabel",
+  "pivotField",
+  "pivotButton",
+  "pivotSelect",
 ]);
 
 function collectParts(): Map<string, Element[]> {
@@ -996,37 +996,40 @@ describe("classNames \u2194 part parity (unstyled)", () => {
     // part in at least one state.
     const renderedKeys = new Set([...seen.keys()].map(camel));
     const neverRendered = KEYS.filter(
-      (key) => !renderedKeys.has(key) && !STATE_CLASSES.has(key)
+      (key) =>
+        !renderedKeys.has(key) &&
+        !STATE_CLASSES.has(key) &&
+        !PANEL_KEYS.has(key)
     );
     expect(neverRendered).toEqual([]);
   });
 
-  it("the panels an app places itself carry their keys' classes", () => {
+  it("styles the panels beside the table with the same class names", () => {
     render(
       <>
         <PivotPanel
-          fields={[{ key: "team", label: "Team" }]}
-          config={{
-            rows: [],
-            columns: [],
-            measures: [{ key: "team", agg: "count" }],
-          }}
-          onChange={vi.fn()}
           classNames={FIXTURE}
+          fields={[
+            { key: "team", label: "Team" },
+            { key: "amount", label: "Amount" },
+          ]}
+          config={{ ...EMPTY_PIVOT_CONFIG, rows: ["team"] }}
+          onChange={() => undefined}
         />
         <SavedViewsPanel
-          views={[{ name: "Mine", search: "", isDefault: true }]}
-          onApply={vi.fn()}
-          onRename={vi.fn()}
-          onRemove={vi.fn()}
-          onMove={vi.fn()}
-          onSetDefault={vi.fn()}
           classNames={FIXTURE}
+          views={[{ name: "Team", search: "t.q=b", isDefault: true }]}
+          onApply={() => undefined}
+          onRename={() => undefined}
+          onMove={() => undefined}
+          onSetDefault={() => undefined}
+          onRemove={() => undefined}
         />
       </>
     );
-    expect(
-      PANEL_CLASSES.filter((key) => !document.querySelector(`.cn-${key}`))
-    ).toEqual([]);
+    const unstyled = [...PANEL_KEYS].filter(
+      (key) => document.querySelector(`.cn-${key}`) === null
+    );
+    expect(unstyled).toEqual([]);
   });
 });

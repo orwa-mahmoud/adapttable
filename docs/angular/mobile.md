@@ -23,12 +23,11 @@ remain with the same table.
 />
 ```
 
-The built-in card body groups fields according to the available card width.
-Labels sit above values, and `mobileLabel: ""` gives a self-explanatory field
-the full width. Native cells remain native: status tags, progress indicators,
-custom components and composed editors still render through their kit.
-Long values wrap, and small containers reduce the number of field columns.
-Custom `renderCard` bodies keep their own layout.
+The built-in card lists one field to a line, the label beside its value. The
+first field with `mobileLabel: ""` is the card's title. Native cells remain
+native: status tags, progress indicators, custom components and composed editors
+still render through their kit. Long values wrap, and a wide table puts several
+cards on a line. Custom `renderCard` bodies keep their own layout.
 
 The [mobile demo](/angular/demo/ng-zorro/mobile-cards/) offers Automatic,
 Phone cards and Scrollable table choices. Its preview starts with forced cards

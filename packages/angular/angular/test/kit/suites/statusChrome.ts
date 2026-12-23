@@ -117,6 +117,29 @@ export function statusChromeTests(
     });
 
     describe("loading, error and status chrome", () => {
+      it("pads a loading table's body cells like its header cells", async () => {
+        await mount();
+        // jsdom ranks its own cell padding above a rule with no specificity,
+        // so the test asks which of the kit's loading rules pad the cell.
+        const padding = (cell: HTMLElement) =>
+          [...document.styleSheets]
+            .flatMap((sheet) => [...sheet.cssRules])
+            .filter(
+              (rule): rule is CSSStyleRule =>
+                rule instanceof CSSStyleRule &&
+                rule.style.padding !== "" &&
+                rule.selectorText.includes("loading-") &&
+                cell.matches(rule.selectorText)
+            )
+            .map((rule) => rule.style.padding);
+        const [header] = all("loading-header-cell");
+        const body = all("loading-cell");
+        expect(body.length).toBeGreaterThan(0);
+        for (const cell of body) {
+          expect(padding(cell)).toEqual(padding(header!));
+        }
+      });
+
       it("omits the retry when the rows cannot be fetched again", async () => {
         @Component({
           imports: [AdaptDataTable],

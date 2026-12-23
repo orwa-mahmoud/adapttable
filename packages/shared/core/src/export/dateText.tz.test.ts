@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
+import { readEditableCellValue } from "../editing/cellEditing";
 import { findMatches } from "../find/findMatches";
 import { matrixToCsv } from "./csv";
 import { exportCellText } from "./printText";
@@ -88,9 +89,15 @@ describe.each(ZONES)("a date as text in %s", (zone) => {
     const when = make();
 
     expect(matrixToCsv({ headers: ["When"], rows: [[when]] })).toBe(
-      `When\r\n${day}`
+      `When\r\n${print}`
     );
     expect(columnText(WHEN, { when })).toBe(day);
+    expect(
+      readEditableCellValue(
+        { when },
+        { key: "when", editable: true, editor: "date" }
+      )
+    ).toBe(day);
     expect(
       findMatches({ query: day, rows: [{ when }], columns: [WHEN] })
     ).toHaveLength(1);

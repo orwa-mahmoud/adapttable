@@ -4,9 +4,24 @@
 
 Vue tables answer as the React and Angular ones do.
 
+- `selection({ getId })` selects rows from their checkboxes, their group and a custom view, and an export of the selected rows writes them.
+- A row that gets a new id keeps its selection, pin and open detail in a table over `useServerData` or any source built outside it. "All matching" stays selected when one of the rows gets a new id.
+- A server-rendered table hydrates with the page the server drew, then follows the page's address.
+- A server source with a `total` offers "select all matching" and reaches every page.
+- `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
+- `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
+- A boolean cell saves on the tick, and focus goes back to its cell.
+- A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
+- A sparkline column keeps the header given in its `column` options.
+- A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
+- A relative date filter offers its days by name, with a number box for "last" and "next" days.
+- The two bounds of a range filter are named From and To, for screen readers and as a hint.
+- A text filter shows its `placeholder`.
+- The empty choice of a select filter reads All.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
+- A batch save clears the changed marks of a row that got its new id while it was saving, and a filter whose options do not load says so in development.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.

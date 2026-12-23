@@ -109,6 +109,10 @@ export const ruTable: TableLocaleLabels = {
   autoSizeColumns: "Подогнать столбцы по содержимому",
   autoSizeColumn: "Подогнать столбец по содержимому",
   resizeColumn: "Изменить ширину столбца",
+  columnResized: ({ column, width }) =>
+    `Ширина столбца ${column}: ${String(width)} пикс.`,
+  columnMoved: ({ column, position, total }) =>
+    `Столбец ${column} перемещён на позицию ${String(position)} из ${String(total)}`,
   showColumn: "Показать столбец",
   hideColumn: "Скрыть столбец",
   searchColumns: "Поиск столбцов",
@@ -239,6 +243,8 @@ export const ruTable: TableLocaleLabels = {
   editUndone: (cells) => `Восстановлено ячеек: ${cells}`,
   editRedone: (cells) => `Повторено ячеек: ${cells}`,
   editNothingToUndo: "Отменять нечего",
+  editUndoFailed: "Не удалось отменить",
+  editRedoFailed: "Не удалось повторить",
   findInTable: "Поиск в таблице",
   findPlaceholder: "Поиск в таблице",
   findMatchCount: (current, total) =>

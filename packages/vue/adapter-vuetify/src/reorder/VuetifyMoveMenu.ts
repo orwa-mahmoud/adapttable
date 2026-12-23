@@ -3,7 +3,14 @@ import {
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  shallowRef,
+  useId,
+  watch,
+} from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import {
   VCard,
@@ -23,6 +30,7 @@ export const VuetifyMoveMenu = defineComponent(
   (props: { readonly control: RowMoveMenuSlotProps }) => {
     const active = useScopeActivity();
     const open = shallowRef(false);
+    const descriptionId = `adapttable-row-move-${useId()}`;
     const trigger = shallowRef<InstanceType<typeof VBtn> | null>(null);
     const card = shallowRef<InstanceType<typeof VCard> | null>(null);
     const list = shallowRef<InstanceType<typeof VList> | null>(null);
@@ -81,7 +89,7 @@ export const VuetifyMoveMenu = defineComponent(
       ];
       const body = [
         h(VCardTitle, { tag: "h2" }, () => control.title),
-        h(VCardText, {}, () => control.description),
+        h(VCardText, { id: descriptionId }, () => control.description),
         h(VCardActions, {}, () => buttons),
       ];
       return h(
@@ -94,6 +102,7 @@ export const VuetifyMoveMenu = defineComponent(
           contentProps: {
             role: "alertdialog",
             "aria-label": control.title,
+            "aria-describedby": descriptionId,
             "data-adapttable-part": "row-move-confirmation",
             dir,
           },

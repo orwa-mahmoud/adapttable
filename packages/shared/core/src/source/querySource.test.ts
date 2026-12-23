@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { FacetMap } from "../contracts/query";
+import type { FacetMap, SortLevel } from "../contracts/query";
 import type { TableQueryParams } from "../types";
 import { resetDevWarnings } from "../utils/devWarn";
 import type { InfiniteQueryLike } from "./dataTier";
 import { createQuerySource, type QuerySourceConfig } from "./querySource";
-import type { ServerSourceViewState } from "./serverSource";
+import { createServerSource, type ServerSourceViewState } from "./serverSource";
 
 interface Row {
   id: string;
@@ -88,6 +88,35 @@ describe("createQuerySource", () => {
     // An empty search is not sent at all.
     store.set({ search: "" });
     expect(source.params(config, store.view).search).toBeUndefined();
+  });
+
+  it("sends a sort chain in the shape the server source sends it", () => {
+    const sortLevels: SortLevel[] = [
+      { key: "team", dir: "asc" },
+      { key: "age", dir: "desc" },
+    ];
+    const store = viewStore({ sortLevels });
+    const query = createQuerySource<Row, TableQueryParams, Page>();
+    const params = query.params(PAGED, store.view);
+    const server = createServerSource<Row>().update(
+      { rows: [], total: 0, paginationMode: "paged" },
+      store.view
+    );
+    expect(params.sortLevels).toEqual(sortLevels);
+    expect(params.sortLevels).toEqual(server.query.sortLevels);
+    expect(params.sortBy).toBe(server.query.sortBy);
+  });
+
+  // The object is a query library's cache key, and an endpoint may refuse a
+  // parameter it does not know.
+  it("sends a single sort as sortBy and sortDir alone", () => {
+    const store = viewStore({ sortBy: "team", sortDir: "desc" });
+    const params = createQuerySource<Row, TableQueryParams, Page>().params(
+      PAGED,
+      store.view
+    );
+    expect(params).toMatchObject({ sortBy: "team", sortDir: "desc" });
+    expect(params).not.toHaveProperty("sortLevels");
   });
 
   it("asks for no counts when no filter needs them", () => {
@@ -378,6 +407,30 @@ describe("createQuerySource", () => {
       expect(
         (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
       ).toBe("t9");
+    });
+
+    it("pages on when the reader returns to a query before the other answers", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      const first = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      const draw = (query: InfiniteQueryLike<Page>) => {
+        source.params(CURSOR, store.view);
+        const frame = source.update({ query });
+        source.commit();
+        return frame;
+      };
+      draw(first);
+      // Another search is asked for and dropped; the first answer stays.
+      store.set({ search: "ada" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(1);
+      store.set({ search: "" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(2);
+      store.set({ page: 2 });
+      expect(
+        (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
+      ).toBe("t2");
     });
 
     it("restarts the trail from page 1 when the query means something else", () => {

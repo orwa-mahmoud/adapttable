@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isDangerColor } from "./colors";
+import { isDangerColor } from "./dangerColor";
 
 describe("isDangerColor", () => {
   it("treats the common destructive color names as danger", () => {

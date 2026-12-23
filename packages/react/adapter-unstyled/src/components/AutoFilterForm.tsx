@@ -28,7 +28,6 @@ import {
   selectFilterSpecs,
   splitRelativeToken,
   type TableLabels,
-  type TableSource,
   textFilterSpecs,
 } from "@adapttable/react/adapter";
 import { type CSSProperties, type ReactNode, useId } from "react";
@@ -566,10 +565,7 @@ export interface AutoFilterFormProps<TRow> {
   /** The resolved filter definitions, in render order. */
   defs: readonly FilterDef<TRow>[];
   /** The table source whose filter bag the controls read and write. */
-  source: Pick<
-    TableSource<TRow>,
-    "extra" | "setExtra" | "setExtras" | "allFilteredRows" | "facets"
-  >;
+  source: FilterFormSource<TRow>;
   /** Per-part class name overrides (the `filter*` keys). */
   classNames?: DataTableClassNames;
   /**

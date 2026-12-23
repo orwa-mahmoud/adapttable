@@ -154,6 +154,34 @@ describe("rendering this table", () => {
     expect(renderAgentContext(context())).not.toContain("view mode");
   });
 
+  it("names the filters, hidden columns and column order in force", () => {
+    const base = context();
+    const text = renderAgentContext({
+      ...base,
+      view: {
+        ...base.view,
+        filters: { status: ["Active"] },
+        hiddenColumns: ["ssn"],
+        columnOrder: ["ssn", "status"],
+      },
+    });
+
+    expect(text).toContain('filters {"status":["Active"]}');
+    expect(text).toContain("hidden columns ssn");
+    expect(text).toContain("column order ssn, status");
+  });
+
+  it("says nothing about a layout nobody changed", () => {
+    const base = context();
+    const text = renderAgentContext({
+      ...base,
+      view: { ...base.view, hiddenColumns: [], columnOrder: [] },
+    });
+
+    expect(text).not.toContain("hidden columns");
+    expect(text).not.toContain("column order");
+  });
+
   it("says a column is not readable rather than calling it hidden", () => {
     const rendered = renderAgentContext(context());
 

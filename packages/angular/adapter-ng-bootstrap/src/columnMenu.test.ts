@@ -1,4 +1,5 @@
 import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
+import { columnLayout } from "@adapttable/ng-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ng-bootstrap/column-menu";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -209,11 +210,13 @@ describe("a controlled column layout", () => {
         [urlSync]="false"
         [forceMobile]="false"
         [columnLayout]="layout()"
+        [features]="features"
         (columnLayoutChange)="layout.set($event)"
       />
     `,
   })
   class Controlled {
+    readonly features = [columnLayout()];
     readonly data = CITIES;
     readonly columns = COLUMNS;
     readonly rowKey = (row: City) => row.id;
