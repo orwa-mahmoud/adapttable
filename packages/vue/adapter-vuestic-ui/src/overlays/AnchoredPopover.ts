@@ -11,6 +11,7 @@ import {
 import { VaDropdown } from "vuestic-ui";
 
 import { guardDropdownContent, noteUnhandledEscape } from "./escape";
+import { LAYER_CLASS } from "./layer";
 
 /** Where a popup opens against its anchor; `start` and `end` follow the popup's own direction. */
 export type PopupPlacement =
@@ -124,7 +125,7 @@ export const VuesticAnchoredPopover = defineComponent(
           closeOnClickOutside: props.onOutside !== undefined,
           role: "none",
           ariaLabel: "",
-          contentClass: ["adapttable-vuestic-ui-layer", props.contentClass]
+          contentClass: [LAYER_CLASS, props.contentClass]
             .filter(Boolean)
             .join(" "),
           onClickOutside: () => props.onOutside?.(),

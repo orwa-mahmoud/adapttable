@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { VaSelect } from "vuestic-ui";
 
+import { LAYER_CLASS } from "../overlays/layer";
 import { useSelectControl } from "./selectControl";
 
 const props = defineProps<{
@@ -34,6 +35,7 @@ const bindings = computed((): Record<string, unknown> => ({
   valueBy: "value",
   isOpen: select.open.value,
   teleport: select.target.value,
+  contentClass: LAYER_CLASS,
   onKeydownCapture: select.keydown,
   "onUpdate:isOpen": select.visibleChange,
   "onUpdate:modelValue": change,
