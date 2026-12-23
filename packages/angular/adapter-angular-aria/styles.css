@@ -163,8 +163,6 @@
   margin-inline-start: 0.3rem;
 }
 .adapt-aria [data-adapttable-part="cards"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 .adapt-aria
@@ -174,12 +172,6 @@
   border: 1px solid var(--adapt-aria-line);
   border-radius: 0.6rem;
   padding: 0.8rem;
-}
-.adapt-aria [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
-  gap: 0.5rem;
-  padding-block: 0.3rem;
 }
 .adapt-aria [data-adapttable-part="card-label"] {
   font-weight: 600;

@@ -251,6 +251,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("card structure", () => {
+  it("puts the title on the controls' line and the fields below it", async () => {
+    await mount();
+    const card = part("card");
+    const header = card.querySelector(".adapt-aria-card-header");
+    const title = header?.querySelector(".adapt-aria-card-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    expect(header?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    const body = card.querySelector(".adapt-aria-card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+  });
+});
+
 describe("mobile card reach", () => {
   it.each([280, "18rem", 0])(
     "makes the bounded native list keyboard-focusable for maxHeight=%s",

@@ -261,19 +261,51 @@
   display: grid;
   gap: 0.75rem;
 }
-[data-adapttable-kit="spartan"] [data-adapttable-part="card"] {
-  border-radius: 0.5rem;
-  border: 1px solid;
-  padding: 0.75rem;
-  border-color: var(--at-spartan-border);
-}
-[data-adapttable-kit="spartan"] [data-adapttable-part="card-row"] {
+/* The Helm card: one bordered surface with a header, content and footer. */
+[data-adapttable-kit="spartan"] .at-spartan-card {
   display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.25rem;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--at-spartan-border);
+  border-radius: calc(var(--at-spartan-radius) + 0.25rem);
+  background: var(--at-spartan-background);
+  color: var(--at-spartan-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 5%);
+}
+[data-adapttable-kit="spartan"] .at-spartan-card[data-state="selected"] {
+  border-color: var(--at-spartan-primary);
+  box-shadow: inset 0 0 0 1px var(--at-spartan-primary);
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.5rem 1rem 0;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-content {
+  flex: 1 1 auto;
+  padding: 0.75rem 1rem;
+}
+[data-adapttable-kit="spartan"] .at-spartan-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--at-spartan-border);
+}
+[data-adapttable-kit="spartan"]
+  :is(.at-spartan-card-header, .at-spartan-card-footer):empty {
+  display: none;
 }
 [data-adapttable-kit="spartan"] [data-adapttable-part="card-value"] {
   overflow-wrap: anywhere;
@@ -506,8 +538,9 @@
   [data-adapttable-kit="spartan"] [data-adapttable-part="search-field"] {
     flex-basis: 100%;
   }
-  [data-adapttable-kit="spartan"] .at-spartan-button {
-    min-block-size: 2.5rem;
+  [data-adapttable-kit="spartan"] .at-spartan-button,
+  [data-adapttable-kit="spartan"] [data-adapttable-part="chip-remove"] {
+    min-block-size: 2.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

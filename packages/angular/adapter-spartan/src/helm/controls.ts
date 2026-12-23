@@ -107,6 +107,50 @@ export class HlmAlert {}
 })
 export class HlmSeparator {}
 
+/** Internal Helm card: one bordered surface. */
+@Directive({
+  selector: "[adaptHlmCard]",
+  host: { class: "at-spartan-card", "data-slot": "card" },
+})
+export class HlmCard {}
+
+/** Internal Helm card header: the line above the content. */
+@Directive({
+  selector: "[adaptHlmCardHeader]",
+  host: { class: "at-spartan-card-header", "data-slot": "card-header" },
+})
+export class HlmCardHeader {}
+
+/** Internal Helm card title. */
+@Directive({
+  selector: "[adaptHlmCardTitle]",
+  host: { class: "at-spartan-card-title", "data-slot": "card-title" },
+})
+export class HlmCardTitle {}
+
+/** Internal Helm card content. */
+@Directive({
+  selector: "[adaptHlmCardContent]",
+  host: { class: "at-spartan-card-content", "data-slot": "card-content" },
+})
+export class HlmCardContent {}
+
+/** Internal Helm card footer: the line below the content. */
+@Directive({
+  selector: "[adaptHlmCardFooter]",
+  host: { class: "at-spartan-card-footer", "data-slot": "card-footer" },
+})
+export class HlmCardFooter {}
+
+/** The Helm card and its parts, imported together. */
+export const HLM_CARD = [
+  HlmCard,
+  HlmCardHeader,
+  HlmCardTitle,
+  HlmCardContent,
+  HlmCardFooter,
+] as const;
+
 /** Internal Helm progress track: the value and its ARIA stay in Brain. */
 @Directive({
   selector: "brn-progress[adaptHlmProgress]",
