@@ -108,11 +108,19 @@ function TableAgentProvider({
   // re-rendering is the point, because that republishes the manifest.
   const neutralTable = runtime.view()?.neutralTable;
   // The controller subscribes to the table current at the call, so a
-  // replaced table is a new subscription.
+  // replaced table is a new subscription. The table's columns and selection
+  // move outside its engine and draw nothing here, so its commits count too.
   const subscribeToTable = useCallback(
-    (onStoreChange: () => void) =>
-      neutralTable ? controller.subscribeTable(onStoreChange) : () => undefined,
-    [controller, neutralTable]
+    (onStoreChange: () => void) => {
+      const stopTable =
+        neutralTable && controller.subscribeTable(onStoreChange);
+      const stopCommits = runtime.subscribe?.(onStoreChange);
+      return () => {
+        stopTable?.();
+        stopCommits?.();
+      };
+    },
+    [controller, neutralTable, runtime]
   );
   const stamp = useSyncExternalStore(
     subscribeToTable,

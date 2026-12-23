@@ -135,6 +135,8 @@ function providersOf<TRow>(features: readonly TableFeature<TRow>[]) {
 interface RuntimeCell {
   reader: TableRuntimeReader<unknown>;
   featureIds: readonly string[];
+  /** Who hears a commit; absent until a provider subscribes. */
+  listeners?: Set<() => void>;
 }
 
 /**
@@ -178,7 +180,10 @@ function commitReader(
   reader: TableRuntimeReader<unknown>,
   featureIds: readonly string[]
 ): void {
-  if (cell) cell.current = { reader, featureIds };
+  if (!cell) return;
+  const { listeners } = cell.current;
+  cell.current = { reader, featureIds, listeners };
+  listeners?.forEach((listener) => listener());
 }
 
 /**
@@ -274,6 +279,14 @@ export function useTableRuntime<TRow = unknown>(): TableRuntime<TRow> {
       view: () =>
         cell?.current.reader.view?.() as TableRuntimeView<TRow> | undefined,
       featureIds: () => cell?.current.featureIds ?? [],
+      subscribe: (listener: () => void) => {
+        if (!cell) return () => undefined;
+        const listeners = (cell.current.listeners ??= new Set());
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
     }),
     [cell]
   );

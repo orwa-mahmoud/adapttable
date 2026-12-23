@@ -231,4 +231,13 @@ export interface TableRuntime<TRow = unknown> {
   view(): TableRuntimeView<TRow> | undefined;
   /** Composed feature ids for this table, including optional ones. */
   featureIds(): readonly string[];
+  /**
+   * Hear each commit of the table, for a feature that follows the view and is
+   * not drawn again with it. Left out by a binding whose `view()` is itself
+   * reactive.
+   *
+   * @param listener - Called after a commit, when `view()` reads the new one.
+   * @returns Stops the calls.
+   */
+  subscribe?(listener: () => void): () => void;
 }
