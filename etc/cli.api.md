@@ -37,6 +37,7 @@ export interface InitIO {
 export interface InitOptions {
     force?: boolean;
     kit?: Kit;
+    packageManager?: PackageManager;
 }
 
 // @public

@@ -38,8 +38,9 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   Ant Design Vue, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI,
   shadcn-vue, Nuxt UI and Quasar for plain Vue/Vite.
   Kit detection stays within the detected framework, including in mixed projects.
-- **Detects your package manager** from the lockfile (pnpm / yarn / bun /
-  npm) and **prints** the right install command — it never installs
+- **Detects your package manager** (pnpm / yarn / bun / npm) from the
+  `packageManager` field or the lockfile, in the project or in the workspace
+  root above it, and **prints** the right install command — it never installs
   anything itself; you run the command it shows.
 - **Scaffolds** `src/PeopleTable.tsx` for React, `src/app/peopleTable.ts`
   for Angular, or `src/PeopleTable.vue` with `src/adapttable.ts` for Vue, a
@@ -47,6 +48,7 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   the matching adapter (every optional behavior is one feature import away — see
   the docs). Pass `--force` to overwrite an existing file.
   Use `--kit <kit>` to choose a kit explicitly within the detected framework.
+- **Answers `--help`** after any command without running it, and `--version`.
 - **One step it can't do for you:** wrap your app in the kit's provider
   (`MantineProvider`, MUI's `ThemeProvider`, `ChakraProvider`, antd's
   `ConfigProvider`, Radix's `Theme`) if it isn't already — that's the

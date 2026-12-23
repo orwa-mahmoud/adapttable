@@ -11,8 +11,9 @@ import { dirname, extname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { KITS } from "./detect";
+import { findPackageManager } from "./findPackageManager";
 import { migrateVueScripts, type MigrationResult } from "./importMigration";
-import { InitError, type InitIO, runInit } from "./init";
+import { InitError, type InitIO, type InitOptions, runInit } from "./init";
 import { migrateV3Source } from "./migrateV3";
 import { migrateV4File, migrateV4Source } from "./migrateV4";
 import { migrateV5Source } from "./migrateV5";
@@ -182,19 +183,45 @@ function runMigrate(
   return issueCount > 0 ? 1 : 0;
 }
 
+function initOptions(argv: readonly string[]): InitOptions {
+  const args = argv.flatMap((argument) =>
+    argument.startsWith("--kit=") ? argument.split("=", 2) : [argument]
+  );
+  let kit;
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (argument === "--force") continue;
+    if (argument !== "--kit")
+      throw new InitError(`Unknown init option: ${argument}`);
+    const name = args[++index];
+    kit = KITS.find((entry) => entry.kit === name)?.kit;
+    if (kit === undefined)
+      throw new InitError(`Unknown kit: ${name ?? "(missing --kit value)"}`);
+  }
+  return { force: args.includes("--force"), kit };
+}
+
 function main(argv: readonly string[], cwd: string): number {
   const command = argv[0];
   // A bare `adapttable` must never write files — require the explicit
   // command and show usage instead.
   if (
     command === undefined ||
-    command === "--help" ||
-    command === "-h" ||
-    command === "help"
+    command === "help" ||
+    argv.includes("--help") ||
+    argv.includes("-h")
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable --version\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
     );
+    return 0;
+  }
+  if (command === "--version") {
+    const manifest = readFileSync(
+      new URL("../package.json", import.meta.url),
+      "utf8"
+    );
+    console.log((JSON.parse(manifest) as { version: string }).version);
     return 0;
   }
   const migrate = MIGRATIONS[command];
@@ -210,18 +237,10 @@ function main(argv: readonly string[], cwd: string): number {
       return runMigrate(command, migrate, cwd, argv.slice(1));
     }
     const io = createNodeIO(cwd);
-    let kit;
-    for (let index = 1; index < argv.length; index++) {
-      const argument = argv[index];
-      if (argument === "--force") continue;
-      if (argument !== "--kit")
-        throw new InitError(`Unknown init option: ${argument}`);
-      const name = argv[++index];
-      kit = KITS.find((entry) => entry.kit === name)?.kit;
-      if (kit === undefined)
-        throw new InitError(`Unknown kit: ${name ?? "(missing --kit value)"}`);
-    }
-    runInit(io, { force: argv.includes("--force"), kit });
+    runInit(io, {
+      ...initOptions(argv.slice(1)),
+      packageManager: findPackageManager(cwd),
+    });
     return 0;
   } catch (error) {
     const message = error instanceof InitError ? error.message : String(error);
