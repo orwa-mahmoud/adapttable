@@ -549,8 +549,11 @@ describe("mounted feature recomposition (unstyled Angular)", () => {
         root,
         part("filter-header-trigger")
       );
+      const toggled = new Promise((resolve) => {
+        trigger.addEventListener("toggle", resolve, { once: true });
+      });
       trigger.open = open;
-      trigger.dispatchEvent(new Event("toggle"));
+      await toggled;
       await mounted.settle();
     };
     const openHeader = () => setHeader(true);
