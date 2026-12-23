@@ -1,6 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { builtAdapters, featuresOf } from "../apps/showcase/matrix.mjs";
+import {
+  builtAdapters,
+  featuresOf,
+  pageDirOf,
+} from "../apps/showcase/matrix.mjs";
 import { locales } from "../packages/shared/i18n/src/catalog";
 import { getDirection } from "../packages/shared/i18n/src/index";
 import { angularPart } from "./angular-kit";
@@ -197,7 +201,7 @@ for (const kit of ["react", "vue", "angular"].flatMap((framework) =>
     features.find((candidate) => candidate.slug === "filtering") ??
     features[0]!;
   test(`${kit.key}: ?dir=rtl turns the whole demo box`, async ({ page }) => {
-    await page.goto(`/${kit.key}/${feature.slug}/?dir=rtl`);
+    await page.goto(`/${pageDirOf(kit, feature.slug)}/?dir=rtl`);
     await expect(demo(page).first()).toBeVisible();
     expect(
       await demo(page)
