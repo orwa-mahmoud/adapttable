@@ -73,7 +73,7 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
         {
           "data-slot": "dropdown-menu-content",
           class:
-            "adapttable-shadcn-vue z-50 min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "adapttable-shadcn-vue z-50 grid min-w-32 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
           sideOffset: 4,
           collisionPadding: 8,
           align: "end",

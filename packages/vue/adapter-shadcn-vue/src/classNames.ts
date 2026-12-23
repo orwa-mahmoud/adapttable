@@ -20,12 +20,17 @@ export const shadcnClassNames: DataTableClassNames = {
   sortButton:
     "h-auto min-h-9 justify-start border-0 p-0 shadow-none hover:bg-transparent",
   sortIndex: "text-xs tabular-nums text-muted-foreground",
+  actionsHeader:
+    "bg-background px-3 text-start align-middle font-medium text-muted-foreground",
+  actionsCell: "bg-inherit px-3 align-middle",
+  bulkBar: "flex flex-wrap items-center gap-3",
+  selectAllBanner: "flex flex-wrap items-center gap-2",
   selectionHeader: "w-12 bg-background px-3 text-start align-middle",
   selectionCell: "w-12 bg-inherit px-3 align-middle",
   selectionCheckbox: "align-middle",
   columnGroup: "h-11 border-b border-border px-3 text-start font-medium",
   cards:
-    "grid min-w-0 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]",
+    "grid min-w-0 gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] has-[[data-adapttable-part=tree-toggle]]:grid-cols-1",
   card: "min-w-0 gap-3 border-border py-4 data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary",
   cardFields: "m-0 grid gap-2",
   cardRow: "grid grid-cols-[minmax(6rem,2fr)_3fr] items-baseline gap-x-3",
@@ -69,7 +74,7 @@ export const shadcnClassNames: DataTableClassNames = {
   editableCell: "inline-flex min-w-0 flex-col gap-1",
   editCellActivate:
     "min-w-0 max-w-full justify-start whitespace-normal px-2 text-start",
-  editCellEditor: "min-w-20",
+  editCellEditor: "w-full min-w-24",
   editCellError: "text-xs text-destructive",
   editCellSaveError: "text-xs text-destructive",
   rowEditActions: "inline-flex flex-wrap gap-2",

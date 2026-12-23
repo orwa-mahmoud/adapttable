@@ -36,7 +36,7 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
     SelectionCheckbox: shadcnSelectionCheckbox,
     ResizeHandle: ({ attrs }) =>
       shadcnAction(
-        attrs,
+        { variant: "ghost", ...attrs },
         h(GripVertical, { class: "size-3", "aria-hidden": true })
       ),
     ColumnGroupToggle: (props) =>

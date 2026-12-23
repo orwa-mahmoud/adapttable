@@ -55,6 +55,15 @@
   height: auto;
   min-block-size: 2.25rem;
 }
+/* A long value in a card wraps instead of running past its edge. */
+.adapttable-shadcn-vue
+  [data-adapttable-part="card-value"]
+  [data-adapttable-part="edit-cell-activate"] {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
 .adapttable-shadcn-vue [data-adapttable-part="scroll-box"]:focus-visible {
   outline: 2px solid var(--ring, #a1a1aa);
   outline-offset: 2px;
@@ -119,6 +128,12 @@
   }
 }
 
+/* The title takes the card's width; only a field has a label beside it. */
+.adapttable-shadcn-vue :not(dl) > [data-adapttable-part="card-row"] {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
 /* A second field without a label sits under the title, the card's width. */
 .adapttable-shadcn-vue
   [data-adapttable-part="card-row"]:has(
