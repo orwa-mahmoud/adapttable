@@ -12,6 +12,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import { act, render, waitFor } from "@testing-library/react";
+import { Activity } from "react";
 import { describe, expect, it } from "vitest";
 
 import { createMemoryAdapter } from "../url/adapter";
@@ -285,5 +286,38 @@ describe("server-tier request guarantees", () => {
     // never treated as a duplicate.
     await waitFor(() => expect(t.queries).toHaveLength(2));
     expect(t.queries[1]?.search).toBe("");
+  });
+
+  it("asks again for what was in flight when a hidden table is shown", async () => {
+    const signals: AbortSignal[] = [];
+    const adapter = createMemoryAdapter("");
+    const rows: Row[] = [];
+    const onQueryChange = (_: TableQuery, info: { signal: AbortSignal }) => {
+      signals.push(info.signal);
+    };
+    function Harness() {
+      useServerData<Row>({
+        rows,
+        total: 0,
+        loading: true,
+        urlAdapter: adapter,
+        forceMobile: false,
+        onQueryChange,
+      });
+      return null;
+    }
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <Harness />
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await waitFor(() => expect(signals).toHaveLength(1));
+
+    rerender(page("hidden"));
+    expect(signals[0]!.aborted).toBe(true);
+    rerender(page("visible"));
+    await waitFor(() => expect(signals).toHaveLength(2));
+    expect(signals[1]!.aborted).toBe(false);
   });
 });

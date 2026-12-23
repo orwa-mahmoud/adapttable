@@ -19,3 +19,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Chakra** shows its `EmptyState`. **Radix** uses an `IconButton` and a `Badge` in grouping and sorting, with 44 px chips.
 - **Base UI**: a pivot measure keeps its name, aggregation and buttons on one line. **shadcn**: the line that shows where a dragged row lands takes the theme's primary colour in a Tailwind CSS 4 app.
 - The command palette fits a 320 px screen in Ant Design, Base UI and Unstyled.
+- **Base UI** tables measure their rows, cards and scroll box on React 18 as on React 19.

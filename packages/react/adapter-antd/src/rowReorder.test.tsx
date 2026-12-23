@@ -97,6 +97,11 @@ describe("row reorder (antd)", () => {
     const over = createEvent.dragOver(neighbour!, { dataTransfer });
     fireEvent(neighbour!, over);
     expect(over.defaultPrevented).toBe(true);
+    // Every cell draws the row's line, over any background antd gives it.
+    expect(neighbour).toHaveAttribute("data-drop");
+    for (const cell of neighbour!.children) {
+      expect(getComputedStyle(cell).boxShadow).toContain("inset");
+    }
   });
 
   it("moves a card with the up/down buttons", () => {

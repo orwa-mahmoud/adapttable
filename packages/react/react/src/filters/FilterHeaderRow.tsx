@@ -244,11 +244,13 @@ function BooleanCell<TRow>({
 function RangeCell<TRow>({
   def,
   source,
+  labels,
   className,
   slots,
 }: Readonly<{
   def: FilterDef<TRow>;
   source: FilterFormSource<TRow>;
+  labels: Required<TableLabels>;
   className?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
@@ -258,14 +260,17 @@ function RangeCell<TRow>({
   return (
     <span data-adapttable-part="filter-header-input" className={className}>
       <Range
-        label={widget.label}
+        // Two bounds are two fields, so each says which one it is.
+        label={
+          model.showUpper ? `${widget.label} ${labels.from}` : widget.label
+        }
         type={widget.inputType}
         value={widget.a}
         onChange={model.writeLower}
       />
       {model.showUpper ? (
         <Range
-          label={widget.label}
+          label={`${widget.label} ${labels.to}`}
           type={widget.inputType}
           value={widget.b}
           onChange={model.writeUpper}
@@ -347,6 +352,7 @@ function FilterHeaderCell<TRow>({
         <RangeCell
           def={def}
           source={source}
+          labels={labels}
           className={className}
           slots={slots}
         />

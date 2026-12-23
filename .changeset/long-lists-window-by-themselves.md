@@ -12,3 +12,4 @@ A long plain list draws only the rows or cards on screen, with no feature to add
 - The code that windows, about 14 KiB gzip in React and 17 KiB in Angular, stays out of a plain table's first load in every bundler and loads when a list needs it. Angular's window injectors have an entry of their own, `@adapttable/angular/window`, and `@adapttable/angular` exports them as before.
 - A long Vue table draws its first screenful while that code loads, keeps the reader's place and focus when the window takes over, and still prints every row. A windowed Vuetify table in a height-limited box stops when the wheel does.
 - Scrolling a windowed Angular table takes 7.7 ms of script instead of 9.8 for a step over 1,000 rows of 10 columns, at 4× CPU slowdown.
+- In React, a windowed list that empties and fills again goes on following its scroll box, and windowed columns start behind a loading view.

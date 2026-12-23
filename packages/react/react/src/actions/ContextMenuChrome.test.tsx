@@ -224,4 +224,34 @@ describe("ContextMenuChrome", () => {
       document.querySelector('[data-adapttable-part="context-menu-anchor"]')
     ).toBeNull();
   });
+
+  it("never runs a disabled entry, whatever element a kit draws it in", () => {
+    const onClose = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <ContextMenuChrome
+        items={[{ key: "no", label: "Locked", disabled: true, onSelect }]}
+        at={{ x: 1, y: 2 }}
+        onClose={onClose}
+        slots={{
+          ...slots,
+          // A menu item that is not a native button still hears the click.
+          Item: ({ item, onSelect: select }) => (
+            <div
+              role="menuitem"
+              tabIndex={-1}
+              aria-disabled
+              onClick={select}
+              onKeyDown={select}
+            >
+              {item.label}
+            </div>
+          ),
+        }}
+      />
+    );
+    fireEvent.click(screen.getByText("Locked"));
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

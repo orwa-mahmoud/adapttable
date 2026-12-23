@@ -232,6 +232,13 @@ describe("row reorder (mui)", () => {
     const over = createEvent.dragOver(neighbour!, { dataTransfer });
     fireEvent(neighbour!, over);
     expect(over.defaultPrevented).toBe(true);
+    // The handle's cell sits on paper, so it draws the row's line itself.
+    expect(neighbour).toHaveAttribute("data-drop");
+    expect(
+      neighbour!.querySelector<HTMLElement>(
+        '[data-adapttable-part="reorder-cell"]'
+      )!.style.boxShadow
+    ).toContain("inset");
   });
 
   it("moves a card with the up/down buttons", () => {
@@ -277,15 +284,16 @@ describe("row reorder (mui)", () => {
     trigger.focus();
     fireEvent.click(trigger);
 
-    const disabled = await screen.findByRole("menuitem", { name: "Child" });
+    const disabled = await screen.findByRole("menuitem", {
+      name: /^Child/,
+    });
     expect(part("row-move-menu-content")).toBeInTheDocument();
     expect(disabled).toBeVisible();
     expect(
       disabled.hasAttribute("disabled") ||
         disabled.getAttribute("aria-disabled") === "true"
     ).toBe(true);
-    expect(disabled).toHaveAttribute(
-      "title",
+    expect(disabled).toHaveTextContent(
       "A row cannot move inside itself or its descendant"
     );
     expect(trigger.tabIndex).toBeGreaterThanOrEqual(0);

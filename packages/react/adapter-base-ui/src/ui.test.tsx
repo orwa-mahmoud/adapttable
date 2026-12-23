@@ -34,6 +34,23 @@ describe("cx", () => {
   });
 });
 
+describe("refs", () => {
+  // React 18 gives a `ref` to a forwarding component only; a plain function
+  // component never sees it there.
+  it.each([
+    ["Flex", Flex],
+    ["Box", Box],
+    ["Button", Button],
+    ["IconButton", IconButton],
+    ["TextField.Root", TextField.Root],
+    ["Card", Card],
+    ["Table.Root", Table.Root],
+    ["Table.Row", Table.Row],
+  ])("%s hands its ref over on every supported React", (_, element) => {
+    expect(element).toHaveProperty("$$typeof", Symbol.for("react.forward_ref"));
+  });
+});
+
 describe("Flex", () => {
   it("renders its children bare when asChild is set", () => {
     const { container } = render(

@@ -22,3 +22,5 @@
 ---
 
 A column's header filter button and its overlay are announced as "Filters: Name", so a screen reader tells the button from the column's sort button.
+
+- In React, the two boxes of a range filter in the header are named "Age From" and "Age To".

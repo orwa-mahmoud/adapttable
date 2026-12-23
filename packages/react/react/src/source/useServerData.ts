@@ -286,9 +286,15 @@ export function useServerData<TRow>(
     seenRevision.current = revision;
     markFrameCommitted(held);
   });
-  // The request in flight is aborted when the table unmounts; a remount
-  // sends it again.
-  useEffect(() => source.dispose, [source]);
+  // The request in flight is aborted when the table unmounts or is hidden;
+  // forgetting the commit sends it again when the table is back.
+  useEffect(
+    () => () => {
+      source.dispose();
+      seenRevision.current = null;
+    },
+    [source]
+  );
 
   const honorsAggregates =
     Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations);

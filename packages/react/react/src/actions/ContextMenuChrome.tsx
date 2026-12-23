@@ -108,6 +108,9 @@ export function ContextMenuChrome(props: Readonly<ContextMenuChromeProps>) {
             <slots.Item
               item={item}
               onSelect={() => {
+                // A kit's item may be an element that is clicked while
+                // disabled, which a native button is not.
+                if (item.disabled === true) return;
                 // Close first. An entry that opens a dialog or moves focus
                 // would otherwise do it under a menu that is still mounted,
                 // and the menu's own focus restoration undoes the action's.

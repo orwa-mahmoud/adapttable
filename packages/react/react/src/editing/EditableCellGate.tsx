@@ -26,6 +26,7 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { BATCH_EDIT_CELL, ROW_EDIT_CELL } from "../features/editingStageKeys";
 import { FeatureSlot } from "../features/providers";
+import { outsideComposition } from "./composition";
 import {
   editableCellController,
   type EditableCellEditing,
@@ -347,11 +348,9 @@ export function EditableCellGate<TRow>(
   const errorId = editableCellErrorId(props.rowId, props.column.key);
 
   /** Hand the reader's keys to the table, and focus back to the cell after. */
-  const onEditorKeyDown = (event: {
-    key: string;
-    preventDefault: () => void;
-    shiftKey?: boolean;
-  }) => {
+  const onEditorKeyDown = outsideComposition<
+    Parameters<typeof ctrl.onEditorKeyDown>[0]
+  >((event) => {
     // Escape cancels, Enter commits — BOTH must hand keyboard focus
     // back to the activate button, or it falls to <body>. (Tab moves
     // to the next editable cell, which manages its own focus.)
@@ -359,7 +358,7 @@ export function EditableCellGate<TRow>(
       restoreFocusRef.current = true;
     }
     ctrl.onEditorKeyDown(event);
-  };
+  });
 
   // The idle cell as the kit draws it, held under the editor for its size
   // alone: no ref, and no gesture reaches it.

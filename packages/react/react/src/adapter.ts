@@ -831,6 +831,7 @@ export type { RowReorderHandler, RowReorderLabels } from "./rows/rowReorder";
 export {
   REORDER_COLUMN_WIDTH,
   ROW_DND_MIME,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
   rowReorderSignature,
   type RowReorderState,

@@ -195,6 +195,20 @@ export type SavedViewsPanelChromeProps = NeutralSavedViewsPanelChromeProps<
 >;
 
 /**
+ * The kit's rename field. The slot is called with its props, `ref` among them:
+ * React 18 keeps a `ref` written on a function component out of its props.
+ */
+function RenameField({
+  draw,
+  input,
+}: Readonly<{
+  draw: SavedViewsPanelSlots["Input"];
+  input: Parameters<SavedViewsPanelSlots["Input"]>[0];
+}>): ReactNode {
+  return draw(input);
+}
+
+/**
  * The saved-views management panel.
  *
  * @param props - The views, the operations, and the adapter's slots.
@@ -215,7 +229,7 @@ export function SavedViewsPanelChrome({
   className,
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
-  const { Surface, Row, Input, Empty } = slots;
+  const { Surface, Row, Empty } = slots;
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
@@ -284,13 +298,16 @@ export function SavedViewsPanelChrome({
           readOnlyLabel={labels.readOnlyViewBadge}
           name={
             editing === view.name ? (
-              <Input
-                label={labels.viewName}
-                ref={focusOnArrival}
-                value={draft}
-                onChange={rename.setDraft}
-                onCommit={commit}
-                onCancel={rename.cancel}
+              <RenameField
+                draw={slots.Input}
+                input={{
+                  label: labels.viewName,
+                  ref: focusOnArrival,
+                  value: draft,
+                  onChange: rename.setDraft,
+                  onCommit: commit,
+                  onCancel: rename.cancel,
+                }}
               />
             ) : (
               view.name

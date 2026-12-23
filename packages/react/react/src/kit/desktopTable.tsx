@@ -24,6 +24,7 @@ import {
   EXTRA_ROW_PARTS,
   groupedHeaderLabelStyle,
   type HtmlGroupedHeaderCell,
+  rowReorderDropCellStyle,
 } from "@adapttable/core/binding";
 import {
   type ComponentType,
@@ -417,6 +418,7 @@ export function createDesktopTable<TExtra>(
 ): <TRow>(props: Readonly<KitDesktopTableProps<TRow, TExtra>>) => ReactElement {
   const { Cell, HeaderCell, Checkbox, SortLabel, HeaderCaption, RowActions } =
     kit;
+  const Caption = HeaderCaption ?? "span";
   const KitRow = kit.Row;
   const usePartClass = kit.usePartClass ?? noPartClass;
 
@@ -492,9 +494,13 @@ export function createDesktopTable<TExtra>(
     const summaryRow =
       pinPart === PINNED_SUMMARY_TOP_PART ||
       pinPart === PINNED_SUMMARY_BOTTOM_PART;
+    const dropLine = rowDropLine(rowDomProps["data-drop"]);
     const rail = (side: "start" | "end", pinned: boolean, inset = 0) => {
       const own = paint.rail(side, pinned, inset, state);
-      return state.rowPinned ? { ...own, ...edgeRowPin } : own;
+      return withDropLine(
+        state.rowPinned ? { ...own, ...edgeRowPin } : own,
+        dropLine
+      );
     };
     const rowEdit = resolveRowEditTrigger(
       rowActions,
@@ -613,23 +619,26 @@ export function createDesktopTable<TExtra>(
                 data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
                 data-cell-span={cellSpanMark(colSpan, rowSpan)}
                 {...focusProps}
-                style={cellStyle(
-                  paint,
-                  focusProps,
-                  // A cell with neither paint keeps its column's object, so
-                  // every cell of a plain column holds the same one.
-                  pinned || summaryRow
-                    ? {
-                        ...cellProps.style,
-                        ...pinned,
-                        ...(summaryRow
-                          ? (paint.summaryCell ?? SEMIBOLD)
-                          : undefined),
-                      }
-                    : cellProps.style,
-                  colSpan,
-                  rowSpan,
-                  cellSpanAppearance
+                style={withDropLine(
+                  cellStyle(
+                    paint,
+                    focusProps,
+                    // A cell with neither paint keeps its column's object, so
+                    // every cell of a plain column holds the same one.
+                    pinned || summaryRow
+                      ? {
+                          ...cellProps.style,
+                          ...pinned,
+                          ...(summaryRow
+                            ? (paint.summaryCell ?? SEMIBOLD)
+                            : undefined),
+                        }
+                      : cellProps.style,
+                    colSpan,
+                    rowSpan,
+                    cellSpanAppearance
+                  ),
+                  dropLine
                 )}
               >
                 {hasTreeCell ? (
@@ -755,10 +764,8 @@ export function createDesktopTable<TExtra>(
       >
         {leaf.caption}
       </SortLabel>
-    ) : HeaderCaption ? (
-      <HeaderCaption title={column.headerTooltip}>{leaf.caption}</HeaderCaption>
     ) : (
-      <span title={column.headerTooltip}>{leaf.caption}</span>
+      <Caption title={column.headerTooltip}>{leaf.caption}</Caption>
     );
     const control = (
       <span
@@ -1156,6 +1163,38 @@ function cellStyle(
   return classed
     ? base
     : cellHighlightStyle(focusProps, base, paint.selectedCell);
+}
+
+/** The line of the edge a dragged row would land on, or nothing. */
+function rowDropLine(edge: unknown): string | undefined {
+  if (edge !== "before" && edge !== "after" && edge !== "inside") {
+    return undefined;
+  }
+  const line = rowReorderDropCellStyle(edge)?.boxShadow;
+  return line === undefined ? undefined : String(line);
+}
+
+/**
+ * Whether a cell hides what its row paints: it has a background, or it sticks
+ * and a class or the host gives it one.
+ */
+const coversRow = (style: CSSProperties | undefined): boolean =>
+  Boolean(style?.background ?? style?.backgroundColor) ||
+  style?.position === "sticky";
+
+/**
+ * A cell that covers its row draws the line itself, over any shadow it has.
+ * Every other cell keeps its style object.
+ */
+function withDropLine(
+  style: CSSProperties | undefined,
+  line: string | undefined
+): CSSProperties | undefined {
+  if (line === undefined || !coversRow(style)) return style;
+  return {
+    ...style,
+    boxShadow: style?.boxShadow ? `${line}, ${style.boxShadow}` : line,
+  };
 }
 
 /** The side a rail is pinned to, for its `data-pinned`. */

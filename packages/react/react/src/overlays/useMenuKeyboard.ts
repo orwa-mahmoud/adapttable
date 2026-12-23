@@ -24,9 +24,11 @@ export interface MenuKeyboard {
 }
 
 /**
- * Focus the first enabled entry when the menu is drawn, walk the entries with
- * the arrows, Home and End, and close on Escape. Call it in the component that
- * mounts with the menu element, so focus moves once for each opening.
+ * Focus the first enabled entry when the menu is drawn, or the menu itself
+ * when it has none, walk the entries with the arrows, Home and End, and close
+ * on Escape and on Tab. Call it in the component that mounts with the menu
+ * element, so focus moves once for each opening. The menu element takes
+ * `tabIndex={-1}`.
  *
  * @param onClose - Closes the menu.
  * @returns The ref and the key handler of the menu element.
@@ -36,10 +38,13 @@ export interface MenuKeyboard {
 export function useMenuKeyboard(onClose: () => void): MenuKeyboard {
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    entriesOf(ref.current)[0]?.focus({ preventScroll: true });
+    const entry = entriesOf(ref.current)[0] ?? ref.current;
+    entry?.focus({ preventScroll: true });
   }, []);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
-    if (event.key === "Escape") {
+    // Tab leaves the menu, so the menu goes; focus returns to where it was
+    // opened from instead of moving on inside a portal.
+    if (event.key === "Escape" || event.key === "Tab") {
       event.preventDefault();
       event.stopPropagation();
       onClose();

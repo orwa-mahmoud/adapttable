@@ -20,8 +20,8 @@ import { AutoWindow } from "./AutoWindow";
 import type { ChromeBodyData } from "./chromeBodyShared";
 import type { LoadedWindow } from "./windowLoader";
 
-/** The row count these tables window from. */
-const FROM = 50;
+/** The row count these tables window from, read by the mock below. */
+const FROM = vi.hoisted(() => 50);
 
 vi.mock(import("@adapttable/core/binding"), async (original) => {
   const actual = await original();
@@ -40,8 +40,9 @@ vi.mock(import("@adapttable/core/binding"), async (original) => {
 /** The window's request, answered when a test says so. */
 const loader = vi.hoisted(() => {
   const listeners = new Set<() => void>();
+  const window: unknown = undefined;
   return {
-    window: undefined as unknown,
+    window,
     requests: 0,
     listeners,
     answer(next: unknown) {
@@ -123,7 +124,7 @@ function Table({
   maxHeight,
   windowsItself,
 }: TableOptions): ReactNode {
-  const applied = applyTableFeatures<Row>({ features });
+  const applied = applyTableFeatures({ features });
   return (
     <FeatureProviders props={applied}>
       <Inner
@@ -137,8 +138,9 @@ function Table({
   );
 }
 
-// One page holds every row, so the row count is the test's to choose.
-const adapter = createMemoryAdapter("?limit=500");
+// The first load holds every row, so the row count is the test's to choose.
+const EVERY_ROW = { limit: 500 };
+const adapter = createMemoryAdapter("");
 const rowKey = (row: Row): string => row.id;
 
 function Inner({
@@ -155,22 +157,28 @@ function Inner({
     data,
     columns,
     urlAdapter: adapter,
+    defaults: EVERY_ROW,
     paginationMode: "infinite",
   });
   const props = { ...applied, source, columns, rowKey, maxHeight };
   const base = useTableChrome<Row>(props);
   return (
-    <ChromeExtrasGate chrome={base} props={props}>
-      {(chrome) => (
-        <ChromeBodyGate
-          chrome={chrome}
-          props={props}
-          windowsItself={windowsItself}
-        >
-          {(body) => <Rows body={body} />}
-        </ChromeBodyGate>
-      )}
-    </ChromeExtrasGate>
+    <div ref={base.rootRef}>
+      <ChromeExtrasGate chrome={base} props={props}>
+        {(chrome) => (
+          <ChromeBodyGate
+            chrome={chrome}
+            props={props}
+            windowsItself={windowsItself}
+          >
+            {(body) =>
+              // As in every kit, the empty message is drawn in place of the box.
+              chrome.body === "empty" ? <p>No rows</p> : <Rows body={body} />
+            }
+          </ChromeBodyGate>
+        )}
+      </ChromeExtrasGate>
+    </div>
   );
 }
 
@@ -267,6 +275,25 @@ describe("a long table that composed no window", () => {
     expect(drawn().length).toBeLessThan(FROM);
     rerender(<Table maxHeight={BOX_HEIGHT} data={makeRows(FROM - 1)} />);
     expect(drawn()).toHaveLength(FROM - 1);
+  });
+
+  it("windows the new scroll box after the list was empty", () => {
+    // A box that left the page has no layout.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.isConnected ? BOX_HEIGHT : 0;
+      }
+    );
+    const { rerender } = render(<Table maxHeight={BOX_HEIGHT} />);
+    windowArrives();
+    rerender(<Table maxHeight={BOX_HEIGHT} data={[]} />);
+    expect(screen.queryByTestId("box")).toBeNull();
+    rerender(<Table maxHeight={BOX_HEIGHT} />);
+    const box = screen.getByTestId("box");
+    box.scrollTop = 100 * ROW_HEIGHT;
+    fireEvent.scroll(box);
+    expect(screen.queryByLabelText("Row 0")).toBeNull();
+    expect(drawn().length).toBeLessThan(FROM);
   });
 
   it("draws every row when the window's code does not load", () => {
