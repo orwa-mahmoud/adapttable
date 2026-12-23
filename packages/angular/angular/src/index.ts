@@ -286,6 +286,7 @@ export {
   type TableDataOptions,
   type TableDataResult,
 } from "./source/tableData";
+export { injectTableDataLean } from "./source/tableDataLean";
 export {
   type ExternalStore,
   fromStore,

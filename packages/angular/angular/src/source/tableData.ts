@@ -19,6 +19,7 @@ import {
 import {
   createTableData,
   type FeatureHostState,
+  FILTER_ENGINE_IMPL,
   INACTIVE_TIER_ROWS,
   tierRows,
 } from "@adapttable/core/binding";
@@ -73,8 +74,9 @@ export interface TableDataOptions<TRow> extends Pick<
   /** Columns — their `filter` shorthands feed the runtime. */
   readonly columns: MaybeSignal<readonly ColumnDef<TRow>[]>;
   /**
-   * The filter engine, when the filters feature is composed. Without it no
-   * filter is built, counted or loaded.
+   * The filter engine that builds, counts and loads the declared filters.
+   * `injectTableData` defaults to the built-in one; `injectTableDataLean`
+   * builds no filter without it.
    */
   readonly engine?: FilterEngine;
   /** Table-level declarative filters. */
@@ -125,6 +127,9 @@ export interface TableDataResult<TRow> {
  *
  * The frontend tier exists for the table's lifetime; while a source serves
  * the table it is handed no rows and no URL, and keeps its private state.
+ * The declared `filters` and the columns' `filter` shorthands are built by
+ * `engine`, or by the built-in filter engine without one, so the frontend
+ * tier filters `data` by them.
  *
  * @param options - See {@link TableDataOptions}.
  * @returns The source and the filter runtime.
@@ -135,7 +140,28 @@ export function injectTableData<TRow>(
   options: TableDataOptions<TRow>
 ): TableDataResult<TRow> {
   if (!options.injector) assertInInjectionContext(injectTableData);
-  const injector = options.injector ?? inject(Injector);
+  return tableDataWith(
+    options,
+    () => options.engine ?? FILTER_ENGINE_IMPL,
+    options.injector ?? inject(Injector)
+  );
+}
+
+/**
+ * The data tier and the filter runtime over a given filter engine, so a
+ * table that composes no filters carries no engine.
+ *
+ * @param options - See {@link TableDataOptions}.
+ * @param engine - The engine in force, read with every plan; `undefined`
+ *   builds no filter.
+ * @param injector - The injector the controller runs in.
+ * @returns The source and the filter runtime.
+ */
+export function tableDataWith<TRow>(
+  options: TableDataOptions<TRow>,
+  engine: () => FilterEngine | undefined,
+  injector: Injector
+): TableDataResult<TRow> {
   const controller = createTableData<TRow>();
   // A filter's own option list landing moves the plan through here.
   const revision = fromStore(
@@ -150,7 +176,7 @@ export function injectTableData<TRow>(
   const plan = computed(() => {
     revision();
     return controller.plan({
-      engine: options.engine,
+      engine: engine(),
       source: readMaybe(options.source),
       data: data(),
       onViewChange: readMaybe(options.onViewChange),
