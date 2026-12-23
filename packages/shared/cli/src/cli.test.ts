@@ -1133,3 +1133,28 @@ describe("a kit whose first table is over ng new's build budget", () => {
     }
   );
 });
+
+describe("a kit that brings a dependency with an install script", () => {
+  const output = (kit: KitInfo["kit"], lockfile: string) => {
+    const { io, logs } = makeIO(JSON.stringify({ dependencies: HOSTS.vue }), [
+      lockfile,
+    ]);
+    runInit(io, { kit });
+    return logs.join("\n");
+  };
+
+  it.each([
+    { kit: "ant-design-vue", flag: "--allow-build='!core-js'" },
+    { kit: "vuestic-ui", flag: "--allow-build=vue-demi" },
+    { kit: "nuxt-ui", flag: "--allow-build=vue-demi" },
+  ] as const)("gives pnpm its answer for $kit", ({ kit, flag }) => {
+    expect(output(kit, "pnpm-lock.yaml")).toContain(flag);
+    expect(output(kit, "package-lock.json")).not.toContain("--allow-build");
+  });
+
+  it("says nothing of it for a kit without one", () => {
+    expect(output("element-plus", "pnpm-lock.yaml")).not.toContain(
+      "--allow-build"
+    );
+  });
+});

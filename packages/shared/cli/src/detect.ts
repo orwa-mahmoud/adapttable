@@ -396,6 +396,19 @@ export const VERSION_LEADERS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The answer pnpm needs for a dependency's install script, by the kit that
+ * brings it. Current pnpm ends an install on a script the project has not
+ * decided on.
+ */
+export const PNPM_BUILD_DECISIONS: Readonly<Partial<Record<Kit, string>>> = {
+  // core-js's script only prints a message, so it is declined.
+  "ant-design-vue": "--allow-build='!core-js'",
+  // vue-demi's script selects its Vue 3 build.
+  "vuestic-ui": "--allow-build=vue-demi",
+  "nuxt-ui": "--allow-build=vue-demi",
+};
+
+/**
  * The package a specifier installs: `"@scope/name@^1.2.0"` is `"@scope/name"`.
  *
  * @param specifier - A package name, with or without a version range.

@@ -9,6 +9,7 @@ import {
   mergeDependencies,
   OLDER_HOST_EXTRAS,
   oldestLibrary,
+  PNPM_BUILD_DECISIONS,
   specifierName,
   VERSION_LEADERS,
 } from "./detect";
@@ -255,6 +256,13 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
       : "1. Install the packages:"
   );
   io.log(`   ${command}`);
+  const buildDecision =
+    pm === "pnpm" ? PNPM_BUILD_DECISIONS[info.kit] : undefined;
+  if (buildDecision) {
+    io.log(
+      `   If pnpm stops with ERR_PNPM_IGNORED_BUILDS, run the command again with ${buildDecision} added.`
+    );
+  }
   if (info.privatePreview) {
     io.log(
       `   ${info.adapter} is a private 0.0.0 workspace preview, not available on npm. Build and link its local package separately.`
