@@ -26,9 +26,9 @@ import {
 import {
   type CSSProperties,
   forwardRef,
-  type KeyboardEvent,
   type ReactElement,
   type RefObject,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -280,30 +280,22 @@ export const INLINE_DIALOG: CSSProperties = {
   outline: "none",
 };
 
-/**
- * antd's dropdown closes on a Tab inside it, as a menu does. A panel of
- * controls is walked with Tab, so the key stays in the panel.
- */
-function keepTab(event: KeyboardEvent): void {
-  if (event.key === "Tab") event.stopPropagation();
-}
-
 /** What a dropdown panel draws around its content. */
-interface PanelOptions extends Pick<
+interface PanelProps extends Pick<
   KitPopoverProps,
   "role" | "dir" | "className" | "part" | "style" | "flush" | "children"
 > {
   readonly ariaLabel: string | undefined;
+  /** Holds the panel, so its button can tell whether the focus is inside. */
   readonly panelRef: RefObject<HTMLElement | null>;
 }
 
 /**
  * The dropdown's popup: a menu's list as it is, any other panel as a dialog.
- *
- * @param options - The panel's role, direction, label, class, part and look.
- * @returns The dropdown's `popupRender`.
+ * It mounts with each opening and takes the focus, because it sits at the end
+ * of the page.
  */
-function panelOf({
+function Panel({
   role,
   dir,
   ariaLabel,
@@ -313,41 +305,39 @@ function panelOf({
   flush,
   children,
   panelRef,
-}: PanelOptions): () => ReactElement {
+}: Readonly<PanelProps>): ReactElement {
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return undefined;
+    panel.focus({ preventScroll: true });
+    // antd's dropdown closes on a Tab inside it, as a menu does. A panel of
+    // controls is walked with Tab, so the key stays in the panel.
+    const keepTab = (event: KeyboardEvent): void => {
+      if (event.key === "Tab") event.stopPropagation();
+    };
+    panel.addEventListener("keydown", keepTab);
+    return () => panel.removeEventListener("keydown", keepTab);
+  }, [panelRef]);
+  const shared = {
+    ref: (panel: HTMLElement | null): void => {
+      panelRef.current = panel;
+    },
+    tabIndex: -1,
+    dir,
+    "aria-label": ariaLabel,
+    className,
+    "data-adapttable-part": part,
+  };
   const box: CSSProperties = { ...PANEL, padding: flush ? 0 : 8, ...style };
-  const takePanel = (panel: HTMLElement | null): void => {
-    panelRef.current = panel;
-  };
-  return function Panel() {
-    return role === "menu" ? (
-      <div
-        ref={takePanel}
-        tabIndex={-1}
-        onKeyDown={keepTab}
-        dir={dir}
-        aria-label={ariaLabel}
-        className={className}
-        data-adapttable-part={part}
-        style={box}
-      >
-        {children}
-      </div>
-    ) : (
-      <dialog
-        ref={takePanel}
-        open
-        tabIndex={-1}
-        onKeyDown={keepTab}
-        dir={dir}
-        aria-label={ariaLabel}
-        className={className}
-        data-adapttable-part={part}
-        style={{ ...INLINE_DIALOG, ...box }}
-      >
-        {children}
-      </dialog>
-    );
-  };
+  return role === "menu" ? (
+    <div {...shared} style={box}>
+      {children}
+    </div>
+  ) : (
+    <dialog {...shared} open style={{ ...INLINE_DIALOG, ...box }}>
+      {children}
+    </dialog>
+  );
 }
 
 /** A panel opened from its trigger, as antd's dropdown. */
@@ -379,21 +369,23 @@ export function Popover({
   return (
     <Dropdown
       trigger={["click"]}
-      // The panel sits at the end of the page: opening it moves the focus in.
-      autoFocus
+      destroyOnHidden
       open={shown}
       onOpenChange={setShown}
-      popupRender={panelOf({
-        role,
-        dir,
-        ariaLabel,
-        className,
-        part,
-        style,
-        flush,
-        children,
-        panelRef,
-      })}
+      popupRender={() => (
+        <Panel
+          role={role}
+          dir={dir}
+          ariaLabel={ariaLabel}
+          className={className}
+          part={part}
+          style={style}
+          flush={flush}
+          panelRef={panelRef}
+        >
+          {children}
+        </Panel>
+      )}
     >
       {/* antd toggles from its own trigger props; the binding's click
           handler has nothing left to do. */}

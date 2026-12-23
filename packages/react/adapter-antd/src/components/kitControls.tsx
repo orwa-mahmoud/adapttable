@@ -291,20 +291,17 @@ function MoveConfirmation({
     cancelRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div
-      data-adapttable-part="row-move-menu-content"
-      style={MOVE_PANEL}
-      onClick={stopClick}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        // Closing the popover is the single cancel path: its `onOpenChange`
-        // abandons the pending move.
-        onClose();
-      }}
-    >
+    <div data-adapttable-part="row-move-menu-content" style={MOVE_PANEL}>
       <div
         role="alertdialog"
+        onClick={stopClick}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          // Closing the popover is the single cancel path: its `onOpenChange`
+          // abandons the pending move.
+          onClose();
+        }}
         aria-label={confirmation.title}
         data-adapttable-part="row-move-confirmation"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
