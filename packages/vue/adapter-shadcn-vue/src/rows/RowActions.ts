@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -64,7 +65,14 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
               class:
                 "w-full justify-start border-0 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
             }),
-            action.label
+            rowActionIconOnly(action)
+              ? [
+                  h("span", { "aria-hidden": true }, [
+                    rowActionContent(action),
+                  ]),
+                  action.label,
+                ]
+              : action.label
           )
       );
     const content = () =>

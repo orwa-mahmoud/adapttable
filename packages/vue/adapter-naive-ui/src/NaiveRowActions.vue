@@ -2,6 +2,7 @@
 import type { Direction, RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
 } from "@adapttable/vue/adapter";
@@ -89,7 +90,10 @@ const Actions = ({ menu = false }: { readonly menu?: boolean }) =>
           },
         }),
         menu ? control.label : rowActionContent(control),
-        { quaternary: menu }
+        { quaternary: menu },
+        menu && rowActionIconOnly(control)
+          ? () => rowActionContent(control)
+          : undefined
       )
     )
   );

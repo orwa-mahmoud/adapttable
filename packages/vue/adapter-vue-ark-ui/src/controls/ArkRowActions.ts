@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -93,6 +94,15 @@ const ArkRowMenu = /* @__PURE__ */ defineComponent(
   { name: "ArkRowMenu", props: ["label", "classNames", "items"] }
 );
 
+/** What a menu entry shows: the action's icon, when it has one, and its label. */
+function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild {
+  if (!rowActionIconOnly(action)) return action.label;
+  return h("span", { class: "adapttable-ark-ui-menu-item-label" }, [
+    h("span", { "aria-hidden": "true" }, [rowActionContent(action)]),
+    action.label,
+  ]);
+}
+
 /** Binding guards own availability; Ark owns menu navigation and dismissal. */
 export const ArkRowActions = /* @__PURE__ */ withProps(
   function ArkRowActions<TRow>(props: {
@@ -124,9 +134,8 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
       const disabled = attrs.disabled === true;
       delete attrs.disabled;
       delete attrs.type;
-      return arkMenuItem(
-        { ...attrs, value: action.key, disabled },
-        () => action.label
+      return arkMenuItem({ ...attrs, value: action.key, disabled }, () =>
+        menuContent(action)
       );
     };
     return h(ArkRowMenu, {

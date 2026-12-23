@@ -3,6 +3,7 @@ import {
   createMenuNavigation,
   mergeVueAttrs,
   rowActionContent,
+  rowActionIconOnly,
   scheduleTick,
   useScopeActivity,
   withProps,
@@ -121,7 +122,17 @@ const NuxtRowActionsPresentation = /*#__PURE__*/ defineComponent(
               actionAttrs(action)
             ),
           },
-          () => action.label
+          {
+            default: () => action.label,
+            ...(rowActionIconOnly(action)
+              ? {
+                  leading: () =>
+                    h("span", { "aria-hidden": "true" }, [
+                      rowActionContent(action),
+                    ]),
+                }
+              : {}),
+          }
         )
       );
       const menuTrigger = h(

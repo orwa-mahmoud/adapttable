@@ -3,6 +3,7 @@ import {
   type DataTableClassNames,
   eventHandlers,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   withProps,
@@ -98,7 +99,16 @@ const BvnRowActionsPresentation = defineComponent(
             for (const handler of handlers) handler(event);
           },
         },
-        { default: () => action.label }
+        {
+          default: () => [
+            rowActionIconOnly(action)
+              ? h("span", { class: "me-2", "aria-hidden": "true" }, [
+                  rowActionContent(action),
+                ])
+              : null,
+            action.label,
+          ],
+        }
       );
     };
     return () => {

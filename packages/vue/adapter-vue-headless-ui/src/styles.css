@@ -563,6 +563,12 @@
   block-size: 1px;
   background: var(--at-headless-border, #dce2eb);
 }
+.at-headless-menu-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .at-headless-menu-item[data-danger] {
   color: #b91c1c;
 }

@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -12,7 +13,7 @@ import {
   DropdownMenuTrigger,
   Primitive,
 } from "reka-ui";
-import { Fragment, h, mergeProps } from "vue";
+import { Fragment, h, mergeProps, type VNodeChild } from "vue";
 
 import { rekaButton } from "./basic";
 import { rekaTarget } from "./target";
@@ -21,6 +22,15 @@ interface ActionClassNames {
   readonly actionButton?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
+}
+
+/** What a menu entry shows: the action's icon, when it has one, and its label. */
+function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild {
+  if (!rowActionIconOnly(action)) return action.label;
+  return h("span", { class: "at-reka-menu-item-label" }, [
+    h("span", { "aria-hidden": "true" }, [rowActionContent(action)]),
+    action.label,
+  ]);
 }
 
 /** Binding guards own availability; Reka owns menu navigation and dismissal. */
@@ -56,7 +66,7 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
           type: "button",
           class: "at-reka-menu-item",
         }),
-        { default: () => action.label }
+        { default: () => menuContent(action) }
       );
     const content = () =>
       h(

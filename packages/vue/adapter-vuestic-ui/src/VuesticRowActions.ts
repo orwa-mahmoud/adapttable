@@ -4,6 +4,7 @@ import {
   eventHandlers,
   FULLSCREEN_MODEL,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   useFeatureState,
@@ -76,7 +77,8 @@ const VuesticRowActionsPresentation = defineComponent(
             for (const handler of handlers) handler(event);
           },
         },
-        action.label
+        action.label,
+        rowActionIconOnly(action) ? () => rowActionContent(action) : undefined
       );
     };
     const menuKeydown = (event: KeyboardEvent) => {

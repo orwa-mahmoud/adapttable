@@ -552,6 +552,12 @@
   block-size: 1px;
   background: var(--at-reka-border, #dce2eb);
 }
+.at-reka-menu-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .at-reka-menu-item[data-danger] {
   color: #b91c1c;
 }
