@@ -4,8 +4,11 @@
  * The compatibility shell and a feature mount both call this, so a table
  * gets one bundle. The structural host does not import it.
  */
-import { type EditEventHandler } from "@adapttable/core";
-import type { RowEditIcons } from "@adapttable/core/binding";
+import type { EditActivation, EditEventHandler } from "@adapttable/core";
+import {
+  openEditorFromCell,
+  type RowEditIcons,
+} from "@adapttable/core/binding";
 import {
   dirtyMarkerView,
   resolveEditingArming,
@@ -13,6 +16,7 @@ import {
 import {
   computed,
   DestroyRef,
+  ElementRef,
   type Injector,
   type Signal,
 } from "@angular/core";
@@ -196,6 +200,18 @@ export function editingBundleFor<TRow>(options: {
     batch,
     injector: options.injector,
   });
+  const host = options.injector.get<ElementRef<HTMLElement> | null>(
+    ElementRef,
+    null
+  );
+  if (host) {
+    destroyRef.onDestroy(
+      openEditorFromCell(
+        host.nativeElement,
+        options.featureOptions.editActivation as EditActivation | undefined
+      )
+    );
+  }
   return computed((): EditableCellEditing<TRow> => {
     const labels = options.labels();
     return {

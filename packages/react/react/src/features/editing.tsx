@@ -20,6 +20,7 @@ import {
   coreDirtyIndicators,
   coreEditing,
   coreRowEditing,
+  openEditorFromCell,
 } from "@adapttable/core/binding";
 import {
   dirtyMarkerView,
@@ -152,6 +153,13 @@ function EditingAssembly<TRow>({
       props,
     ]
   );
+
+  const { rootRef } = chrome;
+  const { editActivation } = props;
+  useEffect(() => {
+    const root = rootRef.current;
+    return armed && root ? openEditorFromCell(root, editActivation) : undefined;
+  }, [armed, editActivation, rootRef]);
 
   const rowKey = props.rowKey;
   useEffect(() => {

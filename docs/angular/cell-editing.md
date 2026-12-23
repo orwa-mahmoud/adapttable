@@ -203,7 +203,7 @@ or the [NG-ZORRO editing demo](https://adapttable.orwamahmoud.com/angular/demo/n
 
 ## Keyboard, mobile and incoming updates
 
-Double-click a cell to open its editor, or a single click with
+Double-click anywhere in a cell to open its editor, or a single click with
 `editing(handler, { editActivation: "click" })`. Keyboard grid navigation supplies an
 accessible route to editable cells; Enter commits, Escape cancels, and Tab
 commits and advances through the editing flow. Validation failures keep the

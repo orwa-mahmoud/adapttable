@@ -232,6 +232,8 @@ export interface ConformanceHarness {
   /** Dispatch DOM events. */
   readonly fireEvent: {
     readonly click: (element: Element) => unknown;
+    /** Left out, the suite dispatches the event itself. */
+    readonly dblClick?: (element: Element) => unknown;
     readonly keyDown: (
       element: Element,
       init?: { readonly key?: string }
@@ -386,6 +388,10 @@ export function tableConformanceTests(
 ): readonly ConformanceTest[] {
   // Expectations use the supplied minimal protocol, not global runner matchers.
   const { expect, fireEvent, waitFor } = harness;
+  const doubleClick =
+    fireEvent.dblClick ??
+    ((element: Element) =>
+      element.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
   let time = 0;
   const clock = {
     now: () => time,
@@ -710,6 +716,21 @@ export function tableConformanceTests(
       }
     );
   });
+
+  it("opens a cell's editor from a double-click beside its value", () =>
+    withTable({ ...BASE, onCellEdit: () => undefined }, async (container) => {
+      const cell = parts(container, "cell").find((found) =>
+        found.querySelector('[data-adapttable-part="edit-cell-activate"]')
+      );
+      expect(cell ?? null).not.toBeNull();
+      if (!cell) return;
+      fireEvent.click(cell);
+      expect(part(container, "edit-cell-editor")).toBeNull();
+      doubleClick(cell);
+      await waitFor(() => {
+        expect(part(container, "edit-cell-editor")).not.toBeNull();
+      });
+    }));
 
   it("moves a row with the keyboard and tells the host where", () => {
     const moves: unknown[][] = [];

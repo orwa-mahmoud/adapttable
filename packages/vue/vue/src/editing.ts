@@ -7,6 +7,7 @@ import {
   coreRowEditing,
   coreUndoRedoButtons,
   EDITABLE_CELL,
+  openEditorFromCell,
   ROW_EDIT_ACTIONS,
   type RowEditIcons,
   undoRedoToolbarProps,
@@ -120,6 +121,13 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
     };
   });
   context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
+  watch(
+    [context.root, context.active, () => context.options.value.editActivation],
+    ([root, live, activation], _old, onCleanup) => {
+      if (root && live) onCleanup(openEditorFromCell(root, activation));
+    },
+    { immediate: true, flush: "sync" }
+  );
   watch(
     model.bundle,
     (value) => context.state.set(editingModelKey<TRow>(), value),

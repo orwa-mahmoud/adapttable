@@ -26,7 +26,7 @@ export interface RowClickProps {
  * click on the row-actions button or the selection checkbox is never a
  * navigation.
  */
-function fromInteractiveChild(target: EventTarget | null): boolean {
+export function fromInteractiveChild(target: EventTarget | null): boolean {
   return (
     target instanceof Element &&
     target.closest(

@@ -67,11 +67,11 @@ export function People() {
 - **Per-column.** `editable` is `true`, `false`, or `(row) => boolean`. The
   editor defaults to `"text"`; use `"number"` or
   `{ type: "select", options }` for the other kits.
-- **Keyboard.** Double-click / Enter / F2 begins; Enter commits; Escape
+- **Keyboard.** A double-click anywhere in the cell, Enter or F2 begins; Enter commits; Escape
   cancels and restores focus; Tab / Shift+Tab commits and advances to the
   next editable cell.
 - **One click.** `editing(handler, { editActivation: "click" })` opens a
-  cell's editor on the first click, the way a form field does — right for a
+  cell's editor on the first click anywhere in it, the way a form field does — right for a
   table people mostly edit. The default, `"doubleClick"`, keeps a single click
   for selecting the cell. Enter and F2 open the editor either way.
 - **One-way data flow.** The commit payload is

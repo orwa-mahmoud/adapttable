@@ -50,7 +50,7 @@ sends `readonly BatchRowEdit<TRow>[]`, each carrying `row`, `rowId` and
 promise so the binding can show pending state and failures. Replace the host
 rows when saving succeeds; no factory mutates them for you.
 
-A double-click, Enter or F2 opens a cell's editor. Pass
+A double-click anywhere in a cell, Enter or F2 opens its editor. Pass
 `editing(onCellEdit, { editActivation: "click" })` to open it on the first
 click instead, the way a form field does; Enter and F2 still work.
 

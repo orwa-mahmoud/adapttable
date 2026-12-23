@@ -1295,6 +1295,7 @@ export {
   type MenuNavigationKey,
 } from "./actions/menuNavigation";
 export type { EditableColumnLike } from "./editing/cellEditing";
+export { openEditorFromCell } from "./editing/cellGesture";
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,
@@ -2030,7 +2031,12 @@ export {
 } from "./rows/rowReorderPolicy";
 export { dispatchRowMove, rowMoveView } from "./rows/rowReorderRuntime";
 export { rowStyleArmed } from "./rows/rowStyle";
-export { boundFilter, joinFilters, type RowFilter } from "./rows/rowTest";
+export {
+  boundFilter,
+  joinFilters,
+  type RowFilter,
+  type RowTest,
+} from "./rows/rowTest";
 export { compareValues } from "./sort/compare";
 export { nextSort } from "./sort/cycleSort";
 export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
