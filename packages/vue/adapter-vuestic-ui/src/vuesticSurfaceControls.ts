@@ -1,17 +1,19 @@
 import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
+  mergeVueAttrs,
+  MobileCardsChrome,
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
+import { VaAlert, VaProgressCircle } from "vuestic-ui";
 
 import { vuesticButton } from "./controls/button";
 import { vuesticIcon } from "./controls/icon";
 import VuesticInput from "./controls/VuesticInput.vue";
 import VuesticSelect from "./controls/VuesticSelect.vue";
 import { VuesticDesktopTable } from "./presentation/VuesticDesktopTable";
-import { VuesticMobileCards } from "./presentation/VuesticMobileCards";
 import { VuesticLoadingState } from "./VuesticLoadingState";
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
@@ -71,7 +73,39 @@ export function vuesticSurfaceControls<TRow>(
     ...pagerControls,
     Loading: (props) => h(VuesticLoadingState, props),
     Desktop: (props) => h(VuesticDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) => h(VuesticMobileCards<TRow>, { ...props, controls }),
+    Mobile: (props) =>
+      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    Error: ({ attrs, title, message, retry }) =>
+      h("div", attrs, [
+        h(
+          VaAlert,
+          { modelValue: true, color: "danger", title },
+          {
+            default: () => [
+              message,
+              retry
+                ? h("div", { class: "adapttable-vuestic-ui-error-retry" }, [
+                    vuesticButton(retry.attrs, retry.label),
+                  ])
+                : null,
+            ],
+          }
+        ),
+      ]),
+    Refreshing: ({ attrs, label }) =>
+      h(
+        "div",
+        mergeVueAttrs(attrs, { class: "adapttable-vuestic-ui-refreshing" }),
+        [
+          h(VaProgressCircle, {
+            indeterminate: true,
+            size: 16,
+            thickness: 0.2,
+            "aria-hidden": "true",
+          }),
+          label,
+        ]
+      ),
   };
 }
 

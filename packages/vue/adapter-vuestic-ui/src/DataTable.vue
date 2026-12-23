@@ -27,6 +27,7 @@ import { provideClassNames } from "./classNamesContext";
 import { vuesticButton } from "./controls/button";
 import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { useVuesticUiLibrary } from "./libraryEnvironment";
+import { vuesticCard } from "./presentation/VuesticMobileCards";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { useVuesticConfirm } from "./vuesticConfirm";
 import {
@@ -107,6 +108,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content }) => vuesticButton(attrs, content),
     SelectionCheckbox: vuesticSelectionCheckbox,
+    Card: vuesticCard,
     ColumnGroupToggle: vuesticColumnGroupToggle,
     ResizeHandle: ({ attrs }) => vuesticButton(attrs, null),
     RowActions: ({ controls: actions }) => {
@@ -475,7 +477,7 @@ function setScrollElement(element: HTMLElement | null): void {
   [data-adapttable-part="edit-cell-activate"] {
   max-inline-size: 100%;
   height: auto;
-  min-block-size: var(--adapttable-vuestic-ui-control-height);
+  min-block-size: 2.75rem;
   white-space: normal;
 }
 
@@ -704,19 +706,10 @@ function setScrollElement(element: HTMLElement | null): void {
     > [data-adapttable-part="card-label"]:empty
   ) {
   display: block;
+  color: var(--adapttable-vuestic-ui-text-secondary);
 }
 .adapttable-vuestic-ui [data-adapttable-part="card-label"]:empty {
   display: none;
-}
-.adapttable-vuestic-ui
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
 }
 
 .adapttable-vuestic-ui
@@ -773,52 +766,50 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) {
   .adapttable-vuestic-ui [data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
+.adapttable-vuestic-ui-refreshing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--adapttable-vuestic-ui-text-secondary);
+}
+.adapttable-vuestic-ui [data-adapttable-part="error"] {
+  padding: 1rem;
+}
+.adapttable-vuestic-ui-error-retry {
+  margin-block-start: 0.5rem;
+}
+
+/* Card fields: one to a line, the label beside its value. */
 .adapttable-vuestic-ui dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+  gap: 0.5rem;
+  margin: 0;
   min-inline-size: 0;
 }
 .adapttable-vuestic-ui dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  gap: 0.5rem;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: var(--adapttable-vuestic-ui-radius);
-  background: var(--adapttable-vuestic-ui-fill);
   overflow-wrap: anywhere;
-}
-.adapttable-vuestic-ui
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
-  font-size: 1rem;
-  font-weight: 600;
 }
 .adapttable-vuestic-ui
   dl
   > [data-adapttable-part="card-row"]
   > [data-adapttable-part="card-label"] {
-  color: inherit;
-  font-size: 0.75rem;
+  color: var(--adapttable-vuestic-ui-text-secondary);
+  font-size: 0.875em;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
 }
 .adapttable-vuestic-ui
   dl
@@ -829,26 +820,87 @@ function setScrollElement(element: HTMLElement | null): void {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-vuestic-ui [data-adapttable-part="card-actions"] {
+.adapttable-vuestic-ui[data-density="compact"]
+  dl:has(> [data-adapttable-part="card-row"]),
+.adapttable-vuestic-ui[data-density="compact"]
+  dl
+  > [data-adapttable-part="card-row"] {
+  gap: 0.25rem;
+}
+
+/* The card's title holds the select control, the row's title, which wraps,
+ * and the detail toggle at the end, in the row's own type size. */
+.adapttable-vuestic-ui-mobile-card .adapttable-vuestic-ui-card-title {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.adapttable-vuestic-ui-card-head {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adapttable-vuestic-ui-card-head > [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.adapttable-vuestic-ui-card-head [data-adapttable-part="card-value"] {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The card's actions: reorder at the start, edit and row actions at the end. */
+.adapttable-vuestic-ui-card-footer {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adapttable-vuestic-ui-card-footer > [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
-}
-.adapttable-vuestic-ui [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--adapttable-vuestic-ui-primary);
-  outline-offset: -2px;
+  margin-inline-start: auto;
 }
 
+/* A selected card takes the primary border on the card itself. */
+.adapttable-vuestic-ui [data-adapttable-part="card"][data-selected] {
+  box-shadow: 0 0 0 2px var(--adapttable-vuestic-ui-primary);
+}
+
+/* What spans the card list, drawn as a card of its own. */
 .adapttable-vuestic-ui
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
+  [data-adapttable-part="cards"]
+  > :is(
+    [data-adapttable-part="separator-row"],
+    [data-adapttable-part="full-width-row"]
+  ) {
+  padding: 0.75rem;
+  border: 1px solid var(--adapttable-vuestic-ui-border);
+  border-radius: var(--adapttable-vuestic-ui-radius);
+  background: var(--adapttable-vuestic-ui-bg);
+}
+
+/* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-vuestic-ui
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
+  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  :is(
+    .va-button,
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
+    [data-adapttable-part="row-edit-begin"],
+    [data-adapttable-part="row-edit-save"],
+    [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
+    [data-adapttable-part="expand-button"],
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="group-toggle"]
+  ) {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
@@ -865,17 +917,5 @@ function setScrollElement(element: HTMLElement | null): void {
   .adapttable-vuestic-ui-checkbox
   .va-checkbox__square {
   position: static;
-}
-.adapttable-vuestic-ui
-  [data-adapttable-part="card"]
-  :is(
-    [data-adapttable-part="row-edit-begin"],
-    [data-adapttable-part="row-edit-save"],
-    [data-adapttable-part="row-edit-cancel"],
-    [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
-  ) {
-  min-width: 44px;
-  min-height: 44px;
 }
 </style>
