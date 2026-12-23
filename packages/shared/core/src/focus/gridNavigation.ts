@@ -230,8 +230,9 @@ export interface GridFocusController<TRow> {
   readonly attach: (container: HTMLElement | null) => void;
   /**
    * Move DOM focus to the cell a move is waiting for, once it is mounted. A
-   * binding calls this after every render that changes the active cell or
-   * the rendered rows.
+   * binding calls this after every render that changes the active cell, the
+   * rendered rows or the columns. An active cell that is no longer in the
+   * grid moves to the nearest one that is.
    */
   readonly syncFocus: () => void;
   /** Move focus to a cell, scrolling its row into view and announcing it. */
@@ -587,6 +588,23 @@ export function composeGridNavigation<TRow>(
     cellElement(active)?.focus();
   };
 
+  // The grid is one Tab stop: when a page, a filter or a hidden column takes
+  // the active cell away, the nearest cell left becomes the stop.
+  const recoverActive = (): void => {
+    const { active } = session.snapshot;
+    const { rows, columns, isCoveredCell } = session.options;
+    if (!active || rows.length === 0 || columns.length === 0) return;
+    const { rowCount, colCount } = session.bounds();
+    const firstRow = session.firstRow();
+    let row = Math.min(Math.max(active.row, firstRow), rowCount - 1);
+    let col = Math.min(active.col, colCount - 1);
+    // A span covers the cells below and after the one it starts at.
+    while (row > firstRow && isCoveredCell?.({ row, col })) row--;
+    while (col > 0 && isCoveredCell?.({ row, col })) col--;
+    const next = { row, col };
+    if (!sameGridCell(next, active)) session.write({ active: next });
+  };
+
   const syncFocus = (): void => {
     if (session.pointerPreviewCancelled) {
       session.pointerPreviewCancelled = false;
@@ -595,6 +613,7 @@ export function composeGridNavigation<TRow>(
     if (!session.options.enabled) return;
     const target = session.pending;
     if (!target) {
+      recoverActive();
       restoreReplacedFocus();
       return;
     }
