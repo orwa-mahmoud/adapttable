@@ -3,7 +3,7 @@
  * workspace package's folder, so its imports resolve through that package's
  * own dependencies and the built entries their manifests export.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,18 +11,21 @@ import ts from "typescript";
 
 const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
 
+/** The folders directly inside `parent`. */
+function foldersIn(parent: string): string[] {
+  return readdirSync(parent, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(parent, entry.name));
+}
+
 /** Each workspace package's folder, by package name. */
 export function workspaceFolders(): Map<string, string> {
   const folders = new Map<string, string>();
-  const packages = join(REPO, "packages");
-  for (const group of readdirSync(packages)) {
-    for (const folder of readdirSync(join(packages, group))) {
-      const manifest = join(packages, group, folder, "package.json");
-      if (!existsSync(manifest)) continue;
-      const { name } = JSON.parse(readFileSync(manifest, "utf8")) as {
-        name: string;
-      };
-      folders.set(name, join(packages, group, folder));
+  for (const group of foldersIn(join(REPO, "packages"))) {
+    for (const folder of foldersIn(group)) {
+      const manifest = readFileSync(join(folder, "package.json"), "utf8");
+      const { name } = JSON.parse(manifest) as { name: string };
+      folders.set(name, folder);
     }
   }
   return folders;
@@ -30,6 +33,8 @@ export function workspaceFolders(): Map<string, string> {
 
 const OPTIONS: ts.CompilerOptions = {
   jsx: ts.JsxEmit.ReactJSX,
+  // Angular's decorators, as its own compiler reads them.
+  experimentalDecorators: true,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
   target: ts.ScriptTarget.ESNext,
