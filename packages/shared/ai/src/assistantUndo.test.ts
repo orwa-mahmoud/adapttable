@@ -172,6 +172,35 @@ describe("working out how to put a turn back", () => {
     ]);
   });
 
+  it.each([
+    [["total"], { keys: ["total"] }],
+    [undefined, { keys: [] }],
+  ])("puts grouping %j back", (groupBy, args) => {
+    const planned = planUndo(
+      view(groupBy ? { groupBy } : {}),
+      view({ groupBy: ["team"] }),
+      session({}, { featureIds: ["grouping-panel"] }),
+      2
+    );
+
+    expect((planned as AssistantUndo).calls).toEqual([
+      { key: "view.setGroupBy", args },
+    ]);
+  });
+
+  it("puts back the sort a turn replaced, direction included", () => {
+    const planned = planUndo(
+      view({ sortBy: "total", sortDir: "desc" }),
+      view({ sortBy: "total", sortDir: "asc" }),
+      session(),
+      2
+    );
+
+    expect((planned as AssistantUndo).calls).toEqual([
+      { key: "view.setSort", args: { key: "total", dir: "desc" } },
+    ]);
+  });
+
   it("puts the search and the filters back together", () => {
     const planned = planUndo(
       view({ search: "ada", filters: { team: "core" } }),

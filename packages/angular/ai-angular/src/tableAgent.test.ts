@@ -86,6 +86,21 @@ describe("tableAgent", () => {
     );
   });
 
+  it("never opens an agent for a table that left before it started", async () => {
+    const attach = vi.fn();
+    const publish = vi.fn();
+    const { unmount } = mountRuntime({
+      features: [tableAgent({ tableId: "gone", bridge: { attach, publish } })],
+      view: { rows: [], getRowId: () => "1", rowLabel: () => "1" },
+      frontend: true,
+    });
+    unmount();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(attach).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
   it("omits view.setFilters until an apply path exists", async () => {
     let session: AgentSession | undefined;
     const { rerender, getByTestId } = mountRuntime({

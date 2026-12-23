@@ -2171,6 +2171,36 @@ describe("what the aggregations guide tells a model", () => {
     );
   });
 
+  it("explains an operation of the host's own in the host's words", () => {
+    const session = createAgentSession({
+      observe: () =>
+        observation({
+          featureIds: ["editing", "grouping"],
+          source: { ...PAGE_ONLY, grouping: "client" },
+          aggregations: {
+            columns: [
+              {
+                id: "salary",
+                operations: [
+                  {
+                    id: "median",
+                    label: "Median",
+                    description: "the middle value",
+                  },
+                ],
+              },
+            ],
+            active: [],
+          },
+        }),
+      apply: apply({ setAggregations: vi.fn() }),
+    });
+
+    expect(session.describe("view.setAggregations").guide).toContain(
+      "salary [median (Median) — the middle value]"
+    );
+  });
+
   it("refuses a set that is not an object of column ids", async () => {
     const session = createAgentSession({
       observe: () =>
