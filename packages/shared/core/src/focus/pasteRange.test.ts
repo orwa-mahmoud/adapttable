@@ -186,6 +186,68 @@ describe("pasteRangeEdits", () => {
   });
 });
 
+describe("a paste into a column with a typed editor", () => {
+  interface Task {
+    readonly id: string;
+    readonly hours: number | null;
+    readonly done: boolean;
+    readonly tags: readonly string[];
+  }
+  const tasks: Task[] = [
+    { id: "1", hours: 10, done: false, tags: [] },
+    { id: "2", hours: 20, done: true, tags: ["new"] },
+  ];
+  const columns: ColumnModel<Task>[] = [
+    { key: "hours", header: "Hours", editable: true, editor: "number" },
+    { key: "done", header: "Done", editable: true, editor: "boolean" },
+    {
+      key: "tags",
+      header: "Tags",
+      editable: true,
+      editor: {
+        type: "multi-select",
+        options: [
+          { value: "new", label: "New" },
+          { value: "hot", label: "Hot" },
+        ],
+      },
+    },
+  ];
+  const values = (text: string, col = 0) =>
+    pasteRangeEdits({ text, range: at(0, col), rows: tasks, columns }).map(
+      (edit) => [edit.row.id, edit.columnKey, edit.value]
+    );
+
+  it("commits what typing the same text would", () => {
+    expect(values("42\ttrue\n 7.5 \tfalse")).toEqual([
+      ["1", "hours", 42],
+      ["1", "done", true],
+      ["2", "hours", 7.5],
+      ["2", "done", false],
+    ]);
+  });
+
+  it("reads the booleans a spreadsheet writes", () => {
+    expect(values("TRUE\nFALSE", 1)).toEqual([
+      ["1", "done", true],
+      ["2", "done", false],
+    ]);
+  });
+
+  it("reads several choices by value or by label", () => {
+    expect(values("new, Hot\nHot", 2)).toEqual([
+      ["1", "tags", ["new", "hot"]],
+      ["2", "tags", ["hot"]],
+    ]);
+  });
+
+  it("clears a cell for blank text and keeps it for text it cannot read", () => {
+    expect(values("\nabc")).toEqual([["1", "hours", null]]);
+    expect(values("maybe\n1,240", 1)).toEqual([]);
+    expect(values("\ncold", 2)).toEqual([["1", "tags", []]]);
+  });
+});
+
 describe("cellPasteHandler", () => {
   it("sends every cell through the ordinary edit channel", () => {
     // The point of the default: wiring editing wires pasting.

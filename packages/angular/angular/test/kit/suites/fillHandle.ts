@@ -57,6 +57,26 @@ export function fillHandleTests(
       readonly mobile = input(false);
     }
 
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="data"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features()"
+        [forceMobile]="false"
+        [urlSync]="false"
+      />`,
+    })
+    class ScoreHost {
+      readonly data = [{ id: "1", score: 10 }];
+      readonly columns: ColumnDef<{ id: string; score: number }>[] = [
+        { key: "score", editable: true, editor: "number" },
+      ];
+      readonly rowKey = (row: { id: string }) => row.id;
+      readonly features = input<readonly AdaptTableFeature[]>([]);
+    }
+
     const part = <T extends HTMLElement>(name: string) =>
       document.querySelector<T>(kitSelector(name));
     const cells = () => [
@@ -96,6 +116,33 @@ export function fillHandleTests(
     });
 
     describe(`${kit.name} range editing`, () => {
+      it("pastes a number into a column with a number editor", async () => {
+        const saved = vi.fn();
+        stubClipboard("42");
+        const fixture = TestBed.createComponent(ScoreHost);
+        fixture.componentRef.setInput("features", [
+          cellNavigation(),
+          editing<{ id: string; score: number }>(saved),
+        ]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        cells()[0]!.focus();
+        cells()[0]!.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "v",
+            ctrlKey: true,
+            bubbles: true,
+          })
+        );
+        await fixture.whenStable();
+        expect(saved).toHaveBeenCalledExactlyOnceWith(
+          fixture.componentInstance.data[0],
+          "score",
+          42
+        );
+      });
+
       it("draws only the corner handle and fills via the host when released outside", async () => {
         const saved = vi.fn();
         const fixture = await mount([cellNavigation(), editing<Row>(saved)]);

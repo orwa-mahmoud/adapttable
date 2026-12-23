@@ -16,7 +16,11 @@ import type { RowCallback } from "../contracts/rowCallback";
 import type { FeatureHostState } from "../features/currentHost";
 import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
-import { type EditableColumnLike, readEditableCellValue } from "./cellEditing";
+import {
+  type EditableColumnLike,
+  parseColumnDraft,
+  readEditableCellValue,
+} from "./cellEditing";
 import {
   createEditCommitLifecycle,
   type EditCommitSnapshot,
@@ -25,7 +29,7 @@ import {
 } from "./editCommitLifecycle";
 import type { BatchRowEdit, EditEventHandler } from "./editContracts";
 import { observeEdit } from "./editSession";
-import { parseColumnDraft, type RowEditDrafts } from "./rowEditing";
+import type { RowEditDrafts } from "./rowEditing";
 import { stateCell } from "./storePlumbing";
 
 /**

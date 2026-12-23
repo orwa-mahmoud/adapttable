@@ -62,8 +62,8 @@ import { editing } from "@adapttable/mantine/editing";
 ```
 
 That is the whole wiring: a table that can be edited can be pasted into. Each
-edit is the same thing an inline commit produces — same `parseValue`, same
-shape, same handler — so paste is not a second editing route, and whatever you
+edit is the same thing an inline commit produces — same value, same shape, same
+handler — so paste is not a second editing route, and whatever you
 wrap around a single-cell commit already covers a paste of two hundred.
 
 To take the batch whole instead — one server round trip, one undo entry — set
@@ -89,6 +89,12 @@ read-only column is not one.
 
 The table writes nothing itself. Applying the edits stays yours, which is what
 keeps a paste undoable, validatable and cancellable on your terms. The outcome
+The text becomes **what typing it would commit**: the column's `parseValue` when
+it has one, else its editor's own type. A number editor receives a number, a
+boolean editor reads `TRUE` and `FALSE`, a multi-select reads its choices by value
+or label, separated by commas. Blank text clears the cell; text the editor cannot
+read, such as a word in a number column, leaves the cell as it is.
+
 is announced through `labels.gridRangePasted`, or `labels.gridRangePasteFailed`
 when the browser will not hand over the clipboard.
 

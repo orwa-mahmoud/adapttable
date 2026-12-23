@@ -473,6 +473,75 @@ export function parseCellEditValue(editor: CellEditor, draft: string): unknown {
   return draft;
 }
 
+/**
+ * A draft parsed back into the stored value's type: the column's own
+ * `parseValue`, else its editor's parse.
+ *
+ * @public
+ */
+export function parseColumnDraft<TRow>(
+  column: EditableColumnLike<TRow>,
+  draft: string,
+  row: TRow,
+  featureHost?: FeatureHostState
+): unknown {
+  return column.parseValue
+    ? column.parseValue(draft, row)
+    : parseCellEditValue(
+        resolveCellEditor(column, featureHost) ?? "text",
+        draft
+      );
+}
+
+/**
+ * Pasted or filled text as the value a column stores: what typing the same
+ * text commits. A spreadsheet writes `TRUE` for a boolean, and several choices
+ * as a list with commas.
+ *
+ * @param column - The column the text lands in.
+ * @param text - The cell's text.
+ * @param row - The row it lands in.
+ * @returns The value, or `undefined` when the column's editor cannot read the
+ *   text, so the cell keeps what it holds.
+ */
+export function parseCellText<TRow>(
+  column: EditableColumnLike<TRow>,
+  text: string,
+  row: TRow
+): { readonly value: unknown } | undefined {
+  if (column.parseValue) return { value: column.parseValue(text, row) };
+  const editor = resolveCellEditor(column) ?? "text";
+  const draft = editorDraft(editor, text);
+  return draft === undefined
+    ? undefined
+    : { value: parseCellEditValue(editor, draft) };
+}
+
+/** Cell text as this editor's own draft; `undefined` when it cannot hold it. */
+function editorDraft(editor: CellEditor, text: string): string | undefined {
+  const trimmed = text.trim();
+  if (trimmed === "") return text;
+  if (editor === "number") {
+    return parseNumberDraft(trimmed) === null ? undefined : trimmed;
+  }
+  if (editor === "boolean") {
+    const flag = trimmed.toLowerCase();
+    return flag === "true" || flag === "false" ? flag : undefined;
+  }
+  if (!isMultiSelectEditor(editor) || text.includes(MULTI_SEPARATOR)) {
+    return text;
+  }
+  const options = normalizeEditorOptions(editor.options);
+  const chosen = trimmed.split(",").map((part) => {
+    const name = part.trim();
+    return options.find(({ value, label }) => value === name || label === name)
+      ?.value;
+  });
+  return chosen.includes(undefined)
+    ? undefined
+    : formatMultiDraft(chosen as string[]);
+}
+
 /** An empty number field is nothing, not zero. */
 function parseNumberDraft(draft: string): number | null {
   const trimmed = draft.trim();
@@ -597,12 +666,12 @@ export function resolveCommitValue<TRow>(options: {
     (c) => c.key === options.commit.columnKey
   );
   if (!row || !column) return null;
-  const editor = resolveCellEditor(column, options.featureHost) ?? "text";
-  // A column that states how to read its own drafts owns the conversion; the
-  // editor's built-in parsing is the fallback, not an extra step on top.
-  const value = column.parseValue
-    ? column.parseValue(options.commit.draft, row)
-    : parseCellEditValue(editor, options.commit.draft);
+  const value = parseColumnDraft(
+    column,
+    options.commit.draft,
+    row,
+    options.featureHost
+  );
   return { row, column, value };
 }
 

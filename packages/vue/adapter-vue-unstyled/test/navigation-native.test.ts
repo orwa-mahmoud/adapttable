@@ -81,6 +81,38 @@ describe("native grid controls", () => {
     const { root } = mount({
       features: [
         cellNavigation({ onRangeChange: range }),
+  it("pastes and fills numbers into a column with a number editor", async () => {
+    const before = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn().mockResolvedValue("42") },
+    });
+    try {
+      const commit = vi.fn();
+      const { root } = mount({
+        features: [cellNavigation(), editing<Row>(commit)],
+      });
+      await nextTick();
+      const score = element(root, '[data-grid-cell="0:1"]');
+      score.focus();
+      await key(score, "v", { ctrlKey: true });
+      await vi.waitFor(() => {
+        expect(commit).toHaveBeenCalledWith(rows[0], "score", 42);
+      });
+      commit.mockClear();
+      await key(score, "ArrowDown", { shiftKey: true });
+      await key(element(root, '[data-grid-cell="1:1"]'), "d", {
+        ctrlKey: true,
+      });
+      await vi.waitFor(() => {
+        expect(commit).toHaveBeenCalledWith(rows[1], "score", 10);
+      });
+    } finally {
+      if (before) Object.defineProperty(navigator, "clipboard", before);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
         columnSelectionCheckbox(),
         selectionStats(),
         statusBar(),
@@ -184,7 +216,7 @@ describe("native grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });
