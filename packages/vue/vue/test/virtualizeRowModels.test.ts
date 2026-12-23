@@ -142,3 +142,61 @@ it("hands back the rows a scroll step leaves in place", async () => {
     scope.stop();
   }
 });
+
+it("hands back the rows a scroll step leaves in place while columns are windowed too", async () => {
+  const { root, box } = scrollBox();
+  Object.defineProperty(box, "clientWidth", { value: 800 });
+  const columns = Array.from({ length: 40 }, (_, index) => ({
+    key: `c${index}`,
+    width: 120,
+  }));
+  const data: Row[] = Array.from({ length: 5000 }, (_, index) => ({
+    id: String(index),
+  }));
+  const scope = effectScope();
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data,
+        columns,
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        defaults: { limit: data.length },
+        paginationMode: "infinite",
+        features: [
+          virtualize({
+            maxHeight: 400,
+            estimateRowSize: 40,
+            virtualizeColumns: true,
+          }),
+        ],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    const drawn = drawnRows(shell.desktop.value.bodySlots);
+    const before = new Map(drawn.map((row) => [row.key, row]));
+    expect(drawn[0]?.cells.length).toBeLessThan(columns.length);
+
+    box.scrollTop = 240;
+    box.dispatchEvent(new Event("scroll"));
+    await settle();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await settle();
+
+    const stayed = drawnRows(shell.desktop.value.bodySlots).filter((row) =>
+      before.has(row.key)
+    );
+    expect(stayed.length).toBeGreaterThan(0);
+    for (const row of stayed) expect(row).toBe(before.get(row.key));
+
+    box.scrollLeft = 1800;
+    box.dispatchEvent(new Event("scroll"));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await settle();
+    const moved = drawnRows(shell.desktop.value.bodySlots)[0];
+    expect(moved?.cells[0]?.key).not.toBe(stayed[0]?.cells[0]?.key);
+  } finally {
+    scope.stop();
+  }
+});
