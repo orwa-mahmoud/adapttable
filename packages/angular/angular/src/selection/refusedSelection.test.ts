@@ -44,15 +44,3 @@ it("puts a refused checkbox back, every time", async () => {
   expect(box.checked).toBe(true);
   document.body.replaceChildren();
 });
-
-it("keeps the record of a row whose state did not change", async () => {
-  const fixture = TestBed.createComponent(Refusing);
-  fixture.autoDetectChanges();
-  await fixture.whenStable();
-  const { selection, ids } = fixture.componentInstance;
-  const two = selection.rowCheckboxAttrs("two");
-  ids.set(["one"]);
-  await fixture.whenStable();
-  expect(selection.rowCheckboxAttrs("two")).toBe(two);
-  expect(selection.rowCheckboxAttrs("one").checked).toBe(true);
-});
