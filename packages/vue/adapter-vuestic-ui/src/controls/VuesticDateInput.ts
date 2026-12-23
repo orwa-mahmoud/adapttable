@@ -2,6 +2,16 @@ import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
 import { computed, defineComponent, h, type PropType, shallowRef } from "vue";
 import { VaDateInput } from "vuestic-ui";
 
+import { useNativeAttrs } from "./nativeAttrs";
+
+/** The attributes `VaDateInput` takes itself; the rest name its native field. */
+const KIT_ATTRS: ReadonlySet<string> = new Set([
+  "class",
+  "style",
+  "onFocus",
+  "onBlur",
+]);
+
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_TEXT = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -59,6 +69,18 @@ export const VuesticDateInput = defineComponent(
       () => input.value,
       () => props.inputRef
     );
+    /** The attributes that belong to the kit's date input, or to its field. */
+    const attrsOf = (owner: "kit" | "field") =>
+      Object.fromEntries(
+        Object.entries(attrs).filter(
+          ([name]) => KIT_ATTRS.has(name) === (owner === "kit")
+        )
+      );
+    // Vuestic UI's date input puts its attributes on its wrapper only.
+    useNativeAttrs(
+      () => input.value,
+      () => attrsOf("field")
+    );
     expose({ input, focus: () => input.value?.focus() });
     function openChange(next: boolean): void {
       if (open.value === next) return;
@@ -98,7 +120,7 @@ export const VuesticDateInput = defineComponent(
         },
         [
           h(VaDateInput, {
-            ...attrs,
+            ...attrsOf("kit"),
             modelValue: DAY_TEXT.test(props.value) ? props.value : undefined,
             parseDate: parseDay,
             formatDate: dayText,
