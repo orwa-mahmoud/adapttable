@@ -230,6 +230,77 @@ describe("loading from storage", () => {
   });
 });
 
+describe("one storage, two tabs", () => {
+  function tabs(initial: readonly SavedView[] = []) {
+    const storage = memoryStorage({ views: JSON.stringify(initial) });
+    const stored = () =>
+      (JSON.parse(storage.items.get("views") ?? "[]") as SavedView[]).map(
+        (view) => view.name
+      );
+    return { storage, stored, a: setup({ storage }), b: setup({ storage }) };
+  }
+
+  it("keeps a view the other tab saved", () => {
+    const { stored, a, b } = tabs();
+    a.controller.save("Mine");
+    b.controller.save("Other");
+    expect(stored()).toEqual(["Mine", "Other"]);
+    expect(names(b.controller)).toEqual(["Mine", "Other"]);
+  });
+
+  it("applies every change to the list the other tab left", () => {
+    const { stored, a, b } = tabs([A, B]);
+    a.controller.save("C");
+    b.controller.rename("A", "A2");
+    expect(stored()).toEqual(["A2", "B", "C"]);
+    a.controller.move("C", -1);
+    expect(stored()).toEqual(["A2", "C", "B"]);
+    b.controller.remove("B");
+    expect(stored()).toEqual(["A2", "C"]);
+    a.controller.setDefault("C");
+    expect(b.controller.getSnapshot().defaultView).toBeUndefined();
+    b.controller.setDefault("A2");
+    expect(b.controller.getSnapshot().views).toMatchObject([
+      { name: "A2", isDefault: true },
+      { name: "C" },
+    ]);
+    expect(b.controller.getSnapshot().views[1]?.isDefault).toBeUndefined();
+  });
+
+  it("drops a view the other tab removed when a change names it", () => {
+    const { stored, a, b } = tabs([A, B]);
+    a.controller.remove("A");
+    b.listener.mockClear();
+    b.controller.rename("A", "A2");
+    expect(names(b.controller)).toEqual(["B"]);
+    expect(b.listener).toHaveBeenCalledTimes(1);
+    expect(stored()).toEqual(["B"]);
+  });
+
+  it("goes on from the list in memory after a refused write", () => {
+    const { storage, stored, a } = tabs([A]);
+    storage.setItem.mockImplementationOnce(() => {
+      throw new Error("quota");
+    });
+    a.controller.save("Mine");
+    expect(stored()).toEqual(["A"]);
+    a.controller.save("Later");
+    expect(stored()).toEqual(["A", "Mine", "Later"]);
+  });
+
+  it("keeps the list on screen when the storage was cleared or cannot be read", () => {
+    const { storage, stored, a } = tabs([A]);
+    storage.items.clear();
+    a.controller.save("Mine");
+    expect(stored()).toEqual(["A", "Mine"]);
+    storage.getItem.mockImplementationOnce(() => {
+      throw new Error("SecurityError");
+    });
+    a.controller.save("Later");
+    expect(stored()).toEqual(["A", "Mine", "Later"]);
+  });
+});
+
 describe("migrating what was stored", () => {
   it("hands an old view to the host's migration, with its version", () => {
     const migrate = vi.fn((view: SavedView) => ({

@@ -328,38 +328,44 @@ function isSavedView(value: unknown): value is SavedView {
   );
 }
 
+/** A list in storage: its text, and the views in it. */
+interface StoredViews {
+  readonly raw: string;
+  readonly views: readonly SavedView[];
+}
+
 /**
- * The views stored under `key`. Missing, unreadable or corrupt storage reads
- * as no views, and entries that are not views are skipped.
+ * The views stored under `key`, or `undefined` for missing, unreadable or
+ * corrupt storage. Entries that are not views are skipped.
  */
 function readStored(
   storage: LayoutStorage | undefined,
   key: string
-): SavedView[] {
-  if (!storage) return [];
+): StoredViews | undefined {
+  if (!storage) return undefined;
   try {
     const raw = storage.getItem(key);
-    if (!raw) return [];
+    if (!raw) return undefined;
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isSavedView);
+    if (!Array.isArray(parsed)) return undefined;
+    return { raw, views: parsed.filter(isSavedView) };
   } catch {
-    return [];
+    return undefined;
   }
 }
 
 /**
- * Write the whole list to storage, answering whether storage took it. Full
+ * Write a list's text to storage, answering whether storage took it. Full
  * or denied storage leaves the list in memory working, so a refused write is
  * an answer rather than an error.
  */
 function writeStored(
   storage: LayoutStorage,
   key: string,
-  views: readonly SavedView[]
+  raw: string
 ): boolean {
   try {
-    storage.setItem(key, JSON.stringify(views));
+    storage.setItem(key, raw);
     return true;
   } catch {
     return false;
@@ -537,6 +543,10 @@ export function createSavedViewsController(
   // Every load takes a ticket, and a teardown takes one too; a store reply
   // whose ticket is no longer the latest is ignored.
   let ticket = 0;
+  // The stored text the list on screen stands for, and whether storage
+  // refused the last write, which leaves the newest list here alone.
+  let storedRaw: string | undefined;
+  let refused = false;
   const listeners = new Set<() => void>();
   // A slow save must finish before a later remove or rename can reach the
   // same store. Keep each configured backend's queue isolated.
@@ -568,12 +578,13 @@ export function createSavedViewsController(
     const current = ticket;
     const { store, migrate } = options;
     if (!store) {
-      show(
-        migrateAll(
-          readStored(resolveStorage(options.storage), options.storageKey),
-          migrate
-        )
+      const stored = readStored(
+        resolveStorage(options.storage),
+        options.storageKey
       );
+      storedRaw = stored?.raw;
+      refused = false;
+      show(migrateAll(stored?.views ?? [], migrate));
       return;
     }
     const pending = pendingWrites.get(store);
@@ -592,9 +603,31 @@ export function createSavedViewsController(
     );
   };
 
+  /**
+   * The list an operation starts from. Storage holds one list for every tab
+   * of the browser, so what another tab wrote since is taken in first.
+   */
+  const latest = (): readonly SavedView[] => {
+    if (options.store || refused) return snapshot.views;
+    const stored = readStored(
+      resolveStorage(options.storage),
+      options.storageKey
+    );
+    if (!stored || stored.raw === storedRaw) return snapshot.views;
+    storedRaw = stored.raw;
+    return migrateAll(stored.views, options.migrate);
+  };
+
   /** Show an operation's list at once, then write it through. */
-  const commit = (change: ListChange | undefined): void => {
-    if (!change) return;
+  const commit = (
+    operation: (views: readonly SavedView[]) => ListChange | undefined
+  ): void => {
+    const views = latest();
+    const change = operation(views);
+    if (!change) {
+      show(views);
+      return;
+    }
     // An older list response (including a rejection) must not replace a
     // newer local edit. A subsequent explicit reload is authoritative again.
     ticket += 1;
@@ -613,7 +646,10 @@ export function createSavedViewsController(
         return;
       }
       const storage = resolveStorage(options.storage);
-      if (storage) writeStored(storage, options.storageKey, change.next);
+      if (!storage) return;
+      const raw = JSON.stringify(change.next);
+      refused = !writeStored(storage, options.storageKey, raw);
+      if (!refused) storedRaw = raw;
     } finally {
       notify();
     }
@@ -642,19 +678,20 @@ export function createSavedViewsController(
       if (connected) load();
     },
     save(name) {
-      const previous = snapshot.views.find((view) => view.name === name);
-      if (previous?.readOnly === true) return;
-      const visibility = previous
-        ? (previous.visibility ?? "private")
-        : (options.visibility ?? "private");
-      const view: SavedView = {
-        ...previous,
-        name,
-        search: captureTableUrlState(urlAdapter().getSearch(), namespace()),
-        version: SAVED_VIEW_VERSION,
-        ...(visibility === "private" ? {} : { visibility }),
-      };
-      commit(saveChange(snapshot.views, view));
+      commit((views) => {
+        const previous = views.find((view) => view.name === name);
+        if (previous?.readOnly === true) return undefined;
+        const visibility = previous
+          ? (previous.visibility ?? "private")
+          : (options.visibility ?? "private");
+        return saveChange(views, {
+          ...previous,
+          name,
+          search: captureTableUrlState(urlAdapter().getSearch(), namespace()),
+          version: SAVED_VIEW_VERSION,
+          ...(visibility === "private" ? {} : { visibility }),
+        });
+      });
     },
     apply(name) {
       const view = snapshot.views.find((v) => v.name === name);
@@ -665,16 +702,16 @@ export function createSavedViewsController(
       );
     },
     remove(name) {
-      commit(removeChange(snapshot.views, name));
+      commit((views) => removeChange(views, name));
     },
     rename(from, to) {
-      commit(renameChange(snapshot.views, from, to));
+      commit((views) => renameChange(views, from, to));
     },
     move(name, delta) {
-      commit(moveChange(snapshot.views, name, delta));
+      commit((views) => moveChange(views, name, delta));
     },
     setDefault(name) {
-      commit(defaultChange(snapshot.views, name));
+      commit((views) => defaultChange(views, name));
     },
   };
 }
