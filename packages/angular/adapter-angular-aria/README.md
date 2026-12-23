@@ -5,8 +5,7 @@ Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matc
 Available on npm. Install a compatible binding and kit release together; their
 versions are independent and the kit declares its binding/core dependencies.
 
-Built for Angular 22 with `@angular/aria` **22.2.1** and `@angular/cdk`
-**22.2.1** (MIT).
+Built for Angular 22 with `@angular/aria` and `@angular/cdk` `^22.2.1` (MIT).
 The framework binding is [`@adapttable/angular`](../angular/README.md).
 
 ## Installation
@@ -14,8 +13,11 @@ The framework binding is [`@adapttable/angular`](../angular/README.md).
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1
+npm install @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`. Each Aria release requires the CDK release of the same version,
+so install the two in one command and update them together.
 
 For local source development, link `@adapttable/angular-aria@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. The host must provide
@@ -37,11 +39,12 @@ remain adapter-owned. There are no Material visuals or cross-kit imports.
 The binding retains table/grid navigation to avoid competing keyboard owners;
 this adapter does not claim to apply Angular Aria's grid directive.
 
-Load both stylesheets in the host application:
+Load both stylesheets in the host application's global stylesheet,
+`src/styles.css`:
 
-```ts
-import "@angular/cdk/overlay-prebuilt.css";
-import "@adapttable/angular-aria/styles.css";
+```css
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-aria/styles.css";
 ```
 
 CSS custom properties prefixed `--adapt-aria-` theme the controls. Shared

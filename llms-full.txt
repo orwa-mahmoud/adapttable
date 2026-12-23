@@ -61,6 +61,9 @@ pnpm add @adapttable/core @adapttable/shadcn
 pnpm add @adapttable/core @adapttable/unstyled
 ```
 
+With npm, write `npm install` in place of `pnpm add`. Mantine 9 needs React
+19.2 or newer; on React 18 install `@mantine/core@^8 @mantine/hooks@^8`.
+
 Every kit depends on `@adapttable/react`, so it is always installed — but a
 package manager with a strict layout (pnpm by default) lets you import only
 what your own `package.json` lists. Importing a hook such as
@@ -157,11 +160,22 @@ import { ConfigProvider } from "antd";
 </ConfigProvider>;
 ```
 
-**Radix Themes** — import the Themes stylesheet and wrap in `<Theme>` (see
-Radix Themes docs).
+**Radix Themes** — import the Themes stylesheet once and wrap the app in
+`<Theme>`:
 
-**Base UI** — no provider. Import `@adapttable/base-ui` (it side-effect-loads
-minimal chrome CSS) or `@adapttable/base-ui/styles.css` once at the app entry.
+```tsx
+import "@radix-ui/themes/styles.css";
+import { Theme } from "@radix-ui/themes";
+
+<Theme>
+  <App />
+</Theme>;
+```
+
+**Base UI** — no provider and no stylesheet to import: `@adapttable/base-ui`
+adds its minimal chrome CSS to the page when the table loads.
+`@adapttable/base-ui/styles.css` holds the same rules for an app that loads
+its CSS from files.
 
 **shadcn/ui** — no provider. `@adapttable/shadcn` is the unstyled adapter
 pre-wired with the shadcn class preset, so it inherits your app's existing
@@ -175,8 +189,125 @@ relative to that CSS file):
 
 Without it the table renders cramped and unstyled.
 
-**Unstyled** — no provider. It renders semantic HTML with `data-*` and
-`className` hooks for your own CSS or Tailwind.
+An app that has no shadcn/ui yet also needs Tailwind CSS 4 and the colours
+the preset names. Add Tailwind and its Vite plugin:
+
+```bash
+pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), tailwindcss()] });
+```
+
+Then define the shadcn/ui colours in the CSS file your entry imports:
+
+```css
+/* src/index.css */
+@import "tailwindcss";
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+
+@theme {
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(0 0% 3.9%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(0 0% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(0 0% 3.9%);
+  --color-muted: hsl(0 0% 96.1%);
+  --color-muted-foreground: hsl(0 0% 45.1%);
+  --color-border: hsl(0 0% 89.8%);
+  --color-input: hsl(0 0% 89.8%);
+  --color-primary: hsl(0 0% 9%);
+  --color-primary-foreground: hsl(0 0% 98%);
+  --color-accent: hsl(0 0% 96.1%);
+  --color-accent-foreground: hsl(0 0% 9%);
+  --color-destructive: hsl(0 72% 51%);
+  --color-ring: hsl(0 0% 63.9%);
+}
+```
+
+**Unstyled** — no provider and no stylesheet. It renders semantic HTML with
+`data-adapttable-part` and `className` hooks for your own CSS or Tailwind. A
+few rules give the table its lines and spacing; the
+[unstyled starter](https://github.com/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+styles every part:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Your first table
 
@@ -17676,7 +17807,12 @@ stack (i18next, react-intl, …) or the ready presets in `@adapttable/i18n`.
 ## Complete example
 
 `labels` translates the chrome, `dir` flips the layout, and `locale` makes
-per-column `i18n` data paths resolve — three independent props, one line each:
+per-column `i18n` data paths resolve — three independent props, one line each.
+The presets are a package of their own:
+
+```bash
+pnpm add @adapttable/i18n
+```
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
@@ -26679,7 +26815,9 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? Read the [0.5 migration guide](migrating-to-0-5.md)
-before changing imports. The new entry paths require the 0.5 release.
+before changing imports. The new entry paths require the 0.5 release. Moving
+from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
+names that moved, and its codemod rewrites the imports.
 
 ## Install an Angular table package
 
@@ -26693,12 +26831,13 @@ npm install @adapttable/angular-unstyled @adapttable/angular
 For an Angular 22 application using NG-ZORRO:
 
 ```sh
-npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
 ```
 
-Keep the host's Angular packages on compatible versions. The NG-ZORRO kit
-also requires Angular Common, Core and Platform Browser 22, normally already
-present in an Angular 22 application. Use Node `^22.22.3`, `^24.15.0` or
+With pnpm, write `pnpm add` in place of `npm install`. `ng new` already
+installs Angular Common, Core, Forms, Platform Browser, Router and RxJS, which
+the kits use; an application that removed one adds it back at the version of
+its `@angular/core`. Use Node `^22.22.3`, `^24.15.0` or
 `>=26.0.0` for the Angular 22 setup. The native kit and binding also support
 Angular 20 and 21; use the Node version supported by your Angular release.
 
@@ -26709,9 +26848,9 @@ npm install @adapttable/ai-angular @adapttable/ai
 ```
 
 The binding supports Angular 20, 21 and 22. NG-ZORRO's kit targets Angular 22
-and NG-ZORRO 22.1.1, including its Angular CDK, Common, Core, Forms,
+and NG-ZORRO `^22.1.1`, including its Angular CDK, Common, Core, Forms,
 Platform Browser and Router peers. Load NG-ZORRO's theme once in the host's
-global stylesheet:
+global stylesheet, `src/styles.css`:
 
 ```css
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
@@ -26729,7 +26868,80 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-The native kit does not supply a theme stylesheet.
+The native kit does not supply a theme stylesheet. Every element carries a
+`data-adapttable-part` name; a few rules on those names in `src/styles.css`
+give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Production builds
 
@@ -26747,6 +26959,49 @@ transfer with gzip. Serving the same Oxc build with Brotli brought it to
 slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
 the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
 6.60 s on mobile. These measurements include the showcase and its UI kit.
+
+### Bundle budgets
+
+`ng new` gives the production build a budget for the initial bundle: a warning
+at 500 kB and an error at 1 MB, counted before compression. A new application
+that holds only the first table of each kit's guide builds to these sizes
+(Angular 22.3.4, measured 2026-12-23):
+
+| Kit              | Initial bundle |
+| ---------------- | -------------- |
+| Native           | 515 kB         |
+| Angular CDK      | 702 kB         |
+| Angular Aria     | 717 kB         |
+| ng-bootstrap     | 813 kB         |
+| Spartan          | 830 kB         |
+| ngx-bootstrap    | 844 kB         |
+| Taiga UI         | 961 kB         |
+| Angular Material | 1.03 MB        |
+| NG-ZORRO         | 1.66 MB        |
+
+Every kit is over the warning. Angular Material and NG-ZORRO are over the
+error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
+alone is 574 kB of its size.
+
+Set the budget to your application's own size in `angular.json`, under
+`projects.<name>.architect.build.configurations.production`:
+
+```json
+{
+  "budgets": [
+    {
+      "type": "initial",
+      "maximumWarning": "2MB",
+      "maximumError": "2.5MB"
+    },
+    {
+      "type": "anyComponentStyle",
+      "maximumWarning": "4kB",
+      "maximumError": "8kB"
+    }
+  ]
+}
+```
 
 ## Published Angular kits
 
@@ -27052,36 +27307,44 @@ labels; this kit owns buttons, fields, checkboxes, chips, cards, menus and overl
 `@adapttable/angular-material` is available on npm. Keep the kit and
 binding releases compatible with the dependencies declared by the kit.
 
-The initial integration targets Angular **22**, Angular Material **22.2.1**
-and CDK **22.2.1**. Material requires the same CDK version. Keep Material and
-CDK together; AdaptTable packages have independent versions. Node.js must meet
-Angular 22's supported floor: 22.22.3+, 24.15.0+, or Node 26+.
+The kit targets Angular **22**, Angular Material `^22.2.1` and CDK `^22.2.1`.
+Each Material release requires the CDK release of the same version, so install
+the two in one command and update them together; AdaptTable packages have
+independent versions. Node.js must meet Angular 22's supported floor: 22.22.3+,
+24.15.0+, or Node 26+.
 
-Use Angular **22.1 or newer** with Material 22.2.1. In the 2026-10-15
-packed-consumer audit, Angular 22.0.0 failed because Material imports
-`isFieldTree` from `@angular/forms/signals`, which that Forms version does not
-export. The same application built successfully with Angular 22.1.0 and
-22.2.0. Keep the application's Angular framework packages on matching versions;
-the declared peer ranges alone do not exclude this incompatible combination.
+Use Angular **22.1 or newer**. Material 22.2 and newer import `isFieldTree`
+from `@angular/forms/signals`, which Angular Forms 22.0 does not export, and
+the declared peer ranges alone do not exclude that combination. On Angular
+22.0, update the framework first with `ng update @angular/core @angular/cli`.
 
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0
+npm install @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-The host must also provide compatible `@angular/common`, `@angular/core`,
-`@angular/forms`, `@angular/platform-browser` and `rxjs` peers. Use the host's
-existing Angular application setup; this adapter does not install a second
-Angular runtime or import another adapter. No adapter-specific application
-provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+`@angular/common`, `@angular/core`, `@angular/forms`,
+`@angular/platform-browser` and `rxjs`, which `ng new` installs. This adapter
+does not install a second Angular runtime or import another adapter. No
+adapter-specific application provider is required.
+
+A table with Material is larger than the 1 MB that `ng new` allows a production
+build; set the [bundle budget](./getting-started.md#bundle-budgets) with it.
 
 ## Styling
 
-Load the host's Angular Material theme and the kit's structural styles once:
+`mat.theme` is Sass, and `ng new` writes `src/styles.css`. Rename that file to
+`src/styles.scss` and change `"styles": ["src/styles.css"]` to
+`["src/styles.scss"]` in `angular.json`, or create the application with
+`ng new --style=scss`. The theme and the kit's structural styles then go in
+that one file, the imports first:
 
 ```scss
 @use "@angular/material" as mat;
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-material/styles.css";
 
 html {
   @include mat.theme(
@@ -27113,12 +27376,7 @@ html.dark {
 }
 ```
 
-```css
-@import "@angular/cdk/overlay-prebuilt.css";
-@import "@adapttable/angular-material/styles.css";
-```
-
-Import CSS after the theme in the application's global style entry. The kit
+The kit
 styles are scoped to `.adapt-material` and `.adapt-material-overlay`; they do
 not reset the page or choose a global theme. For locally scoped themes, include
 `.adapt-material-overlay` in the same theme because Material/CDK portals mount
@@ -27254,23 +27512,27 @@ Keep the kit and binding releases compatible with their declared dependencies.
 
 Use Angular 22, ng-bootstrap 21, Bootstrap CSS 5.3.8 and Popper 2.11.8, matching
 [the official compatibility table](https://github.com/ng-bootstrap/ng-bootstrap#dependencies).
-ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS.
-Install in an existing Angular 22 application:
+ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS;
+`ng new` installs Forms and RxJS. In an existing Angular 22 application, add
+Angular's localize package with its schematic first, then the kit:
 
 ```sh
-npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0
+npx ng add @angular/localize
+npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. The adapter ships its scoped Bootstrap stylesheet, so a separate
-Bootstrap package or JavaScript bundle is not required. Import
-`@angular/localize/init` once in the application's entry before bootstrapping.
-No kit-specific application provider is required.
+With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place
+of `npm install`. `ng add` asks before it installs; a script passes
+`--skip-confirmation`. The schematic installs the `@angular/localize` release that
+matches the application's Angular and adds `@angular/localize/init` to the
+build's `polyfills` in `angular.json`, where ng-bootstrap's translated labels
+need it; the application's code does not import it. The adapter ships its
+scoped Bootstrap stylesheet, so a separate Bootstrap package or JavaScript
+bundle is not required. No kit-specific application provider is required.
 
 ## Render the table
 
 ```ts
-import "@angular/localize/init";
 import { Component } from "@angular/core";
 import { type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-bootstrap";
@@ -27289,8 +27551,7 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    theme="dark"
-    dir="rtl"
+    [urlSync]="false"
     tableLabel="People"
   />`,
 })
@@ -27307,14 +27568,16 @@ export class PeopleTable {
 }
 ```
 
-Use the same optional Angular features and callbacks as the other Angular kits,
+`theme="dark"` selects Bootstrap's dark colour mode and `dir="rtl"` mirrors the
+table. Use the same optional Angular features and callbacks as the other Angular kits,
 imported from `@adapttable/ng-bootstrap/<feature>`. The host still owns every data
 write. Mobile cards, density, direction, labels and part/class hooks retain the
 binding's contracts.
 
 ## Isolated Bootstrap styles
 
-Load this kit's stylesheet once through the application's global CSS pipeline:
+Load this kit's stylesheet once in the application's global stylesheet,
+`src/styles.css`:
 
 ```css
 @import "@adapttable/ng-bootstrap/styles.css";
@@ -27369,8 +27632,8 @@ The Angular binding provides signals, controllers and structural Chrome. The
 Spartan adapter fills interactive slots with Brain-backed controls and supplies
 its own plain-CSS styling. It does not import the React or Angular unstyled adapters.
 
-Verified on 2026-10-02: `@spartan-ng/brain@1.5.0` declares Angular, Forms, Common
-and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
+The kit targets Angular 22 and `@spartan-ng/brain` `^1.5.0`. Brain declares
+Angular, Forms, Common and CDK compatibility with `>=21.0.0 <23.0.0`. See
 [Spartan's support policy](https://www.spartan.ng/documentation/version-support).
 
 ## Application setup
@@ -27378,14 +27641,17 @@ and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1
+npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Brain's Luxon peer is optional and is not needed for this kit's native
-date input. No kit-specific application provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Brain lists Tailwind CSS and
+`tw-animate-css` as its own peers; the table's styles use neither. Brain's Luxon
+peer is optional and is not needed for this kit's native date input. No
+kit-specific application provider is required.
 
-Import the kit stylesheet (plain CSS — no Tailwind pipeline, cascade layer,
+Import the kit stylesheet in the application's global stylesheet,
+`src/styles.css` (plain CSS — no Tailwind pipeline, cascade layer,
 or host theme variables required, so it also works from an SCSS entry):
 
 ```css
@@ -27488,20 +27754,19 @@ remain in the shared engine/binding. Styling does not change those contracts.
 # Taiga UI for Angular
 
 `@adapttable/taiga-ui` renders the Angular binding's table and feature slots
-with Taiga UI 5.26.0. The kit is available on npm.
+with Taiga UI `^5.26.0`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies. Taiga UI is Apache-2.0;
 the adapter source is MIT.
 
 ## Setup
 
-Use Angular 22, Taiga UI's matching 5.26.0 core/kit/cdk/i18n/styles packages,
-and their published peers. Configure Taiga icon assets at
-`assets/taiga-ui/icons`, or supply your application's Taiga icon resolver.
-Your build must support Less.
+Use Angular 22 and Taiga UI's core, kit, cdk, i18n, styles and icons packages
+on one shared version, `^5.26.0`, with their published peers. Copy Taiga's
+icons to `assets/taiga-ui/icons` in the build output, or supply your
+application's Taiga icon resolver.
 
 Register `provideAdaptTaiga()` from `@adapttable/taiga-ui` in your application's
 bootstrap providers. It enables Taiga's event plugins and stable options, and
-
 keeps component styles in the document while Taiga's dropdowns animate closed,
 without writing theme attributes to `document.body`, disabling scrollbars
 globally, or adding document metadata. Use `AdaptTaigaRoot` for the scoped theme
@@ -27510,28 +27775,55 @@ instead.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2
-npm install --save-dev less@^4
+npm install @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22
 ```
 
-Keep Angular Common, Core and Platform Browser on compatible Angular 22
-versions. Configure the host build to process Less and copy
-`node_modules/@taiga-ui/icons/src` to `assets/taiga-ui/icons` in its output.
-The adapter compiles its scoped Less theme; do not add a document-wide Taiga reset.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms, Router and RxJS, which `ng new` installs. Its theme ships
+compiled and scoped to the table, so the build needs no Less and no
+document-wide Taiga reset.
+
+Copy Taiga's icons into the build output: add the second entry to
+`projects.<name>.architect.build.options.assets` in `angular.json`, after the
+`public` folder `ng new` lists there:
+
+```json
+{
+  "assets": [
+    { "glob": "**/*", "input": "public" },
+    {
+      "glob": "**/*",
+      "input": "node_modules/@taiga-ui/icons/src",
+      "output": "assets/taiga-ui/icons"
+    }
+  ]
+}
+```
 
 Merge these providers into the config passed to `bootstrapApplication`:
 
 ```ts
 import type { ApplicationConfig } from "@angular/core";
 import { provideAdaptTaiga } from "@adapttable/taiga-ui";
-import { TUI_ASSETS_PATH } from "@taiga-ui/core";
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    ...provideAdaptTaiga(),
-    { provide: TUI_ASSETS_PATH, useValue: "assets/taiga-ui/icons" },
-  ],
+  providers: [...provideAdaptTaiga()],
 };
+```
+
+Taiga reads its icons from `assets/taiga-ui/icons` by default; an application
+that serves them from another path provides `TUI_ASSETS_PATH` from
+`@taiga-ui/core` with that path.
+
+A component test needs the same providers; without them it fails with
+`NG0201: No provider found for InjectionToken TUI_OPTIONS`. Register them
+before the test creates its component:
+
+```ts
+import { TestBed } from "@angular/core/testing";
+import { provideAdaptTaiga } from "@adapttable/taiga-ui";
+
+TestBed.configureTestingModule({ providers: [...provideAdaptTaiga()] });
 ```
 
 The table includes a nested-safe Taiga root. This complete host wraps its table
@@ -27553,7 +27845,7 @@ interface Person {
   standalone: true,
   imports: [AdaptDataTable, AdaptTaigaRoot],
   template: `
-    <adapt-taiga-root theme="dark" dir="rtl">
+    <adapt-taiga-root>
       <adapt-data-table
         [data]="people"
         [columns]="columns"
@@ -27578,7 +27870,8 @@ export class PeopleTable {
 }
 ```
 
-The component's `theme` and `dir` inputs also accept `light` and `ltr`.
+The root's `theme` input takes `light` or `dark` and its `dir` input `ltr` or
+`rtl`; without them it follows the page.
 It accepts projected children or a `content` template for dynamically mounted
 applications. Only the Taiga root receives Taiga's scoped theme mixin; no
 application-wide reset or global theme variables are installed.
@@ -27622,7 +27915,7 @@ for the full entry inventory and application setup.
 # Angular CDK adapter
 
 `@adapttable/angular-cdk` is an Angular 22 adapter based on MIT-licensed
-`@angular/cdk` 22.2.1. The kit is available on npm.
+`@angular/cdk` `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 CDK provides accessibility and overlay primitives, not a visual component theme.
@@ -27642,11 +27935,12 @@ remain available on the same public elements.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Load these imports in the application's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Load these imports in the
+application's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";
@@ -27717,7 +28011,7 @@ binding releases compatible with the dependencies declared by the kit.
 
 ## Setup
 
-Use Angular 22, ngx-bootstrap **22.0.0**, and RxJS 7.4 or newer within v7.
+Use Angular 22, ngx-bootstrap `^22.0.0`, and RxJS 7.4 or newer within v7.
 ngx-bootstrap 22 requires zoneless Angular; do not load zone.js in this entry.
 Load `@adapttable/ngx-bootstrap/styles.css` once in the kit-specific entry.
 The adapter compiles Bootstrap **5.3.8** into a host-scoped stylesheet and
@@ -27727,12 +28021,13 @@ No Angular localize initializer or Popper dependency is required by this kit.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4.0
+npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Import the scoped stylesheet in the host's global styles, alongside
-its existing application styles:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Import the scoped stylesheet
+in the host's global styles, `src/styles.css`, alongside its existing
+application styles:
 
 ```css
 @import "@adapttable/ngx-bootstrap/styles.css";
@@ -27838,7 +28133,7 @@ These checks also cover the documented upstream event-replay limitation.
 # Angular Aria adapter
 
 `@adapttable/angular-aria` targets Angular 22 and the MIT-licensed Angular
-Aria/CDK 22.2.1 pair. The kit is available on npm.
+Aria and CDK, `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 ## Architecture and controls
@@ -27864,13 +28159,13 @@ tokens or use the common part attributes and class-name hooks.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Aria and CDK must stay on their matching 22.2.1 versions.
-No kit-specific application provider is required. Add these imports to the
-host's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. Each Aria release
+requires the CDK release of the same version, so install the two in one command
+and update them together. No kit-specific application provider is required. Add
+these imports to the host's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";
@@ -35186,6 +35481,8 @@ assistive technology.
 
 ## Switch between English and Arabic
 
+The ready labels are a package of their own: `npm install @adapttable/i18n`.
+
 ```ts
 import { Component, computed, signal } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
@@ -35548,7 +35845,9 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed.
+No repository checkout or workspace build is needed. Moving from core v4 to v5?
+[Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
+its codemod rewrites the imports.
 
 Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
@@ -35648,7 +35947,7 @@ create a second query, selection or editing engine.
 
 | Adapter package                  | Application setup                                                                                                                                                                             |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@adapttable/vue-unstyled`       | Native HTML controls; no stylesheet or UI-kit provider.                                                                                                                                       |
+| `@adapttable/vue-unstyled`       | Native HTML controls; no UI-kit provider. Style the parts with your own CSS.                                                                                                                  |
 | `@adapttable/ant-design-vue`     | Load the adapter's `/styles.css`; Ant Design Vue draws its own styles, so configure its theme and locale through `ConfigProvider`. Collect its CSS-in-JS styles when rendering on the server. |
 | `@adapttable/element-plus`       | Element Plus theme CSS and the adapter's `/styles.css`; use Element Plus configuration for locale and SSR providers.                                                                          |
 | `@adapttable/vuetify`            | Register Vuetify, provide its application context, and load `vuetify/styles` plus the adapter's `/styles.css`.                                                                                |
@@ -35670,17 +35969,26 @@ Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 | Element Plus      | `pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0`                              | [Element Plus](./element-plus.md)            |
 | Vuetify           | `pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0`                                         | [Vuetify](./vuetify.md)                      |
 | Naive UI          | `pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0`                                      | [Naive UI](./naive-ui.md)                    |
-| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0`                                        | [Reka UI](./reka-ui.md)                      |
+| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.22`                                       | [Reka UI](./reka-ui.md)                      |
 | Headless UI       | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0`                        | [Headless UI](./headless-ui.md)              |
 | Ark UI            | `pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0`                                 | [Ark UI](./ark-ui.md)                        |
 | BootstrapVue Next | `pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13` | [BootstrapVue Next](./bootstrap-vue-next.md) |
 | Vuestic UI        | `pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0`                                  | [Vuestic UI](./vuestic-ui.md)                |
-| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`                                     | [shadcn-vue](./shadcn-vue.md)                |
-| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`                                      | [Nuxt UI](./nuxt-ui.md)                      |
+| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.22`                                    | [shadcn-vue](./shadcn-vue.md)                |
+| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18`  | [Nuxt UI](./nuxt-ui.md)                      |
 | Quasar            | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                                          | [Quasar](./quasar.md)                        |
 
-Each package README also contains its peer versions and complete host setup.
-Use a Vue version compatible with every UI kit in your application.
+Quasar also needs its Vite plugin as a development dependency:
+`pnpm add -D @quasar/vite-plugin@^2.0.2`. With npm, write `npm install` in
+place of `pnpm add`. Use a Vue version compatible with every UI kit in your
+application.
+
+Current pnpm ends an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency
+has an install script the application has not decided on. Three kits bring one,
+and the decision goes on the same command. Ant Design Vue brings `core-js`,
+whose script only prints a message: add `--allow-build='!core-js'`, which
+declines it. Vuestic UI and Nuxt UI bring `vue-demi`, whose script selects its
+Vue 3 build: add `--allow-build=vue-demi`. npm needs neither.
 
 A component's SSR support does not replace the UI kit's application pipeline.
 Ant Design Vue needs its CSS-in-JS styles collected per request. Element Plus
@@ -35743,10 +36051,84 @@ pattern applies to `columnLayout`/`onColumnLayoutChange` and
 when the table should keep its own selection. Initial defaults do not reset
 later user changes.
 
-The kit supplies native controls and no stylesheet. Its `classNames` target
+The kit supplies native controls and no table theme. Its `classNames` target
 semantic table, card and control elements; ordinary class/style/listener
 attributes fall through to the root. See the [Vue API](./api.md#native-table)
 for the complete prop, slot and class-name contracts.
+
+Every element also carries a `data-adapttable-part` name. A few rules on those
+names, in the application's stylesheet, give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Add filters, editing and view controls
 
@@ -36566,8 +36948,9 @@ then complete the application setup below.
 
 Peers: Vue `^3.5.18` and Nuxt UI `^4.11.3`. Nuxt UI 4 is MIT-licensed; the kit
 uses the public `@nuxt/ui` package and needs no Pro license or Nuxt server
-runtime. Node.js 22.12.0 or newer; on Node 22.12–22.18, npm applications add
-`unifont@0.7.4` as an exact dependency, as the package README explains.
+runtime. Nuxt UI 4.13 and newer need Node.js 22.19 or newer; on Node
+22.12–22.18 install `@nuxt/ui@~4.12.2 unifont@0.7.4` in place of
+`@nuxt/ui@^4.11.3`.
 
 ## Application setup
 
@@ -36606,7 +36989,17 @@ the application configuration when using Nuxt UI's default auto-imports.
 Keep these generated files out of source control.
 
 On a clean checkout, run Vite before type checking so the generated files
-exist: for example, `vite build && vue-tsc --noEmit -p tsconfig.app.json`.
+exist. A Vite `vue-ts` application type-checks first; turn its `build` script
+around in `package.json`:
+
+```json
+{
+  "scripts": {
+    "build": "vite build && vue-tsc -b"
+  }
+}
+```
+
 Running those commands in parallel can make the first type check fail.
 For full dependency declaration checking, see the
 [strict dependency compatibility notes](./getting-started.md#strict-dependency-type-checking).
@@ -36617,24 +37010,34 @@ import ui from "@nuxt/ui/vue-plugin";
 import { createApp } from "vue";
 import App from "./App.vue";
 import "./main.css";
-import "@adapttable/nuxt-ui/styles.css";
 
 createApp(App).use(ui).mount("#app");
 ```
+
+The kit's stylesheet names the Tailwind classes its components use, so it is
+imported in the CSS file that loads Tailwind, after Nuxt UI:
 
 ```css
 /* main.css */
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@adapttable/nuxt-ui/styles.css";
 ```
 
-Wrap the application in `UApp`, give the mounting element `class="isolate"`, and
-install `@iconify-json/lucide` for Nuxt UI's default icons. Keep Nuxt UI's router
+Give the mounting element in `index.html` `class="isolate"`:
+
+```html
+<div id="app" class="isolate"></div>
+```
+
+Wrap the application in `UApp`. Nuxt UI's default icons come from
+`@iconify-json/lucide`, which the install command adds. Keep Nuxt UI's router
 integration when the application uses Vue Router. Nuxt applications use the
 official `@nuxt/ui` module instead of the Vue plugin.
 
 ```vue
 <script setup lang="ts">
+import UApp from "@nuxt/ui/components/App.vue";
 import { DataTable } from "@adapttable/nuxt-ui";
 import { densityChooser } from "@adapttable/nuxt-ui/density";
 
@@ -36642,13 +37045,15 @@ const people = [{ id: "ada", name: "Ada", team: "Core" }];
 </script>
 
 <template>
-  <DataTable
-    :data="people"
-    :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
-    :row-key="(person) => person.id"
-    :features="[densityChooser()]"
-    :url-sync="false"
-  />
+  <UApp>
+    <DataTable
+      :data="people"
+      :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
+      :row-key="(person) => person.id"
+      :features="[densityChooser()]"
+      :url-sync="false"
+    />
+  </UApp>
 </template>
 ```
 
@@ -36663,11 +37068,12 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui"],
   build: { transpile: ["@adapttable/nuxt-ui"] },
   ui: { prose: true },
-  css: ["~/assets/css/main.css", "@adapttable/nuxt-ui/styles.css"],
+  css: ["~/assets/css/main.css"],
 });
 ```
 
-The application's `main.css` imports Tailwind and Nuxt UI as shown above. Wrap
+The application's `main.css` imports Tailwind, Nuxt UI and the kit's stylesheet
+as shown above. Wrap
 the application in `UApp`. Do not install the plain-Vue plugin in Nuxt.
 Without adapter transpilation, a production build can succeed but its server
 can fail on the first request with `ERR_UNKNOWN_FILE_EXTENSION` for a Nuxt UI
@@ -36713,7 +37119,7 @@ This is a public package. Install `@adapttable/quasar`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Quasar `2.34.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Quasar `^2.34.0`. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -36730,8 +37136,9 @@ import App from "./App.vue";
 createApp(App).use(Quasar, { config: {} }).mount("#app");
 ```
 
-A plain Vue/Vite application uses Quasar's official Vite plugin and asset
-transform configuration:
+A plain Vue/Vite application uses Quasar's official Vite plugin,
+`@quasar/vite-plugin`, and its asset transform configuration in
+`vite.config.ts`:
 
 ```ts
 import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
@@ -36807,7 +37214,8 @@ This is a public package. Install `@adapttable/reka-ui`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -36885,7 +37293,8 @@ This is a public package. Install `@adapttable/shadcn-vue`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -36978,6 +37387,16 @@ import App from "./App.vue";
 createApp(App).use(createVuestic()).mount("#app");
 ```
 
+Vuestic UI draws its own icons, such as a select's arrow, from the Material
+Icons font. Load the font in the `<head>` of `index.html`:
+
+```html
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+```
+
 ```vue
 <script setup lang="ts">
 import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
@@ -37065,7 +37484,9 @@ Applications checking dependency declarations should read the
 ## Application setup
 
 Install and register the Vuetify plugin in the host application, and import
-Vuetify's base styles and the kit's stylesheet once:
+Vuetify's base styles and the kit's stylesheet once. `vuetify/framework`
+registers no components, so each component an application draws itself, such
+as `VApp` below, is imported where it is used:
 
 ```ts
 import { createApp } from "vue";
@@ -37084,6 +37505,7 @@ createApp(App).use(vuetify).mount("#app");
 
 ```vue
 <script setup lang="ts">
+import { VApp } from "vuetify/components/VApp";
 import { DataTable, type ColumnDef } from "@adapttable/vuetify";
 
 interface Person {
@@ -37587,8 +38009,7 @@ Search and sorting are built into the native Vue table. Mark individual columns 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -37641,8 +38062,7 @@ The native table renders page controls for `paginationMode="paged"`. `defaults.l
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -37679,6 +38099,10 @@ Changing search or filters resets the query to the first page. Give independent 
 
 ## Draw your own pager
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 `:pager="false"` leaves the built-in pager out while the table keeps paging
 the same source, URL keys and agent commands included. To place the kit's
 pager elsewhere, link the table and bind the kit's `PaginationFooter` to
@@ -37686,8 +38110,11 @@ pager elsewhere, link the table and bind the kit's `PaginationFooter` to
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled"; // every kit exports its pager
+import {
+  DataTable,
+  PaginationFooter, // every kit exports its pager
+  type ColumnDef,
+} from "@adapttable/vue-unstyled";
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 
 interface Invoice {
@@ -37735,8 +38162,7 @@ Selection uses stable IDs from `rowKey`. Compose `selection()` from the kit's `/
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { selection } from "@adapttable/vue-unstyled/selection";
 
 interface Person {
@@ -37793,8 +38219,7 @@ selection and query state remain shared across both layouts.
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -37932,6 +38357,10 @@ Choose Vue frontend or server data sources, reactive refs and headless controlle
 Use a source when you want to own fetching or share a table's query state with
 other UI. The source is a readonly shallow ref. In script, read `source.value`;
 a top-level ref is unwrapped automatically in a Vue template.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```ts
 import { shallowRef } from "vue";
@@ -38242,6 +38671,10 @@ filter representation; a range with no selected operator starts at a lower
 bound. Multi-choice filters use a native disclosure; Escape closes it and
 returns focus to its summary.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import type { ColumnDef, TableSource } from "@adapttable/vue";
@@ -38326,6 +38759,10 @@ header, a sort menu, a search box in the navigation bar. Mark the filter
 `useTableLink()`, compose `link.feature` into the table, and bind your
 controls with `useFilter`, `useSort` and `useSearch`. All four come from
 `@adapttable/vue/features`.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -38553,6 +38990,10 @@ draw a render function in place of the body. The toolbar, search, filters,
 chips, the pager and selection keep working, and your layout receives rows
 that are already searched, filtered, sorted and paged. A table that does not
 compose `views` never loads it.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -38882,7 +39323,7 @@ Mark editable columns with `editable: true`, then provide the host write:
 
 ```ts
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
+import type { ColumnDef } from "@adapttable/vue-unstyled";
 import {
   dirtyIndicators,
   editing,
@@ -39165,6 +39606,10 @@ the feature is removed or deactivated. `ColumnResizeHandleOptions` and
 `ColumnResizeHandleProps` describe the neutral handle's cancellation options
 and semantic pointer/keyboard props for adapter implementations.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { h, shallowRef } from "vue";
 import type { RowPinState } from "@adapttable/vue";
@@ -39272,8 +39717,7 @@ a prop or a listener:
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -39425,6 +39869,10 @@ state reactive in Vue.
 
 The binding root exports both layout-persistence composables. Neither is
 installed automatically by `DataTable`.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -39770,6 +40218,10 @@ suspension abort obsolete work. The host must check `info.signal.aborted`
 before publishing rows, totals, errors or loading state. `responseKey` attributes
 aggregate metadata to the query answered; it is not a request-generation token
 and does not prevent an obsolete same-query response from overwriting host state.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```ts
 import { shallowRef } from "vue";
@@ -40813,6 +41265,10 @@ key. The Vue binding renders those values in a column-aligned table footer or
 a final mobile summary card. Shared Vue models and Chrome own the footer
 behavior, so adapters can reuse it without reimplementing totals or layout.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { aggregate } from "@adapttable/vue";
@@ -41208,6 +41664,10 @@ optional `ExternalStoreOptions.active` guard both have to be active before it
 handles input. Supply logical loaded rows and all visible columns, including
 columns temporarily outside a horizontal render window.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue";
 import { useGridFocus } from "@adapttable/vue";
@@ -41347,6 +41807,10 @@ its copied shadcn components. The binding supplies shared actions, state,
 localized labels and lifecycle guards. It does not silently draw a different
 kit's controls. [The feature entry map](./features.md#styled-adapter-feature-entries)
 lists each package's optional surfaces.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 For Element Plus, Vuetify, Naive UI and Nuxt UI, keep the adapter's export feature
 and select the optional binding writer explicitly:
@@ -41697,6 +42161,10 @@ the SVG. Supply a `label` when a domain-specific or translated summary is needed
 
 ## Compose a specialized view
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue-unstyled";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
@@ -41861,6 +42329,10 @@ Keep live rows in a Vue ref and update that ref when a feed delivers patches.
 server-sent-events endpoint to the host-owned array. It does not make the table
 a database or a write transport.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
@@ -41940,7 +42412,7 @@ initial rows identical on server and client for hydration.
 `useChangedCellFlash(options?)` from `/stream` marks the cells a patch changed.
 It is off until `enabled: true`, lights nothing for a reader who prefers reduced
 motion, and holds each mark for `durationMs` (1200 ms by default). Feed `mark`
-the events from core's `rowPatchLog`, and pass `isFlashing` to the table's
+the events from `rowPatchLog` of `@adapttable/core` (`pnpm add @adapttable/core`), and pass `isFlashing` to the table's
 `isCellFlashing`; the changed desktop cells and card values carry `data-flash`,
 which your stylesheet animates. The unstyled kit needs your CSS for a visible
 tint. The result also offers `isRowFlashing(rowId)`,
@@ -42003,11 +42475,12 @@ assistive technology.
 
 ## Switch between English and Arabic
 
+The ready labels are a package of their own: `pnpm add @adapttable/i18n`.
+
 ```vue
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { getDirection } from "@adapttable/i18n";
 import { getLabels } from "@adapttable/i18n/catalog";
 
@@ -42061,8 +42534,10 @@ and renderer when their value resolution depends on it;
 
 ## Labels and formatting
 
-`@adapttable/i18n` is optional and framework-neutral. It exports ready locale
-bundles such as `ar` and `en`, `getLabels`, `getDirection` and RTL helpers.
+`@adapttable/i18n` is optional and framework-neutral. Its root exports
+`getDirection`, the RTL helpers and `loadLabels`; `@adapttable/i18n/catalog`
+exports `getLabels` over every locale, and `@adapttable/i18n/locales/<tag>` one
+locale's bundle.
 You may instead pass your application's own `TableLabels`. Missing labels
 fall back to English, so provide all relevant labels for a fully localized
 experience, including labels contributed by editing, filters and assistants.

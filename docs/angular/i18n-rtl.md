@@ -7,6 +7,8 @@ assistive technology.
 
 ## Switch between English and Arabic
 
+The ready labels are a package of their own: `npm install @adapttable/i18n`.
+
 ```ts
 import { Component, computed, signal } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";

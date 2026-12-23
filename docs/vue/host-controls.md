@@ -13,6 +13,10 @@ header, a sort menu, a search box in the navigation bar. Mark the filter
 controls with `useFilter`, `useSort` and `useSearch`. All four come from
 `@adapttable/vue/features`.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import {

@@ -63,7 +63,16 @@ remain separate from the base adapter import.
 
 ## Application setup
 
-The supported Vue range starts at 3.5.0. This package targets Quasar 2.34.0.
+The supported Vue range starts at 3.5.0 and the supported Quasar range at
+2.34.0 (`^2.34.0`). Install the kit, Quasar and Quasar's Vite plugin:
+
+```sh
+pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0
+pnpm add -D @quasar/vite-plugin@^2.0.2
+```
+
+With npm, write `npm install` in place of `pnpm add`.
+
 Register the Quasar plugin once and load both stylesheets in your application
 entry:
 

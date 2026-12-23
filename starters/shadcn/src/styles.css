@@ -6,12 +6,14 @@
 @source "../node_modules/@adapttable/shadcn/dist";
 
 /* shadcn/ui "neutral" design tokens, exposed as Tailwind colors so the adapter's
-   classes (bg-card, text-muted-foreground, border, bg-primary, …) resolve. */
+   classes (bg-card, bg-popover, text-muted-foreground, text-destructive, …) resolve. */
 @theme {
   --color-background: hsl(0 0% 100%);
   --color-foreground: hsl(0 0% 3.9%);
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(0 0% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(0 0% 3.9%);
   --color-muted: hsl(0 0% 96.1%);
   --color-muted-foreground: hsl(0 0% 45.1%);
   --color-border: hsl(0 0% 89.8%);
@@ -20,6 +22,7 @@
   --color-primary-foreground: hsl(0 0% 98%);
   --color-accent: hsl(0 0% 96.1%);
   --color-accent-foreground: hsl(0 0% 9%);
+  --color-destructive: hsl(0 72% 51%);
   --color-ring: hsl(0 0% 63.9%);
 }
 
@@ -30,6 +33,8 @@
     --color-foreground: hsl(0 0% 95%);
     --color-card: hsl(0 0% 12.5%);
     --color-card-foreground: hsl(0 0% 95%);
+    --color-popover: hsl(0 0% 12.5%);
+    --color-popover-foreground: hsl(0 0% 95%);
     --color-muted: hsl(0 0% 17%);
     --color-muted-foreground: hsl(0 0% 64%);
     --color-border: hsl(0 0% 22%);
@@ -38,6 +43,7 @@
     --color-primary-foreground: hsl(0 0% 9%);
     --color-accent: hsl(0 0% 20%);
     --color-accent-foreground: hsl(0 0% 98%);
+    --color-destructive: hsl(0 84% 65%);
     --color-ring: hsl(0 0% 45%);
   }
 }

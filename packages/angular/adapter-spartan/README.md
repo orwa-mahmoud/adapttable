@@ -13,7 +13,7 @@ versions are independent and the kit declares its binding/core dependencies.
 - `@adapttable/angular` owns state, feature controllers and structural Chrome.
 - `@spartan-ng/brain` owns accessible control behavior, overlay placement,
   dismissal, focus trapping and focus restoration.
-- This package owns its adapted Helm source and Tailwind styles. Applications
+- This package owns its adapted Helm source and plain-CSS styles. Applications
   do not generate a second Helm copy or provide imports using app-local aliases.
 - Supported customization uses `data-adapttable-part`, documented `classNames`,
   slot overrides and the `--at-spartan-*` CSS variables. The `data-spartan-part`
@@ -32,16 +32,18 @@ CDK peers `>=21.0.0 <23.0.0`. AdaptTable targets Angular 22. The original Sparta
 [version support](https://www.spartan.ng/documentation/version-support) and
 [installation](https://www.spartan.ng/documentation/installation) documentation.
 
-The host needs Angular 22, `@spartan-ng/brain`, Angular CDK and Forms,
-RxJS, Tailwind CSS 4, `clsx` and `tw-animate-css`. Brain's Luxon peer is optional
-and only needed for its Luxon integration.
+The host needs Angular 22, `@spartan-ng/brain`, Angular CDK and Forms, and
+RxJS; `ng new` installs Forms and RxJS. Brain lists Tailwind CSS and
+`tw-animate-css` as its own peers; the table's styles use neither. Brain's Luxon
+peer is optional and only needed for its Luxon integration.
 
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8 clsx@^2.1.1 tw-animate-css@^1
-pnpm add -D tailwindcss@^4
+npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`.
 
 For local source development, link `@adapttable/spartan@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
@@ -49,7 +51,8 @@ versions are independent; the adapter resolves its exact binding/core dependenci
 
 ## Styles
 
-Import the kit stylesheet:
+Import the kit stylesheet in the application's global stylesheet,
+`src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";

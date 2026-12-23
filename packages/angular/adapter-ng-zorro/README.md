@@ -11,17 +11,17 @@ Available on npm as `@adapttable/ng-zorro`. The kit participates in the
 shell-kit contracts.
 
 ```bash
-pnpm add @adapttable/ng-zorro @adapttable/angular
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
 ```
 
-Install the Angular and NG-ZORRO peers listed below in the host application.
+With pnpm, write `pnpm add` in place of `npm install`. `ng new` already installs the Angular peers listed below.
 
 [NG-ZORRO demo](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/) ·
 [API reference](https://adapttable.orwamahmoud.com/react/api/#the-angular-ng-zorro-kit)
 
 ## Host setup
 
-This kit targets Angular 22 and NG-ZORRO 22.1.1. Its peer dependencies are
+This kit targets Angular 22 and NG-ZORRO `^22.1.1`. Its peer dependencies are
 `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms`,
 `@angular/platform-browser`, `@angular/router` and `ng-zorro-antd`.
 It imports its AdaptTable contracts only through `@adapttable/angular`.
@@ -32,6 +32,23 @@ from its global CSS entry:
 ```css
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
 ```
+
+Register NG-ZORRO's i18n in the bootstrap providers, or its pagination and
+widget text falls back to Chinese (`zh_CN`):
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { en_US, provideNzI18n } from "ng-zorro-antd/i18n";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNzI18n(en_US)],
+};
+```
+
+A table with NG-ZORRO is larger than the 1 MB that `ng new` allows a production
+build; the
+[Angular guide](https://adapttable.orwamahmoud.com/angular/getting-started/#bundle-budgets)
+has the budget to set.
 
 The kit does not inject a theme stylesheet or import another AdaptTable kit.
 Use the host application's NG-ZORRO theme and the shared `classNames` hooks

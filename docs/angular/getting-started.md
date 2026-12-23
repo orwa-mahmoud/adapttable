@@ -5,7 +5,9 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? Read the [0.5 migration guide](migrating-to-0-5.md)
-before changing imports. The new entry paths require the 0.5 release.
+before changing imports. The new entry paths require the 0.5 release. Moving
+from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
+names that moved, and its codemod rewrites the imports.
 
 ## Install an Angular table package
 
@@ -19,12 +21,13 @@ npm install @adapttable/angular-unstyled @adapttable/angular
 For an Angular 22 application using NG-ZORRO:
 
 ```sh
-npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22
+npm install @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22
 ```
 
-Keep the host's Angular packages on compatible versions. The NG-ZORRO kit
-also requires Angular Common, Core and Platform Browser 22, normally already
-present in an Angular 22 application. Use Node `^22.22.3`, `^24.15.0` or
+With pnpm, write `pnpm add` in place of `npm install`. `ng new` already
+installs Angular Common, Core, Forms, Platform Browser, Router and RxJS, which
+the kits use; an application that removed one adds it back at the version of
+its `@angular/core`. Use Node `^22.22.3`, `^24.15.0` or
 `>=26.0.0` for the Angular 22 setup. The native kit and binding also support
 Angular 20 and 21; use the Node version supported by your Angular release.
 
@@ -35,9 +38,9 @@ npm install @adapttable/ai-angular @adapttable/ai
 ```
 
 The binding supports Angular 20, 21 and 22. NG-ZORRO's kit targets Angular 22
-and NG-ZORRO 22.1.1, including its Angular CDK, Common, Core, Forms,
+and NG-ZORRO `^22.1.1`, including its Angular CDK, Common, Core, Forms,
 Platform Browser and Router peers. Load NG-ZORRO's theme once in the host's
-global stylesheet:
+global stylesheet, `src/styles.css`:
 
 ```css
 @import "ng-zorro-antd/ng-zorro-antd.min.css";
@@ -55,7 +58,80 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-The native kit does not supply a theme stylesheet.
+The native kit does not supply a theme stylesheet. Every element carries a
+`data-adapttable-part` name; a few rules on those names in `src/styles.css`
+give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Production builds
 
@@ -73,6 +149,49 @@ transfer with gzip. Serving the same Oxc build with Brotli brought it to
 slowdown, 100 ms latency, 180 KiB/s download), that encoding change moved
 the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
 6.60 s on mobile. These measurements include the showcase and its UI kit.
+
+### Bundle budgets
+
+`ng new` gives the production build a budget for the initial bundle: a warning
+at 500 kB and an error at 1 MB, counted before compression. A new application
+that holds only the first table of each kit's guide builds to these sizes
+(Angular 22.3.4, measured 2026-12-23):
+
+| Kit              | Initial bundle |
+| ---------------- | -------------- |
+| Native           | 515 kB         |
+| Angular CDK      | 702 kB         |
+| Angular Aria     | 717 kB         |
+| ng-bootstrap     | 813 kB         |
+| Spartan          | 830 kB         |
+| ngx-bootstrap    | 844 kB         |
+| Taiga UI         | 961 kB         |
+| Angular Material | 1.03 MB        |
+| NG-ZORRO         | 1.66 MB        |
+
+Every kit is over the warning. Angular Material and NG-ZORRO are over the
+error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
+alone is 574 kB of its size.
+
+Set the budget to your application's own size in `angular.json`, under
+`projects.<name>.architect.build.configurations.production`:
+
+```json
+{
+  "budgets": [
+    {
+      "type": "initial",
+      "maximumWarning": "2MB",
+      "maximumError": "2.5MB"
+    },
+    {
+      "type": "anyComponentStyle",
+      "maximumWarning": "4kB",
+      "maximumError": "8kB"
+    }
+  ]
+}
+```
 
 ## Published Angular kits
 

@@ -7,8 +7,7 @@ Selection uses stable IDs from `rowKey`. Compose `selection()` from the kit's `/
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { selection } from "@adapttable/vue-unstyled/selection";
 
 interface Person {

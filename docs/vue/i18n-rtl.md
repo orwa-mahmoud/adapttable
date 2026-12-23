@@ -7,11 +7,12 @@ assistive technology.
 
 ## Switch between English and Arabic
 
+The ready labels are a package of their own: `pnpm add @adapttable/i18n`.
+
 ```vue
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { getDirection } from "@adapttable/i18n";
 import { getLabels } from "@adapttable/i18n/catalog";
 
@@ -65,8 +66,10 @@ and renderer when their value resolution depends on it;
 
 ## Labels and formatting
 
-`@adapttable/i18n` is optional and framework-neutral. It exports ready locale
-bundles such as `ar` and `en`, `getLabels`, `getDirection` and RTL helpers.
+`@adapttable/i18n` is optional and framework-neutral. Its root exports
+`getDirection`, the RTL helpers and `loadLabels`; `@adapttable/i18n/catalog`
+exports `getLabels` over every locale, and `@adapttable/i18n/locales/<tag>` one
+locale's bundle.
 You may instead pass your application's own `TableLabels`. Missing labels
 fall back to English, so provide all relevant labels for a fully localized
 experience, including labels contributed by editing, filters and assistants.

@@ -12,7 +12,7 @@ loading it does not reset another adapter, the docs, or application navigation.
 ## Compatibility and setup
 
 - Angular 22 (`@angular/common`, `core`, and `forms`)
-- ngx-bootstrap 22.0.0 and RxJS 7.4 or newer within v7
+- ngx-bootstrap `^22.0.0` and RxJS 7.4 or newer within v7
 - Zoneless Angular only: ngx-bootstrap 22 does not support zone.js
 - Bootstrap CSS 5.3.8 is compiled into the kit's scoped stylesheet
 
@@ -23,18 +23,21 @@ JavaScript bundle for this adapter. ngx-bootstrap owns widget behavior.
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4
-pnpm add @adapttable/ngx-bootstrap @adapttable/angular
+npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses Angular Forms and RxJS, which `ng new`
+installs.
 
 For local source development, link `@adapttable/ngx-bootstrap@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
 versions are independent; the adapter resolves its exact binding/core dependencies.
 
-Import the package CSS once in the application entry or global stylesheet pipeline:
+Import the package CSS once in the application's global stylesheet,
+`src/styles.css`:
 
-```ts
-import "@adapttable/ngx-bootstrap/styles.css";
+```css
+@import "@adapttable/ngx-bootstrap/styles.css";
 ```
 
 The CSS is scoped even when loaded globally. It is not sufficient to import Bootstrap's

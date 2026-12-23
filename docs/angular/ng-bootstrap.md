@@ -8,23 +8,27 @@ Keep the kit and binding releases compatible with their declared dependencies.
 
 Use Angular 22, ng-bootstrap 21, Bootstrap CSS 5.3.8 and Popper 2.11.8, matching
 [the official compatibility table](https://github.com/ng-bootstrap/ng-bootstrap#dependencies).
-ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS.
-Install in an existing Angular 22 application:
+ng-bootstrap also requires `@angular/forms`, `@angular/localize` and RxJS;
+`ng new` installs Forms and RxJS. In an existing Angular 22 application, add
+Angular's localize package with its schematic first, then the kit:
 
 ```sh
-npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0
+npx ng add @angular/localize
+npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. The adapter ships its scoped Bootstrap stylesheet, so a separate
-Bootstrap package or JavaScript bundle is not required. Import
-`@angular/localize/init` once in the application's entry before bootstrapping.
-No kit-specific application provider is required.
+With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place
+of `npm install`. `ng add` asks before it installs; a script passes
+`--skip-confirmation`. The schematic installs the `@angular/localize` release that
+matches the application's Angular and adds `@angular/localize/init` to the
+build's `polyfills` in `angular.json`, where ng-bootstrap's translated labels
+need it; the application's code does not import it. The adapter ships its
+scoped Bootstrap stylesheet, so a separate Bootstrap package or JavaScript
+bundle is not required. No kit-specific application provider is required.
 
 ## Render the table
 
 ```ts
-import "@angular/localize/init";
 import { Component } from "@angular/core";
 import { type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-bootstrap";
@@ -43,8 +47,7 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    theme="dark"
-    dir="rtl"
+    [urlSync]="false"
     tableLabel="People"
   />`,
 })
@@ -61,14 +64,16 @@ export class PeopleTable {
 }
 ```
 
-Use the same optional Angular features and callbacks as the other Angular kits,
+`theme="dark"` selects Bootstrap's dark colour mode and `dir="rtl"` mirrors the
+table. Use the same optional Angular features and callbacks as the other Angular kits,
 imported from `@adapttable/ng-bootstrap/<feature>`. The host still owns every data
 write. Mobile cards, density, direction, labels and part/class hooks retain the
 binding's contracts.
 
 ## Isolated Bootstrap styles
 
-Load this kit's stylesheet once through the application's global CSS pipeline:
+Load this kit's stylesheet once in the application's global stylesheet,
+`src/styles.css`:
 
 ```css
 @import "@adapttable/ng-bootstrap/styles.css";

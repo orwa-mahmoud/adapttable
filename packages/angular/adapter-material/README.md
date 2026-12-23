@@ -11,21 +11,23 @@ labels; this kit owns buttons, fields, checkboxes, chips, cards, menus and overl
 Available on npm. Install a compatible binding and kit release together; their
 versions are independent and the kit declares its binding/core dependencies.
 
-The initial integration targets Angular **22**, Angular Material **22.2.1**
-and CDK **22.2.1**. Material requires the same CDK version. Keep Material and
-CDK together; AdaptTable packages have independent versions.
+The kit targets Angular **22**, Angular Material `^22.2.1` and CDK `^22.2.1`.
+Each Material release requires the CDK release of the same version, so install
+the two in one command and update them together; AdaptTable packages have
+independent versions.
 
-For Material 22.2.1, use Angular **22.1 or newer**. Angular 22.0.0 lacks the
-`isFieldTree` export that Material imports from `@angular/forms/signals`;
-the packed application passed with Angular 22.1.0 and 22.2.0. Keep the Angular
-framework packages on matching versions. The current peer ranges do not reject
-this incompatible Angular 22.0 combination during installation.
+Use Angular **22.1 or newer**. Angular Forms 22.0 lacks the `isFieldTree` export
+that Material imports from `@angular/forms/signals`, and the peer ranges do not
+reject that combination during installation. On Angular 22.0, update the
+framework first with `ng update @angular/core @angular/cli`.
 
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1
+npm install @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`.
 
 For local source development, link `@adapttable/angular-material@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
@@ -38,10 +40,16 @@ Angular runtime or import another adapter.
 
 ## Styling
 
-Load the host's Angular Material theme and the kit's structural styles once:
+`mat.theme` is Sass, and `ng new` writes `src/styles.css`. Rename that file to
+`src/styles.scss` and change `"styles": ["src/styles.css"]` to
+`["src/styles.scss"]` in `angular.json`, or create the application with
+`ng new --style=scss`. The theme and the kit's structural styles then go in
+that one file, the imports first:
 
 ```scss
 @use "@angular/material" as mat;
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-material/styles.css";
 
 html {
   @include mat.theme(
@@ -73,12 +81,7 @@ html.dark {
 }
 ```
 
-```css
-@import "@angular/cdk/overlay-prebuilt.css";
-@import "@adapttable/angular-material/styles.css";
-```
-
-Import CSS after the theme in the application's global style entry. The kit
+The kit
 styles are scoped to `.adapt-material` and `.adapt-material-overlay`; they do
 not reset the page or choose a global theme. For locally scoped themes, include
 `.adapt-material-overlay` in the same theme because Material/CDK portals mount

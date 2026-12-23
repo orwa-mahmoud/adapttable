@@ -11,7 +11,8 @@ This is a public package. Install `@adapttable/reka-ui`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 

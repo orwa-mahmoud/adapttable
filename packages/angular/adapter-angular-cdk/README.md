@@ -2,7 +2,7 @@
 
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
 
-An Angular 22 adapter using MIT-licensed `@angular/cdk` 22.2.1.
+An Angular 22 adapter using MIT-licensed `@angular/cdk` `^22.2.1`.
 
 Available on npm. Install a compatible binding and kit release together; their
 versions are independent and the kit declares its binding/core dependencies.
@@ -17,8 +17,11 @@ The Angular binding owns structural Chrome and behavior models.
 Install the kit and its native peers in an Angular 22 app:
 
 ```sh
-pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1
 ```
+
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses Angular Forms and RxJS, which `ng new`
+installs.
 
 For local source development, link `@adapttable/angular-cdk@workspace:*` and
 `@adapttable/angular@workspace:*` from this monorepo. The host must also
@@ -26,11 +29,12 @@ provide compatible Angular 22 `common`, `core` and `platform-browser` peers.
 AdaptTable package versions are independent; the adapter resolves its exact
 binding/core dependencies.
 
-Load these global styles in this order:
+Load these styles in this order in the application's global stylesheet,
+`src/styles.css`:
 
-```ts
-import "@angular/cdk/overlay-prebuilt.css";
-import "@adapttable/angular-cdk/styles.css";
+```css
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-cdk/styles.css";
 ```
 
 No fonts, icons, assets or license keys are required. The neutral stylesheet

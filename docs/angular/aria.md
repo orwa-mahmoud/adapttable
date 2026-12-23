@@ -1,7 +1,7 @@
 # Angular Aria adapter
 
 `@adapttable/angular-aria` targets Angular 22 and the MIT-licensed Angular
-Aria/CDK 22.2.1 pair. The kit is available on npm.
+Aria and CDK, `^22.2.1`. The kit is available on npm.
 Keep the kit and binding releases compatible with their declared dependencies.
 
 ## Architecture and controls
@@ -27,13 +27,13 @@ tokens or use the common part attributes and class-name hooks.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2
+npm install @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-Keep the host's Angular Common, Core and Platform Browser packages on compatible
-Angular 22 versions. Aria and CDK must stay on their matching 22.2.1 versions.
-No kit-specific application provider is required. Add these imports to the
-host's global stylesheet:
+With pnpm, write `pnpm add` in place of `npm install`. Each Aria release
+requires the CDK release of the same version, so install the two in one command
+and update them together. No kit-specific application provider is required. Add
+these imports to the host's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@angular/cdk/overlay-prebuilt.css";

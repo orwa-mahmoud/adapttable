@@ -57,6 +57,10 @@ localized labels and lifecycle guards. It does not silently draw a different
 kit's controls. [The feature entry map](./features.md#styled-adapter-feature-entries)
 lists each package's optional surfaces.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 For Element Plus, Vuetify, Naive UI and Nuxt UI, keep the adapter's export feature
 and select the optional binding writer explicitly:
 

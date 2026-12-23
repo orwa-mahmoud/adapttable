@@ -10,7 +10,7 @@ Mark editable columns with `editable: true`, then provide the host write:
 
 ```ts
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
+import type { ColumnDef } from "@adapttable/vue-unstyled";
 import {
   dirtyIndicators,
   editing,

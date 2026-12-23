@@ -5,7 +5,7 @@ binding releases compatible with the dependencies declared by the kit.
 
 ## Setup
 
-Use Angular 22, ngx-bootstrap **22.0.0**, and RxJS 7.4 or newer within v7.
+Use Angular 22, ngx-bootstrap `^22.0.0`, and RxJS 7.4 or newer within v7.
 ngx-bootstrap 22 requires zoneless Angular; do not load zone.js in this entry.
 Load `@adapttable/ngx-bootstrap/styles.css` once in the kit-specific entry.
 The adapter compiles Bootstrap **5.3.8** into a host-scoped stylesheet and
@@ -15,12 +15,13 @@ No Angular localize initializer or Popper dependency is required by this kit.
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4.0
+npm install @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Import the scoped stylesheet in the host's global styles, alongside
-its existing application styles:
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Import the scoped stylesheet
+in the host's global styles, `src/styles.css`, alongside its existing
+application styles:
 
 ```css
 @import "@adapttable/ngx-bootstrap/styles.css";

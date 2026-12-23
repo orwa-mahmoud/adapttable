@@ -126,6 +126,10 @@ the SVG. Supply a `label` when a domain-specific or translated summary is needed
 
 ## Compose a specialized view
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue-unstyled";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";

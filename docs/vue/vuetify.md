@@ -18,7 +18,9 @@ Applications checking dependency declarations should read the
 ## Application setup
 
 Install and register the Vuetify plugin in the host application, and import
-Vuetify's base styles and the kit's stylesheet once:
+Vuetify's base styles and the kit's stylesheet once. `vuetify/framework`
+registers no components, so each component an application draws itself, such
+as `VApp` below, is imported where it is used:
 
 ```ts
 import { createApp } from "vue";
@@ -37,6 +39,7 @@ createApp(App).use(vuetify).mount("#app");
 
 ```vue
 <script setup lang="ts">
+import { VApp } from "vuetify/components/VApp";
 import { DataTable, type ColumnDef } from "@adapttable/vuetify";
 
 interface Person {

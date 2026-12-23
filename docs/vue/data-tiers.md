@@ -6,6 +6,10 @@ Use a source when you want to own fetching or share a table's query state with
 other UI. The source is a readonly shallow ref. In script, read `source.value`;
 a top-level ref is unwrapped automatically in a Vue template.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { shallowRef } from "vue";
 import { useDataTable, useFrontendData } from "@adapttable/vue";

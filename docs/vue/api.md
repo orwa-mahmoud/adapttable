@@ -240,6 +240,10 @@ before publishing rows, totals, errors or loading state. `responseKey` attribute
 aggregate metadata to the query answered; it is not a request-generation token
 and does not prevent an obsolete same-query response from overwriting host state.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { shallowRef } from "vue";
 import { useServerData } from "@adapttable/vue";
