@@ -147,6 +147,17 @@ type ActiveVirtualizer = Pick<
   | "scrollToIndex"
 >;
 
+/**
+ * How far a scroll box is scrolled when a window starts tracking it. The
+ * virtualizer scrolls the box to its starting offset as it attaches, so a
+ * box the reader already scrolled starts from where it is.
+ */
+function scrolledOffset(
+  getScrollElement: (() => Element | null) | undefined
+): number {
+  return getScrollElement?.()?.scrollTop ?? 0;
+}
+
 function pickVirtualizer(
   elementMode: boolean,
   element: ActiveVirtualizer,
@@ -219,6 +230,7 @@ export function injectTableVirtualizer<TRow>(
       count: options.rows().length,
       enabled: enabled() && elementMode,
       scrollElement: options.getScrollElement?.() ?? undefined,
+      initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
       getItemKey,
       overscan: overscan(),
@@ -361,6 +373,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       count: options.keys().length,
       enabled: enabled() && elementMode,
       scrollElement: options.getScrollElement?.() ?? undefined,
+      initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
       getItemKey,
       overscan: overscan(),
