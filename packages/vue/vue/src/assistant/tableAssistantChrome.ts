@@ -8,6 +8,7 @@ import {
   assistantFloatingStyle,
   assistantIsBusy,
   ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantLauncherName,
   assistantLauncherStyle,
   assistantQuestion,
@@ -236,6 +237,7 @@ function launcher(
                   {
                     "aria-hidden": "true",
                     "data-adapttable-part": "assistant-launcher-waiting",
+                    style: ASSISTANT_LAUNCHER_WAITING_STYLE,
                   },
                   "•"
                 )

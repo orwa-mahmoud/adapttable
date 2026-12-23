@@ -20,6 +20,7 @@ import {
   assistantBadgeTone,
   assistantComposerState,
   ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantLauncherName,
   assistantQuestion,
   assistantRejoinable,
@@ -298,8 +299,9 @@ function Launcher({
             <span
               data-adapttable-part="assistant-launcher-waiting"
               aria-hidden="true"
+              style={ASSISTANT_LAUNCHER_WAITING_STYLE}
             >
-              {" •"}
+              •
             </span>
           ) : null}
         </span>

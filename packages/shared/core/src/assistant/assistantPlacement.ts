@@ -177,5 +177,30 @@ export function assistantButtonStyle(
  */
 export const ASSISTANT_LAUNCHER_MARK_STYLE: {
   readonly display: "flex";
+  readonly position: "relative";
   readonly fontSize: string;
-} = { display: "flex", fontSize: `calc(${LAUNCHER_SIZE} / 1.9)` };
+} = {
+  display: "flex",
+  position: "relative",
+  fontSize: `calc(${LAUNCHER_SIZE} / 1.9)`,
+};
+
+/**
+ * The dot that says a change waits for an answer: on the mark's corner, so
+ * the mark stays in the middle of its button.
+ *
+ * @public
+ */
+export const ASSISTANT_LAUNCHER_WAITING_STYLE: {
+  readonly position: "absolute";
+  readonly insetBlockStart: number;
+  readonly insetInlineEnd: number;
+  readonly fontSize: string;
+  readonly lineHeight: number;
+} = {
+  position: "absolute",
+  insetBlockStart: 0,
+  insetInlineEnd: 0,
+  fontSize: "1.75rem",
+  lineHeight: 0.6,
+};

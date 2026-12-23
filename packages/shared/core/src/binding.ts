@@ -68,6 +68,7 @@ export {
 export {
   ASSISTANT_FLOATING_MIN_WIDTH,
   ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantButtonStyle,
   assistantFloatingFits,
   assistantFloatingStyle,

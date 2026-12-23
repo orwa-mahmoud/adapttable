@@ -1152,7 +1152,10 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-launcher")?.getAttribute("aria-label")).toContain(
       "waiting"
     );
-    expect(part("assistant-launcher-waiting")).not.toBeNull();
+    // Placed against the mark it sits on, not against the page.
+    const dot = part("assistant-launcher-waiting")!;
+    expect(dot.style.position).toBe("absolute");
+    expect(dot.parentElement?.style.position).toBe("relative");
     fixture.componentInstance.extras.set({});
     await settle(fixture);
     expect(part("assistant-approval-modal")).toBeNull();

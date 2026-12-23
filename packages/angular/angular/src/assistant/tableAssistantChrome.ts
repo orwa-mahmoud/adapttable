@@ -8,6 +8,7 @@ import {
   assistantBadgeTone,
   assistantComposerState,
   ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantLauncherName,
   assistantQuestion,
   assistantRejoinable,
@@ -255,6 +256,7 @@ export class AdaptTableAssistantChrome {
       : null;
   });
   protected readonly launcherMark = ASSISTANT_LAUNCHER_MARK_STYLE;
+  protected readonly launcherWaiting = ASSISTANT_LAUNCHER_WAITING_STYLE;
   protected readonly launcherPlacement = computed(() =>
     this.resolved() === "panel"
       ? { display: "contents" }

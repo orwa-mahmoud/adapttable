@@ -1581,7 +1581,10 @@ describe("a write parked behind a closed panel", () => {
   it("says so on the launcher, so it is not left sitting unseen", () => {
     mount({ open: false, approval: pending() });
     const launcher = part("assistant-launcher")!;
-    expect(part("assistant-launcher-waiting")).not.toBeNull();
+    // Placed against the mark it sits on, not against the page.
+    const dot = part("assistant-launcher-waiting")!;
+    expect(dot).toHaveStyle({ position: "absolute" });
+    expect(dot.parentElement).toHaveStyle({ position: "relative" });
     expect(launcher).toHaveAccessibleName(/waiting for your decision/i);
   });
 

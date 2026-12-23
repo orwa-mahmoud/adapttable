@@ -367,6 +367,15 @@ describe("TableAssistantChrome", () => {
     await nextTick();
     expect(approval.approve).toHaveBeenCalledOnce();
   });
+  it("marks the closed launcher while a change waits, with the dot on the button", async () => {
+    const host = mount({ open: false, approval: pending() });
+    // Placed against the mark it sits on, not against the page.
+    const dot = host.find("assistant-launcher-waiting");
+    expect(dot?.style.position).toBe("absolute");
+    expect(dot?.parentElement?.style.position).toBe("relative");
+    await host.update({ approval: undefined });
+    expect(host.find("assistant-launcher-waiting")).toBeNull();
+  });
   it("shows progress, revocable session permissions, rejoin and actual errors", async () => {
     const revoke = vi.fn();
     const resume = vi.fn();
