@@ -200,3 +200,44 @@ it("hands back the rows a scroll step leaves in place while columns are windowed
     scope.stop();
   }
 });
+
+it("surfaces an error thrown while a drawn row is measured", async () => {
+  const { root, box } = scrollBox();
+  const data: Row[] = [{ id: "a" }, { id: "b" }];
+  const scope = effectScope();
+  const raised: unknown[] = [];
+  const listeners = process.listeners("unhandledRejection");
+  process.removeAllListeners("unhandledRejection");
+  process.on("unhandledRejection", (reason) => raised.push(reason));
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data,
+        columns: [{ key: "id" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        paginationMode: "infinite",
+        features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    const failure = new Error("measuring failed");
+    const element = document.createElement("tr");
+    vi.spyOn(element, "getBoundingClientRect").mockImplementation(() => {
+      throw failure;
+    });
+    const attach = drawnRows(shell.desktop.value.bodySlots)[0]!.attrs.ref as (
+      element: Element
+    ) => void;
+    attach(element);
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(raised).toEqual([failure]);
+  } finally {
+    scope.stop();
+    process.removeAllListeners("unhandledRejection");
+    for (const listener of listeners)
+      process.on("unhandledRejection", listener);
+  }
+});

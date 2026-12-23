@@ -41,7 +41,6 @@ import { type VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,
   type ComputedRef,
-  nextTick,
   onScopeDispose,
   shallowRef,
   triggerRef,
@@ -56,6 +55,7 @@ import {
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
+import { scheduleTick } from "../scheduleTick";
 import {
   bodySections,
   slotRows,
@@ -348,12 +348,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         return;
       }
       if (measurements.length === 0) {
-        nextTick()
-          .then(() => {
-            for (const pending of measurements.splice(0))
-              pairs.attach(...pending);
-          })
-          .catch(() => undefined);
+        scheduleTick(() => {
+          for (const pending of measurements.splice(0))
+            pairs.attach(...pending);
+        });
       }
       measurements.push(attachment);
     },
