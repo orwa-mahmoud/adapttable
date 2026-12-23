@@ -84,6 +84,7 @@ Render.props = renderProps;
   color: inherit;
   font: inherit;
   text-align: inherit;
+  text-decoration: none;
   white-space: normal;
   overflow-wrap: anywhere;
   cursor: text;

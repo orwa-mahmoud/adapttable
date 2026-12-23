@@ -17,7 +17,9 @@ import {
  * when quiet, and the outlined secondary button everywhere else.
  */
 function buttonVariant(attrs: Attrs): "primary" | "link" | "outline-secondary" {
-  if (attrs.tone === "primary") return "primary";
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
+    return "primary";
+  }
   return attrs.text === true ? "link" : "outline-secondary";
 }
 

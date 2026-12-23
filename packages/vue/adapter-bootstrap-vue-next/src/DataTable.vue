@@ -103,7 +103,7 @@ const names = keptAttrs(() => ({
     .filter(Boolean)
     .join(" "),
   // Bootstrap's own table, so `--bs-table-*` and a host theme style the rows.
-  table: ["table table-hover mb-0", props.classNames?.table]
+  table: ["table table-hover align-middle mb-0", props.classNames?.table]
     .filter(Boolean)
     .join(" "),
 }));
@@ -225,6 +225,26 @@ function setScrollElement(element: HTMLElement | null): void {
   padding: 1rem;
 }
 
+/* The page buttons sit at the end of the line. */
+.adapttable-bootstrap-vue-next [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-bootstrap-vue-next
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-bootstrap-vue-next [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 1rem;
+}
+
 .adapttable-bootstrap-vue-next [data-adapttable-part="scroll-box"] {
   min-inline-size: 0;
   overflow: auto;
@@ -287,11 +307,16 @@ function setScrollElement(element: HTMLElement | null): void {
   --bs-table-bg-state: var(--bs-table-active-bg);
 }
 
+.adapttable-bootstrap-vue-next [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+}
+
 .adapttable-bootstrap-vue-next [data-adapttable-part="sort-button"] {
   border: 0;
   padding: 0;
   height: auto;
   background: transparent;
+  font-size: inherit;
   font-weight: inherit;
   color: inherit;
 }
@@ -331,6 +356,9 @@ function setScrollElement(element: HTMLElement | null): void {
   display: inline-flex;
   align-items: center;
   line-height: 1;
+}
+.adapttable-bootstrap-vue-next-icon[data-adapttable-part="filters-icon"] {
+  margin-inline-end: 0.25rem;
 }
 
 /* The context menu anchors to an empty button fixed at the pointer. */

@@ -41,7 +41,10 @@ export function bvnSavedViewsPanelSlots(
           default: () => [
             h(
               "h2",
-              { "data-adapttable-part": "saved-views-title" },
+              {
+                class: "card-title h6",
+                "data-adapttable-part": "saved-views-title",
+              },
               props.title
             ),
             props.children,

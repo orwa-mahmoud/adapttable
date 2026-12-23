@@ -65,7 +65,10 @@ export function bvnGroupingControls(
         BBadge,
         {
           ...attrs,
-          variant: "light",
+          // Bootstrap's own surface colours, which follow its dark mode.
+          variant: null,
+          bgVariant: "body-secondary",
+          textVariant: "body",
           class: names.value.groupingChip,
           "data-level": level,
         },
@@ -100,9 +103,8 @@ export function bvnGroupingControls(
       h(BvnSelect, {
         ...attrs,
         value,
-        options,
+        options: [{ value: "", label }, ...options],
         disabled,
-        placeholder: label,
         "aria-label": label,
         class:
           attrs["data-adapttable-part"] === "grouping-add"

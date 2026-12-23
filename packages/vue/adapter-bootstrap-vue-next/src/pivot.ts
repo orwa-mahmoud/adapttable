@@ -23,7 +23,7 @@ const slots: PivotPanelSlots = {
     ),
   Zone: ({ children, label, zone, ...attrs }) =>
     h("fieldset", { ...attrs, "data-zone": zone }, [
-      h("legend", label),
+      h("legend", { class: "fs-6" }, label),
       children,
     ]),
   Field: ({

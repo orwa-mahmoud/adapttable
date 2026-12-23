@@ -125,8 +125,9 @@ export const BvnContextSurface = defineComponent(
             inert: true,
             style: {
               position: "fixed",
-              insetInlineStart: `${at.x}px`,
-              insetBlockStart: `${at.y}px`,
+              // Pointer coordinates count from the viewport's left edge.
+              left: `${at.x}px`,
+              top: `${at.y}px`,
               inlineSize: 0,
               blockSize: 0,
               padding: 0,

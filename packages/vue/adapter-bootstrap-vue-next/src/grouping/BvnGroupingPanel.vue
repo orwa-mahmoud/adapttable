@@ -45,6 +45,9 @@ Render.props = renderProps;
   inline-size: 15rem;
   max-inline-size: 100%;
 }
+.adapttable-bootstrap-vue-next-grouping .btn-link {
+  text-decoration: none;
+}
 .adapttable-bootstrap-vue-next-grouping [data-adapttable-part="grouping-chip"] {
   display: inline-flex;
   align-items: center;
