@@ -15,6 +15,7 @@ import { elementButton } from "../controls/button";
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { elementValueField } from "../controls/valueField";
 
 defineOptions({ name: "ElementFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
@@ -83,14 +84,22 @@ const controls: FilterHeaderSlots = {
       class: control.className,
       onChange: control.onChange,
     }),
+  // A calendar under a header cell mounts outside the scroll box, as the
+  // checklist does, so a short table does not clip it.
   Range: (control) =>
-    h(ElementInput, {
-      value: control.value,
-      type: control.type,
-      dir: props.dir,
-      "aria-label": control.label,
-      onChange: control.onChange,
-    }),
+    elementValueField(
+      {
+        value: control.value,
+        type: control.type,
+        dir: props.dir,
+        "aria-label": control.label,
+        onChange: control.onChange,
+      },
+      {
+        teleported: true,
+        appendTo: fullscreen.value?.container ?? undefined,
+      }
+    ),
   Multi: (control) =>
     h(
       ElPopover,

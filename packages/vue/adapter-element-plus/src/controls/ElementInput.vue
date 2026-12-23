@@ -30,6 +30,10 @@ const {
   /** A class for the native field, beside the one the wrapper takes. */
   inputClass?: string;
 }>();
+defineSlots<{
+  /** Drawn inside the field, before the text, by Element Plus's own prefix. */
+  prefix?: () => unknown;
+}>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<InputInstance>();
 const input = computed(() => control.value?.input ?? control.value?.textarea);
@@ -54,5 +58,7 @@ defineExpose({ input, focus: () => control.value?.focus() });
     :input-style="inputStyle"
     :validate-event="false"
     @update:model-value="emit('change', $event)"
-  />
+  >
+    <template v-if="$slots.prefix" #prefix><slot name="prefix" /></template>
+  </ElInput>
 </template>

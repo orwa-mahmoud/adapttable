@@ -296,11 +296,6 @@ function setScrollElement(element: HTMLElement | null): void {
   box-shadow: var(--el-box-shadow-lighter);
 }
 
-.adapttable-element-plus :is(button, input, select):focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 2px;
-}
-
 @media (max-width: 40rem) {
   .adapttable-element-plus .el-button {
     min-block-size: 2.75rem;
@@ -364,31 +359,10 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-element-plus-table {
   overflow: visible;
-  background: var(--el-bg-color);
-  border-color: var(--el-border-color-lighter);
 }
 
 .adapttable-element-plus-mobile-card[data-adapttable-part="card"] {
   padding: 0;
-}
-
-.adapttable-element-plus [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-}
-
-.adapttable-element-plus [data-adapttable-part="card-label"] {
-  color: var(--el-text-color-secondary);
-  font-weight: 500;
-}
-
-.adapttable-element-plus [data-adapttable-part="card-value"] {
-  margin: 0;
-  overflow-wrap: anywhere;
-  min-inline-size: 0;
 }
 
 .adapttable-element-plus
@@ -400,28 +374,15 @@ function setScrollElement(element: HTMLElement | null): void {
   white-space: normal;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field pushes the toolbar controls to the end of the row; its icon is
+ * the input's own prefix. */
 .adapttable-element-plus [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 14rem;
   max-inline-size: 28rem;
   min-inline-size: 0;
   margin-inline-end: auto;
-}
-.adapttable-element-plus [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.625rem;
-  z-index: 1;
-  color: var(--el-text-color-placeholder);
-  pointer-events: none;
-}
-.adapttable-element-plus
-  [data-adapttable-part="search-field"]
-  .el-input__wrapper {
-  padding-inline-start: 2rem;
 }
 
 .adapttable-element-plus[data-density="compact"] :is(th, td),
@@ -546,7 +507,9 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-element-plus-column-panel
   [data-adapttable-part="column-menu-item"] {
   display: grid;
-  grid-template-columns: 2rem 2rem minmax(0, 1fr) 2rem 2rem;
+  grid-template-columns:
+    var(--el-component-size) var(--el-component-size) minmax(0, 1fr)
+    var(--el-component-size) var(--el-component-size);
   align-items: center;
   gap: 0.25rem;
   margin-block: 0.25rem;
@@ -580,9 +543,9 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   padding-inline: 0;
   margin-inline-start: 0;
-  inline-size: 2rem;
-  min-inline-size: 2rem;
-  min-block-size: 2rem;
+  inline-size: var(--el-component-size);
+  min-inline-size: var(--el-component-size);
+  min-block-size: var(--el-component-size);
 }
 .adapttable-element-plus-column-panel
   [data-adapttable-part="column-menu-submenu"] {
@@ -637,13 +600,6 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   color: var(--el-color-danger);
 }
-/* A pinned column's pin button fills with the primary colour. */
-.adapttable-element-plus-column-panel
-  [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
-  border-color: var(--el-color-primary);
-  background-color: var(--el-color-primary);
-  color: var(--el-color-white);
-}
 .adapttable-element-plus-column-panel [data-active] {
   color: var(--el-color-primary);
   background: var(--el-color-primary-light-9);
@@ -674,11 +630,6 @@ function setScrollElement(element: HTMLElement | null): void {
   font-weight: 600;
 }
 
-.adapttable-element-plus [data-adapttable-part="group-card"] > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 .adapttable-element-plus
   [data-adapttable-part="group-card"]
   [data-adapttable-part="group-aggregate"] {
@@ -716,7 +667,7 @@ function setScrollElement(element: HTMLElement | null): void {
   max-inline-size: 100%;
   padding-inline-start: 0.625rem;
   border: 1px solid var(--el-color-primary-light-7);
-  border-radius: 6px;
+  border-radius: var(--el-border-radius-base);
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
   font-size: 0.8125rem;
@@ -756,7 +707,7 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--el-border-radius-base);
   background: var(--el-fill-color-light);
   overflow-wrap: anywhere;
 }

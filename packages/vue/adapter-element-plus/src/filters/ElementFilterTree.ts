@@ -21,8 +21,8 @@ import {
 } from "vue";
 
 import { elementButton } from "../controls/button";
-import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { elementValueField } from "../controls/valueField";
 
 const controls: FilterTreeSlots<VNodeChild> = {
   Select: (control) =>
@@ -65,7 +65,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { default: () => control.label }
           ),
         default: () =>
-          h(ElementInput, {
+          elementValueField({
             value: control.value,
             type: control.type,
             class: control.className,
