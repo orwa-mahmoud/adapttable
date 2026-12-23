@@ -20,6 +20,11 @@
 "@adapttable/element-plus": patch
 "@adapttable/naive-ui": patch
 "@adapttable/nuxt-ui": patch
+"@adapttable/quasar": patch
+"@adapttable/reka-ui": patch
+"@adapttable/shadcn-vue": patch
+"@adapttable/vue-ark-ui": patch
+"@adapttable/vue-headless-ui": patch
 "@adapttable/vue-unstyled": patch
 "@adapttable/vuestic-ui": patch
 "@adapttable/vuetify": patch
@@ -28,6 +33,6 @@
 The first load and a dragged row look right in every kit.
 
 - While rows load, MUI, Chakra, Radix and Base UI show their own table with one bar per column, inside the table's width. The placeholder table fills the width in Angular Unstyled, Material, Aria, CDK, Taiga UI and Spartan.
-- On a phone the placeholders are the library's own cards, spaced like the cards that replace them. Element Plus draws its shimmer.
+- On a phone the placeholders are the library's own cards, spaced like the cards that replace them. Element Plus draws its shimmer, and BootstrapVue Next's placeholder rows have its table's lines and padding.
 - A row being dragged fades, and a line marks where it lands, in every Angular and Vue kit.
 - A failed load keeps its distance from the table's edge in Angular Aria and Angular CDK.
