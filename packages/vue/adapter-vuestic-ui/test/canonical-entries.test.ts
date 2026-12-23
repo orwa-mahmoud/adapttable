@@ -126,7 +126,7 @@ describe("Vuestic UI canonical public entries", () => {
         expect(spacer.classList.contains("host-spacer")).toBe(true);
         expect(spacer.getAttribute("aria-hidden")).toBe("true");
       }
-      const bottom = spacers[1];
+      const bottom = spacers.at(-1);
       if (!bottom) throw new Error("Missing trailing spacer");
       expect(
         Number.parseFloat(

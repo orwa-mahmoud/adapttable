@@ -449,7 +449,7 @@ describe("native specialized structural class hooks", () => {
             String(columns.length)
           );
       }
-      const bottom = spacers[1]!;
+      const bottom = spacers[count - 1]!;
       const padding = mobile ? bottom : find(bottom, "td");
       expect(Number.parseFloat(padding.style.height)).toBeGreaterThan(0);
       const visibleRows = host.querySelectorAll(
