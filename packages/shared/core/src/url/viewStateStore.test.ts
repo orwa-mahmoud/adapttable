@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resetDevWarnings } from "../utils/devWarn";
 import { createMemoryAdapter } from "./historyAdapter";
+import { groupCollapseSlice } from "./viewStateSlices";
 import {
   createTableViewStore,
   createUrlSliceStore,
@@ -525,6 +526,63 @@ describe("createUrlSliceStore", () => {
     expect(adapter.getSearch()).toBe("page=6&atv=1");
     expect(store.getSnapshot()).toBe(6);
     release();
+  });
+
+  describe("a value the URL has no room for", () => {
+    const groups = Array.from({ length: 900 }, (_, i) => `group-${i}`);
+    const collapse = (search = "") => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      const adapter = createMemoryAdapter(search);
+      const store = createUrlSliceStore({ adapter }, groupCollapseSlice, {});
+      const listener = vi.fn();
+      store.subscribe(listener);
+      return { adapter, store, listener, warn };
+    };
+
+    it("stays the slice's own, with a development warning", () => {
+      const { adapter, store, listener, warn } = collapse("groupClosed=a");
+      store.set(groups);
+      expect(store.getSnapshot()).toEqual(groups);
+      expect(store.getSnapshot()).toBe(store.getSnapshot());
+      expect(listener).toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("no room in the URL")
+      );
+      // The rest of the URL moves on without it.
+      adapter.setSearch(`${adapter.getSearch()}&page=2`);
+      expect(store.getSnapshot()).toEqual(groups);
+    });
+
+    it("gives way to the next change and to a URL that carries another", () => {
+      const first = collapse();
+      first.store.set(groups);
+      first.store.set(["a"]);
+      expect(first.store.getSnapshot()).toEqual(["a"]);
+      expect(first.adapter.getSearch()).toContain("groupClosed=a");
+
+      const second = collapse();
+      second.store.set(groups);
+      second.adapter.setSearch("groupClosed=b");
+      expect(second.store.getSnapshot()).toEqual(["b"]);
+      second.store.set([]);
+      expect(second.store.getSnapshot()).toEqual([]);
+    });
+
+    it("tells a debounced slice's readers once it is written", () => {
+      vi.useFakeTimers();
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const adapter = createMemoryAdapter("");
+      const store = createUrlSliceStore(
+        { adapter },
+        { ...groupCollapseSlice, writeDebounceMs: 150 },
+        {}
+      );
+      store.set(groups);
+      vi.advanceTimersByTime(150);
+      expect(store.getSnapshot()).toEqual(groups);
+    });
   });
 
   it("flushes a value still waiting on its debounce, and nothing otherwise", () => {
