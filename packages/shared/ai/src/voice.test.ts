@@ -137,6 +137,28 @@ describe("dictating into the draft", () => {
     expect(recognizer.live()?.lang).toBe("en-GB");
   });
 
+  it("keeps listening when the recognizer before it ends late", () => {
+    const { live } = installRecognizer();
+    const drafts: string[] = [];
+    const speech = createSpeechInput({ onDraft: (text) => drafts.push(text) });
+    speech.start();
+    const first = live()!;
+    speech.stop();
+    speech.start();
+    const second = live()!;
+    expect(second).not.toBe(first);
+    first.onresult?.({
+      resultIndex: 0,
+      results: { length: 1, 0: { isFinal: true, 0: { transcript: "old" } } },
+    });
+    first.onerror?.({ error: "aborted" });
+    first.onend?.();
+    expect(speech.getState().status).toBe("listening");
+    expect(drafts).toEqual([]);
+    speech.dispose();
+    expect(second.abort).toHaveBeenCalledOnce();
+  });
+
   it("goes back to idle when the recognizer ends", () => {
     const recognizer = installRecognizer();
     const input = createSpeechInput();

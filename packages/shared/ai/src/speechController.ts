@@ -184,8 +184,11 @@ export function createSpeechInput(
     live.lang = language;
     live.continuous = true;
     live.interimResults = true;
+    // A stopped recognizer still reports its end, and by then the reader may
+    // be talking to the next one.
+    const current = (): boolean => !disposed && recognition === live;
     live.onresult = (event) => {
-      if (disposed) return;
+      if (!current()) return;
       let heard = "";
       for (
         let index = event.resultIndex;
@@ -201,7 +204,7 @@ export function createSpeechInput(
       publish();
     };
     live.onerror = (event) => {
-      if (disposed) return;
+      if (!current()) return;
       const code = event.error ?? "error";
       // A refusal is a thing to say out loud, not a control that does nothing.
       if (code === "not-allowed" || code === "service-not-allowed") {
@@ -211,7 +214,7 @@ export function createSpeechInput(
       fail("error", code);
     };
     live.onend = () => {
-      if (disposed) return;
+      if (!current()) return;
       recognition = undefined;
       if (status === "listening") {
         status = "idle";
