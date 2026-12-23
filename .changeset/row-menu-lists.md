@@ -33,3 +33,4 @@ In every Vue kit:
 - The menu shows each action's icon beside its label.
 - A row or bulk action whose `color` is `"red"`, `"danger"` or `"error"` is drawn in the library's danger colour, in the row and in the menu.
 - A bulk action's icon shows in Reka UI, Ark UI and Headless UI too.
+- Vuetify's menu says why an action is blocked, under its label.

@@ -135,6 +135,26 @@ export function rowMenuTests(kit: VueRowMenuKit): readonly ConformanceTest[] {
       ).toEqual([false, true, false]);
     });
 
+    it("says in the row menu why an action is blocked", async () => {
+      const { items } = await openMenu([
+        {
+          key: "archive",
+          label: "Archive",
+          onClick: vi.fn(),
+          disabledReason: () => "Still in use",
+        },
+        { key: "open", label: "Open", onClick: vi.fn() },
+      ]);
+      const says = (item: HTMLElement) =>
+        item.title === "Still in use" ||
+        item.textContent?.includes("Still in use") === true;
+      expect(items.map(says)).toEqual([true, false]);
+      expect(items.map((item) => item.getAttribute("aria-label"))).toEqual([
+        "Archive",
+        "Open",
+      ]);
+    });
+
     const dangerous = (elements: readonly Element[]) =>
       elements.map(
         (element) =>

@@ -44,6 +44,16 @@ function triggerAttrs(activator: Record<string, unknown>): Attrs {
     }
   );
 }
+/** VListItem's `title` is its text, so why an action is blocked goes under it. */
+function menuItemText(action: RowActionControl<TRow>): Attrs {
+  const { title } = action.attrs;
+  const reason = title === action.label ? undefined : title;
+  return {
+    title: action.label,
+    subtitle: reason,
+    "aria-description": reason,
+  };
+}
 function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
   const native: ButtonHTMLAttributes = {
     type: "button",
@@ -58,7 +68,11 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
         isDangerColor(action.action.color) ? "text-error" : undefined,
       ],
       ...(menu
-        ? { title: action.label, tag: "button", prependGap: 12 }
+        ? {
+            ...menuItemText(action),
+            tag: "button",
+            prependGap: 12,
+          }
         : { variant: "text", size: "small" }),
     }
   );
