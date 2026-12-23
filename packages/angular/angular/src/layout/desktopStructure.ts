@@ -8,7 +8,8 @@
  * and forwards them here.
  */
 import type { Attrs } from "@adapttable/angular";
-import { PIN_Z } from "@adapttable/core/binding";
+import type { CssProperties } from "@adapttable/core";
+import { PIN_Z, rowReorderDropCellStyle } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
@@ -48,6 +49,23 @@ const STRUCTURE_ROW_PARTS = {
   headerGroup: "header-group-row",
   detail: "detail-row",
 } as const;
+
+/**
+ * A row's or a cell's own style with a drag's paint over it. A property the
+ * paint leaves open stays the element's, and a drop line is drawn over the
+ * shadow the element already has.
+ */
+function withPaint(own: unknown, paint: CssProperties): CssProperties {
+  const style = { ...(own as CssProperties | undefined) };
+  if (paint.opacity !== undefined) style.opacity = paint.opacity;
+  if (paint.boxShadow !== undefined) {
+    style.boxShadow =
+      style.boxShadow && style.boxShadow !== "none"
+        ? `${paint.boxShadow}, ${style.boxShadow}`
+        : paint.boxShadow;
+  }
+  return style;
+}
 
 /** A rail the structure measures: a leading rail, or the trailing actions. */
 type MeasuredRail = RailPart | "actions";
@@ -296,6 +314,25 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     };
   }
 
+  /**
+   * The drop edge for the cells of the row under the drag: a cell with a
+   * background of its own covers what its row paints. Every other row has none.
+   */
+  protected cellPaint(
+    entry: BodyRow<TRow>,
+    summary: boolean
+  ): CssProperties | undefined {
+    const reorder = summary ? undefined : this.view().reorder?.();
+    return rowReorderDropCellStyle(
+      reorder?.rowAttrs(this.rowId(entry.row), entry.index)["data-drop"]
+    );
+  }
+
+  /** A cell's attributes with the drop edge; the same record without one. */
+  protected painted(attrs: Attrs, paint: CssProperties | undefined): Attrs {
+    return paint ? { ...attrs, style: withPaint(attrs.style, paint) } : attrs;
+  }
+
   /** The context a kit's row template renders. */
   protected rowBox(
     content: TemplateRef<unknown>,
@@ -305,16 +342,14 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       readonly inert?: boolean;
       readonly dragging?: string | null;
       readonly drop?: string | null;
-      readonly paint?: object;
+      readonly paint?: CssProperties;
     }
   ) {
     const own = part ? { ...attrs, "data-adapttable-part": part } : attrs;
     return {
       content,
       part,
-      attrs: wiring?.paint
-        ? { ...own, style: { ...(own.style as object), ...wiring.paint } }
-        : own,
+      attrs: this.painted(own, wiring?.paint),
       inert: wiring?.inert === true,
       dragging: wiring?.dragging ?? null,
       drop: wiring?.drop ?? null,
