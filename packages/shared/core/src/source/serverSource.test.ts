@@ -662,6 +662,56 @@ describe("createServerSource", () => {
       }
     );
 
+    it("puts a live change of the last page in its place while the next loads", () => {
+      const { host, pageTwo } = askedForPageThree({});
+      const patched = [pageTwo[0]!, { id: "d", amount: 9 }];
+      const during = host({ rows: patched, loading: true });
+      expect(ids(during)).toEqual(["a", "b", "c", "d"]);
+      expect(during.rows[3]?.amount).toBe(9);
+      expect(during.isFetchingNextPage).toBe(true);
+      // A second change, and one that adds a row.
+      const again = host({
+        rows: [...rowsOf("n"), ...patched],
+        loading: true,
+      });
+      expect(ids(again)).toEqual(["a", "b", "n", "c", "d"]);
+      const landed = host({ rows: rowsOf("e", "f") });
+      expect(ids(landed)).toEqual(["a", "b", "n", "c", "d", "e", "f"]);
+      expect(landed.rows[4]?.amount).toBe(9);
+    });
+
+    it("puts a live change in place while the next page has failed", () => {
+      const { host, pageTwo } = askedForPageThree({
+        supports: { cursor: true },
+        total: 0,
+      });
+      host({ rows: pageTwo, nextCursor: "t3", error });
+      const patched = [{ id: "c", amount: 9 }, pageTwo[1]!];
+      const frame = host({ rows: patched, nextCursor: "t3", error });
+      expect(ids(frame)).toEqual(["a", "b", "c", "d"]);
+      expect(frame.rows[2]?.amount).toBe(9);
+      expect(frame.hasNextPage).toBe(true);
+    });
+
+    it("shows a next page already in a cache while it refreshes", () => {
+      const { host } = askedForPageThree({});
+      const cached = rowsOf("e", "f");
+      const early = host({ rows: cached, loading: true });
+      expect(ids(early)).toEqual(["a", "b", "c", "d", "e", "f"]);
+      expect(early.isFetchingNextPage).toBe(false);
+      const patched = [cached[0]!, { id: "f", amount: 9 }];
+      const during = host({ rows: patched, loading: true });
+      expect(ids(during)).toEqual(["a", "b", "c", "d", "e", "f"]);
+      expect(ids(host({ rows: patched }))).toEqual([
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+      ]);
+    });
+
     it("appends the failed page when a retry brings it", () => {
       const { source, host, pageTwo } = askedForPageThree({});
       host({ rows: pageTwo, error });

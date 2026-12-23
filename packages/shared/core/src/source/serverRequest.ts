@@ -549,8 +549,21 @@ export interface TrackedAppend<TRow> extends AppendStash<TRow> {
 }
 
 /**
+ * Whether `rows` is the page before with a live change in it: a changed page
+ * keeps the row objects the change left alone, and another page holds none.
+ */
+function isChangedPage<TRow>(
+  before: readonly TRow[],
+  rows: readonly TRow[]
+): boolean {
+  const known = new Set(before);
+  return rows.some((row) => known.has(row));
+}
+
+/**
  * The append with the host's answer taken in. The same object while nothing
- * about it changed.
+ * about it changed. Until the next page answers, a live change of the page
+ * before takes that page's place.
  *
  * @internal
  */
@@ -565,7 +578,22 @@ export function trackAppend<TRow>(
   const { rows, loading, failed } = answer;
   const to = (phase: TrackedAppend<TRow>["phase"]) =>
     phase === append.phase ? append : { ...append, phase };
-  if (rows.length > 0 && rows !== append.prevProp) return to("landed");
+  if (rows.length > 0 && rows !== append.prevProp) {
+    const waiting =
+      append.phase === "failed" ||
+      (append.phase === "asked" && (loading || failed));
+    if (!waiting || !isChangedPage(append.prevProp, rows)) return to("landed");
+    const before = append.rows.slice(
+      0,
+      append.rows.length - append.prevProp.length
+    );
+    return {
+      ...append,
+      rows: [...before, ...rows],
+      prevProp: rows,
+      phase: loading ? "asked" : "failed",
+    };
+  }
   // No rows of the page are in hand: a host keeps the page before, or clears
   // its rows, both while a request runs and after it failed.
   if (loading) return append.phase === "landed" ? append : to("asked");

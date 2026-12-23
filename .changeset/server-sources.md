@@ -15,3 +15,4 @@ Server sources page by cursor, follow the table's mode and write their query.
 - `serializeTableQuery(query)` writes the query a server source hands your handler as a query string: page, search, sort, filters, the filter tree, grouping, aggregates and the cursor. `parseTableQuery` of `@adapttable/server` reads it back.
 - A React table hidden while its request runs, as in a kept tab, asks for its rows again when it is shown.
 - An infinite server list keeps the pages it has loaded when the next one fails. Retry, or scrolling on once the error is cleared, asks for the failed page again and adds it below.
+- A live change of the last loaded page, made while the next page of an infinite server list loads, updates that page in place.
