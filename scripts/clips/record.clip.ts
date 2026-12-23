@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { resultPath } from "./paths.mjs";
 import { recordPlay } from "./recorder";
@@ -30,10 +30,9 @@ for (const play of plan.plays) {
     const file = resultPath(plan.workDir, play.kit.id, play.feature);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) {
-      throw new Error(
-        `${play.kit.id} ${play.feature} was not recorded:\n${result.problems.join("\n")}`
-      );
-    }
+    expect(
+      result.ok,
+      `${play.kit.id} ${play.feature} was not recorded:\n${result.problems.join("\n")}`
+    ).toBe(true);
   });
 }
