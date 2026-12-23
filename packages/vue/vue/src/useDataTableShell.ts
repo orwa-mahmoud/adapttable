@@ -147,6 +147,7 @@ import {
   rowReorderControlKey,
   rowReorderModelKey,
 } from "./specialized/contracts";
+import type { VueRowReorderModel } from "./specialized/rowReorder";
 import { useOptionFields, useScopeActivity } from "./store";
 import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
 import { useDataTable } from "./useDataTable";
@@ -965,7 +966,12 @@ export function useDataTableShell<TRow>(
             }),
         }
       : cell;
-  const decorateRow = (original: TableRowModel<TRow>): TableRowModel<TRow> => {
+  const reorderIndex = (rowId: string): number =>
+    visibleRowPositions.value.find(rowId) ?? -1;
+  const decorateRow = (
+    original: TableRowModel<TRow>,
+    reorder: VueRowReorderModel<TRow> | undefined
+  ): TableRowModel<TRow> => {
     const ownsRow =
       original.detail || rowActionControls.value
         ? rowControlOwner(original.row)
@@ -986,9 +992,8 @@ export function useDataTableShell<TRow>(
         },
       });
     }
-    const reorder = rowReorder.value;
     if (reorder && !original.summary) {
-      const localIndex = visibleRowPositions.value.find(original.key) ?? -1;
+      const localIndex = reorderIndex(original.key);
       const model = original;
       original = {
         ...model,
@@ -1079,16 +1084,26 @@ export function useDataTableShell<TRow>(
     }
   );
   const decorator = (element: "row" | "card") =>
-    keptByRow((wiring: TableRowModel<TRow>) =>
-      computed(() => {
-        const drawn = decorateNavigation(decorateRow(wiring));
+    keptByRow((wiring: TableRowModel<TRow>) => {
+      // A drag reports each row it passes; only the rows it marks change.
+      const reorder = computed<VueRowReorderModel<TRow> | undefined>(
+        (previous) => {
+          const next = rowReorder.value;
+          return previous &&
+            next?.drawsRowAs?.(previous, wiring.key, reorderIndex(wiring.key))
+            ? previous
+            : next;
+        }
+      );
+      return computed(() => {
+        const drawn = decorateNavigation(decorateRow(wiring, reorder.value));
         // Whether rows are selectable, not the selection itself: a row reads
         // its own selected state when it is drawn.
         return selectable.value
           ? withLiveSelection(drawn, currentSelection, element)
           : drawn;
-      })
-    );
+      });
+    });
   const decorated = { row: decorator("row"), card: decorator("card") };
   const decorate = (
     wiring: TableRowModel<TRow>,

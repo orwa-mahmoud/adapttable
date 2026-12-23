@@ -9,10 +9,17 @@ import {
   desktopTableStyle,
   type HeaderGroupCell,
   type HtmlGroupedHeaderCell,
+  rowReorderDropCellStyle,
   sortIndexOf,
   sortLevelOf,
 } from "@adapttable/core/binding";
-import { computed, type ComputedRef, type VNodeChild } from "vue";
+import {
+  computed,
+  type ComputedRef,
+  type CSSProperties,
+  normalizeStyle,
+  type VNodeChild,
+} from "vue";
 
 import { type Attrs, keptAttrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { CellContext, ColumnDef, HeaderContext } from "../columnDef";
@@ -243,6 +250,34 @@ function keptRowModels<TRow>(
   );
 }
 
+/** The edge a dragged row would drop at, on the row under it. */
+type DropEdge = Parameters<typeof rowReorderDropCellStyle>[0];
+
+/**
+ * A body cell's attributes with its row's drop line, while a dragged row is
+ * over that row; any other row's cell keeps the attributes it has. The line
+ * sits on the cell because a cell with a background covers its row's.
+ *
+ * @param row - The row the cell is in.
+ * @param attrs - The cell's attributes.
+ * @returns The attributes to draw.
+ */
+export function dropEdgeCellAttrs(
+  row: Pick<TableRowModel<unknown>, "attrs"> | undefined,
+  attrs: Attrs
+): Attrs {
+  const line = rowReorderDropCellStyle(row?.attrs["data-drop"] as DropEdge);
+  if (!line) return attrs;
+  const own = normalizeStyle(attrs.style) as CSSProperties | undefined;
+  return {
+    ...attrs,
+    style: {
+      ...own,
+      boxShadow: [line.boxShadow, own?.boxShadow].filter(Boolean).join(", "),
+    },
+  };
+}
+
 /**
  * A rail cell's attributes: the table's pin attributes for that rail under
  * the kit's own. Every kit draws its rails through this, so a pinned column
@@ -252,6 +287,7 @@ function keptRowModels<TRow>(
  * @param rail - Which rail.
  * @param header - Whether the cell is in the header.
  * @param attrs - The kit's attributes for the cell.
+ * @param row - The body row the cell is in, whose drop line it draws.
  *
  * @public
  */
@@ -259,9 +295,13 @@ export function railCellAttrs<TRow>(
   model: Pick<DesktopTableModel<TRow>, "railAttrs">,
   rail: TableRail,
   header: boolean,
-  attrs: Attrs
+  attrs: Attrs,
+  row?: Pick<TableRowModel<TRow>, "attrs">
 ): Record<string, unknown> {
-  return mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs);
+  return dropEdgeCellAttrs(
+    row,
+    mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs)
+  );
 }
 
 export function useDesktopTableModel<TRow>(

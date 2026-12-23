@@ -44,6 +44,7 @@ import type { RowActionControl } from "./modelChannels";
 import { desktopRowContext, tableRowView } from "./rowView";
 import {
   type DesktopTableModel,
+  dropEdgeCellAttrs,
   type MobileCardsModel,
   railCellAttrs,
   type TableBodySlot,
@@ -329,12 +330,20 @@ const CELL_PROPS = new WeakMap<
  *
  * @param cell - The cell's model.
  * @param className - The kit's class for a body cell.
+ * @param row - The row the cell is in, whose drop line it draws.
  *
  * @public
  */
 export function tableCellProps<TRow>(
   cell: Pick<TableCellModel<TRow>, "key" | "attrs">,
-  className?: string
+  className?: string,
+  row?: Pick<TableRowModel<TRow>, "attrs">
+): Record<string, unknown> {
+  return dropEdgeCellAttrs(row, cellProps(cell, className));
+}
+function cellProps<TRow>(
+  cell: Pick<TableCellModel<TRow>, "key" | "attrs">,
+  className: string | undefined
 ): Record<string, unknown> {
   const known = CELL_PROPS.get(cell.attrs);
   if (known && known.className === className && known.props.key === cell.key)
@@ -482,8 +491,12 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             },
           })
         : null;
-    const rail = (name: TableRail, header: boolean, attrs: Attrs) =>
-      railCellAttrs(model, name, header, attrs);
+    const rail = (
+      name: TableRail,
+      header: boolean,
+      attrs: Attrs,
+      row?: TableRowModel<TRow>
+    ) => railCellAttrs(model, name, header, attrs, row);
     const expandHeader = (rowspan = 1): VNodeChild =>
       model.expandLabel
         ? h(
@@ -648,7 +661,8 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
                   mergeVueAttrs(row.expandCellAttrs ?? {}, {
                     class: [classNames.td, classNames.expandCell],
                     "data-adapttable-part": "expand-cell",
-                  })
+                  }),
+                  row
                 ),
                 [
                   row.detail
@@ -672,32 +686,42 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
           model.reorderLabel
             ? h(
                 "td",
-                rail("reorder", false, {
-                  class: [classNames.td, classNames.reorderCell],
-                  "data-adapttable-part": "reorder-cell",
-                }),
+                rail(
+                  "reorder",
+                  false,
+                  {
+                    class: [classNames.td, classNames.reorderCell],
+                    "data-adapttable-part": "reorder-cell",
+                  },
+                  row
+                ),
                 [row.reorder?.(false)]
               )
             : null,
           model.headerCheckboxAttrs
             ? h(
                 "td",
-                rail("selection", false, {
-                  class: classNames.selectionCell,
-                  "data-adapttable-part": "selection-cell",
-                  style: {
-                    width: "1%",
-                    minWidth: "44px",
-                    whiteSpace: "nowrap",
-                    textAlign: "center",
+                rail(
+                  "selection",
+                  false,
+                  {
+                    class: classNames.selectionCell,
+                    "data-adapttable-part": "selection-cell",
+                    style: {
+                      width: "1%",
+                      minWidth: "44px",
+                      whiteSpace: "nowrap",
+                      textAlign: "center",
+                    },
                   },
-                }),
+                  row
+                ),
                 [row.checkboxAttrs ? selection(row.checkboxAttrs, false) : null]
               )
             : null,
           columnSpacer("td", "start"),
           ...row.cells.map((cell) =>
-            h("td", tableCellProps(cell, classNames.td), [
+            h("td", tableCellProps(cell, classNames.td, row), [
               cellContent(cell, row, slots, classNames, !model.expandLabel),
             ])
           ),
@@ -705,10 +729,15 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
           model.actionsLabel
             ? h(
                 "td",
-                rail("actions", false, {
-                  class: classNames.actionsCell,
-                  "data-adapttable-part": "actions-cell",
-                }),
+                rail(
+                  "actions",
+                  false,
+                  {
+                    class: classNames.actionsCell,
+                    "data-adapttable-part": "actions-cell",
+                  },
+                  row
+                ),
                 actionContent(row)
               )
             : null,
