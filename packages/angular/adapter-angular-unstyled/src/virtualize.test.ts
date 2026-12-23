@@ -5,6 +5,7 @@
  */
 import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
+import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -162,7 +163,10 @@ describe("virtualize (unstyled Angular)", () => {
     });
     layout.row = measured;
     await mount({
-      features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+      features: [
+        columnLayout(),
+        virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+      ],
       maxHeight: 200,
     });
     expect(measured).toHaveBeenCalled();
@@ -170,7 +174,10 @@ describe("virtualize (unstyled Angular)", () => {
 
   it("leaves bounded virtual loading to the window instead of a page sentinel", async () => {
     await mount({
-      features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+      features: [
+        columnLayout(),
+        virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+      ],
       maxHeight: 200,
       data: Array.from({ length: 1000 }, (_, index) => ({
         id: String(index),
@@ -241,6 +248,7 @@ describe("virtualize (unstyled Angular)", () => {
     );
     const fixture = await mount({
       features: [
+        columnLayout(),
         virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
         { id: "window-observer", mount: mounted },
       ],
@@ -289,7 +297,7 @@ describe("virtualize (unstyled Angular)", () => {
 
   it("renders only the columns scrolled into view, with spacers for the rest", async () => {
     const fixture = await mount({
-      features: [virtualize({ virtualizeColumns: true })],
+      features: [columnLayout(), virtualize({ virtualizeColumns: true })],
       columns: COLUMNS,
       maxHeight: 400,
     });

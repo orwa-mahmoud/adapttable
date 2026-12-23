@@ -236,6 +236,26 @@ export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
 }
 
 /**
+ * Apply the column layout a table is given: the hidden columns, order, pins
+ * and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+ *
+ * ```ts
+ * import { columnLayout } from "@adapttable/ng-zorro/column-layout";
+ *
+ * readonly features = [columnLayout()];
+ * readonly layout = { hidden: ["notes"], pinned: { name: "start" } };
+ * // <adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+ * ```
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function columnLayout(): AdaptTableFeature {
+  return coreFeature("column-layout");
+}
+
+/**
  * Columns resized by dragging their edge.
  *
  * @returns The feature.

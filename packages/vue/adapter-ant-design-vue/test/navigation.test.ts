@@ -7,6 +7,7 @@ import {
   columnSelectionCheckbox,
 } from "../src/cell-navigation";
 import { cellSpan } from "../src/cell-span";
+import { columnLayout } from "../src/column-layout";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
 import { selectionStats, statusBar } from "../src/status-bar";
@@ -266,7 +267,12 @@ describe("Ant Design Vue grid navigation and status", () => {
   it("computes visible-column statistics after a host hides another column", async () => {
     const { root } = fixture({
       defaultColumnLayout: { hidden: ["name"] },
-      features: [cellNavigation(), columnSelectionCheckbox(), selectionStats()],
+      features: [
+        columnLayout(),
+        cellNavigation(),
+        columnSelectionCheckbox(),
+        selectionStats(),
+      ],
     });
     await tick();
     expect(root.querySelector('td[data-column-key="name"]')).toBeNull();

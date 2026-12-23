@@ -2,6 +2,7 @@ import { coreSavedViews } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { type MaybeRefOrGetter, onScopeDispose, toValue } from "vue";
 
+import { layoutFeature } from "../columns/columnLayoutModel";
 import { useSavedViews, type UseSavedViewsOptions } from "../url/useSavedViews";
 import {
   SAVED_VIEWS_CONTROL,
@@ -36,7 +37,7 @@ export function savedViews(
   options: MaybeRefOrGetter<UseSavedViewsOptions>
 ): StaticTableFeature {
   return {
-    ...coreSavedViews(options),
+    ...layoutFeature(coreSavedViews(options)),
     mount: useSavedViewsMount,
     renders: [
       toolbarEntry((entry) => {

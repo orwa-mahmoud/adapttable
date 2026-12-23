@@ -1,4 +1,5 @@
 import { type AdaptTableFeature, type ColumnDef } from "@adapttable/angular";
+import { columnLayout } from "@adapttable/taiga-ui/column-layout";
 import { virtualize } from "@adapttable/taiga-ui/virtualize";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -147,7 +148,7 @@ async function mount(inputs: Record<string, unknown>) {
 describe("virtualize (Taiga UI Angular)", () => {
   it("renders only the columns scrolled into view, with spacers for the rest", async () => {
     const fixture = await mount({
-      features: [virtualize({ virtualizeColumns: true })],
+      features: [columnLayout(), virtualize({ virtualizeColumns: true })],
       columns: COLUMNS,
       maxHeight: 400,
     });

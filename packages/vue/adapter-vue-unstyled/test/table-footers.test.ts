@@ -11,6 +11,7 @@ import { defineComponent, h, shallowRef } from "vue";
 import { DataTable, type DataTableProps, type DataTableSlots } from "../src";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { rowActions } from "../src/row-actions";
@@ -235,7 +236,11 @@ describe("column and custom footers", () => {
           hidden: ["team"],
           pinned: { amount: "start", name: "end" },
         },
-        features: [selection(), cellSpan<Row>(() => ({ colSpan: 2 }))],
+        features: [
+          columnLayout(),
+          selection(),
+          cellSpan<Row>(() => ({ colSpan: 2 })),
+        ],
       });
       const footer = summary(host);
       expect(
@@ -363,6 +368,7 @@ describe("column and custom footers", () => {
       paginationMode: "infinite",
       defaultColumnLayout: { pinned: { amount: "start" } },
       features: [
+        columnLayout(),
         virtualize({
           maxHeight: 240,
           estimateRowSize: 48,

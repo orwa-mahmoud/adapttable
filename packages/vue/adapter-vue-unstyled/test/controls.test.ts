@@ -15,6 +15,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { columnLayout } from "../src/column-layout";
 interface Row {
   id: string;
   name: string;
@@ -135,7 +136,7 @@ describe("native control and slot contracts", () => {
       pinned: {},
     };
     const view = mount(
-      { columnLayout: layout, features: [feature] },
+      { columnLayout: layout, features: [columnLayout(), feature] },
       {
         "onUpdate:columnLayout": update,
         ref: (value: object | null) => {

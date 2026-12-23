@@ -160,6 +160,7 @@ import {
   TREE_CELL,
   undoRedoToolbarProps,
   VIEWS_FEATURE,
+  warnUnappliedColumnLayout,
   withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
@@ -197,6 +198,7 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
+import { appliesColumnLayout } from "../columns/layoutFeatures";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
 import {
   type FiltersMode,
@@ -1408,6 +1410,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         projectedGroupingSource(source(), { model: groupingRef()?.() })
       )
     );
+    // Without a layout feature the columns stay as declared, under the
+    // display names of the layout the table was given.
+    const layoutApplied = resources.use("layout-applied", [], () =>
+      computed(() => appliesColumnLayout(liveFeatures()))
+    );
+    if (ngDevMode) {
+      resources.use("unapplied-layout-notice", [], (injector) =>
+        effect(
+          () => {
+            const passed = this.columnLayout() ?? this.defaultColumnLayout();
+            if (!layoutApplied()) warnUnappliedColumnLayout(passed);
+          },
+          { injector }
+        )
+      );
+    }
     const table = resources.use("table", [], (injector) =>
       injectDataTable<TRow>({
         source: viewSource,
@@ -1434,6 +1452,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           this.columnLayoutChange.emit(next);
         },
         defaultColumnLayout: this.defaultColumnLayout(),
+        applyColumnLayout: layoutApplied,
         get onColumnRename() {
           const rename = liveOptions().onColumnRename;
           return typeof rename === "function"
@@ -2409,16 +2428,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return {
             filterDefs: data.runtime().defs,
             filterRegistry: data.runtime().registry,
-            columnLayoutLive: liveFeatures().some((feature) =>
-              [
-                "column-menu",
-                "resizable-columns",
-                "collapsible-column-groups",
-                "context-menu",
-                "saved-views",
-                "fit-columns",
-              ].includes(feature.id ?? "")
-            ),
+            columnLayoutLive: appliesColumnLayout(liveFeatures()),
             selection: current?.selection?.state(),
             tree: current?.tree?.(),
             views: viewsLayout?.contribution(),

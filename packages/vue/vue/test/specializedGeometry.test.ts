@@ -17,6 +17,7 @@ vi.mock("@tanstack/virtual-core", async (load) => {
     },
   };
 });
+import { columnLayout } from "../src/features/headlessFactories";
 import { virtualize } from "../src/specialized/virtualize";
 import { useDataTableShell } from "../src/useDataTableShell";
 afterEach(() => {
@@ -140,7 +141,10 @@ it.each(["selection-header", "expand-header"])(
           defaultColumnLayout: { pinned: { start: "start", end: "end" } },
           dir: rtl.value ? "rtl" : "ltr",
           urlSync: false,
-          features: [virtualize({ maxHeight: 240, virtualizeColumns: true })],
+          features: [
+            columnLayout(),
+            virtualize({ maxHeight: 240, virtualizeColumns: true }),
+          ],
         }))
       )!;
       shell.setSurface({ rootElement: () => root, scrollElement: () => box });

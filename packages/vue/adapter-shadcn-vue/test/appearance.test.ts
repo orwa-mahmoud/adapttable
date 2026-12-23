@@ -11,6 +11,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { columnLayout } from "../src/column-layout";
 import { Button } from "../src/components/button";
 import { densityChooser } from "../src/density";
 import { selection } from "../src/selection";
@@ -231,6 +232,7 @@ describe("compiled shadcn appearance contracts", () => {
       const view = mount({
         forceMobile: false,
         dir,
+        features: [columnLayout()],
         columnLayout: {
           hidden: [],
           order: [],

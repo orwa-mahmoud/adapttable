@@ -14,7 +14,7 @@ import {
 } from "../src/layout/tableChrome";
 import { useDesktopTableModel } from "../src/layout/tableModels";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
+import { useDataTable } from "../src/headlessDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {

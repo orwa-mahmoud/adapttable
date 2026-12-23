@@ -6,7 +6,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/taiga-ui/column-groups";
-import { columnLayoutFamily } from "@adapttable/taiga-ui/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/taiga-ui/column-layout";
 import { columnMenu } from "@adapttable/taiga-ui/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/taiga-ui/column-selection";
 import { commandPalette } from "@adapttable/taiga-ui/command-palette";
@@ -91,6 +94,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,

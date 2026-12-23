@@ -8,6 +8,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
@@ -23,6 +24,7 @@ import {
   columnPinInsets,
   columnValue,
   computePagination,
+  declaredColumnLayout,
   deriveSortByOptions,
   desktopChromeMetrics,
   devWarn,
@@ -52,6 +54,7 @@ import {
   tableErrorState,
   type TableStatusSignature,
   warnDuplicateColumnKeys,
+  warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -72,11 +75,7 @@ import {
   flattenColumns,
   resolveColumns,
 } from "./columnDef";
-import {
-  type ColumnLayout,
-  type ColumnLayoutOptions,
-  useColumnLayout,
-} from "./columns/columnLayout";
+import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { keptByRow } from "./rows/keptByRow";
 import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
@@ -88,6 +87,13 @@ import {
   useScopeActivity,
 } from "./store";
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
+  /**
+   * The live column layout, from a layout feature or `useColumnLayout`: it
+   * applies the hidden columns, order, pins and widths of `columnLayout` or
+   * `defaultColumnLayout`. Without it the table draws the declared columns
+   * and reads only the display names of a passed layout.
+   */
+  readonly liveColumnLayout?: MaybeRefOrGetterOptional<ColumnLayout<TRow>>;
   readonly source: MaybeRefOrGetter<TableSource<TRow>>;
   readonly columns: MaybeRefOrGetter<readonly ColumnInput<TRow>[]>;
   readonly rowKey: (row: TRow) => string;
@@ -175,12 +181,29 @@ export function useDataTable<TRow>(
     },
     { immediate: true }
   );
-  const authoredLayout = useColumnLayout(() => ({
-    ...options.value,
-    columns: toValue(allColumns),
-    columnGroups: toValue(columnGroups),
-    collapsibleColumnGroups: collapsed.value,
-  }));
+  // Without a layout feature the columns stay as declared, under the display
+  // names of the layout the table was given.
+  const passedLayout = computed(
+    () =>
+      toValue(options.value.columnLayout) ?? options.value.defaultColumnLayout
+  );
+  const passedNames = computed(() => passedLayout.value?.names);
+  const declaredLayout = computed((): ColumnLayout<TRow> =>
+    declaredColumnLayout(applyColumnNames(allColumns.value, passedNames.value))
+  );
+  const liveLayout = computed(() => toValue(options.value.liveColumnLayout));
+  // After the first render, once every feature has mounted: a layout that no
+  // feature applies is known then and not before.
+  watchEffect(
+    () => {
+      if (liveLayout.value === undefined)
+        warnUnappliedColumnLayout(passedLayout.value);
+    },
+    { flush: "post" }
+  );
+  const authoredLayout = computed(
+    () => liveLayout.value ?? declaredLayout.value
+  );
   /**
    * The reader's columns in order, with the ones hidden for this device: a
    * file is the same on a phone and on a desktop.

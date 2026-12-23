@@ -18,6 +18,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
@@ -34,6 +35,7 @@ import {
   columnValue,
   computePagination,
   type CssProperties,
+  declaredColumnLayout,
   deriveSortByOptions,
   desktopTableStyle,
   type FeatureHostState,
@@ -160,6 +162,13 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly features?: MaybeSignalOptional<
     readonly FeatureListEntry<AdaptTableFeature>[]
   >;
+  /**
+   * Whether the hidden columns, order, pins and widths of `columnLayout` or
+   * `defaultColumnLayout` apply. A kit's table passes whether a layout
+   * feature is composed; omitted, they apply. When they do not, the table
+   * draws the declared columns under the layout's display names.
+   */
+  readonly applyColumnLayout?: MaybeSignalOptional<boolean>;
   /** The injector to run in. Omit to use the current injection context. */
   readonly injector?: Injector;
 }
@@ -420,12 +429,30 @@ export function injectDataTable<TRow>(
     );
   }
 
-  const layout = columnLayoutFor(allColumns, options, injector, {
+  const liveLayout = columnLayoutFor(allColumns, options, injector, {
     columnGroups,
     get collapsible() {
       return collapsibleGroups();
     },
   });
+  // Without a layout feature the columns stay as declared, under the display
+  // names of the layout the table was given.
+  const passedNames = computed(
+    () =>
+      (
+        (options.columnLayout && readMaybe(options.columnLayout)) ??
+        options.defaultColumnLayout
+      )?.names
+  );
+  const declaredLayout = computed((): ColumnLayout<TRow> =>
+    declaredColumnLayout(applyColumnNames(allColumns(), passedNames()))
+  );
+  const layout = computed(() =>
+    options.applyColumnLayout === undefined ||
+    readMaybe(options.applyColumnLayout) !== false
+      ? liveLayout()
+      : declaredLayout()
+  );
   const columns = computed(() =>
     visibleColumns(
       layout().visibleColumns as ColumnDef<TRow>[],

@@ -83,6 +83,7 @@ export { useRangeFilter as useRangeFilterWidget } from "./filters/useRangeFilter
 export type { GroupCollapseOptions } from "./grouping/groupCollapse";
 export { useGroupCollapse } from "./grouping/groupCollapse";
 export { useGroupPaging } from "./grouping/groupPaging";
+export { useDataTable } from "./headlessDataTable";
 export type {
   GroupRowModel,
   RowDetailModel,
@@ -232,7 +233,6 @@ export type {
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";
-export { useDataTable } from "./useDataTable";
 export type {
   DataTableHandle,
   DataTableSurface,

@@ -5,6 +5,7 @@ import { h, KeepAlive, shallowRef } from "vue";
 import { DataTable, type DataTableProps } from "../src";
 import { cellSpan } from "../src/cell-span";
 import { columnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 import { extraRows } from "../src/extra-rows";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
@@ -35,7 +36,7 @@ const columns: readonly ColumnInput<Row>[] = [
   },
 ];
 const base: DataTableProps<Row> = {
-  features: [selection()],
+  features: [columnLayout(), selection()],
   data: rows,
   columns,
   rowKey: (row) => row.id,
@@ -58,6 +59,7 @@ describe("dedicated expansion column", () => {
     "accounts for grouped headers, data pins, summary pads and detail spans in %s",
     async (dir) => {
       const features = [
+        columnLayout(),
         columnGroups(),
         selection(),
         rowDetail<Row>((row) => h("p", `Detail ${row.id}`)),
@@ -127,6 +129,7 @@ describe("dedicated expansion column", () => {
     const props = shallowRef<DataTableProps<Row>>({
       ...base,
       features: [
+        columnLayout(),
         selection(),
         rowDetail<Row>((row) => `Detail ${row.id}`),
         cellSpan<Row>(({ row, column }) =>
@@ -172,6 +175,7 @@ describe("dedicated expansion column", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          columnLayout(),
           selection(),
           grouping<Row>(["team"], {
             groupAggregates: aggregate<Row>({ amount: "sum" }),
@@ -195,6 +199,7 @@ describe("dedicated expansion column", () => {
     const request = vi.fn();
     const shown = shallowRef(true);
     const features = shallowRef([
+      columnLayout(),
       rowDetail<Row>((row) => row.id, {
         expandedRowIds: ids,
         onExpandedRowIdsChange: request,
@@ -277,6 +282,7 @@ describe("dedicated expansion column", () => {
         defaults: { limit: 50 },
         paginationMode: "infinite",
         features: [
+          columnLayout(),
           rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["0"] }),
           virtualize({
             maxHeight: 160,

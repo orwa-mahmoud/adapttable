@@ -13,32 +13,33 @@ The base `@adapttable/vue-unstyled` entry exports `DataTable` and its types.
 Pass a `readonly ComposedFeature<TRow>[]` through `features`. Import each
 factory from its own entry, which is what states which behaviors a table needs.
 
-| Native import suffix   | Exports and purpose                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                 |
-| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                  |
-| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`. |
-| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                              |
-| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                         |
-| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                     |
-| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                   |
-| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                            |
-| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                     |
-| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                 |
-| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                        |
-| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                         |
-| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                           |
-| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                    |
-| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                              |
-| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                              |
-| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                      |
-| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                  |
-| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                       |
-| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                |
-| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                    |
-| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                  |
-| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                        |
-| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                               |
+| Native import suffix   | Exports and purpose                                                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                     |
+| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                      |
+| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`.     |
+| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                                  |
+| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                             |
+| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                         |
+| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                       |
+| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                                |
+| `/column-layout`       | `columnLayout`: applies a passed layout's hidden columns, order, pins and widths, with no control; `columnLayoutFamily`: the columns menu, resizing and fitting. |
+| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                         |
+| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                     |
+| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                            |
+| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                             |
+| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                               |
+| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                        |
+| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                                  |
+| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                                  |
+| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                          |
+| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                      |
+| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                           |
+| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                    |
+| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                        |
+| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                      |
+| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                            |
+| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                                   |
 
 Use the individual native column and row entries in the table above. Import
 grouping from native `/grouping` so its group renderer is included.

@@ -7,6 +7,7 @@ import "../hostControls.css";
 
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 
 import type { HostInvoice } from "../hostControls";
 import {
@@ -29,12 +30,12 @@ const columns = [
 ];
 const search = globalThis.location?.search ?? "";
 const dir = pagerDirection(search);
-const columnLayout = pagerColumnLayout(search);
+const layout = pagerColumnLayout(search);
 const rowKey = (row: HostInvoice) => row.id;
 const defaults = { limit: PAGER_PAGE_SIZE };
 const link = useTableLink<HostInvoice>();
 const pagination = usePagination(link);
-const features = [link.feature];
+const features = layout ? [link.feature, columnLayout()] : [link.feature];
 </script>
 
 <template>
@@ -52,7 +53,7 @@ const features = [link.feature];
         :columns="columns"
         :row-key="rowKey"
         :dir="dir"
-        :default-column-layout="columnLayout"
+        :default-column-layout="layout"
         pagination-mode="paged"
         :pager="false"
         :url-key="PAGER_URL_KEY"

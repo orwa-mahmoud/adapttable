@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import type * as TableStoreModule from "../../../shared/core/src/state/tableStore";
-import { selection } from "../src/features/headlessFactories";
+import { columnLayout, selection } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import {
   DesktopTableChrome,
@@ -89,6 +89,7 @@ describe("a Vue table render", () => {
             urlAdapter: adapter,
             defaults: { limit: limit.value },
             features: [
+              columnLayout(),
               selection({ selectedIds: selectedIds.value }),
               rowPinning(),
             ],

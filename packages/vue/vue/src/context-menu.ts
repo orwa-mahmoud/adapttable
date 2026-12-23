@@ -27,6 +27,7 @@ import {
   featureActivity,
   ownsTableEvent,
 } from "./actions/lifecycle";
+import { COLUMN_LAYOUT_OPTION } from "./columns/columnLayoutModel";
 import { rowPinningModelKey } from "./layout/modelChannels";
 import { useExternalStore } from "./store";
 export interface ContextMenuOptions<TRow> {
@@ -194,7 +195,7 @@ export function contextMenu<TRow>(
   return {
     id: core.id,
     labels: core.labels,
-    apply: (input) => core.apply?.(input) ?? {},
+    apply: (input) => ({ ...core.apply?.(input), ...COLUMN_LAYOUT_OPTION }),
     setup: (host) => core.setup?.(host),
     mount: useContextMenuMount,
     requiredSlots: [CONTEXT_MENU_CONTROL],

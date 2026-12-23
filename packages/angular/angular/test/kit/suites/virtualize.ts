@@ -19,7 +19,7 @@ export function virtualizeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { virtualize } = kit.features;
+  const { columnLayout, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     /**
      * Virtualized bodies through the each kit table: a list that starts down the
@@ -192,7 +192,10 @@ export function virtualizeTests(
         // which would show twenty.
         layout.listTop = 400;
         await mount({
-          features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+          features: [
+            columnLayout(),
+            virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+          ],
         });
         expect(renderedRowIds()).toEqual(
           Array.from({ length: 10 }, (_, index) => String(index))
@@ -202,7 +205,10 @@ export function virtualizeTests(
       it("keeps the true height below the window when rows measure taller", async () => {
         layout.row = (index) => (index === 0 ? 100 : 40);
         await mount({
-          features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+          features: [
+            columnLayout(),
+            virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+          ],
           maxHeight: 200,
         });
         // 100 + 40 + 40 + 40 reaches past the 200px box: four rows render, and

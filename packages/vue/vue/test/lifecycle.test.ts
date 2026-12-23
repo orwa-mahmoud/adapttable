@@ -18,6 +18,7 @@ import {
 } from "vue";
 
 import { useFeatureLifecycle } from "../src/featureLifecycle";
+import { columnLayout } from "../src/features/headlessFactories";
 import {
   featureOptionsOf,
   normalizeFeatures,
@@ -25,7 +26,7 @@ import {
 } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
+import { useDataTable } from "../src/headlessDataTable";
 import {
   type ResolvedTableOptions,
   useDataTableShell,
@@ -103,6 +104,7 @@ it("controlled layout composes an event but resets rejected changes before the n
       urlSync: false,
       columnLayout: controlled,
       onColumnLayoutChange: (next) => changes.push(next),
+      features: [columnLayout()],
     })
   );
   if (!shell) throw new Error("shell missing");

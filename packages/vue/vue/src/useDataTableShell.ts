@@ -94,6 +94,7 @@ import { tableRowInventory } from "./hierarchy/rowInventory";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
+  columnLayoutModelKey,
   editableCellSlotKey,
   editingChromeModelKey,
   editingDrawnKey,
@@ -399,8 +400,13 @@ export function useDataTableShell<TRow>(
   const selection = computed(() =>
     selectionEnabled.value ? selectionState : undefined
   );
+  // Published by the layout feature's mount; absent, the columns stay as
+  // declared.
+  const layoutModel = state.get(columnLayoutModelKey<TRow>());
+  const liveColumnLayout = () => layoutModel.value?.value;
   const table = useDataTable(() => ({
     ...resolved.value,
+    liveColumnLayout,
     store: tableStore,
     forceMobile: isMobile,
     source: viewSource,
@@ -1242,7 +1248,7 @@ export function useDataTableShell<TRow>(
     allColumns: table.allColumns.value,
     columns: table.columns.value,
     columnLayout: table.layout.value,
-    columnLayoutLive: true,
+    columnLayoutLive: layoutModel.value !== undefined,
     grouping: grouping.value,
     tree: tree.value,
     views: views.value?.contribution,
@@ -1302,7 +1308,9 @@ export function useDataTableShell<TRow>(
       disposed ? [] : declarations.value.map((feature) => feature.id),
   };
   const lifecycleOwner = getCurrentScope();
-  let editingLifecycle: FeatureLifecycle<TRow> | undefined;
+  // The models features bring in their options, mounted once each however
+  // many features bring the same one.
+  let modelLifecycle: FeatureLifecycle<TRow> | undefined;
   let reconciling = false;
   const reconcile = (): void => {
     if (reconciling || disposed) return;
@@ -1312,14 +1320,19 @@ export function useDataTableShell<TRow>(
       publish();
       withTableStore(tableStore, () => {
         lifecycle.reconcile(declarations.value);
-        const model = resolved.value.editingModel;
-        if (model) {
-          editingLifecycle ??= lifecycleOwner?.run(useEditingLifecycle);
-          // Another model is another implementation: it replaces this one.
-          editingLifecycle?.reconcile([
-            { id: "editing-model", mount: model, dependencies: [model] },
-          ]);
-        } else editingLifecycle?.reconcile([]);
+        // Another model is another implementation: it replaces the mounted one.
+        const models = [
+          {
+            id: "column-layout-model",
+            mount: resolved.value.columnLayoutModel,
+          },
+          { id: "editing-model", mount: resolved.value.editingModel },
+        ].flatMap(({ id, mount }) =>
+          mount ? [{ id, mount, dependencies: [mount] }] : []
+        );
+        if (models.length > 0)
+          modelLifecycle ??= lifecycleOwner?.run(useModelLifecycle);
+        modelLifecycle?.reconcile(models);
       });
       publish();
       windowCountReady.value = true;
@@ -1367,7 +1380,7 @@ export function useDataTableShell<TRow>(
       if (active.value) reconcile();
     },
   };
-  function useEditingLifecycle(): FeatureLifecycle<TRow> {
+  function useModelLifecycle(): FeatureLifecycle<TRow> {
     return useFeatureLifecycle(lifecycleInput);
   }
   const lifecycle = useFeatureLifecycle(lifecycleInput);

@@ -18,6 +18,7 @@ import { computedColumn } from "../src/columns/computed";
 import {
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   extraRows,
   fitColumns,
   multiSort,
@@ -618,6 +619,7 @@ describe("current commands and boundaries", () => {
     const old = vi.fn();
     const latest = vi.fn();
     const test = shell([
+      columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: old }], {
         onDeleteRow: vi.fn(),
         onDuplicateRow: vi.fn(),
@@ -633,6 +635,7 @@ describe("current commands and boundaries", () => {
     click?.(required(rows[0]));
     expect(old).toHaveBeenCalledWith(required(rows[0]));
     test.current.value = [
+      columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: latest }]),
     ];
     click?.(required(rows[1]));

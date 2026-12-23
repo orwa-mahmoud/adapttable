@@ -68,8 +68,24 @@ a complete layout and handle the real `(columnLayoutChange)` output by
 updating your signal. A controlled input that never changes will keep rendering
 the old layout.
 
+A passed layout is applied by a layout feature: `columnLayout()` from
+`/column-layout`, or `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
+none of them draws its declared columns under the layout's `names`, and says so
+in development.
+
+```ts
+import { columnLayout } from "@adapttable/ng-zorro/column-layout";
+
+readonly features = [columnLayout()];
+readonly layout = { hidden: ["email"], pinned: { name: "start" } };
+// <adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+```
+
 ## What each feature adds
 
+- `columnLayout()` applies the hidden columns, order, pins and widths of a
+  passed layout and draws no control
 - `columnMenu()` exposes visibility, ordering, pinning and auto-size controls
 - `resizableColumns()` adds pointer and keyboard resize handles
 - `fitColumns()` shares available container width using the columns' flex

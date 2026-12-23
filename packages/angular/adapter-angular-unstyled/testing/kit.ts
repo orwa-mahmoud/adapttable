@@ -6,7 +6,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/angular-unstyled/column-groups";
-import { columnLayoutFamily } from "@adapttable/angular-unstyled/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/angular-unstyled/column-layout";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-unstyled/column-selection";
 import { commandPalette } from "@adapttable/angular-unstyled/command-palette";
@@ -94,6 +97,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,

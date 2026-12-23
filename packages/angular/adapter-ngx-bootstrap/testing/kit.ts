@@ -7,7 +7,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/ngx-bootstrap/column-groups";
-import { columnLayoutFamily } from "@adapttable/ngx-bootstrap/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/ngx-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
 import { commandPalette } from "@adapttable/ngx-bootstrap/command-palette";
@@ -93,6 +96,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,

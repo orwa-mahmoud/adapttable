@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { useMountStagger } from "../src/motion/useMountStagger";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
+import { useDataTable } from "../src/headlessDataTable";
 
 interface Person {
   id: string;

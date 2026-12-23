@@ -6,7 +6,10 @@ import {
   collapsibleColumnGroups,
   columnGroups,
 } from "@adapttable/ng-zorro/column-groups";
-import { columnLayoutFamily } from "@adapttable/ng-zorro/column-layout";
+import {
+  columnLayout,
+  columnLayoutFamily,
+} from "@adapttable/ng-zorro/column-layout";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
 import { commandPalette } from "@adapttable/ng-zorro/command-palette";
@@ -90,6 +93,7 @@ export const kit: AngularKitUnderTest = {
     editingFamily,
     filteringFamily,
     columnLayoutFamily,
+    columnLayout,
     commandPalette,
     dirtyIndicators,
     filterTypes,
