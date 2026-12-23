@@ -5,7 +5,10 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useMemo, useState } from "react";
 
-import { useControllableStore } from "../hooks/useControllableStore";
+import {
+  OBSERVED_STORE,
+  useControllableStore,
+} from "../hooks/useControllableStore";
 export type { GroupCollapseState } from "@adapttable/core/binding";
 
 /**
@@ -30,7 +33,8 @@ export function useGroupCollapse(controlled?: {
       onChange:
         onCollapsedGroupIdsChange &&
         ((next) => onCollapsedGroupIdsChange([...next])),
-    }
+    },
+    OBSERVED_STORE
   );
 
   const isCollapsed = useCallback(

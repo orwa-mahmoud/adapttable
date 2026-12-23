@@ -19,7 +19,10 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { useControllableStore } from "../hooks/useControllableStore";
+import {
+  OBSERVED_STORE,
+  useControllableStore,
+} from "../hooks/useControllableStore";
 export type { SelectionState } from "@adapttable/core/binding";
 export type { HeaderSelectionState } from "@adapttable/core/binding";
 
@@ -48,7 +51,10 @@ export interface UseSelectionOptions<TRow> {
   selectedIds?: readonly string[];
   /** The table's own selection to start from, when the host holds none. */
   defaultSelectedIds?: readonly string[];
-  /** Change handler; required for the controlled mode to update. */
+  /**
+   * Told the next ids on every change: the request to apply while the host
+   * holds the selection, a report while the table does.
+   */
   onSelectionChange?: (selectedIds: string[]) => void;
   /**
    * Whether "select all N matching" is something this source can honour.
@@ -129,7 +135,7 @@ export function useSelection<TRow>(
       value: readIds(options.selectedIds),
       onChange: onChange && ((next) => onChange([...next])),
     },
-    undefined,
+    OBSERVED_STORE,
     followRekey
   );
 

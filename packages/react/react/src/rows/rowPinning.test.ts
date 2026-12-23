@@ -160,6 +160,25 @@ describe("useRowPinning", () => {
     expect(result.current.state).toEqual(EMPTY_ROW_PIN_STATE);
   });
 
+  it("tells the host about each change to the lists the table holds", () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useRowPinning<Task>({
+        enabled: true,
+        onPinnedRowIdsChange: onChange,
+        getRowId: (row) => row.id,
+        labels: LABELS,
+      })
+    );
+    act(() => {
+      result.current.pin("a", "top");
+    });
+    act(() => {
+      result.current.pin("a", "top");
+    });
+    expect(onChange.mock.calls).toEqual([[{ top: ["a"], bottom: [] }]]);
+  });
+
   it("does not notify when the pin is already on that edge", () => {
     const onChange = vi.fn();
     const { result } = renderHook(() =>

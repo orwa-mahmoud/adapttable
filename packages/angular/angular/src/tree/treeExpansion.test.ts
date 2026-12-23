@@ -46,6 +46,14 @@ describe("injectTreeExpansion", () => {
     expect(state().expandedIds.size).toBe(0);
   });
 
+  it("tells the host about each change to the set the table holds", () => {
+    const onExpandedIdsChange = vi.fn();
+    const state = expansionWith({ onExpandedIdsChange });
+    state().toggle("a");
+    state().toggle("a");
+    expect(onExpandedIdsChange.mock.calls).toEqual([[["a"]], [[]]]);
+  });
+
   it("asks the host when the host holds the set, and follows its answer", () => {
     const expandedIds = signal<readonly string[]>(["a"]);
     const onExpandedIdsChange = vi.fn();

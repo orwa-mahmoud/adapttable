@@ -58,6 +58,8 @@ export function injectTreeExpansion(
   const injector = options.injector ?? inject(Injector);
   const readIds = idSetReader();
   const store = createControllableStore<ReadonlySet<string>>(new Set(), {
+    observeUncontrolled: true,
+    equals: Object.is,
     store: tableStoreOf(injector),
   });
   const own = fromStore(store, { injector });

@@ -702,7 +702,7 @@ options go in the second argument:
 | `groupRowPageSize`          | `number`                                                        | —       | Rows shown per group before a "Show more in this group" row.                                      |
 | `onGroupLoadMore`           | `(groupKey: string) => void`                                    | —       | Server tier: fetch the rest of a group.                                                           |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —       | Controlled collapsed group keys (ephemeral — not URL-synced).                                     |
-| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Controlled collapse channel; uncontrolled mode uses internal state.                               |
+| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.            |
 
 `labels` on `DataTable` overrides group headers, panel controls, menu actions,
 aggregation names, and announcement templates.

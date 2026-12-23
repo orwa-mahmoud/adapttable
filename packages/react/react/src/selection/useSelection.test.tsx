@@ -11,6 +11,16 @@ const rows: Row[] = [{ id: "a" }, { id: "b" }, { id: "c" }];
 const getId = (r: Row) => r.id;
 
 describe("useSelection", () => {
+  it("reports each change once while the table holds the selection", () => {
+    const onSelectionChange = vi.fn<(ids: string[]) => void>();
+    const { result } = renderHook(() =>
+      useSelection({ rows, getId, onSelectionChange })
+    );
+    act(() => result.current.toggle("a"));
+    expect(result.current.isSelected("a")).toBe(true);
+    expect(onSelectionChange.mock.calls).toEqual([[["a"]]]);
+  });
+
   it("starts empty with headerState none", () => {
     const { result } = renderHook(() => useSelection({ rows, getId }));
     expect(result.current.selectedCount).toBe(0);

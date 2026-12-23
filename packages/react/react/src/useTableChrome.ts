@@ -11,7 +11,6 @@ import {
   defaultConfirm,
   devWarn,
   responsiveColumns,
-  selectionObserverIds,
   showsCards,
   tableErrorState,
   VIEWS_STATE,
@@ -28,12 +27,13 @@ import {
   declaredReactColumnLayout,
 } from "./columns/reactColumns";
 import { resolveColumns } from "./columns/resolveColumns";
-import { useFeatureState } from "./features/providers";
+import { useFeatureSlotFilled, useFeatureState } from "./features/providers";
 import { ROW_REORDER } from "./features/rowReorderKey";
-import { useEventCallback } from "./hooks/useEventCallback";
+import { SELECTION_LIVE } from "./features/slotKeys";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
+import { useStartingSelection } from "./selection/useStartingSelection";
 import { useDataTable } from "./useDataTable/useDataTable";
 
 export type { EditHistoryState } from "./editing/editHistory";
@@ -64,7 +64,6 @@ export function useTableChrome<TRow>(
     bulkActions,
     selectionGetId,
     selectedIds: selectedIdsProp,
-    onSelectionChange,
     filterLabels,
     onClearFilters,
     extraChips,
@@ -77,6 +76,10 @@ export function useTableChrome<TRow>(
   const isMobile =
     showsCards(useFeatureState(VIEWS_STATE)) || (forceMobile ?? autoMobile);
   const confirm = confirmProp ?? defaultConfirm;
+  // Composed selection holds the ids below the chrome and tells the host there.
+  const onSelectionChange = useFeatureSlotFilled(SELECTION_LIVE)
+    ? undefined
+    : props.onSelectionChange;
 
   // Declarative defaults (auto headers, dot-path accessors) resolve once
   // here, so the layout, the column menu and the table all see them.
@@ -150,24 +153,11 @@ export function useTableChrome<TRow>(
     onRowsChange?.(table.rows);
   }, [onRowsChange, table.rows]);
 
-  // Selection observer (uncontrolled only): the Set identity only changes
-  // when the selection does, so this fires exactly once per user-visible
-  // change (including automatic resets and the documented mount fire with
-  // the empty selection). The handler is read through a ref-latch — the
-  // documented inline-arrow usage is a fresh identity every render, and
-  // keying the effect on it loops forever when the handler stores the ids
-  // in state. In the CONTROLLED mode the parent already receives change
-  // requests synchronously through useSelection's onChange — echoing them
-  // here would double-fire (and feed loops).
-  const controlledSelection = selectedIdsProp !== undefined;
-  const selectedIds = table.selection?.selectedIds;
-  const notifySelectionChange = useEventCallback((ids: string[]) => {
-    onSelectionChange?.(ids);
-  });
-  useEffect(() => {
-    const ids = selectionObserverIds(controlledSelection, selectedIds);
-    if (ids) notifySelectionChange(ids);
-  }, [controlledSelection, selectedIds, notifySelectionChange]);
+  useStartingSelection(
+    table.selection,
+    selectedIdsProp !== undefined,
+    onSelectionChange
+  );
 
   const activeFilterCount = baseActiveFilterCount(
     activeFilterCountProp,

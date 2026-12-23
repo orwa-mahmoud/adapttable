@@ -18,7 +18,10 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useMemo, useState } from "react";
 
-import { useControllableStore } from "../hooks/useControllableStore";
+import {
+  OBSERVED_STORE,
+  useControllableStore,
+} from "../hooks/useControllableStore";
 export type { TreeExpansionState } from "@adapttable/core/binding";
 
 /**
@@ -42,7 +45,7 @@ export function useTreeExpansion(controlled?: {
       onChange:
         onExpandedIdsChange && ((next) => onExpandedIdsChange([...next])),
     },
-    undefined,
+    OBSERVED_STORE,
     rekeyRowIdSet
   );
 
