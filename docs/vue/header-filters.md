@@ -34,7 +34,7 @@ as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef, TableSource } from "@adapttable/vue";
+import { type ColumnDef, type FilterDef, useTableData } from "@adapttable/vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { FilterHeaderRow } from "@adapttable/vue-unstyled/header-filters";
 
@@ -42,8 +42,17 @@ interface Person {
   id: string;
   name: string;
 }
-const props = defineProps<{ source: TableSource<Person> }>();
+const props = defineProps<{ people: readonly Person[] }>();
 const columns: readonly ColumnDef<Person>[] = [{ key: "name" }];
+const filters: readonly FilterDef<Person>[] = [
+  { key: "name", type: "text", label: "Name" },
+];
+const { source, runtime } = useTableData<Person>(() => ({
+  data: props.people,
+  columns,
+  filters,
+  getRowId: (person) => person.id,
+}));
 const labels = resolveLabels(undefined);
 </script>
 <template>
@@ -54,20 +63,26 @@ const labels = resolveLabels(undefined);
       </tr>
       <FilterHeaderRow
         :columns="columns"
-        :defs="[{ key: 'name', type: 'text', label: 'Name' }]"
-        :source="props.source"
+        :defs="runtime.defs"
+        :registry="runtime.registry"
+        :source="source"
         :labels="labels"
         :class-names="{ filterHeaderInput: 'compact-search' }"
       />
     </thead>
     <tbody>
-      <tr v-for="person in props.source.rows" :key="person.id">
+      <tr v-for="person in source.rows" :key="person.id">
         <td>{{ person.name }}</td>
       </tr>
     </tbody>
   </table>
 </template>
 ```
+
+`useTableData` builds the source the row writes to. Give it the same `filters`
+the row draws: it filters `data` by them, and `runtime.defs` and
+`runtime.registry` are the definitions and filter types to hand the row. A
+source built with `useFrontendData` filters only through its own `filterFn`.
 
 The row receives projected visible columns, optional start/end column spacers,
 cell styles, pin edges and sticky attributes from its caller. Enable only the

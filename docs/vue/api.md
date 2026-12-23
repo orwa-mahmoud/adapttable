@@ -482,7 +482,8 @@ changes them.
 `runtime`. Pass `source` for a tier that serves its own rows (`useServerData`,
 `useQuerySource`, any `TableSource`), or `data` for rows the frontend tier
 pages, sorts, searches and filters. Required: reactive `columns`. Optional:
-`engine`, `filters` and `filterTypes` for declarative filters, `filterFn`,
+`filters` and `filterTypes` for declarative filters, which the frontend tier
+applies to `data`, `engine` to replace the built-in filter engine, `filterFn`,
 `onViewChange`, `getRowId`, `getSearchText`, `getSortValue`, `locale`,
 `loading`, `error`, the URL options and the viewport options. While a source
 serves the table, the frontend tier is handed no rows and no URL.
