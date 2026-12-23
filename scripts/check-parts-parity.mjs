@@ -110,6 +110,14 @@ import {
 export const REPORT_REFERENCES = {};
 
 /**
+ * Four kits name the open list of a row's menu `row-actions-menu`, the name
+ * it has in their published releases, so an app's selector keeps finding it.
+ * The other kits put that name on the button's wrapper.
+ */
+const OPEN_ROW_MENU =
+  "The open list is `row-actions-menu` in this kit's published releases and keeps that name; it takes the `rowActionsList` class like every other kit's list.";
+
+/**
  * Parts a kit genuinely cannot render, with the reason. An entry here is a
  * claim about that kit's own component model — not a way to quiet the check.
  */
@@ -131,6 +139,10 @@ const EXPECTED_GAPS = {
   "adapter-naive-ui": {
     "filters-backdrop":
       "NDrawer keeps its mask internal with no attribute, class or ref hook, and its focus trap requires that mask.",
+    "row-actions-list": OPEN_ROW_MENU,
+  },
+  "adapter-ng-zorro": {
+    "row-actions-list": OPEN_ROW_MENU,
   },
   "adapter-nuxt-ui": {
     "filters-backdrop":
@@ -139,6 +151,10 @@ const EXPECTED_GAPS = {
   "adapter-quasar": {
     "filters-backdrop":
       "QDialog renders its backdrop internally with no attribute, class or ref hook.",
+    "row-actions-list": OPEN_ROW_MENU,
+  },
+  "adapter-vuetify": {
+    "row-actions-list": OPEN_ROW_MENU,
   },
 };
 
@@ -205,9 +221,6 @@ const FALLBACK_ONLY = {
   // Its own shortcuts menu: a native disclosure wrapping a <menu> of buttons,
   // where a themed kit reaches the same affordance through its own Menu.
   "assistant shortcuts": ["assistant-examples-list"],
-  // The list a native `<details>` row menu floats; a themed kit's own Menu
-  // draws that surface.
-  "row menu": ["row-actions-list"],
 };
 
 /**
