@@ -8,6 +8,7 @@ interface Options {
   readonly onEdit?: () => void;
   readonly onRowClick?: () => void;
   readonly card?: boolean;
+  readonly cells?: boolean;
 }
 
 const table = (props: Options = {}) =>
@@ -18,6 +19,7 @@ const table = (props: Options = {}) =>
       rowKey={(row) => row.id}
       urlSync={false}
       forceMobile={props.card ?? false}
+      cellNavigation={props.cells}
       onRowClick={props.onRowClick}
       rowActionsLayout="menu"
       rowActions={[
@@ -67,6 +69,22 @@ describe("row actions menu from the keyboard (antd)", () => {
     expect(onEdit).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "Row actions" })).toHaveFocus();
     expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps its arrows from the cells when they take the keyboard too", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 10, 10)
+    );
+    table({ cells: true });
+    const first = await open();
+    await waitFor(() => {
+      expect(first).toHaveFocus();
+    });
+    press("ArrowDown", 40);
+    const edit = screen.getByRole("menuitem", { name: "Edit" });
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
   });
 
   it("gives focus back to its button on Escape", async () => {
