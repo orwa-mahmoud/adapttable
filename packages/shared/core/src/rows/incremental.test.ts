@@ -473,6 +473,24 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     expect(next.groups?.[0]).toMatchObject({ kind: "group", label: "Labs" });
   });
 
+  it("totals fractions as a full pass does once they leave", () => {
+    const config: IncrementalViewConfig<Person> = {
+      getRowId: byId,
+      columns: COLS,
+      aggregateSpec: { budget: "sum" },
+      aggregateOptions: { columns: COLS },
+    };
+    let view = createIncrementalView(
+      ROWS.map((row, index) => ({ ...row, budget: (index + 1) / 10 })),
+      config
+    );
+    for (const { id } of ROWS) {
+      view = apply(view, [updateRow(id, { budget: 0 })]);
+      expectMatch(view, view.rows, config);
+    }
+    expect(view.aggregates).toEqual({ budget: 0 });
+  });
+
   it("matches incremental built-in aggregates, including a min eviction", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,

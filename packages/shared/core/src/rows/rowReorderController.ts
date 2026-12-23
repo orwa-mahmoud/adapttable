@@ -541,26 +541,23 @@ export function createRowReorderController<TRow>(
       reset();
       return;
     }
-    const from = options.getRowIndex?.(row);
-    const targetIndex = options.getRowIndex?.(target);
-    if (from !== undefined && targetIndex !== undefined) {
-      const to = sameScopeDestination(from, targetIndex, position);
-      if (from === to) {
-        reset();
-        return;
-      }
-      reorder(from, to, row);
-      return;
-    }
-    if (from !== undefined || targetIndex !== undefined) {
+    const knownFrom = options.getRowIndex?.(row);
+    const knownTarget = options.getRowIndex?.(target);
+    if ((knownFrom === undefined) !== (knownTarget === undefined)) {
       reset();
       return;
     }
-    reorder(
-      datasetIndex(fromLocal, windowStart),
-      datasetIndex(toLocal, windowStart),
-      row
+    const from = knownFrom ?? datasetIndex(fromLocal, windowStart);
+    const to = sameScopeDestination(
+      from,
+      knownTarget ?? datasetIndex(toLocal, windowStart),
+      position
     );
+    if (from === to) {
+      reset();
+      return;
+    }
+    reorder(from, to, row);
   };
 
   const lift = (rowId: string, localIndex: number): void => {
@@ -725,9 +722,10 @@ export function createRowReorderController<TRow>(
       }
       event.preventDefault();
       const bounds = event.currentTarget?.getBoundingClientRect?.();
+      const hovered =
+        snapshot.overIndex === localIndex ? snapshot.overPosition : null;
       const fallbackPosition =
-        snapshot.overPosition ??
-        (localIndex > lifted.from ? "after" : "before");
+        hovered ?? (localIndex > lifted.from ? "after" : "before");
       const position = bounds
         ? rowDropPosition(event.clientY, bounds)
         : fallbackPosition;

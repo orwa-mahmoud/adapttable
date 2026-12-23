@@ -309,6 +309,13 @@ describe("built-in functions", () => {
     expect(shown("=IF(discount)")).toBe("FALSE");
   });
 
+  it("tells an empty cell from a zero", () => {
+    expect(shown('=discount = ""')).toBe("FALSE");
+    expect(shown('=IF(discount <> "", "set", "empty")')).toBe("set");
+    expect(shown('=note = ""')).toBe("TRUE");
+    expect(shown("=note = 0")).toBe("TRUE");
+  });
+
   it("does boolean logic", () => {
     expect(shown("=AND(1, 1)")).toBe("TRUE");
     expect(shown("=AND(1, 0)")).toBe("FALSE");

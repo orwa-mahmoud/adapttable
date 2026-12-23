@@ -1,4 +1,5 @@
 /** `view.setSort`. */
+import { fold } from "../fold";
 import type { AgentObservation } from "../types";
 import { asRecord, columnAsKey, pickString } from "./argNames";
 import { columnNames, describeColumnChoice, findColumn } from "./columnLookup";
@@ -14,7 +15,7 @@ import { objectSchema, okWith } from "./schema";
  * is neither still travels on and is refused by the schema, which names both.
  */
 function normalizeDir(value: string): string {
-  const wanted = value.trim().toLocaleLowerCase();
+  const wanted = fold(value);
   if (wanted === "descending" || wanted === "highest") return "desc";
   if (wanted === "ascending" || wanted === "lowest") return "asc";
   if (wanted === "desc" || wanted === "asc") return wanted;
