@@ -52,6 +52,15 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
   imports: [NgTemplateOutlet, NzButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    button {
+      min-height: 1.25em;
+    }
+    /* In a card the value takes a whole fingertip. */
+    :host-context([data-adapttable-part="card"]) button {
+      min-height: 44px;
+    }
+  `,
   template: `
     @let p = props();
     <button
@@ -66,7 +75,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
       [attr.data-save]="p.saveStatus ?? null"
       [attr.aria-busy]="p.saveStatus === 'saving' ? true : null"
       [class]="p.className"
-      style="display: block; width: 100%; height: auto; min-height: 1.25em; padding: 0; border: 0; cursor: text; text-align: inherit; white-space: normal"
+      style="display: block; width: 100%; height: auto; padding: 0; border: 0; cursor: text; text-align: inherit; white-space: normal"
       (dblclick)="p.onDoubleClick($event)"
       (click)="p.onClick($event)"
       (keydown)="p.onKeyDown($event)"
