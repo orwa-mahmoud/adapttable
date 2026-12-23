@@ -21,6 +21,7 @@ import {
 import {
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -70,7 +71,10 @@ export interface UseTableDataOptions<TRow> extends Pick<
   filterTypes?: readonly FilterTypeSpec[];
   /** Extra client-side predicate AND-ed with the declarative ones. */
   filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
-  /** Frontend tier: pagination mode (defaults to `"auto"`). */
+  /**
+   * Pagination mode (defaults to `"auto"`). A server source that was given a
+   * mode of its own keeps it.
+   */
   paginationMode?: PaginationMode;
   /**
    * Resolve `paginationMode="auto"` as the mobile layout (infinite scroll).
@@ -212,6 +216,14 @@ export function useTableDataWithEngine<TRow>(
     error,
   });
   const resolved = source ?? frontend;
+  // Before the source's first query leaves: a child's layout effects run
+  // ahead of the effect that sends it.
+  const requestMode = source?.requestPaginationMode;
+  const askedMode =
+    paginationMode === undefined ? undefined : frontend.paginationMode;
+  useLayoutEffect(() => {
+    requestMode?.(askedMode);
+  }, [requestMode, askedMode]);
   const sourced = controller.finish({ resolved, frontend });
   // Once React accepts the render: tell a frontend table's `onViewChange`
   // about a change.

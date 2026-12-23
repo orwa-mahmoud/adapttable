@@ -19,11 +19,9 @@ import {
 
 export type { InfiniteQueryLike, PageSelector } from "@adapttable/core";
 
-import {
-  createQuerySource,
-  type QuerySource,
-  resolvePaginationMode,
-} from "@adapttable/core/binding";
+import { createQuerySource, type QuerySource } from "@adapttable/core/binding";
+
+import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
 /**
  * Options for {@link useQuerySource}.
@@ -74,7 +72,10 @@ export interface UseQuerySourceOptions<
    * `defaults` instead.
    */
   baseParams?: Partial<TParams>;
-  /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
+  /**
+   * Pagination mode. Defaults to the `paginationMode` of the table that draws
+   * this source, then to `"auto"` (mobile → infinite).
+   */
   paginationMode?: PaginationMode;
   /** Final scrubber on the merged params before they reach the query. */
   sanitizeParams?: (params: Partial<TParams>) => Partial<TParams>;
@@ -153,7 +154,7 @@ export function useQuerySource<
     selectPage,
     selectorKey,
     baseParams,
-    paginationMode = "auto",
+    paginationMode,
     sanitizeParams,
     forceMobile,
     mobileBreakpoint,
@@ -168,7 +169,11 @@ export function useQuerySource<
 
   const mediaMobile = useIsMobile(mobileBreakpoint);
   const isMobile = forceMobile ?? mediaMobile;
-  const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
+  const {
+    mode: resolvedMode,
+    request: requestPaginationMode,
+    settle,
+  } = useSourcePaginationMode(paginationMode, isMobile);
 
   const state = useTableUrlStateFor(urlOptions, resolvedMode);
   const { page, limit, search, sortBy, sortDir, groupBy } = state;
@@ -200,7 +205,7 @@ export function useQuerySource<
   // Once React accepts the render: record the cursor, restart a stale trail,
   // settle the aggregate operations and clamp a page past the end.
   useEffect(() => {
-    source.commit();
+    if (settle(page, state.setPage)) source.commit();
   });
   const { fetchNextPage, refetch } = source;
 
@@ -237,6 +242,7 @@ export function useQuerySource<
       error: query.error,
       refetch,
       paginationMode: resolvedMode,
+      requestPaginationMode,
       page,
       limit,
       defaultLimit: state.defaultLimit,
@@ -280,6 +286,7 @@ export function useQuerySource<
       query.error,
       refetch,
       resolvedMode,
+      requestPaginationMode,
       page,
       limit,
       state.defaultLimit,

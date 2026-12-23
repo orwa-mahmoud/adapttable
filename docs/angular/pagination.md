@@ -53,8 +53,9 @@ your initial limit even after the reader chooses a different size.
 - `"auto"` is the default: desktop uses pages, mobile uses infinite loading
 
 `forceMobile` selects the card layout and influences automatic mode. A
-prebuilt source should receive its own matching `forceMobile` or
-`paginationMode` option; shell inputs do not rebuild it.
+source from `injectServerData` or `injectQuerySource` pages as the table's
+`paginationMode` says, unless it was given a mode of its own; in automatic
+mode, give it the same `forceMobile` as the table.
 
 Infinite mode offers a load-more control and observes the load-more area as
 it approaches the viewport. The source prevents concurrent append requests

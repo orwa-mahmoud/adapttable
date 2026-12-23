@@ -208,6 +208,11 @@ every kit. The members below are required.
 | `error`              | `Error \| null`         | Non-null replaces the body with the error state and hides the pager.                                                       |
 | `paginationMode`     | `"paged" \| "infinite"` | The resolved mode — never `"auto"`. Paged shows the footer pager; infinite shows Load more.                                |
 
+One more is optional. `requestPaginationMode(mode)` receives the
+`paginationMode` the table drawing the source was given, resolved to
+`"paged"` or `"infinite"`, or `undefined` when it was given none. Leave it out
+when the source decides its own mode.
+
 ### View state
 
 | Member         | Type                           | Meaning                                                                            |

@@ -38,7 +38,7 @@ const rowKey = (row: Person) => row.id;
 </template>
 ```
 
-Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
+Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A `useServerData` or `useQuerySource` source pages as the table says, unless it was given a `paginationMode` of its own; load-more over one starts from the first page. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
 
 An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
 

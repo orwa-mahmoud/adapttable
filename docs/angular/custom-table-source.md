@@ -79,6 +79,9 @@ Do not rebuild the source controller or start subscriptions from a template.
 | `error`                                                         | An `Error` or `null`                                                      |
 | `fetchNextPage`                                                 | Guarded append operation; inert in paged mode or when exhausted           |
 
+`requestPaginationMode(mode)` is optional: it receives the `paginationMode`
+the table drawing the source was given, or `undefined` when it was given none.
+
 Expose the shared state mutators: `setPage`, `setLimit`, `setSort`,
 `toggleSortLevel`, `setSearch`, `setExtra`, `setExtras`, `clearExtras`,
 `clearAll` and `setGroupBy`. Optional methods include `setFilterTree`,

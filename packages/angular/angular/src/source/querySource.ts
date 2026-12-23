@@ -21,25 +21,18 @@ import { createQuerySource } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
-  effect,
   inject,
   Injector,
   runInInjectionContext,
   type Signal,
-  untracked,
 } from "@angular/core";
 
-import {
-  fromStore,
-  type MaybeSignal,
-  type MaybeSignalOptional,
-  readMaybe,
-} from "../store";
+import { fromStore, type MaybeSignalOptional, readMaybe } from "../store";
 import {
   injectTableUrlStateFor,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
-import { injectSourceMode } from "./sourceMode";
+import { injectServerSourceMode } from "./sourceMode";
 
 /**
  * An infinite query read through signals — what
@@ -97,7 +90,7 @@ export interface QuerySourceOptions<
    */
   readonly baseParams?: MaybeSignalOptional<Partial<TParams>>;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** Final scrubber on the merged params before they reach the query. */
   readonly sanitizeParams?: (params: Partial<TParams>) => Partial<TParams>;
   /** Force the mobile state instead of reading the viewport. */
@@ -140,7 +133,9 @@ export function injectQuerySource<
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectQuerySource);
   const injector = options.injector ?? inject(Injector);
-  const mode = injectSourceMode(options, { injector: injector });
+  const { mode, request, commitFrames } = injectServerSourceMode(options, {
+    injector,
+  });
   const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createQuerySource<TRow, TParams, TPage>();
   // The cursor trail and the aggregate operations move through here.
@@ -190,15 +185,7 @@ export function injectQuerySource<
   });
   // Once the frame is on screen: record the cursor, restart a stale trail,
   // settle the aggregate operations and clamp a page past the end.
-  effect(
-    () => {
-      frame();
-      untracked(() => {
-        source.commit();
-      });
-    },
-    { injector }
-  );
+  commitFrames(frame, url, source.commit);
 
   return computed(() => {
     const current = frame();
@@ -217,6 +204,7 @@ export function injectQuerySource<
       error: reply.error,
       refetch: source.refetch,
       paginationMode: mode(),
+      requestPaginationMode: request(),
       page: state.page,
       limit: state.limit,
       defaultLimit: state.defaultLimit,

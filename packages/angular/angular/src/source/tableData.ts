@@ -84,7 +84,7 @@ export interface TableDataOptions<TRow> extends Pick<
   /** Extra client-side predicate AND-ed with the declarative ones. */
   readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** Force the mobile state instead of reading the viewport. */
   readonly forceMobile?: MaybeSignalOptional<boolean>;
   /** The width, in pixels, at or below which `"auto"` means infinite. */
@@ -207,6 +207,16 @@ export function injectTableData<TRow>(
     const resolved = readMaybe(options.source) ?? frontend();
     return controller.finish({ resolved, frontend: frontend() });
   });
+  // A server source pages as this table does, unless it has a mode of its own.
+  effect(
+    () => {
+      const request = readMaybe(options.source)?.requestPaginationMode;
+      const asked =
+        readMaybe(mode) === undefined ? undefined : frontend().paginationMode;
+      untracked(() => request?.(asked));
+    },
+    { injector }
+  );
   // Once the frame is on screen: tell a frontend table's `onViewChange`
   // about a change.
   effect(

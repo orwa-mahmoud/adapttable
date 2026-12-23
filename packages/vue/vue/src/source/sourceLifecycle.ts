@@ -1,6 +1,7 @@
 import {
   type PaginationMode,
   type ResolvedPaginationMode,
+  type TableSource,
 } from "@adapttable/core";
 import {
   MOBILE_BREAKPOINT_PX,
@@ -72,6 +73,84 @@ export function useSourceMode(
       toValue(toValue(input).paginationMode) ?? "auto",
       mobile.value
     )
+  );
+}
+
+/** How a server source pages, and how the table drawing it has a say. */
+export interface ServerSourceMode {
+  /** The mode the source works in. */
+  readonly mode: Readonly<ShallowRef<ResolvedPaginationMode>>;
+  /** Published on the source; absent while the source has a mode of its own. */
+  readonly request: Readonly<
+    ShallowRef<TableSource<unknown>["requestPaginationMode"]>
+  >;
+  /**
+   * Whether the source may act on its frame: send the query, record the
+   * cursor, clamp the page. Not on a page past the first when pages turned
+   * into load-more, which has no way back to the pages before; the list starts
+   * from the top instead.
+   */
+  readonly settle: (page: number, setPage: (page: number) => void) => boolean;
+}
+
+/**
+ * The pagination mode of a server source: its own when it was given one,
+ * otherwise the one the table drawing it was given.
+ */
+export function useServerSourceMode(
+  input: MaybeRefOrGetter<SourceViewportOptions>
+): ServerSourceMode {
+  const asked = shallowRef<PaginationMode>();
+  const own = computed(() => toValue(toValue(input).paginationMode));
+  const mode = useSourceMode(() => ({
+    ...toValue(input),
+    paginationMode: own.value ?? asked.value,
+  }));
+  const request = (next: PaginationMode | undefined): void => {
+    asked.value = next;
+  };
+  let turned = false;
+  watch(
+    mode,
+    (next) => {
+      turned = next === "infinite";
+    },
+    { flush: "sync" }
+  );
+  return {
+    mode,
+    request: computed(() => (own.value === undefined ? request : undefined)),
+    settle(page, setPage) {
+      const restart = turned && page > 1;
+      turned = false;
+      if (restart) setPage(1);
+      return !restart;
+    },
+  };
+}
+
+/**
+ * Have the source a table was handed page as the table was told to. It runs
+ * during setup, so a server source knows the mode before its first query.
+ *
+ * @param source - The supplied source, if any.
+ * @param told - The table's own `paginationMode`, if any.
+ * @param resolved - That mode for the table's current layout.
+ */
+export function useRequestedPaginationMode(
+  source: () => Pick<TableSource<unknown>, "requestPaginationMode"> | undefined,
+  told: () => PaginationMode | undefined,
+  resolved: () => ResolvedPaginationMode
+): void {
+  watch(
+    [
+      () => source()?.requestPaginationMode,
+      () => (told() === undefined ? undefined : resolved()),
+    ] as const,
+    ([request, mode]) => {
+      request?.(mode);
+    },
+    { flush: "sync", immediate: true }
   );
 }
 

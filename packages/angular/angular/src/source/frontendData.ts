@@ -68,7 +68,7 @@ export interface FrontendDataOptions<TRow> extends Omit<
   /** Active locale for `i18n` column paths. */
   readonly locale?: MaybeSignalOptional<string>;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** A loading flag to show, when the rows come from a request. */
   readonly isLoading?: MaybeSignalOptional<boolean>;
   /** A fetching flag to show, when the rows come from a request. */

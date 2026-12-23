@@ -1189,7 +1189,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         urlAdapter: activeUrlAdapter,
         urlKey: this.urlKey,
         defaults: this.defaults,
-        paginationMode: computed(() => this.paginationMode() ?? "auto"),
+        paginationMode: this.paginationMode,
         locale: this.locale,
         mobileBreakpoint: this.mobileBreakpoint(),
         createEngine: computed(

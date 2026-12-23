@@ -3,15 +3,21 @@
  * draws no pager and keeps paging, and the kit's `PaginationFooter`, bound to
  * `usePagination`, pages it.
  */
-import { createMemoryAdapter } from "@adapttable/core";
+import {
+  createMemoryAdapter,
+  type PaginationMode,
+  type UrlStateAdapter,
+} from "@adapttable/core";
 import type { ConformanceTest } from "@adapttable/core/conformance";
 import { expect, vi } from "vitest";
 import {
   type App,
   type Component,
+  computed,
   createApp,
   h,
   nextTick,
+  type ShallowRef,
   shallowRef,
   type VNode,
 } from "vue";
@@ -84,6 +90,58 @@ function tableProps(search: string, extra: Record<string, unknown>) {
     ...extra,
   };
 }
+
+/** What a served table is told, and what its host hears. */
+interface Served {
+  readonly own?: PaginationMode;
+  readonly table?: PaginationMode;
+  readonly urlAdapter?: UrlStateAdapter;
+  readonly sent?: number[];
+}
+
+/** A table over a server source of 25 rows, ten a page. */
+function served(kit: PagerKit, options: Readonly<ShallowRef<Served>>) {
+  return () => {
+    const page = shallowRef(1);
+    const source = useServerData<Row>(() => ({
+      rows: rowsOf(page),
+      total: ROWS.length,
+      urlSync: options.value.urlAdapter !== undefined,
+      urlAdapter: options.value.urlAdapter,
+      defaults: SERVED_DEFAULTS,
+      paginationMode: options.value.own,
+      forceMobile: false,
+      onQueryChange: (query) => {
+        options.value.sent?.push(query.page);
+        page.value = query.page;
+      },
+    }));
+    return () =>
+      h(kit.DataTable, {
+        source: source.value,
+        columns: COLUMNS,
+        rowKey,
+        urlSync: false,
+        forceMobile: false,
+        paginationMode: options.value.table,
+      });
+  };
+}
+
+const SERVED_DEFAULTS = { limit: 10 };
+
+/** The host's answer to a page, the same array while the page stays. */
+function rowsOf(page: Readonly<ShallowRef<number>>): () => readonly Row[] {
+  const rows = computed(() =>
+    ROWS.slice((page.value - 1) * 10, page.value * 10)
+  );
+  return () => rows.value;
+}
+
+const loadMore = (root: ParentNode) =>
+  [...root.querySelectorAll<HTMLElement>("button")].find((button) =>
+    /load more/i.test(button.textContent ?? "")
+  );
 
 /**
  * The suite for one kit.
@@ -177,6 +235,76 @@ export function pagerConformanceTests(
           expect(sent).toEqual([undefined, "t2"]);
           await press(/previous page/i);
           expect(names(view.container)).toEqual(["Ada"]);
+        } finally {
+          view.unmount();
+        }
+      },
+    },
+    {
+      name: `${kit.name}: the table's paginationMode reaches a server source`,
+      async run() {
+        const options = shallowRef<Served>({ table: "infinite" });
+        const view = mount(kit, served(kit, options));
+        try {
+          await settle();
+          expect(tableFooters(view.container)).toHaveLength(0);
+          await vi.waitFor(() => {
+            expect(loadMore(view.container)).toBeDefined();
+          });
+          loadMore(view.container)?.click();
+          await vi.waitFor(() => {
+            expect(names(view.container)).toContain("Name 10");
+          });
+          expect(names(view.container)).toContain("Name 0");
+
+          options.value = { table: "infinite", own: "paged" };
+          await settle();
+          expect(tableFooters(view.container)).toHaveLength(1);
+          expect(loadMore(view.container)).toBeUndefined();
+        } finally {
+          view.unmount();
+        }
+      },
+    },
+    {
+      name: `${kit.name}: load-more over a server source starts from the first page`,
+      async run() {
+        const sent: number[] = [];
+        const asked = mount(
+          kit,
+          served(
+            kit,
+            shallowRef<Served>({
+              table: "infinite",
+              urlAdapter: createMemoryAdapter("page=3"),
+              sent,
+            })
+          )
+        );
+        try {
+          await vi.waitFor(() => {
+            expect(names(asked.container)[0]).toBe("Name 0");
+          });
+          expect(sent).toEqual([1]);
+        } finally {
+          asked.unmount();
+        }
+
+        const turning: Served = {
+          urlAdapter: createMemoryAdapter("page=3"),
+          sent: [],
+        };
+        const options = shallowRef(turning);
+        const view = mount(kit, served(kit, options));
+        try {
+          await vi.waitFor(() => {
+            expect(names(view.container)[0]).toBe("Name 20");
+          });
+          options.value = { ...turning, table: "infinite" };
+          await vi.waitFor(() => {
+            expect(names(view.container)[0]).toBe("Name 0");
+          });
+          expect(turning.sent).toEqual([3, 1]);
         } finally {
           view.unmount();
         }

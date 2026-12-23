@@ -33,6 +33,7 @@ import { flattenColumns } from "../columnDef";
 import { type ComposedFeature } from "../features/tableFeature";
 import { createFilterOptionCache } from "../layout/filterOptionCache";
 import { frontendRowModelOf } from "../source/rowModel";
+import { useRequestedPaginationMode } from "../source/sourceLifecycle";
 import { useFrontendData } from "../source/useFrontendData";
 import type { ResolvedTableOptions } from "./shellContract";
 
@@ -143,6 +144,11 @@ export function useShellDataTier<TRow>(
     createEngine: frontendRowModelOf(declarations.value) as
       FrontendEngineFactory<TRow> | undefined,
   }));
+  useRequestedPaginationMode(
+    () => supplied.value,
+    () => toValue(resolved.value.paginationMode),
+    () => frontend.value.paginationMode
+  );
   // Once the frame is on screen, a frontend table's onViewChange hears
   // about a change; the mount is not one.
   const tierSource = computed(() =>

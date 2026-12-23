@@ -235,7 +235,12 @@ control can drive the same fields; see [host-drawn controls](./host-controls.md)
   the rows-per-page control clamps to 1–500. `defaults.limit` is used as
   given.
 - `paginationMode` applies to every tier. On a `useServerData` source
-  infinite mode appends each new page to the rows already shown.
+  infinite mode appends each new page to the rows already shown. A source
+  given its own `paginationMode` keeps it; without one it pages as the table
+  drawing it was told to.
+- Load-more over a server source starts from the first page: a link to
+  `page=3` opens at the top, and a table that turns from pages to load-more
+  goes back there.
 - `nextCursor` is read only when the source declares `supports: { cursor: true }`.
   Without that declaration the field is ignored and no `cursor` is ever sent,
   so an endpoint written before cursors existed keeps its exact query.

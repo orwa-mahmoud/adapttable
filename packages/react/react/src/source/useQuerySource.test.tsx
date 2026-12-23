@@ -638,4 +638,21 @@ describe("useQuerySource — facets", () => {
     });
     expect(result.current.facets).toEqual(facets);
   });
+
+  it("pages as the table asks, unless it was given a mode of its own", () => {
+    const pages = [page([{ id: "1", name: "A" }], 2)];
+    const query = makeQuery({ pages, hasNextPage: true });
+    const { result } = mount(query, { selectPage, forceMobile: false });
+    expect(result.current.paginationMode).toBe("paged");
+
+    act(() => result.current.requestPaginationMode?.("infinite"));
+    expect(result.current.paginationMode).toBe("infinite");
+    expect(result.current.hasNextPage).toBe(true);
+
+    act(() => result.current.requestPaginationMode?.(undefined));
+    expect(result.current.paginationMode).toBe("paged");
+
+    const own = mount(query, { selectPage, paginationMode: "paged" });
+    expect(own.result.current.requestPaginationMode).toBeUndefined();
+  });
 });

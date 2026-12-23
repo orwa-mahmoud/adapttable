@@ -32,7 +32,10 @@ import {
 import { type ColumnInput, flattenColumns } from "../columnDef";
 import { type MaybeRefOrGetterOptional, useExternalStore } from "../store";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
-import type { SourceViewportOptions } from "./sourceLifecycle";
+import {
+  type SourceViewportOptions,
+  useRequestedPaginationMode,
+} from "./sourceLifecycle";
 import { useFrontendData } from "./useFrontendData";
 import type { TableQueryHandler } from "./useServerData";
 
@@ -181,6 +184,11 @@ export function useTableData<TRow>(
       resolved: toValue(options.value.source) ?? frontend.value,
       frontend: frontend.value,
     })
+  );
+  useRequestedPaginationMode(
+    () => toValue(options.value.source),
+    () => toValue(options.value.paginationMode),
+    () => frontend.value.paginationMode
   );
   // Once the frame is on screen, tell a frontend table's `onViewChange`.
   watch(source, () => controller.commit(), { flush: "post", immediate: true });

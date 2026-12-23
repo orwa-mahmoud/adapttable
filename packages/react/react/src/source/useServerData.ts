@@ -10,7 +10,6 @@ import {
 import {
   createLazyServerSource,
   type LazyServerSource,
-  resolvePaginationMode,
 } from "@adapttable/core/binding";
 import {
   useEffect,
@@ -31,6 +30,7 @@ import {
   sourceViewKey,
   takeRetainedFrame,
 } from "./retainedFrame";
+import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
 /**
  * One consolidated snapshot of everything a server query needs.
@@ -82,7 +82,10 @@ export interface UseServerDataOptions<TRow> extends Pick<
   loading?: boolean;
   /** Forwarded error to display. */
   error?: Error | null;
-  /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
+  /**
+   * Pagination mode. Defaults to the `paginationMode` of the table that draws
+   * this source, then to `"auto"` (mobile → infinite).
+   */
   paginationMode?: PaginationMode;
   /** Force the resolved mobile state instead of a media query (test/SSR seam). */
   forceMobile?: boolean;
@@ -190,7 +193,7 @@ export function useServerData<TRow>(
     nextCursor = null,
     loading = false,
     error = null,
-    paginationMode = "auto",
+    paginationMode,
     forceMobile,
     mobileBreakpoint,
     supports,
@@ -206,7 +209,11 @@ export function useServerData<TRow>(
   } = options;
   const mediaMobile = useIsMobile(mobileBreakpoint);
   const isMobile = forceMobile ?? mediaMobile;
-  const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
+  const {
+    mode: resolvedMode,
+    request: requestPaginationMode,
+    settle,
+  } = useSourcePaginationMode(paginationMode, isMobile);
 
   const state = useTableUrlStateFor(urlOptions, resolvedMode);
   const [source] = useState<LazyServerSource<TRow>>(createLazyServerSource);
@@ -273,6 +280,7 @@ export function useServerData<TRow>(
   // Once React accepts the render: send a changed query, latch the first
   // load, clamp, record the cursor, and settle the aggregate operations.
   useEffect(() => {
+    if (!settle(state.page, state.setPage)) return;
     if (skipped && seenRevision.current === revision) return;
     source.commit();
     seenRevision.current = revision;
@@ -347,6 +355,7 @@ export function useServerData<TRow>(
       hasNextPage,
       error,
       paginationMode: resolvedMode,
+      requestPaginationMode,
       setPage,
       setLimit,
       setSort,
@@ -389,6 +398,7 @@ export function useServerData<TRow>(
       hasNextPage,
       error,
       resolvedMode,
+      requestPaginationMode,
       setPage,
       setLimit,
       setSort,

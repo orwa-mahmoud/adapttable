@@ -23,7 +23,7 @@ import {
 } from "../url/useTableUrlState";
 import {
   type SourceViewportOptions,
-  useSourceMode,
+  useServerSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
 
@@ -79,7 +79,7 @@ export function useQuerySource<
 ): QuerySourceState<TRow> {
   requireScope("useQuerySource");
   const options = computed(() => toValue(input));
-  const mode = useSourceMode(options);
+  const { mode, request, settle } = useServerSourceMode(options);
   const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
   const source = createQuerySource<TRow, TParams, TPage>();
@@ -112,46 +112,53 @@ export function useQuerySource<
     if (active.value) return source.refetch();
   };
   const query = options.value.query(params);
-  return useSourceSnapshot((): TableSource<TRow> => {
-    toValue(params);
-    const value = options.value;
-    const supports = toValue(value.supports);
-    const answer: InfiniteQueryLike<TPage> = {
-      data: toValue(query.data),
-      isLoading: toValue(query.isLoading),
-      isFetching: toValue(query.isFetching),
-      isFetchingNextPage: toValue(query.isFetchingNextPage),
-      hasNextPage: toValue(query.hasNextPage),
-      error: toValue(query.error),
-      dataUpdatedAt: toValue(query.dataUpdatedAt),
-      fetchNextPage: query.fetchNextPage,
-      refetch: query.refetch,
-    };
-    const frame = source.update({
-      query: answer,
-      selectPage: value.selectPage,
-      selectorKey: toValue(value.selectorKey),
-    });
-    return {
-      ...state.value,
-      ...actions,
-      rows: frame.rows,
-      total: frame.total,
-      pageCount: frame.pageCount,
-      facets: frame.facets,
-      groupAggregations: frame.groupAggregations,
-      queryAggregates: toValue(value.aggregates),
-      aggregateOperations: supports?.aggregateOperations,
-      honorsAggregates:
-        Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations),
-      isLoading: answer.isLoading,
-      isFetching: answer.isFetching,
-      isFetchingNextPage: frame.isFetchingNextPage,
-      hasNextPage: frame.hasNextPage,
-      error: answer.error,
-      paginationMode: mode.value,
-      fetchNextPage,
-      refetch,
-    };
-  }, source.commit);
+  return useSourceSnapshot(
+    (): TableSource<TRow> => {
+      toValue(params);
+      const value = options.value;
+      const supports = toValue(value.supports);
+      const answer: InfiniteQueryLike<TPage> = {
+        data: toValue(query.data),
+        isLoading: toValue(query.isLoading),
+        isFetching: toValue(query.isFetching),
+        isFetchingNextPage: toValue(query.isFetchingNextPage),
+        hasNextPage: toValue(query.hasNextPage),
+        error: toValue(query.error),
+        dataUpdatedAt: toValue(query.dataUpdatedAt),
+        fetchNextPage: query.fetchNextPage,
+        refetch: query.refetch,
+      };
+      const frame = source.update({
+        query: answer,
+        selectPage: value.selectPage,
+        selectorKey: toValue(value.selectorKey),
+      });
+      return {
+        ...state.value,
+        ...actions,
+        rows: frame.rows,
+        total: frame.total,
+        pageCount: frame.pageCount,
+        facets: frame.facets,
+        groupAggregations: frame.groupAggregations,
+        queryAggregates: toValue(value.aggregates),
+        aggregateOperations: supports?.aggregateOperations,
+        honorsAggregates:
+          Boolean(supports?.aggregates) ||
+          Boolean(supports?.aggregateOperations),
+        isLoading: answer.isLoading,
+        isFetching: answer.isFetching,
+        isFetchingNextPage: frame.isFetchingNextPage,
+        hasNextPage: frame.hasNextPage,
+        error: answer.error,
+        paginationMode: mode.value,
+        requestPaginationMode: request.value,
+        fetchNextPage,
+        refetch,
+      };
+    },
+    () => {
+      if (settle(state.value.page, actions.setPage)) source.commit();
+    }
+  );
 }

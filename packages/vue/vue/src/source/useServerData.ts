@@ -32,7 +32,7 @@ import {
 } from "../url/useTableUrlState";
 import {
   type SourceViewportOptions,
-  useSourceMode,
+  useServerSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
 
@@ -93,7 +93,7 @@ export function useServerTier<TRow>(
 ): ServerDataState<TRow> {
   requireScope("useServerData");
   const options = computed(() => toValue(input));
-  const mode = useSourceMode(options);
+  const { mode, request, settle } = useServerSourceMode(options);
   const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
   const source = createLazyServerSource<TRow>();
@@ -138,6 +138,7 @@ export function useServerTier<TRow>(
         loading,
         error,
         mode.value,
+        request.value,
         supports,
         aggregates,
         toValue(value.columns),
@@ -194,6 +195,7 @@ export function useServerTier<TRow>(
         hasNextPage: frame.hasNextPage,
         error,
         paginationMode: mode.value,
+        requestPaginationMode: request.value,
         setPage: source.setPage,
         fetchNextPage,
         refetch,
@@ -201,7 +203,9 @@ export function useServerTier<TRow>(
       held.current = { identity, viewKey, snapshot, revision: revisionValue };
       return snapshot;
     },
-    source.commit,
+    () => {
+      if (settle(state.value.page, actions.setPage)) source.commit();
+    },
     source.dispose
   );
 }
