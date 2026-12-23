@@ -41,6 +41,8 @@ describe("Element loading placeholders", () => {
       "55%",
       "42%",
     ]);
+    // The skeleton around the bars owns their color and shimmer.
+    expect(table.closest(".el-skeleton.is-animated")).not.toBeNull();
     expect(root.querySelector('[role="status"]')).toBeNull();
   });
 

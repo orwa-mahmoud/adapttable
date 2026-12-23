@@ -46,6 +46,7 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
         {
           "data-adapttable-part": "loading-cards",
           class: names.loadingCards,
+          style: { display: "grid", gap: "0.75rem" },
           "aria-hidden": "true",
         },
         rows.map((row) =>
@@ -55,6 +56,14 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
               key: row,
               "data-adapttable-part": "loading-card",
               class: names.loadingCard,
+              style: {
+                display: "grid",
+                gap: "0.5rem",
+                padding: "1rem",
+                border:
+                  "1px solid color-mix(in srgb, currentColor 12%, transparent)",
+                borderRadius: "0.5rem",
+              },
             },
             columns.slice(0, 4).map(line)
           )

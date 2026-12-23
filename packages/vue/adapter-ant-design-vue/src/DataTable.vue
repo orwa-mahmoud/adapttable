@@ -349,7 +349,8 @@ function setScrollElement(element: HTMLElement | null): void {
   color: inherit;
 }
 
-.adapttable-ant-design-vue [data-adapttable-part="cards"] {
+.adapttable-ant-design-vue
+  :is([data-adapttable-part="cards"], [data-adapttable-part="loading-cards"]) {
   display: grid;
   gap: var(--adapttable-ant-design-vue-padding-sm);
   padding: var(--adapttable-ant-design-vue-padding-sm);

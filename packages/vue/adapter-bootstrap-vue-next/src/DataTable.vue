@@ -321,7 +321,8 @@ function setScrollElement(element: HTMLElement | null): void {
   color: inherit;
 }
 
-.adapttable-bootstrap-vue-next [data-adapttable-part="cards"] {
+.adapttable-bootstrap-vue-next
+  :is([data-adapttable-part="cards"], [data-adapttable-part="loading-cards"]) {
   display: grid;
   gap: 0.75rem;
   padding: 0.75rem;

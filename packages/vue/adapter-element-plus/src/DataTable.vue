@@ -320,10 +320,17 @@ function setScrollElement(element: HTMLElement | null): void {
   color: inherit;
 }
 
-.adapttable-element-plus [data-adapttable-part="cards"] {
+.adapttable-element-plus
+  :is([data-adapttable-part="cards"], [data-adapttable-part="loading-cards"]) {
   display: grid;
   gap: 0.75rem;
   padding: 0.75rem;
+}
+.adapttable-element-plus
+  [data-adapttable-part="loading-card"]
+  [data-adapttable-part="loading-line"]
+  + [data-adapttable-part="loading-line"] {
+  margin-block-start: 0.5rem;
 }
 
 .adapttable-element-plus [data-adapttable-part="card"] {

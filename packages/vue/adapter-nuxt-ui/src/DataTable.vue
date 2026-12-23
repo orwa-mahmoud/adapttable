@@ -296,10 +296,20 @@ function scrollRef(element: HTMLElement | null): void {
     gap: 0.25rem;
     align-items: center;
   }
-  .adapttable-nuxt [data-adapttable-part="cards"] {
+  .adapttable-nuxt
+    :is(
+      [data-adapttable-part="cards"],
+      [data-adapttable-part="loading-cards"]
+    ) {
     display: grid;
     gap: 0.75rem;
     padding: 0.75rem;
+  }
+  .adapttable-nuxt
+    [data-adapttable-part="loading-card"]
+    [data-adapttable-part="loading-line"]
+    + [data-adapttable-part="loading-line"] {
+    margin-block-start: 0.5rem;
   }
   .adapttable-nuxt button:not([role="checkbox"]) {
     min-height: 2.25rem;
