@@ -83,6 +83,56 @@ export interface DataTableSurfaceSlots<TRow> {
     readonly model: UseDataTableShellResult<TRow>["mobile"]["value"];
     readonly classNames: DataTableClassNames;
   }) => VNodeChild;
+  /**
+   * The kit's own empty state, in place of the plain message. Drawn when the
+   * host fills no `empty` slot of its own.
+   */
+  readonly Empty?: (props: SurfaceEmptyProps) => VNodeChild;
+  /**
+   * The kit's own error state, in place of the plain title and message.
+   * Drawn when the host fills no `error` slot of its own.
+   */
+  readonly Error?: (props: SurfaceErrorProps) => VNodeChild;
+  /** The kit's own refresh line, in place of the plain label. */
+  readonly Refreshing?: (props: SurfaceRefreshingProps) => VNodeChild;
+}
+
+/** A button the surface asks a kit's state to draw. */
+export interface SurfaceActionProps {
+  /** The button's attributes: its part, its class and what it does. */
+  readonly attrs: Attrs;
+  /** What the button reads. */
+  readonly label: string;
+}
+
+/** What a kit's empty state draws. */
+export interface SurfaceEmptyProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** Why nothing shows. */
+  readonly message: string;
+  /** Clears search and filters, when they are why nothing shows. */
+  readonly clear?: SurfaceActionProps;
+}
+
+/** What a kit's error state draws. */
+export interface SurfaceErrorProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** The short statement that loading failed. */
+  readonly title: string;
+  /** What to do about it. */
+  readonly message: string;
+  /** Loads again, when the source can. */
+  readonly retry?: SurfaceActionProps;
+}
+
+/** What a kit's refresh line draws. */
+export interface SurfaceRefreshingProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** What the line says. */
+  readonly label: string;
 }
 
 /** The shell remains the sole state owner; this component renders structure. */
@@ -165,7 +215,32 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
         ]),
       ]
     );
-  if (table.bodyRegion.value === "empty" && !table.errorState.value)
+  if (table.bodyRegion.value === "empty" && !table.errorState.value) {
+    const noResults = table.emptyVariant.value === "noResults";
+    // The kit's own empty state is its root: the part sits on it, with the
+    // role the plain `output` has by itself.
+    if (slots.Empty && !content.empty)
+      return h(Fragment, null, [
+        slots.Empty({
+          attrs: {
+            role: "status",
+            "data-adapttable-part": "empty",
+            class: names.empty,
+          },
+          message: noResults ? labels.noResults : labels.noData,
+          clear: noResults
+            ? {
+                attrs: {
+                  type: "button",
+                  "data-adapttable-part": "empty-clear",
+                  class: names.emptyClear,
+                  onClick: table.clearSearchAndFilters,
+                },
+                label: labels.clearAll,
+              }
+            : undefined,
+        }),
+      ]);
     return h(
       "output",
       {
@@ -200,6 +275,7 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
         ),
       ]
     );
+  }
   if (!table.rows.value.length) return createCommentVNode();
   const body = table.isMobile.value
     ? slots.Mobile({ model: shell.mobile.value, classNames: names })
@@ -296,6 +372,64 @@ function toolbarContent<TRow>(
           : null,
       ])
     : null;
+}
+
+/**
+ * The error state: the kit's own when it has one and the host fills no slot
+ * of its own, else a plain alert with the title, the message and a retry.
+ */
+function errorState<TRow>(
+  props: DataTableSurfaceChromeProps<TRow>,
+  button: (attrs: Attrs, child: VNodeChild) => VNodeChild
+): VNodeChild {
+  const { model: shell, options, slots, content } = props;
+  const { table } = shell;
+  const error = table.errorState.value;
+  if (!error) return null;
+  const names = options.classNames ?? NO_CLASS_NAMES;
+  const labels = table.labels.value;
+  const attrs: Attrs = {
+    role: "alert",
+    "data-adapttable-part": "error",
+    class: names.error,
+  };
+  const retry: Attrs = {
+    type: "button",
+    disabled: error.retrying,
+    "data-adapttable-part": "retry-button",
+    class: names.retry,
+    onClick: () => table.errorState.value?.retry?.(),
+  };
+  if (slots.Error && !content.error)
+    return slots.Error({
+      attrs,
+      title: labels.errorTitle,
+      message: labels.errorMessage,
+      retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
+    });
+  return h("div", attrs, [
+    contentSlot(content.error, error, () => [
+      h("strong", labels.errorTitle),
+      h("p", labels.errorMessage),
+      h(Fragment, null, [error.retry ? button(retry, labels.retry) : null]),
+    ]),
+  ]);
+}
+
+/** The line shown while rows load again: the kit's own, or its plain label. */
+function refreshLine<TRow>(
+  props: DataTableSurfaceChromeProps<TRow>
+): VNodeChild {
+  const names = props.options.classNames ?? NO_CLASS_NAMES;
+  const label = props.model.table.labels.value.loading;
+  const attrs: Attrs = {
+    role: "status",
+    "data-adapttable-part": "refresh-indicator",
+    class: names.refreshing,
+  };
+  return props.slots.Refreshing
+    ? props.slots.Refreshing({ attrs, label })
+    : h("div", attrs, label);
 }
 
 /** The table body in a component of its own: what it reads redraws it alone. */
@@ -402,47 +536,8 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         shell.renderBatchEditBar(),
         shell.renderAgentApproval({ ...names }),
         shell.renderNavigationBefore({ ...names }),
-        table.errorState.value
-          ? h(
-              "div",
-              {
-                role: "alert",
-                "data-adapttable-part": "error",
-                class: names.error,
-              },
-              [
-                contentSlot(content.error, table.errorState.value, () => [
-                  h("strong", labels.errorTitle),
-                  h("p", labels.errorMessage),
-                  h(Fragment, null, [
-                    table.errorState.value?.retry
-                      ? button(
-                          {
-                            type: "button",
-                            disabled: table.errorState.value.retrying,
-                            "data-adapttable-part": "retry-button",
-                            class: names.retry,
-                            onClick: () => table.errorState.value?.retry?.(),
-                          },
-                          labels.retry
-                        )
-                      : null,
-                  ]),
-                ]),
-              ]
-            )
-          : null,
-        table.isRefreshing.value
-          ? h(
-              "div",
-              {
-                role: "status",
-                "data-adapttable-part": "refresh-indicator",
-                class: names.refreshing,
-              },
-              labels.loading
-            )
-          : null,
+        errorState(props, button),
+        table.isRefreshing.value ? refreshLine(props) : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
         // Drawn inside a component in either case: what the body reads
         // draws the body again, not the toolbar and the pager around it.

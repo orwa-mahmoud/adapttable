@@ -12,25 +12,43 @@ import {
 } from "@adapttable/core";
 import {
   bodyCanLoadMore,
+  CARD_LINE_ATTRIBUTE,
+  cardLineEstimate,
+  type CardLineItem,
+  cardLineMeasure,
+  cardLineOf,
+  cardLineOverscan,
+  cardLineWindow,
+  cardRowWindow,
   devWarn,
   entryKeys,
   estimateBodyItemSize,
   isBodyEligible,
+  lastCardLineItem,
   materializeWindowRows,
   measureRowDetailAsPair,
   observeTablePrint,
+  planCardLines,
   resolveBodyVirtualization,
   rowScrollTarget,
+  VIRTUAL_OVERSCAN,
   virtualizeIgnoredOnPage,
   withSourceIndices,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
-import { ROW_PINNING_STATE } from "../features/stateKeys";
+import { ROW_DETAIL_STATE, ROW_PINNING_STATE } from "../features/stateKeys";
 import type { ComposedTableProps } from "../props";
 import {
   type BodyChrome,
@@ -41,6 +59,7 @@ import {
   useFetchNextPage,
   usePinnedScrollRows,
 } from "./chromeBodyShared";
+import { useCardGrid } from "./useCardGrid";
 import { useColumnWindow } from "./useColumnWindow";
 import {
   useKeyedVirtualizer,
@@ -122,7 +141,13 @@ export function useVirtualChromeBody<TRow>(
     treeVirtualization,
     virtualization,
     scrollToRow,
-  } = useBodyWindows(bodyChrome, props, partitioned.scroll, scrollOpts);
+  } = useBodyWindows(
+    bodyChrome,
+    props,
+    partitioned.scroll,
+    scrollOpts,
+    chrome.rootRef
+  );
 
   const { grouping, tree } = bodyChrome;
   const groupingEntries =
@@ -194,15 +219,73 @@ export function useVirtualChromeBody<TRow>(
   return { body, scrollToRow };
 }
 
+/** The entries of a card list no line is planned for. */
+const NO_CARD_ITEMS: readonly CardLineItem[] = [];
+
+/** Joins row ids into one comparable string; no id holds it. */
+const ROW_ID_SEPARATOR = "\u0000";
+
+/**
+ * A card list's entries as the line planner reads them: the grouped entries,
+ * the tree's, or the scrolled rows. Whatever is not a card takes a whole
+ * line, and so does a card whose detail is open; the card after a separator
+ * or a full-width row begins one.
+ */
+function useCardLineItems<TRow>(
+  cards: boolean,
+  chrome: BodyChrome<TRow>,
+  props: ComposedTableProps<TRow>,
+  scrollRows: readonly TRow[]
+): readonly CardLineItem[] {
+  // Read through a ref: a host's inline `rowKey` is a new function on every
+  // render, and ids for the same row are stable by contract.
+  const rowKeyRef = useRef(props.rowKey);
+  rowKeyRef.current = props.rowKey;
+  const groups = chrome.grouping?.entries;
+  const tree = chrome.grouping ? undefined : chrome.tree?.entries;
+  const expandedIds = useFeatureState(ROW_DETAIL_STATE)?.expansion.expandedIds;
+  // The rows that follow an extra row, as one string: a host's inline
+  // `extraRows` is a new array on every render too.
+  const afterExtra = (props.extraRows ?? [])
+    .flatMap((extra) => extra.beforeRowId ?? [])
+    .join(ROW_ID_SEPARATOR);
+  return useMemo(() => {
+    if (!cards) return NO_CARD_ITEMS;
+    const rowKey = rowKeyRef.current;
+    const open = (id: string): boolean => expandedIds?.has(id) === true;
+    if (groups) {
+      return groups.map((entry) => ({
+        key: entry.key,
+        full: entry.kind !== "row" || open(rowKey(entry.row)),
+      }));
+    }
+    if (tree) return tree.map((entry) => ({ key: entry.key }));
+    const startsLine = new Set(
+      afterExtra === "" ? [] : afterExtra.split(ROW_ID_SEPARATOR)
+    );
+    return scrollRows.map((row) => {
+      const key = rowKey(row);
+      return { key, full: open(key), startsLine: startsLine.has(key) };
+    });
+  }, [afterExtra, cards, expandedIds, groups, scrollRows, tree]);
+}
+
 /**
  * The three windows a body can use — grouped entries, tree entries or flat
  * rows, at most one of them armed — and the row scroll over whichever it is.
+ *
+ * A card list windows by the lines it draws: several cards share a line where
+ * the list is wide enough, so the virtualizer counts lines and the windows
+ * handed back still speak in entries and rows.
  */
 function useBodyWindows<TRow>(
   chrome: BodyChrome<TRow>,
   props: ComposedTableProps<TRow>,
   scrollRows: readonly TRow[],
-  scrollOpts: Omit<Parameters<typeof useKeyedVirtualizer>[0], "keys">
+  scrollOpts: Omit<Parameters<typeof useKeyedVirtualizer>[0], "keys"> & {
+    readonly estimateSize: (index: number) => number;
+  },
+  rootRef: RefObject<Element | null>
 ): {
   groupVirtualization: KeyedVirtualization;
   treeVirtualization: KeyedVirtualization;
@@ -218,37 +301,127 @@ function useBodyWindows<TRow>(
   const groupKeys = useMemo(() => entryKeys(groups), [groups]);
   const treeKeys = useMemo(() => entryKeys(tree), [tree]);
 
-  const groupWindow = useKeyedVirtualizer({
-    keys: groupKeys,
-    enabled: eligible && groupingArmed,
+  const cards = eligible && chrome.isMobile;
+  const grid = useCardGrid(cards, rootRef);
+  // A tree draws one card to a line: the indent is what shows the hierarchy.
+  const perLine = treeArmed ? 1 : grid.perLine;
+  const cardItems = useCardLineItems(cards, chrome, props, scrollRows);
+  const lines = useMemo(
+    () => planCardLines(cardItems, perLine),
+    [cardItems, perLine]
+  );
+  const lineKeys = useMemo(() => lines.map((line) => line.key), [lines]);
+
+  // Grouped entries on a desktop, and the lines of any card list.
+  const keyedWindow = useKeyedVirtualizer({
     ...scrollOpts,
+    keys: cards ? lineKeys : groupKeys,
+    enabled: eligible && (groupingArmed || cards),
+    ...(cards
+      ? {
+          estimateSize: cardLineEstimate(lines, scrollOpts.estimateSize),
+          overscan: cardLineOverscan(
+            props.virtualOverscan ?? VIRTUAL_OVERSCAN,
+            perLine
+          ),
+          gap: grid.gap,
+          indexAttribute: CARD_LINE_ATTRIBUTE,
+          itemCount: cardItems.length,
+          lastItemOf: (line: number) => lastCardLineItem(lines, line) ?? line,
+        }
+      : {}),
   });
   const treeWindow = useKeyedVirtualizer({
     keys: treeKeys,
-    enabled: eligible && treeArmed,
+    enabled: eligible && treeArmed && !cards,
     ...scrollOpts,
   });
   const flatWindow = useTableVirtualizer({
     rows: scrollRows,
     rowKey,
-    enabled: eligible && !groupingArmed && !treeArmed,
+    enabled: eligible && !groupingArmed && !treeArmed && !cards,
     expandable: measureRowDetailAsPair(chrome.isMobile, props.renderRowDetail),
     ...scrollOpts,
   });
+
+  // One callback for one plan: a new plan asks every card for its line again.
+  const measureLine = keyedWindow.virtualization.measureElement;
+  const measureCard = useMemo(
+    () =>
+      cards && measureLine
+        ? cardLineMeasure(measureLine, lines, cardItems)
+        : undefined,
+    [cardItems, cards, lines, measureLine]
+  );
+  const cardWindow = cards
+    ? cardLineWindow(lines, keyedWindow.virtualization, measureCard)
+    : undefined;
+  const flatCards = cardWindow !== undefined && !groupingArmed && !treeArmed;
+  const firstCard = flatCards ? (cardWindow.indices[0] ?? 0) : 0;
+  const cardCount = flatCards ? cardWindow.indices.length : 0;
+  // The rows of the lines in view are one run, so its start and length name
+  // it: the same run hands back the same entries.
+  const cardRows = useMemo(
+    () =>
+      cardRowWindow(scrollRows, rowKey, {
+        enabled: true,
+        indices: Array.from(
+          { length: cardCount },
+          (_, offset) => firstCard + offset
+        ),
+        paddingTop: 0,
+        paddingBottom: 0,
+      }).rows,
+    [cardCount, firstCard, rowKey, scrollRows]
+  );
+  const scrollToCard = (index: number): void => {
+    const line = cardLineOf(lines, index);
+    if (line >= 0) keyedWindow.scrollToIndex(line);
+  };
+
+  const groupWindow = cardWindow
+    ? { virtualization: cardWindow, scrollToIndex: scrollToCard }
+    : keyedWindow;
+  const treeWindowed =
+    cardWindow && treeArmed
+      ? { virtualization: cardWindow, scrollToIndex: scrollToCard }
+      : treeWindow;
+  const virtualization: TableVirtualization<TRow> =
+    flatCards && cardWindow
+      ? {
+          enabled: cardWindow.enabled,
+          rows: cardRows,
+          paddingTop: cardWindow.paddingTop,
+          paddingBottom: cardWindow.paddingBottom,
+          measureElement: cardWindow.measureElement,
+        }
+      : flatWindow.virtualization;
   const scrollToRow = useRowScroll({
     rowKey,
-    flat: { ...flatWindow, rows: scrollRows },
+    flat: flatCards
+      ? { virtualization, scrollToIndex: scrollToCard, rows: scrollRows }
+      : { ...flatWindow, rows: scrollRows },
     keyed: groupingArmed
       ? { ...groupWindow, keys: groupKeys }
-      : { ...treeWindow, keys: treeKeys },
+      : { ...treeWindowed, keys: treeKeys },
   });
   return {
-    groupVirtualization: groupWindow.virtualization,
-    treeVirtualization: treeWindow.virtualization,
-    virtualization: flatWindow.virtualization,
+    groupVirtualization: groupingArmed
+      ? groupWindow.virtualization
+      : NO_KEYED_WINDOW,
+    treeVirtualization: treeWindowed.virtualization,
+    virtualization,
     scrollToRow,
   };
 }
+
+/** The window of a keyed list that is not armed. */
+const NO_KEYED_WINDOW: KeyedVirtualization = {
+  enabled: false,
+  indices: [],
+  paddingTop: 0,
+  paddingBottom: 0,
+};
 
 /**
  * Bring one row into the window when it is not rendered: the flat window by

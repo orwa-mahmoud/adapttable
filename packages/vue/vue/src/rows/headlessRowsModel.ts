@@ -16,6 +16,7 @@ import {
   cellSpanMark,
   desktopBodySlots,
   type DesktopRowWiringArgs,
+  LINE_START_STYLE,
   mergedCellStyle,
   partitionPinnedRows,
   pinnedRowCellStyle,
@@ -84,6 +85,17 @@ const ROW_PINNED = new WeakMap<object, boolean>();
 /** Whether this projected row is pinned, if the projection knows. */
 export function projectedRowPinned(row: object): boolean | undefined {
   return ROW_PINNED.get(row);
+}
+
+/** Whether a projected card's detail is open, read without building the detail. */
+const ROW_OPEN = new WeakMap<object, () => boolean>();
+
+/**
+ * Whether this projected card's detail is open, or `undefined` when the card
+ * was not built by this projection.
+ */
+export function projectedRowOpen(row: object): boolean | undefined {
+  return ROW_OPEN.get(row)?.();
 }
 
 /** A projected row's explicit height (`rowHeight`), read without its attributes. */
@@ -374,6 +386,11 @@ export function projectHeadlessRows<TRow>(
       },
     };
     ROW_PINNED.set(model, isSummary === true || rowPinSide !== undefined);
+    if (card)
+      ROW_OPEN.set(
+        model,
+        () => !isSummary && detail?.expansion.isExpanded(id) === true
+      );
     ROW_HEIGHT.set(model, () =>
       resolveRowHeight(options.rowHeight, row, index)
     );
@@ -452,9 +469,42 @@ export function projectHeadlessRows<TRow>(
           }
         : slot;
     });
+  // The first card after the pinned ones begins a line of the list, and so
+  // does the first one pinned below, windowed or not: the list does not shift
+  // when a spacer arrives between them.
+  const anyPinned =
+    partition.top.length +
+      partition.bottom.length +
+      summary.top.length +
+      summary.bottom.length >
+    0;
+  const placed = (
+    list: readonly HeadlessBodySlot<TRow>[]
+  ): readonly HeadlessBodySlot<TRow>[] => {
+    if (!anyPinned) return list;
+    let pinnedAbove = false;
+    let scrolled = false;
+    let below = false;
+    return list.map((slot) => {
+      const pinned =
+        slot.kind === "row" && projectedRowPinned(slot.wiring) === true;
+      const starts = pinned
+        ? scrolled && !below
+        : slot.kind === "row" && pinnedAbove && !scrolled;
+      if (pinned && !scrolled) pinnedAbove = true;
+      if (pinned && scrolled) below = true;
+      if (!pinned) scrolled = true;
+      return starts ? { ...slot, attrs: { style: LINE_START_STYLE } } : slot;
+    });
+  };
   // A computed, so the cards follow a label or a total that changes while
   // this body stays as it is.
-  const cards = computed(() => ({ ...input.mobile, bodySlots: slots(true) }));
+  const cards = computed(() => ({
+    ...input.mobile,
+    bodySlots: placed(slots(true)),
+    // A tree draws one card to a line: the indent shows the hierarchy.
+    oneCardPerLine: tree !== undefined && !grouping,
+  }));
   return {
     desktop: {
       ...desktop,

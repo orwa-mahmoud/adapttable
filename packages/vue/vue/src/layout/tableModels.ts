@@ -98,6 +98,8 @@ export interface MobileCardsModel<TRow> {
   readonly attrs: Attrs;
   readonly rows: readonly TableRowModel<TRow>[];
   readonly bodySlots?: readonly TableBodySlot<TRow>[];
+  /** One card on a line whatever the width: the list of a tree. */
+  readonly oneCardPerLine?: boolean;
 }
 /**
  * A row's cells, built the first time they are read and current after that.

@@ -14,16 +14,25 @@ export { bodyWindowModelKey } from "./contracts";
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
   type AssemblyFns,
+  CARD_LINE_ATTRIBUTE,
+  type CardLine,
+  cardLineEstimate,
+  cardLineOf,
+  cardLineOverscan,
+  cardLineWindow,
   cardPositionAttributes,
   columnScrollTarget,
   columnWindowPlan,
   coreVirtualize,
+  DEFAULT_CARD_SIZE_PX,
   EndReachedLatch,
   gridRowAttributes,
   gridRowCount,
   keyedWindow,
+  lastCardLineItem,
   measureWindowScrollMargin,
   observeTablePrint,
+  planCardLines,
   readColumnViewport,
   RowPairMeasureController,
   type VirtualizeInput,
@@ -45,10 +54,12 @@ import type { ElementRef } from "../attrs";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import {
   projectedRowHeight,
+  projectedRowOpen,
   projectedRowPinned,
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
+import { useCardGrid } from "./cardGrid";
 import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
 export type VirtualizeOptions = VirtualizeInput &
@@ -102,6 +113,7 @@ interface WindowedRow<TRow> {
   readonly stamp: unknown;
   readonly row: ElementRef<Element> | undefined;
   readonly detail: ElementRef<Element> | undefined;
+  readonly line: number | undefined;
   readonly wiring: TableRowModel<TRow>;
 }
 /**
@@ -116,10 +128,15 @@ export type WindowedRows<TRow> = WeakMap<
 /**
  * The body's slots with the scrolled section cut to a window.
  *
+ * @param measure - The ref that measures the slot at an index, or nothing
+ *   for one that is not measured: a card inside a line of cards.
  * @param kept - The rows an earlier pass made; give the same map on every
  *   pass over one surface.
  * @param stamp - What `rowAria` reads beside the row: a row made under
  *   another stamp is made again.
+ * @param lineOf - For a card list windowed by lines: the line a slot begins,
+ *   if it begins one. A spacer of no height is then left out, because a card
+ *   list puts its gap around every element it holds.
  */
 export function windowBodySlots<TRow>(
   slots: readonly TableBodySlot<TRow>[],
@@ -129,19 +146,23 @@ export function windowBodySlots<TRow>(
     index: number,
     detail: boolean,
     key: string
-  ) => (node: Element | null) => void,
+  ) => ((node: Element | null) => void) | undefined,
   sections = bodySections(slots),
   rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"],
   kept: WindowedRows<TRow> = new WeakMap(),
-  stamp?: unknown
+  stamp?: unknown,
+  lineOf?: (index: number) => number | undefined
 ): readonly TableBodySlot<TRow>[] {
   if (!window.enabled) return slots;
   const { before, scroll, after } = sections;
+  const lineAttrs = (line: number | undefined): Record<string, number> =>
+    line === undefined ? {} : { [CARD_LINE_ATTRIBUTE]: line };
   const windowed = (
     base: TableRowModel<TRow>,
     index: number,
     row?: ElementRef<Element>,
-    detail?: ElementRef<Element>
+    detail?: ElementRef<Element>,
+    line?: number
   ): TableRowModel<TRow> => {
     const known = kept.get(base);
     // The refs are compared too: an owner that left and came back hands out
@@ -150,7 +171,8 @@ export function windowBodySlots<TRow>(
       known?.index === index &&
       known.stamp === stamp &&
       known.row === row &&
-      known.detail === detail
+      known.detail === detail &&
+      known.line === line
     )
       return known.wiring;
     // The row's own getters stay getters, so what it reads lazily is still
@@ -169,7 +191,10 @@ export function windowBodySlots<TRow>(
         attrs: lazy(() => ({
           ...base.attrs,
           ...rowAria?.(base),
-          ...(row ? { "data-index": index, ref: row } : {}),
+          // A card inside a line of cards keeps its index and is not measured.
+          ...(index >= 0 ? { "data-index": index } : {}),
+          ...(row ? { ref: row } : {}),
+          ...lineAttrs(line),
         })),
         ...(detail
           ? {
@@ -180,7 +205,7 @@ export function windowBodySlots<TRow>(
           : {}),
       }
     ) as TableRowModel<TRow>;
-    kept.set(base, { index, stamp, row, detail, wiring });
+    kept.set(base, { index, stamp, row, detail, line, wiring });
     return wiring;
   };
   const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
@@ -192,6 +217,7 @@ export function windowBodySlots<TRow>(
     if (!slot) return [];
     // Asked for on every pass: the refs drop an owner a pass did not name.
     const ref = measure(index, false, slot.key);
+    const line = lineOf?.(index);
     return [
       slot.kind === "row"
         ? {
@@ -200,27 +226,32 @@ export function windowBodySlots<TRow>(
               slot.wiring,
               index,
               ref,
-              measure(index, true, slot.key)
+              measure(index, true, slot.key),
+              line
             ),
           }
-        : { ...slot, attrs: { "data-index": index, ref } },
+        : {
+            ...slot,
+            attrs: {
+              "data-index": index,
+              ...(ref ? { ref } : {}),
+              ...lineAttrs(line),
+            },
+          },
     ];
   });
+  const pad = (
+    key: "pad-top" | "pad-bottom",
+    height: number
+  ): TableBodySlot<TRow>[] =>
+    lineOf !== undefined && height <= 0
+      ? []
+      : [{ kind: "virtualPad", key, height, colSpan: columnCount }];
   return [
     ...before.map(describePinned),
-    {
-      kind: "virtualPad",
-      key: "pad-top",
-      height: window.paddingTop,
-      colSpan: columnCount,
-    },
+    ...pad("pad-top", window.paddingTop),
     ...visible,
-    {
-      kind: "virtualPad",
-      key: "pad-bottom",
-      height: window.paddingBottom,
-      colSpan: columnCount,
-    },
+    ...pad("pad-bottom", window.paddingBottom),
     ...after.map(describePinned),
   ];
 }
@@ -310,6 +341,14 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         body.value.desktop.attrs.role === "treegrid")
   );
   const enabled = computed(() => context.active.value && requested.value);
+  // A card list scrolls a line at a time: several cards share a line where
+  // the list is wide enough, so the window counts lines.
+  const grid = useCardGrid({
+    enabled: () => enabled.value && mobile.value,
+    root: () => context.root.value,
+    drawn: () =>
+      scrollSlots.value.length > 0 ? context.table.bodyRegion.value : "none",
+  });
   const columnsWindowed = computed(
     () => options.value.virtualizeColumns === true && !mobile.value
   );
@@ -445,25 +484,63 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   // The virtualizer asks for every row's size and key again after each
   // measurement, so both are plain tables built once per body, not reactive
   // reads per row.
-  const sizing = computed(() => {
-    const fallback = mobile.value
-      ? (options.value.estimateCardSize ?? 240)
-      : (options.value.estimateRowSize ?? 56);
-    const slots = scrollSlots.value;
-    const sizes = new Float64Array(slots.length);
-    const keys = new Array<string>(slots.length);
-    slots.forEach((slot, index) => {
-      const measured =
-        slot.kind === "row" ? explicitHeight(slot.wiring) : Number.NaN;
-      sizes[index] =
-        Number.isFinite(measured) && measured > 0 ? measured : fallback;
-      keys[index] = slot.key;
-    });
-    return {
-      estimate: (index: number): number => sizes[index] ?? fallback,
-      key: (index: number): string | number => keys[index] ?? index,
-    };
-  });
+  const sizing = computed(
+    (): {
+      /** What the virtualizer counts: slots, or the lines of a card list. */
+      readonly count: number;
+      readonly estimate: (index: number) => number;
+      readonly key: (index: number) => string | number;
+      readonly overscan: number;
+      readonly gap: number;
+      /** The lines of a card list; absent, the window counts slots. */
+      readonly lines: readonly CardLine[] | undefined;
+    } => {
+      const cards = mobile.value;
+      const fallback = cards
+        ? (options.value.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
+        : (options.value.estimateRowSize ?? 56);
+      const overscan = options.value.virtualOverscan ?? 5;
+      const slots = scrollSlots.value;
+      const sizes = new Float64Array(slots.length);
+      const keys = new Array<string>(slots.length);
+      slots.forEach((slot, index) => {
+        const measured =
+          slot.kind === "row" ? explicitHeight(slot.wiring) : Number.NaN;
+        sizes[index] =
+          Number.isFinite(measured) && measured > 0 ? measured : fallback;
+        keys[index] = slot.key;
+      });
+      const estimate = (index: number): number => sizes[index] ?? fallback;
+      if (!cards)
+        return {
+          count: slots.length,
+          estimate,
+          key: (index) => keys[index] ?? index,
+          overscan,
+          gap: 0,
+          lines: undefined,
+        };
+      // A tree draws one card to a line: the indent shows the hierarchy.
+      const perLine =
+        body.value.mobile.oneCardPerLine === true ? 1 : grid.value.perLine;
+      // What is not a card takes a whole line, and so does an open card.
+      const lines = planCardLines(
+        slots.map((slot) => ({
+          key: slot.key,
+          full: slot.kind !== "row" || projectedRowOpen(slot.wiring) === true,
+        })),
+        perLine
+      );
+      return {
+        count: lines.length,
+        estimate: cardLineEstimate(lines, estimate),
+        key: (index) => lines[index]?.key ?? index,
+        overscan: cardLineOverscan(overscan, perLine),
+        gap: grid.value.gap,
+        lines,
+      };
+    }
+  );
   // The pair measurer and the row refs exist before the virtualizers: the
   // pair connects the measurer as soon as the table is live.
   const pairs = new RowPairMeasureController((index, size) =>
@@ -493,10 +570,11 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   );
   const pair = useVirtualizerPair({
     settings: () => ({
-      count: scrollSlots.value.length,
+      count: sizing.value.count,
       estimateSize: sizing.value.estimate,
       getItemKey: sizing.value.key,
-      overscan: options.value.virtualOverscan ?? 5,
+      overscan: sizing.value.overscan,
+      gap: sizing.value.gap,
     }),
     enabled: () => enabled.value,
     elementMode: () => elementMode.value,
@@ -522,23 +600,36 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       endLatch = new EndReachedLatch();
     }
   );
-  watch([items, enabled, () => context.table.canLoadMore.value], () => {
-    if (
-      !printing.value &&
-      context.table.canLoadMore.value &&
-      endLatch.check(
-        enabled.value,
-        scrollSlots.value.length,
-        items.value.at(-1)?.index
+  // The end of the list is counted in slots: a page that only fills the last
+  // line of cards leaves the line count as it was, so the slot count is
+  // watched too.
+  watch(
+    [
+      items,
+      enabled,
+      () => context.table.canLoadMore.value,
+      () => scrollSlots.value.length,
+    ],
+    () => {
+      const last = items.value.at(-1)?.index;
+      const { lines } = sizing.value;
+      if (
+        !printing.value &&
+        context.table.canLoadMore.value &&
+        endLatch.check(
+          enabled.value,
+          scrollSlots.value.length,
+          lines ? lastCardLineItem(lines, last) : last
+        )
       )
-    )
-      context.table.loadMore();
-  });
+        context.table.loadMore();
+    }
+  );
   const keptRows: WindowedRows<TRow> = new WeakMap();
   const keptCards: WindowedRows<TRow> = new WeakMap();
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
-    const { estimate } = sizing.value;
+    const { estimate, count, overscan, lines } = sizing.value;
     const initialHeight =
       typeof options.value.maxHeight === "number"
         ? options.value.maxHeight
@@ -550,21 +641,25 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     if (printing.value) {
       window = { enabled: false, indices: [], paddingTop: 0, paddingBottom: 0 };
     } else if (requested.value && !enabled.value) {
-      window = initialWindow(
-        scrollSlots.value.length,
-        estimate,
-        initialHeight,
-        options.value.virtualOverscan ?? 5
-      );
+      window = initialWindow(count, estimate, initialHeight, overscan);
     } else {
       window = keyedWindow({
         enabled: enabled.value,
-        count: scrollSlots.value.length,
+        count,
         virtualizer: current(),
         items: items.value,
         estimateSize: estimate,
       });
     }
+    // A window over lines of cards is handed on as the cards on them.
+    if (lines && window.enabled) window = cardLineWindow(lines, window);
+    // The line a slot begins, if it begins one: its first card is the one
+    // measured, at the line's own place in the window.
+    const lineStart = (index: number): number | undefined => {
+      if (!lines) return undefined;
+      const line = cardLineOf(lines, index);
+      return lines[line]?.start === index ? line : undefined;
+    };
     const rowCount = gridRowCount(context.source.value);
     // Only the surface on screen is cut to the window: the other one is not
     // drawn, and building it would build every card beside every row.
@@ -587,11 +682,17 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
           body.value.mobile.bodySlots ?? [],
           window,
           1,
-          (index, _detail, key) => refs.ref("mobile", key, index, "row"),
+          (index, _detail, key) => {
+            const line = lineStart(index);
+            return line === undefined
+              ? undefined
+              : refs.ref("mobile", key, line, "row");
+          },
           mobileSections.value,
           (row) => cardPositionAttributes(rowCount, row.index, true),
           keptCards,
-          rowCount
+          rowCount,
+          lineStart
         )
       : undefined;
     refs.finish();
@@ -671,8 +772,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         const index = scrollSlots.value.findIndex(
           (slot) => slot.kind === "row" && slot.wiring.key === rowId
         );
-        if (enabled.value && index >= 0)
-          current().scrollToIndex(index, { align: "auto" });
+        // The window counts lines of cards; a row is found on its line.
+        const target = lines && index >= 0 ? cardLineOf(lines, index) : index;
+        if (enabled.value && target >= 0)
+          current().scrollToIndex(target, { align: "auto" });
       },
     };
   });
@@ -726,13 +829,20 @@ export function useKeyedWindow(input: KeyedWindowInput): {
       items.value = pair.current().getVirtualItems();
     },
   });
+  // The end of the list is counted in items: where a key stands for a line
+  // of rows, a page that only fills the last line leaves the key count as it
+  // was, so the item count is watched too.
   const endLatch = new EndReachedLatch();
-  watch([items, active], () => {
+  watch([items, active, () => input.itemCount?.()], () => {
+    const last = items.value.at(-1)?.index;
+    const itemCount = input.itemCount?.();
     if (
       endLatch.check(
         active.value,
-        input.keys().length,
-        items.value.at(-1)?.index
+        itemCount ?? input.keys().length,
+        last === undefined || itemCount === undefined
+          ? last
+          : (input.lastItemOf?.(last) ?? last)
       )
     )
       input.onEndReached?.();

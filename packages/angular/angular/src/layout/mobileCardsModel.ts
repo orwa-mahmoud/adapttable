@@ -8,10 +8,15 @@ import {
 } from "@adapttable/angular";
 import { type TableLabels, treeCardStyle } from "@adapttable/core";
 import {
+  CARD_CELL_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  cardListStyle,
   EDITABLE_CELL,
   EXPAND_TOGGLE,
   EXTRA_ROW_PARTS,
+  FULL_LINE_STYLE,
   GROUP_HEADER_CARD,
+  LINE_START_STYLE,
   mobileCardListStyle,
   resolveMobileLabel,
   ROW_EDIT_ACTIONS,
@@ -30,6 +35,10 @@ import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderButtonsProps } from "../rows/rowReorderHandle";
 import { type TreeToggleProps } from "../tree/treeToggle";
 import { AdaptTableSurface } from "./tableSurface";
+import { readWindowMath } from "./windowMathSlot";
+
+/** What a slot's element carries when the list is not windowed by lines. */
+const NO_LINE: Attrs = {};
 
 /** Shared AdaptMobileCards signals; adapters supply native templates and controls. @public */
 @Directive({})
@@ -100,12 +109,33 @@ export abstract class AdaptMobileCardsModel<
         readonly content: ReturnType<
           typeof resolveRenderer<MobileCardContext<TRow>>
         >;
+        /**
+         * The row's title: its first field without a label. Absent for a
+         * pinned total and for a card the host draws itself.
+         */
+        readonly title: MobileCardField<TRow> | undefined;
+        /** The fields without the title. */
+        readonly fields: readonly MobileCardField<TRow>[];
       }
     >();
+    // The first card after the pinned ones begins a line of the list, and so
+    // does the first one pinned below, windowed or not: the list does not
+    // shift when a spacer arrives between them.
+    let pinnedAbove = false;
+    let scrolled = false;
+    let below = false;
     for (const slot of view.body()) {
-      if (slot.kind !== "row") continue;
+      if (slot.kind !== "row") {
+        if (slot.kind !== "virtualPad") scrolled = true;
+        continue;
+      }
       const entry = slot.wiring;
       const summary = entry.summary === true;
+      const pinned = summary || entry.rowPinSide !== undefined;
+      const startsLine = pinned ? scrolled && !below : pinnedAbove && !scrolled;
+      if (pinned && !scrolled) pinnedAbove = true;
+      if (pinned && scrolled) below = true;
+      if (!pinned) scrolled = true;
       const fields: readonly MobileCardField<TRow>[] = value
         ? columns.map((column) => ({
             column,
@@ -130,12 +160,22 @@ export abstract class AdaptMobileCardsModel<
         expanded: !summary && (detail?.expansion.isExpanded(entry.id) ?? false),
       };
       const attrs = entry.cardAttrs;
+      const content = resolveRenderer(summary ? undefined : render, context);
+      // A labelled column is never promoted to the title.
+      const title =
+        summary || content ? undefined : fields.find((field) => !field.label);
+      // An open card takes a whole line: a detail often holds a table.
+      let place: Readonly<Record<string, string>> | undefined;
+      if (context.expanded) place = FULL_LINE_STYLE;
+      else if (startsLine) place = LINE_START_STYLE;
       cards.set(slot.key, {
         attrs: {
           ...attrs,
           class:
             [classes.card, attrs.class].filter(Boolean).join(" ") || undefined,
           style: {
+            ...CARD_CELL_STYLE,
+            ...place,
             ...treeCardStyle(summary ? 0 : (entry.treeEntry?.level ?? 0)),
             ...(typeof attrs.style === "object" && attrs.style !== null
               ? attrs.style
@@ -143,11 +183,48 @@ export abstract class AdaptMobileCardsModel<
           },
         },
         context,
-        content: resolveRenderer(summary ? undefined : render, context),
+        content,
+        title,
+        fields: title ? fields.filter((field) => field !== title) : fields,
       });
     }
     return cards;
   });
+  /** The window's measure callback, the same one while the lines stay. */
+  private readonly lineMeasure = computed(
+    () => this.view().virtualization().measureElement
+  );
+  private readonly lineMarks = new WeakMap<object, Map<string, Attrs>>();
+  /**
+   * What a group heading's or an extra row's element carries in a list
+   * windowed by lines: the line it is, and the callback that measures it.
+   */
+  protected lineAttrs(key: string): Attrs {
+    const measure = this.lineMeasure();
+    if (!measure) return NO_LINE;
+    let marks = this.lineMarks.get(measure);
+    if (!marks) {
+      marks = new Map();
+      this.lineMarks.set(measure, marks);
+    }
+    let attrs = marks.get(key);
+    if (attrs === undefined) {
+      const mark = readWindowMath()?.cardLineMark(measure, key);
+      attrs =
+        mark?.line === undefined
+          ? NO_LINE
+          : { [CARD_LINE_ATTRIBUTE]: mark.line, ref: mark.measure };
+      marks.set(key, attrs);
+    }
+    return attrs;
+  }
+  /**
+   * Whether the host lays the list out itself. A kit with no look of its own
+   * says so, and a list with the host's `cards` class then gets no grid.
+   */
+  protected hostOwnsList(): boolean {
+    return false;
+  }
   protected readonly listStyle = computed(() => {
     const maxHeight = this.maxHeight();
     if (typeof maxHeight === "string") {
@@ -166,7 +243,16 @@ export abstract class AdaptMobileCardsModel<
     tabIndex: this.maxHeight() == null ? undefined : 0,
     "data-adapttable-part": "cards",
     class: this.view().classNames().cards,
-    style: { margin: 0, padding: 0, ...this.listStyle() },
+    // A grid of equal cards, as many to a line as the list is wide; a tree
+    // draws one, because its indent shows the hierarchy.
+    style: {
+      margin: 0,
+      padding: 0,
+      ...(this.hostOwnsList() && this.view().classNames().cards
+        ? undefined
+        : cardListStyle(this.view().tree?.() !== undefined)),
+      ...this.listStyle(),
+    },
   }));
   protected caption(column: ColumnDef<TRow>): string | undefined {
     return resolveMobileLabel(column);

@@ -201,6 +201,9 @@ function attachViews<TRow>(
       onEndReached: () => {
         if (table.canLoadMore()) table.loadMore();
       },
+      // A key is a line of rows: the end of the list is counted in rows.
+      itemCount: computed(() => rows().length),
+      lastItemOf: (line) => Math.min((line + 1) * perLine(), rows().length) - 1,
       injector: input.injector,
     });
 

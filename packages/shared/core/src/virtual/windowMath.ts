@@ -109,8 +109,11 @@ export function rowScrollTarget<TRow>(
 export interface WindowVirtualizer {
   /** Total list size, estimated where unmeasured. */
   getTotalSize(): number;
-  /** Options; only the scroll margin is read. */
-  readonly options: { readonly scrollMargin?: number };
+  /** Options; the scroll margin and the space between items are read. */
+  readonly options: {
+    readonly scrollMargin?: number;
+    readonly gap?: number;
+  };
   /** Measure one rendered item. */
   readonly measureElement: (node: Element | null) => void;
 }
@@ -143,7 +146,13 @@ export function pendingListSize(
   return count * asSizeEstimator(estimateSize)(0);
 }
 
-/** The spacers either side of a live slice. */
+/**
+ * The spacers either side of a live slice.
+ *
+ * A list that spaces its items with a CSS gap draws one more gap between a
+ * spacer and the item beside it, so each spacer is shorter by that gap and
+ * the slice stays where the virtualizer placed it.
+ */
 function slicePadding(
   virtualizer: WindowVirtualizer,
   items: readonly Pick<VirtualItemMeta, "start" | "end">[]
@@ -152,11 +161,12 @@ function slicePadding(
   const last = items.at(-1);
   if (!first || !last) return { paddingTop: 0, paddingBottom: 0 };
   const margin = virtualizer.options.scrollMargin ?? 0;
+  const gap = virtualizer.options.gap ?? 0;
   return {
-    paddingTop: Math.max(0, first.start - margin),
+    paddingTop: Math.max(0, first.start - margin - gap),
     paddingBottom: Math.max(
       0,
-      virtualizer.getTotalSize() - (last.end - margin)
+      virtualizer.getTotalSize() - (last.end - margin) - gap
     ),
   };
 }

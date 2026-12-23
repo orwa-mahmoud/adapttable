@@ -26,7 +26,14 @@ import { AdaptMobileCardsModel } from "./mobileCardsModel";
 /**
  * The elements a kit draws inside {@link AdaptMobileStructure}.
  *
- * `card` wraps one card's interior. Absent, the interior is the card.
+ * `card` wraps one card's interior. Absent, the interior is the card. Its
+ * context holds the whole interior as `content`, and the same interior in
+ * regions a kit's own card can place: `controls` (tree toggle, select,
+ * detail toggle), `title` (the row's first field without a label, or `null`),
+ * `body` (the other fields, or the host's own card), `footer` (reorder
+ * buttons and row actions) and `detail`, each a template, with `selected`
+ * and `expanded` beside them. A kit draws `content`, or the regions, never
+ * both.
  * `field` replaces one field row. Absent, the row is the shared div.
  *
  * @public
@@ -56,12 +63,30 @@ export interface AdaptMobileSlots {
     NgTemplateOutlet,
   ],
   templateUrl: "./mobileStructure.html",
+  // The kit draws the spacer; it takes a whole line of the list all the same.
+  styles: [
+    `
+      :host ::ng-deep [data-adapttable-part="virtual-spacer"] {
+        grid-column: 1 / -1;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
 })
 export class AdaptMobileStructure<TRow> extends AdaptMobileCardsModel<TRow> {
   /** The kit's card elements. */
   readonly slots = input.required<AdaptMobileSlots>();
+  /**
+   * Who lays the list out. `grid` fits as many equal cards on a line as the
+   * list is wide. `host` leaves a list that carries the host's own `cards`
+   * class to the host: what a kit with no look of its own asks for.
+   */
+  readonly listLayout = input<"grid" | "host">("grid");
+
+  protected override hostOwnsList(): boolean {
+    return this.listLayout() === "host";
+  }
   /** Static: the list is at the top of this view, so no card dirties it. */
   @ViewChild("scrollBox", { static: true })
   private readonly list: ElementRef<HTMLElement> | undefined;

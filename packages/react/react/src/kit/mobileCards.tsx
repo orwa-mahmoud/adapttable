@@ -74,10 +74,13 @@ function groupCardOf<TRow>(
       onShowMore: grouping.showMore,
     };
     return (
-      <FeatureSlot
-        slot={GROUP_HEADER_CARD}
-        props={props as unknown as GroupHeaderCardSlotProps<unknown>}
-      />
+      // A group card's toggle is a touch target like a row card's controls.
+      <MobileTarget.Provider value={true}>
+        <FeatureSlot
+          slot={GROUP_HEADER_CARD}
+          props={props as unknown as GroupHeaderCardSlotProps<unknown>}
+        />
+      </MobileTarget.Provider>
     );
   };
 }
@@ -94,6 +97,12 @@ export interface KitCardRegions {
   readonly select: ReactNode;
   /** The expand toggle, while rows have a detail. */
   readonly expand: ReactNode;
+  /**
+   * The row's title: its first field without a label, in the same parts as
+   * any field. Present only for a kit that sets `splitTitle`, on a card the
+   * host does not draw itself; the body then holds the other fields.
+   */
+  readonly title?: ReactNode;
   /** The labelled fields, or the host's own card. */
   readonly body: ReactNode;
   /** Move-up and move-down, while rows can be reordered. */
@@ -186,6 +195,12 @@ export type KitMobileCardsProps<TRow, TExtra> = SharedTableRenderProps<TRow> & {
 export interface KitMobileCards<TExtra> {
   /** Arranges one card's regions. */
   readonly CardFrame: ComponentType<KitCardRegions>;
+  /**
+   * Hand the first field without a label to the frame as its `title` region,
+   * for a title line above the fields. Without it that field stays in the
+   * body, where a frame that knows no title still draws it.
+   */
+  readonly splitTitle?: boolean;
   /** A field's label. */
   readonly FieldLabel: ComponentType<KitCardTextProps>;
   /** A field's value. */
@@ -335,34 +350,41 @@ export function createMobileCards<TExtra>(
       row,
       id
     );
+    const field = ({ column, label, value }: (typeof fields)[number]) => {
+      const labelled = Boolean(label);
+      return (
+        <div
+          key={column.key}
+          data-adapttable-part="card-row"
+          className={classOf("card-row")}
+          style={look.field(labelled, compact)}
+        >
+          {labelled && (
+            <FieldLabel labelled data-adapttable-part="card-label">
+              {label}
+            </FieldLabel>
+          )}
+          <FieldValue
+            labelled={labelled}
+            data-adapttable-part="card-value"
+            data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
+          >
+            {value}
+          </FieldValue>
+        </div>
+      );
+    };
+    // The title is the first field without a label. A labelled column is
+    // never promoted, and a host's own card has no title.
+    const titleField =
+      kit.splitTitle === true && !renderCard
+        ? fields.find(({ label }) => !label)
+        : undefined;
     const body = renderCard ? (
       renderCard(row, { index, fields, selected, expanded })
     ) : (
       <div style={look.grid(compact)}>
-        {fields.map(({ column, label, value }) => {
-          const labelled = Boolean(label);
-          return (
-            <div
-              key={column.key}
-              data-adapttable-part="card-row"
-              className={classOf("card-row")}
-              style={look.field(labelled, compact)}
-            >
-              {labelled && (
-                <FieldLabel labelled data-adapttable-part="card-label">
-                  {label}
-                </FieldLabel>
-              )}
-              <FieldValue
-                labelled={labelled}
-                data-adapttable-part="card-value"
-                data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
-              >
-                {value}
-              </FieldValue>
-            </div>
-          );
-        })}
+        {fields.filter((entry) => entry !== titleField).map(field)}
       </div>
     );
     return (
@@ -407,6 +429,7 @@ export function createMobileCards<TExtra>(
               />
             ) : null
           }
+          title={titleField ? field(titleField) : undefined}
           body={body}
           reorder={
             rowReorder ? (
@@ -539,6 +562,7 @@ export function createMobileCards<TExtra>(
     if (summary && kit.summaryPlacement === "last-card") {
       cards.push({
         key: "summary",
+        fullLine: true,
         props: { "data-passthrough": "" },
         content: summary,
       });
@@ -555,6 +579,9 @@ export function createMobileCards<TExtra>(
         style={mobileCardListStyle(maxHeight)}
         paddingTop={paddingTop}
         paddingBottom={paddingBottom}
+        oneCardPerLine={
+          props.tree !== undefined && props.grouping === undefined
+        }
         cards={cards}
         summary={kit.summaryPlacement === "after-list" ? summary : undefined}
       />

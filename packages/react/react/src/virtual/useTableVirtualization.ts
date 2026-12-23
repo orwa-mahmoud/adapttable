@@ -26,6 +26,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useRowPairMeasurer } from "./measureRowPair";
 
+/** The attribute a measured element states its index in, by default. */
+const DEFAULT_INDEX_ATTRIBUTE = "data-index";
+
 export type {
   KeyedVirtualization,
   TableVirtualization,
@@ -57,6 +60,11 @@ export interface UseTableVirtualizationOptions<TRow> {
   overscan?: number;
   /** Window virtualizer scroll margin, usually sticky header height. */
   scrollMargin?: number;
+  /**
+   * The space the list's own CSS puts between two items, in pixels. The
+   * window counts it in the list's height and leaves it out of the spacers.
+   */
+  gap?: number;
   /**
    * Scroll container accessor. When provided, the virtual window tracks
    * THIS element's scrolling (a `maxHeight` box) instead of the page —
@@ -97,6 +105,7 @@ export function useTableVirtualizer<TRow>({
   estimateSize = DEFAULT_ROW_SIZE_PX,
   overscan = VIRTUAL_OVERSCAN,
   scrollMargin = 0,
+  gap = 0,
   getScrollElement,
   onEndReached,
   expandable = false,
@@ -131,6 +140,7 @@ export function useTableVirtualizer<TRow>({
     getItemKey,
     overscan,
     scrollMargin,
+    gap,
   });
   const elementVirtualizer = useVirtualizer({
     useFlushSync: false,
@@ -140,6 +150,7 @@ export function useTableVirtualizer<TRow>({
     estimateSize: asSizeEstimator(estimateSize),
     getItemKey,
     overscan,
+    gap,
   });
   const virtualizer = elementMode ? elementVirtualizer : windowVirtualizer;
 
@@ -205,6 +216,25 @@ export function useKeyedVirtualization(options: {
   scrollMargin?: number;
   getScrollElement?: () => Element | null;
   onEndReached?: () => void;
+  /**
+   * The space the list's own CSS puts between two entries, in pixels. The
+   * window counts it in the list's height and leaves it out of the spacers.
+   */
+  gap?: number;
+  /**
+   * The attribute a measured element states its index in; `data-index` when
+   * omitted. A list of card lines uses its own, and keeps `data-index` for
+   * the row.
+   */
+  indexAttribute?: string;
+  /**
+   * How many items the list holds, when a key stands for several of them: a
+   * line of cards. The end of the list is then counted in items, so a page
+   * that only fills the last line still arms the next load.
+   */
+  itemCount?: number;
+  /** The last item under the key at an index, when `itemCount` is given. */
+  lastItemOf?: (index: number) => number;
 }): KeyedVirtualization {
   return useKeyedVirtualizer(options).virtualization;
 }
@@ -226,6 +256,10 @@ export function useKeyedVirtualizer(
     scrollMargin = 0,
     getScrollElement,
     onEndReached,
+    gap = 0,
+    indexAttribute = DEFAULT_INDEX_ATTRIBUTE,
+    itemCount,
+    lastItemOf,
   } = options;
   const elementMode = getScrollElement !== undefined;
   const getItemKey = useCallback(
@@ -242,6 +276,8 @@ export function useKeyedVirtualizer(
     getItemKey,
     overscan,
     scrollMargin,
+    gap,
+    indexAttribute,
   });
   const elementVirtualizer = useVirtualizer({
     useFlushSync: false,
@@ -251,17 +287,30 @@ export function useKeyedVirtualizer(
     estimateSize: sizeOf,
     getItemKey,
     overscan,
+    gap,
+    indexAttribute,
   });
   const virtualizer = elementMode ? elementVirtualizer : windowVirtualizer;
   const virtualItems = virtualizer.getVirtualItems();
   const active = enabled && virtualItems.length > 0;
 
+  // The end of the list is counted in items: where a key stands for a line of
+  // cards, a page that only fills the last line leaves the key count as it
+  // was, and a count of keys would never ask for the next page.
+  const lastItemOfRef = useRef(lastItemOf);
+  lastItemOfRef.current = lastItemOf;
+  const endCount = itemCount ?? keys.length;
   const [endLatch] = useState(() => new EndReachedLatch());
   useEffect(() => {
-    if (endLatch.check(active, keys.length, virtualItems.at(-1)?.index)) {
+    const lastKey = virtualItems.at(-1)?.index;
+    const last =
+      lastKey === undefined || itemCount === undefined
+        ? lastKey
+        : (lastItemOfRef.current?.(lastKey) ?? lastKey);
+    if (endLatch.check(active, endCount, last)) {
       onEndReached?.();
     }
-  }, [active, endLatch, onEndReached, keys.length, virtualItems]);
+  }, [active, endLatch, onEndReached, endCount, itemCount, virtualItems]);
 
   const scrollToIndex = useCallback(
     (index: number) => {

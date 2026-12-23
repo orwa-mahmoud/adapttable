@@ -1926,6 +1926,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         grouping,
         tree,
         rowDetail,
+        extraRows,
         pinning,
         featureOptions.virtualize,
         virtualizer,
@@ -1955,6 +1956,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               : this.desktopTable()?.scrollElement()) ?? null,
           root: () => this.root()?.nativeElement ?? null,
           printing: this.nativePrinting,
+          rowDetail,
+          extraRows,
           injector,
         })
     );
