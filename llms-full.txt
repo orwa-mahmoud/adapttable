@@ -23700,7 +23700,9 @@ control expansion.
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
-contracts with its own controls. Follow each guide's peers, styles and setup:
+contracts with its own controls. The cell editors, row actions and batch bar
+named below are on each kit's `/editing` entry, the filter field on `/filters`
+and the header filter on `/header-filters`. Follow each guide's peers, styles and setup:
 
 - [Ant Design Vue](./vue/ant-design-vue.md): `@adapttable/ant-design-vue` — `AntdEditableCell`, `AntdRowEditActions`, `AntdBatchEditBar`, `FilterField`, `AntdHeaderFilter`.
 - [Element Plus](./vue/element-plus.md): `@adapttable/element-plus` — `ElementEditableCell`, `ElementRowEditActions`, `ElementBatchEditBar`, `FilterField`, `ElementHeaderFilter`.
