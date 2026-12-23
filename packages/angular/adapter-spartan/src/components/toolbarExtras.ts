@@ -235,6 +235,7 @@ const EXPORT_SLOTS: ExportProgressSlots = {
           >
             @if (p.exportBusy) {
               <span
+                class="at-spartan-spinner"
                 aria-hidden="true"
                 data-spartan-part="export-spinner"
               ></span>
