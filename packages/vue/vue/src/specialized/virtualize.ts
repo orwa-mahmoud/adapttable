@@ -42,6 +42,7 @@ import {
 } from "vue";
 
 import type { ElementRef } from "../attrs";
+import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import {
   projectedRowHeight,
@@ -310,6 +311,15 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         body.value.desktop.attrs.role === "treegrid")
   );
   const enabled = computed(() => context.active.value && requested.value);
+  useFeatureNotice(
+    context,
+    "virtualize-paged",
+    "one-page",
+    () =>
+      options.value.virtualize === true &&
+      context.source.value.paginationMode === "paged" &&
+      context.table.labels.value.noticeVirtualizePaged
+  );
   const columnsWindowed = computed(
     () => options.value.virtualizeColumns === true && !mobile.value
   );

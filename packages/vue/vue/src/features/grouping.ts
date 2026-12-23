@@ -38,6 +38,7 @@ import { useGroupPaging } from "../grouping/groupPaging";
 import { groupingModelKey, type TableGrouping } from "../hierarchy/models";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { withFrontendRowModel } from "../source/rowModel";
+import { useFeatureNotice } from "./featureNotices";
 export interface GroupingExtras<TRow = unknown> extends Omit<
   GroupCollapseOptions,
   "enabled"
@@ -94,6 +95,14 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       if (warning) devWarn(warning);
     },
     { immediate: true }
+  );
+  useFeatureNotice(
+    context,
+    "grouping-unavailable",
+    "off",
+    () =>
+      groupingIgnoredWarning(keys.value, context.source.value) !== undefined &&
+      context.table.labels.value.noticeGroupingUnavailable
   );
   const model = computed((): TableGrouping<TRow> | undefined =>
     groupingProjectionBundle({
