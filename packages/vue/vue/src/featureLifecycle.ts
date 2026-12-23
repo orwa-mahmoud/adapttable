@@ -80,31 +80,15 @@ export function useFeatureLifecycle<TRow>(options: {
     scope: EffectScope,
     state: FeatureMountContext<TRow>["state"]
   ): FeatureMountContext<TRow> => ({
-    bodyRows: options.bodyRows,
-    selection: options.selection,
-    scrollToRow: options.scrollToRow,
-    scrollToColumn: options.scrollToColumn,
-    runtime: options.runtime,
-    bodyProjection: options.bodyProjection,
-    root: options.root,
-    urlAdapter: options.urlAdapter,
-    flushViewState: options.flushViewState,
+    ...options,
     registerViewStateFlush: (flush) => {
       onScopeDispose(options.registerViewStateFlush(flush));
     },
     source: options.source ?? options.table.source,
-    density: options.density,
-    table: options.table,
-    rowInventory: options.rowInventory,
-    filterRuntime: options.filterRuntime,
     featureHost: options.featureHost ?? host,
-    options: options.options,
     feature: latest,
     state,
     scope,
-    active: options.active,
-    reconcile: options.reconcile,
-    flushAdmission: options.flushAdmission,
     flush: (run) => {
       const result = run();
       options.reconcile();
