@@ -16,6 +16,7 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { humanizeKey } from "../utils/humanizeKey";
 import {
   evaluateFormula,
   FORMULA_BLANK,
@@ -39,7 +40,7 @@ export type { FormulaValue };
 export interface FormulaColumnSpec {
   /** Column key — also the name other formulas reference it by. */
   key: string;
-  /** Header caption. Defaults to the key. */
+  /** Header caption. Defaults to the key as words, as on any column. */
   header?: string;
   /** The formula text, as the user typed it. A leading `=` is fine. */
   formula: string;
@@ -220,7 +221,7 @@ export function buildFormulaColumns<TRow extends object>(
 
   const columns: ColumnMetadata<TRow>[] = specs.map((spec) => ({
     key: spec.key,
-    header: spec.header ?? spec.key,
+    header: spec.header ?? humanizeKey(spec.key),
     // The cell shows text; the comparator gets the value underneath it, so
     // "$1,240.00" never sorts before "$90.00"; the export gets the text a
     // spreadsheet cell should hold. `accessor` and `formatValue` are the same

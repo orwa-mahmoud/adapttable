@@ -74,12 +74,12 @@ describe("buildFormulaColumns", () => {
     expect(cycles).toEqual([]);
   });
 
-  it("defaults the header to the key", () => {
+  it("makes the header from the key, as words", () => {
     const { columns } = buildFormulaColumns<Row>([
-      { key: "total", formula: "=1" },
+      { key: "unitTotal", formula: "=1" },
     ]);
 
-    expect(columns[0]?.header).toBe("total");
+    expect(columns[0]?.header).toBe("Unit Total");
   });
 
   it("lets one formula read another", () => {

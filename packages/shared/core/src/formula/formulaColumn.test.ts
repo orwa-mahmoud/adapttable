@@ -55,3 +55,16 @@ describe("a formula column's four surfaces", () => {
     expect(String(columns[0]?.accessor?.(ROW))).toMatch(/#/);
   });
 });
+
+describe("a formula column's header", () => {
+  it("is made from its key the way every column's is", () => {
+    const { columns } = buildFormulaColumns<Row>([
+      { key: "unitTotal", formula: "=hours * rate" },
+      { key: "cost", header: "cost", formula: "=hours * rate" },
+    ]);
+    expect(columns.map((column) => column.header)).toEqual([
+      "Unit Total",
+      "cost",
+    ]);
+  });
+});
