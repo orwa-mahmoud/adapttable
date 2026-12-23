@@ -49,7 +49,6 @@ import {
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
-import { withRowFields } from "../rows/rowFields";
 import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
 export type VirtualizeOptions = VirtualizeInput &
@@ -154,22 +153,33 @@ export function windowBodySlots<TRow>(
       known.detail === detail
     )
       return known.wiring;
-    const wiring = withRowFields(
-      base,
+    // The row's own getters stay getters, so what it reads lazily is still
+    // read when it is drawn. Written out where it is used: the window is a
+    // file of its own, and a helper shared with the table's first file would
+    // have to be kept apart in that file for it.
+    const lazy = (get: () => unknown): PropertyDescriptor => ({
+      get,
+      enumerable: true,
+      configurable: true,
+    });
+    const wiring = Object.defineProperties(
       {},
       {
-        attrs: () => ({
+        ...Object.getOwnPropertyDescriptors(base),
+        attrs: lazy(() => ({
           ...base.attrs,
           ...rowAria?.(base),
           ...(row ? { "data-index": index, ref: row } : {}),
-        }),
+        })),
         ...(detail
           ? {
-              detail: () => base.detail && { ...base.detail, measure: detail },
+              detail: lazy(
+                () => base.detail && { ...base.detail, measure: detail }
+              ),
             }
           : {}),
       }
-    );
+    ) as TableRowModel<TRow>;
     kept.set(base, { index, stamp, row, detail, wiring });
     return wiring;
   };
