@@ -102,11 +102,10 @@ export const kit: ShowcaseKit = {
       {
         modelValue: value,
         max: 100,
-        class: "demo-mobile-progress",
         "aria-label": label,
       },
       () =>
-        h(ProgressTrack, null, () =>
+        h(ProgressTrack, { class: "demo-mobile-progress" }, () =>
           h(ProgressRange, { style: { width: `${value}%` } })
         )
     ),

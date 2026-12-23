@@ -37,6 +37,10 @@
     [data-adapttable-part="root"],
     [data-adapttable-part="column-menu-panel"],
     [data-adapttable-part="views-panel"],
+    [data-adapttable-part="saved-views-panel"],
+    [data-adapttable-part="pivot-panel"],
+    [data-adapttable-part="context-menu"],
+    [data-adapttable-part="command-palette"],
     [data-adapttable-part="filters-popover"],
     [data-adapttable-part="filters-panel"]
   ) {
@@ -87,6 +91,8 @@
   --color-foreground: hsl(0 0% 3.9%);
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(0 0% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(0 0% 3.9%);
   --color-muted: hsl(0 0% 96.1%);
   --color-muted-foreground: hsl(0 0% 45.1%);
   --color-border: hsl(0 0% 89.8%);
@@ -106,6 +112,8 @@
   --color-foreground: hsl(0 0% 95%);
   --color-card: hsl(0 0% 12.5%);
   --color-card-foreground: hsl(0 0% 95%);
+  --color-popover: hsl(0 0% 12.5%);
+  --color-popover-foreground: hsl(0 0% 95%);
   --color-muted: hsl(0 0% 17%);
   --color-muted-foreground: hsl(0 0% 64%);
   --color-border: hsl(0 0% 22%);

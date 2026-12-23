@@ -8,6 +8,10 @@ import type { DataTableClassNames } from "@adapttable/unstyled";
 const STICKY_CELL =
   "[&[data-pinned]]:bg-white [tr[data-row-pin]>&]:bg-white [tr:hover>&[data-pinned]]:bg-gray-50 [tr[data-row-pin]:hover>&]:bg-gray-50 [tr[data-selected]>&[data-pinned]]:bg-indigo-50 [tr[data-selected][data-row-pin]>&]:bg-indigo-50 dark:[&[data-pinned]]:bg-zinc-900 dark:[tr[data-row-pin]>&]:bg-zinc-900 dark:[tr:hover>&[data-pinned]]:bg-[color-mix(in_oklab,var(--color-zinc-800)_60%,var(--color-zinc-900))] dark:[tr[data-row-pin]:hover>&]:bg-[color-mix(in_oklab,var(--color-zinc-800)_60%,var(--color-zinc-900))] dark:[tr[data-selected]>&[data-pinned]]:bg-[color-mix(in_oklab,var(--color-indigo-500)_15%,var(--color-zinc-900))] dark:[tr[data-selected][data-row-pin]>&]:bg-[color-mix(in_oklab,var(--color-indigo-500)_15%,var(--color-zinc-900))]";
 
+/** Every outline button of the toolbar. */
+const TOOLBAR_BUTTON =
+  "shrink-0 whitespace-nowrap inline-flex h-9 items-center gap-2 rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800";
+
 /**
  * The Tailwind kit's class map — the "bring your own classes" look.
  *
@@ -23,7 +27,7 @@ const STICKY_CELL =
 export const tailwindClassNames: DataTableClassNames = {
   root: "rounded-lg border border-gray-200 bg-white text-gray-900 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
   toolbar:
-    "flex flex-wrap items-center gap-2 p-3 border-b border-gray-200 dark:border-zinc-700",
+    "flex flex-wrap items-center gap-2 p-3 border-b border-gray-200 text-sm dark:border-zinc-700",
   searchField:
     "flex h-9 items-center gap-2 rounded-md border border-gray-300 bg-white px-3 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 dark:border-zinc-600 dark:bg-zinc-900 dark:focus-within:ring-indigo-900/40",
   searchIcon: "text-gray-400",
@@ -148,7 +152,7 @@ export const tailwindClassNames: DataTableClassNames = {
   // min-w-0: a grid item sizes to its content unless told otherwise, and a
   // card with a long value would otherwise be wider than the list holding
   // it, pushing the page sideways on a phone.
-  card: "min-w-0 list-none rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+  card: "min-w-0 list-none rounded-xl border border-gray-200 bg-white p-3 shadow-sm data-[selected]:border-indigo-500 data-[selected]:ring-1 data-[selected]:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-900 dark:data-[selected]:border-indigo-400",
   cardRow:
     "flex flex-col items-stretch gap-1 rounded-md bg-gray-50 p-2 text-sm dark:bg-zinc-800 [&:not(:has([data-adapttable-part=card-label]))]:bg-transparent [&:not(:has([data-adapttable-part=card-label]))]:p-0",
   cardLabel: "text-xs font-medium text-gray-600 dark:text-zinc-400",
@@ -156,7 +160,9 @@ export const tailwindClassNames: DataTableClassNames = {
   cardActions:
     "mt-2 flex justify-end gap-1 border-t border-gray-100 pt-2 dark:border-zinc-800",
   cardDetail: "mt-2 border-t border-gray-200 pt-2 text-sm dark:border-zinc-700",
-  cards: "m-0 grid list-none gap-2 p-3",
+  // As many cards on a line as fit; a tree keeps one, so its indent reads.
+  cards:
+    "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2 p-3 has-[[data-adapttable-part=tree-toggle]]:grid-cols-1",
   // ── Table scaffolding ───────────────────────────────────────────
   scrollBox: "overscroll-x-contain",
   thead: "bg-white dark:bg-zinc-900",
@@ -167,8 +173,7 @@ export const tailwindClassNames: DataTableClassNames = {
   filtersIcon: "text-gray-400",
   columnMenu: "relative",
   columnMenuSeparator: "my-1.5 border-gray-100 dark:border-zinc-800",
-  exportCsvButton:
-    "shrink-0 whitespace-nowrap inline-flex h-9 items-center gap-2 rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800",
+  exportCsvButton: TOOLBAR_BUTTON,
   exportSpinner:
     "size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent",
   // ── Selection, actions & expansion ──────────────────────────────
@@ -183,7 +188,7 @@ export const tailwindClassNames: DataTableClassNames = {
     "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 [&::-webkit-details-marker]:hidden dark:hover:bg-zinc-800",
   rowActionsMenu: "relative inline-block",
   rowActionsList:
-    "min-w-[10rem] rounded-md border border-gray-200 bg-white p-1 text-gray-700 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm",
+    "min-w-[10rem] rounded-md border border-gray-200 bg-white p-1 text-gray-700 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm [&>button]:text-inherit",
   expandHeader:
     "w-8 border-b border-gray-200 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800",
   expandCell: `w-8 px-2 py-2.5 ${STICKY_CELL}`,
@@ -285,4 +290,149 @@ export const tailwindClassNames: DataTableClassNames = {
   loadMore: "flex justify-center p-3",
   loadMoreButton:
     "inline-flex h-9 items-center rounded-md border border-gray-300 bg-white px-4 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800",
+  sortDirection: `${TOOLBAR_BUTTON} disabled:opacity-50`,
+  addRow:
+    "shrink-0 whitespace-nowrap inline-flex h-9 items-center gap-2 rounded-md bg-indigo-600 dark:bg-indigo-500 px-3 text-sm font-medium text-white hover:bg-indigo-600/90 dark:hover:bg-indigo-500/90",
+  undoButton: `${TOOLBAR_BUTTON} disabled:pointer-events-none disabled:opacity-50`,
+  redoButton: `${TOOLBAR_BUTTON} disabled:pointer-events-none disabled:opacity-50`,
+  printButton: TOOLBAR_BUTTON,
+  findButton: TOOLBAR_BUTTON,
+  commandPaletteButton: TOOLBAR_BUTTON,
+  densityToggle:
+    "shrink-0 whitespace-nowrap inline-flex h-9 items-center gap-2 rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  fullscreenToggle:
+    "shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-sm hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  commandPalette:
+    "rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-gray-900 dark:text-zinc-100 shadow-lg",
+  commandInput:
+    "w-full rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none placeholder:text-gray-500 dark:placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500",
+  commandItem:
+    "flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 data-[active]:bg-gray-100 dark:data-[active]:bg-zinc-800 data-[active]:text-gray-900 dark:data-[active]:text-zinc-100 disabled:opacity-50 disabled:pointer-events-none",
+  commandEmpty: "px-2 py-3 text-sm text-gray-500 dark:text-zinc-400",
+  contextMenu:
+    "min-w-[10rem] rounded-md border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 text-gray-900 dark:text-zinc-100 shadow-md",
+  contextMenuItem:
+    "flex w-full items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 focus:bg-gray-100 dark:focus:bg-zinc-800 focus:text-gray-900 dark:focus:text-zinc-100 disabled:opacity-50 disabled:pointer-events-none data-[danger]:text-red-600 dark:data-[danger]:text-red-400",
+  contextMenuSeparator: "-mx-1 my-1 h-px bg-gray-200 dark:bg-zinc-700",
+  sidePanel:
+    "w-[280px] shrink-0 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 text-gray-900 dark:text-zinc-100",
+  sidePanelTab:
+    "inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 data-[active]:bg-gray-100 dark:data-[active]:bg-zinc-800 data-[active]:text-gray-900 dark:data-[active]:text-zinc-100",
+  sidePanelClose:
+    "ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  statusBar:
+    "flex flex-wrap items-center gap-x-4 gap-y-1 px-1 py-2 text-xs text-gray-500 dark:text-zinc-400 tabular-nums",
+  statusItem: "whitespace-nowrap",
+  cellSelected: "bg-gray-100 dark:bg-zinc-800",
+  cellMatch: "bg-amber-200/60 dark:bg-amber-400/25",
+  cellMatchCurrent: "bg-amber-400/80 dark:bg-amber-400/60",
+  exportProgressSurface:
+    "rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 shadow-xl",
+  exportProgressBar:
+    "h-2 overflow-hidden rounded-full accent-indigo-600 dark:accent-indigo-500",
+  exportProgressMessage: "my-2 text-sm text-gray-500 dark:text-zinc-400",
+  exportProgressActions: "mt-3 flex flex-wrap justify-end gap-2",
+  exportProgressCancel:
+    "inline-flex h-8 items-center rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  exportProgressRetry:
+    "inline-flex h-8 items-center rounded-md bg-indigo-600 dark:bg-indigo-500 px-3 text-sm font-medium text-white hover:bg-indigo-600/90 dark:hover:bg-indigo-500/90",
+  exportProgressDownload:
+    "inline-flex h-8 items-center rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  exportProgressDismiss:
+    "inline-flex h-8 items-center rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100",
+  filterTree: "flex flex-col gap-3",
+  filterTreeGroup: "m-0 flex flex-col gap-2 border-0 p-0",
+  filterTreeCondition: "flex flex-wrap items-end gap-2",
+  filterTreeActions: "flex flex-wrap gap-2",
+  filterTreeRemove:
+    "h-8 rounded-md px-2 text-sm text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800",
+  filterTreeSummary:
+    "flex cursor-pointer list-none items-center justify-between gap-2 py-1 text-sm font-semibold",
+  filterChecklist: "m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0",
+  filterChecklistSearch:
+    "h-9 w-full rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2.5 text-sm text-gray-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500",
+  filterChecklistActions: "flex flex-wrap gap-2",
+  filterChecklistList:
+    "flex max-h-60 flex-wrap items-center gap-2 overflow-auto",
+  filterChecklistCount: "text-xs text-gray-500 dark:text-zinc-400",
+  columnSelect:
+    "ms-1 inline-flex items-center align-middle text-gray-500 dark:text-zinc-400",
+  headerCaptionControl: "inline",
+  cellSpan: "bg-gray-100/40 dark:bg-zinc-800/40 text-center",
+  columnMenuChoice: "grid gap-1 rounded-md px-2 py-1.5",
+  columnMenuChoiceLabel: "text-xs font-medium text-gray-500 dark:text-zinc-400",
+  columnMenuChoiceSelect:
+    "h-8 w-full rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2 text-sm text-gray-900 dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500 disabled:opacity-50",
+  columnRenameForm:
+    "ms-6 grid gap-1 rounded-md border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2",
+  columnRenameLabel: "text-xs font-medium text-gray-500 dark:text-zinc-400",
+  columnRenameInput:
+    "h-8 min-w-0 rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500",
+  columnRenameError: "text-xs text-red-600 dark:text-red-400",
+  columnRenameSave:
+    "rounded-md bg-indigo-600 dark:bg-indigo-500 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-600/90 dark:hover:bg-indigo-500/90",
+  columnRenameCancel:
+    "rounded-md px-2 py-1 text-xs font-medium hover:bg-gray-100 dark:hover:bg-zinc-800",
+  headerRenameButton:
+    "ms-1 inline-flex size-6 items-center justify-center rounded text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 disabled:opacity-50",
+  headerRenameForm:
+    "inline-flex flex-wrap items-end gap-1 rounded-md border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5",
+  headerRenameLabel: "text-xs font-medium text-gray-500 dark:text-zinc-400",
+  headerRenameInput:
+    "h-7 w-36 rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500",
+  headerRenameError: "basis-full text-xs text-red-600 dark:text-red-400",
+  headerRenameSave:
+    "h-7 rounded-md bg-indigo-600 dark:bg-indigo-500 px-2 text-xs font-medium text-white hover:bg-indigo-600/90 dark:hover:bg-indigo-500/90",
+  headerRenameCancel:
+    "h-7 rounded-md px-2 text-xs font-medium hover:bg-gray-100 dark:hover:bg-zinc-800",
+  headerActions: "ms-1 inline-flex items-center gap-0.5",
+  tableFooter: "px-3 py-2 text-sm text-gray-500 dark:text-zinc-400",
+  filterHeaderRow: "align-middle",
+  filterHeaderTrigger:
+    "ms-1 inline-flex items-center text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-zinc-100",
+  filterHeaderCell:
+    "border-b border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1 py-1 text-start [[data-density=compact]_&]:px-1 [[data-density=compact]_&]:py-0.5",
+  filterHeaderInput:
+    "h-7 w-full min-w-0 rounded-md border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-1.5 text-xs text-gray-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500",
+  filterHeaderMenu:
+    "z-50 min-w-full rounded-md border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-gray-900 dark:text-zinc-100 shadow-xl",
+  separatorRow: "border-b border-gray-200 dark:border-zinc-700",
+  separatorCell: "px-3 py-1",
+  fullWidthRow:
+    "border-b border-gray-200 dark:border-zinc-700 bg-gray-100/30 dark:bg-zinc-800/30",
+  fullWidthCell:
+    "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
+  viewsBadge:
+    "shrink-0 whitespace-nowrap rounded-md border border-gray-200 dark:border-zinc-700 px-1.5 py-0.5 text-xs font-medium text-gray-500 dark:text-zinc-400",
+  reorderHeader:
+    "w-10 border-b border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900",
+  rowReorderHandle:
+    "inline-grid h-7 w-7 place-items-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 data-[dragging]:cursor-grabbing",
+  rowReorderButtons: "flex items-center gap-1",
+  rowReorderUp:
+    "inline-grid h-7 w-7 place-items-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 disabled:opacity-50",
+  rowReorderDown:
+    "inline-grid h-7 w-7 place-items-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 disabled:opacity-50",
+  groupFooterRow:
+    "border-t border-gray-200 dark:border-zinc-700 bg-gray-100/30 dark:bg-zinc-800/30",
+  groupFooterCell: "px-3 py-2 font-medium",
+  groupMoreRow: "bg-white dark:bg-zinc-900",
+  groupMoreCell: "px-3 py-2 text-sm text-gray-500 dark:text-zinc-400",
+  editCellError: "mt-1 block text-xs text-red-600 dark:text-red-400",
+  editCellSaveError:
+    "mt-1 flex items-center gap-2 text-xs text-red-600 dark:text-red-400",
+  editCellRollback: "underline underline-offset-2 hover:no-underline",
+  treeCell: "inline-flex items-center gap-1",
+  treeToggle:
+    "inline-grid h-6 w-6 place-items-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800",
+  treeSpacer: "inline-block h-6 w-6",
+  pivotPanel: "text-sm text-gray-900 dark:text-zinc-100",
+  pivotZone:
+    "m-0 rounded-lg border border-solid border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3",
+  pivotZoneLabel: "px-1 text-xs font-medium text-gray-500 dark:text-zinc-400",
+  pivotField: "min-h-8 font-medium",
+  pivotButton:
+    "inline-grid h-8 w-8 shrink-0 place-items-center rounded-md border-0 bg-transparent p-0 text-sm text-gray-900 dark:text-zinc-100 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500 disabled:pointer-events-none disabled:opacity-40",
+  pivotSelect:
+    "h-8 min-w-0 rounded-md border border-solid border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2 text-sm text-gray-900 dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:focus-visible:ring-indigo-500 disabled:opacity-50",
 };

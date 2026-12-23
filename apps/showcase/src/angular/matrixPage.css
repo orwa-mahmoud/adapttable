@@ -142,6 +142,10 @@ adapt-showcase-matrix-page *::after {
   border-bottom: 1px solid var(--ng-line);
 }
 
+.mx-ng--unstyled [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
+
 .mx-ng--unstyled [data-adapttable-part="search-field"] {
   flex: 1 1 200px;
   max-inline-size: min(520px, 100%);
@@ -248,9 +252,18 @@ adapt-showcase-matrix-page *::after {
   color: var(--ink-3);
 }
 
-.mx-ng--unstyled [data-adapttable-part="cell"] {
+.mx-ng--unstyled :is([data-adapttable-part="cell"], td) {
   padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--ng-soft);
+}
+
+.mx-ng--unstyled [data-adapttable-part="virtual-spacer"] td {
+  padding: 0;
+  border: 0;
+}
+
+.mx-ng--unstyled [data-adapttable-part="summary-cell"] {
+  font-weight: 600;
 }
 
 .mx-ng--unstyled [data-density="compact"] [data-adapttable-part="cell"] {
@@ -328,7 +341,9 @@ adapt-showcase-matrix-page *::after {
     [data-adapttable-part="filters-popover"],
     [data-adapttable-part="filters-panel"],
     [data-adapttable-part="column-menu-panel"],
-    [data-adapttable-part="views-panel"]
+    [data-adapttable-part="views-panel"],
+    [data-adapttable-part="context-menu"],
+    [data-adapttable-part="filter-header-cell"][popover]
   ) {
   border: 1px solid var(--ng-line);
   border-radius: var(--r-md);
