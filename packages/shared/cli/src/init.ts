@@ -50,6 +50,8 @@ export interface InitOptions {
   force?: boolean;
   /** Explicit kit within the detected framework; otherwise detect dependencies. */
   kit?: Kit;
+  /** The project's package manager; otherwise chosen from its root lockfile. */
+  packageManager?: PackageManager;
 }
 
 /**
@@ -64,7 +66,7 @@ export interface InitResult {
   kit: Kit;
   /** The adapter package that was scaffolded. */
   adapter: string;
-  /** The package manager chosen from lockfiles. */
+  /** The package manager the install command uses. */
   packageManager: PackageManager;
   /** Packages the printed install command will add. */
   packages: string[];
@@ -230,7 +232,7 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
     hasAngularJson: io.exists("angular.json"),
   });
   const info = selectedKit(io, deps, framework, options.kit);
-  const pm = choosePackageManager(io.listRootFiles());
+  const pm = options.packageManager ?? choosePackageManager(io.listRootFiles());
   const packages = missingPackages(io, info, framework, deps);
   const command = installCommand(pm, packages);
 

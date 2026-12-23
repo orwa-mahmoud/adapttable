@@ -1922,7 +1922,8 @@ button. `ExportRowScope` names the row scopes — including `"range"`, the
 highlighted cell rectangle — `ExportContext` carries the selection, full column
 set and range those scopes need, `ExportInfo` is what the lifecycle hooks
 receive. Handing an export to a backend sends an `ExportRequest`, whose
-`ExportQuery` carries the view's search, filters, sort and grouping — with
+`ExportQuery` carries the view's search, flat and nested filters, primary and
+multi-sort, and grouping — with
 `page` and `limit` undefined for `scope: "all"`, so "everything" cannot be
 answered with one page. `onExportAll` instead receives an `ExportAllQuery`:
 the page-free search, flat and nested filters, primary and multi-sort,

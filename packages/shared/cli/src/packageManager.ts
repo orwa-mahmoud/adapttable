@@ -6,7 +6,7 @@
 export type PackageManager = "pnpm" | "yarn" | "bun" | "npm";
 
 /** Lockfile → package manager, in detection order. */
-const LOCKFILES: readonly [string, PackageManager][] = [
+export const LOCKFILES: readonly [string, PackageManager][] = [
   ["pnpm-lock.yaml", "pnpm"],
   ["yarn.lock", "yarn"],
   ["bun.lock", "bun"],

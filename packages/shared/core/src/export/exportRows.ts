@@ -12,6 +12,7 @@ import {
 import type { ColumnMetadata } from "../contracts/columns";
 import type { CapabilitySource } from "../contracts/source";
 import type { FeatureHostState } from "../features/currentHost";
+import { settledFilterTree } from "../filters/filterTreeCodec";
 import { type CellRange, cellRangeIndices } from "../focus/cellRange";
 import { parseGroupBy } from "../grouping/groupKeys";
 import { sourceCapabilities } from "../source/capabilities";
@@ -386,7 +387,7 @@ export function exportAllQueryOf<TRow>(
     sortDir: source.sortDir,
     sortLevels: source.sortLevels,
     filters: source.extra,
-    filterTree: source.filterTree,
+    filterTree: settledFilterTree(source.filterTree),
     groupBy: context?.grouping?.groupBy ?? parseGroupBy(source.groupBy),
     columns: columns.map((column) => column.key),
     visibleColumns: exportableColumns(visibleColumns).map(
@@ -412,7 +413,9 @@ export function exportQueryOf<TRow>(
     search: source.search,
     sortBy: source.sortBy,
     sortDir: source.sortDir,
+    sortLevels: source.sortLevels,
     filters: source.extra,
+    filterTree: settledFilterTree(source.filterTree),
     groupBy: source.groupBy,
   };
 }

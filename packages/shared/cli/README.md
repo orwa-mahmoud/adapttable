@@ -39,8 +39,9 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   Ant Design Vue, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next, Vuestic UI,
   shadcn-vue, Nuxt UI and Quasar for plain Vue/Vite.
   Kit detection stays within the detected framework, including in mixed projects.
-- **Detects your package manager** from the lockfile (pnpm / yarn / bun /
-  npm) and **prints** the right install command — it never installs
+- **Detects your package manager** (pnpm / yarn / bun / npm) from the
+  `packageManager` field or the lockfile, in the project or in the workspace
+  root above it, and **prints** the right install command — it never installs
   anything itself; you run the command it shows. The command names the
   adapter and whatever the project lacks of the kit's own packages, the UI
   library included, at the ranges the adapter accepts; what `package.json`
@@ -57,6 +58,7 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   `no UI kit found in package.json; using native HTML controls` when it fell
   back to `@adapttable/unstyled`. A UI library older than the adapter accepts
   gets a note naming the major it needs.
+- **Answers `--help`** after any command without running it, and `--version`.
 - **One step it can't do for you:** the kit's own provider and stylesheet.
   The last step it prints names yours: `MantineProvider` and Mantine's
   stylesheet, Chakra's `ChakraProvider`, Radix's `Theme` and stylesheet, the

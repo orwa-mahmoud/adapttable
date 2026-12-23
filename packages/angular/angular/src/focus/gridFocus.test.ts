@@ -34,6 +34,7 @@ const COLUMNS: ColumnDef<Pair>[] = [
   { key: "b", header: "B", editable: true },
 ];
 
+let data = signal(ROWS);
 let editHost: CellNavigationChannelsOptions<Pair>["host"] | undefined;
 let recordEdits: GridFocusInjectOptions<Pair>["recordEdits"];
 let undo: GridFocusInjectOptions<Pair>["onUndo"];
@@ -62,7 +63,7 @@ let explicit: ((range: unknown) => void) | undefined;
 })
 class Host {
   private readonly source = injectFrontendData<Pair>({
-    data: signal(ROWS),
+    data,
     columns: COLUMNS,
     getRowId: (row) => row.id,
   });
@@ -105,6 +106,7 @@ async function selectDown(settle: () => Promise<unknown>) {
 }
 
 beforeEach(() => {
+  data = signal(ROWS);
   editHost = undefined;
   recordEdits = undefined;
   undo = undefined;
@@ -121,6 +123,21 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
+});
+
+describe("injectGridFocus tab stop", () => {
+  it("keeps one when the active row leaves the table", async () => {
+    const settle = await mount();
+    document.querySelector<HTMLElement>('[data-grid-cell="1:1"]')!.focus();
+    await settle();
+    data.set(ROWS.slice(0, 1));
+    await settle();
+    const stops = document.querySelectorAll('[data-grid-cell][tabindex="0"]');
+    expect(
+      Array.from(stops, (cell) => cell.getAttribute("data-grid-cell"))
+    ).toEqual(["0:1"]);
+    expect(document.activeElement).toBe(stops[0]);
+  });
 });
 
 describe("injectGridFocus range reporting", () => {

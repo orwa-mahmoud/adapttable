@@ -595,10 +595,11 @@ const sentinelRef = useInfiniteScroll({
 It is SSR- and test-safe: where `IntersectionObserver` is unavailable it
 no-ops, leaving the Load more button as the path forward.
 
-## Optional virtualization
+## Virtualization
 
-Long infinite lists can opt into row/card windowing with the `virtualize()`
-feature. `@adapttable/react` exports the underlying `useTableVirtualization`,
+A long plain list [draws only the rows on screen](./virtualization.md#how-it-works).
+The `virtualize()` feature does the same for grouped rows, trees and server
+rows, and sets the row and card sizes. `@adapttable/react` exports the underlying `useTableVirtualization`,
 and the ready adapters wire it into their desktop rows and mobile cards. With
 no `maxHeight` the window tracks the page scroll; add `maxHeight` and the same
 feature virtualizes inside the scroll box instead — fifty thousand rows in a
@@ -627,8 +628,8 @@ export function People({ people }: { people: Person[] }) {
 }
 ```
 
-Virtualization is optional. Leave it off for small lists or paged tables; turn
-it on for long infinite lists.
+`virtualize(false)` draws every row. A paged table draws one page, so it has
+nothing to window.
 
 ## Responsive cards
 
@@ -823,7 +824,7 @@ control of its own.
 | `@adapttable/<kit>/tree`                | `tree`                                                                                                        | kit      |
 | `@adapttable/<kit>/virtualize`          | `virtualize`                                                                                                  | headless |
 | `@adapttable/<kit>/column-menu`         | `columnMenu`                                                                                                  | kit      |
-| `@adapttable/<kit>/column-layout`       | `columnLayoutFamily`                                                                                          | kit      |
+| `@adapttable/<kit>/column-layout`       | `columnLayout`, `columnLayoutFamily`                                                                          | kit      |
 | `@adapttable/<kit>/resizable-columns`   | `resizableColumns`                                                                                            | headless |
 | `@adapttable/<kit>/fit-columns`         | `fitColumns`                                                                                                  | headless |
 | `@adapttable/<kit>/column-groups`       | `columnGroups`, `collapsibleColumnGroups`                                                                     | kit      |
@@ -3357,12 +3358,13 @@ and a root built by hand places them itself:
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's
 [`kit/featureSlots.tsx`](../packages/react/react/src/kit/featureSlots.tsx)
-and the tables `createDesktopTable` and `createMobileCards` build place `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
+and the tables `createDesktopTable` and `createMobileCards` build place
+`EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
 `EXPAND_TOGGLE`, `FILTER_HEADER`, `ROW_EDIT_ACTIONS`, `ROW_REORDER_HANDLE`,
 `ROW_REORDER_BUTTONS`, `COLUMN_GROUP_TOGGLE`, `COLUMN_SELECT`,
-`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. The table
-imports those wrappers instead of the kit implementations — omitting a feature
-omits its components.
+`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. They
+reach a feature only through its slot, never through the kit's
+implementation — omitting a feature omits its components.
 
 ## Parts and `classNames`
 
@@ -3437,7 +3439,8 @@ complete adapter for native HTML. Its layout is the one to copy:
 Each themed kit (`packages/react/adapter-mantine`, `adapter-mui`, `adapter-chakra`,
 `adapter-antd`, `adapter-radix`, `adapter-base-ui`) has the same shape with
 its kit's components in place of native elements. Ant Design renders the
-desktop table through antd's own `<Table>` instead of the shared assembly.
+desktop table through antd's own `<Table>` instead of `createDesktopTable`,
+and keeps its slot wrappers in its own `components/featureSlots.tsx`.
 
 ## Neutral helpers the bindings share
 
@@ -8535,6 +8538,11 @@ A table with a hundred cells should not be a hundred tab stops. Compose
 grid semantics and a screen reader that says where you are. See
 [feature composition](./features.md).
 
+When a page change, a filter or a hidden column takes the active cell away, the
+nearest cell left becomes the tab stop, so the grid stays reachable. DOM focus
+follows only if it was lost with the cell; it never leaves the control you are
+using.
+
 **Related:** [Accessible React data table](./accessibility.md) ·
 [Cell editing](./cell-editing.md) · [Virtualization](./virtualization.md) ·
 [Columns](./columns.md)
@@ -11254,6 +11262,7 @@ export function People() {
 - `resizableColumns()` adds a handle to every header: drag it, or focus it and press ←/→ (16 px per step, 60 px minimum). Direction-aware, so it widens the right way in RTL.
 - The row-actions column is first-class under the reserved key `"actions"` (`ACTIONS_COLUMN_KEY`): the menu lists it with a visibility toggle and an end-pin toggle — `hidden: ["actions"]` hides it, `pinned: { actions: "end" }` pins it to the end on its own, no data-column pin required. It never reorders or resizes; it always trails.
 - The layout state is `{ hidden, order, pinned, widths, names?, collapsedGroups? }` (`ColumnLayoutState`), keyed by column key. Uncontrolled by default; seed it with `defaultColumnLayout`, or own it with `columnLayout` + `onColumnLayoutChange` — the same controlled/uncontrolled split as a form input. `names` and `collapsedGroups` are omitted when they carry no override.
+- A passed layout is applied by a layout feature. `columnLayout()` applies its hidden columns, order, pins and widths and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A table with none of them reads only the layout's `names`, and says so in development.
 - Two ready-made persistence hooks feed the controlled mode: `useColumnLayoutUrlState({ urlKey })` keeps the layout in the query string (`colHide` / `colPin` / `colOrder` / `colW` / `colName` / `colGroupCollapse` — shareable links and Saved Views), and `useColumnLayoutStorageState({ storageKey })` keeps it in localStorage (user preference).
 
 ## Options
@@ -11263,6 +11272,7 @@ export function People() {
 | `columnMenu()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/column-menu`; composes the Columns menu (show/hide, pin, reorder).                              |
 | `resizableColumns()`                                        | —                                     | off     | Factory from `@adapttable/<kit>/resizable-columns`; drag/keyboard column-resize handles.                                        |
 | `fitColumns()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/fit-columns`; columns share the container width.                                                |
+| `columnLayout()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-layout`; applies a passed layout and draws no control.                                   |
 | `columnGroups()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; grouped columns draw spanning headers. See [column groups](./column-groups.md). |
 | `collapsibleColumnGroups()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; spanning headers that collapse. See [column groups](./column-groups.md).        |
 | `columnSelectionCheckbox()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-selection`; a checkbox in each header selects that column. Needs `cellNavigation()`.     |
@@ -11727,10 +11737,11 @@ See it live in the [demo](https://adapttable.orwamahmoud.com/react/demo/).
 
 ▶ **See it working:** [scroll 50,000 rows in the live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/scale/) — a real table you can scroll, not a recording.
 
-Long lists opt into row/card windowing with one feature: `virtualize()` from
-`@adapttable/<kit>/virtualize`. Fifty
-thousand rows render as a handful of DOM nodes, on the page or inside a
-fixed-height box.
+A long list draws only the rows and cards on screen: fifty thousand rows render
+as a handful of DOM nodes, on the page or inside a fixed-height box. A plain
+list does this by itself [once it is long](#how-it-works). One feature,
+`virtualize()` from `@adapttable/<kit>/virtualize`, turns it on for every other
+table and sets its sizes.
 
 ## Example
 
@@ -11769,21 +11780,26 @@ real measured sizes (like the `140` above) when your cells differ.
 
 ## How it works
 
-- A table windows on its own above a measured row count, in infinite mode,
-  when it holds the full filtered set and is neither grouped nor a tree:
-  Vue desktops from 1,000 rows. The count follows
-  the layout the table paints; a cards view stays direct at any width, since no
-  phone layout windows by default, and a host view that replaces the body stays
-  direct. React stays
-  direct unless the host composes `virtualize()`. Vue phones and Angular
-  stay direct, because no measured size reached first rows sooner with a
-  scroll tail no worse. A grouping, a tree, a paged table, and a source that
-  already owns its page
-  stay direct. `virtualize()` and `virtualize(false)` still decide. The
-  window code loads when the table crosses that count, so a shorter table
-  does not download it.
-  The browser's Find skips rows that are not mounted; the table's own find
-  searches the data.
+- **A long table windows on its own**, with no feature and no prop:
+
+  |         | Desktop rows    | Phone cards              |
+  | ------- | --------------- | ------------------------ |
+  | React   | from 500 rows   | from 100 rows            |
+  | Vue     | from 1,000 rows | with `virtualize()` only |
+  | Angular | from 1,000 rows | from 500 rows            |
+
+  It applies when the
+  table scrolls (it is not paged), holds every row of its filtered data, and is
+  neither grouped nor a tree. The window's code loads when the table reaches that
+  length, so a shorter table does not download it, and the first screenful is
+  drawn while it loads.
+
+- **`virtualize()` turns the window on at any length**, for grouped rows, trees and
+  rows a server sends too, and sets its sizes. **`virtualize(false)` draws every
+  row.** Either one decides over the row count.
+- Ant Design windows with `virtualize()` only, and draws every row without it.
+- The browser's own Find sees only the rows on screen; the table's
+  [find](./cell-navigation.md#find-in-table) searches all of its data. Printing prints every row.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass
@@ -11884,7 +11900,7 @@ loaded laptop as an idle one, which is what makes them worth publishing: run
 
 ## Notes
 
-- Virtualization is optional — leave it off for small lists or paged tables.
+- A paged table draws one page of rows, so it has nothing to window.
 - `virtualize()` and `rowDetail(...)` work together. A `<tr>` cannot contain the
   panel that belongs to it, so an open detail renders as a sibling row — and the
   pair is measured as a pair, with the combined height handed to the virtualizer.
@@ -12536,8 +12552,8 @@ import { exportCsv } from "@adapttable/mantine/export";
 ```
 
 A server source normally holds one page. `fetchAll` is the explicit
-browser-built alternative: it pages the current query, then runs the normal
-writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
+browser-built alternative: it pages the current query — search, flat and nested
+filters, and the complete sort chain — then runs the normal writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
 that cap calls `onCapped` and never pretends a partial file is complete.
 
 ```tsx
@@ -18771,6 +18787,13 @@ per-column aggregation choices.
 | `maxHeight`            | `number`                            | —       | Fixed-height scroll box (px) enabling sideways scrolling + column pinning; omit for page scroll.                               |
 | `sortByOptions`        | `SortByOption[]`                    | —       | Options for a mobile sort-by select.                                                                                           |
 
+A passed layout is applied by a layout feature. `columnLayout()` from
+`@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
+widths and draws no control; `columnMenu()`, `resizableColumns()`,
+`fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
+apply it too. A table with none of them reads only the layout's `names`, and
+says so in development.
+
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
 `@adapttable/<kit>/column-menu` receives `(key, name)` for a `renameable`
 column's accepted display name.
@@ -20368,9 +20391,28 @@ shares, so a new binding calls them rather than re-deriving them.
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,
   `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
   has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
-  that choice. `WindowVirtualizer`, `asSizeEstimator`,
+  that choice. `firstWindow` (`FIRST_WINDOW_VIEWPORT_PX`) is the first
+  screenful a table draws while its window loads, and `drawnItemSize` reads
+  how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+- **The card grid.** A card list fits as many equal cards on a line as its own
+  width allows. `cardListStyle(tree)` is the list element's style:
+  `CARD_GRID_STYLE` (`CARD_GRID_COLUMNS`, cards of at least
+  `CARD_MIN_WIDTH_REM`), or `CARD_COLUMN_STYLE` for a tree, one card to a line.
+  A card takes `CARD_CELL_STYLE`; what is not a card (a group heading, a spacer,
+  an open card, the summary) takes `FULL_LINE_STYLE`; a card that must begin a
+  line takes `LINE_START_STYLE`. Kits get these from their binding's `/adapter`
+  entry. `readCardGrid` reads how many cards the browser put on a line and the
+  space between lines (`CardGrid`, `ONE_CARD_PER_LINE`, `sameCardGrid`), and
+  `observeCardGrid` tells when that changes.
+- **Card lines.** A windowed card list counts lines. `planCardLines` turns the
+  list's entries (`CardLineItem`) into lines (`CardLine`); `cardLineOf`,
+  `cardLineItems` and `lastCardLineItem` go between an entry and its line;
+  `cardLineEstimate` and `cardLineOverscan` are the window's sizes in lines; and
+  `cardLineWindow` and `cardRowWindow` turn the lines in view back into entries
+  and rows. `cardLineMark` (`CardLineMark`, `CARD_LINE_ATTRIBUTE`) and
+  `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
@@ -20613,7 +20655,8 @@ button. `ExportRowScope` names the row scopes — including `"range"`, the
 highlighted cell rectangle — `ExportContext` carries the selection, full column
 set and range those scopes need, `ExportInfo` is what the lifecycle hooks
 receive. Handing an export to a backend sends an `ExportRequest`, whose
-`ExportQuery` carries the view's search, filters, sort and grouping — with
+`ExportQuery` carries the view's search, flat and nested filters, primary and
+multi-sort, and grouping — with
 `page` and `limit` undefined for `scope: "all"`, so "everything" cannot be
 answered with one page. `onExportAll` instead receives an `ExportAllQuery`:
 the page-free search, flat and nested filters, primary and multi-sort,
@@ -21690,6 +21733,7 @@ options those factories set.
 | `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
 | `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
@@ -24268,9 +24312,10 @@ all — your call.
 
 ## Does it support virtualization?
 
-Yes. Compose `virtualize()` for row and card virtualization, and tune
-`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its native virtual table mode through the
-same feature.
+Yes. A long plain list draws only the rows on screen,
+[with nothing to add](./virtualization.md#how-it-works). Compose `virtualize()` for grouped rows, trees and server rows, and to tune
+`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its
+native virtual table mode through the same feature.
 
 ## How do I add URL-synced (shareable, deep-linkable) table state?
 
@@ -24368,8 +24413,10 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes — AdaptTable is **stable at 3.0** and follows semantic versioning, so
-breaking changes ship only in a major release. It is strict-TypeScript, dual
+Yes. Core, the React binding and the React kits are **stable** and follow
+semantic versioning, so breaking changes ship only in a major release. The Vue
+and Angular packages are `0.x`, where a minor may carry one
+([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
 88–100%).
@@ -24463,9 +24510,11 @@ grouping, editing or a dataset the table cannot see.
 
 ## Client-side size and export
 
-Without `virtualize`, the body renders every row in the current view. At
-10,000 rows that is 10,000 `<tr>`s; the virtualized measurement on the
-same set is 10 DOM rows and stays at 10 from 1k to 100k
+A long plain list [windows on its own](./virtualization.md#how-it-works).
+A grouped table, a tree, a list whose rows come from a server, and an Ant Design
+table window with `virtualize()`; without it, the body renders every row in the
+current view. At 10,000 rows that is 10,000 `<tr>`s; the virtualized measurement
+on the same set is 10 DOM rows and stays at 10 from 1k to 100k
 ([virtualization](./virtualization.md)). That is a measurement, not a
 supported-row SLA. A server page plus virtualize is the path for large
 sets.
@@ -24613,7 +24662,7 @@ libraries.
 | URL-synced state (shareable links)             |     ✗     |          ✗           |         ✗         |       ✗        |           **✓**           |
 | Filter drawer + removable chips                |     ✗     |          ✗           |         ✗         |    partial     |      **✓ built-in**       |
 | Infinite scroll **and** paged (auto by device) |     ✓     |      ✓ (manual)      |      partial      |    ✓ (paid)    |   **✓ auto by device**    |
-| Optional row/card virtualization               |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |   **✓ built-in opt-in**   |
+| Row/card virtualization                        |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |  **✓ on for long lists**  |
 | i18n + **RTL / Arabic** first-class            |  partial  |          ✗           |         ✗         |    partial     |           **✓**           |
 | Dark mode                                      |     ✓     |         n/a          |         ✓         |       ✓        |      **✓ seamless**       |
 | MIT / free                                     | open-core |          ✓           |         ✓         |   open-core    |           **✓**           |
@@ -26973,9 +27022,9 @@ package's `CHANGELOG.md`.
 
 | Package                                                                                                                                                              | Major line |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `@adapttable/core`, the React kits, `@adapttable/i18n`                                                                                                               | `4.x`      |
-| `@adapttable/cli`                                                                                                                                                    | `3.x`      |
-| `@adapttable/react`                                                                                                                                                  | `2.x`      |
+| `@adapttable/core`, the React kits                                                                                                                                   | `5.x`      |
+| `@adapttable/i18n`                                                                                                                                                   | `4.x`      |
+| `@adapttable/react`, `@adapttable/cli`                                                                                                                               | `3.x`      |
 | `@adapttable/vue`, `@adapttable/angular`, their kits, `@adapttable/server`, `@adapttable/ai`, `@adapttable/ai-react`, `@adapttable/ai-vue`, `@adapttable/ai-angular` | `0.x`      |
 
 The packages at `1.0` and above are **stable**. The full SemVer contract above
@@ -34357,6 +34406,12 @@ See [URL state](./url-state.md) for namespace isolation and
 scrollable extent of the full loaded set. It reduces DOM work; it does not fetch
 the entire dataset or make a server page contain rows the host never loaded.
 
+A plain list needs no feature: from 1,000 rows on a desktop, and from 500 on a
+phone, it draws only the rows or cards on screen, when it is not paged, holds every row of its filtered data, and is
+neither grouped nor a tree. Compose `virtualize()` for the other tables and to
+set the sizes, or `virtualize(false)` to draw every row. The browser's own Find
+sees only the rows on screen; printing prints every row.
+
 ```ts
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
@@ -41418,6 +41473,17 @@ one, it becomes required at render time: missing controls throw rather than
 silently rendering native HTML. Optional `cell` and `header` content slots do
 not replace these interactive control contracts.
 
+A kit draws a phone card with its library's own card through the optional
+`Card` slot. It receives `CardRegions`: the card element's attributes and the
+title, controls, fields, reorder buttons, actions and detail as rendered
+content. The surface takes optional `Chip` (`FilterChipProps`), `Empty`
+(`SurfaceEmptyProps`), `Error` (`SurfaceErrorProps`) and `Refreshing`
+(`SurfaceRefreshingProps`) slots; `SurfaceActionProps` is the button inside an
+empty or error state. Without a slot, Chrome draws the part itself. The list
+and its cards take `cardListStyle`, `CARD_GRID_STYLE`, `CARD_GRID_COLUMNS`,
+`CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`, `LINE_START_STYLE`
+and `CARD_LINE_ATTRIBUTE` from the same entry.
+
 `TableChromeClassNames` covers table/selection/card keys plus
 `columnGroupToggle`, `resizeHandle`, `filterHeaderInput`, `actionsHeader`,
 `actionsCell` and `cardActions`. Chrome supplies structure and semantic parts;
@@ -42326,7 +42392,7 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When the focused cell's element is replaced and focus falls back to the page, focus returns to the cell now at that address; when no cell is there, focus stays where the browser left it. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When a page change, a filter or a hidden column removes the active cell, the nearest remaining cell becomes the tab stop. Focus follows only when it was lost with the cell's element, whether the cell was removed or replaced; it stays on the control the reader is using. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 
@@ -42745,6 +42811,11 @@ through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
 ## Rows and columns in a window
+
+On a desktop, a plain list draws only the rows on screen from 1,000 rows, when it
+is not paged, holds every row of its filtered data, and is neither grouped nor a
+tree. For phone cards, shorter lists and the other tables, and to set the sizes,
+use the feature; `virtualize(false)` draws every row.
 
 Import `virtualize` from `@adapttable/vue-unstyled/virtualize` and include
 `virtualize({ maxHeight: 360, virtualizeColumns: true })` in the table's features.

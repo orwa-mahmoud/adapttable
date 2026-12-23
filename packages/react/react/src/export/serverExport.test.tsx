@@ -376,6 +376,7 @@ describe("exportCsv.request", () => {
       search: "ada",
       sortBy: "name",
       sortDir: "desc",
+      sortLevels: [],
       filters: { team: "Core" },
       groupBy: [],
     });

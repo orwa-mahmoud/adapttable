@@ -22,8 +22,8 @@ import { exportCsv } from "@adapttable/mantine/export";
 ```
 
 A server source normally holds one page. `fetchAll` is the explicit
-browser-built alternative: it pages the current query, then runs the normal
-writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
+browser-built alternative: it pages the current query — search, flat and nested
+filters, and the complete sort chain — then runs the normal writer. The walk defaults to `EXPORT_FETCH_ALL_MAX_ROWS` (50,000). Reaching
 that cap calls `onCapped` and never pretends a partial file is complete.
 
 ```tsx
