@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
+import {
+  scheduleTick,
+  useElementClass,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import {
   Input as AntDesignInput,
   Textarea as AntDesignTextarea,
@@ -17,6 +21,7 @@ const {
   disabled = false,
   inputStyle = undefined,
   inputRef = undefined,
+  inputClass = undefined,
   ...props
 } = defineProps<{
   value: string;
@@ -34,6 +39,12 @@ const {
   disabled?: boolean;
   inputStyle?: CSSProperties;
   inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+  /** A class for the native field, beside the one a prefixed input's wrapper takes. */
+  inputClass?: string;
+}>();
+defineSlots<{
+  /** Drawn inside the field, before the text, by Ant Design Vue's own prefix. */
+  prefix?: () => unknown;
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<ComponentPublicInstance>();
@@ -64,6 +75,10 @@ useElementRef(
   () => input.value,
   () => inputRef
 );
+useElementClass(
+  () => input.value,
+  () => inputClass
+);
 defineExpose({ input, focus: () => input.value?.focus() });
 </script>
 
@@ -86,5 +101,7 @@ defineExpose({ input, focus: () => input.value?.focus() });
     :disabled="disabled"
     :style="inputStyle"
     @update:value="change"
-  />
+  >
+    <template v-if="$slots.prefix" #prefix><slot name="prefix" /></template>
+  </AntDesignInput>
 </template>

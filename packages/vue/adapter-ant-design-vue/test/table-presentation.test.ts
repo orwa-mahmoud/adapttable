@@ -92,6 +92,16 @@ describe("Ant Design Vue semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".ant-input")).not.toBeNull();
+    // The icon is the input's own prefix, inside the field it belongs to.
+    expect(
+      node(
+        root,
+        '[data-adapttable-part="search-field"] .ant-input-affix-wrapper .ant-input-prefix [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
+    expect(input.closest(".ant-input-affix-wrapper")?.contains(input)).toBe(
+      true
+    );
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();

@@ -133,7 +133,6 @@ describe("Ant Design Vue editing feature", () => {
   it.each([
     ["text", "text"],
     ["number", "number"],
-    ["date", "date"],
     ["datetime", "datetime-local"],
     ["time", "time"],
   ] as const)("uses the binding's %s input type", async (editor, type) => {
@@ -142,6 +141,16 @@ describe("Ant Design Vue editing feature", () => {
       [{ key: "name", editable: true, editor }]
     );
     expect((await activate(root)).getAttribute("type")).toBe(type);
+  });
+  it("edits a calendar day in Ant Design Vue's date picker", async () => {
+    const root = table(
+      [editing<Row>(vi.fn())],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = await activate(root);
+    expect(editor.closest(".ant-picker")).not.toBeNull();
+    expect(editor.getAttribute("type")).toBeNull();
+    expect(document.activeElement).toBe(editor);
   });
   it("keeps validation on the native input and preserves a rejected save for rollback", async () => {
     const save = vi.fn();

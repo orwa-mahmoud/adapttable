@@ -19,9 +19,9 @@ import {
   type VNodeChild,
 } from "vue";
 
-import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
+import { antdValueField } from "../controls/valueField";
 
 const controls: FilterTreeSlots<VNodeChild> = {
   Select: (control) =>
@@ -64,7 +64,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { default: () => control.label }
           ),
         default: () =>
-          h(AntdInput, {
+          antdValueField({
             value: control.value,
             type: control.type,
             class: control.className,

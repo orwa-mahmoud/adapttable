@@ -16,6 +16,7 @@ import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
 import { popupContainer } from "../controls/popupContainer";
+import { antdValueField } from "../controls/valueField";
 import { presentPopoverContent } from "../overlays/AnchoredPopover";
 
 defineOptions({ name: "AntdFilterHeaderControl" });
@@ -91,14 +92,22 @@ const controls: FilterHeaderSlots = {
       class: control.className,
       onChange: control.onChange,
     }),
+  // A calendar under a header cell mounts outside the scroll box, as the
+  // checklist does, so a short table does not clip it.
   Range: (control) =>
-    h(AntdInput, {
-      value: control.value,
-      type: control.type,
-      dir: props.dir,
-      "aria-label": control.label,
-      onChange: control.onChange,
-    }),
+    antdValueField(
+      {
+        value: control.value,
+        type: control.type,
+        dir: props.dir,
+        "aria-label": control.label,
+        onChange: control.onChange,
+      },
+      {
+        teleported: true,
+        appendTo: fullscreen.value?.container ?? undefined,
+      }
+    ),
   Multi: (control) =>
     h(
       Popover,

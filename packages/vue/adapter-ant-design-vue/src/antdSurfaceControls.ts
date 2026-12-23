@@ -31,36 +31,42 @@ export function antdSurfaceControls<TRow>(
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          antdIcon(
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            h(
-              "svg",
-              {
-                viewBox: "0 0 24 24",
-                width: "1em",
-                height: "1em",
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            )
-          ),
-          h(AntdInput, {
+        h(
+          AntdInput,
+          {
             ...inputAttrs,
             type: "search",
             value,
             "aria-label": label,
+            inputClass: classNames.searchInput,
             onChange,
-          }),
-        ]
+          },
+          {
+            // Ant Design Vue's own prefix places the icon inside the field.
+            prefix: () =>
+              antdIcon(
+                {
+                  "aria-hidden": "true",
+                  "data-adapttable-part": "search-icon",
+                  class: classNames.searchIcon,
+                },
+                h(
+                  "svg",
+                  {
+                    viewBox: "0 0 24 24",
+                    width: "1em",
+                    height: "1em",
+                    fill: "none",
+                    stroke: "currentColor",
+                  },
+                  [
+                    h("circle", { cx: 10, cy: 10, r: 6 }),
+                    h("path", { d: "m15 15 5 5" }),
+                  ]
+                )
+              ),
+          }
+        )
       );
     },
     ...pagerControls,
