@@ -125,6 +125,21 @@ describe("createColumnMenu", () => {
     expect(layout.reset).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps focus on the column when one of its actions closes the list", async () => {
+    open(fakeLayout(), { onAutoSizeColumn: vi.fn() });
+    const more = named(`${labels.columnActions}: Bravo`);
+    fireEvent.click(more);
+    const action = part("column-menu-submenu")!.querySelector<HTMLElement>(
+      '[data-adapttable-part="column-menu-action"]:not(:disabled)'
+    )!;
+    action.focus();
+    fireEvent.click(action);
+    expect(part("column-menu-submenu")).toBeNull();
+    await waitFor(() => {
+      expect(more).toHaveFocus();
+    });
+  });
+
   it("states a column's visibility and pin once, in the button's name", () => {
     open(fakeLayout({ isHidden: (key) => key === "b" }));
     const show = named(`${labels.showColumn}: Bravo`);

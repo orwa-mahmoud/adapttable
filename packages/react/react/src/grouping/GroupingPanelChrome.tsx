@@ -36,6 +36,7 @@ import {
 
 import { LiveRegion } from "../a11y/LiveRegion";
 import type { ColumnDef } from "../columnDef";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 
 export type {
   GroupingPanelAggregationRemoveProps,
@@ -296,7 +297,10 @@ export function GroupingPanelChrome<TRow>({
                 // the moment the locale changes.
                 "aria-label": labels.moveGroupingColumn(label),
               }}
-              onRemove={() => state.remove(key)}
+              onRemove={() => {
+                keepFocusNear("grouping-panel");
+                state.remove(key);
+              }}
               removeLabel={labels.removeGroupingColumn(label)}
               data-adapttable-part="grouping-chip"
             />

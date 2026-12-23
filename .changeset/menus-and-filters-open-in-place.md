@@ -41,3 +41,4 @@ Menus and filter panels open in place and read clearly.
 - The filter tree names a relative date's count in the reader's language.
 - In React, Enter saves a view under the name typed, and a view that cannot be changed offers neither Delete nor saving over it.
 - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
+- In React, removing a filter chip, a grouping or a saved view, clearing the selection and closing find keep the keyboard focus in the table.
