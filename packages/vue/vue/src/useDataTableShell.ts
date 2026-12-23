@@ -1016,7 +1016,14 @@ export function useDataTableShell<TRow>(
     const editableCells = lazyCells(() =>
       row.cells.map((cell) => editableCell(row, cell))
     );
-    return withRowFields(row, {}, { cells: editableCells });
+    return withRowFields(
+      row,
+      // A row's editing view is replaced only when that row's own edits change.
+      bundleFor(row.key)?.dirty?.isRowDirty(row.key)
+        ? { attrs: { ...row.attrs, "data-dirty": "" } }
+        : {},
+      { cells: editableCells }
+    );
   };
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read
