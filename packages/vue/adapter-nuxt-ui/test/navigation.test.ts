@@ -257,7 +257,7 @@ it("keeps host fill writes as requests and exposes all status markers and classe
   expect(
     element(root, part("status-bar")).classList.contains("status-paint")
   ).toBe(true);
-  expect(root.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(root, '[data-status="rows"]').textContent).toMatch(/\d/);
   const stats = element(root, part("selection-stats"));
   expect(stats.classList.contains("stats-paint")).toBe(true);
   expect(stats.getAttribute("aria-live")).toBe("polite");

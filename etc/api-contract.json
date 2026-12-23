@@ -13137,6 +13137,7 @@
       "useDataTableShell",
       "useDesktopTableModel",
       "useEditableCellModel",
+      "useElementClass",
       "useElementRef",
       "useExternalStore",
       "useFeatureLifecycle",

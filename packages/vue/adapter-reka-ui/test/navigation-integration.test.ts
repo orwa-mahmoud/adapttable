@@ -131,7 +131,7 @@ it("uses shared keyboard ranges and genuine Reka column checkboxes with one stat
   checkbox.click();
   await flush();
   expect(checkbox.getAttribute("aria-checked")).toBe("false");
-  expect(host.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(host, '[data-kind="rows"]').textContent).toMatch(/\d/);
 });
 it("opens and dismisses the binding find controller through styled native Reka inputs", async () => {
   const host = mount();

@@ -23799,6 +23799,7 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                                                                                    |
 | `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`, `keptAttrs`                                                                                        | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition. `keptAttrs(read)` is a computed that keeps its last object while the entries stay equal.                                                                |
 | `elementRef`, `composeElementRefs`, `useElementRef`                                                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                                                                                                |
+| `useElementClass`                                                                                                                               | Keeps a host's class on a native element a UI library draws inside its own wrapper.                                                                                                                                                                                               |
 | `useScopeActivity()`                                                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                                                                                   |
 | `scheduleTick(work)`                                                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                                                                                            |
 | `mountForcedColorsStyles(features)`                                                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                                                                                               |
@@ -39111,7 +39112,7 @@ as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef, TableSource } from "@adapttable/vue";
+import { type ColumnDef, type FilterDef, useTableData } from "@adapttable/vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { FilterHeaderRow } from "@adapttable/vue-unstyled/header-filters";
 
@@ -39119,8 +39120,17 @@ interface Person {
   id: string;
   name: string;
 }
-const props = defineProps<{ source: TableSource<Person> }>();
+const props = defineProps<{ people: readonly Person[] }>();
 const columns: readonly ColumnDef<Person>[] = [{ key: "name" }];
+const filters: readonly FilterDef<Person>[] = [
+  { key: "name", type: "text", label: "Name" },
+];
+const { source, runtime } = useTableData<Person>(() => ({
+  data: props.people,
+  columns,
+  filters,
+  getRowId: (person) => person.id,
+}));
 const labels = resolveLabels(undefined);
 </script>
 <template>
@@ -39131,20 +39141,26 @@ const labels = resolveLabels(undefined);
       </tr>
       <FilterHeaderRow
         :columns="columns"
-        :defs="[{ key: 'name', type: 'text', label: 'Name' }]"
-        :source="props.source"
+        :defs="runtime.defs"
+        :registry="runtime.registry"
+        :source="source"
         :labels="labels"
         :class-names="{ filterHeaderInput: 'compact-search' }"
       />
     </thead>
     <tbody>
-      <tr v-for="person in props.source.rows" :key="person.id">
+      <tr v-for="person in source.rows" :key="person.id">
         <td>{{ person.name }}</td>
       </tr>
     </tbody>
   </table>
 </template>
 ```
+
+`useTableData` builds the source the row writes to. Give it the same `filters`
+the row draws: it filters `data` by them, and `runtime.defs` and
+`runtime.registry` are the definitions and filter types to hand the row. A
+source built with `useFrontendData` filters only through its own `filterFn`.
 
 The row receives projected visible columns, optional start/end column spacers,
 cell styles, pin edges and sticky attributes from its caller. Enable only the
@@ -39778,7 +39794,11 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", editor: "number", editable: true },
 ];
 const features = [
-  editing<Person>((row, key, value) => {
+  editing<Person>(async (row, key, value) => {
+    await fetch(`/api/people/${row.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ [key]: value }),
+    });
     rows.value = rows.value.map((item) =>
       item.id === row.id ? { ...item, [key]: value } : item
     );
@@ -39815,7 +39835,10 @@ with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
 Without it, enabling history for row/batch editing throws. `editHistory(true |
 false | { depth? })` configures recording, `undoRedoButtons()` renders its
-controls, and `dirtyIndicators()` enables dirty markers. `DirtyEdits` gives a
+controls, and `dirtyIndicators()` enables dirty markers: a changed cell and its
+row or card carry `data-dirty` from the commit until the promise the handler
+returned resolves, and keep it when that promise rejects. A handler that returns
+nothing has accepted the value, so its cell is never marked. `DirtyEdits` gives a
 host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
 persisted changes.
 
@@ -40948,7 +40971,8 @@ changes them.
 `runtime`. Pass `source` for a tier that serves its own rows (`useServerData`,
 `useQuerySource`, any `TableSource`), or `data` for rows the frontend tier
 pages, sorts, searches and filters. Required: reactive `columns`. Optional:
-`engine`, `filters` and `filterTypes` for declarative filters, `filterFn`,
+`filters` and `filterTypes` for declarative filters, which the frontend tier
+applies to `data`, `engine` to replace the built-in filter engine, `filterFn`,
 `onViewChange`, `getRowId`, `getSearchText`, `getSortValue`, `locale`,
 `loading`, `error`, the URL options and the viewport options. While a source
 serves the table, the frontend tier is handed no rows and no URL.
@@ -41302,6 +41326,11 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `useElementClass(target, className)` is a setup composable that keeps a
+  host's class on a native element a UI library draws inside its own wrapper.
+  Supply getters for the element and the class; the class leaves the element
+  when either goes. It is applied after mount, so server markup does not carry
+  it.
 - `useElementRef(target, owner)` is a setup composable for a kit component whose
   native target or callback may change. Supply getters for the actual element
   and its `ElementRef` callback; either getter may return `null` or `undefined`.
@@ -42134,6 +42163,8 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 ## Status and adapter slots
 
 `statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
+
+A feature that cannot run says so. `virtualize()` over a paged source, `rowPinning()` under grouped or tree rows, `grouping()` on a source that cannot group, and `exportCsv()` with `scope: "all"` and no full-export route each raise a `FeatureNotice`. Once the table is mounted its root lists the active kinds in `data-adapttable-notices`, and the strip prints each notice as a `status-item` when `statusBar()` or `selectionStats()` is composed.
 
 The binding entries expose UI-free models and structural Chrome. Adapter implementations supply every visible search field, button, checkbox, fill handle and status element through required typed slots. There is no native fallback in the binding. Native controls belong to `@adapttable/vue-unstyled`.
 

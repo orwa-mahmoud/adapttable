@@ -216,6 +216,13 @@ describe("specialized opt-in data entries", () => {
       expect(column.exportValue?.({ values: [2, 5] })).toBe("2, 5");
     }
   );
+  it("draws a see-through area under a line of the documented weight", () => {
+    const dom = render(() => Sparkline({ values: [1, 3, 2], kind: "area" }));
+    const [area, line] = dom.root.querySelectorAll("path");
+    expect(area?.getAttribute("fill-opacity")).toBe("0.25");
+    expect(line?.getAttribute("stroke-width")).toBe("1.25");
+    dom.stop();
+  });
   it("shares Arabic aggregation captions with measure controls without translating configuration", () => {
     const fields: Parameters<PivotPanelSlots["Field"]>[0][] = [];
     const aggregations: Parameters<PivotPanelSlots["Agg"]>[0][] = [];

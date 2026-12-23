@@ -98,7 +98,7 @@ function groupCaption<TRow>(
             type: "checkbox",
             class: [names.groupCheckbox, names.groupSelect],
             "data-adapttable-part": "group-select",
-            "aria-label": `${model.labels.selectRow}: ${entry.label}`,
+            "aria-label": model.labels.selectAll,
             checked: state === "all",
             indeterminate: state === "some",
             onChange: () => model.selection?.toggleGroupLeaves(entry.leafIds),

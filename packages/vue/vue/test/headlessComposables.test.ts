@@ -208,6 +208,25 @@ describe("useTableData", () => {
     stop();
   });
 
+  it("filters its rows by the filters it is given", async () => {
+    const { value, stop } = inScope(() =>
+      useTableData<Invoice>({
+        data: rows,
+        columns: [{ key: "customer" }],
+        filters: [{ key: "customer", type: "text", label: "Customer" }],
+        getRowId: (row) => row.id,
+        urlSync: false,
+      })
+    );
+    value.source.value.setExtra("customer", "Grace");
+    await vi.waitFor(() =>
+      expect(value.source.value.rows.map((row) => row.customer)).toEqual([
+        "Grace",
+      ])
+    );
+    stop();
+  });
+
   it("hands the table a prebuilt source and keeps the frontend tier quiet", () => {
     const { value: frontend, stop: stopFrontend } = inScope(() =>
       useTableData<Invoice>({

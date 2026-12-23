@@ -51,7 +51,7 @@ describe("Element Plus grid/status Node SSR", () => {
           /<span[^>]*class="el-text[^>]*data-adapttable-part="status-item"/
         );
       } else {
-        expect(html).not.toContain('data-status="rows"');
+        expect(html).toContain('data-status="rows"');
         expect(html).toContain('data-adapttable-part="footer"');
       }
       expect(html).toContain("30");

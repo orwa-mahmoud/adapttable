@@ -1,4 +1,8 @@
-import { type FilterDef, type FilterFormSource } from "@adapttable/vue";
+import {
+  type FilterDef,
+  type FilterFormSource,
+  useTableData,
+} from "@adapttable/vue";
 import { resolveLabels } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, KeepAlive, shallowRef } from "vue";
@@ -10,7 +14,14 @@ import {
   FilterHeaderRow,
   headerFilters,
 } from "../src/header-filters";
-import { find, mountNative, part, tick, write } from "./filter-editing-helpers";
+import {
+  find,
+  mountComponent,
+  mountNative,
+  part,
+  tick,
+  write,
+} from "./filter-editing-helpers";
 
 interface Row {
   name: string;
@@ -43,6 +54,59 @@ function form() {
   };
 }
 describe("native compact header filters", () => {
+  it("filters a host's own table while the reader types in its header row", async () => {
+    interface Person {
+      id: string;
+      name: string;
+    }
+    const people: readonly Person[] = [
+      { id: "a", name: "Ada" },
+      { id: "g", name: "Grace" },
+    ];
+    const columns = [{ key: "name" }];
+    const view = mountComponent(
+      defineComponent({
+        setup() {
+          const { source, runtime } = useTableData<Person>({
+            data: people,
+            columns,
+            filters: [{ key: "name", type: "text", label: "Name" }],
+            getRowId: (row) => row.id,
+            urlSync: false,
+          });
+          return () =>
+            h("table", [
+              h("thead", [
+                h(FilterHeaderRow<Person>, {
+                  columns,
+                  defs: runtime.value.defs,
+                  registry: runtime.value.registry,
+                  source: source.value,
+                  labels,
+                }),
+              ]),
+              h(
+                "tbody",
+                source.value.rows.map((person) =>
+                  h("tr", { key: person.id }, [h("td", person.name)])
+                )
+              ),
+            ]);
+        },
+      })
+    );
+    await write(
+      find<HTMLInputElement>(view.host, part("filter-header-input")),
+      "Grace"
+    );
+    await vi.waitFor(() =>
+      expect(
+        [...view.host.querySelectorAll("tbody td")].map(
+          (cell) => cell.textContent
+        )
+      ).toEqual(["Grace"])
+    );
+  });
   it.each<{ def: FilterDef<Row>; selector: string }>([
     { def: { key: "name", type: "text" }, selector: "input" },
     {

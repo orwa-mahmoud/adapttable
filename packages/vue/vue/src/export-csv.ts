@@ -28,6 +28,7 @@ import { computed, shallowRef, watch } from "vue";
 
 import { EXPORT_CONTROL, EXPORT_MODEL } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
+import { useFeatureNotice } from "./features/featureNotices";
 import { toolbarEntry } from "./features/toolbarEntries";
 import type { TreeFeatureOptions } from "./features/tree";
 import { groupingModelKey, treeModelKey } from "./hierarchy/models";
@@ -50,18 +51,23 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
   const resolved = computed(() => resolveExportCsv(configured(), exportHost()));
   const serverBuilt = () =>
     resolved.value?.scope === "all" && resolved.value.onExportAll !== undefined;
-  const pageOnly = computed(() =>
-    exportPageOnly(
-      chromeFeatureNotices({
-        options: { exportCsv: configured() },
-        source: context.source.value,
-        groupByKeys: grouping.value?.groupBy ?? [],
-        rowReorderRequested: false,
-        nestedArmed: false,
-        hasEditableColumn: false,
-        labels: context.table.labels.value,
-      })
-    )
+  const notices = computed(() =>
+    chromeFeatureNotices({
+      options: { exportCsv: configured() },
+      source: context.source.value,
+      groupByKeys: grouping.value?.groupBy ?? [],
+      rowReorderRequested: false,
+      nestedArmed: false,
+      hasEditableColumn: false,
+      labels: context.table.labels.value,
+    })
+  );
+  const pageOnly = computed(() => exportPageOnly(notices.value));
+  useFeatureNotice(
+    context,
+    "export-all-page",
+    "disabled",
+    () => pageOnly.value && context.table.labels.value.noticeExportAllPage
   );
   const exportContext = (): ExportContext<TRow> => {
     const currentTree = tree.value;

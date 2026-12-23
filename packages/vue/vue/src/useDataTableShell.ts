@@ -117,6 +117,7 @@ import {
 } from "./layout/tableSummaryModel";
 import { useMountStagger } from "./motion/useMountStagger";
 import {
+  FEATURE_NOTICES,
   FILL_HANDLE_CONTROL,
   FIND_MODEL,
   GRID_ANNOUNCER,
@@ -432,6 +433,7 @@ export function useDataTableShell<TRow>(
   const gridFocus = state.get(GRID_FOCUS_MODEL);
   const find = state.get(FIND_MODEL);
   const selectionStats = state.get(SELECTION_STATS_MODEL);
+  const featureNotices = state.get(FEATURE_NOTICES);
   const ownDensity = shallowRef(resolved.value.defaultDensity ?? "comfortable");
   const featureDensity = state.get(DENSITY_STATE);
   const density = computed(
@@ -761,10 +763,8 @@ export function useDataTableShell<TRow>(
       total: source.value.total,
       selected: selection.value?.selectedIds.value.size ?? 0,
       stats: selectionStats.value ?? null,
-      // The footer already prints this range. Blanking it keeps the two from repeating.
-      labels: table.showFooter.value
-        ? { ...table.labels.value, showing: () => "" }
-        : table.labels.value,
+      notices: featureNotices.value?.value,
+      labels: table.labels.value,
       locale: toValue(resolved.value.locale),
       className: classNames?.statusBar,
     }),
@@ -1004,7 +1004,14 @@ export function useDataTableShell<TRow>(
     const editableCells = lazyCells(() =>
       row.cells.map((cell) => editableCell(row, cell))
     );
-    return withRowFields(row, {}, { cells: editableCells });
+    return withRowFields(
+      row,
+      // A row's editing view is replaced only when that row's own edits change.
+      bundleFor(row.key)?.dirty?.isRowDirty(row.key)
+        ? { attrs: { ...row.attrs, "data-dirty": "" } }
+        : {},
+      { cells: editableCells }
+    );
   };
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read

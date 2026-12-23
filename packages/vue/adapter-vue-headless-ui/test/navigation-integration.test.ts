@@ -131,7 +131,7 @@ it("uses shared keyboard ranges and genuine Headless column checkboxes with one 
   checkbox.click();
   await flush();
   expect(checkbox.getAttribute("aria-checked")).toBe("false");
-  expect(host.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(host, '[data-kind="rows"]').textContent).toMatch(/\d/);
 });
 it("opens and dismisses the binding find controller through styled native Headless inputs", async () => {
   const host = mount();

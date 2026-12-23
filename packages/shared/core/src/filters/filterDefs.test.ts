@@ -15,6 +15,7 @@ import {
   filterLabel,
   filterPredicate,
   filterStateKeys,
+  materializeAutoOptions,
   multiSelectFilterSpecs,
   resolveFilterDefs,
   selectFilterSpecs,
@@ -566,6 +567,40 @@ describe("i18n-aware column filters", () => {
     const p = pred(defs[0]!);
     expect(p(ROW_L, { statusEn: "نشط" })).toBe(true);
     expect(p(ROW_L, { statusEn: "active" })).toBe(false);
+  });
+
+  it("a listed filter offers and matches the localized values of its column", () => {
+    interface Place {
+      cityEn: string;
+      cityAr: string;
+    }
+    const places: Place[] = [
+      { cityEn: "Dubai", cityAr: "دبي" },
+      { cityEn: "Amman", cityAr: "عمّان" },
+    ];
+    const [city] = materializeAutoOptions(
+      resolveFilterDefs<Place>(
+        [{ key: "city", i18n: { en: "cityEn", ar: "cityAr" } }],
+        [{ key: "city", type: "select", options: "auto" }],
+        "en"
+      ),
+      places
+    );
+    expect(city?.options).toEqual([
+      { value: "Amman", label: "Amman" },
+      { value: "Dubai", label: "Dubai" },
+    ]);
+    expect(pred(city!)(places[0]!, { city: "Dubai" })).toBe(true);
+    expect(pred(city!)(places[1]!, { city: "Dubai" })).toBe(false);
+  });
+
+  it("a listed filter keeps the field its own key names", () => {
+    const [status] = resolveFilterDefs<LRow>(
+      [{ key: "statusEn", i18n: { ar: "statusAr" } }],
+      [{ key: "statusEn", type: "select" }],
+      "ar"
+    );
+    expect(pred(status!)(ROW_L, { statusEn: "active" })).toBe(true);
   });
 
   it("a shorthand with its own getValue keeps it", () => {

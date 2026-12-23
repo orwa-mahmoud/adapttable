@@ -4826,6 +4826,9 @@ export function useDesktopTableModel<TRow>(table: UseDataTableResult<TRow>, sele
 export function useEditableCellModel<TRow>(input: MaybeRefOrGetter<VueEditableCellProps<TRow>>): ComputedRef<EditableCellModel<TRow>>;
 
 // @public
+export function useElementClass(target: () => Element | null | undefined, className: () => unknown): void;
+
+// @public
 export function useElementRef<TElement extends Element>(target: () => TElement | null | undefined, owner: () => ElementRef<TElement> | null | undefined): void;
 
 // @public (undocumented)

@@ -482,7 +482,8 @@ changes them.
 `runtime`. Pass `source` for a tier that serves its own rows (`useServerData`,
 `useQuerySource`, any `TableSource`), or `data` for rows the frontend tier
 pages, sorts, searches and filters. Required: reactive `columns`. Optional:
-`engine`, `filters` and `filterTypes` for declarative filters, `filterFn`,
+`filters` and `filterTypes` for declarative filters, which the frontend tier
+applies to `data`, `engine` to replace the built-in filter engine, `filterFn`,
 `onViewChange`, `getRowId`, `getSearchText`, `getSortValue`, `locale`,
 `loading`, `error`, the URL options and the viewport options. While a source
 serves the table, the frontend tier is handed no rows and no URL.
@@ -836,6 +837,11 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `useElementClass(target, className)` is a setup composable that keeps a
+  host's class on a native element a UI library draws inside its own wrapper.
+  Supply getters for the element and the class; the class leaves the element
+  when either goes. It is applied after mount, so server markup does not carry
+  it.
 - `useElementRef(target, owner)` is a setup composable for a kit component whose
   native target or callback may change. Supply getters for the actual element
   and its `ElementRef` callback; either getter may return `null` or `undefined`.

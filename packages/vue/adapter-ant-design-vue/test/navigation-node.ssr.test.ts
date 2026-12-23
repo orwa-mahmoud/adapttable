@@ -48,7 +48,7 @@ describe("Ant Design Vue grid/status Node SSR", () => {
           /<span[^>]*class="ant-typography[^>]*data-adapttable-part="status-item"/
         );
       } else {
-        expect(html).not.toContain('data-status="rows"');
+        expect(html).toContain('data-status="rows"');
         expect(html).toContain('data-adapttable-part="footer"');
       }
       expect(html).toContain("30");

@@ -69,6 +69,8 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 
 `statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
 
+A feature that cannot run says so. `virtualize()` over a paged source, `rowPinning()` under grouped or tree rows, `grouping()` on a source that cannot group, and `exportCsv()` with `scope: "all"` and no full-export route each raise a `FeatureNotice`. Once the table is mounted its root lists the active kinds in `data-adapttable-notices`, and the strip prints each notice as a `status-item` when `statusBar()` or `selectionStats()` is composed.
+
 The binding entries expose UI-free models and structural Chrome. Adapter implementations supply every visible search field, button, checkbox, fill handle and status element through required typed slots. There is no native fallback in the binding. Native controls belong to `@adapttable/vue-unstyled`.
 
 The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.

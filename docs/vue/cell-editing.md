@@ -31,7 +31,11 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", editor: "number", editable: true },
 ];
 const features = [
-  editing<Person>((row, key, value) => {
+  editing<Person>(async (row, key, value) => {
+    await fetch(`/api/people/${row.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ [key]: value }),
+    });
     rows.value = rows.value.map((item) =>
       item.id === row.id ? { ...item, [key]: value } : item
     );
@@ -68,7 +72,10 @@ with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
 Without it, enabling history for row/batch editing throws. `editHistory(true |
 false | { depth? })` configures recording, `undoRedoButtons()` renders its
-controls, and `dirtyIndicators()` enables dirty markers. `DirtyEdits` gives a
+controls, and `dirtyIndicators()` enables dirty markers: a changed cell and its
+row or card carry `data-dirty` from the commit until the promise the handler
+returned resolves, and keep it when that promise rejects. A handler that returns
+nothing has accepted the value, so its cell is never marked. `DirtyEdits` gives a
 host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
 persisted changes.
 

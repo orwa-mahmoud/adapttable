@@ -48,7 +48,7 @@ describe("BootstrapVue Next grid/status Node SSR", () => {
           /<span[^>]*data-adapttable-part="status-item"[^>]*class="text-body-secondary/
         );
       } else {
-        expect(html).not.toContain('data-status="rows"');
+        expect(html).toContain('data-status="rows"');
         expect(html).toContain('data-adapttable-part="footer"');
       }
       expect(html).toContain("30");
