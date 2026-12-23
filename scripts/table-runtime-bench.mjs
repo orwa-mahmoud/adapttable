@@ -109,26 +109,23 @@ const THRESHOLD_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
 
 /**
  * Automatic versus direct on the same bounded fixture. `virtualize=auto`.
- * Phones are measured at 100 and at 1,000 rows. Desktops stay at 1,000.
+ * A row count below the binding's own draws every row in both arms, so a
+ * search for that count needs a build whose table windows from the first row.
  */
-const AUTOMATIC_SCENARIOS = ["desktop", "mobile"].flatMap((layout) => {
-  const counts = layout === "desktop" ? [1000] : [100, 1000];
-  return counts.flatMap((rows) => {
-    const shared = {
+const AUTOMATIC_SCENARIOS = Object.keys(LAYOUTS).flatMap((layout) =>
+  THRESHOLD_ROWS.flatMap((rows) =>
+    [false, "auto"].map((windowed) => ({
       layout,
       cols: 10,
       rows,
+      windowed,
       maxHeight: BOUNDED_HEIGHT,
       benchControls: false,
       fixedRowHeight: FIXED_HEIGHTS[layout],
       automaticCompare: true,
-    };
-    return [
-      { ...shared, windowed: false },
-      { ...shared, windowed: "auto" },
-    ];
-  });
-});
+    }))
+  )
+);
 
 /**
  * The baseline matrix, per layout: what every kit is measured on, and what a
