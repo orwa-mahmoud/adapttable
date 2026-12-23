@@ -55,6 +55,10 @@ import { AdaptTaigaEditorValidation } from "./editorValidation";
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
+      /* In a card the value takes a whole fingertip. */
+      :host-context([data-adapttable-part="card"]) button {
+        min-height: 44px;
+      }
     `,
   ],
   imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
