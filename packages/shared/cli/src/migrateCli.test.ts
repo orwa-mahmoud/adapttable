@@ -172,6 +172,33 @@ describe("the files a migration reads", () => {
   );
 });
 
+describe("adapttable migrate-column-layout", () => {
+  it("finds the layout in a component's own template file", async () => {
+    const root = project();
+    const component =
+      'import { AdaptDataTable } from "@adapttable/ng-zorro";\n@Component({ templateUrl: "./people.html" })\nexport class People {\n  readonly features = [];\n}\n';
+    write(root, "people.ts", component);
+    write(
+      root,
+      "people.html",
+      '<adapt-data-table [features]="features" [columnLayout]="layout" />\n'
+    );
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
+      1
+    );
+    expect(readFileSync(join(root, "people.ts"), "utf8")).toBe(component);
+    expect(await runCli(["migrate-column-layout", "."], root)).toBe(0);
+    expect(readFileSync(join(root, "people.ts"), "utf8")).toContain(
+      "readonly features = [columnLayout()];"
+    );
+    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
+      0
+    );
+    vi.restoreAllMocks();
+  });
+});
+
 describe("adapttable commands", () => {
   const source = 'import { useDataTable } from "@adapttable/core";\n';
 

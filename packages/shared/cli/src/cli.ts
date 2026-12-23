@@ -50,6 +50,14 @@ const MIGRATIONS: Readonly<Record<string, () => Promise<FileMigration>>> = {
   "migrate-v4": async () => (await import("./migrateV4")).migrateV4File,
   "migrate-v5": () =>
     scriptMigration(async () => (await import("./migrateV5")).migrateV5Source),
+  "migrate-column-layout": async () => {
+    const { migrateColumnLayoutFile } = await import("./migrateColumnLayout");
+    return (source, file) =>
+      migrateColumnLayoutFile(source, (path) => {
+        const beside = resolve(dirname(file), path);
+        return existsSync(beside) ? readFileSync(beside, "utf8") : undefined;
+      });
+  },
 };
 
 const SOURCE_EXTENSIONS = new Set([
@@ -244,7 +252,7 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
     argv.includes("-h")
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable --version\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable migrate-column-layout [paths...] [--check]\n  adapttable --version\n\nScaffold a table, migrate the provably safe parts of v2, v3 or v4 source, or add the feature that applies a column layout to Vue and Angular tables."
     );
     return 0;
   }
@@ -261,7 +269,7 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
     : undefined;
   if (command !== "init" && loadMigration === undefined) {
     console.error(
-      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4 or adapttable migrate-v5`
+      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4, adapttable migrate-v5 or adapttable migrate-column-layout`
     );
     return 1;
   }

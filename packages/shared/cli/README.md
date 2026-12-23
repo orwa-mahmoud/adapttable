@@ -190,6 +190,20 @@ The native kit requires no theme stylesheet.
 For another kit, follow its provider and stylesheet instructions in the
 [Angular setup guide](https://adapttable.orwamahmoud.com/angular/getting-started/).
 
+## Migrate Vue and Angular column layouts
+
+```bash
+npx @adapttable/cli migrate-column-layout src
+npx @adapttable/cli migrate-column-layout src --check
+```
+
+A Vue or Angular table applies the `columnLayout` or `defaultColumnLayout` it is
+given when it has a layout feature. The command adds `columnLayout()` to each
+table that passes a layout without one, and lists the tables it cannot settle.
+See the upgrade guides for
+[Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/) and
+[Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/).
+
 ## Migrate from v4
 
 ```bash
@@ -260,6 +274,8 @@ is omitted, and existing `KitInfo` values need no new required property.
 - **Migrates v2, v3 and v4 source safely** — `migrate-v3`, `migrate-v4` and `migrate-v5` move
   the imports each major moved and report every behavior-dependent change
   for manual review.
+- **Prepares Vue and Angular tables for their next minor** —
+  `migrate-column-layout` adds the feature that applies a column layout.
 - **Programmatic API** — call it from your own scripts, not only the terminal.
 
 ## See it work
