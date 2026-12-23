@@ -38,3 +38,4 @@ Menus and filter panels open in place and read clearly.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
 - A select filter set to a number shows that option in Ant Design.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
+- Ant Design's row actions menu takes the focus when it opens, is walked with the arrow keys and gives the focus back to its button. Its entries are 44 px targets on a card.
