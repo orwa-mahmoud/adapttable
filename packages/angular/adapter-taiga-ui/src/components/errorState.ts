@@ -1,5 +1,6 @@
 import { type TableLabels } from "@adapttable/angular";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { TuiNotificationDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 
@@ -13,11 +14,17 @@ import { TAIGA_CONTROLS } from "../taigaControls";
  * @public
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [...TAIGA_CONTROLS, TuiNotificationDirective],
   selector: "adapt-error-state",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="alert" data-adapttable-part="error">
+    <div
+      tuiNotification
+      appearance="negative"
+      icon=""
+      role="alert"
+      data-adapttable-part="error"
+    >
       <strong>{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
       <small>{{ error().message }}</small>

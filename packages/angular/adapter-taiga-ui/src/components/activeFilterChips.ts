@@ -1,5 +1,6 @@
 import type { ActiveFilterChipsSlotProps } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { TuiChip } from "@taiga-ui/kit";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 
@@ -13,7 +14,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
  * @internal
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [...TAIGA_CONTROLS, TuiChip],
   selector: "adapt-filter-chips",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -21,7 +22,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
     @if (p.chips.length > 0) {
       <ul data-adapttable-part="chips" [attr.aria-label]="p.labels.filters">
         @for (chip of p.chips; track chip.key) {
-          <li data-adapttable-part="chip">
+          <li tuiChip size="m" data-adapttable-part="chip">
             {{ chip.label }}
             <button
               tuiButton

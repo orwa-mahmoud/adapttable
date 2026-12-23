@@ -13,6 +13,8 @@ import {
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { TuiHintDirective } from "@taiga-ui/core";
+import { TuiProgressBar } from "@taiga-ui/kit";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 
@@ -92,7 +94,7 @@ export class AdaptFullscreenButton {
 
 /** The server-export progress surface. @internal */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [...TAIGA_CONTROLS, TuiProgressBar],
   selector: "adapt-export-progress-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -119,11 +121,12 @@ export class AdaptFullscreenButton {
       </div>
       @if (p.status === "busy") {
         <progress
+          tuiProgressBar
           data-adapttable-part="export-progress-bar"
           max="100"
           [attr.value]="p.progress ?? null"
           [attr.aria-label]="p.progressLabel"
-          style="display: block; width: 100%; margin-block: 12px"
+          style="margin-block: 12px"
         ></progress>
       }
       @if (p.message) {
@@ -185,29 +188,41 @@ const EXPORT_SLOTS: ExportProgressSlots = {
 /** Exports the current view, and says how it went. @internal */
 @Component({
   selector: "adapt-export-button",
-  imports: [...TAIGA_CONTROLS, AdaptExportAnnouncer, AdaptExportProgressChrome],
+  imports: [
+    ...TAIGA_CONTROLS,
+    TuiHintDirective,
+    AdaptExportAnnouncer,
+    AdaptExportProgressChrome,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          tuiButton
-          size="s"
-          appearance="secondary"
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          [tuiHint]="reason"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
         >
-          @if (p.exportBusy) {
-            <span aria-hidden="true" data-taiga-part="export-spinner"></span>
-          }
-          {{ p.exportLabel }}
-        </button>
+          <button
+            tuiButton
+            size="s"
+            appearance="secondary"
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [style.pointer-events]="reason ? 'none' : null"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <span aria-hidden="true" data-taiga-part="export-spinner"></span>
+            }
+            {{ p.exportLabel }}
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

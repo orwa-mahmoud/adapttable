@@ -17,6 +17,7 @@ import {
   type TemplateRef,
   viewChild,
 } from "@angular/core";
+import { TuiTitle } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { AdaptWidgetFilterForm } from "./autoFilterForm";
@@ -84,7 +85,7 @@ const FOCUSABLE =
  */
 @Component({
   selector: "adapt-filter-drawer",
-  imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
+  imports: [...TAIGA_CONTROLS, TuiTitle, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -105,7 +106,7 @@ const FOCUSABLE =
         style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; z-index: 200; display:flex; flex-direction:column; overflow:hidden"
       >
         <header data-taiga-part="filters-header" style="flex:none">
-          <h3 data-taiga-part="filters-title">
+          <h3 tuiTitle="m" data-taiga-part="filters-title">
             {{ p.labels.filters
             }}{{
               p.activeFilterCount > 0 ? " (" + p.activeFilterCount + ")" : ""

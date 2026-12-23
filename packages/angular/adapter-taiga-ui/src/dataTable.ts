@@ -19,6 +19,7 @@ import {
 } from "@angular/core";
 import { TUI_ANIMATIONS_SPEED, TUI_REDUCED_MOTION } from "@taiga-ui/core";
 import { TUI_LANGUAGE } from "@taiga-ui/i18n";
+import { TuiBadgeNotification, TuiProgressBar } from "@taiga-ui/kit";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -43,6 +44,8 @@ export type {
   imports: [
     AdaptTaigaRoot,
     ...TAIGA_CONTROLS,
+    TuiBadgeNotification,
+    TuiProgressBar,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
