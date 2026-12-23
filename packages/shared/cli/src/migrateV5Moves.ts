@@ -380,6 +380,9 @@ export const V5_RENAMES: Readonly<
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
+  "@adapttable/ant-design-vue/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/ant-design-vue/editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
@@ -408,7 +411,13 @@ export const V5_RENAMES: Readonly<
   "@adapttable/core/query": {
     AggregateFn: "AggregateName",
   },
+  "@adapttable/element-plus/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/element-plus/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/naive-ui/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/naive-ui/editing": {
@@ -441,7 +450,13 @@ export const V5_RENAMES: Readonly<
       name: "URL_WRITE_DEBOUNCE_MS",
     },
   },
+  "@adapttable/nuxt-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/nuxt-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/quasar/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/quasar/editing": {
@@ -561,7 +576,13 @@ export const V5_RENAMES: Readonly<
   "@adapttable/react/xlsx": {
     TableFeatureMountContext: "FeatureMountContext",
   },
+  "@adapttable/reka-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/reka-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/shadcn-vue/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/shadcn-vue/editing": {
@@ -632,7 +653,13 @@ export const V5_RENAMES: Readonly<
     EditHistoryControllerOptions: "UseEditHistoryOptions",
     EditValidationStoreOptions: "UseEditValidationOptions",
   },
+  "@adapttable/vue-headless-ui/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
   "@adapttable/vue-headless-ui/editing": {
+    EditingLifecycleExtras: "EditingOptions",
+  },
+  "@adapttable/vue-unstyled/batch-editing": {
     EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/vue-unstyled/editing": {
@@ -645,6 +672,9 @@ export const V5_RENAMES: Readonly<
     },
     EditingLifecycleExtras: "EditingOptions",
     VueSelectionOptions: "SelectionFeatureOptions",
+  },
+  "@adapttable/vuetify/batch-editing": {
+    EditingLifecycleExtras: "EditingOptions",
   },
   "@adapttable/vuetify/editing": {
     EditingLifecycleExtras: "EditingOptions",

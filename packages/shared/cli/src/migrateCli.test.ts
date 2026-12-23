@@ -128,6 +128,28 @@ describe("adapttable migrate-v4", () => {
   });
 });
 
+describe("adapttable migrate-v5", () => {
+  it("renames a removed type inside a Vue component, then changes nothing", async () => {
+    const root = project();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    write(
+      root,
+      "People.vue",
+      '<script setup lang="ts">\nimport type { EditingLifecycleExtras } from "@adapttable/element-plus/batch-editing";\nconst options: EditingLifecycleExtras<{ id: string }> = {};\n</script>\n<template><p>People</p></template>\n'
+    );
+
+    expect(await runCli(["migrate-v5", "People.vue"], root)).toBe(0);
+    const migrated = readFileSync(join(root, "People.vue"), "utf8");
+    expect(migrated).toBe(
+      '<script setup lang="ts">\nimport type { EditingOptions as EditingLifecycleExtras } from "@adapttable/element-plus/batch-editing";\nconst options: EditingLifecycleExtras<{ id: string }> = {};\n</script>\n<template><p>People</p></template>\n'
+    );
+
+    expect(await runCli(["migrate-v5", "People.vue"], root)).toBe(0);
+    expect(readFileSync(join(root, "People.vue"), "utf8")).toBe(migrated);
+    vi.restoreAllMocks();
+  });
+});
+
 describe("adapttable commands", () => {
   const source = 'import { useDataTable } from "@adapttable/core";\n';
 
