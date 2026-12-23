@@ -5177,7 +5177,11 @@
 }
 
 .adapttable-ng-bootstrap [aria-current="page"],
-.adapttable-ng-bootstrap .btn[aria-pressed="true"] {
+.adapttable-ng-bootstrap .btn[aria-pressed="true"],
+.adapttable-ng-bootstrap
+  .btn[data-ng-bootstrap-part="column-menu-visibility"][data-active],
+.adapttable-ng-bootstrap
+  .btn[data-ng-bootstrap-part="column-menu-pin"][data-active] {
   background: var(--bs-primary);
   color: var(--bs-white);
   border-color: var(--bs-primary);

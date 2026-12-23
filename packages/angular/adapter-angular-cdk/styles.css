@@ -388,7 +388,7 @@ button[data-adapttable-cdk-control]:hover:not(:disabled) {
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapt-cdk-accent, #3158b6);
   background: var(--adapt-cdk-accent, #3158b6);
   color: var(--adapt-cdk-on-accent, #fff);

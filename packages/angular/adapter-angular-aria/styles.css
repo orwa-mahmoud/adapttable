@@ -60,7 +60,8 @@
   outline-offset: 2px;
 }
 .adapt-aria
-  :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+  :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]),
+.adapt-aria [data-adapttable-part="column-menu-visibility"][data-active] {
   background: color-mix(
     in srgb,
     var(--adapt-aria-accent) 14%,
@@ -411,7 +412,7 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.adapt-aria [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.adapt-aria [data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapt-aria-accent);
   background: var(--adapt-aria-accent);
   color: var(--adapt-aria-surface);

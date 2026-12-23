@@ -142,7 +142,11 @@
   outline-offset: 2px;
 }
 .adapttable-ngx-bootstrap [aria-current="page"],
-.adapttable-ngx-bootstrap .btn[aria-pressed="true"] {
+.adapttable-ngx-bootstrap .btn[aria-pressed="true"],
+.adapttable-ngx-bootstrap
+  .btn[data-ngx-bootstrap-part="column-menu-visibility"][data-active],
+.adapttable-ngx-bootstrap
+  .btn[data-ngx-bootstrap-part="column-menu-pin"][data-active] {
   background: var(--bs-primary);
   color: var(--bs-white);
   border-color: var(--bs-primary);

@@ -307,8 +307,8 @@ describe("every bundled locale through native Angular controls", () => {
             expect(
               menu
                 .getByRole("button", { name: `${labels.showColumn}: Team` })
-                .getAttribute("aria-pressed")
-            ).toBe("false");
+                .hasAttribute("aria-pressed")
+            ).toBe(false);
             menu
               .getByRole("button", { name: `${labels.showColumn}: Team` })
               .click();
@@ -316,8 +316,8 @@ describe("every bundled locale through native Angular controls", () => {
             expect(
               menu
                 .getByRole("button", { name: `${labels.hideColumn}: Team` })
-                .getAttribute("aria-pressed")
-            ).toBe("true");
+                .hasAttribute("aria-pressed")
+            ).toBe(false);
           } else {
             expect(screen.getByRole("combobox", { name: labels.sortBy })).toBe(
               localePart(root, "sort-select")
