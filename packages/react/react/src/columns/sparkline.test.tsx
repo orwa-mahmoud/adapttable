@@ -79,6 +79,21 @@ describe("sparklineColumn", () => {
     kind: "bar",
   });
 
+  it("takes its header from the column fields too", () => {
+    const values = (row: Row) => row.history;
+    expect(
+      sparklineColumn({ key: "t", values, column: { header: "Trend" } }).header
+    ).toBe("Trend");
+    expect(
+      sparklineColumn({
+        key: "t",
+        header: "History",
+        values,
+        column: { header: "Trend" },
+      }).header
+    ).toBe("History");
+  });
+
   it("sorts and exports the numbers, not the SVG", () => {
     const row = { id: "a", history: [4, 9, 6] };
     expect(column.sortValue?.(row)).toBe(6);
