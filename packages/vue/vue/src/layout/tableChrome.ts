@@ -200,7 +200,9 @@ export interface TableChromeSlots<TRow> {
   readonly card?: NonNullable<DataTableSlots<TRow>["card"]>;
   /**
    * The kit's own card around a row's regions. Without it the list draws a
-   * plain `article` with the regions one after another.
+   * plain `article`: a line with the select control, the title and the detail
+   * toggle, the fields, a line with reordering and the row's actions, and the
+   * detail.
    */
   readonly Card?: (regions: CardRegions<TRow>) => VNodeChild;
   readonly SortButton: (props: SortButtonProps<TRow>) => VNodeChild;
@@ -832,6 +834,44 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
   },
   ["model", "slots", "classNames"]
 );
+/** A line of a plain card: its header, or its controls. */
+const CARD_LINE = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "0.5rem",
+};
+/** The row's title takes the rest of the card's first line. */
+const CARD_TITLE = { flex: "1 1 auto", minWidth: 0 };
+/** The row's edit and actions sit together at the end of their line. */
+const CARD_LINE_END = { ...CARD_LINE, marginInlineStart: "auto" };
+
+/** The regions of a card in a plain `article`, for a kit without a card. */
+function plainCard<TRow>(regions: CardRegions<TRow>): VNode {
+  const { attrs, select, title, expand, fields } = regions;
+  const { reorder, actions, detail } = regions;
+  return h("article", attrs, [
+    select || title || expand
+      ? h("div", { style: CARD_LINE }, [
+          select,
+          h("div", { style: CARD_TITLE }, [title]),
+          expand,
+        ])
+      : null,
+    fields,
+    reorder || actions
+      ? h(Fragment, null, [
+          h("hr"),
+          h("div", { style: CARD_LINE }, [
+            reorder,
+            h("div", { style: CARD_LINE_END }, [actions]),
+          ]),
+        ])
+      : null,
+    detail,
+  ]);
+}
+
 export const MobileCardsChrome = /* @__PURE__ */ withProps(
   function MobileCardsChrome<TRow>(props: {
     readonly model: MobileCardsModel<TRow>;
@@ -856,10 +896,7 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
         : null;
     const label = (cell: TableCellModel<TRow>): VNodeChild =>
       cell.context.column.mobileLabel ?? cell.context.column.header ?? cell.key;
-    const hostCard = (
-      row: TableRowModel<TRow>,
-      inlineDetail: boolean
-    ): VNodeChild =>
+    const hostCard = (row: TableRowModel<TRow>): VNodeChild =>
       slots.card?.({
         row: row.row,
         index: row.index,
@@ -868,13 +905,12 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
         fields: row.cells.map((cell) => ({
           column: cell.context.column,
           label: label(cell),
-          value: cellContent(cell, row, slots, classNames, inlineDetail),
+          value: cellContent(cell, row, slots, classNames),
         })),
       });
     const fields = (
       row: TableRowModel<TRow>,
-      cells: readonly TableCellModel<TRow>[],
-      inlineDetail: boolean
+      cells: readonly TableCellModel<TRow>[]
     ): VNode =>
       h(
         "dl",
@@ -908,7 +944,7 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
                   key: cell.key,
                   "data-adapttable-part": "card-value",
                 },
-                [cellContent(cell, row, slots, classNames, inlineDetail)]
+                [cellContent(cell, row, slots, classNames)]
               ),
             ]
           )
@@ -966,18 +1002,18 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
       }),
       key: row.key,
     });
-    // A kit's own card: the regions are built and the kit places them. The
-    // title is the first field without a label; a labelled column is never
-    // promoted. The detail toggle is a region of its own, not part of a field.
-    const kitCard = (
-      draw: NonNullable<TableChromeSlots<TRow>["Card"]>,
+    // The regions are built here and the kit's card places them. The title is
+    // the first field without a label; a labelled column is never promoted.
+    // The detail toggle is a region of its own, not part of a field.
+    const drawCard = slots.Card ?? plainCard;
+    const card = (
       row: TableRowModel<TRow>,
       place: Attrs | undefined
     ): VNodeChild => {
       const titleCell = slots.card
         ? undefined
         : row.cells.find((cell) => cell.context.column.mobileLabel === "");
-      return draw({
+      return drawCard({
         attrs: cardAttrs(row, place),
         row: row.row,
         selected: row.checkboxAttrs?.checked === true,
@@ -1011,33 +1047,22 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
                     }),
                     "data-adapttable-part": "card-value",
                   },
-                  [cellContent(titleCell, row, slots, classNames, false)]
+                  [cellContent(titleCell, row, slots, classNames)]
                 ),
               ]
             )
           : null,
         fields: slots.card
-          ? hostCard(row, false)
+          ? hostCard(row)
           : fields(
               row,
-              row.cells.filter((cell) => cell !== titleCell),
-              false
+              row.cells.filter((cell) => cell !== titleCell)
             ),
         reorder: row.reorder?.(true),
         actions: actions(row),
         detail: detail(row),
       });
     };
-    const card = (row: TableRowModel<TRow>, place?: Attrs): VNodeChild =>
-      slots.Card
-        ? kitCard(slots.Card, row, place)
-        : h("article", cardAttrs(row, place), [
-            select(row),
-            row.reorder?.(true),
-            slots.card ? hostCard(row, true) : fields(row, row.cells, true),
-            detail(row),
-            actions(row),
-          ]);
     // Each card in a component of its own: it redraws for its own changes. It
     // reads nothing from the model.
     const cardView = (row: TableRowModel<TRow>, place?: Attrs): VNode =>

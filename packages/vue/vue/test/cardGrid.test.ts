@@ -229,6 +229,66 @@ describe("the card list's grid", () => {
   });
 });
 
+describe("a card without a kit's own", () => {
+  const toggle: TableChromeSlots<Row> = {
+    ...CONTROLS,
+    RowDetailToggle: (props) =>
+      h("button", { ...props.attrs, "data-testid": "toggle" }),
+  };
+
+  it("opens with the title and the detail toggle, above the other fields", () => {
+    const { element } = mount((shell) => {
+      const [first] = shell.mobile.value.rows;
+      if (!first) return null;
+      const open = {
+        ...first,
+        detail: { expanded: true, toggleAttrs: {}, render: () => "Details" },
+      };
+      return MobileCardsChrome({
+        model: { ...shell.mobile.value, rows: [open] },
+        slots: toggle,
+      });
+    });
+    const card = element.querySelector("article");
+    const [header, fields] = card?.children ?? [];
+    expect(header?.textContent).toBe("Ada");
+    expect(header?.querySelector('[data-testid="toggle"]')).not.toBeNull();
+    expect(fields?.textContent).toBe("TeamCore");
+    expect(fields?.querySelector('[data-testid="toggle"]')).toBeNull();
+    expect(card?.lastElementChild?.textContent).toBe("Details");
+  });
+
+  it("puts reordering and the row's actions on one line below a rule", () => {
+    const { element } = mount((shell) => {
+      const [first] = shell.mobile.value.rows;
+      if (!first) return null;
+      const movable = {
+        ...first,
+        reorder: () => h("button", "Move up"),
+        editActions: () => h("button", "Edit"),
+      };
+      return MobileCardsChrome({
+        model: { ...shell.mobile.value, rows: [movable] },
+        slots: toggle,
+      });
+    });
+    const controls = element.querySelector("article > hr")?.nextElementSibling;
+    expect(controls?.textContent).toBe("Move upEdit");
+    expect(
+      controls?.querySelector('[data-adapttable-part="card-actions"]')
+        ?.textContent
+    ).toBe("Edit");
+  });
+
+  it("draws no rule on a card without controls", () => {
+    const { element } = mount((shell) =>
+      MobileCardsChrome({ model: shell.mobile.value, slots: toggle })
+    );
+    expect(element.querySelectorAll("article")).toHaveLength(3);
+    expect(element.querySelector("hr")).toBeNull();
+  });
+});
+
 describe("a kit's own card", () => {
   const withCard: TableChromeSlots<Row> = {
     ...CONTROLS,
