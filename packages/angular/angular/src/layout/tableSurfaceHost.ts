@@ -68,9 +68,11 @@ import {
   desktopStickyPlan,
   devWarn,
   type EditableCellSlotProps,
+  estimateBodyItemSize,
   type ExpandToggleSlotProps,
   extraHostFillStyle,
   type FeatureListEntry,
+  firstWindow,
   flattenFeatures,
   gridRowAttributes,
   type GroupedFlatEntry,
@@ -85,6 +87,8 @@ import {
   resolveRowStyle,
   rowClickProps,
   treeRowAria,
+  VIRTUAL_OVERSCAN,
+  withSourceIndices,
 } from "@adapttable/core/binding";
 import {
   resolveRowEditTrigger,
@@ -110,6 +114,7 @@ import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
+import type { AwaitedWindow } from "./defaultWindow";
 import { tableRuntimeFor } from "./tableRuntime";
 import { readWindowMath } from "./windowMathSlot";
 
@@ -360,6 +365,9 @@ interface BodyWindow<TRow> {
  * and entry when the feature is absent. A grouped body windows over its
  * entries — headers, footers and leaves — and a tree over its open nodes,
  * rather than over the rows.
+ *
+ * A table that windows by itself has no window code at first. Until that
+ * code has loaded and produced a slice, the body draws what `awaited` names.
  */
 export function bodyWindowFor<TRow>(options: {
   readonly table: DataTable<TRow>;
@@ -376,6 +384,13 @@ export function bodyWindowFor<TRow>(options: {
   readonly scrollBox: () => HTMLElement | null;
   readonly root: () => HTMLElement | null;
   readonly printing?: Signal<boolean>;
+  /**
+   * What the body draws until the automatic window has a slice. Absent, or
+   * `undefined`, on a table that does not window by itself.
+   */
+  readonly awaited?: Signal<AwaitedWindow | undefined>;
+  /** The height the first screenful fills, when the caller knows it. */
+  readonly viewport?: () => number | undefined;
   readonly injector: Injector;
 }): Signal<BodyWindow<TRow>> {
   const {
@@ -391,6 +406,8 @@ export function bodyWindowFor<TRow>(options: {
     scrollBox,
     root,
     printing,
+    awaited,
+    viewport,
     injector,
   } = options;
   const source = table.source;
@@ -427,23 +444,44 @@ export function bodyWindowFor<TRow>(options: {
     paddingTop: 0,
     paddingBottom: 0,
   }));
-  if (!wantVirtualize || math === undefined) {
-    return computed(() => ({
-      virtualization: direct(),
-      scrollToRowIndex: undefined,
-      groupingEntries: groupEntries(),
-      treeEntries: treeEntries(),
-    }));
-  }
   const sizes = {
     estimateRowSize: numberOption(featureOptions.estimateRowSize),
     estimateCardSize: numberOption(featureOptions.estimateCardSize),
     rowHeight: featureOptions.rowHeight as RowHeight<TRow> | undefined,
   };
   const estimateSize = computed(() =>
-    math.estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
+    estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
   );
   const overscan = numberOption(featureOptions.virtualOverscan);
+  // The first screenful of a flat list, over one spacer for the rest of it.
+  const screenful = computed((): TableVirtualization<TRow> => {
+    const rows = scrollRows();
+    const first = firstWindow({
+      count: rows.length,
+      estimate: estimateSize(),
+      overscan: overscan ?? VIRTUAL_OVERSCAN,
+      viewport: viewport?.(),
+    });
+    return {
+      enabled: true,
+      rows: first.indices.flatMap((index) => {
+        const row = rows[index];
+        return row === undefined ? [] : [{ row, index, key: rowKey(row) }];
+      }),
+      paddingTop: first.paddingTop,
+      paddingBottom: first.paddingBottom,
+    };
+  });
+  const held = (): TableVirtualization<TRow> =>
+    awaited?.() === "screenful" ? screenful() : direct();
+  if (!wantVirtualize || math === undefined) {
+    return computed(() => ({
+      virtualization: printing?.() ? direct() : held(),
+      scrollToRowIndex: undefined,
+      groupingEntries: groupEntries(),
+      treeEntries: treeEntries(),
+    }));
+  }
   const hostMargin = numberOption(featureOptions.virtualScrollMargin);
   const inScrollBox = maxHeight != null;
   // Scrolling the page, a list that starts down the page windows from where
@@ -485,6 +523,41 @@ export function bodyWindowFor<TRow>(options: {
     onEndReached,
     injector,
   });
+  // The virtualizer measures a render after it is created. A window that
+  // arrived by itself keeps the rows already drawn until that first slice,
+  // so no row is unmounted and mounted again on the way. A row asked for
+  // in between is scrolled to once the slice is there.
+  const sliced = signal(false);
+  const sliceReady = computed(
+    () =>
+      sliced() ||
+      flat.virtualization().rows.length > 0 ||
+      scrollRows().length === 0
+  );
+  const awaitsSlice = computed(
+    () => awaited?.() !== undefined && kind() === "flat" && !sliceReady()
+  );
+  let wantedIndex: number | undefined;
+  const scrollToRowIndex = (index: number): void => {
+    if (untracked(awaitsSlice)) wantedIndex = index;
+    else flat.scrollToIndex(index);
+  };
+  if (awaited) {
+    effect(
+      () => {
+        if (!sliceReady()) return;
+        untracked(() => {
+          sliced.set(true);
+          const index = wantedIndex;
+          wantedIndex = undefined;
+          if (index !== undefined && kind() === "flat") {
+            flat.scrollToIndex(index);
+          }
+        });
+      },
+      { injector }
+    );
+  }
   return computed(() => {
     const entries = groupEntries();
     const nodes = treeEntries();
@@ -497,12 +570,13 @@ export function bodyWindowFor<TRow>(options: {
       };
     }
     const window = keyed();
+    const resolved = math.resolveBodyVirtualization(
+      window,
+      flat.virtualization()
+    );
     return {
-      virtualization: math.resolveBodyVirtualization(
-        window,
-        flat.virtualization()
-      ),
-      scrollToRowIndex: kind() === "flat" ? flat.scrollToIndex : undefined,
+      virtualization: awaitsSlice() ? held() : resolved,
+      scrollToRowIndex: kind() === "flat" ? scrollToRowIndex : undefined,
       groupingEntries:
         entries && math.windowGroupedEntries(entries, window.indices),
       treeEntries: nodes && math.windowGroupedEntries(nodes, window.indices),
@@ -791,11 +865,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     const setSize = window.virtualization.enabled
       ? cardSetSize(source, start)
       : undefined;
-    const math = readWindowMath();
     const indexed =
       setSize !== undefined && pins && (pins.top.length || pins.bottom.length)
-        ? math?.withSourceIndices(window.virtualization, source.rows, rowKey())
-            ?.rows
+        ? withSourceIndices(window.virtualization, source.rows, rowKey()).rows
         : undefined;
     const rowEntries = indexed ?? window.virtualization.rows;
     let focusIndex = 0;
