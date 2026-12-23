@@ -41,12 +41,40 @@
     [classNames]="classNames"
   />
 </ng-template>
-<ng-template #card let-content="content" let-summaryList="summaryList">
+<ng-template
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
+>
   @if (summaryList) {
     <ng-container *ngTemplateOutlet="content" />
   } @else {
-    <mat-card style="padding: 16px">
-      <ng-container *ngTemplateOutlet="content" />
+    <mat-card
+      appearance="outlined"
+      class="adapt-material-card"
+      [class.adapt-material-card-selected]="selected"
+    >
+      <div class="adapt-material-card-header">
+        <ng-container *ngTemplateOutlet="controls" />
+        @if (title) {
+          <mat-card-title class="adapt-material-card-title">
+            <ng-container *ngTemplateOutlet="title" />
+          </mat-card-title>
+        }
+      </div>
+      <mat-card-content class="adapt-material-card-body">
+        <ng-container *ngTemplateOutlet="body" />
+      </mat-card-content>
+      <mat-card-actions class="adapt-material-card-footer">
+        <ng-container *ngTemplateOutlet="footer" />
+      </mat-card-actions>
+      <ng-container *ngTemplateOutlet="detail" />
     </mat-card>
   }
 </ng-template>

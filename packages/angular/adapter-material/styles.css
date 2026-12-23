@@ -168,27 +168,6 @@
   gap: 12px;
   padding: 12px;
 }
-.adapt-material [data-adapttable-part="card-row"] {
-  display: flex;
-  gap: 12px;
-  padding-block: 8px;
-  border-block-end: 1px solid var(--adapt-material-line);
-}
-.adapt-material [data-adapttable-part="card-label"] {
-  flex: 0 1 35%;
-  font-weight: 600;
-}
-.adapt-material [data-adapttable-part="card-value"] {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-.adapt-material [data-adapttable-part="card-actions"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-block-start: 8px;
-}
 .adapt-material-overlay .adapt-material-column-menu-panel {
   min-inline-size: min(320px, calc(100vw - 48px));
   border: 0;
@@ -267,7 +246,7 @@
 .adapt-material
   [data-adapttable-part="cards"]
   [data-adapttable-part="edit-cell-activate"] {
-  --mat-button-text-container-height: 40px;
+  --mat-button-text-container-height: 44px;
 }
 
 .adapt-material-overlay .mat-mdc-form-field {
