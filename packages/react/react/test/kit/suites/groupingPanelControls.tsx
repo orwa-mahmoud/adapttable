@@ -3,6 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import {
+  aggregate,
   type ColumnDef,
   createMemoryAdapter,
   type UrlStateAdapter,
@@ -31,6 +32,9 @@ const COLUMNS: ColumnDef<Row>[] = [
   { key: "status", header: "Status", accessor: (row) => row.status },
 ];
 
+const NO_EXTRAS = {};
+const COUNTED = { groupAggregates: aggregate<Row>({ status: "count" }) };
+
 /**
  * The shared grouping-panel suite: every kit's panel reorders its chips from
  * the keyboard, removes one from its own control, and leaves drag-only
@@ -48,7 +52,12 @@ export function groupingPanelControlsTests(
     function Harness({
       initial,
       mobile,
-    }: Readonly<{ initial: readonly string[]; mobile?: boolean }>) {
+      extras = NO_EXTRAS,
+    }: Readonly<{
+      initial: readonly string[];
+      mobile?: boolean;
+      extras?: Partial<typeof COUNTED>;
+    }>) {
       const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
       const source = useFrontendData({
         data: ROWS,
@@ -56,8 +65,8 @@ export function groupingPanelControlsTests(
         urlAdapter,
       });
       const features = useMemo(
-        () => [groupingPanel<Row>(initial, {})],
-        [initial]
+        () => [groupingPanel<Row>(initial, extras)],
+        [initial, extras]
       );
       return (
         <Table
@@ -96,6 +105,18 @@ export function groupingPanelControlsTests(
           screen.getByRole("button", { name: "Remove Team from grouping" })
         );
         expect(grouped()).toEqual([]);
+      });
+
+      it("spaces an aggregation by the reading direction, not by left and right", () => {
+        render(<Harness initial={["team"]} extras={COUNTED} />);
+        const items = document.querySelectorAll<HTMLElement>(
+          '[data-adapttable-part="grouping-aggregation-item"]'
+        );
+        expect(items).toHaveLength(1);
+        for (const item of items) {
+          const space = getComputedStyle(item);
+          expect(space.paddingLeft).toBe(space.paddingRight);
+        }
       });
 
       it("leaves the drag-only targets out of the phone layout", () => {

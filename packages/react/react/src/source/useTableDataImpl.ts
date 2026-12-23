@@ -11,6 +11,7 @@ import {
 } from "@adapttable/core";
 import {
   activeTierValue,
+  commitRowRekeys,
   createTableData,
   isDeclarativeFilters,
   type TableData,
@@ -23,6 +24,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -30,6 +32,7 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { resolveColumns } from "../columns/resolveColumns";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
+import { sourceRowsOf } from "./sourceRows";
 import { useFrontendData } from "./useFrontendData";
 import type { TableQuery } from "./useServerData";
 export type { UseServerDataOptions } from "./useServerData";
@@ -215,6 +218,15 @@ export function useTableDataWithEngine<TRow>(
     getSortValue,
     error,
   });
+  // A source the app built has no way to this table's store: the rekeys its
+  // rows carry move the selection, pins and drafts from this table instead.
+  const givenRows = source && sourceRowsOf(source);
+  const committedRows = useRef<readonly TRow[] | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (store && givenRows)
+      commitRowRekeys(store, committedRows.current, givenRows);
+    committedRows.current = givenRows;
+  }, [store, givenRows]);
   const resolved = source ?? frontend;
   // Before the source's first query leaves: a child's layout effects run
   // ahead of the effect that sends it.

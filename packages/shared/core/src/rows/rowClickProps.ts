@@ -20,19 +20,20 @@ export interface RowClickProps {
   style: { cursor: "pointer" };
 }
 
+/** What a click or a key belongs to before it belongs to the row around it. */
+const CONTROLS =
+  "button,a,input,select,textarea,label,summary,[contenteditable='true']," +
+  "[role='button'],[role='checkbox'],[role='switch'],[role='combobox']," +
+  "[role='option'],[role='menuitem']";
+
 /**
  * True when the event started on an interactive child (button, link, input,
- * checkbox, …) whose own behaviour must win over the row activation — a
+ * checkbox, disclosure, …) whose own behaviour must win over the row activation — a
  * click on the row-actions button or the selection checkbox is never a
  * navigation.
  */
 export function fromInteractiveChild(target: EventTarget | null): boolean {
-  return (
-    target instanceof Element &&
-    target.closest(
-      "button,a,input,select,textarea,label,[role='button'],[role='checkbox']"
-    ) !== null
-  );
+  return target instanceof Element && target.closest(CONTROLS) !== null;
 }
 
 /** The stops among an element's siblings, in reading order. */

@@ -40,7 +40,11 @@
       nz-menu
       role="menu"
       data-adapttable-part="row-actions-menu"
-      [class]="classNames().rowActionsMenu"
+      [class]="
+        (classNames().rowActionsMenu ?? '') +
+        ' ' +
+        (classNames().rowActionsList ?? '')
+      "
       [attr.aria-label]="labels().rowActionsMenu"
       (keydown)="menuKey($event)"
       (pointerdown)="$event.stopPropagation()"

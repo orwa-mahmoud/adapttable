@@ -57,6 +57,12 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
 /** An action fills its line of the menu, whatever width its button class gives. */
 const ITEM_STYLE = { width: "auto" };
 
+/** An entry with its reason takes the height of both lines. */
+const BLOCKED_ITEM_STYLE = { ...ITEM_STYLE, height: "auto" };
+
+/** Why an action cannot run, on a line of its own under the caption. */
+const REASON_STYLE = { display: "block" };
+
 /**
  * The actions in a native disclosure, one above the other in a list beside the
  * trigger. It closes once one is chosen, on Escape, or on a press outside.
@@ -123,7 +129,10 @@ function Menu({
             disabled={item.disabled}
             title={item.reason}
             aria-label={item.label}
-            style={{ ...ITEM_STYLE, ...targetOf(item.minTargetSize) }}
+            style={{
+              ...(item.reason ? BLOCKED_ITEM_STYLE : ITEM_STYLE),
+              ...targetOf(item.minTargetSize),
+            }}
             data-adapttable-part="action-button"
             data-color={item.color}
             className={classNames.actionButton}
@@ -134,7 +143,14 @@ function Menu({
             }}
           >
             {item.icon}
-            {item.label}
+            {item.reason ? (
+              <span>
+                {item.label}
+                <small style={REASON_STYLE}>{item.reason}</small>
+              </span>
+            ) : (
+              item.label
+            )}
           </button>
         ))}
       </div>

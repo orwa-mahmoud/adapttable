@@ -9,6 +9,7 @@ import {
   Button,
   Group,
   Menu as MantineMenu,
+  Text,
   Tooltip,
 } from "@mantine/core";
 import type { ReactNode } from "react";
@@ -109,6 +110,11 @@ function Menu({
             onClick={item.onSelect}
           >
             {item.label}
+            {item.reason ? (
+              <Text component="span" display="block" size="xs" c="dimmed">
+                {item.reason}
+              </Text>
+            ) : null}
           </MantineMenu.Item>
         ))}
       </MantineMenu.Dropdown>

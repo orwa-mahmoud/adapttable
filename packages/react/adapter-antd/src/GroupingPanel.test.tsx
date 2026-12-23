@@ -113,7 +113,7 @@ describe("GroupingPanel (antd)", () => {
       screen.getByRole("button", {
         name: "Remove Team from grouping",
       })
-    ).toHaveStyle({ minHeight: "40px" });
+    ).toHaveStyle({ minHeight: "44px" });
   });
 
   it("edits aggregations and restores declared defaults", () => {

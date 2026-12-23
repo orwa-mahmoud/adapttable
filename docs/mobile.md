@@ -38,11 +38,11 @@ layouts.
 
 ## Tuning the cards
 
-The built-in body lays fields out in a grid that responds to the **card's own
-width**. Labels sit above their values; unlabeled fields span the full width.
-This keeps an identity block together while short details sit side by side.
-Narrow cards fall back to one field per line, and long values wrap. Each kit
-supplies its own card, typography, controls and theme colors, including dark
+A card opens with a title line, lists one field to a line with the label beside
+its value, and ends with one line of buttons. The title is the first field
+without a label: give the identity column `mobileLabel: ""`. Long values wrap.
+Where the table is wide enough, as many equal cards as fit share a line. Each
+kit supplies its own card, typography, controls and theme colors, including dark
 mode. Custom `renderCard` bodies retain their own layout.
 
 Use a column renderer to show meaningful kit elements: an Avatar beside a

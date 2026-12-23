@@ -23,6 +23,7 @@ import { type ReactNode, useMemo } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import type { DataTableShellResult } from "../useDataTableShell";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps, ShellLive } from "./liveStage";
 import {
   useCurrentTableRuntimeReader,
@@ -105,10 +106,11 @@ function PlainGridFocus<TRow>({
   const chrome = shell.chrome;
   const pinned = chrome.pinnedRows;
   const firstRowIndex = windowStartOf(shell);
-  const rowCount = gridRowCount(chrome.source, pinned);
+  const source = useDrawnSource(shell);
+  const rowCount = gridRowCount(source, pinned);
   const rowsLength =
     (pinned?.top?.length ?? 0) +
-    chrome.source.rows.length +
+    source.rows.length +
     (pinned?.bottom?.length ?? 0);
   const columnsLength = drawnColumns(chrome).length;
   const columnsWindowed = shell.tableProps.columnWindow.enabled;

@@ -59,6 +59,9 @@ export function FilterPopover({
         }}
         closeOnClickOutside={false}
         trapFocus
+        // The dismissal above owns Escape: it leaves the key to an input
+        // method that is composing a word.
+        closeOnEscape={false}
         returnFocus={false}
         position={dir === "rtl" ? "bottom-start" : "bottom-end"}
         middlewares={{

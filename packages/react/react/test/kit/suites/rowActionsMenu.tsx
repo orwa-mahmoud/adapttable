@@ -44,10 +44,16 @@ export function rowActionsMenuTests(
     interface Options {
       readonly onEdit?: () => void;
       readonly onRowClick?: () => void;
+      readonly onDelete?: () => void;
       readonly blockDelete?: boolean;
     }
 
-    function table({ onEdit, onRowClick, blockDelete }: Options = {}): void {
+    function table({
+      onEdit,
+      onDelete,
+      onRowClick,
+      blockDelete,
+    }: Options = {}): void {
       render(
         <DataTable
           data={ROWS}
@@ -65,7 +71,7 @@ export function rowActionsMenuTests(
             {
               key: "delete",
               label: "Delete",
-              onClick: () => undefined,
+              onClick: onDelete ?? (() => undefined),
               disabledReason: () =>
                 blockDelete === true
                   ? "Archived rows cannot be deleted"
@@ -102,6 +108,16 @@ export function rowActionsMenuTests(
           "title",
           "Archived rows cannot be deleted"
         );
+        // A title needs a pointer that hovers; the words are on the entry.
+        expect(entry).toHaveTextContent("Archived rows cannot be deleted");
+      });
+
+      it("does not run an unavailable action", async () => {
+        const onDelete = vi.fn();
+        table({ blockDelete: true, onDelete });
+        await openActions();
+        fireEvent.click(screen.getByText("Delete"));
+        expect(onDelete).not.toHaveBeenCalled();
       });
 
       it("keeps the row's own click handler out of it", async () => {

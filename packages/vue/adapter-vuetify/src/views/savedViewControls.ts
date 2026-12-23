@@ -52,7 +52,7 @@ function row(
           props.isEditing
             ? props.name
             : withVuetifyHint(
-                { text: props.applyLabel, name: props.name },
+                { text: props.applyLabel, name: props.viewName },
                 (hint) =>
                   h(VuetifyButton, {
                     attrs: {

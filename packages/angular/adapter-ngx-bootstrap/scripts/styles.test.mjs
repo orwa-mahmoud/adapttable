@@ -149,3 +149,20 @@ await test("rule consolidation preserves priority, conditional themes and native
   assert.equal(display.value, "block");
   assert.ok(!sample.toString().includes("disabled-code"));
 });
+
+await test("menus and selects follow the text direction", () => {
+  const kit = ".adapttable-ngx-bootstrap ";
+  /** The value the cascade ends on, for selectors of equal weight. */
+  const last = (selector, prop) => {
+    let value;
+    css.walkDecls(prop, (declaration) => {
+      if (declaration.parent.selectors?.includes(kit + selector))
+        value = declaration.value;
+    });
+    return value;
+  };
+  assert.equal(last(".dropdown-menu", "text-align"), "start");
+  const select = ".form-select:not([multiple]):dir(rtl)";
+  assert.equal(last(select, "background-position"), "left 0.75rem center");
+  assert.equal(last(select, "padding-left"), "2.25rem");
+});

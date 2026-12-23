@@ -140,11 +140,10 @@ composables owned by the table scope instead of recreating them in render calls.
 
 ### Connect a custom shell to navigation state
 
-`GRID_FOCUS_MODEL` from `@adapttable/vue/adapter` identifies the current
-`GridFocusState`. `FIND_MODEL` from `/adapter` identifies the current
-`FindInTableState`. `SELECTION_STATS_MODEL` from `/selection-stats` or
-`/status-bar` identifies `SelectionStats | null`. The three keys are also
-available from `/adapter`. Read them through the table's feature state registry
+`GRID_FOCUS_MODEL`, `FIND_MODEL` and `SELECTION_STATS_MODEL` from
+`@adapttable/vue/adapter` identify the current `GridFocusState`,
+`FindInTableState` and `SelectionStats | null`. Read them through the table's
+feature state registry
 and keep the returned refs live; absence means the corresponding feature has
 not published a model. These channels do not create controllers or fetch data.
 

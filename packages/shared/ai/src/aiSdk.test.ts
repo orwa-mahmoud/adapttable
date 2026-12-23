@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   AI_SDK_STREAM_VERSION,
@@ -855,6 +855,22 @@ describe("an approval the route enumerated rows for", () => {
     });
   });
 
+  it("shows a deleted row as the row alone, with no invented values", async () => {
+    const { table, subjects, transport } = approvalRun(
+      { proposals: [{ rowKey: "r1" }] },
+      () => true
+    );
+
+    await transport
+      .send({ session: table.session, text: "delete it", conversation: [] })
+      .catch(() => undefined);
+
+    expect(subjects[0]).toMatchObject({ kind: "rows", perItem: false });
+    expect((subjects[0] as { proposals: unknown }).proposals).toEqual([
+      { rowKey: "r1" },
+    ]);
+  });
+
   it("falls back to the tool when no row could be addressed", async () => {
     const { table, subjects, transport } = approvalRun(
       { proposals: [{ column: "name" }] },
@@ -1168,5 +1184,42 @@ describe("what a call is bound to", () => {
     expect(reply.results?.map((result) => result.ok)).toEqual([true, true]);
     // The second call ran rather than replaying the first one's result.
     expect(table.state.page).toBe(5);
+  });
+});
+
+describe("parts that are the route's own business", () => {
+  it("reads past its steps and its own tools, and runs only ours", async () => {
+    const table = liveTable();
+    const seen: string[] = [];
+    const close = vi.fn();
+    const route = recorded([
+      () => [
+        START,
+        { type: "start-step" },
+        { type: "tool-input-start", toolCallId: "r1" },
+        { type: "tool-input-delta", toolCallId: "r1" },
+        { type: "tool-output-available", toolCallId: "r1" },
+        { type: "tool-output-error", toolCallId: "r2", errorText: "down" },
+        ...says("Two pages."),
+        { type: "finish-step" },
+        FINISH,
+      ],
+    ]);
+    const transport = aiSdkTransport({
+      connection: { ...route.connection, close },
+      onPart: (part) => seen.push(part.type),
+    });
+    const reply = await transport.send({
+      session: table.session,
+      text: "how many pages",
+      conversation: [],
+    });
+    expect(reply.text).toBe("Two pages.");
+    expect(reply.results).toEqual([]);
+    expect(route.requests).toHaveLength(1);
+    // The host still hears about every one of them.
+    expect(seen).toContain("tool-output-error");
+    transport.disconnect?.();
+    expect(close).toHaveBeenCalledOnce();
   });
 });

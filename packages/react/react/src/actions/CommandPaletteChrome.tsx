@@ -95,6 +95,13 @@ export type CommandPaletteChromeProps = NeutralCommandPaletteChromeProps<
   KeyboardEvent<HTMLElement>
 >;
 
+/** Scroll the highlighted command into the list's view. */
+function showOption(id: string): void {
+  const option = document.getElementById(id);
+  if (option && "scrollIntoView" in option)
+    option.scrollIntoView({ block: "nearest" });
+}
+
 /** Every element inside that can hold focus, for the Tab trap. */
 function focusablesIn(root: HTMLElement | null): HTMLElement[] {
   return [
@@ -156,9 +163,8 @@ export function CommandPaletteChrome(
 
   const view = commandListView(commands, snapshot);
   const { matches, active: clamped } = view;
-  const activeId = matches[clamped]
-    ? `${listId}-${matches[clamped].key}`
-    : undefined;
+  const optionId = (command: Command) => `${listId}-${command.key}`;
+  const activeId = matches[clamped] && optionId(matches[clamped]);
 
   const run = (command: Command | undefined) => {
     runCommand(command, onClose);
@@ -170,7 +176,11 @@ export function CommandPaletteChrome(
       event.preventDefault();
       if (action.kind === "close") onClose();
       else if (action.kind === "run") run(action.command);
-      else list.setActive(action.to);
+      else {
+        list.setActive(action.to);
+        const next = matches[action.to];
+        if (next) showOption(optionId(next));
+      }
       return;
     }
     if (event.key !== "Tab") return;
@@ -244,7 +254,7 @@ export function CommandPaletteChrome(
               command={command}
               active={index === clamped}
               itemProps={{
-                id: `${listId}-${command.key}`,
+                id: optionId(command),
                 role: "option",
                 "aria-selected": index === clamped,
                 "aria-disabled": command.disabled,
@@ -259,7 +269,13 @@ export function CommandPaletteChrome(
             />
           ))}
         </div>
-        {matches.length === 0 && <slots.Empty message={labels.commandEmpty} />}
+        {/* Drawn throughout: a status that arrives with its words is not
+            read out. */}
+        <output>
+          {matches.length === 0 && (
+            <slots.Empty message={labels.commandEmpty} />
+          )}
+        </output>
       </div>
     </slots.Surface>
   );

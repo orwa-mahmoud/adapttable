@@ -927,7 +927,7 @@ export const MobileCardsChrome = /* @__PURE__ */ withProps(
             "SelectionCheckbox"
           )
         : null;
-    const label = (cell: TableCellModel<TRow>): VNodeChild =>
+    const label = (cell: TableCellModel<TRow>): string =>
       cell.context.column.mobileLabel ?? cell.context.column.header ?? cell.key;
     const hostCard = (row: TableRowModel<TRow>): VNodeChild =>
       slots.card?.({

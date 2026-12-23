@@ -37,7 +37,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -119,6 +119,16 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
 
+/**
+ * Keep an Escape that drops a composed word from the popover, which closes on
+ * every Escape it sees.
+ */
+function stopComposingEscape(event: KeyboardEvent): void {
+  if (event.key === "Escape" && event.nativeEvent.isComposing) {
+    event.stopPropagation();
+  }
+}
+
 /** Funnel on the column header — the same field the Filters panel draws. */
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
@@ -140,7 +150,11 @@ export function FilterHeaderTrigger<TRow>(
     triggerRef.current?.focus();
   }, [resetKey]);
   return (
-    <span {...sessionProps} style={{ display: "inline-flex" }}>
+    <span
+      {...sessionProps}
+      style={{ display: "inline-flex" }}
+      onKeyDownCapture={stopComposingEscape}
+    >
       <MantinePopover
         key={resetKey}
         onChange={setOpen}

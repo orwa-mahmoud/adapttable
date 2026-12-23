@@ -20,6 +20,7 @@ import {
   type FeatureHostState,
   type RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 import {
   asBatchGesture,
   batchEditingView,
@@ -324,6 +325,37 @@ export function useEditHistory<TRow>(
     redo,
   }));
 }
+/**
+ * The table's undo history, for a control of the host's own.
+ *
+ * @public
+ */
+export interface EditHistoryHandle {
+  /** Put the last gesture back. Returns how many cells were restored. */
+  readonly undo: () => number;
+  /** Do the last undone gesture again. Returns how many cells were rewritten. */
+  readonly redo: () => number;
+  /** Forget every gesture. */
+  readonly clear: () => void;
+  /** Whether anything can be undone right now. */
+  readonly canUndo: boolean;
+  /** Whether anything can be redone right now. */
+  readonly canRedo: boolean;
+}
+/**
+ * How deep the undo history goes, and who is told of it.
+ *
+ * @public
+ */
+export interface EditHistoryOptions {
+  /** How many gestures to keep. Defaults to 50. */
+  readonly depth?: number;
+  /**
+   * Told the history whenever `canUndo` or `canRedo` changes, and once on
+   * mount, so a control of your own can undo, redo and enable itself.
+   */
+  readonly onChange?: (history: EditHistoryHandle) => void;
+}
 export interface TableEditingOptions<TRow>
   extends EditLifecycle<TRow>, UseEditValidationOptions<TRow> {
   readonly rows: readonly TRow[];
@@ -344,7 +376,7 @@ export interface TableEditingOptions<TRow>
   >;
   readonly dirtyIndicators?: boolean;
   readonly onDirtyChange?: (dirty: DirtyEdits) => void;
-  readonly editHistory?: boolean | { readonly depth?: number };
+  readonly editHistory?: boolean | EditHistoryOptions;
   readonly rowVersion?: (row: TRow) => string | number;
   readonly editConflictPolicy?: EditConflictPolicy;
   readonly onEditConflict?: EditConflictHandler<TRow>;
@@ -357,6 +389,8 @@ export interface TableEditingModel<TRow> {
   readonly bundle: ComputedRef<EditingBundle<TRow>>;
   readonly history: ComputedRef<EditHistoryState<TRow>>;
 }
+const HISTORY_WITHOUT_REPLAY =
+  "editHistory() has nothing to undo row or batch edits with: undo writes each cell back through `editing(onCellEdit)`. Add `editing()` beside `rowEditing()` or `batchEditing()`.";
 /** One cell edit lifecycle, with every write sent to the latest host callback. */
 export function useTableEditing<TRow>(
   input: MaybeRefOrGetter<TableEditingOptions<TRow>>,
@@ -505,18 +539,32 @@ export function useTableEditing<TRow>(
     lifecycle
   );
   watch(
-    () => options.value.editHistory,
-    (value) => {
-      if (
-        value &&
-        !options.value.onCellEdit &&
-        (rowMode.value || batchMode.value)
-      )
-        throw new Error(
-          "AdaptTable: editHistory requires an onCellEdit replay callback; compose editing() alongside row or batch editing."
-        );
+    () =>
+      resolveEditHistory(options.value.editHistory).enabled &&
+      !options.value.onCellEdit &&
+      (rowMode.value || batchMode.value),
+    (unreplayed) => {
+      if (unreplayed) devWarn(HISTORY_WITHOUT_REPLAY);
     },
     { immediate: true, flush: "sync" }
+  );
+  const historyObserver = () => {
+    const { editHistory } = options.value;
+    return typeof editHistory === "object" ? editHistory.onChange : undefined;
+  };
+  watch(
+    [
+      active,
+      () => historyObserver() !== undefined,
+      () => history.value.canUndo,
+      () => history.value.canRedo,
+    ],
+    ([live, , canUndo, canRedo]) => {
+      if (!live) return;
+      const { undo, redo, clear } = history.value;
+      historyObserver()?.({ undo, redo, clear, canUndo, canRedo });
+    },
+    { immediate: true }
   );
   const conflictTable = injectTableStore();
   const conflicts = createDeferredEditConflictStore<TRow>({

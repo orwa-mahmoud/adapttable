@@ -44,6 +44,7 @@ export function useUrlSlice<T, TConfig extends object>(
 ): readonly [value: T, set: (value: T) => void, latest: () => T] {
   const { urlAdapter, urlSync, urlKey } = options;
   const resolved = useResolvedAdapter(urlAdapter, urlSync ?? true);
+  const explicit = urlAdapter !== undefined;
   // The store is created once per backend; later configuration reaches it
   // through `configure`, which keeps an unchanged value's identity.
   const [initialConfig] = useState(config);
@@ -55,12 +56,12 @@ export function useUrlSlice<T, TConfig extends object>(
           urlKey,
           // Only an explicit adapter is trusted to be hydration-consistent;
           // the default history adapter hydrates from "".
-          serverSearch: () => (urlAdapter ? urlAdapter.getSearch() : ""),
+          serverSearch: () => (explicit ? resolved.getSearch() : ""),
         },
         spec,
         initialConfig
       ),
-    [resolved, urlKey, urlAdapter, spec, initialConfig]
+    [resolved, urlKey, explicit, spec, initialConfig]
   );
   store.configure(config);
   const value = useSyncExternalStore(

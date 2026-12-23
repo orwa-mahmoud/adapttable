@@ -6,7 +6,7 @@ import {
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import { Button, Dropdown, Tooltip } from "antd";
+import { Button, Dropdown, Tooltip, Typography } from "antd";
 import { type ReactNode, useRef } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
@@ -87,7 +87,14 @@ function Menu({
         ...MENU_PART,
         items: items.map((item) => ({
           key: item.key,
-          label: item.label,
+          label: item.reason ? (
+            <>
+              <div>{item.label}</div>
+              <Typography.Text type="secondary">{item.reason}</Typography.Text>
+            </>
+          ) : (
+            item.label
+          ),
           icon: item.icon,
           disabled: item.disabled,
           danger: isDangerColor(item.color),

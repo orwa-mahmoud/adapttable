@@ -265,8 +265,14 @@ function RowMoveMenu({
           }
         />
         <Menu.Portal container={portalContainer}>
-          <Menu.Positioner side="bottom" align="start" sideOffset={4}>
+          <Menu.Positioner
+            className="adapttable-popup-positioner"
+            side="bottom"
+            align="start"
+            sideOffset={4}
+          >
             <Menu.Popup
+              className="adapttable-popup"
               aria-label={label}
               finalFocus={triggerRef}
               data-adapttable-part="row-move-menu-content"
@@ -276,9 +282,6 @@ function RowMoveMenu({
                 gap: 4,
                 minWidth: "12rem",
                 padding: 8,
-                background: "var(--at-surface, #fff)",
-                border: "1px solid var(--at-border, #d0d7de)",
-                borderRadius: 8,
               }}
               onClick={(event) => event.stopPropagation()}
             >
@@ -334,12 +337,7 @@ function RowMoveMenu({
                     closeOnClick={false}
                     title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
-                    style={{
-                      height: "auto",
-                      justifyContent: "flex-start",
-                      textAlign: "start",
-                      whiteSpace: "normal",
-                    }}
+                    className="adapttable-select-item"
                     onClick={() => {
                       item.onSelect();
                       setTimeout(() => {

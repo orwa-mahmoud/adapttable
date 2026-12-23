@@ -19,6 +19,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { Menu } from "@base-ui/react/menu";
 import { useRef } from "react";
 
+import { FLOATING_SHADOW } from "./components/floatingLook";
 import { usePortalContainer } from "./components/portalContainer";
 import { NativeSelect } from "./components/primitives";
 import { ensureBaseUiDrawerStyles } from "./injectStyles";
@@ -247,7 +248,7 @@ function AssistantWindow({
       className={cx("adapttable-base-ui", className)}
       style={{
         ...style,
-        boxShadow: "var(--shadow-4, 0 10px 30px rgb(0 0 0 / 18%))",
+        boxShadow: FLOATING_SHADOW,
       }}
     >
       {children}

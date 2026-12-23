@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -19,6 +20,7 @@ import { shadcnAction } from "../tableControls";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -64,7 +66,14 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
               class:
                 "w-full justify-start border-0 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
             }),
-            action.label
+            rowActionIconOnly(action)
+              ? [
+                  h("span", { "aria-hidden": true }, [
+                    rowActionContent(action),
+                  ]),
+                  action.label,
+                ]
+              : action.label
           )
       );
     const content = () =>
@@ -72,8 +81,11 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
         DropdownMenuContent,
         {
           "data-slot": "dropdown-menu-content",
-          class:
+          "data-adapttable-part": "row-actions-list",
+          class: [
             "adapttable-shadcn-vue z-50 grid min-w-32 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            props.classNames.rowActionsList,
+          ],
           sideOffset: 4,
           collisionPadding: 8,
           align: "end",

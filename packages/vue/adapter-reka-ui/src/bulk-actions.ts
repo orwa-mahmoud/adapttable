@@ -17,7 +17,9 @@ export function bulkActions(
     slotRender(BULK_ACTIONS_CONTROL, (props) =>
       h(BulkActionsChrome, {
         ...props,
-        slots: { Button: ({ attrs, label }) => rekaButton(attrs, label) },
+        slots: {
+          Button: ({ attrs, icon, label }) => rekaButton(attrs, [icon, label]),
+        },
       })
     ),
   ]);

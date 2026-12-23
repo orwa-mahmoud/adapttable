@@ -51,7 +51,7 @@ export const arAssistant: AssistantLocaleLabels = {
   proposalChange: ({ row, column, before, after }) => {
     const field = column ? `${row} · ${column}` : row;
     if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
+    return `${field}: ${before ?? "—"} ← ${after ?? "—"}`;
   },
   assistantTitle: "مساعد الجدول",
   assistantOpen: "اسأل المساعد",

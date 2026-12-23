@@ -33,13 +33,13 @@ function storage() {
   };
 }
 
-function mount(url = "t.q=ada") {
+function mount(url = "t.q=ada", views = storage()) {
   const urlAdapter = createMemoryAdapter(url);
   render(
     <Menu
       options={{
         storageKey: "views",
-        storage: storage(),
+        storage: views,
         urlAdapter,
         urlKey: "t",
       }}
@@ -66,6 +66,36 @@ describe("createSavedViewsMenu", () => {
     expect(field).toHaveValue("");
     expect(field).toHaveFocus();
     expect(screen.getByRole("separator")).toBeInTheDocument();
+  });
+
+  it("saves on Enter, but not on the one that ends a composed word", () => {
+    mount();
+    const field = screen.getByLabelText(defaultLabels.viewName);
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(part("views-item")).toBeNull();
+
+    fireEvent.change(field, { target: { value: "東京" } });
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    expect(part("views-item")).toBeNull();
+
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(part("views-item")).toHaveTextContent("東京");
+    expect(field).toHaveValue("");
+  });
+
+  it("offers no change to a view the reader may only apply", () => {
+    const views = storage();
+    views.setItem(
+      "views",
+      JSON.stringify([{ name: "Shared", search: "t.q=c", readOnly: true }])
+    );
+    mount("t.q=ada", views);
+    expect(part("views-item")).toHaveTextContent("Shared");
+    expect(part("views-delete")).toBeDisabled();
+
+    const field = screen.getByLabelText(defaultLabels.viewName);
+    fireEvent.change(field, { target: { value: "Shared" } });
+    expect(part("views-save")).toBeDisabled();
   });
 
   it("applies a view and closes, or deletes one and stays open", () => {

@@ -65,8 +65,8 @@ export function People() {
 - **Opt-in.** `editing()` is the switch. Without it, cells stay plain display
   (package DNA: nothing is pushed on the developer).
 - **Per-column.** `editable` is `true`, `false`, or `(row) => boolean`. The
-  editor defaults to `"text"`; use `"number"` or
-  `{ type: "select", options }` for the other kits.
+  editor defaults to `"text"`; [the editor set](#the-editor-set) lists the
+  others.
 - **Keyboard.** A double-click anywhere in the cell, Enter or F2 begins; Enter commits; Escape
   cancels and restores focus; Tab / Shift+Tab commits and advances to the
   next editable cell.
@@ -180,8 +180,8 @@ nine hand-built pickers.
 
 **Dates commit strings, not `Date` objects.** `"2026-08-13"` is a day; a `Date`
 is an instant in a timezone the reader never chose, and converting to one moves
-the day for most of the world. A column storing a `Date` still seeds its editor
-correctly — the local parts are read off it — and `parseValue` turns the committed
+the day for most of the world. A column storing a `Date` seeds its editor with
+the day and time the table shows for it, and `parseValue` turns the committed
 string back into whatever you store.
 
 **A boolean commits on the tick.** A checkbox has one gesture, so waiting for

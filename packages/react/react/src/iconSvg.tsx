@@ -24,10 +24,10 @@ export function IconSvg({
   icon,
   style,
 }: Readonly<{ icon: IconDescriptor; style?: CSSProperties }>): ReactElement {
-  const { shapes, ...attributes } = icon;
+  const { shapes, style: own, ...attributes } = icon;
   return createElement(
     "svg",
-    { ...attributes, style, "aria-hidden": "true" },
+    { ...attributes, style: { ...own, ...style }, "aria-hidden": "true" },
     ...shapes.map(shapeElement)
   );
 }

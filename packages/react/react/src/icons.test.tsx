@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { ReducedMotionScope } from "./hooks/usePrefersReducedMotion";
 import { ExpandChevron, FiltersIcon, SearchIcon } from "./icons";
 
 describe("chrome icons", () => {
@@ -34,5 +35,27 @@ describe("chrome icons", () => {
     expect(open.querySelector("svg")?.getAttribute("style")).toContain(
       "rotate(90deg)"
     );
+  });
+
+  it("points the expand chevron the way the text around it reads", () => {
+    const { container } = render(
+      <div dir="rtl">
+        <ExpandChevron open={false} />
+      </div>
+    );
+    expect(container.querySelector("svg")?.getAttribute("style")).toContain(
+      "rotate(180deg)"
+    );
+  });
+
+  it("turns the expand chevron at once when motion is reduced", () => {
+    const { container } = render(
+      <ReducedMotionScope off>
+        <ExpandChevron open />
+      </ReducedMotionScope>
+    );
+    const style = container.querySelector("svg")?.getAttribute("style");
+    expect(style).toContain("rotate(90deg)");
+    expect(style).not.toContain("transition");
   });
 });

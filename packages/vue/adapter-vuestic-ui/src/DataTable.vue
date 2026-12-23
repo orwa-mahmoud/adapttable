@@ -607,6 +607,10 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 
 /* A menu entry keeps the height of the kit's small button. */
+.adapttable-vuestic-ui-menu .va-menu-item[data-danger] {
+  color: var(--va-danger, #e42222);
+}
+
 .adapttable-vuestic-ui-menu .va-menu-item > td {
   padding-block: 0.375rem;
 }

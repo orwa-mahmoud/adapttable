@@ -1,5 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
-import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isDangerColor,
+  isElementRef,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { BButton } from "bootstrap-vue-next";
 import {
   type ComponentPublicInstance,
@@ -13,13 +17,17 @@ import {
 } from "vue";
 
 /**
- * Bootstrap's button variant: `primary` for the tone, a borderless `link`
- * when quiet, and the outlined secondary button everywhere else.
+ * Bootstrap's button variant: `primary` for the tone, the outlined `danger`
+ * for a destructive action, a borderless `link` when quiet, and the outlined
+ * secondary button everywhere else.
  */
-function buttonVariant(attrs: Attrs): "primary" | "link" | "outline-secondary" {
+function buttonVariant(
+  attrs: Attrs
+): "primary" | "link" | "outline-danger" | "outline-secondary" {
   if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
     return "primary";
   }
+  if (isDangerColor(String(attrs["data-color"]))) return "outline-danger";
   return attrs.text === true ? "link" : "outline-secondary";
 }
 

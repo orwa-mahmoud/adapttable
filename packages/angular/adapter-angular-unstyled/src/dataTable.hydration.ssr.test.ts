@@ -15,7 +15,6 @@ import { createRequire } from "node:module";
 import type { ColumnDef } from "@adapttable/angular";
 import { standardFeatures } from "@adapttable/angular-unstyled/preset";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
-import { WINDOW_ROW_THRESHOLDS } from "@adapttable/core/binding";
 import {
   afterNextRender,
   Component,
@@ -33,6 +32,7 @@ import {
 } from "@angular/platform-server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { WINDOW_ROW_THRESHOLDS } from "../../angular/test/kit/core";
 import { AdaptDataTable } from "./dataTable";
 
 interface City {

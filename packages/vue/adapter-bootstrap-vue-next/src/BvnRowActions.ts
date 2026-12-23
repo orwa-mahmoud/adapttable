@@ -2,7 +2,9 @@ import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
   eventHandlers,
+  isDangerColor,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   withProps,
@@ -57,7 +59,10 @@ const BvnRowActionsPresentation = defineComponent(
     };
     const ownKeys = (): HTMLElement | null => {
       const menu = menuElement(host.value?.ownerDocument, id);
-      if (!menu || !open.value) return null;
+      if (!menu) return null;
+      // The kit's list takes a class but no attributes.
+      menu.dataset.adapttablePart = "row-actions-list";
+      if (!open.value) return null;
       keys.take(menu, () => {
         close();
         returnToTrigger();
@@ -81,6 +86,7 @@ const BvnRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          variant: isDangerColor(action.action.color) ? "danger" : null,
           // The kit names its item button a menu; an item of a menu is a
           // menuitem.
           role: "menuitem",
@@ -98,7 +104,16 @@ const BvnRowActionsPresentation = defineComponent(
             for (const handler of handlers) handler(event);
           },
         },
-        { default: () => action.label }
+        {
+          default: () => [
+            rowActionIconOnly(action)
+              ? h("span", { class: "me-2", "aria-hidden": "true" }, [
+                  rowActionContent(action),
+                ])
+              : null,
+            action.label,
+          ],
+        }
       );
     };
     return () => {
@@ -138,6 +153,7 @@ const BvnRowActionsPresentation = defineComponent(
               // Fixed, so the scroll box that holds the row never clips the menu.
               strategy: "fixed",
               boundary: "viewport",
+              menuClass: props.classNames.rowActionsList,
               toggleClass: props.classNames.rowActionsTrigger,
               toggleAttrs: {
                 "data-adapttable-part": "row-actions-trigger",

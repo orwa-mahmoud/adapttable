@@ -16,11 +16,11 @@ import { print } from "@adapttable/angular-unstyled/print";
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 import { tree } from "@adapttable/angular-unstyled/tree";
-import { deriveRuntimeOperations } from "@adapttable/core/binding";
 import { Component, computed, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, expect, it } from "vitest";
 
+import { deriveRuntimeOperations } from "../../angular/test/kit/core";
 import { AdaptDataTable } from "./dataTable";
 
 interface Person {

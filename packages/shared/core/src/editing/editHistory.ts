@@ -14,11 +14,14 @@
  * than each cell recording itself.
  */
 import type { CellEdit } from "../focus/cellEdits";
+import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
 import { getPath } from "../utils/path";
+import { type EditableColumnLike, parseColumnDraft } from "./cellEditing";
 import type { BatchRowEdit } from "./editContracts";
 import { PREPARE_RECORDING, recordedGesture } from "./recordedGesture";
-import { stateCell } from "./storePlumbing";
+import { offerReplay } from "./replayResult";
+import { isThenable, stateCell } from "./storePlumbing";
 
 /**
  * Whether a table keeps an edit history, and how deep: `true` for the
@@ -51,13 +54,17 @@ export interface EditHistoryControllerOptions<TRow> {
   /** How many gestures to remember. Defaults to 50. */
   readonly depth?: number;
   /** The columns, for reading a cell's value before it changes. */
-  readonly columns: readonly {
-    readonly key: string;
+  readonly columns: readonly (Pick<
+    EditableColumnLike<TRow>,
+    "key" | "editable" | "editor" | "parseValue"
+  > & {
     readonly editValue?: (row: TRow) => unknown;
     readonly sortValue?: (row: TRow) => unknown;
-  }[];
+  })[];
   /** The host's commit channel — every replay goes back out through it. */
   readonly onCellEdit?: CellEditHandler<TRow>;
+  /** Row identity, so an undo follows a row that was given another id. */
+  readonly getRowId?: (row: TRow) => string;
 }
 
 /**
@@ -121,6 +128,11 @@ export interface EditHistoryController<TRow> {
   readonly redo: () => number;
   /** Forget everything. */
   readonly clear: () => void;
+  /**
+   * Aim every gesture at the rows' new ids. Register the history with
+   * `onRowRekeyMoves`; it needs `getRowId`.
+   */
+  readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
 }
 
 /**
@@ -139,7 +151,12 @@ export function createEditHistory<TRow>(
   let current = options;
   const stack = createEditHistoryStack<TRow>(within);
   let generation = 0;
-  const prepare = (edits: readonly CellEdit<TRow>[]): (() => void) => {
+  // Gestures whose save is still running: a new row gets its id from the very
+  // answer they wait for.
+  const waiting = new Set<EditHistoryEntry<TRow>>();
+  const prepare = (
+    edits: readonly CellEdit<TRow>[]
+  ): ((kept: boolean) => void) => {
     if (!current.enabled || edits.length === 0) return () => undefined;
     const version = generation;
     const entry = editHistoryEntry(edits, (edit) => {
@@ -148,23 +165,55 @@ export function createEditHistory<TRow>(
       );
       return column ? { value: readCellValue(edit.row, column) } : undefined;
     });
-    return () => {
-      if (version !== generation || !current.enabled) return;
+    waiting.add(entry);
+    return (kept) => {
+      waiting.delete(entry);
+      if (!kept || version !== generation || !current.enabled) return;
       stack.record(entry, current.depth ?? DEFAULT_EDIT_HISTORY_DEPTH);
     };
   };
   const record = Object.assign(
-    (edits: readonly CellEdit<TRow>[]) => prepare(edits)(),
+    (edits: readonly CellEdit<TRow>[]) => prepare(edits)(true),
     { [PREPARE_RECORDING]: prepare }
   );
 
   // An undo does not rewrite the host's data: it COMMITS the previous value
   // back through the host's own channel, so whatever wraps editing runs on
-  // the way back exactly as it ran on the way out.
-  const replay = (edits: readonly CellEdit<TRow>[]): number => {
-    for (const edit of edits) {
-      current.onCellEdit?.(edit.row, edit.columnKey, edit.value);
+  // the way back exactly as it ran on the way out. A replay the host refuses
+  // changed nothing, so the gesture goes back where it was taken from.
+  const replay = (step: "undo" | "redo"): number => {
+    const { enabled, onCellEdit } = current;
+    offerReplay(undefined);
+    if (!enabled || !onCellEdit) return 0;
+    const entry = stack[step]();
+    if (!entry) return 0;
+    const version = generation;
+    const giveBack = (): void => {
+      if (version === generation) stack.giveBack(entry);
+    };
+    const edits = entry[step];
+    const pending: PromiseLike<unknown>[] = [];
+    try {
+      for (const edit of edits) {
+        const result = onCellEdit(edit.row, edit.columnKey, edit.value);
+        if (isThenable(result)) pending.push(result);
+      }
+    } catch (error) {
+      // The cells before it may still be saving; their answers are not ours.
+      void Promise.allSettled(pending);
+      giveBack();
+      throw error;
     }
+    if (pending.length > 0)
+      offerReplay(
+        Promise.all(pending).then(
+          () => undefined,
+          (error: unknown) => {
+            giveBack();
+            throw error;
+          }
+        )
+      );
     return edits.length;
   };
 
@@ -176,19 +225,25 @@ export function createEditHistory<TRow>(
       current = next;
     },
     record,
-    undo() {
-      if (!current.enabled || !current.onCellEdit) return 0;
-      const entry = stack.undo();
-      return entry ? replay(entry.undo) : 0;
-    },
-    redo() {
-      if (!current.enabled || !current.onCellEdit) return 0;
-      const entry = stack.redo();
-      return entry ? replay(entry.redo) : 0;
-    },
+    undo: () => replay("undo"),
+    redo: () => replay("redo"),
     clear: () => {
       generation++;
       stack.clear();
+    },
+    rekey(moves) {
+      const { getRowId } = current;
+      if (!getRowId || moves.ids.size === 0) return;
+      const follow = (edits: readonly CellEdit<TRow>[]): CellEdit<TRow>[] =>
+        edits.map((edit) => {
+          const id = moves.ids.get(getRowId(edit.row));
+          const row = id === undefined ? undefined : moves.rows.get(id);
+          return row === undefined ? edit : { ...edit, row };
+        });
+      for (const entry of [...waiting, ...stack.entries()]) {
+        entry.undo = follow(entry.undo);
+        entry.redo = follow(entry.redo);
+      }
     },
   };
 }
@@ -304,6 +359,10 @@ export interface EditHistoryStack<TRow> {
   readonly undo: () => EditHistoryEntry<TRow> | undefined;
   /** Pop the last undone gesture back and hand it back. */
   readonly redo: () => EditHistoryEntry<TRow> | undefined;
+  /** Put a gesture back where the last undo or redo took it from. */
+  readonly giveBack: (entry: EditHistoryEntry<TRow>) => void;
+  /** Every gesture kept, undone ones included. */
+  readonly entries: () => readonly EditHistoryEntry<TRow>[];
   /** Forget every gesture. */
   readonly clear: () => void;
 }
@@ -325,6 +384,13 @@ export function createEditHistoryStack<TRow>(
 ): EditHistoryStack<TRow> {
   let past: EditHistoryEntry<TRow>[] = [];
   let future: EditHistoryEntry<TRow>[] = [];
+  /** Counts new gestures: one drops every redo, a refused redo's included. */
+  let recorded = 0;
+  /** Where an undo or a redo took each gesture from. */
+  const taken = new WeakMap<
+    EditHistoryEntry<TRow>,
+    { readonly undone: boolean; readonly at: number; readonly recorded: number }
+  >();
   const state = stateCell<EditHistorySnapshot>(
     "edit-history",
     { past: 0, future: 0 },
@@ -340,6 +406,7 @@ export function createEditHistoryStack<TRow>(
       const limit = Math.max(0, Math.trunc(depth));
       past = limit > 0 ? [...past, entry].slice(-limit) : [];
       future = [];
+      recorded++;
       sync();
     },
     undo() {
@@ -347,6 +414,7 @@ export function createEditHistoryStack<TRow>(
       if (!entry) return undefined;
       past = past.slice(0, -1);
       future = [...future, entry];
+      taken.set(entry, { undone: true, at: past.length, recorded });
       sync();
       return entry;
     },
@@ -355,9 +423,21 @@ export function createEditHistoryStack<TRow>(
       if (!entry) return undefined;
       future = future.slice(0, -1);
       past = [...past, entry];
+      taken.set(entry, { undone: false, at: future.length, recorded });
       sync();
       return entry;
     },
+    giveBack(entry) {
+      const from = taken.get(entry);
+      if (!from) return;
+      taken.delete(entry);
+      past = past.filter((item) => item !== entry);
+      future = future.filter((item) => item !== entry);
+      if (from.undone) past.splice(from.at, 0, entry);
+      else if (from.recorded === recorded) future.splice(from.at, 0, entry);
+      sync();
+    },
+    entries: () => [...past, ...future],
     clear() {
       past = [];
       future = [];
@@ -368,19 +448,27 @@ export function createEditHistoryStack<TRow>(
 
 /**
  * A cell's current value as an undo would restore it: the column's
- * `editValue`, else its `sortValue`, else the field at its key.
+ * `editValue` in the type an edit commits, else its `sortValue`, else the
+ * field at its key.
  *
  * @public
  */
 export function readCellValue<TRow>(
   row: TRow,
-  column: {
-    readonly key: string;
+  column: Pick<
+    EditableColumnLike<TRow>,
+    "key" | "editable" | "editor" | "parseValue"
+  > & {
     readonly editValue?: (row: TRow) => unknown;
     readonly sortValue?: (row: TRow) => unknown;
   }
 ): unknown {
-  if (column.editValue) return column.editValue(row);
+  if (column.editValue) {
+    const draft = column.editValue(row);
+    if (typeof draft !== "string") return draft;
+    const { key, editable, editor, parseValue } = column;
+    return parseColumnDraft({ key, editable, editor, parseValue }, draft, row);
+  }
   if (column.sortValue) return column.sortValue(row);
   return getPath(row, column.key);
 }

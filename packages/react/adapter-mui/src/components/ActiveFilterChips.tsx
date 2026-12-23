@@ -18,8 +18,8 @@ import {
  */
 const removeButtonSx: SxProps<Theme> = {
   p: 0,
-  ml: 0.5,
-  mr: -0.5,
+  marginInlineStart: 0.5,
+  marginInlineEnd: -0.5,
   fontSize: (theme) => theme.typography.pxToRem(16),
   color: (theme) => alpha(theme.palette.text.primary, 0.26),
   "&:hover": {

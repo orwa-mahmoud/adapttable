@@ -73,7 +73,7 @@ export function vuesticSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withVuesticHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       vuesticButton(
                         {

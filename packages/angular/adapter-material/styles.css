@@ -303,8 +303,7 @@
 }
 
 /* A pinned column's pin button fills with the primary colour. */
-.adapt-material-overlay
-  button.adapt-material-column-menu-pin[aria-pressed="true"] {
+.adapt-material-overlay button.adapt-material-column-menu-pin[data-active] {
   --mat-button-text-label-text-color: var(--mat-sys-on-primary);
   background-color: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);

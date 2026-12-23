@@ -226,7 +226,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
         ) : (
           <Toggle
             expanded={!entry.collapsed}
-            label={entry.collapsed ? labels.expandGroup : labels.collapseGroup}
+            label={`${entry.collapsed ? labels.expandGroup : labels.collapseGroup}: ${entry.label}`}
             onToggle={() => props.onToggleCollapse(entry.key)}
           />
         )}

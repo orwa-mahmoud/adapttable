@@ -1467,3 +1467,153 @@ describe("what a call is bound to", () => {
     expect(table.state.sortBy).toBeUndefined();
   });
 });
+
+describe("what the reader is asked, from a payload that says less", () => {
+  /** Stop one run for the reader, and hand back what they were asked. */
+  async function asked(interrupt: {
+    reason: string;
+    payload?: unknown;
+  }): Promise<{ subject?: ApprovalSubject; question?: unknown }> {
+    const table = liveTable();
+    const seen: { subject?: ApprovalSubject; question?: unknown } = {};
+    const transport = aguiTransport({
+      connection: recorded([
+        (input) => [
+          started(input),
+          finished(input, { interrupt: { interruptId: "i1", ...interrupt } }),
+        ],
+        (input) => [started(input), finished(input)],
+      ]).connection,
+      onApprove: (subject) => {
+        seen.subject = subject;
+        return Promise.resolve(true);
+      },
+      askUser: (question) => {
+        seen.question = question;
+        return Promise.resolve({ text: "ok" });
+      },
+    });
+    await transport.send({
+      session: table.session,
+      text: "go",
+      conversation: [],
+    });
+    return seen;
+  }
+
+  it("shows a deleted row as the row alone, with no invented values", async () => {
+    const { subject } = await asked({
+      reason: "confirmation",
+      payload: { proposals: [{ rowKey: "r1" }, { rowKey: "r2", after: null }] },
+    });
+    expect(subject?.kind === "rows" && subject.proposals).toEqual([
+      { rowKey: "r1" },
+      { rowKey: "r2", after: null },
+    ]);
+    // Row by row only when the backend said the rows stand alone.
+    expect(subject?.kind === "rows" && subject.perItem).toBe(false);
+  });
+
+  it("asks about the capability when no row can be addressed", async () => {
+    const { subject } = await asked({
+      reason: "confirmation",
+      payload: {
+        capability: "orders.archive",
+        title: "Archive the orders",
+        proposals: [{ column: "total" }],
+      },
+    });
+    expect(subject).toMatchObject({
+      kind: "operation",
+      capability: "orders.archive",
+      title: "Archive the orders",
+    });
+  });
+
+  it.each(["confirmation", "input_required"])(
+    "refuses a %s that carries nothing at all",
+    async (reason) => {
+      await expect(asked({ reason })).rejects.toMatchObject({
+        code: "malformed-interrupt",
+      });
+    }
+  );
+});
+
+describe("a tool the backend ran itself", () => {
+  it("passes its result to the host and claims nothing for the table", async () => {
+    const table = liveTable();
+    const events: AgUiEvent[] = [];
+    const transport = aguiTransport({
+      connection: recorded([
+        (input) => [
+          started(input),
+          { type: "TOOL_CALL_RESULT", toolCallId: "b1", content: "42" },
+          ...says("There are 42."),
+          finished(input),
+        ],
+      ]).connection,
+      onEvent: (event) => events.push(event),
+    });
+    const reply = await transport.send({
+      session: table.session,
+      text: "how many",
+      conversation: [],
+    });
+    expect(reply.text).toBe("There are 42.");
+    expect(reply.results).toEqual([]);
+    expect(events).toContainEqual({
+      type: "TOOL_CALL_RESULT",
+      toolCallId: "b1",
+      content: "42",
+    });
+  });
+
+  it("sends the whole view again after the transport was released", async () => {
+    const close = vi.fn();
+    const table = liveTable();
+    const script = recorded([(input) => [started(input), finished(input)]]);
+    const transport = aguiTransport({
+      connection: { ...script.connection, close },
+      contextInputs: table.inputs,
+    });
+    const turn = { session: table.session, text: "hi", conversation: [] };
+    await transport.send(turn);
+    transport.disconnect?.();
+    await transport.send(turn);
+    expect(close).toHaveBeenCalledOnce();
+    expect(script.inputs[1]?.state).toMatchObject({ page: 1 });
+    expect(script.inputs[1]?.stateDelta).toBeUndefined();
+  });
+
+  it("puts a question to the panel when the host has no channel of its own", async () => {
+    const table = liveTable();
+    const script = recorded([
+      (input) => [
+        started(input),
+        finished(input, {
+          interrupt: {
+            interruptId: "i1",
+            reason: "input_required",
+            payload: { question: "Which quarter?" },
+          },
+        }),
+      ],
+      (input) => [started(input), ...says("Q3 it is."), finished(input)],
+    ]);
+    const askUser = vi.fn(() => Promise.resolve({ text: "Q3" }));
+    const reply = await aguiTransport({ connection: script.connection }).send({
+      session: table.session,
+      text: "summarise",
+      conversation: [],
+      askUser,
+    });
+    expect(askUser).toHaveBeenCalledWith(
+      expect.objectContaining({ question: "Which quarter?" })
+    );
+    expect(script.inputs[1]?.resume).toEqual([
+      { interruptId: "i1", status: "answered", payload: { text: "Q3" } },
+    ]);
+    expect(reply.text).toBe("Q3 it is.");
+  });
+});

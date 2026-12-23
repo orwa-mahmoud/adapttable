@@ -532,7 +532,75 @@ export function appendedRows<TRow>(
   if (rows === stash.prevProp) {
     return { rows: stash.rows, appending: true, pending: true };
   }
+  if (rows.length === 0) {
+    return { rows: stash.rows, appending: true, pending: false };
+  }
   return { rows: [...stash.rows, ...rows], appending: true, pending: false };
+}
+
+/**
+ * An append and how far it got: `"asked"` until the next page answers,
+ * `"landed"` once it did, `"failed"` while the page has to be asked for again.
+ *
+ * @internal
+ */
+export interface TrackedAppend<TRow> extends AppendStash<TRow> {
+  readonly phase: "asked" | "landed" | "failed";
+}
+
+/**
+ * Whether `rows` is the page before with a live change in it: a changed page
+ * keeps the row objects the change left alone, and another page holds none.
+ */
+function isChangedPage<TRow>(
+  before: readonly TRow[],
+  rows: readonly TRow[]
+): boolean {
+  const known = new Set(before);
+  return rows.some((row) => known.has(row));
+}
+
+/**
+ * The append with the host's answer taken in. The same object while nothing
+ * about it changed. Until the next page answers, a live change of the page
+ * before takes that page's place.
+ *
+ * @internal
+ */
+export function trackAppend<TRow>(
+  append: TrackedAppend<TRow>,
+  answer: {
+    readonly rows: readonly TRow[];
+    readonly loading: boolean;
+    readonly failed: boolean;
+  }
+): TrackedAppend<TRow> {
+  const { rows, loading, failed } = answer;
+  const to = (phase: TrackedAppend<TRow>["phase"]) =>
+    phase === append.phase ? append : { ...append, phase };
+  if (rows.length > 0 && rows !== append.prevProp) {
+    const waiting =
+      append.phase === "failed" ||
+      (append.phase === "asked" && (loading || failed));
+    if (!waiting || !isChangedPage(append.prevProp, rows)) return to("landed");
+    const before = append.rows.slice(
+      0,
+      append.rows.length - append.prevProp.length
+    );
+    return {
+      ...append,
+      rows: [...before, ...rows],
+      prevProp: rows,
+      phase: loading ? "asked" : "failed",
+    };
+  }
+  // No rows of the page are in hand: a host keeps the page before, or clears
+  // its rows, both while a request runs and after it failed.
+  if (loading) return append.phase === "landed" ? append : to("asked");
+  if (failed) return to("failed");
+  return append.phase === "asked" && rows !== append.prevProp
+    ? to("landed")
+    : append;
 }
 
 /**

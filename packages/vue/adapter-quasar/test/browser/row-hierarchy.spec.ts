@@ -23,7 +23,7 @@ for (const mobile of [false, true]) {
       .first();
     await trigger.focus();
     await page.keyboard.press("Enter");
-    const menu = page.locator('[data-adapttable-part="row-actions-menu"]');
+    const menu = page.locator('[data-adapttable-part="row-actions-list"]');
     await expect(menu).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(menu).not.toBeVisible();

@@ -223,19 +223,6 @@ function useLook(): KitCardsLook {
   };
 }
 
-function CardHost(props: {
-  readonly children?: ReactNode;
-  readonly style?: CSSProperties;
-  readonly "data-passthrough"?: string;
-  readonly "data-adapttable-part"?: string;
-}) {
-  if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <Box aria-hidden sx={{ height: props.style?.height }} />;
-  }
-  if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <Card {...props} />;
-}
-
 /** Mobile rendering: one MUI Card per row with labelled fields. */
 export const MobileCards = /* @__PURE__ */ createMobileCards<{
   readonly size: "small" | "medium";
@@ -263,7 +250,7 @@ export const MobileCards = /* @__PURE__ */ createMobileCards<{
     <CardContent data-adapttable-part={part}>{content}</CardContent>
   ),
   useChrome: (props, compact) => ({
-    hosts: { List: Stack, Card: CardHost },
+    hosts: { List: Stack, Card },
     listProps: {
       // A gap, not margins, so the cards line up in the grid.
       useFlexGap: true,

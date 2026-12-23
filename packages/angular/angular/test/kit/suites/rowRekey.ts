@@ -2,6 +2,8 @@ import {
   applyRowPatches,
   type CellEditHandler,
   type ColumnDef,
+  injectFrontendData,
+  injectServerData,
   rekeyRow,
   type RowPinState,
 } from "@adapttable/angular";
@@ -107,6 +109,49 @@ export function rowRekeyTests(
       readonly features = [cellNavigation()];
     }
 
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source()"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [features]="features"
+        />
+      `,
+    })
+    class SourceHost {
+      readonly rows = signal<readonly Person[]>(PEOPLE);
+      readonly columns = COLUMNS;
+      readonly rowKey = rowKey;
+      readonly server = injectServerData<Person>({
+        rows: this.rows,
+        total: PEOPLE.length,
+        urlSync: false,
+        onQueryChange: () => undefined,
+      });
+      readonly memory = injectFrontendData<Person>({
+        data: this.rows,
+        columns: COLUMNS,
+        urlSync: false,
+        defaults: { sortBy: "name", limit: 1 },
+      });
+      readonly source = signal(this.server);
+      readonly onSelectionChange = vi.fn();
+      readonly onPinnedRowIdsChange = vi.fn();
+      readonly features = [
+        selection({
+          defaultSelectedIds: ["1"],
+          onSelectionChange: this.onSelectionChange,
+        }),
+        rowPinning({
+          pinnedRowIds: { top: ["1"], bottom: [] },
+          onPinnedRowIdsChange: this.onPinnedRowIdsChange,
+        }),
+      ];
+    }
+
     async function mount() {
       const fixture = TestBed.createComponent(Host);
       document.body.append(fixture.nativeElement as HTMLElement);
@@ -142,6 +187,30 @@ export function rowRekeyTests(
         expect(document.activeElement).toBe(cell());
         expect(document.activeElement).not.toBe(document.body);
       });
+
+      it.each(["server", "memory"] as const)(
+        "keeps its selection and its pin in a table over a %s source",
+        async (kind) => {
+          const fixture = TestBed.createComponent(SourceHost);
+          const host = fixture.componentInstance;
+          host.source.set(host[kind]);
+          document.body.append(fixture.nativeElement as HTMLElement);
+          fixture.autoDetectChanges();
+          await fixture.whenStable();
+          host.rows.set(rekeyed);
+          await fixture.whenStable();
+          expect(host.onSelectionChange).toHaveBeenLastCalledWith(["1b"]);
+          expect(host.onPinnedRowIdsChange).toHaveBeenLastCalledWith({
+            top: ["1b"],
+            bottom: [],
+          });
+          expect(
+            document
+              .querySelector(`${kitSelector("row")}[data-row-id="1b"]`)
+              ?.getAttribute("aria-selected")
+          ).toBe("true");
+        }
+      );
 
       it("asks the host to move its selection and its pin", async () => {
         const { host, settle } = await mount();

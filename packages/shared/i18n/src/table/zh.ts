@@ -229,6 +229,8 @@ export const zhTable: TableLocaleLabels = {
   editUndone: (cells) => `已恢复 ${cells} 个单元格`,
   editRedone: (cells) => `已重做 ${cells} 个单元格`,
   editNothingToUndo: "没有可撤销的操作",
+  editUndoFailed: "撤销失败",
+  editRedoFailed: "重做失败",
   findInTable: "在表格中查找",
   findPlaceholder: "在表格中查找",
   findMatchCount: (current, total) =>

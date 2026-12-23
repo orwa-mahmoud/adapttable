@@ -235,6 +235,8 @@ export const koTable: TableLocaleLabels = {
   editUndone: (cells) => `${cells}개 셀 실행 취소`,
   editRedone: (cells) => `${cells}개 셀 다시 실행`,
   editNothingToUndo: "실행 취소할 항목 없음",
+  editUndoFailed: "실행 취소 실패",
+  editRedoFailed: "다시 실행 실패",
   findInTable: "표에서 찾기",
   findPlaceholder: "표에서 찾기",
   findMatchCount: (current, total) =>

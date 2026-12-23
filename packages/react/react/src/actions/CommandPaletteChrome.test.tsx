@@ -98,6 +98,34 @@ describe("CommandPaletteChrome", () => {
     );
   });
 
+  it("keeps the highlighted command in view", () => {
+    const seen: string[] = [];
+    const scroll = vi.fn(function (this: Element) {
+      seen.push(this.textContent);
+    });
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      setup();
+      fireEvent.keyDown(input(), { key: "ArrowDown" });
+      fireEvent.keyDown(input(), { key: "End" });
+      expect(seen).toEqual(["Export CSV", "Résumé sync"]);
+      expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
+      // A hovered command is on screen already: the list stays put.
+      fireEvent.mouseEnter(options()[0]!);
+      expect(scroll).toHaveBeenCalledTimes(2);
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    }
+  });
+
+  it("says when no command matches", () => {
+    setup();
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    fireEvent.change(input(), { target: { value: "zzz" } });
+    expect(status).toContainElement(screen.getByTestId("empty"));
+  });
+
   it("moves the highlight with the arrows, wrapping, without moving focus", () => {
     setup();
     fireEvent.keyDown(input(), { key: "ArrowDown" });

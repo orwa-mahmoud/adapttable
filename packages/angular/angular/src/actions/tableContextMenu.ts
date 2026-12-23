@@ -135,11 +135,26 @@ export function injectTableContextMenu<TRow>(
     },
     { injector: resolved }
   );
+  // The row as it is now, not as it was when the menu opened on it: a live
+  // row may change, or go, while the menu is up.
+  const target = computed(() => {
+    const opened = snapshot().open?.target;
+    if (opened === undefined || opened.kind === "header") return opened;
+    const row = options().rowFor(opened.rowId);
+    return row === undefined ? undefined : { ...opened, row };
+  });
+  effect(
+    () => {
+      if (snapshot().open && target() === undefined) controller.close();
+    },
+    { injector: resolved }
+  );
   return computed(() => {
     const current = options();
     const pluginMenus = current.featureHost?.contextMenuItems;
     const armed = isContextMenuArmed(current.contextMenu, pluginMenus);
-    const open = armed ? snapshot().open : null;
+    const on = target();
+    const open = armed && on ? snapshot().open : null;
     const extra =
       typeof current.contextMenu === "object"
         ? current.contextMenu.items
@@ -151,19 +166,20 @@ export function injectTableContextMenu<TRow>(
     );
     return {
       region: armed ? controller.regionHandlers(current.rowFor) : EMPTY_REGION,
-      items: open
-        ? contextMenuItems({
-            target: open.target,
-            columns: current.columns,
-            labels: current.labels,
-            actions,
-            sortBy: current.sortBy,
-            sortDir: current.sortDir,
-            isPinned: current.isPinned,
-            rowPins: current.rowPins,
-            extra: composeContextMenuExtra(extra, pluginMenus),
-          })
-        : [],
+      items:
+        open && on
+          ? contextMenuItems({
+              target: on,
+              columns: current.columns,
+              labels: current.labels,
+              actions,
+              sortBy: current.sortBy,
+              sortDir: current.sortDir,
+              isPinned: current.isPinned,
+              rowPins: current.rowPins,
+              extra: composeContextMenuExtra(extra, pluginMenus),
+            })
+          : [],
       at: open?.at ?? null,
       close: controller.close,
     };

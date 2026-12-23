@@ -42,6 +42,8 @@ export type { NoCall } from "@adapttable/core/binding";
 export interface FeatureMountContext<TRow = unknown> {
   readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
   readonly selection?: Readonly<ShallowRef<RowSelection | undefined>>;
+  /** The selection told by row key, also where `getId` gives rows another id. */
+  readonly rowSelection?: Readonly<ShallowRef<RowSelection | undefined>>;
   readonly scrollToRow?: (index: number) => void;
   readonly scrollToColumn?: (index: number) => void;
   readonly rowInventory?: Readonly<ShallowRef<TableRowInventory<TRow>>>;

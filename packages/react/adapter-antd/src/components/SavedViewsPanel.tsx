@@ -1,5 +1,6 @@
 /** The saved-views management panel, in Ant Design. */
 import {
+  commitOrCancelKeys,
   SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   type SavedViewsPanelEmptyProps,
@@ -88,10 +89,7 @@ const slots: SavedViewsPanelSlots = {
       onChange={(event) => {
         onChange(event.target.value);
       }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") onCommit();
-        if (event.key === "Escape") onCancel();
-      }}
+      onKeyDown={commitOrCancelKeys(onCommit, onCancel)}
     />
   ),
   Row: ({

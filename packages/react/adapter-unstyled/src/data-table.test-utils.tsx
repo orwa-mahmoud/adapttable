@@ -22,6 +22,7 @@ import { columnMenu } from "./column-menu";
 import { columnSelectionCheckbox } from "./column-selection";
 import { commandPalette } from "./command-palette";
 import { Chips } from "./components/ActiveFilterChips";
+import { AutoFilterForm } from "./components/AutoFilterForm";
 import { ChecklistFilter } from "./components/ChecklistFilter";
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
@@ -145,6 +146,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     PaginationFooter,
     Chips,
     AgentApproval,
+    AutoFilterForm,
     ChecklistFilter,
     ColumnHeaderRename,
     ExportCsvButton,

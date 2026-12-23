@@ -36,7 +36,10 @@
     >
       ⋮</button
     ><ng-template #menuContent>
-      <div style="display: grid; padding: 0.25rem">
+      <div
+        style="display: grid; padding: 0.25rem"
+        [class]="classNames().rowActionsList"
+      >
         @for (item of items(); track item.action.key) {
           <button
             tuiButton

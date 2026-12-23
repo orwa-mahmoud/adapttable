@@ -115,11 +115,11 @@ export {
   renderFooter,
   renderHeader,
 } from "./columnDef";
+export { columnGroupCaption } from "./columnDef";
 export type {
   ColumnGroupToggleChromeProps,
   ColumnGroupToggleSlots,
 } from "./columns/columnGroupToggle";
-export { columnGroupCaption } from "./columnDef";
 export { ColumnGroupToggleChrome } from "./columns/columnGroupToggle";
 export type {
   ColumnMenuButtonProps,
@@ -704,7 +704,12 @@ export type {
   RenderFunction,
 } from "./columnDef";
 export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
-export type { DirtyEdits, TableEditingOptions } from "./editing/editingModels";
+export type {
+  DirtyEdits,
+  EditHistoryHandle,
+  EditHistoryOptions,
+  TableEditingOptions,
+} from "./editing/editingModels";
 export type {
   ComposedFeature,
   FeatureMountContext,

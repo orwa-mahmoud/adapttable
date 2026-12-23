@@ -40,7 +40,6 @@ import { createResponseAggregateOps } from "./responseAggregateOps";
 import {
   appendBaseKey,
   appendedRows,
-  type AppendStash,
   canRequestCursorPage,
   clampedPage,
   createFirstLoadLatch,
@@ -56,6 +55,8 @@ import {
   type RecordedAnswer,
   serverQuery,
   staleAppendStash,
+  trackAppend,
+  type TrackedAppend,
   trailWith,
 } from "./serverRequest";
 import { createSourceSignal } from "./sourceState";
@@ -204,6 +205,8 @@ interface Latest<TRow> {
   readonly trailKey: string;
   readonly cursorMode: boolean;
   readonly loading: boolean;
+  /** The append this page belongs to, with the answer taken in. */
+  readonly append: TrackedAppend<TRow> | null;
 }
 
 /**
@@ -258,7 +261,7 @@ export function createServerSourceWith<TRow>(
   const aggregateOps = createResponseAggregateOps();
 
   let cursors: CursorTrail = EMPTY_CURSOR_TRAIL;
-  let stash: AppendStash<TRow> | null = null;
+  let stash: TrackedAppend<TRow> | null = null;
   let generation = handoff.generation;
   let cursorBase: string | undefined;
   let latest: Latest<TRow> | undefined;
@@ -299,16 +302,19 @@ export function createServerSourceWith<TRow>(
     // Infinite-append accumulation: `fetchNextPage` stashes the rows already
     // on screen (plus the host's CURRENT rows array) and advances the page;
     // the stashed rows alone stay on screen until the host hands back a NEW
-    // rows array for the advanced page, which is then appended. Any
-    // base-query change, a direct page jump, or an error invalidates the
-    // stash, falling back to replacement.
+    // rows array for the advanced page, which is then appended. A page that
+    // fails leaves them on screen, to be asked for again. Any base-query
+    // change or a direct page jump falls back to replacement.
     const keyed = { ...view, filters: extra };
     const baseKey = appendBaseKey(keyed);
     const trailKey = cursorTrailKey(keyed);
     cursorBase ??= trailKey;
-    const appended = appendedRows(stash, baseKey, page, rows);
+    const append =
+      stash?.key === baseKey && stash.page === page
+        ? trackAppend(stash, { rows, loading, failed: config.error != null })
+        : null;
     const trail = cursorMode
-      ? trailWith(cursors, newAnswer(config, page, trailKey))
+      ? trailWith(cursors, newAnswer(config, page, trailKey, append))
       : cursors;
 
     // Offset mode knows the end from the count; cursor mode only knows there
@@ -320,13 +326,13 @@ export function createServerSourceWith<TRow>(
     const frame: ServerSourceFrame<TRow> = {
       query,
       queryKey,
-      rows: appended.rows,
+      rows: appendedRows(append, baseKey, page, rows).rows,
       pageCount: countsByTrail(config)
         ? reachablePages(trail, page, rows.length)
         : undefined,
       isLoading: firstLoad.isLoading(loading, rows.length > 0),
-      isFetchingNextPage: appended.pending,
-      hasNextPage: !paged && moreToLoad,
+      isFetchingNextPage: append?.phase === "asked",
+      hasNextPage: !paged && (moreToLoad || append?.phase === "failed"),
       groupAggregations: aggregateOps.current(),
     };
     latest = {
@@ -338,6 +344,7 @@ export function createServerSourceWith<TRow>(
       trailKey,
       cursorMode,
       loading,
+      append,
     };
     return frame;
   }
@@ -350,15 +357,17 @@ export function createServerSourceWith<TRow>(
   /**
    * The answer on screen when it is a new one: settled, for the query now
    * asked, and not the page before, still shown by a host that reports no
-   * `loading`. A page with no token was answered with the first one, so its
+   * `loading` or whose request failed. A page with no token was answered with the first one, so its
    * answer counts once the table is back there.
    */
   function newAnswer(
     config: ServerSourceConfig<TRow>,
     page: number,
-    trailKey: string
+    trailKey: string,
+    append: TrackedAppend<TRow> | null
   ): RecordedAnswer | undefined {
     if (config.loading || cursorBase !== trailKey) return undefined;
+    if (append && append.phase !== "landed") return undefined;
     if (countsByTrail(config) && isLostPage(cursors, page)) return undefined;
     const token = config.nextCursor ?? null;
     const answer = { answer: config.rows, token, page, trailKey };
@@ -370,11 +379,29 @@ export function createServerSourceWith<TRow>(
    * over, and "back" retraces it. A commit does it, and so does a page move,
    * which can arrive before the first commit when it waited for this source.
    */
-  function keepAnswer({ config, view, cursorMode, trailKey }: Latest<TRow>) {
-    const answer = cursorMode && newAnswer(config, view.page, trailKey);
+  function keepAnswer(shown: Latest<TRow>) {
+    const { config, view, cursorMode, trailKey, append } = shown;
+    const answer = cursorMode && newAnswer(config, view.page, trailKey, append);
     if (!answer) return;
     cursors = trailWith(cursors, answer);
     recorded = answer;
+  }
+
+  /**
+   * Ask for the current query again. Re-sending the query IS this tier's
+   * fetch mechanism — the host runs the request. Without a handler there is
+   * nothing to re-run.
+   */
+  function resend(caller: string): void {
+    if (!latest?.config.onQueryChange) {
+      devWarn(
+        `${caller}() has nothing to re-run without an \`onQueryChange\` handler.`
+      );
+      return;
+    }
+    if (stash?.phase === "failed") stash = { ...stash, phase: "asked" };
+    generation += 1;
+    notify();
   }
 
   function commit(): void {
@@ -407,9 +434,9 @@ export function createServerSourceWith<TRow>(
       view.setPage(1);
     }
     keepAnswer(latest);
-    // A stash for a superseded base query can never apply, and an errored
-    // append stops accumulating.
-    if (staleAppendStash(stash, baseKey, failed)) {
+    if (latest.append) stash = latest.append;
+    // A stash for a superseded base query can never apply.
+    if (staleAppendStash(stash, baseKey, false)) {
       stash = null;
       changed = true;
     }
@@ -458,27 +485,23 @@ export function createServerSourceWith<TRow>(
       ) {
         return;
       }
+      if (latest.append?.phase === "failed") {
+        resend("fetchNextPage");
+        return;
+      }
       keepAnswer(latest);
       stash = {
         key: baseKey,
         page: view.page + 1,
         rows: frame.rows,
         prevProp: config.rows,
+        phase: "asked",
       };
       notify();
       view.setPage(view.page + 1);
     },
     refetch() {
-      // Re-sending the query IS this tier's fetch mechanism — the host runs
-      // the request. Without a handler there is nothing to re-run.
-      if (!latest?.config.onQueryChange) {
-        devWarn(
-          "refetch() has nothing to re-run without an `onQueryChange` handler."
-        );
-        return;
-      }
-      generation += 1;
-      notify();
+      resend("refetch");
     },
     subscribe: signal.subscribe,
     revision: signal.revision,

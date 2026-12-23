@@ -20,6 +20,7 @@ import {
   coreEditing,
   coreRowEditing,
   openEditorFromCell,
+  renderedRowsOf,
 } from "@adapttable/core/binding";
 import {
   dirtyMarkerView,
@@ -53,7 +54,13 @@ import {
   type ChromeExtraSlotProps,
   EDITING_LIVE,
 } from "./slotKeys";
-import { EDITING_STATE, GROUPING_STATE, type GroupingState } from "./stateKeys";
+import {
+  EDITING_STATE,
+  GROUPING_STATE,
+  type GroupingState,
+  TREE_STATE,
+  type TreeState,
+} from "./stateKeys";
 import type {
   NoCall,
   RowTypedFeature,
@@ -247,14 +254,12 @@ function LiveEditing<TRow>({
 
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;
-  const editingRows = useMemo(() => {
-    if (!grouping) return chrome.source.rows;
-    const leaves: TRow[] = [];
-    for (const entry of grouping.entries) {
-      if (entry.kind === "row") leaves.push(entry.row);
-    }
-    return leaves;
-  }, [grouping, chrome.source.rows]);
+  const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
+  const { source } = chrome;
+  const editingRows = useMemo(
+    () => renderedRowsOf({ source, grouping, tree }),
+    [source, grouping, tree]
+  );
 
   // Row and batch editing run their own stages when composed; a table with
   // only cell editing renders neither.
@@ -265,6 +270,7 @@ function LiveEditing<TRow>({
     columns: chrome.allColumns as readonly EditableColumnLike<unknown>[],
     lifecycle: lifecycle as EditLifecycle<unknown>,
     conflict: conflict,
+    dirty: tracked,
     rows: editingRows,
   };
   const assemble = (

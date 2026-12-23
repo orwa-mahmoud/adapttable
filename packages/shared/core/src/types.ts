@@ -13,7 +13,7 @@ import type {
   ExtraFilters,
   SortDirection,
 } from "./contracts/columns";
-import type { FacetMap } from "./contracts/query";
+import type { FacetMap, SortLevel } from "./contracts/query";
 import type { RowCallback } from "./contracts/rowCallback";
 import type { DisplayValue } from "./display";
 
@@ -309,6 +309,11 @@ export interface TableQueryParams {
   sortBy?: string;
   /** Direction for `sortBy`. */
   sortDir?: SortDirection;
+  /**
+   * The multi-column sort, first level first. Present only while the reader
+   * sorts by a chain, which leaves `sortBy` and `sortDir` empty.
+   */
+  sortLevels?: readonly SortLevel[];
   /** Row grouping keys, outermost first (URL-synced; frontend chrome only). */
   groupBy?: readonly string[];
   /**
@@ -1040,6 +1045,10 @@ export interface TableLabels {
   editRedone?: (cells: number) => string;
   /** Announced when the key was pressed and the history was empty. */
   editNothingToUndo?: string;
+  /** Announced when the host refuses an undo; the change is still there. */
+  editUndoFailed?: string;
+  /** Announced when the host refuses a redo. */
+  editRedoFailed?: string;
   /** Accessible name of the find input, and the find bar's own name. */
   findInTable?: string;
   /** Placeholder inside the find input. */

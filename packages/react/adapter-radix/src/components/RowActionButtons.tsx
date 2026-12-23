@@ -4,7 +4,7 @@ import {
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import { Button, DropdownMenu, Flex, IconButton } from "@radix-ui/themes";
+import { Button, DropdownMenu, Flex, IconButton, Text } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
@@ -92,13 +92,27 @@ function Menu({
             key={item.key}
             disabled={item.disabled}
             color={radixColor(item.color)}
-            style={targetOf(item.minTargetSize)}
+            // Radix gives an item one line's height; a reason takes a second.
+            style={
+              item.reason
+                ? { ...targetOf(item.minTargetSize), height: "auto" }
+                : targetOf(item.minTargetSize)
+            }
             data-adapttable-part="action-button"
             title={item.reason}
             onSelect={item.onSelect}
           >
             {item.icon}
-            {item.label}
+            {item.reason ? (
+              <Flex direction="column" align="start">
+                <Text>{item.label}</Text>
+                <Text size="1" color="gray">
+                  {item.reason}
+                </Text>
+              </Flex>
+            ) : (
+              item.label
+            )}
           </DropdownMenu.Item>
         ))}
       </DropdownMenu.Content>

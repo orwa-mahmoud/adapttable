@@ -58,7 +58,7 @@ export function FilterPopover({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing) return;
       onClose();
       const trigger =
         anchorRef.current?.querySelector<HTMLButtonElement>("button");

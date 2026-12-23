@@ -42,8 +42,9 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
         table.autoSizeColumn(context.root.value, key),
       onSortColumn: (key: string, dir: "asc" | "desc") =>
         context.source.value.setSort(key, dir),
-      onRenameColumn: (key: string, name: string) =>
-        table.layout.value.setName(key, name),
+      onRenameColumn: table.canRenameColumns.value
+        ? (key: string, name: string) => table.layout.value.setName(key, name)
+        : undefined,
       onFilterColumn: openPanel ? () => openPanel() : undefined,
       sortBy: table.sortBy.value,
       sortDir: table.sortDir.value,

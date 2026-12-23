@@ -789,12 +789,6 @@ export {
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
 export {
-  FLOATING_MENU_STYLE,
-  floatMenu,
-  type PlaceFloatingMenu,
-  placeMenuAtPoint,
-} from "@adapttable/core/binding";
-export {
   type EscapeCloseOptions,
   useEscapeClose,
 } from "./overlays/useEscapeClose";
@@ -1035,6 +1029,12 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+  placeMenuAtPoint,
+} from "@adapttable/core/binding";
 export {
   approvalReview,
   assistantButtonStyle,
@@ -1495,6 +1495,7 @@ export {
   useColumnDragState,
 } from "./columns/columnReorder";
 export { resolveNeutralColumnHeaders } from "./columns/resolveColumns";
+export { commitOrCancelKeys } from "./editing/composition";
 export type { EditableCellActivateProps as EditableCellActivateControlProps } from "./editing/EditableCellGate";
 export type { TableEditHistoryProps } from "./editing/editHistory";
 export { readCellValue, useTableEditHistory } from "./editing/editHistory";

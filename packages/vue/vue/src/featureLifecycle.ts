@@ -41,6 +41,9 @@ export interface FeatureLifecycle<TRow> {
 export function useFeatureLifecycle<TRow>(options: {
   readonly bodyRows?: NonNullable<FeatureMountContext<TRow>["bodyRows"]>;
   readonly selection?: NonNullable<FeatureMountContext<TRow>["selection"]>;
+  readonly rowSelection?: NonNullable<
+    FeatureMountContext<TRow>["rowSelection"]
+  >;
   readonly scrollToRow?: NonNullable<FeatureMountContext<TRow>["scrollToRow"]>;
   readonly scrollToColumn?: NonNullable<
     FeatureMountContext<TRow>["scrollToColumn"]

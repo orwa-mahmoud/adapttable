@@ -381,6 +381,30 @@ describe("a condition list written the other ways a model writes one", () => {
     );
   });
 
+  it("takes an operator beside `column`, in any case", () => {
+    expect(
+      extrasFromAgentFilters(
+        [{ column: "team", op: "IN", value: ["Core"] }],
+        catalog
+      )
+    ).toEqual({ team: ["Core"] });
+  });
+
+  it("reads a filter named with no operator and no value as cleared", () => {
+    expect(extrasFromAgentFilters([{ key: "team" }], catalog)).toEqual({
+      team: undefined,
+    });
+    expect(extrasFromAgentFilters({ team: null }, catalog)).toEqual({
+      team: null,
+    });
+  });
+
+  it("refuses a lone condition that names no filter", () => {
+    expect(() =>
+      extrasFromAgentFilters({ op: "in", value: ["Core"] }, catalog)
+    ).toThrow(/"op" is not a filter key/);
+  });
+
   it("refuses a condition naming no filter at all", () => {
     // Said plainly: a condition the table cannot place is not a filter it can
     // quietly leave off.

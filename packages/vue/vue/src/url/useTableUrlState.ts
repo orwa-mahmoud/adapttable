@@ -1,5 +1,6 @@
 import {
   createMemoryAdapter,
+  getHistoryAdapter,
   type ResolvedPaginationMode,
   type TableViewState,
   type TableViewStateConfig,
@@ -111,7 +112,13 @@ export function useTableUrlStateFor(
     let store = namespaces.get(key);
     if (!store) {
       store = createTableViewStore(
-        { adapter: url, urlKey: key },
+        {
+          adapter: url,
+          urlKey: key,
+          // The browser's own address is one the server did not know.
+          serverSearch: () =>
+            url === getHistoryAdapter() ? "" : url.getSearch(),
+        },
         {},
         { store: options.value.store ?? enclosing }
       );

@@ -25,6 +25,7 @@ import {
 import { type FindInTableState, useFindInTable } from "../find/useFindInTable";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { FIND_BAR_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender, useFeatureSlotFilled } from "./providers";
 import { type FindLiveSlotProps } from "./slotKeys";
@@ -70,11 +71,12 @@ function FindStage<TRow>({
   children,
 }: LiveStageProps<TRow>): ReactNode {
   const chrome = shell.chrome;
+  const source = useDrawnSource(shell);
   const findProps = {
     enabled: shell.chromeProps.findInTable === true,
-    rows: chrome.source.rows,
+    rows: source.rows,
     columns: drawnColumns(chrome),
-    firstRowIndex: sourceWindowStart(chrome.source),
+    firstRowIndex: sourceWindowStart(source),
     // Same resolved adapter the shell already owns — find rides the table URL
     // and Saved Views without a second History binding.
     urlAdapter: shell.urlAdapter,
