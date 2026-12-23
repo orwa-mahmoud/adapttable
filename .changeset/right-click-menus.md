@@ -29,3 +29,4 @@ For a kit of your own: `placeMenuAtPoint`, on each binding's `./adapter` entry a
 - In React, a right-click menu that stays open while its row changes hands your entry the row as it reads now, and closes when the row is gone.
 - In React, a right-click menu opens on a tree's child rows and on tables that select by an id of their own, and hands your entry the row that was pressed.
 - In React, a header's right-click menu pins and unpins its column.
+- In React, a right-click, or a press and hold, on a phone card opens that row's menu.
