@@ -8,6 +8,7 @@ import { VIcon } from "vuetify/components/VIcon";
 import { VProgressCircular } from "vuetify/components/VProgressCircular";
 
 import { vuetifyButton, vuetifySelectionCheckbox } from "./controls";
+import { withVuetifyHint } from "./controls/hint";
 import { VuetifySurface } from "./table/VuetifySurface";
 
 function expandIcon(expanded: boolean) {
@@ -57,17 +58,19 @@ export function vuetifyTableControls<TRow>(): Pick<
         ...props,
         slots: {
           Button: ({ label, expanded, className, onClick }) =>
-            vuetifyButton(
-              {
-                type: "button",
-                "data-adapttable-part": "column-group-toggle",
-                "aria-label": label,
-                "aria-expanded": expanded,
-                title: label,
-                class: className,
-                onClick,
-              },
-              expandIcon(expanded)
+            withVuetifyHint({ text: label, name: label }, (hint) =>
+              vuetifyButton(
+                {
+                  ...hint,
+                  type: "button",
+                  "data-adapttable-part": "column-group-toggle",
+                  "aria-label": label,
+                  "aria-expanded": expanded,
+                  class: className,
+                  onClick,
+                },
+                expandIcon(expanded)
+              )
             ),
         },
       }),

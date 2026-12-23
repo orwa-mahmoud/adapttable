@@ -112,9 +112,11 @@ it("renders binding-calculated spans around extra rows and keeps complete mobile
   expect(card.textContent).toContain("Bea");
   expect(card.querySelectorAll("dd")).toHaveLength(2);
   expect(host.querySelector("[rowspan]")).toBeNull();
-  expect(node(host, part("full-width-row")).classList.contains("v-sheet")).toBe(
-    true
-  );
+  expect(
+    node(host, part("full-width-row")).parentElement?.classList.contains(
+      "adapttable-vuetify-cards"
+    )
+  ).toBe(true);
 });
 
 it.each([false, true])(
