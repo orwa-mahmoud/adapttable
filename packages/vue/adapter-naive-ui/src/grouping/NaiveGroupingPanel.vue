@@ -112,6 +112,19 @@ Render.props = renderProps;
   gap: 0.375rem;
   margin: 0;
 }
+/* The tag grows to hold the two buttons at their touch size. */
+.adapttable-naive-ui-grouping-layout [data-adapttable-part="grouping-chip"] {
+  height: auto;
+  min-block-size: var(--n-height);
+  max-inline-size: 100%;
+}
+.adapttable-naive-ui-grouping-layout
+  [data-adapttable-part="grouping-chip"]
+  > .n-tag__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
 .adapttable-naive-ui-grouping-layout
   [data-adapttable-part="grouping-chip-remove"],
 .adapttable-naive-ui-grouping-layout
@@ -143,7 +156,6 @@ Render.props = renderProps;
   margin-inline: 2px;
   padding: 0;
   border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: 4px;
 }
 .adapttable-naive-ui-grouping-layout
   [data-adapttable-part="grouping-drop-zone"][data-empty] {
@@ -154,23 +166,23 @@ Render.props = renderProps;
 .adapttable-naive-ui-grouping-layout
   [data-adapttable-part="grouping-drop-zone"][data-dragging] {
   opacity: 1;
-  border-color: var(--adapttable-naive-primary, #18a058);
+  border-color: var(--adapttable-naive-primary);
   background: color-mix(
     in srgb,
-    var(--adapttable-naive-primary, #18a058) 8%,
+    var(--adapttable-naive-primary) 8%,
     transparent
   );
 }
 .adapttable-naive-ui-grouping-layout
   [data-adapttable-part="grouping-drop-zone"][data-active] {
   border-style: solid;
-  border-color: var(--adapttable-naive-primary, #18a058);
+  border-color: var(--adapttable-naive-primary);
   background: color-mix(
     in srgb,
-    var(--adapttable-naive-primary, #18a058) 22%,
+    var(--adapttable-naive-primary) 22%,
     transparent
   );
-  outline: 2px solid var(--adapttable-naive-primary, #18a058);
+  outline: 2px solid var(--adapttable-naive-primary);
   outline-offset: 1px;
 }
 .adapttable-naive-ui-grouping-layout
@@ -190,19 +202,18 @@ Render.props = renderProps;
   box-sizing: border-box;
   min-block-size: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--adapttable-naive-error, #d03050);
-  border-radius: 6px;
-  color: var(--adapttable-naive-error, #d03050);
+  border: 1px dashed var(--adapttable-naive-error);
+  color: var(--adapttable-naive-error);
   font-size: 0.8125rem;
 }
 .adapttable-naive-ui-grouping-layout
   [data-adapttable-part="grouping-remove-zone"][data-active] {
   background: color-mix(
     in srgb,
-    var(--adapttable-naive-error, #d03050) 12%,
+    var(--adapttable-naive-error) 12%,
     transparent
   );
   border-style: solid;
-  outline: 2px solid var(--adapttable-naive-error, #d03050);
+  outline: 2px solid var(--adapttable-naive-error);
 }
 </style>
