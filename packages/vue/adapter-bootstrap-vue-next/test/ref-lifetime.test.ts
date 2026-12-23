@@ -1,5 +1,6 @@
 import type { ElementRef } from "@adapttable/vue";
 import {
+  MobileCardsChrome,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -19,7 +20,7 @@ import { bvnButton } from "../src/controls/button";
 import BvnCheckbox from "../src/controls/BvnCheckbox.vue";
 import { bvnSelectionCheckbox } from "../src/controls/checkbox";
 import { BvnCard } from "../src/presentation/BvnCard";
-import { BvnMobileCards } from "../src/presentation/BvnMobileCards";
+import { bvnCard } from "../src/presentation/BvnMobileCards";
 import { node } from "./mount";
 
 const cleanups: (() => void)[] = [];
@@ -171,8 +172,8 @@ describe("BootstrapVue Next native target ref ownership", () => {
           urlSync: false,
         }));
         return () =>
-          h(BvnMobileCards<Row>, {
-            controls,
+          h(MobileCardsChrome<Row>, {
+            slots: { ...controls, Card: bvnCard },
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({
