@@ -301,11 +301,6 @@ function setScrollElement(element: HTMLElement | null): void {
   box-shadow: var(--bs-box-shadow-sm);
 }
 
-.adapttable-bootstrap-vue-next :is(button, input, select):focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 2px;
-}
-
 @media (max-width: 40rem) {
   .adapttable-bootstrap-vue-next .btn {
     min-block-size: 2.75rem;
@@ -394,31 +389,10 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-bootstrap-vue-next-table {
   overflow: visible;
-  background: var(--bs-body-bg);
-  border-color: var(--bs-border-color);
 }
 
 .adapttable-bootstrap-vue-next-mobile-card[data-adapttable-part="card"] {
   padding: 0;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-label"] {
-  color: var(--bs-secondary-color);
-  font-weight: 500;
-}
-
-.adapttable-bootstrap-vue-next [data-adapttable-part="card-value"] {
-  margin: 0;
-  overflow-wrap: anywhere;
-  min-inline-size: 0;
 }
 
 .adapttable-bootstrap-vue-next
@@ -430,28 +404,15 @@ function setScrollElement(element: HTMLElement | null): void {
   white-space: normal;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field pushes the toolbar controls to the end of the row; its icon is
+ * the input group's own prepend. */
 .adapttable-bootstrap-vue-next [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 14rem;
   max-inline-size: 28rem;
   min-inline-size: 0;
   margin-inline-end: auto;
-}
-.adapttable-bootstrap-vue-next [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.625rem;
-  z-index: 1;
-  color: var(--bs-tertiary-color);
-  pointer-events: none;
-}
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="search-field"]
-  .form-control {
-  padding-inline-start: 2rem;
 }
 
 .adapttable-bootstrap-vue-next[data-density="compact"]
@@ -660,13 +621,6 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   color: var(--bs-danger);
 }
-/* A pinned column's pin button fills with the primary colour. */
-.adapttable-bootstrap-vue-next-column-panel
-  [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
-  border-color: var(--bs-primary);
-  background-color: var(--bs-primary);
-  color: var(--bs-white);
-}
 .adapttable-bootstrap-vue-next-column-panel [data-active] {
   color: var(--bs-primary);
   background: var(--bs-primary-bg-subtle);
@@ -697,13 +651,6 @@ function setScrollElement(element: HTMLElement | null): void {
   font-weight: 600;
 }
 
-.adapttable-bootstrap-vue-next
-  [data-adapttable-part="group-card"]
-  > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 .adapttable-bootstrap-vue-next
   [data-adapttable-part="group-card"]
   [data-adapttable-part="group-aggregate"] {
@@ -741,7 +688,7 @@ function setScrollElement(element: HTMLElement | null): void {
   max-inline-size: 100%;
   padding-inline-start: 0.625rem;
   border: 1px solid var(--bs-primary-border-subtle);
-  border-radius: 6px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-primary-bg-subtle);
   color: var(--bs-primary);
   font-size: 0.8125rem;
@@ -781,7 +728,7 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-tertiary-bg);
   overflow-wrap: anywhere;
 }

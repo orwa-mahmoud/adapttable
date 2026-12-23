@@ -92,6 +92,18 @@ describe("BootstrapVue Next semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".form-control")).not.toBeNull();
+    // The icon is the input group's own prepend, before the field it belongs to.
+    const group = node(
+      root,
+      '[data-adapttable-part="search-field"] > .input-group'
+    );
+    expect(group.contains(input)).toBe(true);
+    expect(
+      node(
+        group,
+        '.input-group-text [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();

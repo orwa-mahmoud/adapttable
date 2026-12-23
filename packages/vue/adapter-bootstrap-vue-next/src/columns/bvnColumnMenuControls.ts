@@ -26,12 +26,16 @@ function glyph(icon: NonNullable<ColumnMenuButtonProps["icon"]>) {
     : h("span", { "aria-hidden": "true" }, icons[icon]);
 }
 function button(control: ColumnMenuButtonProps) {
+  // A pinned column's pin button is Bootstrap's primary button.
+  const pinned =
+    control.attrs["data-adapttable-part"] === "column-menu-pin" &&
+    control.attrs["aria-pressed"] === true;
   return bvnButton(
     {
       "aria-label": control.label,
       ...control.attrs,
       ...(control.variant === "quiet" ? { text: true } : {}),
-      ...(control.variant === "primary" ? { tone: "primary" } : {}),
+      ...(control.variant === "primary" || pinned ? { tone: "primary" } : {}),
     },
     control.icon ? glyph(control.icon) : control.label
   );

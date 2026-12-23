@@ -4,6 +4,7 @@ import {
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
+import { BInputGroup, BInputGroupText } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { BvnLoadingState } from "./BvnLoadingState";
@@ -31,36 +32,50 @@ export function bvnSurfaceControls<TRow>(
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          bvnIcon(
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            h(
-              "svg",
-              {
-                viewBox: "0 0 24 24",
-                width: "1em",
-                height: "1em",
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            )
-          ),
-          h(BvnInput, {
-            ...inputAttrs,
-            type: "search",
-            value,
-            "aria-label": label,
-            onChange,
-          }),
-        ]
+        h(
+          BInputGroup,
+          { size: "sm" },
+          {
+            // BootstrapVue Next's own input group holds the icon before the field.
+            prepend: () =>
+              h(
+                BInputGroupText,
+                { tag: "span" },
+                {
+                  default: () =>
+                    bvnIcon(
+                      {
+                        "aria-hidden": "true",
+                        "data-adapttable-part": "search-icon",
+                        class: classNames.searchIcon,
+                      },
+                      h(
+                        "svg",
+                        {
+                          viewBox: "0 0 24 24",
+                          width: "1em",
+                          height: "1em",
+                          fill: "none",
+                          stroke: "currentColor",
+                        },
+                        [
+                          h("circle", { cx: 10, cy: 10, r: 6 }),
+                          h("path", { d: "m15 15 5 5" }),
+                        ]
+                      )
+                    ),
+                }
+              ),
+            default: () =>
+              h(BvnInput, {
+                ...inputAttrs,
+                type: "search",
+                value,
+                "aria-label": label,
+                onChange,
+              }),
+          }
+        )
       );
     },
     ...pagerControls,
