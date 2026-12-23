@@ -418,7 +418,7 @@
                     [adaptSlot]="fillHandleSlot"
                     [adaptSlotProps]="{
                       focus: v.grid,
-                      windowIndex: entry.index,
+                      windowIndex: v.drawnIndex(entry.index, entry.id),
                       col: v.columnIndex().get(column.key)!,
                       firstRowIndex: v.table.windowStart(),
                     }"
