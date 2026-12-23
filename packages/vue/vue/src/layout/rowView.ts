@@ -19,12 +19,9 @@ export interface TableRowViewContext {
 
 const TableRowView = /*#__PURE__*/ defineComponent({
   name: "AdaptTableRow",
-  props: {
-    row: { type: Object, required: true },
-    model: { type: Object, required: true },
-    controls: { type: Object, default: undefined },
-    classNames: { type: Object, default: undefined },
-  },
+  // The props a change of which redraws the row; `tableRowView` is the only
+  // caller, so nothing is validated or defaulted at runtime.
+  props: ["row", "model", "controls", "classNames"],
   setup(_props, { slots }) {
     // One root when the row draws one, so the markup is the row's own.
     return () => {
