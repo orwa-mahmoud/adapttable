@@ -62,29 +62,32 @@ with the Unstyled kit. A React or Angular import does not define a Vue feature.
 ## Styled adapter feature entries
 
 Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
-Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same 41 canonical feature factories. This describes their callable
+Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same feature factories. This describes their callable
 feature surface, not identical optional helper exports or a completed browser
 validation run. Import a factory from the selected adapter's focused path; every
 visible field, button, menu and dialog belongs to that adapter's kit.
 
-The common entries include the native import map above through `/export`, plus:
+The common entries are the native import map above, plus:
 
-| Import suffix       | Canonical factories       |
-| ------------------- | ------------------------- |
-| `/column-menu`      | `columnMenu`              |
-| `/cell-navigation`  | `cellNavigation`          |
-| `/column-selection` | `columnSelectionCheckbox` |
-| `/find-in-table`    | `findInTable`             |
-| `/status-bar`       | `statusBar`               |
-| `/selection-stats`  | `selectionStats`          |
-| `/grouping-panel`   | `groupingPanel`           |
-| `/row-reorder`      | `rowReorder`              |
-| `/virtualize`       | `virtualize`              |
-| `/bulk-actions`     | `bulkActions`             |
-| `/command-palette`  | `commandPalette`          |
-| `/context-menu`     | `contextMenu`             |
-| `/side-panel`       | `sidePanel`               |
-| `/print`            | `print`                   |
+| Import suffix       | Canonical factories               |
+| ------------------- | --------------------------------- |
+| `/column-menu`      | `columnMenu`                      |
+| `/cell-navigation`  | `cellNavigation`                  |
+| `/column-selection` | `columnSelectionCheckbox`         |
+| `/find-in-table`    | `findInTable`                     |
+| `/status-bar`       | `statusBar`                       |
+| `/selection-stats`  | `selectionStats`                  |
+| `/grouping-panel`   | `groupingPanel`                   |
+| `/row-reorder`      | `rowReorder`                      |
+| `/virtualize`       | `virtualize`                      |
+| `/bulk-actions`     | `bulkActions`                     |
+| `/command-palette`  | `commandPalette`                  |
+| `/context-menu`     | `contextMenu`                     |
+| `/side-panel`       | `sidePanel`                       |
+| `/print`            | `print`                           |
+| `/preset`           | `standardFeatures`                |
+| `/assistant`        | `tableAssistant`, `agentApproval` |
+| `/pivot`            | a controlled `PivotPanel`         |
 
 `SavedViewsPanel` is also available from each adapter's `/saved-views` entry.
 `/column-selection` is the canonical path even where `/cell-navigation` also
@@ -92,28 +95,14 @@ exports `columnSelectionCheckbox`. Use `/nested-table` for `nestedTable`; older
 exports from `/row-detail` remain available. These aliases do not install a
 second feature or require a migration of saved state.
 
-### Optional helpers differ by adapter
+### Optional entries
 
-Every Vue kit offers a `/preset` entry (`standardFeatures()`) plus individual feature entries; kits do not export a `/features` barrel (that entry belongs to the `@adapttable/vue` binding).
-For example, `import { editing } from "@adapttable/element-plus/editing";
-import { filters } from "@adapttable/element-plus/filters";`
-uses the same Element Plus controls and factory signatures as the individual
-entries. The barrel is optional and is never imported by the base table.
-
-| Adapter                          | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
-| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`     | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`       | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`           | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-headless-ui`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-ark-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/bootstrap-vue-next` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuestic-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/shadcn-vue`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`             | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+Every Vue kit offers `/preset` (`standardFeatures()`), `/assistant`, a
+controlled `PivotPanel` from `/pivot`, and `/export-pdf` and `/export-xlsx`.
+Naive UI adds `/renderers`. Reka UI, shadcn-vue, Ark UI and Headless UI also
+export `/formula`, `/sparkline` and `/stream`; with any other kit import those
+from the binding's `/formula`, `/sparkline` and `/stream`. The `/features`
+entry belongs to the `@adapttable/vue` binding; kits have none.
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -133,7 +122,7 @@ The binding's Chrome provides structure, typed slots, localized labels and
 lifecycle ownership. Adapters fill those slots and forward semantic attributes,
 class hooks and real element refs. The Unstyled kit uses native HTML controls;
 styled adapters use their own kit components. Importing a base table does not
-install a feature barrel, optional writers or an AI runtime.
+install optional features, writers or an AI runtime.
 
 Desktop headers own header filters and resize handles. Mobile cards retain
 applicable toolbar controls, row actions and move buttons; side panels stack
@@ -153,7 +142,7 @@ application's SSR or browser gate is complete.
 ## Headless UI feature entries
 
 `@adapttable/vue-headless-ui` renders the Vue table with Headless UI components
-and its own stylesheet. Its 41 canonical feature factories use the same table
+and its own stylesheet. Its feature factories use the same table
 model and host-owned callbacks as the binding. Import factories from their
 focused kit entries; the root `DataTable` entry does not import optional writer
 integrations or assistant controls.
@@ -168,10 +157,10 @@ does not provide.
 ## Reka UI feature entries
 
 `@adapttable/reka-ui` renders the Vue table with Reka primitives and its own
-stylesheet. Its 41 canonical feature factories use the same table model and
+stylesheet. Its feature factories use the same table model and
 host-owned callbacks as the binding. Import factories from their focused kit
 entries, or the kit `/preset`. The root `DataTable` entry does not
-import that barrel, optional writer integrations or assistant controls.
+import the preset, optional writer integrations or assistant controls.
 
 The kit includes filtering and header filters; cell, row and batch editing;
 column management, grouping, tree data and nested tables; keyboard navigation,

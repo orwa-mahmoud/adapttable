@@ -72,7 +72,7 @@ controls, and `dirtyIndicators()` enables dirty markers. `DirtyEdits` gives a
 host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
 persisted changes.
 
-The binding editing entry exposes the following composables. Each input accepts
+`@adapttable/vue` exports the following composables. Each input accepts
 a `MaybeRefOrGetter` options object; the optional second argument is
 `ExternalStoreOptions`, whose `active` ref/getter further gates the owning scope.
 
@@ -88,7 +88,8 @@ a `MaybeRefOrGetter` options object; the optional second argument is
 | `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                               |
 
 `useEditableCell(input)` adapts the neutral `editableCellController` input into
-a computed controller. `useEditableCellModel(input)` takes
+a computed controller. `useEditableCellModel(input)`, from
+`@adapttable/vue/adapter`, takes
 `VueEditableCellProps<TRow>` and returns `ComputedRef<EditableCellModel<TRow>>`,
 adding activation/editor props, display content, unit mode, conflict prompt and
 focus/error wiring. The prop type specializes `EditableCellSlotProps` to Vue

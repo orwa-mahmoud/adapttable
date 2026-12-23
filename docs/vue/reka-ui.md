@@ -50,10 +50,10 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 
 ## Kit components
 
-| Component      | Entry points                   | Renders                                             |
-| -------------- | ------------------------------ | --------------------------------------------------- |
-| `FilterField`  | `/filters`, `/features`        | A filter definition's field with Reka controls.     |
-| `HeaderFilter` | `/header-filters`, `/features` | A column header filter button and its Reka popover. |
+| Component      | Entry points      | Renders                                             |
+| -------------- | ----------------- | --------------------------------------------------- |
+| `FilterField`  | `/filters`        | A filter definition's field with Reka controls.     |
+| `HeaderFilter` | `/header-filters` | A column header filter button and its Reka popover. |
 
 ## Controls and styling
 

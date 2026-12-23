@@ -27419,7 +27419,7 @@ The 0.5 release gives each Angular API one public home. It preserves the
 existing Angular names and feature behavior while separating application
 contracts, opt-in feature factories and adapter construction. This is a
 pre-1.0 breaking import-path change. The new paths require the 0.5 binding;
-they are not available in the published 0.4 binding.
+the 0.4 binding does not have them.
 
 ## Choose the entry by its role
 
@@ -27530,11 +27530,7 @@ Use the kit's factory when you want its native controls. The binding's
 for the kit's feature composition.
 
 Upgrade the binding and the affected kit releases together, following their
-published dependency ranges. Package versions remain independent: this
-binding change targets 0.5, while the native kits' new header-action support
-targets their next 0.2 minor. The release changesets also update Angular AI's
-binding dependency without adding an unrelated AI capability. No package is
-moved to 1.0 by this migration.
+published dependency ranges.
 
 ---
 
@@ -27732,13 +27728,6 @@ Material backdrop. RTL reaches the overlay content and positioning. Mobile
 cards preserve the editing, selection, detail, tree and action shell when a
 custom body renderer is supplied.
 
-## Verification
-
-The package carries the Angular conformance driver and feature regression
-suites, plus Material-specific control and overlay tests. Full package gates,
-coverage and browser acceptance must pass on the final integrated commit;
-source-level checks alone are not a release-readiness claim.
-
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)
 
@@ -27850,15 +27839,6 @@ reset the shared navigation or another kit's controls.
 
 ng-bootstrap intentionally uses Bootstrap CSS for controls it does not expose as
 Angular widgets. No controls are borrowed from another AdaptTable kit.
-
-## Validation status
-
-The kit includes conformance, feature and native-control regression tests plus a
-selector-by-selector stylesheet isolation test. Final integration must verify
-all package gates and browser interactions, including kit switching, fixed and
-sticky cells, narrow cards, both themes, RTL, Escape, focus restoration and
-repeated overlay opens. Those integrated checks are required before public
-release; the registry installation example does not claim they have passed.
 
 ---
 
@@ -28236,13 +28216,10 @@ The rows remain host-owned. This example turns URL synchronization off; see the
 
 ## Feature surface
 
-The implementation includes the full 40-entry feature surface, the optional
+The implementation includes every feature entry, the optional
 assistant, desktop and responsive mobile cards, RTL, SSR fixtures and host-owned
 writes. Filters use an anchored, backdrop-free card by default; drawer mode
 blocks the background and traps focus. Individual feature imports remain opt-in.
-
-The implementation and its focused CDK fixtures require integrated Angular 22
-compiler, coverage and browser verification before any release claim.
 
 ---
 
@@ -28361,14 +28338,6 @@ regression checks the rejected action, same-app manual retry and absence of
 duplicate updates. Other SSR, hydration and interaction checks remain required.
 See the [upstream pagination implementation](https://github.com/valor-software/ngx-bootstrap/blob/v22.0.0/src/pagination/pagination.component.ts)
 and [Angular hydration guidance](./ssr-rsc.md).
-
-## Verification
-
-The package includes native overlay/control fixtures, the feature-conformance
-suite, server-rendering and hydration tests, and CSS isolation/license checks.
-Final acceptance requires the integrated Angular compiler, tests and browser
-checks for mobile, RTL, keyboard focus, portal placement and kit switching.
-These checks also cover the documented upstream event-replay limitation.
 
 ---
 
@@ -28603,17 +28572,21 @@ native table would mix two control libraries.
 
 ## Where each optional import lives
 
-- Filters: `/filters`, `/header-filters`, `/saved-views`
+- Filters: `/filters`, `/header-filters`, `/saved-views`, and `/filtering`
+  for every filtering member in one call
 - Columns: `/column-menu`, `/column-groups`, `/resizable-columns`,
-  `/fit-columns`, `/multi-sort`, `/column-selection`
-- Rows: `/row-actions`, `/bulk-actions`, `/row-detail`, `/nested-table`,
-  `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`, `/tree`
+  `/fit-columns`, `/multi-sort`, `/column-selection`, and `/column-layout`
+  for every column-layout member in one call
+- Rows: `/selection`, `/row-actions`, `/bulk-actions`, `/row-detail`,
+  `/nested-table`, `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`,
+  `/tree`, `/extra-rows`, `/cell-span`, `/row-appearance`
 - Editing: `/editing`, with `batchEditing` on `/batch-editing`
 - Keyboard and tools: `/cell-navigation`, `/selection-stats`,
   `/find-in-table`, `/command-palette`, `/context-menu`
 - Analytics and layout: `/grouping`, `/grouping-panel`, `/pivot`,
   `/virtualize`, `/side-panel`, `/status-bar`, `/density`, `/fullscreen`
 - Export: `/export` and `/print`
+- The standard set: `/preset`
 
 Formula columns, sparklines, stream helpers and the Router adapter are binding
 entries: `@adapttable/angular/formula`, `/sparkline`, `/stream` and `/router`.
@@ -29210,7 +29183,7 @@ Do not fabricate an engine merely to claim capabilities.
 The table follows both the current `[source]` input and a signal supplied as
 that input. Replacing the source redirects rendered rows and reader actions to
 the new source; later changes from the old signal no longer drive the table.
-Removing the input returns to the live `data` and `mode` tier. The active
+Removing the input returns to the live `data` tier. The active
 built-in tier owns URL persistence, while inactive tiers keep private state
 and cannot rewrite the visible query.
 
@@ -29683,7 +29656,7 @@ to persist collapsed state together with widths, pins and order. See also
 
 `sparklineColumn` adds a small SVG chart as an Angular column renderer.
 It lives on the optional binding entry `@adapttable/angular/sparkline`, so it
-works with either Angular kit without a separate chart library.
+works with any Angular kit without a separate chart library.
 
 ## Draw a series in a column
 
@@ -29983,7 +29956,7 @@ that belongs to the endpoint.
 
 ## Find within the current table
 
-`findInTable()` is opt-in from either kit's `/find-in-table` entry.
+`findInTable()` is opt-in from any kit's `/find-in-table` entry.
 `findInTable({ button: true })` also draws a toolbar trigger. It supplies a
 find field, match navigation and marked results. Its table-scoped shortcut
 is Ctrl/Cmd+F when focus is within the table; it is not an instruction to fetch
@@ -30177,8 +30150,8 @@ Filters, operators and the nested tree participate in [URL state](./url-state.md
 and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. `[onClearFilters]` is told
 after any clear (a chip strip's Clear all, the drawer, or the no-results view)
-once the table has cleared. Feature definitions and
-overlay mode are configured before table initialization.
+once the table has cleared. Bind a new feature list to change the
+definitions or the overlay mode.
 
 Continue with [header filters](./header-filters.md), the
 [AND/OR builder](./filter-tree.md), or
@@ -30345,8 +30318,7 @@ export class HeaderFilters {
 ```
 
 Use matching `@adapttable/ng-zorro` imports for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Placement and dismissal
 
@@ -30384,8 +30356,8 @@ it does not supply native controls for a themed adapter. See
 
 Filter values and operators persist through [URL state](./url-state.md) and
 [saved views](./saved-views.md). Pass `[labels]` for translated names and
-`dir="rtl"` for the table's reading direction. Configure features before
-mounting; changing the feature list is not a live mode switch.
+`dir="rtl"` for the table's reading direction. Bind a new feature list to
+change them; unchanged features keep their state.
 
 ---
 
@@ -31318,7 +31290,7 @@ JavaScript predicates are not sent to an endpoint or stored in a URL.
 ## Component renderers and live props
 
 `FilterWidgetRenderProps` and `renderRegisteredFilter` are public exports
-from `@adapttable/angular`. The helper calls the registered renderer with
+from `@adapttable/angular/adapter`. The helper calls the registered renderer with
 `{ def, source, labels, className }`. `source` is a `FilterFormSource`: read
 current values from `source.extra` and write through `source.setExtra`.
 The labels are fully resolved. The automatic form passes `className` as
@@ -31607,7 +31579,7 @@ the value the host supplies.
 
 The NG-ZORRO kit publishes the same `selection()` entry. Replace the root
 kit import with `@adapttable/ng-zorro`; see [getting started](./getting-started.md)
-for package installation and first-release status.
+for package installation.
 
 ## Bulk actions and all matching rows
 
@@ -31721,8 +31693,8 @@ export class RowActions {
 }
 ```
 
-Both kit imports can use `@adapttable/ng-zorro` instead. These are workspace
-packages; consult [getting started](./getting-started.md) before setup.
+Both imports can come from `@adapttable/ng-zorro`, or any other kit, instead. See
+[getting started](./getting-started.md) for installation.
 
 ## Actions and mutations
 
@@ -31823,8 +31795,7 @@ export class ExpandPeople {
 
 Use the NG-ZORRO root and `/row-detail` imports together for its disclosure
 control.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Renderer and lifecycle
 
@@ -31832,7 +31803,8 @@ The context contains `$implicit` and `row`. An `ng-template` can use
 `let-row`, while a component declares `row = input.required<TRow>()` as
 above. Only declared component inputs receive context values.
 
-The shell reads its features when it initializes. When using a template
+The shell reads its features when it initializes and again when the bound
+list changes. When using a template
 queried with `viewChild`, make sure the template exists before constructing
 the mounted table's feature list. Do not read a required view query in a
 field initializer before Angular has created that view. A component renderer
@@ -31841,7 +31813,7 @@ avoids that ordering issue.
 Several rows may be open at once. Expansion is keyed by stable row ID, so a
 row can leave the page and return with its panel still open during that
 table's lifetime. It is separate from tree expansion and group collapse and
-is not written into URL state or saved views. The optional ID array seeds
+is not written into URL state or saved views. The optional `defaultExpandedRowIds` list seeds
 the initial open set; it is not a controlled input.
 
 On collapse, the detail content is removed. A detail component should own
@@ -31964,8 +31936,8 @@ template-based feature only after the template query is available.
 
 ## Expansion, loading and scope
 
-The second factory argument is an optional array of initially expanded
-parent IDs. Expansion uses the same state as [row detail](./row-expansion.md)
+The optional second argument is `{ defaultExpandedRowIds }`, the parent IDs
+that start expanded. Expansion uses the same state as [row detail](./row-expansion.md)
 and works on desktop rows and mobile cards. A returned `undefined` means
 that row has no nested table content; it does not remove the feature's
 disclosure column. A detail renderer can provide fallback content when both
@@ -32266,8 +32238,7 @@ export class OrderedTasks {
 This example has a flat, unfiltered, unsorted list, so the source order and
 host array order agree. `applyRowReorder` returns a copy. For NG-ZORRO, use
 its root and `/row-reorder` imports; the neutral host helper stays in core.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Index and write contracts
 
@@ -32385,8 +32356,7 @@ export class PinnedPeople {
 
 The NG-ZORRO equivalent imports its table from `@adapttable/ng-zorro` and
 the feature from `@adapttable/ng-zorro/row-pinning`.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Which rows can be pinned
 
@@ -32421,7 +32391,7 @@ then requests a new value from the host instead of mutating the supplied
 lists.
 
 `RowPinningFeatureOptions.pinnedRowIds` accepts `MaybeSignal<RowPinState>`:
-a state object or an Angular signal of one. Both kit shells follow that
+a state object or an Angular signal of one. Every kit shell follows that
 signal after mounting. In the example, row-menu actions request the next
 lists through `onPinnedRowIdsChange`, and the host writes them with
 `signal.set`. The host's buttons write the same signal directly. Pass
@@ -32551,7 +32521,7 @@ accessible name and reading direction.
 
 # Angular row and column spanning
 
-`cellSpan(getCellSpan, appearance?)` lets an origin cell cover adjacent
+`cellSpan(getCellSpan, { appearance? })` lets an origin cell cover adjacent
 rows or columns. Covered cells are omitted from the rendered grid. The
 callback sees visual body order, which matters when rows are pinned.
 
@@ -32603,8 +32573,7 @@ export class TeamSpans {
 ```
 
 Use the NG-ZORRO root and `/cell-span` entry together for its rendering.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Callback contract
 
@@ -32816,8 +32785,7 @@ export class StyledTasks {
 
 Use `@adapttable/ng-zorro` and its `/row-appearance` entry for the NG-ZORRO
 table.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Callback values
 
@@ -32828,7 +32796,7 @@ An explicit row height takes precedence over a height in the style object.
 Use record identity or values for business meaning: sorting and paging can
 change the index.
 
-Callbacks belong to the feature initialized with the table. Host data can
+Callbacks belong to the bound feature; bind a new one to change them. Host data can
 change reactively; use immutable row updates so Angular and the source see
 those changes. Avoid expensive formatting or remote work inside a style
 callback because layout can read it repeatedly.
@@ -32873,8 +32841,7 @@ and [customization](./customization.md).
 
 `cellNavigation()` turns the desktop table into a keyboard grid with one active
 cell, range selection, clipboard actions and optional fill. Compose it from the
-same kit as `AdaptDataTable`. The [getting-started guide](./getting-started.md) describes installation
-and first-release status.
+same kit as `AdaptDataTable`. The [getting-started guide](./getting-started.md) describes installation.
 
 ## Observe the selected rectangle
 
@@ -33049,8 +33016,7 @@ For fixed groups, replace the panel factory with `grouping(["team", "status"])`
 from `/grouping`. The panel already owns grouping; a second `grouping()` feature
 is unnecessary. For NG-ZORRO, use its matching root, `/grouping` and
 `/grouping-panel` entries.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Grouping state, URL persistence and client-side pagination
 
@@ -33337,8 +33303,7 @@ export class InvoiceTotals {
 }
 ```
 
-See [getting started](./getting-started.md) for installation
-and first-release status. Use the equivalent
+See [getting started](./getting-started.md) for installation. Use the equivalent
 `@adapttable/angular-unstyled` imports for native controls; `aggregate` always
 comes from the binding.
 
@@ -33469,8 +33434,7 @@ The initializer runs in an Angular injection context. `config` and `collapsed`
 are signals and must be called when rendering or calculating. Use
 `@adapttable/ng-zorro/pivot` with the NG-ZORRO root table for that kit's panel
 and row-header controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Configure pivot axes, measures and URL state
 
@@ -33676,7 +33640,7 @@ See [Aggregation](./aggregation.md), [Column groups](./column-groups.md),
 # Angular formula columns
 
 `buildFormulaColumns()` converts formula specifications into Angular
-`ColumnDef` values. Import it from `@adapttable/angular/formula`; neither kit has
+`ColumnDef` values. Import it from `@adapttable/angular/formula`; no kit has
 a `/formula` factory. The formula engine is opt-in, and the host keeps the
 formula list and source rows.
 
@@ -33737,8 +33701,7 @@ export class FormulaLines {
 
 Use `@adapttable/ng-zorro` for the root component when using that kit; the
 formula imports stay on the binding.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Expressions, references and errors
 
@@ -33860,7 +33823,7 @@ indent and disclosure; leaves use an equal-width spacer. Without
 `onExpandedIdsChange` can observe changes without taking control.
 
 `TreeFeatureOptions.expandedIds` accepts `MaybeSignal<readonly string[]>`:
-an array or an Angular signal of IDs. Both kit shells follow the signal
+an array or an Angular signal of IDs. Every kit shell follows the signal
 passed to `tree()` after mounting. Pass the signal itself, as above, rather
 than the snapshot returned by `this.expandedIds()`. The change callback
 requests the next IDs; the host accepts them with `signal.set`. Updating
@@ -33992,10 +33955,10 @@ the old layout.
 Use corresponding paths under `@adapttable/angular-unstyled` for native
 controls. The features are independent of sorting and row selection.
 
-The menu offers renaming when you provide `[onColumnRename]` and the column
-allows it with `renameable: true`. That callback receives the stable key and
-new display name. The layout keeps the name; the key used in server queries
-and row operations stays unchanged.
+The menu offers renaming when you pass `columnMenu({ onRename })` and the
+column allows it with `renameable: true`. `onRename(key, name)` receives the
+stable key and new display name. The layout keeps the name; the key used in
+server queries and row operations stays unchanged.
 
 `lockPosition`, `lockVisibility`, `lockWidth` and `lockPin` disable the
 corresponding user changes. Use `minWidth` and `maxWidth` for pixel bounds.
@@ -34073,8 +34036,7 @@ export class SavedPeople {
 ```
 
 Use the corresponding `@adapttable/ng-zorro` imports for NG-ZORRO.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 The shell supplies its actual URL backend and namespace to the menu. This
 also works with `[urlSync]="false"`: the view captures the table's private
@@ -34210,8 +34172,7 @@ export class LargeInventory {
 
 All supported kits expose `/virtualize`; change the root and feature imports together to
 `@adapttable/ng-zorro` for NG-ZORRO.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Enable the appropriate window
 
@@ -34493,10 +34454,12 @@ exists.
 ## State and defaults
 
 The base store includes page, limit, search (`q`), sorting, grouping and
-simple filter keys (`f_*`). The AND/OR tree uses `ft`. Feature slices include
-column visibility/order/widths/pins/names, column-group collapse, collapsed
-row groups, row pins (`rowPin`), density, find, pivot and formulas.
-Only composed features consume their associated state.
+simple filter keys (`f_*`). The AND/OR tree uses `ft`. Row pins (`rowPin`),
+density, find, pivot and formulas join when their feature is composed. Column
+visibility, order, widths, pins, names and column-group collapse reach the URL
+only when you bind `injectColumnLayoutUrlState` to `[columnLayout]` and
+`(columnLayoutChange)`, as [column management](./column-management.md) shows.
+Collapsed row groups need `injectGroupCollapseUrlState`.
 
 `[defaults]` supplies values while the URL has no value for that key.
 Clearing a defaulted value records an explicit empty parameter so it does
@@ -34518,9 +34481,10 @@ keeps the view state in the table's store. `injectLocalTableViewState`
 `arrayExtraKeys`, `injector`) returns the same `state()` signal and setters as
 `injectTableUrlState` from memory alone.
 
-Use `injectColumnLayoutUrlState`, `injectDensityUrlState`,
-`injectGroupCollapseUrlState` and `injectRowPinningUrlState` from the binding
-when building a custom shell. Pivot and formula slices come from
+`injectColumnLayoutUrlState` and `injectGroupCollapseUrlState` serve a kit
+table and a custom shell alike. `injectDensityUrlState` and
+`injectRowPinningUrlState` are for a custom shell or for state your component
+holds. Pivot and formula slices come from
 `@adapttable/angular/pivot` and `@adapttable/angular/formula`. All slices for
 one table must share its adapter and namespace. Debounced slice writes flush
 when their injection context is destroyed.
@@ -34607,10 +34571,12 @@ export class InvoiceExport {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 The same factory is available from `@adapttable/ng-zorro/export`, paired with
 that kit's root `AdaptDataTable`.
-See [Getting started](./getting-started.md) for installation
-and first-release status.
+See [Getting started](./getting-started.md) for installation.
 
 ## Choose rows and columns explicitly
 
@@ -34731,6 +34697,9 @@ export class ShipmentWorkbook {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 This example uses the NG-ZORRO kit. The equivalent native
 controls use `@adapttable/angular-unstyled` and
 `@adapttable/angular-unstyled/export`. Load NG-ZORRO's global stylesheet in
@@ -34820,9 +34789,11 @@ export class PrintableLines {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 Use the matching `@adapttable/ng-zorro` imports for NG-ZORRO controls.
-See [getting started](./getting-started.md) for installation and first-release
-status. `print(callback, { button: true })` adds a separate print
+See [getting started](./getting-started.md) for installation. `print(callback, { button: true })` adds a separate print
 button; the host callback runs on activation and owns the browser print flow.
 It does not start automatically during SSR.
 
@@ -34942,8 +34913,7 @@ Merge the hydration provider into your existing application configuration and
 use the server bootstrap generated for your Angular SSR application. The table
 does not replace that bootstrap. The equivalent NG-ZORRO root component is
 `@adapttable/ng-zorro`; load its global stylesheet in the host.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Match the request and client state
 
@@ -35466,13 +35436,12 @@ export class OrdersToolbar {
 ```
 
 The `window.print()` call runs on a user action, not during server rendering.
-The callback owns the print behavior; pass `true` as the second argument to
+The callback owns the print behavior; pass `{ button: true }` as the second argument to
 show its toolbar button. Without it, the print action can still be offered in
 the command palette.
 
 For NG-ZORRO, change all kit imports together to `@adapttable/ng-zorro`.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Toolbar templates
 
@@ -35520,8 +35489,7 @@ editing, virtualization, a command palette or every separately available
 feature.
 
 The result is an ordinary array. Import individual entries when a small import
-graph matters. Angular kits expose individual feature entries and a `/preset`; there is no kit `/preset` entry, and it is
-not React's headless feature aggregate.
+graph matters. Angular kits expose individual feature entries and a `/preset`.
 
 ## State, focus and browser support
 
@@ -35654,8 +35622,7 @@ export class ProjectCommands {
 ```
 
 Use the root and feature entries under `@adapttable/ng-zorro` for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status. A command is
+See [getting started](./getting-started.md) for installation. A command is
 `{ key, label, onSelect }`, with optional `disabled`, `danger` and
 `separatorBefore`. `onSelect` is a function, not an Angular event output. Labels
 for custom commands are already-localized text supplied by the application.
@@ -35677,8 +35644,8 @@ not conflict with your surrounding app. The palette supports search, active
 item keyboard movement, Enter activation and Escape dismissal. Disabled
 commands remain identifiable but cannot run.
 
-`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Both kit
-shells follow the signal passed to the feature after mounting. In the example,
+`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Every kit
+shell follows the signal passed to the feature after mounting. In the example,
 the toolbar trigger, shortcut, Escape and selection request open-state changes
 through `onOpenChange`; the host accepts them with `this.paletteOpen.set(open)`.
 The host can also call `this.paletteOpen.set(true)` or `.set(false)` itself.
@@ -36021,8 +35988,7 @@ frame format is a JSON patch array, for example
 `[{"type":"update","id":"s1","changes":{"available":9}}]`. A custom `parse`
 function can adapt another protocol. Use the NG-ZORRO root table if that is your
 kit; the stream entry remains on the binding.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Connection lifecycle
 
@@ -36096,9 +36062,9 @@ Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
 installation command, required styles and application providers.
 
-The native table includes search, sorting and multi-sort, paged or infinite
-loading, row selection, responsive mobile cards, grouped column headings,
-controlled column layout and loading/error states. Optional native features add
+The native table includes search, sorting, paged or infinite loading,
+responsive mobile cards, controlled column layout and loading/error states.
+Optional native features add row selection, multi-sort, grouped column headings,
 filters and header filters, cell/row/batch editing, grouping, tree data, row
 details and nested tables, resizing, row presentation and actions, density,
 fullscreen and Saved Views. The [Vue feature guide](./features.md) lists their
@@ -36109,7 +36075,7 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The twelve styled adapters expose the same 41 canonical feature factories, with
+The twelve styled adapters expose the same feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
 `PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
@@ -36140,9 +36106,19 @@ these vendor versions with Vue 3.5.44, TypeScript 6.0.3 and vue-tsc 3.3.12:
 Each case reproduces with vendor-only imports, without importing AdaptTable.
 Every public AdaptTable entry in these three kits passes a separate strict
 declaration check. TypeScript 5.9.3 did not resolve the vendor failures either.
-These results do not establish a fully passing dependency-type gate for the
-three host applications; projects requiring that gate should wait for a
-verified compatible vendor release.
+
+A 2026-12-23 check of three more vendors, with Vue 3.5.43 and the same
+TypeScript and vue-tsc, also used vendor-only imports:
+
+| Vendor                  | Remaining errors with dependency checking enabled                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Ant Design Vue 4.2.6    | Vue `GlobalComponents` constraints.                                                                           |
+| BootstrapVue Next 1.5.0 | Vue `GlobalComponents` constraints, unresolved `@floating-ui/core` declaration paths and Web Bluetooth names. |
+| Vuestic UI 1.10.3       | An undeclared generic (`T_2`) and slot-map constraints in its own declarations.                               |
+
+These results do not establish a fully passing dependency-type gate for a host
+application on any of the six kits; projects requiring that gate should wait
+for a verified compatible vendor release.
 
 Before diagnosing an upstream error, complete the host configuration:
 
@@ -37012,7 +36988,7 @@ popovers, dialogs, tabs and radio groups.
 
 ## Availability and versions
 
-This is a new package; its first release is `0.1.0`. Install
+Install
 `@adapttable/vue-headless-ui` and its UI-kit peers using
 [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete the
 application setup below.
@@ -37496,10 +37472,10 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 
 ## Kit components
 
-| Component      | Entry points                   | Renders                                             |
-| -------------- | ------------------------------ | --------------------------------------------------- |
-| `FilterField`  | `/filters`, `/features`        | A filter definition's field with Reka controls.     |
-| `HeaderFilter` | `/header-filters`, `/features` | A column header filter button and its Reka popover. |
+| Component      | Entry points      | Renders                                             |
+| -------------- | ----------------- | --------------------------------------------------- |
+| `FilterField`  | `/filters`        | A filter definition's field with Reka controls.     |
+| `HeaderFilter` | `/header-filters` | A column header filter button and its Reka popover. |
 
 ## Controls and styling
 
@@ -37579,13 +37555,13 @@ const features = [selection(), densityChooser()];
 
 ## Kit components
 
-| Component                                   | Entry points                   | Renders                                                                       |
-| ------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
-| `FilterField`                               | `/filters`, `/features`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
-| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`, `/features`        | A definition's built-in field, without the registry lookup.                   |
-| `FilterTree`                                | `/filters`, `/features`        | The AND/OR filter tree builder with shadcn controls.                          |
-| `FilterChips`, `FilterChipsProps`           | `/filters`, `/features`        | The active filter chips with remove and clear buttons.                        |
-| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters`, `/features` | A column header filter button and its popover.                                |
+| Component                                   | Entry points      | Renders                                                                       |
+| ------------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `FilterField`                               | `/filters`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
+| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`        | A definition's built-in field, without the registry lookup.                   |
+| `FilterTree`                                | `/filters`        | The AND/OR filter tree builder with shadcn controls.                          |
+| `FilterChips`, `FilterChipsProps`           | `/filters`        | The active filter chips with remove and clear buttons.                        |
+| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters` | A column header filter button and its popover.                                |
 
 ## Controls and styling
 
@@ -37870,29 +37846,32 @@ with the Unstyled kit. A React or Angular import does not define a Vue feature.
 ## Styled adapter feature entries
 
 Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
-Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same 41 canonical feature factories. This describes their callable
+Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same feature factories. This describes their callable
 feature surface, not identical optional helper exports or a completed browser
 validation run. Import a factory from the selected adapter's focused path; every
 visible field, button, menu and dialog belongs to that adapter's kit.
 
-The common entries include the native import map above through `/export`, plus:
+The common entries are the native import map above, plus:
 
-| Import suffix       | Canonical factories       |
-| ------------------- | ------------------------- |
-| `/column-menu`      | `columnMenu`              |
-| `/cell-navigation`  | `cellNavigation`          |
-| `/column-selection` | `columnSelectionCheckbox` |
-| `/find-in-table`    | `findInTable`             |
-| `/status-bar`       | `statusBar`               |
-| `/selection-stats`  | `selectionStats`          |
-| `/grouping-panel`   | `groupingPanel`           |
-| `/row-reorder`      | `rowReorder`              |
-| `/virtualize`       | `virtualize`              |
-| `/bulk-actions`     | `bulkActions`             |
-| `/command-palette`  | `commandPalette`          |
-| `/context-menu`     | `contextMenu`             |
-| `/side-panel`       | `sidePanel`               |
-| `/print`            | `print`                   |
+| Import suffix       | Canonical factories               |
+| ------------------- | --------------------------------- |
+| `/column-menu`      | `columnMenu`                      |
+| `/cell-navigation`  | `cellNavigation`                  |
+| `/column-selection` | `columnSelectionCheckbox`         |
+| `/find-in-table`    | `findInTable`                     |
+| `/status-bar`       | `statusBar`                       |
+| `/selection-stats`  | `selectionStats`                  |
+| `/grouping-panel`   | `groupingPanel`                   |
+| `/row-reorder`      | `rowReorder`                      |
+| `/virtualize`       | `virtualize`                      |
+| `/bulk-actions`     | `bulkActions`                     |
+| `/command-palette`  | `commandPalette`                  |
+| `/context-menu`     | `contextMenu`                     |
+| `/side-panel`       | `sidePanel`                       |
+| `/print`            | `print`                           |
+| `/preset`           | `standardFeatures`                |
+| `/assistant`        | `tableAssistant`, `agentApproval` |
+| `/pivot`            | a controlled `PivotPanel`         |
 
 `SavedViewsPanel` is also available from each adapter's `/saved-views` entry.
 `/column-selection` is the canonical path even where `/cell-navigation` also
@@ -37900,28 +37879,14 @@ exports `columnSelectionCheckbox`. Use `/nested-table` for `nestedTable`; older
 exports from `/row-detail` remain available. These aliases do not install a
 second feature or require a migration of saved state.
 
-### Optional helpers differ by adapter
+### Optional entries
 
-Every Vue kit offers a `/preset` entry (`standardFeatures()`) plus individual feature entries; kits do not export a `/features` barrel (that entry belongs to the `@adapttable/vue` binding).
-For example, `import { editing } from "@adapttable/element-plus/editing";
-import { filters } from "@adapttable/element-plus/filters";`
-uses the same Element Plus controls and factory signatures as the individual
-entries. The barrel is optional and is never imported by the base table.
-
-| Adapter                          | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
-| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`     | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`       | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`           | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-headless-ui`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-ark-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/bootstrap-vue-next` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuestic-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/shadcn-vue`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`             | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+Every Vue kit offers `/preset` (`standardFeatures()`), `/assistant`, a
+controlled `PivotPanel` from `/pivot`, and `/export-pdf` and `/export-xlsx`.
+Naive UI adds `/renderers`. Reka UI, shadcn-vue, Ark UI and Headless UI also
+export `/formula`, `/sparkline` and `/stream`; with any other kit import those
+from the binding's `/formula`, `/sparkline` and `/stream`. The `/features`
+entry belongs to the `@adapttable/vue` binding; kits have none.
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -37941,7 +37906,7 @@ The binding's Chrome provides structure, typed slots, localized labels and
 lifecycle ownership. Adapters fill those slots and forward semantic attributes,
 class hooks and real element refs. The Unstyled kit uses native HTML controls;
 styled adapters use their own kit components. Importing a base table does not
-install a feature barrel, optional writers or an AI runtime.
+install optional features, writers or an AI runtime.
 
 Desktop headers own header filters and resize handles. Mobile cards retain
 applicable toolbar controls, row actions and move buttons; side panels stack
@@ -37961,7 +37926,7 @@ application's SSR or browser gate is complete.
 ## Headless UI feature entries
 
 `@adapttable/vue-headless-ui` renders the Vue table with Headless UI components
-and its own stylesheet. Its 41 canonical feature factories use the same table
+and its own stylesheet. Its feature factories use the same table
 model and host-owned callbacks as the binding. Import factories from their
 focused kit entries; the root `DataTable` entry does not import optional writer
 integrations or assistant controls.
@@ -37976,10 +37941,10 @@ does not provide.
 ## Reka UI feature entries
 
 `@adapttable/reka-ui` renders the Vue table with Reka primitives and its own
-stylesheet. Its 41 canonical feature factories use the same table model and
+stylesheet. Its feature factories use the same table model and
 host-owned callbacks as the binding. Import factories from their focused kit
 entries, or the kit `/preset`. The root `DataTable` entry does not
-import that barrel, optional writer integrations or assistant controls.
+import the preset, optional writer integrations or assistant controls.
 
 The kit includes filtering and header filters; cell, row and batch editing;
 column management, grouping, tree data and nested tables; keyboard navigation,
@@ -38283,7 +38248,7 @@ const rowKey = (row: Person) => row.id;
 </template>
 ```
 
-Use `searchable="false"` to omit the search field, and `getSearchText` to choose the text searched for each row. `searchDebounceMs` controls the draft delay, and `searchPlaceholder` sets the search box placeholder ahead of the `searchPlaceholder` label. With a supplied server source, query changes request data from the host; the table does not download the complete dataset to sort it.
+Use `:searchable="false"` to omit the search field, and `getSearchText` to choose the text searched for each row. `searchDebounceMs` controls the draft delay, and `searchPlaceholder` sets the search box placeholder ahead of the `searchPlaceholder` label. With a supplied server source, query changes request data from the host; the table does not download the complete dataset to sort it.
 
 A custom header owns its sort control. Invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
 
@@ -38340,7 +38305,7 @@ Use `paginationMode="infinite"` for the infinite layout. A frontend source pages
 
 An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
 
-Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `urlSync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
+Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `:url-sync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager
 
@@ -38454,7 +38419,7 @@ Use the [live demo](/vue/demo/) or [Feature Lab](/vue/demo/all-options/) to swit
 
 # Responsive Vue tables and mobile cards
 
-Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across ten adapters.
+Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across every Vue kit.
 
 Cards are automatic below `mobileBreakpoint` (768px by default). Omit
 `forceMobile` to follow the viewport, set it to `true` to always show cards, or
@@ -39630,7 +39595,7 @@ controls, and `dirtyIndicators()` enables dirty markers. `DirtyEdits` gives a
 host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
 persisted changes.
 
-The binding editing entry exposes the following composables. Each input accepts
+`@adapttable/vue` exports the following composables. Each input accepts
 a `MaybeRefOrGetter` options object; the optional second argument is
 `ExternalStoreOptions`, whose `active` ref/getter further gates the owning scope.
 
@@ -39646,7 +39611,8 @@ a `MaybeRefOrGetter` options object; the optional second argument is
 | `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                               |
 
 `useEditableCell(input)` adapts the neutral `editableCellController` input into
-a computed controller. `useEditableCellModel(input)` takes
+a computed controller. `useEditableCellModel(input)`, from
+`@adapttable/vue/adapter`, takes
 `VueEditableCellProps<TRow>` and returns `ComputedRef<EditableCellModel<TRow>>`,
 adding activation/editor props, display content, unit mode, conflict prompt and
 focus/error wiring. The prop type specializes `EditableCellSlotProps` to Vue
@@ -39737,8 +39703,10 @@ the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
 current loading model.
 
-`rowDetail<TRow>(render, defaultExpandedRowIds?, options?)` renders a `VNodeChild`
-panel below a data row. `nestedTable<TRow>(nested, defaultExpandedRowIds?, options?)`
+`rowDetail<TRow>(render, options?)` renders a `VNodeChild`
+panel below a data row. `options` takes `defaultExpandedRowIds`, or the
+controlled pair `expandedRowIds` / `onExpandedRowIdsChange`.
+`nestedTable<TRow>(nested, options?)`
 uses a `NestedTableFor<TRow>`, a row callback returning `NestedTable | undefined`.
 A `NestedTable` contains an optional label and `table(defaults): VNodeChild`:
 
@@ -39778,7 +39746,7 @@ with `urlSync: false` and `searchable: false` by default;
 accessible region renderer and falls back to ordinary detail content when no
 nested table is returned.
 
-These headless composables come from the binding `/features` entry (also
+These headless composables come from `@adapttable/vue` (also
 re-exported by the corresponding native hierarchy entries):
 
 | Composable                                               | Controlled state and actions                                                                                                                                                                              |
@@ -39915,11 +39883,11 @@ For example, `aggregate<Person>({ score: "sum" })(people)` computes a score
 summary for host-rendered content. The binding uses the shared aggregation
 registry; this helper does not install a footer summary row.
 
-`cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, appearance?: CellSpanAppearance)`
+`cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, options?: CellSpanOptions)`
 uses a callback receiving `GetCellSpanArgs`: row, column, dataset row index,
 column index and visual `sectionRows`/`sectionRowIndex`. Return
 `CellSpanRequest` with optional `rowSpan`/`colSpan`; omitted dimensions are one.
-Appearance is `"merged"` or `"plain"`. For example,
+`options.appearance` is `"merged"` or `"plain"`. For example,
 `cellSpan<Person>(({ column }) => column.key === "name" ? { colSpan: 2 } : undefined)`
 merges the name with its next visible column on desktop. Neutral
 `resolveCellSpan(args, getCellSpan, maxColumns, maxRows)` clamps requested
@@ -39951,6 +39919,56 @@ persistence promise. `rowActionControls(input: RowActionControlsInput<TRow>)`
 produces labeled, semantic controls and guards delayed confirmation against
 feature removal. Use it when implementing a kit; the native table already
 uses this projection.
+
+## Column groups
+
+A column with `children` is a group: its `header` spans the columns under it.
+`collapsibleColumnGroups()` adds a toggle to each group heading, and
+`collapsedKey` names the child that stays visible while the group is folded.
+`columnGroups()` draws the same headings without the toggle.
+
+```vue
+<script setup lang="ts">
+import type { ColumnInput } from "@adapttable/vue";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { collapsibleColumnGroups } from "@adapttable/vue-unstyled/column-groups";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  role: string;
+}
+const rows: Person[] = [
+  { id: "ada", name: "Ada", team: "Research", role: "Engineer" },
+];
+const columns: ColumnInput<Person>[] = [
+  { key: "name" },
+  {
+    header: "Assignment",
+    collapsedKey: "team",
+    children: [{ key: "team" }, { key: "role" }],
+  },
+];
+const features = [collapsibleColumnGroups()];
+const rowKey = (person: Person) => person.id;
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+    table-label="People and assignments"
+  />
+</template>
+```
+
+Folding **Assignment** leaves the Team column under the heading and hides Role.
+The folded state lives on the column layout, so it reaches the URL when the
+layout is bound to `useColumnLayoutUrlState`; see
+[Saved Views and URL state](./saved-views.md).
 
 ## Row clicks
 
@@ -40088,7 +40106,7 @@ const features = [
 reactive default IDs; `UseGroupCollapseUrlStateResult` is the ref/change pair
 above. `useDensityUrlState(options?, activity?)` accepts
 `UseDensityUrlStateOptions`, returning `UseDensityUrlStateResult` with a
-`density` ref, `onDensityChange` and `flush`. `Density` aliases `TableDensity`;
+`density` ref, `onDensityChange` and `flush`.
 `URL_WRITE_DEBOUNCE_MS` exposes the shared write delay.
 `useRowPinningUrlState(options?)` accepts `UseRowPinningUrlStateOptions`
 (`enabled`, adapter, sync and key) and returns
@@ -40300,13 +40318,15 @@ columns, hierarchy and view controls, then use these contract guides for:
 
 The [root API index](/react/api/#vue-actions-and-adapter-channels) also maps these
 Vue exports to their owning entries. Separate formula, pivot, sparkline and
-stream helpers are not automatically loaded by the feature barrel.
+stream helpers are not loaded by a kit's root entry.
 
 The native `/preset` entry exports `standardFeatures` and
 `StandardFeatureOptions<TRow>`. Native `/export` is the CSV entry. Binding
 `/pdf` and `/xlsx`, and native `/export-pdf` and
 `/export-xlsx`, expose `exportPdf` / `exportXlsx`,
-`ExportPdfOptions<TRow>` / `ExportXlsxOptions<TRow>` and writer utilities. Native `/features` also exports these factories.
+`ExportPdfOptions<TRow>` / `ExportXlsxOptions<TRow>` and writer utilities.
+Composing more than one export factory yields one button, the last one's
+format; see [actions](./actions.md).
 See [export scope and lifecycle](./actions.md) and
 [standard native composition](./features.md#standard-native-features).
 
@@ -40319,7 +40339,7 @@ importing the binding root never installs controls, optional features or AI.
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
 `@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/vue-ark-ui`,
 `@adapttable/bootstrap-vue-next`, `@adapttable/vuestic-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
-`@adapttable/quasar` export their own `DataTable` and 41 canonical feature
+`@adapttable/quasar` export their own `DataTable` and the same feature
 factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
 import another framework binding or replace the table engine.
@@ -40330,11 +40350,9 @@ binding factory alone does not do so. Use `/column-selection` for
 `columnSelectionCheckbox` and `/nested-table` for `nestedTable` on every kit.
 Older aliases remain available where they were already exported.
 
-Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
-documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
-provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
-Ark UI, BootstrapVue Next, Vuestic UI, Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
-`pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
+Every Vue kit exports `/preset`, `/assistant`, a controlled `/pivot` panel,
+`/export-pdf` and `/export-xlsx`. Pass `pdfWriter` or `xlsxWriter` from binding
+`/pdf` or `/xlsx` to `/export` when you need writer options.
 
 Shared pivot data, formulas, streams and sparkline helpers remain available from
 `@adapttable/vue/pivot`, `/formula`, `/stream` and `/sparkline` regardless of the
@@ -40741,7 +40759,7 @@ once the owning scope is live, and hold their default on the server.
 | Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
 | Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                                                             |
 | Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
-| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `onColumnRename`, `fitColumns`, `columnWidths`, `collapsibleColumnGroups`. Group headings and native desktop collapse buttons render; cards honor the resulting visibility.                                        |
+| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`.                |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |
 | Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                |
 | Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                       |
@@ -40899,11 +40917,6 @@ Additional class hooks land on their corresponding functional elements:
   `loadingCell`, `loadingCards`, `loadingCard`, `loadingLine`.
 - Affordances and announcements: `searchIcon`, `exportSpinner`,
   `gridAnnouncer`, `rowReorderAnnouncer`, `tableStatusAnnouncer`.
-
-The Vue targets `row-action`, `grid-focus-announcer` and `status`
-are corrected to the canonical `action-button`, `grid-announcer` and
-`table-status-announcer` targets. Update selectors that used those old part
-names.
 
 ## Adapter shell and structural Chrome
 
@@ -41096,8 +41109,8 @@ wins, with a development warning. `featureOptionsOf(features)` merges patches;
 call it after normalization. `featureSlotFillsOf(features)` returns slot fills
 by ID; `renderFeatureSlot(key, fills, props)` returns the drawn Vue children.
 `assertRequiredSlots(features, fills)` throws when a declared required control
-has no fill. Use `featureSlotKey`, `featureStateKey` and `slotRender` from the
-feature entry to create typed neutral keys and fills.
+has no fill. Use `featureSlotKey`, `featureStateKey` and `slotRender` from
+`@adapttable/vue/adapter` to create typed neutral keys and fills.
 
 ```ts
 import { watch } from "vue";
@@ -41339,14 +41352,8 @@ own structurally compatible conversation state.
 ## Choose an assistant presentation
 
 The same `TableAssistant`, `AgentApproval`, `tableAssistant()` and
-`agentApproval()` API is exported by:
-
-- `@adapttable/vue-unstyled/assistant`, with native HTML controls.
-- `@adapttable/reka-ui/assistant`, with Reka primitives.
-- `@adapttable/vue-headless-ui/assistant`, with Headless UI Dialog, Menu and
-  Listbox components.
-- `@adapttable/shadcn-vue/assistant`, with shadcn Sheet, input, button and other
-  copied kit controls.
+`agentApproval()` API is exported by every kit's `/assistant` entry, drawn with
+that kit's controls.
 
 Replace both the table and assistant imports when adapting the example above.
 Keep `tableAgent`, `useTableAssistant` and optional `useSpeechInput` on
@@ -41362,8 +41369,7 @@ and defer browser transport, focus and speech resources until mounting. Removing
 or suspending the owning component retires its pending UI work.
 
 The [shadcn-vue action lab](/vue/demo/shadcn-vue/action-surfaces/) uses a local
-fixture to exercise the real assistant controls. It is not a live model session
-or a statement that browser CI has passed.
+fixture to exercise the real assistant controls with no live model.
 
 ## Approval and controlled state
 
@@ -41876,7 +41882,7 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. Automatic focus recovery after removing the focused row or column is not yet implemented. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When the focused cell's element is replaced and focus falls back to the page, focus returns to the cell now at that address; when no cell is there, focus stays where the browser left it. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 
@@ -41898,7 +41904,7 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 
 The binding entries expose UI-free models and structural Chrome. Adapter implementations supply every visible search field, button, checkbox, fill handle and status element through required typed slots. There is no native fallback in the binding. Native controls belong to `@adapttable/vue-unstyled`.
 
-The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-focus-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
+The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
 
 ## A grid model for a custom Vue adapter
 
@@ -42001,9 +42007,8 @@ current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,
 `sidePanel`, `undoRedoButtons`, `exportCsv` and `print` are available through each
-adapter's focused entries. Dedicated `exportPdf` and `exportXlsx` factories are
-exported by Unstyled, Reka UI, Headless UI, shadcn-vue and Quasar; the other kits accept those
-writers through their own `exportCsv` factory.
+adapter's focused entries. Dedicated `exportPdf` and `exportXlsx` factories live
+on every kit's `/export-pdf` and `/export-xlsx` entries.
 
 The binding owns structural Chrome and reads the neutral engine's state. A kit supplies every visible control through required typed slots. The native adapter fills these slots with native buttons, inputs, a dialog and a manual popover. No visible HTML-control fallback is installed by the binding.
 
@@ -42024,7 +42029,7 @@ writer. The writer utilities remain available for custom compositions such as
 shared `scope`, `columns`, `filename`, `onBeforeExport` and `onAfterExport`
 options while fixing the document writer. Import each type from its matching
 `@adapttable/vue/pdf` or `@adapttable/vue/xlsx` binding entry, or the matching
-adapter `/export-pdf` or `/export-xlsx` entry where it exists. See the
+adapter `/export-pdf` or `/export-xlsx` entry. See the
 [export options](../exporting.md) for the shared fields and server routes.
 
 A table has one current export format. These factories share the `export-csv`
@@ -42033,10 +42038,8 @@ feature identity, so a later declaration replaces an earlier one. For example,
 XLSX. The `export-csv-button` part and `exportCsvButton` class hook stay stable
 across formats. The command palette uses the same current export action.
 
-The base table and `/export` do not import PDF or XLSX writers. `/preset`,
-where exported, also keeps those writers optional. Import a format entry only when needed. The kit `/preset` entry
-exposes all three factories and is broader; individual entries provide the
-smallest import graph.
+The base table and `/export` do not import PDF or XLSX writers, and `/preset`
+keeps those writers optional too. Import a format entry only when needed.
 
 Selection, range, hidden columns, grouping, tree entries, spans and summary data are supplied at click time to the neutral export route. Unsupported all-row exports are disabled with a localized reason. Server jobs support progress, cancellation, failure, retry and a host-provided download URL. Cancellation signals cooperative server work and drops late UI outcomes; it cannot undo a download or host action already admitted. A suspended non-cancelable request resets the UI without claiming that request was canceled.
 
@@ -42057,8 +42060,8 @@ The examples on this page import from `@adapttable/vue`. A kit installs the
 binding with it, and an application that imports the binding by name lists it
 as well: `pnpm add @adapttable/vue`.
 
-For Element Plus, Vuetify, Naive UI and Nuxt UI, keep the adapter's export feature
-and select the optional binding writer explicitly:
+To set writer options such as the direction or a font, pass the writer to the
+kit's `exportCsv`:
 
 ```ts
 import { exportCsv } from "@adapttable/nuxt-ui/export";
@@ -42282,17 +42285,16 @@ shown in the [editing guide](./features.md#editing-and-host-persistence).
 
 These packages are published on npm.
 
-Every Vue adapter provides kit-owned grouping configuration and row-reordering
-controls, plus the shared virtualization feature. Unstyled, Reka UI, Headless UI
-and shadcn-vue also export a controlled `PivotPanel`; the other styled adapters leave pivot
-configuration controls to the host. Optional Vue entries use the same
+Every Vue adapter provides kit-owned grouping configuration, row-reordering
+controls and a controlled `PivotPanel`, plus the shared virtualization feature.
+Optional Vue entries use the same
 framework-neutral formula, pivot, stream, sparkline, reorder and virtualization
 models as the other bindings.
 
 The examples below use Unstyled. For another kit, import `groupingPanel`,
 `rowReorder` and `virtualize` from that adapter's corresponding focused entries.
 Use `@adapttable/vue/pivot`, `/formula`, `/sparkline` and `/stream` for shared data
-helpers. Reka UI and shadcn-vue also forward formula, sparkline and stream helpers
+helpers. Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
 through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
@@ -42439,7 +42441,7 @@ const features = [
 
 ## Reusing the reorder and grouping contracts in a kit
 
-`useRowReorder(input)` from `@adapttable/vue/features` takes a ref/getter of the
+`useRowReorder(input)` from `@adapttable/vue` takes a ref/getter of the
 neutral `RowReorderControllerOptions<TRow>` and returns
 `ComputedRef<VueRowReorderModel<TRow>>`. Call it during setup. The model holds the
 current snapshot, session-bound controller actions, `rowAttrs` and
@@ -42532,7 +42534,7 @@ public `virtualize(options)` feature to own measurements and subscriptions.
 `VueRowReorderModel<TRow>`. `rowReorderControlKey<TRow>()` is the single control
 slot carrying `RowReorderControlProps<TRow>`: row move context, the current
 model, resolved labels, `mobile` and optional class names. Both are exported
-by `@adapttable/vue/features` and `/adapter`. The shell reads the model and
+by `@adapttable/vue/adapter`. The shell reads the model and
 supplies the current row context; the kit fills the control key with
 `RowReorderChrome` and its required Handle, Button and Menu controls.
 
@@ -42558,7 +42560,7 @@ selected operation to `onChange` rather than changing `config` in place.
 
 `buildFormulaColumns<TRow extends object>(specs)` returns
 `VueFormulaColumnsResult<TRow>` from `@adapttable/vue/formula`, also re-exported
-by the native `/formula` entry. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
+by the `/formula` entry of Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
 by column key) and `cycles` (keys involved in dependency cycles), but its `columns` are
 `readonly ColumnDef<TRow>[]` with Vue-compatible string headers. Inspect both
 error and cycle fields before combining those columns with the table's ordinary

@@ -76,13 +76,15 @@ columns, hierarchy and view controls, then use these contract guides for:
 
 The [root API index](/react/api/#vue-actions-and-adapter-channels) also maps these
 Vue exports to their owning entries. Separate formula, pivot, sparkline and
-stream helpers are not automatically loaded by the feature barrel.
+stream helpers are not loaded by a kit's root entry.
 
 The native `/preset` entry exports `standardFeatures` and
 `StandardFeatureOptions<TRow>`. Native `/export` is the CSV entry. Binding
 `/pdf` and `/xlsx`, and native `/export-pdf` and
 `/export-xlsx`, expose `exportPdf` / `exportXlsx`,
-`ExportPdfOptions<TRow>` / `ExportXlsxOptions<TRow>` and writer utilities. Native `/features` also exports these factories.
+`ExportPdfOptions<TRow>` / `ExportXlsxOptions<TRow>` and writer utilities.
+Composing more than one export factory yields one button, the last one's
+format; see [actions](./actions.md).
 See [export scope and lifecycle](./actions.md) and
 [standard native composition](./features.md#standard-native-features).
 
@@ -95,7 +97,7 @@ importing the binding root never installs controls, optional features or AI.
 `@adapttable/ant-design-vue`, `@adapttable/element-plus`, `@adapttable/vuetify`, `@adapttable/naive-ui`,
 `@adapttable/reka-ui`, `@adapttable/vue-headless-ui`, `@adapttable/vue-ark-ui`,
 `@adapttable/bootstrap-vue-next`, `@adapttable/vuestic-ui`, `@adapttable/shadcn-vue`, `@adapttable/nuxt-ui` and
-`@adapttable/quasar` export their own `DataTable` and 41 canonical feature
+`@adapttable/quasar` export their own `DataTable` and the same feature
 factories through focused entries. All are current packages on npm.
 Their controls consume the shared Vue model and Chrome contracts; they do not
 import another framework binding or replace the table engine.
@@ -106,11 +108,9 @@ binding factory alone does not do so. Use `/column-selection` for
 `columnSelectionCheckbox` and `/nested-table` for `nestedTable` on every kit.
 Older aliases remain available where they were already exported.
 
-Every Vue kit exports `/preset`. Only Unstyled, Reka UI, Headless UI and shadcn-vue expose the
-documented `/preset`, `/assistant` and controlled `/pivot` panel. Quasar additionally
-provides dedicated `/export-pdf` and `/export-xlsx` entries. Ant Design Vue,
-Ark UI, BootstrapVue Next, Vuestic UI, Element Plus, Vuetify, Naive UI and Nuxt UI use their own `/export` feature with optional
-`pdfWriter` or `xlsxWriter` from binding `/pdf` or `/xlsx`.
+Every Vue kit exports `/preset`, `/assistant`, a controlled `/pivot` panel,
+`/export-pdf` and `/export-xlsx`. Pass `pdfWriter` or `xlsxWriter` from binding
+`/pdf` or `/xlsx` to `/export` when you need writer options.
 
 Shared pivot data, formulas, streams and sparkline helpers remain available from
 `@adapttable/vue/pivot`, `/formula`, `/stream` and `/sparkline` regardless of the
@@ -517,7 +517,7 @@ once the owning scope is live, and hold their default on the server.
 | Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
 | Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                                                             |
 | Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
-| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `onColumnRename`, `fitColumns`, `columnWidths`, `collapsibleColumnGroups`. Group headings and native desktop collapse buttons render; cards honor the resulting visibility.                                        |
+| Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`.                |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |
 | Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                |
 | Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                       |
@@ -675,11 +675,6 @@ Additional class hooks land on their corresponding functional elements:
   `loadingCell`, `loadingCards`, `loadingCard`, `loadingLine`.
 - Affordances and announcements: `searchIcon`, `exportSpinner`,
   `gridAnnouncer`, `rowReorderAnnouncer`, `tableStatusAnnouncer`.
-
-The Vue targets `row-action`, `grid-focus-announcer` and `status`
-are corrected to the canonical `action-button`, `grid-announcer` and
-`table-status-announcer` targets. Update selectors that used those old part
-names.
 
 ## Adapter shell and structural Chrome
 
@@ -872,8 +867,8 @@ wins, with a development warning. `featureOptionsOf(features)` merges patches;
 call it after normalization. `featureSlotFillsOf(features)` returns slot fills
 by ID; `renderFeatureSlot(key, fills, props)` returns the drawn Vue children.
 `assertRequiredSlots(features, fills)` throws when a declared required control
-has no fill. Use `featureSlotKey`, `featureStateKey` and `slotRender` from the
-feature entry to create typed neutral keys and fills.
+has no fill. Use `featureSlotKey`, `featureStateKey` and `slotRender` from
+`@adapttable/vue/adapter` to create typed neutral keys and fills.
 
 ```ts
 import { watch } from "vue";

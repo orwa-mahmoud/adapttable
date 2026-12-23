@@ -25,9 +25,9 @@ Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
 installation command, required styles and application providers.
 
-The native table includes search, sorting and multi-sort, paged or infinite
-loading, row selection, responsive mobile cards, grouped column headings,
-controlled column layout and loading/error states. Optional native features add
+The native table includes search, sorting, paged or infinite loading,
+responsive mobile cards, controlled column layout and loading/error states.
+Optional native features add row selection, multi-sort, grouped column headings,
 filters and header filters, cell/row/batch editing, grouping, tree data, row
 details and nested tables, resizing, row presentation and actions, density,
 fullscreen and Saved Views. The [Vue feature guide](./features.md) lists their
@@ -38,7 +38,7 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The twelve styled adapters expose the same 41 canonical feature factories, with
+The twelve styled adapters expose the same feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
 `PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
@@ -69,9 +69,19 @@ these vendor versions with Vue 3.5.44, TypeScript 6.0.3 and vue-tsc 3.3.12:
 Each case reproduces with vendor-only imports, without importing AdaptTable.
 Every public AdaptTable entry in these three kits passes a separate strict
 declaration check. TypeScript 5.9.3 did not resolve the vendor failures either.
-These results do not establish a fully passing dependency-type gate for the
-three host applications; projects requiring that gate should wait for a
-verified compatible vendor release.
+
+A 2026-12-23 check of three more vendors, with Vue 3.5.43 and the same
+TypeScript and vue-tsc, also used vendor-only imports:
+
+| Vendor                  | Remaining errors with dependency checking enabled                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Ant Design Vue 4.2.6    | Vue `GlobalComponents` constraints.                                                                           |
+| BootstrapVue Next 1.5.0 | Vue `GlobalComponents` constraints, unresolved `@floating-ui/core` declaration paths and Web Bluetooth names. |
+| Vuestic UI 1.10.3       | An undeclared generic (`T_2`) and slot-map constraints in its own declarations.                               |
+
+These results do not establish a fully passing dependency-type gate for a host
+application on any of the six kits; projects requiring that gate should wait
+for a verified compatible vendor release.
 
 Before diagnosing an upstream error, complete the host configuration:
 
