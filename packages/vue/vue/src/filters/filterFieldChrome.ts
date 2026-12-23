@@ -5,7 +5,11 @@ import {
   type FilterTypeRegistry,
   type FilterWidgetKind,
   filterWidgetKind,
+  joinRelativeToken,
   listFilterValues,
+  RELATIVE_PRESET_LABEL_KEYS,
+  RELATIVE_PRESETS,
+  splitRelativeToken,
   type TableLabels,
 } from "@adapttable/core";
 import { filterOpLabel } from "@adapttable/core/binding";
@@ -211,6 +215,29 @@ function useRangeFieldPart<TRow>(
       },
       labels.operator
     );
+    if (widget.op === "relative") {
+      const { preset, n } = splitRelativeToken(widget.a);
+      const write = (next: typeof preset, count: number): void =>
+        widget.write(widget.op, joinRelativeToken(next, count), "");
+      draft.select(
+        "a",
+        preset,
+        RELATIVE_PRESETS.map((value) => ({
+          value,
+          label: labels[RELATIVE_PRESET_LABEL_KEYS[value]],
+        })),
+        (value) => {
+          const next = RELATIVE_PRESETS.find((item) => item === value);
+          if (next) write(next, n);
+        },
+        labels.opRelative
+      );
+      if (preset === "last" || preset === "next")
+        draft.input("count", String(n), "number", (value) =>
+          write(preset, Number(value))
+        );
+      return;
+    }
     if (widget.op !== undefined && widget.arity !== "none")
       draft.input("a", widget.a, widget.inputType, (value) =>
         widget.write(widget.op, value, widget.b)
