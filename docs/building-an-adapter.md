@@ -471,14 +471,14 @@ places these in [`DataTable.tsx`](../packages/react/adapter-unstyled/src/DataTab
 | Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                    |
 
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
-region props onto it. Inside the desktop table and mobile cards,
-[`components/featureSlots.tsx`](../packages/react/adapter-unstyled/src/components/featureSlots.tsx)
-places `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
+region props onto it. Inside the desktop table and mobile cards, the binding's
+`createDesktopTable` and `createMobileCards` factories place
+`EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
 `EXPAND_TOGGLE`, `FILTER_HEADER`, `ROW_EDIT_ACTIONS`, `ROW_REORDER_HANDLE`,
 `ROW_REORDER_BUTTONS`, `COLUMN_GROUP_TOGGLE`, `COLUMN_SELECT`,
-`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. Those
-wrappers live in their own file so the table imports them instead of the kit
-implementations — omitting a feature omits its components.
+`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. The
+factories reach a feature only through its slot, never through the kit's
+implementation — omitting a feature omits its components.
 
 ## Parts and `classNames`
 
@@ -536,24 +536,24 @@ keeps a three-prop table's bundle free of every feature it did not name.
 [`packages/react/adapter-unstyled/src`](../packages/react/adapter-unstyled/src) is the
 complete adapter for native HTML. Its layout is the one to copy:
 
-| File                               | Holds                                                                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable.tsx`                    | The root: `useTableFeatures`, `FeatureProviders`, `useDataTableShell`, `DataTableShellView`, the toolbar, body switch and slot placement.               |
-| `types.ts`                         | `DataTableClassNames`, `DataTableSlots`, `DataTablePropsBase`, and `DataTableProps`.                                                                    |
-| `index.ts`                         | `DataTable`, its types, and the re-exported builders and types an app needs without importing core.                                                     |
-| `<feature>.tsx` / `<feature>.ts`   | One file per subpath: a helper call, an `extendFeature` wrap, or a pass-through re-export.                                                              |
-| `preset.ts`                        | The `/preset` `standardFeatures`.                                                                                                                       |
-| `components/DesktopTable.tsx`      | The desktop table, built on `useDesktopTableAssembly` and `createDesktopRow` — see [desktop table assembly](./customization.md#desktop-table-assembly). |
-| `components/MobileCards.tsx`       | The card layout.                                                                                                                                        |
-| `components/featureSlots.tsx`      | The lean `FeatureSlot` wrappers the table and cards import.                                                                                             |
-| `components/kitControls.tsx`       | Chrome components with their slots filled: `ColumnGroupToggle`, `TreeCell`, `FindBar`, `RowReorderHandle`, and the rest.                                |
-| `components/classNamesContext.tsx` | The per-table class map for module-scope slots.                                                                                                         |
-| `tsdown.config.ts`                 | One build entry per subpath, a `"use client"` banner, and `react`, `react-dom` and `@adapttable/core` kept external.                                    |
+| File                               | Holds                                                                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.tsx`                    | The root: `useTableFeatures`, `FeatureProviders`, `useDataTableShell`, `DataTableShellView`, the toolbar, body switch and slot placement. |
+| `types.ts`                         | `DataTableClassNames`, `DataTableSlots`, `DataTablePropsBase`, and `DataTableProps`.                                                      |
+| `index.ts`                         | `DataTable`, its types, and the re-exported builders and types an app needs without importing core.                                       |
+| `<feature>.tsx` / `<feature>.ts`   | One file per subpath: a helper call, an `extendFeature` wrap, or a pass-through re-export.                                                |
+| `preset.ts`                        | The `/preset` `standardFeatures`.                                                                                                         |
+| `components/DesktopTable.tsx`      | The desktop table: `createDesktopTable` from `@adapttable/react/adapter`, given the kit's row, cells, checkbox, sort label and paint.     |
+| `components/MobileCards.tsx`       | The card layout: `createMobileCards`, given the kit's card frame, field text and select.                                                  |
+| `components/kitControls.tsx`       | Chrome components with their slots filled: `ColumnGroupToggle`, `TreeCell`, `FindBar`, `RowReorderHandle`, and the rest.                  |
+| `components/classNamesContext.tsx` | The per-table class map for module-scope slots.                                                                                           |
+| `tsdown.config.ts`                 | One build entry per subpath, a `"use client"` banner, and `react`, `react-dom` and `@adapttable/core` kept external.                      |
 
 Each themed kit (`packages/react/adapter-mantine`, `adapter-mui`, `adapter-chakra`,
 `adapter-antd`, `adapter-radix`, `adapter-base-ui`) has the same shape with
 its kit's components in place of native elements. Ant Design renders the
-desktop table through antd's own `<Table>` instead of the shared assembly.
+desktop table through antd's own `<Table>` instead of `createDesktopTable`,
+and keeps its slot wrappers in its own `components/featureSlots.tsx`.
 
 ## Neutral helpers the bindings share
 
