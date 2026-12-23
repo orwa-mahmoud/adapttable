@@ -2,6 +2,14 @@
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
+```bash
+pnpm add @adapttable/ant-design-vue ant-design-vue@^4.2.6 vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`. Current pnpm ends the install with
+`ERR_PNPM_IGNORED_BUILDS` for `core-js`, whose install script only prints a
+message: add `--allow-build='!core-js'`, which declines it. npm needs no flag.
+
 AdaptTable's Vue data table with Ant Design Vue controls and card surfaces.
 
 ```vue
@@ -59,7 +67,7 @@ for composition and provider requirements.
 
 ## Features
 
-- Feature composition with 41 canonical factories and focused, opt-in imports.
+- Feature composition with one focused, opt-in import per feature factory.
 - Sorting, multi-sort, pagination, global search, selection and selection
   statistics, with host-controlled state.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.

@@ -2,6 +2,12 @@
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
+```bash
+pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`.
+
 AdaptTable's Vue data table with Element Plus controls and card surfaces.
 
 ```vue
@@ -60,7 +66,7 @@ for composition and provider requirements.
 
 ## Features
 
-- Feature composition with 41 canonical factories and focused, opt-in imports.
+- Feature composition with one focused, opt-in import per feature factory.
 - Sorting, multi-sort, pagination, global search, selection and selection
   statistics, with host-controlled state.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.

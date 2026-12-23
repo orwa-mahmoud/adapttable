@@ -13,6 +13,8 @@ state, selection + bulk actions, RTL, and dark mode. Built on the headless
 pnpm add @adapttable/base-ui @adapttable/core @base-ui/react react react-dom
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 Import the adapter styles once in your app entry (or rely on the side-effect import from `@adapttable/base-ui`):
 
 ```ts
@@ -132,4 +134,4 @@ Each clip is the real adapter, recorded on the live demo.
 
 ## License
 
-[MIT](../../../LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

@@ -3,7 +3,12 @@
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 Optional Vue 3.5 bindings for AdaptTable agents, conversations, and speech.
-This package is a public `0.1.0` release.
+
+```bash
+pnpm add @adapttable/ai-vue @adapttable/vue-unstyled vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`. Any Vue kit takes the place of `@adapttable/vue-unstyled`.
 
 The framework-neutral `@adapttable/ai` owns policy, approval transactions,
 capability execution, conversation state, and speech. This package connects

@@ -26,7 +26,7 @@ for composition and provider requirements.
 
 ## Features
 
-The Nuxt UI adapter currently exports 41 canonical feature factories. Its base
+The Nuxt UI adapter exports the same feature factories as every Vue kit. Its base
 DataTable provides sorting, pagination, global search, row selection, desktop
 tables and mobile cards through the shared Vue model and genuine Nuxt controls.
 Feature composition is opt-in through the following factories:

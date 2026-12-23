@@ -13,6 +13,8 @@ or your own CSS. Ships zero styles.
 pnpm add @adapttable/unstyled @adapttable/core react react-dom
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ## Quickstart
@@ -122,9 +124,7 @@ selectors). `SearchIcon` and `FiltersIcon` are also exported for reuse.
 
 ## Empty / loading overrides
 
-Replace the empty-state or first-load skeleton with the top-level
-`emptyState` / `loadingState` props, or with the cross-adapter `slots` alias —
-whichever your other adapters already use:
+Replace the empty state or the first-load skeleton with `slots`:
 
 ```tsx
 <DataTable
@@ -134,9 +134,6 @@ whichever your other adapters already use:
   slots={{ empty: <MyEmpty />, skeleton: <MySkeleton /> }}
 />
 ```
-
-`slots.empty` / `slots.skeleton` take precedence when both forms are supplied
-(`slots.empty ?? emptyState`, `slots.skeleton ?? loadingState`).
 
 Everything else — client/server data, URL state, sorting, filtering,
 selection + bulk actions, RTL (`dir`), auto desktop/mobile — works the same
@@ -172,9 +169,9 @@ Each clip is the real adapter, recorded on the live demo.
 
 - **Data** — [client vs server tiers](https://adapttable.orwamahmoud.com/data-tiers/) · [pagination & infinite scroll](https://adapttable.orwamahmoud.com/react/pagination/) · [URL-synced state](https://adapttable.orwamahmoud.com/react/url-state/)
 - **Interaction** — [filtering](https://adapttable.orwamahmoud.com/react/filtering/) · [sorting](https://adapttable.orwamahmoud.com/react/sorting/) · [selection & bulk actions](https://adapttable.orwamahmoud.com/react/selection/) · [row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/) · [inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/)
-- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#csv-export)
+- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#export)
 - **More** — [i18n & RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/) · [virtualization](https://adapttable.orwamahmoud.com/react/virtualization/) · [customization](https://adapttable.orwamahmoud.com/react/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
 
 ## License
 
-[MIT](../../../LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

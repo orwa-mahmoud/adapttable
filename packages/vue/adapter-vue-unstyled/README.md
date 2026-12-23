@@ -10,6 +10,8 @@ It requires Vue `^3.5.0`.
 pnpm add @adapttable/vue-unstyled vue@^3.5.0
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 The adapter installs its matching binding and core automatically. Follow the
 [Vue getting-started guide](https://adapttable.orwamahmoud.com/vue/getting-started/)
 for your first table.

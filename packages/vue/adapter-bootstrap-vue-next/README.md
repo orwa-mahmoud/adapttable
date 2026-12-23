@@ -10,6 +10,8 @@ AdaptTable owns the data models and interactions; the host owns the data.
 pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 ## Features
 
 - Feature composition with focused imports, individual feature entries and the
@@ -35,7 +37,7 @@ pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3
 
 Each visible control is a BootstrapVue Next component. Browser fullscreen depends
 on browser support; resize handles and header filters belong to desktop headers.
-Optional writers, assistant surfaces and the feature barrel stay outside the
+Optional writers, assistant surfaces and feature entries stay outside the
 base entry. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
 for imports and preset composition.
 

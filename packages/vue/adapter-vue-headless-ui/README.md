@@ -10,10 +10,12 @@ UI provides the choices, menus, popovers, dialogs, tabs and radio groups.
 pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0
 ```
 
+With npm, write `npm install` in place of `pnpm add`.
+
 ## Features
 
-- Feature composition with 41 canonical factories, focused imports, an optional
-  individual feature entries and the `standardFeatures()` preset.
+- Feature composition with focused imports from individual feature entries
+  and the `standardFeatures()` preset.
 - Sorting, multi-sort, pagination, global search and selection with controlled
   updates; keyboard navigation, range selection, Find and selection statistics.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
@@ -35,7 +37,7 @@ pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0
 
 Each visible control is a Headless UI component or a native element. Browser fullscreen depends on browser
 support; resize handles and header filters belong to desktop headers. Optional
-writers, assistant surfaces and the feature barrel stay outside the base entry.
+writers, assistant surfaces and feature entries stay outside the base entry.
 See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#headless-ui-feature-entries)
 for imports and preset composition.
 
@@ -82,7 +84,7 @@ showing an unaccepted state.
 Headless UI does not supply a table or card widget. The adapter deliberately uses the
 binding's semantic table/card Chrome and fills its controls with Headless UI
 components. `DataTableSurfaceChrome` is an optional assembly helper. Applications
-can use `useDataTableShell` or the headless composables from `@adapttable/vue` and
+can use `useDataTableShell` from `@adapttable/vue/adapter` or the headless composables from `@adapttable/vue` and
 render their own layout without this helper or this adapter.
 
 The stylesheet provides CSS custom properties including `--at-headless-background`,
