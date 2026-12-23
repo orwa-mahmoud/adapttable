@@ -15,6 +15,10 @@ function BulkSlot(props: Parameters<typeof BulkBar>[0]) {
   return <BulkBar {...props} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(BULK_BAR, (props) => <BulkSlot {...props} />),
+];
+
 /**
  * Actions that run against the selected rows, drawn with Chakra UI's own bar.
  *
@@ -26,7 +30,5 @@ function BulkSlot(props: Parameters<typeof BulkBar>[0]) {
 export function bulkActions(
   actions: readonly BulkAction[]
 ): StaticTableFeature {
-  return extendFeature(core(actions), [
-    slotRender(BULK_BAR, (props) => <BulkSlot {...props} />),
-  ]);
+  return extendFeature(core(actions), DRAWS);
 }

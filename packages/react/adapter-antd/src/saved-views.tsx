@@ -16,6 +16,12 @@ function SavedViewsSlot(props: Readonly<SavedViewsSlotProps>) {
   return <SavedViewsMenu {...props} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(SAVED_VIEWS, (props) => (
+    <SavedViewsSlot {...props} />
+  )),
+];
+
 /**
  * Named snapshots of the table's URL state, drawn with Ant Design's own menu.
  *
@@ -25,7 +31,5 @@ function SavedViewsSlot(props: Readonly<SavedViewsSlotProps>) {
  * @public
  */
 export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(SAVED_VIEWS, (props) => <SavedViewsSlot {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

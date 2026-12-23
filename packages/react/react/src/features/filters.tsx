@@ -145,6 +145,14 @@ export function filters<TRow>(
   return filtersOn(FILTER_ENGINE_IMPL)(defs, options);
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(FILTER_CHIPS_LIVE, (props) => (
+    <LiveFilterChips {...props} />
+  )),
+  FILTER_CHIPS_BAR_RENDER,
+  FILTER_DRAWER_RENDER,
+];
+
 /**
  * The filters feature on a given engine — the full one, or one holding only
  * the types a kit's widgets carry (`filterEngineForWidgets`).
@@ -168,12 +176,6 @@ export function filtersOn(
   ) => ({
     ...coreFilters<TRow, ReactNode>(defs, options),
     provider: { Provider },
-    renders: [
-      slotRender<ChromeExtraDraw>(FILTER_CHIPS_LIVE, (props) => (
-        <LiveFilterChips {...props} />
-      )),
-      FILTER_CHIPS_BAR_RENDER,
-      FILTER_DRAWER_RENDER,
-    ],
+    renders: DRAWS,
   });
 }

@@ -141,6 +141,13 @@ const KEYED_WINDOW_RENDER = /* @__PURE__ */ slotRender(
   (slotProps) => <KeyedWindow {...slotProps} />
 );
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
+    <VirtualChromeBody {...slotProps} />
+  )),
+  KEYED_WINDOW_RENDER,
+];
+
 /**
  * Render only the rows in view.
  *
@@ -157,11 +164,6 @@ export function virtualize(
 ): StaticTableFeature {
   return {
     ...coreVirtualize(options),
-    renders: [
-      slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
-        <VirtualChromeBody {...slotProps} />
-      )),
-      KEYED_WINDOW_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

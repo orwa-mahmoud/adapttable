@@ -8,13 +8,17 @@ import { fullscreen as core } from "@adapttable/react/features";
 
 import { FullscreenButton } from "./components/toolbarExtras";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(TOOLBAR_EXTRAS, (props) => (
+    <FullscreenButton {...props} />
+  )),
+];
+
 /**
  * Take the table fullscreen, with MUI's own toolbar toggle.
  *
  * @public
  */
 export function fullscreen(): StaticTableFeature {
-  return extendFeature(core(), [
-    slotRender(TOOLBAR_EXTRAS, (props) => <FullscreenButton {...props} />),
-  ]);
+  return extendFeature(core(), DRAWS);
 }

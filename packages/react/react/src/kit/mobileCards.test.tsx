@@ -91,7 +91,11 @@ const kit: KitTable = {
 
 const FEATURES = [selection()];
 
-function Table() {
+function Table({
+  features = () => FEATURES,
+}: {
+  readonly features?: () => typeof FEATURES;
+}) {
   const [urlAdapter] = useState(() => createMemoryAdapter(""));
   const [data, setData] = useState(ROWS);
   const source = useFrontendData<Row>({
@@ -104,7 +108,7 @@ function Table() {
     rowKey,
     source,
     forceMobile: true,
-    features: FEATURES,
+    features: features(),
   });
   return (
     <FeatureProviders props={props}>
@@ -161,6 +165,14 @@ describe("the shared card list", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
     expect(screen.getByText("Adele")).toBeInTheDocument();
     expect(screen.queryByText("Ada")).toBeNull();
+    expect(drawn.cards).toBe(1);
+  });
+
+  it("draws only that card when the host writes its features inline", () => {
+    render(<Table features={() => [selection()]} />);
+    drawn.cards = 0;
+    fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
+    expect(screen.getByText("Adele")).toBeInTheDocument();
     expect(drawn.cards).toBe(1);
   });
 });

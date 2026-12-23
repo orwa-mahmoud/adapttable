@@ -142,6 +142,12 @@ export interface StaticExportCsvOptions extends Omit<
   readonly fetchAll?: never;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(EXPORT_STAGE, (props) => (
+    <ExportStage {...props} />
+  )),
+];
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
@@ -165,6 +171,6 @@ export function exportCsv<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreExportCsv<TRow>(options),
-    renders: [slotRender(EXPORT_STAGE, (props) => <ExportStage {...props} />)],
+    renders: DRAWS,
   };
 }

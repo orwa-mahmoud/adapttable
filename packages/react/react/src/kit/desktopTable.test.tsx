@@ -106,7 +106,14 @@ type Override = Partial<Omit<KitTableProps<Row>, "mode" | "source">>;
 
 const SELECTABLE: Override = { features: [selection()] };
 
-function Table({ override }: { readonly override?: Override }) {
+function Table({
+  override,
+  inline,
+}: {
+  readonly override?: Override;
+  /** Builds the features anew on every render, as an inline array does. */
+  readonly inline?: () => Override["features"];
+}) {
   const [urlAdapter] = useState(() => createMemoryAdapter(""));
   const [data, setData] = useState(ROWS);
   const source = useFrontendData<Row>({
@@ -120,6 +127,7 @@ function Table({ override }: { readonly override?: Override }) {
     source,
     forceMobile: false,
     ...override,
+    ...(inline ? { features: inline() } : undefined),
   });
   return (
     <FeatureProviders props={props}>
@@ -177,6 +185,14 @@ describe("the shared desktop table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
     expect(screen.getByText("Adele")).toBeInTheDocument();
     expect(screen.queryByText("Ada")).toBeNull();
+    expect(drawnRows).toEqual(["a"]);
+  });
+
+  it("draws only that row when the host writes its features inline", () => {
+    render(<Table inline={() => [selection()]} />);
+    reset();
+    fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
+    expect(screen.getByText("Adele")).toBeInTheDocument();
     expect(drawnRows).toEqual(["a"]);
   });
 

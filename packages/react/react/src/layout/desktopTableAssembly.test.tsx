@@ -502,6 +502,25 @@ describe("createDesktopRow", () => {
     bare.unmount();
   });
 
+  it("runs nothing for an unchanged row, its drop follower included", () => {
+    const dropAt = vi.fn(() => undefined);
+    const hover = { subscribe: () => () => undefined, dropAt };
+    const Row = createDesktopRow<Row, DesktopRowWiring<Row>>(() =>
+      createElement("span")
+    );
+    const wiring = {
+      ...ROW_WIRING,
+      showReorder: true,
+      rowReorder: { hover },
+    } as unknown as DesktopRowWiring<Row>;
+    const view = render(createElement(Row, wiring));
+    const before = dropAt.mock.calls.length;
+    expect(before).toBeGreaterThan(0);
+    view.rerender(createElement(Row, { ...wiring }));
+    expect(dropAt).toHaveBeenCalledTimes(before);
+    view.unmount();
+  });
+
   it("repaints only the row a reorder drag hovers", () => {
     let paints = 0;
     const listeners = new Set<() => void>();

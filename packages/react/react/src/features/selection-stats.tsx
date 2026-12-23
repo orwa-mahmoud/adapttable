@@ -63,6 +63,14 @@ function LiveSelectionStats<TRow>({
   );
 }
 
+const DRAWS = [
+  SELECTION_LIVE_RENDER,
+  /* @__PURE__ */ slotRender(SELECTION_STATS_STAGE, (props) => (
+    <SelectionStatsStage {...props} />
+  )),
+  STATUS_BAR_RENDER,
+];
+
 /**
  * Show aggregates for the selected cells.
  *
@@ -71,12 +79,6 @@ function LiveSelectionStats<TRow>({
 export function selectionStats(): StaticTableFeature {
   return {
     ...coreSelectionStats(),
-    renders: [
-      SELECTION_LIVE_RENDER,
-      slotRender(SELECTION_STATS_STAGE, (props) => (
-        <SelectionStatsStage {...props} />
-      )),
-      STATUS_BAR_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

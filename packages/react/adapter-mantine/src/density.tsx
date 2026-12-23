@@ -9,15 +9,19 @@ import type { MantineSpacing } from "@mantine/core";
 
 import { DensityButton } from "./components/toolbarExtras";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(TOOLBAR_EXTRAS, (props) => (
+    <DensityButton {...props} />
+  )),
+];
+
 /**
  * Switch row density, with Mantine's own toolbar control.
  *
  * @public
  */
 export function densityChooser(): StaticTableFeature {
-  return extendFeature(core(), [
-    slotRender(TOOLBAR_EXTRAS, (props) => <DensityButton {...props} />),
-  ]);
+  return extendFeature(core(), DRAWS);
 }
 
 /** Row density — independent of column pinning.

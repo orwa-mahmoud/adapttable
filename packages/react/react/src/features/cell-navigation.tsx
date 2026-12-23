@@ -173,6 +173,16 @@ export interface CellNavigationOptions {
   readonly onFill?: (edits: readonly unknown[]) => unknown;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(CELL_NAV_STAGE, (props) => (
+    <CellNavStage {...props} />
+  )),
+  /* @__PURE__ */ slotRender(GRID_FOCUS_ANNOUNCER, (props) => (
+    <GridFocusAnnouncer focus={props.focus} />
+  )),
+  GRID_FOCUS_ANNOUNCER_RENDER,
+];
+
 /**
  * Make the table a keyboard grid with a focused cell.
  *
@@ -188,12 +198,6 @@ export function cellNavigation(
       onPaste: options.onPaste,
       onFill: options.onFill,
     }),
-    renders: [
-      slotRender(CELL_NAV_STAGE, (props) => <CellNavStage {...props} />),
-      slotRender(GRID_FOCUS_ANNOUNCER, (props) => (
-        <GridFocusAnnouncer focus={props.focus} />
-      )),
-      GRID_FOCUS_ANNOUNCER_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

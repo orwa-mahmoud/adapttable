@@ -617,13 +617,10 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
   RowBase: (props: Readonly<TProps>) => ReactElement,
   extraEqual?: (prev: Readonly<TProps>, next: Readonly<TProps>) => boolean
 ): (props: TProps) => ReactElement {
-  const Row = memo(RowBase, (prev, next) => {
-    if (!desktopRowWiringEqual(prev, next)) return false;
-    return extraEqual?.(prev, next) ?? true;
-  });
   // Each row follows the drop edge a drag hovers on it, so a drag redraws the
-  // rows it crosses instead of the table.
-  return function DesktopRow(props: TProps): ReactElement {
+  // rows it crosses instead of the table. The comparison wraps that follower
+  // too: a row that did not change runs nothing.
+  function DesktopRow(props: TProps): ReactElement {
     const hover = props.showReorder ? props.rowReorder?.hover : undefined;
     const dropAt = () => hover?.dropAt(props.id, props.index);
     const drop = useSyncExternalStore(
@@ -631,13 +628,18 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
       dropAt,
       dropAt
     );
-    if (drop === undefined) return createElement(Row, props);
-    return createElement(Row, {
+    if (drop === undefined) return createElement(RowBase, props);
+    return createElement(RowBase, {
       ...props,
       reorderSignature: `${props.reorderSignature ?? ""}${drop}`,
       rowDomProps: withRowDropTarget(props.rowDomProps, drop),
     });
-  };
+  }
+  return memo(
+    DesktopRow,
+    (prev, next) =>
+      desktopRowWiringEqual(prev, next) && (extraEqual?.(prev, next) ?? true)
+  ) as typeof DesktopRow;
 }
 
 /** A row with no reorder hover has nothing to follow. */

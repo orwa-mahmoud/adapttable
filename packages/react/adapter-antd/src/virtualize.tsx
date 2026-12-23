@@ -48,6 +48,13 @@ function AntdChromeBody<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
+    <AntdChromeBody {...slotProps} />
+  )),
+  KEYED_WINDOW_RENDER,
+];
+
 /**
  * Window the rows: antd's virtual table on the desktop, the keyed window for
  * the grouped list and the cards.
@@ -59,11 +66,6 @@ export function virtualize(
 ): StaticTableFeature {
   return {
     ...coreVirtualize(options),
-    renders: [
-      slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
-        <AntdChromeBody {...slotProps} />
-      )),
-      KEYED_WINDOW_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

@@ -131,6 +131,12 @@ function LivePinning<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(PINNING_LIVE, (props) => (
+    <LivePinning {...props} />
+  )),
+];
+
 /**
  * Let rows be pinned to the top or bottom.
  *
@@ -149,10 +155,6 @@ export function rowPinning(
 ): StaticTableFeature {
   return {
     ...coreRowPinning(options),
-    renders: [
-      slotRender<ChromeExtraDraw>(PINNING_LIVE, (props) => (
-        <LivePinning {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }

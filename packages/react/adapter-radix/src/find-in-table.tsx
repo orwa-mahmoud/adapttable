@@ -10,6 +10,11 @@ import { findInTable as core } from "@adapttable/react/features";
 import { FindBar } from "./components/kitControls";
 import { FindButton } from "./components/toolbarExtras";
 
+const BAR = /* @__PURE__ */ slotRender(FIND_BAR, (props) => (
+  <FindBar {...props} />
+));
+const BUTTON = /* @__PURE__ */ findButtonRender(FindButton);
+
 /**
  * Find-as-you-type over the rendered rows, with Radix UI's own input and buttons.
  *
@@ -20,8 +25,5 @@ import { FindButton } from "./components/toolbarExtras";
 export function findInTable(
   options: { readonly button?: boolean } = {}
 ): StaticTableFeature {
-  return extendFeature(core(), [
-    slotRender(FIND_BAR, (props) => <FindBar {...props} />),
-    ...(options.button === true ? [findButtonRender(FindButton)] : []),
-  ]);
+  return extendFeature(core(), options.button === true ? [BAR, BUTTON] : [BAR]);
 }

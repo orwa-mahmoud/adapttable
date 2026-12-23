@@ -65,6 +65,12 @@ function LiveRowActions<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(ROW_ACTIONS_LIVE, (props) => (
+    <LiveRowActions {...props} />
+  )),
+];
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
@@ -100,10 +106,6 @@ export function rowActions<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreRowActions<TRow>(actions, handlers),
-    renders: [
-      slotRender<ChromeExtraDraw>(ROW_ACTIONS_LIVE, (props) => (
-        <LiveRowActions {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }

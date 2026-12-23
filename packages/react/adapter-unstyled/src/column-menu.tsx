@@ -13,6 +13,13 @@ import {
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { ColumnMenu } from "./components/ColumnMenu";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(COLUMN_MENU, (props) => <ColumnMenu {...props} />),
+  /* @__PURE__ */ slotRender(COLUMN_HEADER_RENAME, (props) => (
+    <ColumnHeaderRename {...props} />
+  )),
+];
+
 /**
  * The Columns menu, drawn with native controls button and popover.
  *
@@ -22,10 +29,5 @@ import { ColumnMenu } from "./components/ColumnMenu";
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(COLUMN_MENU, (props) => <ColumnMenu {...props} />),
-    slotRender(COLUMN_HEADER_RENAME, (props) => (
-      <ColumnHeaderRename {...props} />
-    )),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

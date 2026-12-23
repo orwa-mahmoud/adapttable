@@ -138,6 +138,12 @@ function useReportHistory(
   }, [actions, canUndo, canRedo, wired]);
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(EDIT_HISTORY_STAGE, (props) => (
+    <EditHistoryStage {...props} />
+  )),
+];
+
 /**
  * Track edits so they can be undone and redone.
  *
@@ -151,10 +157,6 @@ export function editHistory(
 ): StaticTableFeature {
   return {
     ...coreEditHistory(options),
-    renders: [
-      slotRender<ChromeExtraDraw>(EDIT_HISTORY_STAGE, (props) => (
-        <EditHistoryStage {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }

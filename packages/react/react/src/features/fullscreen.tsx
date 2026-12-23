@@ -70,6 +70,12 @@ function LiveFullscreen({
   return children(fullscreen);
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FULLSCREEN_STAGE, (props) => (
+    <FullscreenStage {...props} />
+  )),
+];
+
 /**
  * Add a control that takes the table fullscreen.
  *
@@ -78,8 +84,6 @@ function LiveFullscreen({
 export function fullscreen(): StaticTableFeature {
   return {
     ...coreFullscreen(),
-    renders: [
-      slotRender(FULLSCREEN_STAGE, (props) => <FullscreenStage {...props} />),
-    ],
+    renders: DRAWS,
   };
 }

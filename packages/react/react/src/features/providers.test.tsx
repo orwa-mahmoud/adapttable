@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { memo, type ReactNode, useEffect, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -368,6 +368,37 @@ describe("FeatureSlot", () => {
       (node) => node.textContent
     );
     expect(texts).toEqual(["A:here", "B:here"]);
+  });
+
+  it("redraws a slot's reader only when what fills it changed", () => {
+    const drawLabel = ({ label }: { readonly label: string }) => (
+      <span data-testid="t-kept">{label}</span>
+    );
+    const drawOther = () => <span data-testid="t-kept">other</span>;
+    let reads = 0;
+    const Filled = memo(function Filled() {
+      reads += 1;
+      return String(useFeatureSlotFilled(TOOLBAR));
+    });
+    const tree = (render: typeof drawLabel) => (
+      <FeatureProviders
+        props={resolved([
+          { id: "kept", renders: [slotRender(TOOLBAR, render)] },
+        ])}
+      >
+        <FeatureSlot slot={TOOLBAR} props={{ label: "here" }} />
+        <Filled />
+      </FeatureProviders>
+    );
+    const { rerender } = render(tree(drawLabel));
+    expect(screen.getByTestId("t-kept")).toHaveTextContent("here");
+
+    rerender(tree(drawLabel));
+    expect(reads).toBe(1);
+
+    rerender(tree(drawOther));
+    expect(screen.getByTestId("t-kept")).toHaveTextContent("other");
+    expect(reads).toBe(2);
   });
 
   it("keeps a slot's fillers to the table that composed them", () => {

@@ -320,6 +320,12 @@ export interface GroupingExtras<TRow> extends Omit<
   groupFilter?: (group: GroupNode<TRow>) => boolean;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
+    <LiveGrouping {...props} />
+  )),
+];
+
 /**
  * Group rows under collapsible headers.
  *
@@ -355,11 +361,7 @@ export function grouping<TRow>(
   return {
     ...coreGrouping<TRow>(groupBy, extras),
     provider: { Provider: GroupingModelProvider },
-    renders: [
-      slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
-        <LiveGrouping {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }
 

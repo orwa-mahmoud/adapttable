@@ -11,6 +11,10 @@ import {
 
 import { BulkBar } from "./components/BulkActionBar";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(BULK_BAR, (props) => <BulkBar {...props} />),
+];
+
 /**
  * Actions that run against the selected rows, drawn with MUI's own bar.
  *
@@ -22,7 +26,5 @@ import { BulkBar } from "./components/BulkActionBar";
 export function bulkActions(
   actions: readonly BulkAction[]
 ): StaticTableFeature {
-  return extendFeature(core(actions), [
-    slotRender(BULK_BAR, (props) => <BulkBar {...props} />),
-  ]);
+  return extendFeature(core(actions), DRAWS);
 }

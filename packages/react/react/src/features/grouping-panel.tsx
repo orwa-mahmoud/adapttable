@@ -144,6 +144,13 @@ function GroupingPanelStage<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
+    <LiveGrouping {...props} Panel={GroupingPanelStage} />
+  )),
+  GROUPING_PANEL_RENDER,
+];
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
@@ -167,11 +174,6 @@ export function groupingPanel<TRow = unknown>(
     initialGroupBy: groupBy,
     extras,
     provider: { Provider: GroupingPanelProvider },
-    renders: [
-      slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
-        <LiveGrouping {...props} Panel={GroupingPanelStage} />
-      )),
-      GROUPING_PANEL_RENDER,
-    ],
+    renders: DRAWS,
   } as GroupingPanelFeature<TRow>;
 }

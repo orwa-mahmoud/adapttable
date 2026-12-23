@@ -208,6 +208,7 @@ export {
   slotFillsOf,
   slotRender,
 } from "./features/featureKeys";
+export { createFillsKeeper, type SlotFillMap } from "./features/keptFills";
 export {
   type FeatureRegistration,
   type FeatureRegistrationPlan,

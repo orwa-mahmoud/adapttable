@@ -29,6 +29,7 @@
  */
 
 import {
+  createFillsKeeper,
   drawnSlotFills,
   ensureForcedColorsStyles,
   type FeatureRender as NeutralFeatureRender,
@@ -39,6 +40,7 @@ import {
   type PlainSlotKey,
   type RowSlotKey,
   type SlotFill,
+  type SlotFillMap,
   slotFillsOf,
   slotRender as neutralSlotRender,
   type TableRuntime,
@@ -371,7 +373,7 @@ export function extendFeature<TRow>(
   };
 }
 
-type RenderMap = ReadonlyMap<string, readonly SlotFill<ReactNode>[]>;
+type RenderMap = SlotFillMap<ReactNode>;
 
 const FeatureRenderContext = createContext<RenderMap>(new Map());
 
@@ -497,7 +499,11 @@ export function FeatureProviders<
   useLayoutEffect(() => {
     cell.current.featureIds = featureIds;
   });
-  const renders = useMemo(() => slotFillsOf(features ?? []), [features]);
+  const [keepFills] = useState(() => createFillsKeeper<ReactNode>());
+  const renders = useMemo(
+    () => keepFills(slotFillsOf(features ?? [])),
+    [features, keepFills]
+  );
   const stages = useMemo(() => liveStagesOf(features ?? []), [features]);
   const chromeStages = useMemo(
     () => liveStagesOf(features ?? [], "chrome"),

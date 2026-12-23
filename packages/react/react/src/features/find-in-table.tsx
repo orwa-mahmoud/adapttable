@@ -136,6 +136,14 @@ export function LiveFind<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FIND_STAGE, (props) => <FindStage {...props} />),
+  /* @__PURE__ */ slotRender(FIND_MARKS_STAGE, (props) => (
+    <FindMarksStage {...props} />
+  )),
+  FIND_BAR_RENDER,
+];
+
 /**
  * Add the find bar, opened with Ctrl/Cmd+F with focus anywhere in the table,
  * from a `?find=` link, or from a kit's toolbar control
@@ -146,10 +154,6 @@ export function LiveFind<TRow>({
 export function findInTable(): StaticTableFeature {
   return {
     ...coreFindInTable(),
-    renders: [
-      slotRender(FIND_STAGE, (props) => <FindStage {...props} />),
-      slotRender(FIND_MARKS_STAGE, (props) => <FindMarksStage {...props} />),
-      FIND_BAR_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

@@ -164,6 +164,12 @@ export interface TreeFeatureOptions<TRow> {
   onExpandedIdsChange?: (ids: string[]) => void;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(TREE_LIVE, (props) => (
+    <LiveTree {...props} />
+  )),
+];
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
@@ -179,10 +185,6 @@ export function tree<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreTree<TRow>({ ...options }),
-    renders: [
-      slotRender<ChromeExtraDraw>(TREE_LIVE, (props) => (
-        <LiveTree {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }
