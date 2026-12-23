@@ -2438,7 +2438,6 @@
   margin: 0;
   font-size: var(--bs-dropdown-font-size);
   color: var(--bs-dropdown-color);
-  text-align: left;
   list-style: none;
   background-color: var(--bs-dropdown-bg);
   background-clip: padding-box;
@@ -2446,6 +2445,7 @@
   border-radius: var(--bs-dropdown-border-radius);
   max-inline-size: calc(100vw - 1rem);
   z-index: 1070;
+  text-align: start;
 }
 .adapttable-ng-bootstrap .dropdown-menu[data-bs-popper] {
   top: 100%;
@@ -5378,4 +5378,12 @@
 .adapttable-ng-bootstrap [data-adapttable-part="resize-handle"]:focus-visible {
   outline: 2px solid var(--bs-primary);
   outline-offset: -2px;
+}
+
+/* Menus and selects start where the text does. */
+
+.adapttable-ng-bootstrap .form-select:not([multiple]):dir(rtl) {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
 }

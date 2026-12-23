@@ -295,8 +295,14 @@
 .adapttable-ngx-bootstrap [data-ngx-bootstrap-overlay] > * {
   pointer-events: auto;
 }
-.adapttable-ngx-bootstrap [dir="rtl"] .dropdown-menu {
-  text-align: right;
+/* Menus and selects start where the text does. */
+.adapttable-ngx-bootstrap .dropdown-menu {
+  text-align: start;
+}
+.adapttable-ngx-bootstrap .form-select:not([multiple]):dir(rtl) {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
 }
 
 /* Keep the resize target at the inline edge of its own column header. */
