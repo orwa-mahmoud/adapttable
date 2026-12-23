@@ -202,7 +202,8 @@ export class LiveFeatureHost<
  *
  * @public
  */
-export const EMPTY_FEATURE_HOST: FeatureHostState = new LiveFeatureHost();
+export const EMPTY_FEATURE_HOST: FeatureHostState =
+  /* @__PURE__ */ new LiveFeatureHost();
 
 /**
  * Anything that can register against a {@link LiveFeatureHost}.

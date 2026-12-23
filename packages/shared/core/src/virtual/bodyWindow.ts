@@ -294,6 +294,7 @@ export type {
   ColumnWindowPlan,
   WindowVirtualizer,
 } from "./windowMath";
+export { estimateBodyItemSize } from "./itemSize";
 export { readColumnViewport } from "./windowMath";
 export {
   asSizeEstimator,
@@ -304,7 +305,6 @@ export {
   documentOffsetTop,
   EndReachedLatch,
   entryKeys,
-  estimateBodyItemSize,
   isBodyEligible,
   keyedWindow,
   materializeWindowRows,

@@ -2241,7 +2241,7 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
-export { estimateFromRowHeight } from "./virtual/windowMath";
+export { estimateFromRowHeight } from "./virtual/itemSize";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {
