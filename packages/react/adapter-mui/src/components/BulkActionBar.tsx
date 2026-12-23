@@ -7,6 +7,8 @@ import {
 } from "@adapttable/react/adapter";
 import { Button as MuiButton, Stack, Tooltip, Typography } from "@mui/material";
 
+import { START_ICON } from "./startIcon";
+
 const ROW = { alignItems: "center", flexWrap: "wrap" } as const;
 const BAR = { ...ROW, justifyContent: "space-between" } as const;
 const WRAP = { flexWrap: "wrap" } as const;
@@ -70,6 +72,7 @@ function Button({
           variant="contained"
           color={color as "primary" | undefined}
           startIcon={icon}
+          sx={START_ICON}
           {...rest}
         />
       </span>

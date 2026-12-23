@@ -31,7 +31,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import { paperWith } from "./paperWith";
 
@@ -224,12 +224,25 @@ export function Checkbox({
   );
 }
 
-/** Under the trigger, start edges aligned, free to reach the window edge. */
-const BOTTOM_START = {
-  anchorOrigin: { vertical: "bottom", horizontal: "left" },
-  transformOrigin: { vertical: "top", horizontal: "left" },
-  marginThreshold: 0,
-} as const;
+/** Under the trigger, one edge aligned, free to reach the window edge. */
+const below = (horizontal: "left" | "right") =>
+  ({
+    anchorOrigin: { vertical: "bottom", horizontal },
+    transformOrigin: { vertical: "top", horizontal },
+    marginThreshold: 0,
+  }) as const;
+const BELOW = {
+  left: /* @__PURE__ */ below("left"),
+  right: /* @__PURE__ */ below("right"),
+};
+
+/** The trigger's edge a panel lines up with, so that it opens over the page. */
+function edgeToAlign(trigger: HTMLElement): "left" | "right" {
+  const { left, right } = trigger.getBoundingClientRect();
+  const page = trigger.ownerDocument.documentElement.clientWidth;
+  return left + right > page ? "right" : "left";
+}
+
 const POPOVER_PAPER = { px: 1, py: 0.5 } as const;
 const MENU_PAPER = { minWidth: "12rem", p: 1 } as const;
 
@@ -252,6 +265,12 @@ export function Popover({
   const [own, setOwn] = useState(false);
   const id = useId();
   const shown = open ?? own;
+  // MUI's popover never flips, so a trigger past the middle of the page opens
+  // its panel towards the middle.
+  const [edge, setEdge] = useState<"left" | "right">("left");
+  useLayoutEffect(() => {
+    if (shown && anchorRef.current) setEdge(edgeToAlign(anchorRef.current));
+  }, [shown]);
   const set = (next: boolean) => {
     setOwn(next);
     onOpenChange?.(next);
@@ -270,7 +289,7 @@ export function Popover({
         open={shown}
         anchorEl={() => anchorRef.current}
         onClose={() => set(false)}
-        {...(placement ? BOTTOM_START : undefined)}
+        {...(placement ? BELOW[edge] : undefined)}
         slotProps={{
           paper: paperWith(part, {
             className,

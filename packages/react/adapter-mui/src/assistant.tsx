@@ -29,6 +29,8 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
+import { START_ICON } from "./components/startIcon";
+
 const CHIP_COLOR = {
   neutral: "default",
   busy: "info",
@@ -83,6 +85,7 @@ function AssistantButton({
     <Button
       type="button"
       startIcon={icon}
+      sx={START_ICON}
       size="small"
       variant={KIT_VARIANT[variant]}
       color={variant === "primary" ? "primary" : "inherit"}

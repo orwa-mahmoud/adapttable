@@ -83,7 +83,8 @@ const MENU_PAPER: PaperProps & KitDataAttributes = {
 };
 const MENU_SLOT_PROPS = { paper: MENU_PAPER };
 
-const ERROR_TEXT = { color: "error.main" } as const;
+const MENU_ITEM = { gap: 1 } as const;
+const ERROR_MENU_ITEM = { ...MENU_ITEM, color: "error.main" } as const;
 
 /**
  * The overflow menu. A blocked entry states its reason as its second line:
@@ -125,7 +126,7 @@ function Menu({
             title={item.reason}
             style={targetOf(item.minTargetSize)}
             data-adapttable-part="action-button"
-            sx={muiColor(item.color) === "error" ? ERROR_TEXT : undefined}
+            sx={muiColor(item.color) === "error" ? ERROR_MENU_ITEM : MENU_ITEM}
             onClick={() => {
               setAnchor(null);
               item.onSelect();

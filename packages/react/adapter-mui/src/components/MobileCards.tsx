@@ -211,7 +211,7 @@ function useLook(): KitCardsLook {
       labelled
         ? {
             display: "grid",
-            gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+            gridTemplateColumns: "minmax(6rem, 2fr) minmax(0, 3fr)",
             columnGap: theme.spacing(compact ? 1 : 2),
             alignItems: "baseline",
             minWidth: 0,

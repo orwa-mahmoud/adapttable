@@ -37,6 +37,8 @@ import { ChecklistFilter } from "./ChecklistFilter";
 /** Above the filter popover (`zIndex: 10050`) so a MenuItem is clickable. */
 const FILTER_SELECT_SLOTS = {
   native: false,
+  // No choice yet still says what the select is for.
+  displayEmpty: true,
   MenuProps: { sx: { zIndex: 10051 } },
 } as const;
 
@@ -370,7 +372,7 @@ function RangeFilter<TRow>({
           }}
           sx={{ flex: "0 0 8.5rem", width: "8.5rem" }}
         >
-          <MenuItem value="" />
+          <MenuItem value="">{labels.operator}</MenuItem>
           {ops.map((candidate) => (
             <MenuItem key={candidate} value={candidate}>
               {filterOpLabel(

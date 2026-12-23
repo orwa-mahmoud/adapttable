@@ -21,6 +21,7 @@ import type { HTMLAttributes } from "react";
 import { FiltersIcon } from "../icons";
 import { Button } from "./primitives";
 import { selectControl } from "./selectControl";
+import { START_ICON } from "./startIcon";
 
 function SearchIcon() {
   return (
@@ -111,7 +112,7 @@ function SortSelect({
       value={value}
       onChange={(event) => onValueChange(event.target.value || undefined)}
       slotProps={SORT_SELECT}
-      sx={{ minWidth: 160 }}
+      sx={{ minWidth: 128 }}
     >
       <MenuItem value="">—</MenuItem>
       {options.map((option) => (
@@ -145,6 +146,7 @@ function FiltersButton({
         ref={elementRef}
         variant="outlined"
         size="small"
+        sx={START_ICON}
         startIcon={
           <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
             <FiltersIcon />
