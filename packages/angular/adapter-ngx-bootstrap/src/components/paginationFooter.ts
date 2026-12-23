@@ -145,7 +145,7 @@ export class AdaptPaginationLink {
           })
         }}</span>
       }
-      <div data-ngx-bootstrap-part="pager">
+      <div data-ngx-bootstrap-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,

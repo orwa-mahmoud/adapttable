@@ -16,6 +16,7 @@
     [container]="overlayContainer()"
     [autoClose]="true"
     [insideClick]="true"
+    (isOpenChange)="menuOpen.set($event)"
     #menu="bs-dropdown"
     data-adapttable-part="row-actions-menu"
     [class]="classNames().rowActionsMenu"
@@ -40,6 +41,7 @@
     <div
       class="dropdown-menu"
       *dropdownMenu
+      #list
       role="menu"
       [id]="menuId"
       (keydown.escape)="

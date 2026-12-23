@@ -29,7 +29,7 @@ import {
 } from "ngx-bootstrap/dropdown";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
-import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
+import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 
 /**
  * The saved-views toolbar control.
@@ -64,6 +64,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
         dropdownToggle
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         data-ngx-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -84,14 +85,21 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
         @if (popover.open()) {
           <div
             #panel
+            data-adapttable-part="views-panel"
             data-ngx-bootstrap-part="views-panel"
             [style]="panelStyle"
           >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-ngx-bootstrap-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-ngx-bootstrap-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-ngx-bootstrap-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -100,6 +108,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-ngx-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
                   (click)="views()?.remove(view.name)"
@@ -110,12 +119,18 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
             }
             <hr
               class="dropdown-divider"
+              data-adapttable-part="views-divider"
               data-ngx-bootstrap-part="views-divider"
             />
-            <div data-ngx-bootstrap-part="views-save-row" [style]="rowStyle">
+            <div
+              data-adapttable-part="views-save-row"
+              data-ngx-bootstrap-part="views-save-row"
+              [style]="rowStyle"
+            >
               <input
                 #nameInput
                 class="form-control form-control-sm"
+                data-adapttable-part="views-input"
                 data-ngx-bootstrap-part="views-input"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
@@ -125,7 +140,9 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
               <button
                 class="btn btn-outline-secondary btn-sm"
                 type="button"
+                data-adapttable-part="views-save"
                 data-ngx-bootstrap-part="views-save"
+                style="flex: none; white-space: nowrap"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >
@@ -166,6 +183,7 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly nameInput =
     viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
   private readonly dropdown = viewChild(BsDropdownDirective);
   protected readonly popover = {
@@ -178,21 +196,9 @@ export class AdaptSavedViewsMenu implements OnInit {
     afterRenderEffect((cleanup) => {
       const pane =
         this.panel()?.nativeElement.closest<HTMLElement>(".dropdown-menu");
-      if (!this.menuOpen() || !pane) return;
-      const viewport = pane.ownerDocument.defaultView;
-      const fit = () => fitBootstrapPopoverHorizontally(pane);
-      fit();
-      const resize =
-        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-      resize?.observe(pane);
-      viewport?.addEventListener("resize", fit);
-      viewport?.addEventListener("scroll", fit, true);
-      cleanup(() => {
-        resize?.disconnect();
-        viewport?.removeEventListener("resize", fit);
-        viewport?.removeEventListener("scroll", fit, true);
-        pane.style.translate = "";
-      });
+      const anchor = this.trigger()?.nativeElement;
+      if (!this.menuOpen() || !pane || !anchor) return;
+      cleanup(followBootstrapPane(pane, { anchor, dir: directionOf(anchor) }));
     });
   }
 

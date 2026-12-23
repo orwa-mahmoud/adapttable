@@ -18,10 +18,13 @@ import {
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
+  signal,
   viewChild,
 } from "@angular/core";
 import {
@@ -32,6 +35,7 @@ import {
 
 import type { DataTableClassNames } from "../types";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { AdaptTooltip } from "./kitTooltip";
 
 let nextRowActionsId = 0;
@@ -92,6 +96,9 @@ export class AdaptRowActions<TRow> {
   );
 
   private readonly menu = viewChild(BsDropdownDirective);
+  protected readonly menuOpen = signal(false);
+  private readonly list = viewChild<ElementRef<HTMLElement>>("list");
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
   protected readonly items = computed(() =>
     visibleRowActions(this.actions(), this.row()).map((action) => {
@@ -104,6 +111,16 @@ export class AdaptRowActions<TRow> {
       };
     })
   );
+
+  constructor() {
+    // The menu lines its end edge up with the trigger's, inside the window.
+    afterRenderEffect((cleanup) => {
+      const pane = this.list()?.nativeElement;
+      const anchor = this.trigger()?.nativeElement;
+      if (!this.menuOpen() || !pane || !anchor) return;
+      cleanup(followBootstrapPane(pane, { anchor, dir: directionOf(anchor) }));
+    });
+  }
 
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
