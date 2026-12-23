@@ -18,7 +18,7 @@ import { focusOnOpen, handleMenuKey } from "../controls/menuKeyboard";
 
 /**
  * The public dropdown API synchronizes the primitive with the binding's open
- * session. The pointer position is a real, empty positioning host the dropdown
+ * session. The pointer position is a real, one pixel wide positioning host the dropdown
  * anchors to, so Ant Design Vue aligns, flips and closes the menu itself.
  */
 export const AntdContextSurface = defineComponent(
@@ -89,10 +89,12 @@ export const AntdContextSurface = defineComponent(
               "data-adapttable-part": "context-menu-anchor",
               style: {
                 position: "fixed",
-                insetInlineStart: `${at.x}px`,
-                insetBlockStart: `${at.y}px`,
-                inlineSize: 0,
-                blockSize: 0,
+                // Pointer coordinates count from the viewport's left edge.
+                left: `${at.x}px`,
+                top: `${at.y}px`,
+                // The dropdown skips an anchor that has no size.
+                width: "1px",
+                height: "1px",
                 pointerEvents: "none",
               },
             }),

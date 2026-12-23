@@ -252,6 +252,27 @@ function setScrollElement(element: HTMLElement | null): void {
   padding: var(--adapttable-ant-design-vue-padding);
 }
 
+/* The page buttons sit at the end of the line. */
+.adapttable-ant-design-vue [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-ant-design-vue
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-ant-design-vue [data-adapttable-part="bulk-bar"] {
+  padding: var(--adapttable-ant-design-vue-padding-xs)
+    var(--adapttable-ant-design-vue-padding);
+}
+
 .adapttable-ant-design-vue [data-adapttable-part="scroll-box"] {
   min-inline-size: 0;
   overflow: auto;

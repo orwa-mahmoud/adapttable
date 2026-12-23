@@ -12,9 +12,12 @@ import {
   type VNodeChild,
 } from "vue";
 
-/** Ant Design Vue's button type: `primary` for the tone, `text` when quiet. */
+/** Ant Design Vue's button type: `primary` for the tone and
+ * the current page, `text` when quiet. */
 function buttonType(attrs: Attrs): "primary" | "text" | undefined {
-  if (attrs.tone === "primary") return "primary";
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
+    return "primary";
+  }
   return attrs.text === true ? "text" : undefined;
 }
 

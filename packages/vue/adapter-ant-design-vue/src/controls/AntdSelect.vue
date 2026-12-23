@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { scheduleTick } from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
-import { shallowRef } from "vue";
+import { computed, shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
 import { popupContainer } from "./popupContainer";
@@ -29,6 +29,10 @@ const control = shallowRef<{
   $forceUpdate(): void;
   readonly $el: unknown;
 }>();
+/** What the select shows while nothing is chosen: its empty choice, by name. */
+const placeholder = computed(
+  () => props.options.find((option) => option.value === "")?.label
+);
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
   scheduleTick(() => control.value?.$forceUpdate());
@@ -71,6 +75,7 @@ defineExpose({
 <template>
   <AntDesignSelect
     ref="control"
+    :placeholder="placeholder"
     v-bind="naming.rootAttrs"
     :value="props.value === '' ? undefined : props.value"
     :options="props.options.map((option) => ({ ...option }))"
