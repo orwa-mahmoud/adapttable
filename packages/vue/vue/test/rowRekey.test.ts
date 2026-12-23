@@ -21,6 +21,7 @@ import {
   batchEditing,
   dirtyIndicators,
   editableCellSlotKey,
+  editHistory,
   editing,
 } from "../src/editing";
 import { selection } from "../src/features/headlessFactories";
@@ -28,7 +29,10 @@ import { rowDetail } from "../src/features/rowDetail";
 import { rowPinning } from "../src/features/rowPinning";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
 import { rowDetailModelKey } from "../src/hierarchy/models";
-import { rowPinningModelKey } from "../src/layout/modelChannels";
+import {
+  editHistoryModelKey,
+  rowPinningModelKey,
+} from "../src/layout/modelChannels";
 import { useFrontendData } from "../src/source/useFrontendData";
 import { useServerData } from "../src/source/useServerData";
 import {
@@ -221,6 +225,36 @@ describe("a rekeyed row in a Vue table", () => {
     expect(edit()?.state.active).toEqual({ rowId: "a2", columnKey: "name" });
     expect(edit()?.state.draft).toBe("Typed");
     expect(edit()?.dirty?.isDirty("a2", "name")).toBe(true);
+    table.unmount();
+  });
+
+  it("undoes an edit under the row's new id", async () => {
+    const save = vi.fn();
+    const table = mount({}, [
+      extendFeature(editing<Row>(save), [
+        slotRender(editableCellSlotKey<Row>(), () => h("span")),
+      ]),
+      editHistory(),
+    ]);
+    const history = () =>
+      table.shell.state.get(editHistoryModelKey<Row>()).value;
+    history()?.record([{ row: ROWS[0]!, columnKey: "name", value: "Al" }]);
+    await table.show(
+      applyRowPatches(
+        ROWS,
+        [
+          rekeyRow<Row>("a", { id: "a2" }),
+          updateRow<Row>("a2", { name: "Al" }),
+        ],
+        rowKey
+      )
+    );
+    expect(history()?.undo()).toBe(1);
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      { id: "a2", name: "Al" },
+      "name",
+      "Ada"
+    );
     table.unmount();
   });
 

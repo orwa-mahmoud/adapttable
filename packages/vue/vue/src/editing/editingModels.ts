@@ -282,9 +282,9 @@ export function useEditHistory<TRow>(
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useEditHistory");
-  const store = createEditHistory(toValue(input), {
-    store: injectTableStore(),
-  });
+  const table = injectTableStore();
+  const store = createEditHistory(toValue(input), { store: table });
+  followRowRekeyMoves(table, store);
   const ownerActive = useScopeActivity();
   const active = computed(
     () => ownerActive.value && (toValue(activity.active) ?? true)
@@ -445,6 +445,7 @@ export function useTableEditing<TRow>(
         resolveEditHistory(options.value.editHistory).enabled &&
         options.value.onCellEdit !== undefined,
       columns: options.value.columns,
+      getRowId: options.value.rowKey,
       onCellEdit: commit,
     }),
     lifecycle
