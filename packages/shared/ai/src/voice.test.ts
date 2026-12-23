@@ -254,6 +254,28 @@ describe("recording for a backend", () => {
 
     expect(input.getState().status).toBe("denied");
   });
+
+  it("closes the microphone and reports an error when recording cannot start", async () => {
+    const track = { stop: vi.fn() };
+    setGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: () => Promise.resolve({ getTracks: () => [track] }),
+      },
+    });
+    setGlobal("MediaRecorder", function Recorder() {
+      throw new Error("NotSupportedError");
+    });
+
+    const input = createSpeechInput({ mode: "backend" });
+    input.start();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(input.getState()).toMatchObject({
+      status: "error",
+      error: "the recording could not start",
+    });
+    expect(track.stop).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("disposal", () => {

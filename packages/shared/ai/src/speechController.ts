@@ -278,37 +278,49 @@ export function createSpeechInput(
         mediaDevices: { getUserMedia: (c: unknown) => Promise<MediaStream> };
       };
     };
-    void scope.navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then((stream) => {
-        if (disposed) {
+    const record = (stream: MediaStream): void => {
+      const live = new scope.MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      startedAt = Date.now();
+      live.ondataavailable = (event) => chunks.push(event.data);
+      live.onstop = () => {
+        stopTracks?.();
+        stopTracks = undefined;
+        recorder = undefined;
+        if (disposed) return;
+        const durationMs = Date.now() - startedAt;
+        const blob = new Blob(chunks, { type: live.mimeType });
+        status = "processing";
+        publish();
+        deliverClip(blob, live.mimeType, durationMs);
+      };
+      live.start();
+      recorder = live;
+    };
+    void scope.navigator.mediaDevices.getUserMedia({ audio: true }).then(
+      (stream) => {
+        const release = (): void => {
           for (const track of stream.getTracks()) track.stop();
+        };
+        if (disposed) {
+          release();
           return;
         }
-        const live = new scope.MediaRecorder(stream);
-        const chunks: Blob[] = [];
-        startedAt = Date.now();
-        stopTracks = () => {
-          for (const track of stream.getTracks()) track.stop();
-        };
-        live.ondataavailable = (event) => chunks.push(event.data);
-        live.onstop = () => {
-          stopTracks?.();
+        stopTracks = release;
+        try {
+          record(stream);
+        } catch {
+          // The microphone was granted, so this is no refusal: the browser
+          // cannot record it, and it must not stay open.
+          release();
           stopTracks = undefined;
-          recorder = undefined;
-          if (disposed) return;
-          const durationMs = Date.now() - startedAt;
-          const blob = new Blob(chunks, { type: live.mimeType });
-          status = "processing";
-          publish();
-          deliverClip(blob, live.mimeType, durationMs);
-        };
-        recorder = live;
-        live.start();
-      })
-      .catch(() => {
+          fail("error", "the recording could not start");
+        }
+      },
+      () => {
         if (!disposed) fail("denied", "microphone access was refused");
-      });
+      }
+    );
   };
 
   return {
