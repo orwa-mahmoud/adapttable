@@ -4,6 +4,7 @@ import {
   type GroupAggregateOps,
   type GroupedFlatEntry,
   groupIndentStyle,
+  groupRowParts,
   groupSelectionState,
   GroupToggleSpacer,
   isExtraEntry,
@@ -314,6 +315,14 @@ export function GroupSelectionCheckbox({
   );
 }
 
+/** Which of a group's three cards this row is. */
+function groupCardKind(
+  group: AdaptTableGroupRow
+): "group" | "groupFooter" | "groupMore" {
+  if (group.more !== undefined) return "groupMore";
+  return group.footer === true ? "groupFooter" : "group";
+}
+
 /**
  * Mobile group header card — toggle + label + count (+ optional aggregates).
  */
@@ -333,9 +342,11 @@ export function GroupHeaderCard({
   selection?: SelectionState | null;
   aggregateNodes?: ReactNode;
 }>) {
+  const kind = groupCardKind(group);
+  const isHeader = kind === "group";
   return (
     <div
-      data-adapttable-part="group-card"
+      data-adapttable-part={groupRowParts(kind).card}
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -345,21 +356,25 @@ export function GroupHeaderCard({
         fontWeight: 600,
       }}
     >
-      {selection ? (
+      {selection && isHeader ? (
         <GroupSelectionCheckbox
           group={group}
           selection={selection}
           labels={labels}
         />
       ) : null}
-      <GroupToggle
-        collapsed={group.collapsed}
-        labels={labels}
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggle();
-        }}
-      />
+      {isHeader ? (
+        <GroupToggle
+          collapsed={group.collapsed}
+          labels={labels}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggle();
+          }}
+        />
+      ) : (
+        <GroupToggleSpacer />
+      )}
       {group.more ? (
         <GroupMoreButton
           scope={group.more.scope}
@@ -370,16 +385,18 @@ export function GroupHeaderCard({
         />
       ) : (
         <Typography.Text strong data-adapttable-part="group-label">
-          {group.label}
+          {group.footer === true ? labels.groupTotal(group.label) : group.label}
         </Typography.Text>
       )}
-      <Typography.Text
-        type="secondary"
-        style={GROUP_FIGURE_STYLE}
-        data-adapttable-part="group-count"
-      >
-        {labels.groupCount(group.count)}
-      </Typography.Text>
+      {isHeader ? (
+        <Typography.Text
+          type="secondary"
+          style={GROUP_FIGURE_STYLE}
+          data-adapttable-part="group-count"
+        >
+          {labels.groupCount(group.count)}
+        </Typography.Text>
+      ) : null}
       {aggregateNodes}
     </div>
   );

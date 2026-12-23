@@ -7,10 +7,13 @@ import {
 } from "@adapttable/react";
 import {
   type AssemblyFns,
+  CARD_CELL_STYLE,
+  CARD_LINE_ATTRIBUTE,
   CellContent,
   cellFlashAttr,
   type ConfirmHandler,
   type ExtraRow,
+  FULL_LINE_STYLE,
   groupAggregateEntries,
   type GroupedFlatEntry,
   type MobileCardBodyProps,
@@ -77,7 +80,12 @@ function AntdMobileCardHost(props: {
 }) {
   if (props["data-passthrough"] != null) return <>{props.children}</>;
   if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <li aria-hidden style={{ height: props.style?.height }} />;
+    return (
+      <li
+        aria-hidden
+        style={{ height: props.style?.height, ...FULL_LINE_STYLE }}
+      />
+    );
   }
   return <li {...props} />;
 }
@@ -94,7 +102,10 @@ const CONTENT_FLEX = {
 } as const;
 
 /** Name the real kit-owned field rows and label spans, without extra markup. */
-function CardDescriptions({ children }: Readonly<{ children: ReactNode }>) {
+function CardDescriptions({
+  children,
+  editable = false,
+}: Readonly<{ children: ReactNode; editable?: boolean }>) {
   const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
   const { token } = theme.useToken();
   const prefix = getPrefixCls("descriptions");
@@ -106,6 +117,9 @@ function CardDescriptions({ children }: Readonly<{ children: ReactNode }>) {
       styles={{
         label: {
           ...LABEL_FLEX,
+          // An editable value is as tall as a touch target and centres its
+          // text, so the label centres beside it.
+          alignItems: editable ? "center" : undefined,
           color: token.colorTextSecondary,
           fontSize: token.fontSizeSM,
         },
@@ -254,13 +268,17 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
         className={className}
         style={{
           ...style,
+          // Cards on one line are equally tall, their actions at the bottom.
+          display: "flex",
+          flexDirection: "column",
           // Ant Design's block card cannot use an intrinsic min-height to
           // override a fixed desktop row height. Keep that height as a floor.
-          height: style?.height === undefined ? undefined : "auto",
+          height: "100%",
           minHeight: style?.height ?? style?.minHeight,
           // A selected card takes the theme's primary colour on its border.
           ...(selected ? { borderColor: token.colorPrimary } : undefined),
         }}
+        styles={CARD_STYLES}
         data-stagger=""
         data-selected={selected ? "" : undefined}
         data-dirty={rowIsDirty(editing, id) ? "" : undefined}
@@ -368,7 +386,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
         ) : (
           // The whole `Descriptions` goes, not just its items: a
           // `Descriptions.Item` only means anything inside one.
-          <CardDescriptions>
+          <CardDescriptions editable={Boolean(editing)}>
             {fields
               .filter((entry) => entry !== titleField)
               .map(({ column, label, value }) => (
@@ -395,6 +413,8 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
     </MobileTarget.Provider>
   );
 }
+
+const CARD_STYLES = { body: { flex: "1 1 auto" } } as const;
 
 const SELECT_TARGET: CSSProperties = {
   minWidth: 44,
@@ -451,6 +471,13 @@ function toGroupRow<TRow>(
   };
 }
 
+/** A card's place in the list: a line of its own, a line's start, or none. */
+function placeInList({ gridColumn, gridColumnStart }: CSSProperties = {}):
+  CSSProperties | undefined {
+  if (gridColumn !== undefined) return { gridColumn };
+  return gridColumnStart === undefined ? undefined : { gridColumnStart };
+}
+
 /** What the card list's callbacks read beside each card's entry. */
 interface CardSlotInputs<TRow> {
   readonly table: UseDataTableResult<TRow>;
@@ -475,13 +502,20 @@ function cardSlotKit<TRow>({
       return {
         key: entry.key,
         props: {
-          ref: measureElement,
+          ref: itemProps.ref,
           "data-index": entry.index,
+          [CARD_LINE_ATTRIBUTE]: itemProps[CARD_LINE_ATTRIBUTE],
           "aria-posinset": itemProps["aria-posinset"],
           "aria-setsize": itemProps["aria-setsize"],
           "data-adapttable-part": itemProps["data-adapttable-part"],
           "aria-label": itemProps["aria-label"],
-          style: treeCardStyle(body.treeEntry?.level ?? 0),
+          // The row's own style goes on the antd card; the item takes only its
+          // place in the list.
+          style: {
+            ...CARD_CELL_STYLE,
+            ...placeInList(itemProps.style),
+            ...treeCardStyle(body.treeEntry?.level ?? 0),
+          },
         },
         content: (
           <CardItem
@@ -666,7 +700,7 @@ export function MobileCards<TRow>(
       key: "summary",
       props: { "data-passthrough": "" },
       content: (
-        <li>
+        <li style={FULL_LINE_STYLE}>
           <SummaryCard rows={rows} columns={columns} summaryRow={summaryRow} />
         </li>
       ),
@@ -686,10 +720,9 @@ export function MobileCards<TRow>(
       listProps={{ "aria-label": tableLabel }}
       listStyle={{
         listStyle: "none",
-        display: "flex",
-        flexDirection: "column",
         gap: compact ? 4 : 8,
       }}
+      oneCardPerLine={props.tree !== undefined && props.grouping === undefined}
       paddingTop={paddingTop}
       paddingBottom={paddingBottom}
       cards={cards}

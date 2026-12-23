@@ -79,7 +79,7 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-const SORT_SELECT = { minWidth: 160 } as const;
+const SORT_SELECT = { minWidth: 128 } as const;
 
 function SortSelect({
   label,

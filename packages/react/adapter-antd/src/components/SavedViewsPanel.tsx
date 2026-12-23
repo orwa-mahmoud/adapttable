@@ -120,7 +120,7 @@ const slots: SavedViewsPanelSlots = {
               style={{
                 flex: "1 1 auto",
                 minWidth: 0,
-                textAlign: "start",
+                justifyContent: "flex-start",
                 fontWeight: isDefault ? 600 : 400,
               }}
               onClick={onApply}

@@ -322,6 +322,7 @@ function SelectFilterField<TRow>({
 function MultiSelectFilterField<TRow>({
   def,
   source,
+  labels,
 }: Readonly<ControlProps<TRow>>) {
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
@@ -332,7 +333,8 @@ function MultiSelectFilterField<TRow>({
       allowClear
       listHeight={240}
       aria-label={label}
-      placeholder={def.placeholder}
+      // An empty filter lets every row through, and says so.
+      placeholder={def.placeholder ?? labels.filterAll}
       loading={loading}
       style={{ width: "100%" }}
       getPopupContainer={filterSelectPopupContainer}
