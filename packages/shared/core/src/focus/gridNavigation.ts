@@ -194,6 +194,8 @@ export interface GridFocusSnapshot {
 export interface GridKeyEvent extends GridKeyPress {
   /** Whether Shift was held — extends the selection. */
   shiftKey?: boolean;
+  /** Whether Alt was held — the key is the browser's, such as Alt+Left. */
+  altKey?: boolean;
   /** The element the key came from. */
   target?: unknown;
   /** Keep the browser's own handling of the key. */
@@ -624,7 +626,7 @@ export function composeGridNavigation<TRow>(
   };
 
   const keyDown = (event: GridKeyEvent): void => {
-    if (!session.options.enabled) return;
+    if (!session.options.enabled || event.altKey) return;
     const { active } = session.snapshot;
     const from = active ?? { row: session.firstRow(), col: 0 };
     if (parts?.modifiedKey?.(session, event, from)) return;

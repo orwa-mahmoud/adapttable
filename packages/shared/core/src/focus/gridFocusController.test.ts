@@ -173,6 +173,15 @@ describe("key dispatch", () => {
     expect(grid.getSnapshot().active).toEqual({ row: 2, col: 0 });
   });
 
+  it("leaves a key held with Alt to the browser", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const back = key("ArrowLeft", { altKey: true });
+    grid.keyDown(back);
+    expect(back.preventDefault).not.toHaveBeenCalled();
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
   it("flips the horizontal arrows right to left", () => {
     const grid = createGridFocusController(base({ dir: "rtl" }));
     grid.keyDown(key("ArrowLeft"));
