@@ -39,6 +39,7 @@
 .adapt-material [data-adapttable-part="footer"],
 .adapt-material .adapt-material-pager,
 .adapt-material [data-adapttable-part="bulk-bar"],
+.adapt-material [data-adapttable-part="select-all-banner"],
 .adapt-material [data-adapttable-part="toolbar-extras"],
 .adapt-material [data-adapttable-part="search-field"],
 .adapt-material-overlay .adapt-material-filters-header,
@@ -53,6 +54,12 @@
 .adapt-material [data-adapttable-part="toolbar"] {
   padding: 12px;
   border-block-end: 1px solid var(--adapt-material-line);
+}
+.adapt-material [data-adapttable-part="bulk-bar"] {
+  padding: 8px 12px;
+}
+.adapt-material [data-adapttable-part="toolbar"]:empty {
+  display: none;
 }
 .adapt-material [data-adapttable-part="footer"] {
   justify-content: space-between;
@@ -74,6 +81,14 @@
   inline-size: 100%;
   /* Material's supported form-field density tokens; the native outline,
      focus state and input remain owned by MatFormField and MatInput. */
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-form-field-container-text-size: 14px;
+}
+/* The sort field names itself, and shares its line with the direction. */
+.adapt-material .adapt-material-sort-field {
+  flex: 1 1 128px;
+  max-inline-size: 200px;
   --mat-form-field-container-height: 40px;
   --mat-form-field-container-vertical-padding: 8px;
   --mat-form-field-container-text-size: 14px;
@@ -213,8 +228,11 @@
 .adapt-material-overlay .mat-mdc-card {
   background: var(--adapt-material-surface);
 }
-.adapt-material :is(button, input, select):focus-visible,
-.adapt-material-overlay :is(button, input, select):focus-visible {
+/* A Material text field shows its focus on its own outline. */
+.adapt-material
+  :is(button, input:not(.mat-mdc-input-element), select):focus-visible,
+.adapt-material-overlay
+  :is(button, input:not(.mat-mdc-input-element), select):focus-visible {
   outline: 2px solid var(--mat-sys-primary, #6750a4);
   outline-offset: 2px;
 }

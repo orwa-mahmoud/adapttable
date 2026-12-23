@@ -73,7 +73,7 @@ import { MatInputModule } from "@angular/material/input";
           })
         }}</span>
       }
-      <div class="adapt-material-pager">
+      <div class="adapt-material-pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
@@ -101,7 +101,7 @@ import { MatInputModule } from "@angular/material/input";
             >
           } @else {
             <button
-              mat-button
+              [matButton]="slot.item === p.page ? 'tonal' : 'text'"
               type="button"
               class="adapt-material-page-number"
               data-adapttable-part="page-number"

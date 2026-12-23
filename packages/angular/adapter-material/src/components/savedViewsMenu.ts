@@ -52,6 +52,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         class="adapt-material-views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -65,12 +66,23 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
           [origin]="triggerElement()!.nativeElement"
           (dismiss)="popover.close()"
         >
-          <div #panel class="adapt-material-views-panel" [style]="panelStyle">
+          <div
+            #panel
+            data-adapttable-part="views-panel"
+            class="adapt-material-views-panel"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div class="adapt-material-views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                class="adapt-material-views-row"
+                [style]="rowStyle"
+              >
                 <button
                   mat-button
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   class="adapt-material-views-item"
                   (click)="apply(view.name)"
                 >
@@ -79,6 +91,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 <button
                   mat-button
                   type="button"
+                  data-adapttable-part="views-delete"
                   class="adapt-material-views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
                   (click)="views()?.remove(view.name)"
@@ -88,13 +101,19 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </div>
             }
             <mat-divider
+              data-adapttable-part="views-divider"
               class="adapt-material-views-divider"
               style="margin-block: 8px"
             />
-            <div class="adapt-material-views-save-row" [style]="rowStyle">
+            <div
+              data-adapttable-part="views-save-row"
+              class="adapt-material-views-save-row"
+              [style]="rowStyle"
+            >
               <mat-form-field appearance="outline" subscriptSizing="dynamic"
                 ><input
                   matInput
+                  data-adapttable-part="views-input"
                   class="adapt-material-views-input"
                   [attr.aria-label]="l.viewName"
                   [attr.placeholder]="l.viewName"
@@ -104,6 +123,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               <button
                 mat-button
                 type="button"
+                data-adapttable-part="views-save"
                 class="adapt-material-views-save"
                 [disabled]="trimmed() === ''"
                 (click)="save()"

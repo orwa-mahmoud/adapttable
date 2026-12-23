@@ -83,7 +83,11 @@ export class AdaptContextMenuSeparator {
       [style.left.px]="props().at.x"
       [style.top.px]="props().at.y"
     ></span>
-    <adapt-material-popover [origin]="origin" (dismiss)="props().onClose()">
+    <adapt-material-popover
+      [origin]="origin"
+      align="start"
+      (dismiss)="props().onClose()"
+    >
       <div
         #menu
         role="menu"

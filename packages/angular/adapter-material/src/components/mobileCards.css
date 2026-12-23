@@ -21,6 +21,12 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   margin: 0;
+  --mat-card-title-text-size: var(--mat-sys-title-medium-size, 16px);
+  --mat-card-title-text-line-height: var(
+    --mat-sys-title-medium-line-height,
+    24px
+  );
+  --mat-card-title-text-weight: var(--mat-sys-title-medium-weight, 500);
 }
 /* The detail toggle closes the header line. */
 .adapt-material-mobile

@@ -56,24 +56,25 @@
         </div>
       }
       @if (v.sortSelect().length > 0) {
-        <label>
-          {{ v.table.labels().sortBy }}
-          <mat-form-field appearance="outline" subscriptSizing="dynamic"
-            ><select
-              matNativeControl
-              class="adapt-material-sort-select"
-              data-adapttable-part="sort-select"
-              [attr.aria-label]="v.table.labels().sortBy"
-              [value]="v.table.sortBy() ?? ''"
-              (change)="sortBy($event)"
-            >
-              <option value="">—</option>
-              @for (option of v.sortSelect(); track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select></mat-form-field
+        <mat-form-field
+          appearance="outline"
+          class="adapt-material-sort-field"
+          subscriptSizing="dynamic"
+          ><mat-label>{{ v.table.labels().sortBy }}</mat-label
+          ><select
+            matNativeControl
+            class="adapt-material-sort-select"
+            data-adapttable-part="sort-select"
+            [attr.aria-label]="v.table.labels().sortBy"
+            [value]="v.table.sortBy() ?? ''"
+            (change)="sortBy($event)"
           >
-        </label>
+            <option value="">—</option>
+            @for (option of v.sortSelect(); track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select></mat-form-field
+        >
         @if (v.table.isMobile()) {
           <button
             mat-stroked-button
