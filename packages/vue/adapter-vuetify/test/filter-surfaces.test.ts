@@ -482,6 +482,10 @@ it("names a column header's filter panel apart from the toolbar popover", async 
         urlSync: false,
         forceMobile: false,
         searchable: false,
+        classNames: {
+          filterHeaderButton: "host-button",
+          filterHeaderTrigger: "host-trigger",
+        },
         features: [
           filters<{ id: string; name: string }>([
             { key: "name", type: "text", label: "Person" },
@@ -496,7 +500,10 @@ it("names a column header's filter panel apart from the toolbar popover", async 
     host.remove();
   });
   await settle();
-  node<HTMLButtonElement>(host, part("filter-header-trigger")).click();
+  const trigger = node<HTMLButtonElement>(host, part("filter-header-trigger"));
+  expect(trigger.classList.contains("host-button")).toBe(true);
+  expect(trigger.classList.contains("host-trigger")).toBe(true);
+  trigger.click();
   await delay();
   const panel = node(document, part("filter-header-cell"));
   expect(panel.classList.contains("v-card")).toBe(true);
