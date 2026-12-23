@@ -207,6 +207,27 @@ export function actionsTests(
         expect(deleted).toEqual(["1"]);
       });
 
+      it("builds a row's menu items when its menu opens", async () => {
+        const create = vi.spyOn(document, "createElement");
+        const buttons = () =>
+          create.mock.calls.filter(([name]) => name === "button").length;
+        const { parts, settle } = await mount([
+          rowActions(actions, { layout: "menu" }),
+        ]);
+        const triggers = parts<HTMLElement>("row-actions-trigger");
+        expect(triggers).toHaveLength(5);
+        const closed = buttons();
+        triggers[0]!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(
+            document.querySelectorAll('[data-adapttable-part="action-button"]')
+          ).toHaveLength(2);
+        });
+        expect(buttons() - closed).toBe(2);
+        create.mockRestore();
+      });
+
       it("puts the actions on each phone card", async () => {
         const { parts } = await mount([rowActions(actions)], true);
         expect(parts("card-actions")).toHaveLength(5);

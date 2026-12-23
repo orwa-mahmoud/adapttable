@@ -15,7 +15,9 @@
       #menu
       data-adapttable-part="row-actions-menu"
       [class]="classNames().rowActionsMenu"
-      (pointerdown)="$event.stopPropagation()"
+      (focusin)="menuDrawn.set(true)"
+      (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
+      (toggle)="menuDrawn.set(true)"
       (keydown.escape)="closeMenu($event, menu)"
     >
       <summary
@@ -28,21 +30,23 @@
       >
         ⋮
       </summary>
-      @for (item of items(); track item.action.key) {
-        <button
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
+      @if (menuDrawn()) {
+        @for (item of items(); track item.action.key) {
+          <button
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            {{ item.action.label }}
+          </button>
+        }
       }
     </details>
   } @else {

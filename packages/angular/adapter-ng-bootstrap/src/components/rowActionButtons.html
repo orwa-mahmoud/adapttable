@@ -17,7 +17,9 @@
     #menu="ngbDropdown"
     data-adapttable-part="row-actions-menu"
     [class]="classNames().rowActionsMenu"
-    (pointerdown)="$event.stopPropagation()"
+    (focusin)="menuDrawn.set(true)"
+    (openChange)="menuDrawn.set(true)"
+    (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
   >
     <button
       type="button"
@@ -35,24 +37,26 @@
       ⋮
     </button>
     <div ngbDropdownMenu role="menu" [id]="menuId">
-      @for (item of items(); track item.action.key) {
-        <button
-          class="dropdown-item"
-          role="menuitem"
-          ngbDropdownItem
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
+      @if (menuDrawn()) {
+        @for (item of items(); track item.action.key) {
+          <button
+            class="dropdown-item"
+            role="menuitem"
+            ngbDropdownItem
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            {{ item.action.label }}
+          </button>
+        }
       }
     </div>
   </div>

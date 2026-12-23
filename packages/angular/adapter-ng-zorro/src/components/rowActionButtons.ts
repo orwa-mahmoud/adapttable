@@ -23,6 +23,8 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
+  Injector,
   input,
   signal,
   viewChild,
@@ -93,29 +95,39 @@ export class AdaptRowActions<TRow> {
     ElementRef<HTMLElement>
   >("menuPanel", { read: ElementRef });
   protected readonly menuOpen = signal(false);
+  /** The items, from the menu's first opening on. */
+  protected readonly menuDrawn = signal(false);
+  private readonly injector = inject(Injector);
   private focusLast = false;
-  private focusedMenu: HTMLElement | null = null;
 
-  constructor() {
-    afterEveryRender(() => {
-      if (!this.menuOpen()) {
-        this.focusedMenu = null;
-        return;
-      }
-      const panel = this.menuPanel()?.nativeElement;
-      // NG-ZORRO attaches its template after its visibility debounce. Focusing
-      // the still-detached projected nodes earlier is ignored by the browser.
-      if (!panel?.isConnected || this.focusedMenu === panel) return;
-      const buttons = panel.querySelectorAll<HTMLButtonElement>(
+  /** Focus the opened menu's first or last item, once the item can take it. */
+  private focusItem(): boolean {
+    const panel = this.menuPanel()?.nativeElement;
+    // NG-ZORRO attaches its template after its visibility debounce. Focusing
+    // the still-detached projected nodes earlier is ignored by the browser.
+    if (!panel?.isConnected) return false;
+    const buttons = [
+      ...panel.querySelectorAll<HTMLButtonElement>(
         'button[role="menuitem"]:not(:disabled)'
-      );
-      const target = this.focusLast
-        ? buttons.item(buttons.length - 1)
-        : buttons.item(0);
-      if (!target) return;
-      target.focus();
-      this.focusedMenu = panel;
-    });
+      ),
+    ];
+    const target = buttons.at(this.focusLast ? -1 : 0);
+    target?.focus();
+    return target !== undefined;
+  }
+
+  protected setMenuOpen(open: boolean): void {
+    if (open === this.menuOpen()) return;
+    this.menuOpen.set(open);
+    if (!open) return;
+    this.menuDrawn.set(true);
+    // Only an opening menu waits for a render; a closed row asks for none.
+    const waiting = afterEveryRender(
+      () => {
+        if (!this.menuOpen() || this.focusItem()) waiting.destroy();
+      },
+      { injector: this.injector }
+    );
   }
 
   protected triggerKey(event: KeyboardEvent): void {
@@ -126,7 +138,7 @@ export class AdaptRowActions<TRow> {
     event.preventDefault();
     event.stopPropagation();
     this.focusLast = event.key === "ArrowUp";
-    this.menuOpen.set(true);
+    this.setMenuOpen(true);
   }
 
   /** NG-ZORRO supplies the menu surface; its button items retain native keyboard focus. */

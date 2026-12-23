@@ -23,6 +23,7 @@ import {
   computed,
   type ElementRef,
   input,
+  signal,
   viewChild,
 } from "@angular/core";
 
@@ -74,6 +75,11 @@ export class AdaptRowActions<TRow> {
   );
 
   private readonly menu = viewChild<ElementRef<HTMLDetailsElement>>("menu");
+  /**
+   * The items, from the menu's first use on: a row nobody opens builds none.
+   * A press or focus on the trigger comes a render before the menu opens.
+   */
+  protected readonly menuDrawn = signal(false);
 
   protected readonly items = computed(() =>
     visibleRowActions(this.actions(), this.row()).map((action) => {

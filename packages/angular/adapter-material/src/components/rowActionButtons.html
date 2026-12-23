@@ -29,23 +29,25 @@
       ⋮
     </button>
     <mat-menu class="adapt-material-overlay" #menu="matMenu">
-      @for (item of items(); track item.action.key) {
-        <button
-          mat-menu-item
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
-      }
+      <ng-template matMenuContent>
+        @for (item of items(); track item.action.key) {
+          <button
+            mat-menu-item
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            {{ item.action.label }}
+          </button>
+        }
+      </ng-template>
     </mat-menu>
   </span>
 } @else {

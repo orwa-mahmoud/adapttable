@@ -20,7 +20,7 @@
     [nzDropdownMenu]="menu"
     [nzBackdrop]="false"
     [nzVisible]="menuOpen()"
-    (nzVisibleChange)="menuOpen.set($event)"
+    (nzVisibleChange)="setMenuOpen($event)"
     data-adapttable-part="row-actions-trigger"
     [style.min-width.px]="minTargetSize()"
     [style.min-height.px]="minTargetSize()"
@@ -45,28 +45,30 @@
       (keydown)="menuKey($event)"
       (pointerdown)="$event.stopPropagation()"
     >
-      @for (item of items(); track item.action.key) {
-        <div>
-          <button
-            nz-menu-item
-            role="menuitem"
-            tabindex="-1"
-            type="button"
-            data-adapttable-part="action-button"
-            [style.min-width.px]="minTargetSize()"
-            [style.min-height.px]="minTargetSize()"
-            [class]="classNames().actionButton"
-            [attr.aria-label]="item.action.label"
-            [attr.title]="item.reason ?? null"
-            [attr.data-color]="item.action.color ?? null"
-            [nzDanger]="item.danger"
-            [nzDisabled]="item.disabled"
-            [disabled]="item.disabled"
-            (click)="run($event, item.action)"
-          >
-            {{ item.action.label }}
-          </button>
-        </div>
+      @if (menuDrawn()) {
+        @for (item of items(); track item.action.key) {
+          <div>
+            <button
+              nz-menu-item
+              role="menuitem"
+              tabindex="-1"
+              type="button"
+              data-adapttable-part="action-button"
+              [style.min-width.px]="minTargetSize()"
+              [style.min-height.px]="minTargetSize()"
+              [class]="classNames().actionButton"
+              [attr.aria-label]="item.action.label"
+              [attr.title]="item.reason ?? null"
+              [attr.data-color]="item.action.color ?? null"
+              [nzDanger]="item.danger"
+              [nzDisabled]="item.disabled"
+              [disabled]="item.disabled"
+              (click)="run($event, item.action)"
+            >
+              {{ item.action.label }}
+            </button>
+          </div>
+        }
       }
     </div>
   </nz-dropdown-menu>
