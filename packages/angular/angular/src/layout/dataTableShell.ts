@@ -1427,6 +1427,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )
       );
     }
+    const columnRename = () => {
+      const rename = liveOptions().onColumnRename;
+      return typeof rename === "function"
+        ? (rename as (key: string, name: string) => void)
+        : undefined;
+    };
     const table = resources.use("table", [], (injector) =>
       injectDataTableLean<TRow>({
         source: viewSource,
@@ -1451,6 +1457,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columnLayout: this.columnLayout,
         defaultColumnLayout: this.defaultColumnLayout(),
         liveColumnLayout: computed(() => layoutRef()?.()),
+        get onColumnRename() {
+          return columnRename();
+        },
         injector,
       })
     );
@@ -1470,10 +1479,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             },
             defaultColumnLayout: this.defaultColumnLayout(),
             get onColumnRename() {
-              const rename = liveOptions().onColumnRename;
-              return typeof rename === "function"
-                ? (rename as (key: string, name: string) => void)
-                : undefined;
+              return columnRename();
             },
           },
           injector,
