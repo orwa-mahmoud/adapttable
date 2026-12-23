@@ -2,9 +2,10 @@
  * Load the row window on demand when the measured count says to.
  *
  * The virtualize module stays out of a plain table's first load. A host
- * that already composed `virtualize` keeps that feature. The direct rows
- * stay up while the module is pending and after it fails. A failed module
- * URL is not retried in the same document.
+ * that already composed `virtualize` keeps that feature. While the module is
+ * on the way the table is told so, and draws its first screenful. After it
+ * fails the table draws every row. A failed module URL is not retried in the
+ * same document.
  */
 import {
   devWarn,
@@ -14,6 +15,7 @@ import {
 } from "@adapttable/core/binding";
 import {
   computed,
+  type ComputedRef,
   type MaybeRefOrGetter,
   shallowRef,
   toValue,
@@ -25,10 +27,17 @@ import type { StaticTableFeature } from "./tableFeature";
 
 let windowFeature: Promise<StaticTableFeature | undefined> | undefined;
 
+/** The module did not load: every table of the document draws every row. */
+const windowFailed = shallowRef(false);
+
+/** The list of a host that composed no feature: one array, so it stays the same list. */
+const NO_FEATURES: readonly never[] = [];
+
 function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
   windowFeature ??= import("./windowLoader")
     .then((mod) => mod.virtualize())
     .catch((error: unknown) => {
+      windowFailed.value = true;
       const detail =
         error instanceof Error ? (error.stack ?? error.message) : String(error);
       devWarn(
@@ -55,6 +64,8 @@ interface DefaultWindowFacts {
  * @param options - The shell options.
  * @param facts - The source length, the published models, and the source's
  *   pagination. Zero rows until the shell's first reconcile.
+ * @returns The feature list, and whether the window is wanted while its
+ *   module is neither loaded nor failed.
  */
 export function useDefaultWindowFeatures<TRow>(
   options: MaybeRefOrGetter<UseDataTableShellOptions<TRow>>,
@@ -100,9 +111,19 @@ export function useDefaultWindowFeatures<TRow>(
     },
     { immediate: true }
   );
-  return computed(() => {
-    const host = toValue(toValue(options).features) ?? [];
-    const feature = needsLoad.value ? loaded.value : undefined;
-    return feature === undefined ? host : [...host, feature];
+  // The loaded module is read first: while it is on the way the list is the
+  // host's own, whatever the row count does.
+  const features = computed(() => {
+    const host = toValue(toValue(options).features) ?? NO_FEATURES;
+    const feature = loaded.value;
+    return feature !== undefined && needsLoad.value ? [...host, feature] : host;
   });
+  const pending: ComputedRef<boolean> = computed(
+    () =>
+      typeof document !== "undefined" &&
+      loaded.value === undefined &&
+      !windowFailed.value &&
+      needsLoad.value
+  );
+  return { features, pending };
 }
