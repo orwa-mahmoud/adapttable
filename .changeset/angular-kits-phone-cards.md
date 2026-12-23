@@ -10,4 +10,4 @@
 "@adapttable/angular-aria": patch
 ---
 
-Phone cards open with a title line that holds the selection checkbox, the tree and detail toggles and the row's title, list one field to a line with the label beside its value, and end with the row actions. Material, Bootstrap, NG-ZORRO and Spartan draw the card with their own card component, and a selected row colours the card's own border. Toggles, click-to-edit values and buttons inside a card are at least 44 px.
+Phone cards open with a title line that holds the selection checkbox, the tree and detail toggles and the row's title, list one field to a line with the label beside its value, and end with the row actions. Material, Bootstrap, NG-ZORRO and Spartan draw the card with their own card component, and a selected row colours the card's own border. Toggles, click-to-edit values and buttons inside a card are at least 44 px, and compact density brings the fields closer together.

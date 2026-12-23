@@ -97,3 +97,10 @@
   gap: 0.5rem;
   margin-inline-start: auto;
 }
+/* Compact density halves the gaps between fields. */
+[data-density="compact"] .adapt-taiga-mobile .adapt-card-fields {
+  gap: 0.25rem;
+}
+[data-density="compact"] .adapt-taiga-mobile [data-adapttable-part="card-row"] {
+  column-gap: 0.375rem;
+}

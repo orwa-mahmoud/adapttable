@@ -94,3 +94,12 @@
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+/* Compact density halves the gaps between fields. */
+[data-density="compact"] .adapt-unstyled-mobile .adapt-card-fields {
+  gap: 0.25rem;
+}
+[data-density="compact"]
+  .adapt-unstyled-mobile
+  [data-adapttable-part="card-row"] {
+  column-gap: 0.375rem;
+}

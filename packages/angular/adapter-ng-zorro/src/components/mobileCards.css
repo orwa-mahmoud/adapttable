@@ -129,3 +129,12 @@
   gap: 8px;
   margin-inline-start: auto;
 }
+/* Compact density halves the gaps between fields. */
+[data-density="compact"] .adapt-ng-zorro-mobile .adapt-card-fields {
+  gap: 4px;
+}
+[data-density="compact"]
+  .adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"] {
+  column-gap: 6px;
+}
