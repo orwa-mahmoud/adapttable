@@ -1157,6 +1157,7 @@ export type {
   VirtualItemMeta,
   VirtualTableRow,
 } from "./virtual/virtualTableModel";
+export { FIRST_WINDOW_VIEWPORT_PX, firstWindow } from "./virtual/firstWindow";
 export {
   explicitWindowChoice,
   WINDOW_ROW_THRESHOLDS,
