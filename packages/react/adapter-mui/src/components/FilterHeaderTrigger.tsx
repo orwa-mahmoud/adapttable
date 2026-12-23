@@ -2,8 +2,8 @@
 import { useHeaderFilterOverlay } from "@adapttable/react";
 import {
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
 } from "@adapttable/react/adapter";
 import { IconButton, Paper, Popper } from "@mui/material";
 import { useId, useRef } from "react";
@@ -17,7 +17,7 @@ export function FilterHeaderTrigger<TRow>(
   const active = hasActiveHeaderFilter(props);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const label = filterLabel(props.def);
+  const label = headerFilterLabel(props.def, props.labels);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
     {

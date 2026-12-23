@@ -20,8 +20,8 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/react/adapter";
@@ -92,7 +92,7 @@ export function FilterHeaderTrigger<TRow>(
           type="button"
           size="1"
           variant={active ? "soft" : "ghost"}
-          aria-label={filterLabel(props.def)}
+          aria-label={headerFilterLabel(props.def, props.labels)}
           data-adapttable-part="filter-header-trigger"
           data-active={active ? "" : undefined}
         >
@@ -102,7 +102,7 @@ export function FilterHeaderTrigger<TRow>(
       <RadixPopover.Content
         container={portalContainer}
         {...sessionProps}
-        aria-label={filterLabel(props.def)}
+        aria-label={headerFilterLabel(props.def, props.labels)}
         align="start"
         sideOffset={4}
         data-adapttable-part="filter-header-cell"
