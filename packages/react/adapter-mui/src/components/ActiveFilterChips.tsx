@@ -11,16 +11,16 @@ import {
 } from "@mui/material";
 
 /**
- * Reproduces `MuiChip-deleteIcon` at `size="small"` — the glyph size, the 4px
- * gaps either side and the hover tint — on a control that is a real button.
- * MUI's own `deleteIcon` is decoration cloned into a chip root that already
- * carries `role="button"`, so it cannot be one.
+ * Reproduces `MuiChip-deleteIcon` at `size="small"` — the glyph size, the
+ * half-step gaps either side and the hover tint — on a control that is a real
+ * button. MUI's own `deleteIcon` is decoration cloned into a chip root that
+ * already carries `role="button"`, so it cannot be one.
  */
 const removeButtonSx: SxProps<Theme> = {
   p: 0,
-  ml: "4px",
-  mr: "-4px",
-  fontSize: 16,
+  ml: 0.5,
+  mr: -0.5,
+  fontSize: (theme) => theme.typography.pxToRem(16),
   color: (theme) => alpha(theme.palette.text.primary, 0.26),
   "&:hover": {
     backgroundColor: "transparent",

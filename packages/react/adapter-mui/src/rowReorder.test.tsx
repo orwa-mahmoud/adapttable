@@ -89,6 +89,18 @@ const MOVE_MENU: RowMoveMenuModel<Task> = {
   targets: [MOVE_TARGET],
 };
 
+const BLOCKED_MENU: RowMoveMenuModel<Task> = {
+  kind: "tree",
+  label: "Move under…",
+  targets: [
+    {
+      id: "archive",
+      label: "Archive",
+      disabledReason: "Archived rows stay where they are",
+    },
+  ],
+};
+
 const MOVE_PENDING: RowMoveRequest<Task> = {
   kind: "tree",
   row: MOVE_ROW,
@@ -106,7 +118,8 @@ interface MoveHandlers {
 
 function moveReorder(
   pendingMove: RowMoveRequest<Task> | null,
-  handlers: MoveHandlers
+  handlers: MoveHandlers,
+  menu: RowMoveMenuModel<Task> = MOVE_MENU
 ): RowReorderState<Task> {
   return {
     lifted: null,
@@ -127,7 +140,7 @@ function moveReorder(
     }),
     handleKeyDown: () => undefined,
     moveBy: () => undefined,
-    moveMenu: () => MOVE_MENU,
+    moveMenu: () => menu,
     selectMoveTarget: handlers.onSelect,
     confirmMove: handlers.onConfirm,
     cancelMove: handlers.onCancel,
@@ -138,13 +151,15 @@ function moveReorder(
 function MoveHandle({
   pendingMove,
   handlers,
+  menu,
 }: Readonly<{
   pendingMove: RowMoveRequest<Task> | null;
   handlers: MoveHandlers;
+  menu?: RowMoveMenuModel<Task>;
 }>) {
   return (
     <RowReorderHandle
-      reorder={moveReorder(pendingMove, handlers)}
+      reorder={moveReorder(pendingMove, handlers, menu)}
       labels={MOVE_LABELS}
       rowId="parent"
       localIndex={0}
@@ -320,6 +335,22 @@ describe("row reorder (mui)", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Move under…" })).toHaveFocus()
     );
+  });
+
+  it("says in the menu why a destination cannot be chosen", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(
+      <MoveHandle pendingMove={null} handlers={handlers} menu={BLOCKED_MENU} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Move under…" }));
+
+    // The reason is text in the entry, so it reads without a pointer.
+    const blocked = await screen.findByRole("menuitem", { name: /Archive/ });
+    expect(blocked).toHaveTextContent("Archived rows stay where they are");
   });
 
   it("lists the reorder column in the Columns menu", async () => {
