@@ -299,6 +299,8 @@ export interface DataTableClassNames {
   viewsItem?: string;
   /** A saved view's delete button. */
   viewsDelete?: string;
+  /** The "read-only" or "default" mark beside a view's name in the panel. */
+  viewsBadge?: string;
   /** The save row — the name input beside the save button. */
   viewsSaveRow?: string;
   /** The view-name input in the save row. */
@@ -307,6 +309,18 @@ export interface DataTableClassNames {
   viewsSave?: string;
   /** The separator between the views list and the save row. */
   viewsDivider?: string;
+  /** The pivot configuration panel. */
+  pivotPanel?: string;
+  /** One of the pivot panel's zones: rows, columns or measures. */
+  pivotZone?: string;
+  /** A pivot zone's name. */
+  pivotZoneLabel?: string;
+  /** One field placed in a pivot zone. */
+  pivotField?: string;
+  /** A pivot field's move or remove button. */
+  pivotButton?: string;
+  /** A pivot zone's "add field" select and a measure's aggregation select. */
+  pivotSelect?: string;
   /** The drag handle on a column edge. */
   resizeHandle?: string;
   /** The bar of actions for the selected rows. */

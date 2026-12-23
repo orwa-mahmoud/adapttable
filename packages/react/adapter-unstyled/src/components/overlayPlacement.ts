@@ -66,3 +66,12 @@ export function placeOverlayBelowTrigger(
     overlay.style.transform = `translateX(${Math.round(shift)}px)`;
   }
 }
+
+/** As `placeOverlayBelowTrigger`, aligned to the trigger's inline-start edge. */
+export function placeOverlayFromTriggerStart(
+  overlay: HTMLElement,
+  trigger: HTMLElement,
+  dir: "ltr" | "rtl" = "ltr"
+): void {
+  placeOverlayBelowTrigger(overlay, trigger, dir === "rtl" ? "ltr" : "rtl");
+}

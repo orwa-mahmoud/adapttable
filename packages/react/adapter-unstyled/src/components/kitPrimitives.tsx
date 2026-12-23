@@ -105,6 +105,10 @@ const ICON_BUTTON: CSSProperties = {
   cursor: "pointer",
 };
 
+/** The edge of a floating surface: the text colour, faint, in any theme. */
+export const SURFACE_BORDER =
+  "1px solid color-mix(in srgb, currentColor 20%, transparent)";
+
 const OUTLINED_ICON_BUTTON: CSSProperties = {
   border: "1px solid currentColor",
   borderRadius: "0.25em",

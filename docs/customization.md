@@ -105,11 +105,24 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 
 ### Saved views
 
-| Part                         | Element                                        |
-| ---------------------------- | ---------------------------------------------- |
-| `viewsButton` / `viewsPanel` | The menu trigger and dropdown panel.           |
-| `viewsItem` / `viewsDelete`  | One view's apply button and its delete button. |
-| `viewsInput` / `viewsSave`   | The view-name input and the save button.       |
+| Part                         | Element                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `viewsButton` / `viewsPanel` | The menu trigger and dropdown panel.            |
+| `viewsItem` / `viewsDelete`  | One view's apply button and its delete button.  |
+| `viewsInput` / `viewsSave`   | The view-name input and the save button.        |
+| `viewsBadge`                 | The "read-only" or "default" mark in the panel. |
+
+### Pivot panel
+
+`PivotPanel` from `@adapttable/unstyled` and `@adapttable/shadcn` takes the
+same `classNames` map.
+
+| Part                           | Element                                          |
+| ------------------------------ | ------------------------------------------------ |
+| `pivotPanel`                   | The panel.                                       |
+| `pivotZone` / `pivotZoneLabel` | One zone (rows, columns, measures) and its name. |
+| `pivotField` / `pivotButton`   | One placed field and its move or remove button.  |
+| `pivotSelect`                  | The "add field" and aggregation selects.         |
 
 ### Selection & bulk actions
 

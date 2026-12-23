@@ -21,6 +21,7 @@ import {
   type EditableCellSlots,
   type FilterHeaderControlProps,
   type FilterHeaderMultiProps,
+  floatMenu,
   hasActiveHeaderFilter,
   headerFilterLabel,
   restoreFocusSoon,
@@ -44,7 +45,9 @@ import {
   ReorderButton,
   Select,
   TextInput,
+  SURFACE_BORDER,
 } from "./kitPrimitives";
+import { placeOverlayFromTriggerStart } from "./overlayPlacement";
 
 export type {
   AgentApprovalProps,
@@ -168,6 +171,15 @@ export function FilterHeaderTrigger<TRow>(
   const { open, setOpen, source, sessionProps, resetKey } =
     useHeaderFilterOverlay(props);
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // The panel floats over the table: inside the header cell the next column's
+  // sticky heading would cover its edge.
+  useEffect(() => {
+    const menu = detailsRef.current;
+    const panel = panelRef.current;
+    if (!open || !menu || !panel) return undefined;
+    return floatMenu(menu, panel, placeOverlayFromTriggerStart);
+  }, [open, resetKey]);
   // Escape is bound to the document, like the row-move confirm below, so it
   // works wherever focus sits. It runs in the capture phase, ahead of the
   // shared dismiss that remounts the panel, and closes in place so focus can
@@ -208,24 +220,21 @@ export function FilterHeaderTrigger<TRow>(
       >
         <FiltersIcon size={14} />
       </summary>
-      <dialog
-        open
+      <div
+        ref={panelRef}
+        role="dialog"
         aria-label={headerFilterLabel(props.def, props.labels)}
         data-adapttable-part="filter-header-cell"
         className={props.classNames?.filterHeaderCell}
         style={{
-          position: "absolute",
-          zIndex: 3,
-          insetInlineStart: 0,
-          insetInlineEnd: "auto",
-          top: "100%",
-          bottom: "auto",
+          position: "fixed",
           margin: 0,
-          minWidth: "20rem",
+          minWidth: "min(20rem, calc(100vw - 1rem))",
+          overflowY: "auto",
           padding: "0.5rem",
           background: "Canvas",
           color: "CanvasText",
-          border: "1px solid currentColor",
+          border: SURFACE_BORDER,
         }}
       >
         <AutoFilterForm
@@ -235,7 +244,7 @@ export function FilterHeaderTrigger<TRow>(
           registry={props.registry}
           classNames={props.classNames}
         />
-      </dialog>
+      </div>
     </details>
   );
 }
@@ -330,7 +339,7 @@ function RowMoveMenu({
           insetInlineStart: 0,
           minWidth: "12rem",
           padding: "0.5rem",
-          border: "1px solid currentColor",
+          border: SURFACE_BORDER,
           borderRadius: "0.375rem",
           background: "Canvas",
           color: "CanvasText",

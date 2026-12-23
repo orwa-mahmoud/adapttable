@@ -3,9 +3,11 @@ import {
   type ContextMenuChromeProps,
   type ContextMenuItemProps,
   type ContextMenuSlots,
+  type ContextMenuSurfaceProps,
+  placeMenuAtPoint,
   useMenuKeyboard,
 } from "@adapttable/react/adapter";
-import { type ReactNode, useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 import type { DataTableClassNames } from "../types";
 import { ClassNamesProvider, useClassNames } from "./classNamesContext";
@@ -16,20 +18,20 @@ import { ClassNamesProvider, useClassNames } from "./classNamesContext";
  * Every other kit anchors its own menu to the ref the chrome supplies and
  * gets focus management, portalling and dismissal from that kit. There is
  * no kit here, so the binding's menu keyboard places focus, walks the
- * entries and answers Escape, and a mousedown outside dismisses.
+ * entries and answers Escape, a mousedown outside dismisses, and the menu
+ * places itself at the pointer.
  */
 function Surface({
+  at,
   label,
   className,
   onClose,
   children,
-}: Readonly<{
-  label: string;
-  className?: string;
-  onClose: () => void;
-  children: ReactNode;
-}>) {
+}: Readonly<ContextMenuSurfaceProps>) {
   const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  useLayoutEffect(() => {
+    if (ref.current) placeMenuAtPoint(ref.current, at);
+  }, [at, ref]);
   useEffect(() => {
     const dismiss = (event: MouseEvent) => {
       if (!ref.current?.contains(event.target as Node)) onClose();
@@ -48,7 +50,13 @@ function Surface({
       tabIndex={-1}
       data-adapttable-part="context-menu"
       className={className}
-      style={{ position: "fixed", zIndex: 1000 }}
+      style={{
+        position: "fixed",
+        zIndex: 1000,
+        maxWidth: "90vw",
+        maxHeight: "80vh",
+        overflow: "auto",
+      }}
       onKeyDown={onKeyDown}
     >
       {children}

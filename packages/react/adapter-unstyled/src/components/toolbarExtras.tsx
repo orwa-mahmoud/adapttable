@@ -16,7 +16,7 @@ import {
 import { type CSSProperties, forwardRef, type ReactNode } from "react";
 
 import { useClassNames, useClassOfPart } from "./classNamesContext";
-import { Button } from "./kitPrimitives";
+import { Button, SURFACE_BORDER } from "./kitPrimitives";
 
 /** A toolbar button: native, with the class of its part. */
 const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
@@ -88,7 +88,7 @@ function ExportProgressSurface({
         width: 320,
         maxWidth: "calc(100vw - 32px)",
         padding: 16,
-        border: "1px solid currentColor",
+        border: SURFACE_BORDER,
         borderRadius: 8,
         background: "Canvas",
         color: "CanvasText",

@@ -174,7 +174,7 @@ const LOOK: KitCardsLook = {
     labelled
       ? {
           display: "grid",
-          gridTemplateColumns: "minmax(6rem, 2fr) 3fr",
+          gridTemplateColumns: "minmax(6rem, 2fr) minmax(0, 3fr)",
           columnGap: "1rem",
           alignItems: "baseline",
           minWidth: 0,
