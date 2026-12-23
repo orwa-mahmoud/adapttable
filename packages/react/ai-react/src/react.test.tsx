@@ -12,9 +12,10 @@ import {
   usePublishTableRuntime,
 } from "@adapttable/react/adapter";
 import { applyTableFeatures } from "@adapttable/react/features";
-import type { ColumnDef } from "@adapttable/unstyled";
+import { type ColumnDef, DataTable } from "@adapttable/unstyled";
 import { act, render, waitFor } from "@testing-library/react";
 import { type ReactNode, useLayoutEffect, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { TABLE_AGENT_STATE, tableAgent } from "./react";
@@ -1551,6 +1552,29 @@ describe("publishing the table as in-page tools", () => {
     } finally {
       browser.restore();
     }
+  });
+});
+
+describe("rendering on the server", () => {
+  it("draws the rows and publishes nothing", () => {
+    const publish = vi.fn();
+    const attach = vi.fn();
+    const html = renderToString(
+      <DataTable<{ id: string; name: string }>
+        data={[
+          { id: "1", name: "Ada" },
+          { id: "2", name: "Grace" },
+        ]}
+        columns={[{ key: "name", header: "Name" }]}
+        rowKey={(row) => row.id}
+        urlSync={false}
+        features={[tableAgent({ tableId: "ssr", bridge: { publish, attach } })]}
+      />
+    );
+    expect(html).toContain("Ada");
+    expect(html).toContain("Grace");
+    expect(publish).not.toHaveBeenCalled();
+    expect(attach).not.toHaveBeenCalled();
   });
 });
 
