@@ -172,6 +172,7 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
+      align="center"
       style={selected ? { ...SELECTED_ROW, ...style } : style}
       {...rest}
     />
