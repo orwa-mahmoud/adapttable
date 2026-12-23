@@ -265,7 +265,27 @@ export function resolveFilterDefs<TRow>(
       ...base,
     } as FilterDef<TRow>);
   }
-  return [...fromColumns, ...standalone];
+  const listed = standalone.map((def) => {
+    const column = columns.find((candidate) => candidate.key === def.key);
+    return column
+      ? withColumnPath(def, localizedColumnPath(column, locale))
+      : def;
+  });
+  return [...fromColumns, ...listed];
+}
+
+/**
+ * A listed filter on a localized column reads its own field, and the field
+ * the column shows when its own holds no value.
+ */
+function withColumnPath<TRow>(
+  def: FilterDef<TRow>,
+  path: string
+): FilterDef<TRow> {
+  if (def.getValue || path === def.key) return def;
+  const own = pathReader(def.key);
+  const localized = pathReader(path);
+  return { ...def, getValue: (row: TRow) => own(row) ?? localized(row) };
 }
 
 /**

@@ -122,3 +122,50 @@ describe("the table's locale", () => {
     expect(cells()).toEqual(["البيانات", "التصميم", "يمام"]);
   });
 });
+
+it("offers a translated column's values for a filter listed on the table", async () => {
+  interface Place {
+    id: string;
+    cityEn: string;
+    cityAr: string;
+  }
+  const element = document.createElement("div");
+  document.body.append(element);
+  const features = [
+    filters<Place>(
+      [{ key: "city", type: "select", label: "City", options: "auto" }],
+      { mode: "drawer" }
+    ),
+  ];
+  const app = createApp({
+    render: () =>
+      h(DataTable<Place>, {
+        data: [
+          { id: "1", cityEn: "Dubai", cityAr: "دبي" },
+          { id: "2", cityEn: "Amman", cityAr: "عمّان" },
+        ],
+        columns: [
+          { key: "city", header: "City", i18n: { en: "cityEn", ar: "cityAr" } },
+        ],
+        rowKey: (row) => row.id,
+        urlSync: false,
+        locale: "en",
+        features,
+      }),
+  });
+  app.mount(element);
+  cleanup.push(() => {
+    app.unmount();
+  });
+  await settle();
+  element
+    .querySelector<HTMLButtonElement>('[data-adapttable-part="filters-button"]')
+    ?.click();
+  await settle();
+  const choices = [
+    ...document.querySelectorAll<HTMLOptionElement>(
+      '[data-adapttable-part="filter-select"] option'
+    ),
+  ].map((option) => option.textContent.trim());
+  expect(choices).toEqual(expect.arrayContaining(["Amman", "Dubai"]));
+});

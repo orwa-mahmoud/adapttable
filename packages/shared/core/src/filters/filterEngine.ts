@@ -114,6 +114,10 @@ function filterSemanticKey<TRow>(
           i18n: column.i18n,
           label: typeof column.header === "string" ? column.header : undefined,
         })),
+      // A listed filter reads the localized field of the column it names.
+      paths: input.columns
+        .filter((column) => column.i18n && overridden.has(column.key))
+        .map((column) => ({ key: column.key, i18n: column.i18n })),
       locale: input.locale,
       types: input.filterTypes ?? [],
       registered: input.featureHost?.filterTypes ?? [],
