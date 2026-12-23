@@ -11,8 +11,10 @@ import NuxtButton from "./controls/NuxtButton.vue";
 import NuxtInput from "./controls/NuxtInput.vue";
 import NuxtSelect from "./controls/NuxtSelect.vue";
 import type { NuxtLeadingSlot } from "./controls/types";
+import { NuxtMobileCards } from "./table/cards";
 import { nuxtLoading } from "./table/loading";
-import { NuxtDesktopTable, NuxtMobileCards } from "./table/renderers";
+import { NuxtDesktopTable } from "./table/renderers";
+import { NuxtEmpty, NuxtError, NuxtRefreshing } from "./table/states";
 
 export function nuxtSurface<TRow>(
   table: TableChromeSlots<TRow>
@@ -66,6 +68,9 @@ export function nuxtSurface<TRow>(
     },
     ...pagerControls,
     Loading: nuxtLoading,
+    Empty: NuxtEmpty,
+    Error: NuxtError,
+    Refreshing: NuxtRefreshing,
     Desktop: (props) => h(NuxtDesktopTable<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(NuxtMobileCards<TRow>, { ...props, slots: table }),
   };

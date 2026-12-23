@@ -7,8 +7,9 @@ import {
 } from "@adapttable/vue/adapter";
 import UBadge from "@nuxt/ui/components/Badge.vue";
 import UCard from "@nuxt/ui/components/Card.vue";
-import { h, normalizeClass, shallowRef } from "vue";
+import { Fragment, h, normalizeClass, shallowRef } from "vue";
 
+import { withNuxtHint } from "../controls/hint";
 import NuxtButton from "../controls/NuxtButton.vue";
 import NuxtInput from "../controls/NuxtInput.vue";
 import NuxtManagedPopover from "../controls/NuxtManagedPopover";
@@ -102,16 +103,20 @@ export function nuxtSavedViewsPanelSlots(
             [
               props.isEditing
                 ? props.name
-                : h(
-                    NuxtButton,
-                    {
-                      attrs: {
-                        title: props.applyLabel,
-                        class: names().viewsItem,
-                        onClick: props.onApply,
-                      },
-                    },
-                    () => props.name
+                : withNuxtHint(
+                    { text: props.applyLabel, name: props.name },
+                    (hint) =>
+                      h(
+                        NuxtButton,
+                        {
+                          attrs: {
+                            ...hint,
+                            class: names().viewsItem,
+                            onClick: props.onApply,
+                          },
+                        },
+                        () => props.name
+                      )
                   ),
               props.isDefault
                 ? h(
@@ -144,23 +149,32 @@ export function nuxtSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              h(
-                NuxtButton,
-                {
-                  key: control.key,
-                  attrs: {
-                    class: names().viewsDelete,
-                    title: control.label,
-                    "aria-label": control.label,
-                    "aria-pressed": control.pressed,
+              h(Fragment, { key: control.key }, [
+                withNuxtHint(
+                  {
+                    text: control.label,
+                    name: control.label,
                     disabled: !control.onPress,
-                    onClick: control.onPress,
-                    style: props.layout.control,
-                    color: control.danger ? "error" : "neutral",
                   },
-                },
-                () => control.icon
-              )
+                  (hint) =>
+                    h(
+                      NuxtButton,
+                      {
+                        attrs: {
+                          ...hint,
+                          class: names().viewsDelete,
+                          "aria-label": control.label,
+                          "aria-pressed": control.pressed,
+                          disabled: !control.onPress,
+                          onClick: control.onPress,
+                          style: props.layout.control,
+                          color: control.danger ? "error" : "neutral",
+                        },
+                      },
+                      () => control.icon
+                    )
+                ),
+              ])
             )
           ),
         ]
