@@ -12,6 +12,7 @@ import {
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
 import {
   afterEveryRender,
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -90,7 +91,6 @@ export class AdaptContextMenuSeparator {
     <div
       ngbDropdown
       [popperOptions]="popperOptions"
-      [open]="true"
       autoClose="outside"
       (openChange)="closed($event)"
     >
@@ -100,6 +100,9 @@ export class AdaptContextMenuSeparator {
         [style.position]="'fixed'"
         [style.left.px]="props().at.x"
         [style.top.px]="props().at.y"
+        [style.inline-size.px]="0"
+        [style.block-size.px]="0"
+        [style.overflow]="'hidden'"
       ></span>
       <div
         ngbDropdownMenu
@@ -145,18 +148,23 @@ export class AdaptContextMenuSurface {
     readonly Item: ContextMenuSlots["Item"];
     readonly Separator: ContextMenuSlots["Separator"];
   }>();
+  private readonly dropdown = viewChild.required(NgbDropdown);
   private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
   /** The divider takes no fields. */
   protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
-    let focused = false;
-    afterEveryRender(() => {
+    // Opening through the dropdown is what places it: one that is open from the
+    // start stays where the page put it.
+    afterNextRender(() => {
+      this.dropdown().open();
+    });
+    const entering = afterEveryRender(() => {
       const first = this.entries()[0];
-      if (!focused && first) {
-        focused = true;
-        first.focus();
-      }
+      if (!first) return;
+      first.focus({ preventScroll: true });
+      // A menu that is not open yet cannot take focus.
+      if (first === first.ownerDocument.activeElement) entering.destroy();
     });
   }
 

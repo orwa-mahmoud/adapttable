@@ -66,7 +66,7 @@ import {
           })
         }}</span>
       }
-      <div data-ng-bootstrap-part="pager">
+      <div data-ng-bootstrap-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,

@@ -28,12 +28,16 @@
 .adapttable-ng-bootstrap [data-adapttable-part="column-menu-item"],
 .adapttable-ng-bootstrap [data-adapttable-part="column-menu-bulk"],
 .adapttable-ng-bootstrap [data-adapttable-part="chips"],
+.adapttable-ng-bootstrap [data-adapttable-part="select-all-banner"],
 .adapttable-ng-bootstrap [data-adapttable-part="bulk-bar"] {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
   min-inline-size: 0;
+}
+.adapttable-ng-bootstrap [data-adapttable-part="bulk-bar"] {
+  padding-block: 0.5rem;
 }
 .adapttable-ng-bootstrap [data-adapttable-part="toolbar"],
 .adapttable-ng-bootstrap [data-adapttable-part="footer"] {
@@ -44,6 +48,8 @@
 }
 .adapttable-ng-bootstrap [data-adapttable-part="search-field"] {
   align-items: stretch;
+  /* Pushes the toolbar controls to the end of the row. */
+  margin-inline-end: auto;
   gap: 0;
   flex: 1 1 12rem;
   max-inline-size: 24rem;
@@ -74,6 +80,7 @@
 }
 .adapttable-ng-bootstrap [data-adapttable-part="table"] {
   margin: 0;
+  vertical-align: middle;
 }
 .adapttable-ng-bootstrap [data-adapttable-part="table"] :is(th, td) {
   padding: var(--adapt-cell-padding);
@@ -90,6 +97,7 @@
   border: 0;
   color: inherit;
   background: transparent;
+  font-size: inherit;
   font-weight: 600;
   padding: 0;
 }
@@ -164,10 +172,18 @@
 .adapttable-ng-bootstrap [data-ng-bootstrap-part="filters-body"] {
   min-block-size: 0;
 }
-.adapttable-ng-bootstrap .dropdown-menu {
+/* A panel of controls asks for room; a menu of actions is as wide as its
+   longest entry, from Bootstrap's own minimum up. */
+.adapttable-ng-bootstrap .dropdown-menu:not([role="menu"]) {
   --bs-dropdown-min-width: min(20rem, calc(100vw - 1rem));
+}
+.adapttable-ng-bootstrap .dropdown-menu {
   max-inline-size: calc(100vw - 1rem);
   z-index: 1070;
+}
+/* The three dots already say that a menu opens. */
+.adapttable-ng-bootstrap [data-adapttable-part="row-actions-trigger"]::after {
+  display: none;
 }
 .adapttable-ng-bootstrap [data-ng-bootstrap-part="column-menu-label"] {
   flex: 1;
@@ -245,6 +261,16 @@
   color: var(--bs-secondary-color);
   pointer-events: none;
   background: var(--bs-secondary-bg);
+}
+
+/* The funnel says what the header's filter button opens; no second arrow. */
+.adapttable-ng-bootstrap [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+}
+.adapttable-ng-bootstrap
+  [data-adapttable-part="filter-header-trigger"]
+  > .dropdown-toggle::after {
+  display: none;
 }
 
 /* Keep the resize target at the inline edge of its own column header. */

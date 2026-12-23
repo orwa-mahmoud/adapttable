@@ -43,6 +43,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
       #root
       ngbDropdown
       [popperOptions]="popperOptions"
+      [placement]="['bottom-end', 'bottom-start', 'top-end', 'top-start']"
       autoClose="outside"
       (openChange)="menuOpen.set($event)"
       data-ng-bootstrap-part="views-menu"
@@ -54,6 +55,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         ngbDropdownToggle
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         data-ng-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -63,12 +65,23 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
       </button>
       <div ngbDropdownMenu>
         @if (popover.open()) {
-          <div #panel data-ng-bootstrap-part="views-panel" [style]="panelStyle">
+          <div
+            #panel
+            data-adapttable-part="views-panel"
+            data-ng-bootstrap-part="views-panel"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-ng-bootstrap-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-ng-bootstrap-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-ng-bootstrap-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -77,6 +90,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-ng-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
                   (click)="views()?.remove(view.name)"
@@ -87,11 +101,17 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
             }
             <hr
               class="dropdown-divider"
+              data-adapttable-part="views-divider"
               data-ng-bootstrap-part="views-divider"
             />
-            <div data-ng-bootstrap-part="views-save-row" [style]="rowStyle">
+            <div
+              data-adapttable-part="views-save-row"
+              data-ng-bootstrap-part="views-save-row"
+              [style]="rowStyle"
+            >
               <input
                 class="form-control form-control-sm"
+                data-adapttable-part="views-input"
                 data-ng-bootstrap-part="views-input"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
@@ -101,7 +121,9 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
               <button
                 class="btn btn-outline-secondary btn-sm"
                 type="button"
+                data-adapttable-part="views-save"
                 data-ng-bootstrap-part="views-save"
+                style="flex: none; white-space: nowrap"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >
