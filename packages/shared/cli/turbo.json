@@ -20,7 +20,17 @@
         "@adapttable/vuetify#build",
         "@adapttable/vue-ark-ui#build",
         "@adapttable/bootstrap-vue-next#build",
-        "@adapttable/vuestic-ui#build"
+        "@adapttable/vuestic-ui#build",
+        "@adapttable/core#build",
+        "@adapttable/ai#build",
+        "@adapttable/react#build",
+        "@adapttable/angular-aria#build",
+        "@adapttable/angular-cdk#build",
+        "@adapttable/angular-material#build",
+        "@adapttable/ng-bootstrap#build",
+        "@adapttable/ngx-bootstrap#build",
+        "@adapttable/spartan#build",
+        "@adapttable/taiga-ui#build"
       ]
     },
     "test:coverage": {
@@ -42,7 +52,17 @@
         "@adapttable/vuetify#build",
         "@adapttable/vue-ark-ui#build",
         "@adapttable/bootstrap-vue-next#build",
-        "@adapttable/vuestic-ui#build"
+        "@adapttable/vuestic-ui#build",
+        "@adapttable/core#build",
+        "@adapttable/ai#build",
+        "@adapttable/react#build",
+        "@adapttable/angular-aria#build",
+        "@adapttable/angular-cdk#build",
+        "@adapttable/angular-material#build",
+        "@adapttable/ng-bootstrap#build",
+        "@adapttable/ngx-bootstrap#build",
+        "@adapttable/spartan#build",
+        "@adapttable/taiga-ui#build"
       ]
     }
   }
