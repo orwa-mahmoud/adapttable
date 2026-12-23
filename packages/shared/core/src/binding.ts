@@ -8,6 +8,7 @@
  *
  * @packageDocumentation
  */
+export { isDangerColor } from "./actions/dangerColor";
 export type {
   CommandPaletteChromeProps,
   CommandPaletteInputProps,

@@ -1,13 +1,13 @@
 /** A row's actions, decided by the binding and drawn with antd's controls. */
 import {
   createRowActionButtons,
+  isDangerColor,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
 import { Button, Dropdown, Tooltip } from "antd";
 import type { ReactNode } from "react";
 
-import { isDangerColor } from "../colors";
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 
 const targetOf = (size: number | undefined) => ({

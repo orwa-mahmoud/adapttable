@@ -543,6 +543,7 @@ export {
   insertExtraRows,
   insertExtrasBeforeRows,
   isCurrentMatchCell,
+  isDangerColor,
   isExtraEntry,
   isMatchedCell,
   isSelectedCell,
