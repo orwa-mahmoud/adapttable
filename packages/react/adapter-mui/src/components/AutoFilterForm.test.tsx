@@ -130,4 +130,9 @@ describe("<AutoFilterForm> values and names (MUI)", () => {
       "urgent",
     ]);
   });
+
+  it("names a text filter's box after the filter", () => {
+    renderWith({ key: "city", type: "text", label: "City" }, {});
+    expect(screen.getByRole("textbox", { name: "City" })).toBeVisible();
+  });
 });

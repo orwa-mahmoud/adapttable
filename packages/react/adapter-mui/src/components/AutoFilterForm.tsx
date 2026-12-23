@@ -137,7 +137,7 @@ function TextFilter<TRow>({
             onChange={(e) => write(op, e.target.value)}
             slotProps={{
               htmlInput: {
-                "aria-label": labels.value,
+                "aria-label": label,
                 "data-adapttable-part": "filter-input",
               },
             }}
