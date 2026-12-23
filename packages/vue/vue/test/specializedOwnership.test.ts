@@ -132,7 +132,7 @@ describe("specialized ownership regressions", () => {
     state.buttons.at(-1)!.onClick();
     expect(state.reordered).toHaveBeenCalledWith(2, 1, rows[2]);
   });
-  it("cancels a pointer gesture when source order changes", async () => {
+  it("follows a dragged row through a live change of the rows", async () => {
     const data = shallowRef<readonly Row[]>(rows);
     const state = setup([], {}, () => data.value);
     state.draw();
@@ -142,8 +142,27 @@ describe("specialized ownership regressions", () => {
     await nextTick();
     const attrs = state.shell.rowReorder.value!.rowAttrs("c", 2, rows[2]!, 0);
     (attrs.onDrop as (event: RowDragEvent) => void)(drag);
-    expect(state.reordered).not.toHaveBeenCalled();
+    expect(state.reordered).toHaveBeenCalledExactlyOnceWith(1, 2, rows[0]);
+    const { snapshot } = state.shell.rowReorder.value!;
+    expect(snapshot.lifted).toBeNull();
+    // The next change leaves what the drop announced.
+    expect(snapshot.announcement).not.toBe("");
+    data.value = [...rows];
+    await nextTick();
     expect(state.shell.rowReorder.value!.snapshot.lifted).toBeNull();
+  });
+  it("lets go of a dragged row when the table is sorted or filtered", async () => {
+    for (const change of ["sort", "search"] as const) {
+      const state = setup();
+      state.draw();
+      const drag = event();
+      state.handles.at(-1)!.dragProps.onDragStart(drag);
+      expect(state.shell.rowReorder.value!.snapshot.lifted?.rowId).toBe("a");
+      if (change === "sort") state.shell.source.value.setSort("team", "desc");
+      else state.shell.source.value.setSearch("Core");
+      await nextTick();
+      expect(state.shell.rowReorder.value!.snapshot.lifted).toBeNull();
+    }
   });
   it("retires retained mobile controls even when a source goes A to B to A", () => {
     const data = shallowRef<readonly Row[]>(rows);
