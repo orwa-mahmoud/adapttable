@@ -188,6 +188,13 @@ export interface SavedViewsSnapshot {
   readonly views: readonly SavedView[];
   /** The default view, when one is set. */
   readonly defaultView: SavedView | undefined;
+  /**
+   * Why the last change was not kept, or the list did not load: what the
+   * store rejected with, or what the browser's storage threw. The list still
+   * shows the change, which the next load will not have. Absent again after
+   * the next change, or a load that succeeds.
+   */
+  readonly error?: unknown;
 }
 
 /**
@@ -354,21 +361,26 @@ function readStored(
   }
 }
 
+/** What a refusal carried, or an error of its own when it carried nothing. */
+function reasonOf(cause: unknown): unknown {
+  return cause ?? new Error("The saved views could not be reached.");
+}
+
 /**
- * Write a list's text to storage, answering whether storage took it. Full
- * or denied storage leaves the list in memory working, so a refused write is
- * an answer rather than an error.
+ * Write a list's text to storage, answering with the reason when storage
+ * refuses it. Full or denied storage leaves the list in memory working, so a
+ * refused write is an answer rather than an error.
  */
 function writeStored(
   storage: LayoutStorage,
   key: string,
   raw: string
-): boolean {
+): unknown {
   try {
     storage.setItem(key, raw);
-    return true;
-  } catch {
-    return false;
+    return undefined;
+  } catch (error) {
+    return reasonOf(error);
   }
 }
 
@@ -381,16 +393,17 @@ function resolveStorage(
 }
 
 /**
- * Whether a store accepted one write. The list on screen stays as the user
- * left it either way, and a rejection becomes `false` rather than an
- * unhandled rejection that takes the page down over one failed save.
+ * Why a store refused one write, or `undefined` when it took it. The list on
+ * screen stays as the user left it either way, and a rejection becomes an
+ * answer rather than an unhandled rejection that takes the page down over one
+ * failed save.
  */
-async function accepted(write: () => Promise<unknown>): Promise<boolean> {
+async function refusalOf(write: () => Promise<unknown>): Promise<unknown> {
   try {
     await write();
-    return true;
-  } catch {
-    return false;
+    return undefined;
+  } catch (error) {
+    return reasonOf(error);
   }
 }
 
@@ -404,23 +417,28 @@ function canReorder(store: SavedViewsStore): store is ReorderingStore {
  * meanwhile — and the order goes last, as names, once the writes it describes
  * have settled: a rename reaches a store as a delete plus a save, and a store
  * hearing the new name first in a reorder has nothing to order yet.
+ *
+ * @returns The first refusal, or `undefined` when the store took everything.
  */
 async function writeToStore(
   store: SavedViewsStore,
   change: ListChange
-): Promise<void> {
+): Promise<unknown> {
   const { next, writes } = change;
-  const saved = await Promise.all(
-    (writes.saved ?? []).map((view) => accepted(() => store.save(view)))
+  const refusals = await Promise.all(
+    (writes.saved ?? []).map((view) => refusalOf(() => store.save(view)))
   );
+  const unsaved = refusals.find((refusal) => refusal !== undefined);
   // A rename must retain its original if the replacement cannot be saved.
-  if (saved.some((success) => !success)) return;
-  const removed = writes.removed;
-  if (removed !== undefined && !(await accepted(() => store.remove(removed))))
-    return;
-  if (!writes.reordered || !canReorder(store)) return;
+  if (unsaved !== undefined) return unsaved;
+  const { removed } = writes;
+  if (removed !== undefined) {
+    const kept = await refusalOf(() => store.remove(removed));
+    if (kept !== undefined) return kept;
+  }
+  if (!writes.reordered || !canReorder(store)) return undefined;
   const order = next.map((view) => view.name);
-  await accepted(() => store.reorder(order));
+  return refusalOf(() => store.reorder(order));
 }
 
 /** Whether a view exists and this reader may change it. */
@@ -543,6 +561,8 @@ export function createSavedViewsController(
   // Every load takes a ticket, and a teardown takes one too; a store reply
   // whose ticket is no longer the latest is ignored.
   let ticket = 0;
+  // Counts teardowns: a refusal of an earlier connection's write is not told.
+  let connection = 0;
   // The stored text the list on screen stands for, and whether storage
   // refused the last write, which leaves the newest list here alone.
   let storedRaw: string | undefined;
@@ -550,7 +570,7 @@ export function createSavedViewsController(
   const listeners = new Set<() => void>();
   // A slow save must finish before a later remove or rename can reach the
   // same store. Keep each configured backend's queue isolated.
-  const pendingWrites = new WeakMap<SavedViewsStore, Promise<void>>();
+  const pendingWrites = new WeakMap<SavedViewsStore, Promise<unknown>>();
   // The URL backend when URL sync is off, or under SSR: one per table.
   const memory = createMemoryAdapter();
 
@@ -562,14 +582,19 @@ export function createSavedViewsController(
     for (const listener of listeners) listener();
   };
 
-  const publish = (views: readonly SavedView[]): void => {
-    snapshot = { views, defaultView: views.find((view) => view.isDefault) };
+  const publish = (views: readonly SavedView[], error?: unknown): void => {
+    snapshot = {
+      views,
+      defaultView: views.find((view) => view.isDefault),
+      ...(error === undefined ? {} : { error }),
+    };
   };
 
   /** Show a loaded list, unless it is the list already shown. */
-  const show = (views: readonly SavedView[]): void => {
-    if (sameItems(views, snapshot.views)) return;
-    publish(views);
+  const show = (views: readonly SavedView[], error?: unknown): void => {
+    const same = sameItems(views, snapshot.views);
+    if (same && error === snapshot.error) return;
+    publish(same ? snapshot.views : views, error);
     notify();
   };
 
@@ -595,10 +620,10 @@ export function createSavedViewsController(
       (remote) => {
         if (current === ticket) show(migrateAll(remote, migrate));
       },
-      () => {
+      (error: unknown) => {
         // A store that cannot be reached leaves the list empty: the table
         // still works; the views do not.
-        if (current === ticket) show([]);
+        if (current === ticket) show([], reasonOf(error));
       }
     );
   };
@@ -625,7 +650,7 @@ export function createSavedViewsController(
     const views = latest();
     const change = operation(views);
     if (!change) {
-      show(views);
+      show(views, snapshot.error);
       return;
     }
     // An older list response (including a rejection) must not replace a
@@ -635,21 +660,27 @@ export function createSavedViewsController(
     try {
       const { store } = options;
       if (store) {
+        const owner = connection;
         const previous = pendingWrites.get(store);
         const next = previous
           ? previous.then(() => writeToStore(store, change))
           : writeToStore(store, change);
         pendingWrites.set(store, next);
-        void next.then(() => {
+        void next.then((refusal) => {
           if (pendingWrites.get(store) === next) pendingWrites.delete(store);
+          if (refusal !== undefined && owner === connection) {
+            show(snapshot.views, refusal);
+          }
         });
         return;
       }
       const storage = resolveStorage(options.storage);
       if (!storage) return;
       const raw = JSON.stringify(change.next);
-      refused = !writeStored(storage, options.storageKey, raw);
-      if (!refused) storedRaw = raw;
+      const refusal = writeStored(storage, options.storageKey, raw);
+      refused = refusal !== undefined;
+      if (refused) publish(change.next, refusal);
+      else storedRaw = raw;
     } finally {
       notify();
     }
@@ -672,6 +703,7 @@ export function createSavedViewsController(
       return () => {
         connected = false;
         ticket += 1;
+        connection += 1;
       };
     },
     reload() {

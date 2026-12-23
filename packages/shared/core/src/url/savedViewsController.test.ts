@@ -829,6 +829,106 @@ describe("a store instead of this browser", () => {
   });
 });
 
+describe("a failure the snapshot reports", () => {
+  const reason = new Error("offline");
+
+  it.each(["save", "remove", "reorder"] as const)(
+    "names a refused %s, and forgets it with the next change",
+    async (refuses) => {
+      const store = server([A, B]);
+      store[refuses].mockRejectedValueOnce(reason);
+      const { controller, listener } = setup({ store });
+      await settle();
+      expect(controller.getSnapshot().error).toBeUndefined();
+
+      if (refuses === "save") controller.save("C");
+      else if (refuses === "remove") controller.remove("A");
+      else controller.move("B", -1);
+      const shown = names(controller);
+      listener.mockClear();
+      await settle();
+      expect(controller.getSnapshot().error).toBe(reason);
+      expect(names(controller)).toEqual(shown);
+      expect(listener).toHaveBeenCalledTimes(1);
+
+      controller.save("D");
+      expect(controller.getSnapshot().error).toBeUndefined();
+      await settle();
+      expect(controller.getSnapshot().error).toBeUndefined();
+    }
+  );
+
+  it("names a list that did not load, until it does", async () => {
+    const store = server([A]);
+    store.list.mockRejectedValueOnce(reason);
+    const { controller, listener } = setup({ store });
+    await settle();
+    expect(controller.getSnapshot()).toMatchObject({
+      views: [],
+      error: reason,
+    });
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    controller.reload();
+    await settle();
+    expect(names(controller)).toEqual(["A"]);
+    expect(controller.getSnapshot().error).toBeUndefined();
+  });
+
+  it("clears it when a reload brings the list already shown", async () => {
+    const storage = memoryStorage({ views: "[]" });
+    storage.setItem.mockImplementationOnce(() => {
+      throw reason;
+    });
+    const { controller, listener } = setup({ storage });
+    controller.save("Mine");
+    expect(controller.getSnapshot().error).toBe(reason);
+    expect(names(controller)).toEqual(["Mine"]);
+    controller.remove("Mine");
+    expect(controller.getSnapshot().error).toBeUndefined();
+
+    const store = server();
+    store.save.mockRejectedValueOnce(undefined);
+    controller.configure({ storageKey: "views", store });
+    controller.save("Theirs");
+    await settle();
+    // A store may reject with nothing; the failure is still one.
+    expect(controller.getSnapshot().error).toBeInstanceOf(Error);
+    controller.remove("Theirs");
+    await settle();
+    listener.mockClear();
+    controller.reload();
+    await settle();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("names it for a store the app writes inline, new on every render", async () => {
+    const store = server();
+    store.save.mockRejectedValueOnce(reason);
+    const { controller } = setup({ store });
+    await settle();
+    controller.save("Mine");
+    controller.configure({ storageKey: "views", store: { ...store } });
+    await settle();
+    expect(controller.getSnapshot().error).toBe(reason);
+  });
+
+  it("does not name a refusal that comes after the table moved on", async () => {
+    const answer = deferred<void>();
+    const store = server();
+    store.save.mockReturnValueOnce(answer.promise);
+    const { controller, teardown } = setup({ store });
+    await settle();
+    controller.save("Mine");
+    teardown();
+    controller.configure({ storageKey: "others", store: server() });
+    controller.connect();
+    answer.reject(reason);
+    await settle();
+    expect(controller.getSnapshot().error).toBeUndefined();
+  });
+});
+
 describe("saved-view writes cannot be overtaken by older loads", () => {
   it("keeps a save made while the initial list is pending, then permits authoritative reload", async () => {
     const old = deferred<readonly SavedView[]>();
