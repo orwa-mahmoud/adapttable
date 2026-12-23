@@ -4,6 +4,7 @@
  */
 import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
+import { contextMenu } from "@adapttable/angular-unstyled/context-menu";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { exportCsv } from "@adapttable/angular-unstyled/export";
 import { findInTable } from "@adapttable/angular-unstyled/find-in-table";
@@ -248,6 +249,35 @@ describe.each(SHAPES)("the cells of a $shape table", (shape) => {
       "a",
       "c",
     ]);
+  });
+
+  it("opens the menu of the row under the pointer", async () => {
+    const opened = vi.fn();
+    const settle = await mount(
+      [
+        shape.feature(),
+        contextMenu<Task>({
+          items: (target) => [
+            {
+              key: "open",
+              label: "Open",
+              onSelect: () => {
+                opened(target.kind === "header" ? undefined : target.row.id);
+              },
+            },
+          ],
+        }),
+      ],
+      shape.data
+    );
+    cell("c").dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
+    );
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((entry) => entry.textContent.includes("Open"))!
+      .click();
+    expect(opened).toHaveBeenCalledExactlyOnceWith("c");
   });
 
   it("ends at the last row drawn", async () => {

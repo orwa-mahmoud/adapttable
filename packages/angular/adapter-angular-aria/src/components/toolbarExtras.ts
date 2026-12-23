@@ -29,7 +29,13 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
       <button
         type="button"
         data-adapttable-part="density-toggle"
-        [attr.aria-label]="p.labels.density"
+        [attr.aria-label]="
+          p.labels.density +
+          ': ' +
+          (p.density === 'compact'
+            ? p.labels.densityCompact
+            : p.labels.densityComfortable)
+        "
         (click)="
           p.onDensityChange(p.density === 'compact' ? 'comfortable' : 'compact')
         "

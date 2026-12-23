@@ -49,16 +49,47 @@ export type ExportContext<TRow> = Omit<
 > & {
   /** The host's summary; core drops values that a file cannot represent. */
   readonly summaryRow?: SummaryRowFn<TRow>;
+  /** The id a selection holds a row by, when it is not the row's own key. */
+  readonly getSelectionId?: (row: TRow) => string;
 };
+
+/**
+ * The selected rows by their own keys, which is what an export looks them up
+ * by: the rows of the filtered set and, in a tree, the rows nested in them.
+ */
+function selectedRowKeys<TRow>(
+  rows: readonly TRow[],
+  context: ExportContext<TRow>
+): ReadonlySet<string> | undefined {
+  const { selectedIds, getSelectionId, getRowId, tree } = context;
+  if (!selectedIds || !getSelectionId || !getRowId) return selectedIds;
+  const keys = new Set<string>();
+  const seen = new Set<TRow>();
+  const collect = (level: readonly TRow[]): void => {
+    for (const row of level) {
+      if (seen.has(row)) continue;
+      seen.add(row);
+      if (selectedIds.has(getSelectionId(row))) keys.add(getRowId(row));
+      collect(tree?.getChildren?.(row) ?? []);
+    }
+  };
+  collect(rows);
+  return keys;
+}
 
 /** Normalize the binding's renderable summaries through core's export policy. */
 function coreContext<TRow>(
-  context: ExportContext<TRow> | undefined
+  context: ExportContext<TRow> | undefined,
+  source: TableSource<TRow>
 ): CoreExportContext<TRow> | undefined {
   if (!context) return undefined;
-  const { summaryRow, ...view } = context;
+  const { summaryRow, getSelectionId: _, ...view } = context;
   return {
     ...view,
+    selectedIds: selectedRowKeys(
+      source.allFilteredRows ?? source.rows,
+      context
+    ),
     summaryRow: summaryRow
       ? (rows) => {
           // Core has removed functions, symbols and non-value objects. Every remaining
@@ -114,14 +145,16 @@ export function injectExportHandler<TRow>(
     resolved?.scope === "all" && resolved.onExportAll !== undefined;
   // Built at click time, so the export writes the rows and columns on
   // screen then.
-  const handler: ExportRunHandler = (controls) =>
-    makeExportCsvHandler(
+  const handler: ExportRunHandler = (controls) => {
+    const source = options.source();
+    return makeExportCsvHandler(
       options.exportCsv,
-      options.source(),
+      source,
       options.columns(),
-      coreContext(options.context?.()),
+      coreContext(options.context?.(), source),
       options.featureHost
     )?.(controls);
+  };
   const pageOnly = computed(() =>
     exportPageOnly(
       chromeFeatureNotices({

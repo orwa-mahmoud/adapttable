@@ -33,6 +33,7 @@
     ><ng-template brnPopoverContent
       ><div
         class="at-spartan-surface at-spartan-popover at-spartan-menu"
+        [class]="classNames().rowActionsList"
         data-adapttable-kit="spartan"
       >
         @for (item of items(); track item.action.key) {

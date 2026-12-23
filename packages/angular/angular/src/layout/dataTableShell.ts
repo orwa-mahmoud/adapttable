@@ -135,6 +135,7 @@ import {
   printToolbarProps,
   projectedGroupingSource,
   renderedRowsOf,
+  REORDER_COLUMN_KEY,
   reportFailure,
   requestDensityChange,
   resolveDensity,
@@ -1447,6 +1448,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         ? (rename as (key: string, name: string) => void)
         : undefined;
     };
+    const locale = resources.use("locale", [], () =>
+      computed(() => this.locale() ?? this.kitEnvironment().locale)
+    );
     const table = resources.use("table", [], (injector) =>
       injectDataTableLean<TRow>({
         source: viewSource,
@@ -1456,7 +1460,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels,
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
-        locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
+        locale,
         searchDebounceMs: this.searchDebounceMs(),
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
@@ -1519,7 +1523,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
-    const filterFields = featureOptions.filterFields !== false;
+    const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
     const filters =
       filtersOn || headerOn
@@ -1716,6 +1720,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
+        reducedMotion: this.reducedMotion,
         injector,
       });
     });
@@ -1788,7 +1793,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName
         : undefined,
+      onFilterColumn: filters?.button ? () => filters.show() : undefined,
       hasRowActions: mergedActions().hasRowActions,
+      hasRowReorder: reorder !== undefined,
+      groupingPanel: groupingPanel?.().state,
     }));
     const grouping = resources.use(
       "grouping",
@@ -1803,6 +1811,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           table,
           source,
           features: liveFeatures,
+          locale,
           injector,
         })
     );
@@ -1961,6 +1970,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 return {
                   selectedIds: selection?.selectedIds(),
                   getRowId: (row: TRow) => this.rowKey()(row),
+                  getSelectionId: liveOptions().selectionGetId as
+                    ((row: TRow) => string) | undefined,
                   allColumns: table.allColumns(),
                   range: grid?.range(),
                   rangeColumns: table.columns(),
@@ -2084,6 +2095,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           grouping,
           injector,
         })
+    );
+    // The column menu lists a hidden reorder column; only a visible one draws.
+    const reorderHidden = resources.use("reorder-hidden", [table], () =>
+      computed(() => table.layout().isHidden(REORDER_COLUMN_KEY))
     );
     // Editing code comes with the editing features; a table without one
     // never reaches it.
@@ -2302,7 +2317,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       drawnRows,
       drawnIndex,
       editing,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       grouping,
       rowDetail,
       pinnedRows,
@@ -2370,6 +2387,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pinning,
       grid,
       filters,
+      rows: drawnRows,
       rowKey: (row) => this.rowKey()(row),
       onCellCut: computed(() => {
         const cut = featureOptionsOf(
@@ -2442,7 +2460,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       toolbarEntry: computed(() => ({ labels: table.labels() })),
       rowMutations,
       groupingPanel,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       tree,
       treeCellFilled: table.slotFills.has(TREE_CELL.id),
       columnSelect:

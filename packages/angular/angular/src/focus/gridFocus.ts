@@ -168,6 +168,23 @@ export interface GridFocus<TRow> {
   readonly cellAt: (rowId: string, columnKey: string) => GridCell | undefined;
 }
 
+const HEADER_CONTROL =
+  "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]";
+
+/**
+ * Whether a plain click landed on a control inside the header, which does
+ * something of its own. With Ctrl or Cmd held the click selects anyway.
+ */
+function pressesControl(event: MouseEvent): boolean {
+  return (
+    !event.ctrlKey &&
+    !event.metaKey &&
+    event.target instanceof Element &&
+    event.target !== event.currentTarget &&
+    event.target.closest(HEADER_CONTROL) !== null
+  );
+}
+
 /**
  * Keyboard focus over a table's cells.
  *
@@ -386,6 +403,14 @@ export function injectGridFocus<TRow>(
     },
     headerCellAttrs: (column, col) => ({
       ...table.headerCellAttrs(column),
+      ...(enabled()
+        ? {
+            onClick: (event: MouseEvent) => {
+              if (event.defaultPrevented || pressesControl(event)) return;
+              controller.clickHeader(col, event, column.sortable);
+            },
+          }
+        : {}),
       ...gridColumnHeaderAttributes(
         {
           enabled: enabled(),

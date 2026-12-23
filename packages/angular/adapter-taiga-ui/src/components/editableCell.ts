@@ -165,6 +165,7 @@ class AdaptEditCellButton {
     } @else if (isMultiSelectEditor(p.editor)) {
       <fieldset
         #el
+        #group
         tabindex="-1"
         data-adapttable-part="edit-cell-editor"
         [attr.aria-label]="p.label"
@@ -173,6 +174,7 @@ class AdaptEditCellButton {
         [attr.aria-busy]="v['aria-busy'] ?? null"
         [attr.data-conflict]="v['data-conflict'] ?? null"
         (keydown)="onKeyDown($event)"
+        (focusout)="commitOnLeave($event, group)"
       >
         @for (option of p.selectOptions; track option.value) {
           <label
@@ -256,6 +258,16 @@ export class AdaptNativeCellEditor {
     if (
       event.relatedTarget instanceof Element &&
       event.relatedTarget.closest("tui-dropdown")
+    )
+      return;
+    this.props().commitOnBlur();
+  }
+
+  /** Focus moving between the choices stays inside the editor. */
+  protected commitOnLeave(event: FocusEvent, group: HTMLElement): void {
+    if (
+      event.relatedTarget instanceof Node &&
+      group.contains(event.relatedTarget)
     )
       return;
     this.props().commitOnBlur();
