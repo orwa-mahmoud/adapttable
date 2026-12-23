@@ -7,9 +7,9 @@
  * after an aggregation is removed are decisions, not layout, so every
  * binding's chrome reads them from here.
  */
+import { focusFirst } from "../a11y/focusAfterRemoval";
 import type { ResolvedAggregateOperation } from "../aggregate/aggregatable";
 import type { AggregationItem } from "../aggregate/aggregationModel";
-import { focusFirst } from "../a11y/focusAfterRemoval";
 import type { TableLabels } from "../types";
 import type { GroupingDragState } from "./groupingPanelModel";
 

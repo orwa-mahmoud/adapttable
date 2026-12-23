@@ -208,7 +208,6 @@ export {
   slotFillsOf,
   slotRender,
 } from "./features/featureKeys";
-export { createFillsKeeper, type SlotFillMap } from "./features/keptFills";
 export {
   type FeatureRegistration,
   type FeatureRegistrationPlan,
@@ -218,6 +217,7 @@ export {
   projectFeatureHosts,
   type RegisteredFeature,
 } from "./features/featureRegistration";
+export { createFillsKeeper, type SlotFillMap } from "./features/keptFills";
 export {
   createFeatureHost,
   disposeFeatureHost,
@@ -1156,6 +1156,11 @@ export {
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
+export {
+  drawnItemSize,
+  FIRST_WINDOW_VIEWPORT_PX,
+  firstWindow,
+} from "./virtual/firstWindow";
 export { observeTablePrint } from "./virtual/nativePrint";
 export type {
   KeyedVirtualization,
@@ -1163,11 +1168,6 @@ export type {
   VirtualItemMeta,
   VirtualTableRow,
 } from "./virtual/virtualTableModel";
-export {
-  drawnItemSize,
-  FIRST_WINDOW_VIEWPORT_PX,
-  firstWindow,
-} from "./virtual/firstWindow";
 export {
   explicitWindowChoice,
   WINDOW_ROW_THRESHOLDS,
@@ -1336,15 +1336,15 @@ export type { RowPatchStreamStatus } from "./stream/status";
 export type { TableDensity } from "./url/viewStateSlices";
 
 /* ── Machinery the bindings call ── */
-export type {
-  TableStatusAnnouncementOptions,
-  TableStatusSignature,
-} from "./a11y/statusAnnouncement";
 export { controlName, editFieldName } from "./a11y/controlName";
 export {
   focusAfterRemoval,
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
+export type {
+  TableStatusAnnouncementOptions,
+  TableStatusSignature,
+} from "./a11y/statusAnnouncement";
 export { resolveTableStatus } from "./a11y/statusAnnouncement";
 export type {
   BulkActionRunnerController,
@@ -1428,6 +1428,7 @@ export {
   removeAggregation,
 } from "./aggregate/aggregationModel";
 export { APPROVAL_PREVIEW_LIMIT } from "./approval/approvalReview";
+export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export { columnHeaderLabel } from "./columns/columnHeader";
 export { warnDuplicateColumnKeys } from "./columns/columnKeys";
 export type {
@@ -1478,7 +1479,6 @@ export {
   dropColumn,
   startColumnDrag,
 } from "./columns/columnReorderModel";
-export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export { columnResizeHandleProps } from "./columns/columnResize";
 export type { ColumnSizingOptions } from "./columns/columnSizing";
 export {
@@ -1496,7 +1496,6 @@ export {
 } from "./columns/columnWidths";
 export { declaredColumnLayout } from "./columns/declaredColumnLayout";
 export { localizedColumnPath } from "./columns/resolveColumns";
-export { warnUnappliedColumnLayout } from "./columns/unappliedColumnLayout";
 export type {
   ResponsiveColumns,
   ResponsiveFit,
@@ -1516,6 +1515,7 @@ export {
   sparklinePoints,
   sparklineSortValue,
 } from "./columns/sparklineGeometry";
+export { warnUnappliedColumnLayout } from "./columns/unappliedColumnLayout";
 export { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./columns/widthBounds";
 export {
   DEFAULT_CARD_SIZE_PX,
@@ -1914,6 +1914,17 @@ export { groupAggregateNode, groupLeafCount } from "./grouping/groupRowLayout";
 export { applyGroupLeafSelection } from "./grouping/groupSelection";
 export { defaultLabels } from "./labels";
 export {
+  CARD_CELL_STYLE,
+  CARD_COLUMN_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "./layout/cardGrid";
+export {
   DEFAULT_DENSITY,
   requestDensityChange,
   resolveDensity,
@@ -2253,17 +2264,6 @@ export {
   type ViewsOptions,
 } from "./views/viewModes";
 export {
-  CARD_CELL_STYLE,
-  CARD_COLUMN_STYLE,
-  CARD_GRID_COLUMNS,
-  CARD_GRID_STYLE,
-  CARD_LINE_ATTRIBUTE,
-  CARD_MIN_WIDTH_REM,
-  cardListStyle,
-  FULL_LINE_STYLE,
-  LINE_START_STYLE,
-} from "./layout/cardGrid";
-export {
   type CardGrid,
   observeCardGrid,
   ONE_CARD_PER_LINE,
@@ -2285,6 +2285,7 @@ export {
   lastCardLineItem,
   planCardLines,
 } from "./virtual/cardLines";
+export { estimateFromRowHeight } from "./virtual/itemSize";
 export {
   bindMobileCardList,
   mobileCardListStyle,
@@ -2293,7 +2294,6 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
-export { estimateFromRowHeight } from "./virtual/itemSize";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {

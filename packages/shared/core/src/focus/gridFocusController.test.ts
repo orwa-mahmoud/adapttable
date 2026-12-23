@@ -13,8 +13,8 @@ import {
 } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
-import type { CellEdit } from "./cellEdits";
 import { createEditHistory } from "../editing/editHistory";
+import type { CellEdit } from "./cellEdits";
 import {
   createGridFocusController,
   GRID_CELL_ATTR,
