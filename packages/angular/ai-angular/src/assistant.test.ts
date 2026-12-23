@@ -247,6 +247,39 @@ describe("connection", () => {
 
     expect(disconnect).toHaveBeenCalled();
   });
+
+  it("hands named work to the host when unmounted during a turn", async () => {
+    const onDetach = vi.fn();
+    let settle: ((reply: AssistantTransportReply) => void) | undefined;
+    const transport: AssistantTransport = {
+      send: ({ onResumable }) => {
+        onResumable?.("job-1");
+        return new Promise<AssistantTransportReply>((resolve) => {
+          settle = resolve;
+        });
+      },
+    };
+    const { result, unmount } = mountAssistant(() => ({
+      session: heldSession(),
+      transport,
+      onDetach,
+    }));
+    let turn: Promise<void> | undefined;
+    flushChanges(() => {
+      turn = result.current.send("count everything");
+    });
+    await waitFor(() => expect(result.current.resumable?.token).toBe("job-1"));
+    unmount();
+
+    expect(onDetach).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ text: "count everything", token: "job-1" })
+    );
+    settle?.({ text: "Late reply" });
+    await turn;
+    expect(
+      result.current.messages.some((message) => message.text === "Late reply")
+    ).toBe(false);
+  });
 });
 
 describe("sending", () => {

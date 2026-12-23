@@ -1260,3 +1260,131 @@ describe("what the reader waved through", () => {
     expect(result.current.messages).toEqual([]);
   });
 });
+
+describe("what the reader is told when a turn cannot finish", () => {
+  it("says no transport is connected when they send without one, and keeps the draft", async () => {
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession() })
+    );
+
+    act(() => {
+      result.current.setDraft("group by city");
+    });
+    await act(async () => {
+      await result.current.send();
+    });
+
+    expect(result.current.status).toBe("disconnected");
+    expect(result.current.error).toBe("no transport is connected");
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.draft).toBe("group by city");
+  });
+
+  it("reports a reply with nothing in it as a failed turn and puts the draft back", async () => {
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "  " }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession(), transport })
+    );
+
+    act(() => {
+      result.current.setDraft("group by city");
+    });
+    await act(async () => {
+      await result.current.send();
+    });
+
+    // An empty bubble under a "ready" badge would say the turn worked.
+    expect(result.current.status).toBe("error");
+    expect(result.current.error).toContain("no text and nothing to apply");
+    expect(result.current.draft).toBe("group by city");
+    expect(result.current.messages.map((message) => message.role)).toEqual([
+      "user",
+    ]);
+  });
+
+  it("says why a turn ended with work still pending", async () => {
+    const transport: AssistantTransport = {
+      send: () =>
+        Promise.resolve({
+          text: "I sorted the table but could not filter it.",
+          unresolved: {
+            code: "round-limit",
+            message: "the turn ran out of rounds",
+            pending: ["view.setFilters"],
+          },
+        }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession(), transport })
+    );
+
+    await act(async () => {
+      await result.current.send("sort and filter");
+    });
+
+    expect(result.current.status).toBe("ready");
+    expect(result.current.error).toBe("the turn ran out of rounds");
+    expect(result.current.errorCode).toBe("round-limit");
+    expect(result.current.messages[1]?.text).toBe(
+      "I sorted the table but could not filter it."
+    );
+  });
+});
+
+describe("work a previous page left running", () => {
+  const resumeHandle = { text: "count everything", token: "job-1" };
+
+  it("rejoins it from the handle the host kept, without repeating the reader's message", async () => {
+    const resume = vi.fn<NonNullable<AssistantTransport["resume"]>>(() =>
+      Promise.resolve({ text: "Counted 40 rows." })
+    );
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "ok" }),
+      resume,
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({
+        session: useHeldSession(),
+        transport,
+        resumeHandle,
+      })
+    );
+
+    expect(result.current.resumable).toEqual(resumeHandle);
+    await act(async () => {
+      await result.current.resume();
+    });
+
+    expect(resume).toHaveBeenCalledOnce();
+    expect(resume.mock.calls[0]?.[0].handle).toEqual(resumeHandle);
+    expect(result.current.messages.map((message) => message.text)).toEqual([
+      "Counted 40 rows.",
+    ]);
+  });
+
+  it("says so when the transport cannot rejoin it", async () => {
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "ok" }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({
+        session: useHeldSession(),
+        transport,
+        resumeHandle,
+      })
+    );
+
+    await act(async () => {
+      await result.current.resume();
+    });
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.errorCode).toBe("resume-unsupported");
+    expect(result.current.error).toBe(
+      "this transport cannot rejoin work it started"
+    );
+    expect(result.current.messages).toEqual([]);
+  });
+});

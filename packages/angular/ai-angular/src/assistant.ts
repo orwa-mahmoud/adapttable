@@ -108,6 +108,10 @@ export function injectTableAssistant(
     });
   });
   destroyRef.onDestroy(() => {
+    // A turn in flight is released, not cancelled: work the transport named
+    // goes to `onDetach` and its backend is left running, and a turn with
+    // nothing to rejoin ends.
+    if (store.getState().busy) store.disconnect();
     store.dispose();
   });
   return computed(() => {
