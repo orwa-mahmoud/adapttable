@@ -22856,11 +22856,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableData(options)` chooses the tier a table runs on from
   `TableDataOptions`: a prebuilt `source` (`injectServerData`'s among them),
   or `data`, which the frontend tier searches, sorts and pages — and
-  `onViewChange` is told of each of its changes, not of the first render. Given the filter `engine`, it merges the declared `filters`
-  with the columns' `filter` shorthands, loads each filter's own option list
-  once, and counts checklist facets from the rows when no server answered
-  them. It returns `TableDataResult`: the `source` and the filter `runtime`,
-  as signals.
+  `onViewChange` is told of each of its changes, not of the first render. It merges the declared `filters`
+  with the columns' `filter` shorthands, filters `data` by them, loads each
+  filter's own option list once, and counts checklist facets from the rows
+  when no server answered them; `engine` replaces the built-in filter engine.
+  It returns `TableDataResult`: the `source` and the filter `runtime`, as
+  signals.
+- `injectTableDataLean(options)` is the same resolver for a shell that
+  composes features: it builds filters only with the `engine` it is handed,
+  so a table without the filters feature carries no filter engine.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
@@ -29070,9 +29074,45 @@ field, not a `supports` option. An array of one remote page is not a complete
 frontend dataset. Do not advertise full-data export, totals or grouping that
 the source cannot fulfill.
 
-`injectTableData` is the higher-level resolver used by adapters. It returns
+`injectTableData` is the higher-level resolver. It returns
 `{ source, runtime }`; `runtime` is the declarative filter runtime, not a
-second source. All `inject*` builders need an injection context or their
+second source. Pass `filters`, or give a column a `filter`, and the frontend
+tier filters `data` by them with the built-in filter engine:
+
+```ts
+import { Injectable, signal } from "@angular/core";
+import { type ColumnDef, injectTableData } from "@adapttable/angular";
+
+interface Invoice {
+  id: string;
+  customer: string;
+}
+
+@Injectable()
+export class InvoicesState {
+  readonly invoices = signal<Invoice[]>([
+    { id: "1", customer: "Ada" },
+    { id: "2", customer: "Grace" },
+  ]);
+  readonly columns: ColumnDef<Invoice>[] = [{ key: "customer" }];
+  readonly data = injectTableData<Invoice>({
+    data: this.invoices,
+    columns: this.columns,
+    filters: [{ key: "customer", type: "text", label: "Customer" }],
+    getRowId: (invoice) => invoice.id,
+    urlSync: false,
+  });
+
+  /** Leaves the invoices whose customer matches. */
+  showCustomer(name: string): void {
+    this.data.source().setExtra("customer", name);
+  }
+}
+```
+
+An adapter's shell calls `injectTableDataLean` instead, which takes the same
+options and builds filters only with the `engine` the composed filters
+feature publishes. All `inject*` builders need an injection context or their
 explicit `injector` option. Keep one controller for the table's lifetime.
 
 See [Pagination](./pagination.md), [Custom sources](./custom-table-source.md),
@@ -29508,7 +29548,8 @@ stylesheet.
 For a shell assembled directly, keep persistent state separate from feature composition:
 
 1. Resolve inherited and local features, their options and slot fills
-2. Create `injectTableData`, preserving its source and filter runtime
+2. Create `injectTableDataLean`, handing it the filter `engine` only while a
+   filters feature is composed, and keep its source and filter runtime
 3. Create `injectDataTable` with the source signal, column inputs, labels,
    direction and any controlled state
 4. Build the live table runtime and per-table feature state, then call

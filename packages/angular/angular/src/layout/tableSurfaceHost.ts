@@ -20,7 +20,7 @@ import {
   flattenColumns,
   type GridFocus,
   injectDataTable,
-  injectTableData,
+  injectTableDataLean,
   type MaybeSignal,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -1488,7 +1488,7 @@ export function injectTableSurfaceHost<TRow>(
     const columns = computed(
       () => flattenColumns(readMaybe(options.columns)).leaves
     );
-    const data = injectTableData<TRow>({
+    const data = injectTableDataLean<TRow>({
       source: options.source,
       data: options.data,
       columns,

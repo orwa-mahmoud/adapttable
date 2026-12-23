@@ -302,6 +302,7 @@
     "injectServerData",
     "injectShortcuts",
     "injectTableData",
+    "injectTableDataLean",
     "injectTableUrlState",
     "injectLocalTableViewState",
     "injectTableVirtualization",

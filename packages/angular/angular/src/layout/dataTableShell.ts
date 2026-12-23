@@ -37,7 +37,7 @@ import {
   injectPrefersReducedMotion,
   injectRowMutations,
   injectSelection,
-  injectTableData,
+  injectTableDataLean,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -1313,7 +1313,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const phone = computed(() => this.forceMobile() ?? viewportMobile());
     const isMobile = computed(() => showsCards(views?.state()) || phone());
     const data = resources.use("data", [], (injector) =>
-      injectTableData<TRow>({
+      injectTableDataLean<TRow>({
         source: computed(() => readMaybe(this.source())),
         data: this.data,
         onViewChange: this.onViewChange,

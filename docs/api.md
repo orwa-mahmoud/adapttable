@@ -4149,11 +4149,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableData(options)` chooses the tier a table runs on from
   `TableDataOptions`: a prebuilt `source` (`injectServerData`'s among them),
   or `data`, which the frontend tier searches, sorts and pages — and
-  `onViewChange` is told of each of its changes, not of the first render. Given the filter `engine`, it merges the declared `filters`
-  with the columns' `filter` shorthands, loads each filter's own option list
-  once, and counts checklist facets from the rows when no server answered
-  them. It returns `TableDataResult`: the `source` and the filter `runtime`,
-  as signals.
+  `onViewChange` is told of each of its changes, not of the first render. It merges the declared `filters`
+  with the columns' `filter` shorthands, filters `data` by them, loads each
+  filter's own option list once, and counts checklist facets from the rows
+  when no server answered them; `engine` replaces the built-in filter engine.
+  It returns `TableDataResult`: the `source` and the filter `runtime`, as
+  signals.
+- `injectTableDataLean(options)` is the same resolver for a shell that
+  composes features: it builds filters only with the `engine` it is handed,
+  so a table without the filters feature carries no filter engine.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and

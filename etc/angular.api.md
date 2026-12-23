@@ -1592,6 +1592,9 @@ export function injectShortcuts(options: Signal<UseShortcutsOptions>, input?: In
 export function injectTableData<TRow>(options: TableDataOptions<TRow>): TableDataResult<TRow>;
 
 // @public
+export function injectTableDataLean<TRow>(options: TableDataOptions<TRow>): TableDataResult<TRow>;
+
+// @public
 export function injectTableUrlState(options?: TableUrlStateOptions): TableUrlState;
 
 // @public
