@@ -102,6 +102,7 @@ export function LiveGrouping<TRow>({
   );
   const groupCollapse = useGroupCollapse({
     collapsedGroupIds: props.collapsedGroupIds,
+    defaultCollapsedGroupIds: props.defaultCollapsedGroupIds,
     onCollapsedGroupIdsChange: props.onCollapsedGroupIdsChange,
   });
   // Only the fields grouping reads, so a source change elsewhere — a page, a
@@ -294,6 +295,8 @@ export interface StaticGroupingExtras {
   groupFilter?: (group: GroupNode<unknown>) => boolean;
   /** Controlled collapse state. */
   collapsedGroupIds?: readonly string[];
+  /** The groups closed at the start, when the table holds them. */
+  defaultCollapsedGroupIds?: readonly string[];
   /** Told when a group opens or closes. */
   onCollapsedGroupIdsChange?: (ids: string[]) => void;
   /** Fetch the rest of a group on demand. */
