@@ -236,6 +236,12 @@ function scrollRef(element: HTMLElement | null): void {
 
 @layer components {
   /* The row actions and row move menus: a tight column of entries. */
+  .adapttable-nuxt-row-menu {
+    min-width: 10rem;
+    max-height: 70dvh;
+    max-width: min(28rem, calc(100vw - 2rem));
+    overflow-y: auto;
+  }
   .adapttable-nuxt-row-menu-body {
     display: flex;
     flex-direction: column;

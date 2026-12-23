@@ -20,14 +20,3 @@ Render.props = renderProps;
 </script>
 
 <template><Render /></template>
-
-<style>
-@layer components {
-  .adapttable-nuxt-row-menu {
-    min-width: 10rem;
-    max-height: 70dvh;
-    max-width: min(28rem, calc(100vw - 2rem));
-    overflow-y: auto;
-  }
-}
-</style>
