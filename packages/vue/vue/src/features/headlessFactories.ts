@@ -107,10 +107,11 @@ export function selection<TRow>(
 ): TableFeature<TRow> | StaticTableFeature {
   if (options.getId) {
     const base = rowAware(coreSelection(options));
-    return {
+    const byOwnId: TableFeature<TRow> = {
       ...base,
       apply: (input) => ({ ...base.apply?.(input), selectionByRowKey }),
     };
+    return byOwnId;
   }
   const { selectedIds, defaultSelectedIds, onSelectionChange } = options;
   return coreSelection<unknown, MaybeRefOrGetterOptional<readonly string[]>>({

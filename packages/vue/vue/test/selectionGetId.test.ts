@@ -83,18 +83,15 @@ describe("rows selected by an id of their own", () => {
       const slot = shell.desktop.value.bodySlots?.find(
         (each) => each.kind === "group"
       );
-      if (slot?.kind !== "group" || !("model" in slot))
+      if (slot?.kind !== "group" || !slot.model)
         throw new Error("Missing group row");
-      return slot;
+      return slot.model;
     };
 
-    group().model.selection?.toggleGroupLeaves(["a", "c"]);
+    group().selection?.toggleGroupLeaves(["a", "c"]);
 
     expect(changed).toHaveBeenLastCalledWith(["sku-1", "sku-3"]);
-    expect([...(group().model.selection?.selectedIds ?? [])]).toEqual([
-      "a",
-      "c",
-    ]);
+    expect([...(group().selection?.selectedIds ?? [])]).toEqual(["a", "c"]);
   });
 
   it("an export of the selected rows writes those rows", () => {
