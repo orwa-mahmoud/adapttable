@@ -255,8 +255,8 @@ Every pivot UI in every spreadsheet is drag-and-drop, and every one of them is
 unusable without a mouse. This panel is keyboard-first instead: each field
 carries buttons that move it one step, so the whole thing is drivable with Tab
 and Enter. A kit that wants dragging can add it on top — nothing here forbids
-it and nothing depends on it. The move controls are withheld at each end
-rather than disabled, because a field at the top has nowhere up to go.
+it and nothing depends on it. At each end the button that has nowhere to go
+is disabled: a field at the top cannot move up.
 
 Drop it into a [side panel](./customization.md) as that panel's content, and
 the pivot configuration lives beside the table rather than over it.

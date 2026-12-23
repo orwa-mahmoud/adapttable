@@ -52,7 +52,7 @@ row).
 
 What to print stays the host's call — the table never picks the rows for a
 dialog it cannot open. Compose `print(onPrint)` and Print becomes a palette command; pass
-`true` as the second argument and the toolbar draws a Print button beside the view controls,
+`{ button: true }` as the second argument and the toolbar draws a Print button beside the view controls,
 captioned from `labels.print`. Both are opt-in, and the button needs the
 handler as well as the second argument, so neither can appear on its own.
 

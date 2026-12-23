@@ -62,7 +62,7 @@ function StatusCell({ row }: CellProps<Person>) {
 const columns: ColumnDef<Person>[] = [
   // Bare key: auto header "Name"; i18n swaps the data path when locale="ar".
   { key: "name", i18n: { ar: "nameAr" }, sortable: true },
-  // Dot path reaches nested values; auto header "Department Name".
+  // Dot path reaches nested values; the auto header would be "Name", so set one.
   { key: "department.name", header: "Department" },
   // accessor formats; sortValue keeps the column sortable by the raw number.
   {
@@ -98,8 +98,8 @@ export function People() {
 - Cell content resolves `Cell` → `accessor` → the key's data path. `Cell` is a React component receiving `{ row, rowIndex }`; `accessor` is the lighter function form. Mini charts are a separate import — see [sparkline columns](./sparkline.md).
 - `sortable` opts a column into sorting; on frontend data the comparator reads `sortValue`, falling back to `formatValue`, `exportValue`, then the key's data path; a JSX `accessor` is never compared. See [sorting](./sorting.md).
 - `i18n` maps locale tags to alternative data paths; the table's `locale` prop picks one (exact tag → primary subtag → `key`). The cell, client-side sort, row grouping, and the column's filter all follow the resolved path — header text does not.
-- `renameable` opts a leaf into user naming when the table also provides
-  `onColumnRename`. This changes display text, mobile and export labels while
+- `renameable` opts a leaf into user naming when the table composes
+  `columnMenu({ onRename })`. This changes display text, mobile and export labels while
   the key and localized data paths stay fixed. See
   [column management](./column-management.md).
 - `hideOnMobile` / `hideOnDesktop` drop a column per layout; `mobileLabel` overrides the label on mobile cards.
@@ -258,7 +258,8 @@ each real group header also gains a toggle. What
 a collapsed group shows is that group's own options — an arrow stub by
 default, a kept child via `collapsedKey`, or a cell via `collapsedRender`.
 See [column groups](./column-groups.md). Collapse state lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`, and in the URL (`colGroupCollapse`) when the
+layout is bound to `useColumnLayoutUrlState`; group ids are
 `path.join("\u001f")` so a label may contain `/`. On mobile the card layout has
 no header row, but the same visible-column filter applies — cards hide the same
 leaves a collapsed group hid on desktop.

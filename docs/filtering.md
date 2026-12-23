@@ -235,7 +235,7 @@ const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
 
 Vue imports `textFilterSpecs`, `rangeFilterSpecs` and
 `filterEngineForDeclared` from `@adapttable/vue/adapter`, and `filtersOn`
-from `@adapttable/vue/features` builds the feature on that engine. Angular
+from the same entry builds the feature on that engine. Angular
 imports the same spec lists, `filterEngineForDeclared` and `coreFiltersOn`
 from `@adapttable/angular/adapter`. React kits read `textFilterSpecs` from
 `@adapttable/react/adapter`, which also exports `filterEngineForDeclared`.
@@ -329,7 +329,7 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   [header filters](./header-filters.md). `FilterHeaderRow` /
   `FilterHeaderControl` over `FilterHeaderChrome` / `FilterHeaderControlChrome`
   are the building blocks for a custom header. Helpers `filterDefForColumn`
-  (core) and `headerFilterStickTop` (`@adapttable/react`). A def whose bag key
+  (`@adapttable/react/adapter`) and `headerFilterStickTop` (`@adapttable/react`). A def whose bag key
   differs from the column key sets `column` (`key: "name"` under
   `column: "person"`). Checklist / multiSelect open a closed menu of
   checkboxes, not a native `<select multiple>`. The funnel overlay stays open

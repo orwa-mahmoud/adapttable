@@ -455,7 +455,7 @@ export { multiSort } from "@adapttable/react/features";
 `rowPinning`, `pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`,
 `rowActions`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
 take this form. The `/pivot` entry exports the kit's `PivotPanel` and
-re-exports `@adapttable/core/pivot`.
+re-exports `@adapttable/react/pivot`.
 
 ## Where the table places slots
 

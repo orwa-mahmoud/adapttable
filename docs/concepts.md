@@ -36,7 +36,7 @@ interface TableSource<TRow> {
   sortDir: "asc" | "desc" | undefined;
   sortLevels: readonly SortLevel[]; // multi-sort chain, empty when unused
   extra: ExtraFilters; // Record<string, string | string[] | number | undefined>
-  groupBy: string | undefined; // comma-separated grouping keys
+  groupBy: readonly string[]; // grouping keys, outermost first; empty when not grouped
   // setters
   setPage: (next: number) => void;
   setLimit: (next: number) => void;
@@ -45,7 +45,7 @@ interface TableSource<TRow> {
   setSearch: (next: string) => void;
   setExtra: (key: string, value: FilterValue) => void;
   setExtras: (updates: ExtraFilters) => void;
-  setGroupBy: (key: string | undefined) => void;
+  setGroupBy: (keys: readonly string[]) => void;
   clearExtras: () => void;
   clearAll: () => void;
 }

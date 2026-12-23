@@ -41,6 +41,7 @@ function Orders({ rows }: { rows: Order[] }) {
       <DataTable
         data={rows}
         columns={columns}
+        rowKey={(row) => row.id}
         features={[
           tableAgent({
             tableId: "orders",
@@ -135,7 +136,7 @@ import { filters } from "@adapttable/mui/filters";
 <DataTable
   columns={columns}
   data={rows}
-  rowKey="id"
+  rowKey={(row) => row.id}
   features={[
     filters([]), // column `filter` declarations need the feature
     agentApproval(),

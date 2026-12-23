@@ -640,5 +640,5 @@ leaving it ([Customization](./customization.md)).
   sentinel ref that calls `fetchNextPage` as the end of the list comes into
   view; see [Pagination modes](./concepts.md#pagination-modes).
 - Export works headless too: `downloadTableCsv({ source, columns, writer })`
-  from `@adapttable/core` builds and downloads the file the export button
+  from `@adapttable/core/export` builds and downloads the file the export button
   would, with any writer — see [Excel (XLSX) export](./export-xlsx.md).

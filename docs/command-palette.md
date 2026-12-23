@@ -150,7 +150,7 @@ A registered command lists only in a table that composes `commandPalette()`.
 ### Shortcuts
 
 `shortcuts` replaces the key bindings. The default is `DEFAULT_SHORTCUTS`
-(exported from `@adapttable/react`),
+(exported from `@adapttable/react/adapter`),
 `[{ chord: "mod+k", command: "command-palette" }]`.
 
 ```tsx
@@ -329,8 +329,9 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   rather than removed.
 - **Mobile.** On a touch screen, press and hold opens the context menu over
   the desktop table's headers, rows and cells. The mobile card layout carries
-  none of those parts, so holding a card opens nothing. The palette opens only
-  from a keyboard chord.
+  none of those parts, so holding a card opens nothing. Without
+  `button: true` or a control of your own, the palette opens only from a
+  keyboard chord.
 - **RTL.** Menus position with the kit's own placement logic; shortcuts are
   unaffected by direction.
 - **Fullscreen.** While [`fullscreen()`](./toolbar-and-view-controls.md#fullscreen)
@@ -342,4 +343,4 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   `CommandPaletteChrome` and `ContextMenuChrome` from
   `@adapttable/react/adapter`; the pure pieces — `tableCommands`,
   `filterCommands`, `contextMenuItems`, `resolveContextTarget` — are in
-  `@adapttable/core`.
+  `@adapttable/core/binding`.

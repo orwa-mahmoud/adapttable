@@ -78,7 +78,7 @@ export function Customers() {
               />
             ),
           }),
-          ["c1"]
+          { defaultExpandedRowIds: ["c1"] }
         ),
       ]}
     />
@@ -107,8 +107,8 @@ undefined`. It runs for an expanded row and returns that row's nested
   `columns`, `rowKey` and data tier. Nothing the parent composes — grouping,
   selection, editing — reaches it unless you pass it again.
 - **Expansion is keyed by row id**, so an open row survives sorting and
-  paging. Several rows may be open at once. The second argument,
-  `defaultExpandedRowIds`, is uncontrolled initial state; after the first
+  paging. Several rows may be open at once. The
+  `defaultExpandedRowIds` option is uncontrolled initial state; after the first
   render the reader's toggles own the set.
 - **Every row carries the expand chevron.** A row whose callback returns
   `undefined` opens an empty panel unless `rowDetail` is composed as its

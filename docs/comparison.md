@@ -43,8 +43,8 @@ philosophy. The difference is what you ship: with TanStack you build every
 cell, header, filter, and pagination control yourself. AdaptTable gives you
 native, batteries-included UI for Mantine, MUI, Chakra, Ant Design, Radix, Base UI, and
 shadcn/ui out of the box — and still exposes a headless core with prop-getters
-when you want to drop down. Pick TanStack for non-React or total-control
-builds; pick AdaptTable when you want the UI done for your kit without losing
+when you want to drop down. Pick TanStack for total-control builds, or for a framework other than
+React, Vue and Angular; pick AdaptTable when you want the UI done for your kit without losing
 the escape hatch.
 
 → [Migrate from TanStack Table](./migrate-from-tanstack-table.md).

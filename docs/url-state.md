@@ -6,7 +6,7 @@ AdaptTable keeps the table's state in the URL query string: search (`q`),
 pagination (`page`, `limit`), sorting (`sortBy`/`sortDir`, or `sort` for a
 multi-sort chain), row grouping (`groupBy`) and session aggregation choices
 (`groupAgg`), and every filter value (`f_<key>`). Column layout
-(`colHide`, `colPin`, `colOrder`, `colW`, `colName`) joins in when you wire
+(`colHide`, `colPin`, `colOrder`, `colW`, `colName`, `colGroupCollapse`) joins in when you wire
 `useColumnLayoutUrlState`, and saved views capture all of it under a name.
 Reloading, sharing the link, or pressing back lands on the exact same slice.
 
@@ -122,7 +122,7 @@ table learns the route changed.
 
 ```tsx
 import { useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { routerUrlAdapter } from "@adapttable/core";
 
 export function useReactRouterAdapter() {
@@ -251,16 +251,22 @@ const table = useDataTable({ source, columns, rowKey: (r) => r.id });
 | `f_<key>Min` / `f_<key>Max` | `f_salaryMin=50000`            | `numberRange` bounds (inclusive; parsed as numbers).                                                                                                                                                                                   |
 | `ft`                        | `ft=1.{"combinator":"and"}`    | Versioned AND/OR filter tree. Unknown versions are dropped, never reinterpreted.                                                                                                                                                       |
 | `colHide`                   | `colHide=email,phone`          | Hidden columns (keys percent-encoded).                                                                                                                                                                                                 |
-| `colPin`                    | `colPin=name:left`             | Pinned columns and their side.                                                                                                                                                                                                         |
+| `colPin`                    | `colPin=name:start`            | Pinned columns and their side.                                                                                                                                                                                                         |
 | `colOrder`                  | `colOrder=name,role,salary`    | Explicit column order.                                                                                                                                                                                                                 |
 | `colW`                      | `colW=name:220`                | Per-column pixel widths.                                                                                                                                                                                                               |
 | `colName`                   | `colName=name:Account%20owner` | User display names by stable column key.                                                                                                                                                                                               |
-| `colGroupCollapse`          | `colGroupCollapse=contact`     | Collapsed column groups (ids percent-encoded).                                                                                                                                                                                         |
+| `colGroupCollapse`          | `colGroupCollapse=Contact`     | Collapsed column groups (ids percent-encoded).                                                                                                                                                                                         |
 | `groupClosed`               | `groupClosed=Engineering`      | Collapsed row groups, by group key.                                                                                                                                                                                                    |
 | `rowPin`                    | `rowPin=id1:top,id2:bottom`    | Pinned rows and their edge.                                                                                                                                                                                                            |
 | `density`                   | `density=compact`              | Row density; omitted at the default.                                                                                                                                                                                                   |
 | `pivot`                     | `pivot=rows:…`                 | Pivot configuration and folded groups (see [pivot tables](./pivot.md)).                                                                                                                                                                |
 | `formula`                   | `formula=margin:…`             | User-typed formula columns, as text (see [formulas](./formulas.md)).                                                                                                                                                                   |
+| `view`                      | `view=tiles`                   | The view mode a [custom layout](./custom-layouts.md) shows; omitted at the default mode.                                                                                                                                               |
+| `active`                    | `active=inv-7`                 | The active row of a custom layout, by row id.                                                                                                                                                                                          |
+
+The `col*` params need `useColumnLayoutUrlState`, `density` needs
+`useDensityUrlState`, and `groupClosed` needs `useGroupCollapseUrlState`. The
+rest are written by the table or the feature that owns them.
 
 With a `urlKey` every param is prefixed: `people.q`, `people.f_status`,
 `people.groupBy`, `people.groupAgg`, `people.colHide`, ….

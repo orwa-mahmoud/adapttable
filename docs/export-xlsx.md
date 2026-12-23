@@ -144,7 +144,8 @@ Widths are in the spreadsheet's character units:
 - a column with a pixel `width` gets `width / 8` characters, clamped to 8–40
   (`200` becomes `25`); a string width is read by its leading number, so
   `"200px"` behaves like `200`;
-- a column without one gets its header length plus two, clamped to 8–40.
+- a column without one fits its longest cell or header plus two characters,
+  clamped to 8–40.
 
 ## Sheet name
 

@@ -446,7 +446,7 @@ The source for each lives in
   keyboard, dataset-relative indices.
 - [Row pinning](./row-pinning.md) — sticky top and bottom rows, `{ top, bottom }` ids
 - [Pinned summary rows](./pinned-summary-rows.md) — host-owned totals outside the row model
-- [Row and column spanning](./row-spanning.md) — `getCellSpan`, one cell list per row
+- [Row and column spanning](./row-spanning.md) — `cellSpan()`, one cell list per row
 - [Full-width and separator rows](./full-width-rows.md) — `extraRows`, host-injected slots
 - [Row styling and heights](./row-styling.md) — `rowStyle`, `rowHeight`, variable-height virtualizer
 - [Filtering](./filtering.md) — every filter type, options sources, chips,
@@ -482,6 +482,7 @@ interface TableSource<TRow> {
   // data
   rows: readonly TRow[];
   total: number;
+  pageCount?: number; // pages to reach, for a source with no total
   isLoading: boolean; // FIRST load only — refreshes never re-raise it
   isFetching: boolean; // any in-flight request
   isFetchingNextPage: boolean; // an append fetch (infinite mode)
@@ -498,7 +499,7 @@ interface TableSource<TRow> {
   sortDir: "asc" | "desc" | undefined;
   sortLevels: readonly SortLevel[]; // multi-sort chain, empty when unused
   extra: ExtraFilters; // Record<string, string | string[] | number | undefined>
-  groupBy: string | undefined; // comma-separated grouping keys
+  groupBy: readonly string[]; // grouping keys, outermost first; empty when not grouped
   // setters
   setPage: (next: number) => void;
   setLimit: (next: number) => void;
@@ -507,7 +508,7 @@ interface TableSource<TRow> {
   setSearch: (next: string) => void;
   setExtra: (key: string, value: FilterValue) => void;
   setExtras: (updates: ExtraFilters) => void;
-  setGroupBy: (key: string | undefined) => void;
+  setGroupBy: (keys: readonly string[]) => void;
   clearExtras: () => void;
   clearAll: () => void;
 }
@@ -1194,7 +1195,7 @@ registry to learn and nothing global to collide over.
 `virtualize` ·
 `columnMenu` · `resizableColumns` · `columnGroups` · `collapsibleColumnGroups` · `exportCsv` ·
 `cellNavigation` · `findInTable` · `fullscreen` · `commandPalette` ·
-`contextMenu` · `sidePanel` · `bulkActions` · `filters` · `filterTypes` ·
+`contextMenu` · `sidePanel` · `selection` · `bulkActions` · `filters` · `filterTypes` ·
 `headerFilters` · `savedViews` · `selectionStats` · `densityChooser` ·
 `print` · `statusBar` · `undoRedoButtons` · `multiSort` · `fitColumns` ·
 `columnSelectionCheckbox` · `rowActions` · `feature` (ad-hoc patch) ·
@@ -1258,7 +1259,11 @@ to fetch.
 
 ```tsx
 import { useState } from "react";
-import { type ColumnDef, useServerData } from "@adapttable/react";
+import {
+  type ColumnDef,
+  serializeTableQuery,
+  useServerData,
+} from "@adapttable/react";
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/shadcn", "@adapttable/unstyled" — same props everywhere.
 import { DataTable } from "@adapttable/mantine";
@@ -1285,13 +1290,10 @@ export function PeopleTable() {
     onQueryChange: async (query, { signal }) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
-          page: String(query.page),
-          limit: String(query.limit),
-          search: query.search,
-        });
         // Forward `signal`: superseded requests abort at the source.
-        const res = await fetch(`/api/people?${params}`, { signal });
+        const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+          signal,
+        });
         const body = (await res.json()) as { items: Person[]; total: number };
         setRows(body.items);
         setTotal(body.total);
@@ -1332,13 +1334,8 @@ written by hand.
 
 #### What the query carries, and how it grows
 
-Every server source receives one consolidated `TableQuery`:
-
-```ts
-{
-  (page, limit, search, sortBy, sortDir, sortLevels, filters);
-}
-```
+Every server source receives one consolidated `TableQuery`: `page`, `limit`,
+`search`, `sortBy`, `sortDir`, `sortLevels` and `filters`.
 
 That is the whole baseline, and it will not change. Capabilities beyond it —
 grouping, aggregates, nested filter trees, facet counts, cursor pagination —
@@ -1394,7 +1391,11 @@ headless in-memory use, or a [hand-rolled object that fulfils the contract](./cu
 
 ```tsx
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import type { PaginatedResponse, TableQueryParams } from "@adapttable/core";
+import {
+  type PaginatedResponse,
+  serializeTableQuery,
+  type TableQueryParams,
+} from "@adapttable/core";
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/shadcn", "@adapttable/unstyled" — same props everywhere.
 import { DataTable, useQuerySource } from "@adapttable/mantine";
@@ -1408,11 +1409,7 @@ interface Person {
 async function fetchPeople(
   params: Partial<TableQueryParams>
 ): Promise<PaginatedResponse<Person>> {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) search.set(key, String(value));
-  }
-  const res = await fetch(`/api/people?${search}`);
+  const res = await fetch(`/api/people?${serializeTableQuery(params)}`);
   return (await res.json()) as PaginatedResponse<Person>;
 }
 
@@ -1833,7 +1830,7 @@ renders only one of them.
 ### Your own fetch — `useServerData`
 
 ```tsx
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { useState } from "react";
 
 interface Person {
@@ -1854,12 +1851,9 @@ export function usePeopleSource() {
     onQueryChange: async (query, { signal }) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
-          page: String(query.page),
-          limit: String(query.limit),
-          search: query.search,
+        const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+          signal,
         });
-        const res = await fetch(`/api/people?${params}`, { signal });
         const body = (await res.json()) as { items: Person[]; total: number };
         setRows(body.items);
         setTotal(body.total);
@@ -2324,7 +2318,7 @@ leaving it ([Customization](./customization.md)).
   sentinel ref that calls `fetchNextPage` as the end of the list comes into
   view; see [Pagination modes](./concepts.md#pagination-modes).
 - Export works headless too: `downloadTableCsv({ source, columns, writer })`
-  from `@adapttable/core` builds and downloads the file the export button
+  from `@adapttable/core/export` builds and downloads the file the export button
   would, with any writer — see [Excel (XLSX) export](./export-xlsx.md).
 
 ---
@@ -2551,7 +2545,7 @@ every kit. The members below are required.
 | `sortDir`      | `"asc" \| "desc" \| undefined` | Active sort direction.                                                             |
 | `sortLevels`   | `readonly SortLevel[]`         | The multi-sort chain; empty unless multi-sort is in use.                           |
 | `extra`        | `ExtraFilters`                 | The filter bag: `Record<string, string \| string[] \| number \| undefined>`.       |
-| `groupBy`      | `string \| undefined`          | Row-grouping keys, comma-separated.                                                |
+| `groupBy`      | `readonly string[]`            | Row-grouping keys, outermost first; empty when not grouped.                        |
 
 ### Setters — `TableStateMutators`
 
@@ -2568,7 +2562,7 @@ Every setter that changes which rows are visible also resets to page 1.
 | `setExtras`       | `(updates: ExtraFilters) => void`                         | Set several filters in one commit; reset to page 1.                                    |
 | `clearExtras`     | `() => void`                                              | Clear every filter; keep search and sort; reset to page 1.                             |
 | `clearAll`        | `() => void`                                              | Clear search, sort, grouping, page and every filter in one commit.                     |
-| `setGroupBy`      | `(key: string \| undefined) => void`                      | Set or clear the grouping keys; reset to page 1.                                       |
+| `setGroupBy`      | `(keys: readonly string[]) => void`                       | Set the grouping keys; an empty list clears them; reset to page 1.                     |
 
 The table's Clear filters action calls `clearExtras()`, then
 `setFilterTree?.(undefined)`. The empty state reads "no results" rather than
@@ -2631,7 +2625,7 @@ interface View {
   search: string;
   sortLevels: readonly SortLevel[];
   extra: ExtraFilters;
-  groupBy: string | undefined;
+  groupBy: readonly string[];
 }
 
 const DEFAULT_LIMIT = 25;
@@ -2641,7 +2635,7 @@ const INITIAL: View = {
   search: "",
   sortLevels: [],
   extra: {},
-  groupBy: undefined,
+  groupBy: [],
 };
 
 /** absent → asc → desc → removed; a new key joins the end of the chain. */
@@ -2736,7 +2730,7 @@ changes and keep the same one when it does not — derived views compare arrays
 by identity.
 
 To back a custom source with an engine, build it with `createTableEngine` from
-`@adapttable/core` — see
+`@adapttable/core/engine` — see
 [the engine, and why it has no React in it](./concepts.md#the-framework-neutral-engine).
 
 ## Notes
@@ -3215,7 +3209,7 @@ export { multiSort } from "@adapttable/react/features";
 `rowPinning`, `pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`,
 `rowActions`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
 take this form. The `/pivot` entry exports the kit's `PivotPanel` and
-re-exports `@adapttable/core/pivot`.
+re-exports `@adapttable/react/pivot`.
 
 ## Where the table places slots
 
@@ -3377,9 +3371,9 @@ peers, and the AdaptTable packages as dependencies pinned to exact versions:
   the adapter was built against, so an app installs the adapter alone.
 - Built entries start with `"use client"`, so a Next.js App Router page can
   import the table without a client wrapper of its own.
-- The built-in adapters also compile with the React Compiler, which is why
-  they depend on `react-compiler-runtime`; an adapter built without it does
-  not need that dependency.
+- The built-in adapters memoize by hand and ship without the React Compiler's
+  output, so they need no `react-compiler-runtime`. An adapter compiled with
+  it works too, and adds that dependency itself.
 
 ## Testing
 
@@ -3581,7 +3575,7 @@ function StatusCell({ row }: CellProps<Person>) {
 const columns: ColumnDef<Person>[] = [
   // Bare key: auto header "Name"; i18n swaps the data path when locale="ar".
   { key: "name", i18n: { ar: "nameAr" }, sortable: true },
-  // Dot path reaches nested values; auto header "Department Name".
+  // Dot path reaches nested values; the auto header would be "Name", so set one.
   { key: "department.name", header: "Department" },
   // accessor formats; sortValue keeps the column sortable by the raw number.
   {
@@ -3617,8 +3611,8 @@ export function People() {
 - Cell content resolves `Cell` → `accessor` → the key's data path. `Cell` is a React component receiving `{ row, rowIndex }`; `accessor` is the lighter function form. Mini charts are a separate import — see [sparkline columns](./sparkline.md).
 - `sortable` opts a column into sorting; on frontend data the comparator reads `sortValue`, falling back to `formatValue`, `exportValue`, then the key's data path; a JSX `accessor` is never compared. See [sorting](./sorting.md).
 - `i18n` maps locale tags to alternative data paths; the table's `locale` prop picks one (exact tag → primary subtag → `key`). The cell, client-side sort, row grouping, and the column's filter all follow the resolved path — header text does not.
-- `renameable` opts a leaf into user naming when the table also provides
-  `onColumnRename`. This changes display text, mobile and export labels while
+- `renameable` opts a leaf into user naming when the table composes
+  `columnMenu({ onRename })`. This changes display text, mobile and export labels while
   the key and localized data paths stay fixed. See
   [column management](./column-management.md).
 - `hideOnMobile` / `hideOnDesktop` drop a column per layout; `mobileLabel` overrides the label on mobile cards.
@@ -3777,7 +3771,8 @@ each real group header also gains a toggle. What
 a collapsed group shows is that group's own options — an arrow stub by
 default, a kept child via `collapsedKey`, or a cell via `collapsedRender`.
 See [column groups](./column-groups.md). Collapse state lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`, and in the URL (`colGroupCollapse`) when the
+layout is bound to `useColumnLayoutUrlState`; group ids are
 `path.join("\u001f")` so a label may contain `/`. On mobile the card layout has
 no header row, but the same visible-column filter applies — cards hide the same
 leaves a collapsed group hid on desktop.
@@ -3900,7 +3895,9 @@ locked to a chevron width so leftover table space cannot stretch it into a
 blank data column.
 
 `collapsedRender` wins over `collapsedKey`. State lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`. It reaches the URL (`colGroupCollapse`) when
+the layout is bound to `useColumnLayoutUrlState`; see
+[column management](./column-management.md). Group ids are
 `path.join("\u001f")` (`columnGroupId`) so a label may contain `/`.
 
 ## The flat `group` shortcut
@@ -4269,7 +4266,7 @@ backend:
 
 ```tsx
 import { useState } from "react";
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
 
 interface Person {
@@ -4285,12 +4282,9 @@ export function PeopleSearch() {
     rows,
     total,
     onQueryChange: async (query, { signal }) => {
-      const params = new URLSearchParams({
-        page: String(query.page),
-        limit: String(query.limit),
+      const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+        signal,
       });
-      if (query.search) params.set("q", query.search);
-      const res = await fetch(`/api/people?${params}`, { signal });
       const body = (await res.json()) as { items: Person[]; total: number };
       setRows(body.items);
       setTotal(body.total);
@@ -4308,7 +4302,9 @@ export function PeopleSearch() {
 }
 ```
 
-On the backend, `parseTableQuery` from `@adapttable/server` reads `q` (under
+`serializeTableQuery` writes the whole query — page, search, sort, filters —
+under the names the table's own link uses. On the backend, `parseTableQuery` from
+`@adapttable/server` reads `q` (under
 `<urlKey>.` when set) and returns it as `search`, absent when the request has none —
 see [server queries](./server-queries.md). Treat it like any user input:
 parameterise it.
@@ -4594,7 +4590,7 @@ const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
 
 Vue imports `textFilterSpecs`, `rangeFilterSpecs` and
 `filterEngineForDeclared` from `@adapttable/vue/adapter`, and `filtersOn`
-from `@adapttable/vue/features` builds the feature on that engine. Angular
+from the same entry builds the feature on that engine. Angular
 imports the same spec lists, `filterEngineForDeclared` and `coreFiltersOn`
 from `@adapttable/angular/adapter`. React kits read `textFilterSpecs` from
 `@adapttable/react/adapter`, which also exports `filterEngineForDeclared`.
@@ -4688,7 +4684,7 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   [header filters](./header-filters.md). `FilterHeaderRow` /
   `FilterHeaderControl` over `FilterHeaderChrome` / `FilterHeaderControlChrome`
   are the building blocks for a custom header. Helpers `filterDefForColumn`
-  (core) and `headerFilterStickTop` (`@adapttable/react`). A def whose bag key
+  (`@adapttable/react/adapter`) and `headerFilterStickTop` (`@adapttable/react`). A def whose bag key
   differs from the column key sets `column` (`key: "name"` under
   `column: "person"`). Checklist / multiSelect open a closed menu of
   checkboxes, not a native `<select multiple>`. The funnel overlay stays open
@@ -5581,7 +5577,7 @@ The names of the built-in modes come from the table's labels
 | `setActiveRow(id)`        | `(id: string \| undefined) => void`                   | Sets or clears it.                                                                                                                |
 | `loading`                 | `boolean`                                             | The first page is still loading.                                                                                                  |
 | `empty`                   | `boolean`                                             | Nothing is loading and there are no rows.                                                                                         |
-| `noResults`               | `boolean`                                             | The rows are empty because search or filters hid them.                                                                            |
+| `noResults`               | `boolean`                                             | `empty` is true and search or filters hid the rows.                                                                               |
 | `clearSearchAndFilters()` | `() => void`                                          | Clears both, as the table's own empty state does.                                                                                 |
 | `labels`                  | `Required<TableLabels>`                               | The table's strings in its locale: `noData`, `noResults`, `clearAll`, …                                                           |
 | `phone`                   | `boolean`                                             | The viewport is a phone's.                                                                                                        |
@@ -5619,21 +5615,52 @@ view. `view.virtual` is then defined: draw its `lines`, each with
 `lineProps(line)`, between two spacers of `before` and `after` pixels.
 
 ```tsx
+import { DataTable } from "@adapttable/mantine";
 import { virtualize } from "@adapttable/mantine/virtualize";
+import { type CustomLayoutView, views } from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+function Tile({
+  view,
+  row,
+  index,
+}: {
+  view: CustomLayoutView<Invoice>;
+  row: Invoice;
+  index: number;
+}) {
+  return (
+    <article {...view.itemProps(row, index)}>
+      <h3>{row.number}</h3>
+      <p>{view.cell(row, "amount")}</p>
+    </article>
+  );
+}
 
 function InvoiceGrid({ view }: { view: CustomLayoutView<Invoice> }) {
   const virtual = view.virtual;
-  if (!virtual) return <InvoiceTiles view={view} />;
+  // A paged table has no window: draw the page it holds.
+  if (!virtual)
+    return (
+      <div {...view.containerProps} className="tiles">
+        {view.rows.map((row, index) => (
+          <Tile key={view.rowId(row)} view={view} row={row} index={index} />
+        ))}
+      </div>
+    );
   return (
     <div {...view.containerProps}>
       <div style={{ height: virtual.before }} />
       {virtual.lines.map((line) => (
         <div key={line.key} {...virtual.lineProps(line)} className="tiles">
           {line.items.map(({ row, index }) => (
-            <article key={view.rowId(row)} {...view.itemProps(row, index)}>
-              <h3>{row.number}</h3>
-              <p>{view.cell(row, "amount")}</p>
-            </article>
+            <Tile key={view.rowId(row)} view={view} row={row} index={index} />
           ))}
         </div>
       ))}
@@ -5708,6 +5735,18 @@ import {
   useViews,
   views,
 } from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  { id: "1", number: "INV-1001", customer: "Acme", amount: 1200 },
+  { id: "2", number: "INV-1002", customer: "Globex", amount: 860 },
+];
 
 function InvoiceList({ view }: { view: CustomLayoutView<Invoice> }) {
   return (
@@ -6147,7 +6186,7 @@ Declare the capability and hand back the token your API returned:
 
 ```tsx
 import { useState } from "react";
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
 
 interface Row {
@@ -6166,10 +6205,10 @@ export function Rows() {
     total: 0, // cursor APIs usually have no count to give
     nextCursor: data.nextCursor,
     supports: { cursor: true },
-    onQueryChange: async ({ cursor, limit, search }, { signal }) => {
-      const params = new URLSearchParams({ limit: String(limit), search });
-      if (cursor) params.set("cursor", cursor);
-      const res = await fetch(`/api/rows?${params}`, { signal });
+    onQueryChange: async (query, { signal }) => {
+      const res = await fetch(`/api/rows?${serializeTableQuery(query)}`, {
+        signal,
+      });
       setData(await res.json()); // { rows, nextCursor }
     },
   });
@@ -6192,6 +6231,9 @@ What the table guarantees:
 - **It only ever sends a token your server issued.** The first page carries no
   `cursor` field at all, so the query is byte-for-byte the one an offset
   endpoint already receives.
+- **The pager counts what it can reach.** With no total it reads
+  "Page 2 of 3" for the pages visited plus the next one, shows no row range, and
+  stops at the page that came back with `nextCursor: null`.
 - **Back works.** Tokens are kept as a trail, so paging back through what the
   user has already seen replays their own cursors.
 - **A jump to an unvisited page does nothing.** Page 7 has no token, and
@@ -6211,7 +6253,7 @@ page.
 
 ```tsx
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { TableQueryParams } from "@adapttable/core";
+import { serializeTableQuery, type TableQueryParams } from "@adapttable/core";
 import { useQuerySource } from "@adapttable/mantine";
 
 interface Person {
@@ -6227,13 +6269,8 @@ interface PeoplePage {
 function usePeopleQuery(params: Partial<PeopleParams>) {
   return useInfiniteQuery({
     queryKey: ["people", params],
-    queryFn: async (): Promise<PeoplePage> => {
-      const search = new URLSearchParams();
-      for (const [key, value] of Object.entries(params)) {
-        if (value !== undefined) search.set(key, String(value));
-      }
-      return (await fetch(`/api/people?${search}`)).json();
-    },
+    queryFn: async (): Promise<PeoplePage> =>
+      (await fetch(`/api/people?${serializeTableQuery(params)}`)).json(),
     initialPageParam: params.page ?? 1,
     getNextPageParam: () => undefined,
   });
@@ -6768,7 +6805,7 @@ export function Customers() {
               />
             ),
           }),
-          ["c1"]
+          { defaultExpandedRowIds: ["c1"] }
         ),
       ]}
     />
@@ -6797,8 +6834,8 @@ undefined`. It runs for an expanded row and returns that row's nested
   `columns`, `rowKey` and data tier. Nothing the parent composes — grouping,
   selection, editing — reaches it unless you pass it again.
 - **Expansion is keyed by row id**, so an open row survives sorting and
-  paging. Several rows may be open at once. The second argument,
-  `defaultExpandedRowIds`, is uncontrolled initial state; after the first
+  paging. Several rows may be open at once. The
+  `defaultExpandedRowIds` option is uncontrolled initial state; after the first
   render the reader's toggles own the set.
 - **Every row carries the expand chevron.** A row whose callback returns
   `undefined` opens an empty panel unless `rowDetail` is composed as its
@@ -7591,8 +7628,9 @@ its `title`).
 
 `useCellEditing`, `EditableCellGate` and the `MultiSelectEditor*` exports come
 from `@adapttable/react`; `isCellEditable`, `hasEditableColumns`,
-`parseCellEditValue`, `resolveCellEditor` and `resolveCommitValue` from
-`@adapttable/core`; `editorValidationProps` from `@adapttable/react/adapter`.
+`parseCellEditValue` and `resolveCellEditor` from `@adapttable/core/editing`;
+`resolveCommitValue` from `@adapttable/core/binding`; `editorValidationProps`
+from `@adapttable/react/adapter`.
 
 | Export                                                                                                                   | Purpose                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
@@ -7641,7 +7679,7 @@ const byId = (row: Person) => row.id;
 />;
 ```
 
-Four builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow` — and a
+Five builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow`, `rekeyRow` — and a
 batch is just an array, applied in order, so a later patch acts on what an
 earlier one did.
 
@@ -7662,8 +7700,8 @@ and a patch never changes the id of a row it did not touch.
 your data and this does not make it start.
 
 The patch shapes are exported for code that builds them dynamically:
-`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch` and
-`RemovePatch` as its members.
+`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch`,
+`RemovePatch` and `RekeyPatch` as its members.
 
 ## Notes
 
@@ -8146,7 +8184,7 @@ sets `colSpan` / `rowSpan`.
 By default the origin is painted like a spreadsheet merge: **centered
 content, one fill** across the whole span (`data-cell-span` is
 `"colSpan x rowSpan"`, e.g. `"1x5"`). That is `cellSpan(getCellSpan, { appearance: "merged" })`,
-the default. Pass `"plain"` as the second argument for geometry only — same chrome as a 1×1 cell — if you want
+the default. Pass `{ appearance: "plain" }` as the second argument for geometry only — same chrome as a 1×1 cell — if you want
 to draw a calendar-style bar yourself. Override the fill with
 `--adapttable-cell-span-fill`, or the unstyled `cellSpan` class hook.
 
@@ -8355,7 +8393,9 @@ columns rather than one cell. Cells carrying a tab, a newline or a quote are
 quoted the way those applications quote them.
 
 Values resolve exactly as an export's do, `exportValue` included, so a copy and
-a downloaded file cannot disagree about what a cell contains.
+a downloaded file cannot disagree about what a cell contains. A date is copied as
+the day the cell shows, and several choices as a list, `New, Hot`, which pastes
+back as the same choices.
 
 **Ctrl/Cmd+X** copies the same text and then calls `cellNavigation({ onCut })` with the range. The table
 clears nothing itself: what "cut" removes is your decision, and a cut that
@@ -8394,8 +8434,8 @@ import { editing } from "@adapttable/mantine/editing";
 ```
 
 That is the whole wiring: a table that can be edited can be pasted into. Each
-edit is the same thing an inline commit produces — same `parseValue`, same
-shape, same handler — so paste is not a second editing route, and whatever you
+edit is the same thing an inline commit produces — same value, same shape, same
+handler — so paste is not a second editing route, and whatever you
 wrap around a single-cell commit already covers a paste of two hundred.
 
 To take the batch whole instead — one server round trip, one undo entry — set
@@ -8418,6 +8458,12 @@ focused cell writes 3×2, as every spreadsheet does. Cells landing outside the
 loaded rows or the rendered columns are dropped rather than invented, and a
 column that is not `editable` is skipped — a paste is an edit, and an edit into a
 read-only column is not one.
+
+The text becomes **what typing it would commit**: the column's `parseValue` when
+it has one, else its editor's own type. A number editor receives a number, a
+boolean editor reads `TRUE` and `FALSE`, a multi-select reads its choices by value
+or label, separated by commas. Blank text clears the cell; text the editor cannot
+read, such as a word in a number column, leaves the cell as it is.
 
 The table writes nothing itself. Applying the edits stays yours, which is what
 keeps a paste undoable, validatable and cancellable on your terms. The outcome
@@ -9030,7 +9076,9 @@ const source = useServerData<Person>({
   loading,
   responseKey: answered,
   onQueryChange: async (query, { signal, key }) => {
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const page = await res.json();
     setRows(page.items);
     setAnswered(key);
@@ -9224,10 +9272,10 @@ import { useGroupCollapseUrlState } from "@adapttable/react";
 const groups = useGroupCollapseUrlState({ urlKey: "people" });
 
 <DataTable
-  {...groups}
-  features={[groupingPanel("team")]}
+  data={rows}
   columns={columns}
   rowKey={rowKey}
+  features={[groupingPanel("team", groups)]}
 />;
 ```
 
@@ -9445,19 +9493,47 @@ The mapper above is a function you write. When the sums are ordinary, declare
 them instead and `aggregate()` returns that same mapper:
 
 ```tsx
-import { aggregate } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
+import { aggregate } from "@adapttable/react";
 
-<DataTable
-  features={[
-    groupingPanel("role", {
-      groupAggregates: aggregate({ budget: "sum", team: "count" }, { columns }),
-    }),
-  ]}
-  summaryRow={aggregate({ budget: "sum" }, { columns })}
-  columns={columns}
-  // …
-/>;
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  role: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name" },
+  { key: "team" },
+  { key: "role" },
+  {
+    key: "budget",
+    accessor: (r) => `$${r.budget.toLocaleString()}`,
+    sortValue: (r) => r.budget,
+  },
+];
+
+export function People({ people }: { people: Person[] }) {
+  return (
+    <DataTable
+      data={people}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[
+        groupingPanel("role", {
+          groupAggregates: aggregate(
+            { budget: "sum", team: "count" },
+            { columns }
+          ),
+        }),
+      ]}
+      summaryRow={aggregate({ budget: "sum" }, { columns })}
+    />
+  );
+}
 ```
 
 Built in: `sum`, `avg`, `count`, `min`, `max`. Pass your own function for
@@ -9528,7 +9604,7 @@ options go in the second argument:
 | `groupRowPageSize`          | `number`                                                        | —       | Rows shown per group before a "Show more in this group" row.                                      |
 | `onGroupLoadMore`           | `(groupKey: string) => void`                                    | —       | Server tier: fetch the rest of a group.                                                           |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —       | Controlled collapsed group keys (ephemeral — not URL-synced).                                     |
-| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Controlled collapse channel; uncontrolled mode uses internal state.                               |
+| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.            |
 
 `labels` on `DataTable` overrides group headers, panel controls, menu actions,
 aggregation names, and announcement templates.
@@ -9762,7 +9838,7 @@ aggregates on its number. Without `columns`, values come from the key's
 data path. `format(value, key)` shapes the result when it is computed.
 
 `@adapttable/react` exports `aggregate` typed for React cells, so it drops
-into `summaryRow` directly. `@adapttable/core` exports the same helper with
+into `summaryRow` directly. `@adapttable/core/grouping` exports the same helper with
 a framework-neutral cell type, for code that does not render React.
 
 A mapper built by `aggregate()` also tells the table what it computes. The
@@ -9883,7 +9959,7 @@ keys to those choices. They overlay the developer's setup and never
 replace it — an untouched table has no overrides and stays at its
 defaults, which still calculate.
 
-`resolveEffectiveAggregation` from `@adapttable/core` decides what one
+`resolveEffectiveAggregation` from `@adapttable/core/grouping` decides what one
 column shows, calculates and requests, in this order:
 
 1. a valid reader override, or a permitted suppression (`override`,
@@ -10284,8 +10360,8 @@ Every pivot UI in every spreadsheet is drag-and-drop, and every one of them is
 unusable without a mouse. This panel is keyboard-first instead: each field
 carries buttons that move it one step, so the whole thing is drivable with Tab
 and Enter. A kit that wants dragging can add it on top — nothing here forbids
-it and nothing depends on it. The move controls are withheld at each end
-rather than disabled, because a field at the top has nowhere up to go.
+it and nothing depends on it. At each end the button that has nowhere to go
+is disabled: a field at the top cannot move up.
 
 Drop it into a [side panel](./customization.md) as that panel's content, and
 the pivot configuration lives beside the table rather than over it.
@@ -10570,7 +10646,7 @@ The parameter is `formula=total:%3D%5BUnit%20Price%5D%20*%20Quantity:Total`
 per column, `;`-separated, every field percent-encoded so a formula may contain
 the delimiters. One URL carries at most 24 formula columns, and a `format`
 function stays in memory rather than in the link. Writes are debounced
-(`URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react/formula`), so a bar that writes while someone types
+(`URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react`), so a bar that writes while someone types
 does not out-run Safari's `replaceState` limit; reads stay instant.
 
 [Saved views](./saved-views.md) capture the parameter with the rest of the
@@ -10691,7 +10767,8 @@ with `getParentId` and the table assembles the hierarchy itself:
 />
 ```
 
-Rows whose parent is not in the data are roots — so a filtered page still
+A root row returns `null` or `undefined`. Rows whose parent is not in the data
+are roots too — so a filtered page still
 renders rather than vanishing into a parent that never arrived.
 
 ## Children fetched when a branch is opened
@@ -10885,13 +10962,12 @@ your own body:
 - `bodyRowEntries(rows, tree)` → `BodyRowEntry<TRow>[]` — the rows a body
   renders: the tree's visible entries when a tree is armed, the windowed rows
   otherwise. One `.map` either way.
-- `TreeCell` (on the antd, Base UI, Chakra, Mantine, MUI, Radix and unstyled
-  adapters, props `TreeCellProps<TRow>`) — wraps the
+- `TreeCell` (on every React kit, props `TreeCellProps<TRow>`) — wraps the
   tree column's cell in its chevron and its indent, and passes every
   other column through untouched. The indent goes on the wrapper around the
   content, so a name moves with its depth rather than sitting at the same margin
   as its parent's. Layout is `TreeCellChrome` on `@adapttable/react/adapter`.
-- `TreeToggle` (on the same adapters, props `TreeToggleProps<TRow>`) — the
+- `TreeToggle` (on every React kit, props `TreeToggleProps<TRow>`) — the
   chevron itself: `aria-expanded`, a localized accessible name, and an
   equal-width spacer on a leaf. Layout is `TreeToggleChrome`.
 
@@ -11014,7 +11090,7 @@ export function People() {
 ## How it works
 
 - `columnMenu()` renders the built-in Columns menu: a search box, bulk show/hide/unpin, a visibility toggle per column, drag- or arrow-key reorder on each row's grip, a pin control, a per-column submenu (sort, pin, hide, auto-size, filter, rename, reset one), auto-size-all, and reset-all. Hiding a column never reorders the rest. `lockPosition` / `lockVisibility` / `lockWidth` / `lockPin` on a `ColumnDef` gray out the matching controls.
-- Set `renameable: true` on a column and provide `onColumnRename(key, name)` to offer **Rename column**. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
+- Set `renameable: true` on a column and compose `columnMenu({ onRename })` to offer **Rename column**; `onRename(key, name)` receives the stable key and the new name. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
 - Semantic-table adapters also put a small, named rename control beside the
   header caption for a direct path. Ant Design keeps the menu path because its
   native sorted title and sticky header clone own that hit target; keyboard
@@ -11343,6 +11419,7 @@ The card names four parts for styling and testing: `saved-views-panel` and
 // Needs your kit's provider once at the root (e.g. <MantineProvider>).
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
 import { columnMenu } from "@adapttable/mantine/column-menu";
+import { filters } from "@adapttable/mantine/filters";
 import { savedViews } from "@adapttable/mantine/saved-views";
 
 interface Person {
@@ -11399,7 +11476,11 @@ export function PeopleTable() {
         { key: "status", filter: { type: "multiSelect", options: "auto" } },
         { key: "salary", filter: "numberRange", sortable: true },
       ]}
-      features={[columnMenu(), savedViews({ storageKey: "people-views" })]}
+      features={[
+        columnMenu(),
+        filters([]),
+        savedViews({ storageKey: "people-views" }),
+      ]}
     />
   );
 }
@@ -11464,10 +11545,11 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
   // views.remove("Active EU")
   ```
 
-- Column layout, density, pinned rows and collapsed groups are part of a
-  view only when they live in the URL (wire `useColumnLayoutUrlState`,
-  `useDensityUrlState`, `useRowPinningUrlState`, `useGroupCollapseUrlState`);
-  the localStorage-backed layout from `useColumnLayoutStorageState` is not
+- Column layout, density and collapsed groups are part of a view only when
+  they live in the URL (wire `useColumnLayoutUrlState`, `useDensityUrlState`,
+  `useGroupCollapseUrlState`). Pinned rows are part of it when `rowPinning()`
+  holds them itself, or when your own state is wired with
+  `useRowPinningUrlState`. The localStorage-backed layout from `useColumnLayoutStorageState` is not
   captured.
 - Views are local to the browser by default. Pass `storage` to persist them
   elsewhere; a full or denied storage degrades gracefully — the in-memory
@@ -11547,10 +11629,7 @@ real measured sizes (like the `140` above) when your cells differ.
   window code loads when the table crosses that count, so a shorter table
   does not download it.
   The browser's Find skips rows that are not mounted; the table's own find
-  searches the data. The counts are `WINDOW_ROW_THRESHOLDS`, read through
-  `windowByDefault`. `explicitWindowChoice` is the host's `virtualize` prop
-  or composed feature. The types are `WindowBinding`, `WindowLayout`,
-  `WindowThresholds`, `WindowDefaultInput` and `WindowFeatureChoice`.
+  searches the data.
 - **Window mode** (no `maxHeight`): the virtual window tracks the page scroll.
   The list's offset from the top of the document is measured automatically,
   so a table below page chrome does not open with a blank gap. Pass
@@ -11949,7 +12028,7 @@ AdaptTable keeps the table's state in the URL query string: search (`q`),
 pagination (`page`, `limit`), sorting (`sortBy`/`sortDir`, or `sort` for a
 multi-sort chain), row grouping (`groupBy`) and session aggregation choices
 (`groupAgg`), and every filter value (`f_<key>`). Column layout
-(`colHide`, `colPin`, `colOrder`, `colW`, `colName`) joins in when you wire
+(`colHide`, `colPin`, `colOrder`, `colW`, `colName`, `colGroupCollapse`) joins in when you wire
 `useColumnLayoutUrlState`, and saved views capture all of it under a name.
 Reloading, sharing the link, or pressing back lands on the exact same slice.
 
@@ -12065,7 +12144,7 @@ table learns the route changed.
 
 ```tsx
 import { useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { routerUrlAdapter } from "@adapttable/core";
 
 export function useReactRouterAdapter() {
@@ -12194,16 +12273,22 @@ const table = useDataTable({ source, columns, rowKey: (r) => r.id });
 | `f_<key>Min` / `f_<key>Max` | `f_salaryMin=50000`            | `numberRange` bounds (inclusive; parsed as numbers).                                                                                                                                                                                   |
 | `ft`                        | `ft=1.{"combinator":"and"}`    | Versioned AND/OR filter tree. Unknown versions are dropped, never reinterpreted.                                                                                                                                                       |
 | `colHide`                   | `colHide=email,phone`          | Hidden columns (keys percent-encoded).                                                                                                                                                                                                 |
-| `colPin`                    | `colPin=name:left`             | Pinned columns and their side.                                                                                                                                                                                                         |
+| `colPin`                    | `colPin=name:start`            | Pinned columns and their side.                                                                                                                                                                                                         |
 | `colOrder`                  | `colOrder=name,role,salary`    | Explicit column order.                                                                                                                                                                                                                 |
 | `colW`                      | `colW=name:220`                | Per-column pixel widths.                                                                                                                                                                                                               |
 | `colName`                   | `colName=name:Account%20owner` | User display names by stable column key.                                                                                                                                                                                               |
-| `colGroupCollapse`          | `colGroupCollapse=contact`     | Collapsed column groups (ids percent-encoded).                                                                                                                                                                                         |
+| `colGroupCollapse`          | `colGroupCollapse=Contact`     | Collapsed column groups (ids percent-encoded).                                                                                                                                                                                         |
 | `groupClosed`               | `groupClosed=Engineering`      | Collapsed row groups, by group key.                                                                                                                                                                                                    |
 | `rowPin`                    | `rowPin=id1:top,id2:bottom`    | Pinned rows and their edge.                                                                                                                                                                                                            |
 | `density`                   | `density=compact`              | Row density; omitted at the default.                                                                                                                                                                                                   |
 | `pivot`                     | `pivot=rows:…`                 | Pivot configuration and folded groups (see [pivot tables](./pivot.md)).                                                                                                                                                                |
 | `formula`                   | `formula=margin:…`             | User-typed formula columns, as text (see [formulas](./formulas.md)).                                                                                                                                                                   |
+| `view`                      | `view=tiles`                   | The view mode a [custom layout](./custom-layouts.md) shows; omitted at the default mode.                                                                                                                                               |
+| `active`                    | `active=inv-7`                 | The active row of a custom layout, by row id.                                                                                                                                                                                          |
+
+The `col*` params need `useColumnLayoutUrlState`, `density` needs
+`useDensityUrlState`, and `groupClosed` needs `useGroupCollapseUrlState`. The
+rest are written by the table or the feature that owns them.
 
 With a `urlKey` every param is prefixed: `people.q`, `people.f_status`,
 `people.groupBy`, `people.groupAgg`, `people.colHide`, ….
@@ -12237,6 +12322,11 @@ returns the next query string, preserving every unrelated param.
 `applyTableUrlState(search, savedSearch, namespace)` copy one table's state
 out of and into a query string. `namespace` is the param prefix: `"people."` for
 `urlKey="people"`, `""` for a table without one.
+
+`serializeTableQuery(query, { urlKey })` writes the query a server source hands
+your handler under the same names, ready for the request:
+``fetch(`/api/people?${serializeTableQuery(query)}`)``. `parseTableQuery` of
+`@adapttable/server` [reads it back](./server-queries.md).
 
 The core params have named constants and, where the value is not a plain
 string, a reader and a writer:
@@ -12556,11 +12646,11 @@ Two consequences follow from typing by value:
   `"$1,240.00"` exports text. `exportValue: (row) => row.salary` exports the
   number while the table keeps showing the formatted string — see
   [Exporting a different value than the screen shows](./customization.md#exporting-a-different-value-than-the-screen-shows).
-- **A column with no `accessor` exports its field as display text.** The
-  table derives an accessor for a bare-key column that renders the field as
-  a string, so `{ key: "salary" }` writes `"1200.5"` as text. Add
-  `accessor: (row) => row.salary` or an `exportValue` to keep the number. A
-  bare-key column whose field is a `Date` still exports the date.
+- **A column with only a `key` keeps its field's type.** `{ key: "salary" }`
+  writes a number, a boolean field `TRUE` or `FALSE`, a `Date` field the date,
+  and a field holding several choices a list: `New, Hot`. Excel keeps 15
+  digits of a number, so give a long numeric id
+  `exportValue: (row) => String(row.id)`.
 
 A `Date` counts as midnight when its UTC or its local clock reads
 00:00:00.000. A local midnight is written as that local day, and a UTC
@@ -12583,7 +12673,8 @@ Widths are in the spreadsheet's character units:
 - a column with a pixel `width` gets `width / 8` characters, clamped to 8–40
   (`200` becomes `25`); a string width is read by its leading number, so
   `"200px"` behaves like `200`;
-- a column without one gets its header length plus two, clamped to 8–40.
+- a column without one fits its longest cell or header plus two characters,
+  clamped to 8–40.
 
 ## Sheet name
 
@@ -12686,10 +12777,9 @@ return new Response(bytes, {
 });
 ```
 
-Direct calls resolve columns exactly as written. Give each column an
-`accessor` or `exportValue` that returns the raw value; a column with
-neither writes empty cells, except for a field holding a `Date`. A column
-without a string `header` is headed by its `key`.
+Direct calls resolve columns the same way: `exportValue`, then `accessor`,
+then `sortValue`, and the row's value at its `key` for a column with none of
+them. A column without a string `header` is headed by its `key`.
 
 This is the natural pair for `onExportAll`: the browser sends the page-free
 `ExportAllQuery` — search, filters, sort, grouping, the requested column keys
@@ -12846,7 +12936,7 @@ row).
 
 What to print stays the host's call — the table never picks the rows for a
 dialog it cannot open. Compose `print(onPrint)` and Print becomes a palette command; pass
-`true` as the second argument and the toolbar draws a Print button beside the view controls,
+`{ button: true }` as the second argument and the toolbar draws a Print button beside the view controls,
 captioned from `labels.print`. Both are opt-in, and the button needs the
 handler as well as the second argument, so neither can appear on its own.
 
@@ -13129,6 +13219,21 @@ export async function GET(request: Request) {
   return Response.json(await people(query));
 }
 ```
+
+In the browser, `serializeTableQuery(query)` writes that request from the query
+a server source hands `onQueryChange` or `getRows`. It comes from
+`@adapttable/react`, `@adapttable/vue`, `@adapttable/angular` or
+`@adapttable/core/query`:
+
+```ts
+const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+  signal,
+});
+```
+
+It writes the page, the search, the sort chain, filters, the filter tree,
+grouping, each column's aggregate and the cursor. `facets` and `expandedIds` have no
+parameter; send them your own way when your endpoint answers them.
 
 `parseTableQuery` takes a `Request`, a `URL`, a query string or
 `URLSearchParams` — so Next.js route handlers, Remix loaders and Server
@@ -13658,10 +13763,11 @@ how much of the UI you keep.
 components, beside the table.
 
 ```tsx
-import { useTableAssistant } from "@adapttable/ai-react";
+import { useMemo } from "react";
+import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
 import { assistantHttpTransport } from "@adapttable/ai/http";
+import { DataTable } from "@adapttable/mantine";
 import { TableAssistant } from "@adapttable/mantine/assistant";
-import { tableAgent } from "@adapttable/ai-react";
 
 const transport = useMemo(
   () => assistantHttpTransport({ endpoint: "/api/table-agent" }),
@@ -13669,12 +13775,14 @@ const transport = useMemo(
 );
 const assistant = useTableAssistant({ session, transport, suggestions });
 
-<DataTable {...props} features={[tableAgent({ tableId: "orders" })]} />
-<TableAssistant
-  assistant={assistant}
-  open={assistant.open}
-  onOpenChange={assistant.setOpen}
-/>;
+<>
+  <DataTable {...props} features={[tableAgent({ tableId: "orders" })]} />
+  <TableAssistant
+    assistant={assistant}
+    open={assistant.open}
+    onOpenChange={assistant.setOpen}
+  />
+</>;
 ```
 
 `session` comes from the table. Either read it inside the table's tree with
@@ -13686,15 +13794,22 @@ sibling.
 one panel, so turn the built-in one off and open it yourself.
 
 ```tsx
-<button type="button" onClick={() => { assistant.setOpen(true); }}>
-  Ask AI
-</button>
-<TableAssistant
-  assistant={assistant}
-  open={assistant.open}
-  onOpenChange={assistant.setOpen}
-  launcher={false}
-/>;
+<>
+  <button
+    type="button"
+    onClick={() => {
+      assistant.setOpen(true);
+    }}
+  >
+    Ask AI
+  </button>
+  <TableAssistant
+    assistant={assistant}
+    open={assistant.open}
+    onOpenChange={assistant.setOpen}
+    launcher={false}
+  />
+</>
 ```
 
 **3 — A controlled panel.** Own the open state and the surface. Pass
@@ -13870,7 +13985,7 @@ The table still never changes the data: the capability calls the host's own
 handler, and the host decides what the action does.
 
 Without React, `tableActionCapabilities(declared, source)` from
-`@adapttable/ai` builds the same definitions for `createAgentSession`.
+`@adapttable/ai/runtime` builds the same definitions for `createAgentSession`.
 `declared` is a `DeclaredTableActions` — the table's `row` and `bulk` actions —
 and `source` is a `TableActionSource`: `actions()`, `rowFor(rowKey)` and
 `selectedIds()`, read each time a capability plans or runs, so it acts on the
@@ -14264,6 +14379,7 @@ function Orders({ rows }: { rows: Order[] }) {
       <DataTable
         data={rows}
         columns={columns}
+        rowKey={(row) => row.id}
         features={[
           tableAgent({
             tableId: "orders",
@@ -14358,7 +14474,7 @@ import { filters } from "@adapttable/mui/filters";
 <DataTable
   columns={columns}
   data={rows}
-  rowKey="id"
+  rowKey={(row) => row.id}
   features={[
     filters([]), // column `filter` declarations need the feature
     agentApproval(),
@@ -15619,10 +15735,9 @@ The handle the hook returns:
 | `stop`        | `() => void`                 | Stop and deliver what was captured                                           |
 | `setLanguage` | `(language: string) => void` | Choose the language for the next utterance and remember it in `localStorage` |
 
-The controller is built once per mount. Changing `voice` after it exists does
-not rebuild it; remount the component to apply a different mode or language
-list. `setDraft` and `onClip` are read live, so fresh callbacks on every
-render are fine.
+A change to `voice.mode` or to the offered languages replaces the controller;
+an equivalent list keeps it, and active dictation with it. `setDraft` and
+`onClip` are read live, so fresh callbacks on every render are fine.
 
 ## `createSpeechInput(options)`
 
@@ -15814,8 +15929,8 @@ one. The composer, Enter and Send are unchanged. On the server the hook's
 snapshot is `unsupported`, so server-rendered markup has no mic either.
 
 A refused microphone permission sets the status to `denied`. The panel keeps
-the mic and does not print the error; a host that wants to explain the refusal
-reads `speech.state.status` and `speech.state.error`.
+the mic and shows `speech.state.error` below the composer; a host that wants
+its own words reads `speech.state.status` and `speech.state.error`.
 
 ### Privacy
 
@@ -16268,7 +16383,7 @@ composed — row and selected counts need `statusBar()`. The table's root
 element always carries the active kinds in `data-adapttable-notices`.
 
 `print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
-things, not one: the handler, and `true` as the second argument to draw the
+things, not one: the handler, and `{ button: true }` as the second argument to draw the
 button. Either alone draws nothing — a button that opens no dialog would be worse than
 no button, and a handler on its own is the palette's Print command. The caption is `labels.print`, the same string the command
 uses.
@@ -16361,11 +16476,13 @@ state and starts at `"comfortable"`. To control density yourself, pass `density`
 as the source of truth and `onDensityChange` to observe requests:
 
 ```tsx
+import { useState } from "react";
+import { DataTable } from "@adapttable/mantine";
 import { densityChooser } from "@adapttable/mantine/density";
 import { fullscreen } from "@adapttable/mantine/fullscreen";
-import type { Density } from "@adapttable/mantine/density";
+import type { TableDensity } from "@adapttable/react";
 
-const [density, setDensity] = useState<Density>("comfortable");
+const [density, setDensity] = useState<TableDensity>("comfortable");
 
 <DataTable
   density={density}
@@ -16454,7 +16571,7 @@ key, and the palette then stays closed. See
 [command palette and context menu](./command-palette.md).
 
 `printTable` opens a browser dialog, so printing is the host's call to make.
-Compose `print(onPrint)` and it becomes a command; pass `true` as the second
+Compose `print(onPrint)` and it becomes a command; pass `{ button: true }` as the second
 argument to also draw the toolbar button; leave it out and it is not offered.
 
 ## Context menus
@@ -16773,7 +16890,7 @@ as `file`; a binary format leaves `csv` empty and carries its bytes in
 `file.parts`.
 
 Headless helpers remain available: `rowsToCsv`, `downloadCsv`, and
-`downloadTableCsv` from `@adapttable/core`.
+`downloadTableCsv` from `@adapttable/core/export`.
 
 ### Exporting from your backend
 
@@ -16900,6 +17017,7 @@ follows Unstyled) paint from one shared plan on
 ```ts
 import {
   createDesktopRow,
+  createDesktopTable,
   DESKTOP_ACTIONS_WIDTH,
   DESKTOP_EXPANSION_WIDTH,
   DESKTOP_SELECTION_WIDTH,
@@ -16915,10 +17033,11 @@ columns — defaults `DESKTOP_SELECTION_WIDTH`, `DESKTOP_EXPANSION_WIDTH`,
 leaves (`DesktopHeaderLeaf`), pin state (`DesktopTablePin`), and body
 slots (`DesktopBodySlot` — rows as `DesktopRowSlot`, groups as
 `DesktopGroupSlot` / `DesktopGroupEntry`, extras as `DesktopExtraSlot`,
-virtual pads as `DesktopVirtualPadSlot`). `createDesktopRow` is the
-memoized row the kits mount; `DesktopRowWiring` is the per-row bundle it
-receives. Layout changes land once in the plan; each kit still owns
-pixels.
+virtual pads as `DesktopVirtualPadSlot`). `createDesktopTable(kit)` builds
+the table those kits mount from that plan and the kit's own elements.
+`createDesktopRow` is the memoized row under it, for a table that needs a
+different structure; `DesktopRowWiring` is the per-row bundle it receives.
+Layout changes land once in the plan; each kit still owns pixels.
 
 `tableRenderModel` and `getRowProps` stay first-class — this helper is
 add-only.
@@ -17050,8 +17169,7 @@ export function People() {
 
 After the search input the toolbar shows the density toggle (captioned
 **Comfortable**), **Export CSV**, the fullscreen toggle and **Print**, and a
-strip under the table reads "Showing 1–3 of 3". The snippets below reuse
-`people` and `columns` from this example.
+strip under the table reads "Showing 1–3 of 3".
 
 ## How it works
 
@@ -17142,11 +17260,30 @@ prop does.
 
 ```tsx
 import { useState } from "react";
-import { DataTable } from "@adapttable/mantine";
-import { type Density, densityChooser } from "@adapttable/mantine/density";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
+import { densityChooser } from "@adapttable/mantine/density";
+import type { TableDensity } from "@adapttable/react";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
-  const [density, setDensity] = useState<Density>("compact");
+  const [density, setDensity] = useState<TableDensity>("compact");
   return (
     <DataTable
       data={people}
@@ -17187,9 +17324,27 @@ beside sort and filters, so a reload and a shared link reproduce it. Pair it
 with the controlled prop:
 
 ```tsx
-import { DataTable } from "@adapttable/mantine";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { densityChooser } from "@adapttable/mantine/density";
 import { useDensityUrlState } from "@adapttable/react";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
   const { density, onDensityChange } = useDensityUrlState();
@@ -17211,7 +17366,7 @@ export function People() {
 | `urlKey`         | `string`          | —               | Namespace: the parameter becomes `<urlKey>.density`. Match the table's `urlKey`. |
 | `urlSync`        | `boolean`         | `true`          | Mirror the value into the URL.                                                   |
 | `urlAdapter`     | `UrlStateAdapter` | the browser URL | Router adapter. See [URL state](./url-state.md).                                 |
-| `defaultDensity` | `Density`         | `"comfortable"` | The value before anyone chooses one.                                             |
+| `defaultDensity` | `TableDensity`    | `"comfortable"` | The value before anyone chooses one.                                             |
 
 The parameter is `density=compact`. Choosing the default removes it rather
 than restating it, and writes are debounced by 150 ms. A density kept in the
@@ -17235,17 +17390,17 @@ is `labels.enterFullscreen` or `labels.exitFullscreen`.
 
 ## Print
 
-`print(onPrint, printButton?)` from `@adapttable/<kit>/print` registers a print
+`print(onPrint, options?)` from `@adapttable/<kit>/print` registers a print
 action. What is printed is yours to decide; `printTable` from
 `@adapttable/core/pdf` lays rows and columns out for paper and opens the
 browser's print dialog. See [PDF export and print](./export-pdf.md).
 
-| Argument      | Type         | Default | Description                                                                |
-| ------------- | ------------ | ------- | -------------------------------------------------------------------------- |
-| `onPrint`     | `() => void` | —       | Runs when Print is chosen. Required.                                       |
-| `printButton` | `boolean`    | `false` | `true` also draws a Print button in the toolbar, captioned `labels.print`. |
+| Argument         | Type         | Default | Description                                                                |
+| ---------------- | ------------ | ------- | -------------------------------------------------------------------------- |
+| `onPrint`        | `() => void` | —       | Runs when Print is chosen. Required.                                       |
+| `options.button` | `boolean`    | `false` | `true` also draws a Print button in the toolbar, captioned `labels.print`. |
 
-With `printButton` left at `false`, the handler is only a
+Without `{ button: true }`, the handler is only a
 [command palette](./command-palette.md) entry. The palette lists Print
 whenever `print(...)` is composed.
 
@@ -17266,6 +17421,17 @@ import {
   editing,
   undoRedoButtons,
 } from "@adapttable/mantine/editing";
+
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", budget: 12000 },
+  { id: "2", name: "Tom Becker", budget: 8400 },
+];
 
 export function Budgets() {
   const [rows, setRows] = useState(people);
@@ -17370,8 +17536,26 @@ opener of its own; `toolbarSlots` is where the opener usually goes.
 ```tsx
 import { useState } from "react";
 import { Button } from "@mantine/core";
-import { DataTable } from "@adapttable/mantine";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { sidePanel } from "@adapttable/mantine/side-panel";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
   const [panel, setPanel] = useState<string | null>(null);
@@ -17390,7 +17574,7 @@ export function People() {
       features={[
         sidePanel({
           panels: [
-            { key: "summary", label: "Summary", content: <p>3 people</p> },
+            { key: "summary", label: "Summary", content: <p>2 people</p> },
             { key: "help", label: "Help", content: <p>Sort any column.</p> },
           ],
           open: panel,
@@ -17427,8 +17611,8 @@ covered in [exporting](./exporting.md).
 
 ## Notes
 
-- **Mobile.** The toolbar is the same on phones: the view controls stay in
-  place and the card layout adds the sort select. See
+- **Mobile.** On phones the toolbar keeps every control except Columns, and
+  the card layout adds the sort select. See
   [mobile cards](./mobile.md).
 - **RTL.** The toolbar follows the table's `dir`, so the order above reads
   right to left. `sidePanel`'s `side` is logical.
@@ -17600,7 +17784,7 @@ A registered command lists only in a table that composes `commandPalette()`.
 ### Shortcuts
 
 `shortcuts` replaces the key bindings. The default is `DEFAULT_SHORTCUTS`
-(exported from `@adapttable/react`),
+(exported from `@adapttable/react/adapter`),
 `[{ chord: "mod+k", command: "command-palette" }]`.
 
 ```tsx
@@ -17779,8 +17963,9 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   rather than removed.
 - **Mobile.** On a touch screen, press and hold opens the context menu over
   the desktop table's headers, rows and cells. The mobile card layout carries
-  none of those parts, so holding a card opens nothing. The palette opens only
-  from a keyboard chord.
+  none of those parts, so holding a card opens nothing. Without
+  `button: true` or a control of your own, the palette opens only from a
+  keyboard chord.
 - **RTL.** Menus position with the kit's own placement logic; shortcuts are
   unaffected by direction.
 - **Fullscreen.** While [`fullscreen()`](./toolbar-and-view-controls.md#fullscreen)
@@ -17792,7 +17977,7 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   `CommandPaletteChrome` and `ContextMenuChrome` from
   `@adapttable/react/adapter`; the pure pieces — `tableCommands`,
   `filterCommands`, `contextMenuItems`, `resolveContextTarget` — are in
-  `@adapttable/core`.
+  `@adapttable/core/binding`.
 
 ---
 
@@ -18102,19 +18287,42 @@ their object identity, so React does not redraw the whole page, and scroll,
 sort, filters and selection survive.
 
 ```tsx
-import { DataTable } from "@adapttable/mantine";
 import { applyRowPatches, updateRow } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
+import { useEffect, useState } from "react";
 
-export function People({ rows, columns, setRows }) {
-  const byId = (row) => row.id;
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
 
-  // Your socket / poll calls this when a row changes.
-  const onMessage = (id, budget) =>
-    setRows(applyRowPatches(rows, [updateRow(id, { budget })], byId));
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function People({ initial }: { initial: Person[] }) {
+  const [rows, setRows] = useState(initial);
+
+  useEffect(() => {
+    // Your socket or poll: one message names a row and its new budget.
+    const feed = new BroadcastChannel("budgets");
+    feed.onmessage = ({ data }: MessageEvent<Person>) =>
+      setRows((current) =>
+        applyRowPatches(
+          current,
+          [updateRow(data.id, { budget: data.budget })],
+          byId
+        )
+      );
+    return () => feed.close();
+  }, []);
 
   return <DataTable data={rows} columns={columns} rowKey={byId} />;
 }
 ```
+
+`applyRowPatches` hands back the kind of array it was given: an ordinary array
+for rows in a `useState([…])`, a `readonly` one for rows you hold read-only.
 
 `insertRow`, `updateRow`, `upsertRow` and `removeRow` build the batch. A later
 patch sees what an earlier one did.
@@ -18183,21 +18391,31 @@ patches and go back through your setter — filters, sort, grouping and
 aggregates happen the way they do for any other change.
 
 ```tsx
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { useRowPatchStream } from "@adapttable/react/stream";
-import { DataTable } from "@adapttable/mantine";
+import { useState } from "react";
 
-function LiveTable({ initial, columns }) {
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function LiveTable({ initial }: { initial: Person[] }) {
   const [rows, setRows] = useState(initial);
   const stream = useRowPatchStream({
     websocket: "wss://api.example.com/rows",
-    getRowId: (row) => row.id,
+    getRowId: byId,
     onPatch: setRows,
   });
 
   return (
     <>
       {stream.status === "reconnecting" && <span>Reconnecting…</span>}
-      <DataTable data={rows} columns={columns} rowKey={(row) => row.id} />
+      <DataTable data={rows} columns={columns} rowKey={byId} />
     </>
   );
 }
@@ -18205,8 +18423,8 @@ function LiveTable({ initial, columns }) {
 
 ### The wire format is the patch shape
 
-A frame is one patch, or an array of them, as JSON — the same four shapes
-`applyRowPatches` already takes:
+A frame is one patch, or an array of them, as JSON — the same shapes
+`applyRowPatches` takes:
 
 ```json
 [
@@ -18271,8 +18489,8 @@ straight into a `useState` setter and never races a concurrent update.
 
 A number that quietly becomes a different number is a number nobody
 notices. `useChangedCellFlash` from the same `/stream` entry tracks the
-cells a patch changed and answers `isCellFlashing(rowId, columnKey)`. Pass
-that into the table; kits set `data-flash` on the cell and on the matching
+cells a patch changed and answers `isFlashing(rowId, columnKey)`. Pass
+that into the table as `isCellFlashing`; kits set `data-flash` on the cell and on the matching
 card value, and your stylesheet decides what the pulse looks like — the
 same seam `data-dirty` already uses.
 
@@ -18285,19 +18503,29 @@ result also offers `isRowFlashing(rowId)`, `flashProps(rowId, columnKey)`
 for custom cells, and `clear()`.
 
 ```tsx
+import { rowPatchLog } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import {
   useChangedCellFlash,
   useRowPatchStream,
 } from "@adapttable/react/stream";
-import { rowPatchLog } from "@adapttable/core";
-import { DataTable } from "@adapttable/mantine";
+import { useState } from "react";
 
-function LiveTable({ initial, columns }) {
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "budget" }];
+const byId = (row: Person) => row.id;
+
+export function LiveTable({ initial }: { initial: Person[] }) {
   const [rows, setRows] = useState(initial);
   const flash = useChangedCellFlash({ enabled: true });
   useRowPatchStream({
     websocket: "wss://api.example.com/rows",
-    getRowId: (row) => row.id,
+    getRowId: byId,
     onPatch: (update) => {
       setRows((prev) => {
         const next = update(prev);
@@ -18312,7 +18540,7 @@ function LiveTable({ initial, columns }) {
     <DataTable
       data={rows}
       columns={columns}
-      rowKey={(row) => row.id}
+      rowKey={byId}
       isCellFlashing={flash.isFlashing}
     />
   );
@@ -18502,7 +18730,7 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 | `onGroupByChange`           | `(groupBy: readonly string[]) => void`                          | —            | Notified after a grouping change, with the keys as a list. The chrome always applies the change itself; take full control via `source.setGroupBy`. |
 | `groupAggregates`           | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —            | Per-group aggregate cells — **same signature as `summaryRow`**. Called with each group's leaf rows.                                                |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —            | Controlled collapsed group keys (ephemeral — not URL-synced).                                                                                      |
-| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —            | Controlled collapse channel; uncontrolled mode uses internal state.                                                                                |
+| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —            | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.                                                             |
 | `groupSort`                 | `GroupSort<TRow>`                                               | source order | Order groups within their parent: `"label"`, `"label-desc"`, `"count"`, `"count-desc"`, or a comparator.                                           |
 | `groupFilter`               | `(group: GroupNode<TRow>) => boolean`                           | —            | Keep only the groups this answers true for, at every level. Row filters run first.                                                                 |
 | `groupFooters`              | `boolean`                                                       | —            | Close every group with a footer row carrying its aggregates. Needs `groupAggregates`.                                                              |
@@ -18580,7 +18808,8 @@ feature-id order. It publishes through `FeatureStateScope` under a
 `FeatureStateKey` from `featureStateKey`, and anything below reads it with
 `useFeatureState`. A provider sits above the chrome, so it reads the live rows
 and labels through `useTableRuntime` (`TableRuntime`, `TableRuntimeView`) rather than being handed
-them (`featureIds()`, optional `query` for page/search/sort); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). A feature also fills
+them (`featureIds()`, optional `query` for page/search/sort, and `subscribe(listener)`, which
+reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). A feature also fills
 named positions: `renders` is a list of `FeatureRender` entries, each pairing a
 `FeatureSlotKey` from `featureSlotKey` with what to draw — built with
 `slotRender`, which keeps the props typed — chrome asks through `FeatureSlot`.
@@ -18721,13 +18950,13 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`Ce
 `rowEditing` · `batchEditing` · `editHistory` · `dirtyIndicators` ·
 `grouping` · `tree` · `virtualize` · `columnMenu` · `resizableColumns` ·
 `columnGroups` · `collapsibleColumnGroups` · `exportCsv` · `cellNavigation` ·
-`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
+`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `selection` · `bulkActions` ·
 `filters` · `filterTypes` · `headerFilters` · `savedViews` · `selectionStats` ·
 `densityChooser` · `print` · `statusBar` · `undoRedoButtons` · `multiSort` ·
 `fitColumns` · `columnSelectionCheckbox` · `rowActions` · `pinnedSummaryRows` ·
 `groupingPanel`.
 
-Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/core/pivot` engine.
+Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/react/pivot` engine.
 
 ## ColumnDef
 
@@ -18738,7 +18967,7 @@ Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/core/pivot` engine.
 | `renderHeader`       | `(ctx: ColumnHeaderContext<TRow>) => ReactNode`                                      | —             | Replace the header caption. The cell still owns sort, resize and the menu; `ctx.controller` exposes them.                                                                                                                                                                |
 | `renderFooter`       | `(ctx: ColumnFooterContext<TRow>) => ReactNode`                                      | —             | Replace one summary-row cell. `value` is the `summaryRow` result for this key.                                                                                                                                                                                           |
 | `headerTooltip`      | `string`                                                                             | —             | Native tooltip on the header caption.                                                                                                                                                                                                                                    |
-| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table also has `onColumnRename`.                                                                                                                                                                                      |
+| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table composes `columnMenu({ onRename })`.                                                                                                                                                                            |
 | `headerActions`      | `ReactNode`                                                                          | —             | Host controls after the caption, before the resize handle.                                                                                                                                                                                                               |
 | `group`              | `string \| readonly string[]`                                                        | —             | Presentational header group shortcut. A string is one level; a path stacks rows. Contiguous same-path columns merge; a reorder splits the group. Prefer a `ColumnGroupDef` with `children` when the group has collapse options. See [column groups](./column-groups.md). |
 | `groupShow`          | `ColumnGroupShow` (`"open" \| "closed" \| "always"`)                                 | `"open"`      | When this leaf sits under a collapsible group: expanded only, collapsed only, or both.                                                                                                                                                                                   |
@@ -19848,6 +20077,10 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   with a left-to-right mark so it reads minus first in a right-to-left
   table; `cellPaintText` applies it to any painted value and falls back to
   `columnPathText`.
+- `columnValue(column, row)` is the value a custom cell receives: what the
+  accessor returns, or the row's own value for a column that names only its
+  `key`. `storedValue(column, row)` is that second value alone, `undefined`
+  for a column with an accessor of its own.
 - `paginationControlOf` builds the `PaginationControl` a host-drawn pager
   reads: the page, the page count, the page size and its options, and the
   actions that move them.
@@ -20036,7 +20269,7 @@ an adapter or a plugin genuinely needs it.
 
 Building blocks for columns, rows and queries:
 
-- `computed({ key, deps, value, format })` — a derived column, cached per row,
+- `computedColumn({ key, deps, value, format })` — a derived column, cached per row,
   consistent across display, sorting, filtering and export. See
   [columns](./columns.md).
 - `aggregate(spec, options)` — builds the `summaryRow` / `groupAggregates`
@@ -20327,7 +20560,8 @@ series as text so CSV and xlsx never get an SVG. See
 `InsertPatch`, `UpdatePatch`, `UpsertPatch` and `RemovePatch` as its members.
 `applyRowPatchesWithLog` returns a `RowPatchLog` of `RowPatchEvent`s;
 `rowPatchLog` reads the log attached to the result array (a spread copy
-drops it). **Incremental re-evaluation.** `createIncrementalView` builds
+drops it). The result is the kind of array that went in: ordinary for ordinary
+rows, `readonly` for rows held read-only. **Incremental re-evaluation.** `createIncrementalView` builds
 an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
@@ -20352,7 +20586,8 @@ row patches and go back through the host's own setter.
 `StreamSocket` / `StreamSocketEvent` a host can supply itself.
 `parseRowPatchFrame` reads the table's patch shape as JSON and drops
 anything malformed; `STREAMED_ROW_PATCHES` is how a frame's patches are
-applied, reading an id-changing update as a rekey. `RowPatchStreamStatus` is what the connection is
+applied, reading an id-changing update as a rekey, and `rowPatchUpdater`
+builds the `RowPatchUpdater` that `onPatch` receives. `RowPatchStreamStatus` is what the connection is
 doing, with `isStreamLive` and `isStreamSettled` as the two questions
 worth asking. `useChangedCellFlash` (`UseChangedCellFlashOptions` in,
 `ChangedCellFlashState` out) tracks the cells a patch just changed so
@@ -20742,7 +20977,9 @@ that write (replace-state only). Each adapter mounts `FindBar` / `FindBarProps`
 over `FindBarChrome` / `FindBarChromeProps` / `FindBarSlots` /
 `FindSearchProps` / `FindButtonProps` / `FindButtonKind`.
 `useFindFocus(current, focusCell,
-selectRange)` is what takes the table's focus to the match the walk is on. Cells carry `data-cell-match` /
+selectRange, follow)` takes the table's focus to the match a step reached;
+with `follow` (`FindFollow`: the find state and the grid's `trackFocus`) a
+typed query selects its match and leaves focus in the box. Cells carry `data-cell-match` /
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,
@@ -20845,7 +21082,6 @@ readers `receiptFromResult`, `receiptsFromResults`, `turnStatus` and the types
 `@adapttable/ai-react` exports `useTableAssistant`,
 `TableAssistantOptions`, `TableAssistantState`, `AssistantMessage`,
 `AssistantStatus`, `AssistantInterruption`, `AssistantResumeHandle`,
-`AgentProgress`,
 `AssistantSuggestion`, `tableAgent`, `TableAgentOptions`,
 `TableAgentColumnPatch`, `TABLE_AGENT_STATE`, `TableAgentBridge` and
 `SharedApproval`. `@adapttable/ai/http` adds `assistantHttpTransport`. Receipts come from
@@ -20950,7 +21186,9 @@ multi-value encoding.
 model a backend needs and no more: the parameter names (`PARAM_PAGE`,
 `PARAM_LIMIT`, `PARAM_SEARCH`, `PARAM_SORT`, `PARAM_SORT_BY`,
 `PARAM_SORT_DIR`, `PARAM_GROUP_BY`, `PARAM_GROUP_AGGREGATES`, `PARAM_PIVOT`,
-`FILTER_PREFIX`), the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
+`PARAM_CURSOR`, `FILTER_PREFIX`), `serializeTableQuery(query, { urlKey })`,
+which writes a `TableQuery` as the query string `parseTableQuery` reads back,
+the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
 operators (`FILTER_TYPE_OPS`, `TEXT_OPS`, `NUMBER_OPS`, `DATE_OPS`,
 `parseDateOp`, `isListFilterOp`, `isValuelessFilterOp`), the list and
 group-aggregate codecs (`splitListParam`, `safeDecode`,
@@ -21113,7 +21351,7 @@ each kit's portal target and menus keep working; ignore it and they vanish.
 State is read from the document rather than remembered, because Escape and
 the browser's own control both leave fullscreen without asking.
 
-**Density in the URL.** `useDensityUrlState(options)` returns a `Density`
+**Density in the URL.** `useDensityUrlState(options)` returns a `TableDensity`
 (`"comfortable"` | `"compact"`) and `onDensityChange` to spread onto the
 table when you want the choice in the URL beside sort and filters — a reload
 or a shared link reproduces it. Pair with a controlled `density` prop; the
@@ -21213,7 +21451,7 @@ is used only for a column that renders no cell of its own: a column with
 a value the user cannot see. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
-[`computed`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
+[`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
 builders. `HeaderSelectionState` is the header checkbox's tri-state.
 `defaultSearchText` is the default searchable-text projector (a row's own
 values, flattened). `columnMenuLabel` gives a column its readable name in the
@@ -21319,8 +21557,8 @@ is typed `FeatureStrings<groups>`, the base keys plus `GroupKeys<groups>`, so
 a chrome cannot read a string its groups do not hold. `FilterStrings` is that
 type for the filters' chrome and the filter-tree helpers, `AssistantStrings`
 for the assistant and approval chromes, `ActionStrings` for the context menu
-and command palette, and `FindStrings` for the find bar. `BASE_LABELS` and
-`FILTER_LABELS` are also on the main entry, and `BASE_LABELS` on
+and command palette, and `FindStrings` for the find bar. `FILTER_LABELS` is
+also on `@adapttable/react/adapter`, and `BASE_LABELS` on
 `@adapttable/vue/adapter`.
 
 ## Source capabilities
@@ -21354,7 +21592,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 
 | Type                                                                                                                                                                                                                                                                                                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                                                                                                                                             |
+| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                                                                                        |
 | `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortBy`, `sortDir`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                         |
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -22177,7 +22415,8 @@ speech input, taking `UseSpeechInputOptions`.
 ### The pieces in core and react
 
 `@adapttable/core` exports `ColumnAiOptions` — the per-column `ai` block a
-table author writes to describe a column to a model — and
+table author writes to describe a column to a model.
+`@adapttable/core/binding` exports
 `BUILTIN_AGGREGATE_LABELS`, the localized names of the built-in aggregate
 functions, so a surface naming an aggregate reads the same word the table
 shows.
@@ -23235,8 +23474,7 @@ Importing the root table does not import the assistant or AI runtime.
 
 ## Additional Angular kits
 
-Seven additional Angular kits are prepared for their first public `0.1.0`
-release. Registry installation requires that release to have completed. They use
+Seven more Angular kits are published on npm. They use
 the same `AdaptDataTable` inputs, public parts,
 and feature-factory contracts described above, with kit-owned controls:
 
@@ -23320,7 +23558,7 @@ Applications should use the documented table, feature and provider APIs instead.
 ## Vue binding and kits
 
 `@adapttable/vue`, `@adapttable/vue-unstyled` and the twelve Vue UI kits below are
-public `0.1.0` packages on npm, requiring Vue
+published on npm, requiring Vue
 `^3.5.0` or a kit's newer floor. The
 [Vue getting-started guide](./vue/getting-started.md) and
 [Vue API reference](./vue/api.md) describe the source, rendering, lifecycle
@@ -23718,8 +23956,7 @@ use Vue render nodes over neutral models and load no AI runtime.
 
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
-types, and `tableAssistant()` / `agentApproval()` feature factories. These
-factories and components are also forwarded by the native `/features` entry.
+types, and `tableAssistant()` / `agentApproval()` feature factories.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and
@@ -24068,8 +24305,8 @@ and does not write a file that pretends to be complete. Beyond that,
 
 One table's URL state — and therefore one saved view — holds at most 8,192
 encoded characters (`MAX_TABLE_URL_STATE_LENGTH`); see
-[URL state](./url-state.md). `limit` is clamped to 1–500 (`MAX_LIMIT`);
-see [pagination](./pagination.md).
+[URL state](./url-state.md). A URL `limit` outside 1–500 (`MAX_LIMIT`) falls
+back to the default page size; see [pagination](./pagination.md).
 
 ## Bundle entrypoints
 
@@ -24105,8 +24342,9 @@ an application.
 ## Browser, SSR, and the e2e gate
 
 Supported runtimes: React 18 or 19, Node `>=22.12.0`, and the kit
-versions in [getting started](./getting-started.md). The table UI is
-React. Vue and Angular bindings are not in this tree.
+versions in [getting started](./getting-started.md). Those runtimes are the
+React packages'; the Vue and Angular bindings and their kits state theirs in
+their own getting-started guides.
 
 The per-PR Playwright project is **Chromium** against the built showcase
 (`playwright.config.ts`). Firefox, WebKit and a Pixel 5 mobile project
@@ -24229,8 +24467,8 @@ philosophy. The difference is what you ship: with TanStack you build every
 cell, header, filter, and pagination control yourself. AdaptTable gives you
 native, batteries-included UI for Mantine, MUI, Chakra, Ant Design, Radix, Base UI, and
 shadcn/ui out of the box — and still exposes a headless core with prop-getters
-when you want to drop down. Pick TanStack for non-React or total-control
-builds; pick AdaptTable when you want the UI done for your kit without losing
+when you want to drop down. Pick TanStack for total-control builds, or for a framework other than
+React, Vue and Angular; pick AdaptTable when you want the UI done for your kit without losing
 the escape hatch.
 
 → [Migrate from TanStack Table](./migrate-from-tanstack-table.md).
@@ -24403,20 +24641,20 @@ through it exactly as mantine-datatable did.
 
 `<DataTable>` props:
 
-| mantine-datatable                             | `@adapttable/mantine`                                                         | Notes                                                                                                                                 |
-| --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `records`                                     | `data`                                                                        | Frontend tier. Server tier: `useServerData({ rows, total, onQueryChange })`.                                                          |
-| `columns`                                     | `columns`                                                                     | Field-by-field mapping below.                                                                                                         |
-| `idAccessor`                                  | `rowKey`                                                                      | **Required** — `(row) => string`. There is no `"id"` default.                                                                         |
-| `sortStatus` / `onSortStatusChange`           | `sortable` per column (+ `multiSort()`)                                       | AdaptTable owns sort state and applies it; you don't sort `records` yourself.                                                         |
-| `page` / `onPageChange` / `totalRecords`      | automatic (frontend) or `useServerData` (server)                              | Pagination is `"auto"`: paged on desktop, infinite on mobile.                                                                         |
-| `recordsPerPage` / `recordsPerPageOptions`    | built-in page-size control                                                    | Defaults to `PAGE_SIZE_OPTIONS`; `DEFAULT_LIMIT` is 25.                                                                               |
-| `selectedRecords` / `onSelectedRecordsChange` | `selection({ selectedIds, onSelectionChange })`, `bulkActions([…])` for a bar | Composing `bulkActions()` turns selection on and mounts the bulk bar.                                                                 |
-| `isRecordSelectable`                          | — (gate in your bulk actions)                                                 | No per-row checkbox disable; use a bulk action's `disabledReason` to refuse ineligible ids (`selectionGetId` only customises the id). |
-| `rowExpansion={{ content }}`                  | `rowDetail(fn)`                                                               | `(row) => ReactNode`; multiple rows may be open at once.                                                                              |
-| `fetching`                                    | `loading`                                                                     | Server tier: skeleton when empty, subtle refresh indicator otherwise.                                                                 |
-| `noRecordsText` / `emptyState`                | `slots.empty`                                                                 | Replace the empty state; `slots.skeleton` replaces the loader.                                                                        |
-| `column.filter` (your JSX popover)            | column `filter` shorthand                                                     | Declarative — see below. JSX is still allowed via the `filters(<Form />)` feature.                                                    |
+| mantine-datatable                             | `@adapttable/mantine`                                                         | Notes                                                                                                                                       |
+| --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `records`                                     | `data`                                                                        | Frontend tier. Server tier: `useServerData({ rows, total, onQueryChange })`.                                                                |
+| `columns`                                     | `columns`                                                                     | Field-by-field mapping below.                                                                                                               |
+| `idAccessor`                                  | `rowKey`                                                                      | **Required** — `(row) => string`. There is no `"id"` default.                                                                               |
+| `sortStatus` / `onSortStatusChange`           | `sortable` per column (+ `multiSort()`)                                       | AdaptTable owns sort state and applies it; you don't sort `records` yourself.                                                               |
+| `page` / `onPageChange` / `totalRecords`      | automatic (frontend) or `useServerData` (server)                              | Pagination is `"auto"`: paged on desktop, infinite on mobile.                                                                               |
+| `recordsPerPage` / `recordsPerPageOptions`    | built-in page-size control                                                    | Defaults to `PAGE_SIZE_OPTIONS`; `DEFAULT_LIMIT` is 25.                                                                                     |
+| `selectedRecords` / `onSelectedRecordsChange` | `selection({ selectedIds, onSelectionChange })`, `bulkActions([…])` for a bar | Composing `bulkActions()` turns selection on and mounts the bulk bar.                                                                       |
+| `isRecordSelectable`                          | — (gate in your bulk actions)                                                 | No per-row checkbox disable; use a bulk action's `disabledReason` to refuse ineligible ids (`selection({ getId })` only customises the id). |
+| `rowExpansion={{ content }}`                  | `rowDetail(fn)`                                                               | `(row) => ReactNode`; multiple rows may be open at once.                                                                                    |
+| `fetching`                                    | `loading`                                                                     | Server tier: skeleton when empty, subtle refresh indicator otherwise.                                                                       |
+| `noRecordsText` / `emptyState`                | `slots.empty`                                                                 | Replace the empty state; `slots.skeleton` replaces the loader.                                                                              |
+| `column.filter` (your JSX popover)            | column `filter` shorthand                                                     | Declarative — see below. JSX is still allowed via the `filters(<Form />)` feature.                                                          |
 
 Column fields (`DataTableColumn` → `ColumnDef`):
 
@@ -24916,8 +25154,8 @@ your table UI — the v7 plugin-hook API doesn't carry over:
 The v7 concepts map cleanly: `useTable({ columns, data })` → `<DataTable
 data={…} columns={…}>`; a v7 column's `Header`/`accessor`/`Cell` →
 AdaptTable's `header`/`key` (or `accessor`)/`Cell`; `useSortBy` → per-column
-`sortable`; `usePagination` → automatic; `useRowSelect` → `bulkActions([…])` /
-`onSelectionChange`; `useExpanded` → `rowDetail(fn)`. Since you must rewrite
+`sortable`; `usePagination` → automatic; `useRowSelect` →
+`selection({ onSelectionChange })`, with `bulkActions([…])` for a bar; `useExpanded` → `rowDetail(fn)`. Since you must rewrite
 anyway, migrating "up" to batteries beats migrating sideways to another
 build-it-yourself engine.
 
@@ -25032,7 +25270,9 @@ const source = useServerData<Person>({
   onQueryChange: async (query, { signal }) => {
     // query: { page, limit, search, sortBy, sortDir, sortLevels, filters } — one shape,
     // fired once per real change (mount included), previous fetch aborted.
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items);
     setTotal(body.total);
@@ -25264,7 +25504,9 @@ const source = useServerData<Person>({
     // AdaptTable:    query.page, query.limit, query.search,
     //                query.sortBy (the column KEY, a string), query.sortDir,
     //                query.filters
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items); // no { data, page, totalCount } envelope required
     setTotal(body.total);
@@ -31226,7 +31468,8 @@ For cursor endpoints, `injectServerData` accepts `nextCursor` and
 extractor with the same declared support. Tokens are opaque: preserve the
 exact token returned by the server and return `null` when exhausted. The
 source maintains the visited cursor trail; do not invent an offset from a
-cursor string or promise arbitrary jumps to unfetched pages.
+cursor string or promise arbitrary jumps to unfetched pages. With `total: 0`
+the pager counts the pages visited plus the next one and shows no row range.
 
 For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 `injectDataTable`, then call `table.setPage` and `table.setLimit`. For a
@@ -33606,7 +33849,7 @@ with its root table. Both example kits are published on npm; see [installation](
 ## Hierarchy and expansion
 
 For a flat dataset, provide `getParentId: row => row.parentId`; a root
-returns `undefined`. Do not use a row's current array index as its ID.
+returns `null` or `undefined`. Do not use a row's current array index as its ID.
 The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.
@@ -38095,6 +38338,8 @@ const rowKey = (row: Person) => row.id;
 
 Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
 
+An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
+
 Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `urlSync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager
@@ -41637,7 +41882,7 @@ Navigation and clipboard operations cover loaded data. They do not fetch unseen 
 
 Copy writes the selected rectangle as tab-separated values. Cut calls `cellNavigation({ onCut })` only after the clipboard accepts the copy. Paste proposes ordinary `CellEdit<Row>[]` through `cellNavigation({ onPaste })`, or the composed inline-edit callback. The fill handle and Ctrl/Cmd+D use `cellNavigation({ onFill })`, with the same inline-edit fallback. The table never changes the host's records itself.
 
-Clipboard and fill text use each column's `parseValue`; a numeric editor alone does not define clipboard parsing. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
+Clipboard and fill text become the value typing the same text commits: the column's `parseValue`, else its editor's own type, so a number editor receives a number. A cell whose editor cannot read the text keeps its value. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
 
 ## Find and persistent state
 

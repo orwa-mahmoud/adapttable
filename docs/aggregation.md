@@ -174,7 +174,7 @@ aggregates on its number. Without `columns`, values come from the key's
 data path. `format(value, key)` shapes the result when it is computed.
 
 `@adapttable/react` exports `aggregate` typed for React cells, so it drops
-into `summaryRow` directly. `@adapttable/core` exports the same helper with
+into `summaryRow` directly. `@adapttable/core/grouping` exports the same helper with
 a framework-neutral cell type, for code that does not render React.
 
 A mapper built by `aggregate()` also tells the table what it computes. The
@@ -295,7 +295,7 @@ keys to those choices. They overlay the developer's setup and never
 replace it — an untouched table has no overrides and stays at its
 defaults, which still calculate.
 
-`resolveEffectiveAggregation` from `@adapttable/core` decides what one
+`resolveEffectiveAggregation` from `@adapttable/core/grouping` decides what one
 column shows, calculates and requests, in this order:
 
 1. a valid reader override, or a permitted suppression (`override`,

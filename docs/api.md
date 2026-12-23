@@ -387,13 +387,13 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`Ce
 `rowEditing` · `batchEditing` · `editHistory` · `dirtyIndicators` ·
 `grouping` · `tree` · `virtualize` · `columnMenu` · `resizableColumns` ·
 `columnGroups` · `collapsibleColumnGroups` · `exportCsv` · `cellNavigation` ·
-`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
+`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `selection` · `bulkActions` ·
 `filters` · `filterTypes` · `headerFilters` · `savedViews` · `selectionStats` ·
 `densityChooser` · `print` · `statusBar` · `undoRedoButtons` · `multiSort` ·
 `fitColumns` · `columnSelectionCheckbox` · `rowActions` · `pinnedSummaryRows` ·
 `groupingPanel`.
 
-Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/core/pivot` engine.
+Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/react/pivot` engine.
 
 ## ColumnDef
 
@@ -404,7 +404,7 @@ Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/core/pivot` engine.
 | `renderHeader`       | `(ctx: ColumnHeaderContext<TRow>) => ReactNode`                                      | —             | Replace the header caption. The cell still owns sort, resize and the menu; `ctx.controller` exposes them.                                                                                                                                                                |
 | `renderFooter`       | `(ctx: ColumnFooterContext<TRow>) => ReactNode`                                      | —             | Replace one summary-row cell. `value` is the `summaryRow` result for this key.                                                                                                                                                                                           |
 | `headerTooltip`      | `string`                                                                             | —             | Native tooltip on the header caption.                                                                                                                                                                                                                                    |
-| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table also has `onColumnRename`.                                                                                                                                                                                      |
+| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table composes `columnMenu({ onRename })`.                                                                                                                                                                            |
 | `headerActions`      | `ReactNode`                                                                          | —             | Host controls after the caption, before the resize handle.                                                                                                                                                                                                               |
 | `group`              | `string \| readonly string[]`                                                        | —             | Presentational header group shortcut. A string is one level; a path stacks rows. Contiguous same-path columns merge; a reorder splits the group. Prefer a `ColumnGroupDef` with `children` when the group has collapse options. See [column groups](./column-groups.md). |
 | `groupShow`          | `ColumnGroupShow` (`"open" \| "closed" \| "always"`)                                 | `"open"`      | When this leaf sits under a collapsible group: expanded only, collapsed only, or both.                                                                                                                                                                                   |
@@ -1706,7 +1706,7 @@ an adapter or a plugin genuinely needs it.
 
 Building blocks for columns, rows and queries:
 
-- `computed({ key, deps, value, format })` — a derived column, cached per row,
+- `computedColumn({ key, deps, value, format })` — a derived column, cached per row,
   consistent across display, sorting, filtering and export. See
   [columns](./columns.md).
 - `aggregate(spec, options)` — builds the `summaryRow` / `groupAggregates`
@@ -2519,7 +2519,6 @@ readers `receiptFromResult`, `receiptsFromResults`, `turnStatus` and the types
 `@adapttable/ai-react` exports `useTableAssistant`,
 `TableAssistantOptions`, `TableAssistantState`, `AssistantMessage`,
 `AssistantStatus`, `AssistantInterruption`, `AssistantResumeHandle`,
-`AgentProgress`,
 `AssistantSuggestion`, `tableAgent`, `TableAgentOptions`,
 `TableAgentColumnPatch`, `TABLE_AGENT_STATE`, `TableAgentBridge` and
 `SharedApproval`. `@adapttable/ai/http` adds `assistantHttpTransport`. Receipts come from
@@ -2789,7 +2788,7 @@ each kit's portal target and menus keep working; ignore it and they vanish.
 State is read from the document rather than remembered, because Escape and
 the browser's own control both leave fullscreen without asking.
 
-**Density in the URL.** `useDensityUrlState(options)` returns a `Density`
+**Density in the URL.** `useDensityUrlState(options)` returns a `TableDensity`
 (`"comfortable"` | `"compact"`) and `onDensityChange` to spread onto the
 table when you want the choice in the URL beside sort and filters — a reload
 or a shared link reproduces it. Pair with a controlled `density` prop; the
@@ -2889,7 +2888,7 @@ is used only for a column that renders no cell of its own: a column with
 a value the user cannot see. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
-[`computed`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
+[`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
 builders. `HeaderSelectionState` is the header checkbox's tri-state.
 `defaultSearchText` is the default searchable-text projector (a row's own
 values, flattened). `columnMenuLabel` gives a column its readable name in the
@@ -2995,8 +2994,8 @@ is typed `FeatureStrings<groups>`, the base keys plus `GroupKeys<groups>`, so
 a chrome cannot read a string its groups do not hold. `FilterStrings` is that
 type for the filters' chrome and the filter-tree helpers, `AssistantStrings`
 for the assistant and approval chromes, `ActionStrings` for the context menu
-and command palette, and `FindStrings` for the find bar. `BASE_LABELS` and
-`FILTER_LABELS` are also on the main entry, and `BASE_LABELS` on
+and command palette, and `FindStrings` for the find bar. `FILTER_LABELS` is
+also on `@adapttable/react/adapter`, and `BASE_LABELS` on
 `@adapttable/vue/adapter`.
 
 ## Source capabilities
@@ -3853,7 +3852,8 @@ speech input, taking `UseSpeechInputOptions`.
 ### The pieces in core and react
 
 `@adapttable/core` exports `ColumnAiOptions` — the per-column `ai` block a
-table author writes to describe a column to a model — and
+table author writes to describe a column to a model.
+`@adapttable/core/binding` exports
 `BUILTIN_AGGREGATE_LABELS`, the localized names of the built-in aggregate
 functions, so a surface naming an aggregate reads the same word the table
 shows.
@@ -4911,8 +4911,7 @@ Importing the root table does not import the assistant or AI runtime.
 
 ## Additional Angular kits
 
-Seven additional Angular kits are prepared for their first public `0.1.0`
-release. Registry installation requires that release to have completed. They use
+Seven more Angular kits are published on npm. They use
 the same `AdaptDataTable` inputs, public parts,
 and feature-factory contracts described above, with kit-owned controls:
 
@@ -4996,7 +4995,7 @@ Applications should use the documented table, feature and provider APIs instead.
 ## Vue binding and kits
 
 `@adapttable/vue`, `@adapttable/vue-unstyled` and the twelve Vue UI kits below are
-public `0.1.0` packages on npm, requiring Vue
+published on npm, requiring Vue
 `^3.5.0` or a kit's newer floor. The
 [Vue getting-started guide](./vue/getting-started.md) and
 [Vue API reference](./vue/api.md) describe the source, rendering, lifecycle
@@ -5394,8 +5393,7 @@ use Vue render nodes over neutral models and load no AI runtime.
 
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
-types, and `tableAssistant()` / `agentApproval()` feature factories. These
-factories and components are also forwarded by the native `/features` entry.
+types, and `tableAssistant()` / `agentApproval()` feature factories.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and

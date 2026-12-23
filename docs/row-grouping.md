@@ -619,19 +619,47 @@ The mapper above is a function you write. When the sums are ordinary, declare
 them instead and `aggregate()` returns that same mapper:
 
 ```tsx
-import { aggregate } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
+import { aggregate } from "@adapttable/react";
 
-<DataTable
-  features={[
-    groupingPanel("role", {
-      groupAggregates: aggregate({ budget: "sum", team: "count" }, { columns }),
-    }),
-  ]}
-  summaryRow={aggregate({ budget: "sum" }, { columns })}
-  columns={columns}
-  // …
-/>;
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  role: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name" },
+  { key: "team" },
+  { key: "role" },
+  {
+    key: "budget",
+    accessor: (r) => `$${r.budget.toLocaleString()}`,
+    sortValue: (r) => r.budget,
+  },
+];
+
+export function People({ people }: { people: Person[] }) {
+  return (
+    <DataTable
+      data={people}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[
+        groupingPanel("role", {
+          groupAggregates: aggregate(
+            { budget: "sum", team: "count" },
+            { columns }
+          ),
+        }),
+      ]}
+      summaryRow={aggregate({ budget: "sum" }, { columns })}
+    />
+  );
+}
 ```
 
 Built in: `sum`, `avg`, `count`, `min`, `max`. Pass your own function for

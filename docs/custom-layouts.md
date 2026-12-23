@@ -238,21 +238,52 @@ view. `view.virtual` is then defined: draw its `lines`, each with
 `lineProps(line)`, between two spacers of `before` and `after` pixels.
 
 ```tsx
+import { DataTable } from "@adapttable/mantine";
 import { virtualize } from "@adapttable/mantine/virtualize";
+import { type CustomLayoutView, views } from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+function Tile({
+  view,
+  row,
+  index,
+}: {
+  view: CustomLayoutView<Invoice>;
+  row: Invoice;
+  index: number;
+}) {
+  return (
+    <article {...view.itemProps(row, index)}>
+      <h3>{row.number}</h3>
+      <p>{view.cell(row, "amount")}</p>
+    </article>
+  );
+}
 
 function InvoiceGrid({ view }: { view: CustomLayoutView<Invoice> }) {
   const virtual = view.virtual;
-  if (!virtual) return <InvoiceTiles view={view} />;
+  // A paged table has no window: draw the page it holds.
+  if (!virtual)
+    return (
+      <div {...view.containerProps} className="tiles">
+        {view.rows.map((row, index) => (
+          <Tile key={view.rowId(row)} view={view} row={row} index={index} />
+        ))}
+      </div>
+    );
   return (
     <div {...view.containerProps}>
       <div style={{ height: virtual.before }} />
       {virtual.lines.map((line) => (
         <div key={line.key} {...virtual.lineProps(line)} className="tiles">
           {line.items.map(({ row, index }) => (
-            <article key={view.rowId(row)} {...view.itemProps(row, index)}>
-              <h3>{row.number}</h3>
-              <p>{view.cell(row, "amount")}</p>
-            </article>
+            <Tile key={view.rowId(row)} view={view} row={row} index={index} />
           ))}
         </div>
       ))}
@@ -327,6 +358,18 @@ import {
   useViews,
   views,
 } from "@adapttable/react/features";
+
+interface Invoice {
+  id: string;
+  number: string;
+  customer: string;
+  amount: number;
+}
+
+const invoices: Invoice[] = [
+  { id: "1", number: "INV-1001", customer: "Acme", amount: 1200 },
+  { id: "2", number: "INV-1002", customer: "Globex", amount: 860 },
+];
 
 function InvoiceList({ view }: { view: CustomLayoutView<Invoice> }) {
   return (
