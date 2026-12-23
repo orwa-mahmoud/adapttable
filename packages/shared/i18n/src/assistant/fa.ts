@@ -51,7 +51,7 @@ export const faAssistant: AssistantLocaleLabels = {
   proposalChange: ({ row, column, before, after }) => {
     const field = column ? `${row} · ${column}` : row;
     if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
+    return `${field}: ${before ?? "—"} ← ${after ?? "—"}`;
   },
   assistantTitle: "دستیار جدول",
   assistantOpen: "از هوش مصنوعی بپرسید",
