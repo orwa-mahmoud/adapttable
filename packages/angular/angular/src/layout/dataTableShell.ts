@@ -235,7 +235,7 @@ import { groupingOver, type TableGrouping } from "../grouping/tableGrouping";
 import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
-import { injectRowDetail } from "../tree/tableRowDetail";
+import { rowDetailOver } from "../tree/tableRowDetail";
 import { treeOver } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
@@ -1827,11 +1827,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           (feature) =>
             feature.id === "row-detail" || feature.id === "nested-table"
         ),
-        featureOptions.renderRowDetail,
-        featureOptions.nestedTable,
-        featureOptions.defaultExpandedRowIds,
       ],
-      (injector) => injectRowDetail<TRow>({ features, injector })
+      (injector) =>
+        rowDetailOver<TRow>({ features, injector }, () => liveOptions())
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.
@@ -1887,7 +1885,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       GetCellSpan<TRow> | undefined;
     const exportOption = lasting.exportCsv as
       boolean | ExportCsvOptions<TRow> | undefined;
-    const treeShape = featureOptions as TreeFeatureOptions<TRow>;
+    const treeShape = lasting as TreeFeatureOptions<TRow>;
     const exporter = resources.use(
       "export",
       [
@@ -2479,10 +2477,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               ? { items: table.featureHost.contextMenuItems }
               : undefined,
             commandPalette: paletteContribution(
-              featureOptions.commandPalette,
+              options.commandPalette,
               table.featureHost.commands
             ),
-            print: printContribution(featureOptions),
+            print: printContribution(options),
             rowActions: options.rowActions as
               readonly RowAction<TRow>[] | undefined,
             bulkActions: options.bulkActions as

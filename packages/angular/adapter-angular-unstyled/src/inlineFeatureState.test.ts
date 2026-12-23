@@ -11,8 +11,12 @@ import {
   undoRedoButtons,
 } from "@adapttable/angular-unstyled/editing";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
+import { nestedTable } from "@adapttable/angular-unstyled/nested-table";
+import { print } from "@adapttable/angular-unstyled/print";
+import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 import { tree } from "@adapttable/angular-unstyled/tree";
+import { deriveRuntimeOperations } from "@adapttable/core/binding";
 import { Component, computed, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, expect, it } from "vitest";
@@ -234,4 +238,64 @@ it("keeps a lifted row and moves it through the handler declared last", async ()
   press(part("row-reorder-handle"), " ");
   await settle();
   expect(called).toEqual(["move 2"]);
+});
+
+it("keeps an open nested panel, and a panel the reader closed closed", async () => {
+  const { remake, settle } = await mount(() => [
+    nestedTable<Person>(() => undefined, { defaultExpandedRowIds: ["a"] }),
+  ]);
+  const toggles = () => [
+    ...document.querySelectorAll<HTMLElement>(
+      "tr[data-row-id] [aria-expanded]"
+    ),
+  ];
+  const open = () =>
+    toggles().map((toggle) => toggle.getAttribute("aria-expanded"));
+  expect(open()).toEqual(["true", "false", "false"]);
+  toggles()[0]!.click();
+  toggles()[1]!.click();
+  await settle();
+  expect(open()).toEqual(["false", "true", "false"]);
+  await remake();
+  expect(open()).toEqual(["false", "true", "false"]);
+});
+
+it("keeps a pinned row and reports through the handler declared last", async () => {
+  const { remake, settle } = await mount((version) => [
+    rowPinning({ onPinnedRowIdsChange: report("pin", version) }),
+  ]);
+  const pinTop = (id: string) =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        `tr[data-row-id="${id}"] [data-adapttable-part="action-button"]`
+      ),
+    ]
+      .find((button) => button.getAttribute("aria-label") === "Pin to top")!
+      .click();
+  pinTop("c");
+  await settle();
+  expect(rowIds()).toEqual(["c", "a", "b"]);
+  await remake();
+  expect(rowIds()).toEqual(["c", "a", "b"]);
+  pinTop("b");
+  await settle();
+  expect(called).toEqual(["pin 1", "pin 2"]);
+});
+
+it("tells a feature that printing was added to the table", async () => {
+  let canPrint: () => boolean = () => false;
+  const reader: AdaptTableFeature = {
+    id: "reader",
+    mount: (context) => {
+      canPrint = () =>
+        deriveRuntimeOperations(context.runtime.view()).print === true;
+    },
+  };
+  const { remake } = await mount((version) => [
+    reader,
+    ...(version > 1 ? [print(() => undefined, { button: true })] : []),
+  ]);
+  expect(canPrint()).toBe(false);
+  await remake();
+  expect(canPrint()).toBe(true);
 });
