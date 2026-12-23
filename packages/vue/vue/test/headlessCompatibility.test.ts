@@ -413,6 +413,33 @@ describe("lifetime and adapter controls", () => {
     ).not.toMatchObject({ position: "relative" });
     test.scope.stop();
   });
+  it("announces the width a key gave a column", () => {
+    const test = shell([resizableColumns()]);
+    const attrs = test.table.state
+      .get(COLUMN_RESIZE_MODEL)
+      .value!.attrs("team", "Resize Team")!;
+    const node = document.createElement("table");
+    node.innerHTML = "<thead><tr><th><span></span></th></tr></thead>";
+    document.body.append(node);
+    vi.spyOn(
+      node.querySelector("th")!,
+      "getBoundingClientRect"
+    ).mockReturnValue({ width: 150 } as DOMRect);
+    (attrs.onKeydown as (event: unknown) => void)({
+      currentTarget: node.querySelector("span")!,
+      key: "ArrowRight",
+      preventDefault: vi.fn(),
+    });
+    const { table } = test.table;
+    expect(table.statusAnnouncement.value).toBe(
+      table.labels.value.columnResized({
+        column: "Team",
+        width: table.layout.value.state.widths.team!,
+      })
+    );
+    test.scope.stop();
+    node.remove();
+  });
   it("resizableColumns removes pending drag listeners and invalidates old handles", () => {
     let pending: FrameRequestCallback | undefined;
     vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
