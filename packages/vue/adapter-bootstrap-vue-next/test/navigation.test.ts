@@ -153,7 +153,7 @@ describe("BootstrapVue Next grid navigation and status", () => {
     expect(handle.tabIndex).toBe(-1);
     await key(node<HTMLElement>(root, cell(1, 1)), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
     expect(rows[1]?.score).toBe(30);
     expect(node(root, cell(1, 1)).textContent).toContain("30");
@@ -251,7 +251,7 @@ describe("BootstrapVue Next grid navigation and status", () => {
     const last = node<HTMLElement>(view.root, cell(1, 0));
     await key(last, "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
     active.value = false;
     await tick();

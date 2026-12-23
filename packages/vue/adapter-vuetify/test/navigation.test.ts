@@ -254,7 +254,7 @@ it("mirrors RTL grid keys and delegates fill requests without modifying host row
   );
   await key(node(host, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: people[1], columnKey: "score", value: "10" },
+    { row: people[1], columnKey: "score", value: 10 },
   ]);
   expect(people[1]?.score).toBe(30);
 });

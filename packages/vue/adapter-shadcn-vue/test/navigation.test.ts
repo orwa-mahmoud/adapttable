@@ -141,7 +141,7 @@ describe("shadcn navigation presentations", () => {
     expect(handle.getAttribute("aria-hidden")).toBe("true");
     await press(find(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "amount", value: "2" },
+      { row: rows[1], columnKey: "amount", value: 2 },
     ]);
     expect(root.textContent).toContain("8");
   });

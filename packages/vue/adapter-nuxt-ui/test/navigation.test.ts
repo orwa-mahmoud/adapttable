@@ -196,7 +196,7 @@ describe("genuine Nuxt grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });
@@ -251,7 +251,7 @@ it("keeps host fill writes as requests and exposes all status markers and classe
   await key(first, "ArrowDown", { shiftKey: true });
   await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: rows[1], columnKey: "score", value: "10" },
+    { row: rows[1], columnKey: "score", value: 10 },
   ]);
   expect(element(root, '[data-grid-cell="1:1"]').textContent).toContain("30");
   expect(

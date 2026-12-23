@@ -184,7 +184,7 @@ describe("Naive grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });

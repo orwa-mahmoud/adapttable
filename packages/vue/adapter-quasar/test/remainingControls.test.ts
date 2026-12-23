@@ -157,7 +157,7 @@ it("uses QCheckbox and a binding-owned range, mirrors RTL navigation and request
   ).toBe("fill-handle-anchor");
   await key(element('[data-grid-cell="1:2"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: rows[1], columnKey: "amount", value: "4" },
+    { row: rows[1], columnKey: "amount", value: 4 },
   ]);
   expect(rows[1]?.amount).toBe(8);
 });
