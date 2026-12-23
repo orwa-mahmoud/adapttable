@@ -21,14 +21,17 @@
  * question, which is why they travel attached to their base here rather
  * than as characters of their own.
  *
- * **Order** is the Unicode bidirectional algorithm's reordering rule, and
- * only that rule. Characters get a level — right-to-left runs one above
- * left-to-right, numbers one above the run they sit in — neutral
- * characters take the direction they are surrounded by, and then each run
- * is reversed from the deepest level outward. That is enough for a table
- * cell: an Arabic sentence, a Latin product name inside it, a date, a
- * price. It is not a full implementation — no explicit embedding controls,
- * no isolates — and it does not try to be.
+ * **Order** follows the Unicode bidirectional algorithm's rules for
+ * numbers and its reordering rule. A separator, sign, currency or percent
+ * joins the digits beside it, a number after a Latin word reads with that
+ * word, and characters get a level — right-to-left runs one above
+ * left-to-right, numbers one above the run they sit in. Neutral characters
+ * take the direction they are surrounded by, and then each run is reversed
+ * from the deepest level outward. That is enough for a table cell: an
+ * Arabic sentence, a Latin product name inside it, a date, a price. It is
+ * not a full implementation — no explicit embedding controls, no isolates —
+ * and a date or a price reads forwards after an Arabic word too, where the
+ * algorithm would turn its parts around.
  *
  * What is deliberately absent is OpenType shaping. Real Arabic
  * typography wants GSUB: contextual alternates, stacked ligatures, the
@@ -150,6 +153,20 @@ const MIRRORED = /* @__PURE__ */ new Map<number, number>([
 const ZWNJ = 0x200c;
 const ZWJ = 0x200d;
 
+/** The direction marks: they pull like a letter and are never drawn. */
+const LRM = 0x200e;
+const RLM = 0x200f;
+const ALM = 0x061c;
+
+/** The characters that only steer the ones around them. */
+const UNDRAWN: ReadonlySet<number> = /* @__PURE__ */ new Set([
+  ZWNJ,
+  ZWJ,
+  LRM,
+  RLM,
+  ALM,
+]);
+
 /** A combining mark: it hangs off the letter before it and joins nothing. */
 function isMark(code: number): boolean {
   return (
@@ -175,6 +192,7 @@ function isRtlLetter(code: number): boolean {
   );
 }
 
+/** An Arabic-Indic digit, or one of the two separators inside such a number. */
 function isArabicIndicDigit(code: number): boolean {
   return (
     (code >= 0x0660 && code <= 0x0669) ||
@@ -187,7 +205,8 @@ function isArabicIndicDigit(code: number): boolean {
 /** True when the string holds anything this module needs to act on. */
 function hasRtlText(text: string): boolean {
   for (const ch of text) {
-    if (isRtlLetter(ch.codePointAt(0) ?? 0)) return true;
+    const code = ch.codePointAt(0) ?? 0;
+    if (isRtlLetter(code) || UNDRAWN.has(code)) return true;
   }
   return false;
 }
@@ -195,18 +214,28 @@ function hasRtlText(text: string): boolean {
 /**
  * The bidirectional classes this reordering distinguishes.
  *
- * The algorithm names two dozen; these five are the ones that change the
- * outcome once explicit embedding controls are out of scope.
+ * The algorithm names two dozen; these are the ones that change the outcome
+ * once explicit embedding controls are out of scope. `ES` is a sign, `CS` a
+ * separator inside a number and `ET` a currency or percent beside one:
+ * {@link resolveNumbers} turns all three into part of a number or into `N`.
  */
-type BidiClass = "L" | "R" | "EN" | "AN" | "N";
+type BidiClass = "L" | "R" | "EN" | "AN" | "ES" | "CS" | "ET" | "N";
 
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+const NUMBER_SIGN = /[+\-\u2212]/u;
+const NUMBER_SEPARATOR = /[,./:\u00a0\u202f\u060c]/u;
+const NUMBER_UNIT = /[\p{Sc}%#°±‰\u066a]/u;
 
 function bidiClassOf(code: number): BidiClass {
   if (code >= 0x30 && code <= 0x39) return "EN";
   if (isArabicIndicDigit(code)) return "AN";
-  if (isRtlLetter(code)) return "R";
-  return LETTER_OR_DIGIT.test(String.fromCodePoint(code)) ? "L" : "N";
+  if (code === LRM) return "L";
+  const char = String.fromCodePoint(code);
+  if (NUMBER_SIGN.test(char)) return "ES";
+  if (NUMBER_SEPARATOR.test(char)) return "CS";
+  if (NUMBER_UNIT.test(char)) return "ET";
+  if (code === RLM || isRtlLetter(code)) return "R";
+  return LETTER_OR_DIGIT.test(char) ? "L" : "N";
 }
 
 /**
@@ -242,8 +271,8 @@ interface Cluster {
    */
   ligature?: readonly [isolated: number, final: number];
   /**
-   * False for the joining controls, which decide how their neighbours
-   * connect and are then not drawn.
+   * False for the joining controls and the direction marks, which decide
+   * how their neighbours connect and run and are then not drawn.
    */
   drawn: boolean;
   level: number;
@@ -263,7 +292,7 @@ function toClusters(text: string): Cluster[] {
       marks: [],
       cls: bidiClassOf(code),
       join: joiningOf(code),
-      drawn: code !== ZWNJ && code !== ZWJ,
+      drawn: !UNDRAWN.has(code),
       level: 0,
     });
   }
@@ -359,11 +388,60 @@ function shapeArabic(
   });
 }
 
-/** The level a strong class sits at inside a paragraph of `base` level. */
+/** A separator between two digits of one kind is part of their number. */
+function joinSeparators(clusters: readonly Cluster[]): void {
+  for (const [index, cluster] of clusters.entries()) {
+    const { cls } = cluster;
+    if (cls !== "CS" && cls !== "ES") continue;
+    const before = clusters[index - 1]?.cls;
+    if (before !== clusters[index + 1]?.cls) continue;
+    if (before === "EN" || (before === "AN" && cls === "CS"))
+      cluster.cls = before;
+  }
+}
+
+/** Whether a sign after this class opens a number, not a range or a name. */
+function opensNumber(before: BidiClass | undefined): boolean {
+  return before !== "L" && before !== "R" && before !== "EN" && before !== "AN";
+}
+
+/** A currency, a percent or a leading sign is part of the number beside it. */
+function joinUnits(clusters: readonly Cluster[]): void {
+  for (let i = clusters.length - 1; i >= 0; i--) {
+    const cluster = clusters[i]!;
+    if (clusters[i + 1]?.cls !== "EN") continue;
+    const joins =
+      cluster.cls === "ET" ||
+      (cluster.cls === "ES" && opensNumber(clusters[i - 1]?.cls));
+    if (joins) cluster.cls = "EN";
+  }
+  for (const [index, cluster] of clusters.entries()) {
+    if (cluster.cls === "ET" && clusters[index - 1]?.cls === "EN")
+      cluster.cls = "EN";
+  }
+}
+
+/**
+ * Settle every number: what belongs to it joins it, a number whose nearest
+ * letter before it is Latin reads with that word, and a sign, separator or
+ * unit left over is an ordinary neutral.
+ */
+function resolveNumbers(clusters: readonly Cluster[], base: number): void {
+  joinSeparators(clusters);
+  joinUnits(clusters);
+  let strong: BidiClass = base === 1 ? "R" : "L";
+  for (const cluster of clusters) {
+    const { cls } = cluster;
+    if (cls === "L" || cls === "R") strong = cls;
+    else if (cls === "EN" && strong === "L") cluster.cls = "L";
+    else if (cls === "ES" || cls === "CS" || cls === "ET") cluster.cls = "N";
+  }
+}
+
+/** The level a resolved class sits at inside a paragraph of `base` level. */
 function levelFor(cls: BidiClass, base: number): number {
   if (cls === "R") return 1;
-  if (cls === "AN") return 2;
-  if (cls === "EN") return base === 1 ? 2 : 0;
+  if (cls === "AN" || cls === "EN") return 2;
   return base === 1 ? 2 : 0;
 }
 
@@ -465,6 +543,7 @@ export function toDrawingOrder(
   if (!options.rtl && !hasRtlText(text)) return text;
   const clusters = shapeArabic(toClusters(text), hasGlyph);
   const base = options.rtl ? 1 : 0;
+  resolveNumbers(clusters, base);
   assignLevels(clusters, base);
   const ordered = reorder(clusters);
   let out = "";

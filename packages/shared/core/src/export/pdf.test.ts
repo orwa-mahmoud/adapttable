@@ -665,6 +665,13 @@ describe("buildTablePdf with an embedded font", () => {
     ]);
   });
 
+  it("writes numbers and Latin names forwards on a right-to-left page", () => {
+    const text = arabicPdf([{ label: "Person 3", note: "1010.5" }], "rtl");
+
+    expect(String.fromCodePoint(...drawnIn(text, "Person 3"))).toBe("Person 3");
+    expect(String.fromCodePoint(...drawnIn(text, "1010.5"))).toBe("1010.5");
+  });
+
   it("draws a right-to-left cell in right-to-left order", () => {
     const text = arabicPdf([{ label: "مرحبا", note: "" }], "rtl");
     const order = drawnIn(text, "مرحبا");
