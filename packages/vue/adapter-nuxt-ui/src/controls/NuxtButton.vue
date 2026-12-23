@@ -37,6 +37,9 @@ useElementRef(
     :size="size"
     v-bind="mergeProps(attrs, $attrs)"
   >
+    <template v-if="$slots.leading" #leading="leading"
+      ><slot name="leading" v-bind="leading"
+    /></template>
     <slot />
   </UButton>
 </template>
