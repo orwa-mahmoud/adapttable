@@ -6,6 +6,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupCaption,
   columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
@@ -311,14 +312,16 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                     style: { textAlign: groupedHeaderAlign(cell.cell.align) },
                   },
                   [
-                    columnGroupHeaderCaption(cell.cell),
-                    toggle
-                      ? required(
-                          slots.ColumnGroupToggle,
-                          { ...toggle, className: names.columnGroupToggle },
-                          "ColumnGroupToggle"
-                        )
-                      : null,
+                    columnGroupCaption(
+                      columnGroupHeaderCaption(cell.cell),
+                      toggle
+                        ? required(
+                            slots.ColumnGroupToggle,
+                            { ...toggle, className: names.columnGroupToggle },
+                            "ColumnGroupToggle"
+                          )
+                        : null
+                    ),
                   ]
                 );
               }),

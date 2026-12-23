@@ -12,6 +12,7 @@ const props = defineProps<{ attrs: Attrs }>();
 const button = shallowRef<{ $el: unknown } | null>(null);
 const size = useNuxtControlSize();
 const attrs = computed(() => toVueAttrs(withoutAttrs(props.attrs, ["ref"])));
+const current = computed(() => props.attrs["aria-current"] === "page");
 function owner(): ElementRef<HTMLButtonElement> | undefined {
   const ref = props.attrs.ref;
   return typeof ref === "function"
@@ -32,8 +33,8 @@ useElementRef(
   <UButton
     ref="button"
     type="button"
-    color="neutral"
-    variant="outline"
+    :color="current ? 'primary' : 'neutral'"
+    :variant="current ? 'solid' : 'outline'"
     :size="size"
     v-bind="mergeProps(attrs, $attrs)"
   >

@@ -246,7 +246,6 @@ function scrollRef(element: HTMLElement | null): void {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 0.375rem;
   }
   .adapttable-nuxt {
     border: 1px solid var(--ui-border);
@@ -261,6 +260,25 @@ function scrollRef(element: HTMLElement | null): void {
     align-items: center;
     gap: 0.75rem;
     padding: 1rem;
+  }
+  /* The page buttons sit at the end of the line. */
+  .adapttable-nuxt [data-adapttable-part="pager"] {
+    margin-inline-start: auto;
+  }
+
+  /* The selection bar lines up with the toolbar and keeps its actions apart. */
+  .adapttable-nuxt
+    :is(
+      [data-adapttable-part="bulk-bar"],
+      [data-adapttable-part="select-all-banner"]
+    ) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .adapttable-nuxt [data-adapttable-part="bulk-bar"] {
+    padding: 0.5rem 1rem;
   }
   .adapttable-nuxt [data-adapttable-part="scroll-box"] {
     overflow-x: auto;
@@ -299,7 +317,6 @@ function scrollRef(element: HTMLElement | null): void {
     min-height: 2rem;
   }
   @media (pointer: coarse) {
-    .adapttable-nuxt button,
     .adapttable-nuxt button:not([role="checkbox"]),
     .adapttable-nuxt[data-density="compact"] button:not([role="checkbox"]) {
       min-height: 2.75rem;
@@ -340,18 +357,26 @@ function scrollRef(element: HTMLElement | null): void {
   .adapttable-nuxt-table tbody tr:hover > [data-pinned] {
     background: var(--ui-bg-muted);
   }
-  /* A selected row takes Nuxt UI's selected-row surface, opaque so its pinned
+  /* A selected row takes Nuxt UI's elevated surface, opaque so its pinned
    * cells carry it too. */
   .adapttable-nuxt-table tbody tr[aria-selected="true"],
   .adapttable-nuxt-table tbody tr[aria-selected="true"] > [data-pinned] {
-    background: color-mix(in oklab, var(--ui-bg-elevated) 50%, var(--ui-bg));
+    background: var(--ui-bg-elevated);
   }
+}
+
+/* Unlayered, so it is tighter than the padding utilities of Nuxt UI's card. */
+.adapttable-nuxt-row-menu-body {
+  padding: 0.375rem;
 }
 
 /* Unlayered, so these size Nuxt UI buttons past its padding and height
  * utilities. A sort caption lines up with the column's text, and the resize
  * handle is a hairline at the column's edge that takes the primary color while
  * it is hovered or focused. */
+.adapttable-nuxt-table td {
+  vertical-align: middle;
+}
 .adapttable-nuxt-table [data-adapttable-part="sort-button"] {
   padding-inline: 0;
 }
@@ -471,7 +496,11 @@ function scrollRef(element: HTMLElement | null): void {
   margin: 0;
   min-inline-size: 0;
 }
-.adapttable-nuxt-card [data-adapttable-part="card-row"] {
+.adapttable-nuxt-card-header [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.adapttable-nuxt-card dl > [data-adapttable-part="card-row"] {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr;
   align-items: baseline;
@@ -532,7 +561,7 @@ function scrollRef(element: HTMLElement | null): void {
 
 /* Every control in a card is a 44 px touch target, whatever the viewport:
    the list shows on tablets and in narrow panes too. */
-.adapttable-nuxt-card button,
+.adapttable-nuxt-card button:not([role="checkbox"]),
 .adapttable-nuxt [data-adapttable-part="group-card"] button,
 .adapttable-nuxt-card
   :is(
@@ -550,6 +579,15 @@ function scrollRef(element: HTMLElement | null): void {
   min-inline-size: 44px;
   min-block-size: 44px;
   flex-shrink: 0;
+}
+/* A value to edit wraps from the line's start, as plain cells do. */
+.adapttable-nuxt [data-adapttable-part="edit-cell-activate"] {
+  justify-content: flex-start;
+  text-align: start;
+}
+.adapttable-nuxt-card [data-adapttable-part="edit-cell-activate"] {
+  justify-content: flex-start;
+  text-align: start;
 }
 .adapttable-nuxt-refreshing-label {
   display: block;
