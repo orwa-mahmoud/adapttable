@@ -8,6 +8,7 @@ import { createApp, effectScope, h, nextTick, shallowRef, toValue } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
 import { useColumnLayout } from "../src/columns/columnLayout";
+import { columnLayout } from "../src/features/headlessFactories";
 import {
   DesktopTableChrome,
   MobileCardsChrome,
@@ -246,6 +247,7 @@ it("renders live shared geometry and accessible names when switching desktop and
         paginationMode: "paged",
         defaults: { limit: 1 },
         defaultColumnLayout: { pinned: { a: "start", b: "start" } },
+        features: [columnLayout()],
       });
       const slots = { SortButton: () => null, SelectionCheckbox: () => null };
       return () =>

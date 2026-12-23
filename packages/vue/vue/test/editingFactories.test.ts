@@ -382,7 +382,7 @@ describe("complete composed editing factories", () => {
     view.stop();
   });
   it.each(["row", "batch"] as const)(
-    "revokes pending %s settlement when its host callback changes",
+    "follows a pending %s save when its host callback changes",
     async (mode) => {
       const response = deferred<void>();
       const first = vi.fn(() => response.promise);
@@ -417,10 +417,19 @@ describe("complete composed editing factories", () => {
       response.resolve();
       await tick();
       if (mode === "row")
-        expect(view.shell.editing.value!.rowEditing!.activeRowId).toBe("1");
-      else expect(view.shell.editing.value!.batch!.pending).toBe(true);
+        expect(view.shell.editing.value!.rowEditing!.activeRowId).toBeNull();
+      else expect(view.shell.editing.value!.batch!.pending).toBe(false);
+      expect(second).not.toHaveBeenCalled();
+      // The next save goes to the callback the table has now.
+      if (mode === "row") {
+        view.click("row-edit-begin");
+        await tick();
+      }
+      view.type(0, "next");
+      await tick();
       view.click(mode === "row" ? "row-edit-save" : "batch-edit-save");
       await tick();
+      expect(first).toHaveBeenCalledOnce();
       expect(second).toHaveBeenCalledOnce();
       view.stop();
     }

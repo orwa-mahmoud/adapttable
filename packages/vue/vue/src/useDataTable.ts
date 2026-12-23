@@ -43,6 +43,7 @@ import {
   resolveAssembly,
   resolveTableLabels,
   resolveTableStatus,
+  responsiveColumns,
   rowAttributes,
   rowClickProps,
   SCROLLED_CELL_STYLE,
@@ -209,23 +210,28 @@ export function useDataTable<TRow>(
    * file is the same on a phone and on a desktop.
    */
   const arrangedColumns = computed(() => authoredLayout.value.visibleColumns);
-  // The scroll box's width while anything is pinned: pins that do not fit it
-  // stand down.
-  const pinBoxWidth = shallowRef<number | undefined>(undefined);
+  // The scroll box's width while something depends on it: pins that do not fit
+  // stand down, and columns with a `responsivePriority` are given up.
+  const boxWidth = shallowRef<number | undefined>(undefined);
   const effectiveColumns = computed(() => {
     const authored = authoredLayout.value;
-    const columns = visibleColumns(
-      authored.visibleColumns,
-      isMobile.value ? "mobile" : "desktop"
-    );
     const columnWidths = {
       ...authored.state.widths,
       ...toValue(options.value.columnWidths),
     };
+    const { columns } = responsiveColumns({
+      columns: visibleColumns(
+        authored.visibleColumns,
+        isMobile.value ? "mobile" : "desktop"
+      ),
+      // Cards have room for every field.
+      available: isMobile.value ? undefined : boxWidth.value,
+      widths: columnWidths,
+    });
     const insets = columnPinInsets(
       columns,
       { pinned: authored.state.pinned, widths: columnWidths },
-      pinBoxWidth.value
+      boxWidth.value
     );
     const layout: ColumnLayout<TRow> = {
       ...authored,
@@ -389,8 +395,8 @@ export function useDataTable<TRow>(
     },
     { flush: "post", immediate: true }
   );
-  // The header row is drawn by every desktop table, rails or not: while a
-  // column is pinned, the scroll box around it decides which pins fit.
+  // The header row is drawn by every desktop table, rails or not: the scroll
+  // box around it decides which pins fit and which columns are given up.
   const headerRow = shallowRef<Element | null>(null);
   const holdHeaderRow = elementRef<Element>(
     (row) => {
@@ -399,15 +405,23 @@ export function useDataTable<TRow>(
     (component) => (component.$el instanceof Element ? component.$el : null)
   );
   watch(
-    [headerRow, () => pinnedSides.start.value || pinnedSides.end.value],
-    ([row, pinned], _previous, onCleanup) => {
-      if (!row || !pinned) {
-        pinBoxWidth.value = undefined;
+    [
+      headerRow,
+      () =>
+        pinnedSides.start.value ||
+        pinnedSides.end.value ||
+        arrangedColumns.value.some(
+          (column) => column.responsivePriority !== undefined
+        ),
+    ],
+    ([row, measured], _previous, onCleanup) => {
+      if (!row || !measured) {
+        boxWidth.value = undefined;
         return;
       }
       onCleanup(
         observeScrollBoxWidth(row, (width) => {
-          pinBoxWidth.value = width;
+          boxWidth.value = width;
         })
       );
     },
