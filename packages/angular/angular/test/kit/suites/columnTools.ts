@@ -254,6 +254,67 @@ export function columnToolsTests(
         expectColumnWidths(324);
       });
 
+      it("gives up the columns a narrow table can lose, in their order", async () => {
+        let width = 700;
+        const resized: (() => void)[] = [];
+        vi.stubGlobal(
+          "ResizeObserver",
+          class {
+            constructor(notify: () => void) {
+              resized.push(notify);
+            }
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+          }
+        );
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(
+          () => width
+        );
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <adapt-data-table
+              [data]="rows"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [urlSync]="false"
+              [forceMobile]="false"
+            />
+          `,
+        })
+        class Narrow {
+          readonly rows = CITIES;
+          readonly columns: ColumnDef<City>[] = [
+            { key: "name", width: 200 },
+            { key: "country", width: 160, responsivePriority: 1 },
+            { key: "id", width: 240, responsivePriority: 2 },
+          ];
+          readonly rowKey = (row: City) => row.id;
+        }
+        try {
+          const fixture = TestBed.createComponent(Narrow);
+          document.body.append(fixture.nativeElement as HTMLElement);
+          fixture.autoDetectChanges();
+          await fixture.whenStable();
+          const shownAt = async (px: number) => {
+            width = px;
+            for (const notify of resized) notify();
+            await fixture.whenStable();
+            return ["name", "country", "id"].filter(
+              (key) => columnCells(key).length > 0
+            );
+          };
+          expect(await shownAt(700)).toEqual(["name", "country", "id"]);
+          expect(await shownAt(400)).toEqual(["name", "country"]);
+          expect(await shownAt(300)).toEqual(["name"]);
+          expect(await shownAt(700)).toEqual(["name", "country", "id"]);
+        } finally {
+          vi.unstubAllGlobals();
+          vi.restoreAllMocks();
+        }
+      });
+
       it("renames a column from its header", async () => {
         features = [columnMenu({ onRename: renamed })];
         const fixture = await mount();
