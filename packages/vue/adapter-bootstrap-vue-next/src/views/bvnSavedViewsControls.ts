@@ -76,7 +76,7 @@ export function bvnSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withBvnHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       bvnButton(
                         {

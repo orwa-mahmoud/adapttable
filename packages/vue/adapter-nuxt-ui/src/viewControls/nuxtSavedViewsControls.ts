@@ -104,7 +104,7 @@ export function nuxtSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withNuxtHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       h(
                         NuxtButton,

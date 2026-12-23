@@ -67,9 +67,8 @@ export function bvnGroupingControls(
           ...attrs,
           // Bootstrap's own surface colours, which follow its dark mode.
           variant: null,
-          bgVariant: "body-secondary",
           textVariant: "body",
-          class: names.value.groupingChip,
+          class: ["bg-body-secondary", names.value.groupingChip],
           "data-level": level,
         },
         {

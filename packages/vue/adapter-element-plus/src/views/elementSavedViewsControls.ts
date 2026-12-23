@@ -73,7 +73,7 @@ export function elementSavedViewsPanelSlots(
               props.isEditing
                 ? props.name
                 : withElementHint(
-                    { text: props.applyLabel, name: props.name },
+                    { text: props.applyLabel, name: props.viewName },
                     (hint) =>
                       elementButton(
                         {
