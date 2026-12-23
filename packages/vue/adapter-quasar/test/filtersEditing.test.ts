@@ -575,9 +575,11 @@ describe("Quasar filters and editors", () => {
           .getComponent(QSelect)
           .vm.toggleOption({ value: "b", label: "B" });
       await settle();
-      await wrapper
-        .get(part("edit-cell-editor"))
-        .trigger("keydown", { key: "Enter", keyCode: 13 });
+      // A tick saves by itself; a choice from a list waits for Enter.
+      if (editor !== "boolean")
+        await wrapper
+          .get(part("edit-cell-editor"))
+          .trigger("keydown", { key: "Enter", keyCode: 13 });
       await settle();
       expect(save).toHaveBeenCalledTimes(1);
     }
@@ -745,7 +747,7 @@ describe("Quasar filters and editors", () => {
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
   });
-  it("commits a checkbox only after focus leaves its complete control", async () => {
+  it("commits a checkbox on the tick, once", async () => {
     const save = vi.fn();
     const wrapper = table(
       [editing<Row>(save)],
@@ -754,7 +756,7 @@ describe("Quasar filters and editors", () => {
     const editor = await activate(wrapper);
     await editor.trigger("click");
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();
