@@ -322,7 +322,7 @@ export const selectFieldPart: FilterFieldPart = {
       draft.select(
         "value",
         String(source.extra[def.key] ?? ""),
-        [{ value: "", label: labels.boolAny }, ...state.value.options],
+        [{ value: "", label: labels.filterAll }, ...state.value.options],
         (value) => source.setExtra(def.key, value || undefined)
       );
     };

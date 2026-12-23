@@ -117,4 +117,12 @@ describe("the boxes of a filter field", () => {
     });
     expect(input(1).attrs.placeholder).toBe("Name or email");
   });
+
+  it("calls the empty choice of a select filter all", () => {
+    const { select } = field({ key: "team", type: "select", options: [] });
+    expect(select(0).options[0]).toEqual({
+      value: "",
+      label: labels.filterAll,
+    });
+  });
 });
