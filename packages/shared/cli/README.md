@@ -16,7 +16,7 @@ npx @adapttable/cli init
 AdaptTable — detected Mantine.
 
 1. Install the packages:
-   pnpm add @adapttable/core @adapttable/mantine @mantine/hooks
+   pnpm add @adapttable/core @adapttable/mantine
 
 2. Scaffolded: src/PeopleTable.tsx
 
@@ -41,7 +41,11 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   Kit detection stays within the detected framework, including in mixed projects.
 - **Detects your package manager** from the lockfile (pnpm / yarn / bun /
   npm) and **prints** the right install command — it never installs
-  anything itself; you run the command it shows.
+  anything itself; you run the command it shows. The command names the
+  adapter and whatever the project lacks of the kit's own packages, the UI
+  library included, at the ranges the adapter accepts; what `package.json`
+  already lists is left as it is. Mantine 9 needs React 19.2, so a project on
+  an older React gets Mantine 8.
 - **Scaffolds** `src/PeopleTable.tsx` for React, `src/app/peopleTable.ts`
   for Angular, or `src/PeopleTable.vue` with `src/adapttable.ts` for Vue, a
   sortable starter table wired to
@@ -116,8 +120,7 @@ export default defineConfig(
 ```
 
 Nuxt UI's generated CSS is processed with its official Tailwind/Vite plugin;
-its command includes the default Lucide icon collection and the compatible
-`unifont@0.7.4` dependency. Enable router integration in the generated plugin
+its command includes Tailwind CSS and the default Lucide icon collection. Enable router integration in the generated plugin
 if your host uses Vue Router. The CLI preserves every existing generated file
 unless you pass `--force`; it never rewrites `main.ts`, `App.vue` or Vite config.
 
@@ -169,9 +172,11 @@ component unless you pass `--force`.
 The NG-ZORRO kit targets Angular 22 and NG-ZORRO 22.1.1. Its host peers are
 `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms`,
 `@angular/platform-browser`, `@angular/router` and `ng-zorro-antd`.
-The printed command includes missing CDK/forms/router peers with Angular 22
-ranges and leaves already declared peers out; match any missing Angular
-peers to your installed Angular version. Load the NG-ZORRO stylesheet once
+The printed command includes `ng-zorro-antd` and the CDK, forms and router
+peers a project lacks, with Angular 22 ranges, and leaves already declared
+peers out; match any missing Angular
+peers to your installed Angular version. Register `provideNzI18n(en_US)` from `ng-zorro-antd/i18n` in your bootstrap
+providers so NG-ZORRO's own texts are English, and load its stylesheet once
 from your app's global CSS:
 
 ```css

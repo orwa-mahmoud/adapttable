@@ -7,6 +7,9 @@ import {
   KITS,
   kitWasFound,
   mergeDependencies,
+  OLDER_HOST_EXTRAS,
+  specifierName,
+  VERSION_LEADERS,
 } from "./detect";
 import { InitError } from "./initError";
 import {
@@ -86,22 +89,59 @@ function chakraVersionWarning(
   return `   Note: @chakra-ui/react ${chakraSpec} detected — @adapttable/chakra targets Chakra v3. Upgrade @chakra-ui/react to v3, or use @adapttable/unstyled.`;
 }
 
+/**
+ * The `[major, minor]` of a host package: the installed release when the
+ * project has one, otherwise the lowest its `package.json` range allows.
+ */
+function hostRelease(
+  io: InitIO,
+  deps: Readonly<Record<string, string>>,
+  name: string
+): readonly [major: number, minor: number] | undefined {
+  const manifest = io.readFile(`node_modules/${name}/package.json`);
+  const installed =
+    manifest === undefined
+      ? undefined
+      : /"version"\s*:\s*"([^"]+)"/.exec(manifest)?.[1];
+  const release = /(\d+)(?:\.(\d+))?/.exec(installed ?? deps[name] ?? "");
+  if (!release) return undefined;
+  return [Number(release[1]), Number(release[2] ?? 0)];
+}
+
+/** The kit's extras as this host needs them. */
+function hostExtras(
+  io: InitIO,
+  info: KitInfo,
+  deps: Readonly<Record<string, string>>
+): string[] {
+  const older = OLDER_HOST_EXTRAS[info.kit];
+  const release = older && hostRelease(io, deps, older.needs);
+  const [major, minor] = older?.atLeast ?? [0, 0];
+  const isOlder =
+    release !== undefined &&
+    (release[0] < major || (release[0] === major && release[1] < minor));
+  return (isOlder && older ? older.extras : info.extras).map((specifier) => {
+    const name = specifierName(specifier);
+    const leader = VERSION_LEADERS[name];
+    const range = leader === undefined ? undefined : deps[leader];
+    return range === undefined ? specifier : `${name}@${range}`;
+  });
+}
+
 /** Registry install targets, preserving peers a host already owns. */
 function missingPackages(
+  io: InitIO,
   info: KitInfo,
   framework: Framework,
   deps: Readonly<Record<string, string>>
 ): string[] {
   const { keepsHostPeers } = templateFor(framework);
-  return packagesFor(info).filter((specifier) => {
+  const extras = hostExtras(io, info, deps);
+  return packagesFor({ ...info, extras }).filter((specifier) => {
     if (info.privatePreview && specifier === info.adapter) return false;
-    if (!keepsHostPeers || !info.extras.includes(specifier)) return true;
-    // Extras in KITS carry version ranges; compare their bare names so an
-    // existing host peer is not reinstalled or upgraded by the command.
-    const versionStart = specifier.indexOf("@", 1);
-    const name =
-      versionStart < 0 ? specifier : specifier.slice(0, versionStart);
-    return !Object.hasOwn(deps, name);
+    if (!keepsHostPeers || !extras.includes(specifier)) return true;
+    // An existing host peer is not reinstalled or upgraded by the command.
+    return !Object.hasOwn(deps, specifierName(specifier));
   });
 }
 
@@ -186,7 +226,7 @@ export function runInit(io: InitIO, options: InitOptions = {}): InitResult {
   });
   const info = selectedKit(io, deps, framework, options.kit);
   const pm = choosePackageManager(io.listRootFiles());
-  const packages = missingPackages(info, framework, deps);
+  const packages = missingPackages(io, info, framework, deps);
   const command = installCommand(pm, packages);
 
   const written: string[] = [];

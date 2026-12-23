@@ -57,7 +57,7 @@ const KIT_SETUP: Readonly<Partial<Record<Kit, string>>> = {
 /** The React starter: one client component, rendered inside the kit's provider. */
 export const REACT_TEMPLATE: FrameworkTemplate = {
   bindings: [],
-  keepsHostPeers: false,
+  keepsHostPeers: true,
   component,
   componentPath: STARTER_PATH,
   setupFiles: () => [],

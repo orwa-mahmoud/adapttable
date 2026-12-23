@@ -74,44 +74,47 @@ export const KITS: readonly KitInfo[] = [
     kit: "mantine",
     adapter: "@adapttable/mantine",
     signals: ["@mantine/core"],
-    extras: ["@mantine/hooks"],
+    extras: ["@mantine/core@^9.0.0", "@mantine/hooks@^9.0.0"],
     label: "Mantine",
   },
   {
     kit: "mui",
     adapter: "@adapttable/mui",
     signals: ["@mui/material"],
-    extras: [],
+    // Material UI's default styling engine; it lists both as optional peers.
+    extras: [
+      "@mui/material@^9.0.0",
+      "@emotion/react@^11.5.0",
+      "@emotion/styled@^11.3.0",
+    ],
     label: "Material UI",
   },
   {
     kit: "chakra",
     adapter: "@adapttable/chakra",
     signals: ["@chakra-ui/react"],
-    // Chakra v3's own peers — without @emotion/react the printed install
-    // command produced a broken setup.
-    extras: ["@emotion/react"],
+    extras: ["@chakra-ui/react@^3.13.0", "@emotion/react@^11.0.0"],
     label: "Chakra UI",
   },
   {
     kit: "antd",
     adapter: "@adapttable/antd",
     signals: ["antd"],
-    extras: [],
+    extras: ["antd@^6.0.0"],
     label: "Ant Design",
   },
   {
     kit: "radix",
     adapter: "@adapttable/radix",
     signals: ["@radix-ui/themes"],
-    extras: [],
+    extras: ["@radix-ui/themes@^3.0.0"],
     label: "Radix Themes",
   },
   {
     kit: "base-ui",
     adapter: "@adapttable/base-ui",
     signals: ["@base-ui/react"],
-    extras: [],
+    extras: ["@base-ui/react@^1.6.0"],
     label: "Base UI",
   },
   {
@@ -151,7 +154,6 @@ export const KITS: readonly KitInfo[] = [
     signals: ["@ng-bootstrap/ng-bootstrap"],
     extras: [
       "@ng-bootstrap/ng-bootstrap@^21.0.0",
-      "bootstrap@^5.3.8",
       "@popperjs/core@^2.11.8",
       "@angular/forms@^22.0.0",
       "@angular/localize@^22.0.0",
@@ -167,9 +169,6 @@ export const KITS: readonly KitInfo[] = [
       "@spartan-ng/brain@^1.5.0",
       "@angular/cdk@^22.0.0",
       "@angular/forms@^22.0.0",
-      "tailwindcss@^4.0.0",
-      "clsx@^2.1.1",
-      "tw-animate-css@^1.0.0",
     ],
     label: "Spartan",
   },
@@ -178,30 +177,16 @@ export const KITS: readonly KitInfo[] = [
     framework: "angular",
     adapter: "@adapttable/taiga-ui",
     signals: ["@taiga-ui/core"],
-    // Include required native peer closure for managers without peer auto-install.
+    // Taiga's packages name each other's exact release as peers, so the
+    // package manager resolves the rest of the set from these ranges.
     extras: [
-      "@taiga-ui/core@5.26.0",
-      "@taiga-ui/kit@5.26.0",
-      "@taiga-ui/cdk@5.26.0",
-      "@taiga-ui/i18n@5.26.0",
-      "@taiga-ui/styles@5.26.0",
-      "@taiga-ui/design-tokens@~0.320.0",
-      "@taiga-ui/icons@5.26.0",
+      "@taiga-ui/core@^5.26.0",
+      "@taiga-ui/kit@^5.26.0",
+      "@taiga-ui/cdk@^5.26.0",
+      "@taiga-ui/i18n@^5.26.0",
+      "@taiga-ui/styles@^5.26.0",
+      "@taiga-ui/icons@^5.26.0",
       "@taiga-ui/event-plugins@^5.0.0",
-      "@taiga-ui/polymorpheus@^5.0.1",
-      "@taiga-ui/font-watcher@~0.6.0",
-      "@maskito/angular@^5.5.0",
-      "@maskito/core@^5.5.0",
-      "@maskito/kit@^5.5.0",
-      "@maskito/phone@^5.5.0",
-      "libphonenumber-js@^1.13.14",
-      "@ng-web-apis/common@^5.3.0",
-      "@ng-web-apis/intersection-observer@^5.3.0",
-      "@ng-web-apis/mutation-observer@^5.3.0",
-      "@ng-web-apis/platform@^5.3.0",
-      "@ng-web-apis/resize-observer@^5.3.0",
-      "@ng-web-apis/screen-orientation@^5.3.0",
-      "@types/dom-speech-recognition@^0.0.12",
       "@angular/cdk@^22.0.0",
       "@angular/forms@^22.0.0",
       "@angular/router@^22.0.0",
@@ -215,6 +200,7 @@ export const KITS: readonly KitInfo[] = [
     signals: ["ng-zorro-antd"],
     // The kit targets Angular 22. Do not upgrade host peers to a newer major.
     extras: [
+      "ng-zorro-antd@^22.1.1",
       "@angular/cdk@^22.0.0",
       "@angular/forms@^22.0.0",
       "@angular/router@^22.0.0",
@@ -227,8 +213,8 @@ export const KITS: readonly KitInfo[] = [
     adapter: "@adapttable/angular-aria",
     signals: ["@angular/aria"],
     extras: [
-      "@angular/aria@22.2.1",
-      "@angular/cdk@22.2.1",
+      "@angular/aria@^22.2.1",
+      "@angular/cdk@^22.2.1",
       "@angular/forms@^22.0.0",
     ],
     label: "Angular Aria",
@@ -238,7 +224,7 @@ export const KITS: readonly KitInfo[] = [
     framework: "angular",
     adapter: "@adapttable/ngx-bootstrap",
     signals: ["ngx-bootstrap"],
-    extras: ["ngx-bootstrap@22.0.0", "@angular/forms@^22.0.0"],
+    extras: ["ngx-bootstrap@^22.0.0", "@angular/forms@^22.0.0"],
     label: "ngx-bootstrap",
   },
   {
@@ -266,7 +252,6 @@ export const KITS: readonly KitInfo[] = [
       "@nuxt/ui@^4.11.3",
       "tailwindcss@^4.1.0",
       "@iconify-json/lucide@^1.2.0",
-      "unifont@0.7.4",
     ],
     label: "Nuxt UI",
   },
@@ -307,7 +292,7 @@ export const KITS: readonly KitInfo[] = [
     framework: "vue",
     adapter: "@adapttable/quasar",
     signals: ["quasar"],
-    extras: ["quasar@2.34.0", "@quasar/vite-plugin@^2.0.2"],
+    extras: ["quasar@^2.34.0", "@quasar/vite-plugin@^2.0.2"],
     label: "Quasar",
   },
   {
@@ -367,6 +352,59 @@ export const KITS: readonly KitInfo[] = [
     label: "Vue unstyled",
   },
 ];
+
+/**
+ * Kits whose newest UI library needs a newer release of a host package than
+ * the adapter does. A host below that release installs the library release
+ * that still supports it.
+ */
+export const OLDER_HOST_EXTRAS: Readonly<
+  Partial<
+    Record<
+      Kit,
+      {
+        /** The host package the newest library release is strict about. */
+        readonly needs: string;
+        /** The oldest `[major, minor]` of it that the default extras accept. */
+        readonly atLeast: readonly [major: number, minor: number];
+        /** What a host below that installs instead of the kit's extras. */
+        readonly extras: readonly string[];
+      }
+    >
+  >
+> = {
+  // Mantine 9 requires React 19.2; Mantine 8 runs on React 18 and 19.
+  mantine: {
+    needs: "react",
+    atLeast: [19, 2],
+    extras: ["@mantine/core@^8.0.0", "@mantine/hooks@^8.0.0"],
+  },
+};
+
+/**
+ * Packages released in step with another, which names their exact release as
+ * its peer: a host that has the leader installs a missing one at the
+ * leader's range.
+ */
+export const VERSION_LEADERS: Readonly<Record<string, string>> = {
+  "@mantine/hooks": "@mantine/core",
+  "@taiga-ui/kit": "@taiga-ui/core",
+  "@taiga-ui/cdk": "@taiga-ui/core",
+  "@taiga-ui/i18n": "@taiga-ui/core",
+  "@taiga-ui/styles": "@taiga-ui/core",
+  "@taiga-ui/icons": "@taiga-ui/core",
+};
+
+/**
+ * The package a specifier installs: `"@scope/name@^1.2.0"` is `"@scope/name"`.
+ *
+ * @param specifier - A package name, with or without a version range.
+ * @returns The bare package name.
+ */
+export function specifierName(specifier: string): string {
+  const versionStart = specifier.indexOf("@", 1);
+  return versionStart < 0 ? specifier : specifier.slice(0, versionStart);
+}
 
 /** A kit by its identifier; every identifier names one entry in {@link KITS}. */
 export function kitInfo(kit: Kit): KitInfo {

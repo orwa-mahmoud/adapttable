@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
 import * as detection from "./detect";
@@ -8,10 +11,12 @@ import {
   kitInfo,
   KITS,
   mergeDependencies,
+  specifierName,
 } from "./detect";
 import { InitError, type InitIO, runInit } from "./init";
 import { choosePackageManager, installCommand } from "./packageManager";
 import { packagesFor, scaffoldFiles, starterComponent } from "./scaffold";
+import { workspaceFolders } from "./typeCheckInPackage";
 
 describe("detectFramework", () => {
   it("requires both the Angular dependency and workspace file", () => {
@@ -58,7 +63,7 @@ describe("detectKit", () => {
 
   it("chakra's printed install includes its real @emotion/react peer", () => {
     const chakra = detectKit({ "@chakra-ui/react": "3" });
-    expect(chakra.extras).toContain("@emotion/react");
+    expect(chakra.extras).toContain("@emotion/react@^11.0.0");
   });
 
   it("prefers Mantine when several kits are present", () => {
@@ -184,7 +189,8 @@ describe("scaffold", () => {
     expect(packagesFor(mantine)).toEqual([
       "@adapttable/core",
       "@adapttable/mantine",
-      "@mantine/hooks",
+      "@mantine/core@^9.0.0",
+      "@mantine/hooks@^9.0.0",
     ]);
   });
   it("starterComponent imports from the adapter and references the kit", () => {
@@ -269,6 +275,7 @@ describe("scaffold", () => {
       "@adapttable/core",
       "@adapttable/angular",
       "@adapttable/ng-zorro",
+      "ng-zorro-antd@^22.1.1",
       "@angular/cdk@^22.0.0",
       "@angular/forms@^22.0.0",
       "@angular/router@^22.0.0",
@@ -551,7 +558,6 @@ const angularReleaseKits = [
     kit: "ng-bootstrap",
     adapter: "@adapttable/ng-bootstrap",
     peers: [
-      "bootstrap@^5.3.8",
       "@popperjs/core@^2.11.8",
       "@angular/forms@^22.0.0",
       "@angular/localize@^22.0.0",
@@ -567,61 +573,40 @@ const angularReleaseKits = [
     version: "^1.5.0",
     kit: "spartan",
     adapter: "@adapttable/spartan",
-    peers: [
-      "@angular/cdk@^22.0.0",
-      "@angular/forms@^22.0.0",
-      "tailwindcss@^4.0.0",
-      "clsx@^2.1.1",
-      "tw-animate-css@^1.0.0",
-    ],
+    peers: ["@angular/cdk@^22.0.0", "@angular/forms@^22.0.0"],
     setup: [
-      "@adapttable/spartan/styles.css through Tailwind 4",
+      "@adapttable/spartan/styles.css",
       "@angular/cdk/overlay-prebuilt.css",
     ],
   },
   {
     signal: "@taiga-ui/core",
-    version: "5.26.0",
+    version: "^5.26.0",
     kit: "taiga-ui",
     adapter: "@adapttable/taiga-ui",
     peers: [
-      "@taiga-ui/kit@5.26.0",
-      "@taiga-ui/cdk@5.26.0",
-      "@taiga-ui/i18n@5.26.0",
-      "@taiga-ui/styles@5.26.0",
-      "@taiga-ui/design-tokens@~0.320.0",
-      "@taiga-ui/icons@5.26.0",
+      "@taiga-ui/kit@^5.26.0",
+      "@taiga-ui/cdk@^5.26.0",
+      "@taiga-ui/i18n@^5.26.0",
+      "@taiga-ui/styles@^5.26.0",
+      "@taiga-ui/icons@^5.26.0",
       "@taiga-ui/event-plugins@^5.0.0",
-      "@taiga-ui/polymorpheus@^5.0.1",
-      "@taiga-ui/font-watcher@~0.6.0",
-      "@maskito/angular@^5.5.0",
-      "@maskito/core@^5.5.0",
-      "@maskito/kit@^5.5.0",
-      "@maskito/phone@^5.5.0",
-      "libphonenumber-js@^1.13.14",
-      "@ng-web-apis/common@^5.3.0",
-      "@ng-web-apis/intersection-observer@^5.3.0",
-      "@ng-web-apis/mutation-observer@^5.3.0",
-      "@ng-web-apis/platform@^5.3.0",
-      "@ng-web-apis/resize-observer@^5.3.0",
-      "@ng-web-apis/screen-orientation@^5.3.0",
-      "@types/dom-speech-recognition@^0.0.12",
       "@angular/cdk@^22.0.0",
       "@angular/forms@^22.0.0",
       "@angular/router@^22.0.0",
     ],
     setup: [
       "provideAdaptTaiga() from @adapttable/taiga-ui in bootstrap providers",
-      "configure Less",
-      "@taiga-ui/icons@5.26.0 src assets from assets/taiga-ui/icons",
+      "node_modules/@taiga-ui/icons/src",
+      "assets/taiga-ui/icons",
     ],
   },
   {
     signal: "@angular/aria",
-    version: "22.2.1",
+    version: "^22.2.1",
     kit: "angular-aria",
     adapter: "@adapttable/angular-aria",
-    peers: ["@angular/cdk@22.2.1", "@angular/forms@^22.0.0"],
+    peers: ["@angular/cdk@^22.2.1", "@angular/forms@^22.0.0"],
     setup: [
       "@angular/cdk/overlay-prebuilt.css",
       "@adapttable/angular-aria/styles.css",
@@ -640,7 +625,7 @@ const angularReleaseKits = [
   },
   {
     signal: "ngx-bootstrap",
-    version: "22.0.0",
+    version: "^22.0.0",
     kit: "ngx-bootstrap",
     adapter: "@adapttable/ngx-bootstrap",
     peers: ["@angular/forms@^22.0.0"],
@@ -824,33 +809,6 @@ describe("required native peer closure", () => {
     }
   );
 
-  it("supplies Taiga's nested nonoptional peers without relying on peer auto-install", () => {
-    const taiga = KITS.find((entry) => entry.kit === "taiga-ui")!;
-    const names = packagesFor(taiga).map((specifier) =>
-      specifier.slice(0, specifier.lastIndexOf("@"))
-    );
-    // Taiga 5.26.0 peer manifests, plus the locked Maskito/ng-web-apis peers.
-    for (const name of [
-      "@taiga-ui/design-tokens",
-      "@taiga-ui/polymorpheus",
-      "@taiga-ui/font-watcher",
-      "@maskito/angular",
-      "@maskito/core",
-      "@maskito/kit",
-      "@maskito/phone",
-      "libphonenumber-js",
-      "@ng-web-apis/common",
-      "@ng-web-apis/intersection-observer",
-      "@ng-web-apis/mutation-observer",
-      "@ng-web-apis/platform",
-      "@ng-web-apis/resize-observer",
-      "@ng-web-apis/screen-orientation",
-      "@types/dom-speech-recognition",
-    ]) {
-      expect(names).toContain(name);
-    }
-  });
-
   it("does not add Spartan's optional Luxon peer", () => {
     const spartan = KITS.find((entry) => entry.kit === "spartan")!;
     expect(
@@ -918,5 +876,169 @@ describe("the React starter's guidance", () => {
 
   it.each(reactKits)("offers no prop the $kit table lacks", (info) => {
     expect(starterComponent(info)).not.toContain("onQueryChange");
+  });
+});
+
+/** What a bare application of each framework already has. */
+const HOSTS = {
+  react: { react: "^19.2.0", "react-dom": "^19.2.0" },
+  vue: { vue: "^3.5.43" },
+  angular: {
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    rxjs: "^7.8.0",
+  },
+} as const;
+
+interface PeerManifest {
+  peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+}
+
+/** A manifest's peers that are not optional, with the ranges it accepts. */
+function requiredPeersOf(
+  manifest: PeerManifest
+): [name: string, range: string][] {
+  return Object.entries(manifest.peerDependencies ?? {}).filter(
+    ([name]) => manifest.peerDependenciesMeta?.[name]?.optional !== true
+  );
+}
+
+const adapterFolders = workspaceFolders();
+
+/** The manifest of an adapter, or of a package installed for it. */
+function manifestFor(info: KitInfo, dependency?: string): PeerManifest {
+  const folder = adapterFolders.get(info.adapter) ?? "";
+  const file =
+    dependency === undefined
+      ? join(folder, "package.json")
+      : join(folder, "node_modules", dependency, "package.json");
+  return existsSync(file)
+    ? (JSON.parse(readFileSync(file, "utf8")) as PeerManifest)
+    : {};
+}
+
+/** The packages an adapter requires of its host beyond the framework itself. */
+function requiredPeers(info: KitInfo): [name: string, range: string][] {
+  const host = HOSTS[info.framework ?? "react"];
+  return requiredPeersOf(manifestFor(info)).filter(
+    ([name]) => !Object.hasOwn(host, name) && !name.startsWith("@adapttable/")
+  );
+}
+
+/** `"@scope/name@^1.2.0"` as its name and range. */
+function parseSpecifier(
+  specifier: string
+): [name: string, range: string | undefined] {
+  const name = specifierName(specifier);
+  return [name, specifier.slice(name.length + 1) || undefined];
+}
+
+const majors = (range: string) =>
+  range.split("||").map((part) => /\d+/.exec(part)?.[0]);
+
+describe("the printed install line", () => {
+  const host = (info: KitInfo, extra: Record<string, string> = {}) => {
+    const framework = info.framework ?? "react";
+    return makeIO(
+      JSON.stringify({ dependencies: { ...HOSTS[framework], ...extra } }),
+      [],
+      framework === "angular" ? ["angular.json"] : []
+    ).io;
+  };
+
+  it.each(KITS)(
+    "names what $kit requires, or a package that brings it",
+    (info) => {
+      const printed = new Map<string, string | undefined>(
+        runInit(host(info), { kit: info.kit }).packages.map(parseSpecifier)
+      );
+      // A package manager installs a printed package's own required peers.
+      const brought = new Set(
+        [...printed.keys()].flatMap((name) =>
+          requiredPeersOf(manifestFor(info, name)).map(([peer]) => peer)
+        )
+      );
+      for (const [name, accepted] of requiredPeers(info)) {
+        expect(
+          printed.has(name) || brought.has(name),
+          `${info.adapter} requires ${name}`
+        ).toBe(true);
+        const range = printed.get(name);
+        if (range !== undefined)
+          expect(majors(accepted), `${name}@${range}`).toContain(
+            majors(range)[0]
+          );
+      }
+    }
+  );
+
+  it.each(
+    KITS.filter((info) => info.signals.length > 0 && info.extras.length > 0)
+  )("names $kit's own UI library in a project without it", (info) => {
+    const names = runInit(host(info), { kit: info.kit }).packages.map(
+      (specifier) => parseSpecifier(specifier)[0]
+    );
+    for (const library of info.signals) expect(names).toContain(library);
+  });
+
+  it.each(KITS)("leaves out what a $kit project already has", (info) => {
+    const peers = requiredPeers(info);
+    const names = runInit(host(info, Object.fromEntries(peers)), {
+      kit: info.kit,
+    }).packages.map((specifier) => parseSpecifier(specifier)[0]);
+    for (const [name] of peers) expect(names).not.toContain(name);
+  });
+
+  it("keeps a missing Mantine hooks on the version of the host's core", () => {
+    const { packages } = runInit(
+      host(kitInfo("mantine"), { "@mantine/core": "^8.3.0" })
+    );
+    expect(packages).toContain("@mantine/hooks@^8.3.0");
+    expect(packages.map((name) => parseSpecifier(name)[0])).not.toContain(
+      "@mantine/core"
+    );
+  });
+
+  it("installs the Mantine release that supports a React older than 19.2", () => {
+    const older = makeIO(
+      JSON.stringify({
+        dependencies: { react: "^18.3.1", "react-dom": "^18.3.1" },
+      })
+    ).io;
+    expect(runInit(older, { kit: "mantine" }).packages).toEqual([
+      "@adapttable/core",
+      "@adapttable/mantine",
+      "@mantine/core@^8.0.0",
+      "@mantine/hooks@^8.0.0",
+    ]);
+  });
+
+  it("reads the installed React over the range package.json asks for", () => {
+    const { io } = makeIO(
+      JSON.stringify({ dependencies: { react: "^19.0.0" } })
+    );
+    const installed: InitIO = {
+      ...io,
+      readFile: (path) =>
+        path === "node_modules/react/package.json"
+          ? JSON.stringify({ version: "19.2.3" })
+          : io.readFile(path),
+    };
+    expect(runInit(installed, { kit: "mantine" }).packages).toContain(
+      "@mantine/core@^9.0.0"
+    );
+    expect(runInit(io, { kit: "mantine" }).packages).toContain(
+      "@mantine/core@^8.0.0"
+    );
+  });
+
+  it("keeps a missing Taiga UI package on the release of the host's core", () => {
+    const { packages } = runInit(
+      host(kitInfo("taiga-ui"), { "@taiga-ui/core": "5.30.0" })
+    );
+    expect(packages).toContain("@taiga-ui/kit@5.30.0");
+    expect(packages).toContain("@taiga-ui/icons@5.30.0");
   });
 });

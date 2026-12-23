@@ -49,13 +49,13 @@ const KIT_SETUP: Partial<Record<Kit, string>> = {
   "angular-material":
     "Configure an Angular Material Sass theme and import @adapttable/angular-material/styles.css plus @angular/cdk/overlay-prebuilt.css. See /angular/material/.",
   "ng-bootstrap":
-    "Import @angular/localize/init and @adapttable/ng-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript. See /angular/ng-bootstrap/.",
+    "Add @angular/localize/init to the build's polyfills in angular.json (ng add @angular/localize does it) and import @adapttable/ng-bootstrap/styles.css. Do not load global Bootstrap CSS or JavaScript. See /angular/ng-bootstrap/.",
   spartan:
-    "Process @adapttable/spartan/styles.css through Tailwind 4 and import @angular/cdk/overlay-prebuilt.css. See /angular/spartan/.",
+    "Import @angular/cdk/overlay-prebuilt.css and @adapttable/spartan/styles.css; the kit's stylesheet is plain CSS and needs no Tailwind build. See /angular/spartan/.",
   "taiga-ui":
-    "Register provideAdaptTaiga() from @adapttable/taiga-ui in bootstrap providers, configure Less and serve matching @taiga-ui/icons@5.26.0 src assets from assets/taiga-ui/icons. See /angular/taiga-ui/.",
+    "Register provideAdaptTaiga() from @adapttable/taiga-ui in bootstrap providers, and add node_modules/@taiga-ui/icons/src to the build's assets in angular.json with the output assets/taiga-ui/icons. See /angular/taiga-ui/.",
   "ng-zorro":
-    'NG-ZORRO requires Angular 22 and ng-zorro-antd 22.1.1-compatible peers. Match any missing Angular peers to your installed Angular version. Add @import "ng-zorro-antd/ng-zorro-antd.min.css"; to your global stylesheet.',
+    'NG-ZORRO requires Angular 22 and ng-zorro-antd 22.1.1-compatible peers. Match any missing Angular peers to your installed Angular version. Add @import "ng-zorro-antd/ng-zorro-antd.min.css"; to your global stylesheet, and provideNzI18n(en_US) from ng-zorro-antd/i18n to your bootstrap providers so its own texts are English.',
 };
 
 /** The Angular starter: one standalone component, imported by a host component. */
