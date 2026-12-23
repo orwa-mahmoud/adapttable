@@ -91,6 +91,9 @@
   color: var(--adapttable-ark-ui-muted, #66758c);
   font-size: 10px;
 }
+.adapttable-ark-ui-select-icon::before {
+  content: "\25BC";
+}
 
 .adapttable-ark-ui-icon-button {
   inline-size: 34px;
@@ -163,6 +166,7 @@
 .adapttable-ark-ui-checkbox-label {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 9px;
   padding-block: 4px;
   cursor: pointer;
@@ -241,7 +245,14 @@
   outline: none;
 }
 
+/* The highlighted entry shows where the keyboard is, so the menu that holds
+   the focus draws no ring of its own. */
+.adapttable-ark-ui-menu {
+  outline: none;
+}
+
 .adapttable-ark-ui-menu-item {
+  box-sizing: border-box;
   inline-size: 100%;
 }
 
@@ -305,6 +316,20 @@
   gap: 10px;
   padding: 16px;
   border-block-end: 1px solid var(--adapttable-ark-ui-border);
+}
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-ark-ui
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adapttable-ark-ui [data-adapttable-part="bulk-bar"] {
+  padding: 10px 16px;
 }
 /* The search icon sits inside the field, as every kit draws it. */
 .adapttable-ark-ui-search {
@@ -388,6 +413,21 @@
 }
 .adapttable-ark-ui [data-adapttable-part="card"] {
   margin: 12px;
+  padding: 16px;
+  border: 1px solid var(--adapttable-ark-ui-border);
+  border-radius: 10px;
+}
+/* What stands between the cards keeps their gutter; a pinned total is a card
+   of its own. */
+.adapttable-ark-ui
+  [data-adapttable-part="cards"]
+  > :not([data-adapttable-part="card"]) {
+  margin-inline: 12px;
+}
+.adapttable-ark-ui
+  [data-adapttable-part="cards"]
+  > [data-adapttable-part="summary-card"] {
+  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: 10px;
@@ -759,6 +799,13 @@
   border: 1px solid var(--adapttable-ark-ui-border, #dce2eb);
   border-radius: 9px;
   padding: 0.75rem;
+}
+/* A measure's aggregation sits on the line with its name. */
+.adapttable-ark-ui-pivot
+  [data-adapttable-part="pivot-field"]
+  > :not(span, button) {
+  flex: 0 1 8rem;
+  inline-size: 8rem;
 }
 
 .adapttable-ark-ui-density {
