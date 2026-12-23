@@ -7,6 +7,7 @@ import {
   type KitCellEditorProps,
   type KitCellInputProps,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Checkbox as MantineCheckbox,
@@ -16,6 +17,17 @@ import {
 } from "@mantine/core";
 
 import { editableCellSlots } from "./kitControls";
+
+/**
+ * Mantine's medium field in a card, held to a 44 px touch target there; the
+ * kit's smallest field in the table.
+ */
+function useFieldSize() {
+  const target = useMobileTarget();
+  return target
+    ? ({ size: "md", styles: { input: target } } as const)
+    : ({ size: "xs" } as const);
+}
 
 function Checkbox({
   ctrl,
@@ -58,7 +70,7 @@ function MultiSelect({
       ref={ctrl.focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       data={optionsOf(ctrl)}
       value={readMultiDraft(ctrl.draft)}
       onChange={(values) => ctrl.setDraft(formatMultiDraft(values))}
@@ -82,7 +94,7 @@ function Select({
       ref={ctrl.focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       data={optionsOf(ctrl)}
       value={ctrl.draft}
       onChange={(value) => ctrl.setDraft(value ?? "")}
@@ -108,7 +120,7 @@ function Input({
       ref={ctrl.focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.currentTarget.value)}
