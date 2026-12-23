@@ -39,7 +39,10 @@ function controls(
     Separator: () =>
       h(MenuSeparator, {
         "data-adapttable-part": "context-menu-separator",
-        class: "adapttable-ark-ui-menu-separator",
+        class: [
+          "adapttable-ark-ui-menu-separator",
+          names().contextMenuSeparator,
+        ],
       }),
   };
 }
