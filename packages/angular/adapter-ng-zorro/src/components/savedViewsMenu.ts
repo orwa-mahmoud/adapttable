@@ -66,6 +66,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
         aria-haspopup="true"
+        data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -75,15 +76,27 @@ import { OVERLAY_Z } from "./overlayPlacement";
       </button>
       <ng-template #content>
         @if (popover.open()) {
-          <div #panel [dir]="direction()" [style]="panelStyle">
+          <div
+            #panel
+            data-adapttable-part="views-panel"
+            [dir]="direction()"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div [style]="rowStyle">
-                <button nz-button type="button" (click)="apply(view.name)">
+              <div data-adapttable-part="views-row" [style]="rowStyle">
+                <button
+                  nz-button
+                  type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
+                  (click)="apply(view.name)"
+                >
                   <span>{{ view.name }} </span>
                 </button>
                 <button
                   nz-button
                   type="button"
+                  data-adapttable-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
                   (click)="views()?.remove(view.name)"
                 >
@@ -91,11 +104,12 @@ import { OVERLAY_Z } from "./overlayPlacement";
                 </button>
               </div>
             }
-            <nz-divider />
-            <div [style]="rowStyle">
+            <nz-divider data-adapttable-part="views-divider" />
+            <div data-adapttable-part="views-save-row" [style]="rowStyle">
               <input
                 #nameInput
                 nz-input
+                data-adapttable-part="views-input"
                 [style]="inputStyle"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
@@ -105,6 +119,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
               <button
                 nz-button
                 type="button"
+                data-adapttable-part="views-save"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >

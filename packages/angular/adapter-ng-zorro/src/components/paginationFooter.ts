@@ -91,7 +91,7 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
           })
         }}</span>
       }
-      <div nz-flex nzAlign="center" [nzGap]="4">
+      <div nz-flex nzAlign="center" [nzGap]="4" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
