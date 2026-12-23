@@ -8,21 +8,36 @@ import {
   type SavedViewsPanelSlots,
   type SavedViewsPanelSurfaceProps,
 } from "@adapttable/react/adapter";
-import { Button, Card, Flex, Input, Tag, Typography } from "antd";
+import {
+  Button,
+  Card,
+  Flex,
+  Input,
+  Tag,
+  theme,
+  Tooltip,
+  Typography,
+} from "antd";
 
-const slots: SavedViewsPanelSlots = {
-  Surface: ({
-    children,
-    className,
-    title,
-    footer,
-    ...rest
-  }: SavedViewsPanelSurfaceProps) => (
+/** antd's card around the list, its small type on antd's own scale. */
+function Surface({
+  children,
+  className,
+  title,
+  footer,
+  ...rest
+}: SavedViewsPanelSurfaceProps) {
+  const { token } = theme.useToken();
+  return (
     <Card
       size="small"
       title={
         <span data-adapttable-part="saved-views-title">
-          <Typography.Text type="secondary" style={{ fontSize: 11 }} strong>
+          <Typography.Text
+            type="secondary"
+            style={{ fontSize: token.fontSizeSM }}
+            strong
+          >
             {title.toUpperCase()}
           </Typography.Text>
         </span>
@@ -30,20 +45,28 @@ const slots: SavedViewsPanelSlots = {
       className={className}
       {...rest}
     >
-      <Flex vertical gap={2}>
+      <Flex vertical gap={token.marginXXS}>
         {children}
       </Flex>
       {footer && (
         <Typography.Text
           type="secondary"
-          style={{ display: "block", marginBlockStart: 10, fontSize: 12 }}
+          style={{
+            display: "block",
+            marginBlockStart: token.marginSM,
+            fontSize: token.fontSizeSM,
+          }}
           data-adapttable-part="saved-views-footer"
         >
           {footer}
         </Typography.Text>
       )}
     </Card>
-  ),
+  );
+}
+
+const slots: SavedViewsPanelSlots = {
+  Surface,
   Empty: ({ message }: SavedViewsPanelEmptyProps) => (
     <Typography.Text type="secondary">{message}</Typography.Text>
   ),
@@ -90,20 +113,21 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            type="text"
-            size="small"
-            title={applyLabel}
-            style={{
-              flex: "1 1 auto",
-              minWidth: 0,
-              textAlign: "start",
-              fontWeight: isDefault ? 600 : 400,
-            }}
-            onClick={onApply}
-          >
-            {viewName}
-          </Button>
+          <Tooltip title={applyLabel}>
+            <Button
+              type="text"
+              size="small"
+              style={{
+                flex: "1 1 auto",
+                minWidth: 0,
+                textAlign: "start",
+                fontWeight: isDefault ? 600 : 400,
+              }}
+              onClick={onApply}
+            >
+              {viewName}
+            </Button>
+          </Tooltip>
         )}
         {readOnly && (
           <Tag
@@ -124,19 +148,19 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <Button
-            key={control.key}
-            type="text"
-            size="small"
-            danger={control.danger}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            title={control.label}
-            icon={control.icon}
-            disabled={!control.onPress}
-            onClick={control.onPress}
-          />
+          <Tooltip key={control.key} title={control.label}>
+            <Button
+              type="text"
+              size="small"
+              danger={control.danger}
+              style={layout.control}
+              aria-label={control.label}
+              aria-pressed={control.pressed}
+              icon={control.icon}
+              disabled={!control.onPress}
+              onClick={control.onPress}
+            />
+          </Tooltip>
         ))}
       </div>
     </div>

@@ -27,11 +27,18 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
+  ConfigProvider,
   Popover as AntPopover,
   Typography as AntTypography,
 } from "antd";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import {
+  type CSSProperties,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -39,6 +46,7 @@ import {
   Button,
   Checkbox,
   IconButton,
+  INLINE_DIALOG,
   Popover,
   Select,
   TextButton,
@@ -69,17 +77,25 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
 
+/** Opened and closed by the binding's overlay session, never by antd. */
+const NO_TRIGGER: never[] = [];
+
+const INLINE_FLEX: CSSProperties = { display: "inline-flex" };
+
+/** The named region inside antd's popover; the popover draws the surface. */
+const HEADER_FILTER_PANEL: CSSProperties = {
+  ...INLINE_DIALOG,
+  minWidth: "20rem",
+};
+
 /** Funnel on the column header — the same field the Filters panel draws. */
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
 ) {
   const active = hasActiveHeaderFilter(props);
-  const triggerRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const label = filterLabel(props.def);
-  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(
-    null
-  );
+  const { getPopupContainer } = useContext(ConfigProvider.ConfigContext);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
     {
@@ -87,31 +103,43 @@ export function FilterHeaderTrigger<TRow>(
         ".ant-dropdown,.ant-select-dropdown,.ant-picker-dropdown,[role='listbox']",
     }
   );
-  useLayoutEffect(() => {
-    if (!open) {
-      setAnchor(null);
-      return;
-    }
-    const update = (): void => {
-      const box = triggerRef.current?.getBoundingClientRect();
-      if (box == null) return;
-      setAnchor({ top: box.bottom + 4, left: box.left });
-    };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
-  }, [open]);
   return (
-    <>
-      <span
-        {...sessionProps}
-        ref={triggerRef}
-        style={{ display: "inline-flex" }}
-      >
+    <AntPopover
+      // The binding's overlay session opens and closes the field; antd places
+      // it under the trigger, keeps it on screen and draws its surface.
+      open={open}
+      trigger={NO_TRIGGER}
+      placement="bottomLeft"
+      arrow={false}
+      // Fullscreen hides everything outside the promoted element, the body
+      // included; the field opens inside it while it is up.
+      getPopupContainer={(node) =>
+        (document.fullscreenElement as HTMLElement | null) ??
+        getPopupContainer?.(node) ??
+        document.body
+      }
+      content={
+        // Closed means gone: the field and its form leave with the session.
+        open ? (
+          <dialog
+            {...sessionProps}
+            id={panelId}
+            open
+            aria-label={label}
+            data-adapttable-part="filter-header-cell"
+            style={HEADER_FILTER_PANEL}
+          >
+            <AutoFilterForm
+              defs={[props.def]}
+              source={source}
+              labels={props.labels}
+              registry={props.registry}
+            />
+          </dialog>
+        ) : null
+      }
+    >
+      <span {...sessionProps} style={INLINE_FLEX}>
         <AntButton
           type={active ? "primary" : "text"}
           size="small"
@@ -130,44 +158,7 @@ export function FilterHeaderTrigger<TRow>(
           <FiltersIcon size={14} />
         </AntButton>
       </span>
-      {open &&
-        anchor != null &&
-        createPortal(
-          <dialog
-            {...sessionProps}
-            id={panelId}
-            open
-            aria-label={label}
-            data-adapttable-part="filter-header-cell"
-            style={{
-              position: "fixed",
-              top: anchor.top,
-              left: anchor.left,
-              right: "auto",
-              bottom: "auto",
-              margin: 0,
-              border: "none",
-              zIndex: 1050,
-              minWidth: "20rem",
-              padding: 12,
-              background: "var(--ant-color-bg-elevated, #fff)",
-              boxShadow:
-                "var(--ant-box-shadow-secondary, 0 6px 16px rgba(0,0,0,0.08))",
-              borderRadius: 8,
-            }}
-          >
-            <AutoFilterForm
-              defs={[props.def]}
-              source={source}
-              labels={props.labels}
-              registry={props.registry}
-            />
-          </dialog>,
-          // Fullscreen hides everything outside the promoted element, the body
-          // included; the field opens inside it while it is up.
-          (document.fullscreenElement as HTMLElement | null) ?? document.body
-        )}
-    </>
+    </AntPopover>
   );
 }
 
@@ -283,7 +274,6 @@ function RowMoveMenu({
             role="menuitem"
             block
             disabled={item.disabled}
-            title={item.disabledReason}
             data-adapttable-part="row-move-menu-item"
             style={{ height: "auto", textAlign: "start", whiteSpace: "normal" }}
             onClick={() => {
