@@ -4,6 +4,7 @@ import type {
   TableHeaderModel,
 } from "@adapttable/vue";
 import {
+  columnGroupCaption,
   columnGroupHeaderCaption,
   type DataTableClassNames,
   groupedHeaderAlign,
@@ -239,13 +240,15 @@ export function vuetifyHeaderRows<TRow>(
               class: names.columnGroup,
             },
             [
-              columnGroupHeaderCaption(cell.cell),
-              toggle
-                ? requiredControl(
-                    controls.ColumnGroupToggle,
-                    "ColumnGroupToggle"
-                  )({ ...toggle, className: names.columnGroupToggle })
-                : null,
+              columnGroupCaption(
+                columnGroupHeaderCaption(cell.cell),
+                toggle
+                  ? requiredControl(
+                      controls.ColumnGroupToggle,
+                      "ColumnGroupToggle"
+                    )({ ...toggle, className: names.columnGroupToggle })
+                  : null
+              ),
             ]
           );
         }),

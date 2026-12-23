@@ -22,6 +22,12 @@
   }
 }
 
+/* A cell editor spends its width on the value, not on padding around it. */
+.adapttable-vuetify-field[data-adapttable-part="edit-cell-editor"] .v-field {
+  --v-field-padding-start: 8px;
+  --v-field-padding-end: 4px;
+}
+
 /* A cell editor fits the row it opens in, the compact rows included; phone
    cards keep the touch-sized field above. */
 @media (min-width: 601px) {
@@ -69,6 +75,21 @@
 .adapttable-vuetify [data-adapttable-part="toolbar"],
 .adapttable-vuetify [data-adapttable-part="footer"] {
   padding: 16px;
+}
+
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-vuetify
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adapttable-vuetify [data-adapttable-part="bulk-bar"] {
+  padding: 8px 16px;
 }
 
 /* The field draws its own search icon; it pushes the toolbar controls to the
@@ -138,6 +159,27 @@
 
 .adapttable-vuetify [data-adapttable-part="header-cell"] {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The caption and the controls beside it share one middle line, and a caption
+ * that sorts starts where its column's text does. */
+.adapttable-vuetify
+  [data-adapttable-part="header-cell"]
+  > :is(
+    [data-adapttable-part="column-select"],
+    [data-adapttable-part="filter-header-trigger"]
+  ) {
+  vertical-align: middle;
+}
+.adapttable-vuetify [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 4px;
+}
+.adapttable-vuetify [data-adapttable-part="sort-button"] {
+  min-inline-size: 0;
+  padding-inline: 0;
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 .adapttable-vuetify [data-adapttable-part="tree-spacer"] {
@@ -423,7 +465,13 @@
   flex-direction: column;
   block-size: 100%;
 }
-.adapttable-vuetify-card[data-selected] {
+/* Vuetify outlines a surface in its text color; cards and panels take the
+ * border color of the table around them. */
+.adapttable-vuetify .adapttable-vuetify-card,
+.v-card[data-adapttable-part="saved-views-panel"] {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.adapttable-vuetify .adapttable-vuetify-card[data-selected] {
   border-color: rgb(var(--v-theme-primary));
   box-shadow: inset 0 0 0 1px rgb(var(--v-theme-primary));
 }
@@ -441,13 +489,20 @@
 .adapttable-vuetify-card-body {
   flex: 1 1 auto;
 }
+.adapttable-vuetify-card-header + .adapttable-vuetify-card-body {
+  padding-block-start: 0.75rem;
+}
 .adapttable-vuetify-card-body dl {
   display: grid;
   gap: 0.5rem;
   margin: 0;
   min-inline-size: 0;
 }
-.adapttable-vuetify-card [data-adapttable-part="card-row"] {
+.adapttable-vuetify-card-header [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.adapttable-vuetify-card dl > [data-adapttable-part="card-row"] {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr;
   align-items: baseline;
@@ -536,6 +591,14 @@
 .adapttable-vuetify-card [data-adapttable-part="edit-cell-activate"] {
   display: inline-flex;
   align-items: center;
+  white-space: normal;
+}
+.adapttable-vuetify-card
+  [data-adapttable-part="edit-cell-activate"]
+  .v-btn__content {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .adapttable-vuetify-card .v-selection-control__input {
   width: 44px;
