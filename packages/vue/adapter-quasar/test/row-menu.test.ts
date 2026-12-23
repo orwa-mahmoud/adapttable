@@ -12,6 +12,7 @@ for (const test of rowMenuTests({
   rowActions,
   selection,
   bulkActions,
+  menuIsList: true,
   danger: ".text-negative",
   install: (app) => app.use(Quasar),
 }))
