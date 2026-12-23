@@ -41,7 +41,11 @@ export const RekaMoveMenu = defineComponent(
     const captureTrigger = (element: HTMLElement | null) => {
       trigger.value = element;
     };
+    // The confirmation is drawn from the first move that asks on, and stays:
+    // it returns focus as it closes. A row nobody moved holds no dialog.
+    let asked = false;
     return () => {
+      asked ||= props.confirmation !== undefined;
       const ticket = generation;
       const current = () => active.value && ticket === generation;
       const confirmation = props.confirmation;
@@ -158,16 +162,18 @@ export const RekaMoveMenu = defineComponent(
           },
           { default: menuChildren }
         ),
-        h(
-          AlertDialogRoot,
-          {
-            open: active.value && confirmation !== undefined,
-            "onUpdate:open": (value: boolean) => {
-              if (!value) cancel();
-            },
-          },
-          { default: confirmPortal }
-        ),
+        asked
+          ? h(
+              AlertDialogRoot,
+              {
+                open: active.value && confirmation !== undefined,
+                "onUpdate:open": (value: boolean) => {
+                  if (!value) cancel();
+                },
+              },
+              { default: confirmPortal }
+            )
+          : null,
       ]);
     };
   },

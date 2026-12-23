@@ -42,7 +42,11 @@ export const HeadlessMoveMenu = defineComponent(
       },
       { flush: "sync" }
     );
+    // The confirmation is drawn from the first move that asks on, and stays:
+    // it returns focus as it closes. A row nobody moved holds no dialog.
+    let asked = false;
     return () => {
+      asked ||= props.confirmation !== undefined;
       const ticket = generation.value;
       const current = () => active.value && ticket === generation.value;
       const confirmation = props.confirmation;
@@ -72,54 +76,56 @@ export const HeadlessMoveMenu = defineComponent(
       );
       return h("span", { "data-adapttable-part": "row-move-menu" }, [
         menu,
-        h(
-          HeadlessDialog,
-          {
-            open: active.value && confirmation !== undefined,
-            role: "alertdialog",
-            showTitle: true,
-            label: confirmation?.title ?? "",
-            part: "row-move-confirmation",
-            className: "at-headless-confirm-dialog",
-            onClose: cancel,
-            onClosed: () => {
-              if (
-                current() &&
-                !props.confirmation &&
-                trigger.value?.isConnected
-              )
-                trigger.value.focus();
-            },
-          },
-          {
-            default: () => [
-              h(
-                "p",
-                { class: "at-headless-dialog-description" },
-                confirmation?.description
-              ),
-              h("div", { class: "at-headless-dialog-actions" }, [
-                headlessButton(
-                  {
-                    "data-adapttable-part": "row-move-cancel",
-                    onClick: cancel,
-                  },
-                  confirmation?.cancelLabel
-                ),
-                headlessButton(
-                  {
-                    "data-adapttable-part": "row-move-confirm",
-                    onClick: () => {
-                      if (current() && props.confirmation === confirmation)
-                        confirmation?.onConfirm();
-                    },
-                  },
-                  confirmation?.confirmLabel
-                ),
-              ]),
-            ],
-          }
-        ),
+        asked
+          ? h(
+              HeadlessDialog,
+              {
+                open: active.value && confirmation !== undefined,
+                role: "alertdialog",
+                showTitle: true,
+                label: confirmation?.title ?? "",
+                part: "row-move-confirmation",
+                className: "at-headless-confirm-dialog",
+                onClose: cancel,
+                onClosed: () => {
+                  if (
+                    current() &&
+                    !props.confirmation &&
+                    trigger.value?.isConnected
+                  )
+                    trigger.value.focus();
+                },
+              },
+              {
+                default: () => [
+                  h(
+                    "p",
+                    { class: "at-headless-dialog-description" },
+                    confirmation?.description
+                  ),
+                  h("div", { class: "at-headless-dialog-actions" }, [
+                    headlessButton(
+                      {
+                        "data-adapttable-part": "row-move-cancel",
+                        onClick: cancel,
+                      },
+                      confirmation?.cancelLabel
+                    ),
+                    headlessButton(
+                      {
+                        "data-adapttable-part": "row-move-confirm",
+                        onClick: () => {
+                          if (current() && props.confirmation === confirmation)
+                            confirmation?.onConfirm();
+                        },
+                      },
+                      confirmation?.confirmLabel
+                    ),
+                  ]),
+                ],
+              }
+            )
+          : null,
       ]);
     };
   },
