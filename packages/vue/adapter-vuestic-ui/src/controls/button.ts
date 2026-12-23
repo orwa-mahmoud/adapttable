@@ -1,5 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import {
+  eventHandlers,
+  isElementRef,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   defineComponent,
@@ -13,8 +17,7 @@ import {
 } from "vue";
 import { VaButton } from "vuestic-ui";
 
-import { eventHandlers, LISTENER } from "./handlers";
-import { isElementRef } from "./ref";
+import { LISTENER } from "./handlers";
 
 /**
  * Vuestic UI's button preset: its filled default for the primary tone,

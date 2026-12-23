@@ -1,10 +1,10 @@
 import {
+  firstTabbable,
   type TableAssistantSheetProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
 
-import { firstTabbable } from "../controls/focusTrap";
 import { VuesticDialog } from "../overlays/VuesticDialog";
 
 /**

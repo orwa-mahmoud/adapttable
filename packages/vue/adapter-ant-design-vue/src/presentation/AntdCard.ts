@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { Card } from "ant-design-vue";
 import {
   type ComponentPublicInstance,
@@ -10,8 +10,6 @@ import {
   type PropType,
   shallowRef,
 } from "vue";
-
-import { isElementRef } from "../controls/ref";
 
 /** The actual Ant Design Vue card root remains the semantic row and measurement target. */
 export const AntdCard = defineComponent(

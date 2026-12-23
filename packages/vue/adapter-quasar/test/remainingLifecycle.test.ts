@@ -1,10 +1,10 @@
+import { finishOverlayFocus } from "@adapttable/vue/adapter";
 import { mount } from "@vue/test-utils";
 import { QItem, Quasar } from "quasar";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
-import { finishOverlayFocus } from "../src/actions/focusHandoff";
 import { moveMenuFocus } from "../src/actions/menuFocus";
 import { contextMenu } from "../src/context-menu";
 import { quasarGroupingSlots } from "../src/grouping/controls";

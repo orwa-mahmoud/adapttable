@@ -6,6 +6,7 @@ import {
   FULLSCREEN_MODEL,
   useFeatureState,
   useFilterHeaderControl,
+  useOutsideDismiss,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { computed, Fragment, h, shallowRef, watch } from "vue";
@@ -18,7 +19,6 @@ import {
   BvnAnchoredPopover,
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
 
 defineOptions({ name: "BvnFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =

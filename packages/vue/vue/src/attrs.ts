@@ -1,5 +1,11 @@
 /** Complete semantic attribute forwarding for Vue's actual DOM target. */
-import { type ComponentPublicInstance, mergeProps, type VNodeProps } from "vue";
+import {
+  type ComponentPublicInstance,
+  computed,
+  type ComputedRef,
+  mergeProps,
+  type VNodeProps,
+} from "vue";
 export type Attrs = Readonly<Record<string, unknown>>;
 export type ElementRef<TElement extends Element = HTMLElement> = (
   element: TElement | null
@@ -153,4 +159,71 @@ export function composeElementRefs<TElement extends Element>(
     current = element;
     if (element !== null) for (const ref of refs) ref(element);
   };
+}
+/**
+ * A computed whose value keeps the previous object while the next one has
+ * the same entries: attributes are rebuilt as new objects on every read.
+ */
+export function keptAttrs<T extends object | undefined>(
+  read: () => T
+): ComputedRef<T> {
+  return computed<T>((previous) => {
+    const next = read();
+    if (!previous || !next) return next;
+    return sameAttrs(
+      previous as Readonly<Record<string, unknown>>,
+      next as Readonly<Record<string, unknown>>
+    )
+      ? previous
+      : next;
+  });
+}
+
+/**
+ * Whether two attribute objects draw the same: the same keys, each value the
+ * same, and a `style` object compared by its entries, since styles are
+ * rebuilt as new objects.
+ */
+export function sameAttrs(
+  previous: Readonly<Record<string, unknown>>,
+  next: Readonly<Record<string, unknown>>
+): boolean {
+  const keys = Object.keys(next);
+  return (
+    keys.length === Object.keys(previous).length &&
+    keys.every((key) =>
+      key === "style"
+        ? sameEntries(previous[key], next[key])
+        : Object.is(previous[key], next[key])
+    )
+  );
+}
+
+/**
+ * Whether two style values are the same: styles are plain data (objects,
+ * arrays of them, strings, numbers), so they compare by their contents.
+ */
+function sameEntries(previous: unknown, next: unknown): boolean {
+  if (Object.is(previous, next)) return true;
+  if (!isKeyable(previous) || !isKeyable(next)) return false;
+  if (Array.isArray(previous) || Array.isArray(next)) {
+    return (
+      Array.isArray(previous) &&
+      Array.isArray(next) &&
+      previous.length === next.length &&
+      previous.every((item, index) => sameEntries(item, next[index]))
+    );
+  }
+  const before = previous as Record<string, unknown>;
+  const after = next as Record<string, unknown>;
+  const keys = Object.keys(after);
+  return (
+    keys.length === Object.keys(before).length &&
+    keys.every((key) => sameEntries(before[key], after[key]))
+  );
+}
+
+/** Whether a value can key a weak map. */
+export function isKeyable(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
 }

@@ -15,7 +15,7 @@ import {
   featureStateKey,
   type UndoRedoToolbarProps,
 } from "@adapttable/core/binding";
-import type { MaybeRefOrGetter, VNodeChild } from "vue";
+import type { Component, MaybeRefOrGetter, VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 
@@ -85,6 +85,14 @@ export const CONTEXT_MENU_MODEL = featureStateKey<ContextMenuModel>(
 );
 export const SIDE_PANEL_MODEL = featureStateKey<SidePanelControlModel>(
   "vue-side-panel-model"
+);
+/**
+ * The component that lays the table out beside its side panel. The side
+ * panel feature publishes it, so a table without that feature does not load
+ * the layout.
+ */
+export const SIDE_PANEL_LAYOUT = featureStateKey<Component>(
+  "vue-side-panel-layout"
 );
 export const EXPORT_MODEL =
   featureStateKey<ExportHandlerState>("vue-export-model");

@@ -18,6 +18,7 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeSlots,
   tableRowView,
   withProps,
@@ -29,8 +30,24 @@ import type { DataTableClassNames } from "../types";
 import { naiveCellContent, requireControl } from "./content";
 import { naiveElement } from "./nativeElement";
 
-/** NTable's automatic layout may shrink a preferred width; a user override is a floor. */
+/** A cell's attributes with a user's width as a floor, by the attributes they come from. */
+const USER_SIZED = new WeakMap<Attrs, Attrs>();
+
+/**
+ * NTable's automatic layout may shrink a preferred width; a user override is
+ * a floor. The cells of a column share their attributes, so the answer for
+ * one is the answer for all of them.
+ */
 function userSizedAttrs<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
+  let sized = USER_SIZED.get(attrs);
+  if (!sized) {
+    sized = userSizedStyle(attrs, column);
+    USER_SIZED.set(attrs, sized);
+  }
+  return sized;
+}
+
+function userSizedStyle<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
   const style = normalizeStyle(attrs.style);
   if (!style || typeof style !== "object" || !("width" in style)) return attrs;
   const raw = style.width;
@@ -269,11 +286,13 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
     const row = (item: TableRowModel<TRow>): VNode => {
       const rowCells = item.cells.map((entry) =>
         cell(
-          mergeVueAttrs(userSizedAttrs(entry.attrs, entry.context.column), {
-            key: entry.key,
-            class: names.td,
-            "data-adapttable-part": "cell",
-          }),
+          tableCellProps(
+            {
+              key: entry.key,
+              attrs: userSizedAttrs(entry.attrs, entry.context.column),
+            },
+            names.td
+          ),
           () =>
             naiveCellContent(entry, item, controls, names, !model.expandLabel)
         )

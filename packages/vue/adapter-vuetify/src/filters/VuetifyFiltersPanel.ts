@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  FUNNEL_PATH,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, type PropType } from "vue";
@@ -40,7 +41,7 @@ function useVuetifyFiltersPanel(props: {
         },
         content: [
           h(VIcon, {
-            icon: "M3 4h18l-7 8v7l-4 2v-9z",
+            icon: FUNNEL_PATH,
             size: 16,
             "aria-hidden": true,
             "data-adapttable-part": "filters-icon",

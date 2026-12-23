@@ -1,4 +1,4 @@
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { firstTabbable, scheduleTick, trapTab } from "@adapttable/vue/adapter";
 import {
   defineComponent,
   h,
@@ -12,8 +12,6 @@ import {
   watch,
 } from "vue";
 import { VaModal } from "vuestic-ui";
-
-import { firstTabbable, trapTab } from "../controls/focusTrap";
 
 export type DialogDismissReason = "escape" | "outside";
 

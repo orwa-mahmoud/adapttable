@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { type ButtonInstance, ElButton } from "element-plus";
 import {
   defineComponent,
@@ -10,8 +10,6 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
-
-import { isElementRef } from "./ref";
 
 const ElementButton = defineComponent(
   (

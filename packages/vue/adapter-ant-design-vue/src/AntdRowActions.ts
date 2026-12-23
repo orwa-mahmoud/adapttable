@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  eventHandlers,
   rowActionContent,
   type RowActionsLayout,
   scheduleTick,
@@ -18,7 +19,6 @@ import {
 } from "vue";
 
 import { antdButton } from "./controls/button";
-import { eventHandlers } from "./controls/handlers";
 import { focusOnOpen, handleMenuKey } from "./controls/menuKeyboard";
 import { popupContainer } from "./controls/popupContainer";
 

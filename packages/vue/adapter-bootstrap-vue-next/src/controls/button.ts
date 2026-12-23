@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { BButton } from "bootstrap-vue-next";
 import {
   type ComponentPublicInstance,
@@ -11,8 +11,6 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
-
-import { isElementRef } from "./ref";
 
 /**
  * Bootstrap's button variant: `primary` for the tone, a borderless `link`

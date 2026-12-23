@@ -1,3 +1,4 @@
+import { slotRender } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -13,7 +14,9 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { SIDE_PANEL_CONTROL } from "../src/actions/contracts";
 import { selection } from "../src/features/headlessFactories";
+import { extendFeature } from "../src/features/tableFeature";
 import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
@@ -23,6 +26,7 @@ import {
   MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
+import { sidePanel } from "../src/side-panel";
 import { useFrontendData } from "../src/source/useFrontendData";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { useDataTableShell } from "../src/useDataTableShell";
@@ -547,3 +551,109 @@ it.each([false, true])(
     expect(drawn).toEqual(["true"]);
   }
 );
+
+describe("the table body's own component", () => {
+  function mountSurface(
+    features: DataTableProps<Row>["features"],
+    step = shallowRef(0)
+  ) {
+    const searches = vi.fn();
+    const created: string[] = [];
+    const Table = defineComponent({
+      setup() {
+        const props: DataTableProps<Row> = {
+          ...options,
+          forceMobile: false,
+          features,
+        };
+        const model = useDataTableShell(() => props);
+        const slots: DataTableSurfaceSlots<Row> = {
+          ...paint(),
+          Search: ({ attrs, label }) => {
+            searches();
+            return h("kit-search", attrs, label);
+          },
+          Desktop: () => h("kit-desktop-body", `step ${String(step.value)}`),
+        };
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model,
+            options: props,
+            slots,
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    const root = document.createElement("div");
+    document.body.append(root);
+    const app = createApp(Table);
+    app.mixin({
+      created(this: { $options: { name?: string } }) {
+        if (this.$options.name) created.push(this.$options.name);
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => {
+      app.unmount();
+      root.remove();
+    });
+    return { root, searches, created, step };
+  }
+
+  it("draws only the body again when something the body reads changes", async () => {
+    const { root, searches, step } = mountSurface(undefined);
+    await nextTick();
+    searches.mockClear();
+    step.value = 1;
+    await nextTick();
+    expect(root.querySelector("kit-desktop-body")?.textContent).toBe("step 1");
+    expect(searches).not.toHaveBeenCalled();
+  });
+
+  it("mounts the side panel's layout only for a table that has a side panel", async () => {
+    const plain = mountSurface(undefined);
+    await nextTick();
+    expect(plain.created).not.toContain("SidePanelLayoutChrome");
+    expect(plain.root.querySelector("kit-desktop-body")).not.toBeNull();
+
+    const open = shallowRef<string | null>("notes");
+    const withPanel = mountSurface([
+      extendFeature(
+        sidePanel({
+          open,
+          onOpenChange: (key) => {
+            open.value = key;
+          },
+          panels: [{ key: "notes", label: "Notes", content: "Notes" }],
+        }),
+        [slotRender(SIDE_PANEL_CONTROL, () => h("kit-side-panel"))]
+      ),
+    ]);
+    await nextTick();
+    expect(withPanel.created).toContain("SidePanelLayoutChrome");
+    const region = withPanel.root.querySelector(
+      '[data-adapttable-part="table-region"]'
+    );
+    expect(region?.querySelector("kit-desktop-body")).not.toBeNull();
+    expect(region?.querySelector("kit-side-panel")).not.toBeNull();
+
+    // The table stays where it is while the panel closes and opens: the
+    // same element, with focus still inside it.
+    const body = withPanel.root.querySelector<HTMLElement>("kit-desktop-body");
+    if (!body) throw new Error("No body");
+    body.tabIndex = 0;
+    body.focus();
+    open.value = null;
+    await nextTick();
+    expect(withPanel.root.querySelector("kit-side-panel")).toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
+    open.value = "notes";
+    await nextTick();
+    expect(withPanel.root.querySelector("kit-side-panel")).not.toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
+  });
+});

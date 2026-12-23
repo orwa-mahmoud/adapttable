@@ -1,7 +1,10 @@
 import {
+  isElementRef,
   type ManagedOverlayPanelProps,
+  rtlScrollbarGutter,
   scheduleTick,
   useElementRef,
+  useOutsideDismiss,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -14,14 +17,11 @@ import {
   watch,
 } from "vue";
 
-import { isElementRef } from "../controls/ref";
 import {
   BvnAnchoredPopover,
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
 import { BvnCard } from "../presentation/BvnCard";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 
 export const BvnColumnMenuPanel = defineComponent(
   (props: {

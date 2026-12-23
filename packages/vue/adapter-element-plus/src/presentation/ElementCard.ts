@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { type CardInstance, ElCard } from "element-plus";
 import {
   type CSSProperties,
@@ -9,8 +9,6 @@ import {
   type PropType,
   shallowRef,
 } from "vue";
-
-import { isElementRef } from "../controls/ref";
 
 /** The actual ElCard root remains the semantic row and measurement target. */
 export const ElementCard = defineComponent(

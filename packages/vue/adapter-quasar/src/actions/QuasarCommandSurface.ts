@@ -1,4 +1,5 @@
 import {
+  finishOverlayFocus,
   type ManagedCommandPaletteSurfaceProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -10,8 +11,6 @@ import {
   type PropType,
   shallowRef,
 } from "vue";
-
-import { finishOverlayFocus } from "./focusHandoff";
 
 /** QDialog owns focus containment and dismissal; unmount finishes its focus handoff. */
 export const QuasarCommandSurface = defineComponent(

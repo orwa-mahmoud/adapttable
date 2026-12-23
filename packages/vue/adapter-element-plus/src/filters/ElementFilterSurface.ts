@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  rtlScrollbarGutter,
   scheduleTick,
   useFeatureState,
   useScopeActivity,
@@ -21,8 +22,6 @@ import {
   watch,
   withDirectives,
 } from "vue";
-
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 
 /** Kit overlays retain their own positioning, focus trap and modal backdrop. */
 export const ElementFilterSurface = defineComponent(

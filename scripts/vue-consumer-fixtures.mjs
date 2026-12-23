@@ -48,6 +48,7 @@ export const VUE_OPTIONAL_BASE_MARKERS = [
   "GroupingPanelChrome",
   "createRowReorderController",
   "RowReorderChrome",
+  "SidePanelLayoutChrome",
   "row-actions-trigger",
   "row-actions-menu",
   "TableAssistantChrome",

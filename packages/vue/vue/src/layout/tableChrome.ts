@@ -265,6 +265,42 @@ function hasHeaderActionContent(content: VNodeChild): boolean {
   }
   return typeof content !== "string" || content.trim().length > 0;
 }
+/** The props made of a cell's attributes, by that attributes object. */
+const CELL_PROPS = new WeakMap<
+  Attrs,
+  {
+    readonly className: string | undefined;
+    readonly props: Record<string, unknown>;
+  }
+>();
+/**
+ * A body cell's props: its own attributes under the kit's class, its part
+ * and its key. The cells of a column share their attributes, so they share
+ * this object too, and Vue has nothing to compare when a row is drawn again.
+ * Never write to it.
+ *
+ * @param cell - The cell's model.
+ * @param className - The kit's class for a body cell.
+ *
+ * @public
+ */
+export function tableCellProps<TRow>(
+  cell: Pick<TableCellModel<TRow>, "key" | "attrs">,
+  className?: string
+): Record<string, unknown> {
+  const known = CELL_PROPS.get(cell.attrs);
+  if (known && known.className === className && known.props.key === cell.key)
+    return known.props;
+  const props = {
+    ...mergeVueAttrs(cell.attrs, {
+      class: className,
+      "data-adapttable-part": "cell",
+    }),
+    key: cell.key,
+  };
+  CELL_PROPS.set(cell.attrs, { className, props });
+  return props;
+}
 /**
  * One empty set of class names, so a table drawn without any passes the same
  * object to its rows on every draw.
@@ -611,17 +647,9 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             : null,
           columnSpacer("td", "start"),
           ...row.cells.map((cell) =>
-            h(
-              "td",
-              {
-                ...mergeVueAttrs(cell.attrs, {
-                  class: classNames.td,
-                  "data-adapttable-part": "cell",
-                }),
-                key: cell.key,
-              },
-              [cellContent(cell, row, slots, classNames, !model.expandLabel)]
-            )
+            h("td", tableCellProps(cell, classNames.td), [
+              cellContent(cell, row, slots, classNames, !model.expandLabel),
+            ])
           ),
           columnSpacer("td", "end"),
           model.actionsLabel

@@ -41,6 +41,7 @@ import {
   watchEffect,
 } from "vue";
 
+import type { ElementRef } from "../attrs";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import {
   projectedRowHeight,
@@ -95,6 +96,31 @@ function slotRows<TRow>(
 ): readonly TableRowModel<TRow>[] {
   return slots.flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : []));
 }
+/** What a window added to a row, and the row it made of it. */
+interface WindowedRow<TRow> {
+  readonly index: number;
+  readonly stamp: unknown;
+  readonly row: ElementRef<Element> | undefined;
+  readonly detail: ElementRef<Element> | undefined;
+  readonly wiring: TableRowModel<TRow>;
+}
+/**
+ * The rows one surface's window made, by the row each came from. A row a
+ * scroll step leaves where it was is handed back as the same object, so it
+ * is not drawn again.
+ */
+export type WindowedRows<TRow> = WeakMap<
+  TableRowModel<TRow>,
+  WindowedRow<TRow>
+>;
+/**
+ * The body's slots with the scrolled section cut to a window.
+ *
+ * @param kept - The rows an earlier pass made; give the same map on every
+ *   pass over one surface.
+ * @param stamp - What `rowAria` reads beside the row: a row made under
+ *   another stamp is made again.
+ */
 export function windowBodySlots<TRow>(
   slots: readonly TableBodySlot<TRow>[],
   window: KeyedVirtualization,
@@ -105,44 +131,79 @@ export function windowBodySlots<TRow>(
     key: string
   ) => (node: Element | null) => void,
   sections = bodySections(slots),
-  rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"]
+  rowAria?: (row: TableRowModel<TRow>) => TableRowModel<TRow>["attrs"],
+  kept: WindowedRows<TRow> = new WeakMap(),
+  stamp?: unknown
 ): readonly TableBodySlot<TRow>[] {
   if (!window.enabled) return slots;
   const { before, scroll, after } = sections;
+  const windowed = (
+    base: TableRowModel<TRow>,
+    index: number,
+    row?: ElementRef<Element>,
+    detail?: ElementRef<Element>
+  ): TableRowModel<TRow> => {
+    const known = kept.get(base);
+    // The refs are compared too: an owner that left and came back hands out
+    // new ones for the same key and index.
+    if (
+      known?.index === index &&
+      known.stamp === stamp &&
+      known.row === row &&
+      known.detail === detail
+    )
+      return known.wiring;
+    // The row's own getters stay getters, so what it reads lazily is still
+    // read when it is drawn. Written out where it is used: the window is a
+    // file of its own, and a helper shared with the table's first file would
+    // have to be kept apart in that file for it.
+    const lazy = (get: () => unknown): PropertyDescriptor => ({
+      get,
+      enumerable: true,
+      configurable: true,
+    });
+    const wiring = Object.defineProperties(
+      {},
+      {
+        ...Object.getOwnPropertyDescriptors(base),
+        attrs: lazy(() => ({
+          ...base.attrs,
+          ...rowAria?.(base),
+          ...(row ? { "data-index": index, ref: row } : {}),
+        })),
+        ...(detail
+          ? {
+              detail: lazy(
+                () => base.detail && { ...base.detail, measure: detail }
+              ),
+            }
+          : {}),
+      }
+    ) as TableRowModel<TRow>;
+    kept.set(base, { index, stamp, row, detail, wiring });
+    return wiring;
+  };
   const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
     if (!rowAria || slot.kind !== "row" || slot.wiring.summary) return slot;
-    return {
-      ...slot,
-      wiring: {
-        ...slot.wiring,
-        attrs: { ...slot.wiring.attrs, ...rowAria(slot.wiring) },
-      },
-    };
+    return { ...slot, wiring: windowed(slot.wiring, -1) };
   };
   const visible = window.indices.flatMap((index): TableBodySlot<TRow>[] => {
     const slot = scroll[index];
     if (!slot) return [];
-    const attrs = { "data-index": index, ref: measure(index, false, slot.key) };
+    // Asked for on every pass: the refs drop an owner a pass did not name.
+    const ref = measure(index, false, slot.key);
     return [
       slot.kind === "row"
         ? {
             ...slot,
-            wiring: {
-              ...slot.wiring,
-              attrs: {
-                ...slot.wiring.attrs,
-                ...rowAria?.(slot.wiring),
-                ...attrs,
-              },
-              detail: slot.wiring.detail
-                ? {
-                    ...slot.wiring.detail,
-                    measure: measure(index, true, slot.key),
-                  }
-                : undefined,
-            },
+            wiring: windowed(
+              slot.wiring,
+              index,
+              ref,
+              measure(index, true, slot.key)
+            ),
           }
-        : { ...slot, attrs },
+        : { ...slot, attrs: { "data-index": index, ref } },
     ];
   });
   return [
@@ -473,6 +534,8 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     )
       context.table.loadMore();
   });
+  const keptRows: WindowedRows<TRow> = new WeakMap();
+  const keptCards: WindowedRows<TRow> = new WeakMap();
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
     const { estimate } = sizing.value;
@@ -502,67 +565,82 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         estimateSize: estimate,
       });
     }
-    const measure = (index: number, detail: boolean, key: string) =>
-      refs.ref("desktop", key, index, detail ? "detail" : "row");
     const rowCount = gridRowCount(context.source.value);
-    const desktopSlots = windowBodySlots(
-      body.value.desktop.bodySlots ?? [],
-      window,
-      body.value.desktop.columnCount,
-      measure,
-      desktopSections.value,
-      (row) => gridRowAttributes({ enabled: false, windowed: true }, row.index)
-    );
-    const mobileSlots = windowBodySlots(
-      body.value.mobile.bodySlots ?? [],
-      window,
-      1,
-      (index, _detail, key) => refs.ref("mobile", key, index, "row"),
-      mobileSections.value,
-      (row) => cardPositionAttributes(rowCount, row.index, true)
-    );
-    const desktopRows = window.enabled
-      ? slotRows(desktopSlots)
-      : body.value.desktop.rows;
-    const mobileRows = window.enabled
-      ? slotRows(mobileSlots)
-      : body.value.mobile.rows;
+    // Only the surface on screen is cut to the window: the other one is not
+    // drawn, and building it would build every card beside every row.
+    const cards = mobile.value;
+    const desktopSlots = cards
+      ? undefined
+      : windowBodySlots(
+          body.value.desktop.bodySlots ?? [],
+          window,
+          body.value.desktop.columnCount,
+          (index, detail, key) =>
+            refs.ref("desktop", key, index, detail ? "detail" : "row"),
+          desktopSections.value,
+          (row) =>
+            gridRowAttributes({ enabled: false, windowed: true }, row.index),
+          keptRows
+        );
+    const mobileSlots = cards
+      ? windowBodySlots(
+          body.value.mobile.bodySlots ?? [],
+          window,
+          1,
+          (index, _detail, key) => refs.ref("mobile", key, index, "row"),
+          mobileSections.value,
+          (row) => cardPositionAttributes(rowCount, row.index, true),
+          keptCards,
+          rowCount
+        )
+      : undefined;
     refs.finish();
     const desktop = body.value.desktop;
-    const desktopColumns = windowBodyColumns(
-      {
-        ...desktop,
-        attrs:
-          window.enabled && desktop.attrs.role !== "treegrid"
-            ? { ...desktop.attrs, "aria-rowcount": rowCount }
-            : desktop.attrs,
-        rows: desktopRows,
-        bodySlots: desktopSlots,
-      },
-      {
-        enabled: !printing.value && columnsWindowed.value,
-        viewport: viewport.value,
-        widths: context.table.columnWidths.value,
-        pinnedKeys: new Set(
-          Object.keys(context.table.layout.value.state.pinned)
-        ),
-        pinnedSides: context.table.layout.value.state.pinned,
-        ...injectedWidths.value,
-        collapsedGroups: context.table.layout.value.state.collapsedGroups,
-        groupedHeaderPlan: context.table.groupedHeaderPlan.value,
-        collapsible: context.table.headerPlan.value?.some((level) =>
-          level.some((cell) => cell.kind === "group" && cell.cell.collapsible)
-        ),
-      }
-    );
+    const desktopColumns = desktopSlots
+      ? windowBodyColumns(
+          {
+            ...desktop,
+            attrs:
+              window.enabled && desktop.attrs.role !== "treegrid"
+                ? { ...desktop.attrs, "aria-rowcount": rowCount }
+                : desktop.attrs,
+            rows: window.enabled ? slotRows(desktopSlots) : desktop.rows,
+            bodySlots: desktopSlots,
+          },
+          {
+            enabled: !printing.value && columnsWindowed.value,
+            viewport: viewport.value,
+            widths: context.table.columnWidths.value,
+            pinnedKeys: new Set(
+              Object.keys(context.table.layout.value.state.pinned)
+            ),
+            pinnedSides: context.table.layout.value.state.pinned,
+            ...injectedWidths.value,
+            collapsedGroups: context.table.layout.value.state.collapsedGroups,
+            groupedHeaderPlan: context.table.groupedHeaderPlan.value,
+            collapsible: context.table.headerPlan.value?.some((level) =>
+              level.some(
+                (cell) => cell.kind === "group" && cell.cell.collapsible
+              )
+            ),
+          }
+        )
+      : desktop;
     return {
       logicalRows: logicalRows.value,
       projection: {
         desktop: desktopColumns,
-        mobile: {
-          ...body.value.mobile,
-          rows: mobileRows,
-          bodySlots: mobileSlots,
+        // A getter: the cards of a table drawing rows are built only if
+        // something asks for them.
+        get mobile() {
+          const all = body.value.mobile;
+          return mobileSlots
+            ? {
+                ...all,
+                rows: window.enabled ? slotRows(mobileSlots) : all.rows,
+                bodySlots: mobileSlots,
+              }
+            : all;
         },
       },
       scrollToColumn: (columnKey) => {

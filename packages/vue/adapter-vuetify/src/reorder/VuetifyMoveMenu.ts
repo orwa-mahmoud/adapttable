@@ -1,4 +1,5 @@
 import {
+  finishOverlayFocus,
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -14,7 +15,6 @@ import { VDialog } from "vuetify/components/VDialog";
 import { VList, VListItem } from "vuetify/components/VList";
 import { VMenu } from "vuetify/components/VMenu";
 
-import { finishOverlayFocus } from "../actions/focusHandoff";
 import { vuetifyButton } from "../controls";
 
 /** Local open state is presentation-only; destinations and approval stay shared. */

@@ -97,7 +97,6 @@ import { ContrastRules } from '@adapttable/core/binding';
 import { createMenuNavigation } from '@adapttable/core/binding';
 import { CSSProperties } from 'vue';
 import { CssProperties } from '@adapttable/core/binding';
-import { CssProperties as CssProperties_2 } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
@@ -1944,6 +1943,9 @@ export { EMPTY_ROW_PIN_STATE }
 // @public
 export function eraseTableRuntime<TRow>(runtime: TableRuntime<TRow>): TableRuntime<unknown>;
 
+// @public
+export function eventHandlers<TEvent>(value: unknown): ((event: TEvent) => void)[];
+
 // @public (undocumented)
 export const EXPORT_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly model: ExportHandlerState;
@@ -2626,9 +2628,20 @@ export { FindButtonProps }
 
 export { FindSearchProps }
 
+// @public
+export function finishOverlayFocus(opener: HTMLElement | null, root: HTMLElement | null, current: () => boolean): void;
+
+// @public
+export function firstTabbable(panel: HTMLElement, ignore?: string): HTMLElement | undefined;
+
 export { flattenColumnTree }
 
 export { flattenFeatures }
+
+// @public
+export function focusControlRef(kit: string, set: (target: {
+    focus(): void;
+} | null) => void): VNodeProps["ref"];
 
 // @public
 export interface FooterContext<TRow, TValue = unknown> {
@@ -2660,6 +2673,14 @@ export interface FullscreenControlProps extends ViewControlPresentation {
 }
 
 export { FullscreenState }
+
+// @public
+export const FUNNEL_PATH = "M3 4h18l-7 8v7l-4 2v-9z";
+
+// @public
+export function funnelGlyph(attrs: Readonly<Record<string, unknown>>, outline?: {
+    readonly strokeWidth?: number;
+}): VNode;
 
 // @public (undocumented)
 export const GRID_ANNOUNCER: FeatureSlotKey<GridFocusAnnouncerSlotProps<GridFocusState> & {
@@ -2891,6 +2912,9 @@ export { isColumnGroupStubKey }
 
 export { isColumnGroupSummaryKey }
 
+// @public
+export function isElementRef(value: unknown): value is ElementRef<Element>;
+
 export { isExtraEntry }
 
 // @public
@@ -3093,7 +3117,13 @@ export { partitionPinnedRows }
 
 export { PIN_BOTTOM_ACTION_KEY }
 
+// @public
+export const PIN_PATH = "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7";
+
 export { PIN_TOP_ACTION_KEY }
+
+// @public
+export function pinGlyph(): VNode;
 
 export { PINNED_BOTTOM_PART }
 
@@ -3433,6 +3463,9 @@ export { rowSpanSignature }
 
 export { rowStyleSignature }
 
+// @public
+export function rtlScrollbarGutter(dir: string | undefined, view: Window | null | undefined): string;
+
 // @public (undocumented)
 export const SAVED_VIEWS_CONTROL: FeatureSlotKey<SavedViewsControlProps>;
 
@@ -3573,11 +3606,13 @@ export interface SidePanelControlModel extends Omit<SidePanelOptions, "open"> {
 // @public (undocumented)
 export const SidePanelLayoutChrome: DefineSetupFnComponent<    {
 readonly open: boolean;
+readonly reserved?: boolean;
 readonly side?: "start" | "end";
 readonly mobile?: boolean;
 readonly panel: () => VNodeChild;
 }, {}, {}, {
 readonly open: boolean;
+readonly reserved?: boolean;
 readonly side?: "start" | "end";
 readonly mobile?: boolean;
 readonly panel: () => VNodeChild;
@@ -3802,6 +3837,9 @@ export interface TableCellModel<TRow> {
     // (undocumented)
     readonly tree?: TreeCellModel<TRow>;
 }
+
+// @public
+export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string): Record<string, unknown>;
 
 // @public (undocumented)
 export interface TableChromeClassNames extends TableSummaryClassNames {
@@ -4340,6 +4378,9 @@ export function toVueAttrs(attrs: Attrs, options?: {
 // @public
 export function toVueStyle(style: unknown): unknown;
 
+// @public
+export function trapTab(event: KeyboardEvent, panel: HTMLElement, ignore?: string): boolean;
+
 // @public (undocumented)
 export interface TreeCellModel<TRow> {
     // (undocumented)
@@ -4656,24 +4697,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
             sortAttrs?: Attrs;
             context: HeaderContext<TRow, unknown>;
         }[];
-        rows: TableRowModel<TRow>[];
-        bodySlots: ((ChromeVirtualPadSlot & {
-            readonly attrs?: Attrs;
-        }) | (ChromeExtraSlot<VNodeChild, CssProperties_2> & {
-            readonly coveredSlots?: ReadonlySet<number>;
-        } & {
-            readonly attrs?: Attrs;
-        }) | (ChromeGroupSlot<TRow> & {
-            readonly model?: GroupRowModel<TRow> | undefined;
-        } & {
-            readonly attrs?: Attrs;
-        }) | {
-            wiring: TableRowModel<TRow>;
-            kind: "row";
-            key: string;
-            attrs?: Attrs;
-        })[] | undefined;
         headerRowAttrs: Attrs;
+        rows: readonly TableRowModel<TRow>[];
+        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
         headerCheckboxAttrs?: SelectionCheckboxAttrs;
         columnCount: number;
         actionsLabel?: string;
@@ -4689,24 +4715,9 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     }>;
     mobile: ComputedRef<{
         summary: TableSummaryModel<TRow> | undefined;
-        rows: TableRowModel<TRow>[];
-        bodySlots: ((ChromeVirtualPadSlot & {
-            readonly attrs?: Attrs;
-        }) | (ChromeExtraSlot<VNodeChild, CssProperties_2> & {
-            readonly coveredSlots?: ReadonlySet<number>;
-        } & {
-            readonly attrs?: Attrs;
-        }) | (ChromeGroupSlot<TRow> & {
-            readonly model?: GroupRowModel<TRow> | undefined;
-        } & {
-            readonly attrs?: Attrs;
-        }) | {
-            wiring: TableRowModel<TRow>;
-            kind: "row";
-            key: string;
-            attrs?: Attrs;
-        })[] | undefined;
         attrs: Attrs;
+        rows: readonly TableRowModel<TRow>[];
+        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
     }>;
     bodyProjection: ComputedRef<TableBodyProjection<TRow>>;
     bodyWindow: Readonly<ShallowRef<BodyWindowModel<TRow> | undefined>>;
@@ -4743,6 +4754,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     renderActionOverlays: (classNames?: Readonly<Record<string, string | undefined>>) => VNodeChild[];
     renderSidePanel: (classNames?: Readonly<Record<string, string | undefined>>) => VNodeChild[];
     sidePanel: Readonly<ShallowRef<SidePanelControlModel | undefined>>;
+    sidePanelLayout: Readonly<ShallowRef<Component | undefined>>;
     renderGroupingPanel: () => VNodeChild[];
     groupingPanel: Readonly<ShallowRef<GroupingPanelProps<TRow> | undefined>>;
     slotFills: ComputedRef<ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>>;
@@ -4903,6 +4915,9 @@ export function useLocaleLabels(environment: Readonly<Ref<KitEnvironment>>): Com
 
 // @public (undocumented)
 export function useMobileCardsModel<TRow>(table: UseDataTableResult<TRow>, desktop: ComputedRef<DesktopTableModel<TRow>>): ComputedRef<MobileCardsModel<TRow>>;
+
+// @public
+export function useOutsideDismiss(enabled: () => boolean, document: () => Document | undefined, inside: () => readonly (Element | null | undefined)[], onOutside: (event: MouseEvent) => void): void;
 
 // @public
 export function useRegisteredFilterRender<TRow>(input: MaybeRefOrGetter<Pick<FilterHeaderControlOptions<TRow>, "def" | "source" | "labels" | "registry" | "className">>): ComputedRef<VNodeChild | undefined>;

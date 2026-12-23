@@ -1,7 +1,10 @@
 import {
+  isElementRef,
   type ManagedOverlayPanelProps,
+  rtlScrollbarGutter,
   scheduleTick,
   useElementRef,
+  useOutsideDismiss,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -15,14 +18,11 @@ import {
   watch,
 } from "vue";
 
-import { isElementRef } from "../controls/ref";
 import {
   AntdAnchoredPopover,
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
 import { AntdCard } from "../presentation/AntdCard";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 import { columnMenuContainer } from "./panelContext";
 
 export const AntdColumnMenuPanel = defineComponent(

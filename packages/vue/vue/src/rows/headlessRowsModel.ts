@@ -27,9 +27,9 @@ import {
   rowPositions,
   treeTableAria,
 } from "@adapttable/core/binding";
-import { toValue, type VNodeChild } from "vue";
+import { computed, toValue, type VNodeChild } from "vue";
 
-import { mergeVueAttrs } from "../attrs";
+import { type Attrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
 import {
   hierarchyCell,
@@ -42,6 +42,7 @@ import type {
   TableBodyProjectionInput,
 } from "../layout/modelChannels";
 import {
+  columnCellAttrs,
   lazyCells,
   type TableBodySlot,
   type TableCellModel,
@@ -97,6 +98,32 @@ export function projectedRowHeight(row: object): number | null | undefined {
   return height === undefined ? undefined : (height() ?? null);
 }
 
+/**
+ * A column's cell attributes with the span of one that an assembled body
+ * states on every cell, by the column's attributes object and by whether the
+ * cell is a tree's grid cell.
+ */
+const UNSPANNED: readonly [WeakMap<Attrs, Attrs>, WeakMap<Attrs, Attrs>] = [
+  new WeakMap(),
+  new WeakMap(),
+];
+
+/** The one attributes object for a column's unspanned cells. */
+function unspannedCellAttrs(shared: Attrs, gridcell: boolean): Attrs {
+  const known = UNSPANNED[gridcell ? 1 : 0];
+  let attrs = known.get(shared);
+  if (!attrs) {
+    attrs = {
+      ...shared,
+      colspan: 1,
+      rowspan: 1,
+      ...(gridcell ? { role: "gridcell" } : {}),
+    };
+    known.set(shared, attrs);
+  }
+  return attrs;
+}
+
 /** A row-key reader that reads each row's key once. */
 function keyCache<TRow>(rowKey: (row: TRow) => string): (row: TRow) => string {
   const keys = new Map<TRow, string>();
@@ -129,7 +156,9 @@ export type HeadlessBodySlot<TRow> = TableBodySlot<TRow>;
 export function projectHeadlessRows<TRow>(
   input: TableBodyProjectionInput<TRow>
 ): TableBodyProjection<TRow> {
-  const { table, desktop, mobile, grouping, tree, detail, selection } = input;
+  // `input.mobile` is read where cards are drawn: reading it builds the card
+  // model of every row.
+  const { table, desktop, grouping, tree, detail, selection } = input;
   const pinning = grouping || tree ? undefined : input.pinning;
   const options = input.options as HeadlessRowsOptions<TRow>;
   const assembly = resolveAssembly<TRow>(options.assembly);
@@ -139,7 +168,7 @@ export function projectHeadlessRows<TRow>(
   // that is drawn: reading `mobile.rows` builds the card model.
   const base = once(() => new Map(desktop.rows.map((row) => [row.key, row])));
   const cardBase = once(
-    () => new Map(mobile.rows.map((row) => [row.key, row]))
+    () => new Map(input.mobile.rows.map((row) => [row.key, row]))
   );
   // Each row's key read once for this pass: the inventory, the cells, the
   // slots and the index below all ask for it.
@@ -235,19 +264,45 @@ export function projectHeadlessRows<TRow>(
         return { ...table.cardAttrs(row, args.index, {}), role: "listitem" };
       return prior()?.attrs ?? table.rowAttrs(row, args.index, {});
     };
+    const gridcell = tree !== undefined && !grouping;
+    const cellAttrs = (cell: BodyCell<TRow>, column: ColumnDef<TRow>) => {
+      const flash =
+        !isSummary && table.isCellFlashing(row, column.key) ? "" : undefined;
+      if (card)
+        return toVueAttrs({
+          "data-column-key": column.key,
+          "data-flash": flash,
+        });
+      const span = cellSpanMark(cell.colSpan, cell.rowSpan);
+      // A cell that spans nothing, sits in no pinned row and did not just
+      // change is the same in every row: one object for the column.
+      if (!span && !rowPinSide && flash === undefined)
+        return unspannedCellAttrs(columnCellAttrs(table, column), gridcell);
+      return mergeVueAttrs(columnCellAttrs(table, column), {
+        colspan: cell.colSpan,
+        rowspan: cell.rowSpan,
+        "data-cell-span": span,
+        "data-cell-span-appearance": span
+          ? (options.cellSpanAppearance ?? "merged")
+          : undefined,
+        "data-flash": flash,
+        ...(gridcell ? { role: "gridcell" } : {}),
+        style: {
+          ...pinnedRowCellStyle(
+            rowPinSide,
+            options.rowPinOffset ?? 0,
+            table.layout.value.pinOffset(column.key) !== undefined
+          ),
+          ...mergedCellStyle(
+            cell.colSpan,
+            cell.rowSpan,
+            options.cellSpanAppearance
+          ),
+        },
+      });
+    };
     const cellModel = (cell: BodyCell<TRow>): TableCellModel<TRow> => {
       const column = cell.column as ColumnDef<TRow>;
-      const span = !card ? cellSpanMark(cell.colSpan, cell.rowSpan) : undefined;
-      const spanAttrs = !card
-        ? {
-            colspan: cell.colSpan,
-            rowspan: cell.rowSpan,
-            "data-cell-span": span,
-            "data-cell-span-appearance": span
-              ? (options.cellSpanAppearance ?? "merged")
-              : undefined,
-          }
-        : {};
       return {
         key: column.key,
         tree: hierarchyCell({
@@ -264,27 +319,7 @@ export function projectHeadlessRows<TRow>(
           column,
           value: table.cellValue(column, row),
         },
-        attrs: mergeVueAttrs(
-          card ? { "data-column-key": column.key } : table.cellAttrs(column),
-          {
-            ...spanAttrs,
-            ...(!card && tree && !grouping ? { role: "gridcell" } : {}),
-            style: card
-              ? undefined
-              : {
-                  ...pinnedRowCellStyle(
-                    rowPinSide,
-                    options.rowPinOffset ?? 0,
-                    table.layout.value.pinOffset(column.key) !== undefined
-                  ),
-                  ...mergedCellStyle(
-                    cell.colSpan,
-                    cell.rowSpan,
-                    options.cellSpanAppearance
-                  ),
-                },
-          }
-        ),
+        attrs: cellAttrs(cell, column),
       };
     };
     const cellModels = lazyCells(() => rowCells.map(cellModel));
@@ -417,6 +452,9 @@ export function projectHeadlessRows<TRow>(
           }
         : slot;
     });
+  // A computed, so the cards follow a label or a total that changes while
+  // this body stays as it is.
+  const cards = computed(() => ({ ...input.mobile, bodySlots: slots(true) }));
   return {
     desktop: {
       ...desktop,
@@ -426,6 +464,8 @@ export function projectHeadlessRows<TRow>(
           : desktop.attrs,
       bodySlots: slots(false),
     },
-    mobile: { ...mobile, bodySlots: slots(true) },
+    get mobile() {
+      return cards.value;
+    },
   };
 }

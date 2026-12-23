@@ -11,6 +11,7 @@ import {
   mergeVueAttrs,
   railCellAttrs,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeSlots,
   tableRowView,
 } from "@adapttable/vue/adapter";
@@ -92,17 +93,9 @@ export function vuetifyBodyRows<TRow>(
     cells.push(
       vuetifyColumnSpacer(model, "td", "start"),
       ...row.cells.map((cell) =>
-        h(
-          "td",
-          {
-            ...mergeVueAttrs(cell.attrs, {
-              "data-adapttable-part": "cell",
-              class: names.td,
-            }),
-            key: cell.key,
-          },
-          [vuetifyCellContent(cell, row, controls, names, !model.expandLabel)]
-        )
+        h("td", tableCellProps(cell, names.td), [
+          vuetifyCellContent(cell, row, controls, names, !model.expandLabel),
+        ])
       ),
       vuetifyColumnSpacer(model, "td", "end")
     );

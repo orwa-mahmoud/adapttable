@@ -320,6 +320,12 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
   (
     props: {
       readonly open: boolean;
+      /**
+       * Keeps the region around the table while the panel is closed, so
+       * opening and closing leave the table's elements, scroll position and
+       * focus where they are.
+       */
+      readonly reserved?: boolean;
       readonly side?: "start" | "end";
       readonly mobile?: boolean;
       readonly panel: () => VNodeChild;
@@ -327,7 +333,7 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     { slots }
   ) =>
     () =>
-      props.open
+      props.open || props.reserved
         ? h(
             "div",
             {
@@ -348,7 +354,7 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
                 },
                 slots.default?.()
               ),
-              props.panel(),
+              props.open ? props.panel() : null,
             ]
           )
         : slots.default?.(),
@@ -356,6 +362,10 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     name: "SidePanelLayoutChrome",
     props: {
       open: { type: Boolean as PropType<boolean>, default: undefined },
+      reserved: {
+        type: Boolean as PropType<boolean | undefined>,
+        default: undefined,
+      },
       side: { type: String as PropType<("start" | "end") | undefined> },
       mobile: {
         type: Boolean as PropType<boolean | undefined>,

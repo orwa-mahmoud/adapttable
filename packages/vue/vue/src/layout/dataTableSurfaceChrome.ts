@@ -3,6 +3,7 @@ import {
   createCommentVNode,
   createTextVNode,
   Fragment,
+  type FunctionalComponent,
   h,
   isVNode,
   mergeProps,
@@ -12,7 +13,6 @@ import {
   type VNodeChild,
 } from "vue";
 
-import { SidePanelLayoutChrome } from "../actions/sidePanelChrome";
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
 import { drawsSomething } from "../features/toolbarEntries";
 import type {
@@ -298,6 +298,10 @@ function toolbarContent<TRow>(
     : null;
 }
 
+/** The table body in a component of its own: what it reads redraws it alone. */
+const SurfaceBody: FunctionalComponent = (_props, { slots }) =>
+  slots.default?.();
+
 /** Shared table structure; the adapter supplies every visible control. */
 export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
   function DataTableSurfaceChrome<TRow>(
@@ -325,6 +329,8 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     const maxHeight = options.maxHeight ?? shell.featureOptions.value.maxHeight;
     const button = (attrs: Attrs, child: VNodeChild) =>
       slots.Button({ attrs, content: child });
+    const sidePanelLayout = shell.sidePanelLayout.value;
+    const body = () => (table.errorState.value ? null : scroll());
     const scroll = () =>
       h(
         "div",
@@ -438,18 +444,21 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
             )
           : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
-        h(
-          SidePanelLayoutChrome,
-          {
-            open: shell.sidePanel.value?.open != null,
-            side: shell.sidePanel.value?.side,
-            mobile: table.isMobile.value,
-            panel: () => shell.renderSidePanel({ ...names }),
-          },
-          {
-            default: table.errorState.value ? () => null : scroll,
-          }
-        ),
+        // Drawn inside a component in either case: what the body reads
+        // draws the body again, not the toolbar and the pager around it.
+        sidePanelLayout
+          ? h(
+              sidePanelLayout,
+              {
+                open: shell.sidePanel.value?.open != null,
+                reserved: true,
+                side: shell.sidePanel.value?.side,
+                mobile: table.isMobile.value,
+                panel: () => shell.renderSidePanel({ ...names }),
+              },
+              { default: body }
+            )
+          : h(SurfaceBody, null, { default: body }),
         shell.renderActionOverlays({ ...names }),
         content.tableFooter
           ? h(TableFooterChrome, {

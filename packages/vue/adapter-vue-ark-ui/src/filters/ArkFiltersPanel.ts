@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, type PropType } from "vue";
@@ -35,24 +36,15 @@ function useArkFiltersPanel(props: {
           onClick: control.onClick,
         },
         [
-          h(
-            "svg",
+          funnelGlyph(
             {
               "data-adapttable-part": "filters-icon",
               class: names.value.filtersIcon,
-              viewBox: "0 0 24 24",
               width: 16,
               height: 16,
               "aria-hidden": true,
             },
-            [
-              h("path", {
-                d: "M3 4h18l-7 8v7l-4 2v-9z",
-                fill: "none",
-                stroke: "currentColor",
-                "stroke-width": 1.5,
-              }),
-            ]
+            { strokeWidth: 1.5 }
           ),
           control.label,
           control.count

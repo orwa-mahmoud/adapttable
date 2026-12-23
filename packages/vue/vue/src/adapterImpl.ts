@@ -296,6 +296,7 @@ export type {
   DataTableSurfaceSlots,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
+export { FUNNEL_PATH, funnelGlyph, PIN_PATH, pinGlyph } from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";
 export type {
@@ -326,6 +327,16 @@ export {
   rowPinningModelKey,
 } from "./layout/modelChannels";
 export {
+  eventHandlers,
+  finishOverlayFocus,
+  firstTabbable,
+  focusControlRef,
+  isElementRef,
+  rtlScrollbarGutter,
+  trapTab,
+  useOutsideDismiss,
+} from "./layout/overlayFocus";
+export {
   keepTableControls,
   tableRowView,
   type TableRowViewContext,
@@ -340,6 +351,7 @@ export {
   DesktopTableChrome,
   MobileCardsChrome,
   NO_CLASS_NAMES,
+  tableCellProps,
 } from "./layout/tableChrome";
 export {
   railCellAttrs,
