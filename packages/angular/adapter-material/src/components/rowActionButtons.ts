@@ -26,6 +26,7 @@ import {
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
+import { MatTooltip } from "@angular/material/tooltip";
 
 import type { DataTableClassNames } from "../types";
 
@@ -39,6 +40,7 @@ import type { DataTableClassNames } from "../types";
   imports: [
     MatMenuModule,
     MatButtonModule,
+    MatTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
   ],

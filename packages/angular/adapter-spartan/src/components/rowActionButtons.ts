@@ -30,7 +30,7 @@ import {
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
 
-import { HlmButton } from "../helm/controls";
+import { HlmButton, HlmTooltip } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import type { DataTableClassNames } from "../types";
 
@@ -47,6 +47,7 @@ import type { DataTableClassNames } from "../types";
     BrnPopoverContent,
     BrnPopoverTrigger,
     HlmButton,
+    HlmTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
   ],

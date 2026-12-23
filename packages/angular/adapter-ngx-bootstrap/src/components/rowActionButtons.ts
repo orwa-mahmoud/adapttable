@@ -32,6 +32,7 @@ import {
 
 import type { DataTableClassNames } from "../types";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import { AdaptTooltip } from "./kitTooltip";
 
 let nextRowActionsId = 0;
 
@@ -43,6 +44,7 @@ let nextRowActionsId = 0;
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
     BsDropdownDirective,

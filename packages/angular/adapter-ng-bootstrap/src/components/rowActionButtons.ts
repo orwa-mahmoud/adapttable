@@ -35,6 +35,7 @@ import {
 
 import type { DataTableClassNames } from "../types";
 import { bootstrapPopperOptions } from "./bootstrapPositioning";
+import { AdaptTooltip } from "./kitTooltip";
 
 let nextRowActionsId = 0;
 
@@ -46,6 +47,7 @@ let nextRowActionsId = 0;
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
     NgbDropdown,

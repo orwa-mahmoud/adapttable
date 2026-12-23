@@ -21,6 +21,7 @@ import {
   input,
   signal,
 } from "@angular/core";
+import { TuiHintDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { type DataTableClassNames } from "../types";
@@ -36,7 +37,12 @@ import { type DataTableClassNames } from "../types";
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [...TAIGA_CONTROLS, NgComponentOutlet, NgTemplateOutlet],
+  imports: [
+    ...TAIGA_CONTROLS,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+    TuiHintDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",

@@ -64,13 +64,20 @@
           [disabled]="item.disabled"
           (click)="run($event, item.action)"
         >
-          {{ item.action.label }}
+          <span style="text-align: start">
+            {{ item.action.label }}
+            @if (item.reason) {
+              <small style="display: block; white-space: normal">{{
+                item.reason
+              }}</small>
+            }
+          </span>
         </button>
       }
     </div>
   </div>
 } @else {
-  @for (item of items(); track item.action.key) {
+  <ng-template #button let-item>
     <button
       class="btn btn-outline-secondary btn-sm"
       type="button"
@@ -94,5 +101,23 @@
         {{ item.action.label }}
       }
     </button>
+  </ng-template>
+  @for (item of items(); track item.action.key) {
+    @if (item.reason) {
+      <span
+        [adaptTooltip]="item.reason"
+        style="display: inline-flex; cursor: not-allowed"
+      >
+        <ng-container
+          [ngTemplateOutlet]="button"
+          [ngTemplateOutletContext]="{ $implicit: item }"
+        />
+      </span>
+    } @else {
+      <ng-container
+        [ngTemplateOutlet]="button"
+        [ngTemplateOutletContext]="{ $implicit: item }"
+      />
+    }
   }
 }
