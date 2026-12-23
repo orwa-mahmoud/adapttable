@@ -1340,6 +1340,11 @@ export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
 } from "./a11y/statusAnnouncement";
+export { controlName, editFieldName } from "./a11y/controlName";
+export {
+  focusAfterRemoval,
+  type FocusAfterRemovalInput,
+} from "./a11y/focusAfterRemoval";
 export { resolveTableStatus } from "./a11y/statusAnnouncement";
 export type {
   BulkActionRunnerController,
