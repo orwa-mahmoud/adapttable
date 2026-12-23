@@ -6,9 +6,22 @@
 import { applyRowPatches, rekeyRow, updateRow } from "@adapttable/core";
 import { slotRender } from "@adapttable/core/binding";
 import { describe, expect, it, vi } from "vitest";
-import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
+import {
+  createApp,
+  defineComponent,
+  h,
+  nextTick,
+  reactive,
+  shallowRef,
+} from "vue";
 
-import { dirtyIndicators, editableCellSlotKey, editing } from "../src/editing";
+import {
+  batchEditBarSlotKey,
+  batchEditing,
+  dirtyIndicators,
+  editableCellSlotKey,
+  editing,
+} from "../src/editing";
 import { selection } from "../src/features/headlessFactories";
 import { rowDetail } from "../src/features/rowDetail";
 import { rowPinning } from "../src/features/rowPinning";
@@ -136,11 +149,55 @@ describe("a rekeyed row in a Vue table", () => {
     table.unmount();
   });
 
+  it("settles a batch save whose row got its new id while it was saving", async () => {
+    const saves: (() => void)[] = [];
+    const table = mount({}, [
+      extendFeature(
+        batchEditing<Row>(
+          () => new Promise<void>((resolve) => saves.push(resolve))
+        ),
+        [
+          slotRender(editableCellSlotKey<Row>(), () => h("span")),
+          slotRender(batchEditBarSlotKey<Row>(), () => h("div")),
+        ]
+      ),
+      dirtyIndicators(),
+    ]);
+    const edit = () => table.shell.editing.value;
+    edit()?.batch?.setDraft(ROWS[0]!, "a", "name", "Typed");
+    edit()?.batch?.saveAll();
+    await nextTick();
+    expect(edit()?.batch?.commit?.phase).toBe("saving");
+    expect(edit()?.dirty?.isDirty("a", "name")).toBe(true);
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(edit()?.dirty?.isDirty("a2", "name")).toBe(true);
+    for (const save of saves) save();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(edit()?.dirty?.isDirty("a2", "name")).toBe(false);
+    table.unmount();
+  });
+
   it("leaves the state alone for new data that is not a patch of the old", async () => {
     const table = mount();
     table.shell.selection.value?.toggle("a");
     await table.show([{ id: "a2", name: "Ada" }, ROWS[1]!]);
     expect(table.shell.selection.value?.isSelected("a2")).toBe(false);
+    table.unmount();
+  });
+
+  it("draws a row under its new id when the host changes the id in place", async () => {
+    const table = mount();
+    const row = reactive({ id: "a", name: "Ada" });
+    await table.show([row, ROWS[1]!]);
+    expect(table.shell.desktop.value.rows[0]?.key).toBe("a");
+    row.id = "a2";
+    await nextTick();
+    const drawn = table.shell.desktop.value.rows[0];
+    expect(drawn?.key).toBe("a2");
+    drawn?.checkboxAttrs?.onChange();
+    expect(table.shell.selection.value?.isSelected("a2")).toBe(true);
     table.unmount();
   });
 });

@@ -32,6 +32,7 @@ import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
 import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { nuxtSurface } from "./surface";
+import { nuxtRowCard } from "./table/cards";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -115,6 +116,7 @@ function controls(): TableChromeSlots<TRow> {
             [nuxtSelection(control)]
           )
         : nuxtSelection(control),
+    Card: nuxtRowCard<TRow>,
     ColumnGroupToggle: (control) =>
       ColumnGroupToggleChrome({
         ...control,

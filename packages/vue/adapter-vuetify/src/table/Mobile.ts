@@ -83,7 +83,7 @@ export const VuetifyMobile = /* @__PURE__ */ withProps(
           class: "adapttable-vuetify-cards",
         }),
       },
-      slots: { ...controls, Card: vuetifyCard<TRow> },
+      slots: controls,
       classNames,
     });
   },

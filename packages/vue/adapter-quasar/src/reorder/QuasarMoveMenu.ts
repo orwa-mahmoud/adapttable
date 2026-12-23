@@ -14,7 +14,14 @@ import {
   QList,
   QMenu,
 } from "quasar";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  shallowRef,
+  useId,
+  watch,
+} from "vue";
 
 import { focusMenuItem, moveMenuFocus } from "../actions/menuFocus";
 
@@ -22,6 +29,7 @@ export const QuasarMoveMenu = defineComponent(
   (props: { readonly control: RowMoveMenuSlotProps }) => {
     const active = useScopeActivity();
     const open = shallowRef(false);
+    const descriptionId = `adapttable-row-move-${useId()}`;
     const trigger = shallowRef<InstanceType<typeof QBtn> | null>(null);
     const card = shallowRef<InstanceType<typeof QCard> | null>(null);
     const list = shallowRef<InstanceType<typeof QList> | null>(null);
@@ -127,7 +135,7 @@ export const QuasarMoveMenu = defineComponent(
       };
       const body = [
         h("h2", confirmation.title),
-        h("p", confirmation.description),
+        h("p", { id: descriptionId }, confirmation.description),
       ];
       const buttons = [
         h(QBtn, {
@@ -159,6 +167,7 @@ export const QuasarMoveMenu = defineComponent(
           transitionDuration: 0,
           role: "alertdialog",
           "aria-label": confirmation.title,
+          "aria-describedby": descriptionId,
           dir: dir.value,
           "data-adapttable-part": "row-move-confirmation",
           "onUpdate:modelValue": (value: boolean) => {

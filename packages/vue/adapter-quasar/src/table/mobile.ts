@@ -69,7 +69,7 @@ export function QuasarMobile<TRow>({
       ...model,
       attrs: mergeVueAttrs(model.attrs, { class: "adapttable-quasar-cards" }),
     },
-    slots: { ...slots, Card: quasarCard<TRow> },
+    slots,
     classNames,
   });
 }

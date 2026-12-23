@@ -41,7 +41,6 @@ import { type VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,
   type ComputedRef,
-  nextTick,
   onScopeDispose,
   shallowRef,
   triggerRef,
@@ -56,6 +55,7 @@ import {
   projectedRowSpans,
   projectHeadlessRows,
 } from "../rows/headlessRowsModel";
+import { scheduleTick } from "../scheduleTick";
 import {
   bodySections,
   slotRows,
@@ -348,12 +348,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         return;
       }
       if (measurements.length === 0) {
-        nextTick()
-          .then(() => {
-            for (const pending of measurements.splice(0))
-              pairs.attach(...pending);
-          })
-          .catch(() => undefined);
+        scheduleTick(() => {
+          for (const pending of measurements.splice(0))
+            pairs.attach(...pending);
+        });
       }
       measurements.push(attachment);
     },
@@ -420,6 +418,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   );
   const keptRows: WindowedRows<TRow> = new WeakMap();
   const keptCards: WindowedRows<TRow> = new WeakMap();
+  const keptColumns: ColumnCutRows<TRow> = new WeakMap();
   const model: ComputedRef<BodyWindowModel<TRow>> = computed(() => {
     refs.begin();
     const { estimate, count, overscan, lines } = sizing.value;
@@ -503,6 +502,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
           collapsible: context.table.headerPlan.value?.some((level) =>
             level.some((cell) => cell.kind === "group" && cell.cell.collapsible)
           ),
+          kept: keptColumns,
         })
       : body.value.desktop;
     return {
@@ -648,6 +648,12 @@ export function virtualize(
   };
 }
 
+/** The rows cut to a column window, by the row each was cut from. */
+type ColumnCutRows<TRow> = WeakMap<
+  TableRowModel<TRow>,
+  { readonly keys: readonly string[]; readonly row: TableRowModel<TRow> }
+>;
+
 /** The neutral logical column window, preserving the already-built cell model. */
 export function windowBodyColumns<TRow>(
   desktop: DesktopTableModel<TRow>,
@@ -663,6 +669,11 @@ export function windowBodyColumns<TRow>(
     readonly collapsible?: boolean;
     /** The planner the `columnGroups` feature supplies; absent, one flat header row. */
     readonly groupedHeaderPlan?: AssemblyFns<TRow>["groupedHeaderPlan"];
+    /**
+     * The rows an earlier pass cut. Given the same map on every pass, a row
+     * keeps its model while the window holds the same columns.
+     */
+    readonly kept?: ColumnCutRows<TRow>;
   }
 ): DesktopTableModel<TRow> {
   // Only a column window needs to know about spans; asking every row for its
@@ -685,15 +696,26 @@ export function windowBodyColumns<TRow>(
   });
   if (!plan.enabled) return desktop;
   const keys = new Set(plan.columns.map((column) => column.key));
-  const row = (value: TableRowModel<TRow>): TableRowModel<TRow> => ({
-    ...value,
-    cells: plan.columns.flatMap((column) => {
-      const cell = value.cells.find(
-        (candidate) => candidate.key === column.key
-      );
-      return cell ? [cell] : [];
-    }),
-  });
+  const cutKeys = plan.columns.map((column) => column.key);
+  const row = (value: TableRowModel<TRow>): TableRowModel<TRow> => {
+    const known = options.kept?.get(value);
+    if (
+      known?.keys.length === cutKeys.length &&
+      known.keys.every((key, index) => key === cutKeys[index])
+    )
+      return known.row;
+    const cut: TableRowModel<TRow> = {
+      ...value,
+      cells: plan.columns.flatMap((column) => {
+        const cell = value.cells.find(
+          (candidate) => candidate.key === column.key
+        );
+        return cell ? [cell] : [];
+      }),
+    };
+    options.kept?.set(value, { keys: cutKeys, row: cut });
+    return cut;
+  };
   const count =
     desktop.columnCount - desktop.headers.length + plan.columns.length + 2;
   return {

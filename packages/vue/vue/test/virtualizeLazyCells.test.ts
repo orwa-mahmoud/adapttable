@@ -1,3 +1,4 @@
+import { VIRTUAL_OVERSCAN } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createSSRApp,
@@ -130,8 +131,8 @@ it("keeps a read row's cells current when the host accessor's state changes", as
 });
 
 it.each([
-  { maxHeight: 200, count: 9 },
-  { maxHeight: "60vh", count: 21 },
+  { maxHeight: 200, count: 4 + VIRTUAL_OVERSCAN },
+  { maxHeight: "60vh", count: 16 + VIRTUAL_OVERSCAN },
 ])(
   "renders a bounded first window before measuring $maxHeight",
   async ({ maxHeight, count }) => {
@@ -165,7 +166,7 @@ it.each([
       })
     );
     await renderToString(app);
-    // A CSS length uses the deterministic 800px pre-measure viewport; both add five overscan rows.
+    // A CSS length uses the deterministic 800px pre-measure viewport; both add the overscan rows.
     expect(rowsOf(slots).map((row) => row.key)).toEqual(
       Array.from({ length: count }, (_, index) => String(index))
     );

@@ -373,7 +373,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                   mergeVueAttrs(item.expandCellAttrs ?? {}, {
                     class: [names.td, names.expandCell],
                     "data-adapttable-part": "expand-cell",
-                  })
+                  }),
+                  item
                 ),
                 detailToggle
               )
@@ -381,20 +382,32 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           model.reorderLabel
             ? tableCell(
                 compact,
-                railCellAttrs(model, "reorder", false, {
-                  class: [names.td, names.reorderCell],
-                  "data-adapttable-part": "reorder-cell",
-                }),
+                railCellAttrs(
+                  model,
+                  "reorder",
+                  false,
+                  {
+                    class: [names.td, names.reorderCell],
+                    "data-adapttable-part": "reorder-cell",
+                  },
+                  item
+                ),
                 item.reorder?.(false)
               )
             : null,
           model.headerCheckboxAttrs
             ? tableCell(
                 compact,
-                railCellAttrs(model, "selection", false, {
-                  class: names.selectionCell,
-                  "data-adapttable-part": "selection-cell",
-                }),
+                railCellAttrs(
+                  model,
+                  "selection",
+                  false,
+                  {
+                    class: names.selectionCell,
+                    "data-adapttable-part": "selection-cell",
+                  },
+                  item
+                ),
                 checkbox
               )
             : null,
@@ -402,7 +415,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           ...item.cells.map((cell) =>
             tableCell(
               compact,
-              tableCellProps(cell, names.td),
+              tableCellProps(cell, names.td, item),
               valueContent(cell, item, slots, names, !model.expandLabel)
             )
           ),
@@ -410,10 +423,16 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           model.actionsLabel
             ? tableCell(
                 compact,
-                railCellAttrs(model, "actions", false, {
-                  class: names.actionsCell,
-                  "data-adapttable-part": "actions-cell",
-                }),
+                railCellAttrs(
+                  model,
+                  "actions",
+                  false,
+                  {
+                    class: names.actionsCell,
+                    "data-adapttable-part": "actions-cell",
+                  },
+                  item
+                ),
                 [
                   item.editActions?.(),
                   item.actionControls?.length

@@ -19,7 +19,8 @@ import { naiveElement } from "./nativeElement";
  * row's actions in the segmented `action` footer.
  */
 export function naiveCard<TRow>(regions: CardRegions<TRow>): VNode {
-  const header = regions.select || regions.title;
+  // NCard draws its `header-extra` only beside a header.
+  const header = regions.select || regions.title || regions.expand;
   const footer = regions.reorder || regions.actions;
   return naiveElement(
     NCard,
@@ -62,7 +63,7 @@ export const NaiveMobileCards = /* @__PURE__ */ withProps(
         ...model,
         attrs: mergeVueAttrs(model.attrs, { class: "adapttable-naive-cards" }),
       },
-      slots: { ...controls, Card: naiveCard<TRow> },
+      slots: controls.Card ? controls : { ...controls, Card: naiveCard<TRow> },
       classNames,
     });
   },
