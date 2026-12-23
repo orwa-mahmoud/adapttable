@@ -38,3 +38,4 @@ React tables use more of their library's own components, and phone cards read at
 - In the Columns panel of a React table, moving a column with the arrow keys says where it went: "Price moved to 3 of 6".
 - In React, each field of a row or batch being edited is named after its column: "Edit cell: Price".
 - On a phone, the sort direction button of a React table shows the direction it is named after.
+- The multiple choice in a React header row opens a dialog named after its column, so a screen reader finds its checkboxes.
