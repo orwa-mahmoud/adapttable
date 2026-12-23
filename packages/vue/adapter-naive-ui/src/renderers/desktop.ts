@@ -75,10 +75,20 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
     readonly density?: TableDensity;
   }): VNodeChild {
     const { model, controls, classNames: names = NO_CLASS_NAMES } = props;
+    // A cell nobody asked the element of is the kit's cell itself; the
+    // wrapper that follows an element ref is for the cells that carry one.
+    const drawn = (
+      component: typeof NTd,
+      attrs: Attrs,
+      content: () => VNodeChild
+    ) =>
+      typeof attrs.ref === "function"
+        ? naiveElement(component, attrs, content)
+        : h(component, attrs, { default: content });
     const cell = (attrs: Attrs, content: () => VNodeChild = () => null) =>
-      naiveElement(NTd, attrs, content);
+      drawn(NTd, attrs, content);
     const head = (attrs: Attrs, content: () => VNodeChild = () => null) =>
-      naiveElement(NTh, attrs, content);
+      drawn(NTh, attrs, content);
     const selection = (
       attrs: NonNullable<DesktopTableModel<TRow>["headerCheckboxAttrs"]>,
       header: boolean
