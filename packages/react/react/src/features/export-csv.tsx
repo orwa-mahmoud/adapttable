@@ -19,6 +19,7 @@ import {
 } from "@adapttable/core/export";
 import type { ReactNode } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { useExportHandler } from "../export/useExportHandler";
 import { FeatureStateScope } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
@@ -72,6 +73,7 @@ function ExportStage<TRow>({
       getRowId: chrome.getRowId,
       allColumns: chrome.allColumns,
       range: live.gridFocus.range,
+      rangeColumns: drawnColumns(chrome),
       firstRowIndex: sourceWindowStart(chrome.source),
       getCellSpan: props.getCellSpan,
       grouping: shell.tableProps.grouping,

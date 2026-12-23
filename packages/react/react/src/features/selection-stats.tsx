@@ -14,6 +14,7 @@ import {
 } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { STATUS_BAR_RENDER } from "./areaRegions";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
@@ -36,7 +37,7 @@ function SelectionStatsStage<TRow>({
   const statsProps = {
     range: live.gridFocus.range,
     rows: shell.chrome.source.rows,
-    columns: shell.chrome.columnLayout.visibleColumns,
+    columns: drawnColumns(shell.chrome),
     firstRowIndex: sourceWindowStart(shell.chrome.source),
     children: (stats: LiveStageProps<TRow>["live"]["stats"]) =>
       children({ ...live, stats }),

@@ -67,17 +67,18 @@ export function exportPrintTests(
       imports: [AdaptDataTable],
       template: `<adapt-data-table
         [data]="rows()"
-        [columns]="columns"
+        [columns]="columnsOf()"
         [rowKey]="rowKey"
         [features]="features()"
         [defaults]="{ limit: 2, page: page() }"
         [defaultColumnLayout]="{ hidden: hidden() }"
         [summaryRow]="summary()"
         [urlSync]="false"
-        [forceMobile]="false"
+        [forceMobile]="mobile()"
       />`,
     })
     class ExportTableHost {
+      readonly mobile = input(false);
       readonly rows = input<readonly ExportCity[]>(EXPORT_CITIES);
       readonly features = input<readonly AdaptTableFeature[]>([]);
       readonly hidden = input<readonly string[]>([]);
@@ -88,9 +89,21 @@ export function exportPrintTests(
           ) => Partial<Record<string, string | number>>)
         | undefined
       >();
-      readonly columns = EXPORT_COLUMNS;
+      readonly columnsOf = input(EXPORT_COLUMNS);
       readonly rowKey = (row: ExportCity) => row.id;
     }
+    // The phone-only column comes first, so a rectangle read against the wrong
+    // list is off by one.
+    const DEVICE_COLUMNS: ColumnDef<ExportCity>[] = [
+      {
+        key: "id",
+        header: "Code",
+        accessor: (row) => row.id,
+        hideOnDesktop: true,
+      },
+      EXPORT_COLUMNS[0]!,
+      { ...EXPORT_COLUMNS[1]!, hideOnMobile: true },
+    ];
 
     async function mountExport(
       options: ExportCsvOptions<ExportCity>,
@@ -98,6 +111,8 @@ export function exportPrintTests(
       inputs: {
         rows?: readonly ExportCity[];
         hidden?: readonly string[];
+        columnsOf?: ColumnDef<ExportCity>[];
+        mobile?: boolean;
         page?: number;
         summary?: (
           rows: readonly ExportCity[]
@@ -173,6 +188,41 @@ export function exportPrintTests(
           ["Dubai", "UAE"],
           ["Amman", "Jordan"],
         ]);
+      });
+
+      it.each([true, false])(
+        "writes the columns one layout hides, on a phone: %s",
+        async (mobile) => {
+          const mounted = await mountExport({}, [], {
+            columnsOf: DEVICE_COLUMNS,
+            mobile,
+          });
+          const table = await mounted.download();
+          expect(table.headers).toEqual(["Code", "Name", "Country"]);
+          expect(table.rows[0]).toEqual(["1", "Dubai", "UAE"]);
+        }
+      );
+
+      it("reads a range against the columns on screen", async () => {
+        const mounted = await mountExport(
+          { scope: "range" },
+          [cellNavigation()],
+          { columnsOf: DEVICE_COLUMNS }
+        );
+        const first = mounted.one<HTMLElement>("cell");
+        first.focus();
+        await mounted.settle();
+        first.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowDown",
+            shiftKey: true,
+            bubbles: true,
+          })
+        );
+        await mounted.settle();
+        const table = await mounted.download();
+        expect(table.headers).toEqual(["Name"]);
+        expect(table.rows).toEqual([["Dubai"], ["Amman"]]);
       });
 
       it("exports a keyboard range from a nonzero page", async () => {

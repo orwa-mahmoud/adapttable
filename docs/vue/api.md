@@ -419,7 +419,7 @@ It delegates caching/value semantics to the [computed-column contract](../column
 `selection`, `searchDebounceMs`, `onClearFilters` and the layout options below.
 
 The result's destructurable refs include `source`, `rows`, `columns`,
-`allColumns`, `columnGroups`, `columnWidths`, `layout`, `labels`, `dir`, `isMobile`, `headerPlan`,
+`allColumns`, `arrangedColumns`, `columnGroups`, `columnWidths`, `layout`, `labels`, `dir`, `isMobile`, `headerPlan`,
 `pagination`, `pagerSlots`, `pageSizeOptions`, `sortBy`, `sortDir`,
 `sortByOptions`, `search`, `searchValue`, `bodyRegion`, `emptyVariant`,
 `showFooter`, `canLoadMore`, `isEmpty`, `isRefreshing`, `errorState`,
@@ -515,7 +515,7 @@ once the owning scope is live, and hold their default on the server.
 | Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                                                                    |
 | Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                  |
 | Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
-| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                                                             |
+| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the table's own frontend source. `paginationMode` also reaches a supplied `useServerData` or `useQuerySource` source that has none of its own.                                                              |
 | Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
 | Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `onColumnRename`, `fitColumns`, `columnWidths`, `collapsibleColumnGroups`. Group headings and native desktop collapse buttons render; cards honor the resulting visibility.                                        |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |

@@ -7,10 +7,14 @@
  */
 
 import { autoSizeColumns as autoSizeAllColumns } from "@adapttable/core";
+import { columnPinInsets } from "@adapttable/core/binding";
 import { type ReactNode, useCallback, useMemo } from "react";
 
 import { flattenColumns } from "../columns/flattenColumnTree";
-import { applyReactColumnNames } from "../columns/reactColumns";
+import {
+  applyReactColumnNames,
+  visibleReactColumns,
+} from "../columns/reactColumns";
 import { resolveColumns } from "../columns/resolveColumns";
 import { useColumnLayout } from "../columns/useColumnLayout";
 import { FeatureStateScope } from "./featureState";
@@ -46,6 +50,24 @@ function LiveColumnLayout<TRow>({
     collapsibleColumnGroups: props.collapsibleColumnGroups === true,
     columnGroups: flattened.groups,
   });
+  const { visibleColumns, state } = columnLayout;
+  const { isMobile, droppedColumns } = chrome;
+  const columns = useMemo(
+    () =>
+      visibleReactColumns(
+        visibleColumns,
+        isMobile ? "mobile" : "desktop"
+      ).filter((column) => !droppedColumns.includes(column.key)),
+    [visibleColumns, isMobile, droppedColumns]
+  );
+  // A pinned column stands clear of the pinned ones drawn before it.
+  const pinOffset = useMemo(() => {
+    const insets = columnPinInsets(columns, {
+      pinned: state.pinned,
+      widths: state.widths,
+    });
+    return (key: string) => insets.get(key);
+  }, [columns, state.pinned, state.widths]);
   const root = chrome.rootRef;
   const autoSizeColumns = useCallback(() => {
     if (!root.current) return;
@@ -74,7 +96,8 @@ function LiveColumnLayout<TRow>({
           declaredColumns,
           columnLayout.state.names
         ),
-        columnLayout,
+        columns,
+        columnLayout: { ...columnLayout, pinOffset },
         columnGroups: flattened.groups,
       })}
     </FeatureStateScope>

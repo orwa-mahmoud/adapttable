@@ -881,6 +881,15 @@ describe("overlayChromeExtras", () => {
     expect((out.tableProps as Record<string, unknown>).editing).toBe(editing);
   });
 
+  it("draws the columns the chrome resolved for this device", () => {
+    const columns = [{ key: "score" }];
+    const out = overlayChromeExtras(
+      makeShell({}),
+      makeOverlayChrome({ columns })
+    ) as ReturnType<typeof makeShell> & Record<string, unknown>;
+    expect((out.table as { columns: unknown }).columns).toBe(columns);
+  });
+
   it("carries every extra into the table and toolbar props", () => {
     const chrome = makeOverlayChrome({
       autoSizeColumns: "chromeAll",

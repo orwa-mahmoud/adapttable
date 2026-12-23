@@ -8,7 +8,13 @@
  * the same in every kit because none of them is involved.
  */
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
-import { render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
@@ -113,6 +119,33 @@ describe("progressive column hiding", () => {
     render(<Harness />);
 
     expect(headers()).toEqual(["Name", "Email", "Note"]);
+  });
+
+  it("walks the cells by the columns that are left", async () => {
+    atWidth(420);
+    render(
+      <DataTable
+        data={ROWS}
+        columns={[{ ...COLUMNS[2]! }, COLUMNS[0]!, COLUMNS[1]!]}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        cellNavigation
+      />
+    );
+    expect(headers()).toEqual(["Name", "Email"]);
+    const first = document.querySelector<HTMLElement>(
+      '[data-grid-cell="0:0"]'
+    )!;
+    act(() => {
+      first.focus();
+    });
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(document.activeElement).toHaveTextContent("ada@example.com");
+    });
+    expect(
+      document.querySelector('[data-adapttable-part="grid-announcer"]')
+    ).toHaveTextContent(/^Email, ada@/);
   });
 
   it("leaves the column menu offering every column", () => {

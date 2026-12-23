@@ -39,8 +39,8 @@ export interface TableChrome<TRow> {
   /** The headless table state + prop-getters. */
   table: UseDataTableResult<TRow>;
   /**
-   * Columns the toolbar sorts by: `table.columns`, after responsive hiding
-   * and the mobile or desktop filter.
+   * The columns the body draws, in order: the reader's layout without the
+   * columns hidden for this device or dropped for width.
    */
   columns?: UseDataTableResult<TRow>["columns"];
   /** The view mode and the active row, when the table composes `views`. */

@@ -21,6 +21,7 @@ import {
  */
 import { type ReactNode, useMemo } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { DataTableShellResult } from "../useDataTableShell";
 import type { LiveStageProps, ShellLive } from "./liveStage";
 import {
@@ -109,7 +110,7 @@ function PlainGridFocus<TRow>({
     (pinned?.top?.length ?? 0) +
     chrome.source.rows.length +
     (pinned?.bottom?.length ?? 0);
-  const columnsLength = chrome.columnLayout.visibleColumns.length;
+  const columnsLength = drawnColumns(chrome).length;
   const columnsWindowed = shell.tableProps.columnWindow.enabled;
   const { rowWindowed } = shell.tableProps;
   const windowedAria = useMemo(

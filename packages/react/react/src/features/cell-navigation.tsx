@@ -23,6 +23,7 @@ import {
   useRef,
 } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import { useFindFocus } from "../find/useFindInTable";
 import { GridFocusAnnouncer } from "../focus/GridFocusAnnouncer";
@@ -52,7 +53,7 @@ function CellNavStage<TRow>({
       ...cellNavigationInput({
         source: chrome.source,
         pinnedRows: chrome.pinnedRows,
-        columns: chrome.columnLayout.visibleColumns,
+        columns: drawnColumns(chrome),
         columnsWindowed: shell.tableProps.columnWindow.enabled,
         headerCheckbox: props.columnSelectionCheckbox === true,
       }),

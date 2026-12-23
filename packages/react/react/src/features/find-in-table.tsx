@@ -15,6 +15,7 @@ import {
 } from "@adapttable/core/binding";
 import { type ReactNode, useContext, useEffect, useRef } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import {
   FindStateContext,
   useFindScroll,
@@ -72,7 +73,7 @@ function FindStage<TRow>({
   const findProps = {
     enabled: shell.chromeProps.findInTable === true,
     rows: chrome.source.rows,
-    columns: chrome.columnLayout.visibleColumns,
+    columns: drawnColumns(chrome),
     firstRowIndex: sourceWindowStart(chrome.source),
     // Same resolved adapter the shell already owns — find rides the table URL
     // and Saved Views without a second History binding.

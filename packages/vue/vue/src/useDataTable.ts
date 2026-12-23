@@ -169,6 +169,11 @@ export function useDataTable<TRow>(
     columnGroups: toValue(columnGroups),
     collapsibleColumnGroups: collapsed.value,
   }));
+  /**
+   * The reader's columns in order, with the ones hidden for this device: a
+   * file is the same on a phone and on a desktop.
+   */
+  const arrangedColumns = computed(() => authoredLayout.value.visibleColumns);
   // The scroll box's width while anything is pinned: pins that do not fit it
   // stand down.
   const pinBoxWidth = shallowRef<number | undefined>(undefined);
@@ -427,6 +432,7 @@ export function useDataTable<TRow>(
     columns,
     columnWidths,
     allColumns,
+    arrangedColumns,
     columnGroups,
     layout,
     labels,

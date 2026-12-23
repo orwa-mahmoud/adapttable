@@ -779,6 +779,12 @@ export function finishShellLive<
 /** The chrome as {@link overlayChromeExtras} reads it. */
 export interface OverlayChrome {
   readonly droppedColumns: readonly string[];
+  /**
+   * The columns the body draws, in order: the layout's visible columns without
+   * the ones hidden for this device or dropped for width. Absent, the layout's
+   * visible columns are drawn less the dropped ones.
+   */
+  readonly columns?: readonly { readonly key: string }[];
   readonly columnLayout: {
     readonly visibleColumns: readonly { readonly key: string }[];
     readonly state: {
@@ -842,9 +848,10 @@ export function overlayChromeExtras<
   const dropped = new Set(chrome.droppedColumns);
   const visible = chrome.columnLayout.visibleColumns;
   const columns =
-    dropped.size === 0
+    chrome.columns ??
+    (dropped.size === 0
       ? visible
-      : visible.filter((column) => !dropped.has(column.key));
+      : visible.filter((column) => !dropped.has(column.key)));
   const table = { ...shell.tableProps.table, ...chrome.table, columns };
   const layout = chrome.columnLayout;
   return {

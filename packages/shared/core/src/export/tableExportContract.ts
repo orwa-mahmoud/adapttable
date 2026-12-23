@@ -347,6 +347,12 @@ export interface ExportContext<TRow> {
   /** The highlighted cell rectangle, for `scope: "range"`. */
   range?: CellRange | null;
   /**
+   * The columns on screen, which the rectangle's column addresses index. Set
+   * it when the table draws fewer columns than the export is given, as it does
+   * with a column hidden for one layout.
+   */
+  rangeColumns?: readonly ColumnMetadata<TRow>[];
+  /**
    * Where the rendered window starts in the dataset — the offset that turns a
    * range's absolute row addresses back into rows the browser holds. Zero
    * unless the table is paged.

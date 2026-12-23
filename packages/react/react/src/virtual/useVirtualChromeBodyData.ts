@@ -27,6 +27,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
 import { ROW_PINNING_STATE } from "../features/stateKeys";
@@ -149,7 +150,7 @@ export function useVirtualChromeBody<TRow>(
     [pinned]
   );
   const columnWindow = useColumnWindow<TRow>({
-    columns: chrome.columnLayout.visibleColumns,
+    columns: drawnColumns(chrome),
     enabled: props.virtualizeColumns === true,
     widths: chrome.columnLayout.state.widths,
     pinnedKeys,

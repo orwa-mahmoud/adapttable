@@ -234,6 +234,19 @@ describe("export range scope", () => {
     expect(csv).toBe("Team\r\nCore");
   });
 
+  it("reads the rectangle against the columns on screen", () => {
+    const csv = buildTableCsv({
+      source: loaded(),
+      columns: VISIBLE,
+      scope: "range",
+      context: {
+        range: range([0, 0], [0, 0]),
+        rangeColumns: VISIBLE.slice(1),
+      },
+    });
+    expect(csv).toBe("Team\r\nCore");
+  });
+
   it("falls back to the page, with a warning, when nothing is selected", () => {
     const csv = buildTableCsv({
       source: source(),

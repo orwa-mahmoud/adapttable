@@ -1686,7 +1686,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           : exportCsv?.<TRow>({
               exportCsv: exportOption,
               source: table.source,
-              columns: table.columns,
+              // Columns hidden for this device stay in the file.
+              columns: computed(() => table.layout().visibleColumns),
               context: computed(() => {
                 const currentTree = tree?.();
                 const getChildren = currentTree
@@ -1700,6 +1701,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                   getRowId: (row: TRow) => this.rowKey()(row),
                   allColumns: table.allColumns(),
                   range: grid?.range(),
+                  rangeColumns: table.columns(),
                   firstRowIndex: table.windowStart(),
                   getCellSpan,
                   grouping: grouping?.(),

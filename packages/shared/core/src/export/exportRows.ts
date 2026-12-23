@@ -302,7 +302,10 @@ export function resolveExport<TRow>(options: {
     // range decides here and `columns` is not consulted.
     columns:
       scope === "range" && range
-        ? columnsInRange(range, options.columns)
+        ? columnsInRange(
+            range,
+            options.context?.rangeColumns ?? options.columns
+          )
         : resolveExportColumns(
             options.columnScope ?? "visible",
             options.columns,
@@ -313,7 +316,7 @@ export function resolveExport<TRow>(options: {
 
 /**
  * The columns a rectangle covers, in table order. Column addresses index the
- * columns as rendered, which is the same list the export is given.
+ * columns as rendered.
  */
 function columnsInRange<TRow>(
   range: CellRange,

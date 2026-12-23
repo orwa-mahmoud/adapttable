@@ -14,6 +14,7 @@ import {
 } from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { useLazyChildren } from "../tree/useLazyChildren";
 import { useTreeExpansion } from "../tree/useTreeExpansion";
 import { hasLoadedChildren } from "../virtual/chromeBodyShared";
@@ -95,6 +96,7 @@ function LiveTree<TRow>({
       props.hasChildren,
     ]
   );
+  const columns = drawnColumns(chrome);
   const tree = useMemo(() => {
     if (!treeEntries) return undefined;
     const getChildren = props.getChildren;
@@ -117,10 +119,7 @@ function LiveTree<TRow>({
       },
       loadingIds: lazyChildren.loadingIds,
       failedIds: lazyChildren.failedIds,
-      columnKey: treeColumnKey(
-        chrome.columnLayout.visibleColumns,
-        props.treeColumn
-      ),
+      columnKey: treeColumnKey(columns, props.treeColumn),
     };
   }, [
     treeEntries,
@@ -130,7 +129,7 @@ function LiveTree<TRow>({
     props.getChildren,
     props.getParentId,
     props.treeColumn,
-    chrome.columnLayout.visibleColumns,
+    columns,
   ]);
 
   return (

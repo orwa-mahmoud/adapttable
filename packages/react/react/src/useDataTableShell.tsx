@@ -25,6 +25,7 @@ import {
 } from "react";
 
 import { useTableStatusAnnouncement } from "./a11y/useTableStatusAnnouncement";
+import { drawnColumns } from "./chrome/drawnColumns";
 import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import { flattenColumns } from "./columns/flattenColumnTree";
@@ -189,7 +190,7 @@ export function useDataTableShell<TRow>(
   const [filtersOpen, setFiltersOpen] = useState(false);
   const find = DISABLED_FIND;
   const scrollBoxElement = useRef<HTMLElement | null>(null);
-  const columnWindow = disabledColumnWindow(chrome.columnLayout.visibleColumns);
+  const columnWindow = disabledColumnWindow(drawnColumns(chrome));
   const gridFocus = disabledGridFocus();
   const stats = disabledSelectionStats();
   const filtersTrigger = useFilterTriggerToggle(filtersOpen, setFiltersOpen);

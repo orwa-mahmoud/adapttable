@@ -75,6 +75,7 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
       getRowId: context.table.rowKey,
       allColumns: context.table.allColumns.value,
       range: grid.value?.range,
+      rangeColumns: context.table.columns.value,
       firstRowIndex: context.table.windowStart.value,
       grouping: grouping.value
         ? { groupBy: grouping.value.groupBy, entries: grouping.value.entries }
@@ -115,7 +116,7 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
           makeExportCsvHandler(
             configured(),
             exportSource(),
-            context.table.columns.value,
+            context.table.arrangedColumns.value,
             exportContext(),
             exportHost()
           )?.(controls)

@@ -14,6 +14,7 @@ import {
   latinTestFont,
 } from "../../../shared/core/src/export/testPdf";
 import { DataTable } from "../src";
+import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { exportCsv } from "../src/export";
 import { exportCsv as legacyExportCsv } from "../src/export-csv";
@@ -50,6 +51,97 @@ function required<T>(value: T | undefined): T {
 describe("public native export entries", () => {
   it("preserves CSV entry identity", () => {
     expect(exportCsv).toBe(legacyExportCsv);
+  });
+});
+
+describe("columns hidden for one layout", () => {
+  // The phone-only column comes first, so a rectangle read against the wrong
+  // list is off by one.
+  const columns = [
+    { key: "id", header: "Code", hideOnDesktop: true },
+    { key: "name", header: "Name" },
+    { key: "team", header: "Team", hideOnMobile: true },
+  ];
+  const data = [
+    { id: "a", name: "Ada", team: "Core" },
+    { id: "g", name: "Grace", team: "Web" },
+  ];
+  type Person = (typeof data)[number];
+
+  /** Mounts the table and answers with what its export button writes. */
+  async function mountPeople(
+    forceMobile: boolean,
+    scope: "page" | "range",
+    extra: readonly ComposedFeature<Person>[] = []
+  ) {
+    const tables: ExportTable[] = [];
+    const saved = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    const features = [
+      ...extra,
+      exportCsv<Person>({
+        scope,
+        writer: {
+          extension: "csv",
+          build: ({ table }) => {
+            tables.push(table);
+            return { text: "", parts: [""], mimeType: "text/plain" };
+          },
+        },
+      }),
+    ];
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data,
+        columns,
+        rowKey: (row: Person) => row.id,
+        urlSync: false,
+        forceMobile,
+        features,
+      })
+    );
+    await tick();
+    return {
+      host,
+      file: async () => {
+        await click(host, "export-csv-button");
+        await vi.waitFor(() => {
+          expect(tables).toHaveLength(1);
+        });
+        saved.mockRestore();
+        return required(tables[0]);
+      },
+    };
+  }
+
+  it.each([true, false])(
+    "writes every column to the file, on a phone: %s",
+    async (forceMobile) => {
+      const table = await (await mountPeople(forceMobile, "page")).file();
+      expect(table.headers).toEqual(["Code", "Name", "Team"]);
+      expect(table.rows[0]).toEqual(["a", "Ada", "Core"]);
+    }
+  );
+
+  it("reads a range against the columns on screen", async () => {
+    const { host, file } = await mountPeople(false, "range", [
+      cellNavigation(),
+    ]);
+    const first = find(host, '[data-grid-cell="0:0"]');
+    first.focus();
+    await tick();
+    first.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        shiftKey: true,
+        bubbles: true,
+      })
+    );
+    await tick();
+    const table = await file();
+    expect(table.headers).toEqual(["Name"]);
+    expect(table.rows).toEqual([["Ada"], ["Grace"]]);
   });
 });
 
