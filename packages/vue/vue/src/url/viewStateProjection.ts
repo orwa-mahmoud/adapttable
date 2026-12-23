@@ -16,7 +16,7 @@ import {
   watch,
 } from "vue";
 
-import { useExternalStore, useScopeActivity } from "../store";
+import { isHydrating, useExternalStore, useScopeActivity } from "../store";
 import type {
   TableUrlState,
   UseTableUrlStateOptions,
@@ -73,15 +73,21 @@ export function useViewStoreProjection(
     }
   );
   const external = useExternalStore(current);
-  const state = shallowRef(external.value);
+  const active = useScopeActivity();
+  // The first draw over a server's markup is the one the server made; the
+  // state follows the address once the component is mounted.
+  let asServed = isHydrating();
+  const read = () =>
+    asServed ? current.value.getServerSnapshot() : current.value.getSnapshot();
+  const state = shallowRef(read());
   watch(
-    [external, config, current],
+    [external, config, current, active],
     () => {
-      state.value = current.value.getSnapshot();
+      if (active.value) asServed = false;
+      state.value = read();
     },
     { immediate: true, flush: "sync" }
   );
-  const active = useScopeActivity();
   watch(
     [current, active],
     ([store, enabled], _previous, onCleanup) => {
@@ -100,7 +106,7 @@ export function useViewStoreProjection(
   function mutate(run: () => void): void {
     if (disposed) return;
     run();
-    if (!active.value) state.value = current.value.getSnapshot();
+    if (!active.value) state.value = read();
   }
   return {
     state: shallowReadonly(state),

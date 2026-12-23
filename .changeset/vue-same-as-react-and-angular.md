@@ -4,6 +4,12 @@
 
 Vue tables answer as the React and Angular ones do.
 
+- `selection({ getId })` selects rows from their checkboxes, their group and a custom view, and an export of the selected rows writes them.
+- A row that gets a new id keeps its selection, pin and open detail in a table over `useServerData` or any source built outside it. "All matching" stays selected when one of the rows gets a new id.
+- A server-rendered table hydrates with the page the server drew, then follows the page's address.
+- A server source with a `total` offers "select all matching" and reaches every page.
+- `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
+- `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.

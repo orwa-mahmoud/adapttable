@@ -85,7 +85,10 @@ describe("shadcn managed Columns", () => {
     expect(document.activeElement).toBe(trigger);
   });
   it("uses binding visibility/pinning and direct rename without owning column state", async () => {
-    const { root } = mountFeatures([columnMenu()], { columns });
+    const renamed = vi.fn();
+    const { root } = mountFeatures([columnMenu({ onRename: renamed })], {
+      columns,
+    });
     await open(root);
     const hide = find<HTMLButtonElement>(
       document.body,
@@ -113,6 +116,7 @@ describe("shadcn managed Columns", () => {
     await write(input, "Person");
     key(input, "Enter");
     await tick();
+    expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Person");
     expect(
       root.querySelector('th[data-column-key="name"]')?.textContent
     ).toContain("Person");

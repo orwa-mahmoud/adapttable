@@ -245,7 +245,7 @@ export function useCustomLayout<TRow>(input: {
 
   const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
     const id = rowId(row);
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const count = rows.value.length;
     const roving = Math.min(focusIndex.value, Math.max(count - 1, 0));
     return {
@@ -343,7 +343,7 @@ export function useCustomLayout<TRow>(input: {
     const table = context.table;
     const source = context.source.value;
     const labels = table.labels.value;
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const loading = source.isLoading;
     const empty = !loading && rows.value.length === 0;
     const lines = windowed.value ? window.value?.value : undefined;

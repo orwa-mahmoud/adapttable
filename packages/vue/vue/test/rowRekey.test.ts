@@ -10,6 +10,7 @@ import {
   createApp,
   defineComponent,
   h,
+  type MaybeRefOrGetter,
   nextTick,
   reactive,
   shallowRef,
@@ -28,6 +29,8 @@ import { rowPinning } from "../src/features/rowPinning";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
 import { rowDetailModelKey } from "../src/hierarchy/models";
 import { rowPinningModelKey } from "../src/layout/modelChannels";
+import { useFrontendData } from "../src/source/useFrontendData";
+import { useServerData } from "../src/source/useServerData";
 import {
   useDataTableShell,
   type UseDataTableShellResult,
@@ -47,11 +50,13 @@ const columns = [{ key: "name", header: "Name", editable: true }] as const;
 
 function mount(
   extra: {
-    readonly selectedIds?: readonly string[];
+    readonly selectedIds?: MaybeRefOrGetter<readonly string[]>;
     readonly onSelectionChange?: (ids: string[]) => void;
+    readonly from?: "data" | "server" | "frontend";
   } = {},
   features: readonly TableFeature<Row>[] = []
 ) {
+  const { from = "data", ...selected } = extra;
   const data = shallowRef<readonly Row[]>(ROWS);
   let shell: UseDataTableShellResult<Row> | undefined;
   const element = document.createElement("div");
@@ -59,13 +64,25 @@ function mount(
   const app = createApp(
     defineComponent({
       setup() {
-        shell = useDataTableShell<Row>(() => ({
-          data: data.value,
+        const options = {
           columns,
           rowKey,
           urlSync: false,
-          features: [selection(extra), ...features],
-        }));
+          features: [selection(selected), ...features],
+        };
+        if (from === "data")
+          shell = useDataTableShell<Row>(() => ({
+            ...options,
+            data: data.value,
+          }));
+        else
+          shell = useDataTableShell<Row>({
+            ...options,
+            source:
+              from === "server"
+                ? useServerData({ rows: data, total: 40, urlSync: false })
+                : useFrontendData({ data, columns, urlSync: false }),
+          });
         return () => h("div");
       },
     })
@@ -113,6 +130,64 @@ describe("a rekeyed row in a Vue table", () => {
         .get(rowDetailModelKey<Row>())
         .value?.expansion.isExpanded("a2")
     ).toBe(true);
+    table.unmount();
+  });
+
+  it.each(["server", "frontend"] as const)(
+    "keeps its selection, pin and open detail in a %s source the host built",
+    async (from) => {
+      const table = mount({ from }, [rowPinning(), rowDetail<Row>(() => null)]);
+      const { shell } = table;
+      shell.selection.value?.toggle("a");
+      shell.state.get(rowPinningModelKey<Row>()).value?.pin("a", "top");
+      shell.state.get(rowDetailModelKey<Row>()).value?.expansion.toggle("a");
+      await table.show(
+        applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+      );
+      expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+        "a2",
+      ]);
+      expect(
+        shell.state.get(rowPinningModelKey<Row>()).value?.sideOf("a2")
+      ).toBe("top");
+      expect(
+        shell.state
+          .get(rowDetailModelKey<Row>())
+          .value?.expansion.isExpanded("a2")
+      ).toBe(true);
+      table.unmount();
+    }
+  );
+
+  it("leaves every matching row selected when one gets a new id", async () => {
+    const table = mount();
+    const { shell } = table;
+    shell.selection.value?.toggleAll();
+    shell.selection.value?.selectAllMatching();
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(shell.selection.value?.allMatching.value).toBe(true);
+    expect(shell.selection.value?.isSelected("a2")).toBe(true);
+    table.unmount();
+  });
+
+  it("leaves every matching row selected when the host moves the id", async () => {
+    const selectedIds = shallowRef<readonly string[]>(["a", "b"]);
+    const onSelectionChange = vi.fn((ids: string[]) => {
+      selectedIds.value = ids;
+    });
+    const table = mount({ selectedIds, onSelectionChange });
+    const { shell } = table;
+    shell.selection.value?.selectAllMatching();
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["a2", "b"]);
+    expect(shell.selection.value?.allMatching.value).toBe(true);
+    // Ids the host sets itself take the place of the broad choice.
+    selectedIds.value = ["b"];
+    expect(shell.selection.value?.allMatching.value).toBe(false);
     table.unmount();
   });
 

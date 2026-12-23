@@ -257,6 +257,7 @@ it("lets row submenu Escape retire its rename editor before the owned overlay", 
 });
 
 it("renders the real feature through DataTable and supports direct header rename", async () => {
+  const renamed = vi.fn();
   const host = document.createElement("div");
   document.body.append(host);
   const app = createApp({
@@ -267,7 +268,7 @@ it("renders the real feature through DataTable and supports direct header rename
         rowKey: (row) => row.id,
         urlSync: false,
         forceMobile: false,
-        features: [columnMenu()],
+        features: [columnMenu({ onRename: renamed })],
       }),
   }).use(vuetify());
   app.mount(host);
@@ -287,6 +288,7 @@ it("renders the real feature through DataTable and supports direct header rename
   expect(document.activeElement).toBe(input);
   await write(input, "Person");
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Person");
   expect(node(host, '[data-column-key="name"]').textContent).toContain(
     "Person"
   );

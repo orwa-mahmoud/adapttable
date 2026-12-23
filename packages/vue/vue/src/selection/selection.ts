@@ -3,6 +3,8 @@ import { type TableLabels } from "@adapttable/core";
 import {
   headerSelectionOf,
   type HeaderSelectionState,
+  rekeyedIds,
+  rekeyIdSet,
   resolveTableLabels,
   type SelectionState,
   toggleId,
@@ -24,6 +26,7 @@ import {
   useExternalStore,
   useScopeActivity,
 } from "../store";
+import { followRowRekeys, injectTableStore } from "../tableStore";
 import type { SelectionCheckboxAttrs } from "./checkboxControl";
 export interface RowSelectionOptions<TRow> {
   /** Suspend selection requests without discarding the controlled or local value. */
@@ -137,7 +140,27 @@ export function useRowSelection<TRow>(
   const allMatching = useExternalStore(scope);
   // Host-provided ids replace the broad scope without emitting a write back.
   // Narrow synchronously so same-turn bulk actions see only those ids.
-  watch(controlled, () => scope.narrow(), { flush: "sync" });
+  // The ids of a rekey the host accepts are the same rows, so the scope stays.
+  let moved: ReadonlySet<string> | undefined;
+  watch(
+    controlled,
+    (ids) => {
+      const accepted =
+        moved?.size === ids?.length && ids?.every((id) => moved?.has(id));
+      moved = undefined;
+      if (!accepted) scope.narrow();
+    },
+    { flush: "sync" }
+  );
+  // A selected row stays selected under its new id; the host hears the move.
+  followRowRekeys<TRow>(injectTableStore(), (log) => {
+    const current = selectedIds.value;
+    const next = rekeyIdSet(current, rekeyedIds(log, options.value.rowKey));
+    if (next === current || !available.value) return;
+    if (controlled.value === undefined) own.value = next;
+    else moved = next;
+    options.value.onSelectionChange?.([...next]);
+  });
   const acrossPages = computed(
     () => toValue(options.value.acrossPages) ?? false
   );

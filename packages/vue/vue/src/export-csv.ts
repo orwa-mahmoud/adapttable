@@ -77,7 +77,8 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
     const getChildren = shape?.getChildren;
     const getParentId = shape?.getParentId;
     return {
-      selectedIds: context.selection?.value?.selectedIds.value,
+      selectedIds: (context.rowSelection ?? context.selection)?.value
+        ?.selectedIds.value,
       getRowId: context.table.rowKey,
       allColumns: context.table.allColumns.value,
       range: grid.value?.range,
