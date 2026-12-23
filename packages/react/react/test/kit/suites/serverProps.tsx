@@ -116,6 +116,10 @@ export function serverPropsTests(
         }
         render(<CursorTable />);
         expect(await screen.findByText("Core")).toBeInTheDocument();
+        // Next is open in the same draw as the rows.
+        expect(
+          screen.getByRole("button", { name: /next page/i })
+        ).toBeEnabled();
         fireEvent.click(screen.getByRole("button", { name: /next page/i }));
         expect(await screen.findByText("Data")).toBeInTheDocument();
         expect(sent).toEqual([undefined, "t2"]);

@@ -221,16 +221,17 @@ export function pagerConformanceTests(
           await settle();
           expect(names(view.container)).toEqual(["Ada"]);
           expect(tableFooters(view.container)[0]?.textContent).toContain("of");
-          // Next opens once the source's engine has recorded the token.
-          await vi.waitFor(() => {
-            expect(
-              control(/next page/i).closest(
-                "[disabled], [aria-disabled='true'], .disabled"
-              )
-            ).toBeNull();
-          });
+          // Next is open in the same draw as the rows.
+          expect(
+            control(/next page/i).closest(
+              "[disabled], [aria-disabled='true'], .disabled"
+            )
+          ).toBeNull();
           await press(/next page/i);
-          expect(names(view.container)).toEqual(["Bea"]);
+          // The page follows the source's engine, which may still be loading.
+          await vi.waitFor(() => {
+            expect(names(view.container)).toEqual(["Bea"]);
+          });
           await press(/next page/i);
           expect(sent).toEqual([undefined, "t2"]);
           await press(/previous page/i);

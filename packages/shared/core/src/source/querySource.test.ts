@@ -292,10 +292,8 @@ describe("createQuerySource", () => {
         (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
       ).toBeUndefined();
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
+      // The frame already counts the next page, so nothing is drawn again.
       source.commit();
-      expect(listener).toHaveBeenCalledTimes(1);
-      expect(source.revision()).toBe(1);
-      // The same token again changes nothing.
       source.commit();
       store.set({ page: 2 });
       expect(
@@ -303,7 +301,7 @@ describe("createQuerySource", () => {
       ).toBe("t2");
       source.update({ query: queryOf([{ rows: rowsOf("b"), next: null }]) });
       source.commit();
-      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener).not.toHaveBeenCalled();
     });
 
     it("counts the pages it can reach when no total is reported", () => {
@@ -313,10 +311,9 @@ describe("createQuerySource", () => {
       const answer = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
       expect(source.update({ query: answer })).toMatchObject({
         total: 0,
-        pageCount: 1,
+        pageCount: 2,
       });
       source.commit();
-      expect(source.update({ query: answer }).pageCount).toBe(2);
 
       store.set({ page: 2 });
       source.params(CURSOR, store.view);
@@ -369,19 +366,18 @@ describe("createQuerySource", () => {
       expect(store.view.page).toBe(1);
     });
 
-    it("records the same token once", () => {
+    it("sends the last token a page handed over", () => {
       const source = createQuerySource<Row, TableQueryParams, Page>();
       const store = viewStore();
-      const listener = vi.fn();
-      source.subscribe(listener);
       source.params(CURSOR, store.view);
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
       source.commit();
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t9" }]) });
       source.commit();
-      source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
-      source.commit();
-      expect(listener).toHaveBeenCalledTimes(3);
+      store.set({ page: 2 });
+      expect(
+        (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
+      ).toBe("t9");
     });
 
     it("restarts the trail from page 1 when the query means something else", () => {
@@ -404,7 +400,7 @@ describe("createQuerySource", () => {
       source.update({ query: queryOf(undefined) });
       source.commit();
       expect(store.view.page).toBe(1);
-      expect(listener).toHaveBeenCalledTimes(2);
+      expect(listener).toHaveBeenCalledTimes(1);
       store.set({ page: 2 });
       expect(
         (source.params(CURSOR, store.view) as Record<string, unknown>).cursor

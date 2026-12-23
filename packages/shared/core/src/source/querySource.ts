@@ -42,8 +42,8 @@ import {
   queryFacets,
   queryGroupBy,
   reachablePages,
-  recordCursor,
   type RecordedAnswer,
+  trailWith,
 } from "./serverRequest";
 import type { ServerSourceViewState } from "./serverSource";
 import { createSourceSignal } from "./sourceState";
@@ -226,7 +226,7 @@ export function createQuerySource<
   const aggregateOps = createResponseAggregateOps();
   let cursors: CursorTrail = EMPTY_CURSOR_TRAIL;
   let trailBase: string | undefined;
-  let recordedFor: string | undefined;
+  /** The answer whose token the last commit put on the trail. */
   let recorded: RecordedAnswer | undefined;
 
   let config: QuerySourceConfig<TRow, TParams, TPage> | undefined;
@@ -399,7 +399,11 @@ export function createQuerySource<
       // When the source reports no grand total, the rows held are the total.
       total: uncounted ? 0 : (total ?? rows.length),
       pageCount: uncounted
-        ? reachablePages(cursors, shown.page, rows.length)
+        ? reachablePages(
+            trailWith(cursors, newAnswer(query, settings, shown.page)),
+            shown.page,
+            rows.length
+          )
         : undefined,
       facets,
       isFetchingNextPage: paged ? false : query.isFetchingNextPage,
@@ -409,34 +413,28 @@ export function createQuerySource<
   }
 
   /**
-   * Record the token the CURRENT page handed back, read from the last page
-   * the query holds — the one the table is showing. Returns whether the
-   * trail moved.
+   * The answer on screen when it is a new one: for the query now asked, and
+   * not the page before, still held by a library told to keep it. The query's
+   * last page is the one the table shows. A page with no token was answered
+   * with the first one, so its answer counts once the table is back there.
    */
-  function recordToken(
+  function newAnswer(
     query: InfiniteQueryLike<TPage>,
     settings: QuerySourceConfig<TRow, TParams, TPage>,
-    page: number,
-    cursorMode: boolean
-  ): boolean {
+    page: number
+  ): RecordedAnswer | undefined {
     const lastPage = query.data?.pages.at(-1);
-    const token =
-      cursorMode && lastPage !== undefined
-        ? settings.nextCursor?.(lastPage)
-        : undefined;
-    const key = `${String(cursorMode)}:${String(token)}:${String(page)}`;
-    if (recordedFor === key) return false;
-    const held = { answer: lastPage, token: token ?? null, page };
-    // Asked for, not answered yet: a library told to keep the previous page
-    // still holds it.
-    if (isEarlierAnswer(recorded, held)) return false;
-    recordedFor = key;
-    if (lastPage !== undefined) recorded = held;
-    if (token === undefined || token === null) return false;
-    const next = recordCursor(cursors, page, token);
-    if (next === cursors) return false;
-    cursors = next;
-    return true;
+    if (
+      settings.supports?.cursor !== true ||
+      lastPage === undefined ||
+      trailBase !== request?.trailKey ||
+      (uncounted && isLostPage(cursors, page))
+    ) {
+      return undefined;
+    }
+    const token = settings.nextCursor?.(lastPage) ?? null;
+    const answered = { answer: lastPage, token, page };
+    return isEarlierAnswer(recorded, answered) ? undefined : answered;
   }
 
   function commit(): void {
@@ -447,14 +445,18 @@ export function createQuerySource<
     const paged = config.paginationMode === "paged";
     let changed = false;
 
-    if (recordToken(query, config, page, cursorMode)) changed = true;
+    // "Next" sends the token this answer handed over, and "back" retraces it.
+    const answered = newAnswer(query, config, page);
+    if (answered) {
+      cursors = trailWith(cursors, answered);
+      recorded = answered;
+    }
 
     // A query that means something else must start over rather than page
     // into a position that no longer exists.
     if (cursorMode && trailBase !== request.trailKey) {
       trailBase = request.trailKey;
       cursors = EMPTY_CURSOR_TRAIL;
-      recordedFor = undefined;
       if (recorded) recorded = { ...recorded, page: 0 };
       changed = true;
       setPage(1);

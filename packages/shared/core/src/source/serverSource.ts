@@ -53,10 +53,10 @@ import {
   isEarlierAnswer,
   isLostPage,
   reachablePages,
-  recordCursor,
   type RecordedAnswer,
   serverQuery,
   staleAppendStash,
+  trailWith,
 } from "./serverRequest";
 import { createSourceSignal } from "./sourceState";
 
@@ -220,6 +220,14 @@ export interface ServerSourceHandoff {
   readonly generation: number;
 }
 
+/** Whether the pages are counted by the tokens: paged, with no row count. */
+const countsByTrail = <TRow>({
+  supports,
+  paginationMode,
+  total,
+}: ServerSourceConfig<TRow>): boolean =>
+  supports?.cursor === true && paginationMode === "paged" && total <= 0;
+
 /**
  * Create one table's server tier.
  *
@@ -255,8 +263,7 @@ export function createServerSourceWith<TRow>(
   let cursorBase: string | undefined;
   let latest: Latest<TRow> | undefined;
 
-  // What the last commit acted on, so each rule runs when its inputs move.
-  let recordedFor: string | undefined;
+  /** The answer whose token the last commit put on the trail. */
   let recorded: RecordedAnswer | undefined;
 
   function update(
@@ -300,21 +307,23 @@ export function createServerSourceWith<TRow>(
     const trailKey = cursorTrailKey(keyed);
     cursorBase ??= trailKey;
     const appended = appendedRows(stash, baseKey, page, rows);
+    const trail = cursorMode
+      ? trailWith(cursors, newAnswer(config, page, trailKey))
+      : cursors;
 
     // Offset mode knows the end from the count; cursor mode only knows there
     // is more because the server said so by returning another token.
     const moreToLoad = cursorMode
-      ? cursorHasMore(cursors, page)
+      ? cursorHasMore(trail, page)
       : page * limit < total;
 
     const frame: ServerSourceFrame<TRow> = {
       query,
       queryKey,
       rows: appended.rows,
-      pageCount:
-        cursorMode && paged && total <= 0
-          ? reachablePages(cursors, page, rows.length)
-          : undefined,
+      pageCount: countsByTrail(config)
+        ? reachablePages(trail, page, rows.length)
+        : undefined,
       isLoading: firstLoad.isLoading(loading, rows.length > 0),
       isFetchingNextPage: appended.pending,
       hasNextPage: !paged && moreToLoad,
@@ -339,31 +348,33 @@ export function createServerSourceWith<TRow>(
   }
 
   /**
-   * Record the token for the page after the one on screen, so "next" has
-   * something to send and a later "back" can retrace the trail. Returns
-   * whether the trail moved.
+   * The answer on screen when it is a new one: settled, for the query now
+   * asked, and not the page before, still shown by a host that reports no
+   * `loading`. A page with no token was answered with the first one, so its
+   * answer counts once the table is back there.
    */
-  function record({
-    config,
-    view,
-    cursorMode,
-    loading,
-  }: Latest<TRow>): boolean {
-    const nextCursor = config.nextCursor ?? null;
-    const key = [cursorMode, loading, nextCursor, view.page].join();
-    if (recordedFor === key) return false;
-    const answer = { answer: config.rows, token: nextCursor, page: view.page };
-    // Asked for, not answered yet: a host that reports no `loading` still
-    // shows the page before.
-    if (isEarlierAnswer(recorded, answer)) return false;
-    recordedFor = key;
-    if (!cursorMode || loading) return false;
+  function newAnswer(
+    config: ServerSourceConfig<TRow>,
+    page: number,
+    trailKey: string
+  ): RecordedAnswer | undefined {
+    if (config.loading || cursorBase !== trailKey) return undefined;
+    if (countsByTrail(config) && isLostPage(cursors, page)) return undefined;
+    const token = config.nextCursor ?? null;
+    const answer = { answer: config.rows, token, page };
+    return isEarlierAnswer(recorded, answer) ? undefined : answer;
+  }
+
+  /**
+   * Put the answer on screen on the trail: "next" sends the token it handed
+   * over, and "back" retraces it. A commit does it, and so does a page move,
+   * which can arrive before the first commit when it waited for this source.
+   */
+  function keepAnswer({ config, view, cursorMode, trailKey }: Latest<TRow>) {
+    const answer = cursorMode && newAnswer(config, view.page, trailKey);
+    if (!answer) return;
+    cursors = trailWith(cursors, answer);
     recorded = answer;
-    if (nextCursor === null) return false;
-    const next = recordCursor(cursors, view.page, nextCursor);
-    if (next === cursors) return false;
-    cursors = next;
-    return true;
   }
 
   function commit(): void {
@@ -395,7 +406,7 @@ export function createServerSourceWith<TRow>(
     if (frame.pageCount !== undefined && isLostPage(cursors, view.page)) {
       view.setPage(1);
     }
-    if (record(latest)) changed = true;
+    keepAnswer(latest);
     // A stash for a superseded base query can never apply, and an errored
     // append stops accumulating.
     if (staleAppendStash(stash, baseKey, failed)) {
@@ -409,7 +420,6 @@ export function createServerSourceWith<TRow>(
       cursors = EMPTY_CURSOR_TRAIL;
       // The answer on screen belongs to the query before; none of its tokens
       // opens a page of this one.
-      recordedFor = undefined;
       recorded = {
         answer: config.rows,
         token: config.nextCursor ?? null,
@@ -427,6 +437,7 @@ export function createServerSourceWith<TRow>(
     setPage(next) {
       if (!latest) return;
       const { view, cursorMode } = latest;
+      keepAnswer(latest);
       // Without a token a page cannot be requested at all, so a pager click
       // beyond the trail is ignored rather than silently re-serving page 1.
       if (cursorMode && !canRequestCursorPage(cursors, next)) return;
@@ -443,6 +454,7 @@ export function createServerSourceWith<TRow>(
       ) {
         return;
       }
+      keepAnswer(latest);
       stash = {
         key: baseKey,
         page: view.page + 1,

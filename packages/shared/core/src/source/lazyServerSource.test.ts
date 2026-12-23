@@ -99,6 +99,11 @@ afterEach(() => {
 });
 
 describe("pendingServerFrame", () => {
+  const uncounted = {
+    paginationMode: "paged",
+    supports: { cursor: true },
+    total: 0,
+  } as const;
   const cases: [string, Partial<ServerSourceConfig<Row>>, number][] = [
     ["paged offset", {}, 1],
     ["infinite offset with more", { paginationMode: "infinite" }, 1],
@@ -112,8 +117,39 @@ describe("pendingServerFrame", () => {
     ["loading with rows", { loading: true }, 1],
     ["empty and settled", { rows: [], total: 0 }, 1],
     [
-      "paged cursor with no count",
-      { paginationMode: "paged", supports: { cursor: true }, total: 0 },
+      "infinite cursor with a token",
+      {
+        paginationMode: "infinite",
+        supports: { cursor: true },
+        nextCursor: "t2",
+      },
+      1,
+    ],
+    [
+      "infinite cursor still loading",
+      {
+        paginationMode: "infinite",
+        supports: { cursor: true },
+        nextCursor: "t2",
+        loading: true,
+      },
+      1,
+    ],
+    ["paged cursor with no count", uncounted, 1],
+    [
+      "paged cursor with no count and a token",
+      { ...uncounted, nextCursor: "t2" },
+      1,
+    ],
+    ["paged cursor with no rows yet", { ...uncounted, rows: [] }, 1],
+    [
+      "paged cursor on a page it has no token for",
+      { ...uncounted, nextCursor: "t2" },
+      3,
+    ],
+    [
+      "paged cursor with a count",
+      { supports: { cursor: true }, nextCursor: "t2" },
       1,
     ],
   ];
@@ -251,6 +287,39 @@ describe("createLazyServerSourceWith", () => {
     expect(listener).toHaveBeenCalledTimes(3);
     expect(listener.mock.calls[2]?.[0]).toMatchObject({ page: 3 });
   });
+
+  it.each(["paged", "infinite"] as const)(
+    "opens the next page for a click made before the engine landed: %s cursor",
+    async (paginationMode) => {
+      const { loader, imports } = manualLoader();
+      const source = createLazyServerSourceWith<Row>(loader);
+      const config = configOf({
+        paginationMode,
+        total: 0,
+        supports: { cursor: true },
+        nextCursor: "t2",
+      });
+      const setPage = vi.fn();
+      source.load();
+      render(source, config, viewOf({ setPage }));
+      if (paginationMode === "paged") source.setPage(2);
+      else source.fetchNextPage();
+
+      imports[0]?.resolve();
+      await settle();
+      expect(setPage).toHaveBeenCalledExactlyOnceWith(2);
+      const listener = vi.fn<TableQueryListener>();
+      render(
+        source,
+        { ...config, onQueryChange: listener },
+        viewOf({ page: 2, setPage })
+      );
+      expect(listener.mock.calls[0]?.[0]).toMatchObject({
+        page: 2,
+        cursor: "t2",
+      });
+    }
+  );
 
   it("keeps a refetch for the engine when the query waits for it", async () => {
     const { loader, imports } = manualLoader();

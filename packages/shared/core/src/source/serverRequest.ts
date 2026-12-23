@@ -422,6 +422,20 @@ export function isEarlierAnswer(
 }
 
 /**
+ * The trail with a new answer in it, so the frame that draws the answer
+ * already counts the page its token opens.
+ *
+ * @internal
+ */
+export function trailWith(
+  trail: CursorTrail,
+  answer: RecordedAnswer | undefined
+): CursorTrail {
+  if (answer?.token == null) return trail;
+  return recordCursor(trail, answer.page, answer.token);
+}
+
+/**
  * What a cursor token's position depends on: a change to any of it describes
  * a different result set, so every token already held is meaningless and the
  * trail starts again from page 1. Wider than {@link appendBaseKey} — grouping,

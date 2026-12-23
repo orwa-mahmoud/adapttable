@@ -26,9 +26,7 @@ import type { TableQuery } from "../contracts/query";
 import { createQuerySender } from "./dataTier";
 import {
   createFirstLoadLatch,
-  EMPTY_CURSOR_TRAIL,
   type FirstLoadLatch,
-  reachablePages,
   requestsAggregates,
   serverQuery,
 } from "./serverRequest";
@@ -144,8 +142,8 @@ const importServerEngine = () => import("./serverSource");
 let engineLoader: ServerEngineLoader | undefined;
 
 /**
- * What the engine shows for its first update, before it has seen a load, a
- * cursor or an appended page.
+ * What the engine shows for its first update, before it has seen a load or
+ * an appended page.
  *
  * @public
  */
@@ -156,16 +154,18 @@ export function pendingServerFrame<TRow>(
 ): ServerTierFrame<TRow> {
   const loading = config.loading ?? false;
   // Offset mode knows the end from the count. Cursor mode only knows there is
-  // more once the server has handed out a token, and none has been recorded.
+  // more from the token that comes with the rows.
   const cursorMode = config.supports?.cursor === true;
   const paged = config.paginationMode === "paged";
-  const moreToLoad = !cursorMode && view.page * view.limit < config.total;
+  const moreToLoad = cursorMode
+    ? !loading && config.nextCursor != null
+    : view.page * view.limit < config.total;
+  const reachable = Math.max(view.page, moreToLoad ? 2 : 1);
+  const uncounted = cursorMode && paged && config.total <= 0;
+  const shown = config.rows.length > 0 || view.page > 1;
   return {
     rows: config.rows,
-    pageCount:
-      cursorMode && paged && config.total <= 0
-        ? reachablePages(EMPTY_CURSOR_TRAIL, view.page, config.rows.length)
-        : undefined,
+    pageCount: uncounted && shown ? reachable : undefined,
     isLoading: firstLoad.isLoading(loading, config.rows.length > 0),
     isFetchingNextPage: false,
     hasNextPage: !paged && moreToLoad,

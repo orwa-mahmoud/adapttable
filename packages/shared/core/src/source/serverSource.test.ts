@@ -306,21 +306,17 @@ describe("createServerSource", () => {
 
       const first = render(
         source,
-        config({ supports: cursor, nextCursor: "t2" }),
-        store
-      );
-      expect(first.query.cursor).toBeUndefined();
-      expect(onChange).toHaveBeenCalledTimes(1);
-
-      const recorded = source.update(
         config({
           supports: cursor,
           nextCursor: "t2",
           paginationMode: "infinite",
         }),
-        store.view
+        store
       );
-      expect(recorded.hasNextPage).toBe(true);
+      expect(first.query.cursor).toBeUndefined();
+      expect(first.hasNextPage).toBe(true);
+      // The frame already knows of the next page, so nothing is drawn again.
+      expect(onChange).not.toHaveBeenCalled();
 
       source.setPage(2);
       expect(store.view.page).toBe(2);
@@ -393,16 +389,50 @@ describe("createServerSource", () => {
       expect(store.view.page).toBe(1);
     });
 
+    it("keeps a refetched page's token for the page it opens", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (rows: readonly Row[], nextCursor: string) =>
+        config({ rows, total: 0, supports: cursor, nextCursor });
+      render(source, answer(rowsOf("a"), "t2"), store);
+      const again = answer(rowsOf("a"), "t2");
+      render(source, again, store);
+      // Page 2 is asked for; the refetched first page is still on screen.
+      source.setPage(2);
+      expect(render(source, again, store).pageCount).toBe(2);
+      render(source, answer(rowsOf("b"), "t3"), store);
+      source.setPage(3);
+      expect(
+        source.update(answer(rowsOf("b"), "t3"), store.view).query.cursor
+      ).toBe("t3");
+    });
+
+    it("counts from the first page after a link to a page it has no token for", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 3 });
+      const answer = config({
+        rows: rowsOf("a"),
+        total: 0,
+        supports: cursor,
+        nextCursor: "t2",
+      });
+      render(source, answer, store);
+      expect(render(source, answer, store).pageCount).toBe(2);
+    });
+
     it("counts the pages it can reach, and none before there are rows", () => {
       const source = createServerSource<Row>();
       const store = viewStore();
       const answer = (rows: readonly Row[], nextCursor: string | null) =>
         config({ rows, total: 0, supports: cursor, nextCursor });
       expect(render(source, answer([], null), store).pageCount).toBeUndefined();
-      render(source, answer(rowsOf("a"), "t2"), store);
-      expect(
-        source.update(answer(rowsOf("a"), "t2"), store.view).pageCount
-      ).toBe(2);
+      // The frame that shows the first page already knows of the second.
+      const listener = vi.fn();
+      source.subscribe(listener);
+      expect(render(source, answer(rowsOf("a"), "t2"), store).pageCount).toBe(
+        2
+      );
+      expect(listener).not.toHaveBeenCalled();
       source.setPage(2);
       expect(render(source, answer(rowsOf("b"), null), store).pageCount).toBe(
         2
@@ -448,7 +478,7 @@ describe("createServerSource", () => {
       expect(next.query.cursor).toBeUndefined();
     });
 
-    it("records the same token once", () => {
+    it("draws nothing again for a token it already has", () => {
       const source = createServerSource<Row>();
       const store = viewStore();
       const onChange = vi.fn();
@@ -460,7 +490,7 @@ describe("createServerSource", () => {
         store
       );
       render(source, config({ supports: cursor, nextCursor: "t2" }), store);
-      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 
