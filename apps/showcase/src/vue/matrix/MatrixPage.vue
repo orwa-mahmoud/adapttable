@@ -303,15 +303,17 @@ function copy(which: "code" | "install", text: string): void {
       <p class="mx-seam">
         rendered by <span class="mx-seam__pkg">{{ adapter.pkg }}</span>
       </p>
-      <component
-        :is="kit.Root"
-        v-if="kit.Root"
-        :dark="dark"
-        :dir="presentation.dir"
-      >
-        <component :is="body" />
-      </component>
-      <component :is="body" v-else />
+      <div class="mx-kit-host" :dir="presentation.dir">
+        <component
+          :is="kit.Root"
+          v-if="kit.Root"
+          :dark="dark"
+          :dir="presentation.dir"
+        >
+          <component :is="body" />
+        </component>
+        <component :is="body" v-else />
+      </div>
 
       <div v-if="moreIntro.length > 0" class="mx-more">
         <p v-for="(line, index) in moreIntro" :key="index" class="mx-lead">
