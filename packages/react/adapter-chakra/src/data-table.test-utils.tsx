@@ -17,7 +17,7 @@ import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
 import { cellNavigation } from "./cell-navigation";
 import { collapsibleColumnGroups, columnGroups } from "./column-groups";
-import { columnLayoutFamily } from "./column-layout";
+import { columnLayout, columnLayoutFamily } from "./column-layout";
 import { columnMenu } from "./column-menu";
 import { columnSelectionCheckbox } from "./column-selection";
 import { commandPalette } from "./command-palette";
@@ -111,6 +111,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     cellSpan,
     collapsibleColumnGroups,
     columnGroups,
+    columnLayout,
     columnMenu,
     columnSelectionCheckbox,
     commandPalette,

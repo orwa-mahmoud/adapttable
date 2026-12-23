@@ -197,6 +197,29 @@ export function rowAppearance<TRow>(options: {
 }
 
 /**
+ * Apply the column layout a table is given: the hidden columns, order, pins
+ * and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+ *
+ * ```tsx
+ * import { columnLayout } from "@adapttable/mantine/column-layout";
+ *
+ * <DataTable
+ *   features={[columnLayout()]}
+ *   defaultColumnLayout={{ hidden: ["notes"], pinned: { name: "start" } }}
+ *   …
+ * />
+ * ```
+ *
+ * @public
+ */
+export function columnLayout(): StaticTableFeature {
+  return {
+    ...rowFree(coreFeature("column-layout")),
+    renders: [COLUMN_LAYOUT_LIVE_RENDER],
+  };
+}
+
+/**
  * Add the per-column menu: pin, hide, move, resize, sort.
  *
  * @public

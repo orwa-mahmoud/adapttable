@@ -66,7 +66,7 @@ control of its own.
 | `@adapttable/<kit>/tree`                | `tree`                                                                                                        | kit      |
 | `@adapttable/<kit>/virtualize`          | `virtualize`                                                                                                  | headless |
 | `@adapttable/<kit>/column-menu`         | `columnMenu`                                                                                                  | kit      |
-| `@adapttable/<kit>/column-layout`       | `columnLayoutFamily`                                                                                          | kit      |
+| `@adapttable/<kit>/column-layout`       | `columnLayout`, `columnLayoutFamily`                                                                          | kit      |
 | `@adapttable/<kit>/resizable-columns`   | `resizableColumns`                                                                                            | headless |
 | `@adapttable/<kit>/fit-columns`         | `fitColumns`                                                                                                  | headless |
 | `@adapttable/<kit>/column-groups`       | `columnGroups`, `collapsibleColumnGroups`                                                                     | kit      |
