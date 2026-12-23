@@ -286,17 +286,18 @@ export function dataTiersTests(
     describe(`the ${kit.name} Angular table's data tiers`, () => {
       it("pages a cursor source that has no count", async () => {
         const { host, settle } = await mount(CursorHost);
-        await settle();
-        expect(names()).toEqual(["City 1"]);
+        const shows = (name: string) =>
+          vi.waitFor(() => {
+            expect(names()).toEqual([name]);
+          });
+        await shows("City 1");
         part("page-next")!.click();
-        await settle();
-        expect(names()).toEqual(["City 2"]);
+        await shows("City 2");
         part("page-next")!.click();
         await settle();
         expect(host.sent).toEqual([undefined, "t2"]);
         part("page-prev")!.click();
-        await settle();
-        expect(names()).toEqual(["City 1"]);
+        await shows("City 1");
       });
 
       it("renders a prebuilt source it is handed", async () => {

@@ -151,8 +151,8 @@ export class AdaptPaginationLink {
         }}</span>
         <pagination
           class="pagination-sm"
-          [totalItems]="p.total ?? 0"
-          [itemsPerPage]="p.limit"
+          [totalItems]="p.totalPages"
+          [itemsPerPage]="1"
           [ngModel]="p.page"
           [maxSize]="5"
           [rotate]="false"

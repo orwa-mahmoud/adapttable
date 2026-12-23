@@ -97,8 +97,8 @@ import { AdaptOverlayOrigin } from "./overlayPlacement";
         }}</span>
         <nz-pagination
           [nzPageIndex]="p.page"
-          [nzPageSize]="p.limit"
-          [nzTotal]="p.total ?? 0"
+          [nzPageSize]="1"
+          [nzTotal]="p.totalPages"
           [nzShowSizeChanger]="false"
           [nzShowQuickJumper]="false"
           [nzItemRender]="paginationItem"
