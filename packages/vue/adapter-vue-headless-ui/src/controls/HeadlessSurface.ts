@@ -108,7 +108,9 @@ export const HeadlessSurface = defineComponent(
     usePlacement(
       () => (props.modal ? null : panel()),
       () => props.anchor,
-      () => props.dir
+      () => props.dir,
+      // A column's filter opens over that column, not beside the table.
+      props.part === "filter-header-cell" ? "start" : "end"
     );
     useDismissLayer({
       open: () => !props.modal && shown(),

@@ -91,6 +91,9 @@
   color: var(--at-headless-muted, #66758c);
   font-size: 10px;
 }
+.at-headless-select-icon::before {
+  content: "\25BC";
+}
 
 .at-headless-icon-button {
   inline-size: 34px;
@@ -278,6 +281,20 @@
   padding: 16px;
   border-block-end: 1px solid var(--at-headless-border);
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.at-headless
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.at-headless [data-adapttable-part="bulk-bar"] {
+  padding: 10px 16px;
+}
 /* The search icon sits inside the field, as every kit draws it. */
 .at-headless-search {
   position: relative;
@@ -360,6 +377,21 @@
 }
 .at-headless [data-adapttable-part="card"] {
   margin: 12px;
+  padding: 16px;
+  border: 1px solid var(--at-headless-border);
+  border-radius: 10px;
+}
+/* What stands between the cards keeps their gutter; a pinned total is a card
+   of its own. */
+.at-headless
+  [data-adapttable-part="cards"]
+  > :not([data-adapttable-part="card"]) {
+  margin-inline: 12px;
+}
+.at-headless
+  [data-adapttable-part="cards"]
+  > [data-adapttable-part="summary-card"] {
+  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-headless-border);
   border-radius: 10px;
