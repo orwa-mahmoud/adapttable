@@ -88,7 +88,11 @@ const VuesticRowActionsPresentation = defineComponent(
         returnToTrigger();
       }
     };
+    // The dropdown is drawn from the first opening on: a row whose menu was
+    // never opened holds its trigger only.
+    let opened = false;
     return () => {
+      opened ||= open.value;
       if (props.layout !== "menu" || props.controls.length === 0)
         return h(
           Fragment,
@@ -130,36 +134,38 @@ const VuesticRowActionsPresentation = defineComponent(
             },
             "⋮"
           ),
-          h(
-            VuesticAnchoredPopover,
-            {
-              open: open.value,
-              anchor: trigger.value,
-              container: fullscreen.value?.container ?? undefined,
-              placement: "bottom-end",
-              onOutside: () => {
-                open.value = false;
-              },
-            },
-            {
-              default: () =>
-                h(
-                  VaDropdownContent,
-                  { class: "adapttable-vuestic-ui-menu" },
-                  {
-                    default: () =>
-                      vuesticMenuList(
-                        {
-                          ref: focusMenu,
-                          "aria-label": props.label,
-                          onKeydown: menuKeydown,
-                        },
-                        props.controls.map(menuItem)
-                      ),
-                  }
-                ),
-            }
-          ),
+          opened
+            ? h(
+                VuesticAnchoredPopover,
+                {
+                  open: open.value,
+                  anchor: trigger.value,
+                  container: fullscreen.value?.container ?? undefined,
+                  placement: "bottom-end",
+                  onOutside: () => {
+                    open.value = false;
+                  },
+                },
+                {
+                  default: () =>
+                    h(
+                      VaDropdownContent,
+                      { class: "adapttable-vuestic-ui-menu" },
+                      {
+                        default: () =>
+                          vuesticMenuList(
+                            {
+                              ref: focusMenu,
+                              "aria-label": props.label,
+                              onKeydown: menuKeydown,
+                            },
+                            props.controls.map(menuItem)
+                          ),
+                      }
+                    ),
+                }
+              )
+            : null,
         ]
       );
     };
