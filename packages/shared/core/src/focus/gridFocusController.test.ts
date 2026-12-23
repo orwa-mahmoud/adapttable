@@ -182,6 +182,36 @@ describe("key dispatch", () => {
     expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
   });
 
+  it("leaves the keys typed into a field in the table to the field", () => {
+    const onPaste = vi.fn();
+    const grid = createGridFocusController(base({ onPaste }));
+    grid.focusCell({ row: 1, col: 1 });
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 1 } });
+    for (const field of ["input", "textarea", "select"]) {
+      const target = document.createElement(field);
+      for (const event of [
+        key("ArrowLeft", { target }),
+        key("Home", { target }),
+        key("c", { target, ctrlKey: true }),
+        key("v", { target, ctrlKey: true }),
+        key("z", { target, metaKey: true }),
+      ]) {
+        grid.keyDown(event);
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      }
+    }
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
+  it("moves on from a checkbox in a cell, which uses no arrow keys", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const target = document.createElement("input");
+    target.type = "checkbox";
+    grid.keyDown(key("ArrowUp", { target }));
+    expect(grid.getSnapshot().active).toEqual({ row: 0, col: 1 });
+  });
+
   it("flips the horizontal arrows right to left", () => {
     const grid = createGridFocusController(base({ dir: "rtl" }));
     grid.keyDown(key("ArrowLeft"));

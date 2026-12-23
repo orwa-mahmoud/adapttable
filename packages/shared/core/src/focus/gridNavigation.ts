@@ -4,6 +4,7 @@
  * Range, clipboard, fill and history are not imported here. A binding that
  * wants them composes those handlers through {@link createGridFocusController}.
  */
+import { isTextEntryTarget } from "../actions/shortcuts";
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
 import { isThenable, stateCell } from "../editing/storePlumbing";
@@ -40,6 +41,14 @@ export function gridCellAttr(cell: GridCell): string {
 /** Whether a key came from a cell itself, rather than a control inside one. */
 export function isGridCell(target: unknown): boolean {
   return target instanceof Element && target.hasAttribute(GRID_CELL_ATTR);
+}
+
+/** Whether a control inside the grid uses the arrows and edit keys itself. */
+function ownsItsKeys(target: unknown): boolean {
+  return (
+    isTextEntryTarget(target) &&
+    !(target instanceof HTMLInputElement && target.type === "checkbox")
+  );
 }
 
 /** The last dataset row the browser holds. */
@@ -627,6 +636,7 @@ export function composeGridNavigation<TRow>(
 
   const keyDown = (event: GridKeyEvent): void => {
     if (!session.options.enabled || event.altKey) return;
+    if (ownsItsKeys(event.target)) return;
     const { active } = session.snapshot;
     const from = active ?? { row: session.firstRow(), col: 0 };
     if (parts?.modifiedKey?.(session, event, from)) return;
