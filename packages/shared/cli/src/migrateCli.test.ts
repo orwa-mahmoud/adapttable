@@ -150,6 +150,27 @@ describe("adapttable migrate-v5", () => {
   });
 });
 
+describe("the files a migration reads", () => {
+  it.each([".mts", ".cts"])(
+    "includes a TypeScript module written as %s",
+    async (extension) => {
+      const root = project();
+      vi.spyOn(console, "log").mockImplementation(() => undefined);
+      mkdirSync(join(root, "src"));
+      write(
+        root,
+        `src/table${extension}`,
+        'import { rowsToCsv } from "@adapttable/core";\n'
+      );
+      expect(await runCli(["migrate-v5", "src"], root)).toBe(0);
+      expect(readFileSync(join(root, `src/table${extension}`), "utf8")).toBe(
+        'import { rowsToCsv } from "@adapttable/core/export";\n'
+      );
+      vi.restoreAllMocks();
+    }
+  );
+});
+
 describe("adapttable commands", () => {
   const source = 'import { useDataTable } from "@adapttable/core";\n';
 
