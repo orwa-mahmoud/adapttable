@@ -3,7 +3,12 @@
  * pinned rows and the open details follow the row to its new id in the commit
  * that rekeyed it, and a later patch finds the row by that id.
  */
-import { applyRowPatches, rekeyRow, updateRow } from "@adapttable/core";
+import {
+  applyRowPatches,
+  rekeyRow,
+  type TableSource,
+  updateRow,
+} from "@adapttable/core";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -20,7 +25,6 @@ import {
 } from "../features/tableFeature";
 import { useFrontendData } from "../source/useFrontendData";
 import { useServerData } from "../source/useServerData";
-import type { TableSource } from "../types";
 import {
   type DataTableShellResult,
   useDataTableShell,
@@ -235,8 +239,8 @@ describe("a rekeyed row of a source the app built", () => {
   function mountSource(useSource: (rows: readonly Row[]) => TableSource<Row>) {
     let view: DataTableShellResult<Row> | undefined;
     const features = [
-      selection<Row>({}),
-      bulkActions<Row>([
+      selection(),
+      bulkActions([
         { key: "archive", label: "Archive", onClick: () => undefined },
       ]),
       rowPinning(),

@@ -8,7 +8,7 @@ import {
   useDataTableShell,
 } from "../useDataTableShell";
 import { DataTableShellView } from "./chromeBodyGate";
-import { editHistory, type EditHistoryHandle } from "./edit-history";
+import { editHistory } from "./edit-history";
 import { batchEditing, dirtyIndicators, editing, rowEditing } from "./editing";
 import { FeatureProviders } from "./providers";
 import { applyTableFeatures, type TableFeature } from "./tableFeature";
