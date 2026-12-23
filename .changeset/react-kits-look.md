@@ -25,3 +25,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design**: a boolean cell opened from the keyboard has the focus, so Space ticks it.
 - **Mantine**: a blocked row action shows its reason on hover, with an icon or without.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
+- The number of selected rows is announced as it changes in every kit.

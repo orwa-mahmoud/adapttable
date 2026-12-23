@@ -48,11 +48,12 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, children, ...rest }: Readonly<KitBulkTextProps>) {
   if (kind === "scope")
     return <Typography.Text {...rest}>{children}</Typography.Text>;
   if (kind === "error") return <span {...rest}>{children}</span>;
-  return <>{children}</>;
+  return <output {...rest}>{children}</output>;
 }
 
 function Button({

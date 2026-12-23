@@ -38,10 +38,12 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  return (
+  const text = (
     <UiText size="2" color={kind === "error" ? "red" : undefined} {...rest} />
   );
+  return kind === "count" ? <output>{text}</output> : text;
 }
 
 function Button({

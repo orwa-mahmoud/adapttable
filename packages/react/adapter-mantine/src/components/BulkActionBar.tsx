@@ -41,9 +41,15 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
   return (
-    <MantineText fz="sm" c={kind === "error" ? "red" : undefined} {...rest} />
+    <MantineText
+      component={kind === "count" ? "output" : "p"}
+      fz="sm"
+      c={kind === "error" ? "red" : undefined}
+      {...rest}
+    />
   );
 }
 

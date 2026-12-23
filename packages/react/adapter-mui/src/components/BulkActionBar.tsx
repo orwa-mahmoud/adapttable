@@ -50,8 +50,16 @@ const TEXT_COLOR = {
   error: "error",
 } as const;
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  return <Typography variant="body2" color={TEXT_COLOR[kind]} {...rest} />;
+  return (
+    <Typography
+      component={kind === "count" ? "output" : "p"}
+      variant="body2"
+      color={TEXT_COLOR[kind]}
+      {...rest}
+    />
+  );
 }
 
 function Button({
