@@ -68,6 +68,7 @@ function LiveEditHistory<TRow>({
     editHistory,
     columns,
     onCellEdit,
+    getRowId: rowKey,
   });
   useReportHistory(
     typeof editHistory === "object" ? editHistory.onChange : undefined,

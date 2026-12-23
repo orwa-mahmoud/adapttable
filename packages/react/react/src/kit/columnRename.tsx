@@ -8,6 +8,7 @@
  */
 
 import type { ColumnMenuLabels } from "@adapttable/core";
+import { controlName } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -272,7 +273,7 @@ export function createColumnHeaderRename(
     });
     const button = (
       <IconButton
-        aria-label={`${labels.renameColumn}: ${name}`}
+        aria-label={controlName(labels.renameColumn, name)}
         data-adapttable-part="header-rename-button"
         disabled={rename.editing}
         onClick={rename.begin}

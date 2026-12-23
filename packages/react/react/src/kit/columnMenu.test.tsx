@@ -125,6 +125,19 @@ describe("createColumnMenu", () => {
     expect(layout.reset).toHaveBeenCalledTimes(1);
   });
 
+  it("says where an arrow key moved the column", () => {
+    open(fakeLayout());
+    fireEvent.keyDown(named(`${labels.moveStart} / ${labels.moveEnd}: Bravo`), {
+      key: "ArrowDown",
+    });
+    const said = [
+      ...document.querySelectorAll(
+        '[data-adapttable-part="column-rename-announcer"]'
+      ),
+    ].map((region) => region.textContent);
+    expect(said).toContain("Bravo moved to 3 of 3");
+  });
+
   it("keeps focus on the column when one of its actions closes the list", async () => {
     open(fakeLayout(), { onAutoSizeColumn: vi.fn() });
     const more = named(`${labels.columnActions}: Bravo`);

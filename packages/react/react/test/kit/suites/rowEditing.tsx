@@ -128,6 +128,17 @@ export function rowEditingTests(
         expect(editors()).toHaveLength(0);
       });
 
+      it.each([false, true])("names each field after its column", (phone) => {
+        table({ forceMobile: phone });
+        openFirstRow();
+        expect(
+          screen.getByRole("textbox", { name: "Edit cell: Title" })
+        ).toBeInTheDocument();
+        expect(
+          screen.getByLabelText("Edit cell: Points", { selector: "input" })
+        ).toBeInTheDocument();
+      });
+
       it("opens every editable field in the row at once", () => {
         table();
         openFirstRow();

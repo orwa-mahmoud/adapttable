@@ -10,6 +10,7 @@
  * own surface shows a long export's progress.
  */
 
+import { controlName } from "@adapttable/core/binding";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
 import type { AdapterCommandPaletteTriggerProps } from "../adapterFeatures/commandPalette";
@@ -171,7 +172,7 @@ export function createDensityButton(
     return (
       <Button
         variant="outlined"
-        aria-label={`${labels.density}: ${value}`}
+        aria-label={controlName(labels.density, value)}
         data-adapttable-part="density-toggle"
         onClick={() => onDensityChange(compact ? "comfortable" : "compact")}
       >

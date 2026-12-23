@@ -7,6 +7,7 @@
  * message shows on the input. A kit hands over its four inputs.
  */
 
+import { editFieldName } from "@adapttable/core/binding";
 import {
   type EditableCellEditorCtrl,
   editorBusyProps,
@@ -218,18 +219,21 @@ export function createEditableCell(kit: {
   return function EditableDataCell<TRow>(
     props: Readonly<EditableDataCellProps<TRow>>
   ): ReactElement {
-    const { editorClassName, ...gate } = props;
+    const { editorClassName, editLabel, ...gate } = props;
+    const { batch, rowEditing } = props.editing ?? {};
+    // Among several open fields, "Edit cell" alone does not say which.
+    const label =
+      batch || rowEditing?.isEditing(props.rowId)
+        ? editFieldName(props.column, { editCell: editLabel })
+        : editLabel;
     return (
       <EditableCellGate
         {...gate}
+        editLabel={label}
         kitRendersError={rendersError}
         slots={slots}
         renderEditor={(ctrl) => (
-          <Editor
-            ctrl={ctrl}
-            label={props.editLabel}
-            className={editorClassName}
-          />
+          <Editor ctrl={ctrl} label={label} className={editorClassName} />
         )}
       />
     );

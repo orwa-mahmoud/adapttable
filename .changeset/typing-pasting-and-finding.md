@@ -26,3 +26,4 @@
 - In an Angular table with groups, a tree or pinned rows, a cell command acts on the row you see: Enter, paste, fill, copy, find, the selection totals and an export of the selected range all follow the rows as drawn, and so do Tab from an editor and the scroll to a row in a long list.
 - When a live sort, a filter or a refetch takes the row of an open cell editor off the page, `onEditCancel` receives the text that was typed.
 - The arrow keys walk a menu, list or dialog opened over the table and leave the focused cell where it is.
+- In React, undo follows a row that was given another id, and a paste into read-only columns no longer calls your handler with an empty list.

@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { DataTableShellView } from "../features/chromeBodyGate";
+import { editHistory } from "../features/edit-history";
 import { dirtyIndicators, editing } from "../features/editing";
 import { bulkActions, selection } from "../features/factories";
 import { FeatureProviders } from "../features/providers";
@@ -221,6 +222,28 @@ describe("a rekeyed row", () => {
     expect(edit?.state.draft).toBe("Typed");
     expect(edit?.dirty?.isDirty("a2", "name")).toBe(true);
     expect(edit?.dirty?.isDirty("a", "name")).toBe(false);
+  });
+
+  it("undoes an edit on the row's new id", () => {
+    const onCellEdit = vi.fn();
+    const table = mount({}, [editing<Row>(onCellEdit), editHistory()]);
+    act(() => {
+      table.view.editHistory.record([
+        { row: ROWS[0]!, columnKey: "name", value: "Al" },
+      ]);
+    });
+    const rekeyed = applyRowPatches(
+      ROWS,
+      [rekeyRow<Row>("a", { id: "a2" })],
+      rowKey
+    );
+    act(() => {
+      table.show(rekeyed);
+    });
+    act(() => {
+      table.view.editHistory.undo();
+    });
+    expect(onCellEdit).toHaveBeenCalledWith(rekeyed[0], "name", "Ada");
   });
 
   it("leaves the state alone for new data that is not a patch of the old", () => {

@@ -711,6 +711,27 @@ describe("useSavedViews", () => {
       return result;
     };
 
+    it("says why the store refused a change, until one is kept", async () => {
+      const server = makeServer([A]);
+      const refusal = new Error("Read-only account");
+      const store = {
+        ...server,
+        remove: vi.fn().mockRejectedValueOnce(refusal),
+      };
+      const result = await opened(store, 1);
+      expect(result.current.error).toBeUndefined();
+      act(() => result.current.remove("A"));
+      await waitFor(() => {
+        expect(result.current.error).toBe(refusal);
+      });
+      act(() => {
+        result.current.save("C");
+      });
+      await waitFor(() => {
+        expect(result.current.error).toBeUndefined();
+      });
+    });
+
     it("leaves exactly one default when the default moves", async () => {
       // Writing only the view that GAINED the flag left the other's flag in
       // the store, so the next list() answered with two defaults and
