@@ -28,4 +28,8 @@
 
 A row's 3-dot menu opens as one column of named actions beside its button, without stretching the row, and closes on a press outside. In the unstyled kits the new `rowActionsList` class styles that list.
 
-In every Vue kit the menu shows each action's icon beside its label.
+In every Vue kit:
+
+- The menu shows each action's icon beside its label.
+- A row or bulk action whose `color` is `"red"`, `"danger"` or `"error"` is drawn in the library's danger colour, in the row and in the menu.
+- A bulk action's icon shows in Reka UI, Ark UI and Headless UI too.

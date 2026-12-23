@@ -1,5 +1,6 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -46,7 +47,13 @@ export const HeadlessRowActions = /* @__PURE__ */ withProps(
       );
     const menuItems = () =>
       props.controls.map((action) =>
-        headlessMenuItem(actionAttrs(action), () => menuContent(action))
+        headlessMenuItem(
+          {
+            ...actionAttrs(action),
+            "data-danger": isDangerColor(action.action.color) ? "" : undefined,
+          },
+          () => menuContent(action)
+        )
       );
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(

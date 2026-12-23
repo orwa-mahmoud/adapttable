@@ -1,6 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type DensityChooserSlots,
+  isDangerColor,
   type SelectionCheckboxControl,
   selectionCheckboxInputAttrs,
   type ViewControlButtonProps,
@@ -25,6 +26,13 @@ export function shadcnControlAttrs(attrs: Attrs): Attrs {
     ),
     elementRef: callback,
   };
+}
+
+/** A destructive action reads in the theme's destructive colour. */
+export function shadcnDangerClass(attrs: Attrs): string | undefined {
+  return isDangerColor(String(attrs["data-color"]))
+    ? "text-destructive hover:text-destructive data-highlighted:text-destructive"
+    : undefined;
 }
 
 export function shadcnButton({ attrs, label }: ViewControlButtonProps): VNode {

@@ -1,5 +1,6 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -65,6 +66,7 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
           as: "button",
           type: "button",
           class: "at-reka-menu-item",
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         }),
         { default: () => menuContent(action) }
       );

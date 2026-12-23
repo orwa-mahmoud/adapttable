@@ -1,6 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   eventHandlers,
+  isDangerColor,
   isElementRef,
   useElementRef,
 } from "@adapttable/vue/adapter";
@@ -94,6 +95,9 @@ const VuesticButton = defineComponent(
           ...nativeAttrs,
           type: type === "submit" || type === "reset" ? type : "button",
           preset: buttonPreset(incoming),
+          ...(isDangerColor(String(incoming["data-color"]))
+            ? { color: "danger" }
+            : undefined),
           ...(HEADER_PARTS.has(incoming["data-adapttable-part"])
             ? { textColor: "textPrimary" }
             : undefined),

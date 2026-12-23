@@ -569,6 +569,7 @@
   gap: 8px;
 }
 
+.at-headless-button[data-danger]:not(:disabled),
 .at-headless-menu-item[data-danger] {
   color: #b91c1c;
 }

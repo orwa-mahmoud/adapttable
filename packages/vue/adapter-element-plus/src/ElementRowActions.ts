@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -57,6 +58,7 @@ const ElementRowActionsPresentation = defineComponent(
         {
           ...mergeProps({ onClick: returnToTrigger }, attrs(action)),
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         },
         {
           default: () => action.label,

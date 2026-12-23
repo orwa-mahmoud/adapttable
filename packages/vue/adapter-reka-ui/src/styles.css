@@ -558,6 +558,7 @@
   gap: 8px;
 }
 
+.at-reka-button[data-danger]:not(:disabled),
 .at-reka-menu-item[data-danger] {
   color: #b91c1c;
 }

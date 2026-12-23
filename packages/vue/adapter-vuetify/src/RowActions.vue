@@ -2,6 +2,7 @@
 import type { Attrs, RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  isDangerColor,
   RowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -52,7 +53,10 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
     action.attrs,
     { ...native },
     {
-      class: config.classNames.actionButton,
+      class: [
+        config.classNames.actionButton,
+        isDangerColor(action.action.color) ? "text-error" : undefined,
+      ],
       ...(menu
         ? { title: action.label, tag: "button", prependGap: 12 }
         : { variant: "text", size: "small" }),

@@ -1,8 +1,15 @@
 import type { Attrs } from "@adapttable/vue";
+import { isDangerColor } from "@adapttable/vue/adapter";
 import { type ButtonProps, NButton } from "naive-ui";
 import { type VNode, type VNodeChild } from "vue";
 
 import { naiveElement } from "../renderers/nativeElement";
+
+/** The current page takes the primary colour, a destructive action the error colour. */
+function buttonType(attrs: Attrs): "primary" | "error" | undefined {
+  if (attrs["aria-current"] === "page") return "primary";
+  return isDangerColor(String(attrs["data-color"])) ? "error" : undefined;
+}
 
 /**
  * NButton's public attrType forwards the native type to its button. An icon
@@ -28,8 +35,7 @@ export function naiveButton(
       ...nativeAttrs,
       attrType: type === "submit" || type === "reset" ? type : "button",
       size: appearance.size ?? "small",
-      // The current page takes the primary colour.
-      type: attrs["aria-current"] === "page" ? "primary" : appearance.type,
+      type: buttonType(attrs) ?? appearance.type,
     },
     icon ? { default: () => content, icon } : () => content
   );

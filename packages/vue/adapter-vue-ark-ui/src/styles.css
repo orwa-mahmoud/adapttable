@@ -605,6 +605,10 @@
   gap: 8px;
 }
 
+.adapttable-ark-ui-button[data-danger]:not(
+    :disabled,
+    .adapttable-ark-ui-button--primary
+  ),
 .adapttable-ark-ui-menu-item[data-danger] {
   color: #b91c1c;
 }

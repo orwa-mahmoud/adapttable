@@ -3,6 +3,7 @@ import {
   type DataTableClassNames,
   eventHandlers,
   FULLSCREEN_MODEL,
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -71,6 +72,7 @@ const VuesticRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
           onClick: (event: MouseEvent) => {
             open.value = false;
             returnToTrigger();

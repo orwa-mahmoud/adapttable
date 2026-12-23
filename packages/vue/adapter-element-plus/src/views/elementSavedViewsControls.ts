@@ -8,8 +8,8 @@ import { h } from "vue";
 
 import { ElementColumnMenuPanel } from "../columns/ElementColumnMenuPanel";
 import { elementButton } from "../controls/button";
-import { withElementHint } from "../controls/hint";
 import ElementInput from "../controls/ElementInput.vue";
+import { withElementHint } from "../controls/hint";
 import { ElementCard } from "../presentation/ElementCard";
 import type { DataTableClassNames } from "../types";
 export const elementSavedViewsMenuSlots: SavedViewsMenuSlots = {

@@ -2,6 +2,7 @@ import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
   eventHandlers,
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -82,6 +83,7 @@ const BvnRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          variant: isDangerColor(action.action.color) ? "danger" : null,
           // The kit names its item button a menu; an item of a menu is a
           // menuitem.
           role: "menuitem",

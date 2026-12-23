@@ -1,5 +1,6 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -134,8 +135,14 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
       const disabled = attrs.disabled === true;
       delete attrs.disabled;
       delete attrs.type;
-      return arkMenuItem({ ...attrs, value: action.key, disabled }, () =>
-        menuContent(action)
+      return arkMenuItem(
+        {
+          ...attrs,
+          value: action.key,
+          disabled,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
+        },
+        () => menuContent(action)
       );
     };
     return h(ArkRowMenu, {
