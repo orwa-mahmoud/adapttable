@@ -110,6 +110,9 @@ function TreeDisclosure({
         fullWidth
         justify="space-between"
         px={0}
+        // The arrow sits at the far end of the line, as the button's own
+        // `justify` asks; the label must fill the line for it to get there.
+        styles={{ label: { flex: 1, justifyContent: "space-between" } }}
         className={summaryClassName}
         aria-expanded={expanded}
         data-adapttable-part="filter-tree-summary"

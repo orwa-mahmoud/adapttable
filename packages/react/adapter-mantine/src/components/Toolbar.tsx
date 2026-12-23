@@ -71,7 +71,7 @@ function SortSelect({
       onChange={(next) => onValueChange(next ?? undefined)}
       clearable
       size="sm"
-      w={160}
+      w={128}
       comboboxProps={NO_PORTAL}
     />
   );

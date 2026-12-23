@@ -288,9 +288,15 @@ function SelectControl<TRow>({
 function MultiSelectControl<TRow>({
   def,
   source,
-}: Readonly<{ def: FilterDef<TRow>; source: FilterFormSource<TRow> }>) {
+  labels,
+}: Readonly<{
+  def: FilterDef<TRow>;
+  source: FilterFormSource<TRow>;
+  labels: Required<TableLabels>;
+}>) {
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
+  const chosen = asList(source.extra[def.key]);
   return (
     <MultiSelect
       size="sm"
@@ -303,7 +309,11 @@ function MultiSelectControl<TRow>({
       hidePickedOptions={false}
       maxDropdownHeight={240}
       data={options}
-      value={asList(source.extra[def.key])}
+      value={chosen}
+      // An empty filter lets every row through, and says so.
+      placeholder={
+        chosen.length === 0 ? (def.placeholder ?? labels.filterAll) : undefined
+      }
       onChange={(values) => source.setExtra(def.key, values)}
       disabled={loading}
       rightSection={loading ? <Loader size="xs" /> : undefined}
