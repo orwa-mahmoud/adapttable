@@ -138,6 +138,14 @@ Use `AdaptCell`, `AdaptHeader` and `AdaptFooter` for column renderers. Custom
 mobile bodies receive real field templates; stamp each with its supplied
 context so editors and formatting survive.
 
+Shared `@adapttable/angular/adapter` kit wiring includes
+`accentTableAssistantProps`, `assistantSelectValue`, `assistantTextareaValue`,
+`assistantExamplesSelect`, `tableAssistantButtonInlineStyle`,
+`commandPaletteInputValue`, `closeDialogOnEscape`, and `AdaptCommandEmpty` for
+assistant and command-palette templates; `BOOTSTRAP_AGENT_APPROVAL_SLOTS` with
+`AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`, and
+`AdaptBootstrapApprovalList` for Bootstrap approval chrome.
+
 ## Bind the actual semantic element
 
 Apply whole `AdaptAttrs` records. If your kit wraps a native table, input or

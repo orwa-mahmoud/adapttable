@@ -13,10 +13,10 @@ back state; the adapter renders it.
 
 ## Two ways to reach a kit
 
-| Your kit                                                                    | Build                                                                           | Reference                                                                                           |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A class-based design system (utility classes, tokens, no component library) | A class map over `@adapttable/unstyled`, which renders native elements          | [`@adapttable/shadcn`](../packages/react/adapter-shadcn/src/DataTable.tsx)                          |
-| A component library (buttons, inputs, menus, drawers as components)         | A full adapter on `useDataTableShell`, every control drawn with a kit component | [`@adapttable/unstyled`](../packages/react/adapter-unstyled/src/DataTable.tsx), and each themed kit |
+| Your kit                                                                    | Build                                                                          | Reference                                                                                           |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| A class-based design system (utility classes, tokens, no component library) | A class map over `@adapttable/unstyled`, which renders native elements         | [`@adapttable/shadcn`](../packages/react/adapter-shadcn/src/DataTable.tsx)                          |
+| A component library (buttons, inputs, menus, drawers as components)         | A full adapter on `TableComposition`, every control drawn with a kit component | [`@adapttable/unstyled`](../packages/react/adapter-unstyled/src/DataTable.tsx), and each themed kit |
 
 The shadcn adapter is the whole of the first pattern: its `DataTable` passes
 `shadcnClassNames` to the unstyled `DataTable`, merging a caller's
@@ -26,13 +26,17 @@ page covers the second pattern.
 
 ## Example — the root table
 
-`@acme/ui` stands for your kit. `DesktopTable`, `MobileCards` and `Pager` are
-the adapter's own files (see [the worked reference](#the-worked-reference--adapttableunstyled)).
+`@acme/ui` stands for your kit. `DesktopTable`, `MobileCards`, `Toolbar` and
+`Pager` are the adapter's own files (see
+[the worked reference](#the-worked-reference--adapttableunstyled)).
 
 ```ts
 // src/types.ts
-import type { TableSource } from "@adapttable/core";
-import type { BaseDataTableProps, UrlStateAdapter } from "@adapttable/react";
+import type {
+  BaseDataTableProps,
+  TableSource,
+  UrlStateAdapter,
+} from "@adapttable/react";
 import type { ReactNode } from "react";
 
 /** The five wrapper hooks every themed kit honours. */
@@ -67,6 +71,118 @@ export interface DataTablePropsBase<TRow> extends Omit<
 
 export type DataTableProps<TRow> = DataTablePropsBase<TRow>;
 ```
+
+The root hands the binding a `KitTable`: the kit's frame, toolbar, body,
+first-load placeholder, empty and error views, and pager. `TableComposition`
+builds the shell, mounts the live gates and places every region and slot.
+
+```tsx
+// src/DataTable.tsx
+import { Alert, Button, Spinner } from "@acme/ui";
+import {
+  FeatureProviders,
+  type KitTable,
+  type KitTableFrameProps,
+  TableComposition,
+  useTableFeatures,
+} from "@adapttable/react/adapter";
+
+import { DesktopTable } from "./components/DesktopTable";
+import { MobileCards } from "./components/MobileCards";
+import { footer } from "./components/Pager";
+import { Toolbar } from "./components/Toolbar";
+import type { DataTableProps } from "./types";
+
+/** The finished regions in reading order, on the kit's surface. */
+function Frame({
+  rootProps,
+  rootRef,
+  announcers,
+  toolbarRef,
+  toolbarClassName,
+  toolbarStyle,
+  toolbar,
+  bars,
+  main,
+  loadMore,
+  footers,
+  overlays,
+  labels,
+  mobile,
+  density,
+}: Readonly<KitTableFrameProps>) {
+  return (
+    <div
+      ref={rootRef}
+      {...rootProps}
+      data-adapttable-part="root"
+      data-mobile={mobile || undefined}
+      data-density={density}
+    >
+      {announcers}
+      <div
+        ref={toolbarRef}
+        data-adapttable-part="toolbar"
+        className={toolbarClassName}
+        style={toolbarStyle}
+      >
+        {toolbar}
+      </div>
+      {bars}
+      {main}
+      {loadMore && (
+        <div ref={loadMore.ref} data-adapttable-part="load-more">
+          <Button disabled={loadMore.busy} onClick={loadMore.onClick}>
+            {labels.loadMore}
+          </Button>
+        </div>
+      )}
+      {footers}
+      {overlays}
+    </div>
+  );
+}
+
+const kit: KitTable = {
+  Frame,
+  toolbar: (props) => <Toolbar {...props} />,
+  body: (view) =>
+    view.chrome.body === "mobile" ? (
+      <MobileCards {...view.tableProps} />
+    ) : (
+      <DesktopTable {...view.tableProps} />
+    ),
+  skeleton: (_rows, _columns, labels) => <Spinner label={labels.loading} />,
+  empty: (labels, onClear) => (
+    <p data-adapttable-part="empty">
+      {onClear ? labels.noResults : labels.noData}
+      {onClear && <Button onClick={onClear}>{labels.clearAll}</Button>}
+    </p>
+  ),
+  error: (state, labels) => (
+    <Alert tone="danger" data-adapttable-part="error">
+      {state.error.message}
+      {state.retry && <Button onClick={state.retry}>{labels.retry}</Button>}
+    </Alert>
+  ),
+  footer,
+};
+
+/** Mount the providers the composed features contribute, then the table. */
+export function DataTable<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
+  const props = useTableFeatures(incoming);
+  return (
+    <FeatureProviders props={props}>
+      <TableComposition<TRow> props={props} kit={kit} />
+    </FeatureProviders>
+  );
+}
+```
+
+### The same root by hand
+
+A table that needs a different structure builds the shell itself and places
+the slots where it wants them:
 
 ```tsx
 // src/DataTable.tsx
@@ -309,10 +425,16 @@ same model, each kit's pixels.
 
 ## How it works
 
-- **Two components.** `DataTable` resolves `features` with `useTableFeatures`
-  and mounts `FeatureProviders` above the body, because a feature that owns
-  hooks owns a provider, and its state has to exist before the body reads it.
-  `DataTableContent` does the rendering.
+- **`DataTable`** resolves `features` with `useTableFeatures` and mounts
+  `FeatureProviders` above the body, because a feature that owns hooks owns a
+  provider, and its state has to exist before the body reads it.
+- **`TableComposition`** takes the resolved props and the `KitTable`. It calls
+  `kit.body`, `kit.skeleton`, `kit.empty` or `kit.error` for the region the
+  table is in, and hands `kit.Frame` the finished regions as
+  `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
+  `footers` and `overlays`, in reading order.
+- **By hand, two components.** `DataTableContent` does the rendering inside
+  the providers.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier
   (`source`, else `data`), builds the declarative-filter
   runtime, wires the chrome, and returns the `tableProps` and `toolbarProps`
@@ -406,8 +528,6 @@ export const filters = createAdapterFiltersFeature({
 });
 ```
 
-Shared `@adapttable/angular/adapter` kit wiring includes `accentTableAssistantProps`, `assistantSelectValue`, `assistantTextareaValue`, `assistantExamplesSelect`, `tableAssistantButtonInlineStyle`, `commandPaletteInputValue`, `closeDialogOnEscape`, and `AdaptCommandEmpty` for assistant and command-palette templates; `BOOTSTRAP_AGENT_APPROVAL_SLOTS` with `AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`, and `AdaptBootstrapApprovalList` for Bootstrap approval chrome.
-
 Each component's props are exported beside the helper —
 `FiltersFormSlotProps`, `ActiveFilterChipsSlotProps`, `FilterOverlaySlotProps`,
 `GroupHeaderRowSlotProps`, `EditableCellRenderProps` and the rest.
@@ -459,8 +579,10 @@ re-exports `@adapttable/react/pivot`.
 
 ## Where the table places slots
 
-A feature fills a slot; the adapter decides where it sits. The unstyled root
-places these in [`DataTable.tsx`](../packages/react/adapter-unstyled/src/DataTable.tsx):
+A feature fills a slot; the root decides where it sits. `TableComposition`
+places these in
+[`kit/tableComposition.tsx`](../packages/react/react/src/kit/tableComposition.tsx),
+and a root built by hand places them itself:
 
 | Region          | Slots                                                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -471,14 +593,14 @@ places these in [`DataTable.tsx`](../packages/react/adapter-unstyled/src/DataTab
 | Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                    |
 
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
-region props onto it. Inside the desktop table and mobile cards,
-[`components/featureSlots.tsx`](../packages/react/adapter-unstyled/src/components/featureSlots.tsx)
-places `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
+region props onto it. Inside the desktop table and mobile cards, the binding's
+[`kit/featureSlots.tsx`](../packages/react/react/src/kit/featureSlots.tsx)
+and the tables `createDesktopTable` and `createMobileCards` build place `EDITABLE_CELL`, `TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
 `EXPAND_TOGGLE`, `FILTER_HEADER`, `ROW_EDIT_ACTIONS`, `ROW_REORDER_HANDLE`,
 `ROW_REORDER_BUTTONS`, `COLUMN_GROUP_TOGGLE`, `COLUMN_SELECT`,
-`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. Those
-wrappers live in their own file so the table imports them instead of the kit
-implementations — omitting a feature omits its components.
+`COLUMN_HEADER_RENAME`, `GROUP_HEADER_ROW` and `GROUP_HEADER_CARD`. The table
+imports those wrappers instead of the kit implementations — omitting a feature
+omits its components.
 
 ## Parts and `classNames`
 
@@ -536,19 +658,19 @@ keeps a three-prop table's bundle free of every feature it did not name.
 [`packages/react/adapter-unstyled/src`](../packages/react/adapter-unstyled/src) is the
 complete adapter for native HTML. Its layout is the one to copy:
 
-| File                               | Holds                                                                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable.tsx`                    | The root: `useTableFeatures`, `FeatureProviders`, `useDataTableShell`, `DataTableShellView`, the toolbar, body switch and slot placement.               |
-| `types.ts`                         | `DataTableClassNames`, `DataTableSlots`, `DataTablePropsBase`, and `DataTableProps`.                                                                    |
-| `index.ts`                         | `DataTable`, its types, and the re-exported builders and types an app needs without importing core.                                                     |
-| `<feature>.tsx` / `<feature>.ts`   | One file per subpath: a helper call, an `extendFeature` wrap, or a pass-through re-export.                                                              |
-| `preset.ts`                        | The `/preset` `standardFeatures`.                                                                                                                       |
-| `components/DesktopTable.tsx`      | The desktop table, built on `useDesktopTableAssembly` and `createDesktopRow` — see [desktop table assembly](./customization.md#desktop-table-assembly). |
-| `components/MobileCards.tsx`       | The card layout.                                                                                                                                        |
-| `components/featureSlots.tsx`      | The lean `FeatureSlot` wrappers the table and cards import.                                                                                             |
-| `components/kitControls.tsx`       | Chrome components with their slots filled: `ColumnGroupToggle`, `TreeCell`, `FindBar`, `RowReorderHandle`, and the rest.                                |
-| `components/classNamesContext.tsx` | The per-table class map for module-scope slots.                                                                                                         |
-| `tsdown.config.ts`                 | One build entry per subpath, a `"use client"` banner, and `react`, `react-dom` and `@adapttable/core` kept external.                                    |
+| File                               | Holds                                                                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.tsx`                    | The root: `useTableFeatures`, `FeatureProviders`, and the `KitTable` (frame, toolbar, body, skeleton, empty, error, footer) handed to `TableComposition`.     |
+| `types.ts`                         | `DataTableClassNames`, `DataTableSlots`, `DataTablePropsBase`, and `DataTableProps`.                                                                          |
+| `index.ts`                         | `DataTable`, its types, and the re-exported builders and types an app needs without importing core.                                                           |
+| `<feature>.tsx` / `<feature>.ts`   | One file per subpath: a helper call, an `extendFeature` wrap, or a pass-through re-export.                                                                    |
+| `preset.ts`                        | The `/preset` `standardFeatures`.                                                                                                                             |
+| `components/DesktopTable.tsx`      | The desktop table, built by `createDesktopTable` from the kit's elements and paint — see [desktop table assembly](./customization.md#desktop-table-assembly). |
+| `components/MobileCards.tsx`       | The card layout, built by `createMobileCards`.                                                                                                                |
+| `components/kitPrimitives.tsx`     | The kit's own elements: checkbox, button, input and the rest the shared table draws with.                                                                     |
+| `components/kitControls.tsx`       | Chrome components with their slots filled: `ColumnGroupToggle`, `TreeCell`, `FindBar`, `RowReorderHandle`, and the rest.                                      |
+| `components/classNamesContext.tsx` | The per-table class map for module-scope slots.                                                                                                               |
+| `tsdown.config.ts`                 | One build entry per subpath, a `"use client"` banner, and `react`, `react-dom` and `@adapttable/core` kept external.                                          |
 
 Each themed kit (`packages/react/adapter-mantine`, `adapter-mui`, `adapter-chakra`,
 `adapter-antd`, `adapter-radix`, `adapter-base-ui`) has the same shape with
@@ -603,8 +725,7 @@ peers, and the AdaptTable packages as dependencies pinned to exact versions:
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
-    "@adapttable/core": "3.0.0",
-    "@adapttable/react": "1.0.0"
+    "@adapttable/react": "3.0.0"
   }
 }
 ```
@@ -613,8 +734,9 @@ peers, and the AdaptTable packages as dependencies pinned to exact versions:
   conditions, so a bundler loads a feature only when a table names it.
 - The kit is a peer: the app owns its version and its theme provider, and the
   adapter renders inside that theme.
-- Exact pins keep `@adapttable/react` and `@adapttable/core` on the versions
-  the adapter was built against, so an app installs the adapter alone.
+- An exact pin keeps `@adapttable/react` on the version the adapter was built
+  against, and the binding pins `@adapttable/core`. The adapter imports the
+  binding only, never core.
 - Built entries start with `"use client"`, so a Next.js App Router page can
   import the table without a client wrapper of its own.
 - The built-in adapters memoize by hand and ship without the React Compiler's
@@ -631,7 +753,10 @@ dataset size on a partial page, the host's labels in controls and
 announcements, and keyboard cell navigation — the grid role, the roving tab
 stop, arrow keys and the focus announcer. It asserts against the DOM and
 depends on no test runner and no framework. A driver renders the kit's table
-for each scenario; the runner registers the tests the suite returns:
+for each scenario; the runner registers the tests the suite returns. The
+suite is the one place an adapter's tests reach core, so `@adapttable/core` is
+a development dependency there. The built-in kits call it through a shared
+helper, `packages/react/react/test/kit/conformance.tsx`.
 
 ```tsx
 // src/conformance.test.tsx
