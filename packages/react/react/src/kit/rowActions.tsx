@@ -151,7 +151,12 @@ export function createRowActionButtons(
           minTargetSize={minTargetSize}
           items={items.map(({ action, ...item }) => ({
             ...item,
-            onSelect: () => runRowAction(action, row, confirm, labels.cancel),
+            // A kit's menu item may be an element that is clicked while
+            // disabled, which a native button is not.
+            onSelect: () => {
+              if (item.disabled) return;
+              runRowAction(action, row, confirm, labels.cancel);
+            },
           }))}
         />
       );
