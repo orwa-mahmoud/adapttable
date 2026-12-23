@@ -9,6 +9,7 @@ import { h } from "vue";
 import { AntdColumnMenuPanel } from "../columns/AntdColumnMenuPanel";
 import AntdInput from "../controls/AntdInput.vue";
 import { antdButton } from "../controls/button";
+import { withAntdHint } from "../controls/hint";
 import { AntdCard } from "../presentation/AntdCard";
 import type { DataTableClassNames } from "../types";
 export const antdSavedViewsMenuSlots: SavedViewsMenuSlots = {
@@ -71,14 +72,18 @@ export function antdSavedViewsPanelSlots(
             [
               props.isEditing
                 ? props.name
-                : antdButton(
-                    {
-                      type: "button",
-                      title: props.applyLabel,
-                      class: names().viewsItem,
-                      onClick: props.onApply,
-                    },
-                    [props.name]
+                : withAntdHint(
+                    { text: props.applyLabel, name: props.name },
+                    (hint) =>
+                      antdButton(
+                        {
+                          ...hint,
+                          type: "button",
+                          class: names().viewsItem,
+                          onClick: props.onApply,
+                        },
+                        [props.name]
+                      )
                   ),
               props.isDefault
                 ? h(
@@ -103,19 +108,27 @@ export function antdSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              antdButton(
+              withAntdHint(
                 {
                   key: control.key,
-                  type: "button",
-                  class: names().viewsDelete,
-                  title: control.label,
-                  "aria-label": control.label,
-                  "aria-pressed": control.pressed,
+                  text: control.label,
+                  name: control.label,
                   disabled: !control.onPress,
-                  onClick: control.onPress,
-                  style: props.layout.control,
                 },
-                [control.icon]
+                (hint) =>
+                  antdButton(
+                    {
+                      ...hint,
+                      type: "button",
+                      class: names().viewsDelete,
+                      "aria-label": control.label,
+                      "aria-pressed": control.pressed,
+                      disabled: !control.onPress,
+                      onClick: control.onPress,
+                      style: props.layout.control,
+                    },
+                    [control.icon]
+                  )
               )
             )
           ),

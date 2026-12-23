@@ -6,6 +6,7 @@ import {
 import { h } from "vue";
 
 import { vuesticButton } from "./controls/button";
+import { withVuesticHint } from "./controls/hint";
 
 const indicator = (expanded: boolean) =>
   h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
@@ -14,16 +15,18 @@ export function vuesticColumnGroupToggle(props: ColumnGroupToggleProps) {
     ...props,
     slots: {
       Button: ({ label, expanded, className, onClick }) =>
-        vuesticButton(
-          {
-            "data-adapttable-part": "column-group-toggle",
-            "aria-expanded": expanded,
-            "aria-label": label,
-            title: label,
-            class: className,
-            onClick,
-          },
-          indicator(expanded)
+        withVuesticHint({ text: label, name: label }, (hint) =>
+          vuesticButton(
+            {
+              ...hint,
+              "data-adapttable-part": "column-group-toggle",
+              "aria-expanded": expanded,
+              "aria-label": label,
+              class: className,
+              onClick,
+            },
+            indicator(expanded)
+          )
         ),
     },
   });
