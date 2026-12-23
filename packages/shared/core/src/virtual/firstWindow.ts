@@ -45,3 +45,34 @@ export function firstWindow(input: {
     paddingBottom += estimate(index);
   return { enabled: true, indices, paddingTop: 0, paddingBottom };
 }
+
+/**
+ * The space one drawn row or card takes, averaged over those on the page, for
+ * a window that takes over a list already drawn. The gap between two of them
+ * counts as part of the first.
+ *
+ * @param root - The table's root element.
+ * @param part - Which items the body draws.
+ * @returns The size in pixels, or `undefined` with fewer than two items or no
+ *   layout to read.
+ *
+ * @public
+ */
+export function drawnItemSize(
+  root: Element | null,
+  part: "row" | "card"
+): number | undefined {
+  const first = root?.querySelector(
+    `[data-row-id][data-adapttable-part="${part}"]`
+  );
+  // Siblings only: an open detail panel may hold a table of its own.
+  const items = Array.from(first?.parentElement?.children ?? []).filter(
+    (item) => item.getAttribute("data-adapttable-part") === part
+  );
+  const last = items.at(-1);
+  if (!first || !last || items.length < 2) return undefined;
+  const size =
+    (last.getBoundingClientRect().top - first.getBoundingClientRect().top) /
+    (items.length - 1);
+  return size > 0 ? size : undefined;
+}

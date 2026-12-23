@@ -6,16 +6,17 @@
  * A table whose rows came with the server's HTML keeps them all until then.
  */
 
+import { sourceCapabilities } from "@adapttable/core";
 import {
-  DEFAULT_CARD_SIZE_PX,
-  DEFAULT_ROW_SIZE_PX,
+  estimateBodyItemSize,
   firstWindow,
-  sourceCapabilities,
   VIRTUAL_OVERSCAN,
   windowByDefault,
 } from "@adapttable/core/binding";
 import {
+  memo,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -24,6 +25,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
 import { ROW_PINNING_STATE } from "../features/stateKeys";
@@ -67,7 +69,7 @@ function windowsByItself<TRow>(
   // A cell that spans rows is drawn by its first row, which a window may cut.
   if (
     props.getCellSpan !== undefined ||
-    props.columns.some((column) => column.rowSpan !== undefined)
+    drawnColumns(chrome).some((column) => column.rowSpan !== undefined)
   )
     return false;
   return windowByDefault({
@@ -111,18 +113,14 @@ function useFirstScreenful<TRow>(
 ): ChromeBodyData<TRow> {
   const { scroll } = usePinnedScrollRows(chrome, props.rowKey);
   const pinned = useFeatureState(ROW_PINNING_STATE)?.state !== undefined;
-  const { estimateCardSize, estimateRowSize, rowKey, virtualOverscan } = props;
-  const size = chrome.isMobile
-    ? (estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
-    : (estimateRowSize ?? DEFAULT_ROW_SIZE_PX);
-  const overscan = virtualOverscan ?? VIRTUAL_OVERSCAN;
+  const { rowKey } = props;
   const sourceRows = chrome.source.rows;
   return useMemo(() => {
     if (!cut) return plain;
     const first = firstWindow({
       count: scroll.length,
-      estimate: () => size,
-      overscan,
+      estimate: estimateBodyItemSize(chrome, props, scroll),
+      overscan: props.virtualOverscan ?? VIRTUAL_OVERSCAN,
     });
     const rows = scroll.slice(0, first.indices.length).map((row, index) => ({
       row,
@@ -132,6 +130,7 @@ function useFirstScreenful<TRow>(
     }));
     return {
       ...plain,
+      preparedRows: undefined,
       canLoadMore: false,
       virtualization: {
         enabled: true,
@@ -140,28 +139,28 @@ function useFirstScreenful<TRow>(
         paddingBottom: first.paddingBottom,
       },
     };
-  }, [cut, overscan, pinned, plain, rowKey, scroll, size, sourceRows]);
+  }, [chrome, cut, pinned, plain, props, rowKey, scroll, sourceRows]);
 }
 
-/** Draws the window's rows when there are some, else the rows it is given. */
-function BodyRows<TRow>({
-  chrome,
-  fallback,
-  bodies,
-  children,
-}: {
+interface BodyRowsProps<TRow> {
   readonly chrome: TableChrome<TRow>;
   readonly fallback: ChromeBodyData<TRow>;
   readonly bodies: WindowedBodies<TRow> | undefined;
   readonly children: (body: ChromeBodyData<TRow>) => ReactNode;
-}): ReactNode {
-  useSyncExternalStore(
+}
+
+function BodyRowsDraw<TRow>({
+  chrome,
+  fallback,
+  bodies,
+  children,
+}: BodyRowsProps<TRow>): ReactNode {
+  const windowed = useSyncExternalStore(
     bodies?.subscribe ?? never,
-    bodies?.moves ?? noMoves,
-    noMoves
+    () => bodies?.read(chrome),
+    () => undefined
   );
   const outer = useContext(RowScrollContext);
-  const windowed = bodies?.read(chrome);
   return (
     <RowScrollContext.Provider value={windowed?.scrollToRow ?? outer}>
       {children(windowed?.body ?? fallback)}
@@ -169,7 +168,11 @@ function BodyRows<TRow>({
   );
 }
 
-const noMoves = (): number => 0;
+/**
+ * Draws the window's rows when there are some, else the rows it is given.
+ * Kept while its props are, so finding the scroll box does not draw them again.
+ */
+const BodyRows = memo(BodyRowsDraw) as typeof BodyRowsDraw;
 
 /**
  * The body of a table that composed no window of its own.
@@ -198,7 +201,11 @@ export function AutoWindowBody<TRow>({
     if (wanted) loadWindow();
   }, [wanted]);
   const [bodies] = useState(() => createWindowedBodies<TRow>());
+  // The box stays known once the windowed body takes its ref over.
   const [scrollBox, setScrollBox] = useState<HTMLElement | null>(null);
+  const keepScrollBox = useCallback((node: HTMLElement | null) => {
+    if (node) setScrollBox(node);
+  }, []);
   const waiting = wanted && Window !== "failed";
   const printing = usePrinting(waiting);
   const first = useFirstScreenful(
@@ -208,10 +215,14 @@ export function AutoWindowBody<TRow>({
     waiting && mountedInBrowser && !printing
   );
   const fallback = useMemo(
-    () => (waiting ? { ...first, virtualScrollRef: setScrollBox } : first),
-    [first, waiting]
+    () => (waiting ? { ...first, virtualScrollRef: keepScrollBox } : first),
+    [first, keepScrollBox, waiting]
   );
-  const armed = waiting && Window !== undefined;
+  // A window over a scroll box starts once there is a box to measure.
+  const armed =
+    waiting &&
+    Window !== undefined &&
+    (props.maxHeight == null || scrollBox !== null);
   return (
     <>
       {armed ? (

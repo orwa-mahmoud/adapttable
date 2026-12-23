@@ -3,7 +3,7 @@
  *
  * The body is drawn after the window in the same pass and reads its rows by
  * the chrome both were given, so an update of the table draws the rows once.
- * A scroll moves the window alone, and the body then hears of it.
+ * A scroll moves the window alone, and the body then hears that other rows wait.
  */
 
 import type { TableChrome } from "../chrome/tableChromeContract";
@@ -21,11 +21,9 @@ export interface WindowedBodies<TRow> {
   read(chrome: TableChrome<TRow>): WindowedBody<TRow> | undefined;
   /** Leave the rows chosen for this chrome. */
   write(chrome: TableChrome<TRow>, windowed: WindowedBody<TRow>): void;
-  /** Tell the body that the window moved without it. */
-  move(): void;
-  /** How many times it moved. */
-  moves(): number;
-  /** Hear each move. */
+  /** Have the body compare the rows it drew with the ones left for it. */
+  notify(): void;
+  /** Hear each call of `notify`. */
   subscribe(listener: () => void): () => void;
 }
 
@@ -33,17 +31,14 @@ export interface WindowedBodies<TRow> {
 export function createWindowedBodies<TRow>(): WindowedBodies<TRow> {
   const bodies = new WeakMap<TableChrome<TRow>, WindowedBody<TRow>>();
   const listeners = new Set<() => void>();
-  let moves = 0;
   return {
     read: (chrome) => bodies.get(chrome),
     write: (chrome, windowed) => {
       bodies.set(chrome, windowed);
     },
-    move: () => {
-      moves += 1;
+    notify: () => {
       listeners.forEach((listener) => listener());
     },
-    moves: () => moves,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

@@ -1651,7 +1651,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,
   `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
   has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
-  that choice. `WindowVirtualizer`, `asSizeEstimator`,
+  that choice. `firstWindow` (`FIRST_WINDOW_VIEWPORT_PX`) is the first
+  screenful a table draws while its window loads, and `drawnItemSize` reads
+  how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps

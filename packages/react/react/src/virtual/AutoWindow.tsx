@@ -6,7 +6,14 @@
  * through {@link ./windowLoader}.
  */
 
-import { memo, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import { drawnItemSize } from "@adapttable/core/binding";
+import {
+  memo,
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import type { ComposedTableProps } from "../props";
@@ -28,9 +35,23 @@ function AutoWindowRows<TRow>({
   scrollBox,
   bodies,
 }: AutoWindowProps<TRow>): ReactNode {
+  const { isMobile, rootRef } = chrome;
+  // The rows on the page say how tall a row is, so the space held for the rest
+  // is right from the start and what the reader looks at stays in place.
+  const [drawn] = useState(() => ({
+    isMobile,
+    size: drawnItemSize(rootRef.current, isMobile ? "card" : "row"),
+  }));
   const windowedProps = useMemo(
-    () => ({ ...props, virtualize: true }),
-    [props]
+    () => ({
+      ...props,
+      virtualize: true,
+      estimateCardSize:
+        props.estimateCardSize ?? (drawn.isMobile ? drawn.size : undefined),
+      estimateRowSize:
+        props.estimateRowSize ?? (drawn.isMobile ? undefined : drawn.size),
+    }),
+    [drawn, props]
   );
   const windowed = useVirtualChromeBody(chrome, windowedProps, scrollBox);
   // Before its first measurement the window holds no rows. The body keeps the
@@ -39,11 +60,9 @@ function AutoWindowRows<TRow>({
     windowed.body.virtualization.rows.length > 0 ||
     chrome.source.rows.length === 0;
   if (ready) bodies.write(chrome, windowed);
-  const shown = useRef<object | undefined>(undefined);
+  // A body drawn in this same pass already has these rows, and stays as it is.
   useLayoutEffect(() => {
-    // A new chrome means the table drew the body in this same pass.
-    if (ready && shown.current === chrome) bodies.move();
-    shown.current = chrome;
+    bodies.notify();
   });
   return null;
 }
