@@ -18,6 +18,7 @@ import {
   type Signal,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatTooltip } from "@angular/material/tooltip";
 
 /**
  * The selection bar: how many rows are selected, "select all matching"
@@ -26,7 +27,7 @@ import { MatButtonModule } from "@angular/material/button";
  * @internal
  */
 @Component({
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, MatTooltip],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -65,19 +66,24 @@ import { MatButtonModule } from "@angular/material/button";
           {{ p.labels.clearAll }}
         </button>
         @for (action of actions(); track action.action.key) {
-          <button
-            mat-button
-            type="button"
-            data-adapttable-part="bulk-button"
-            [attr.title]="action.reason ?? null"
-            [attr.data-color]="action.action.color ?? null"
-            [disabled]="
-              action.reason !== undefined || runner.pending() !== null
-            "
-            (click)="run(action.action)"
+          <span
+            [matTooltip]="action.reason ?? ''"
+            [style.display]="action.reason ? 'inline-flex' : 'contents'"
           >
-            {{ action.action.label }}
-          </button>
+            <button
+              mat-button
+              type="button"
+              data-adapttable-part="bulk-button"
+              [attr.title]="action.reason ?? null"
+              [attr.data-color]="action.action.color ?? null"
+              [disabled]="
+                action.reason !== undefined || runner.pending() !== null
+              "
+              (click)="run(action.action)"
+            >
+              {{ action.action.label }}
+            </button>
+          </span>
         }
         @if (errorMessage(); as message) {
           <span data-adapttable-part="bulk-error" role="alert">{{

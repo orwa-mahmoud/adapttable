@@ -34,6 +34,7 @@ import {
   HlmInput,
   HlmNativeOption,
   HlmNativeSelect,
+  HlmSeparator,
 } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
@@ -294,6 +295,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
     BrnPopoverTrigger,
     HlmButton,
     HlmInput,
+    HlmSeparator,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
   ],
@@ -378,7 +380,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
           }
           @if (p.hasRowReorder || p.hasRowActions) {
-            <hr data-spartan-part="column-menu-separator" />
+            <div
+              adaptHlmSeparator
+              data-spartan-part="column-menu-separator"
+            ></div>
           }
           @if (p.hasRowReorder) {
             <adapt-column-menu-edge-row

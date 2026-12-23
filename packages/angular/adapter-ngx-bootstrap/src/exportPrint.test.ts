@@ -109,7 +109,9 @@ describe("export progress", () => {
     exporting.set(exportState({ ...BUSY, onCancel: cancel }));
     document.body.append(fixture.nativeElement);
     fixture.detectChanges();
-    expect(part("export-progress-bar")?.getAttribute("value")).toBeNull();
+    const bar = part("export-progress-bar");
+    expect(bar?.getAttribute("role")).toBe("progressbar");
+    expect(bar?.hasAttribute("aria-valuenow")).toBe(false);
     expect(part("export-progress-message")?.textContent).toContain("Working");
     expect(part("export-progress-cancel")).not.toBeNull();
     expect(part("export-progress-dismiss")).toBeNull();
@@ -118,7 +120,9 @@ describe("export progress", () => {
 
     exporting.set(exportState({ ...BUSY, value: 40, message: "" }));
     fixture.detectChanges();
-    expect(part("export-progress-bar")?.getAttribute("value")).toBe("40");
+    expect(part("export-progress-bar")?.getAttribute("aria-valuenow")).toBe(
+      "40"
+    );
     expect(part("export-progress-message")).toBeNull();
 
     exporting.set(

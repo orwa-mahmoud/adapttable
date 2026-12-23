@@ -25,7 +25,7 @@ import {
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
 
-import { HlmButton, HlmInput } from "../helm/controls";
+import { HlmButton, HlmInput, HlmSeparator } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
@@ -42,6 +42,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
     BrnPopoverTrigger,
     HlmButton,
     HlmInput,
+    HlmSeparator,
   ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,7 +99,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </button>
             </div>
           }
-          <hr data-spartan-part="views-divider" />
+          <div adaptHlmSeparator data-spartan-part="views-divider"></div>
           <div
             data-spartan-part="views-save-row"
             [style]="rowStyle"

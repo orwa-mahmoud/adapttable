@@ -121,10 +121,15 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
         <div data-adapttable-part="column-menu-submenu">
           @for (item of actions(); track item.id) {
             @if (asChoice(item); as choice) {
-              <label data-adapttable-part="column-menu-choice">
-                <span data-ngx-bootstrap-part="column-menu-choice-label">{{
-                  choice.label
-                }}</span>
+              <label
+                data-adapttable-part="column-menu-choice"
+                style="display: flex; flex-direction: column"
+              >
+                <span
+                  class="form-label"
+                  data-ngx-bootstrap-part="column-menu-choice-label"
+                  >{{ choice.label }}</span
+                >
                 <select
                   class="form-select form-select-sm"
                   data-ngx-bootstrap-part="column-menu-choice-select"
@@ -159,6 +164,7 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
               (submit)="$event.preventDefault(); rename.submit()"
             >
               <label
+                class="form-label"
                 data-adapttable-part="column-rename-label"
                 [attr.for]="rename.inputId"
                 >{{ p.labels.columnName }}</label
@@ -370,7 +376,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr data-ngx-bootstrap-part="column-menu-separator" />
+              <hr
+                class="dropdown-divider"
+                data-ngx-bootstrap-part="column-menu-separator"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row

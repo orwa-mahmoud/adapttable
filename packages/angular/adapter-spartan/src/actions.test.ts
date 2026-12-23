@@ -11,6 +11,8 @@ import { columnMenu } from "@adapttable/spartan/column-menu";
 import { rowActions } from "@adapttable/spartan/row-actions";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { BrnTooltip } from "@spartan-ng/brain/tooltip";
 import { within } from "@testing-library/dom";
 
 import { actionsTests } from "../../angular/test/kit/suites/actions";
@@ -120,7 +122,9 @@ describe("the Spartan Angular bulk actions", () => {
         onClick: () => undefined,
       },
     ];
-    const { part, parts, settle } = await mount([bulkActions(actions)]);
+    const { fixture, part, parts, settle } = await mount([
+      bulkActions(actions),
+    ]);
     expect(part("bulk-bar")).toBeNull();
     parts<HTMLInputElement>("checkbox")[1]!.click();
     await settle();
@@ -130,6 +134,11 @@ describe("the Spartan Angular bulk actions", () => {
     const [archive, locked] = parts<HTMLButtonElement>("bulk-button");
     expect(locked?.disabled).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so the kit's tooltip sits around it.
+    const hint = fixture.debugElement
+      .queryAll(By.directive(BrnTooltip))
+      .find((node) => node.nativeElement === locked?.parentElement);
+    expect(hint?.injector.get(BrnTooltip).brnTooltip()).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

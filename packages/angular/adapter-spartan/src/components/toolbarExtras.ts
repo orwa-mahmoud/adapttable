@@ -17,9 +17,20 @@ import {
   type ExportProgressSurfaceSlotProps,
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from "@angular/core";
+import { BrnProgress, BrnProgressIndicator } from "@spartan-ng/brain/progress";
 
-import { HlmButton } from "../helm/controls";
+import {
+  HlmButton,
+  HlmProgress,
+  HlmProgressIndicator,
+  HlmTooltip,
+} from "../helm/controls";
 
 /** Switches between comfortable and compact rows. @internal */
 @Component({
@@ -87,15 +98,22 @@ export class AdaptFullscreenButton {
 
 /** The server-export progress surface. @internal */
 @Component({
-  imports: [HlmButton],
+  imports: [
+    BrnProgress,
+    BrnProgressIndicator,
+    HlmButton,
+    HlmProgress,
+    HlmProgressIndicator,
+  ],
   selector: "adapt-export-progress-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
     <section
+      class="at-spartan-surface"
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText"
+      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; background: var(--at-spartan-background); color: var(--at-spartan-foreground)"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>
@@ -111,13 +129,15 @@ export class AdaptFullscreenButton {
         }
       </div>
       @if (p.status === "busy") {
-        <progress
+        <brn-progress
+          adaptHlmProgress
           data-adapttable-part="export-progress-bar"
-          max="100"
-          [attr.value]="p.progress ?? null"
+          [value]="value()"
           [attr.aria-label]="p.progressLabel"
-          style="display: block; width: 100%; margin-block: 12px"
-        ></progress>
+          style="margin-block: 12px"
+        >
+          <brn-progress-indicator adaptHlmProgressIndicator />
+        </brn-progress>
       }
       @if (p.message) {
         <p data-adapttable-part="export-progress-message">{{ p.message }}</p>
@@ -166,6 +186,17 @@ export class AdaptFullscreenButton {
 export class AdaptExportProgressSurface {
   /** The view from the progress chrome. */
   readonly props = input.required<ExportProgressSurfaceSlotProps>();
+
+  /**
+   * The bar's value, kept inside the range Brain's progress accepts: it
+   * throws on one outside it, where a native bar only clamps.
+   */
+  protected readonly value = computed(() => {
+    const progress = this.props().progress;
+    return progress === undefined
+      ? undefined
+      : Math.min(100, Math.max(0, progress));
+  });
 }
 
 const EXPORT_SLOTS: ExportProgressSlots = {
@@ -175,27 +206,43 @@ const EXPORT_SLOTS: ExportProgressSlots = {
 /** Exports the current view, and says how it went. @internal */
 @Component({
   selector: "adapt-export-button",
-  imports: [HlmButton, AdaptExportAnnouncer, AdaptExportProgressChrome],
+  imports: [
+    HlmButton,
+    HlmTooltip,
+    AdaptExportAnnouncer,
+    AdaptExportProgressChrome,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          adaptHlmButton
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          [adaptHlmTooltip]="reason ?? null"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
         >
-          @if (p.exportBusy) {
-            <span aria-hidden="true" data-spartan-part="export-spinner"></span>
-          }
-          {{ p.exportLabel }}
-        </button>
+          <button
+            adaptHlmButton
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [style.pointer-events]="reason ? 'none' : null"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <span
+                class="at-spartan-spinner"
+                aria-hidden="true"
+                data-spartan-part="export-spinner"
+              ></span>
+            }
+            {{ p.exportLabel }}
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

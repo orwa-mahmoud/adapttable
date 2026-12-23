@@ -20,9 +20,11 @@ import {
 } from "@angular/cdk/overlay";
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { MatBadge } from "@angular/material/badge";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
+import { MatProgressBar } from "@angular/material/progress-bar";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -43,9 +45,11 @@ export type {
   selector: "adapt-data-table",
   host: { class: "adapt-material" },
   imports: [
+    MatBadge,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatProgressBar,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
