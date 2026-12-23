@@ -37,6 +37,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { keepOnComposingEscape } from "./composingEscape";
 import {
   AccentIconButton,
   Button,
@@ -106,6 +107,7 @@ export function FilterHeaderTrigger<TRow>(
         align="start"
         sideOffset={4}
         data-adapttable-part="filter-header-cell"
+        onEscapeKeyDown={keepOnComposingEscape}
         style={{ minWidth: "20rem", padding: 8 }}
         onPointerDownOutside={(event) => event.preventDefault()}
         onFocusOutside={(event) => event.preventDefault()}
