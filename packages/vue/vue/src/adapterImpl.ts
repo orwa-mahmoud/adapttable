@@ -296,6 +296,7 @@ export type {
   DataTableSurfaceSlots,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
+export { FUNNEL_PATH, funnelGlyph, PIN_PATH, pinGlyph } from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";
 export type {

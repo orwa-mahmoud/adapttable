@@ -2660,6 +2660,14 @@ export interface FullscreenControlProps extends ViewControlPresentation {
 
 export { FullscreenState }
 
+// @public
+export const FUNNEL_PATH = "M3 4h18l-7 8v7l-4 2v-9z";
+
+// @public
+export function funnelGlyph(attrs: Readonly<Record<string, unknown>>, outline?: {
+    readonly strokeWidth?: number;
+}): VNode;
+
 // @public (undocumented)
 export const GRID_ANNOUNCER: FeatureSlotKey<GridFocusAnnouncerSlotProps<GridFocusState> & {
 readonly className?: string;
@@ -3092,7 +3100,13 @@ export { partitionPinnedRows }
 
 export { PIN_BOTTOM_ACTION_KEY }
 
+// @public
+export const PIN_PATH = "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7";
+
 export { PIN_TOP_ACTION_KEY }
+
+// @public
+export function pinGlyph(): VNode;
 
 export { PINNED_BOTTOM_PART }
 
@@ -4715,6 +4729,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     renderActionOverlays: (classNames?: Readonly<Record<string, string | undefined>>) => VNodeChild[];
     renderSidePanel: (classNames?: Readonly<Record<string, string | undefined>>) => VNodeChild[];
     sidePanel: Readonly<ShallowRef<SidePanelControlModel | undefined>>;
+    sidePanelLayout: Readonly<ShallowRef<Component | undefined>>;
     renderGroupingPanel: () => VNodeChild[];
     groupingPanel: Readonly<ShallowRef<GroupingPanelProps<TRow> | undefined>>;
     slotFills: ComputedRef<ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>>;
