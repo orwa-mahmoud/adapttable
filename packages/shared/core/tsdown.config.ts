@@ -8,18 +8,13 @@ import {
   type Flavor,
   PRODUCTION,
 } from "../../../scripts/dev-build.mjs";
+import { onDemandFile } from "../../../scripts/on-demand-file.mjs";
 
 const SOURCE_DIR = fileURLToPath(new URL("src/", import.meta.url));
 
 function flavorPlugins(flavor: Flavor): TsdownPlugin[] {
   return devWarningPlugins(flavor, SOURCE_DIR);
 }
-
-/**
- * The server tier's engine, as the bindings load it: `#server-engine`, the
- * package's private import that `package.json` maps to its own file.
- */
-const SERVER_ENGINE = "#server-engine";
 
 /**
  * The engine's module, and the one file that loads it on demand.
@@ -32,47 +27,12 @@ const SERVER_ENGINE = "#server-engine";
  * costs more than the copy: the entry chunk then has to export them.
  */
 const ENGINE_SOURCE = "src/source/serverSource.ts";
-const ENGINE_LOADER = /[\\/]source[\\/]lazyServerSource\.ts$/;
-const ENGINE_IMPORT = "./serverSource";
-
-/**
- * Point the loader's dynamic import at the engine's own file. The build fails
- * when the loader is in the graph and its import was not rewritten, because
- * the import would then resolve into the shared graph and load nothing on
- * demand.
- */
-function serverEnginePlugin(): TsdownPlugin {
-  let loaderSeen = false;
-  let rewritten = false;
-  return {
-    name: "adapttable:server-engine",
-    transform(_code, id) {
-      if (ENGINE_LOADER.test(id)) loaderSeen = true;
-      return null;
-    },
-    resolveId(source, importer, extra) {
-      if (
-        extra.kind === "dynamic-import" &&
-        source === ENGINE_IMPORT &&
-        importer !== undefined &&
-        ENGINE_LOADER.test(importer)
-      ) {
-        rewritten = true;
-        return { id: SERVER_ENGINE, external: true };
-      }
-      return null;
-    },
-    buildEnd(error) {
-      // A build that already failed reports its own error.
-      if (error) return;
-      if (loaderSeen && !rewritten) {
-        throw new Error(
-          `The server engine loader no longer imports "${ENGINE_IMPORT}"; ${SERVER_ENGINE} would load nothing on demand.`
-        );
-      }
-    },
-  };
-}
+const serverEnginePlugin = () =>
+  onDemandFile({
+    loader: /[\\/]source[\\/]lazyServerSource\.ts$/,
+    source: "./serverSource",
+    target: "#server-engine",
+  });
 
 const outExtensions: UserConfig["outExtensions"] = ({ format }) => ({
   js: format === "es" ? ".js" : ".cjs",
