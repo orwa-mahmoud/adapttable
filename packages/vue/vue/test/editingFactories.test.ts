@@ -28,6 +28,7 @@ import {
   useEditableCellModel,
   type VueEditableCellProps,
 } from "../src/editing";
+import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
 import {
   DesktopTableChrome,
@@ -422,7 +423,10 @@ describe("complete composed editing factories", () => {
   it.each([false, true])(
     "respects hidden actions column for native row controls on mobile=%s",
     async (mobile) => {
-      const view = mount([native(rowEditing<Row>(vi.fn()))], mobile);
+      const view = mount(
+        [columnLayout(), native(rowEditing<Row>(vi.fn()))],
+        mobile
+      );
       await tick();
       expect(
         view.element.querySelector('[data-adapttable-part="row-edit-begin"]')

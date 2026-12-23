@@ -2,6 +2,7 @@
 import { aggregate, type ColumnInput } from "@adapttable/vue";
 import { DataTable } from "@adapttable/vue-unstyled";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { filters } from "@adapttable/vue-unstyled/filters";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
@@ -52,6 +53,7 @@ const expansionRequests = shallowRef<readonly string[]>([]);
 const lastAction = shallowRef("");
 const completeExport = shallowRef<(() => void) | null>(null);
 const features = [
+  columnLayout(),
   columnGroups(),
   selection(),
   filters<Row>([

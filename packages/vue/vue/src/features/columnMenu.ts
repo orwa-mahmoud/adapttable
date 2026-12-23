@@ -6,6 +6,7 @@ import {
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, watch } from "vue";
 
+import { layoutFeature } from "../columns/columnLayoutModel";
 import {
   COLUMN_HEADER_RENAME,
   COLUMN_MENU,
@@ -61,7 +62,7 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
 /** Opt in to the kit's column manager and direct header rename controls. */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
   return {
-    ...coreColumnMenu(options),
+    ...layoutFeature(coreColumnMenu(options)),
     mount: useColumnMenuMount,
     renders: [
       toolbarEntry((entry) => {

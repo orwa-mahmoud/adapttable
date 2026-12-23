@@ -22,10 +22,11 @@ import {
   type RowEditActionsProps,
   type RowPinningState,
 } from "@adapttable/core/binding";
-import type { VNodeChild } from "vue";
+import type { ComputedRef, VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
+import type { ColumnLayout } from "../columns/columnLayout";
 import type { FilterPanelModel } from "../filters/filterPanelChrome";
 import type {
   TableGrouping,
@@ -120,6 +121,21 @@ export function rowActionsModelKey<TRow>(): FeatureStateKey<
   RowActionsModel<TRow>
 > {
   return ROW_ACTIONS_MODEL;
+}
+/**
+ * The live column layout, published while a layout feature is composed. The
+ * table reads it from this channel, so a table without a layout feature never
+ * loads the layout controller.
+ */
+export const COLUMN_LAYOUT_MODEL = featureStateKey<
+  ComputedRef<ColumnLayout<unknown>>
+>("vue-column-layout-model");
+export function columnLayoutModelKey<TRow>(): FeatureStateKey<
+  ComputedRef<ColumnLayout<TRow>>
+> {
+  return featureStateKey<ComputedRef<ColumnLayout<TRow>>>(
+    COLUMN_LAYOUT_MODEL.id
+  );
 }
 export interface ColumnResizeModel {
   readonly attrs: (key: string, label: string) => Attrs | undefined;

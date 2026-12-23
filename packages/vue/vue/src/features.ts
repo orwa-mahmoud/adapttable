@@ -31,6 +31,7 @@ export {
   cellSpan,
   collapsibleColumnGroups,
   columnGroups,
+  columnLayout,
   extraRows,
   fitColumns,
   multiSort,

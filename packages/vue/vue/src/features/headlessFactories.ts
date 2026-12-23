@@ -11,6 +11,7 @@ import {
   coreCollapsibleColumnGroups,
   coreColumnGroups,
   coreExtraRows,
+  coreFeature,
   type CoreFeature,
   coreFitColumns,
   coreMultiSort,
@@ -21,6 +22,7 @@ import {
   type SelectionFeatureOptions as CoreSelectionFeatureOptions,
 } from "@adapttable/core/binding";
 
+import { layoutFeature } from "../columns/columnLayoutModel";
 import { mountColumnResize } from "../columns/columnResize";
 import type { ExtraRow } from "../rows/extraRows";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
@@ -110,13 +112,40 @@ export function selection<TRow>(
     onSelectionChange,
   });
 }
+/**
+ * Apply the column layout a table is given: the hidden columns, order, pins
+ * and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+ *
+ * ```vue
+ * <script setup lang="ts">
+ * import { columnLayout } from "@adapttable/vuetify/column-layout";
+ *
+ * const features = [columnLayout()];
+ * </script>
+ *
+ * <template>
+ *   <DataTable
+ *     :features="features"
+ *     :default-column-layout="{ hidden: ['notes'], pinned: { name: 'start' } }"
+ *   />
+ * </template>
+ * ```
+ *
+ * @public
+ */
+export function columnLayout(): StaticTableFeature {
+  return layoutFeature(coreFeature("column-layout"));
+}
 /** Let columns share the table width. @public */
 export function fitColumns(): StaticTableFeature {
-  return coreFitColumns();
+  return layoutFeature(coreFitColumns());
 }
 /** Enable adapter-owned resize handles. @public */
 export function resizableColumns(): StaticTableFeature {
-  return { ...coreResizableColumns(), mount: mountColumnResize };
+  return {
+    ...layoutFeature(coreResizableColumns()),
+    mount: mountColumnResize,
+  };
 }
 /** Draw spanning headers over grouped columns; without it the leaves share one flat header row. @public */
 export function columnGroups(): StaticTableFeature {
@@ -124,7 +153,7 @@ export function columnGroups(): StaticTableFeature {
 }
 /** Enable collapsible grouped headers; draws the spanning headers too. @public */
 export function collapsibleColumnGroups(): StaticTableFeature {
-  return coreCollapsibleColumnGroups();
+  return layoutFeature(coreCollapsibleColumnGroups());
 }
 /** The row is the table's own when the feature is written inside it. @public */
 export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;

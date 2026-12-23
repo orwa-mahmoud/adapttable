@@ -46,7 +46,10 @@ export interface DataTableHandle<TRow> {
 }
 export interface UseDataTableShellOptions<TRow>
   extends
-    Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename">,
+    Omit<
+      UseDataTableOptions<TRow>,
+      "source" | "selection" | "onColumnRename" | "liveColumnLayout"
+    >,
     Omit<
       UseFrontendDataOptions<TRow>,
       "data" | keyof UseDataTableOptions<TRow>
@@ -105,6 +108,10 @@ export interface ResolvedTableOptions<TRow>
       >
     > {
   readonly editingModel?: (
+    context: FeatureMountContext<TRow>
+  ) => void | (() => void);
+  /** Set by a layout feature: what applies the table's column layout. */
+  readonly columnLayoutModel?: (
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;

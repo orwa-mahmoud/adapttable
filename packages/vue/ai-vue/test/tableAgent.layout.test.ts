@@ -1,5 +1,6 @@
 import type { AgentManifest, AgentSession } from "@adapttable/ai";
 import { useDataTableShell } from "@adapttable/vue/adapter";
+import { columnLayout } from "@adapttable/vue/features";
 import { afterEach, expect, it } from "vitest";
 import { effectScope, nextTick } from "vue";
 
@@ -20,6 +21,7 @@ it("publishes the manifest when a column is hidden, moved or pinned", async () =
       rowKey: (row: { id: string }) => row.id,
       urlSync: false,
       features: [
+        columnLayout(),
         tableAgent({
           tableId: "layout",
           bridge: {

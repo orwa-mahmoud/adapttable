@@ -13197,6 +13197,7 @@
       "ColumnGroup",
       "columnGroups",
       "ColumnInput",
+      "columnLayout",
       "ColumnLayout",
       "ColumnLayoutOptions",
       "ColumnMenuOptions",
@@ -13671,6 +13672,7 @@
       "columnMenu"
     ],
     "adapter-vue-unstyled-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-unstyled-column-selection": [
@@ -14613,9 +14615,11 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-element-plus-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ant-design-vue-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-element-plus-column-selection": [
@@ -15187,6 +15191,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-naive-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-naive-ui-column-selection": [
@@ -15484,6 +15489,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-nuxt-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-nuxt-ui-column-selection": [
@@ -15768,6 +15774,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-quasar-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-quasar-column-selection": [
@@ -16049,6 +16056,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-reka-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-reka-ui-column-selection": [
@@ -16340,6 +16348,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-vue-headless-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-headless-ui-column-selection": [
@@ -16630,6 +16639,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-shadcn-vue-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-shadcn-vue-column-selection": [
@@ -16925,6 +16935,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-vuetify-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vuetify-column-selection": [
@@ -17720,6 +17731,7 @@
       "collapsibleColumnGroups"
     ],
     "adapter-vue-ark-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-ark-ui-column-menu": [
@@ -18033,9 +18045,11 @@
     ],
     "adapter-vuestic-ui-column-groups": [],
     "adapter-bootstrap-vue-next-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vuestic-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-bootstrap-vue-next-column-menu": [

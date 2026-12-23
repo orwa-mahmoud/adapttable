@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
-import { cellSpan } from "../src/features/headlessFactories";
+import { cellSpan, columnLayout } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import type { TableFeature } from "../src/features/tableFeature";
 import {
@@ -51,7 +51,7 @@ function mountTable(features: readonly TableFeature<Row>[] = []) {
           data: rows,
           columns,
           rowKey: (row) => row.id,
-          features,
+          features: [columnLayout(), ...features],
           urlSync: false,
           forceMobile: false,
           isCellFlashing: (id: string, key: string) =>
