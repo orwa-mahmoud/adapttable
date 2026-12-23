@@ -84,6 +84,20 @@ export interface TreeOptions<TRow> {
 export function injectTree<TRow>(
   options: TreeOptions<TRow>
 ): Signal<TableTree<TRow> | undefined> | undefined {
+  return treeOver(options, featureOptionsOf(options.features));
+}
+
+/**
+ * {@link injectTree} over options the caller keeps.
+ *
+ * @param options - See {@link TreeOptions}.
+ * @param declared - The composed options the tree reads.
+ * @returns The model as a signal, or `undefined` when the tree is not composed.
+ */
+export function treeOver<TRow>(
+  options: TreeOptions<TRow>,
+  declared: DeclaredTree<TRow>
+): Signal<TableTree<TRow> | undefined> | undefined {
   const { features, table, source } = options;
   const code = featureImplementation(features, FEATURE_IMPLEMENTATIONS.tree);
   if (!code || !features.some((feature) => feature.id === "tree")) {
@@ -91,7 +105,6 @@ export function injectTree<TRow>(
   }
   if (!options.injector) assertInInjectionContext(injectTree);
   const injector = options.injector ?? inject(Injector);
-  const declared = featureOptionsOf(features) as DeclaredTree<TRow>;
   const { getChildren, getParentId, hasChildren } = declared;
   const rowKey = (row: TRow): string => table.rowKey(row);
 
