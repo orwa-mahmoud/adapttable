@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Grouping through the unstyled table — headers with counts and subtotals,
  * collapsing, dragging a column into the panel, and a windowed grouped body.

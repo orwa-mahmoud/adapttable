@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Column groups and column selection through the unstyled table: a group
  * row over its columns, a group that collapses to one column, and a header

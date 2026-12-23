@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Direct rename of a column from its header: a pencil, then the name field,
  * over the binding's rename editor.

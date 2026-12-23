@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Native row-edit actions — the kit fill for {@link ROW_EDIT_ACTIONS}.
  */

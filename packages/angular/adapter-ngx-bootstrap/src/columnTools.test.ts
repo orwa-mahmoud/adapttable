@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Column tools on the unstyled table: a multi-sort badge, a resize handle,
  * a header's own text, a phone sort select, and renaming from the header.

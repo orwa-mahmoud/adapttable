@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import { batchEditing } from "@adapttable/ngx-bootstrap/batch-editing";
 import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
 import { cellNavigation } from "@adapttable/ngx-bootstrap/cell-navigation";

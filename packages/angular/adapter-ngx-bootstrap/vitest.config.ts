@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 

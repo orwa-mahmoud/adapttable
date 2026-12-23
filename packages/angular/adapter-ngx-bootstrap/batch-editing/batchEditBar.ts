@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Native batch-edit bar — the kit fill for {@link BATCH_EDIT_BAR}.
  */

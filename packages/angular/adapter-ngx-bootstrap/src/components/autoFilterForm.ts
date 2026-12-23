@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The auto-built filter form: one native field per definition — a text
  * field with its operator, a yes/no select, a select, a group of checkboxes,

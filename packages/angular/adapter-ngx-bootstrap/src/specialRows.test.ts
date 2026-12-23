@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Spanning and special rows through the unstyled table: merged cells, the
  * separator and full-width rows between data rows, and each row's own

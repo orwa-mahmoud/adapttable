@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The toolbar's optional controls, drawn natively. Each renders through the
  * toolbar-extras slot, so a table that never composes a feature carries

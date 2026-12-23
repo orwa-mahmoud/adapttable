@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Actions that run against the selected rows — `@adapttable/ngx-bootstrap/bulk-actions`.
  *

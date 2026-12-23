@@ -140,7 +140,9 @@ describe.each([
     const initial =
       "table.q=City&table.sortBy=name&table.sortDir=desc&table.page=2&table.limit=2&foreign=kept";
     const adapter = createMemoryAdapter(initial);
+    const setSearch = vi.spyOn(adapter, "setSearch");
     const { host, part, names, settle } = await mount(adapter, mobile);
+    expect(setSearch).not.toHaveBeenCalled();
     expect(names()).toEqual(["City 10", "City 09"]);
     expect(part("pager")?.textContent).toContain("Page 2 of 6");
     expect(part("load-more-button")).toBeNull();
@@ -150,6 +152,7 @@ describe.each([
     expect(names()).toEqual(["City 12", "City 11", "City 10", "City 09"]);
     expect(part("pager")).toBeNull();
     expect(adapter.getSearch()).toBe(initial);
+    expect(setSearch).not.toHaveBeenCalled();
     part("load-more-button")!.click();
     await settle();
     expect(names()).toEqual([

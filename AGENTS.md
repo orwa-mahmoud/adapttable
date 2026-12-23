@@ -218,6 +218,11 @@ Committed but **generated — never hand-edit**:
   written by `node scripts/build-showcase-html.mjs` from
   `apps/showcase/matrix.mjs`. Edit the matrix → regenerate → commit;
   `scripts/showcase-html.test.mjs` fails the gate when they disagree.
+- The files `packages/angular/adapter-ngx-bootstrap` shares with
+  `adapter-ng-bootstrap` (each opens with a note saying so) — written by
+  `node scripts/angular-bootstrap-shared.mjs`. Edit the ng-bootstrap file →
+  regenerate → commit both; `scripts/angular-bootstrap-shared.test.mjs` fails
+  the gate when they disagree.
 - `packages/*/CHANGELOG.md` — written by changesets only.
 - `pnpm-lock.yaml`.
 

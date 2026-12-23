@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The grouping strip in native HTML: the binding's Chrome, filled with the
  * browser's own controls.

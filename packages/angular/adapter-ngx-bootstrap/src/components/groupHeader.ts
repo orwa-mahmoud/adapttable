@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Native group header, footer and "show more" rows for the desktop table,
  * and the same three as cards on phones — the kit fills for

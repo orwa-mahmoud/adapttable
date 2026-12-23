@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Cell navigation through the unstyled table — the host hears the selected
  * rectangle as the reader extends it with the keyboard.

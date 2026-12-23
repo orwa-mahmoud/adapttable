@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** Live query inputs change the mounted kit while its data and features stay put. */
 import {
   ADAPTTABLE_URL_ADAPTER,

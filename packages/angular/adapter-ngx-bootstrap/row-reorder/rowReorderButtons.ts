@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Native mobile up/down buttons for row reorder — the kit fill for the
  * buttons slot.

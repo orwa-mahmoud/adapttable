@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Virtualized bodies through the unstyled table: a list that starts down the
  * page, rows taller than their estimate, and a window of columns. jsdom lays
