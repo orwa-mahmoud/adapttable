@@ -47,6 +47,7 @@ import { joinListParam, splitListParam } from "../utils/listParam";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
 import { stableKey } from "../utils/stableKey";
+import { adapterPage } from "./historyAdapter";
 import {
   FILTER_PREFIX,
   isEmptyFilterValue,
@@ -571,7 +572,11 @@ export interface UrlSliceStore<
    * when the reader pauses; an immediate slice writes at once.
    */
   readonly set: (value: T) => void;
-  /** Write a value still waiting on its debounce now. Nothing else changes. */
+  /**
+   * Write a value still waiting on its debounce now, for a table that goes
+   * away. One set on a page the reader has left since is dropped: the address
+   * is another page's.
+   */
   readonly flush: () => void;
 }
 
@@ -642,7 +647,10 @@ export function createUrlSliceStore<T, TConfig extends object>(
     if (!accepted) notify();
   };
 
-  const flush = (): void => {
+  /** The page the waiting value was set on. */
+  let pendingPage: string | undefined;
+
+  const settle = (page: string | undefined): void => {
     if (timer === undefined) return;
     const value = pending as T;
     clearTimeout(timer);
@@ -650,7 +658,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
     // Release the old operation before calling the adapter. Its listeners
     // may accept a newer value or call flush again during this write.
     pending = NOTHING_PENDING;
-    persist(value);
+    if (page === pendingPage) persist(value);
   };
 
   return {
@@ -679,15 +687,19 @@ export function createUrlSliceStore<T, TConfig extends object>(
         return;
       }
       pending = value;
+      pendingPage = adapterPage(adapter);
       if (timer !== undefined) clearTimeout(timer);
       // Own the timer before notifying: a subscriber may accept a newer
       // value, flush this one, or dispose its binding synchronously.
       timer = setTimeout(() => {
-        flush();
+        // The table is still there, so the page it is on now is its own.
+        settle(pendingPage);
         notify();
       }, delay);
       notify();
     },
-    flush,
+    flush: () => {
+      settle(adapterPage(adapter));
+    },
   };
 }

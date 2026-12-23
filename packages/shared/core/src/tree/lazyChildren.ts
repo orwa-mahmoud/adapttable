@@ -15,8 +15,6 @@
  * attempt.
  */
 
-import { isRecord } from "../utils/isRecord";
-
 /**
  * What a lazy-children controller reads.
  *
@@ -81,16 +79,21 @@ export interface LazyChildrenController<TRow> {
 
 const EMPTY: ReadonlySet<string> = /* @__PURE__ */ new Set();
 
+/** The names of a row's fields that hold a list, or only an empty one. */
+function listFields(row: unknown, empty: boolean): string[] {
+  if (typeof row !== "object" || row === null) return [];
+  return Object.entries(row).flatMap(([key, value]: [string, unknown]) =>
+    Array.isArray(value) && (!empty || value.length === 0) ? [key] : []
+  );
+}
+
 /**
  * Whether `row` holds an empty list the row asked for did not: a load that
  * found no children, written into the row by the host.
  */
 function gainedEmptyList(asked: unknown, row: unknown): boolean {
-  if (!isRecord(asked) || !isRecord(row)) return false;
-  return Object.entries(row).some(
-    ([key, value]) =>
-      Array.isArray(value) && value.length === 0 && !Array.isArray(asked[key])
-  );
+  const before = new Set(listFields(asked, false));
+  return listFields(row, true).some((key) => !before.has(key));
 }
 
 /**

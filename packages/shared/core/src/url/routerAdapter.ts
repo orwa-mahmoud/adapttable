@@ -99,8 +99,12 @@ export function routerUrlAdapter({
   return {
     getSearch: () => current,
     setSearch: (next, options) => {
+      const push = options?.push === true;
+      // Replacing the address with itself is still a navigation to a router,
+      // which may load the page's data again for it.
+      if (next === current && !push) return;
       current = next;
-      navigate(next, { push: options?.push === true });
+      navigate(next, { push });
     },
     // See the note at the top of the file: the router's own re-render is the
     // notification, and subscribing would double it.
