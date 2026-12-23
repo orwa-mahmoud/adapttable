@@ -19,6 +19,7 @@ import {
   watch,
 } from "vue";
 
+import { useAntdTokenStyle } from "../antdTheme";
 import {
   AntdAnchoredPopover,
   presentPopoverContent,
@@ -164,6 +165,8 @@ export const AntdFilterSurface = defineComponent(
     };
     const container = () =>
       props.container ?? fullscreen.value?.container ?? undefined;
+    // The panel mounts outside the table, so it carries the theme's tokens itself.
+    const tokenStyle = useAntdTokenStyle();
     return () => {
       if (!mounted.value || !active.value) return null;
       if (props.modal)
@@ -186,6 +189,7 @@ export const AntdFilterSurface = defineComponent(
             // The drawer forwards no attribute, so its root carries only the
             // classes; the dialog itself is the card inside the side panel.
             rootClassName: "adapttable-ant-design-vue-filter-drawer",
+            rootStyle: tokenStyle.value,
             afterOpenChange: (open: boolean) => {
               if (open) focusPanel();
             },
@@ -225,6 +229,7 @@ export const AntdFilterSurface = defineComponent(
           placement: props.dir === "rtl" ? "bottomRight" : "bottomLeft",
           overlayClass: "adapttable-ant-design-vue-filter-popover",
           overlayStyle: {
+            ...tokenStyle.value,
             width: "min(28rem, calc(100vw - 1rem))",
             translate: `${rtlScrollbarGutter(props.dir, props.anchor?.ownerDocument.defaultView)} 0`,
           },

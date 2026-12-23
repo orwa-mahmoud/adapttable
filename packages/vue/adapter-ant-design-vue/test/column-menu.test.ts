@@ -96,10 +96,15 @@ describe("Ant Design Vue Columns and rename controls", () => {
       expect(panel.getAttribute("dir")).toBe(dir);
       expect(trigger.getAttribute("aria-controls")).toBe(panel.id);
       expect(view.root.contains(panel)).toBe(false);
+      // Mounted outside the table, the panel carries the theme's tokens itself.
+      expect(
+        panel.style.getPropertyValue("--adapttable-ant-design-vue-primary")
+      ).not.toBe("");
       const pin = node<HTMLButtonElement>(
         row(panel, "Name"),
         part("column-menu-pin")
       );
+      expect(pin.classList.contains("ant-btn-primary")).toBe(false);
       pin.click();
       await tick();
       expect(view.changed).toHaveBeenCalledTimes(1);
@@ -116,6 +121,8 @@ describe("Ant Design Vue Columns and rename controls", () => {
       await tick();
       expect(node(row(panel, "Name"), part("column-menu-pin"))).toBe(pin);
       expect(pin.getAttribute("aria-pressed")).toBe("true");
+      // A pinned column's pin button is the kit's own primary button.
+      expect(pin.classList.contains("ant-btn-primary")).toBe(true);
       expect(
         node(view.root, 'th[data-column-key="name"]').getAttribute(
           "data-pinned"

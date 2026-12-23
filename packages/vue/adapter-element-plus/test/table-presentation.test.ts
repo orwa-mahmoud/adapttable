@@ -93,6 +93,13 @@ describe("Element Plus semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".el-input")).not.toBeNull();
+    // The icon is the input's own prefix, inside the field it belongs to.
+    expect(
+      node(
+        root,
+        '[data-adapttable-part="search-field"] .el-input__prefix [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();

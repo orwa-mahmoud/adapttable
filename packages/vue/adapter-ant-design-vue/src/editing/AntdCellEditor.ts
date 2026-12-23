@@ -2,8 +2,10 @@ import {
   type EditableCellEditorProps,
   editorInputType,
   formatMultiDraft,
+  FULLSCREEN_MODEL,
   readMultiDraft,
   scheduleTick,
+  useFeatureState,
   useScopeActivity,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -19,10 +21,10 @@ import {
 } from "vue";
 
 import AntdCheckbox from "../controls/AntdCheckbox.vue";
-import AntdInput from "../controls/AntdInput.vue";
 import AntdMultiSelect from "../controls/AntdMultiSelect.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { focusControlRef } from "../controls/focusRef";
+import { antdValueField } from "../controls/valueField";
 
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */
 const editorRuntimeProps = {
@@ -81,6 +83,7 @@ const editorRuntimeProps = {
 const AntdCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
     const active = useScopeActivity();
+    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
     const mounted = shallowRef(false);
     const host = shallowRef<HTMLElement | null>(null);
     const field = shallowRef<HTMLInputElement | HTMLTextAreaElement | null>(
@@ -189,13 +192,24 @@ const AntdCellEditorPresentation = defineComponent(
           onChange: props.onChange,
         });
       }
-      return h(AntdInput, {
-        ...attrs,
-        type: editorInputType(editor),
-        value: props.controller.draft,
-        inputRef,
-        onChange: props.onChange,
-      });
+      // The calendar mounts outside the scroll box, so a short table or a
+      // pinned cell does not clip it, and it counts as the editor's own popup.
+      return antdValueField(
+        {
+          ...attrs,
+          type: editorInputType(editor),
+          value: props.controller.draft,
+          inputRef,
+          onChange: props.onChange,
+        },
+        {
+          teleported: true,
+          appendTo: fullscreen.value?.container ?? undefined,
+          onOpenChange: (open) => {
+            popup.value = open;
+          },
+        }
+      );
     }
     return () =>
       h(

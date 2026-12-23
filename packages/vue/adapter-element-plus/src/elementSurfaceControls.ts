@@ -31,38 +31,43 @@ export function elementSurfaceControls<TRow>(
           "data-adapttable-part": "search-field",
           class: classNames.searchWrapper,
         },
-        [
-          h(
-            ElIcon,
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            {
-              default: () =>
-                h(
-                  "svg",
-                  {
-                    viewBox: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                  },
-                  [
-                    h("circle", { cx: 10, cy: 10, r: 6 }),
-                    h("path", { d: "m15 15 5 5" }),
-                  ]
-                ),
-            }
-          ),
-          h(ElementInput, {
+        h(
+          ElementInput,
+          {
             ...inputAttrs,
             type: "search",
             value,
             "aria-label": label,
             onChange,
-          }),
-        ]
+          },
+          {
+            // Element Plus's own prefix places the icon inside the field.
+            prefix: () =>
+              h(
+                ElIcon,
+                {
+                  "aria-hidden": "true",
+                  "data-adapttable-part": "search-icon",
+                  class: ["el-input__icon", classNames.searchIcon],
+                },
+                {
+                  default: () =>
+                    h(
+                      "svg",
+                      {
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                      },
+                      [
+                        h("circle", { cx: 10, cy: 10, r: 6 }),
+                        h("path", { d: "m15 15 5 5" }),
+                      ]
+                    ),
+                }
+              ),
+          }
+        )
       );
     },
     ...pagerControls,

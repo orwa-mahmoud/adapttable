@@ -92,6 +92,13 @@ describe("Vuestic UI semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".va-input-wrapper")).not.toBeNull();
+    // The icon is drawn by the input itself, inside the field it belongs to.
+    expect(
+      input
+        .closest(".va-input-wrapper")
+        ?.querySelector('[data-adapttable-part="search-icon"]')
+        ?.getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();

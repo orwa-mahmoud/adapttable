@@ -189,11 +189,12 @@ function setScrollElement(element: HTMLElement | null): void {
 </template>
 
 <style>
-/* Ant Design Vue's own default tokens; the table overrides them inline with
- * the current theme, and a surface outside the table keeps these. */
+/* Ant Design Vue's own default tokens. The table and the surfaces it mounts
+ * outside itself override them inline with the current theme. */
 .adapttable-ant-design-vue,
 .adapttable-ant-design-vue-filter-popover,
-.adapttable-ant-design-vue-filter-drawer {
+.adapttable-ant-design-vue-filter-drawer,
+.adapttable-ant-design-vue-column-panel {
   --adapttable-ant-design-vue-primary: #1677ff;
   --adapttable-ant-design-vue-primary-bg: #e6f4ff;
   --adapttable-ant-design-vue-primary-border: #91caff;
@@ -214,6 +215,10 @@ function setScrollElement(element: HTMLElement | null): void {
   --adapttable-ant-design-vue-font-size: 14px;
   --adapttable-ant-design-vue-font-size-sm: 12px;
   --adapttable-ant-design-vue-control-height: 32px;
+  --adapttable-ant-design-vue-padding: 16px;
+  --adapttable-ant-design-vue-padding-sm: 12px;
+  --adapttable-ant-design-vue-padding-xs: 8px;
+  --adapttable-ant-design-vue-padding-xxs: 4px;
   --adapttable-ant-design-vue-shadow:
     0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02),
     0 2px 4px 0 rgba(0, 0, 0, 0.02);
@@ -237,12 +242,12 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
 }
 
 .adapttable-ant-design-vue [data-adapttable-part="toolbar"],
 .adapttable-ant-design-vue [data-adapttable-part="footer"] {
-  padding: 1rem;
+  padding: var(--adapttable-ant-design-vue-padding);
 }
 
 .adapttable-ant-design-vue [data-adapttable-part="scroll-box"] {
@@ -257,7 +262,7 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 
 .adapttable-ant-design-vue :is(th, td) {
-  padding: 0.75rem;
+  padding: var(--adapttable-ant-design-vue-padding-sm);
   text-align: start;
   border-block-end: 1px solid var(--adapttable-ant-design-vue-border-secondary);
 }
@@ -277,7 +282,7 @@ function setScrollElement(element: HTMLElement | null): void {
   > div:first-child {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
 }
 :where(.adapttable-ant-design-vue)
   [data-adapttable-part="footer"]
@@ -318,20 +323,15 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-ant-design-vue [data-adapttable-part="cards"] {
   display: grid;
-  gap: 0.75rem;
-  padding: 0.75rem;
+  gap: var(--adapttable-ant-design-vue-padding-sm);
+  padding: var(--adapttable-ant-design-vue-padding-sm);
 }
 
 .adapttable-ant-design-vue [data-adapttable-part="card"] {
-  padding: 1rem;
+  padding: var(--adapttable-ant-design-vue-padding);
   border: 1px solid var(--adapttable-ant-design-vue-border-secondary);
   border-radius: var(--adapttable-ant-design-vue-radius);
   box-shadow: var(--adapttable-ant-design-vue-shadow);
-}
-
-.adapttable-ant-design-vue :is(button, input, select):focus-visible {
-  outline: 2px solid var(--adapttable-ant-design-vue-primary);
-  outline-offset: 2px;
 }
 
 @media (max-width: 40rem) {
@@ -339,7 +339,7 @@ function setScrollElement(element: HTMLElement | null): void {
     min-block-size: 2.75rem;
   }
   .adapttable-ant-design-vue
-    :is(.ant-input, .ant-input-affix-wrapper, .ant-select) {
+    :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker) {
     max-inline-size: 100%;
   }
 }
@@ -371,17 +371,17 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-ant-design-vue-filter-drawer [data-adapttable-part="filters-body"],
 .adapttable-ant-design-vue [data-adapttable-part="filters-form"] {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--adapttable-ant-design-vue-padding-sm);
   min-inline-size: 0;
 }
 
 .adapttable-ant-design-vue-filter-popover
-  :is(.ant-input, .ant-input-affix-wrapper, .ant-select),
+  :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker),
 .adapttable-ant-design-vue-filter-drawer
-  :is(.ant-input, .ant-input-affix-wrapper, .ant-select),
+  :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker),
 .adapttable-ant-design-vue
   [data-adapttable-part="filter-field"]
-  :is(.ant-input, .ant-input-affix-wrapper, .ant-select) {
+  :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker) {
   min-inline-size: 0;
   inline-size: 100%;
 }
@@ -398,45 +398,24 @@ function setScrollElement(element: HTMLElement | null): void {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding-block: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
+  padding-block: var(--adapttable-ant-design-vue-padding-xs);
 }
 
 .adapttable-ant-design-vue-checklist-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
   min-inline-size: 0;
 }
 
 .adapttable-ant-design-vue-table {
   overflow: visible;
-  background: var(--adapttable-ant-design-vue-bg);
-  border-color: var(--adapttable-ant-design-vue-border-secondary);
 }
 
 .adapttable-ant-design-vue-mobile-card[data-adapttable-part="card"] {
   padding: 0;
-}
-
-.adapttable-ant-design-vue [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-}
-
-.adapttable-ant-design-vue [data-adapttable-part="card-label"] {
-  color: var(--adapttable-ant-design-vue-text-secondary);
-  font-weight: 500;
-}
-
-.adapttable-ant-design-vue [data-adapttable-part="card-value"] {
-  margin: 0;
-  overflow-wrap: anywhere;
-  min-inline-size: 0;
 }
 
 .adapttable-ant-design-vue
@@ -448,10 +427,9 @@ function setScrollElement(element: HTMLElement | null): void {
   white-space: normal;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field pushes the toolbar controls to the end of the row; its icon is
+ * the input's own prefix. */
 .adapttable-ant-design-vue [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 14rem;
@@ -460,18 +438,11 @@ function setScrollElement(element: HTMLElement | null): void {
   margin-inline-end: auto;
 }
 .adapttable-ant-design-vue [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.625rem;
-  z-index: 1;
   color: var(--adapttable-ant-design-vue-text-placeholder);
-  pointer-events: none;
-}
-.adapttable-ant-design-vue [data-adapttable-part="search-field"] .ant-input {
-  padding-inline-start: 2rem;
 }
 
 .adapttable-ant-design-vue[data-density="compact"] :is(th, td) {
-  padding-block: 4px;
+  padding-block: var(--adapttable-ant-design-vue-padding-xxs);
 }
 
 .adapttable-ant-design-vue [data-adapttable-part="resize-handle"] {
@@ -491,7 +462,7 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
 }
 
 .adapttable-ant-design-vue
@@ -500,7 +471,7 @@ function setScrollElement(element: HTMLElement | null): void {
     [data-adapttable-part="group-footer-card"],
     [data-adapttable-part="group-more-card"]
   ) {
-  padding: 0.75rem;
+  padding: var(--adapttable-ant-design-vue-padding-sm);
   border: 1px solid var(--adapttable-ant-design-vue-border-secondary);
   border-radius: var(--adapttable-ant-design-vue-radius);
   background: var(--adapttable-ant-design-vue-fill);
@@ -549,8 +520,8 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
+  padding: var(--adapttable-ant-design-vue-padding-xs);
   border: 1px solid var(--adapttable-ant-design-vue-border-secondary);
   border-radius: var(--adapttable-ant-design-vue-radius);
   background: var(--adapttable-ant-design-vue-fill);
@@ -572,22 +543,28 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: var(--adapttable-ant-design-vue-padding-xxs)
+    var(--adapttable-ant-design-vue-padding);
   font-variant-numeric: tabular-nums;
 }
 
 .adapttable-ant-design-vue [data-adapttable-part="status-bar"] {
-  padding-block: 0.5rem;
+  padding-block: var(--adapttable-ant-design-vue-padding-xs);
   border-block-start: 1px solid
     var(--adapttable-ant-design-vue-border-secondary);
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-item"] {
   display: grid;
-  grid-template-columns: 2rem 2rem minmax(0, 1fr) 2rem 2rem;
+  grid-template-columns:
+    var(--adapttable-ant-design-vue-control-height)
+    var(--adapttable-ant-design-vue-control-height)
+    minmax(0, 1fr)
+    var(--adapttable-ant-design-vue-control-height)
+    var(--adapttable-ant-design-vue-control-height);
   align-items: center;
-  gap: 0.25rem;
-  margin-block: 0.25rem;
+  gap: var(--adapttable-ant-design-vue-padding-xxs);
+  margin-block: var(--adapttable-ant-design-vue-padding-xxs);
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-grip"] {
@@ -619,17 +596,17 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   padding-inline: 0;
   margin-inline-start: 0;
-  inline-size: 2rem;
-  min-inline-size: 2rem;
-  min-block-size: 2rem;
+  inline-size: var(--adapttable-ant-design-vue-control-height);
+  min-inline-size: var(--adapttable-ant-design-vue-control-height);
+  min-block-size: var(--adapttable-ant-design-vue-control-height);
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-submenu"] {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xxs);
+  padding: var(--adapttable-ant-design-vue-padding-xs);
   border-radius: var(--adapttable-ant-design-vue-radius);
   background: var(--adapttable-ant-design-vue-fill);
 }
@@ -638,7 +615,7 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
   width: 100%;
 }
 .adapttable-ant-design-vue-column-panel
@@ -648,15 +625,15 @@ function setScrollElement(element: HTMLElement | null): void {
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-header"] {
-  margin-block-end: 0.5rem;
+  margin-block-end: var(--adapttable-ant-design-vue-padding-xs);
   font-weight: 600;
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-bulk"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-block: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xxs);
+  margin-block: var(--adapttable-ant-design-vue-padding-xs);
 }
 .adapttable-ant-design-vue-column-panel
   [data-adapttable-part="column-menu-bulk-button"] {
@@ -675,13 +652,6 @@ function setScrollElement(element: HTMLElement | null): void {
     [data-adapttable-part="header-rename-error"]
   ) {
   color: var(--adapttable-ant-design-vue-danger);
-}
-/* A pinned column's pin button fills with the primary colour. */
-.adapttable-ant-design-vue-column-panel
-  [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
-  border-color: var(--adapttable-ant-design-vue-primary);
-  background-color: var(--adapttable-ant-design-vue-primary);
-  color: var(--adapttable-ant-design-vue-white);
 }
 .adapttable-ant-design-vue-column-panel [data-active] {
   color: var(--adapttable-ant-design-vue-primary);
@@ -715,13 +685,6 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-ant-design-vue
   [data-adapttable-part="group-card"]
-  > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.adapttable-ant-design-vue
-  [data-adapttable-part="group-card"]
   [data-adapttable-part="group-aggregate"] {
   margin-inline-start: 0.375rem;
   font-variant-numeric: tabular-nums;
@@ -730,7 +693,7 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-ant-design-vue
   [data-adapttable-part="group-row"]
   [data-adapttable-part="group-label"] {
-  margin-inline-start: 0.5rem;
+  margin-inline-start: var(--adapttable-ant-design-vue-padding-xs);
   font-weight: 600;
 }
 .adapttable-ant-design-vue
@@ -744,9 +707,9 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
   margin: 0;
-  padding: 0.5rem 0;
+  padding: var(--adapttable-ant-design-vue-padding-xs) 0;
   list-style: none;
   min-inline-size: 0;
 }
@@ -757,7 +720,7 @@ function setScrollElement(element: HTMLElement | null): void {
   max-inline-size: 100%;
   padding-inline-start: 0.625rem;
   border: 1px solid var(--adapttable-ant-design-vue-primary-border);
-  border-radius: 6px;
+  border-radius: var(--adapttable-ant-design-vue-radius);
   background: var(--adapttable-ant-design-vue-primary-bg);
   color: var(--adapttable-ant-design-vue-primary);
   font-size: 0.8125rem;
@@ -785,19 +748,19 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-ant-design-vue dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+  gap: var(--adapttable-ant-design-vue-padding-sm);
+  margin: var(--adapttable-ant-design-vue-padding-sm) 0;
   min-inline-size: 0;
 }
 .adapttable-ant-design-vue dl > [data-adapttable-part="card-row"] {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.25rem;
+  gap: var(--adapttable-ant-design-vue-padding-xxs);
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--adapttable-ant-design-vue-radius);
   background: var(--adapttable-ant-design-vue-fill);
   overflow-wrap: anywhere;
 }
@@ -833,9 +796,9 @@ function setScrollElement(element: HTMLElement | null): void {
 .adapttable-ant-design-vue [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
+  margin-block-start: var(--adapttable-ant-design-vue-padding-sm);
+  padding-block-start: var(--adapttable-ant-design-vue-padding-sm);
   border-block-start: 1px solid
     color-mix(in srgb, currentColor 15%, transparent);
 }
