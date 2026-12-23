@@ -159,6 +159,38 @@ describe("a rekeyed row in a Vue table", () => {
     }
   );
 
+  it("leaves every matching row selected when one gets a new id", async () => {
+    const table = mount();
+    const { shell } = table;
+    shell.selection.value?.toggleAll();
+    shell.selection.value?.selectAllMatching();
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(shell.selection.value?.allMatching.value).toBe(true);
+    expect(shell.selection.value?.isSelected("a2")).toBe(true);
+    table.unmount();
+  });
+
+  it("leaves every matching row selected when the host moves the id", async () => {
+    const selectedIds = shallowRef<readonly string[]>(["a", "b"]);
+    const onSelectionChange = vi.fn((ids: string[]) => {
+      selectedIds.value = ids;
+    });
+    const table = mount({ selectedIds, onSelectionChange });
+    const { shell } = table;
+    shell.selection.value?.selectAllMatching();
+    await table.show(
+      applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+    );
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["a2", "b"]);
+    expect(shell.selection.value?.allMatching.value).toBe(true);
+    // Ids the host sets itself take the place of the broad choice.
+    selectedIds.value = ["b"];
+    expect(shell.selection.value?.allMatching.value).toBe(false);
+    table.unmount();
+  });
+
   it("asks a host that holds the selection to move it", async () => {
     const onSelectionChange = vi.fn();
     const table = mount({ selectedIds: ["b"], onSelectionChange });

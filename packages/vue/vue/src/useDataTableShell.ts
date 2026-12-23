@@ -27,8 +27,6 @@ import {
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
-  rekeyedIds,
-  rekeyIdSet,
   REORDER_COLUMN_KEY,
   resolveUrlAdapter,
   rowPositions,
@@ -151,7 +149,7 @@ import {
 } from "./specialized/contracts";
 import type { VueRowReorderModel } from "./specialized/rowReorder";
 import { useOptionFields, useScopeActivity } from "./store";
-import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
+import { TABLE_STORE, withTableStore } from "./tableStore";
 import { useDataTable } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
 import { viewsModelKey } from "./views/contracts";
@@ -393,29 +391,20 @@ export function useDataTableShell<TRow>(
       resolved.value.selectedIds !== undefined ||
       resolved.value.onSelectionChange !== undefined
   );
-  const selectionState = useRowSelection(() => ({
-    enabled: selectionEnabled,
-    rows: rowInventory.value.visibleRows,
-    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    selectedIds: resolved.value.selectedIds,
-    defaultSelectedIds: resolved.value.defaultSelectedIds,
-    onSelectionChange: resolved.value.onSelectionChange,
-    labels: resolved.value.labels,
-    acrossPages:
-      source.value.capabilities?.fullDataset === true ||
-      source.value.allFilteredRows !== undefined,
-  }));
-  // A selected row stays selected under its new id; the host hears the move.
-  followRowRekeys<TRow>(tableStore, (log) => {
-    const current = selectionState.selectedIds.value;
-    const next = rekeyIdSet(
-      current,
-      rekeyedIds(log, (row: TRow) =>
-        (resolved.value.selectionGetId ?? resolved.value.rowKey)(row)
-      )
-    );
-    if (next !== current) selectionState.replace([...next]);
-  });
+  const selectionState = withTableStore(tableStore, () =>
+    useRowSelection(() => ({
+      enabled: selectionEnabled,
+      rows: rowInventory.value.visibleRows,
+      rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
+      selectedIds: resolved.value.selectedIds,
+      defaultSelectedIds: resolved.value.defaultSelectedIds,
+      onSelectionChange: resolved.value.onSelectionChange,
+      labels: resolved.value.labels,
+      acrossPages:
+        source.value.capabilities?.fullDataset === true ||
+        source.value.allFilteredRows !== undefined,
+    }))
+  );
   const selection = computed(() =>
     selectionEnabled.value ? selectionState : undefined
   );
