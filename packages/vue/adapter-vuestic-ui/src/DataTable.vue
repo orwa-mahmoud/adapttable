@@ -362,11 +362,6 @@ function setScrollElement(element: HTMLElement | null): void {
   box-shadow: var(--adapttable-vuestic-ui-shadow);
 }
 
-.adapttable-vuestic-ui :is(button, input, select):focus-visible {
-  outline: 2px solid var(--adapttable-vuestic-ui-primary);
-  outline-offset: 2px;
-}
-
 @media (max-width: 40rem) {
   .adapttable-vuestic-ui .va-button {
     min-block-size: 2.75rem;
@@ -469,31 +464,10 @@ function setScrollElement(element: HTMLElement | null): void {
 
 .adapttable-vuestic-ui-table {
   overflow: visible;
-  background: var(--adapttable-vuestic-ui-bg);
-  border-color: var(--adapttable-vuestic-ui-border-secondary);
 }
 
 .adapttable-vuestic-ui-mobile-card[data-adapttable-part="card"] {
   padding: 0;
-}
-
-.adapttable-vuestic-ui [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-}
-
-.adapttable-vuestic-ui [data-adapttable-part="card-label"] {
-  color: var(--adapttable-vuestic-ui-text-secondary);
-  font-weight: 500;
-}
-
-.adapttable-vuestic-ui [data-adapttable-part="card-value"] {
-  margin: 0;
-  overflow-wrap: anywhere;
-  min-inline-size: 0;
 }
 
 .adapttable-vuestic-ui
@@ -505,10 +479,9 @@ function setScrollElement(element: HTMLElement | null): void {
   white-space: normal;
 }
 
-/* The search icon sits inside the field, as every kit draws it, and the
- * field pushes the toolbar controls to the end of the row. */
+/* The field pushes the toolbar controls to the end of the row; its icon is
+ * drawn in the input's own slot before the text. */
 .adapttable-vuestic-ui [data-adapttable-part="search-field"] {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 14rem;
@@ -517,16 +490,7 @@ function setScrollElement(element: HTMLElement | null): void {
   margin-inline-end: auto;
 }
 .adapttable-vuestic-ui [data-adapttable-part="search-icon"] {
-  position: absolute;
-  inset-inline-start: 0.625rem;
-  z-index: 1;
   color: var(--adapttable-vuestic-ui-text-placeholder);
-  pointer-events: none;
-}
-.adapttable-vuestic-ui
-  [data-adapttable-part="search-field"]
-  .va-input-wrapper__field {
-  padding-inline-start: 2rem;
 }
 
 .adapttable-vuestic-ui[data-density="compact"] :is(th, td) {
@@ -725,13 +689,6 @@ function setScrollElement(element: HTMLElement | null): void {
   ) {
   color: var(--adapttable-vuestic-ui-danger);
 }
-/* A pinned column's pin button fills with the primary colour. */
-.adapttable-vuestic-ui-column-panel
-  [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
-  border-color: var(--adapttable-vuestic-ui-primary);
-  background-color: var(--adapttable-vuestic-ui-primary);
-  color: var(--adapttable-vuestic-ui-white);
-}
 .adapttable-vuestic-ui-column-panel [data-active] {
   color: var(--adapttable-vuestic-ui-primary);
   background: var(--adapttable-vuestic-ui-primary-bg);
@@ -762,11 +719,6 @@ function setScrollElement(element: HTMLElement | null): void {
   font-weight: 600;
 }
 
-.adapttable-vuestic-ui [data-adapttable-part="group-card"] > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 .adapttable-vuestic-ui
   [data-adapttable-part="group-card"]
   [data-adapttable-part="group-aggregate"] {
@@ -804,7 +756,7 @@ function setScrollElement(element: HTMLElement | null): void {
   max-inline-size: 100%;
   padding-inline-start: 0.625rem;
   border: 1px solid var(--adapttable-vuestic-ui-primary-border);
-  border-radius: 6px;
+  border-radius: var(--adapttable-vuestic-ui-radius);
   background: var(--adapttable-vuestic-ui-primary-bg);
   color: var(--adapttable-vuestic-ui-primary);
   font-size: 0.8125rem;
@@ -844,7 +796,7 @@ function setScrollElement(element: HTMLElement | null): void {
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--adapttable-vuestic-ui-radius);
   background: var(--adapttable-vuestic-ui-fill);
   overflow-wrap: anywhere;
 }
