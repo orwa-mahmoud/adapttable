@@ -353,7 +353,6 @@ function RowMoveMenu({
             <Menu.Item
               key={item.id}
               disabled={item.disabled}
-              title={item.disabledReason}
               data-adapttable-part="row-move-menu-item"
               onClick={item.onSelect}
               onKeyDown={(event) => {
@@ -363,6 +362,11 @@ function RowMoveMenu({
               }}
             >
               {item.label}
+              {item.disabledReason ? (
+                <Text component="span" display="block" size="xs" c="dimmed">
+                  {item.disabledReason}
+                </Text>
+              ) : null}
             </Menu.Item>
           ))}
         </Menu.Dropdown>

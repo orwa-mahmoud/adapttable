@@ -6,7 +6,7 @@ import {
   type KitSavedViewsLook,
   type TableLabels,
 } from "@adapttable/react/adapter";
-import { Button as MantineButton } from "@mantine/core";
+import { Button as MantineButton, rem } from "@mantine/core";
 import type { ReactElement } from "react";
 
 import { CloseIcon } from "../icons";
@@ -74,18 +74,25 @@ function Button({
   );
 }
 
+/** Mantine's own unit: a length that follows the theme's `scale`. */
+const STEP = /* @__PURE__ */ rem(4);
+
 const ROW = {
   display: "flex",
   flexWrap: "nowrap",
   alignItems: "center",
-  gap: 6,
+  gap: /* @__PURE__ */ rem(6),
 } as const;
 
 const LOOK: KitSavedViewsLook = {
-  panel: { padding: 4, minWidth: 220, maxHeight: "min(70vh, 360px)" },
-  row: { ...ROW, padding: "2px 4px" },
-  divider: { marginBlock: 4 },
-  saveRow: { ...ROW, padding: 4 },
+  panel: {
+    padding: STEP,
+    minWidth: /* @__PURE__ */ rem(220),
+    maxHeight: `min(70vh, ${/* @__PURE__ */ rem(360)})`,
+  },
+  row: { ...ROW, padding: `${/* @__PURE__ */ rem(2)} ${STEP}` },
+  divider: { marginBlock: STEP },
+  saveRow: { ...ROW, padding: STEP },
   nameInput: { flex: 1 },
 };
 
