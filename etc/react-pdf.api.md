@@ -15,14 +15,17 @@ import { Command } from '@adapttable/core';
 import { ComponentType } from 'react';
 import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
+import { ContrastRules } from '@adapttable/core/binding';
 import { CustomCellEditorRender } from '@adapttable/core';
 import { ExportCsvOptions } from '@adapttable/core';
 import { ExportWriter } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { openPrintLayout } from '@adapttable/core/pdf';
 import { PatchFeature } from '@adapttable/core/binding';
 import { pdfWriter } from '@adapttable/core/pdf';
@@ -40,6 +43,12 @@ export { buildPrintDocument }
 export { buildPrintTableHtml }
 
 export { buildTablePdf }
+
+// @public
+export function exportPdf<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
+export function exportPdf(options?: boolean | Omit<StaticExportCsvOptions, "writer">): StaticTableFeature;
 
 // @public
 export function exportPdf<TRow>(options?: boolean | ExportPdfOptions<TRow>): TableFeature<TRow>;
@@ -71,6 +80,8 @@ export interface FeatureProviderProps<TRow = unknown> {
 // @public
 export type FeatureRender<TProps> = FeatureRender_2<TProps, ReactNode>;
 
+export { NoCall }
+
 export { openPrintLayout }
 
 export { pdfWriter }
@@ -88,10 +99,45 @@ export { printStyles }
 export { printTable }
 
 // @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
+// @public
 export interface SidePanelEntry {
     content: ReactNode;
     key: string;
     label: string;
+}
+
+// @public
+export interface StaticExportCsvOptions extends Omit<ExportCsvOptions, "onBeforeExport" | "onAfterExport" | "request" | "fetchAll"> {
+    readonly fetchAll?: never;
+    readonly onAfterExport?: never;
+    readonly onBeforeExport?: never;
+    readonly request?: never;
+}
+
+// @public
+export type StaticFeatureHost = Omit<TableFeatureHost<never>, "registerColumnMenuAction" | "registerContextMenuItems" | "__row">;
+
+// @public
+export interface StaticFeatureMountContext {
+    feature(): StaticTableFeature;
+}
+
+// @public
+export interface StaticTableFeature {
+    apply?(input: FeatureApplyInput<never>): FeaturePatch<unknown>;
+    readonly contrast?: ContrastRules;
+    readonly dependencies?: readonly unknown[];
+    readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
+    mount?(context: StaticFeatureMountContext): void | (() => void);
+    readonly provider?: FeatureProviderContribution;
+    readonly rank?: number;
+    readonly renders?: readonly FeatureRender<never>[];
+    setup?(host: StaticFeatureHost): void;
 }
 
 // @public

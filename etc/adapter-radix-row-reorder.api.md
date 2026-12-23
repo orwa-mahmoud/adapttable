@@ -5,9 +5,10 @@
 ```ts
 
 import { AdapterRowReorderFeature } from '@adapttable/react/adapter';
+import { RowTypedFactory } from '@adapttable/react';
 
 // @public
-export const rowReorder: AdapterRowReorderFeature;
+export const rowReorder: RowTypedFactory<AdapterRowReorderFeature>;
 
 // (No @packageDocumentation comment for this package)
 

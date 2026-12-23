@@ -142,6 +142,28 @@ function LiveTree<TRow>({
   );
 }
 
+/**
+ * How the rows form a tree, and who holds the open branches.
+ *
+ * @public
+ */
+export interface TreeFeatureOptions<TRow> {
+  /** A row's children, for rows that hold them. */
+  getChildren?: (row: TRow) => readonly TRow[] | undefined;
+  /** The id of a row's parent, for a flat list; none for a top-level row. */
+  getParentId?: (row: TRow) => string | null | undefined;
+  /** Whether a row has children to load, before they are there. */
+  hasChildren?: (row: TRow) => boolean;
+  /** The key of the column that carries the indent and the chevron. */
+  treeColumn?: string;
+  /** Load a branch's children when it opens for the first time. */
+  onLoadChildren?: (row: TRow) => void | Promise<void>;
+  /** The open branches, for a host that holds them. */
+  expandedIds?: readonly string[];
+  /** Told of the open branches after each change. */
+  onExpandedIdsChange?: (ids: string[]) => void;
+}
+
 /** The row is the table's own when the feature is written inside it. @public */
 export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
@@ -149,28 +171,14 @@ export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
  *
  * @public
  */
-export function tree<TRow>(options?: {
-  getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  getParentId?: (row: TRow) => string | null | undefined;
-  hasChildren?: (row: TRow) => boolean;
-  treeColumn?: string;
-  onLoadChildren?: (row: TRow) => void | Promise<void>;
-  expandedIds?: readonly string[];
-  onExpandedIdsChange?: (ids: string[]) => void;
-}): TableFeature<TRow>;
 export function tree<TRow>(
-  options: {
-    getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | null | undefined;
-    hasChildren?: (row: TRow) => boolean;
-    treeColumn?: string;
-    onLoadChildren?: (row: TRow) => void | Promise<void>;
-    expandedIds?: readonly string[];
-    onExpandedIdsChange?: (ids: string[]) => void;
-  } = {}
+  options?: TreeFeatureOptions<TRow>
+): TableFeature<TRow>;
+export function tree<TRow>(
+  options?: TreeFeatureOptions<TRow>
 ): TableFeature<TRow> {
   return {
-    ...coreTree<TRow>(options),
+    ...coreTree<TRow>({ ...options }),
     renders: [
       slotRender<ChromeExtraDraw>(TREE_LIVE, (props) => (
         <LiveTree {...props} />

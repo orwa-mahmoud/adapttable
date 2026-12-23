@@ -195,6 +195,7 @@ export type {
 export type {
   ExportRowRole,
   FacetMap,
+  PaginationMode,
   QueryFilterGroup,
   ResolvedPaginationMode,
   SortDirection,

@@ -1,11 +1,20 @@
+import type { ExportCsvOptions } from "@adapttable/core";
 import { createElement } from "react";
 
-import { exportCsv as coreExportCsv } from "../features/export-csv";
+import {
+  exportCsv as coreExportCsv,
+  type StaticExportCsvOptions,
+} from "../features/export-csv";
 import { extendFeature, slotRender } from "../features/providers";
 import {
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
 } from "../features/slotKeys";
+import type {
+  RowTypedFactory,
+  StaticTableFeature,
+  TableFeature,
+} from "../features/tableFeature";
 import type { AdapterFeatureComponent } from "./component";
 
 /**
@@ -13,7 +22,12 @@ import type { AdapterFeatureComponent } from "./component";
  *
  * @public
  */
-export type AdapterExportCsvFeature = typeof coreExportCsv;
+export type AdapterExportCsvFeature = RowTypedFactory<{
+  /** Export with options that name no row. */
+  (options?: boolean | StaticExportCsvOptions): StaticTableFeature;
+  /** Export with options that read the rows. */
+  <TRow>(options?: boolean | ExportCsvOptions<TRow>): TableFeature<TRow>;
+}>;
 
 /**
  * CSV export with a kit's own toolbar button.
@@ -32,8 +46,7 @@ export function createAdapterExportCsvFeature(
       createElement(ExportCsvButton, props)
     ),
   ];
-  const exportCsv = <TRow>(
-    options: Parameters<typeof coreExportCsv<TRow>>[0] = true
-  ) => extendFeature(coreExportCsv<TRow>(options), renders);
+  const exportCsv = <TRow>(options: boolean | ExportCsvOptions<TRow> = true) =>
+    extendFeature(coreExportCsv<TRow>(options), renders);
   return exportCsv as AdapterExportCsvFeature;
 }

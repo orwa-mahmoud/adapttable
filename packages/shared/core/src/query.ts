@@ -262,6 +262,7 @@ export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";
 export type {
   ExtraFilters,
+  PaginationMode,
   ResolvedPaginationMode,
   SortableValue,
   TableLabels,

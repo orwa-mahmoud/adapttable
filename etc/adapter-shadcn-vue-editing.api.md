@@ -11,11 +11,14 @@ import { CellEditHandler } from '@adapttable/vue';
 import { dirtyIndicators } from '@adapttable/vue/features';
 import { editHistory } from '@adapttable/vue/features';
 import { EditingOptions } from '@adapttable/vue/features';
+import { NoCall } from '@adapttable/vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { RowEditActionsProps } from '@adapttable/vue/adapter';
 import { RowEditIcons } from '@adapttable/vue/adapter';
 import { RowEditingState } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
+import { RowTypedFeatureList } from '@adapttable/vue';
 import { SetupContext } from 'vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableEditingOptions } from '@adapttable/vue';
@@ -27,8 +30,11 @@ import { VueEditableCellProps } from '@adapttable/vue/adapter';
 export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "className" | "buttonClassName" | "batch" | "contested")[];
+    props: ("labels" | "className" | "batch" | "buttonClassName" | "contested")[];
 };
+
+// @public
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
@@ -51,7 +57,13 @@ export const EditableCell: (<TRow>(props: VueEditableCellProps<TRow>, context: P
 export { editHistory }
 
 // @public
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+
+// @public
+export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 
 // @public
 export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): readonly TableFeature<TRow>[];
@@ -66,6 +78,9 @@ export const RowEditActions: (<TRow>(props: RowEditActionsProps<TRow>, context: 
 };
 
 export { RowEditIcons }
+
+// @public
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;

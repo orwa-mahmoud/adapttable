@@ -12,6 +12,7 @@ import { AdaptGroupHeaderCardModel } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptMobileCardsHost } from '@adapttable/angular/adapter';
 import { AdaptPivotRowHeader } from '@adapttable/angular/pivot';
+import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { AdaptTableSurface } from '@adapttable/angular/adapter';
 import { Attrs } from '@adapttable/angular';
 import { BodyCellView } from '@adapttable/angular/adapter';
@@ -300,6 +301,8 @@ export class AdaptDensityButton {
 // @internal
 export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
     attachTableHost(element: HTMLElement): void;
+    // (undocumented)
+    scrollElement(): HTMLElement | null;
     protected scrollStyle(): Record<string, string> | null;
     // (undocumented)
     protected readonly tableAttrs: Signal<Readonly<Record<string, unknown>>>;
@@ -531,14 +534,6 @@ export class AdaptGroupHeaderCard extends AdaptGroupHeaderCardModel {
     protected readonly moreSlots: {
         Button: typeof AdaptGroupMore;
     };
-    protected readonly selectionAttrs: Signal<    {
-    type: string;
-    "data-adapttable-part": string;
-    "aria-label": string;
-    checked: boolean;
-    indeterminate: boolean;
-    onChange: () => void;
-    }>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptGroupHeaderCard, "adapt-group-header-card", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -551,14 +546,6 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
     protected readonly moreSlots: {
         Button: typeof AdaptGroupMore;
     };
-    protected readonly selectionAttrs: Signal<    {
-    type: string;
-    "data-adapttable-part": string;
-    "aria-label": string;
-    checked: boolean;
-    indeterminate: boolean;
-    onChange: () => void;
-    }>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptGroupHeaderRow, "tr[adaptGroupHeaderRow]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -870,26 +857,7 @@ export class AdaptSavedViewsPanel {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSavedViewsPanel, never>;
 }
 
-// @public
-export class AdaptTableRegion {
-    readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
-    readonly side: InputSignal<"start" | "end">;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
-        "panel": {
-            "alias": "panel";
-            "required": false;
-            "isSignal": true;
-        };
-        "side": {
-            "alias": "side";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableRegion, never>;
-}
+export { AdaptTableRegion }
 
 // @public
 export class AdaptTableSkeleton {

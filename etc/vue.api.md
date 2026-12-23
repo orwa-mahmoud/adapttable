@@ -204,6 +204,7 @@ import { LiveFeatureHost } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { NumberOp } from '@adapttable/core';
 import { OverlayDismissOptions } from '@adapttable/core';
 import { PageSelector } from '@adapttable/core';
@@ -270,6 +271,7 @@ import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
+import { serializeTableQuery } from '@adapttable/core';
 import { ServerFilterKeys } from '@adapttable/core';
 import { serverFilterKeys } from '@adapttable/core';
 import { ServerFilterKeysInput } from '@adapttable/core';
@@ -351,7 +353,8 @@ export { AggregateOperation }
 export { AggregateOperationId }
 
 // @public (undocumented)
-export interface AggregateOptions<TRow> extends Omit<AggregateOptions_2<TRow>, "format"> {
+export interface AggregateOptions<TRow> extends Omit<AggregateOptions_2<TRow>, "columns" | "format"> {
+    readonly columns?: readonly ColumnDef<TRow>[] | readonly ColumnMetadata<TRow>[];
     // (undocumented)
     readonly format?: (value: unknown, key: string) => VNodeChild;
 }
@@ -1030,6 +1033,8 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 
 export { NestedTableParent }
 
+export { NoCall }
+
 export { NumberOp }
 
 export { OverlayDismissOptions }
@@ -1330,6 +1335,21 @@ export interface RowSelection {
 
 export { RowStyle }
 
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
+// @public
+export interface RowTypedFeatureList<TRow> extends Array<TableFeature<TRow>> {
+    (row: TRow): never;
+}
+
 export { RowValidator }
 
 export { RuntimeChromeInput }
@@ -1359,6 +1379,8 @@ export interface SelectionCheckboxAttrs extends Attrs {
 export { SelectionState }
 
 export { SelectionStats }
+
+export { serializeTableQuery }
 
 // @public
 export type ServerDataState<TRow> = Readonly<ShallowRef<TableSource<TRow>>>;
@@ -1868,6 +1890,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     columns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnWidths: ComputedRef<Readonly<Record<string, number>>>;
     allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
+    arrangedColumns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
     layout: ComputedRef<ColumnLayout<TRow>>;
     labels: ComputedRef<Required<TableLabels>>;

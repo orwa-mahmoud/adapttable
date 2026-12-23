@@ -5,7 +5,12 @@
 ```ts
 
 import { FilterDef } from '@adapttable/vue';
+import { NoCall } from '@adapttable/vue';
+import { RowTypedFeatureList } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
+
+// @public
+export function filteringFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 
 // @public
 export function filteringFamily<TRow>(defs: readonly FilterDef<TRow>[]): readonly TableFeature<TRow>[];

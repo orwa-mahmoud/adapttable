@@ -12,11 +12,13 @@ import { AgentProgress } from '@adapttable/core';
 import { ApprovalPresentation } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { ColumnMetadata } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
 import { FilterDef } from '@adapttable/core';
 import { FilterTypeRegistry } from '@adapttable/core';
 import { GroupAggregateOverrides } from '@adapttable/core';
 import { NeutralTable } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
 import { TableRevisions } from '@adapttable/core';
@@ -60,6 +62,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;

@@ -1183,6 +1183,7 @@ export function cellNavigationInput<TRow, TColumn>(input: {
 export interface CellNavLiveSlotProps<TOptions = unknown, THostProps = unknown, TFocus = unknown, TNode = unknown, TEdit = unknown> {
     children: (gridFocus: TFocus) => TNode;
     currentMatch: GridCell | null | undefined;
+    find?: Pick<FindInTableState, "open" | "query" | "walk">;
     hostProps: THostProps;
     matchKeys: ReadonlySet<string>;
     onFind?: () => void;
@@ -1686,7 +1687,7 @@ export interface ChromeRowSlot<TWiring> {
 }
 
 // @public
-export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "isLoading" | "isFetching">, pager?: boolean | undefined): boolean;
+export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "pageCount" | "isLoading" | "isFetching">, pager?: boolean | undefined): boolean;
 
 // @public
 export interface ChromeSortState {
@@ -2364,6 +2365,11 @@ export type ColumnSpacerSide = "start" | "end";
 export function columnTextAlign(align: string | undefined): "start" | "center" | "end";
 
 // @public
+export function columnValue<TRow, TValue>(column: {
+    readonly accessor?: (row: TRow) => TValue;
+}, row: TRow): TValue | undefined;
+
+// @public
 export interface ColumnViewport {
     readonly start: number;
     readonly width: number;
@@ -2558,6 +2564,7 @@ export function computePagination(input: {
     page: number;
     limit: number;
     total: number;
+    pageCount?: number;
 }): PaginationInfo;
 
 // @public
@@ -3168,6 +3175,9 @@ export function createFilterOptionsLoader(): FilterOptionsLoader;
 
 // @public
 export function createFindController(initial: FindControllerOptions): FindController;
+
+// @public
+export function createFindFocus(): (find: FindFocusState, grid: FindFocusGrid) => void;
 
 // @public
 export function createFindMatcher<TRow>(): (options: FindMatchesOptions<TRow>) => GridCell[];
@@ -4805,6 +4815,7 @@ export interface ExportContext<TRow> {
     };
     groupTotal?: (label: string) => string;
     range?: CellRange | null;
+    rangeColumns?: readonly ColumnMetadata<TRow>[];
     selectedIds?: ReadonlySet<string>;
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
     tree?: {
@@ -6026,6 +6037,16 @@ export interface FindControllerOptions {
 }
 
 // @public
+export interface FindFocusGrid {
+    readonly focusCell: (cell: GridCell) => void;
+    readonly selectRange: (range: CellRange | null) => void;
+    readonly trackFocus?: (cell: GridCell) => void;
+}
+
+// @public
+export type FindFocusState = Pick<FindInTableState, "open" | "query" | "current" | "walk">;
+
+// @public
 export interface FindInTableState {
     current: GridCell | null;
     index: number;
@@ -6038,6 +6059,7 @@ export interface FindInTableState {
     query: string;
     setOpen: (open: boolean) => void;
     setQuery: (query: string) => void;
+    walk?: number;
 }
 
 // @public
@@ -6096,6 +6118,7 @@ export interface FindSnapshot {
     readonly open: boolean;
     readonly pending: string | null;
     readonly query: string;
+    readonly walk: number;
 }
 
 // @public
@@ -6502,6 +6525,7 @@ export interface GridFocusState {
     selectColumn: (col: number, extend?: boolean) => void;
     selectRange: (range: CellRange | null) => void;
     toggleColumn: (col: number) => void;
+    trackFocus?: (cell: GridCell) => void;
 }
 
 // @public
@@ -7397,7 +7421,7 @@ export function hasGroupingColumnDrag(event: Pick<DragEvent, "dataTransfer">): b
 // @public
 export function hasLoadedChildren<TRow>(row: TRow, rows: readonly TRow[], options: {
     readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    readonly getParentId?: (row: TRow) => string | undefined;
+    readonly getParentId?: (row: TRow) => string | null | undefined;
     readonly rowKey: (row: TRow) => string;
 }): boolean;
 
@@ -8366,6 +8390,9 @@ export function nextPinSide(current: PinnedSide): PinnedSide;
 export function nextSort(current: Partial<SortLevel>, key: string): Partial<SortLevel>;
 
 // @public
+export type NoCall = [never, never, never, never];
+
+// @public
 export type NoFeatureState = Readonly<Record<never, never>>;
 
 // @public
@@ -8495,6 +8522,9 @@ export interface OverlayChrome {
         readonly toggleColumnGroup: unknown;
         readonly setName: unknown;
     };
+    readonly columns?: readonly {
+        readonly key: string;
+    }[];
     // (undocumented)
     readonly detail?: DetailContribution;
     // (undocumented)
@@ -9164,6 +9194,7 @@ export interface QueryContribution {
     readonly extra?: ExtraFilters;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly search: string;
     readonly setExtras?: (extra: ExtraFilters) => void;
     readonly setLimit: (limit: number) => void;
@@ -9268,6 +9299,7 @@ export interface QuerySourceFrame<TRow> {
     readonly groupAggregations: GroupAggregateOps | undefined;
     readonly hasNextPage: boolean;
     readonly isFetchingNextPage: boolean;
+    readonly pageCount?: number;
     readonly rows: readonly TRow[];
     readonly total: number;
 }
@@ -11248,6 +11280,7 @@ export interface ServerSourceFrame<TRow> {
     readonly hasNextPage: boolean;
     readonly isFetchingNextPage: boolean;
     readonly isLoading: boolean;
+    readonly pageCount?: number;
     readonly query: TableQuery;
     readonly queryKey: string;
     readonly rows: readonly TRow[];
@@ -11821,6 +11854,11 @@ export function stopEditKeys(event: Readonly<{
     key: string;
     stopPropagation: () => void;
 }>): void;
+
+// @public
+export function storedValue<TRow>(column: {
+    readonly accessor?: (row: TRow) => unknown;
+}, row: TRow): unknown;
 
 // @public
 export interface StoreReader<T> {
@@ -12837,6 +12875,7 @@ export interface TableRuntime<TRow = unknown> {
     featureIds(): readonly string[];
     labels(): Readonly<Record<string, unknown>> | undefined;
     rowAt(localIndex: number): TRow | undefined;
+    subscribe?(listener: () => void): () => void;
     view(): TableRuntimeView<TRow> | undefined;
 }
 
@@ -12944,9 +12983,11 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
     readonly sortBy: string | undefined;
@@ -12988,6 +13029,7 @@ export interface TableStatusAnnouncementOptions {
     labels: Required<TableLabels>;
     limit: number;
     page: number;
+    pageCount?: number;
     paged: boolean;
     shown: number;
     sortBy?: string;

@@ -4,9 +4,14 @@
 
 ```ts
 
+import { NoCall } from '@adapttable/vue';
 import { RowAction } from '@adapttable/vue';
 import { RowMutationHandlers } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
+
+// @public
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function rowActions<TRow>(actions?: readonly RowAction<TRow>[], handlers?: RowMutationHandlers<TRow>): TableFeature<TRow>;

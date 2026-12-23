@@ -803,6 +803,7 @@ export class AdaptSavedViewsPanel {
 // @public
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
+    readonly reserved: InputSignal<boolean>;
     readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
@@ -813,6 +814,11 @@ export class AdaptTableRegion {
         };
         "side": {
             "alias": "side";
+            "required": false;
+            "isSignal": true;
+        };
+        "reserved": {
+            "alias": "reserved";
             "required": false;
             "isSignal": true;
         };

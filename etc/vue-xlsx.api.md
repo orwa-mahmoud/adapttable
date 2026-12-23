@@ -61,6 +61,7 @@ import { HeaderSelectionState } from '@adapttable/core/binding';
 import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
 import { LiveFeatureHost } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
+import { NoCall } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
 import { PaginationSlot } from '@adapttable/core';
@@ -207,6 +208,9 @@ export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "co
 // @public
 export function exportXlsx(options?: boolean): StaticTableFeature;
 
+// @public
+export function exportXlsx<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
 // @public (undocumented)
 export function exportXlsx<TRow>(options?: boolean | ExportXlsxOptions<TRow>): TableFeature<TRow>;
 
@@ -328,6 +332,8 @@ export interface MobileCardsModel<TRow> {
     // (undocumented)
     readonly summary?: TableSummaryModel<TRow>;
 }
+
+export { NoCall }
 
 // @public (undocumented)
 export type Renderer<TContext> = RenderFunction<TContext> | ComponentRenderer<TContext>;
@@ -453,6 +459,11 @@ export interface RowSelection {
     toggleAll(): void;
     // (undocumented)
     toggleGroupLeaves(ids: readonly string[]): void;
+}
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
 }
 
 // @public
@@ -776,6 +787,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     columns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnWidths: ComputedRef<Readonly<Record<string, number>>>;
     allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
+    arrangedColumns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
     layout: ComputedRef<ColumnLayout<TRow>>;
     labels: ComputedRef<Required<TableLabels>>;

@@ -173,6 +173,9 @@ export interface AllMatchingScope {
 export function allPinnedSummaryEntries<TRow>(pinnedRows: PinnedRows<TRow> | undefined): readonly PinnedSummaryEntry<TRow>[];
 
 // @public
+export function applyRowPatches<TRow>(rows: TRow[], patches: readonly RowPatch<TRow>[], getRowId: (row: TRow) => string, options?: RowPatchOptions): TRow[];
+
+// @public
 export function applyRowPatches<TRow>(rows: readonly TRow[], patches: readonly RowPatch<TRow>[], getRowId: (row: TRow) => string, options?: RowPatchOptions): readonly TRow[];
 
 // @public
@@ -381,8 +384,9 @@ export interface BuildGroupedFlatModelOptions<TRow> {
 export function buildTreeEntries<TRow>(options: BuildTreeEntriesOptions<TRow>): TreeEntry<TRow>[];
 
 // @public
-export interface BuildTreeEntriesOptions<TRow> extends TreeShape<TRow> {
+export interface BuildTreeEntriesOptions<TRow> extends Omit<TreeShape<TRow>, "getParentId"> {
     expandedIds: ReadonlySet<string>;
+    getParentId?: (row: TRow) => string | null | undefined;
     getRowId: (row: TRow) => string;
     loadingIds?: ReadonlySet<string>;
     rows: readonly TRow[];
@@ -1821,6 +1825,7 @@ export interface ExportContext<TRow> {
     };
     groupTotal?: (label: string) => string;
     range?: CellRange | null;
+    rangeColumns?: readonly ColumnMetadata<TRow>[];
     selectedIds?: ReadonlySet<string>;
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
     tree?: {
@@ -3266,6 +3271,7 @@ export interface QueryContribution {
     readonly extra?: ExtraFilters;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly search: string;
     readonly setExtras?: (extra: ExtraFilters) => void;
     readonly setLimit: (limit: number) => void;
@@ -4154,6 +4160,11 @@ export interface SelectionStatsOptions<TRow> {
 export function serializeFilterTree(tree: QueryFilterGroup | undefined): string | undefined;
 
 // @public
+export function serializeTableQuery(query: Readonly<Partial<TableQuery>>, options?: {
+    readonly urlKey?: string;
+}): string;
+
+// @public
 export interface ServerFilterKeys {
     readonly arrayExtraKeys: readonly string[];
     readonly facetKeys: readonly string[];
@@ -4937,6 +4948,7 @@ export interface TableRuntime<TRow = unknown> {
     featureIds(): readonly string[];
     labels(): Readonly<Record<string, unknown>> | undefined;
     rowAt(localIndex: number): TRow | undefined;
+    subscribe?(listener: () => void): () => void;
     view(): TableRuntimeView<TRow> | undefined;
 }
 
@@ -5027,9 +5039,11 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
     readonly sortBy: string | undefined;

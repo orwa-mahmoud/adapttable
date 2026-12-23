@@ -14,7 +14,7 @@ import type {
 } from "./tableFeature";
 
 /**
- * Options for {@link exportXlsx}: the export's scope, columns and file name.
+ * Options for `exportXlsx`: the export's scope, columns and file name.
  *
  * @public
  */

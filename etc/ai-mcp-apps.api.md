@@ -6,6 +6,8 @@
 
 import { ActionAiOptions } from '@adapttable/core';
 import { ApprovalPresentation } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
 
 // @public
@@ -41,6 +43,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;

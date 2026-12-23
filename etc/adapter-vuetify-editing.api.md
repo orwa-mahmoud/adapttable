@@ -11,10 +11,13 @@ import { CellEditHandler } from '@adapttable/vue';
 import { dirtyIndicators } from '@adapttable/vue/features';
 import { editHistory } from '@adapttable/vue/features';
 import { EditingOptions } from '@adapttable/vue/features';
+import { NoCall } from '@adapttable/vue';
 import { PublicProps } from 'vue';
 import { RowEditActionsProps } from '@adapttable/vue/adapter';
 import { RowEditIcons } from '@adapttable/vue/adapter';
 import { RowEditingState } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
+import { RowTypedFeatureList } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableEditingOptions } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
@@ -69,6 +72,9 @@ type __VLS_PrettifyLocal$2<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [
 // @public (undocumented)
 type __VLS_PrettifyLocal<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [K in keyof T as K]: T[K]; }) & {};
 
+// @public
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
 // @public (undocumented)
 export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
@@ -82,8 +88,14 @@ export { dirtyIndicators }
 
 export { editHistory }
 
+// @public
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
 // @public (undocumented)
 export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+
+// @public
+export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 
 // @public
 export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): readonly TableFeature<TRow>[];
@@ -91,6 +103,9 @@ export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: 
 export { EditingOptions }
 
 export { RowEditIcons }
+
+// @public
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;

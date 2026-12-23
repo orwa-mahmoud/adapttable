@@ -977,10 +977,13 @@ A factory whose configuration says nothing about rows returns a
 `StaticTableFeature` — the same feature whatever the table holds — and composes
 into any `<DataTable>` with no type argument.
 
-A factory that takes a row-typed callback returns `TableFeature<TRow>` and
-infers the row from that callback: `rowReorder(handler)`, `editing(save)`. Put
-one in a table of a different row type and the compiler refuses, naming the
-feature's own row type.
+A factory that takes a row-typed callback returns `TableFeature<TRow>`.
+Written inside `features`, it takes the row from the table around it, so
+`editing((row) => save(row.id))` knows the row with no annotation. A callback
+that names its own row, `rowReorder(handler)`, brings that type with it: put it
+in a table of a different row type and the compiler refuses, naming the
+feature's own row type. A feature kept in a constant outside the table has no
+table to read, so its callback names the row: `editing((row: Person) => …)`.
 
 A host plugin is the same object: `feature("audit-log", { statusBar: true })`,
 or a `TableFeature` with `setup(host)` for live registration.
@@ -2532,6 +2535,11 @@ every kit. The members below are required.
 | `fetchNextPage`      | `() => void`            | Appends the next page. A no-op in paged mode, while an append is in flight, or when the data is exhausted.                 |
 | `error`              | `Error \| null`         | Non-null replaces the body with the error state and hides the pager.                                                       |
 | `paginationMode`     | `"paged" \| "infinite"` | The resolved mode — never `"auto"`. Paged shows the footer pager; infinite shows Load more.                                |
+
+One more is optional. `requestPaginationMode(mode)` receives the
+`paginationMode` the table drawing the source was given, resolved to
+`"paged"` or `"infinite"`, or `undefined` when it was given none. Leave it out
+when the source decides its own mode.
 
 ### View state
 
@@ -6477,7 +6485,12 @@ control can drive the same fields; see [host-drawn controls](./host-controls.md)
   the rows-per-page control clamps to 1–500. `defaults.limit` is used as
   given.
 - `paginationMode` applies to every tier. On a `useServerData` source
-  infinite mode appends each new page to the rows already shown.
+  infinite mode appends each new page to the rows already shown. A source
+  given its own `paginationMode` keeps it; without one it pages as the table
+  drawing it was told to.
+- Load-more over a server source starts from the first page: a link to
+  `page=3` opens at the top, and a table that turns from pages to load-more
+  goes back there.
 - `nextCursor` is read only when the source declares `supports: { cursor: true }`.
   Without that declaration the field is ignored and no `cursor` is ever sent,
   so an endpoint written before cursors existed keeps its exact query.
@@ -6919,7 +6932,7 @@ export function Customers() {
       rowKey={(row) => row.id}
       features={[
         nestedTable(
-          (row: Customer) => ({
+          (row) => ({
             label: `Orders for ${row.name}`,
             table: (defaults) => (
               <DataTable
@@ -6939,9 +6952,9 @@ export function Customers() {
 ```
 
 The first customer opens on the first render; every other row starts
-closed. Annotate the callback's row parameter (or call
-`nestedTable<Customer>(…)`): the factory cannot infer the parent row type
-from the surrounding `features` array.
+closed. The callback's `row` is a `Customer`: written inside `features`, it
+takes the row type of the table around it. Kept in a constant outside the
+table, it needs the type written out: `nestedTable<Customer>(…)`.
 
 ## How it works
 
@@ -6959,8 +6972,8 @@ undefined`. It runs for an expanded row and returns that row's nested
   `columns`, `rowKey` and data tier. Nothing the parent composes — grouping,
   selection, editing — reaches it unless you pass it again.
 - **Expansion is keyed by row id**, so an open row survives sorting and
-  paging. Several rows may be open at once. The
-  `defaultExpandedRowIds` option is uncontrolled initial state; after the first
+  paging. Several rows may be open at once. The second argument's
+  `defaultExpandedRowIds` is uncontrolled initial state; after the first
   render the reader's toggles own the set.
 - **Every row carries the expand chevron.** A row whose callback returns
   `undefined` opens an empty panel unless `rowDetail` is composed as its
@@ -7002,7 +7015,7 @@ import { nestedTable } from "@adapttable/mantine/nested-table";
 import { rowDetail } from "@adapttable/mantine/row-detail";
 
 features={[
-  nestedTable((row: Customer) =>
+  nestedTable((row) =>
     row.orders.length === 0
       ? undefined
       : {
@@ -7017,7 +7030,7 @@ features={[
           ),
         }
   ),
-  rowDetail((row: Customer) => <p>{row.name} has no orders yet.</p>),
+  rowDetail((row) => <p>{row.name} has no orders yet.</p>),
 ]}
 ```
 
@@ -7784,24 +7797,40 @@ position, open rows, and sometimes their selection.
 helper is how a [realtime feed](./realtime.md) lands:
 
 ```tsx
-import { applyRowPatches, updateRow, removeRow } from "@adapttable/core";
+import { applyRowPatches, updateRow } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { editing } from "@adapttable/mantine/editing";
+import { useState } from "react";
 
-const [rows, setRows] = useState(initial);
+interface Person {
+  id: string;
+  name: string;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name", editor: "text" }];
 const byId = (row: Person) => row.id;
 
-<DataTable
-  data={rows}
-  columns={columns}
-  rowKey={byId}
-  features={[
-    editing((row, key, value) =>
-      setRows((current) =>
-        applyRowPatches(current, [updateRow(byId(row), { [key]: value })], byId)
-      )
-    ),
-  ]}
-/>;
+export function People({ initial }: { initial: Person[] }) {
+  const [rows, setRows] = useState(initial);
+  return (
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={byId}
+      features={[
+        editing((row, key, value) =>
+          setRows((current) =>
+            applyRowPatches(
+              current,
+              [updateRow(byId(row), { [key]: value })],
+              byId
+            )
+          )
+        ),
+      ]}
+    />
+  );
+}
 ```
 
 Five builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow`, `rekeyRow` — and a
@@ -18779,9 +18808,9 @@ Options of the `headerFilters` feature from `@adapttable/<kit>/header-filters`.
 
 Selection turns on with the `selection(options?)` feature from
 `@adapttable/<kit>/selection` (`selectedIds`, `onSelectionChange`, `getId`,
-`defaultSelectedIds`). Core's option type is `SelectionFeatureOptions`.
-Angular's is `SelectionOptions`. Vue's is `VueSelectionOptions`, and its ids
-may be a ref or a getter. See [selection](./selection.md).
+`defaultSelectedIds`). Its option type is `SelectionFeatureOptions` in every
+binding; `selectedIds` may be a ref or a getter in Vue, and a signal in
+Angular. See [selection](./selection.md).
 
 | Prop               | Type                       | Default          | Description                                                                                                                                                                                                               |
 | ------------------ | -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18971,9 +19000,13 @@ Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterEditingFeatures`, `createAdapterFiltersFeature`,
 `createAdapterGroupingFeature`, `createAdapterRowDetailFeatures`,
 `createAdapterRowReorderFeature`, `createAdapterContextMenuFeature`,
-`createAdapterCommandPaletteFeature` and
-`createAdapterAgentApprovalFeature`. Each accepts kit-owned
-`AdapterFeatureComponent`s and returns ordinary feature factories. Editing
+`createAdapterCommandPaletteFeature`,
+`createAdapterExportCsvFeature` (an `AdapterExportCsvFeature`),
+`createAdapterTreeFeature` (`AdapterTreeComponents` in, `AdapterTreeFeature`
+out) and `createAdapterAgentApprovalFeature`. Each accepts kit-owned
+`AdapterFeatureComponent`s and returns ordinary feature factories, whose
+row-aware ones are `RowTypedFactory`s: `RowTypedEditingFeatures` and
+`RowTypedRowDetailFeatures` name the two that return several. Editing
 also comes one feature at a time — `createAdapterEditing(EditableCell)`,
 `createAdapterRowEditing(EditableCell, RowEditActions)`,
 `createAdapterBatchEditing(EditableCell, BatchEditBar)`,
@@ -19925,6 +19958,11 @@ RowReorderController` — the keyboard grab, drag and drop, the mobile swap and
   with the same rows, columns and first row index and a query that contains
   the previous one, it reads only the previous hits; anything else scans every
   cell as `findMatches` does. Takes `FindMatchesOptions`; each table keeps one.
+- `createFindFocus()` — how a grid follows the find bar. Call the function it
+  returns after each render that changes the find state, with the
+  `FindFocusState` and the `FindFocusGrid` to move: a step focuses and selects
+  its match once, a typed query selects its match, and a bar that closes under
+  the reader's focus hands it to the last match.
 - `createHeaderFilterOverlay(options: HeaderFilterOverlayOptions):
 HeaderFilterOverlayController` — one header filter's open state and reset
   key. `HeaderFilterOverlaySnapshot`, `isHeaderFilterOpen`,
@@ -21638,22 +21676,25 @@ arguments of `columnMenu()`, `filters()` and `headerFilters()`.
 `FeatureOwnedOptionKey` is one name in `FEATURE_OWNED_OPTION_KEYS`, the
 options those factories set.
 
-| Export                         | What it is                                                                                                                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this and infer `TRow` from their callback.                                           |
-| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                     |
-| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                  |
-| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                     |
-| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend. |
-| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                          |
-| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                            |
-| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                    |
-| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                    |
-| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                     |
-| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                        |
-| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                            |
-| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                               |
-| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                |
+| Export                         | What it is                                                                                                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this; `TRow` is the row of the table they are written in, or the one their callback names.                                 |
+| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                                                           |
+| `RowTypedFactory<TFactory>`    | A row-aware factory whose callbacks take their row type from the table the feature is written in. It adds one form no call matches, which takes `NoCall` and returns `RowTypedFeature<TRow>`; both exist for the type checker alone. |
+| `RowTypedFeatureList<TRow>`    | Vue: what a row-aware factory that returns several features promises, such as `editingFamily()`. Exists for the type checker alone.                                                                                                  |
+| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                                                        |
+| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                                                           |
+| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend.                                       |
+| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                                                                |
+| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
+| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
+| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
+| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
+| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
+| `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
+| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                                                                     |
+| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                                                      |
 
 See [feature composition](./features.md).
 
@@ -21717,7 +21758,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 
 | Type                                                                                                                                                                                                                                                                                                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                                                                                        |
+| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `requestPaginationMode` for one that pages as the table asks, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                          |
 | `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortBy`, `sortDir`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                         |
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -29286,6 +29327,9 @@ Do not rebuild the source controller or start subscriptions from a template.
 | `error`                                                         | An `Error` or `null`                                                      |
 | `fetchNextPage`                                                 | Guarded append operation; inert in paged mode or when exhausted           |
 
+`requestPaginationMode(mode)` is optional: it receives the `paginationMode`
+the table drawing the source was given, or `undefined` when it was given none.
+
 Expose the shared state mutators: `setPage`, `setLimit`, `setSort`,
 `toggleSortLevel`, `setSearch`, `setExtra`, `setExtras`, `clearExtras`,
 `clearAll` and `setGroupBy`. Optional methods include `setFilterTree`,
@@ -31550,8 +31594,9 @@ your initial limit even after the reader chooses a different size.
 - `"auto"` is the default: desktop uses pages, mobile uses infinite loading
 
 `forceMobile` selects the card layout and influences automatic mode. A
-prebuilt source should receive its own matching `forceMobile` or
-`paginationMode` option; shell inputs do not rebuild it.
+source from `injectServerData` or `injectQuerySource` pages as the table's
+`paginationMode` says, unless it was given a mode of its own; in automatic
+mode, give it the same `forceMobile` as the table.
 
 Infinite mode offers a load-more control and observes the load-more area as
 it approaches the viewport. The source prevents concurrent append requests
@@ -37990,6 +38035,38 @@ and `@adapttable/vue/adapter` for control contracts.
 A binding factory does not supply visible controls. Use its native counterpart
 with the Unstyled kit. A React or Angular import does not define a Vue feature.
 
+### Row types
+
+A callback written in the template's `features` takes its row from the table
+around it, so it needs no type argument:
+
+```vue
+<script setup lang="ts">
+import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { editing } from "@adapttable/vue-unstyled/editing";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const people: Person[] = [{ id: "ada", name: "Ada Lovelace" }];
+const columns: ColumnDef<Person>[] = [{ key: "name", editable: true }];
+declare function save(id: string, key: string, value: unknown): Promise<void>;
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(row: Person) => row.id"
+    :features="[editing((row, key, value) => save(row.id, key, value))]"
+  />
+</template>
+```
+
+A feature kept in a constant of the script has no table to read. Name the row
+there: `editing<Person>((row, key, value) => save(row.id, key, value))`.
+
 ## Styled adapter feature entries
 
 Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
@@ -38448,7 +38525,7 @@ const rowKey = (row: Person) => row.id;
 </template>
 ```
 
-Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
+Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A `useServerData` or `useQuerySource` source pages as the table says, unless it was given a `paginationMode` of its own; load-more over one starts from the first page. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
 
 An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
 
@@ -40808,7 +40885,7 @@ It delegates caching/value semantics to the [computed-column contract](../column
 `selection`, `searchDebounceMs`, `onClearFilters` and the layout options below.
 
 The result's destructurable refs include `source`, `rows`, `columns`,
-`allColumns`, `columnGroups`, `columnWidths`, `layout`, `labels`, `dir`, `isMobile`, `headerPlan`,
+`allColumns`, `arrangedColumns`, `columnGroups`, `columnWidths`, `layout`, `labels`, `dir`, `isMobile`, `headerPlan`,
 `pagination`, `pagerSlots`, `pageSizeOptions`, `sortBy`, `sortDir`,
 `sortByOptions`, `search`, `searchValue`, `bodyRegion`, `emptyVariant`,
 `showFooter`, `canLoadMore`, `isEmpty`, `isRefreshing`, `errorState`,
@@ -40904,7 +40981,7 @@ once the owning scope is live, and hold their default on the server.
 | Required            | `columns: readonly ColumnInput<TRow>[]`, `rowKey: (row: TRow) => string`.                                                                                                                                                                                                                    |
 | Data                | `data?: readonly TRow[]` or `source?: TableSource<TRow>`; source takes precedence. `getSearchText` customizes local search.                                                                                                                                                                  |
 | Server tier         | A `useServerData` source as `source`; `onViewChange` tells a table over `data` what the reader changed, never the mount. See [data tiers](./data-tiers.md#server-rows-through-a-server-source).                                                                                              |
-| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the fallback frontend source, not a separately supplied source.                                                                                                                                             |
+| Query               | `defaults`, `paginationMode`, `urlSync`, `urlKey`, `urlAdapter`; these configure the table's own frontend source. `paginationMode` also reaches a supplied `useServerData` or `useQuerySource` source that has none of its own.                                                              |
 | Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. `multiSort` enables shift-key sort levels. |
 | Layout              | `forceMobile`, `mobileBreakpoint`, `columnLayout`, `defaultColumnLayout`, `columnWidths`. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`.                |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                   |
@@ -41238,6 +41315,12 @@ plus optional `renders` and `requiredSlots`. `ComposedFeature<TRow>` is the
 row-specific composition type. `StaticTableFeature` provides row-independent
 composition; `StaticFeatureHost` omits row-sensitive menu registrations from
 `TableFeatureHost`, which aliases `LiveFeatureHost<TRow>`.
+
+`RowTypedFactory<TFactory>` is a row-aware factory whose callbacks take their
+row from the table the feature is written in. It adds one form that no call
+matches: it takes `NoCall` and returns `RowTypedFeature<TRow>`, or
+`RowTypedFeatureList<TRow>` for a factory that returns several features. The
+three exist for the type checker alone.
 
 `FeatureMountContext<TRow>` supplies `runtime`, `table`, reactive `featureHost`,
 `filterRuntime` and resolved `options`, owned `state`, the feature's `scope`,

@@ -15299,6 +15299,14 @@
       "behavior": ""
     },
     {
+      "export": "columnValue",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "ColumnViewport",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -16444,6 +16452,14 @@
     },
     {
       "export": "createFindController",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "createFindFocus",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -19667,6 +19683,22 @@
       "behavior": ""
     },
     {
+      "export": "FindFocusGrid",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "FindFocusState",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "FindInTableState",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -22415,6 +22447,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "NoCall",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -26915,6 +26955,14 @@
       "behavior": ""
     },
     {
+      "export": "storedValue",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "StoreReader",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -30579,6 +30627,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationMode",
+      "currentImport": "@adapttable/core/editing",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/editing",
+      "behavior": ""
+    },
+    {
       "export": "parseCellEditValue",
       "currentImport": "@adapttable/core/editing",
       "kind": "value",
@@ -32003,6 +32059,14 @@
       "behavior": ""
     },
     {
+      "export": "PaginationMode",
+      "currentImport": "@adapttable/core/engine",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/engine",
+      "behavior": ""
+    },
+    {
       "export": "PinnedSide",
       "currentImport": "@adapttable/core/engine",
       "kind": "type",
@@ -33239,6 +33303,14 @@
       "currentImport": "@adapttable/core/export",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/export",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationMode",
+      "currentImport": "@adapttable/core/export",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/export",
       "behavior": ""
     },
@@ -34852,6 +34924,14 @@
     },
     {
       "export": "IncrementalViewConfig",
+      "currentImport": "@adapttable/core/grouping",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/grouping",
+      "behavior": ""
+    },
+    {
+      "export": "PaginationMode",
       "currentImport": "@adapttable/core/grouping",
       "kind": "type",
       "class": "neutral-model",
@@ -37107,6 +37187,22 @@
       "behavior": ""
     },
     {
+      "export": "PaginationMode",
+      "currentImport": "@adapttable/core/query",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/query",
+      "behavior": ""
+    },
+    {
+      "export": "PARAM_CURSOR",
+      "currentImport": "@adapttable/core/query",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/query",
+      "behavior": ""
+    },
+    {
       "export": "PARAM_GROUP_AGGREGATES",
       "currentImport": "@adapttable/core/query",
       "kind": "value",
@@ -37283,6 +37379,14 @@
       "behavior": ""
     },
     {
+      "export": "QueryExtensions",
+      "currentImport": "@adapttable/core/query",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/query",
+      "behavior": ""
+    },
+    {
       "export": "QueryFilterGroup",
       "currentImport": "@adapttable/core/query",
       "kind": "type",
@@ -37387,6 +37491,14 @@
       "behavior": ""
     },
     {
+      "export": "serializeTableQuery",
+      "currentImport": "@adapttable/core/query",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/query",
+      "behavior": ""
+    },
+    {
       "export": "settledFilterTree",
       "currentImport": "@adapttable/core/query",
       "kind": "value",
@@ -37476,6 +37588,14 @@
     },
     {
       "export": "TableOperation",
+      "currentImport": "@adapttable/core/query",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/query",
+      "behavior": ""
+    },
+    {
+      "export": "TableQuery",
       "currentImport": "@adapttable/core/query",
       "kind": "type",
       "class": "neutral-model",
@@ -37700,6 +37820,22 @@
     },
     {
       "export": "RowPatchStreamStatus",
+      "currentImport": "@adapttable/core/stream",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/stream",
+      "behavior": ""
+    },
+    {
+      "export": "rowPatchUpdater",
+      "currentImport": "@adapttable/core/stream",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/stream",
+      "behavior": ""
+    },
+    {
+      "export": "RowPatchUpdater",
       "currentImport": "@adapttable/core/stream",
       "kind": "type",
       "class": "neutral-model",
@@ -42763,6 +42899,14 @@
       "behavior": ""
     },
     {
+      "export": "serializeTableQuery",
+      "currentImport": "@adapttable/core",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "serverFilterKeys",
       "currentImport": "@adapttable/core",
       "kind": "value",
@@ -43499,6 +43643,14 @@
       "behavior": ""
     },
     {
+      "export": "ASSISTANT_LABELS",
+      "currentImport": "@adapttable/i18n/assistant-labels",
+      "kind": "value",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/assistant-labels",
+      "behavior": ""
+    },
+    {
       "export": "AssistantLocaleLabels",
       "currentImport": "@adapttable/i18n/assistant-labels",
       "kind": "type",
@@ -43688,6 +43840,30 @@
       "kind": "value",
       "class": "application-hook",
       "proposedImport": "@adapttable/i18n/locales/zh",
+      "behavior": ""
+    },
+    {
+      "export": "ASSISTANT_LABELS",
+      "currentImport": "@adapttable/i18n/table-labels",
+      "kind": "value",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/table-labels",
+      "behavior": ""
+    },
+    {
+      "export": "AssistantLocaleLabels",
+      "currentImport": "@adapttable/i18n/table-labels",
+      "kind": "type",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/table-labels",
+      "behavior": ""
+    },
+    {
+      "export": "FeatureLocaleLabels",
+      "currentImport": "@adapttable/i18n/table-labels",
+      "kind": "type",
+      "class": "application-hook",
+      "proposedImport": "@adapttable/i18n/table-labels",
       "behavior": ""
     },
     {
@@ -46171,6 +46347,14 @@
       "behavior": ""
     },
     {
+      "export": "AdapterExportCsvFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "AdapterFeatureComponent",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -46276,6 +46460,22 @@
     },
     {
       "export": "AdapterStandardFeatureFactories",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "AdapterTreeComponents",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "AdapterTreeFeature",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -47995,6 +48195,14 @@
       "behavior": ""
     },
     {
+      "export": "createAdapterExportCsvFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createAdapterFilteringFamily",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -48068,6 +48276,14 @@
     },
     {
       "export": "createAdapterTableAssistantFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createAdapterTreeFeature",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -50254,6 +50470,14 @@
       "export": "findButtonRender",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "FindFollow",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
       "class": "neutral-operation",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
@@ -53691,6 +53915,38 @@
       "behavior": ""
     },
     {
+      "export": "RowTypedEditingFeatures",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedFactory",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedRowDetailFeatures",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "RowValidator",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -54180,6 +54436,14 @@
     },
     {
       "export": "StandardFeaturesFactory",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "StaticExportCsvOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -54908,6 +55172,14 @@
     },
     {
       "export": "TreeExpansionState",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "TreeFeatureOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -57043,6 +57315,22 @@
       "behavior": ""
     },
     {
+      "export": "RowTypedFactory",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedFeature",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "SavedView",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -57171,6 +57459,14 @@
       "behavior": ""
     },
     {
+      "export": "StaticExportCsvOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "StaticFeatureHost",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -57287,6 +57583,14 @@
       "currentImport": "@adapttable/react/features",
       "kind": "value",
       "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "TreeFeatureOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/react/features",
       "behavior": ""
     },
@@ -57923,10 +58227,50 @@
       "behavior": ""
     },
     {
+      "export": "RowTypedFeature",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
       "export": "SidePanelEntry",
       "currentImport": "@adapttable/react/pdf",
       "kind": "type",
       "class": "react-binding",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
+      "export": "StaticExportCsvOptions",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
+      "export": "StaticFeatureHost",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
+      "export": "StaticFeatureMountContext",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/pdf",
+      "behavior": ""
+    },
+    {
+      "export": "StaticTableFeature",
+      "currentImport": "@adapttable/react/pdf",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/react/pdf",
       "behavior": ""
     },
@@ -59011,10 +59355,50 @@
       "behavior": ""
     },
     {
+      "export": "RowTypedFeature",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
       "export": "SidePanelEntry",
       "currentImport": "@adapttable/react/xlsx",
       "kind": "type",
       "class": "react-binding",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
+      "export": "StaticExportCsvOptions",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
+      "export": "StaticFeatureHost",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
+      "export": "StaticFeatureMountContext",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/xlsx",
+      "behavior": ""
+    },
+    {
+      "export": "StaticTableFeature",
+      "currentImport": "@adapttable/react/xlsx",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/react/xlsx",
       "behavior": ""
     },
@@ -61164,6 +61548,22 @@
     },
     {
       "export": "RowStyle",
+      "currentImport": "@adapttable/react",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedFactory",
+      "currentImport": "@adapttable/react",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react",
+      "behavior": ""
+    },
+    {
+      "export": "RowTypedFeature",
       "currentImport": "@adapttable/react",
       "kind": "type",
       "class": "neutral-model",

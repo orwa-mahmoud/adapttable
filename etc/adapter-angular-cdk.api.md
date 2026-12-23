@@ -13,6 +13,7 @@ import { AdaptGroupHeaderCardModel } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptMobileCardsHost } from '@adapttable/angular/adapter';
 import { AdaptPivotRowHeader } from '@adapttable/angular/pivot';
+import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { BlockScrollStrategy } from '@angular/cdk/overlay';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
@@ -865,26 +866,7 @@ export class AdaptSavedViewsPanel {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSavedViewsPanel, never>;
 }
 
-// @public
-export class AdaptTableRegion {
-    readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
-    readonly side: InputSignal<"start" | "end">;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
-        "panel": {
-            "alias": "panel";
-            "required": false;
-            "isSignal": true;
-        };
-        "side": {
-            "alias": "side";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableRegion, never>;
-}
+export { AdaptTableRegion }
 
 // @public
 export class AdaptTableSkeleton {

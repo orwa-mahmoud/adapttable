@@ -22,6 +22,8 @@ export type { DirtyEdits, TableEditingOptions } from "./editing/editingModels";
 export type {
   ComposedFeature,
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticFeatureHost,
   StaticTableFeature,
   TableFeature,

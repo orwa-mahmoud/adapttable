@@ -91,7 +91,7 @@ export type {
   TableFeatureHost,
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
-export { tree } from "./features/tree";
+export { tree, type TreeFeatureOptions } from "./features/tree";
 export {
   virtualize,
   type VirtualizeOptions,

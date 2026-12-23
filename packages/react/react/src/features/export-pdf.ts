@@ -14,7 +14,7 @@ import type {
 } from "./tableFeature";
 
 /**
- * Options for {@link exportPdf}: the export's scope, columns and file name.
+ * Options for `exportPdf`: the export's scope, columns and file name.
  *
  * @public
  */

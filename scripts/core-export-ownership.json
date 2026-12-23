@@ -942,39 +942,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "boundFilter",
-      "kind": "runtime",
-      "module": "rows/rowTest.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/rowTest.ts#boundFilter",
-      "subpaths": ["./binding"]
-    },
-    {
-      "name": "joinFilters",
-      "kind": "runtime",
-      "module": "rows/rowTest.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/rowTest.ts#joinFilters",
-      "subpaths": ["./binding"]
-    },
-    {
-      "name": "openEditorFromCell",
-      "kind": "runtime",
-      "module": "editing/cellGesture.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "editing/cellGesture.ts#openEditorFromCell",
-      "subpaths": ["./binding"]
-    },
-    {
       "name": "PAGE_SIZE_OPTIONS",
       "kind": "runtime",
       "module": "constants.ts",
@@ -3120,17 +3087,6 @@
       "subpaths": [".", "./binding"]
     },
     {
-      "name": "PaginationMode",
-      "kind": "type",
-      "module": "types.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "types.ts#PaginationMode",
-      "subpaths": [".", "./binding"]
-    },
-    {
       "name": "PaginationSlot",
       "kind": "type",
       "module": "pagination/paginationMath.ts",
@@ -3249,17 +3205,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/queryContract.ts#QueryContribution",
-      "subpaths": [".", "./binding"]
-    },
-    {
-      "name": "QueryExtensions",
-      "kind": "type",
-      "module": "contracts/query.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "contracts/query.ts#QueryExtensions",
       "subpaths": [".", "./binding"]
     },
     {
@@ -3987,17 +3932,6 @@
       "deprecated": false,
       "identity": "tableOptions.ts#TableOptions",
       "subpaths": ["."]
-    },
-    {
-      "name": "TableQuery",
-      "kind": "type",
-      "module": "contracts/query.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "contracts/query.ts#TableQuery",
-      "subpaths": [".", "./binding"]
     },
     {
       "name": "TableQueryKeyOptions",
@@ -5210,6 +5144,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "boundFilter",
+      "kind": "runtime",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#boundFilter",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "buildBodyCells",
       "kind": "runtime",
       "module": "rows/cellSpan.ts",
@@ -6266,6 +6211,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "columnValue",
+      "kind": "runtime",
+      "module": "columns/columnValue.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "columns/columnValue.ts#columnValue",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "columnWindowPlan",
       "kind": "runtime",
       "module": "virtual/windowMath.ts",
@@ -7143,6 +7099,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "find/findController.ts#createFindController",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "createFindFocus",
+      "kind": "runtime",
+      "module": "find/findFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "find/findFocus.ts#createFindFocus",
       "subpaths": ["./binding"]
     },
     {
@@ -10424,6 +10391,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "joinFilters",
+      "kind": "runtime",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#joinFilters",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "KEYED_WINDOW",
       "kind": "runtime",
       "module": "features/slotContract.ts",
@@ -11004,6 +10982,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "actions/commandPaletteController.ts#OPEN_PALETTE_COMMAND",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "openEditorFromCell",
+      "kind": "runtime",
+      "module": "editing/cellGesture.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "editing/cellGesture.ts#openEditorFromCell",
       "subpaths": ["./binding"]
     },
     {
@@ -12613,17 +12602,6 @@
       "subpaths": ["./binding"]
     },
     {
-      "name": "RowFilter",
-      "kind": "type",
-      "module": "rows/rowTest.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/rowTest.ts#RowFilter",
-      "subpaths": ["./binding"]
-    },
-    {
       "name": "rowFlashSignature",
       "kind": "runtime",
       "module": "layout/leanAssembly.ts",
@@ -12800,17 +12778,6 @@
       "subpaths": ["./binding"]
     },
     {
-      "name": "RowPositions",
-      "kind": "type",
-      "module": "rows/rowPositions.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/rowPositions.ts#RowPositions",
-      "subpaths": ["./binding"]
-    },
-    {
       "name": "rowRekeyMoves",
       "kind": "runtime",
       "module": "state/rowRekeys.ts",
@@ -12962,17 +12929,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowPresentation.ts#rowStyleSignature",
-      "subpaths": ["./binding"]
-    },
-    {
-      "name": "RowTest",
-      "kind": "type",
-      "module": "rows/rowTest.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "rows/rowTest.ts#RowTest",
       "subpaths": ["./binding"]
     },
     {
@@ -13754,6 +13710,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "layout/stickyToolbar.ts#stickyToolbarStyle",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "storedValue",
+      "kind": "runtime",
+      "module": "columns/columnValue.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "columns/columnValue.ts#storedValue",
       "subpaths": ["./binding"]
     },
     {
@@ -17079,6 +17046,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FindFocusGrid",
+      "kind": "type",
+      "module": "find/findFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "find/findFocus.ts#FindFocusGrid",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "FindFocusState",
+      "kind": "type",
+      "module": "find/findFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "find/findFocus.ts#FindFocusState",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "FindInTableState",
       "kind": "type",
       "module": "find/findBarContract.ts",
@@ -18146,6 +18135,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "NoCall",
+      "kind": "type",
+      "module": "features/featurePatch.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/featurePatch.ts#NoCall",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "NoFeatureState",
       "kind": "type",
       "module": "features/defineFeature.ts",
@@ -18553,6 +18553,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "RowFilter",
+      "kind": "type",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#RowFilter",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "RowMoveConfirmationProps",
       "kind": "type",
       "module": "rows/rowReorderContract.ts",
@@ -18685,6 +18696,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "RowPositions",
+      "kind": "type",
+      "module": "rows/rowPositions.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowPositions.ts#RowPositions",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "RowRekeyable",
       "kind": "type",
       "module": "state/rowRekeys.ts",
@@ -18814,6 +18836,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featureKeys.ts#RowSlotKey",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "RowTest",
+      "kind": "type",
+      "module": "rows/rowTest.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "rows/rowTest.ts#RowTest",
       "subpaths": ["./binding"]
     },
     {
@@ -21301,12 +21334,12 @@
     {
       "name": "parseColumnDraft",
       "kind": "runtime",
-      "module": "editing/rowEditing.ts",
+      "module": "editing/cellEditing.ts",
       "audience": "app",
       "path": "./editing",
       "forward": true,
       "deprecated": false,
-      "identity": "editing/rowEditing.ts#parseColumnDraft",
+      "identity": "editing/cellEditing.ts#parseColumnDraft",
       "subpaths": ["./binding", "./editing"]
     },
     {
@@ -24042,6 +24075,24 @@
       ]
     },
     {
+      "name": "PaginationMode",
+      "kind": "type",
+      "module": "types.ts",
+      "audience": "app",
+      "path": "./editing",
+      "forward": true,
+      "deprecated": false,
+      "identity": "types.ts#PaginationMode",
+      "subpaths": [
+        ".",
+        "./binding",
+        "./editing",
+        "./engine",
+        "./grouping",
+        "./query"
+      ]
+    },
+    {
       "name": "PinnedSide",
       "kind": "type",
       "module": "columns/columnMenuModel.ts",
@@ -26630,6 +26681,17 @@
       "subpaths": [".", "./binding", "./query"]
     },
     {
+      "name": "PARAM_CURSOR",
+      "kind": "runtime",
+      "module": "url/urlParams.ts",
+      "audience": "app",
+      "path": "./query",
+      "forward": true,
+      "deprecated": false,
+      "identity": "url/urlParams.ts#PARAM_CURSOR",
+      "subpaths": ["./query"]
+    },
+    {
       "name": "PARAM_GROUP_AGGREGATES",
       "kind": "runtime",
       "module": "url/urlParams.ts",
@@ -26817,6 +26879,17 @@
       "subpaths": [".", "./query"]
     },
     {
+      "name": "serializeTableQuery",
+      "kind": "runtime",
+      "module": "url/tableQueryCodec.ts",
+      "audience": "app",
+      "path": "./query",
+      "forward": true,
+      "deprecated": false,
+      "identity": "url/tableQueryCodec.ts#serializeTableQuery",
+      "subpaths": [".", "./query"]
+    },
+    {
       "name": "settledFilterTree",
       "kind": "runtime",
       "module": "filters/filterTreeCodec.ts",
@@ -26872,6 +26945,17 @@
       "subpaths": ["./binding", "./query"]
     },
     {
+      "name": "QueryExtensions",
+      "kind": "type",
+      "module": "contracts/query.ts",
+      "audience": "app",
+      "path": "./query",
+      "forward": true,
+      "deprecated": false,
+      "identity": "contracts/query.ts#QueryExtensions",
+      "subpaths": [".", "./binding", "./query"]
+    },
+    {
       "name": "RelativeDateToken",
       "kind": "type",
       "module": "filters/relativeDates.ts",
@@ -26881,6 +26965,17 @@
       "deprecated": false,
       "identity": "filters/relativeDates.ts#RelativeDateToken",
       "subpaths": [".", "./query"]
+    },
+    {
+      "name": "TableQuery",
+      "kind": "type",
+      "module": "contracts/query.ts",
+      "audience": "app",
+      "path": "./query",
+      "forward": true,
+      "deprecated": false,
+      "identity": "contracts/query.ts#TableQuery",
+      "subpaths": [".", "./binding", "./query"]
     },
     {
       "name": "createAllMatchingScope",
@@ -26957,6 +27052,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "stream/parse.ts#parseRowPatchFrame",
+      "subpaths": ["./stream"]
+    },
+    {
+      "name": "rowPatchUpdater",
+      "kind": "runtime",
+      "module": "stream/parse.ts",
+      "audience": "app",
+      "path": "./stream",
+      "forward": true,
+      "deprecated": false,
+      "identity": "stream/parse.ts#rowPatchUpdater",
       "subpaths": ["./stream"]
     },
     {
@@ -27079,6 +27185,17 @@
       "deprecated": false,
       "identity": "stream/status.ts#RowPatchStreamStatus",
       "subpaths": [".", "./binding", "./stream"]
+    },
+    {
+      "name": "RowPatchUpdater",
+      "kind": "type",
+      "module": "contracts/rows.ts",
+      "audience": "app",
+      "path": "./stream",
+      "forward": true,
+      "deprecated": false,
+      "identity": "contracts/rows.ts#RowPatchUpdater",
+      "subpaths": ["./stream"]
     },
     {
       "name": "StreamSocket",

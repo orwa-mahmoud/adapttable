@@ -90,6 +90,7 @@ export type {
   GridCell,
   GroupAggregateOps,
   GroupAggregateOverrides,
+  PaginationMode,
   QueryAggregate,
   QueryCondition,
   QueryGroupRow,

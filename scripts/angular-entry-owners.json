@@ -363,6 +363,7 @@
     "ServerFilterKeys",
     "serverFilterKeys",
     "ServerFilterKeysInput",
+    "serializeTableQuery",
     "DirtyCellsInjectOptions",
     "injectEditHistory",
     "CellEditingInjectOptions",

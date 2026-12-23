@@ -4,6 +4,8 @@
 
 ```ts
 
+import { AdaptSelectionStatsBar } from '@adapttable/angular/adapter';
+import { AdaptStatusBar } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
 import { FeatureNotice } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
@@ -11,51 +13,10 @@ import { InputSignal } from '@angular/core';
 import { SelectionStats } from '@adapttable/angular';
 import { StatusBarSlots } from '@adapttable/angular/adapter';
 import { TableLabels } from '@adapttable/angular';
-import { TemplateRef } from '@angular/core';
 
-// @public
-export class AdaptSelectionStatsBar {
-    readonly props: InputSignal<    {
-    readonly parts: readonly {
-    readonly key: string;
-    readonly text: string;
-    }[];
-    readonly className?: string;
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSelectionStatsBar, "adapt-selection-stats-bar", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSelectionStatsBar, never>;
-}
+export { AdaptSelectionStatsBar }
 
-// @public
-export class AdaptStatusBar {
-    readonly props: InputSignal<    {
-    readonly items: readonly {
-    readonly key: string;
-    readonly text: string;
-    readonly appearance?: string;
-    }[];
-    readonly stats?: TemplateRef<unknown>;
-    readonly className?: string;
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptStatusBar, "adapt-status-bar", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptStatusBar, never>;
-}
+export { AdaptStatusBar }
 
 // @public
 export class AdaptStatusBarLive {

@@ -125,7 +125,7 @@ export type ComposedFeature<TRow> = TableFeature<TRow>;
  * What a row-aware factory promises while its row type is still open: a
  * feature that waits for the table's row.
  *
- * A factory lists it as a form that takes {@link NoCall}. TypeScript then
+ * A factory lists it as a form that takes `NoCall`. TypeScript then
  * reads the factory's callbacks after it knows the row of the table they are
  * written in, so `:features="[editing((row) => save(row.id))]"` needs no
  * annotation.

@@ -744,6 +744,12 @@ export const MAX_LIMIT = 500;
 export const NUMBER_OPS: readonly ["eq", "neq", "gt", "gte", "lt", "lte", "between", "in", "notIn"];
 
 // @public
+export type PaginationMode = "infinite" | "paged" | "auto";
+
+// @public
+export const PARAM_CURSOR = "cursor";
+
+// @public
 export const PARAM_GROUP_AGGREGATES = "groupAgg";
 
 // @public
@@ -833,6 +839,16 @@ export interface QueryCondition {
 }
 
 // @public
+export interface QueryExtensions {
+    aggregates?: readonly QueryAggregate[];
+    cursor?: string;
+    expandedIds?: readonly string[];
+    facets?: readonly string[];
+    filterTree?: QueryFilterGroup;
+    groupBy?: readonly string[];
+}
+
+// @public
 export interface QueryFilterGroup {
     combinator: "and" | "or";
     conditions: readonly (QueryCondition | QueryFilterGroup)[];
@@ -896,6 +912,11 @@ export function serializePivot(config: PivotConfig): string;
 
 // @public
 export function serializePivotState(state: PivotUrlState): string;
+
+// @public
+export function serializeTableQuery(query: Readonly<Partial<TableQuery>>, options?: {
+    readonly urlKey?: string;
+}): string;
 
 // @public
 export function settledFilterTree(tree: QueryFilterGroup | undefined): QueryFilterGroup | undefined;
@@ -1366,6 +1387,17 @@ export type TableOperation = {
 };
 
 // @public
+export interface TableQuery extends QueryExtensions {
+    filters: ExtraFilters;
+    limit: number;
+    page: number;
+    search: string;
+    sortBy: string | undefined;
+    sortDir: SortDirection | undefined;
+    sortLevels: readonly SortLevel[];
+}
+
+// @public
 export type TableRevisionAxis = keyof TableRevisions;
 
 // @public
@@ -1420,9 +1452,11 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
     readonly sortBy: string | undefined;

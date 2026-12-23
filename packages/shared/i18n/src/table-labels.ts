@@ -6,5 +6,12 @@
  *
  * @packageDocumentation
  */
-export type { TableLocaleLabels } from "./halves";
+export type { AssistantLocaleLabels, TableLocaleLabels } from "./halves";
 export { loadTableLabels } from "./loadTableLabels";
+
+// Types this entry's own signatures hand back, named from their owning entry.
+export type { TableLabels } from "@adapttable/core";
+export type {
+  ASSISTANT_LABELS,
+  FeatureLocaleLabels,
+} from "@adapttable/core/binding";

@@ -1642,6 +1642,9 @@ export function normalizeEditorOptions(options: readonly CellEditorOption[] | re
 export function observeEdit<TRow>(handler: EditEventHandler<TRow> | undefined, event: EditEvent<TRow>): void;
 
 // @public
+export type PaginationMode = "infinite" | "paged" | "auto";
+
+// @public
 export function parseCellEditValue(editor: CellEditor, draft: string): unknown;
 
 // @public
@@ -2534,9 +2537,11 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
     readonly sortBy: string | undefined;

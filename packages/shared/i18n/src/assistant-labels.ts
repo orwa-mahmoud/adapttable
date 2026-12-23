@@ -8,3 +8,7 @@
  */
 export type { AssistantLocaleLabels } from "./halves";
 export { loadAssistantLabels } from "./loadAssistantLabels";
+
+// Types this entry's own signatures hand back, named from their owning entry.
+export type { TableLabels } from "@adapttable/core";
+export type { ASSISTANT_LABELS } from "@adapttable/core/binding";

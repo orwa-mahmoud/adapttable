@@ -15,9 +15,11 @@ import { AgentViewState } from '@adapttable/core/binding';
 import { ApprovalPresentation } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { ColumnMetadata } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
 import { FeatureStateKey } from '@adapttable/core/binding';
 import { GroupAggregateOverrides } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
 import { revisionToken } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
@@ -61,6 +63,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;

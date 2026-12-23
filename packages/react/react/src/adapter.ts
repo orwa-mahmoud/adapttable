@@ -443,6 +443,7 @@ export type {
 } from "./features/tableFeature";
 export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
+export type { TreeFeatureOptions } from "./features/tree";
 export {
   type ChecklistButtonProps,
   type ChecklistCheckboxProps,
@@ -1487,7 +1488,7 @@ export { useActiveFilterChips } from "./filters/useActiveFilterChips";
 export type { UseExtraChipsOptions } from "./filters/useExtraChips";
 export { useExtraChips } from "./filters/useExtraChips";
 export { filterTreeChipLabel } from "./filters/useFilterTreeChips";
-export { useFindFocus } from "./find/useFindInTable";
+export { type FindFollow, useFindFocus } from "./find/useFindInTable";
 export { useColorScheme } from "./hooks/useColorScheme";
 export { useDebounce } from "./hooks/useDebounce";
 export type { UseScrollToTableTopOptions } from "./hooks/useScrollToTableTop";

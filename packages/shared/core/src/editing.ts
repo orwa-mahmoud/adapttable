@@ -379,7 +379,7 @@ export type {
   TableStore,
 } from "./state/tableStore";
 export type { TableStateMutators } from "./tableStateMutators";
-export type { ResolvedPaginationMode } from "./types";
+export type { PaginationMode, ResolvedPaginationMode } from "./types";
 export type {
   ActionAiOptions,
   ActionApprovalPolicy,

@@ -128,14 +128,19 @@ function LiveExport<TRow>({
  *
  * @public
  */
-export type StaticExportCsvOptions = Omit<
+export interface StaticExportCsvOptions extends Omit<
   ExportCsvOptions,
-  RowAwareExportOption
-> &
-  Readonly<Partial<Record<RowAwareExportOption, never>>>;
-
-type RowAwareExportOption =
-  "onBeforeExport" | "onAfterExport" | "request" | "fetchAll";
+  "onBeforeExport" | "onAfterExport" | "request" | "fetchAll"
+> {
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly onBeforeExport?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly onAfterExport?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly request?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly fetchAll?: never;
+}
 
 /** The row is the table's own when the feature is written inside it. @public */
 export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;

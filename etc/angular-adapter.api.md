@@ -1421,7 +1421,7 @@ export class AdaptChecklistChrome<TRow> {
     };
     protected read(): void;
     readonly slots: InputSignal<ChecklistSlots>;
-    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "allFilteredRows" | "setExtra" | "setExtras" | "facets">>;
+    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "setExtra" | "setExtras" | "allFilteredRows" | "facets">>;
     // (undocumented)
     protected readonly windowedListStyle: {
         "max-height": null;
@@ -2030,6 +2030,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly forceMobile: InputSignal<boolean | undefined>;
     // @internal
     protected readonly groupingPanelSlot: FeatureSlotKey<GroupingPanelSlotProps<unknown>>;
+    // @internal
+    protected readonly hasSidePanel: Signal<boolean>;
     readonly isCellFlashing: InputSignal<((rowId: string, columnKey: string) => boolean) | undefined>;
     protected kitEnvironment(): KitEnvironment;
     readonly labels: InputSignal<TableLabels | undefined>;
@@ -4437,6 +4439,7 @@ export class AdaptSidePanelChrome {
 // @public
 export class AdaptSidePanelLayout {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
+    readonly reserved: InputSignal<boolean>;
     readonly side: InputSignal<SidePanelSide>;
     protected readonly viewBody: Signal<ViewBodyOutlet | null>;
     // (undocumented)
@@ -4448,6 +4451,11 @@ export class AdaptSidePanelLayout {
         };
         "side": {
             "alias": "side";
+            "required": false;
+            "isSignal": true;
+        };
+        "reserved": {
+            "alias": "reserved";
             "required": false;
             "isSignal": true;
         };
@@ -4794,6 +4802,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 // @public
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
+    readonly reserved: InputSignal<boolean>;
     readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
@@ -4804,6 +4813,11 @@ export class AdaptTableRegion {
         };
         "side": {
             "alias": "side";
+            "required": false;
+            "isSignal": true;
+        };
+        "reserved": {
+            "alias": "reserved";
             "required": false;
             "isSignal": true;
         };
@@ -5901,6 +5915,7 @@ export interface GridFocus<TRow> {
     readonly selectRange: (range: CellRange | null) => void;
     readonly tableAttrs: () => Attrs;
     readonly toggleColumn: (col: number) => void;
+    readonly trackFocus?: (cell: GridCell) => void;
 }
 
 // @public

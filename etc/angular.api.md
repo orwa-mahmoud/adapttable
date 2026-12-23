@@ -275,6 +275,7 @@ import { SavedViewsStore } from '@adapttable/core';
 import { SavedViewVisibility } from '@adapttable/core';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
+import { serializeTableQuery } from '@adapttable/core';
 import { ServerFilterKeys } from '@adapttable/core';
 import { serverFilterKeys } from '@adapttable/core';
 import { ServerFilterKeysInput } from '@adapttable/core';
@@ -1208,7 +1209,7 @@ export interface FrontendDataOptions<TRow> extends Omit<TableUrlStateOptions, "i
     readonly isLoading?: MaybeSignalOptional<boolean>;
     readonly locale?: MaybeSignalOptional<string>;
     readonly mobileBreakpoint?: number;
-    readonly paginationMode?: MaybeSignal<PaginationMode>;
+    readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
     readonly refetch?: () => Promise<unknown> | void;
 }
 
@@ -1256,6 +1257,7 @@ export interface GridFocus<TRow> {
     readonly selectRange: (range: CellRange | null) => void;
     readonly tableAttrs: () => Attrs;
     readonly toggleColumn: (col: number) => void;
+    readonly trackFocus?: (cell: GridCell) => void;
 }
 
 export { GridFocusControllerOptions }
@@ -1439,6 +1441,7 @@ export function injectFilterOptions<TRow>(def: MaybeSignal<Pick<FilterDef<TRow>,
 export function injectFindFocus(options: {
     readonly find: Signal<FindInTableState>;
     readonly focusCell: (cell: GridCell) => void;
+    readonly trackFocus?: (cell: GridCell) => void;
     readonly selectRange: (range: CellRange | null) => void;
     readonly enabled: Signal<boolean>;
     readonly injector?: Injector;
@@ -1774,7 +1777,7 @@ export interface QuerySourceOptions<TRow, TParams extends TableQueryParams, TPag
     readonly injector?: Injector;
     readonly mobileBreakpoint?: number;
     readonly nextCursor?: (page: TPage) => string | null | undefined;
-    readonly paginationMode?: MaybeSignal<PaginationMode>;
+    readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
     readonly query: (params: Signal<Partial<TParams>>) => InfiniteQuerySignals<TPage>;
     readonly sanitizeParams?: (params: Partial<TParams>) => Partial<TParams>;
     readonly selectorKey?: MaybeSignalOptional<string | number>;
@@ -2018,6 +2021,8 @@ export { SelectionState }
 
 export { SelectionStats }
 
+export { serializeTableQuery }
+
 // @public
 export interface ServerDataOptions<TRow> extends Omit<TableUrlStateOptions, "injector"> {
     readonly aggregates?: MaybeSignalOptional<readonly QueryAggregate[]>;
@@ -2032,7 +2037,7 @@ export interface ServerDataOptions<TRow> extends Omit<TableUrlStateOptions, "inj
     readonly mobileBreakpoint?: number;
     readonly nextCursor?: MaybeSignalOptional<string | null>;
     readonly onQueryChange?: MaybeSignalOptional<TableQueryHandler>;
-    readonly paginationMode?: MaybeSignal<PaginationMode>;
+    readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
     readonly responseKey?: MaybeSignalOptional<string>;
     readonly rows: MaybeSignal<readonly TRow[]>;
     readonly supports?: MaybeSignalOptional<QuerySupport>;
@@ -2145,7 +2150,7 @@ export interface TableDataOptions<TRow> extends Pick<TableUrlStateOptions, "urlA
     readonly locale?: MaybeSignalOptional<string>;
     readonly mobileBreakpoint?: number;
     readonly onViewChange?: MaybeSignalOptional<TableQueryHandler>;
-    readonly paginationMode?: MaybeSignal<PaginationMode>;
+    readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
     readonly source?: MaybeSignalOptional<TableSource<TRow>>;
 }
 

@@ -5,11 +5,16 @@
 ```ts
 
 import { ExportCsvOptions } from '@adapttable/vue/features';
+import { NoCall } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 
 // @public
 export function exportCsv(options?: boolean): StaticTableFeature;
+
+// @public
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function exportCsv<TRow>(options?: boolean | ExportCsvOptions<TRow>): TableFeature<TRow>;

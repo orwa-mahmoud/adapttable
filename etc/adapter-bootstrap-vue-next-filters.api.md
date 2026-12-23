@@ -18,6 +18,7 @@ import { FilterWidget } from '@adapttable/vue/adapter';
 import { PublicProps } from 'vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
+import { RowTypedFactory } from '@adapttable/vue/adapter';
 import { SetupContext } from 'vue';
 import { VNode } from 'vue';
 
@@ -66,15 +67,15 @@ export { FilterFieldOptions }
 export { FilterOption }
 
 // @public
-export const filters: AdapterFiltersFeature;
+export const filters: RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
-export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): RowTypedFactory<AdapterFiltersFeature>;
 
 export { FiltersOptions }
 
 // @public
-export function filtersWith(widgets: readonly FilterWidget[]): AdapterFiltersFeature;
+export function filtersWith(widgets: readonly FilterWidget[]): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
 export const FilterTreeBuilder: (<TRow>(props: FilterTreeBuilderProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {

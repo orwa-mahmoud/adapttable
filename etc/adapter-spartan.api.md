@@ -13,6 +13,7 @@ import { AdaptGroupHeaderCardModel } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptMobileCardsHost } from '@adapttable/angular/adapter';
 import { AdaptPivotRowHeader } from '@adapttable/angular/pivot';
+import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
 import { BodySlot } from '@adapttable/angular/adapter';
@@ -816,26 +817,7 @@ export class AdaptSavedViewsPanel {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSavedViewsPanel, never>;
 }
 
-// @public
-export class AdaptTableRegion {
-    readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
-    readonly side: InputSignal<"start" | "end">;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
-        "panel": {
-            "alias": "panel";
-            "required": false;
-            "isSignal": true;
-        };
-        "side": {
-            "alias": "side";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableRegion, never>;
-}
+export { AdaptTableRegion }
 
 // @public
 export class AdaptTableSkeleton {
@@ -1019,8 +1001,15 @@ export class ɵHlmButton {
 // @public
 export class ɵHlmCheckbox {
     constructor();
+    readonly held: InputSignal<"" | Readonly<Record<string, unknown>>>;
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmCheckbox, "brn-checkbox[adaptHlmCheckbox]", never, {}, {}, never, never, true, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmCheckbox, "brn-checkbox[adaptHlmCheckbox]", never, {
+        "held": {
+            "alias": "adaptHlmCheckbox";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<ɵHlmCheckbox, never>;
 }

@@ -231,6 +231,7 @@ import { MenuNavigationItem } from '@adapttable/core/binding';
 import { MenuNavigationKey } from '@adapttable/core/binding';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
@@ -2534,7 +2535,7 @@ export interface FilterSelectProps {
 }
 
 // @public
-export function filtersOn(engine: FilterEngine): AdapterFiltersFeature;
+export function filtersOn(engine: FilterEngine): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public (undocumented)
 export interface FiltersOptions {
@@ -3035,6 +3036,8 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 // @public
 export const NO_CLASS_NAMES: Readonly<Record<string, undefined>>;
 
+export { NoCall }
+
 // @public (undocumented)
 export function normalizeFeatures<TRow>(entries: readonly FeatureListEntry<ComposedFeature<TRow>>[]): readonly ComposedFeature<TRow>[];
 
@@ -3462,6 +3465,21 @@ export { rowSourceIndex }
 export { rowSpanSignature }
 
 export { rowStyleSignature }
+
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
+// @public
+export interface RowTypedFeatureList<TRow> extends Array<TableFeature<TRow>> {
+    (row: TRow): never;
+}
 
 // @public
 export function rtlScrollbarGutter(dir: string | undefined, view: Window | null | undefined): string;
@@ -4485,6 +4503,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     columns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnWidths: ComputedRef<Readonly<Record<string, number>>>;
     allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
+    arrangedColumns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
     columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
     layout: ComputedRef<ColumnLayout<TRow>>;
     labels: ComputedRef<Required<TableLabels_2>>;
@@ -4613,6 +4632,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         columns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
         columnWidths: ComputedRef<Readonly<Record<string, number>>>;
         allColumns: ComputedRef<ColumnDef<TRow, unknown>[]>;
+        arrangedColumns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
         columnGroups: ComputedRef<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
         layout: ComputedRef<ColumnLayout<TRow>>;
         labels: ComputedRef<Required<TableLabels_2>>;

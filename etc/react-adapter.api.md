@@ -453,6 +453,7 @@ import { nestedTableDefaults } from '@adapttable/core/binding';
 import { NestedTableParent } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
 import { nextPinSide } from '@adapttable/core/binding';
+import { NoCall } from '@adapttable/core/binding';
 import { normalizeEditorOptions } from '@adapttable/core/editing';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { OVERLAY_MOTION } from '@adapttable/core/binding';
@@ -794,6 +795,12 @@ export interface AdapterEditingFeatures {
 }
 
 // @public
+export type AdapterExportCsvFeature = RowTypedFactory<{
+    (options?: boolean | StaticExportCsvOptions): StaticTableFeature;
+    <TRow>(options?: boolean | ExportCsvOptions<TRow>): TableFeature<TRow>;
+}>;
+
+// @public
 export type AdapterFeatureComponent<TProps> = (props: Readonly<TProps>) => ReactNode;
 
 // @public
@@ -883,6 +890,15 @@ export interface AdapterStandardFeatureFactories {
     readonly savedViews: (options: UseSavedViewsOptions) => StaticTableFeature;
     readonly statusBar: () => StaticTableFeature;
 }
+
+// @public
+export interface AdapterTreeComponents {
+    readonly TreeCell: AdapterFeatureComponent<TreeCellProps<unknown>>;
+    readonly TreeToggle: AdapterFeatureComponent<TreeToggleProps<unknown>>;
+}
+
+// @public
+export type AdapterTreeFeature = RowTypedFactory<(<TRow>(options?: TreeFeatureOptions<TRow>) => TableFeature<TRow>)>;
 
 export { AGENT_ALWAYS_ALLOW_STATE }
 
@@ -1557,7 +1573,7 @@ export { coreVirtualize }
 export function createAdapterAgentApprovalFeature(AgentApproval: AdapterFeatureComponent<AgentApprovalProps>): StaticTableFeature;
 
 // @public
-export function createAdapterBatchEditing(EditableCell: AdapterEditingComponents["EditableCell"], BatchEditBar: AdapterEditingComponents["BatchEditBar"]): AdapterEditingFeatures["batchEditing"];
+export function createAdapterBatchEditing(EditableCell: AdapterEditingComponents["EditableCell"], BatchEditBar: AdapterEditingComponents["BatchEditBar"]): RowTypedEditingFeatures["batchEditing"];
 
 // @public
 export function createAdapterColumnLayoutFamily(factories: AdapterColumnLayoutFamilyFactories): () => readonly StaticTableFeature[];
@@ -1566,49 +1582,55 @@ export function createAdapterColumnLayoutFamily(factories: AdapterColumnLayoutFa
 export function createAdapterCommandPaletteFeature(CommandPalette: AdapterFeatureComponent<AdapterCommandPaletteProps>, Trigger?: AdapterFeatureComponent<AdapterCommandPaletteTriggerProps>): AdapterCommandPaletteFeature;
 
 // @public
-export function createAdapterContextMenuFeature(ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>): AdapterContextMenuFeature;
+export function createAdapterContextMenuFeature(ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>): RowTypedFactory<AdapterContextMenuFeature>;
 
 // @public
 export function createAdapterEditHistory(UndoRedoButtons?: AdapterEditingComponents["UndoRedoButtons"]): AdapterEditingFeatures["editHistory"];
 
 // @public
-export function createAdapterEditing(EditableCell: AdapterEditingComponents["EditableCell"]): AdapterEditingFeatures["editing"];
+export function createAdapterEditing(EditableCell: AdapterEditingComponents["EditableCell"]): RowTypedEditingFeatures["editing"];
 
 // @public
-export function createAdapterEditingFamily(factories: AdapterEditingFamilyFactories): EditingFamilyFactory;
+export function createAdapterEditingFamily(factories: AdapterEditingFamilyFactories): RowTypedFactory<EditingFamilyFactory>;
 
 // @public
-export function createAdapterEditingFeatures(components: AdapterEditingComponents): AdapterEditingFeatures;
+export function createAdapterEditingFeatures(components: AdapterEditingComponents): RowTypedEditingFeatures;
 
 // @public
-export function createAdapterFilteringFamily(factories: AdapterFilteringFamilyFactories): FilteringFamilyFactory;
+export function createAdapterExportCsvFeature(ExportCsvButton: AdapterFeatureComponent<ToolbarEntrySlotProps>): AdapterExportCsvFeature;
 
 // @public
-export function createAdapterFiltersFeature(components: AdapterFiltersComponents): AdapterFiltersFeature;
+export function createAdapterFilteringFamily(factories: AdapterFilteringFamilyFactories): RowTypedFactory<FilteringFamilyFactory>;
 
 // @public
-export function createAdapterFiltersFeatureOn(components: AdapterFiltersComponents, engine: FilterEngine): AdapterFiltersFeature;
+export function createAdapterFiltersFeature(components: AdapterFiltersComponents): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
-export function createAdapterGroupingFeature(components: AdapterGroupingComponents): AdapterGroupingFeature;
+export function createAdapterFiltersFeatureOn(components: AdapterFiltersComponents, engine: FilterEngine): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
-export function createAdapterGroupingPanelFeature(components: AdapterGroupingPanelComponents): AdapterGroupingPanelFeature;
+export function createAdapterGroupingFeature(components: AdapterGroupingComponents): RowTypedFactory<AdapterGroupingFeature>;
 
 // @public
-export function createAdapterRowDetailFeatures(components: AdapterRowDetailComponents): AdapterRowDetailFeatures;
+export function createAdapterGroupingPanelFeature(components: AdapterGroupingPanelComponents): RowTypedFactory<AdapterGroupingPanelFeature>;
 
 // @public
-export function createAdapterRowEditing(EditableCell: AdapterEditingComponents["EditableCell"], RowEditActions: AdapterEditingComponents["RowEditActions"]): AdapterEditingFeatures["rowEditing"];
+export function createAdapterRowDetailFeatures(components: AdapterRowDetailComponents): RowTypedRowDetailFeatures;
 
 // @public
-export function createAdapterRowReorderFeature(components: AdapterRowReorderComponents): AdapterRowReorderFeature;
+export function createAdapterRowEditing(EditableCell: AdapterEditingComponents["EditableCell"], RowEditActions: AdapterEditingComponents["RowEditActions"]): RowTypedEditingFeatures["rowEditing"];
 
 // @public
-export function createAdapterStandardFeatures(factories: AdapterStandardFeatureFactories): StandardFeaturesFactory;
+export function createAdapterRowReorderFeature(components: AdapterRowReorderComponents): RowTypedFactory<AdapterRowReorderFeature>;
+
+// @public
+export function createAdapterStandardFeatures(factories: AdapterStandardFeatureFactories): RowTypedFactory<StandardFeaturesFactory>;
 
 // @public
 export function createAdapterTableAssistantFeature(TableAssistant: AdapterFeatureComponent<TableAssistantProps>): StaticTableFeature;
+
+// @public
+export function createAdapterTreeFeature(components: AdapterTreeComponents): AdapterTreeFeature;
 
 // @public
 export function createAdapterUndoRedoButtons(UndoRedoButtons?: AdapterEditingComponents["UndoRedoButtons"]): AdapterEditingFeatures["undoRedoButtons"];
@@ -2462,7 +2484,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     fullscreen?: boolean;
     getCellSpan?: GetCellSpan<TRow>;
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
     groupBy?: string | readonly string[] | null;
     headerFilters?: boolean;
     multiSort?: boolean;
@@ -2520,8 +2542,8 @@ export interface FeatureProviderProps<TRow = unknown> {
 }
 
 // @public
-export function FeatureProviders(input: {
-    readonly props: object & FeatureProviderProps["table"];
+export function FeatureProviders<TProps extends object & FeatureProviderProps["table"]>(input: {
+    readonly props: TProps;
     readonly children: ReactNode;
 }): ReactNode;
 
@@ -2776,6 +2798,12 @@ export { FindButtonProps }
 
 // @public
 export function findButtonRender(Button: AdapterFeatureComponent<AdapterFindButtonProps>): FeatureRender<ToolbarEntrySlotProps>;
+
+// @public
+export interface FindFollow {
+    readonly find?: Pick<FindInTableState, "open" | "query" | "walk">;
+    readonly trackFocus?: (cell: GridCell) => void;
+}
 
 export { FindInTableState }
 
@@ -4080,6 +4108,8 @@ export { NestedTableParent }
 
 export { nextPinSide }
 
+export { NoCall }
+
 export { normalizeEditorOptions }
 
 // @public
@@ -4625,6 +4655,29 @@ export { RowTreeMoveHandler }
 
 export { RowTreeParentRef }
 
+// @public
+export interface RowTypedEditingFeatures extends AdapterEditingFeatures {
+    readonly batchEditing: RowTypedFactory<AdapterEditingFeatures["batchEditing"]>;
+    readonly editing: RowTypedFactory<AdapterEditingFeatures["editing"]>;
+    readonly rowEditing: RowTypedFactory<AdapterEditingFeatures["rowEditing"]>;
+}
+
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
+// @public
+export interface RowTypedRowDetailFeatures extends AdapterRowDetailFeatures {
+    readonly nestedTable: RowTypedFactory<AdapterRowDetailFeatures["nestedTable"]>;
+    readonly rowDetail: RowTypedFactory<AdapterRowDetailFeatures["rowDetail"]>;
+}
+
 export { RowValidator }
 
 export { runRowAction }
@@ -4909,6 +4962,14 @@ export interface StandardFeatureOptions<TRow> {
 export interface StandardFeaturesFactory {
     (): StaticTableFeature[];
     <TRow>(options?: StandardFeatureOptions<TRow>): TableFeature<TRow>[];
+}
+
+// @public
+export interface StaticExportCsvOptions extends Omit<ExportCsvOptions, "onBeforeExport" | "onAfterExport" | "request" | "fetchAll"> {
+    readonly fetchAll?: never;
+    readonly onAfterExport?: never;
+    readonly onBeforeExport?: never;
+    readonly request?: never;
 }
 
 // @public
@@ -5269,6 +5330,17 @@ export { TreeEntry }
 
 export { TreeExpansionState }
 
+// @public
+export interface TreeFeatureOptions<TRow> {
+    expandedIds?: readonly string[];
+    getChildren?: (row: TRow) => readonly TRow[] | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
+    hasChildren?: (row: TRow) => boolean;
+    onExpandedIdsChange?: (ids: string[]) => void;
+    onLoadChildren?: (row: TRow) => void | Promise<void>;
+    treeColumn?: string;
+}
+
 export { treeRowAria }
 
 // @public
@@ -5447,7 +5519,7 @@ export function useFeatureState<T>(stateKey: FeatureStateKey<T>): T | undefined;
 export function useFilterTriggerToggle(open: boolean, setOpen: (next: boolean | ((current: boolean) => boolean)) => void): FilterTriggerToggle;
 
 // @public
-export function useFindFocus(current: GridCell | null, focusCell: (cell: GridCell) => void, selectRange: (range: CellRange | null) => void): void;
+export function useFindFocus(current: GridCell | null, focusCell: (cell: GridCell) => void, selectRange: (range: CellRange | null) => void, follow?: FindFollow): void;
 
 // @public
 export interface UseFindInTableOptions<TRow> {

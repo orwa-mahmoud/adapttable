@@ -651,7 +651,7 @@ export function tree<TRow>(options?: TreeFeatureOptions<TRow>): AdaptTableFeatur
 export interface TreeFeatureOptions<TRow> {
     readonly expandedIds?: MaybeSignal<readonly string[]>;
     readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    readonly getParentId?: (row: TRow) => string | undefined;
+    readonly getParentId?: (row: TRow) => string | null | undefined;
     readonly hasChildren?: (row: TRow) => boolean;
     readonly onExpandedIdsChange?: (ids: string[]) => void;
     readonly onLoadChildren?: (row: TRow) => void | Promise<void>;

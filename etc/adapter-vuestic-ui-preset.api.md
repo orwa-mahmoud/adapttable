@@ -6,6 +6,8 @@
 
 import { BulkAction } from '@adapttable/vue';
 import { FilterDef } from '@adapttable/vue';
+import { NoCall } from '@adapttable/vue';
+import { RowTypedFeatureList } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 import { UseSavedViewsOptions } from '@adapttable/vue';
@@ -23,6 +25,9 @@ export interface StandardFeatureOptions<TRow> {
 
 // @public
 export function standardFeatures(): StaticTableFeature[];
+
+// @public
+export function standardFeatures<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 
 // @public (undocumented)
 export function standardFeatures<TRow>(options?: StandardFeatureOptions<TRow>): TableFeature<TRow>[];

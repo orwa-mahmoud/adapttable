@@ -18,6 +18,7 @@ import { RowPatchStreamHandle } from '@adapttable/core';
 import { RowPatchStreamReconnect } from '@adapttable/core';
 import { RowPatchStreamState } from '@adapttable/core/binding';
 import { RowPatchStreamStatus } from '@adapttable/core';
+import { RowPatchUpdater } from '@adapttable/core/stream';
 import { StreamSocket } from '@adapttable/core';
 import { StreamSocketEvent } from '@adapttable/core';
 import { UpdatePatch } from '@adapttable/core';
@@ -51,6 +52,8 @@ export { RowPatchStreamState }
 
 export { RowPatchStreamStatus }
 
+export { RowPatchUpdater }
+
 export { StreamSocket }
 
 export { StreamSocketEvent }
@@ -79,7 +82,7 @@ export interface UseRowPatchStreamOptions<TRow> {
     event?: string;
     eventSource?: string;
     getRowId: (row: TRow) => string;
-    onPatch: (update: (rows: readonly TRow[]) => readonly TRow[]) => void;
+    onPatch: (update: RowPatchUpdater<TRow>) => void;
     onPatches?: (patches: readonly RowPatch<TRow>[]) => void;
     parse?: (frame: string) => readonly RowPatch<TRow>[];
     protocols?: string | string[];

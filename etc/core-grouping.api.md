@@ -867,6 +867,9 @@ export interface IncrementalViewConfig<TRow> {
 }
 
 // @public
+export type PaginationMode = "infinite" | "paged" | "auto";
+
+// @public
 export function parseGroupAggregateOverrides(value: string | null | undefined): GroupAggregateOverrides;
 
 // @public
@@ -1488,9 +1491,11 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
     readonly sortBy: string | undefined;

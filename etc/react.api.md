@@ -194,6 +194,7 @@ import { MultiSelectEditorSlots as MultiSelectEditorSlots_2 } from '@adapttable/
 import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { NumberOp } from '@adapttable/core';
 import { OverlayDismissOptions } from '@adapttable/core';
 import { PageSelector } from '@adapttable/core';
@@ -266,6 +267,7 @@ import { SavedViewVisibility } from '@adapttable/core';
 import { SearchInputState } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
+import { serializeTableQuery } from '@adapttable/core';
 import { ServerFilterKeys } from '@adapttable/core';
 import { serverFilterKeys } from '@adapttable/core';
 import { ServerFilterKeysInput } from '@adapttable/core';
@@ -336,7 +338,9 @@ export { Aggregatable }
 export { AggregatableConfig }
 
 // @public
-export function aggregate<TRow>(spec: AggregateSpec, options?: AggregateOptions<TRow>): SummaryRowFn<TRow>;
+export function aggregate<TRow>(spec: AggregateSpec, options?: Omit<AggregateOptions<TRow>, "columns"> & {
+    columns?: readonly ColumnDef<TRow>[] | readonly ColumnMetadata<TRow>[];
+}): SummaryRowFn<TRow>;
 
 export { AggregateFormatContext }
 
@@ -756,7 +760,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     fullscreen?: boolean;
     getCellSpan?: GetCellSpan<TRow>;
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
     groupBy?: string | readonly string[] | null;
     headerFilters?: boolean;
     multiSort?: boolean;
@@ -944,6 +948,8 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 
 export { NestedTableParent }
 
+export { NoCall }
+
 export { NumberOp }
 
 export { OverlayDismissOptions }
@@ -1109,6 +1115,16 @@ export { RowReorderSnapshot }
 
 export { RowStyle }
 
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
 export { RowValidator }
 
 export { SAVED_VIEW_VERSION }
@@ -1142,6 +1158,8 @@ export { SearchInputState }
 export { SelectionState }
 
 export { SelectionStats }
+
+export { serializeTableQuery }
 
 export { ServerFilterKeys }
 

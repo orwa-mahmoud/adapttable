@@ -2,7 +2,8 @@ import { createElement } from "react";
 
 import { extendFeature, slotRender } from "../features/providers";
 import { TREE_CELL, TREE_TOGGLE } from "../features/slotKeys";
-import { tree as coreTree } from "../features/tree";
+import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
+import { tree as coreTree, type TreeFeatureOptions } from "../features/tree";
 import type { TreeCellProps } from "../tree/TreeCell";
 import type { TreeToggleProps } from "../tree/TreeToggle";
 import type { AdapterFeatureComponent } from "./component";
@@ -24,7 +25,9 @@ export interface AdapterTreeComponents {
  *
  * @public
  */
-export type AdapterTreeFeature = typeof coreTree;
+export type AdapterTreeFeature = RowTypedFactory<
+  <TRow>(options?: TreeFeatureOptions<TRow>) => TableFeature<TRow>
+>;
 
 /**
  * Tree rows drawn with a kit's own chevron.
@@ -44,7 +47,7 @@ export function createAdapterTreeFeature(
       createElement(components.TreeToggle, props)
     ),
   ];
-  const tree = <TRow>(options?: Parameters<typeof coreTree<TRow>>[0]) =>
+  const tree = <TRow>(options?: TreeFeatureOptions<TRow>) =>
     extendFeature(coreTree<TRow>(options), renders);
   return tree as AdapterTreeFeature;
 }

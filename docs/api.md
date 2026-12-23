@@ -91,9 +91,9 @@ Options of the `headerFilters` feature from `@adapttable/<kit>/header-filters`.
 
 Selection turns on with the `selection(options?)` feature from
 `@adapttable/<kit>/selection` (`selectedIds`, `onSelectionChange`, `getId`,
-`defaultSelectedIds`). Core's option type is `SelectionFeatureOptions`.
-Angular's is `SelectionOptions`. Vue's is `VueSelectionOptions`, and its ids
-may be a ref or a getter. See [selection](./selection.md).
+`defaultSelectedIds`). Its option type is `SelectionFeatureOptions` in every
+binding; `selectedIds` may be a ref or a getter in Vue, and a signal in
+Angular. See [selection](./selection.md).
 
 | Prop               | Type                       | Default          | Description                                                                                                                                                                                                               |
 | ------------------ | -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1241,6 +1241,11 @@ RowReorderController` — the keyboard grab, drag and drop, the mobile swap and
   with the same rows, columns and first row index and a query that contains
   the previous one, it reads only the previous hits; anything else scans every
   cell as `findMatches` does. Takes `FindMatchesOptions`; each table keeps one.
+- `createFindFocus()` — how a grid follows the find bar. Call the function it
+  returns after each render that changes the find state, with the
+  `FindFocusState` and the `FindFocusGrid` to move: a step focuses and selects
+  its match once, a typed query selects its match, and a bar that closes under
+  the reader's focus hands it to the last match.
 - `createHeaderFilterOverlay(options: HeaderFilterOverlayOptions):
 HeaderFilterOverlayController` — one header filter's open state and reset
   key. `HeaderFilterOverlaySnapshot`, `isHeaderFilterOpen`,
@@ -2959,6 +2964,7 @@ options those factories set.
 | `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this; `TRow` is the row of the table they are written in, or the one their callback names.                                 |
 | `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                                                           |
 | `RowTypedFactory<TFactory>`    | A row-aware factory whose callbacks take their row type from the table the feature is written in. It adds one form no call matches, which takes `NoCall` and returns `RowTypedFeature<TRow>`; both exist for the type checker alone. |
+| `RowTypedFeatureList<TRow>`    | Vue: what a row-aware factory that returns several features promises, such as `editingFamily()`. Exists for the type checker alone.                                                                                                  |
 | `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                                                        |
 | `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                                                           |
 | `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend.                                       |

@@ -10,6 +10,7 @@ import { GroupAggregateOverrides } from '@adapttable/react/features';
 import { GroupingPanelChromeProps } from '@adapttable/react/adapter';
 import { GroupSort } from '@adapttable/react/features';
 import { ReactNode } from 'react';
+import { RowTypedFactory } from '@adapttable/react';
 
 export { GroupAggregateOverride }
 
@@ -19,7 +20,7 @@ export { GroupAggregateOverrides }
 export function GroupingPanel<TRow>(input: Readonly<RadixGroupingPanelProps<TRow>>): ReactNode;
 
 // @public
-export const groupingPanel: AdapterGroupingPanelFeature;
+export const groupingPanel: RowTypedFactory<AdapterGroupingPanelFeature>;
 
 export { GroupSort }
 
