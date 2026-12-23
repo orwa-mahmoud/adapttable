@@ -199,19 +199,6 @@ const LOOK: KitCardsLook = {
 
 const useLook = (): KitCardsLook => LOOK;
 
-function CardHost(props: {
-  readonly children?: ReactNode;
-  readonly style?: CSSProperties;
-  readonly "data-passthrough"?: string;
-  readonly "data-adapttable-part"?: string;
-}) {
-  if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <div aria-hidden style={{ height: props.style?.height }} />;
-  }
-  if (props["data-passthrough"] != null) return <>{props.children}</>;
-  return <Card {...props} />;
-}
-
 /** Mobile rendering: one Mantine Card per row with labelled key/value rows. */
 export const MobileCards = /* @__PURE__ */ createMobileCards<{
   readonly bodyRef: RefObject<HTMLDivElement | null>;
@@ -245,7 +232,7 @@ export const MobileCards = /* @__PURE__ */ createMobileCards<{
   ),
   useChrome: (props, compact) => ({
     classNames: { cards: props.className },
-    hosts: { List: Stack, Card: CardHost },
+    hosts: { List: Stack, Card },
     listProps: {
       gap: compact ? "xs" : "sm",
       ref: props.bodyRef,
