@@ -1,6 +1,4 @@
-import type { Locator } from "@playwright/test";
-
-import { partSelector, type Stage } from "../stage";
+import { scroller } from "../kit";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
 /** The height the table scrolls inside, so the page itself stands still. */
@@ -8,25 +6,6 @@ const MAX_HEIGHT = 480;
 
 /** How long the jump to the last rows takes, in milliseconds. */
 const JUMP_MS = 1500;
-
-/**
- * The element that scrolls the rows: the table's scroll box in most kits,
- * Ant Design's own body or virtual list in its kits.
- */
-async function scroller(stage: Stage): Promise<Locator> {
-  const candidates = stage.demo.locator(
-    `${partSelector("scroll-box")}, .ant-table-body, .ant-table-tbody-virtual-holder`
-  );
-  const count = await candidates.count();
-  for (let index = 0; index < count; index++) {
-    const candidate = candidates.nth(index);
-    const scrolls = await candidate.evaluate(
-      (element) => element.scrollHeight > element.clientHeight + 1
-    );
-    if (scrolls) return candidate;
-  }
-  throw new Error("No element of the table scrolls its rows");
-}
 
 /** Scroll through fifty thousand rows, then jump to the last ones. */
 export const scale: ClipStep = {
