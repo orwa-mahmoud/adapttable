@@ -288,8 +288,8 @@ const slots: GroupingPanelSlots = {
     <Box
       component="span"
       sx={{
-        pl: 1.5,
-        pr: 0.5,
+        paddingInlineStart: 1.5,
+        paddingInlineEnd: 0.5,
         minHeight: 36,
         display: "inline-flex",
         alignItems: "center",

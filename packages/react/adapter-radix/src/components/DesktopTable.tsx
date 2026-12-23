@@ -235,6 +235,9 @@ function Foot(
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 
+/** The badge follows the caption, whichever way the page reads. */
+const SORT_INDEX_GAP: CSSProperties = { marginInlineStart: "var(--space-1)" };
+
 const SORT_BUTTON: CSSProperties = {
   cursor: "pointer",
   font: "inherit",
@@ -277,7 +280,7 @@ function SortLabel({
           size="1"
           color="gray"
           radius="full"
-          ml="1"
+          style={SORT_INDEX_GAP}
         >
           {index}
         </Badge>
