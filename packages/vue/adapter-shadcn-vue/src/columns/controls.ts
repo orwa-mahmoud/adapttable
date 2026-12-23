@@ -27,7 +27,7 @@ function columnButtonVariant({
   variant,
 }: ColumnMenuButtonProps): "default" | "ghost" | "outline" {
   if (variant === "primary") return "default";
-  if (icon === "pin" && attrs["aria-pressed"] === true) return "default";
+  if (icon === "pin" && attrs["data-active"] === true) return "default";
   return icon || variant === "quiet" ? "ghost" : "outline";
 }
 

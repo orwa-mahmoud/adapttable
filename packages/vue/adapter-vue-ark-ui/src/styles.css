@@ -1020,7 +1020,7 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.adapttable-ark-ui-button[data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.adapttable-ark-ui-button[data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapttable-ark-ui-accent);
   background: var(--adapttable-ark-ui-accent);
   color: var(--adapttable-ark-ui-background);

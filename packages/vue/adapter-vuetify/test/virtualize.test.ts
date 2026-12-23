@@ -84,7 +84,10 @@ it.each([false, true])(
       });
       wrappers.push(wrapper);
       await settle();
-      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(
+        mobile ? 1 : 2
+      );
       expect(
         wrapper.findAll(part(mobile ? "card" : "row")).length
       ).toBeLessThan(80);

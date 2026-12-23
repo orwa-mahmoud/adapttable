@@ -13,6 +13,7 @@ for (const test of rowMenuTests({
   rowActions,
   selection,
   bulkActions,
+  menuIsList: true,
   danger: ".text-error",
   install: (app) =>
     app.use(

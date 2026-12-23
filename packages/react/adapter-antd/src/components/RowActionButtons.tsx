@@ -6,8 +6,15 @@ import {
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import { Button, Dropdown, Tooltip, Typography } from "antd";
-import { type ReactNode, useRef } from "react";
+import { Button, Dropdown, type MenuRef, Tooltip, Typography } from "antd";
+import {
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  type RefAttributes,
+  useEffect,
+  useRef,
+} from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 
@@ -67,6 +74,20 @@ const MENU_PART: KitDataAttributes = {
 };
 const MENU_SELECTOR = '[data-adapttable-part="row-actions-menu"]';
 
+/**
+ * antd's menu, taking the focus as it opens. It mounts with each opening and
+ * adds no element of its own.
+ */
+function FocusedMenu({ menu }: Readonly<{ menu: ReactNode }>) {
+  const menuRef = useRef<MenuRef>(null);
+  useEffect(() => {
+    menuRef.current?.focus({ preventScroll: true });
+  }, []);
+  return isValidElement<RefAttributes<MenuRef>>(menu)
+    ? cloneElement(menu, { ref: menuRef })
+    : menu;
+}
+
 function Menu({
   label,
   minTargetSize,
@@ -76,7 +97,8 @@ function Menu({
   return (
     <Dropdown
       trigger={["click"]}
-      autoFocus
+      destroyOnHidden
+      popupRender={(menu) => <FocusedMenu menu={menu} />}
       onOpenChange={(open) => {
         // The menu goes with the focus in it: the button takes it back.
         if (!open && document.activeElement?.closest(MENU_SELECTOR)) {

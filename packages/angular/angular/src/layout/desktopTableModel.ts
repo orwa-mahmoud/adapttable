@@ -82,10 +82,16 @@ export abstract class AdaptDesktopTableModel<
         observer.disconnect();
       });
     });
-    // While a column is pinned, the scroll box's width decides which pins fit.
+    // The scroll box's width decides which pins and optional columns fit.
     afterRenderEffect((onCleanup) => {
       const table = this.view().table;
-      if (Object.keys(table.layout().state.pinned).length === 0) return;
+      if (
+        Object.keys(table.layout().state.pinned).length === 0 &&
+        table
+          .allColumns()
+          .every((column) => column.responsivePriority === undefined)
+      )
+        return;
       const head = this.host.nativeElement.querySelector("thead");
       if (!head) return;
       onCleanup(observeScrollBoxWidth(head, table.reportPinBoxWidth));
@@ -120,12 +126,14 @@ export abstract class AdaptDesktopTableModel<
   }): Attrs | undefined {
     const table = this.view().table;
     if (table.featureOptions.resizableColumns !== true) return undefined;
+    const name = this.columnName(column);
     // An attribute record copies the handle's own properties.
     return {
       ...injectColumnResize(
         column.key,
         table.layout().setWidth,
-        `${table.labels().resizeColumn}: ${this.columnName(column)}`
+        `${table.labels().resizeColumn}: ${name}`,
+        { column: name, labels: table.labels(), say: table.announce }
       ),
     };
   }

@@ -114,12 +114,28 @@ export abstract class AdaptColumnMenuModel {
   protected readonly query = signal("");
   protected readonly reorderKey = REORDER_COLUMN_KEY;
   protected readonly actionsKey = ACTIONS_COLUMN_KEY;
-  protected readonly drag = injectColumnDrag();
+  private readonly table = inject(ADAPTTABLE_SLOT_TABLE, { optional: true });
+  private readonly allRows = computed(() =>
+    columnMenuRows(this.props().allColumns, this.props().layout)
+  );
+  protected readonly drag = injectColumnDrag({
+    announce: (key) => {
+      const say = this.table?.announce;
+      const rows = this.allRows();
+      const row = rows.find((candidate) => candidate.key === key);
+      return (
+        say &&
+        row && {
+          column: row.name,
+          labels: this.table?.labels?.() ?? {},
+          total: rows.length,
+          say,
+        }
+      );
+    },
+  });
   protected readonly rows = computed(() =>
-    filterColumnMenuRows(
-      columnMenuRows(this.props().allColumns, this.props().layout),
-      this.query()
-    )
+    filterColumnMenuRows(this.allRows(), this.query())
   );
   protected showAll(): void {
     showAllColumns(this.rows(), this.props().layout);

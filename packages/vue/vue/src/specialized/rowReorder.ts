@@ -128,6 +128,20 @@ function sameSourceView<TRow>(
     keys.every((key) => Object.is(previousState[key], nextState[key]))
   );
 }
+/** What the reader asked to see: a new one shows the rows in other places. */
+function viewKey<TRow>(source: TableSource<TRow>): string {
+  return stableKey([
+    source.search,
+    source.sortBy,
+    source.sortDir,
+    source.sortLevels,
+    source.extra,
+    source.groupBy,
+    source.filterTree,
+    source.paginationMode === "paged" ? source.page : undefined,
+    source.limit,
+  ]);
+}
 /** The marks and the paint of the lifted row and of the row under it. */
 function rowMarks<TRow>(
   snapshot: RowReorderSnapshot<TRow>,
@@ -382,6 +396,9 @@ export function rowReorder<TRow>(
       };
     };
     let previousSession: ReturnType<typeof readSession> | undefined;
+    // What the interactions in progress belong to.
+    let token = {};
+    let holding = false;
     const session = computed(() => {
       const previous = previousSession;
       const next = readSession();
@@ -399,7 +416,14 @@ export function rowReorder<TRow>(
           ? previous
           : next;
       previousSession = current;
-      return current;
+      // The controller finds a held row by its id, so live rows arriving
+      // under the reader's hand leave it held.
+      const follows =
+        holding &&
+        previous?.active === next.active &&
+        viewKey(previous.source) === viewKey(next.source);
+      if (current !== previous && !follows) token = {};
+      return token;
     });
     const model = useRowReorder(() => ({
       ...rowReorderRuntimeOptions(
@@ -419,7 +443,11 @@ export function rowReorder<TRow>(
     }));
     watch(
       model,
-      (value) => context.state.set(rowReorderModelKey<TRow>(), value),
+      (value) => {
+        const { lifted, pendingMove } = value.snapshot;
+        holding = lifted !== null && pendingMove === null;
+        context.state.set(rowReorderModelKey<TRow>(), value);
+      },
       { immediate: true, flush: "sync" }
     );
   }

@@ -129,6 +129,34 @@ describe("live saved-view options", () => {
     expect(first.setItem).not.toHaveBeenCalled();
   });
 
+  it("says why the store refused a change, until one is kept", async () => {
+    const refusal = new Error("Quota reached");
+    const { store, resolve } = deferredViews();
+    const views = injectSavedViews({
+      storageKey: "views",
+      store: {
+        ...store,
+        save: vi
+          .fn<SavedViewsStore["save"]>()
+          .mockRejectedValueOnce(refusal)
+          .mockResolvedValue(undefined),
+      },
+      urlSync: false,
+      injector: TestBed.inject(Injector),
+    });
+    resolve([]);
+    await Promise.resolve();
+    expect(views.error()).toBeUndefined();
+    views.save("Refused");
+    await vi.waitFor(() => {
+      expect(views.error()).toBe(refusal);
+    });
+    views.save("Kept");
+    await vi.waitFor(() => {
+      expect(views.error()).toBeUndefined();
+    });
+  });
+
   it("ignores replaced store loads and disconnects the current load on destroy", async () => {
     const first = deferredViews();
     const next = deferredViews();

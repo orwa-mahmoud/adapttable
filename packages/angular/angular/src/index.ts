@@ -34,7 +34,11 @@ export {
   type Renderer,
   resolveColumns,
 } from "./columnDef";
-export { type ColumnDrag, injectColumnDrag } from "./columns/columnDrag";
+export {
+  type ColumnDrag,
+  type ColumnDragOptions,
+  injectColumnDrag,
+} from "./columns/columnDrag";
 export {
   type ColumnLayout,
   columnLayoutFor,

@@ -29,7 +29,7 @@ function button(control: ColumnMenuButtonProps) {
   // A pinned column's pin button is Ant Design Vue's primary button.
   const pinned =
     control.attrs["data-adapttable-part"] === "column-menu-pin" &&
-    control.attrs["aria-pressed"] === true;
+    control.attrs["data-active"] === true;
   return antdButton(
     {
       "aria-label": control.label,

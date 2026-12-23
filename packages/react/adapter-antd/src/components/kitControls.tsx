@@ -29,6 +29,7 @@ import {
 import {
   Button as AntButton,
   ConfigProvider,
+  Flex,
   Popover as AntPopover,
   Typography as AntTypography,
 } from "antd";
@@ -291,7 +292,8 @@ function MoveConfirmation({
     cancelRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div
+    <Flex
+      vertical
       data-adapttable-part="row-move-menu-content"
       style={MOVE_PANEL}
       onClick={stopClick}
@@ -334,7 +336,7 @@ function MoveConfirmation({
           </AntButton>
         </div>
       </div>
-    </div>
+    </Flex>
   );
 }
 

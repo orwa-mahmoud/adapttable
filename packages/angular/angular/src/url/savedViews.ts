@@ -49,6 +49,11 @@ export interface SavedViewsState extends Omit<
   readonly views: Signal<readonly SavedView[]>;
   /** The default view, when one is set. */
   readonly defaultView: Signal<SavedView | undefined>;
+  /**
+   * Why the last change was not kept, or the list did not load; `undefined`
+   * once a change is kept or a load succeeds.
+   */
+  readonly error: Signal<unknown>;
 }
 
 /**
@@ -103,6 +108,7 @@ export function injectSavedViews(
   return {
     views: computed(() => snapshot().views),
     defaultView: computed(() => snapshot().defaultView),
+    error: computed(() => snapshot().error),
     save: controller.save,
     apply: controller.apply,
     remove: controller.remove,

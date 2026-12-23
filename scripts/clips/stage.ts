@@ -50,6 +50,36 @@ export interface StageOptions {
   readonly aiEndpoint: string | null;
 }
 
+/** In the page: whether an element has kept its place and nothing moves it. */
+async function standsStill(element: Element): Promise<boolean> {
+  const place = (): string => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [x, y, width, height].join(" ");
+  };
+  const before = place();
+  for (let frame = 0; frame < 3; frame++) {
+    await new Promise(requestAnimationFrame);
+    if (place() !== before) return false;
+  }
+  const moves = (animation: Animation): boolean =>
+    animation.playState === "running" &&
+    animation.effect?.getComputedTiming().iterations !== Infinity;
+  for (
+    let parent: Element | null = element;
+    parent;
+    parent = parent.parentElement
+  ) {
+    if (parent.getAnimations().some(moves)) return false;
+  }
+  return true;
+}
+
+/** In the page: how far an element can still scroll down, after a frame. */
+async function roomBelow(element: Element): Promise<number> {
+  await new Promise(requestAnimationFrame);
+  return element.scrollHeight - element.clientHeight - element.scrollTop;
+}
+
 export class Stage {
   readonly page: Page;
   readonly kit: ClipKit;
@@ -191,29 +221,13 @@ export class Stage {
     }
   }
 
-  /** Wait until no finite animation runs on an element or above it. */
+  /**
+   * Wait until an element stands still: no finite animation runs on it or
+   * above it, and its box is the same for three frames. Some kits draw a
+   * surface first and put it beside its button in a later frame.
+   */
   async settle(target: Locator): Promise<void> {
-    await expect
-      .poll(() =>
-        target.evaluate((element) => {
-          let running = 0;
-          for (
-            let parent: Element | null = element;
-            parent;
-            parent = parent.parentElement
-          ) {
-            running += parent
-              .getAnimations()
-              .filter(
-                (animation) =>
-                  animation.playState === "running" &&
-                  animation.effect?.getComputedTiming().iterations !== Infinity
-              ).length;
-          }
-          return running;
-        })
-      )
-      .toBe(0);
+    await expect.poll(() => target.evaluate(standsStill)).toBe(true);
   }
 
   /** The box of a visible element; an error names what has none. */
@@ -314,15 +328,28 @@ export class Stage {
   }
 
   /**
-   * Turn the wheel over an element, in small turns that grow, as a hand
-   * scrolls a long list.
+   * Turn the wheel over an element that scrolls, faster with every turn. The
+   * page behind it stands still: the first turn waits until nothing covers
+   * the element, such as the backdrop of a menu that is fading out, and no
+   * turn goes past the rows the element has.
    */
   async wheel(target: Locator, distance: number, turns = 12): Promise<void> {
     await this.glide(target);
+    await expect
+      .poll(() =>
+        target.evaluate(
+          (element, { x, y }) =>
+            element.contains(document.elementFromPoint(x, y)),
+          this.at
+        )
+      )
+      .toBe(true);
     // Turn k is k parts of the whole: the turns add up to the distance.
     const parts = (turns * (turns + 1)) / 2;
     for (let turn = 1; turn <= turns; turn++) {
-      await this.page.mouse.wheel(0, (distance * turn) / parts);
+      const room = await target.evaluate(roomBelow);
+      const by = Math.min((distance * turn) / parts, room);
+      if (by > 0) await this.page.mouse.wheel(0, by);
       await this.hold(40);
     }
   }

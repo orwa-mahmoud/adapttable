@@ -9,6 +9,9 @@
  *   node scripts/record-clips.mjs --feature pivot         one feature, every kit
  *   node scripts/record-clips.mjs --dry-run               play, record nothing
  *
+ * The run serves its own build on port 4321, or on the port `CLIPS_PORT`
+ * names, and stops when another server holds that port.
+ *
  * The kits and features come from `apps/showcase/matrix.mjs`. Each page of
  * the built showcase is played by Playwright with a visible pointer, its
  * frames are cropped to the table, and ffmpeg (in a package manager's folder,
@@ -257,8 +260,12 @@ async function recordAnswers(base, play, headed) {
  * @returns {Promise<{ ai: { mode: string, endpoints: string[] }, stop: () => void }>}
  */
 async function prepareAi(options, base, plays) {
+  const servers = [];
+  const stop = () => {
+    for (const server of servers) server.stop();
+  };
   const aiPlay = plays.find((play) => play.feature === AI_FEATURE);
-  if (!aiPlay) return { ai: { mode: "scripted", endpoints: [] }, stop() {} };
+  if (!aiPlay) return { ai: { mode: "scripted", endpoints: [] }, stop };
   let mode = aiModeFor(options.ai, {
     hasAnswers: readAnswers() !== null,
     signedIn: claudeSignedIn,
@@ -272,22 +279,19 @@ async function prepareAi(options, base, plays) {
     console.log(
       "The AI clips use the demo's own script: there are no saved answers. Their captions must say the answers are scripted."
     );
-    return { ai: { mode, endpoints: [] }, stop() {} };
+    return { ai: { mode, endpoints: [] }, stop };
   }
-  const servers = [];
   try {
     for (let worker = 0; worker < options.workers; worker++) {
       servers.push(await startAiServer("replay", AI_PORT + worker));
     }
   } catch (error) {
-    for (const server of servers) server.stop();
+    stop();
     throw error;
   }
   return {
     ai: { mode, endpoints: servers.map((server) => server.endpoint) },
-    stop() {
-      for (const server of servers) server.stop();
-    },
+    stop,
   };
 }
 

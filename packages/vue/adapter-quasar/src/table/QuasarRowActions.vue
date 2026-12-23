@@ -57,43 +57,39 @@ function actionAttrs(action: RowActionControl<TRow>) {
 </script>
 
 <template>
-  <span
+  <QuasarButton
     v-if="layout === 'menu' && controls.length"
-    data-adapttable-part="row-actions-menu"
-    :class="classNames.rowActionsMenu"
-    ><QuasarButton
-      :attrs="{
-        'data-adapttable-part': 'row-actions-trigger',
-        'aria-label': label,
-        'aria-expanded': open,
-        class: classNames.rowActionsTrigger,
-        onClick: clicked,
-      }"
-    >
-      <span aria-hidden="true">⋮</span>
-      <QMenu
-        ref="menu"
-        v-model="open"
-        :class="classNames.rowActionsList"
-        data-adapttable-part="row-actions-list"
-        @show="updatePosition"
-      >
-        <div class="adapttable-quasar-row-actions-menu">
-          <QuasarButton
-            v-for="action in controls"
-            :key="action.key"
-            :attrs="actionAttrs(action)"
-            :label="rowActionIconOnly(action) ? undefined : action.label"
-            ><template v-if="rowActionIconOnly(action)"
-              ><span class="q-mr-sm" aria-hidden="true"
-                ><RowActionContent :control="action" /></span
-              >{{ action.label }}</template
-            ></QuasarButton
-          >
-        </div>
-      </QMenu>
-    </QuasarButton></span
+    :attrs="{
+      'data-adapttable-part': 'row-actions-trigger',
+      'aria-label': label,
+      'aria-expanded': open,
+      class: classNames.rowActionsTrigger,
+      onClick: clicked,
+    }"
   >
+    <span aria-hidden="true">⋮</span>
+    <QMenu
+      ref="menu"
+      v-model="open"
+      :class="[classNames.rowActionsMenu, classNames.rowActionsList]"
+      data-adapttable-part="row-actions-menu"
+      @show="updatePosition"
+    >
+      <div class="adapttable-quasar-row-actions-menu">
+        <QuasarButton
+          v-for="action in controls"
+          :key="action.key"
+          :attrs="actionAttrs(action)"
+          :label="rowActionIconOnly(action) ? undefined : action.label"
+          ><template v-if="rowActionIconOnly(action)"
+            ><span class="q-mr-sm" aria-hidden="true"
+              ><RowActionContent :control="action" /></span
+            >{{ action.label }}</template
+          ></QuasarButton
+        >
+      </div>
+    </QMenu>
+  </QuasarButton>
   <template v-else>
     <QuasarButton
       v-for="action in controls"

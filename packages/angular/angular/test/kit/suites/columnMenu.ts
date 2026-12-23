@@ -144,6 +144,18 @@ export function columnMenuTests(
         ).toBeUndefined();
       });
 
+      it("says where the grip's arrow keys put a column", async () => {
+        const { part, settle, open, item } = await mount();
+        await open();
+        part("column-menu-grip", item(0))!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+        );
+        await settle();
+        expect(part("table-status-announcer")?.textContent).toMatch(
+          /moved to 2 of \d/
+        );
+      });
+
       it("moves a column with the grip's arrow keys, and resets the layout", async () => {
         const { part, headers, open, item, settle } = await mount();
         await open();
