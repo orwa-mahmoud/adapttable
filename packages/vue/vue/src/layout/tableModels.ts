@@ -216,7 +216,7 @@ function lazyRow<TRow>(
 }
 
 /**
- * A desktop row's model, kept while its row object and position are
+ * A desktop row's model, kept while its row object, id and position are
  * unchanged: a change to other rows' data, or a recompute of the table model,
  * hands an unchanged row the same model, so it does not redraw. What the row
  * draws from the table's state (attributes, checkbox, cells) is read when the
@@ -226,18 +226,21 @@ function keptRowModels<TRow>(
   table: UseDataTableResult<TRow>,
   selection: () => RowSelection | undefined
 ): (row: TRow, index?: number) => TableRowModel<TRow> {
-  return keptByRow((row, index) => {
-    const key = table.rowKey(row);
-    const checkbox = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
-    return lazyRow(
-      key,
-      row,
-      index,
-      keptAttrs(() => table.rowAttrs(row, index, {})),
-      () => checkbox.value,
-      lazily(() => desktopCells(table, row, index))
-    );
-  });
+  return keptByRow(
+    (row, index) => {
+      const key = table.rowKey(row);
+      const checkbox = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
+      return lazyRow(
+        key,
+        row,
+        index,
+        keptAttrs(() => table.rowAttrs(row, index, {})),
+        () => checkbox.value,
+        lazily(() => desktopCells(table, row, index))
+      );
+    },
+    (row) => table.rowKey(row)
+  );
 }
 
 /**

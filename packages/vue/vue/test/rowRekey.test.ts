@@ -6,7 +6,14 @@
 import { applyRowPatches, rekeyRow, updateRow } from "@adapttable/core";
 import { slotRender } from "@adapttable/core/binding";
 import { describe, expect, it, vi } from "vitest";
-import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
+import {
+  createApp,
+  defineComponent,
+  h,
+  nextTick,
+  reactive,
+  shallowRef,
+} from "vue";
 
 import { dirtyIndicators, editableCellSlotKey, editing } from "../src/editing";
 import { selection } from "../src/features/headlessFactories";
@@ -141,6 +148,20 @@ describe("a rekeyed row in a Vue table", () => {
     table.shell.selection.value?.toggle("a");
     await table.show([{ id: "a2", name: "Ada" }, ROWS[1]!]);
     expect(table.shell.selection.value?.isSelected("a2")).toBe(false);
+    table.unmount();
+  });
+
+  it("draws a row under its new id when the host changes the id in place", async () => {
+    const table = mount();
+    const row = reactive({ id: "a", name: "Ada" });
+    await table.show([row, ROWS[1]!]);
+    expect(table.shell.desktop.value.rows[0]?.key).toBe("a");
+    row.id = "a2";
+    await nextTick();
+    const drawn = table.shell.desktop.value.rows[0];
+    expect(drawn?.key).toBe("a2");
+    drawn?.checkboxAttrs?.onChange();
+    expect(table.shell.selection.value?.isSelected("a2")).toBe(true);
     table.unmount();
   });
 });
