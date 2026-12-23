@@ -1,13 +1,13 @@
 ---
 "@adapttable/shadcn": minor
 "@adapttable/unstyled": minor
-"@adapttable/@adapttable/react": patch
-"@adapttable/@adapttable/antd": patch
-"@adapttable/@adapttable/base-ui": patch
-"@adapttable/@adapttable/chakra": patch
-"@adapttable/@adapttable/mantine": patch
-"@adapttable/@adapttable/mui": patch
-"@adapttable/@adapttable/radix": patch
+"@adapttable/react": patch
+"@adapttable/antd": patch
+"@adapttable/base-ui": patch
+"@adapttable/chakra": patch
+"@adapttable/mantine": patch
+"@adapttable/mui": patch
+"@adapttable/radix": patch
 ---
 
 The pivot panel is styled. `PivotPanel` takes `classNames` with the keys `pivotPanel`, `pivotZone`, `pivotZoneLabel`, `pivotField`, `pivotButton` and `pivotSelect`, and shadcn's comes with its own look. The new `viewsBadge` key styles the "read-only" and "default" marks of the saved views panel, and that panel applies the `className` it is given.
