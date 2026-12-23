@@ -7,6 +7,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupCaption,
   columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
@@ -250,14 +251,16 @@ export function QuasarDesktop<TRow>({
                   class: names.columnGroup,
                 },
                 [
-                  columnGroupHeaderCaption(cell.cell),
-                  toggle
-                    ? requiredControl(
-                        slots.ColumnGroupToggle,
-                        { ...toggle, className: names.columnGroupToggle },
-                        "ColumnGroupToggle"
-                      )
-                    : null,
+                  columnGroupCaption(
+                    columnGroupHeaderCaption(cell.cell),
+                    toggle
+                      ? requiredControl(
+                          slots.ColumnGroupToggle,
+                          { ...toggle, className: names.columnGroupToggle },
+                          "ColumnGroupToggle"
+                        )
+                      : null
+                  ),
                 ]
               );
             }),

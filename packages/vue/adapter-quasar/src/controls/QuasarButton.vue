@@ -13,6 +13,7 @@ const props = defineProps<{
 }>();
 const button = shallowRef<InstanceType<typeof QBtn> | null>(null);
 const attrs = computed(() => quasarAttrs(props.attrs));
+const current = computed(() => props.attrs["aria-current"] === "page");
 useQuasarControlRef(
   () => {
     if (!button.value) return null;
@@ -25,7 +26,16 @@ useQuasarControlRef(
 </script>
 
 <template>
-  <QBtn ref="button" type="button" v-bind="attrs" :label="label" flat no-caps>
+  <QBtn
+    ref="button"
+    type="button"
+    v-bind="attrs"
+    :label="label"
+    :flat="!current"
+    :unelevated="current"
+    :color="current ? 'primary' : undefined"
+    no-caps
+  >
     <slot />
   </QBtn>
 </template>

@@ -18,6 +18,11 @@
   gap: 0.5rem;
   padding-block: 0.75rem;
 }
+/* The page buttons sit at the end of the line. */
+.adapttable-quasar [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+
 /* The field draws its own search icon; it pushes the toolbar controls to the
  * end of the row. */
 .adapttable-quasar [data-adapttable-part="search-field"] {
@@ -46,6 +51,19 @@
   .q-btn {
   min-block-size: 44px;
   min-inline-size: 44px;
+}
+.adapttable-quasar-views-panel [data-adapttable-part="saved-views-title"] {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+/* A sortable header starts where its cells start. */
+.adapttable-quasar [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+}
+.adapttable-quasar th .q-btn[data-adapttable-part="sort-button"] {
+  padding-inline: 0;
 }
 .adapttable-quasar-density-toggle {
   max-inline-size: 100%;
@@ -134,6 +152,10 @@
 .adapttable-quasar-row-actions-menu {
   display: grid;
   padding: 0.25rem;
+}
+.adapttable-quasar-row-actions-menu .q-btn__content {
+  justify-content: flex-start;
+  text-align: start;
 }
 .adapttable-quasar-column-panel {
   inline-size: 28rem;
@@ -374,7 +396,11 @@
   margin: 0;
   min-inline-size: 0;
 }
-.adapttable-quasar-card [data-adapttable-part="card-row"] {
+.adapttable-quasar-card-header [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.adapttable-quasar-card dl > [data-adapttable-part="card-row"] {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr;
   align-items: baseline;
@@ -463,6 +489,21 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   flex-shrink: 0;
+}
+
+/* A choice edited in a table cell gives its text the room its padding would
+   take. */
+.adapttable-quasar
+  td
+  .q-select:has([data-adapttable-part="edit-cell-editor"])
+  .q-field__control {
+  padding-inline: 6px;
+}
+
+/* A value to edit wraps from the line's start, as plain cells do. */
+.adapttable-quasar [data-adapttable-part="edit-cell-activate"] .q-btn__content {
+  justify-content: flex-start;
+  text-align: start;
 }
 
 /* The table's empty and error states are Quasar banners. */

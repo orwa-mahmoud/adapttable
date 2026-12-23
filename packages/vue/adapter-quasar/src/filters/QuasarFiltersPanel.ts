@@ -38,7 +38,7 @@ function useQuasarFiltersPanel(props: {
             QIcon,
             {
               "data-adapttable-part": "filters-icon",
-              class: names.value.filtersIcon,
+              class: ["q-mr-xs", names.value.filtersIcon],
               "aria-hidden": "true",
               size: "18px",
             },

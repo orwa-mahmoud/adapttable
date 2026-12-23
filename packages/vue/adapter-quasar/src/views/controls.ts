@@ -56,7 +56,11 @@ function caption(control: Row, names: DataTableClassNames) {
       control.readOnly
         ? h(
             QBadge,
-            { "data-adapttable-part": "saved-view-readonly", outline: true },
+            {
+              "data-adapttable-part": "saved-view-readonly",
+              outline: true,
+              textColor: "primary",
+            },
             () => control.readOnlyLabel
           )
         : null,
