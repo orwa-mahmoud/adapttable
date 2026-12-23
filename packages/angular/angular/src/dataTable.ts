@@ -57,6 +57,7 @@ import {
   pinnedCellStyle,
   resolveAssembly,
   resolveTableLabels,
+  responsiveColumns,
   rowAttributes,
   SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
@@ -338,8 +339,8 @@ export interface DataTable<TRow> {
   /** The `<table>` element's attributes. */
   readonly tableAttrs: () => Attrs;
   /**
-   * A desktop table reports its scroll box's width while a column is pinned,
-   * so pins that do not fit the box stand down.
+   * A desktop table reports its scroll box's width while a column is pinned
+   * or has a `responsivePriority`, so what does not fit the box stands down.
    */
   readonly reportPinBoxWidth: (px: number) => void;
   /** The header row's attributes. */
@@ -496,12 +497,23 @@ function dataTableWith<TRow>(
     declaredColumnLayout(applyColumnNames(allColumns(), passedNames()))
   );
   const layout = computed(() => liveLayout() ?? declaredLayout());
-  const columns = computed(() =>
-    visibleColumns(
+  // The scroll box's width, reported by the desktop table while it is needed.
+  const boxWidth = signal<number | undefined>(undefined);
+  const columns = computed(() => {
+    const mobile = isMobile();
+    const shown = visibleColumns(
       layout().visibleColumns as ColumnDef<TRow>[],
-      isMobile() ? "mobile" : "desktop"
-    )
-  );
+      mobile ? "mobile" : "desktop"
+    );
+    // A card gives each column a line of its own, so it keeps them all.
+    return mobile
+      ? shown
+      : responsiveColumns({
+          columns: shown,
+          available: boxWidth(),
+          widths: widths(),
+        }).columns;
+  });
   const columnIndices = computed(
     () => new Map(columns().map((column, index) => [column.key, index]))
   );
@@ -539,9 +551,8 @@ function dataTableWith<TRow>(
     columnWidths: widths(),
   }));
   // Pins that would cover each other in the scroll box stand down.
-  const pinBoxWidth = signal<number | undefined>(undefined);
   const pinOffset = computed(() =>
-    fittedPinOffset(columns(), layout().pinOffset, widths(), pinBoxWidth())
+    fittedPinOffset(columns(), layout().pinOffset, widths(), boxWidth())
   );
   /** A pinned column's sticky style, at the header's layer or the body's. */
   const pinStyle = (key: string, header: boolean): CssProperties => ({
@@ -756,7 +767,7 @@ function dataTableWith<TRow>(
     rowKey,
     cellValue: (column, row) => columnValue(column, row) ?? null,
     reportPinBoxWidth: (px) => {
-      pinBoxWidth.set(px);
+      boxWidth.set(px);
     },
     tableAttrs: () => ({
       ...tableAttributes(
