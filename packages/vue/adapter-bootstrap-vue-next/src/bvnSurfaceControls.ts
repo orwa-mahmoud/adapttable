@@ -1,10 +1,17 @@
 import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
+  mergeVueAttrs,
+  MobileCardsChrome,
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import { BInputGroup, BInputGroupText } from "bootstrap-vue-next";
+import {
+  BAlert,
+  BInputGroup,
+  BInputGroupText,
+  BSpinner,
+} from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { BvnLoadingState } from "./BvnLoadingState";
@@ -13,7 +20,6 @@ import BvnInput from "./controls/BvnInput.vue";
 import BvnSelect from "./controls/BvnSelect.vue";
 import { bvnIcon } from "./controls/icon";
 import { BvnDesktopTable } from "./presentation/BvnDesktopTable";
-import { BvnMobileCards } from "./presentation/BvnMobileCards";
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function bvnSurfaceControls<TRow>(
@@ -81,7 +87,33 @@ export function bvnSurfaceControls<TRow>(
     ...pagerControls,
     Loading: (props) => h(BvnLoadingState, props),
     Desktop: (props) => h(BvnDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) => h(BvnMobileCards<TRow>, { ...props, controls }),
+    Mobile: (props) =>
+      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    Error: ({ attrs, title, message, retry }) =>
+      h("div", attrs, [
+        h(
+          BAlert,
+          { modelValue: true, variant: "danger", title },
+          {
+            default: () => [
+              message,
+              retry
+                ? h("div", { class: "mt-2" }, [
+                    bvnButton(retry.attrs, retry.label),
+                  ])
+                : null,
+            ],
+          }
+        ),
+      ]),
+    Refreshing: ({ attrs, label }) =>
+      h(
+        "div",
+        mergeVueAttrs(attrs, {
+          class: "adapttable-bootstrap-vue-next-refreshing",
+        }),
+        [h(BSpinner, { small: true, "aria-hidden": "true" }), label]
+      ),
   };
 }
 

@@ -1,6 +1,6 @@
 import type { Attrs } from "@adapttable/vue";
 import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
-import { BCard, BCardBody } from "bootstrap-vue-next";
+import { BCard, BCardBody, BCardFooter, BCardHeader } from "bootstrap-vue-next";
 import {
   type ComponentPublicInstance,
   type CSSProperties,
@@ -44,15 +44,31 @@ export const BvnCard = defineComponent(
           ref: control,
         },
         {
-          default: () =>
+          // BootstrapVue Next's own header and footer, when the caller fills them.
+          default: () => [
+            slots.header
+              ? h(
+                  BCardHeader,
+                  { class: "adapttable-bootstrap-vue-next-card-header" },
+                  { default: slots.header }
+                )
+              : null,
             h(
               BCardBody,
               {
                 class: "adapttable-bootstrap-vue-next-card-body",
                 style: props.bodyStyle,
               },
-              slots
+              { default: slots.default }
             ),
+            slots.footer
+              ? h(
+                  BCardFooter,
+                  { class: "adapttable-bootstrap-vue-next-card-footer-bar" },
+                  { default: slots.footer }
+                )
+              : null,
+          ],
         }
       );
     };
