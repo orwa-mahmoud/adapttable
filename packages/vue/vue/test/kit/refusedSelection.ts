@@ -156,7 +156,7 @@ export function refusedSelectionTests(
           selection({
             selectedIds: () => selected.value,
             onSelectionChange: (ids) =>
-              changes.push(ids.toSorted((a, b) => a.localeCompare(b))),
+              changes.push([...ids].sort((a, b) => a.localeCompare(b))),
           }),
           ...(grouped ? [kit.grouping("team")] : []),
         ];
