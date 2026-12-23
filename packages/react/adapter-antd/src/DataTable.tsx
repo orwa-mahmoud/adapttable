@@ -314,6 +314,7 @@ type AntdRowHtmlAttrs = HTMLAttributes<HTMLElement> & {
   "data-adapttable-part"?: string;
   "data-row-id"?: string;
   "data-index"?: number;
+  "data-selected"?: string;
   "data-stagger"?: string;
   "data-dirty"?: string;
   "data-collapsed"?: string;
