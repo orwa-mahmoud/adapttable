@@ -7,8 +7,7 @@ The native table renders page controls for `paginationMode="paged"`. `defaults.l
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -45,6 +44,10 @@ Changing search or filters resets the query to the first page. Give independent 
 
 ## Draw your own pager
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 `:pager="false"` leaves the built-in pager out while the table keeps paging
 the same source, URL keys and agent commands included. To place the kit's
 pager elsewhere, link the table and bind the kit's `PaginationFooter` to
@@ -52,8 +55,11 @@ pager elsewhere, link the table and bind the kit's `PaginationFooter` to
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled"; // every kit exports its pager
+import {
+  DataTable,
+  PaginationFooter, // every kit exports its pager
+  type ColumnDef,
+} from "@adapttable/vue-unstyled";
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 
 interface Invoice {

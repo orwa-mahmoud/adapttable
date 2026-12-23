@@ -3,8 +3,8 @@
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Nuxt UI ships Vue SFCs: Node SSR uses the official `@nuxt/ui/vite` and
 `@vitejs/plugin-vue` host compilation pipeline for both ESM and CommonJS entries.
-Node 22.12–22.18 also requires the explicit font-tooling dependency constraint
-below; a default fresh Nuxt UI installation currently fails its engine check.
+Nuxt UI 4.13 and newer need Node 22.19 or newer; Node 22.12–22.18 uses the
+older Nuxt UI release named below.
 
 Nuxt UI controls for AdaptTable's headless Vue binding. The binding owns table
 state, callbacks and structural Chrome; this adapter supplies Nuxt UI components.
@@ -93,18 +93,23 @@ Nuxt UI 4 is MIT-licensed, including the components previously offered as Pro.
 This adapter uses the public `@nuxt/ui` package and requires no Pro license or
 Nuxt server runtime. The supported minimums are Nuxt UI 4.11.3 and Vue 3.5.18.
 
-For npm applications on Node 22.12–22.18, add `unifont@0.7.4` as an exact dependency
-(`npm install --save-exact unifont@0.7.4`). Nuxt UI 4.11.3's `@nuxt/fonts@0.14.0`
-and `fontless@0.2.1` both accept this version through their `^0.7.4` ranges.
-[unifont 0.7.5](https://github.com/unjs/unifont/releases/tag/v0.7.5) replaced
-its fetch dependency with Undici 8, whose Node floor is 22.19. The preceding
-[0.7.4 manifest](https://github.com/unjs/unifont/blob/v0.7.4/package.json)
-uses `ofetch` without an Undici dependency. The packed-consumer harness applies
-this same dependency constraint only below Node 22.19; later runtimes use the
-unconstrained Nuxt dependency tree. Keep engine checks enabled and do not
-override Undici to a major outside its parent's declared range.
+```sh
+pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18
+```
 
-Install `@iconify-json/lucide` alongside Nuxt UI for its default icons. The
+With npm, write `npm install` in place of `pnpm add`. Current pnpm ends the
+install with `ERR_PNPM_IGNORED_BUILDS` until the application decides on the
+install script of `vue-demi`, which Nuxt UI brings: add
+`--allow-build=vue-demi` to the command.
+
+Nuxt UI 4.13 and newer use `@nuxt/fonts` 1.x, whose `unifont` depends on Undici
+8, and Undici 8 needs Node 22.19. On Node 22.12–22.18 install
+`@nuxt/ui@~4.12.2 unifont@0.7.4` in place of `@nuxt/ui@^4.11.3`: Nuxt UI 4.12
+uses `@nuxt/fonts` 0.14, which accepts `unifont` 0.7.4, the last release without
+an Undici dependency. Keep engine checks enabled and do not override Undici to
+a major outside its parent's declared range.
+
+`@iconify-json/lucide` holds Nuxt UI's default icons. The
 official Vite plugin bundles the configured icons from that local collection,
 so controls need no external Iconify service at runtime. If you customize
 Nuxt UI’s icon collection, install that collection locally as well.
@@ -134,10 +139,14 @@ import "./main.css";
 createApp(App).use(ui).mount("#app");
 ```
 
+The kit's stylesheet names the Tailwind classes its components use, so it is
+imported in the CSS file that loads Tailwind, after Nuxt UI:
+
 ```css
 /* main.css */
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@adapttable/nuxt-ui/styles.css";
 ```
 
 ```vue
@@ -188,11 +197,12 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui"],
   build: { transpile: ["@adapttable/nuxt-ui"] },
   ui: { prose: true },
-  css: ["~/assets/css/main.css", "@adapttable/nuxt-ui/styles.css"],
+  css: ["~/assets/css/main.css"],
 });
 ```
 
-Import Tailwind and Nuxt UI in `main.css` and wrap the application in `UApp`.
+Import Tailwind, Nuxt UI and the kit's stylesheet in `main.css`, as above, and
+wrap the application in `UApp`.
 The transpile entry lets Nuxt compile the vendor SFCs imported by the adapter;
 otherwise a successful production build can still serve HTTP 500 with
 `ERR_UNKNOWN_FILE_EXTENSION` for a `.vue` file. Test a request to the built
@@ -204,7 +214,6 @@ server and browser hydration. Nuxt does not need the plain-Vue plugin.
 <script setup lang="ts">
 import { DataTable } from "@adapttable/nuxt-ui";
 import { densityChooser } from "@adapttable/nuxt-ui/density";
-import "@adapttable/nuxt-ui/styles.css";
 
 const people = [{ id: "ada", name: "Ada", team: "Core" }];
 </script>

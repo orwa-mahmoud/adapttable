@@ -10,7 +10,7 @@ This is a public package. Install `@adapttable/quasar`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Quasar `2.34.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Quasar `^2.34.0`. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -27,8 +27,9 @@ import App from "./App.vue";
 createApp(App).use(Quasar, { config: {} }).mount("#app");
 ```
 
-A plain Vue/Vite application uses Quasar's official Vite plugin and asset
-transform configuration:
+A plain Vue/Vite application uses Quasar's official Vite plugin,
+`@quasar/vite-plugin`, and its asset transform configuration in
+`vite.config.ts`:
 
 ```ts
 import { quasar, transformAssetUrls } from "@quasar/vite-plugin";

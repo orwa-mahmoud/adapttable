@@ -82,6 +82,10 @@ optional `ExternalStoreOptions.active` guard both have to be active before it
 handles input. Supply logical loaded rows and all visible columns, including
 columns temporarily outside a horizontal render window.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue";
 import { useGridFocus } from "@adapttable/vue";

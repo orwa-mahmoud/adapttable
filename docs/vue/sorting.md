@@ -7,8 +7,7 @@ Search and sorting are built into the native Vue table. Mark individual columns 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;

@@ -5,6 +5,10 @@ Keep live rows in a Vue ref and update that ref when a feed delivers patches.
 server-sent-events endpoint to the host-owned array. It does not make the table
 a database or a write transport.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
@@ -84,7 +88,7 @@ initial rows identical on server and client for hydration.
 `useChangedCellFlash(options?)` from `/stream` marks the cells a patch changed.
 It is off until `enabled: true`, lights nothing for a reader who prefers reduced
 motion, and holds each mark for `durationMs` (1200 ms by default). Feed `mark`
-the events from core's `rowPatchLog`, and pass `isFlashing` to the table's
+the events from `rowPatchLog` of `@adapttable/core` (`pnpm add @adapttable/core`), and pass `isFlashing` to the table's
 `isCellFlashing`; the changed desktop cells and card values carry `data-flash`,
 which your stylesheet animates. The unstyled kit needs your CSS for a visible
 tint. The result also offers `isRowFlashing(rowId)`,

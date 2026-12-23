@@ -28,6 +28,10 @@ filter representation; a range with no selected operator starts at a lower
 bound. Multi-choice filters use a native disclosure; Escape closes it and
 returns focus to its summary.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import type { ColumnDef, TableSource } from "@adapttable/vue";

@@ -35679,7 +35679,9 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed.
+No repository checkout or workspace build is needed. Moving from core v4 to v5?
+[Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
+its codemod rewrites the imports.
 
 Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
@@ -35779,7 +35781,7 @@ create a second query, selection or editing engine.
 
 | Adapter package                  | Application setup                                                                                                                                                                             |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@adapttable/vue-unstyled`       | Native HTML controls; no stylesheet or UI-kit provider.                                                                                                                                       |
+| `@adapttable/vue-unstyled`       | Native HTML controls; no UI-kit provider. Style the parts with your own CSS.                                                                                                                  |
 | `@adapttable/ant-design-vue`     | Load the adapter's `/styles.css`; Ant Design Vue draws its own styles, so configure its theme and locale through `ConfigProvider`. Collect its CSS-in-JS styles when rendering on the server. |
 | `@adapttable/element-plus`       | Element Plus theme CSS and the adapter's `/styles.css`; use Element Plus configuration for locale and SSR providers.                                                                          |
 | `@adapttable/vuetify`            | Register Vuetify, provide its application context, and load `vuetify/styles` plus the adapter's `/styles.css`.                                                                                |
@@ -35801,17 +35803,26 @@ Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 | Element Plus      | `pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0`                              | [Element Plus](./element-plus.md)            |
 | Vuetify           | `pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0`                                         | [Vuetify](./vuetify.md)                      |
 | Naive UI          | `pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0`                                      | [Naive UI](./naive-ui.md)                    |
-| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0`                                        | [Reka UI](./reka-ui.md)                      |
+| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.22`                                       | [Reka UI](./reka-ui.md)                      |
 | Headless UI       | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0`                        | [Headless UI](./headless-ui.md)              |
 | Ark UI            | `pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0`                                 | [Ark UI](./ark-ui.md)                        |
 | BootstrapVue Next | `pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13` | [BootstrapVue Next](./bootstrap-vue-next.md) |
 | Vuestic UI        | `pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0`                                  | [Vuestic UI](./vuestic-ui.md)                |
-| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`                                     | [shadcn-vue](./shadcn-vue.md)                |
-| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`                                      | [Nuxt UI](./nuxt-ui.md)                      |
+| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.22`                                    | [shadcn-vue](./shadcn-vue.md)                |
+| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18`  | [Nuxt UI](./nuxt-ui.md)                      |
 | Quasar            | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                                          | [Quasar](./quasar.md)                        |
 
-Each package README also contains its peer versions and complete host setup.
-Use a Vue version compatible with every UI kit in your application.
+Quasar also needs its Vite plugin as a development dependency:
+`pnpm add -D @quasar/vite-plugin@^2.0.2`. With npm, write `npm install` in
+place of `pnpm add`. Use a Vue version compatible with every UI kit in your
+application.
+
+Current pnpm ends an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency
+has an install script the application has not decided on. Three kits bring one,
+and the decision goes on the same command. Ant Design Vue brings `core-js`,
+whose script only prints a message: add `--allow-build='!core-js'`, which
+declines it. Vuestic UI and Nuxt UI bring `vue-demi`, whose script selects its
+Vue 3 build: add `--allow-build=vue-demi`. npm needs neither.
 
 A component's SSR support does not replace the UI kit's application pipeline.
 Ant Design Vue needs its CSS-in-JS styles collected per request. Element Plus
@@ -35874,10 +35885,84 @@ pattern applies to `columnLayout`/`onColumnLayoutChange` and
 when the table should keep its own selection. Initial defaults do not reset
 later user changes.
 
-The kit supplies native controls and no stylesheet. Its `classNames` target
+The kit supplies native controls and no table theme. Its `classNames` target
 semantic table, card and control elements; ordinary class/style/listener
 attributes fall through to the root. See the [Vue API](./api.md#native-table)
 for the complete prop, slot and class-name contracts.
+
+Every element also carries a `data-adapttable-part` name. A few rules on those
+names, in the application's stylesheet, give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Add filters, editing and view controls
 
@@ -36697,8 +36782,9 @@ then complete the application setup below.
 
 Peers: Vue `^3.5.18` and Nuxt UI `^4.11.3`. Nuxt UI 4 is MIT-licensed; the kit
 uses the public `@nuxt/ui` package and needs no Pro license or Nuxt server
-runtime. Node.js 22.12.0 or newer; on Node 22.12–22.18, npm applications add
-`unifont@0.7.4` as an exact dependency, as the package README explains.
+runtime. Nuxt UI 4.13 and newer need Node.js 22.19 or newer; on Node
+22.12–22.18 install `@nuxt/ui@~4.12.2 unifont@0.7.4` in place of
+`@nuxt/ui@^4.11.3`.
 
 ## Application setup
 
@@ -36737,7 +36823,17 @@ the application configuration when using Nuxt UI's default auto-imports.
 Keep these generated files out of source control.
 
 On a clean checkout, run Vite before type checking so the generated files
-exist: for example, `vite build && vue-tsc --noEmit -p tsconfig.app.json`.
+exist. A Vite `vue-ts` application type-checks first; turn its `build` script
+around in `package.json`:
+
+```json
+{
+  "scripts": {
+    "build": "vite build && vue-tsc -b"
+  }
+}
+```
+
 Running those commands in parallel can make the first type check fail.
 For full dependency declaration checking, see the
 [strict dependency compatibility notes](./getting-started.md#strict-dependency-type-checking).
@@ -36748,24 +36844,34 @@ import ui from "@nuxt/ui/vue-plugin";
 import { createApp } from "vue";
 import App from "./App.vue";
 import "./main.css";
-import "@adapttable/nuxt-ui/styles.css";
 
 createApp(App).use(ui).mount("#app");
 ```
+
+The kit's stylesheet names the Tailwind classes its components use, so it is
+imported in the CSS file that loads Tailwind, after Nuxt UI:
 
 ```css
 /* main.css */
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@adapttable/nuxt-ui/styles.css";
 ```
 
-Wrap the application in `UApp`, give the mounting element `class="isolate"`, and
-install `@iconify-json/lucide` for Nuxt UI's default icons. Keep Nuxt UI's router
+Give the mounting element in `index.html` `class="isolate"`:
+
+```html
+<div id="app" class="isolate"></div>
+```
+
+Wrap the application in `UApp`. Nuxt UI's default icons come from
+`@iconify-json/lucide`, which the install command adds. Keep Nuxt UI's router
 integration when the application uses Vue Router. Nuxt applications use the
 official `@nuxt/ui` module instead of the Vue plugin.
 
 ```vue
 <script setup lang="ts">
+import UApp from "@nuxt/ui/components/App.vue";
 import { DataTable } from "@adapttable/nuxt-ui";
 import { densityChooser } from "@adapttable/nuxt-ui/density";
 
@@ -36773,13 +36879,15 @@ const people = [{ id: "ada", name: "Ada", team: "Core" }];
 </script>
 
 <template>
-  <DataTable
-    :data="people"
-    :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
-    :row-key="(person) => person.id"
-    :features="[densityChooser()]"
-    :url-sync="false"
-  />
+  <UApp>
+    <DataTable
+      :data="people"
+      :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
+      :row-key="(person) => person.id"
+      :features="[densityChooser()]"
+      :url-sync="false"
+    />
+  </UApp>
 </template>
 ```
 
@@ -36794,11 +36902,12 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui"],
   build: { transpile: ["@adapttable/nuxt-ui"] },
   ui: { prose: true },
-  css: ["~/assets/css/main.css", "@adapttable/nuxt-ui/styles.css"],
+  css: ["~/assets/css/main.css"],
 });
 ```
 
-The application's `main.css` imports Tailwind and Nuxt UI as shown above. Wrap
+The application's `main.css` imports Tailwind, Nuxt UI and the kit's stylesheet
+as shown above. Wrap
 the application in `UApp`. Do not install the plain-Vue plugin in Nuxt.
 Without adapter transpilation, a production build can succeed but its server
 can fail on the first request with `ERR_UNKNOWN_FILE_EXTENSION` for a Nuxt UI
@@ -36844,7 +36953,7 @@ This is a public package. Install `@adapttable/quasar`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Quasar `2.34.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Quasar `^2.34.0`. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -36861,8 +36970,9 @@ import App from "./App.vue";
 createApp(App).use(Quasar, { config: {} }).mount("#app");
 ```
 
-A plain Vue/Vite application uses Quasar's official Vite plugin and asset
-transform configuration:
+A plain Vue/Vite application uses Quasar's official Vite plugin,
+`@quasar/vite-plugin`, and its asset transform configuration in
+`vite.config.ts`:
 
 ```ts
 import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
@@ -36938,7 +37048,8 @@ This is a public package. Install `@adapttable/reka-ui`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -37016,7 +37127,8 @@ This is a public package. Install `@adapttable/shadcn-vue`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -37109,6 +37221,16 @@ import App from "./App.vue";
 createApp(App).use(createVuestic()).mount("#app");
 ```
 
+Vuestic UI draws its own icons, such as a select's arrow, from the Material
+Icons font. Load the font in the `<head>` of `index.html`:
+
+```html
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+```
+
 ```vue
 <script setup lang="ts">
 import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
@@ -37196,7 +37318,9 @@ Applications checking dependency declarations should read the
 ## Application setup
 
 Install and register the Vuetify plugin in the host application, and import
-Vuetify's base styles and the kit's stylesheet once:
+Vuetify's base styles and the kit's stylesheet once. `vuetify/framework`
+registers no components, so each component an application draws itself, such
+as `VApp` below, is imported where it is used:
 
 ```ts
 import { createApp } from "vue";
@@ -37215,6 +37339,7 @@ createApp(App).use(vuetify).mount("#app");
 
 ```vue
 <script setup lang="ts">
+import { VApp } from "vuetify/components/VApp";
 import { DataTable, type ColumnDef } from "@adapttable/vuetify";
 
 interface Person {
@@ -37718,8 +37843,7 @@ Search and sorting are built into the native Vue table. Mark individual columns 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -37772,8 +37896,7 @@ The native table renders page controls for `paginationMode="paged"`. `defaults.l
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -37810,6 +37933,10 @@ Changing search or filters resets the query to the first page. Give independent 
 
 ## Draw your own pager
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 `:pager="false"` leaves the built-in pager out while the table keeps paging
 the same source, URL keys and agent commands included. To place the kit's
 pager elsewhere, link the table and bind the kit's `PaginationFooter` to
@@ -37817,8 +37944,11 @@ pager elsewhere, link the table and bind the kit's `PaginationFooter` to
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled"; // every kit exports its pager
+import {
+  DataTable,
+  PaginationFooter, // every kit exports its pager
+  type ColumnDef,
+} from "@adapttable/vue-unstyled";
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 
 interface Invoice {
@@ -37866,8 +37996,7 @@ Selection uses stable IDs from `rowKey`. Compose `selection()` from the kit's `/
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { selection } from "@adapttable/vue-unstyled/selection";
 
 interface Person {
@@ -37924,8 +38053,7 @@ selection and query state remain shared across both layouts.
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -38063,6 +38191,10 @@ Choose Vue frontend or server data sources, reactive refs and headless controlle
 Use a source when you want to own fetching or share a table's query state with
 other UI. The source is a readonly shallow ref. In script, read `source.value`;
 a top-level ref is unwrapped automatically in a Vue template.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```ts
 import { shallowRef } from "vue";
@@ -38373,6 +38505,10 @@ filter representation; a range with no selected operator starts at a lower
 bound. Multi-choice filters use a native disclosure; Escape closes it and
 returns focus to its summary.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import type { ColumnDef, TableSource } from "@adapttable/vue";
@@ -38457,6 +38593,10 @@ header, a sort menu, a search box in the navigation bar. Mark the filter
 `useTableLink()`, compose `link.feature` into the table, and bind your
 controls with `useFilter`, `useSort` and `useSearch`. All four come from
 `@adapttable/vue/features`.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -38684,6 +38824,10 @@ draw a render function in place of the body. The toolbar, search, filters,
 chips, the pager and selection keep working, and your layout receives rows
 that are already searched, filtered, sorted and paged. A table that does not
 compose `views` never loads it.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -39013,7 +39157,7 @@ Mark editable columns with `editable: true`, then provide the host write:
 
 ```ts
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
+import type { ColumnDef } from "@adapttable/vue-unstyled";
 import {
   dirtyIndicators,
   editing,
@@ -39296,6 +39440,10 @@ the feature is removed or deactivated. `ColumnResizeHandleOptions` and
 `ColumnResizeHandleProps` describe the neutral handle's cancellation options
 and semantic pointer/keyboard props for adapter implementations.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { h, shallowRef } from "vue";
 import type { RowPinState } from "@adapttable/vue";
@@ -39403,8 +39551,7 @@ a prop or a listener:
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;
@@ -39556,6 +39703,10 @@ state reactive in Vue.
 
 The binding root exports both layout-persistence composables. Neither is
 installed automatically by `DataTable`.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```vue
 <script setup lang="ts">
@@ -39901,6 +40052,10 @@ suspension abort obsolete work. The host must check `info.signal.aborted`
 before publishing rows, totals, errors or loading state. `responseKey` attributes
 aggregate metadata to the query answered; it is not a request-generation token
 and does not prevent an obsolete same-query response from overwriting host state.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```ts
 import { shallowRef } from "vue";
@@ -40944,6 +41099,10 @@ key. The Vue binding renders those values in a column-aligned table footer or
 a final mobile summary card. Shared Vue models and Chrome own the footer
 behavior, so adapters can reuse it without reimplementing totals or layout.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { aggregate } from "@adapttable/vue";
@@ -41339,6 +41498,10 @@ optional `ExternalStoreOptions.active` guard both have to be active before it
 handles input. Supply logical loaded rows and all visible columns, including
 columns temporarily outside a horizontal render window.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue";
 import { useGridFocus } from "@adapttable/vue";
@@ -41478,6 +41641,10 @@ its copied shadcn components. The binding supplies shared actions, state,
 localized labels and lifecycle guards. It does not silently draw a different
 kit's controls. [The feature entry map](./features.md#styled-adapter-feature-entries)
 lists each package's optional surfaces.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 For Element Plus, Vuetify, Naive UI and Nuxt UI, keep the adapter's export feature
 and select the optional binding writer explicitly:
@@ -41828,6 +41995,10 @@ the SVG. Supply a `label` when a domain-specific or translated summary is needed
 
 ## Compose a specialized view
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import type { ColumnDef } from "@adapttable/vue-unstyled";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
@@ -41992,6 +42163,10 @@ Keep live rows in a Vue ref and update that ref when a feed delivers patches.
 server-sent-events endpoint to the host-owned array. It does not make the table
 a database or a write transport.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
@@ -42071,7 +42246,7 @@ initial rows identical on server and client for hydration.
 `useChangedCellFlash(options?)` from `/stream` marks the cells a patch changed.
 It is off until `enabled: true`, lights nothing for a reader who prefers reduced
 motion, and holds each mark for `durationMs` (1200 ms by default). Feed `mark`
-the events from core's `rowPatchLog`, and pass `isFlashing` to the table's
+the events from `rowPatchLog` of `@adapttable/core` (`pnpm add @adapttable/core`), and pass `isFlashing` to the table's
 `isCellFlashing`; the changed desktop cells and card values carry `data-flash`,
 which your stylesheet animates. The unstyled kit needs your CSS for a visible
 tint. The result also offers `isRowFlashing(rowId)`,
@@ -42134,11 +42309,12 @@ assistive technology.
 
 ## Switch between English and Arabic
 
+The ready labels are a package of their own: `pnpm add @adapttable/i18n`.
+
 ```vue
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { getDirection } from "@adapttable/i18n";
 import { getLabels } from "@adapttable/i18n/catalog";
 
@@ -42192,8 +42368,10 @@ and renderer when their value resolution depends on it;
 
 ## Labels and formatting
 
-`@adapttable/i18n` is optional and framework-neutral. It exports ready locale
-bundles such as `ar` and `en`, `getLabels`, `getDirection` and RTL helpers.
+`@adapttable/i18n` is optional and framework-neutral. Its root exports
+`getDirection`, the RTL helpers and `loadLabels`; `@adapttable/i18n/catalog`
+exports `getLabels` over every locale, and `@adapttable/i18n/locales/<tag>` one
+locale's bundle.
 You may instead pass your application's own `TableLabels`. Missing labels
 fall back to English, so provide all relevant labels for a fully localized
 experience, including labels contributed by editing, filters and assistants.

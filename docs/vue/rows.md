@@ -14,6 +14,10 @@ the feature is removed or deactivated. `ColumnResizeHandleOptions` and
 `ColumnResizeHandleProps` describe the neutral handle's cancellation options
 and semantic pointer/keyboard props for adapter implementations.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { h, shallowRef } from "vue";
 import type { RowPinState } from "@adapttable/vue";
@@ -121,8 +125,7 @@ a prop or a listener:
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;

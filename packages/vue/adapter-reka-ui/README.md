@@ -7,7 +7,7 @@ AdaptTable owns the data models and interactions; the host owns the data. Reka
 provides real selection, choices, popovers, dialogs and menu primitives.
 
 ```sh
-pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0
+pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.22
 ```
 
 ## Features

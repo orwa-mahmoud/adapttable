@@ -55,6 +55,20 @@ import App from "./App.vue";
 createApp(App).use(createVuestic()).mount("#app");
 ```
 
+Vuestic UI draws its own icons, such as a select's arrow, from the Material
+Icons font. Load the font in the `<head>` of `index.html`:
+
+```html
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+```
+
+Current pnpm ends the install with `ERR_PNPM_IGNORED_BUILDS` until the
+application decides on the install script of `vue-demi`, which Vuestic UI
+brings: add `--allow-build=vue-demi` to the install command.
+
 ```vue
 <script setup lang="ts">
 import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";

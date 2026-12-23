@@ -113,6 +113,10 @@ state reactive in Vue.
 The binding root exports both layout-persistence composables. Neither is
 installed automatically by `DataTable`.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { useColumnLayoutUrlState } from "@adapttable/vue";
