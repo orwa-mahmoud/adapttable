@@ -1,6 +1,9 @@
 import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
 import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
+import { filters } from "@adapttable/angular-unstyled/filters";
+import { groupingPanel } from "@adapttable/angular-unstyled/grouping-panel";
+import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
@@ -220,5 +223,97 @@ describe("a controlled column layout", () => {
     });
     await fixture.whenStable();
     expect(headers()).toEqual(["population", "name", "country"]);
+  });
+});
+
+describe("the Columns menu beside other features", () => {
+  @Component({
+    imports: [AdaptDataTable],
+    template: `
+      <adapt-data-table
+        [data]="data"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [urlSync]="false"
+        [forceMobile]="false"
+        [features]="features"
+      />
+    `,
+  })
+  class Composed {
+    readonly data = CITIES;
+    readonly columns: ColumnDef<City>[] = [
+      { key: "name", header: "Name", accessor: (row) => row.name },
+      {
+        key: "country",
+        header: "Country",
+        accessor: (row) => row.country,
+        filter: "text",
+      },
+    ];
+    readonly rowKey = (row: City) => row.id;
+    readonly features = [
+      columnMenu(),
+      filters<City>(),
+      groupingPanel(),
+      rowReorder<City>({ onRowReorder: () => undefined }),
+    ];
+  }
+
+  const parts = (name: string, root: ParentNode = document) => [
+    ...root.querySelectorAll<HTMLElement>(`[data-adapttable-part="${name}"]`),
+  ];
+
+  async function mount() {
+    const fixture = TestBed.createComponent(Composed);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const click = async (target: HTMLElement | undefined) => {
+      target!.click();
+      await fixture.whenStable();
+    };
+    const row = (label: string) =>
+      parts("column-menu-item").find((item) =>
+        item.textContent.includes(label)
+      );
+    const act = async (label: string) => {
+      await click(parts("column-menu-more", row("Country")!)[0]);
+      await click(
+        parts("column-menu-action").find((item) =>
+          item.textContent.includes(label)
+        )
+      );
+    };
+    await click(parts("column-menu-button")[0]);
+    return { click, row, act };
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it("opens the filters from a column", async () => {
+    const { act } = await mount();
+    expect(parts("filters-popover")).toHaveLength(0);
+    await act("Filter column");
+    expect(parts("filters-popover")).toHaveLength(1);
+  });
+
+  it("groups by a column", async () => {
+    const { act } = await mount();
+    await act("Group by Country");
+    expect(parts("group-row")).toHaveLength(2);
+  });
+
+  it("hides and shows the reorder column", async () => {
+    const { click, row } = await mount();
+    const toggle = () => parts("column-menu-visibility", row("Reorder row"))[0];
+    expect(parts("reorder-cell")).toHaveLength(2);
+    await click(toggle());
+    expect(parts("reorder-cell")).toHaveLength(0);
+    expect(parts("reorder-header")).toHaveLength(0);
+    await click(toggle());
+    expect(parts("reorder-cell")).toHaveLength(2);
   });
 });

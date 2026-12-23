@@ -135,6 +135,7 @@ import {
   printToolbarProps,
   projectedGroupingSource,
   renderedRowsOf,
+  REORDER_COLUMN_KEY,
   reportFailure,
   requestDensityChange,
   resolveDensity,
@@ -1791,7 +1792,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName
         : undefined,
+      onFilterColumn: filters?.button ? () => filters.show() : undefined,
       hasRowActions: mergedActions().hasRowActions,
+      hasRowReorder: reorder !== undefined,
+      groupingPanel: groupingPanel?.().state,
     }));
     const grouping = resources.use(
       "grouping",
@@ -2091,6 +2095,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           injector,
         })
     );
+    // The column menu lists a hidden reorder column; only a visible one draws.
+    const reorderHidden = resources.use("reorder-hidden", [table], () =>
+      computed(() => table.layout().isHidden(REORDER_COLUMN_KEY))
+    );
     // Editing code comes with the editing features; a table without one
     // never reaches it.
     const createEditing = featureImplementation(
@@ -2308,7 +2316,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       drawnRows,
       drawnIndex,
       editing,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       grouping,
       rowDetail,
       pinnedRows,
@@ -2449,7 +2459,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       toolbarEntry: computed(() => ({ labels: table.labels() })),
       rowMutations,
       groupingPanel,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       tree,
       treeCellFilled: table.slotFills.has(TREE_CELL.id),
       columnSelect:
