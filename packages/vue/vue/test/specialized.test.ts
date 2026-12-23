@@ -213,6 +213,14 @@ describe("specialized opt-in data entries", () => {
         kind,
       });
       expect(column.sortValue?.({ values: [2, 5] })).toBe(5);
+      const titled = { key: "trend", values: () => [1], kind };
+      const inner = { header: "Trend" };
+      expect(sparklineColumn({ ...titled, column: inner }).header).toBe(
+        "Trend"
+      );
+      expect(
+        sparklineColumn({ ...titled, header: "Sales", column: inner }).header
+      ).toBe("Sales");
       expect(column.exportValue?.({ values: [2, 5] })).toBe("2, 5");
     }
   );
