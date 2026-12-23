@@ -15,11 +15,11 @@ import {
   type GroupingExtras,
   type StaticGroupingExtras,
 } from "@adapttable/vue/features";
-import { NIcon } from "naive-ui";
 import { h, type MaybeRefOrGetter } from "vue";
 
 import { naiveButton } from "./controls/button";
 import { naiveCheckbox } from "./controls/checkbox";
+import { naiveGlyph } from "./controls/glyph";
 
 /** The shared group-row chrome owns hierarchy, selection, paging and aggregates. */
 export function grouping(
@@ -46,11 +46,7 @@ export function grouping<TRow>(
               attrs,
               expanded === undefined
                 ? content
-                : h(
-                    NIcon,
-                    { "aria-hidden": true },
-                    { default: () => (expanded ? "−" : "+") }
-                  ),
+                : naiveGlyph(() => (expanded ? "−" : "+")),
               { text: expanded !== undefined }
             ),
           Checkbox: naiveCheckbox,

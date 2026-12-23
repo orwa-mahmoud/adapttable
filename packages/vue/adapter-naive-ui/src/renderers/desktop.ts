@@ -7,6 +7,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupCaption,
   columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
@@ -252,13 +253,15 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
           style: { textAlign: groupedHeaderAlign(item.cell.align) },
         },
         () => [
-          columnGroupHeaderCaption(item.cell),
-          toggle
-            ? requireControl(
-                controls.ColumnGroupToggle,
-                "ColumnGroupToggle"
-              )({ ...toggle, className: names.columnGroupToggle })
-            : null,
+          columnGroupCaption(
+            columnGroupHeaderCaption(item.cell),
+            toggle
+              ? requireControl(
+                  controls.ColumnGroupToggle,
+                  "ColumnGroupToggle"
+                )({ ...toggle, className: names.columnGroupToggle })
+              : null
+          ),
         ]
       );
     };

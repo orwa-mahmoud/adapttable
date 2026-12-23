@@ -24,6 +24,8 @@ export function naiveButton(
       ...nativeAttrs,
       attrType: type === "submit" || type === "reset" ? type : "button",
       size: appearance.size ?? "small",
+      // The current page takes the primary colour.
+      type: attrs["aria-current"] === "page" ? "primary" : appearance.type,
     },
     () => content
   );

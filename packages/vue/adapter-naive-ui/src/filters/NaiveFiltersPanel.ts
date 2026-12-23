@@ -42,6 +42,7 @@ function useNaiveFiltersPanel(props: {
             {
               "data-adapttable-part": "filters-icon",
               class: names.value.filtersIcon,
+              style: { marginInlineEnd: "0.375rem" },
               "aria-hidden": "true",
             },
             {
