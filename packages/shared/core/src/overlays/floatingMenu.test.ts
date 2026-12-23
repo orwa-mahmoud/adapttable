@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { floatMenu } from "./floatingMenu";
+import { floatMenu, placeMenuAtPoint } from "./floatingMenu";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -61,5 +61,40 @@ describe("floatMenu", () => {
     expect(list.getAttribute("popover")).toBe("manual");
     end();
     expect(list.hasAttribute("popover")).toBe(false);
+  });
+});
+
+describe("placeMenuAtPoint", () => {
+  /** A menu of 200 by 120 in a window of 1000 by 600. */
+  function menuInWindow() {
+    vi.stubGlobal("innerWidth", 1000);
+    vi.stubGlobal("innerHeight", 600);
+    const menu = document.createElement("div");
+    menu.getBoundingClientRect = () => new DOMRect(0, 0, 200, 120);
+    document.body.append(menu);
+    return menu;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("opens at the pointer", () => {
+    const menu = menuInWindow();
+    placeMenuAtPoint(menu, { x: 300, y: 150 });
+    expect([menu.style.left, menu.style.top]).toEqual(["300px", "150px"]);
+  });
+
+  it("stays inside the window near its far corner", () => {
+    const menu = menuInWindow();
+    placeMenuAtPoint(menu, { x: 990, y: 590 });
+    expect([menu.style.left, menu.style.top]).toEqual(["800px", "480px"]);
+  });
+
+  it("starts at the window's edge when it is larger than the window", () => {
+    const menu = menuInWindow();
+    menu.getBoundingClientRect = () => new DOMRect(0, 0, 1200, 700);
+    placeMenuAtPoint(menu, { x: 300, y: 150 });
+    expect([menu.style.left, menu.style.top]).toEqual(["0px", "0px"]);
   });
 });
