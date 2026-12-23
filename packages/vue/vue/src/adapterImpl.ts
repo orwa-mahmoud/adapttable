@@ -619,6 +619,7 @@ export {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
   isColumnGroupSummaryKey,
+  isDangerColor,
   isExtraEntry,
   orderedCardEntries,
   PINNED_BOTTOM_PART,
