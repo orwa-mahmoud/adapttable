@@ -7,7 +7,7 @@
  * already shows its rows keeps them: one drawn from server HTML, or one that
  * grew past the count with its rows on screen. A print draws every row.
  */
-import { firstWindow } from "@adapttable/core/binding";
+import { firstWindow, VIRTUAL_OVERSCAN } from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,
@@ -28,7 +28,6 @@ import {
   type BodySections,
   bodySections,
   slotSizing,
-  WINDOW_OVERSCAN,
   windowedCards,
   windowedDesktop,
   type WindowedRows,
@@ -144,7 +143,7 @@ export function useFirstScreenful<TRow>(
     const first = firstWindow({
       count,
       estimate,
-      overscan: options.virtualOverscan ?? WINDOW_OVERSCAN,
+      overscan: options.virtualOverscan ?? VIRTUAL_OVERSCAN,
       viewport:
         typeof options.maxHeight === "number" ? options.maxHeight : undefined,
     });

@@ -24,6 +24,7 @@ import {
   observeTablePrint,
   readColumnViewport,
   RowPairMeasureController,
+  VIRTUAL_OVERSCAN,
   type VirtualizeInput,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
@@ -49,7 +50,6 @@ import {
   bodySections,
   slotRows,
   slotSizing,
-  WINDOW_OVERSCAN,
   windowedCards,
   windowedDesktop,
   type WindowedRows,
@@ -301,7 +301,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       count: scrollSlots.value.length,
       estimateSize: sizing.value.estimate,
       getItemKey: sizing.value.key,
-      overscan: options.value.virtualOverscan ?? WINDOW_OVERSCAN,
+      overscan: options.value.virtualOverscan ?? VIRTUAL_OVERSCAN,
     }),
     enabled: () => enabled.value,
     elementMode: () => elementMode.value,
@@ -359,7 +359,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       window = firstWindow({
         count: scrollSlots.value.length,
         estimate,
-        overscan: options.value.virtualOverscan ?? WINDOW_OVERSCAN,
+        overscan: options.value.virtualOverscan ?? VIRTUAL_OVERSCAN,
         viewport: typeof maxHeight === "number" ? maxHeight : undefined,
       });
     } else {
@@ -489,7 +489,7 @@ export function useKeyedWindow(input: KeyedWindowInput): {
         count: keys.length,
         estimateSize: () => input.estimateSize(),
         getItemKey: (index: number) => keys[index] ?? index,
-        overscan: input.overscan() ?? WINDOW_OVERSCAN,
+        overscan: input.overscan() ?? VIRTUAL_OVERSCAN,
       };
     },
     enabled: () => input.active(),

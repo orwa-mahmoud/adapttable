@@ -9,6 +9,7 @@
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
   cardPositionAttributes,
+  DEFAULT_CARD_SIZE_PX,
   DEFAULT_ROW_SIZE_PX,
   gridRowAttributes,
 } from "@adapttable/core/binding";
@@ -24,12 +25,6 @@ import {
   projectedRowHeight,
   projectedRowPinned,
 } from "../rows/projectedRowMarks";
-
-/** The estimated height of a card that states none. */
-export const WINDOW_CARD_SIZE_PX = 240;
-
-/** The entries a window draws past each edge of its viewport. */
-export const WINDOW_OVERSCAN = 5;
 
 /** The options a window sizes itself from. */
 export interface WindowSizeOptions {
@@ -50,7 +45,7 @@ export function windowEntrySize(
   cards: boolean
 ): number {
   return cards
-    ? (options.estimateCardSize ?? WINDOW_CARD_SIZE_PX)
+    ? (options.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
     : (options.estimateRowSize ?? DEFAULT_ROW_SIZE_PX);
 }
 

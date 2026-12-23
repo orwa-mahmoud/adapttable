@@ -55,6 +55,9 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...common(),
     enabled: false,
     getScrollElement: input.scrollElement,
+    // A virtualizer scrolls to its starting offset as it attaches, so it
+    // starts where the reader already is.
+    initialOffset: () => input.scrollElement()?.scrollTop ?? 0,
     observeElementRect,
     observeElementOffset,
     scrollToFn: elementScroll,
@@ -63,6 +66,7 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...common(),
     enabled: false,
     getScrollElement: () => (typeof window === "undefined" ? null : window),
+    initialOffset: () => (typeof window === "undefined" ? 0 : window.scrollY),
     observeElementRect: observeWindowRect,
     observeElementOffset: observeWindowOffset,
     scrollToFn: windowScroll,

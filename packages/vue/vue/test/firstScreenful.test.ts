@@ -69,7 +69,7 @@ interface Row {
   readonly id: string;
 }
 const ROW_PX = 56;
-const CARD_PX = 240;
+const CARD_PX = 132;
 /** More than any table of this file holds: every row is on the one page. */
 const PAGE = 5000;
 const rowsOf = (count: number): readonly Row[] =>
