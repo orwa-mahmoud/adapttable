@@ -73,22 +73,28 @@ const surfaceAttrs = computed<HTMLAttributes>(() => ({
   onKeydown: dismiss,
   onPointerdown: (event: PointerEvent) => event.stopPropagation(),
 }));
+/**
+ * A chosen action closes the menu, and focus goes back to its button before
+ * the action runs, so a surface the action opens returns focus there.
+ */
+function closeToTrigger(event: MouseEvent): void {
+  event.stopPropagation();
+  if (!open.value) return;
+  open.value = false;
+  trigger.value?.focus({ preventScroll: true });
+}
 const Actions = ({ menu = false }: { readonly menu?: boolean }) =>
   h(
     Fragment,
     null,
     props.controls.map((control) =>
       naiveButton(
-        mergeProps(control.attrs, {
+        mergeProps({ onClick: closeToTrigger }, control.attrs, {
           key: control.key,
           class: props.classNames?.actionButton,
           style: menu
             ? { width: "100%", justifyContent: "flex-start" }
             : undefined,
-          onClick: (event: MouseEvent) => {
-            event.stopPropagation();
-            open.value = false;
-          },
         }),
         menu ? control.label : rowActionContent(control),
         { quaternary: menu },

@@ -6,11 +6,13 @@ import {
   RowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
+  scheduleTick,
 } from "@adapttable/vue/adapter";
 import {
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   mergeProps,
+  shallowRef,
 } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import { VList, VListItem } from "vuetify/components/VList";
@@ -27,6 +29,20 @@ const config = defineProps<{
 const menuAttrs: HTMLAttributes = { role: "menu" };
 function stopPropagation(event: Event): void {
   event.stopPropagation();
+}
+const wrapper = shallowRef<HTMLElement | null>(null);
+/**
+ * A chosen action closes the menu. VMenu keeps focus while it is open and
+ * leaves it nowhere when it closes, so the menu's button takes it then, unless
+ * the action moved it.
+ */
+function returnFocus(event: MouseEvent): void {
+  const entry = event.currentTarget;
+  scheduleTick(() => {
+    const focused = wrapper.value?.ownerDocument.activeElement;
+    if (focused === entry || focused === focused?.ownerDocument.body)
+      wrapper.value?.querySelector("button")?.focus({ preventScroll: true });
+  });
 }
 function triggerAttrs(activator: Record<string, unknown>): Attrs {
   const native: ButtonHTMLAttributes = {
@@ -57,7 +73,9 @@ function menuItemText(action: RowActionControl<TRow>): Attrs {
 function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
   const native: ButtonHTMLAttributes = {
     type: "button",
-    ...(menu ? { role: "menuitem" } : { onClick: stopPropagation }),
+    ...(menu
+      ? { role: "menuitem", onClick: returnFocus }
+      : { onClick: stopPropagation }),
   };
   return mergeProps(
     action.attrs,
@@ -82,6 +100,7 @@ function actionAttrs(action: RowActionControl<TRow>, menu: boolean): Attrs {
 <template>
   <span
     v-if="layout === 'menu' && controls.length"
+    ref="wrapper"
     data-adapttable-part="row-actions-menu"
     :class="classNames.rowActionsMenu"
     ><VMenu location="bottom end">

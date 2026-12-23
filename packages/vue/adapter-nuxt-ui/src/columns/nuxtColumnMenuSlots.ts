@@ -29,7 +29,7 @@ function glyph(icon: NonNullable<ColumnMenuButtonProps["icon"]>) {
 function emphasis(control: ColumnMenuButtonProps) {
   if (
     control.variant === "primary" ||
-    (control.icon === "pin" && control.attrs["aria-pressed"] === true)
+    (control.icon === "pin" && control.attrs["data-active"] === true)
   )
     return { color: "primary", variant: "solid" };
   return control.variant === "quiet" ? { variant: "ghost" } : {};

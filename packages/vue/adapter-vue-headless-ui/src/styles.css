@@ -974,7 +974,7 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.at-headless-button[data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.at-headless-button[data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--at-headless-accent);
   background: var(--at-headless-accent);
   color: var(--at-headless-background);

@@ -154,6 +154,19 @@ export function rowMenuTests(kit: VueRowMenuKit): readonly ConformanceTest[] {
       expect(list?.contains(trigger)).toBe(false);
     });
 
+    it("hands focus back to the menu's button when an action is chosen", async () => {
+      const run = vi.fn();
+      const { trigger, items } = await openMenu([
+        { key: "open", label: "Open", onClick: run },
+      ]);
+      items[0]?.focus();
+      items[0]?.click();
+      await vi.waitFor(() => {
+        expect(run).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(trigger);
+      });
+    });
+
     it("says in the row menu why an action is blocked", async () => {
       const { items } = await openMenu([
         {

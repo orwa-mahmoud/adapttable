@@ -530,7 +530,7 @@
 
 /* A pinned column's pin button fills with the primary colour. */
 .adapttable-quasar-column-panel
-  .q-btn[data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+  .q-btn[data-adapttable-part="column-menu-pin"][data-active] {
   background: var(--q-primary);
   color: #fff;
 }
