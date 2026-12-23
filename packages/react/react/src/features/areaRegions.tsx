@@ -2,6 +2,8 @@
  * The composition's areas, each part built by the feature that draws it from
  * the finished view and the table's props.
  */
+"use no memo";
+
 import type { ReactNode } from "react";
 
 import type { GroupingPanelSlotProps } from "../grouping/GroupingPanelChrome";

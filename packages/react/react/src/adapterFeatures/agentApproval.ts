@@ -1,3 +1,5 @@
+"use no memo";
+
 import { createElement } from "react";
 
 import type { AgentApprovalProps } from "../editing/AgentApprovalChrome";

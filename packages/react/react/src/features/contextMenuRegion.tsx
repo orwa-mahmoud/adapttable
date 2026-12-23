@@ -2,6 +2,8 @@
  * The context menu's root region: builds the menu's inputs from the finished
  * view and wraps the table's root with whatever fills the menu slot.
  */
+"use no memo";
+
 import type { ReactNode } from "react";
 
 import { ContextMenuLiveGate } from "../adapterFeatures/featureRoot";

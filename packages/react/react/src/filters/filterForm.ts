@@ -1,3 +1,5 @@
+"use no memo";
+
 import {
   type BooleanFieldWidget,
   type FilterDef,

@@ -3,6 +3,8 @@
  * check across them and the cell a batch draws. Only `batchEditing()` brings
  * it.
  */
+"use no memo";
+
 import { type ReactNode, useEffect } from "react";
 
 import { useBatchEditing } from "../editing/batchEditing";

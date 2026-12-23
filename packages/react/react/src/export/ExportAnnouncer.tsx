@@ -8,6 +8,8 @@
  * rather than a toast: the toast would need dismissing, styling in eight kits,
  * and a decision about where it goes.
  */
+"use no memo";
+
 import type { ReactElement } from "react";
 
 import { LiveRegion } from "../a11y/LiveRegion";

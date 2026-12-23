@@ -4,6 +4,8 @@
  * The plain path and the virtualize feature both assemble {@link ChromeBodyData}
  * from these. Only {@link ./useVirtualChromeBodyData} may reach TanStack.
  */
+"use no memo";
+
 import {
   type GroupedFlatEntry,
   type TableVirtualization,

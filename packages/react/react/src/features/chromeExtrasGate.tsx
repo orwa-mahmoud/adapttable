@@ -6,6 +6,8 @@
  * The base names none of them. A table that composes none walks nothing and
  * never imports their modules.
  */
+"use no memo";
+
 import {
   type LiveStage,
   TableRuntimePublisher,

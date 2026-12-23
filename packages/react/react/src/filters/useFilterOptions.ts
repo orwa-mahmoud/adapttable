@@ -1,3 +1,5 @@
+"use no memo";
+
 import { type FilterDef, type FilterOption } from "@adapttable/core";
 import { devWarn } from "@adapttable/core/binding";
 import { useEffect, useState } from "react";

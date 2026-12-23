@@ -5,6 +5,8 @@
  * never imports it never carries the find walk. The hook mounts in-tree as
  * find's live stage.
  */
+"use no memo";
+
 import { type GridCell } from "@adapttable/core";
 import {
   coreFindInTable,

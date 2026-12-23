@@ -3,6 +3,8 @@
  * core's group paging controller.
  */
 
+"use no memo";
+
 import {
   createGroupPagingController,
   type GroupPagingState,

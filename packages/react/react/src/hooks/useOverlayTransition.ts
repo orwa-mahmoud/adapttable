@@ -1,3 +1,5 @@
+"use no memo";
+
 import { OVERLAY_MOTION } from "@adapttable/core/binding";
 import { useEffect, useState } from "react";
 

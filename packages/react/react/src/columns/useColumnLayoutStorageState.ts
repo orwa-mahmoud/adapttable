@@ -1,3 +1,5 @@
+"use no memo";
+
 import { type LayoutStorage } from "@adapttable/core";
 import {
   readStoredColumnLayout,

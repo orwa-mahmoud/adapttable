@@ -1,3 +1,5 @@
+"use no memo";
+
 import type { TableLabels } from "@adapttable/core";
 import { reportFailure } from "@adapttable/core/binding";
 import { loadLabels } from "@adapttable/i18n";

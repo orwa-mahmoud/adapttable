@@ -21,6 +21,8 @@
  * address, so the mark travels with the data.
  */
 
+"use no memo";
+
 import {
   createHighlightStore,
   highlightCellKey,

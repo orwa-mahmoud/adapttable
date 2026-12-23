@@ -6,6 +6,8 @@
  * conflict check for their unit and the cell they draw, and fill these slots
  * with them, so a table that composes only cell editing carries neither.
  */
+"use no memo";
+
 import type { EditableColumnLike, EditConflictState } from "@adapttable/core";
 import { featureSlotKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";

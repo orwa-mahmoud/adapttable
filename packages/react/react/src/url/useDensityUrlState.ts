@@ -11,6 +11,8 @@
  * controlled table's density is the host's business, and a URL that
  * silently overrode it would be a second source of truth.
  */
+"use no memo";
+
 import { type TableDensity } from "@adapttable/core";
 import {
   densitySlice,

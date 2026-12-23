@@ -7,6 +7,8 @@
  * table's language on the runtime view, and a host mode replaces the body
  * through `VIEW_BODY`. A table that never imports this never reaches it.
  */
+"use no memo";
+
 import {
   activeRowSlice,
   activeViewMode,

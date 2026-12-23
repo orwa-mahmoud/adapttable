@@ -2,6 +2,8 @@
  * Data-tier hook for `<DataTable>`: search / sort / page, no filter engine
  * unless `filters()` published one.
  */
+"use no memo";
+
 import { FILTER_ENGINE } from "../features/filterEngineKey";
 import { useFeatureState } from "../features/providers";
 import {

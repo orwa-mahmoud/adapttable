@@ -1,3 +1,5 @@
+"use no memo";
+
 import type {
   ColumnSelectCheckboxChromeProps as NeutralColumnSelectCheckboxChromeProps,
   ColumnSelectSlots as NeutralColumnSelectSlots,

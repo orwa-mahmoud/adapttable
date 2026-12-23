@@ -6,6 +6,8 @@
  * body mounts in-tree through `CHROME_BODY`; the base graph never
  * reaches the hooks.
  */
+"use no memo";
+
 import { coreVirtualize } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 

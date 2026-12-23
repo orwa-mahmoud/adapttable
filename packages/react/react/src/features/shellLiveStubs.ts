@@ -5,6 +5,8 @@
  * a find/grid/export/history/fullscreen object — the same shape, doing
  * nothing. These live here so the gates never import the hooks.
  */
+"use no memo";
+
 import { type GridCell, type SelectionStats } from "@adapttable/core";
 
 import type { ColumnDef } from "../columnDef";

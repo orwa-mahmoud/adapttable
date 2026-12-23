@@ -10,6 +10,8 @@
  * open set is the small one — the opposite default, and the same reasoning.
  */
 
+"use no memo";
+
 import {
   idSetReader,
   rekeyRowIdSet,

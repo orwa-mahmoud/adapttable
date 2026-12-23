@@ -1,3 +1,5 @@
+"use no memo";
+
 import type { ColorScheme } from "@adapttable/core";
 
 import { useMediaQuery } from "./useMediaQuery";

@@ -5,6 +5,8 @@
  * This entry mounts {@link useColumnLayout} when a layout-owning feature
  * is composed.
  */
+"use no memo";
+
 import { autoSizeColumns as autoSizeAllColumns } from "@adapttable/core";
 import { type ReactNode, useCallback, useMemo } from "react";
 

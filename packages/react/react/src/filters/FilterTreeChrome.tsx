@@ -2,6 +2,8 @@
  * AND/OR filter-tree layout. Structure only — adapters pass the Select,
  * Input and Button the end user clicks. Core does not draw form controls.
  */
+"use no memo";
+
 import {
   type FilterDef,
   type FilterTypeRegistry,

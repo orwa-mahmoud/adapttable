@@ -14,6 +14,8 @@
  * region that names it for assistive technology, and the fall back to a
  * hand-built panel for rows that have no nested table.
  */
+"use no memo";
+
 import {
   type NestedTableDefaults,
   type NestedTableParent,

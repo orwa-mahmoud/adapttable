@@ -12,6 +12,8 @@
  * types, editors, aggregators, exporters, menu items, panels and commands
  * register here rather than through a parallel API.
  */
+"use no memo";
+
 import {
   type Aggregator,
   type ColumnMenuActionContext,

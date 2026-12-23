@@ -4,6 +4,8 @@
  * the value it resolves.
  */
 
+"use no memo";
+
 import type { RowPatchLog } from "@adapttable/core";
 import {
   type ControllableControl,

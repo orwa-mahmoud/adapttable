@@ -1,3 +1,5 @@
+"use no memo";
+
 import {
   createLocalTableViewStore,
   type UseTableUrlStateResult,

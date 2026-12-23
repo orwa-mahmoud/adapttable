@@ -1,3 +1,5 @@
+"use no memo";
+
 /**
  * Feature composition — `@adapttable/react/features`.
  *

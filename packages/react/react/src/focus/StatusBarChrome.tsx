@@ -19,6 +19,8 @@
  * font, its spacing — so core supplies no markup for it.
  */
 
+"use no memo";
+
 import {
   type StatusBarChromeProps as NeutralStatusBarChromeProps,
   statusBarItems,

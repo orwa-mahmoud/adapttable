@@ -8,6 +8,8 @@
  * moves, and hands the result to the table's one status region.
  */
 
+"use no memo";
+
 import { useEffect, useRef, useState } from "react";
 
 export type { SortDirection } from "@adapttable/core";

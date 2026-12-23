@@ -7,6 +7,8 @@
  * This module holds the shared open state in React context for kits whose
  * headers remount on writes, and wires the model to React.
  */
+"use no memo";
+
 import {
   bindHeaderFilterDismiss as bindNeutralDismiss,
   type FilterDef,

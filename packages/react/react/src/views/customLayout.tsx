@@ -3,6 +3,8 @@
  * keyboard, selection, the active row, the states and the cells — and, when
  * the table composes `virtualize()`, a window over lines of items.
  */
+"use no memo";
+
 import {
   DEFAULT_LINE_SIZE,
   devWarn,

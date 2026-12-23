@@ -1,3 +1,5 @@
+"use no memo";
+
 /**
  * `@adapttable/react/adapter` — the builder tier.
  *

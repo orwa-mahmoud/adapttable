@@ -12,6 +12,8 @@
  * for both, it becomes the kit's own modal sheet instead of a panel squeezed
  * to nothing.
  */
+"use no memo";
+
 import { type ApprovalReview, type TableLabels } from "@adapttable/core";
 import {
   approvalReview,

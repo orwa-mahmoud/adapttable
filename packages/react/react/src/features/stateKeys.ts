@@ -3,6 +3,8 @@
  * draws elsewhere in the table — a toolbar button reads its feature's key and
  * nothing the base names.
  */
+"use no memo";
+
 import type {
   ActiveFilterChip,
   EditHistoryState,

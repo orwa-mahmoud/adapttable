@@ -5,6 +5,8 @@
  * records gestures. The hook mounts in-tree as the `EDIT_HISTORY_STAGE`
  * chrome stage, before the stages that edit.
  */
+"use no memo";
+
 import { type BatchEditHandler, type EditHistoryState } from "@adapttable/core";
 import { coreEditHistory } from "@adapttable/core/binding";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";

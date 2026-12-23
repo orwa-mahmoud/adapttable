@@ -7,6 +7,8 @@
  * through this function leaves a module the adapter can drop when the
  * measurer goes unused.
  */
+"use no memo";
+
 import {
   type ResizableVirtualizer,
   type RowPairMeasurer,

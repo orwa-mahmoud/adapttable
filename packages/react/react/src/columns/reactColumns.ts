@@ -1,3 +1,5 @@
+"use no memo";
+
 import { type TableLayout, visibleColumns } from "@adapttable/core";
 import {
   applyColumnNames,

@@ -7,6 +7,8 @@
  * ship. Here the omission would be quieter still: a palette whose shortcut
  * was never bound simply never appears, and nothing on screen is missing.
  */
+"use no memo";
+
 import {
   type Command,
   type FeatureHostState,

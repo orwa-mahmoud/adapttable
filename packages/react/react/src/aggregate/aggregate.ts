@@ -1,6 +1,8 @@
 /**
  * The React face of the neutral `aggregate` helper.
  */
+"use no memo";
+
 import { type AggregateOptions, type AggregateSpec } from "@adapttable/core";
 import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 

@@ -27,6 +27,8 @@
  *   scoped to the tree that provided it — including a table nested inside
  *   another table's row detail.
  */
+"use no memo";
+
 import {
   drawnSlotFills,
   ensureForcedColorsStyles,

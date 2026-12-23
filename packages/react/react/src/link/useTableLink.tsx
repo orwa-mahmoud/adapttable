@@ -5,6 +5,8 @@
  * own render walk: every table render, including one the host did not cause
  * (an async option list landing, a URL change), republishes the live view.
  */
+"use no memo";
+
 import {
   createTableLink,
   type FilterControl,

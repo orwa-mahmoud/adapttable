@@ -2,6 +2,8 @@
  * Feature families drawn with a kit's controls: every member of an area,
  * built by one call and passed to `features` as one entry.
  */
+"use no memo";
+
 import { type FilterDef } from "@adapttable/core";
 import {
   columnLayoutFamilyList,

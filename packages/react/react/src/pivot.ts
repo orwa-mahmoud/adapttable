@@ -1,3 +1,5 @@
+"use no memo";
+
 /**
  * Pivot tables — `@adapttable/core/pivot`.
  *

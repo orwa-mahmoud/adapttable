@@ -6,6 +6,8 @@
  * writes, reading what the stages before it wrote, and passes the grown set
  * on. The base walks the stages and names none of them.
  */
+"use no memo";
+
 import type { ReactNode } from "react";
 
 import type { ExportHandlerState } from "../export/useExportHandler";

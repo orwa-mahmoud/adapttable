@@ -9,6 +9,8 @@
  * It lives in core rather than in eight adapters because the region's own
  * details are easy to get wrong — see {@link LiveRegion}, which owns them.
  */
+"use no memo";
+
 import type { ReactElement } from "react";
 
 import { LiveRegion } from "../a11y/LiveRegion";

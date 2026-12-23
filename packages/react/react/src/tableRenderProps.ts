@@ -12,6 +12,8 @@
  *
  * @typeParam TRow - The row type.
  */
+"use no memo";
+
 import {
   type CellSpanAppearance,
   type ColumnGroupRecord,

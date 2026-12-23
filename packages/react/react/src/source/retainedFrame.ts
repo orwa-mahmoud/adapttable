@@ -1,3 +1,5 @@
+"use no memo";
+
 import { stableKey } from "@adapttable/core";
 import { sameItems } from "@adapttable/core/binding";
 export { sourceViewKey } from "@adapttable/core/binding";

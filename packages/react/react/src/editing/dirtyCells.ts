@@ -3,6 +3,8 @@
  * server. The rules live in `@adapttable/core` (`createDirtyCellStore`); this
  * hook subscribes to the store.
  */
+"use no memo";
+
 import { type DirtyCellState } from "@adapttable/core";
 import { createDirtyCellStore, dirtyCellView } from "@adapttable/core/editing";
 import { useContext, useMemo, useState, useSyncExternalStore } from "react";

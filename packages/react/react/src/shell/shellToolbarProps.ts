@@ -3,6 +3,8 @@
  * a kit's toolbar spreads before adding its own filters-mode wiring, menus and
  * colour. The controls the composed features add read their own state.
  */
+"use no memo";
+
 import { resolveFilterMode, toolbarShowsFilters } from "@adapttable/core";
 import type { ReactNode } from "react";
 

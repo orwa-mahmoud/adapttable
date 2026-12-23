@@ -3,6 +3,8 @@
  * control's props from the finished view and the table's props, which the
  * composition publishes, so the toolbar names neither control.
  */
+"use no memo";
+
 import type { ReactNode } from "react";
 
 import type { KitRegionProps } from "../kit/rootRegion";

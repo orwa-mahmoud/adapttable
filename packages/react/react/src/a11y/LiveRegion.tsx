@@ -12,6 +12,8 @@
  * entirely, so callers render it empty from the first paint rather than
  * conditionally when a message exists.
  */
+"use no memo";
+
 import type { ReactElement } from "react";
 
 import { VISUALLY_HIDDEN } from "./visuallyHidden";
