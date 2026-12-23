@@ -15,3 +15,5 @@ pins and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
 Import it from `@adapttable/<kit>/column-layout`, or from
 `@adapttable/react/features`. A table that passes a layout with no layout
 feature says so in development.
+
+- `useColumnLayoutStorageState` given another `storageKey` shows that key's own layout, or the default when nothing is saved under it.
