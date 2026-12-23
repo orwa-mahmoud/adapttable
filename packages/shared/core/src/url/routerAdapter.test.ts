@@ -45,6 +45,28 @@ describe("routerUrlAdapter", () => {
     expect(navigate).toHaveBeenCalledWith("q=a", { push: true });
   });
 
+  it("goes nowhere for a change that leaves the URL as it is", () => {
+    const navigate = vi.fn();
+    const store = createTableViewStore(
+      { adapter: routerUrlAdapter({ search: "?q=ali&atv=1", navigate }) },
+      { paginationMode: "infinite" }
+    );
+    store.setPage(2);
+    store.setPage(3);
+    expect(store.getSnapshot().page).toBe(3);
+    expect(navigate).not.toHaveBeenCalled();
+    store.setSearch("ada");
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds a history entry the caller asks for, whatever the search", () => {
+    const navigate = vi.fn();
+    routerUrlAdapter({ search: "q=a", navigate }).setSearch("q=a", {
+      push: true,
+    });
+    expect(navigate).toHaveBeenCalledWith("q=a", { push: true });
+  });
+
   it("reports no external changes, and unsubscribes cleanly", () => {
     // The router's own re-render IS the notification; subscribing would
     // deliver it twice and re-render for free.
