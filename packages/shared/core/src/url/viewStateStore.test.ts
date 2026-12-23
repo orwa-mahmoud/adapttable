@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resetDevWarnings } from "../utils/devWarn";
-import { createMemoryAdapter } from "./historyAdapter";
+import { createHistoryAdapter, createMemoryAdapter } from "./historyAdapter";
+import type { UrlStateAdapter } from "./urlStateAdapter";
 import { groupCollapseSlice } from "./viewStateSlices";
 import {
   createTableViewStore,
@@ -526,6 +527,49 @@ describe("createUrlSliceStore", () => {
     expect(adapter.getSearch()).toBe("page=6&atv=1");
     expect(store.getSnapshot()).toBe(6);
     release();
+  });
+
+  describe("a table removed before its debounced value was written", () => {
+    const waiting = (adapter: UrlStateAdapter) => {
+      vi.useFakeTimers();
+      const store = createUrlSliceStore(
+        { adapter },
+        { ...counter, writeDebounceMs: 150 },
+        {}
+      );
+      store.set(9);
+      return store;
+    };
+    afterEach(() => {
+      window.history.replaceState(null, "", "/");
+    });
+
+    it("writes nothing onto the page the reader moved to", () => {
+      window.history.replaceState(null, "", "/orders");
+      const adapter = createHistoryAdapter();
+      const setSearch = vi.spyOn(adapter, "setSearch");
+      const store = waiting(adapter);
+      window.history.pushState(null, "", "/people?tab=1");
+      store.flush();
+      vi.advanceTimersByTime(150);
+      expect(setSearch).not.toHaveBeenCalled();
+      expect(window.location.search).toBe("?tab=1");
+    });
+
+    it("writes it while the page is the same", () => {
+      window.history.replaceState(null, "", "/orders");
+      waiting(createHistoryAdapter()).flush();
+      expect(window.location.search).toBe("?page=9&atv=1");
+    });
+
+    it("writes it to memory, which is no page's address", () => {
+      window.history.replaceState(null, "", "/orders");
+      const adapter = createMemoryAdapter();
+      const store = waiting(adapter);
+      window.history.pushState(null, "", "/people");
+      store.flush();
+      expect(adapter.getSearch()).toBe("page=9&atv=1");
+    });
   });
 
   describe("a value the URL has no room for", () => {

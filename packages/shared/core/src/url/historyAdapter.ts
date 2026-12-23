@@ -73,6 +73,8 @@ export function createHistoryAdapter(): UrlStateAdapter {
   };
 }
 
+const memoryAdapters = /* @__PURE__ */ new WeakSet<UrlStateAdapter>();
+
 /**
  * In-memory adapter. Holds the query string in a closure with its own
  * subscriber set — used for SSR, tests, and when URL sync is disabled
@@ -87,7 +89,7 @@ export function createMemoryAdapter(initialSearch = ""): UrlStateAdapter {
   let current = initialSearch.replace(/^\?/, "");
   const listeners = new Set<() => void>();
 
-  return {
+  const adapter: UrlStateAdapter = {
     getSearch() {
       return current;
     },
@@ -100,6 +102,19 @@ export function createMemoryAdapter(initialSearch = ""): UrlStateAdapter {
       return () => listeners.delete(onChange);
     },
   };
+  memoryAdapters.add(adapter);
+  return adapter;
+}
+
+/**
+ * The page an adapter writes to, so a late write can tell that the reader has
+ * left it. Memory belongs to no page.
+ *
+ * @internal
+ */
+export function adapterPage(adapter: UrlStateAdapter): string | undefined {
+  if (memoryAdapters.has(adapter) || !isBrowser()) return undefined;
+  return globalThis.location.pathname;
 }
 
 let historySingleton: UrlStateAdapter | undefined;
