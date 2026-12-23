@@ -29,6 +29,8 @@ packages/
     react/           @adapttable/react      headless React binding + structural Chrome
     ai-react/        @adapttable/ai-react
     adapter-<kit>/   @adapttable/<kit>      one adapter per React UI kit
+  angular/           the Angular binding, ai-angular and one adapter per kit
+  vue/               the Vue binding, ai-vue and one adapter per kit
 apps/                docs site and showcase
 examples/            runnable examples, listed in examples/README.md
 ```
@@ -47,8 +49,10 @@ push rather than in review:
 pnpm check
 ```
 
-That runs, in order: `format:check → lint → lint:root → check:readmes →
-check:docsurface → typecheck → test:coverage → build → publint → smoke:dist`.
+That runs the contract checks (formatting, docs, parity) alongside lint, types
+and tests with coverage for every package, then the build, then the script
+tests and packaging checks. The `check` scripts in `package.json` are the exact
+list.
 
 **Green locally is not automatically green in CI.** CI also runs the e2e
 suite, the peer floors, the consumer harness, the React matrix and CodeQL,
@@ -60,15 +64,17 @@ A few things that trip people up the first time:
 
 - **`pnpm format` fixes formatting failures.** `format:check` only reports
   them; it never rewrites your files.
-- **Coverage thresholds are enforced per package** (lines ≥ 95%, functions
-  ≥ 85%). A new branch of logic needs a test in the same PR — the build fails
+- **Coverage thresholds are enforced per package** (the shared floor is 95%
+  for lines, functions and statements and 90% for branches; a package can set
+  its own). A new branch of logic needs a test in the same PR — the build fails
   otherwise, and that is intentional, not a reviewer preference.
 - **We do not merge suppressions.** No `eslint-disable`, `@ts-ignore`,
   `@ts-expect-error`, or coverage exclusions to get a check green. If a rule
   looks wrong for your case, say so in the PR and we will sort it out together.
 - **User-facing changes need a changeset** (`pnpm changeset`). See
-  [Changesets](#changesets) below — if you are unsure, add one; a `patch` is
-  always a safe default.
+  [Changesets](#changesets) below — a bug fix or docs correction
+  is a `patch`, a new feature or public export is a `minor`, and a `major` needs
+  the maintainer's approval first.
 
 Small, focused PRs get reviewed fastest. If you are unsure whether an idea fits
 before you build it, ask in
@@ -89,13 +95,14 @@ feature proposals, each with its own template.
 
 ## How features are built here
 
-AdaptTable keeps one brain and ten faces. These boundaries are what make a
+AdaptTable keeps one brain and many faces. These boundaries are what make a
 feature PR mergeable:
 
 - **Core owns behavior; adapters own appearance.** State machines, keyboard
   handling, queries and accessibility semantics live in `@adapttable/core`;
-  `@adapttable/react` adapts them into headless hooks and the render-model
-  contracts under `@adapttable/react/adapter`. An adapter maps those
+  each framework binding adapts them (hooks in React, signals in Angular, refs
+  in Vue) and publishes render-model contracts for its kits, such as
+  `@adapttable/react/adapter`. An adapter maps those
   contracts to its kit's components and adds no logic. If a feature seems to
   need logic inside an adapter, the core contract needs extending instead.
 - **A behaviour turns on only by composing its feature.** The base names no
