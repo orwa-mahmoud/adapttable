@@ -20,3 +20,4 @@
 - Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
 - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
 - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
+- A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
