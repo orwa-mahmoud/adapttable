@@ -37,3 +37,4 @@ Menus and filter panels open in place and read clearly.
 - A blocked row action or menu entry does not run when it is clicked in Chakra.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
 - A select filter set to a number shows that option in Ant Design.
+- MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
