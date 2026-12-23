@@ -37,6 +37,43 @@
     [classNames]="classNames"
   />
 </ng-template>
+<ng-template
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
+>
+  @if (summaryList) {
+    <div adaptHlmCard>
+      <div adaptHlmCardContent>
+        <ng-container *ngTemplateOutlet="content" />
+      </div>
+    </div>
+  } @else {
+    <div adaptHlmCard [attr.data-state]="selected ? 'selected' : null">
+      <div adaptHlmCardHeader>
+        <ng-container *ngTemplateOutlet="controls" />
+        @if (title) {
+          <div adaptHlmCardTitle>
+            <ng-container *ngTemplateOutlet="title" />
+          </div>
+        }
+      </div>
+      <div adaptHlmCardContent>
+        <ng-container *ngTemplateOutlet="body" />
+      </div>
+      <div adaptHlmCardFooter>
+        <ng-container *ngTemplateOutlet="footer" />
+      </div>
+      <ng-container *ngTemplateOutlet="detail" />
+    </div>
+  }
+</ng-template>
 <adapt-mobile-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -45,5 +82,6 @@
     spacer: spacer,
     checkbox: checkbox,
     rowActions: rowActions,
+    card: card,
   }"
 />
