@@ -101,6 +101,18 @@
   min-inline-size: 0;
 }
 
+/*
+ * A windowed body moves its own scroll position as measured rows replace
+ * estimated ones. The browser's scroll anchoring would move it a second time,
+ * and the box would go on scrolling after the reader stopped.
+ */
+.adapttable-vuetify
+  [data-adapttable-part="scroll-box"]:has(
+    [data-adapttable-part="virtual-spacer"]
+  ) {
+  overflow-anchor: none;
+}
+
 /* The binding's scroll surface is the single scrolling and measuring owner. */
 .adapttable-vuetify-table.v-table > .v-table__wrapper {
   overflow: visible;
