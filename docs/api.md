@@ -104,7 +104,7 @@ Angular. See [selection](./selection.md).
 
 | Prop               | Type                       | Default          | Description                                                                                                                                                                                                               |
 | ------------------ | -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rowActionsLayout` | `RowActionsLayout`         | `"buttons"`      | How the trailing actions column renders. Omit or `"buttons"` keeps today's horizontal strip. `"menu"` collapses visible actions into a 3-dot menu using each kit's own Menu. Ignored when `renderRowActions` is set.      |
+| `rowActionsLayout` | `RowActionsLayout`         | `"buttons"`      | How the trailing actions column renders. Omit or `"buttons"` for a horizontal strip. `"menu"` collapses visible actions into a 3-dot menu using each kit's own Menu. Ignored when `renderRowActions` is set.              |
 | `renderRowActions` | `RowActionsRenderer<TRow>` | —                | Replace the trailing actions cell (desktop and mobile cards). Receives the resolved action list (host + built-in duplicate / delete / pin). The column still only appears when there are row actions or row-mode editing. |
 | `confirm`          | `ConfirmHandler`           | `window.confirm` | Confirmation handler for actions that declare a `confirm` block. Where no dialog exists (SSR, some webviews), the default DENIES the action and dev-warns — pass your own handler for dialogless environments.            |
 
@@ -154,16 +154,21 @@ Options of the `editing` feature from `@adapttable/<kit>/editing`.
 | `applyEdit`          | `(row: TRow, columnKey: string, value: unknown) => TRow` | shallow spread  | How an edit is applied to a row for `validateRow` to judge; pass it when a column reads a nested path.                                              |
 | `onEditRollback`     | `(previous: TRow, columnKey: string) => void`            | —               | Put a row back after a rejected save. Without it the cell is marked failed and the value stays.                                                     |
 | `formatEditError`    | `(error: unknown) => string`                             | —               | Turn a rejected save into the sentence its cell shows.                                                                                              |
+| `onDirtyChange`      | `(dirty: DirtyEdits) => void`                            | —               | Told the unsaved-edit count and the functions that settle edits, on mount and on change.                                                            |
+| `dirtyIndicators`    | `boolean`                                                | `false`         | Mark unsaved cells and rows.                                                                                                                        |
+| `editHistory`        | `boolean \| EditHistoryOptions`                          | `false`         | Keep edits for undo and redo.                                                                                                                       |
+| `rowEditIcons`       | `RowEditIcons`                                           | the kit's icons | Icons for a row's edit, save and cancel controls.                                                                                                   |
 
 #### `cellNavigation(options?)`
 
 Options of the `cellNavigation` feature from `@adapttable/<kit>/cell-navigation`.
 
-| Option    | Type                                | Default | Description                                                                                                                                             |
-| --------- | ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onPaste` | `(edits: CellEdit<TRow>[]) => void` | —       | Ctrl/Cmd+V with the clipboard parsed into cell edits. Requires `cellNavigation()`. Omit it and each edit goes through the composed `editing()` handler. |
-| `onFill`  | `(edits: CellEdit<TRow>[]) => void` | —       | Fill handle drag or Ctrl/Cmd+D. Requires `cellNavigation()`. Same contract as `onPaste`.                                                                |
-| `onCut`   | `(range: CellRange) => void`        | —       | Ctrl/Cmd+X, after the clipboard accepted the copy. Requires `cellNavigation()`. The table clears nothing itself.                                        |
+| Option          | Type                                 | Default | Description                                                                                                                                             |
+| --------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onPaste`       | `(edits: CellEdit<TRow>[]) => void`  | —       | Ctrl/Cmd+V with the clipboard parsed into cell edits. Requires `cellNavigation()`. Omit it and each edit goes through the composed `editing()` handler. |
+| `onFill`        | `(edits: CellEdit<TRow>[]) => void`  | —       | Fill handle drag or Ctrl/Cmd+D. Requires `cellNavigation()`. Same contract as `onPaste`.                                                                |
+| `onCut`         | `(range: CellRange) => void`         | —       | Ctrl/Cmd+X, after the clipboard accepted the copy. Requires `cellNavigation()`. The table clears nothing itself.                                        |
+| `onRangeChange` | `(range: CellRange \| null) => void` | —       | Told the selected rectangle on mount and on change; `null` for a single cell.                                                                           |
 
 #### `grouping(groupBy, extras?)`
 
@@ -186,22 +191,27 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 
 Options of the `tree` feature from `@adapttable/<kit>/tree`.
 
-| Option                | Type                      | Default | Description                                                |
-| --------------------- | ------------------------- | ------- | ---------------------------------------------------------- |
-| `hasChildren`         | `(row: TRow) => boolean`  | —       | Whether a row has children not fetched yet (server trees). |
-| `expandedIds`         | `readonly string[]`       | —       | Controlled tree expansion: the ids currently open.         |
-| `onExpandedIdsChange` | `(ids: string[]) => void` | —       | Fired after the table opens or closes a node.              |
+| Option                | Type                                          | Default      | Description                                                |
+| --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
+| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
+| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
+| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
+| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
+| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
+| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
+| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                         |
 
 ### Virtualization
 
 Options of `virtualize({ … })` from `@adapttable/<kit>/virtualize`.
 
-| Option                | Type     | Default | Description                                                    |
-| --------------------- | -------- | ------- | -------------------------------------------------------------- |
-| `estimateRowSize`     | `number` | `56`    | Desktop row-size estimate in px.                               |
-| `estimateCardSize`    | `number` | `132`   | Mobile card-size estimate in px.                               |
-| `virtualOverscan`     | `number` | `8`     | Extra rows/cards rendered before and after the virtual window. |
-| `virtualScrollMargin` | `number` | —       | Override for the measured window-mode list offset.             |
+| Option                | Type      | Default | Description                                                    |
+| --------------------- | --------- | ------- | -------------------------------------------------------------- |
+| `virtualizeColumns`   | `boolean` | `false` | Window the columns too.                                        |
+| `estimateRowSize`     | `number`  | `56`    | Desktop row-size estimate in px.                               |
+| `estimateCardSize`    | `number`  | `132`   | Mobile card-size estimate in px.                               |
+| `virtualOverscan`     | `number`  | `8`     | Extra rows/cards rendered before and after the virtual window. |
+| `virtualScrollMargin` | `number`  | —       | Override for the measured window-mode list offset.             |
 
 ### URL & persistence
 
@@ -472,7 +482,7 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `collapsedKey`    | `string`                                   | —          | Leaf `key` to keep when this group is collapsed. Omit with `collapsedRender` omitted for an arrow stub. |
 | `collapsedRender` | `(row: TRow) => DisplayValue \| undefined` | —          | Cell shown for every row while collapsed. Takes precedence over `collapsedKey`.                         |
 | `marryChildren`   | `boolean`                                  | `true`     | Keep these children adjacent through reorder. The flat `group` shortcut still splits on drag.           |
-| `align`           | `"start" \| "center" \| "end"`             | `"center"` | Spanning header alignment. Omit and it stays `"center"` — the previous hardcoded look.                  |
+| `align`           | `"start" \| "center" \| "end"`             | `"center"` | Alignment of the spanning header.                                                                       |
 | `headerTooltip`   | `string`                                   | —          | Optional native tooltip. The collapse chevron does not show one.                                        |
 
 `ColumnInput<TRow>` is `ColumnDef<TRow> \| ColumnGroupDef<TRow>`. See
@@ -1586,6 +1596,13 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
 Every binding assembles a table the same way; these are the decisions it
 shares, so a new binding calls them rather than re-deriving them.
 
+- **Shared by the bindings.** `createFillsKeeper` / `SlotFillMap` (one slot map
+  while its drawings are the same), `warnUnappliedColumnLayout` (the development
+  notice for a layout no feature applies), `rowReorderDropCellStyle` (a dragged
+  row's drop edge on its cells), `ASSISTANT_LAUNCHER_MARK_STYLE` and
+  `ASSISTANT_LAUNCHER_WAITING_STYLE`. `isDangerColor(color)` says whether an
+  action's `color` names a destructive one (`"danger"`, `"red"` or `"error"`);
+  each binding's `/adapter` entry has it too.
 - **Feature patch layer.** `applyTableFeatures` merges each feature's `apply`
   patch into the table's props: later features win, `assembly` is merged one
   level deep, host props win, and a second call is a no-op.
@@ -2684,9 +2701,10 @@ tree, and the types they speak in — `QueryCondition`, `QueryFilterGroup`,
 `SortLevel`, `SortDirection`,
 and the pivot pair `PivotConfig` (`rows`, `columns`, `measures`, `subtotals`,
 `grandTotals`) and `PivotMeasure` (a column `key`, an `agg`, an optional
-`label`). Every name is the same one `@adapttable/core` exports, from the same
-module; this entry only omits the hooks, so it carries no `"use client"`
-boundary and no React import and loads where React is not installed. See
+`label`). The filter-tree codec and the types are also on
+`@adapttable/core`, the pivot codec on `/pivot` and the formula codec on
+`/formula`; this entry carries no `"use client"` boundary and no React import
+and loads where React is not installed. See
 [server queries](./server-queries.md#decoding-a-parameter-yourself).
 
 **Formulas.** `buildFormulaColumns(specs)` from `@adapttable/core/formula`
@@ -2841,7 +2859,7 @@ parameter rather than restating it.
 
 **Command palette.** `commandPalette` opens a palette on Cmd/Ctrl+K listing
 every table action — `true` for the built-ins, or `CommandPaletteOptions`
-(`{ commands, shortcuts }`) to add your own and remap the chord. A `Command`
+(`{ commands, shortcuts, button, open, onOpenChange }`) to add your own and remap the chord. A `Command`
 IS a `ContextMenuItem`, so an action is written once and offered in both
 places rather than drifting between them; `tableCommands(options)` builds the
 target-free ones (print, export, clear filters) and `filterCommands(commands,
@@ -2924,11 +2942,10 @@ the caption is `labels.print`. See
 
 **Reading a cell as text.** `columnText(column, row)` returns a column's cell
 as a string for anything that cannot render JSX. It resolves
-`formatValue` → `exportValue` → `sortValue` → `accessor` when that yields a
-primitive → the key's data path, and never returns `undefined`. The data path
-is used only for a column that renders no cell of its own: a column with
-`accessor: () => null` shows an empty cell, so reading its path would announce
-a value the user cannot see. See [columns](./columns.md).
+`formatValue` → `exportValue` → `accessor` when that yields a primitive or a
+`Date` → `sortValue` → the key's data path, and never returns `undefined`. A
+column whose accessor draws nothing still reads its data path; give it a
+`formatValue` to say something else. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
 [`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
@@ -2943,8 +2960,8 @@ API the column-layout hook needs, injectable for tests. `SavedViewsMenu` /
 exports `Kit`, the union of UI kits `@adapttable/cli init` can detect.
 
 **Locale exports.** `@adapttable/i18n/locales/<tag>` exports one label set,
-named by its tag: `ar`, `cs`, `de`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `it`, `ja`,
-`ko`, `pl`, `pt`, `ru`, `tr`, `ur`, `zh`, and `zhTW` from `/locales/zh-TW`. See
+named by its tag: `ar`, `cs`, `de`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `id`, `it`,
+`ja`, `ko`, `pl`, `pt`, `ru`, `tr`, `ur`, `zh`, and `zhTW` from `/locales/zh-TW`. See
 [i18n & RTL](./i18n-rtl.md).
 
 Adapter-machinery names (`headerGroupRows`, `insertExtraRows`, `useFullscreen`,
@@ -3329,6 +3346,12 @@ focus is, since kits disagree about when they do it themselves — pass
 one Escape closes one layer),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
+`placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
+window), `floatMenu(menu, list, place)` with `FLOATING_MENU_STYLE` and
+`PlaceFloatingMenu` (the open list of a native `<details>` menu beside its
+button, on the browser's top layer; returns what ends it),
+`assistantButtonStyle(part)` / `TableAssistantControlStyle` (the 56 px
+launcher),
 `restoreFocusSoon` (hand focus back to the control an overlay was opened
 from, reclaiming it once if the kit's own focus handling drops it, and
 leaving focus a reader moved elsewhere alone), and the inline icon set
@@ -4077,7 +4100,9 @@ checkboxes and custom renderers.
 order and start/end pins. The kit owns buttons and native popup integration.
 `injectPopoverSpace({ origin, open, reserve })` returns a signal of available
 room below an open origin, updating on resize and scroll; it does not position
-or draw the overlay. `injectBulkBarRunner(props)` reads live bulk-action labels
+or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
+`PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
+`display` of a part that may sit on a native table element. `injectBulkBarRunner(props)` reads live bulk-action labels
 and confirmation options when invoked and clears selection only on success.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
@@ -5115,31 +5140,33 @@ and the header filter on `/header-filters`. Follow each guide's peers, styles an
 
 These runtime helpers come from `@adapttable/vue/adapter`.
 
-| Export                                                                                                                                          | Role                                                                                                                                                                                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                  | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
-| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                                                                                         |
-| `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                      | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
-| `tableCellProps`                                                                                                                                | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
-| `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                            | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
-| `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers` | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners.                         |
-| `keepTableControls`, `NO_CLASS_NAMES`                                                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                                              |
-| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                                                  |
-| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs`                                 | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                     |
-| `TableChromeClassNames`                                                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                                                                                            |
-| `useDesktopTableModel`, `useMobileCardsModel`                                                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                                                                                          |
-| `railCellAttrs`, `TableRail`                                                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                                                                                   |
-| `DesktopTableModel`, `MobileCardsModel`                                                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                                                                                        |
-| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                                                                                    |
-| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`, `keptAttrs`                                                                                        | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition. `keptAttrs(read)` is a computed that keeps its last object while the entries stay equal.                                                                |
-| `elementRef`, `composeElementRefs`, `useElementRef`                                                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                                                                                                |
-| `useElementClass`                                                                                                                               | Keeps a host's class on a native element a UI library draws inside its own wrapper.                                                                                                                                                                                               |
-| `useScopeActivity()`                                                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                                                                                   |
-| `scheduleTick(work)`                                                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                                                                                            |
-| `mountForcedColorsStyles(features)`                                                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                                                                                               |
-| `useExternalStore(store)`                                                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                                                                                                |
-| `FeatureLifecycle`, `useFeatureLifecycle`                                                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                                                                                        |
-| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                                                                                         |
+| Export                                                                                                                                                  | Role                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                          | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
+| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                                                                                         |
+| `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
+| `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
+| `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
+| `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers`         | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners.                         |
+| `CardRegions`, `FilterChipProps`, `SurfaceActionProps`, `SurfaceEmptyProps`, `SurfaceErrorProps`, `SurfaceRefreshingProps`                              | What the optional card, chip, empty, error and refreshing slots receive. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                                                                        |
+| `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE`, `PlaceFloatingMenu`, `assistantButtonStyle`, `TableAssistantControlStyle`, `columnGroupCaption` | Menu placement, the assistant's launcher shape, and a group caption with its toggle beside it.                                                                                                                                                                                    |
+| `keepTableControls`, `NO_CLASS_NAMES`                                                                                                                   | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                                              |
+| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                         | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                                                  |
+| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs`                                         | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                     |
+| `TableChromeClassNames`                                                                                                                                 | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                                                                                            |
+| `useDesktopTableModel`, `useMobileCardsModel`                                                                                                           | Computed desktop/card projections from a headless table.                                                                                                                                                                                                                          |
+| `railCellAttrs`, `TableRail`                                                                                                                            | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                                                                                   |
+| `DesktopTableModel`, `MobileCardsModel`                                                                                                                 | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                                                                                        |
+| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                                                                  | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                                                                                    |
+| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`, `keptAttrs`                                                                                                | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition. `keptAttrs(read)` is a computed that keeps its last object while the entries stay equal.                                                                |
+| `elementRef`, `composeElementRefs`, `useElementRef`                                                                                                     | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                                                                                                |
+| `useElementClass`                                                                                                                                       | Keeps a host's class on a native element a UI library draws inside its own wrapper.                                                                                                                                                                                               |
+| `useScopeActivity()`                                                                                                                                    | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                                                                                   |
+| `scheduleTick(work)`                                                                                                                                    | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                                                                                            |
+| `mountForcedColorsStyles(features)`                                                                                                                     | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                                                                                               |
+| `useExternalStore(store)`                                                                                                                               | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                                                                                                |
+| `FeatureLifecycle`, `useFeatureLifecycle`                                                                                                               | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                                                                                        |
+| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                                                         | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                                                                                         |
 
 ### Vue feature composition and model channels
 
