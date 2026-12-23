@@ -2305,6 +2305,7 @@ function antdToolbar<TRow>(props: KitToolbarProps<TRow>): ReactNode {
 }
 
 const ANTD_KIT: KitTable = {
+  windowsItself: true,
   Frame: (frame) => <AntdFrame {...frame} />,
   toolbar: antdToolbar,
   body: (view, headerOffset, props) => (

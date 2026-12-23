@@ -199,6 +199,11 @@ export interface KitSkeletonShape {
  * @public
  */
 export interface KitTable {
+  /**
+   * The kit's own library windows long lists, so the table never adds a row
+   * window by itself.
+   */
+  readonly windowsItself?: boolean;
   /** Lays the finished regions out in the kit's surface and spacing. */
   readonly Frame: (props: KitTableFrameProps) => ReactNode;
   /** The kit's toolbar. */
@@ -367,7 +372,7 @@ export function TableComposition<TRow>({
   );
   const { Frame } = kit;
   return (
-    <DataTableShellView shell={shell}>
+    <DataTableShellView shell={shell} windowsItself={kit.windowsItself}>
       {(view) => {
         const { chrome, labels, source } = view;
         return (

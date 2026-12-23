@@ -68,7 +68,9 @@ export function useVirtualChromeBodyData<TRow>(
  */
 export function useVirtualChromeBody<TRow>(
   chrome: TableChrome<TRow>,
-  props: ComposedTableProps<TRow>
+  props: ComposedTableProps<TRow>,
+  /** The scroll box of a body drawn before this window ran. */
+  scrollBox: HTMLElement | null = null
 ): { body: ChromeBodyData<TRow>; scrollToRow: (row: TRow) => void } {
   const { rowKey, virtualize = false } = props;
   const { source } = chrome;
@@ -79,7 +81,7 @@ export function useVirtualChromeBody<TRow>(
     );
   }
   const fetchNext = useFetchNextPage(bodyChrome);
-  const scrollBoxRef = useRef<HTMLElement | null>(null);
+  const scrollBoxRef = useRef<HTMLElement | null>(scrollBox);
   const getScrollBox = useCallback(() => scrollBoxRef.current, []);
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
