@@ -9,6 +9,7 @@ import { VProgressCircular } from "vuetify/components/VProgressCircular";
 
 import { vuetifyButton, vuetifySelectionCheckbox } from "./controls";
 import { withVuetifyHint } from "./controls/hint";
+import { vuetifyCard } from "./table/Mobile";
 import { VuetifySurface } from "./table/VuetifySurface";
 
 function expandIcon(expanded: boolean) {
@@ -28,6 +29,7 @@ export function vuetifyTableControls<TRow>(): Pick<
   | "TreeToggle"
   | "RowDetailToggle"
   | "ResizeHandle"
+  | "Card"
 > {
   return {
     SortButton: ({ attrs, content, context }) =>
@@ -44,6 +46,7 @@ export function vuetifyTableControls<TRow>(): Pick<
         ])
       ),
     SelectionCheckbox: vuetifySelectionCheckbox,
+    Card: vuetifyCard<TRow>,
     ResizeHandle: ({ attrs }) =>
       h(VuetifySurface, {
         component: VDivider,

@@ -14,6 +14,7 @@ import { h, type VNodeChild } from "vue";
 import { Button } from "./components/button";
 import { shadcnControlAttrs, shadcnSelectionCheckbox } from "./controls";
 import { shadcnTooltip } from "./lib/tooltip";
+import { shadcnCard } from "./MobileCards";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
@@ -34,6 +35,7 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content }) =>
       shadcnAction({ variant: "ghost", ...attrs }, content),
     SelectionCheckbox: shadcnSelectionCheckbox,
+    Card: shadcnCard<TRow>,
     ResizeHandle: ({ attrs }) =>
       shadcnAction(
         { variant: "ghost", ...attrs },
