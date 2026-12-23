@@ -424,7 +424,7 @@ function scrollRef(element: HTMLElement | null): void {
   max-inline-size: 100%;
   padding-inline-start: 0.625rem;
   border: 1px solid var(--ui-border);
-  border-radius: 6px;
+  border-radius: calc(var(--ui-radius) * 1.5);
   background: var(--ui-bg-elevated);
   color: var(--ui-text);
   font-size: 0.8125rem;
@@ -464,7 +464,7 @@ function scrollRef(element: HTMLElement | null): void {
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: calc(var(--ui-radius) * 1.5);
   background: var(--ui-bg-muted);
   overflow-wrap: anywhere;
 }
