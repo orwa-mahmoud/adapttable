@@ -1079,6 +1079,7 @@
         "pinnedSummaryPart": "Core name React kits import through `@adapttable/react/adapter`; Vue kits render through the binding's Chrome components and their slots, and do not need it",
         "pinnedSummaryRowId": "Core name React kits import through `@adapttable/react/adapter`; Vue kits render through the binding's Chrome components and their slots; Angular kits extend AdaptDesktopStructure and bind its templates, and do not need it",
         "pinnedSummarySideFromId": "Core name `@adapttable/react/adapter` serves React kit authors, documented in the API reference; Vue kits render through the binding's Chrome components and their slots; Angular kits extend AdaptDesktopStructure and bind its templates, and do not need it",
+        "pinnedSurfacePaint": "Paint of a React kit's pinned cells for `KitDesktopTableProps`; Vue kits render through the binding's Chrome components and their slots; Angular kits extend AdaptDesktopStructure and bind its templates, and do not need it",
         "printToolbar": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
         "readCellValue": "React kit machinery served from the adapter entry",
         "rememberFeatureHost": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",

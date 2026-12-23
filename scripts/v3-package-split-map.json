@@ -52467,6 +52467,14 @@
       "behavior": ""
     },
     {
+      "export": "pinnedSurfacePaint",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "PINNING_LIVE",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
