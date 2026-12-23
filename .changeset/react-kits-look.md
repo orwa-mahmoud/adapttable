@@ -41,3 +41,4 @@ React tables use more of their library's own components, and phone cards read at
 - The multiple choice in a React header row opens a dialog named after its column, so a screen reader finds its checkboxes.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - Closed groups and rows point into the table right to left in Ant Design, Mantine, MUI and Unstyled, and Ant Design's group button names its group.
+- In shadcn, a closed row's chevron points into the table right to left.
