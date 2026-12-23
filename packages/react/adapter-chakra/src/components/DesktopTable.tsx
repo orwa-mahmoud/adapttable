@@ -25,23 +25,6 @@ import { RowActionButtons } from "./RowActionButtons";
  */
 const PIN_BG = "var(--chakra-colors-bg)";
 
-/**
- * A heading's caption row: a block of its own, so the column checkbox sits
- * under it, justified like the column's values.
- */
-const CAPTION_ROW: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: 4,
-  flexWrap: "wrap",
-};
-
-const JUSTIFY = {
-  start: "flex-start",
-  center: "center",
-  end: "flex-end",
-} as const;
-
 /** A header that sticks over the rows, on the body background. */
 function stickyHead(
   stickyHeader: boolean,
@@ -82,10 +65,6 @@ function paintFor(stickyHeader: boolean): KitDesktopPaint {
       ),
     }),
     resizeHandle: (style) => style,
-    captionRow: (align) => ({
-      ...CAPTION_ROW,
-      justifyContent: JUSTIFY[align ?? "start"],
-    }),
   };
 }
 
