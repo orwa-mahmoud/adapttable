@@ -9,7 +9,12 @@ stack (i18next, react-intl, …) or the ready presets in `@adapttable/i18n`.
 ## Complete example
 
 `labels` translates the chrome, `dir` flips the layout, and `locale` makes
-per-column `i18n` data paths resolve — three independent props, one line each:
+per-column `i18n` data paths resolve — three independent props, one line each.
+The presets are a package of their own:
+
+```bash
+pnpm add @adapttable/i18n
+```
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
