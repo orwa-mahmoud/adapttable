@@ -325,6 +325,25 @@ describe("view.setColumnOrder", () => {
     ]);
   });
 
+  it("refuses an index past the last column, and says the range", async () => {
+    const moveColumn = vi.fn();
+    const session = createAgentSession({
+      observe: observation,
+      apply: { moveColumn },
+    });
+    const result = await session.execute(
+      "view.setColumnOrder",
+      { key: "salary", index: 2 },
+      1,
+      "o6"
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/index 2 is out of range; use 0–1/);
+    expect(moveColumn).not.toHaveBeenCalled();
+  });
+
   it("refuses an order that skips a column", async () => {
     const setColumnOrder = vi.fn();
     const session = createAgentSession({

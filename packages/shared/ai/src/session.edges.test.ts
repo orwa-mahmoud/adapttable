@@ -205,6 +205,24 @@ describe("edit.cells refuses an edit it cannot address", () => {
     expect(result.error?.message).toMatch(/ssn/);
   });
 
+  it("says so when no column on the table can be written", async () => {
+    const session = createAgentSession({
+      observe: () =>
+        observation({
+          columns: COLUMNS.map((column) => ({ ...column, writable: false })),
+        }),
+      apply: apply(),
+    });
+    const result = await session.execute(
+      "edit.cells",
+      { edits: [{ rowKey: "r1", column: "name", value: "x" }] },
+      1,
+      "e-none"
+    );
+    expect(result.error?.code).toBe("column-not-writable");
+    expect(result.error?.message).toMatch(/no column on this table is/);
+  });
+
   it("refuses the write when the table moves while the plan is being built", async () => {
     let revision = 1;
     const session = createAgentSession({

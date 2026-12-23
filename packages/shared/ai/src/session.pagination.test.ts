@@ -48,6 +48,29 @@ function tableSession(pagination: AgentPagination, setPage = vi.fn()) {
 const move = (s: ReturnType<typeof tableSession>["session"], page: number) =>
   s.execute("view.setPage", { page }, 1, `k-${String(page)}`);
 
+describe("a source that never counted its rows", () => {
+  it("changes the size and keeps one page at a time", async () => {
+    const { session, setPage } = tableSession(
+      agentPagination({ page: 1, pageSize: 25, canJump: false })
+    );
+    const far = await session.execute(
+      "view.setPage",
+      { page: 5, limit: 50 },
+      1,
+      "far"
+    );
+    expect(far.ok).toBe(false);
+    expect(setPage).not.toHaveBeenCalled();
+    const first = await session.execute(
+      "view.setPage",
+      { page: 1, limit: 50 },
+      1,
+      "first"
+    );
+    expect(first.ok).toBe(true);
+  });
+});
+
 describe("a counted source", () => {
   it("serves a page inside the total and refuses one past it", async () => {
     const counted = agentPagination({
