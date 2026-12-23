@@ -180,8 +180,7 @@
         <p>The table never mutates your array: <code>onRowReorder</code> asks the host with the row's old and new positions and the row itself, and the host writes. This page applies each move with core's <code>applyRowReorder</code> and says what it did.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import { applyRowReorder } from &quot;@adapttable/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
+import { applyRowReorder, type ColumnDef } from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/spartan&quot;;
 import { rowReorder } from &quot;@adapttable/spartan/row-reorder&quot;;
 
@@ -215,8 +214,7 @@ export class People {
   ];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1</code></pre>
+        <pre><code>pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

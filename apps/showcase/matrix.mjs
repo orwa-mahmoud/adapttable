@@ -169,7 +169,8 @@ export const SHOWCASE_ADAPTERS = [
     accentDark: "oklch(0.7 0.15 264)",
     pkg: "@adapttable/mui",
     peer: "@mui/material",
-    install: "pnpm add @adapttable/mui @adapttable/core @mui/material",
+    install:
+      "pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled",
     provider: "ThemeProvider",
     tagline: "A Material data table, drawn by MUI's own components.",
     surface:
@@ -287,8 +288,7 @@ export const SHOWCASE_ADAPTERS = [
     accentDark: "oklch(0.7 0.16 18)",
     pkg: "@adapttable/angular-unstyled",
     peer: "@angular/core",
-    install:
-      "pnpm add @adapttable/angular-unstyled @adapttable/angular @adapttable/core",
+    install: "pnpm add @adapttable/angular-unstyled @adapttable/angular",
     provider: "",
     tagline:
       "Native elements and no opinions — every style is yours, addressed by part name.",
@@ -339,7 +339,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ng-zorro",
     peer: "@angular/core",
     install:
-      "pnpm add @adapttable/ng-zorro @adapttable/angular @adapttable/core ng-zorro-antd @angular/forms @angular/router",
+      "pnpm add @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22",
     provider: "",
     tagline:
       "Ant Design tables, forms and overlays, with the same optional features and host-owned data.",
@@ -390,7 +390,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-material",
     peer: "@angular/material",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0",
+      "pnpm add @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular Material controls and overlays with optional features and host-owned data.",
@@ -441,7 +441,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ng-bootstrap",
     peer: "@ng-bootstrap/ng-bootstrap",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0",
+      "pnpm ng add @angular/localize\npnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8",
     provider: "",
     tagline:
       "ng-bootstrap controls and overlays with optional features and host-owned data.",
@@ -492,7 +492,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-aria",
     peer: "@angular/aria",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular Aria controls and overlays with optional features and host-owned data.",
@@ -543,7 +543,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ngx-bootstrap",
     peer: "ngx-bootstrap",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4.0",
+      "pnpm add @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0",
     provider: "",
     tagline:
       "ngx-bootstrap controls and overlays with optional features and host-owned data.",
@@ -594,7 +594,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-cdk",
     peer: "@angular/cdk",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular CDK controls and overlays with optional features and host-owned data.",
@@ -645,7 +645,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/spartan",
     peer: "@spartan-ng/brain",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1",
+      "pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22",
     provider: "",
     tagline:
       "Spartan controls and overlays with optional features and host-owned data.",
@@ -696,7 +696,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/taiga-ui",
     peer: "@taiga-ui/core",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22",
     provider: "AdaptTaigaRoot",
     tagline:
       "Taiga UI controls and overlays with optional features and host-owned data.",
@@ -776,7 +776,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/element-plus",
     peer: "element-plus",
     install:
-      "pnpm add @adapttable/element-plus @adapttable/vue @adapttable/core element-plus",
+      "pnpm add @adapttable/element-plus @adapttable/vue @adapttable/core element-plus@^2.14.7",
     provider: "",
     tagline: "An Element Plus data table, in Element Plus's own controls.",
     surface:
@@ -793,7 +793,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ant-design-vue",
     peer: "ant-design-vue",
     install:
-      "pnpm add @adapttable/ant-design-vue @adapttable/vue @adapttable/core ant-design-vue",
+      "pnpm add @adapttable/ant-design-vue @adapttable/vue @adapttable/core ant-design-vue@^4.2.6 --allow-build='!core-js'",
     provider: "",
     tagline:
       "An Ant Design Vue data table, in Ant Design Vue's own components.",
@@ -811,7 +811,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vuetify",
     peer: "vuetify",
     install:
-      "pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify",
+      "pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify@^4.2.4",
     provider: "VApp",
     tagline: "A Material Design data table, drawn by Vuetify's own components.",
     surface:
@@ -828,7 +828,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/naive-ui",
     peer: "naive-ui",
     install:
-      "pnpm add @adapttable/naive-ui @adapttable/vue @adapttable/core naive-ui",
+      "pnpm add @adapttable/naive-ui @adapttable/vue @adapttable/core naive-ui@^2.45.3",
     provider: "",
     tagline: "A Naive UI data table, drawn with Naive UI's own components.",
     surface:
@@ -845,7 +845,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/reka-ui",
     peer: "reka-ui",
     install:
-      "pnpm add @adapttable/reka-ui @adapttable/vue @adapttable/core reka-ui",
+      "pnpm add @adapttable/reka-ui @adapttable/vue @adapttable/core reka-ui@^2.11.0",
     provider: "",
     tagline:
       "A Reka UI data table — accessible primitives in a compact, neutral theme.",
@@ -863,7 +863,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vue-headless-ui",
     peer: "@headlessui/vue",
     install:
-      "pnpm add @adapttable/vue-headless-ui @adapttable/vue @adapttable/core @headlessui/vue",
+      "pnpm add @adapttable/vue-headless-ui @adapttable/vue @adapttable/core @headlessui/vue@^1.7.23",
     provider: "",
     tagline:
       "A Headless UI data table — accessible Vue primitives in a compact, neutral theme.",
@@ -881,7 +881,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/shadcn-vue",
     peer: "reka-ui",
     install:
-      "pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui",
+      "pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui@^2.11.0",
     provider: "",
     tagline: "A shadcn-vue data table, styled by the tokens you already own.",
     surface:
@@ -898,7 +898,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/nuxt-ui",
     peer: "@nuxt/ui",
     install:
-      "pnpm add @adapttable/nuxt-ui @adapttable/vue @adapttable/core @nuxt/ui",
+      "pnpm add @adapttable/nuxt-ui @adapttable/vue @adapttable/core @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide --allow-build=vue-demi",
     provider: "UApp",
     tagline: "A Nuxt UI data table, built from Nuxt UI components.",
     surface:
@@ -915,7 +915,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/quasar",
     peer: "quasar",
     install:
-      "pnpm add @adapttable/quasar @adapttable/vue @adapttable/core quasar@2.34.0",
+      "pnpm add @adapttable/quasar @adapttable/vue @adapttable/core quasar@^2.34.0\npnpm add -D @quasar/vite-plugin@^2.0.2",
     provider: "",
     tagline: "A Quasar data table, in Quasar's own components.",
     surface:
@@ -932,7 +932,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vue-ark-ui",
     peer: "@ark-ui/vue",
     install:
-      "pnpm add @adapttable/vue-ark-ui @adapttable/vue @adapttable/core @ark-ui/vue",
+      "pnpm add @adapttable/vue-ark-ui @adapttable/vue @adapttable/core @ark-ui/vue@^5.40.3",
     provider: "",
     tagline:
       "An Ark UI data table — accessible Vue components in a compact, neutral theme.",
@@ -950,7 +950,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/bootstrap-vue-next",
     peer: "bootstrap-vue-next",
     install:
-      "pnpm add @adapttable/bootstrap-vue-next @adapttable/vue @adapttable/core bootstrap-vue-next bootstrap",
+      "pnpm add @adapttable/bootstrap-vue-next @adapttable/vue @adapttable/core bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9",
     provider: "BApp",
     tagline:
       "A Bootstrap data table for Vue, in BootstrapVue Next's own components.",
@@ -968,7 +968,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vuestic-ui",
     peer: "vuestic-ui",
     install:
-      "pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui",
+      "pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui@^1.10.3 --allow-build=vue-demi",
     provider: "",
     tagline: "A Vuestic UI data table, in Vuestic UI's own components.",
     surface:
@@ -2989,8 +2989,11 @@ export function People({ rows, columns }) {
     slug: "realtime",
     snippets: {
       angular: `import { Component, input, signal } from "@angular/core";
-import type { ColumnDef } from "@adapttable/angular";
-import { applyRowPatches, updateRow } from "@adapttable/core";
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 
 @Component({
@@ -3509,8 +3512,7 @@ export function People({ rows, columns }) {
     slug: "row-reordering",
     snippets: {
       angular: `import { Component, input, signal } from "@angular/core";
-import { applyRowReorder } from "@adapttable/core";
-import type { ColumnDef } from "@adapttable/angular";
+import { applyRowReorder, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { rowReorder } from "{pkg}/row-reorder";
 

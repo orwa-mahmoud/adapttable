@@ -181,8 +181,11 @@
         <p>The feed lists every patch as it lands. The table is Spartan.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
-import { applyRowPatches, updateRow } from &quot;@adapttable/core&quot;;
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/spartan&quot;;
 
 @Component({
@@ -206,8 +209,7 @@ export class LivePeople {
   }
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1</code></pre>
+        <pre><code>pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

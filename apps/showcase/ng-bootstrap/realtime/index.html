@@ -181,8 +181,11 @@
         <p>The feed lists every patch as it lands. The table is ng-bootstrap.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
-import { applyRowPatches, updateRow } from &quot;@adapttable/core&quot;;
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/ng-bootstrap&quot;;
 
 @Component({
@@ -206,8 +209,8 @@ export class LivePeople {
   }
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0</code></pre>
+        <pre><code>pnpm ng add @angular/localize
+pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

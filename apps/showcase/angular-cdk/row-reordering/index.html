@@ -180,8 +180,7 @@
         <p>The table never mutates your array: <code>onRowReorder</code> asks the host with the row's old and new positions and the row itself, and the host writes. This page applies each move with core's <code>applyRowReorder</code> and says what it did.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import { applyRowReorder } from &quot;@adapttable/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
+import { applyRowReorder, type ColumnDef } from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/angular-cdk&quot;;
 import { rowReorder } from &quot;@adapttable/angular-cdk/row-reorder&quot;;
 
@@ -215,8 +214,7 @@ export class People {
   ];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2</code></pre>
+        <pre><code>pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

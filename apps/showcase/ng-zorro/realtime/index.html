@@ -181,8 +181,11 @@
         <p>The feed lists every patch as it lands. The table is NG-ZORRO.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
-import { applyRowPatches, updateRow } from &quot;@adapttable/core&quot;;
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/ng-zorro&quot;;
 
 @Component({
@@ -206,7 +209,7 @@ export class LivePeople {
   }
 }</code></pre>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/ng-zorro @adapttable/angular @adapttable/core ng-zorro-antd @angular/forms @angular/router</code></pre>
+        <pre><code>pnpm add @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

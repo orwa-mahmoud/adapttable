@@ -181,8 +181,11 @@
         <p>The feed lists every patch as it lands. The table is Angular Aria.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
-import { applyRowPatches, updateRow } from &quot;@adapttable/core&quot;;
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/angular-aria&quot;;
 
 @Component({
@@ -206,8 +209,7 @@ export class LivePeople {
   }
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2</code></pre>
+        <pre><code>pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
