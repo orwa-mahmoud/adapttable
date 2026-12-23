@@ -35,3 +35,4 @@ In every Vue kit:
 - A bulk action's icon shows in Reka UI, Ark UI and Headless UI too.
 - Vuetify's menu says why an action is blocked, under its label.
 - `classNames.rowActionsList` and the `row-actions-list` part are on the open list. `classNames.rowActionsMenu` and the `row-actions-menu` part are on the element round the menu's button in every kit, Naive UI, Quasar and Vuetify included.
+- Choosing an action hands focus back to the menu's button, in Naive UI, Vuetify and Unstyled too.

@@ -30,6 +30,16 @@ function onToggle(event: Event): void {
     floats.set(menu, floatMenu(menu, list, placeNativeOverlay));
 }
 
+/** A chosen entry closes its menu, and focus goes back to the menu's button. */
+function closeToTrigger(entry: EventTarget | null): void {
+  const menu =
+    entry instanceof HTMLElement
+      ? entry.closest('[data-adapttable-part="row-actions-menu"]')
+      : null;
+  menu?.removeAttribute("open");
+  menu?.querySelector("summary")?.focus({ preventScroll: true });
+}
+
 /** What a menu entry shows: the action's icon, when it has one, and its label. */
 function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild[] {
   if (!rowActionIconOnly(action)) return [action.label];
@@ -59,11 +69,7 @@ export const NativeRowActions = /* @__PURE__ */ withProps(
             onClick: (event: MouseEvent) => {
               event.stopPropagation();
               if (action.attrs.disabled) return;
-              const target = event.currentTarget;
-              if (props.layout === "menu" && target instanceof HTMLElement)
-                target
-                  .closest('[data-adapttable-part="row-actions-menu"]')
-                  ?.removeAttribute("open");
+              if (props.layout === "menu") closeToTrigger(event.currentTarget);
             },
           },
           action.attrs
