@@ -110,6 +110,23 @@ describe("handleSidePanelTabKey", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("follows the arrows on screen where the tabs run right to left", () => {
+    const strip = document.createElement("div");
+    strip.dir = "rtl";
+    const tab = document.createElement("button");
+    strip.append(tab);
+    document.body.append(strip);
+    const press = (key: string) =>
+      handleSidePanelTabKey(
+        { ...keyEvent(key), currentTarget: tab },
+        { panels, selectedIndex: 0, onOpenPanel: vi.fn(), onClose: vi.fn() }
+      );
+    expect(press("ArrowLeft")).toBe("filters");
+    expect(press("ArrowRight")).toBe("pivot");
+    expect(press("ArrowDown")).toBe("filters");
+    strip.remove();
+  });
+
   it("moves the selection and says which tab to focus", () => {
     const { event, onOpenPanel, result } = run("ArrowLeft");
     expect(result).toBe("pivot");

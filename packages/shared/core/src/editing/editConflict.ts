@@ -13,7 +13,11 @@
  */
 import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
-import type { EditableColumnLike, readEditableCellValue } from "./cellEditing";
+import type {
+  EditableColumnLike,
+  parseColumnDraft,
+  readEditableCellValue,
+} from "./cellEditing";
 import type {
   cellIdentityParts,
   cellKeysByRow,
@@ -42,6 +46,7 @@ export interface EditConflictTools {
   readonly cellKeysByRow: typeof cellKeysByRow;
   readonly contestedCellKey: typeof contestedCellKey;
   readonly liveRowChanged: typeof liveRowChanged;
+  readonly parseColumnDraft: typeof parseColumnDraft;
   readonly readEditableCellValue: typeof readEditableCellValue;
   readonly rekeyCellMap: typeof rekeyCellMap;
   readonly resolveConflictChoice: typeof resolveConflictChoice;
@@ -87,6 +92,7 @@ export function editConflictStoreWith(
     cellKeysByRow,
     contestedCellKey,
     liveRowChanged,
+    parseColumnDraft,
     readEditableCellValue,
     rekeyCellMap,
     resolveConflictChoice,
@@ -110,6 +116,26 @@ export function editConflictStoreWith(
       }
     }
     return changes;
+  }
+
+  /** Whether the live value is the one the draft would save. */
+  function saysTheSame<TRow>(
+    column: EditableColumnLike<TRow> | undefined,
+    draft: string | undefined,
+    incoming: string,
+    row: TRow
+  ): boolean {
+    if (draft === undefined || column === undefined) return false;
+    if (draft === incoming) return true;
+    try {
+      return Object.is(
+        parseColumnDraft(column, draft, row),
+        parseColumnDraft(column, incoming, row)
+      );
+    } catch {
+      // The column cannot read a half-typed draft, so it is no live value.
+      return false;
+    }
   }
 
   /** Whether a contested key belongs to this row. */
@@ -253,6 +279,7 @@ export function editConflictStoreWith(
       rowId: string;
       row: TRow;
       previous?: TRow;
+      columns: readonly EditableColumnLike<TRow>[];
       moved: readonly EditConflictChange[];
       drafts: Readonly<Record<string, string>>;
       policy: EditConflictPolicy;
@@ -276,9 +303,21 @@ export function editConflictStoreWith(
           untouched.map((change) => change.columnKey)
         );
       }
-      const asking = input.moved.filter(
-        (change) => input.drafts[change.columnKey] !== change.previous
-      );
+      // A change that says what the reader typed is their own save arriving,
+      // or someone agreeing with them. The seed stays, so a save the host then
+      // takes back leaves the draft standing.
+      const asking = input.moved.filter((change) => {
+        const draft = input.drafts[change.columnKey];
+        return (
+          draft !== change.previous &&
+          !saysTheSame(
+            input.columns.find((column) => column.key === change.columnKey),
+            draft,
+            change.incoming,
+            input.row
+          )
+        );
+      });
       if (asking.length === 0) {
         dropRow(input.rowId);
         return;
@@ -403,6 +442,10 @@ export function editConflictStoreWith(
         }
         const incomingValue = readEditableCellValue(live, column);
         const previousValue = readEditableCellValue(openedRow, column);
+        if (saysTheSame(column, input.draft, incomingValue, live)) {
+          clearUnit("cell");
+          return;
+        }
         const token = JSON.stringify([
           "cell",
           active.rowId,
@@ -452,6 +495,7 @@ export function editConflictStoreWith(
           rowId: activeRowId,
           row: live,
           previous: input.openedRow,
+          columns: input.columns,
           moved: movedFields(seeds, live, input.columns),
           drafts: input.drafts,
           policy: input.policy,
@@ -483,6 +527,7 @@ export function editConflictStoreWith(
             // The batch holds the state.get() as `unknown` so its state still fits
             // the chrome's erased shape; it is this row, and nothing else.
             previous: entry.openedRow as TRow | undefined,
+            columns: input.columns,
             moved: movedFields(entry.seeds, live, input.columns),
             drafts: entry.drafts,
             policy: input.policy,
