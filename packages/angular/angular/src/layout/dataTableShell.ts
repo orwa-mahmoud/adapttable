@@ -1153,6 +1153,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       )
     );
     const urlAdapter = activeUrlAdapter();
+    // A table Angular hydrates starts from the server's answer, a desktop:
+    // the reduced-motion query asked for while the table was constructed
+    // noted its element for this one.
     const viewportMobile = resources.use("mobile", [], (injector) =>
       injectIsMobile({ injector, breakpoint: this.mobileBreakpoint() })
     );

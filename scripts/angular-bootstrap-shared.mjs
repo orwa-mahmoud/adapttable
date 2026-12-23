@@ -93,6 +93,9 @@ export const OWN_FILES = new Set([
  * @type {Readonly<Record<string, readonly (readonly [string, string])[]>>}
  */
 export const EDITS = {
+  "src/serverSource.hydration.ssr.test.ts": [
+    ['import "@angular/localize/init";\n', ""],
+  ],
   "command-palette/palette.ts": [
     [
       "      titleId: this.titleId,\n",

@@ -1,0 +1,345 @@
+import {
+  type ColumnDef,
+  injectServerData,
+  type TableQueryHandler,
+} from "@adapttable/angular";
+import {
+  collectConformanceTests,
+  type ConformanceTest,
+} from "@adapttable/core/conformance";
+import { isPlatformServer } from "@angular/common";
+import {
+  type ApplicationRef,
+  Component,
+  type EnvironmentProviders,
+  inject,
+  makeStateKey,
+  PendingTasks,
+  PLATFORM_ID,
+  type Provider,
+  provideZonelessChangeDetection,
+  signal,
+  TransferState,
+  type Type,
+} from "@angular/core";
+import {
+  bootstrapApplication,
+  provideClientHydration,
+} from "@angular/platform-browser";
+import { expect, vi } from "vitest";
+
+/** What the shared hydration suite needs from a kit. */
+export interface HydratingKit {
+  /** The kit's name, for the test titles. */
+  readonly name: string;
+  /** The kit's table. */
+  readonly Table: Type<unknown>;
+  /** The kit's standard features, as an app composes them. */
+  readonly features: () => readonly unknown[];
+  /**
+   * Draw the search box. Default true. Taiga UI wraps the `value` setter of
+   * the window's input prototype once, and a server render in the same
+   * process leaves that property fixed, which only a test process can do.
+   */
+  readonly searchable?: boolean;
+  /** Providers the kit's library needs at the application root. */
+  readonly providers?: () => readonly Provider[];
+  /** `@angular/platform-server`'s two functions, from the kit's own install. */
+  readonly server: {
+    readonly renderApplication: (
+      bootstrap: (
+        context: Parameters<typeof bootstrapApplication>[2]
+      ) => Promise<ApplicationRef>,
+      options: { document: string; url: string }
+    ) => Promise<string>;
+    readonly provideServerRendering: () => EnvironmentProviders;
+  };
+}
+
+/**
+ * The shared `serverSource.hydration.ssr.test.ts` suite: a table over a
+ * server source hydrating over its server render, with the first page sent in
+ * the HTML, with none, and on a phone.
+ *
+ * Each kit's runner sits under its `vitest.ssr.config.ts`, in a browser window
+ * with no browser testing platform, so the server platform can render first.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function serverSourceHydrationTests(
+  kit: HydratingKit
+): readonly ConformanceTest[] {
+  interface City {
+    id: string;
+    name: string;
+  }
+
+  const CITIES: City[] = [
+    { id: "1", name: "Amman" },
+    { id: "2", name: "Dubai" },
+    { id: "3", name: "Irbid" },
+  ];
+
+  const COLUMNS: ColumnDef<City>[] = [
+    {
+      key: "name",
+      header: "City",
+      sortable: true,
+      accessor: (row) => row.name,
+    },
+  ];
+
+  interface CityPage {
+    readonly key: string;
+    readonly rows: readonly City[];
+    readonly total: number;
+  }
+  const PAGE = makeStateKey<CityPage>("cities");
+
+  /** How one run gets its first rows, and how often anyone asked for a page. */
+  const run: {
+    /** Wait for the first page on the server and send it with the HTML. */
+    transfer: boolean;
+    /** The table's own `forceMobile`; none follows the viewport. */
+    forceMobile: boolean | undefined;
+    requests: number;
+  } = { transfer: true, forceMobile: false, requests: 0 };
+
+  @Component({
+    selector: "app-root",
+    imports: [kit.Table],
+    template: `
+      <adapt-data-table
+        [source]="source"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [forceMobile]="forceMobile"
+        [searchable]="searchable"
+        [features]="features"
+      />
+    `,
+  })
+  class ServerApp {
+    private readonly transfer = inject(TransferState);
+    private readonly pending = inject(PendingTasks);
+    private readonly onServer = isPlatformServer(inject(PLATFORM_ID));
+    private readonly first = run.transfer
+      ? this.transfer.get(PAGE, null)
+      : null;
+    /** The query the server already answered; used once. */
+    private answered = this.first?.key;
+
+    readonly rows = signal<readonly City[]>(this.first?.rows ?? []);
+    readonly total = signal(this.first?.total ?? 0);
+    readonly responseKey = signal<string | undefined>(this.first?.key);
+    readonly loading = signal(false);
+    readonly forceMobile = run.forceMobile;
+    readonly searchable = kit.searchable ?? true;
+    readonly columns = COLUMNS;
+    readonly rowKey = (row: City) => row.id;
+    readonly features = kit.features();
+
+    readonly load: TableQueryHandler = (query, info) => {
+      const answered = this.answered;
+      this.answered = undefined;
+      if (answered === info.key) return;
+      run.requests += 1;
+      this.loading.set(true);
+      const answer = async (): Promise<void> => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        if (info.signal.aborted) return;
+        const start = (query.page - 1) * query.limit;
+        const rows = CITIES.slice(start, start + query.limit);
+        this.rows.set(rows);
+        this.total.set(CITIES.length);
+        this.responseKey.set(info.key);
+        this.loading.set(false);
+        if (this.onServer && run.transfer) {
+          this.transfer.set(PAGE, {
+            key: info.key,
+            rows,
+            total: CITIES.length,
+          });
+        }
+      };
+      // The server waits for the page only when the run sends it along.
+      if (!run.transfer) return answer();
+      this.pending.run(answer);
+      return undefined;
+    };
+
+    readonly source = injectServerData<City>({
+      rows: this.rows,
+      total: this.total,
+      loading: this.loading,
+      responseKey: this.responseKey,
+      paginationMode: "paged",
+      defaults: { limit: 2 },
+      onQueryChange: this.load,
+    });
+  }
+
+  /**
+   * The app's hydration providers. Angular picks the server's or the
+   * browser's half when they are created, so each render creates its own.
+   */
+  const hydration = (): Provider[] => [
+    ...(kit.providers?.() ?? []),
+    provideZonelessChangeDetection(),
+    provideClientHydration(),
+  ];
+
+  const parts = (name: string) => [
+    ...document.querySelectorAll(`[data-adapttable-part="${name}"]`),
+  ];
+  const names = () => parts("row").map((row) => row.textContent.trim());
+
+  const SHELL = "<html><head></head><body><app-root></app-root></body></html>";
+
+  /** Load the server's page at `url`, as the browser parses it. */
+  async function loadServerPage(url: string): Promise<string> {
+    const html = await kit.server.renderApplication(
+      (context) =>
+        bootstrapApplication(
+          ServerApp,
+          {
+            providers: [...hydration(), kit.server.provideServerRendering()],
+          },
+          context
+        ),
+      { document: SHELL, url }
+    );
+    history.replaceState(null, "", url);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const body = document.importNode(page.body, true);
+    for (const parsed of body.querySelectorAll("script:not([type])")) {
+      const script = document.createElement("script");
+      script.textContent = parsed.textContent;
+      parsed.replaceWith(script);
+    }
+    document.body.replaceWith(body);
+    return html;
+  }
+
+  /** The window jsdom runs the page in; server rendering replaces `Event`. */
+  function jsdomWindow(): Window & typeof globalThis {
+    const dom: unknown = Reflect.get(globalThis, "jsdom");
+    const browser: unknown =
+      typeof dom === "object" && dom !== null
+        ? Reflect.get(dom, "window")
+        : undefined;
+    if (typeof browser !== "object" || browser === null) {
+      throw new Error(
+        "The hydration suite runs in Vitest's jsdom environment."
+      );
+    }
+    return browser as Window & typeof globalThis;
+  }
+
+  /** Answer the viewport's media queries as a phone would. */
+  function phoneViewport(): void {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      // The older pair, which Angular CDK's layout still calls.
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    }));
+  }
+
+  return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
+    describe(`a server-source table hydrating over its server render (${kit.name})`, () => {
+      beforeEach(() => {
+        run.transfer = true;
+        run.forceMobile = false;
+        run.requests = 0;
+        vi.spyOn(console, "error");
+      });
+
+      afterEach(() => {
+        try {
+          expect(console.error).not.toHaveBeenCalled();
+        } finally {
+          vi.restoreAllMocks();
+          vi.unstubAllGlobals();
+          history.replaceState(null, "", "/");
+          document.body.replaceChildren();
+        }
+      });
+
+      it("keeps the server's rows and asks the server only once", async () => {
+        const html = await loadServerPage("/cities?page=2");
+        expect(html).toContain("Irbid");
+        const serverRow = parts("row")[0];
+        expect(names()).toEqual(["Irbid"]);
+        expect(run.requests).toBe(1);
+
+        const app = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await app.whenStable();
+        expect(parts("row")[0]).toBe(serverRow);
+        expect(names()).toEqual(["Irbid"]);
+        expect(run.requests).toBe(1);
+
+        // Back to the first page, as the reader's Back button would.
+        const browser = jsdomWindow();
+        history.replaceState(null, "", "/cities");
+        browser.dispatchEvent(new browser.PopStateEvent("popstate"));
+        await vi.waitFor(() => {
+          expect(names()).toEqual(["Amman", "Dubai"]);
+        });
+        expect(run.requests).toBe(2);
+        app.destroy();
+      });
+
+      it("draws the rows without an error when the server sent none", async () => {
+        run.transfer = false;
+        const html = await loadServerPage("/cities?page=2");
+        expect(html).not.toContain("Irbid");
+        const app = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await vi.waitFor(() => {
+          expect(names()).toEqual(["Irbid"]);
+        });
+        app.destroy();
+      });
+
+      it("turns the server's table into cards on a phone without an error", async () => {
+        run.forceMobile = undefined;
+        await loadServerPage("/cities");
+        expect(names()).toEqual(["Amman", "Dubai"]);
+        phoneViewport();
+        const app = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await app.whenStable();
+        await vi.waitFor(() => {
+          expect(parts("card")).toHaveLength(2);
+        });
+        expect(parts("row")).toHaveLength(0);
+        app.destroy();
+      });
+
+      it("hydrates the same page twice in a row without an error", async () => {
+        await loadServerPage("/cities");
+        const first = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await first.whenStable();
+        first.destroy();
+        await loadServerPage("/cities");
+        const second = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await second.whenStable();
+        expect(names()).toEqual(["Amman", "Dubai"]);
+        second.destroy();
+      });
+    });
+  });
+}
