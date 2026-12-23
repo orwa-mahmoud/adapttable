@@ -1,5 +1,7 @@
 import {
+  isElementRef,
   type ManagedOverlayPanelProps,
+  rtlScrollbarGutter,
   scheduleTick,
   useElementRef,
   useScopeActivity,
@@ -15,11 +17,9 @@ import {
   watch,
 } from "vue";
 
-import { isElementRef } from "../controls/ref";
 import { VuesticAnchoredPopover } from "../overlays/AnchoredPopover";
 import { handledInside } from "../overlays/escape";
 import { VuesticCard } from "../presentation/VuesticCard";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 import { columnMenuContainer } from "./panelContext";
 
 export const VuesticColumnMenuPanel = defineComponent(

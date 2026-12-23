@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   type CSSProperties,
@@ -10,8 +10,6 @@ import {
   shallowRef,
 } from "vue";
 import { VaCard, VaCardContent } from "vuestic-ui";
-
-import { isElementRef } from "../controls/ref";
 
 /** The Vuestic UI card root stays the semantic row and measurement target. */
 export const VuesticCard = defineComponent(

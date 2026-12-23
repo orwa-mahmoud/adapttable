@@ -1,4 +1,5 @@
 import {
+  finishOverlayFocus,
   type ManagedCommandPaletteSurfaceProps,
   scheduleTick,
   useScopeActivity,
@@ -12,8 +13,6 @@ import {
 } from "vue";
 import { VCard, VCardText } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
-
-import { finishOverlayFocus } from "./focusHandoff";
 
 /** Vuetify owns modal trapping and dismissal; Chrome owns command admission. */
 export const VuetifyCommandSurface = defineComponent(

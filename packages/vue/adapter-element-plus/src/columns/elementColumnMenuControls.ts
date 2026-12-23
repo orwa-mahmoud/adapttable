@@ -1,6 +1,7 @@
 import {
   type ColumnMenuButtonProps,
   type ColumnMenuSlots,
+  isElementRef,
   managedOverlayPanel,
   pinGlyph,
 } from "@adapttable/vue/adapter";
@@ -8,7 +9,6 @@ import { h } from "vue";
 
 import { elementButton } from "../controls/button";
 import ElementInput from "../controls/ElementInput.vue";
-import { isElementRef } from "../controls/ref";
 import { ElementColumnChoice } from "./ElementColumnChoice";
 import { ElementColumnMenuPanel } from "./ElementColumnMenuPanel";
 

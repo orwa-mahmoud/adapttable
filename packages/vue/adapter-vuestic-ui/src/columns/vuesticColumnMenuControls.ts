@@ -1,13 +1,13 @@
 import {
   type ColumnMenuButtonProps,
   type ColumnMenuSlots,
+  isElementRef,
   managedOverlayPanel,
   pinGlyph,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import { vuesticButton } from "../controls/button";
-import { isElementRef } from "../controls/ref";
 import VuesticInput from "../controls/VuesticInput.vue";
 import { VuesticColumnChoice } from "./VuesticColumnChoice";
 import { VuesticColumnMenuPanel } from "./VuesticColumnMenuPanel";

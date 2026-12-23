@@ -327,6 +327,16 @@ export {
   rowPinningModelKey,
 } from "./layout/modelChannels";
 export {
+  eventHandlers,
+  finishOverlayFocus,
+  firstTabbable,
+  focusControlRef,
+  isElementRef,
+  rtlScrollbarGutter,
+  trapTab,
+  useOutsideDismiss,
+} from "./layout/overlayFocus";
+export {
   keepTableControls,
   tableRowView,
   type TableRowViewContext,

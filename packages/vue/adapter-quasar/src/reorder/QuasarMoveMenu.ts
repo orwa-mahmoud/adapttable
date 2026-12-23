@@ -1,4 +1,5 @@
 import {
+  finishOverlayFocus,
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -15,7 +16,6 @@ import {
 } from "quasar";
 import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
 
-import { finishOverlayFocus } from "../actions/focusHandoff";
 import { focusMenuItem, moveMenuFocus } from "../actions/menuFocus";
 
 export const QuasarMoveMenu = defineComponent(

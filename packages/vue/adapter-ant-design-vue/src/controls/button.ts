@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { Button } from "ant-design-vue";
 import {
   type ComponentPublicInstance,
@@ -11,8 +11,6 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
-
-import { isElementRef } from "./ref";
 
 /** Ant Design Vue's button type: `primary` for the tone, `text` when quiet. */
 function buttonType(attrs: Attrs): "primary" | "text" | undefined {

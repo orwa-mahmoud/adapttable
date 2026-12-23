@@ -1,6 +1,5 @@
+import { isElementRef } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
-
-import { isElementRef } from "../src/controls/ref";
 
 describe("Vuestic UI DOM ref callbacks", () => {
   it("accepts the supplied callback and preserves its actual target and cleanup", () => {

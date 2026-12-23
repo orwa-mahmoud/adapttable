@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { BCard, BCardBody } from "bootstrap-vue-next";
 import {
   type ComponentPublicInstance,
@@ -10,8 +10,6 @@ import {
   type PropType,
   shallowRef,
 } from "vue";
-
-import { isElementRef } from "../controls/ref";
 
 /** The actual BootstrapVue Next card root remains the semantic row and measurement target. */
 export const BvnCard = defineComponent(

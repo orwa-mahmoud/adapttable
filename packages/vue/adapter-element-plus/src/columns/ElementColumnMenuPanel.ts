@@ -1,5 +1,7 @@
 import {
+  isElementRef,
   type ManagedOverlayPanelProps,
+  rtlScrollbarGutter,
   scheduleTick,
   useElementRef,
   useScopeActivity,
@@ -17,9 +19,7 @@ import {
   withDirectives,
 } from "vue";
 
-import { isElementRef } from "../controls/ref";
 import { ElementCard } from "../presentation/ElementCard";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 import { columnMenuContainer } from "./panelContext";
 
 export const ElementColumnMenuPanel = defineComponent(

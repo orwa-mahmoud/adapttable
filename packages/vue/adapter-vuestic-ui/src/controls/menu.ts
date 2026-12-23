@@ -1,7 +1,6 @@
+import { eventHandlers } from "@adapttable/vue/adapter";
 import { h, mergeProps, type VNode, type VNodeChild } from "vue";
 import { VaDivider, VaMenuItem } from "vuestic-ui";
-
-import { eventHandlers } from "./handlers";
 
 type MenuAttrs = Readonly<Record<string, unknown>>;
 

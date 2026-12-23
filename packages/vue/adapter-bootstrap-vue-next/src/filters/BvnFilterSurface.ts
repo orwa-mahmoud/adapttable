@@ -1,8 +1,10 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  rtlScrollbarGutter,
   scheduleTick,
   useFeatureState,
+  useOutsideDismiss,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BCard, BOffcanvas } from "bootstrap-vue-next";
@@ -23,8 +25,6 @@ import {
 } from "../overlays/AnchoredPopover";
 import { drawerPlacement } from "../overlays/drawerPlacement";
 import { useKitRelease } from "../overlays/kitRelease";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 
 /** Kit overlays retain their own positioning, motion and modal backdrop. */
 export const BvnFilterSurface = defineComponent(

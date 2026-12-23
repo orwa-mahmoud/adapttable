@@ -1943,6 +1943,9 @@ export { EMPTY_ROW_PIN_STATE }
 // @public
 export function eraseTableRuntime<TRow>(runtime: TableRuntime<TRow>): TableRuntime<unknown>;
 
+// @public
+export function eventHandlers<TEvent>(value: unknown): ((event: TEvent) => void)[];
+
 // @public (undocumented)
 export const EXPORT_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly model: ExportHandlerState;
@@ -2625,9 +2628,20 @@ export { FindButtonProps }
 
 export { FindSearchProps }
 
+// @public
+export function finishOverlayFocus(opener: HTMLElement | null, root: HTMLElement | null, current: () => boolean): void;
+
+// @public
+export function firstTabbable(panel: HTMLElement, ignore?: string): HTMLElement | undefined;
+
 export { flattenColumnTree }
 
 export { flattenFeatures }
+
+// @public
+export function focusControlRef(kit: string, set: (target: {
+    focus(): void;
+} | null) => void): VNodeProps["ref"];
 
 // @public
 export interface FooterContext<TRow, TValue = unknown> {
@@ -2897,6 +2911,9 @@ export { isColumnGroupRenderKey }
 export { isColumnGroupStubKey }
 
 export { isColumnGroupSummaryKey }
+
+// @public
+export function isElementRef(value: unknown): value is ElementRef<Element>;
 
 export { isExtraEntry }
 
@@ -3445,6 +3462,9 @@ export { rowSourceIndex }
 export { rowSpanSignature }
 
 export { rowStyleSignature }
+
+// @public
+export function rtlScrollbarGutter(dir: string | undefined, view: Window | null | undefined): string;
 
 // @public (undocumented)
 export const SAVED_VIEWS_CONTROL: FeatureSlotKey<SavedViewsControlProps>;
@@ -4356,6 +4376,9 @@ export function toVueAttrs(attrs: Attrs, options?: {
 // @public
 export function toVueStyle(style: unknown): unknown;
 
+// @public
+export function trapTab(event: KeyboardEvent, panel: HTMLElement, ignore?: string): boolean;
+
 // @public (undocumented)
 export interface TreeCellModel<TRow> {
     // (undocumented)
@@ -4890,6 +4913,9 @@ export function useLocaleLabels(environment: Readonly<Ref<KitEnvironment>>): Com
 
 // @public (undocumented)
 export function useMobileCardsModel<TRow>(table: UseDataTableResult<TRow>, desktop: ComputedRef<DesktopTableModel<TRow>>): ComputedRef<MobileCardsModel<TRow>>;
+
+// @public
+export function useOutsideDismiss(enabled: () => boolean, document: () => Document | undefined, inside: () => readonly (Element | null | undefined)[], onOutside: (event: MouseEvent) => void): void;
 
 // @public
 export function useRegisteredFilterRender<TRow>(input: MaybeRefOrGetter<Pick<FilterHeaderControlOptions<TRow>, "def" | "source" | "labels" | "registry" | "className">>): ComputedRef<VNodeChild | undefined>;

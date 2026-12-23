@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  eventHandlers,
   FULLSCREEN_MODEL,
   rowActionContent,
   type RowActionsLayout,
@@ -20,7 +21,6 @@ import {
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticButton } from "./controls/button";
-import { eventHandlers } from "./controls/handlers";
 import { vuesticMenuItem, vuesticMenuList } from "./controls/menu";
 import { focusOnOpen, handleMenuKey } from "./controls/menuKeyboard";
 import { VuesticAnchoredPopover } from "./overlays/AnchoredPopover";

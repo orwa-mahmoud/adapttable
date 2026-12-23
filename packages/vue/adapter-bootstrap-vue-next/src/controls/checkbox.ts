@@ -1,11 +1,11 @@
 import {
+  isElementRef,
   type SelectionCheckboxControl,
   selectionCheckboxInputAttrs,
 } from "@adapttable/vue/adapter";
 import { h, type VNode } from "vue";
 
 import BvnCheckbox from "./BvnCheckbox.vue";
-import { isElementRef } from "./ref";
 
 /** The part, its class name and focus belong to the input; its label sits beside it. */
 export function bvnSelectionCheckbox(control: SelectionCheckboxControl): VNode {

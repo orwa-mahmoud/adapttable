@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  rtlScrollbarGutter,
   scheduleTick,
   useFeatureState,
   useScopeActivity,
@@ -20,7 +21,6 @@ import { VaCard, VaCardContent } from "vuestic-ui";
 import { VuesticAnchoredPopover } from "../overlays/AnchoredPopover";
 import { handledInside } from "../overlays/escape";
 import { VuesticDialog } from "../overlays/VuesticDialog";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 
 export const VuesticFilterSurface = defineComponent(
   (

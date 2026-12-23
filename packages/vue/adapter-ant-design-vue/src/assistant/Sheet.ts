@@ -1,11 +1,11 @@
 import {
+  firstTabbable,
   type TableAssistantSheetProps,
+  trapTab,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Drawer } from "ant-design-vue";
 import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
-
-import { firstTabbable, trapTab } from "../controls/focusTrap";
 
 /**
  * Chrome chooses initial and return focus; the Ant Design Vue drawer keeps focus inside and owns

@@ -1,8 +1,11 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  rtlScrollbarGutter,
   scheduleTick,
+  trapTab,
   useFeatureState,
+  useOutsideDismiss,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Card, Drawer } from "ant-design-vue";
@@ -16,13 +19,10 @@ import {
   watch,
 } from "vue";
 
-import { trapTab } from "../controls/focusTrap";
 import {
   AntdAnchoredPopover,
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
-import { rtlScrollbarGutter } from "../scrollbarGutter";
 
 /** Kit overlays retain their own positioning, motion and modal backdrop. */
 const BACKDROP_ATTRS = { "data-adapttable-part": "filters-backdrop" };
