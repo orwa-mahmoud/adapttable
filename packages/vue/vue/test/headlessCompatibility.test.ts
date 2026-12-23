@@ -1,4 +1,5 @@
 import { type ConfirmRequest, createMemoryAdapter } from "@adapttable/core";
+import { resetDevWarnings } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -34,6 +35,7 @@ import {
 import { rowActionControls } from "../src/rows/rowActionControls";
 import { useRowMutations } from "../src/rows/rowMutations";
 import { useRowPinning } from "../src/rows/rowPinning";
+import { COLLAPSIBLE_GROUPS_WITHOUT_FEATURE } from "../src/useDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 const rows = [
   { id: "a", team: "blue", amount: 2 },
@@ -146,6 +148,33 @@ describe("optional headless factories", () => {
     table!.table.layout.value.toggleColumnGroup("group");
     expect(table!.table.layout.value.state.collapsedGroups).toContain("group");
     scope.stop();
+  });
+  it("warns when collapsibleColumnGroups is set without the feature", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const mount = (features: readonly TableFeature<Row>[]) => {
+      resetDevWarnings();
+      warn.mockClear();
+      const scope = effectScope();
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row: Row) => row.id,
+          columns: [{ key: "group", header: "Both", children: columns }],
+          features,
+          collapsibleColumnGroups: true,
+          urlSync: false,
+        })
+      );
+      scope.stop();
+      return warn.mock.calls.map(([message]) => String(message));
+    };
+    expect(mount([])).toContain(
+      `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
+    );
+    expect(mount([collapsibleColumnGroups()])).not.toContain(
+      `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
+    );
+    warn.mockRestore();
   });
   it("cell spans omit covered cells and extra rows inflate spans", () => {
     const test = shell([
