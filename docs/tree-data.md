@@ -88,7 +88,8 @@ with `getParentId` and the table assembles the hierarchy itself:
 />
 ```
 
-Rows whose parent is not in the data are roots — so a filtered page still
+A root row returns `null` or `undefined`. Rows whose parent is not in the data
+are roots too — so a filtered page still
 renders rather than vanishing into a parent that never arrived.
 
 ## Children fetched when a branch is opened

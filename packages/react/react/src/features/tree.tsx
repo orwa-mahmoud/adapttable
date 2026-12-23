@@ -103,7 +103,9 @@ function LiveTree<TRow>({
       entries: treeEntries,
       allEntries: treeExportEntries,
       ...(getChildren ? { getChildren } : {}),
-      ...(getParentId ? { getParentId } : {}),
+      ...(getParentId
+        ? { getParentId: (row: TRow) => getParentId(row) ?? undefined }
+        : {}),
       expansion: {
         ...treeExpansion,
         toggle: (id: string) => {
@@ -149,7 +151,7 @@ function LiveTree<TRow>({
 export function tree<TRow>(
   options: {
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
     hasChildren?: (row: TRow) => boolean;
     treeColumn?: string;
     onLoadChildren?: (row: TRow) => void | Promise<void>;

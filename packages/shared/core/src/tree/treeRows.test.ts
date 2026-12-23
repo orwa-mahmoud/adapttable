@@ -328,3 +328,27 @@ describe("treeRowAria", () => {
     expect(treeRowAria(undefined)).toEqual({});
   });
 });
+
+it("reads a row whose parent is null as a root", () => {
+  interface Folder {
+    readonly id: string;
+    readonly name: string;
+    readonly parentId: string | null;
+  }
+  const folders: readonly Folder[] = [
+    { id: "src", name: "src", parentId: null },
+    { id: "index", name: "index.ts", parentId: "src" },
+    { id: "readme", name: "README.md", parentId: null },
+  ];
+  const entries = buildTreeEntries<Folder>({
+    rows: folders,
+    getRowId: (row) => row.id,
+    expandedIds: new Set(["src"]),
+    getParentId: (row) => row.parentId,
+  });
+  expect(entries.map((entry) => [entry.level, entry.row.name])).toEqual([
+    [0, "src"],
+    [1, "index.ts"],
+    [0, "README.md"],
+  ]);
+});

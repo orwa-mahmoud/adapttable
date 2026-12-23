@@ -22,7 +22,7 @@ export interface TreeFeatureOptions<TRow> extends Omit<
   "enabled"
 > {
   readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  readonly getParentId?: (row: TRow) => string | undefined;
+  readonly getParentId?: (row: TRow) => string | null | undefined;
   readonly hasChildren?: (row: TRow) => boolean;
   readonly treeColumn?: string;
   readonly onLoadChildren?: (row: TRow) => void | Promise<void>;

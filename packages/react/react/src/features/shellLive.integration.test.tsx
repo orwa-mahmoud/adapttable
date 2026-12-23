@@ -542,6 +542,12 @@ it.each(["nested", "parent-id"] as const)(
     const run = () => {
       act(() => exportState?.onExportCsv?.());
     };
+    // By its answer: the export's reader leaves a root's `null` out.
+    const parentIn = (
+      shape:
+        | { getParentId?: (row: TreeExportRow) => string | null | undefined }
+        | undefined
+    ) => shape?.getParentId?.(firstChild);
     try {
       expect(current?.chrome.source.rows.map((row) => row.id)).toEqual([
         "first",
@@ -549,7 +555,7 @@ it.each(["nested", "parent-id"] as const)(
       const initialTree = treeOf(current);
       expect(initialTree).toBeDefined();
       expect(initialTree?.getChildren).toBe(initialShape.getChildren);
-      expect(initialTree?.getParentId).toBe(initialShape.getParentId);
+      expect(parentIn(initialTree)).toBe(parentIn(initialShape));
       expect(Object.hasOwn(initialTree ?? {}, "getChildren")).toBe(
         kind === "nested"
       );
@@ -571,9 +577,9 @@ it.each(["nested", "parent-id"] as const)(
           : { getParentId: () => undefined };
       result.rerender(table([tree<TreeExportRow>(replacementShape), exporter]));
       expect(treeOf(current)?.getChildren).toBe(replacementShape.getChildren);
-      expect(treeOf(current)?.getParentId).toBe(replacementShape.getParentId);
+      expect(parentIn(treeOf(current))).toBeUndefined();
       expect(initialTree?.getChildren).toBe(initialShape.getChildren);
-      expect(initialTree?.getParentId).toBe(initialShape.getParentId);
+      expect(parentIn(initialTree)).toBe(parentIn(initialShape));
       run();
       expect(exportedIds()).toEqual(data.map((row) => row.id));
       result.rerender(table([exporter]));

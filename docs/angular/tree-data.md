@@ -62,7 +62,7 @@ with its root table. Both example kits are published on npm; see [installation](
 ## Hierarchy and expansion
 
 For a flat dataset, provide `getParentId: row => row.parentId`; a root
-returns `undefined`. Do not use a row's current array index as its ID.
+returns `null` or `undefined`. Do not use a row's current array index as its ID.
 The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.

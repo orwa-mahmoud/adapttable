@@ -1,8 +1,4 @@
-import {
-  type ExportContext,
-  type ExportCsvOptions,
-  type TreeShape,
-} from "@adapttable/core";
+import { type ExportContext, type ExportCsvOptions } from "@adapttable/core";
 import {
   chromeFeatureNotices,
   composeMounts,
@@ -31,6 +27,7 @@ import { computed, shallowRef, watch } from "vue";
 import { EXPORT_CONTROL, EXPORT_MODEL } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
 import { toolbarEntry } from "./features/toolbarEntries";
+import type { TreeFeatureOptions } from "./features/tree";
 import { groupingModelKey, treeModelKey } from "./hierarchy/models";
 import { useExternalStore } from "./store";
 const GRID_FOCUS_MODEL = featureStateKey<GridFocusState>(
@@ -67,7 +64,7 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
   const exportContext = (): ExportContext<TRow> => {
     const currentTree = tree.value;
     const shape = currentTree
-      ? (context.options.value as TreeShape<TRow>)
+      ? (context.options.value as TreeFeatureOptions<TRow>)
       : undefined;
     const getChildren = shape?.getChildren;
     const getParentId = shape?.getParentId;
@@ -85,7 +82,9 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
             entries: currentTree.entries,
             allEntries: currentTree.allEntries,
             ...(getChildren ? { getChildren } : {}),
-            ...(getParentId ? { getParentId } : {}),
+            ...(getParentId
+              ? { getParentId: (row: TRow) => getParentId(row) ?? undefined }
+              : {}),
           }
         : undefined,
       groupTotal: context.table.labels.value.groupTotal,

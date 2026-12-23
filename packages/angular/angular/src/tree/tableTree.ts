@@ -47,7 +47,7 @@ export interface TableTree<TRow> {
 /** The `tree` feature's options, read from the composed feature list. */
 interface DeclaredTree<TRow> {
   readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  readonly getParentId?: (row: TRow) => string | undefined;
+  readonly getParentId?: (row: TRow) => string | null | undefined;
   readonly hasChildren?: (row: TRow) => boolean;
   readonly treeColumn?: string;
   readonly onLoadChildren?: (row: TRow) => void | Promise<void>;

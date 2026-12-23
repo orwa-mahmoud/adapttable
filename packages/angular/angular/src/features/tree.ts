@@ -33,8 +33,8 @@ const TREE_IMPLEMENTATION: TreeImplementation = {
 export interface TreeFeatureOptions<TRow> {
   /** A row's nested children, when the rows arrive nested. */
   readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  /** A row's parent id, when the rows arrive flat. */
-  readonly getParentId?: (row: TRow) => string | undefined;
+  /** A row's parent id, when the rows arrive flat; `null` for a root. */
+  readonly getParentId?: (row: TRow) => string | null | undefined;
   /** Whether a row has children, loaded or not — for lazy trees. */
   readonly hasChildren?: (row: TRow) => boolean;
   /** The column that carries the chevron. Defaults to the first one shown. */

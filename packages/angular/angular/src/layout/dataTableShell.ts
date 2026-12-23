@@ -62,7 +62,10 @@ import {
   type ViewsAttachInput,
   type ViewsRuntime,
 } from "@adapttable/angular";
-import { type SidePanelOptions } from "@adapttable/angular/features";
+import {
+  type SidePanelOptions,
+  type TreeFeatureOptions,
+} from "@adapttable/angular/features";
 import {
   ACTIONS_COLUMN_KEY,
   type ActiveFilterChip,
@@ -94,7 +97,6 @@ import {
   type TableLabels,
   type TableQueryParams,
   type TableSource,
-  type TreeShape,
 } from "@adapttable/core";
 import {
   ACTIVE_FILTER_CHIPS,
@@ -1663,7 +1665,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       GetCellSpan<TRow> | undefined;
     const exportOption = featureOptions.exportCsv as
       boolean | ExportCsvOptions<TRow> | undefined;
-    const treeShape = featureOptions as TreeShape<TRow>;
+    const treeShape = featureOptions as TreeFeatureOptions<TRow>;
     const exporter = resources.use(
       "export",
       [
@@ -1703,7 +1705,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                     ? {
                         ...currentTree,
                         ...(getChildren ? { getChildren } : {}),
-                        ...(getParentId ? { getParentId } : {}),
+                        ...(getParentId
+                          ? {
+                              getParentId: (row: TRow) =>
+                                getParentId(row) ?? undefined,
+                            }
+                          : {}),
                       }
                     : undefined,
                   groupTotal: table.labels().groupTotal,

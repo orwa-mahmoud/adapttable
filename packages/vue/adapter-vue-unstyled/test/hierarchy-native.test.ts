@@ -15,6 +15,7 @@ import { grouping } from "../src/grouping";
 import { nestedTable, rowDetail } from "../src/row-detail";
 import { selection } from "../src/selection";
 import { tree } from "../src/tree";
+import { click, mountNative, tick } from "./filter-editing-helpers";
 interface Row {
   id: string;
   name: string;
@@ -370,4 +371,31 @@ it("requires the native grouping contribution instead of drawing a hidden fallba
   );
   app.unmount();
   root.remove();
+});
+
+it("starts from the rows whose parent is null", async () => {
+  interface Folder {
+    readonly id: string;
+    readonly name: string;
+    readonly parentId: string | null;
+  }
+  const folders: readonly Folder[] = [
+    { id: "src", name: "src", parentId: null },
+    { id: "index", name: "index.ts", parentId: "src" },
+  ];
+  const { host } = mountNative(() =>
+    h(DataTable<Folder>, {
+      data: folders,
+      columns: [{ key: "name" }],
+      rowKey: (row: Folder) => row.id,
+      urlSync: false,
+      searchable: false,
+      forceMobile: false,
+      features: [tree<Folder>({ getParentId: (row) => row.parentId })],
+    })
+  );
+  await tick();
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(1);
+  await click(host, "tree-toggle");
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(2);
 });

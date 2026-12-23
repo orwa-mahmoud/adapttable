@@ -69,7 +69,12 @@ export interface TreeShape<TRow> {
  *
  * @public
  */
-export interface BuildTreeEntriesOptions<TRow> extends TreeShape<TRow> {
+export interface BuildTreeEntriesOptions<TRow> extends Omit<
+  TreeShape<TRow>,
+  "getParentId"
+> {
+  /** Flat data: a row's parent id; `null` or `undefined` for a root. */
+  getParentId?: (row: TRow) => string | null | undefined;
   /** The rows, nested or flat. */
   rows: readonly TRow[];
   /** Row identity. */
@@ -130,7 +135,7 @@ function walkTree<TRow>(
   const roots = getParentId
     ? rows.filter((row) => {
         const parent = getParentId(row);
-        return parent === undefined || !present?.has(parent);
+        return parent == null || !present?.has(parent);
       })
     : rows;
   const entries: TreeEntry<TRow>[] = [];
@@ -189,14 +194,14 @@ function walkTree<TRow>(
  */
 function childrenFromParentIds<TRow>(
   rows: readonly TRow[],
-  getParentId: ((row: TRow) => string | undefined) | undefined,
+  getParentId: BuildTreeEntriesOptions<TRow>["getParentId"],
   getRowId: (row: TRow) => string
 ): (row: TRow) => readonly TRow[] {
   if (!getParentId) return () => [];
   const byParent = new Map<string, TRow[]>();
   for (const row of rows) {
     const parent = getParentId(row);
-    if (parent === undefined) continue;
+    if (parent == null) continue;
     const siblings = byParent.get(parent) ?? [];
     siblings.push(row);
     byParent.set(parent, siblings);

@@ -87,6 +87,30 @@ export function treeDataTests(
       const toggles = () =>
         document.querySelectorAll('[data-adapttable-part="tree-toggle"]');
 
+      it("starts from the rows whose parent is null", () => {
+        interface Folder {
+          id: string;
+          name: string;
+          parentId: string | null;
+        }
+        const folders: Folder[] = [
+          { id: "src", name: "src", parentId: null },
+          { id: "index", name: "index.ts", parentId: "src" },
+        ];
+        render(
+          <DataTable
+            data={folders}
+            columns={[{ key: "name", header: "Name" }]}
+            rowKey={(row: Folder) => row.id}
+            urlSync={false}
+            getParentId={(row: Folder) => row.parentId}
+          />
+        );
+        expect(names()).toEqual(["src"]);
+        fireEvent.click(toggles()[0]!);
+        expect(names()).toEqual(["src", "index.ts"]);
+      });
+
       it("shows the roots folded", () => {
         table();
         expect(names()).toEqual(["src", "README.md"]);

@@ -392,8 +392,11 @@ export interface FeatureProps<TRow> extends Pick<
    * renders a flat list exactly as before.
    */
   getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  /** Hierarchical rows the other way round: a flat table with a parent column. */
-  getParentId?: (row: TRow) => string | undefined;
+  /**
+   * Hierarchical rows the other way round: a flat table with a parent column.
+   * A root row returns `null` or `undefined`.
+   */
+  getParentId?: (row: TRow) => string | null | undefined;
   /**
    * Which column carries the chevron and the indent. Defaults to the first
    * rendered column, which is where a reader looks for a tree.

@@ -383,5 +383,45 @@ export function treeTests(
         expect(rowById("1").textContent).toContain("Ada");
       });
     });
+
+    interface Folder {
+      id: string;
+      name: string;
+      parentId: string | null;
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [urlSync]="false"
+        [forceMobile]="false"
+        [features]="features"
+      />`,
+    })
+    class FlatHost {
+      readonly rows: Folder[] = [
+        { id: "src", name: "src", parentId: null },
+        { id: "index", name: "index.ts", parentId: "src" },
+      ];
+      readonly columns: ColumnDef<Folder>[] = [{ key: "name" }];
+      readonly rowKey = (row: Folder) => row.id;
+      readonly features = [
+        tree<Folder>({ getParentId: (row) => row.parentId }),
+      ];
+    }
+
+    it("starts from the rows whose parent is null", async () => {
+      const fixture = TestBed.createComponent(FlatHost);
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(rowIds("row")).toEqual(["src"]);
+      toggleOf(rowById("src")).click();
+      await fixture.whenStable();
+      expect(rowIds("row")).toEqual(["src", "index"]);
+    });
   });
 }

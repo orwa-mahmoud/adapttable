@@ -110,7 +110,7 @@ export function hasLoadedChildren<TRow>(
   rows: readonly TRow[],
   options: {
     readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    readonly getParentId?: (row: TRow) => string | undefined;
+    readonly getParentId?: (row: TRow) => string | null | undefined;
     readonly rowKey: (row: TRow) => string;
   }
 ): boolean {
