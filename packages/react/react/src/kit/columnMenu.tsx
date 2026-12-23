@@ -13,10 +13,12 @@ import {
   type ColumnMenuLabels,
   type ColumnMenuRow,
   type ColumnMenuSlotProps,
+  type TableLabels,
 } from "@adapttable/core";
 import {
   columnMenuActions,
   columnMenuRows,
+  controlName,
   filterColumnMenuRows,
   hideAllColumns,
   nextPinSide,
@@ -131,7 +133,7 @@ function dropLine(edge: "before" | "after", color: string): string {
 interface Shared {
   readonly kit: ColumnMenuKit;
   readonly look: KitColumnMenuLook;
-  readonly labels: ColumnMenuLabels;
+  readonly labels: ColumnMenuLabels & Pick<TableLabels, "columnMoved">;
   readonly classOf: (part: string) => string | undefined;
 }
 
@@ -165,7 +167,10 @@ function RowControls({
       <IconButton
         data-adapttable-part="column-menu-visibility"
         data-active={hidden ? undefined : ""}
-        aria-label={`${hidden ? labels.showColumn : labels.hideColumn}: ${name}`}
+        aria-label={controlName(
+          hidden ? labels.showColumn : labels.hideColumn,
+          name
+        )}
         tone={hidden ? "neutral" : "primary"}
         disabled={!canHide}
         onClick={onToggleVisible}
@@ -183,7 +188,7 @@ function RowControls({
       <IconButton
         data-adapttable-part="column-menu-pin"
         data-active={pinned ? "" : undefined}
-        aria-label={`${pinLabel}: ${name}`}
+        aria-label={controlName(pinLabel, name)}
         variant={pinned ? "filled" : "text"}
         tone={pinned ? "primary" : "neutral"}
         disabled={!canPin}
@@ -336,8 +341,66 @@ type RowItemProps<TRow> = Shared &
     | "groupingPanel"
   > & {
     readonly row: ColumnMenuRow<TRow>;
+    /** How many columns there are to move among. */
+    readonly total: number;
     readonly drag: ColumnDragState;
   };
+
+/** A movable row's drag wiring, and what the drag shows on it. */
+function rowDrag<TRow>(
+  { key, index, canMove }: ColumnMenuRow<TRow>,
+  drag: ColumnDragState,
+  move: UseColumnLayoutResult<TRow>["move"]
+) {
+  if (!canMove) return { dragging: false, edge: undefined, wiring: {} };
+  const indicator = drag.rowAttrs(key, index);
+  return {
+    dragging: "data-dragging" in indicator,
+    edge: indicator["data-drop"],
+    wiring: {
+      ...drag.rowDragProps(key, index),
+      ...drag.dropProps(index, move),
+      ...indicator,
+    },
+  };
+}
+
+/** A row's grip: the arrow keys on it move the column and say where to. */
+function RowGrip<TRow>({
+  kit,
+  look,
+  labels,
+  row: { key, name, index, canMove },
+  total,
+  move,
+  say,
+}: Readonly<
+  Pick<RowItemProps<TRow>, "kit" | "look" | "labels" | "row" | "total"> & {
+    move: UseColumnLayoutResult<TRow>["move"];
+    say: (message: string) => void;
+  }
+>): ReactElement {
+  const { IconButton } = kit;
+  const label = controlName(`${labels.moveStart} / ${labels.moveEnd}`, name);
+  return (
+    <IconButton
+      data-adapttable-part="column-menu-grip"
+      aria-label={label}
+      disabled={!canMove}
+      style={{ ...look.grip, cursor: canMove ? "grab" : "default" }}
+      {...(canMove
+        ? columnReorderKeyProps(key, index, move, label, {
+            column: name,
+            total,
+            labels,
+            say,
+          })
+        : {})}
+    >
+      <GripIcon />
+    </IconButton>
+  );
+}
 
 function RowItem<TRow>({
   kit,
@@ -345,6 +408,7 @@ function RowItem<TRow>({
   labels,
   classOf,
   row,
+  total,
   layout,
   drag,
   sortBy,
@@ -356,8 +420,9 @@ function RowItem<TRow>({
   groupingPanel,
 }: Readonly<RowItemProps<TRow>>): ReactElement {
   const { IconButton } = kit;
-  const { key, name, hidden, pinned, index, canMove } = row;
+  const { key, name, hidden, pinned, canMove } = row;
   const [open, setOpen] = useState(false);
+  const [moved, setMoved] = useState("");
   const featureHost = useFeatureHost<TRow>();
   const rename = useColumnRenameEditor({
     key,
@@ -375,38 +440,32 @@ function RowItem<TRow>({
     onSortColumn,
     onAutoSizeColumn,
     onFilterColumn,
-    onBeginRename: onRenameColumn ? rename.begin : undefined,
+    onBeginRename: onRenameColumn
+      ? () => {
+          setMoved("");
+          rename.begin();
+        }
+      : undefined,
     groupingPanel,
   });
-  const indicator = canMove ? drag.rowAttrs(key, index) : {};
-  const edge = indicator["data-drop"];
-  const moveLabel = `${labels.moveStart} / ${labels.moveEnd}: ${name}`;
+  const { dragging, edge, wiring } = rowDrag(row, drag, layout.move);
   const rowStyle: CSSProperties = {
     ...look.row,
     cursor: canMove ? "grab" : "default",
-    opacity: "data-dragging" in indicator ? 0.4 : undefined,
+    opacity: dragging ? 0.4 : undefined,
     boxShadow: edge ? dropLine(edge, look.accent) : undefined,
   };
-  const rowWiring = canMove
-    ? {
-        ...drag.rowDragProps(key, index),
-        ...drag.dropProps(index, layout.move),
-        ...indicator,
-      }
-    : {};
   const controls = (
     <>
-      <IconButton
-        data-adapttable-part="column-menu-grip"
-        aria-label={moveLabel}
-        disabled={!canMove}
-        style={{ ...look.grip, cursor: canMove ? "grab" : "default" }}
-        {...(canMove
-          ? columnReorderKeyProps(key, index, layout.move, moveLabel)
-          : {})}
-      >
-        <GripIcon />
-      </IconButton>
+      <RowGrip
+        kit={kit}
+        look={look}
+        labels={labels}
+        row={row}
+        total={total}
+        move={layout.move}
+        say={setMoved}
+      />
       <RowControls
         kit={kit}
         labels={labels}
@@ -422,7 +481,7 @@ function RowItem<TRow>({
       <IconButton
         data-adapttable-part="column-menu-more"
         aria-expanded={open}
-        aria-label={`${labels.columnActions}: ${name}`}
+        aria-label={controlName(labels.columnActions, name)}
         onClick={() => setOpen((value) => !value)}
       >
         ⋯
@@ -446,7 +505,7 @@ function RowItem<TRow>({
         />
       ) : null}
       <LiveRegion part="column-rename-announcer" statusRole={false}>
-        {rename.announcement}
+        {moved || rename.announcement}
       </LiveRegion>
     </>
   );
@@ -457,13 +516,13 @@ function RowItem<TRow>({
     className: classOf("column-menu-item"),
   };
   return look.flatItem ? (
-    <div {...item} style={rowStyle} {...rowWiring}>
+    <div {...item} style={rowStyle} {...wiring}>
       {controls}
       {details}
     </div>
   ) : (
     <div {...item}>
-      <div style={rowStyle} {...rowWiring}>
+      <div style={rowStyle} {...wiring}>
         {controls}
       </div>
       {details}
@@ -524,10 +583,8 @@ export function createColumnMenu(
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const anchorRef = useRef<HTMLButtonElement | null>(null);
-    const rows = filterColumnMenuRows(
-      columnMenuRows(allColumns, layout),
-      query
-    );
+    const allRows = columnMenuRows(allColumns, layout);
+    const rows = filterColumnMenuRows(allRows, query);
     // One owner for Escape: it closes from wherever focus sits in the panel,
     // and leaves the key to the rename field while that is being edited.
     useEscapeClose(
@@ -615,6 +672,7 @@ export function createColumnMenu(
               key={row.key}
               {...shared}
               row={row}
+              total={allRows.length}
               layout={layout}
               drag={drag}
               sortBy={sortBy}
