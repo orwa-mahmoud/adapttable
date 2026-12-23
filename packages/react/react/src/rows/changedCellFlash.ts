@@ -70,6 +70,9 @@ export function useChangedCellFlash(
     store.getSnapshot
   );
   useDebugValue(generation);
+  // Nothing is marked at the first generation. Reading the number also gives
+  // every generation its own readers, so what is memoized on one redraws.
+  const marked = live ? generation : 0;
 
   // Timers must not outlive the table.
   useEffect(() => store.clear, [store]);
@@ -80,14 +83,14 @@ export function useChangedCellFlash(
   }, [live, store]);
 
   const isRowFlashing = useCallback(
-    (rowId: string) => live && store.isRowFlashing(rowId),
-    [live, store]
+    (rowId: string) => marked > 0 && store.isRowFlashing(rowId),
+    [marked, store]
   );
 
   const isFlashing = useCallback(
     (rowId: string, columnKey: string) =>
-      live && store.isFlashing(rowId, columnKey),
-    [live, store]
+      marked > 0 && store.isFlashing(rowId, columnKey),
+    [marked, store]
   );
 
   const flashProps = useCallback(
