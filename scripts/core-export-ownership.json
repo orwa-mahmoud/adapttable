@@ -5311,12 +5311,12 @@
     {
       "name": "CARD_LINE_ATTRIBUTE",
       "kind": "runtime",
-      "module": "virtual/cardLines.ts",
+      "module": "layout/cardGrid.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/cardLines.ts#CARD_LINE_ATTRIBUTE",
+      "identity": "layout/cardGrid.ts#CARD_LINE_ATTRIBUTE",
       "subpaths": ["./binding"]
     },
     {
@@ -7973,12 +7973,12 @@
     {
       "name": "desktopBodySlots",
       "kind": "runtime",
-      "module": "layout/desktopRowModel.ts",
+      "module": "layout/desktopBodySlots.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/desktopRowModel.ts#desktopBodySlots",
+      "identity": "layout/desktopBodySlots.ts#desktopBodySlots",
       "subpaths": ["./binding"]
     },
     {
@@ -10492,12 +10492,12 @@
     {
       "name": "isExtraEntry",
       "kind": "runtime",
-      "module": "layout/leanAssembly.ts",
+      "module": "rows/extraRows.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/leanAssembly.ts#isExtraEntry",
+      "identity": "rows/extraRows.ts#isExtraEntry",
       "subpaths": ["./binding"]
     },
     {
@@ -10602,12 +10602,12 @@
     {
       "name": "itemsPerLineByWidth",
       "kind": "runtime",
-      "module": "focus/itemNavigation.ts",
+      "module": "focus/itemsPerLine.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "focus/itemNavigation.ts#itemsPerLineByWidth",
+      "identity": "focus/itemsPerLine.ts#itemsPerLineByWidth",
       "subpaths": ["./binding"]
     },
     {
@@ -11141,12 +11141,12 @@
     {
       "name": "observeCardGrid",
       "kind": "runtime",
-      "module": "layout/cardGrid.ts",
+      "module": "virtual/cardGridReader.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/cardGrid.ts#observeCardGrid",
+      "identity": "virtual/cardGridReader.ts#observeCardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -11207,12 +11207,12 @@
     {
       "name": "ONE_CARD_PER_LINE",
       "kind": "runtime",
-      "module": "layout/cardGrid.ts",
+      "module": "virtual/cardGridReader.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/cardGrid.ts#ONE_CARD_PER_LINE",
+      "identity": "virtual/cardGridReader.ts#ONE_CARD_PER_LINE",
       "subpaths": ["./binding"]
     },
     {
@@ -11922,12 +11922,12 @@
     {
       "name": "readCardGrid",
       "kind": "runtime",
-      "module": "layout/cardGrid.ts",
+      "module": "virtual/cardGridReader.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/cardGrid.ts#readCardGrid",
+      "identity": "virtual/cardGridReader.ts#readCardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -13275,12 +13275,12 @@
     {
       "name": "sameCardGrid",
       "kind": "runtime",
-      "module": "layout/cardGrid.ts",
+      "module": "virtual/cardGridReader.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/cardGrid.ts#sameCardGrid",
+      "identity": "virtual/cardGridReader.ts#sameCardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -14837,12 +14837,12 @@
     {
       "name": "withSourceIndices",
       "kind": "runtime",
-      "module": "virtual/windowMath.ts",
+      "module": "virtual/sourceIndices.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "virtual/windowMath.ts#withSourceIndices",
+      "identity": "virtual/sourceIndices.ts#withSourceIndices",
       "subpaths": ["./binding"]
     },
     {
@@ -15255,12 +15255,12 @@
     {
       "name": "CardGrid",
       "kind": "type",
-      "module": "layout/cardGrid.ts",
+      "module": "virtual/cardGridReader.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/cardGrid.ts#CardGrid",
+      "identity": "virtual/cardGridReader.ts#CardGrid",
       "subpaths": ["./binding"]
     },
     {
@@ -16377,12 +16377,12 @@
     {
       "name": "DesktopBodySlotsInput",
       "kind": "type",
-      "module": "layout/desktopRowModel.ts",
+      "module": "layout/desktopBodySlots.ts",
       "audience": "binding-spi",
       "path": "./binding",
       "forward": true,
       "deprecated": false,
-      "identity": "layout/desktopRowModel.ts#DesktopBodySlotsInput",
+      "identity": "layout/desktopBodySlots.ts#DesktopBodySlotsInput",
       "subpaths": ["./binding"]
     },
     {

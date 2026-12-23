@@ -40,27 +40,6 @@ export function resolveBodyVirtualization<TRow>(
 }
 
 /**
- * Point each windowed entry at its row's index in the page, so ARIA and
- * focus address the dataset rather than the unpinned scroll list.
- *
- * @public
- */
-export function withSourceIndices<TRow>(
-  virtualization: TableVirtualization<TRow>,
-  sourceRows: readonly TRow[],
-  rowKey: (row: TRow) => string
-): TableVirtualization<TRow> {
-  const positions = rowPositions(sourceRows, rowKey);
-  return {
-    ...virtualization,
-    rows: virtualization.rows.map((entry) => ({
-      ...entry,
-      sourceIndex: positions.find(entry.key) ?? entry.index,
-    })),
-  };
-}
-
-/**
  * Where to scroll to bring one row into the window, or `undefined` when it
  * is already rendered (a call never fights the reader) or not windowed.
  *

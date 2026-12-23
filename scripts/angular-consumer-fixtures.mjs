@@ -182,7 +182,7 @@ const FEATURES = {
     factory: "virtualize",
     entry: "virtualize",
     call: "virtualize()",
-    present: ["coreVirtualize", "injectVirtualizer"],
+    present: ["coreVirtualize", "injectVirtualizer", "planCardLines"],
   },
   exportCsv: {
     factory: "exportCsv",
@@ -230,6 +230,8 @@ const BASE_ABSENT = [
   "coreGrouping",
   "coreVirtualize",
   "injectVirtualizer",
+  // The windowed card list, part of the on-demand window.
+  "planCardLines",
   "coreExportCsv",
   "pdfWriter",
   "xlsxWriter",
@@ -565,6 +567,7 @@ export function angularConsumerFixtures(kits = angularKits()) {
         "injectGridFocus",
         "injectCellEditing",
         "injectVirtualizer",
+        "planCardLines",
         "pdfWriter",
         "xlsxWriter",
       ],

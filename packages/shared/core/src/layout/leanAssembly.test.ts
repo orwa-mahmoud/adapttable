@@ -12,7 +12,6 @@ import {
   bodyRowEntries,
   columnSelectLabel,
   filterDefForColumn,
-  isExtraEntry,
   LEAN_ASSEMBLY,
   pinnedRowPart,
   resolveAssembly,
@@ -171,15 +170,6 @@ describe("rowFlashSignature", () => {
       rowId === "r1" && key !== "name";
     expect(rowFlashSignature(flashing, "r1", COLUMNS)).toBe("team");
     expect(rowFlashSignature(flashing, "r2", COLUMNS)).toBe("");
-  });
-});
-
-describe("isExtraEntry", () => {
-  it("recognises the two host-injected kinds and nothing else", () => {
-    expect(isExtraEntry({ kind: "separator" })).toBe(true);
-    expect(isExtraEntry({ kind: "fullWidth" })).toBe(true);
-    expect(isExtraEntry({ kind: "row" })).toBe(false);
-    expect(isExtraEntry({ key: "r1" })).toBe(false);
   });
 });
 

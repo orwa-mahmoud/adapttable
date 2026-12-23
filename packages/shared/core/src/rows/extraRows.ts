@@ -17,8 +17,6 @@ import { PIN_Z } from "../columns/columnLayoutModel";
 import type { CssProperties } from "../contracts/cssProperties";
 import type { DisplayValue } from "../display";
 
-export { extraHostFillStyle } from "./rowPresentation";
-
 /**
  * What the host may inject.
  *
@@ -164,7 +162,7 @@ export function insertExtrasBeforeRows<TRow>(
  * Lift an extra row above a continuing Team span so the note is not hidden
  * under it. Padding is the extra's own height — it is not folded into the
  * person below. Fill comes from that person's `rowStyle` (see
- * {@link extraHostFillStyle}); AdaptTable does not pick a colour.
+ * `extraHostFillStyle`); AdaptTable does not pick a colour.
  *
  * @public
  */

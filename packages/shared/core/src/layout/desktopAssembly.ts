@@ -16,8 +16,9 @@ export {
   desktopHeaderLeaf,
   headerSortDir,
 } from "./desktopHeader";
+export type { DesktopBodySlotsInput } from "./desktopBodySlots";
+export { desktopBodySlots } from "./desktopBodySlots";
 export type {
-  DesktopBodySlotsInput,
   DesktopRowPinPart,
   DesktopRowWiringArgs,
   DesktopRowWiringContext,
@@ -26,7 +27,6 @@ export type {
 } from "./desktopRowModel";
 export {
   DESKTOP_ROW_WIRING_KEYS,
-  desktopBodySlots,
   desktopRowDomProps,
   desktopRowWiring,
   desktopRowWiringEqual,

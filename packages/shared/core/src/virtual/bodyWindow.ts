@@ -268,6 +268,7 @@ export function chromeRenderModel<
 }
 
 export { RowPairMeasureController } from "./rowMeasurement";
+export { withSourceIndices } from "./sourceIndices";
 export { SummaryCellsCache } from "./summaryCells";
 export type { BodyChrome } from "./viewportState";
 export {
@@ -318,5 +319,4 @@ export {
   virtualizeIgnoredOnPage,
   virtualListElement,
   windowGroupedEntries,
-  withSourceIndices,
 } from "./windowMath";

@@ -448,7 +448,6 @@ export {
   cellsForRow,
   columnSelectLabel,
   extraHostFillStyle,
-  isExtraEntry,
   pinnedRowCellStyle,
   pinnedRowPart,
   pinnedRowSticky,
@@ -494,6 +493,7 @@ export {
   inflateBodyCellRowSpans,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isExtraEntry,
 } from "./rows/extraRows";
 export {
   orderedCardEntries,
@@ -1831,13 +1831,13 @@ export { createGridNavigation } from "./focus/gridNavigation";
 export { isGridColumnSelected } from "./focus/gridRange";
 export {
   type ItemNavigationLayout,
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
 } from "./focus/itemNavigation";
+export { itemsPerLineByWidth } from "./focus/itemsPerLine";
 export { cellFillHandler, cellPasteHandler } from "./focus/pasteRange";
 export type { StatusBarItemsInput } from "./focus/statusBar";
 export { selectionStatParts, statusBarItems } from "./focus/statusBar";
@@ -2239,18 +2239,20 @@ export {
   CARD_COLUMN_STYLE,
   CARD_GRID_COLUMNS,
   CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
   CARD_MIN_WIDTH_REM,
-  type CardGrid,
   cardListStyle,
   FULL_LINE_STYLE,
   LINE_START_STYLE,
+} from "./layout/cardGrid";
+export {
+  type CardGrid,
   observeCardGrid,
   ONE_CARD_PER_LINE,
   readCardGrid,
   sameCardGrid,
-} from "./layout/cardGrid";
+} from "./virtual/cardGridReader";
 export {
-  CARD_LINE_ATTRIBUTE,
   type CardLine,
   cardLineEstimate,
   type CardLineItem,

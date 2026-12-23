@@ -209,7 +209,6 @@ import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import {
-  type AwaitedWindow,
   createdInBrowser,
   loadDefaultWindow,
   observeAwaitedPrint,
@@ -223,6 +222,7 @@ import {
   buildSurfaceBody,
   type TableSurfaceView,
 } from "./tableSurfaceHost";
+import type { AwaitedWindow } from "./windowedBody";
 export type {
   BodyCellView,
   BodyRow,

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
 } from "./itemNavigation";
+import { itemsPerLineByWidth } from "./itemsPerLine";
 
 const GRID = { count: 10, perLine: 3, pageItems: 6, dir: "ltr" } as const;
 

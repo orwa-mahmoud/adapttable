@@ -260,13 +260,6 @@ export function rowFlashSignature(
   return keys.join(",");
 }
 
-/** Narrow a body slot to a host-injected extra. */
-export function isExtraEntry(entry: object): entry is ExtraEntry {
-  if (!("kind" in entry)) return false;
-  const kind = (entry as { kind?: unknown }).kind;
-  return kind === "separator" || kind === "fullWidth";
-}
-
 /** Part name for a pinned row, or `undefined` when the row is not pinned. */
 export function pinnedRowPart(
   side: RowPinSide | undefined

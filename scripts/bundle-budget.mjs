@@ -366,6 +366,7 @@ const ON_DEMAND_WINDOW = new Set([
   "useVirtualizer",
   "coreVirtualize",
   "injectVirtualizer",
+  "planCardLines",
 ]);
 
 /**

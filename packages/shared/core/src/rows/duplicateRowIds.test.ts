@@ -7,7 +7,8 @@ import { expect, it } from "vitest";
 
 import { createTableEngine } from "../engine/createTableEngine";
 import { desktopBodySlots } from "../layout/desktopAssembly";
-import { rowScrollTarget, withSourceIndices } from "../virtual/windowMath";
+import { withSourceIndices } from "../virtual/sourceIndices";
+import { rowScrollTarget } from "../virtual/windowMath";
 import { insertExtraRows, insertExtrasBeforeRows } from "./extraRows";
 import { applyRowPatchesWithLog, updateRow } from "./patch";
 import { orderedCardEntries } from "./pinnedRowChrome";

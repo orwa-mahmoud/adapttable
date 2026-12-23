@@ -7,6 +7,7 @@
  * list, the row to scroll to. Only the window code imports this module.
  */
 
+import { CARD_LINE_ATTRIBUTE } from "../layout/cardGrid";
 import type {
   KeyedVirtualization,
   TableVirtualization,
@@ -231,14 +232,6 @@ export function cardRowWindow<TRow>(
     measureElement: window.measureElement,
   };
 }
-
-/**
- * The attribute a line's first card carries: the line's place in the window.
- * `data-index` stays the row's own index.
- *
- * @public
- */
-export const CARD_LINE_ATTRIBUTE = "data-card-line";
 
 type Measure = (node: Element | null) => void;
 

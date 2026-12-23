@@ -100,10 +100,28 @@ const library = (flavor: Flavor) =>
             test: /labelGroups[\\/]\w+\.ts$/,
           },
           {
-            // Row measurement stays with the plain body. This chunk is only the
-            // arithmetic and print observation a window feature calls.
+            // What only a windowed body runs: its arithmetic, its measuring and
+            // print observation. The bindings load the window on demand, and a
+            // module that a first load also reads would hold all of this there.
             name: "window-math",
-            test: /[\\/]virtual[\\/](windowMath|nativePrint)\.ts$/,
+            test: /[\\/]virtual[\\/](windowMath|nativePrint|cardLines|cardGridReader|rowMeasurement)\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // What the window reads and a first load reads too.
+            name: "card-grid",
+            test: /[\\/](layout[\\/]cardGrid|focus[\\/]itemsPerLine)\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // A binding may load the assembled desktop body on demand.
+            name: "body-slots",
+            test: /[\\/]layout[\\/]desktopBodySlots\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "extra-rows",
+            test: /[\\/]rows[\\/]extraRows\.ts$/,
             includeDependenciesRecursively: false,
           },
         ],

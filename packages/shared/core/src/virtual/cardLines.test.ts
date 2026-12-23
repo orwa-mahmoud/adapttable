@@ -7,8 +7,8 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { CARD_LINE_ATTRIBUTE } from "../layout/cardGrid";
 import {
-  CARD_LINE_ATTRIBUTE,
   type CardLine,
   cardLineEstimate,
   type CardLineItem,

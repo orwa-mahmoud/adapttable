@@ -35,6 +35,8 @@ export const SERVER_TIER_MARKERS = [
 
 /** Runtime implementations only: shared feature keys and erased types are allowed. */
 export const VUE_OPTIONAL_BASE_MARKERS = [
+  // The windowed card list, part of the on-demand window.
+  "planCardLines",
   "createCommandPaletteController",
   "CommandPaletteChrome",
   "createContextMenuOpenController",
@@ -311,7 +313,7 @@ export const VUE_CONSUMER_SPECS = [
     code: 'export { DataTable } from "PKG";',
     functionality: "Native table without optional features",
     present: ["DataTable"],
-    absent: [...writers, "export-progress-surface"],
+    absent: [...writers, "export-progress-surface", "planCardLines"],
   },
   ...[
     ["density", "densityChooser", "density-toggle"],

@@ -57,8 +57,6 @@ import {
   type AssemblyFns,
   type BodyCell,
   CARD_LINE_ATTRIBUTE,
-  type CardGrid,
-  type CardLineItem,
   cardPositionAttributes,
   cardSetSize,
   cellSpanMark,
@@ -98,7 +96,6 @@ import {
   rowEditConflict,
 } from "@adapttable/core/editing";
 import {
-  afterRenderEffect,
   computed,
   DestroyRef,
   effect,
@@ -118,8 +115,8 @@ import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
-import type { AwaitedWindow } from "./defaultWindow";
 import { tableRuntimeFor } from "./tableRuntime";
+import type { AwaitedWindow, BodyWindow } from "./windowedBody";
 import { readWindowMath } from "./windowMathSlot";
 
 /**
@@ -347,24 +344,6 @@ function numberOption(value: unknown): number | undefined {
 }
 
 /**
- * The window the body draws: the flat rows (or a keyed window's spacers)
- * and, while grouping renders, the grouped entries in view.
- */
-interface BodyWindow<TRow> {
-  /** The row window — every row when virtualization is off. */
-  readonly virtualization: TableVirtualization<TRow>;
-  /**
-   * Scroll the flat virtual window to a loaded-row index. Absent when the
-   * body is not a flat virtual list.
-   */
-  readonly scrollToRowIndex?: (index: number) => void;
-  /** The grouped entries in the window, while grouping renders. */
-  readonly groupingEntries: readonly GroupedFlatEntry<TRow>[] | undefined;
-  /** The tree entries in the window, while the rows are a tree. */
-  readonly treeEntries: readonly TreeEntry<TRow>[] | undefined;
-}
-
-/**
  * The body window for a composed `virtualize` feature, or every row
  * and entry when the feature is absent. A grouped body windows over its
  * entries — headers, footers and leaves — and a tree over its open nodes,
@@ -492,220 +471,30 @@ export function bodyWindowFor<TRow>(options: {
       treeEntries: treeEntries(),
     }));
   }
-  const hostMargin = numberOption(featureOptions.virtualScrollMargin);
-  const inScrollBox = maxHeight != null;
-  // Scrolling the page, a list that starts down the page windows from where
-  // it starts; the host's margin wins when it gave one.
-  const measuredMargin = injectMeasuredWindowScrollMargin({
-    enabled: !inScrollBox && hostMargin === undefined,
-    element: root,
-    injector,
-  });
-  const scrollMargin = computed(() => hostMargin ?? measuredMargin());
-  const getScrollElement = inScrollBox ? () => scrollBox() : undefined;
-  const onEndReached = (): void => {
-    if (!printing?.()) table.loadMore();
-  };
-  const kind = computed(() => math.bodyWindowKind(true, bodyChrome()));
-  // A card list scrolls a line at a time: several cards share a line where
-  // the list is wide enough, so its window counts lines and everything handed
-  // on still speaks in entries and rows.
-  const cards = computed(() => table.isMobile() && kind() !== "none");
-  const grid = signal<CardGrid>(ONE_CARD_PER_LINE);
-  const reportGrid = (next: CardGrid): void => {
-    if (!math.sameCardGrid(untracked(grid), next)) grid.set(next);
-  };
-  // After a render: the list arrives with the first cards.
-  afterRenderEffect(
-    (onCleanup) => {
-      // Read again when the body or its rows change: the list is in the
-      // page only once there are cards to draw.
-      table.bodyRegion();
-      scrollRows();
-      const list = cards() ? cardListIn(scrollBox() ?? root()) : null;
-      if (list === null) {
-        reportGrid(ONE_CARD_PER_LINE);
-        return;
-      }
-      onCleanup(math.observeCardGrid(list, reportGrid));
-    },
-    { injector }
-  );
-  // What is not a card takes a whole line, and so does a card whose detail
-  // is open; the card after a separator or a full-width row begins one.
-  const cardItems = computed((): readonly CardLineItem[] => {
-    if (!cards()) return NO_CARD_ITEMS;
-    const detail = rowDetail?.();
-    const open = (id: string): boolean =>
-      detail?.expansion.isExpanded(id) === true;
-    if (kind() === "grouped") {
-      return (groupEntries() ?? []).map((entry) => ({
-        key: entry.key,
-        full: entry.kind !== "row" || open(entry.key),
-      }));
-    }
-    if (kind() === "tree") {
-      return (treeEntries() ?? []).map((entry) => ({ key: entry.key }));
-    }
-    const afterExtra = new Set(
-      (extraRows ?? []).flatMap((extra) => extra.beforeRowId ?? [])
-    );
-    return scrollRows().map((row) => {
-      const key = rowKey(row);
-      return { key, full: open(key), startsLine: afterExtra.has(key) };
-    });
-  });
-  // A tree draws one card to a line: the indent shows the hierarchy.
-  const perLine = computed(() => (kind() === "tree" ? 1 : grid().perLine));
-  const lines = computed(() => math.planCardLines(cardItems(), perLine()));
-  const flat = virtualizer.flat<TRow>({
-    rows: scrollRows,
-    rowKey,
-    enabled: computed(() => kind() === "flat" && !cards()),
+  return math.windowedBody<TRow>({
+    table,
+    virtualizer,
     expandable,
+    scrollRows,
+    rowKey,
+    inScrollBox: maxHeight != null,
+    hostMargin: numberOption(featureOptions.virtualScrollMargin),
+    measureMargin: injectMeasuredWindowScrollMargin,
+    scrollBox,
+    root,
+    printing,
+    awaited,
+    rowDetail,
+    extraRows,
+    bodyChrome,
+    groupEntries,
+    treeEntries,
+    direct,
+    held,
     estimateSize,
     overscan,
-    scrollMargin,
-    getScrollElement,
-    onEndReached,
     injector,
   });
-  // Grouped entries and open tree nodes on a desktop, and the lines of any
-  // card list.
-  const keyed = virtualizer.lines({
-    keys: computed(() => {
-      if (cards()) return lines().map((line) => line.key);
-      return (
-        kind() === "tree" ? (treeEntries() ?? []) : (groupEntries() ?? [])
-      ).map((entry) => entry.key);
-    }),
-    enabled: computed(
-      () => cards() || kind() === "grouped" || kind() === "tree"
-    ),
-    estimateSize: computed(() =>
-      cards() ? math.cardLineEstimate(lines(), estimateSize()) : estimateSize()
-    ),
-    overscan: computed(() =>
-      cards()
-        ? math.cardLineOverscan(overscan ?? VIRTUAL_OVERSCAN, perLine())
-        : (overscan ?? VIRTUAL_OVERSCAN)
-    ),
-    scrollMargin,
-    gap: computed(() => (cards() ? grid().gap : 0)),
-    indexAttribute: computed(() =>
-      cards() ? CARD_LINE_ATTRIBUTE : ROW_INDEX_ATTRIBUTE
-    ),
-    getScrollElement,
-    onEndReached,
-    itemCount: computed(() => (cards() ? cardItems().length : undefined)),
-    lastItemOf: (line) => math.lastCardLineItem(lines(), line) ?? line,
-    injector,
-  });
-  const scrollToItem = (index: number): void => {
-    if (!untracked(cards)) {
-      flat.scrollToIndex(index);
-      return;
-    }
-    const line = math.cardLineOf(untracked(lines), index);
-    if (line >= 0) keyed.scrollToIndex(line);
-  };
-  // The virtualizer measures a render after it is created. A window that
-  // arrived by itself keeps the rows already drawn until that first slice,
-  // so no row is unmounted and mounted again on the way. A row asked for
-  // in between is scrolled to once the slice is there.
-  const sliced = signal(false);
-  const sliceReady = computed(
-    () =>
-      sliced() ||
-      (cards()
-        ? keyed.virtualization().indices.length > 0
-        : flat.virtualization().rows.length > 0) ||
-      scrollRows().length === 0
-  );
-  const awaitsSlice = computed(
-    () => awaited?.() !== undefined && kind() === "flat" && !sliceReady()
-  );
-  let wantedIndex: number | undefined;
-  const scrollToRowIndex = (index: number): void => {
-    if (untracked(awaitsSlice)) wantedIndex = index;
-    else scrollToItem(index);
-  };
-  if (awaited) {
-    effect(
-      () => {
-        if (!sliceReady()) return;
-        untracked(() => {
-          sliced.set(true);
-          const index = wantedIndex;
-          wantedIndex = undefined;
-          if (index !== undefined && kind() === "flat") {
-            scrollToItem(index);
-          }
-        });
-      },
-      { injector }
-    );
-  }
-  // One callback for one plan: a new plan asks every card for its line again.
-  const measureLine = computed(() => keyed.virtualization().measureElement);
-  const measureCard = computed(() => {
-    const measure = measureLine();
-    return cards() && measure
-      ? math.cardLineMeasure(measure, lines(), cardItems())
-      : undefined;
-  });
-  return computed(() => {
-    const entries = groupEntries();
-    const nodes = treeEntries();
-    if (printing?.()) {
-      return {
-        virtualization: direct(),
-        scrollToRowIndex: undefined,
-        groupingEntries: entries,
-        treeEntries: nodes,
-      };
-    }
-    const window = cards()
-      ? math.cardLineWindow(lines(), keyed.virtualization(), measureCard())
-      : keyed.virtualization();
-    if (cards() && kind() === "flat") {
-      return {
-        virtualization: awaitsSlice()
-          ? held()
-          : math.cardRowWindow(scrollRows(), rowKey, window),
-        scrollToRowIndex,
-        groupingEntries: entries,
-        treeEntries: nodes,
-      };
-    }
-    const resolved = math.resolveBodyVirtualization(
-      window,
-      flat.virtualization()
-    );
-    return {
-      virtualization: awaitsSlice() ? held() : resolved,
-      scrollToRowIndex: kind() === "flat" ? scrollToRowIndex : undefined,
-      groupingEntries:
-        entries && math.windowGroupedEntries(entries, window.indices),
-      treeEntries: nodes && math.windowGroupedEntries(nodes, window.indices),
-    };
-  });
-}
-
-/** A card list is one card to a line until it has been read. */
-const ONE_CARD_PER_LINE: CardGrid = { perLine: 1, gap: 0 };
-
-/** The entries of a card list no line is planned for. */
-const NO_CARD_ITEMS: readonly CardLineItem[] = [];
-
-/** The attribute a windowed row states its index in. */
-const ROW_INDEX_ATTRIBUTE = "data-index";
-
-/** The card list an element is, or holds. */
-function cardListIn(element: Element | null): Element | null {
-  const selector = '[data-adapttable-part="cards"]';
-  if (element === null) return null;
-  return element.matches(selector) ? element : element.querySelector(selector);
 }
 
 interface SurfaceBodyInput<TRow> {

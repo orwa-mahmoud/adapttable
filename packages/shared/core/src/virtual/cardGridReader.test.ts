@@ -12,11 +12,13 @@ import {
   CARD_GRID_COLUMNS,
   CARD_GRID_STYLE,
   cardListStyle,
+} from "../layout/cardGrid";
+import {
   observeCardGrid,
   ONE_CARD_PER_LINE,
   readCardGrid,
   sameCardGrid,
-} from "./cardGrid";
+} from "./cardGridReader";
 
 /** A list whose computed style is the given one, `clientWidth` px wide. */
 function list(style: Partial<CSSStyleDeclaration>, clientWidth = 0): Element {

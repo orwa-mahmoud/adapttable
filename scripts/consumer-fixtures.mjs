@@ -63,6 +63,8 @@ export const ADAPTERS = reactAdapters();
 export const ADAPTER_ABSENT = [
   "ROW_DND_MIME",
   "useVirtualizer",
+  // The windowed card list, part of the on-demand window.
+  "planCardLines",
   "GRID_CELL_ATTR",
   "buildExportTable",
   "useFilterTreeChips",

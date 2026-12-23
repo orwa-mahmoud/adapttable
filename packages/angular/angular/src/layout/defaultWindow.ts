@@ -27,12 +27,6 @@ export interface WindowFacts {
 }
 
 /**
- * How the body draws until the automatic window has a slice: the first
- * screenful over a spacer, or every row.
- */
-export type AwaitedWindow = "screenful" | "every";
-
-/**
  * Whether Angular created a table in the browser, rather than the table
  * adopting the server's markup. A hydrating component's element already
  * holds that markup when the component is constructed; one created in the
