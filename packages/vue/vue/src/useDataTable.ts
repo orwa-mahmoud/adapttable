@@ -346,9 +346,9 @@ export function useDataTable<TRow>(
         paged: current.paginationMode === "paged",
         sortBy: current.sortBy,
         sortDir: current.sortDir,
-        sortColumnName: allColumns.value.find(
-          (column) => column.key === current.sortBy
-        )?.header,
+        sortLevels: current.sortLevels,
+        columnName: (key) =>
+          allColumns.value.find((column) => column.key === key)?.header,
       },
       signature
     );
