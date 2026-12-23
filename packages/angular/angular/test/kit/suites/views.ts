@@ -468,12 +468,15 @@ export function viewsTests(
     });
 
     /** jsdom has no layout: a 400px box, 40px lines, 304px items. */
-    function stubLayout(lineWidth: () => number): () => void {
+    function stubLayout(
+      lineWidth: () => number,
+      itemWidth: () => number = () => 304
+    ): (resized?: string) => void {
       vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
         function (this: Element) {
           const part = this.getAttribute("data-adapttable-part");
           const widths: Readonly<Record<string, number>> = {
-            "view-item": 304,
+            "view-item": itemWidth(),
             "view-line": lineWidth(),
           };
           const width = widths[part ?? ""] ?? 960;
@@ -541,21 +544,24 @@ export function viewsTests(
           observe(target: Element) {
             this.entry.targets.push(target);
           }
-          unobserve() {
-            return undefined;
+          unobserve(target: Element) {
+            this.entry.targets = this.entry.targets.filter(
+              (watched) => watched !== target
+            );
           }
           disconnect() {
-            return undefined;
+            this.entry.targets = [];
           }
         }
       );
       // Only the layout's own observer: the virtualizer's reads entries.
-      return () => {
+      return (resized = "view-items") => {
         for (const { notify, targets } of observed) {
           if (
             targets.some(
               (target) =>
-                target.getAttribute("data-adapttable-part") === "view-items"
+                target.isConnected &&
+                target.getAttribute("data-adapttable-part") === resized
             )
           )
             notify();
@@ -673,6 +679,30 @@ export function viewsTests(
         ].map((node) => node.getAttribute("data-adapttable-item-index"));
         expect(new Set(indexes).size).toBe(indexes.length);
         expect(indexes.slice(0, 4)).toEqual(["0", "1", "2", "3"]);
+      });
+
+      it("measures items per line again when the host resizes its items", async () => {
+        let width = 304;
+        const resize = stubLayout(
+          () => 960,
+          () => width
+        );
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          itemsPerLine: undefined,
+          limit: 30,
+        });
+        const firstLine = () =>
+          root
+            .querySelector("[data-adapttable-part='view-line']")
+            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+        await until(fixture, () => firstLine() === 3);
+        width = 470;
+        resize("view-item");
+        await until(fixture, () => firstLine() === 2);
       });
     });
   });
