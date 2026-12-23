@@ -9,7 +9,13 @@ import {
   readMultiDraft,
   useMobileTarget,
 } from "@adapttable/react/adapter";
-import { Checkbox as MuiCheckbox, MenuItem, TextField } from "@mui/material";
+import {
+  Checkbox as MuiCheckbox,
+  FormControl,
+  FormHelperText,
+  MenuItem,
+  TextField,
+} from "@mui/material";
 
 import { editableCellSlots } from "./kitControls";
 
@@ -21,6 +27,7 @@ function Checkbox({
   ctrl,
   label,
   aria,
+  error,
   checked,
   onCheckedChange,
   onKeyDown,
@@ -32,13 +39,18 @@ function Checkbox({
     ...aria,
   };
   return (
-    <MuiCheckbox
-      style={useMobileTarget()}
-      slotProps={{ input }}
-      checked={checked}
-      onChange={(_, next) => onCheckedChange(next)}
-      onKeyDown={onKeyDown}
-    />
+    <FormControl error={error !== undefined}>
+      <MuiCheckbox
+        style={useMobileTarget()}
+        slotProps={{ input }}
+        checked={checked}
+        onChange={(_, next) => onCheckedChange(next)}
+        onKeyDown={onKeyDown}
+      />
+      {error === undefined ? null : (
+        <FormHelperText id={ctrl.errorId}>{error}</FormHelperText>
+      )}
+    </FormControl>
   );
 }
 
@@ -46,6 +58,7 @@ function MultiSelect({
   ctrl,
   label,
   aria,
+  error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
   return (
@@ -54,6 +67,8 @@ function MultiSelect({
       select
       size={useFieldSize()}
       fullWidth
+      error={error !== undefined}
+      helperText={error}
       value={readMultiDraft(ctrl.draft)}
       onKeyDown={onKeyDown}
       onBlur={ctrl.commitOnBlur}

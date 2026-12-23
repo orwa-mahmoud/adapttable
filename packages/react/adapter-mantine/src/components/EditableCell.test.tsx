@@ -94,6 +94,32 @@ describe("MantineCellEditor — boolean", () => {
     expect(box).toHaveAttribute("aria-describedby", "err-1");
     expect(box).toHaveAttribute("aria-busy", "true");
   });
+
+  it("says why a tick was refused, beside the box", () => {
+    renderMantine(
+      <MantineCellEditor
+        ctrl={booleanCtrl({ error: "Approve the budget first" })}
+        label="Core"
+      />
+    );
+    expect(screen.getByText("Approve the budget first")).toBeVisible();
+    expect(
+      screen.getByRole("checkbox", { name: "Core" })
+    ).toHaveAccessibleDescription("Approve the budget first");
+  });
+
+  it("leaves the message to the conflict notice while one is up", () => {
+    renderMantine(
+      <MantineCellEditor
+        ctrl={booleanCtrl({
+          error: "Approve the budget first",
+          conflict: true,
+        })}
+        label="Core"
+      />
+    );
+    expect(screen.queryByText("Approve the budget first")).toBeNull();
+  });
 });
 
 describe("MantineCellEditor — multi-select", () => {
