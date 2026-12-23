@@ -47,3 +47,6 @@ Menus and filter panels open in place and read clearly.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
 - Moving a column from its grip with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.
 - In React, removing a filter chip, a grouping or a saved view, clearing the selection and closing find keep the keyboard focus in the table.
+- Ant Design's row actions menu takes the focus when it opens, is walked with the arrow keys and gives the focus back to its button. Its entries are 44 px targets on a card.
+- The Columns, Saved views, Filters and header filter panels take the focus when they open in Ant Design, Mantine, MUI, Unstyled and shadcn, so Tab goes on inside them, and Escape gives it back to their button.
+- The row move menu is walked with the arrow keys in Ant Design, Unstyled and shadcn, and the question before a move opens with the focus on the answer that keeps the row, in Mantine too.

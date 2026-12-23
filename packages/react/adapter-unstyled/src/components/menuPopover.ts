@@ -21,6 +21,7 @@ export const MENU_PANEL_STYLE: CSSProperties = {
   margin: 0,
   minInlineSize: 0,
   overflowY: "auto",
+  outline: "none",
 };
 
 /** The elements an anchored panel tracks. */
@@ -35,8 +36,9 @@ export interface AnchoredPanelRefs {
 
 /**
  * A panel portalled under its trigger: it follows the trigger through
- * scrolling and resizing, and a pointer-down outside the wrapper and the
- * panel asks it to close.
+ * scrolling and resizing, takes the focus when it opens, and a pointer-down
+ * outside the wrapper and the panel asks it to close. The panel element takes
+ * `tabIndex={-1}`.
  */
 export function useAnchoredPanel(
   open: boolean,
@@ -61,6 +63,12 @@ export function useAnchoredPanel(
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  useEffect(() => {
+    // The panel sits at the end of the page: without the focus, the next Tab
+    // would go on from its button and miss it.
+    if (open) panelNode.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {

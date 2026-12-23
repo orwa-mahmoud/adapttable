@@ -246,6 +246,8 @@ export function Popover({
       shadow="sm"
       opened={open}
       onChange={onOpenChange}
+      trapFocus
+      returnFocus
     >
       <PopoverTarget popupType={role ?? "dialog"}>
         {trigger({

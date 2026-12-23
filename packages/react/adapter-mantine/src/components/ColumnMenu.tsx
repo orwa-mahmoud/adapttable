@@ -161,6 +161,7 @@ export function Popover({
       }}
       position="bottom-end"
       withinPortal
+      trapFocus
       returnFocus={false}
       closeOnEscape={false}
       zIndex={10050}

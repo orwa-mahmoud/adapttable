@@ -26,9 +26,15 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
-  type TableSource,
+  useMenuKeyboard,
 } from "@adapttable/react/adapter";
-import { type ChangeEvent, useEffect, useRef } from "react";
+import {
+  type ChangeEvent,
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import type { DataTableClassNames } from "../types";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -239,7 +245,7 @@ export function FilterHeaderTrigger<TRow>(
       >
         <AutoFilterForm
           defs={[props.def]}
-          source={source as TableSource<TRow>}
+          source={source}
           labels={props.labels}
           registry={props.registry}
           classNames={props.classNames}
@@ -283,6 +289,101 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
   Button: LinkButton,
 });
 
+const MOVE_PANEL: CSSProperties = {
+  position: "absolute",
+  zIndex: 20,
+  insetInlineStart: 0,
+  minWidth: "12rem",
+  padding: "0.5rem",
+  border: SURFACE_BORDER,
+  borderRadius: "0.375rem",
+  background: "Canvas",
+  color: "CanvasText",
+};
+
+/** The places a row can move to, walked with the arrow keys. */
+function MoveEntries({
+  label,
+  items,
+  onClose,
+}: Readonly<
+  Pick<RowMoveMenuSlotProps, "label" | "items"> & { onClose: () => void }
+>) {
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={label}
+      tabIndex={-1}
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+      onKeyDown={onKeyDown}
+    >
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          disabled={item.disabled}
+          title={item.disabledReason}
+          data-adapttable-part="row-move-menu-item"
+          style={{
+            display: "block",
+            width: "100%",
+            minHeight: "2.75rem",
+            textAlign: "start",
+          }}
+          onClick={item.onSelect}
+        >
+          {item.label}
+          {item.disabledReason ? (
+            <small style={{ display: "block" }}>{item.disabledReason}</small>
+          ) : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The question before a move; the focus starts on the answer that keeps. */
+function MoveConfirmation({
+  confirmation,
+  onFinish,
+}: Readonly<{
+  confirmation: NonNullable<RowMoveMenuSlotProps["confirmation"]>;
+  onFinish: (action: () => void) => void;
+}>) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    // The disclosure around it opens in the parent's effect, after this one.
+    queueMicrotask(() => cancelRef.current?.focus());
+  }, []);
+  return (
+    <div data-adapttable-part="row-move-menu-content" style={MOVE_PANEL}>
+      <div
+        role="alertdialog"
+        aria-label={confirmation.title}
+        data-adapttable-part="row-move-confirmation"
+      >
+        <strong>{confirmation.title}</strong>
+        <p>{confirmation.description}</p>
+        <button type="button" onClick={() => onFinish(confirmation.onConfirm)}>
+          {confirmation.confirmLabel}
+        </button>{" "}
+        <button
+          ref={cancelRef}
+          type="button"
+          onClick={() => onFinish(confirmation.onCancel)}
+        >
+          {confirmation.cancelLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function RowMoveMenu({
   label,
   items,
@@ -290,6 +391,7 @@ function RowMoveMenu({
 }: Readonly<RowMoveMenuSlotProps>) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const triggerRef = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     if (confirmation && detailsRef.current) detailsRef.current.open = true;
   }, [confirmation]);
@@ -320,6 +422,7 @@ function RowMoveMenu({
       ref={detailsRef}
       data-adapttable-part="row-move-menu"
       style={{ display: "inline-block", position: "relative" }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary
         ref={triggerRef}
@@ -329,67 +432,16 @@ function RowMoveMenu({
       >
         ⋮
       </summary>
-      <div
-        role="menu"
-        aria-label={label}
-        data-adapttable-part="row-move-menu-content"
-        style={{
-          position: "absolute",
-          zIndex: 20,
-          insetInlineStart: 0,
-          minWidth: "12rem",
-          padding: "0.5rem",
-          border: SURFACE_BORDER,
-          borderRadius: "0.375rem",
-          background: "Canvas",
-          color: "CanvasText",
-        }}
-      >
-        {confirmation ? (
-          <div
-            role="alertdialog"
-            aria-label={confirmation.title}
-            data-adapttable-part="row-move-confirmation"
-          >
-            <strong>{confirmation.title}</strong>
-            <p>{confirmation.description}</p>
-            <button
-              type="button"
-              onClick={() => finish(confirmation.onConfirm)}
-            >
-              {confirmation.confirmLabel}
-            </button>{" "}
-            <button type="button" onClick={() => finish(confirmation.onCancel)}>
-              {confirmation.cancelLabel}
-            </button>
-          </div>
-        ) : (
-          items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              disabled={item.disabled}
-              title={item.disabledReason}
-              data-adapttable-part="row-move-menu-item"
-              style={{
-                display: "block",
-                width: "100%",
-                minHeight: "2.75rem",
-                textAlign: "start",
-              }}
-              onClick={item.onSelect}
-            >
-              {item.label}
-              {item.disabledReason ? (
-                <small style={{ display: "block" }}>
-                  {item.disabledReason}
-                </small>
-              ) : null}
-            </button>
-          ))
-        )}
-      </div>
+      {confirmation ? (
+        <MoveConfirmation confirmation={confirmation} onFinish={finish} />
+      ) : null}
+      {open && !confirmation ? (
+        <MoveEntries
+          label={label}
+          items={items}
+          onClose={() => finish(() => undefined)}
+        />
+      ) : null}
     </details>
   );
 }
