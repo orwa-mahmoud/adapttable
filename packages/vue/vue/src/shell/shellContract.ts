@@ -31,6 +31,7 @@ import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
+import type { selectionByRowKey } from "../selection/selectionByRowKey";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
 import { type UseDataTableOptions } from "../useDataTable";
@@ -125,6 +126,8 @@ export interface ResolvedTableOptions<TRow>
   readonly onSelectionChange?: (ids: string[]) => void;
   /** Set by `selection()`: the id a row is selected by. */
   readonly selectionGetId?: (row: TRow) => string;
+  /** Set by `selection({ getId })`: the selection, told by row key. */
+  readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
   readonly filterEngine?: FilterEngine;
   readonly filters?: readonly FilterDef<TRow>[];
   readonly filterTypes?: readonly FilterTypeSpec[];

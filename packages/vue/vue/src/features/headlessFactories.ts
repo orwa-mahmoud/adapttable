@@ -26,6 +26,7 @@ import { layoutFeature } from "../columns/columnLayoutModel";
 import { mountColumnResize } from "../columns/columnResize";
 import type { ExtraRow } from "../rows/extraRows";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
+import { selectionByRowKey } from "../selection/selectionByRowKey";
 import type { MaybeRefOrGetterOptional } from "../store";
 import type {
   NoCall,
@@ -104,7 +105,13 @@ export function selection<TRow>(
 export function selection<TRow>(
   options: SelectionFeatureOptions<TRow> = {}
 ): TableFeature<TRow> | StaticTableFeature {
-  if (options.getId) return rowAware(coreSelection(options));
+  if (options.getId) {
+    const base = rowAware(coreSelection(options));
+    return {
+      ...base,
+      apply: (input) => ({ ...base.apply?.(input), selectionByRowKey }),
+    };
+  }
   const { selectedIds, defaultSelectedIds, onSelectionChange } = options;
   return coreSelection<unknown, MaybeRefOrGetterOptional<readonly string[]>>({
     selectedIds,

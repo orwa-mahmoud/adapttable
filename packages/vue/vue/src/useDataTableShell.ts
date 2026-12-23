@@ -410,6 +410,23 @@ export function useDataTableShell<TRow>(
   const selection = computed(() =>
     selectionEnabled.value ? selectionState : undefined
   );
+  // What the table draws names its rows by their keys.
+  const byRowKey = computed(() =>
+    resolved.value.selectionGetId ? resolved.value.selectionByRowKey : undefined
+  );
+  const rowSelection = computed(() => {
+    const current = selection.value;
+    if (!current || !byRowKey.value) return current;
+    return byRowKey.value(current, () => ({
+      rows: [
+        ...(source.value.allFilteredRows ?? source.value.rows),
+        ...rowInventory.value.loadedRows,
+        ...rowInventory.value.visibleRows,
+      ],
+      rowKey: resolved.value.rowKey,
+      getId: resolved.value.selectionGetId ?? resolved.value.rowKey,
+    }));
+  });
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
@@ -420,7 +437,7 @@ export function useDataTableShell<TRow>(
     store: tableStore,
     forceMobile: isMobile,
     source: viewSource,
-    selection: selection.value,
+    selection: rowSelection.value,
     stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
   }));
   watch(
@@ -614,7 +631,7 @@ export function useDataTableShell<TRow>(
   );
   const baseDesktop = useDesktopTableModel(
     table,
-    () => selection.value,
+    () => rowSelection.value,
     () => toValue(resolved.value.fitColumns) ?? false,
     () => (detail.value ? table.labels.value.expandRow : undefined)
   );
@@ -652,7 +669,7 @@ export function useDataTableShell<TRow>(
         grouping: grouping.value,
         tree: tree.value,
         detail: detail.value,
-        selection: selection.value,
+        selection: rowSelection.value,
       }) ?? {
         desktop: actionsDesktop.value,
         get mobile() {
@@ -1073,7 +1090,7 @@ export function useDataTableShell<TRow>(
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
   const selectable = computed(() => selection.value !== undefined);
-  const currentSelection = () => selection.value;
+  const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
     (previous) => {
       const next = mergedActions.value.rowActions;
@@ -1374,6 +1391,7 @@ export function useDataTableShell<TRow>(
   };
   const lifecycleInput = {
     selection,
+    rowSelection,
     bodyRows,
     scrollToRow: (index: number) => {
       const row = bodyRows.value[index - table.windowStart.value];
