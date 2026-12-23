@@ -131,7 +131,7 @@ it("uses shared keyboard ranges and genuine Ark column checkboxes with one stati
   checkbox.click();
   await flush();
   expect(checkbox.checked).toBe(false);
-  expect(host.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(host, '[data-kind="rows"]').textContent).toMatch(/\d/);
 });
 it("opens and dismisses the binding find controller through styled native Ark inputs", async () => {
   const host = mount();

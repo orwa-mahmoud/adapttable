@@ -53,7 +53,7 @@ it.each([false, true])(
       expect(html).toContain('data-adapttable-part="status-item"');
       expect(html.match(/data-adapttable-part="status-bar"/g)).toHaveLength(1);
     } else {
-      expect(html).not.toContain('data-status="rows"');
+      expect(html).toContain('data-status="rows"');
       expect(html).toContain('data-adapttable-part="footer"');
     }
     // Navigation attaches browser focus handlers after hydration.

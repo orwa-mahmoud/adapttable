@@ -286,7 +286,7 @@ it("server-renders status controls and hydrates navigation admission without mis
   expect(html).toContain("host-find");
   expect(html).toContain('data-adapttable-part="footer"');
   expect(html).toContain("Showing 1–2 of 2");
-  expect(html).not.toContain('data-status="rows"');
+  expect(html).toContain('data-status="rows"');
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);

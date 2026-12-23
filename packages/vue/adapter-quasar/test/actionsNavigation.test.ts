@@ -224,7 +224,9 @@ it("finds rows through the same native search target and returns focus after Esc
   await settle();
   expect(f.wrapper.get(part("find-count")).text()).toContain("1");
   expect(f.wrapper.get(part("find-input")).element).toBe(input.element);
-  expect(f.wrapper.find(part("status-bar")).exists()).toBe(false);
+  expect(f.wrapper.get(part("status-bar")).classes()).toContain(
+    "custom-status"
+  );
   await input.trigger("keydown", { key: "Enter" });
   await input.trigger("keydown", { key: "Escape" });
   await settle();
@@ -244,7 +246,7 @@ it("keeps optional print and find toolbar controls absent until requested", asyn
 it("installs the status bar independently of selection statistics", async () => {
   const f = fixture(() => ({ features: [statusBar()] }));
   await settle();
-  expect(f.wrapper.find(part("status-bar")).exists()).toBe(false);
+  expect(f.wrapper.get(part("status-bar")).text()).toContain("2");
   expect(f.wrapper.get(part("footer")).text()).toContain("2");
   expect(f.wrapper.find(part("selection-stats")).exists()).toBe(false);
 });

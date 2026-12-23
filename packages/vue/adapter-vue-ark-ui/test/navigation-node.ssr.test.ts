@@ -46,7 +46,7 @@ describe("Ark UI grid/status Node SSR", () => {
         expect(html).toContain('data-adapttable-part="status-bar"');
         expect(html).toMatch(/<span[^>]*data-adapttable-part="status-item"/);
       } else {
-        expect(html).not.toContain('data-status="rows"');
+        expect(html).toContain('data-kind="rows"');
         expect(html).toContain('data-adapttable-part="footer"');
       }
       expect(html).toContain("30");

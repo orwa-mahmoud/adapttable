@@ -102,7 +102,7 @@ describe("Vuestic UI grid navigation and status", () => {
     expect(
       node(stat, part("selection-stat")).classList.contains("va-text-secondary")
     ).toBe(true);
-    expect(root.querySelector('[data-status="rows"]')).toBeNull();
+    expect(node(root, '[data-status="rows"]').textContent).toMatch(/\d/);
     expect(node(root, part("grid-announcer")).getAttribute("aria-live")).toBe(
       "polite"
     );
