@@ -619,4 +619,5 @@ export {
   headerFilterFieldIsComplete,
   listFilterValues,
   SAVED_VIEW_VERSION,
+  serializeTableQuery,
 } from "@adapttable/core";

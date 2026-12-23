@@ -69,7 +69,7 @@ Declare the capability and hand back the token your API returned:
 
 ```tsx
 import { useState } from "react";
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
 
 interface Row {
@@ -88,10 +88,10 @@ export function Rows() {
     total: 0, // cursor APIs usually have no count to give
     nextCursor: data.nextCursor,
     supports: { cursor: true },
-    onQueryChange: async ({ cursor, limit, search }, { signal }) => {
-      const params = new URLSearchParams({ limit: String(limit), search });
-      if (cursor) params.set("cursor", cursor);
-      const res = await fetch(`/api/rows?${params}`, { signal });
+    onQueryChange: async (query, { signal }) => {
+      const res = await fetch(`/api/rows?${serializeTableQuery(query)}`, {
+        signal,
+      });
       setData(await res.json()); // { rows, nextCursor }
     },
   });
@@ -133,7 +133,7 @@ page.
 
 ```tsx
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { TableQueryParams } from "@adapttable/core";
+import { serializeTableQuery, type TableQueryParams } from "@adapttable/core";
 import { useQuerySource } from "@adapttable/mantine";
 
 interface Person {
@@ -149,13 +149,8 @@ interface PeoplePage {
 function usePeopleQuery(params: Partial<PeopleParams>) {
   return useInfiniteQuery({
     queryKey: ["people", params],
-    queryFn: async (): Promise<PeoplePage> => {
-      const search = new URLSearchParams();
-      for (const [key, value] of Object.entries(params)) {
-        if (value !== undefined) search.set(key, String(value));
-      }
-      return (await fetch(`/api/people?${search}`)).json();
-    },
+    queryFn: async (): Promise<PeoplePage> =>
+      (await fetch(`/api/people?${serializeTableQuery(params)}`)).json(),
     initialPageParam: params.page ?? 1,
     getNextPageParam: () => undefined,
   });

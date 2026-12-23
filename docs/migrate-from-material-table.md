@@ -125,7 +125,9 @@ const source = useServerData<Person>({
     // AdaptTable:    query.page, query.limit, query.search,
     //                query.sortBy (the column KEY, a string), query.sortDir,
     //                query.filters
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items); // no { data, page, totalCount } envelope required
     setTotal(body.total);

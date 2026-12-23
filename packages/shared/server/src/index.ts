@@ -46,6 +46,7 @@ import {
   type GroupAggregateOverrides,
   isFilterGroup,
   MAX_LIMIT,
+  PARAM_CURSOR,
   PARAM_GROUP_AGGREGATES,
   PARAM_GROUP_BY,
   PARAM_LIMIT,
@@ -95,12 +96,6 @@ export {
   type TypedFilter,
 } from "./filters";
 export { splitListParam } from "@adapttable/core/query";
-
-/**
- * The cursor parameter: the server's own, beside the table's state, for a
- * backend that pages by cursor.
- */
-const PARAM_CURSOR = "cursor";
 
 /**
  * What a client is allowed to ask for.

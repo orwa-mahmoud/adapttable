@@ -100,7 +100,9 @@ const source = useServerData<Person>({
   onQueryChange: async (query, { signal }) => {
     // query: { page, limit, search, sortBy, sortDir, sortLevels, filters } — one shape,
     // fired once per real change (mount included), previous fetch aborted.
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items);
     setTotal(body.total);

@@ -141,6 +141,7 @@ export {
   serverFilterKeys,
   type ServerFilterKeysInput,
 } from "@adapttable/core";
+export { serializeTableQuery } from "@adapttable/core";
 /* ── URL state ─────────────────────────────────────────────────────── */
 
 export {

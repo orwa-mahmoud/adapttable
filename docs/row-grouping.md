@@ -202,7 +202,9 @@ const source = useServerData<Person>({
   loading,
   responseKey: answered,
   onQueryChange: async (query, { signal, key }) => {
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const page = await res.json();
     setRows(page.items);
     setAnswered(key);

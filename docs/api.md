@@ -2616,7 +2616,9 @@ multi-value encoding.
 model a backend needs and no more: the parameter names (`PARAM_PAGE`,
 `PARAM_LIMIT`, `PARAM_SEARCH`, `PARAM_SORT`, `PARAM_SORT_BY`,
 `PARAM_SORT_DIR`, `PARAM_GROUP_BY`, `PARAM_GROUP_AGGREGATES`, `PARAM_PIVOT`,
-`FILTER_PREFIX`), the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
+`PARAM_CURSOR`, `FILTER_PREFIX`), `serializeTableQuery(query, { urlKey })`,
+which writes a `TableQuery` as the query string `parseTableQuery` reads back,
+the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
 operators (`FILTER_TYPE_OPS`, `TEXT_OPS`, `NUMBER_OPS`, `DATE_OPS`,
 `parseDateOp`, `isListFilterOp`, `isValuelessFilterOp`), the list and
 group-aggregate codecs (`splitListParam`, `safeDecode`,

@@ -295,6 +295,11 @@ returns the next query string, preserving every unrelated param.
 out of and into a query string. `namespace` is the param prefix: `"people."` for
 `urlKey="people"`, `""` for a table without one.
 
+`serializeTableQuery(query, { urlKey })` writes the query a server source hands
+your handler under the same names, ready for the request:
+``fetch(`/api/people?${serializeTableQuery(query)}`)``. `parseTableQuery` of
+`@adapttable/server` [reads it back](./server-queries.md).
+
 The core params have named constants and, where the value is not a plain
 string, a reader and a writer:
 

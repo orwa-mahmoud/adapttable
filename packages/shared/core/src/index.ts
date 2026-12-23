@@ -454,6 +454,7 @@ export {
   type SavedViewsStore,
   type SavedViewVisibility,
 } from "./url/savedViewsController";
+export { serializeTableQuery } from "./url/tableQueryCodec";
 export type { UrlStateAdapter } from "./url/urlStateAdapter";
 export {
   type TableDensity,

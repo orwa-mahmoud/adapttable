@@ -380,6 +380,7 @@ export type { CellSpanOptions } from "@adapttable/core";
 export {
   applyRowPin,
   SAVED_VIEW_VERSION,
+  serializeTableQuery,
   type ServerFilterKeys,
   serverFilterKeys,
   type ServerFilterKeysInput,

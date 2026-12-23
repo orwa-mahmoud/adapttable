@@ -134,7 +134,7 @@ backend:
 
 ```tsx
 import { useState } from "react";
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
 
 interface Person {
@@ -150,12 +150,9 @@ export function PeopleSearch() {
     rows,
     total,
     onQueryChange: async (query, { signal }) => {
-      const params = new URLSearchParams({
-        page: String(query.page),
-        limit: String(query.limit),
+      const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+        signal,
       });
-      if (query.search) params.set("q", query.search);
-      const res = await fetch(`/api/people?${params}`, { signal });
       const body = (await res.json()) as { items: Person[]; total: number };
       setRows(body.items);
       setTotal(body.total);
@@ -173,7 +170,9 @@ export function PeopleSearch() {
 }
 ```
 
-On the backend, `parseTableQuery` from `@adapttable/server` reads `q` (under
+`serializeTableQuery` writes the whole query — page, search, sort, filters —
+under the names the table's own link uses. On the backend, `parseTableQuery` from
+`@adapttable/server` reads `q` (under
 `<urlKey>.` when set) and returns it as `search`, absent when the request has none —
 see [server queries](./server-queries.md). Treat it like any user input:
 parameterise it.

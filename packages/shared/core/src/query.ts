@@ -9,8 +9,8 @@
  *
  * So the parts of the model that are pure — the parameter names and page-size
  * limits, the filter operators, the AND/OR filter-tree encoding, the list,
- * pivot, group-aggregate and formula-column encodings, and the types that
- * describe them — are exported here as well, from an entry that imports
+ * pivot, group-aggregate and formula-column encodings, the writer of a whole
+ * query, and the types that describe them — are exported here as well, from an entry that imports
  * nothing. No
  * hooks, no components, no `"use client"` boundary: this file is the one place
  * in the package a backend can import and stay a backend.
@@ -97,8 +97,10 @@ export {
   type QueryFilterGroup,
 } from "./source/queryContract";
 export type { SortDirection } from "./types";
+export { serializeTableQuery } from "./url/tableQueryCodec";
 export {
   FILTER_PREFIX,
+  PARAM_CURSOR,
   PARAM_GROUP_AGGREGATES,
   PARAM_GROUP_BY,
   PARAM_LIMIT,
@@ -171,6 +173,7 @@ export type {
   ColumnMenuRow,
   PinnedSide,
 } from "./columns/columnMenuModel";
+export type { TableQuery } from "./contracts/query";
 export type { DisplayValue } from "./display";
 export type {
   CustomCellEditorConflict,
@@ -253,7 +256,7 @@ export type {
   TableSourceCapabilities,
   TotalCountCapability,
 } from "./source/capabilities";
-export type { QueryAggregate } from "./source/queryContract";
+export type { QueryAggregate, QueryExtensions } from "./source/queryContract";
 export type { QueryGroupRow } from "./source/queryGroups";
 export type { TableSource } from "./source/TableSource";
 export type { TableStateMutators } from "./tableStateMutators";

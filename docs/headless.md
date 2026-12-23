@@ -152,7 +152,7 @@ renders only one of them.
 ### Your own fetch — `useServerData`
 
 ```tsx
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { useState } from "react";
 
 interface Person {
@@ -173,12 +173,9 @@ export function usePeopleSource() {
     onQueryChange: async (query, { signal }) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
-          page: String(query.page),
-          limit: String(query.limit),
-          search: query.search,
+        const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+          signal,
         });
-        const res = await fetch(`/api/people?${params}`, { signal });
         const body = (await res.json()) as { items: Person[]; total: number };
         setRows(body.items);
         setTotal(body.total);

@@ -32,6 +32,21 @@ export async function GET(request: Request) {
 }
 ```
 
+In the browser, `serializeTableQuery(query)` writes that request from the query
+a server source hands `onQueryChange` or `getRows`. It comes from
+`@adapttable/react`, `@adapttable/vue`, `@adapttable/angular` or
+`@adapttable/core/query`:
+
+```ts
+const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+  signal,
+});
+```
+
+It writes the page, the search, the sort chain, filters, the filter tree,
+grouping, each column's aggregate and the cursor. `facets` and `expandedIds` have no
+parameter; send them your own way when your endpoint answers them.
+
 `parseTableQuery` takes a `Request`, a `URL`, a query string or
 `URLSearchParams` — so Next.js route handlers, Remix loaders and Server
 Actions all work without an adapter — and returns a `ServerTableQuery`:
