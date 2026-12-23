@@ -55,7 +55,8 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 - **Says how it chose the kit.** `detected Mantine` when the project lists the
   kit, `using Mantine (--kit mantine)` when you named it, and
   `no UI kit found in package.json; using native HTML controls` when it fell
-  back to `@adapttable/unstyled`.
+  back to `@adapttable/unstyled`. A UI library older than the adapter accepts
+  gets a note naming the major it needs.
 - **One step it can't do for you:** the kit's own provider and stylesheet.
   The last step it prints names yours: `MantineProvider` and Mantine's
   stylesheet, Chakra's `ChakraProvider`, Radix's `Theme` and stylesheet, the
@@ -187,6 +188,20 @@ The native kit requires no theme stylesheet.
 For another kit, follow its provider and stylesheet instructions in the
 [Angular setup guide](https://adapttable.orwamahmoud.com/angular/getting-started/).
 
+## Migrate from v4
+
+```bash
+npx @adapttable/cli migrate-v5 src
+npx @adapttable/cli migrate-v5 src --check
+```
+
+The command moves each value v5 took off `@adapttable/core` to the entry that
+serves it now, and imports each renamed value or type under its v5 name while
+keeping the name your file uses. It reads `.vue` components as well as script
+files, and a second run changes nothing. The
+[v4 migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+lists every move and rename.
+
 ## Migrate from v3
 
 ```bash
@@ -240,7 +255,7 @@ is omitted, and existing `KitInfo` values need no new required property.
 - **Scaffolds a working table** wired to your kit, not a blank file: sortable out
   of the box, with the full AdaptTable feature set (filtering, selection, editing,
   grouping, saved views, CSV export, virtualization, …) each one import away.
-- **Migrates v2 and v3 source safely** — `migrate-v3` and `migrate-v4` move
+- **Migrates v2, v3 and v4 source safely** — `migrate-v3`, `migrate-v4` and `migrate-v5` move
   the imports each major moved and report every behavior-dependent change
   for manual review.
 - **Programmatic API** — call it from your own scripts, not only the terminal.
