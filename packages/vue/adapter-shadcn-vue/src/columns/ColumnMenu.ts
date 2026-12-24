@@ -46,6 +46,9 @@ const propNames = {
   onRenameColumn: {
     type: Function as PropType<ColumnMenuSlotProps<unknown>["onRenameColumn"]>,
   },
+  onAnnounce: {
+    type: Function as PropType<ColumnMenuSlotProps<unknown>["onAnnounce"]>,
+  },
   sortBy: { type: String as PropType<ColumnMenuSlotProps<unknown>["sortBy"]> },
   sortDir: {
     type: String as PropType<ColumnMenuSlotProps<unknown>["sortDir"]>,

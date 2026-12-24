@@ -19,6 +19,7 @@ const menuProps = {
   onSortColumn: null,
   onFilterColumn: null,
   onRenameColumn: null,
+  onAnnounce: null,
   sortBy: null,
   sortDir: null,
   dir: null,

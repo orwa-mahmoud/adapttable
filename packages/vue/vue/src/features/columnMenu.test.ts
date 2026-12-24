@@ -25,7 +25,14 @@ describe("column menu feature", () => {
   it("publishes the menu model and draws it from the toolbar entry", () => {
     const scope = effectScope();
     const opened = vi.fn();
-    const shell = scope.run(() => useDataTableShell(base));
+    const onColumnRename = vi.fn();
+    const shell = scope.run(() =>
+      useDataTableShell({
+        ...base,
+        // What `columnMenu({ onRename })` hands the table.
+        features: [{ id: "rename", apply: () => ({ onColumnRename }) }],
+      })
+    );
     if (!shell) throw new Error("Missing shell");
     shell.state.set(filterViewKey<Row>(), {
       openPanel: opened,
@@ -80,6 +87,7 @@ describe("column menu feature", () => {
       onSortColumn: (key: string, dir: "asc" | "desc") => void;
       onRenameColumn: (key: string, name: string) => void;
       onFilterColumn?: () => void;
+      onAnnounce: (message: string) => void;
       hasRowActions?: boolean;
       hasRowReorder?: boolean;
     };
@@ -88,6 +96,8 @@ describe("column menu feature", () => {
     model.onSortColumn("name", "asc");
     model.onRenameColumn("name", "Person");
     model.onFilterColumn?.();
+    model.onAnnounce("Moved");
+    expect(shell.table.statusAnnouncement.value).toBe("Moved");
     expect(opened).toHaveBeenCalledTimes(1);
     expect(model.hasRowActions).toBe(true);
     expect(model.hasRowReorder).toBe(true);

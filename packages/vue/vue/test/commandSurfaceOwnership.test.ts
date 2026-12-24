@@ -320,3 +320,40 @@ it("invalidates queued generic focus when its native ref immediately switches th
   expect(targets.at(-1)).toBe(host.querySelector("input"));
   expect(targets.at(-1)).not.toBe(first);
 });
+
+it("keeps the highlighted command in view and says when nothing matches", async () => {
+  const slots: CommandPaletteSlots = {
+    ...controls,
+    Surface: (props) => h("section", { role: "dialog" }, [props.children]),
+  };
+  const { host } = mount(() =>
+    h(CommandPaletteChrome, {
+      open: true,
+      onClose: vi.fn(),
+      commands: [
+        { key: "a", label: "Alpha", onSelect: vi.fn() },
+        { key: "b", label: "Beta", onSelect: vi.fn() },
+      ],
+      slots,
+    })
+  );
+  await flush();
+  const shown = vi.fn();
+  for (const item of host.querySelectorAll<HTMLElement>('[role="option"]'))
+    item.scrollIntoView = (options) => {
+      shown(item.textContent, options);
+    };
+  const input = host.querySelector("input")!;
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+  );
+  await flush();
+  expect(shown).toHaveBeenCalledExactlyOnceWith("Beta", { block: "nearest" });
+  const status = host.querySelector("output");
+  expect(status?.textContent).toBe("");
+  input.value = "zzz";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await flush();
+  expect(host.querySelector("output")).toBe(status);
+  expect(status?.textContent).not.toBe("");
+});

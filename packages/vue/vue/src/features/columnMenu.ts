@@ -46,6 +46,7 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
         ? (key: string, name: string) => table.layout.value.setName(key, name)
         : undefined,
       onFilterColumn: openPanel ? () => openPanel() : undefined,
+      onAnnounce: table.announce,
       sortBy: table.sortBy.value,
       sortDir: table.sortDir.value,
     };
