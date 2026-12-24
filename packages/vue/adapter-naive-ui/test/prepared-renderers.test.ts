@@ -250,7 +250,9 @@ describe("Naive prepared desktop renderer", () => {
       "expand-head"
     );
     expect(find(host, part("expand-cell")).classList).toContain("expand-cell");
-    expect(find(host, part("reorder-header")).textContent).toBe("Order");
+    const reorderHeader = find(host, part("reorder-header"));
+    expect(reorderHeader.getAttribute("aria-label")).toBe("Order");
+    expect(reorderHeader.textContent).toBe("");
     expect(find(host, part("actions-header")).textContent).toBe("Actions");
     expect(find(host, part("sort-index")).textContent).toBe("1");
     expect(find(host, part("header-actions")).textContent).toBe("More");

@@ -21,7 +21,7 @@ import {
   serializeFormulaColumns,
   useFormulaUrlState,
 } from "../src/formula";
-import type { TableBodySlot } from "../src/layout/tableModels";
+import { railCellAttrs, type TableBodySlot } from "../src/layout/tableModels";
 import {
   pivot,
   type PivotConfig,
@@ -544,6 +544,45 @@ describe("reorder and final body windows", () => {
         ?.filter((slot) => slot.kind === "row")
         .map((slot) => slot.key)
     ).toEqual(["a", "b"]);
+    scope.stop();
+  });
+  it("gives the reorder column its grip's width, and a named header, in a fitted table too", () => {
+    const scope = effectScope();
+    const fitColumns = shallowRef(false);
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row) => row.id,
+          columns: [{ key: "score" }],
+          features: [
+            extendFeature(
+              rowReorder<(typeof rows)[number]>(() => undefined),
+              [
+                slotRender(
+                  rowReorderControlKey<(typeof rows)[number]>(),
+                  () => null
+                ),
+              ]
+            ),
+          ],
+          fitColumns,
+          urlSync: false,
+        })
+      )
+    );
+    const header = () =>
+      railCellAttrs(shell.desktop.value, "reorder", true, { scope: "col" });
+    expect(header()).toMatchObject({
+      "aria-label": shell.desktop.value.reorderLabel,
+      scope: "col",
+      style: { width: "1%", minWidth: "44px" },
+    });
+    fitColumns.value = true;
+    expect(header()).toMatchObject({ style: { width: "64px" } });
+    expect(
+      railCellAttrs(shell.desktop.value, "selection", true, {})
+    ).not.toHaveProperty("aria-label");
     scope.stop();
   });
   it("preserves structural boundaries and pinned rows around the window", () => {

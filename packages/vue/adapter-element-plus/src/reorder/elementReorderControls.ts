@@ -5,6 +5,7 @@ import { elementButton } from "../controls/button";
 import { ElementRowMoveMenu } from "./ElementRowMoveMenu";
 
 export const elementReorderControls = /* @__PURE__ */ rowReorderControls({
-  button: (attrs, label) => elementButton({ type: "button", ...attrs }, label),
+  button: (attrs, content) =>
+    elementButton({ type: "button", ...attrs }, content),
   menu: (props) => h(ElementRowMoveMenu, props),
 });

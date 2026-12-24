@@ -34,7 +34,7 @@ import {
 } from "vue";
 
 import { useAssistantActionOwnership } from "./assistantActionOwnership";
-import { assistantIcon } from "./assistantIcon";
+import { coreIcon } from "../layout/coreIcon";
 import type { TableAssistantAvatars, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
@@ -61,7 +61,7 @@ export function speakerMark(
       ? h("span", { "data-adapttable-part": "assistant-initials" }, initials)
       : undefined;
   }
-  content ??= assistantIcon(
+  content ??= coreIcon(
     role === "user" ? PERSON_AVATAR_ICON : ASSISTANT_AVATAR_ICON,
     // Over any size a kit gives the icons of a button.
     { inlineSize: "100%", blockSize: "100%" }
@@ -150,7 +150,7 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
                 "data-kind": receipt.subject?.kind,
                 style: { display: "inline-flex", color: glyph.ink },
               },
-              [assistantIcon(glyph.icon)]
+              [coreIcon(glyph.icon)]
             ),
             h("strong", assistantReceiptHeadline(receipt, copy)),
             detail
@@ -618,7 +618,7 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                           props.slots.Button({
                             label: assistantActionsName(receipts.length, copy),
                             part: "assistant-receipts-toggle-button",
-                            icon: assistantIcon(ASSISTANT_ACTIONS_ICON),
+                            icon: coreIcon(ASSISTANT_ACTIONS_ICON),
                             iconOnly: true,
                             variant: "subtle",
                             expanded: expanded.value,

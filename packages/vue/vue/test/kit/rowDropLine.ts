@@ -60,6 +60,51 @@ export function rowDropLineTests(
   kit: VueRowDropLineKit
 ): readonly ConformanceTest[] {
   return collectConformanceTests(({ it }) => {
+    it("names the reorder column without drawing a title, and draws each grip as a hidden icon", async () => {
+      const root = document.createElement("div");
+      document.body.append(root);
+      const app = createApp({
+        render: () =>
+          h(kit.DataTable, {
+            data: rows,
+            columns: [{ key: "name", header: "Name" }],
+            rowKey: (row: Row) => row.id,
+            urlSync: false,
+            forceMobile: false,
+            labels: { reorderRow: "Move this row" },
+            features: [kit.rowReorder<Row>(() => undefined)],
+          }),
+      });
+      kit.install?.(app);
+      app.mount(root);
+      try {
+        await nextTick();
+        await nextTick();
+        const header = root.querySelector<HTMLElement>(
+          '[data-adapttable-part="reorder-header"]'
+        );
+        expect(header?.getAttribute("aria-label")).toBe("Move this row");
+        expect(header?.textContent.trim()).toBe("");
+        expect(header?.style.width).toBe("1%");
+        const grips = [
+          ...root.querySelectorAll(
+            '[data-adapttable-part="row-reorder-handle"]'
+          ),
+        ];
+        expect(grips).toHaveLength(rows.length);
+        for (const grip of grips) {
+          expect(grip.getAttribute("aria-label")).toBe("Move this row");
+          expect(grip.textContent.trim()).toBe("");
+          expect(
+            grip.querySelectorAll('svg[aria-hidden="true"] circle')
+          ).toHaveLength(6);
+        }
+      } finally {
+        app.unmount();
+        root.remove();
+      }
+    });
+
     it("draws the drop line on every cell of the row under the dragged one, and redraws no other row", async () => {
       const redrawn: string[] = [];
       const root = document.createElement("div");

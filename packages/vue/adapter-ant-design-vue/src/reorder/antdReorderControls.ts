@@ -5,6 +5,6 @@ import { antdButton } from "../controls/button";
 import { AntdRowMoveMenu } from "./AntdRowMoveMenu";
 
 export const antdReorderControls = /* @__PURE__ */ rowReorderControls({
-  button: (attrs, label) => antdButton({ type: "button", ...attrs }, label),
+  button: (attrs, content) => antdButton({ type: "button", ...attrs }, content),
   menu: (props) => h(AntdRowMoveMenu, props),
 });

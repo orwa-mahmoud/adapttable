@@ -715,10 +715,21 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 2rem;
 }
 @media (max-width: 767px), (pointer: coarse) {
-  .adapttable-ant-design-vue [data-adapttable-part="chip-remove"] {
+  .adapttable-ant-design-vue
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+}
+/* The move menu beside a row's grip keeps room for its words. */
+.adapttable-ant-design-vue
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu"] {
+  display: inline-block;
+  min-inline-size: 9rem;
 }
 
 /* Card fields: one to a line, the label beside its value. */

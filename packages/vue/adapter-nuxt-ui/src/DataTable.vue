@@ -425,10 +425,20 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 2rem;
 }
 @media (max-width: 767px) {
-  .adapttable-nuxt [data-adapttable-part="chip-remove"] {
+  .adapttable-nuxt
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+}
+/* The move menu beside a row's grip stays on one line. */
+.adapttable-nuxt
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu-trigger"] {
+  white-space: nowrap;
 }
 
 /* One card: a header line with the select control, the title and the detail

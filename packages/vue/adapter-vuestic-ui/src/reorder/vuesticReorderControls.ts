@@ -5,6 +5,7 @@ import { vuesticButton } from "../controls/button";
 import { VuesticRowMoveMenu } from "./VuesticRowMoveMenu";
 
 export const vuesticReorderControls = /* @__PURE__ */ rowReorderControls({
-  button: (attrs, label) => vuesticButton({ type: "button", ...attrs }, label),
+  button: (attrs, content) =>
+    vuesticButton({ type: "button", ...attrs }, content),
   menu: (props) => h(VuesticRowMoveMenu, props),
 });

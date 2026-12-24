@@ -668,10 +668,21 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 2rem;
 }
 @media (max-width: 767px), (pointer: coarse) {
-  .adapttable-element-plus [data-adapttable-part="chip-remove"] {
+  .adapttable-element-plus
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+}
+/* The move menu beside a row's grip keeps room for its words. */
+.adapttable-element-plus
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu"] {
+  display: inline-block;
+  min-inline-size: 9rem;
 }
 
 .adapttable-element-plus-refreshing {

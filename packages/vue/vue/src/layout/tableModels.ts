@@ -251,7 +251,7 @@ function keptRowModels<TRow>(
 /**
  * A rail cell's attributes: the table's pin attributes for that rail under
  * the kit's own. Every kit draws its rails through this, so a pinned column
- * sits past them.
+ * sits past them. The reorder header is named here and draws no text.
  *
  * @param model - The desktop table model.
  * @param rail - Which rail.
@@ -262,13 +262,18 @@ function keptRowModels<TRow>(
  * @public
  */
 export function railCellAttrs<TRow>(
-  model: Pick<DesktopTableModel<TRow>, "railAttrs">,
+  model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel">,
   rail: TableRail,
   header: boolean,
   attrs: Attrs,
   row?: Pick<TableRowModel<TRow>, "drawCell">
 ): Record<string, unknown> {
-  const props = mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs);
+  const props = mergeVueAttrs(
+    model.railAttrs?.(rail, header) ?? {},
+    header && rail === "reorder"
+      ? { "aria-label": model.reorderLabel, ...attrs }
+      : attrs
+  );
   return row?.drawCell?.(props) ?? props;
 }
 

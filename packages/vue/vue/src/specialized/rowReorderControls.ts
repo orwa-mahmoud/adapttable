@@ -1,18 +1,17 @@
 /** Row reordering's grip and buttons, apart from the kit's button. */
-import { isComposingKey } from "@adapttable/core/binding";
-import type { VNodeChild } from "vue";
+import { GRIP_ICON, isComposingKey } from "@adapttable/core/binding";
+import type { VNode, VNodeChild } from "vue";
 
+import { coreIcon } from "../layout/coreIcon";
 import type { RowReorderControlSlots } from "./rowReorder";
 
 /** The parts a kit's row reorder controls are made of. @public */
 export interface RowReorderKit {
-  /** Draws the kit's button with these attributes and this caption. */
+  /** Draws the kit's button with these attributes around a caption or an icon. */
   readonly button: (
     attrs: Readonly<Record<string, unknown>>,
-    label: string
+    content: string | VNode
   ) => VNodeChild;
-  /** Draws the grip when it is not the button with an arrow in it. */
-  readonly grip?: (attrs: Readonly<Record<string, unknown>>) => VNodeChild;
   /** Draws the menu that moves a row between parents. */
   readonly menu: RowReorderControlSlots["Menu"];
 }
@@ -24,8 +23,8 @@ function elementOf(event: Event): HTMLElement | null {
 }
 
 /**
- * Row reorder controls drawn with a kit's own button: the grip that drags or
- * moves by key, the up and down buttons, and the move menu.
+ * Row reorder controls drawn with a kit's own button: the six-dot grip that
+ * drags or moves by key, the up and down buttons, and the move menu.
  *
  * @param kit - The kit's button and menu.
  *
@@ -33,37 +32,39 @@ function elementOf(event: Event): HTMLElement | null {
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function rowReorderControls(kit: RowReorderKit): RowReorderControlSlots {
-  const grip = kit.grip ?? ((attrs) => kit.button(attrs, "↕"));
   return {
     Handle: ({ label, dragProps, onKeyDown, ...control }) =>
-      grip({
-        "aria-label": label,
-        "aria-pressed": control.pressed,
-        "data-dragging": control.dragging ? "" : undefined,
-        "data-adapttable-part": "row-reorder-handle",
-        "data-adapttable-grip": "",
-        class: control.className,
-        disabled: control.disabled,
-        draggable: dragProps.draggable,
-        onDragstart: (event: DragEvent) => {
-          if (event.dataTransfer)
-            dragProps.onDragStart({
-              dataTransfer: event.dataTransfer,
-              clientY: event.clientY,
-              currentTarget: elementOf(event),
-              preventDefault: () => event.preventDefault(),
-            });
+      kit.button(
+        {
+          "aria-label": label,
+          "aria-pressed": control.pressed,
+          "data-dragging": control.dragging ? "" : undefined,
+          "data-adapttable-part": "row-reorder-handle",
+          "data-adapttable-grip": "",
+          class: control.className,
+          disabled: control.disabled,
+          draggable: dragProps.draggable,
+          onDragstart: (event: DragEvent) => {
+            if (event.dataTransfer)
+              dragProps.onDragStart({
+                dataTransfer: event.dataTransfer,
+                clientY: event.clientY,
+                currentTarget: elementOf(event),
+                preventDefault: () => event.preventDefault(),
+              });
+          },
+          onDragend: dragProps.onDragEnd,
+          onKeydown: (event: KeyboardEvent) => {
+            if (!event.defaultPrevented && !isComposingKey(event))
+              onKeyDown({
+                key: event.key,
+                currentTarget: elementOf(event),
+                preventDefault: () => event.preventDefault(),
+              });
+          },
         },
-        onDragend: dragProps.onDragEnd,
-        onKeydown: (event: KeyboardEvent) => {
-          if (!event.defaultPrevented && !isComposingKey(event))
-            onKeyDown({
-              key: event.key,
-              currentTarget: elementOf(event),
-              preventDefault: () => event.preventDefault(),
-            });
-        },
-      }),
+        coreIcon(GRIP_ICON)
+      ),
     Button: ({ label, part, disabled, onClick, className }) =>
       kit.button(
         {

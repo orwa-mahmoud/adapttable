@@ -766,9 +766,11 @@ describe("Quasar prepared table renderer", () => {
     expect(
       wrapper.get('[data-adapttable-part="expand-cell"]').classes()
     ).toContain("expand-cell");
-    expect(wrapper.get('[data-adapttable-part="reorder-header"]').text()).toBe(
-      "Order"
+    const reorderHeader = wrapper.get(
+      '[data-adapttable-part="reorder-header"]'
     );
+    expect(reorderHeader.attributes("aria-label")).toBe("Order");
+    expect(reorderHeader.text()).toBe("");
     expect(wrapper.get('[data-adapttable-part="actions-header"]').text()).toBe(
       "Actions"
     );

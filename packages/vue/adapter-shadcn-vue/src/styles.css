@@ -270,6 +270,14 @@
   font-size: 0.875em;
 }
 
+/* A row's grip is a 44 px touch target on a phone. */
+@media (max-width: 767px), (pointer: coarse) {
+  .adapttable-shadcn-vue [data-adapttable-part="row-reorder-handle"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
 /* Every control in a card is a 44 px touch target, whatever the viewport:
    the list shows on tablets and in narrow panes too. */
 .adapttable-shadcn-vue

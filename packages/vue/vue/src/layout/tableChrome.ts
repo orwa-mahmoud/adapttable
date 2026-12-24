@@ -484,8 +484,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
               rowspan,
               class: [classNames.th, classNames.reorderHeader],
               "data-adapttable-part": "reorder-header",
-            }),
-            model.reorderLabel
+            })
           )
         : null;
     const selectionHeader = (rowspan = 1): VNodeChild =>
