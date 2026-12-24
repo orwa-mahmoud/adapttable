@@ -6,7 +6,12 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import { filterWidgetFor, type FilterWidgetOf } from "@adapttable/core/binding";
-import { type ComponentType, createElement, type ReactElement } from "react";
+import {
+  type ComponentType,
+  createElement,
+  type ReactElement,
+  useState,
+} from "react";
 
 import { LoadedChoices } from "../filters/optionsFailure";
 
@@ -62,6 +67,11 @@ export function FilterWidgetField<TProps extends FilterWidgetProps>({
   registry,
   widgets,
 }: Readonly<FilterWidgetFieldProps<TProps>>): ReactElement | null {
+  // The definition holds a plain list once a loader has brought the choices.
+  // The field around the control stays, so an open list stays open.
+  const isLoader = typeof field.def.options === "function";
+  const [hadLoader, setHadLoader] = useState(isLoader);
+  if (isLoader && !hadLoader) setHadLoader(true);
   const custom = renderRegisteredFilter(
     field.def,
     field.source,
@@ -73,7 +83,7 @@ export function FilterWidgetField<TProps extends FilterWidgetProps>({
   if (!Widget) return null;
   const drawn = createElement(Widget, field);
   // Choices a loader brings may not come: the field then says so.
-  return typeof field.def.options === "function"
+  return isLoader || hadLoader
     ? createElement(LoadedChoices, { labels: field.labels }, drawn)
     : drawn;
 }

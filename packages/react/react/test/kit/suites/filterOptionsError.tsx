@@ -4,7 +4,7 @@ import {
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
 import { type FilterDef } from "@adapttable/react/adapter";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -95,6 +95,33 @@ export function filterOptionsErrorTests(
             expect(parts("filter-options-error")[0]).toHaveTextContent(WORDS);
           }));
       }
+
+      it.each(CHOICES)(
+        "keeps the control of a %s as its choices arrive",
+        async (type) => {
+          let arrive = (): void => undefined;
+          const options = () =>
+            new Promise<{ value: string; label: string }[]>((resolve) => {
+              arrive = () => {
+                resolve([{ value: "Oslo", label: "Oslo" }]);
+              };
+            });
+          render(<People type={type} options={options} />);
+          fireEvent.click(parts("filters-button")[0]!);
+          await waitFor(() => {
+            expect(parts("filters-form")).toHaveLength(1);
+          });
+          const before = parts("filters-form")[0]!.querySelector(
+            "select, button, input, [role=combobox]"
+          );
+          expect(before).not.toBeNull();
+          await act(async () => {
+            arrive();
+            await Promise.resolve();
+          });
+          expect(before?.isConnected).toBe(true);
+        }
+      );
 
       it("says nothing when they load", async () => {
         const options = vi.fn(() =>
