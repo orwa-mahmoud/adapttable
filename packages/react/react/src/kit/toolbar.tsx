@@ -230,14 +230,11 @@ export function createToolbar(
                 variant="outlined"
                 data-adapttable-part="sort-direction"
                 disabled={!source.sortBy}
-                aria-label={
-                  descending ? labels.sortAscending : labels.sortDescending
-                }
                 onClick={() =>
                   source.setSort(source.sortBy, descending ? "asc" : "desc")
                 }
               >
-                {descending ? labels.sortDescending : labels.sortAscending}
+                {descending ? labels.sortAscending : labels.sortDescending}
               </Button>
             )}
             {props.toolbar}

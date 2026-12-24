@@ -15,12 +15,8 @@ import {
 import type { AssistantUnresolved } from "./assistantContracts";
 import type { AssistantReceiptSubject } from "./assistantReceipts";
 import { type TurnRevision } from "./turnRevision";
-import type {
-  AgentSession,
-  ApprovalSubject,
-  ExecuteResult,
-  WriteProposal,
-} from "./types";
+import type { AgentSession, ApprovalSubject, ExecuteResult } from "./types";
+import { proposalsOf } from "./writeProposals";
 
 /** A stream that did not behave like the AI SDK's. @public */
 export class AiSdkProtocolError extends Error {
@@ -143,25 +139,6 @@ export function callKey(
   toolCallId: string
 ): string {
   return `ai-sdk:${JSON.stringify({ tableId, step, streamStep, toolCallId })}`;
-}
-
-/** The rows an approval request enumerated, kept only where addressable. */
-function proposalsOf(input: unknown): readonly WriteProposal[] | undefined {
-  if (!isRecord(input)) return undefined;
-  const proposals = input.proposals;
-  if (!Array.isArray(proposals)) return undefined;
-  const rows = proposals.flatMap((entry): WriteProposal[] => {
-    if (!isRecord(entry) || typeof entry.rowKey !== "string") return [];
-    return [
-      {
-        rowKey: entry.rowKey,
-        ...(typeof entry.column === "string" ? { column: entry.column } : {}),
-        ...("before" in entry ? { before: entry.before } : {}),
-        ...("after" in entry ? { after: entry.after } : {}),
-      },
-    ];
-  });
-  return rows.length > 0 ? rows : undefined;
 }
 
 /**

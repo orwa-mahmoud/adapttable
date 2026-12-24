@@ -526,6 +526,13 @@ export function editConflictStoreWith(
             dropRow(entry.rowId);
             continue;
           }
+          const moved = movedFields(entry.seeds, live, input.columns);
+          const agreed = moved
+            .filter(
+              (change) => entry.drafts[change.columnKey] === change.incoming
+            )
+            .map((change) => change.columnKey);
+          if (agreed.length > 0) input.accept(live, entry.rowId, agreed);
           settleFields({
             rowId: entry.rowId,
             row: live,
@@ -533,7 +540,7 @@ export function editConflictStoreWith(
             // the chrome's erased shape; it is this row, and nothing else.
             previous: entry.openedRow as TRow | undefined,
             columns: input.columns,
-            moved: movedFields(entry.seeds, live, input.columns),
+            moved,
             drafts: entry.drafts,
             policy: input.policy,
             onEditConflict: input.onEditConflict,

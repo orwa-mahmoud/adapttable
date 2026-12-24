@@ -6,7 +6,19 @@ import type {
   BulkBarSlotProps,
   SelectionState,
 } from "@adapttable/core/binding";
-import { DestroyRef, inject, type Signal } from "@angular/core";
+import { DestroyRef, inject, Injector, type Signal } from "@angular/core";
+
+import { keepFocusNear } from "../focus/keepFocusNear";
+
+/**
+ * The bulk bar's runner, and the bar's own Clear.
+ *
+ * @public
+ */
+export interface BulkBarRunner extends BulkActionRunnerState {
+  /** Clear the selection; focus stays in the table when the bar goes. */
+  readonly clear: () => void;
+}
 
 /**
  * Runs a kit's bulk bar against its live props. Confirmation and labels are
@@ -16,9 +28,10 @@ import { DestroyRef, inject, type Signal } from "@angular/core";
  */
 export function injectBulkBarRunner(
   props: Signal<BulkBarSlotProps<SelectionState>>
-): BulkActionRunnerState {
+): BulkBarRunner {
   const destroyRef = inject(DestroyRef);
-  return injectBulkActionRunner({
+  const injector = inject(Injector);
+  const runner = injectBulkActionRunner({
     confirm: (request) => props().confirm(request),
     get cancelLabel() {
       return props().labels.cancel;
@@ -29,4 +42,11 @@ export function injectBulkBarRunner(
       }
     },
   });
+  return {
+    ...runner,
+    clear: () => {
+      keepFocusNear("bulk-bar", injector);
+      props().selection.clear();
+    },
+  };
 }

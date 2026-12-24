@@ -163,6 +163,26 @@ describe("createCellEditSession", () => {
     expect(session.getSnapshot().draft).toBe("Ada v3");
   });
 
+  it("leaves the keys of an input method that composes a word", () => {
+    const session = createCellEditSession<Row>();
+    session.begin("1", "name", "Ada", ada);
+    session.setDraft("にほ");
+    for (const composing of [
+      { isComposing: true },
+      { nativeEvent: { isComposing: true } },
+    ]) {
+      for (const key of ["Enter", "Escape", "Tab"]) {
+        const event = { ...keyEvent(key), ...composing };
+        expect(session.handleKeyDown(event)).toBeNull();
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      }
+    }
+    expect(session.getSnapshot().draft).toBe("にほ");
+    expect(session.handleKeyDown(keyEvent("Enter"))?.commit?.draft).toBe(
+      "にほ"
+    );
+  });
+
   it("handles Escape, Enter and Tab inside the editor", () => {
     const session = createCellEditSession<Row>();
     expect(session.handleKeyDown(keyEvent("Enter"))).toBeNull();

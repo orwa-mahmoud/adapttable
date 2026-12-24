@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const deAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "Nicht verfügbar",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "1 vorgeschlagene Änderung"
-        : "{c} vorgeschlagene Änderungen".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"in {r} Zeilen".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "1 vorgeschlagene Änderung",
+    "{c} vorgeschlagene Änderungen",
+    "in {r} Zeilen"
+  ),
   reviewAllProposals: (count) =>
     "Alle {c} Änderungen prüfen".replace("{c}", String(count)),
   backToConversation: "Zurück zur Unterhaltung",
@@ -48,11 +46,7 @@ export const deAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "Eine Änderung wartet auf Ihre Entscheidung.",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "Tabellenassistent",
   assistantOpen: "KI fragen",
   assistantClose: "Schließen",
@@ -169,21 +163,11 @@ export const deAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ kind, terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return kind === "edit"
-          ? `${term.column} auf ${term.value} gesetzt`
-          : `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "absteigend" : "aufsteigend"}`;
-  },
+  assistantReceiptTerms: receiptTerms(
+    "absteigend",
+    "aufsteigend",
+    (column, value) => `${column} auf ${value} gesetzt`
+  ),
   assistantConnection: (status) =>
     ({
       idle: "Bereit",

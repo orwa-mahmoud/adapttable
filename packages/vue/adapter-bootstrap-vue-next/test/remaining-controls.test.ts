@@ -320,6 +320,7 @@ describe("BootstrapVue Next remaining feature controls", () => {
     const model = {
       views: computed(() => [{ name: "First", search: "" }]),
       defaultView: computed(() => undefined),
+      error: computed(() => undefined),
       save: vi.fn(),
       apply: vi.fn(),
       remove: vi.fn(),

@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const jaAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "取得できません",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "提案された変更 1 件"
-        : "提案された変更 {c} 件".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"{r} 行にわたって".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "提案された変更 1 件",
+    "提案された変更 {c} 件",
+    "{r} 行にわたって"
+  ),
   reviewAllProposals: (count) =>
     "{c} 件すべてを確認".replace("{c}", String(count)),
   backToConversation: "会話に戻る",
@@ -48,11 +46,7 @@ export const jaAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "判断を待っている変更があります。",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "テーブルアシスタント",
   assistantOpen: "AI に質問",
   assistantClose: "閉じる",
@@ -164,19 +158,7 @@ export const jaAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "降順" : "昇順"}`;
-  },
+  assistantReceiptTerms: receiptTerms("降順", "昇順"),
   assistantConnection: (status) =>
     ({
       idle: "待機中",

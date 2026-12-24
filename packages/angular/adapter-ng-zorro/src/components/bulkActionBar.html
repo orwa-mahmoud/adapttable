@@ -30,7 +30,7 @@
           data-adapttable-part="select-all-button"
           nzType="link"
           [disabled]="runner.pending() !== null"
-          (click)="s.allMatching ? s.clear() : s.selectAllMatching()"
+          (click)="s.allMatching ? runner.clear() : s.selectAllMatching()"
         >
           <span
             >{{
@@ -47,7 +47,7 @@
       nzSize="small"
       type="button"
       [disabled]="runner.pending() !== null"
-      (click)="s.clear()"
+      (click)="runner.clear()"
     >
       <span>{{ p.labels.clearAll }} </span>
     </button>

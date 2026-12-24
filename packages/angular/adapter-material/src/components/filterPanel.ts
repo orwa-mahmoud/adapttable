@@ -111,6 +111,7 @@ export class AdaptFiltersForm {
         </div>
         <footer class="adapt-material-filters-footer" style="flex:none">
           <button
+            data-adapttable-part="filters-clear"
             mat-button
             type="button"
             class="adapt-material-filters-clear"
@@ -120,6 +121,7 @@ export class AdaptFiltersForm {
             {{ p.labels.clearAll }}
           </button>
           <button
+            data-adapttable-part="filters-done"
             mat-flat-button
             type="button"
             class="adapt-material-filters-done"

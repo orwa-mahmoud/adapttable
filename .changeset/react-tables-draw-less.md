@@ -2,10 +2,12 @@
 "@adapttable/antd": patch
 "@adapttable/base-ui": patch
 "@adapttable/chakra": patch
+"@adapttable/core": patch
 "@adapttable/mantine": patch
 "@adapttable/mui": patch
 "@adapttable/radix": patch
 "@adapttable/react": patch
+"@adapttable/unstyled": patch
 ---
 
 A React table does less work each time it draws.

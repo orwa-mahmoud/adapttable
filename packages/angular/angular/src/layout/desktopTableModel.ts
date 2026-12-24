@@ -70,7 +70,7 @@ export abstract class AdaptDesktopTableModel<
     afterRenderEffect((onCleanup) => {
       const view = this.view();
       if (!view.stickyHead()) return;
-      const head = this.host.nativeElement.querySelector("thead");
+      const head = this.head();
       if (!head || typeof ResizeObserver === "undefined") return;
       const report = () => {
         view.reportHeaderHeight(head.getBoundingClientRect().height);
@@ -92,10 +92,20 @@ export abstract class AdaptDesktopTableModel<
           .every((column) => column.responsivePriority === undefined)
       )
         return;
-      const head = this.host.nativeElement.querySelector("thead");
+      const head = this.head();
       if (!head) return;
       onCleanup(observeScrollBoxWidth(head, table.reportPinBoxWidth));
     });
+  }
+
+  /** The header: drawn in this element, or by a kit's table beside it. */
+  private head(): HTMLElement | null {
+    const host = this.host.nativeElement;
+    return (
+      host.querySelector("thead") ??
+      host.parentElement?.querySelector("thead") ??
+      null
+    );
   }
 
   /** The `<thead>` style: sticky while `stickyHeader` is on. */

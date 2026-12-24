@@ -8,7 +8,10 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  keepFocusNear,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -30,6 +33,7 @@ import {
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
+import { keepRemovedContentInside } from "./removedContent";
 
 /**
  * The saved-views toolbar control.
@@ -85,6 +89,7 @@ import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
         @if (popover.open()) {
           <div
             #panel
+            (click)="keepRemovedContentInside($event)"
             data-adapttable-part="views-panel"
             data-ngx-bootstrap-part="views-panel"
             [style]="panelStyle"
@@ -111,7 +116,7 @@ import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
                   data-adapttable-part="views-delete"
                   data-ngx-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  (click)="remove(view.name)"
                 >
                   ×
                 </button>
@@ -185,6 +190,7 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
+  protected readonly keepRemovedContentInside = keepRemovedContentInside;
   private readonly dropdown = viewChild(BsDropdownDirective);
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
@@ -214,6 +220,11 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
   }
 
   protected save(): void {

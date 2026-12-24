@@ -388,11 +388,12 @@ describe("rendering helpers", () => {
 
 describe("lifetime and adapter controls", () => {
   it("anchors resize handles without replacing pinned header positioning", () => {
-    const test = shell([]);
+    const layout = columnLayout();
+    const test = shell([layout]);
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).not.toMatchObject({ position: "relative" });
-    test.current.value = [resizableColumns()];
+    test.current.value = [layout, resizableColumns()];
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "relative" });
@@ -400,7 +401,7 @@ describe("lifetime and adapter controls", () => {
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "sticky" });
-    test.current.value = [];
+    test.current.value = [layout];
     expect(
       required(test.table.desktop.value.headers[0]).resizeAttrs
     ).toBeUndefined();
@@ -411,6 +412,33 @@ describe("lifetime and adapter controls", () => {
       required(test.table.desktop.value.headers[1]).attrs.style
     ).not.toMatchObject({ position: "relative" });
     test.scope.stop();
+  });
+  it("announces the width a key gave a column", () => {
+    const test = shell([resizableColumns()]);
+    const attrs = test.table.state
+      .get(COLUMN_RESIZE_MODEL)
+      .value!.attrs("team", "Resize Team")!;
+    const node = document.createElement("table");
+    node.innerHTML = "<thead><tr><th><span></span></th></tr></thead>";
+    document.body.append(node);
+    vi.spyOn(
+      node.querySelector("th")!,
+      "getBoundingClientRect"
+    ).mockReturnValue({ width: 150 } as DOMRect);
+    (attrs.onKeydown as (event: unknown) => void)({
+      currentTarget: node.querySelector("span")!,
+      key: "ArrowRight",
+      preventDefault: vi.fn(),
+    });
+    const { table } = test.table;
+    expect(table.statusAnnouncement.value).toBe(
+      table.labels.value.columnResized({
+        column: "Team",
+        width: table.layout.value.state.widths.team!,
+      })
+    );
+    test.scope.stop();
+    node.remove();
   });
   it("resizableColumns removes pending drag listeners and invalidates old handles", () => {
     let pending: FrameRequestCallback | undefined;

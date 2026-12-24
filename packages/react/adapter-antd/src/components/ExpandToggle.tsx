@@ -1,9 +1,7 @@
-import { usePrefersReducedMotion } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { ExpandChevron, type TableLabels } from "@adapttable/react/adapter";
 import { Button } from "antd";
 import type { MouseEventHandler } from "react";
 
-import { ChevronRightIcon } from "../icons";
 import { useMobileTarget } from "./mobileTarget";
 
 /**
@@ -23,7 +21,6 @@ export function ExpandToggle({
   onClick: MouseEventHandler<HTMLElement>;
 }>) {
   const targetStyle = useMobileTarget();
-  const still = usePrefersReducedMotion();
   return (
     <Button
       style={targetStyle}
@@ -32,18 +29,7 @@ export function ExpandToggle({
       aria-expanded={expanded}
       aria-label={expanded ? labels.collapseRow : labels.expandRow}
       onClick={onClick}
-      icon={
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            transition: still ? undefined : "transform 0.2s",
-            transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          }}
-        >
-          <ChevronRightIcon size={14} />
-        </span>
-      }
+      icon={<ExpandChevron open={expanded} />}
     />
   );
 }

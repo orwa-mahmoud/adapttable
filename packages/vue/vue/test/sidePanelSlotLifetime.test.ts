@@ -285,3 +285,15 @@ it.each(["Frame", "Tab", "Close"] as const)(
     expect(document.activeElement).toBe(first);
   }
 );
+it("steps with the arrow that points to the next tab in both directions", async () => {
+  const f = fixture();
+  await settle();
+  f.key(f.tabs()[0]!, "ArrowRight");
+  expect(f.calls).toHaveBeenLastCalledWith(panels[1]!.key);
+  f.dir.value = "rtl";
+  await settle();
+  f.key(f.tabs()[0]!, "ArrowLeft");
+  expect(f.calls).toHaveBeenLastCalledWith(panels[1]!.key);
+  f.key(f.tabs()[0]!, "ArrowRight");
+  expect(f.calls).toHaveBeenLastCalledWith(panels.at(-1)!.key);
+});

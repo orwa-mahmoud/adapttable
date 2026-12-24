@@ -463,14 +463,19 @@ export function createBatchEditStore<TRow>(
       if (disposed) return;
       const entry = state.get().pending[rowId];
       if (!entry) return;
+      const incoming = incomingOf(row, columnKeys);
+      if (columnKeys.every((key) => incoming[key] === entry.drafts[key])) {
+        // The host shows what the reader typed: saved, or only shown ahead of
+        // its answer. The draft stays until the save succeeds, and a retry
+        // sends the row as it reads now.
+        if (entry.row !== row)
+          write({ ...state.get().pending, [rowId]: { ...entry, row } });
+        return;
+      }
       commit.invalidate();
       write({
         ...state.get().pending,
-        [rowId]: {
-          ...entry,
-          row,
-          seeds: { ...entry.seeds, ...incomingOf(row, columnKeys) },
-        },
+        [rowId]: { ...entry, row, seeds: { ...entry.seeds, ...incoming } },
       });
     },
     takeSeeds(row, rowId, columnKeys) {

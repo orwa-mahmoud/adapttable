@@ -102,6 +102,22 @@ function holdsMovedRow(
 }
 
 /**
+ * The keys of a snapshot's cell collection that belong to rows which are gone.
+ *
+ * @param cells - A set of cell keys, or a map keyed by them.
+ * @param removed - The rows' ids.
+ * @returns Their cells' keys.
+ */
+export function cellKeysOfRows(
+  cells: ReadonlySet<string> | ReadonlyMap<string, unknown>,
+  removed: ReadonlySet<string> | undefined
+): readonly string[] {
+  if (!removed || removed.size === 0 || cells.size === 0) return [];
+  const byRow = cellKeysByRow(cells);
+  return [...removed].flatMap((rowId) => byRow.get(rowId) ?? []);
+}
+
+/**
  * A set of cell keys with each rekeyed row's cells under its new id; the same
  * set when no row moved.
  *

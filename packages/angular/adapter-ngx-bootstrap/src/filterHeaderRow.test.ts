@@ -144,7 +144,9 @@ afterEach(() => {
 describe("AdaptFilterHeaderRow", () => {
   it("keeps a portaled multi-select open through native checkbox clicks", async () => {
     const { element, labeled, fixture, host } = await mountRow();
-    const trigger = labeled("Tags").find((node) => node.tagName === "BUTTON")!;
+    const trigger = labeled("Tags: Any").find(
+      (node) => node.tagName === "BUTTON"
+    )!;
     trigger.click();
     await fixture.whenStable();
     const choices = element.querySelectorAll<HTMLInputElement>(
@@ -166,7 +168,9 @@ describe("AdaptFilterHeaderRow", () => {
 
   it("closes a portalled multi-select from a focused choice and reopens cleanly", async () => {
     const { element, labeled, fixture, host } = await mountRow();
-    const trigger = labeled("Tags").find((node) => node.tagName === "BUTTON")!;
+    const trigger = labeled("Tags: Any").find(
+      (node) => node.tagName === "BUTTON"
+    )!;
     for (let cycle = 0; cycle < 2; cycle += 1) {
       trigger.click();
       await fixture.whenStable();
@@ -206,7 +210,7 @@ describe("AdaptFilterHeaderRow", () => {
     await fixture.whenStable();
     expect(team.value).toBe("Web");
 
-    const tags = labeled("Tags").find((node) => node.tagName === "BUTTON");
+    const tags = labeled("Tags: Any").find((node) => node.tagName === "BUTTON");
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     expect(tags.getAttribute("aria-expanded")).toBe("false");
     tags.click();

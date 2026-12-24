@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const hiAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "अनुपलब्ध",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "1 प्रस्तावित बदलाव"
-        : "{c} प्रस्तावित बदलाव".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"{r} पंक्तियों में".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "1 प्रस्तावित बदलाव",
+    "{c} प्रस्तावित बदलाव",
+    "{r} पंक्तियों में"
+  ),
   reviewAllProposals: (count) =>
     "सभी {c} बदलाव देखें".replace("{c}", String(count)),
   backToConversation: "बातचीत पर लौटें",
@@ -48,11 +46,7 @@ export const hiAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "एक बदलाव आपके निर्णय की प्रतीक्षा में है।",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "टेबल सहायक",
   assistantOpen: "AI से पूछें",
   assistantClose: "बंद करें",
@@ -164,19 +158,7 @@ export const hiAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "अवरोही" : "आरोही"}`;
-  },
+  assistantReceiptTerms: receiptTerms("अवरोही", "आरोही"),
   assistantConnection: (status) =>
     ({
       idle: "निष्क्रिय",

@@ -58,11 +58,6 @@ function tabDomId(prefix: string, key: string): string {
     .map((character) => character.codePointAt(0)!.toString(16))
     .join("-")}`;
 }
-function logicalKey(key: string, rtl: boolean): string {
-  if (!rtl) return key;
-  if (key === "ArrowLeft") return "ArrowRight";
-  return key === "ArrowRight" ? "ArrowLeft" : key;
-}
 function focusPanelTab(root: Element | null, id: string): void {
   for (const tab of root?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])
     if (tab.id === id) tab.focus();
@@ -207,10 +202,10 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
           event.currentTarget instanceof Element
             ? event.currentTarget.closest('[role="tablist"]')
             : null;
-        const key = logicalKey(event.key, props.dir === "rtl");
         const chosen = handleSidePanelTabKey(
           {
-            key,
+            key: event.key,
+            currentTarget: event.currentTarget,
             preventDefault: () => event.preventDefault(),
             stopPropagation: () => event.stopPropagation(),
           },

@@ -165,10 +165,12 @@ describe("the NG-ZORRO table's column tools", () => {
     expect(cards[0]).toContain("Amman");
     const direction = parts("sort-direction")[0]! as HTMLButtonElement;
     expect(direction.getAttribute("aria-label")).toBe("Sort descending");
+    expect(direction.textContent?.trim()).toBe("Sort descending");
     direction.click();
     await fixture.whenStable();
     expect(parts("card")[0]?.textContent).toContain("Dubai");
     expect(direction.getAttribute("aria-label")).toBe("Sort ascending");
+    expect(direction.textContent?.trim()).toBe("Sort ascending");
     direction.click();
     await fixture.whenStable();
     expect(parts("card")[0]?.textContent).toContain("Amman");

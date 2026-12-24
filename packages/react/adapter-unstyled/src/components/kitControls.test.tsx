@@ -106,7 +106,7 @@ describe("kit header filters (unstyled)", () => {
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
     const tagsTrigger = screen
-      .getAllByLabelText("Tags")
+      .getAllByLabelText(`Tags: ${defaultLabels.boolAny}`)
       .find((element) => element.tagName === "SUMMARY");
     if (!tagsTrigger) throw new Error("Tags filter trigger was not rendered");
     fireEvent.click(tagsTrigger);

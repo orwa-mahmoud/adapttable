@@ -12,6 +12,7 @@ import {
 } from "vue";
 
 import { type Attrs, elementRef } from "../attrs";
+import { keepFocusNear } from "../keepFocusNear";
 import { isManagedOverlayPanel, type OverlayPanelSlot } from "../overlayPanel";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
@@ -211,8 +212,10 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                     canAct() &&
                     model.views.value.includes(view) &&
                     !view.readOnly
-                  )
+                  ) {
+                    keepFocusNear("views-row", "views-panel");
                     model.remove(view.name);
+                  }
                 },
               },
               label: "×",

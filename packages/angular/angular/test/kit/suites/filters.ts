@@ -251,6 +251,20 @@ export function filtersTests(
         expect(ids()).toEqual(["1"]);
       });
 
+      it("names the popover's Clear and Done buttons", async () => {
+        const { part, openFilters, settle } = await mount();
+        await openFilters();
+        const named = (name: string) =>
+          document.querySelector<HTMLButtonElement>(
+            `[data-adapttable-part="${name}"]`
+          );
+        expect(named("filters-clear")?.textContent).toContain("Clear all");
+        expect(named("filters-done")?.textContent).toContain("Done");
+        named("filters-done")!.click();
+        await settle();
+        expect(part("filter-field")).toBeNull();
+      });
+
       it("holds the per-field form beside the AND/OR tree by default", async () => {
         const { part, field, openFilters } = await mount();
         await openFilters();

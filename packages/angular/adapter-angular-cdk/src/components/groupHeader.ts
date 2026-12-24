@@ -104,13 +104,7 @@ export class AdaptGroupMore {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              (view.expanded()
-                ? p.labels.collapseGroup
-                : p.labels.expandGroup) +
-              ': ' +
-              group.label
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
@@ -207,13 +201,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              (view.expanded()
-                ? p.labels.collapseGroup
-                : p.labels.expandGroup) +
-              ': ' +
-              group.label
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
