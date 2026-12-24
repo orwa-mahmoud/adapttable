@@ -279,6 +279,8 @@ export function filtersTests(
             name.dispatchEvent(
               new KeyboardEvent("keydown", {
                 key: "Escape",
+                // Some dialogs read the code alone.
+                keyCode: 27,
                 isComposing,
                 bubbles: true,
                 cancelable: true,

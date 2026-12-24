@@ -149,6 +149,22 @@ export function cellNavigationTests(
         expect(onRangeChange).not.toHaveBeenCalled();
       });
 
+      it("selects a column from its header's text inside a document being edited", async () => {
+        const { onRangeChange, settle } = await mount();
+        const page = document.createElement("div");
+        page.setAttribute("contenteditable", "true");
+        page.append(...document.body.childNodes);
+        document.body.append(page);
+        const text = document.createElement("b");
+        document.querySelector(kitSelector("header-cell"))!.append(text);
+        text.click();
+        await settle();
+        expect(onRangeChange).toHaveBeenLastCalledWith({
+          anchor: { row: 0, col: 0 },
+          head: { row: 2, col: 0 },
+        });
+      });
+
       it("tells the host each rectangle the reader selects, and null when it collapses", async () => {
         const { onRangeChange, settle } = await mount();
         expect(onRangeChange).toHaveBeenLastCalledWith(null);
