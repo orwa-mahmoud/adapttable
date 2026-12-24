@@ -1,4 +1,5 @@
 /** Responsive placement shared with every binding, with DOM listener disposal. */
+import { reusesServerRender } from "@adapttable/angular";
 import {
   ASSISTANT_FLOATING_MIN_WIDTH,
   assistantFloatingFits,
@@ -16,7 +17,6 @@ import {
   signal,
 } from "@angular/core";
 
-import { reusesServerRender } from "../hooks/mediaQuery";
 import { onBrowser } from "../hooks/platform";
 
 export type { TableAssistantBoundary } from "@adapttable/core/binding";

@@ -14,9 +14,11 @@ import { computed, type Injector, type Signal } from "@angular/core";
 import type { DataTable } from "../dataTable";
 import type { ExportContext, injectExportCsv } from "./exportHandler";
 
-type Options = Readonly<Record<string, unknown>>;
-
-/** What a table hands its export. */
+/**
+ * What a table hands its export.
+ *
+ * @public
+ */
 export interface TableExportInput<TRow> {
   readonly table: Pick<
     DataTable<TRow>,
@@ -29,9 +31,9 @@ export interface TableExportInput<TRow> {
     | "featureHost"
   >;
   /** Reads the composed options as they are now. */
-  readonly live: Signal<Options>;
+  readonly live: Signal<Readonly<Record<string, unknown>>>;
   /** The options that outlast a declaration. */
-  readonly lasting: Options;
+  readonly lasting: Readonly<Record<string, unknown>>;
   /** The rows in the order they are drawn. */
   readonly drawnRows: Signal<readonly TRow[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
@@ -45,11 +47,13 @@ export interface TableExportInput<TRow> {
 }
 
 /**
- * Join an export to a table.
+ * Join an export to a table. The export features file it.
  *
  * @param code - The composed export.
  * @param input - See {@link TableExportInput}.
  * @returns The state the Export button reads.
+ *
+ * @public
  */
 export function tableExport<TRow>(
   code: typeof injectExportCsv,

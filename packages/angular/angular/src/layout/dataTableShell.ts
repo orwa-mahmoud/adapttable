@@ -14,14 +14,12 @@ import {
   type DensityToolbar,
   type EditConflictHandler,
   type EditConflictPolicy,
-  type EditHistoryImplementation,
   EXPORT_TOOLBAR_STATE,
   type ExportToolbar,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
   type FeatureResources,
-  type FindInTableImplementation,
   flattenColumns,
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
@@ -189,14 +187,12 @@ import {
   ADAPTTABLE_CONTEXT_MENU,
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
-import type { EDIT_HISTORY_WIRING } from "../editing/editHistoryWiring";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
 import type {
   FiltersMode,
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import type { FIND_WIRING } from "../find/findWiring";
 import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
@@ -208,7 +204,6 @@ import {
   wantsDefaultWindow,
   type WindowFacts,
 } from "./defaultWindow";
-import { EDITING_VIEW, TABLE_EXPORT } from "./featureViewKeys";
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
@@ -370,16 +365,6 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
-}
-
-/** Edit history with what joins it to a table, which its public type hides. */
-interface WiredEditHistory extends EditHistoryImplementation {
-  readonly wiring?: typeof EDIT_HISTORY_WIRING;
-}
-
-/** Find in table with what joins it to a table, which its public type hides. */
-interface WiredFind extends FindInTableImplementation {
-  readonly wiring?: typeof FIND_WIRING;
 }
 
 /** What a feature's state amounts to for one reader, while the feature is on. */
@@ -1265,11 +1250,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const editHistoryCode = featureImplementation(
       features,
       FEATURE_IMPLEMENTATIONS.editHistory
-    ) as WiredEditHistory | undefined;
+    );
     const findCode = featureImplementation(
       features,
       FEATURE_IMPLEMENTATIONS.findInTable
-    ) as WiredFind | undefined;
+    );
     const editableCell = featureImplementation(
       features,
       FEATURE_IMPLEMENTATIONS.editableCell
@@ -1923,7 +1908,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       ],
       (injector) =>
         exporting && exportCsv
-          ? featureImplementation(features, TABLE_EXPORT)?.<TRow>(exportCsv, {
+          ? featureImplementation(
+              features,
+              FEATURE_IMPLEMENTATIONS.tableExport
+            )?.<TRow>(exportCsv, {
               table,
               live: liveOptions,
               lasting,
@@ -2044,7 +2032,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       features,
       FEATURE_IMPLEMENTATIONS.editing
     );
-    const editingView = featureImplementation(features, EDITING_VIEW);
+    const editingView = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.editingView
+    );
     const editing = resources.use(
       "editing",
       [

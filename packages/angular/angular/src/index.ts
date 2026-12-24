@@ -86,6 +86,7 @@ export {
   type TableEditHistoryProps,
 } from "./editing/editHistory";
 export { EDIT_HISTORY_IMPLEMENTATION } from "./editing/editHistoryImplementation";
+export type { EditHistoryWiring } from "./editing/editHistoryWiring";
 export {
   type BatchEditHandler,
   type BatchEditingInjectOptions,
@@ -98,6 +99,7 @@ export {
   type RowEditingInjectOptions,
 } from "./editing/editing";
 export { editingBundleFor } from "./editing/editingBundle";
+export { EDITING_VIEW_CODE, type EditingView } from "./editing/editingView";
 export {
   type CellSaveStateInjectOptions,
   injectCellSaveState,
@@ -112,6 +114,7 @@ export {
   injectExportCsv,
   injectExportHandler,
 } from "./export/exportHandler";
+export { tableExport, type TableExportInput } from "./export/tableExport";
 export {
   ADAPTTABLE_FEATURES,
   type AdaptTableFeature,
@@ -169,6 +172,7 @@ export {
   injectFindWindowScroll,
 } from "./find/findMarks";
 export { ADAPTTABLE_FIND_STATE } from "./find/findState";
+export type { FindWiring } from "./find/findWiring";
 export {
   type GridFocus,
   type GridFocusInjectOptions,
@@ -179,6 +183,11 @@ export {
   type GroupCollapseState,
   injectGroupCollapse,
 } from "./grouping/groupCollapse";
+export {
+  groupHeaders,
+  type GroupHeaderSlots,
+  type GroupHeadersInput,
+} from "./grouping/groupHeaders";
 export { groupingModel } from "./grouping/groupingModel";
 export { groupingPanelModel } from "./grouping/groupingPanelModel";
 export {
@@ -187,7 +196,7 @@ export {
   injectGroupPaging,
 } from "./grouping/groupPaging";
 export { injectIsMobile, type IsMobileOptions } from "./hooks/isMobile";
-export { injectMediaQuery } from "./hooks/mediaQuery";
+export { injectMediaQuery, reusesServerRender } from "./hooks/mediaQuery";
 export {
   ADAPTTABLE_KIT_MOTION_OFF,
   injectPrefersReducedMotion,

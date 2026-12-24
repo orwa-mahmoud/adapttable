@@ -9,8 +9,6 @@ import {
 } from "@adapttable/angular";
 import { devWarn } from "@adapttable/core/binding";
 
-import { EDITING_VIEW, TABLE_EXPORT } from "./featureViewKeys";
-
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
 /** An option, and the code the table draws it with. */
@@ -29,6 +27,8 @@ const MODELS: readonly (readonly [code: CodeName, model: CodeName])[] = [
   ["groupingPanel", "groupingPanelModel"],
   ["rowReorder", "rowReorderModel"],
   ["rowPinning", "rowPinningModel"],
+  ["editing", "editingView"],
+  ["exportCsv", "tableExport"],
 ];
 
 /** Say that code filed by hand does not run. */
@@ -64,19 +64,11 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
-  warnWithoutWiring(features, brought);
+  warnWithoutWiring(features);
 }
 
 /** Name the code filed without what joins it to the table. */
-function warnWithoutWiring(
-  features: readonly AdaptTableFeature[],
-  brought: (name: CodeName) => boolean
-): void {
-  if (brought("editing") && !featureImplementation(features, EDITING_VIEW))
-    warnFiledByHand("editing");
-  if (brought("exportCsv") && !featureImplementation(features, TABLE_EXPORT))
-    warnFiledByHand("exportCsv");
-  // These two carry what joins them to the table.
+function warnWithoutWiring(features: readonly AdaptTableFeature[]): void {
   const find = featureImplementation(
     features,
     FEATURE_IMPLEMENTATIONS.findInTable

@@ -6,6 +6,7 @@ import {
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
+  tableExport,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
@@ -21,10 +22,8 @@ import {
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
 
-import { tableExport } from "./export/tableExport";
 import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
-import { TABLE_EXPORT } from "./layout/featureViewKeys";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
 
@@ -45,7 +44,7 @@ export function coreExportCsv<TRow>(
       FEATURE_IMPLEMENTATIONS.exportCsv,
       injectExportCsv
     ),
-    TABLE_EXPORT,
+    FEATURE_IMPLEMENTATIONS.tableExport,
     tableExport
   );
 }

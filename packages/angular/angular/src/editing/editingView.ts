@@ -15,13 +15,50 @@ import {
 } from "@adapttable/core/editing";
 import { computed, type Signal } from "@angular/core";
 
-import type { ColumnDef } from "../columnDef";
+import type { DataTable } from "../dataTable";
 import type { EditableCellEditing } from "./editableCellController";
 
-/** What the editing view reads from a table. */
-export interface EditedTable<TRow> {
-  readonly columns: Signal<readonly ColumnDef<TRow>[]>;
-  readonly labels: Signal<Required<TableLabels>>;
+/**
+ * What a table draws for editing, from the editing features.
+ *
+ * @public
+ */
+export interface EditingView {
+  /** The values of the options the editing state is made with, in one order. */
+  readonly optionValues: (
+    options: Readonly<Record<string, unknown>>
+  ) => readonly unknown[];
+  /**
+   * The `EDITABLE_CELL` props of every cell in the body window, keyed
+   * `rowId:columnKey`.
+   */
+  readonly editableCells: <TRow>(options: {
+    readonly table: Pick<DataTable<TRow>, "columns" | "labels">;
+    readonly editing: Signal<EditableCellEditing<TRow>>;
+    readonly rows: Signal<
+      readonly { readonly row: TRow; readonly index: number }[]
+    >;
+    readonly drawnRows: Signal<readonly TRow[]>;
+    readonly rowKey: Signal<(row: TRow) => string>;
+  }) => Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>>;
+  /** One row's edit controls and the host's actions beside them. */
+  readonly editedRowControls: <TRow>(
+    editing: EditableCellEditing<TRow>,
+    options: {
+      readonly actions: RowAction<TRow>[] | undefined;
+      readonly labels: Required<TableLabels>;
+      readonly row: TRow;
+      readonly rowId: string;
+    }
+  ) => {
+    readonly rowEdit: RowEditActionsProps<unknown> | undefined;
+    readonly actions: readonly RowAction<TRow>[];
+  };
+  /** The batch bar's props while edits are collected into one save. */
+  readonly batchBar: <TRow>(
+    editing: Signal<EditableCellEditing<TRow>>,
+    labels: Signal<Required<TableLabels>>
+  ) => Signal<BatchEditBarProps<TRow> | undefined>;
 }
 
 /**
@@ -49,29 +86,13 @@ const EDITING_OPTIONS: readonly string[] = [
   "editActivation",
 ];
 
-/** The values of those options, in one order. */
-function optionValues(
-  options: Readonly<Record<string, unknown>>
-): readonly unknown[] {
-  return EDITING_OPTIONS.map((name) => options[name]);
-}
+const optionValues: EditingView["optionValues"] = (options) =>
+  EDITING_OPTIONS.map((name) => options[name]);
 
-/**
- * The `EDITABLE_CELL` props of every cell in the body window, keyed
- * `rowId:columnKey`. A computed map keeps each object the same between
- * change-detection passes, so a slot's props change only when editing,
- * the rows or the columns do.
- */
-function editableCells<TRow>(options: {
-  readonly table: EditedTable<TRow>;
-  readonly editing: Signal<EditableCellEditing<TRow>>;
-  readonly rows: Signal<
-    readonly { readonly row: TRow; readonly index: number }[]
-  >;
-  readonly drawnRows: Signal<readonly TRow[]>;
-  readonly rowKey: Signal<(row: TRow) => string>;
-}): Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>> {
-  return computed(() => {
+// A computed map keeps each object the same between change-detection passes, so
+// a slot's props change only when editing, the rows or the columns do.
+const editableCells: EditingView["editableCells"] = (options) =>
+  computed(() => {
     const { table } = options;
     const editing = options.editing();
     const labels = table.labels();
@@ -99,61 +120,44 @@ function editableCells<TRow>(options: {
     }
     return cells;
   });
-}
 
-/**
- * One row's edit controls and the host's actions beside them. A host action
- * that opens the row takes the begin control's place.
- */
-export function editedRowControls<TRow>(
-  editing: EditableCellEditing<TRow>,
-  options: {
-    readonly actions: RowAction<TRow>[] | undefined;
-    readonly labels: Required<TableLabels>;
-    readonly row: TRow;
-    readonly rowId: string;
-  }
-): {
-  readonly rowEdit: RowEditActionsProps<unknown> | undefined;
-  readonly actions: readonly RowAction<TRow>[];
-} {
-  const { row, rowId } = options;
+// A host action that opens the row takes the begin control's place.
+const editedRowControls: EditingView["editedRowControls"] = (
+  editing,
+  { actions, labels, row, rowId }
+) => {
   const { rowEditing } = editing;
-  const trigger = resolveRowEditTrigger(
-    options.actions,
-    rowEditing,
-    row,
-    rowId
-  );
-  const rowEdit: RowEditActionsProps<TRow> | undefined = rowEditing && {
-    rowEditing,
-    row,
-    rowId,
-    showBegin: trigger.showBegin,
-    icons: editing.rowEditIcons,
-    conflict: rowEditConflict(editing, rowId),
-    labels: options.labels,
+  const trigger = resolveRowEditTrigger(actions, rowEditing, row, rowId);
+  return {
+    rowEdit: rowEditing && {
+      rowEditing,
+      row,
+      rowId,
+      showBegin: trigger.showBegin,
+      icons: editing.rowEditIcons,
+      conflict: rowEditConflict(editing, rowId),
+      labels,
+    },
+    actions: trigger.actions,
   };
-  return { rowEdit, actions: trigger.actions };
-}
+};
 
-/** The batch bar's props while edits are collected into one save. */
-function batchBar<TRow>(
-  editing: Signal<EditableCellEditing<TRow>>,
-  labels: Signal<Required<TableLabels>>
-): Signal<BatchEditBarProps<TRow> | undefined> {
-  return computed(() => {
+const batchBar: EditingView["batchBar"] = (editing, labels) =>
+  computed(() => {
     const { batch, conflict } = editing();
     return (
       batch && { batch, contested: conflict?.anyContested, labels: labels() }
     );
   });
-}
 
-/** Draws editing on a table. */
-export const EDITING_VIEW_CODE = {
+/**
+ * Draws editing on a table, filed by the editing features.
+ *
+ * @public
+ */
+export const EDITING_VIEW_CODE: EditingView = {
   optionValues,
   editableCells,
   editedRowControls,
   batchBar,
-} as const;
+};

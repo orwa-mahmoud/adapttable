@@ -37,8 +37,11 @@ import type { Signal } from "@angular/core";
 import type { columnLayoutFor } from "./columns/columnLayout";
 import type { editableCellController } from "./editing/editableCellController";
 import type { injectEditHistory } from "./editing/editHistory";
+import type { EditHistoryWiring } from "./editing/editHistoryWiring";
 import type { editingBundleFor } from "./editing/editingBundle";
+import type { EditingView } from "./editing/editingView";
 import type { injectExportCsv } from "./export/exportHandler";
+import type { tableExport } from "./export/tableExport";
 import type { injectFindInTable } from "./find/findInTable";
 import type {
   findMarkAttrs,
@@ -47,8 +50,10 @@ import type {
   injectFindShortcut,
   injectFindWindowScroll,
 } from "./find/findMarks";
+import type { FindWiring } from "./find/findWiring";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
+import type { groupHeaders } from "./grouping/groupHeaders";
 import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
@@ -76,10 +81,10 @@ export interface EditHistoryImplementation {
   /** Records a batch save as one undo step. */
   readonly batchGesture: typeof asBatchGesture;
   /**
-   * Joins the history to the table. It is the table's own, and opaque:
-   * `withFeatureImplementation` adds it to an implementation without one.
+   * Joins the history to the table. `withFeatureImplementation` adds it to an
+   * implementation without one.
    */
-  readonly wiring?: object;
+  readonly wiring?: EditHistoryWiring;
 }
 
 /**
@@ -101,10 +106,10 @@ export interface FindInTableImplementation {
   /** Marks matching cells. */
   readonly markAttrs: typeof findMarkAttrs;
   /**
-   * Joins find to the table. It is the table's own, and opaque:
-   * `withFeatureImplementation` adds it to an implementation without one.
+   * Joins find to the table. `withFeatureImplementation` adds it to an
+   * implementation without one.
    */
-  readonly wiring?: object;
+  readonly wiring?: FindWiring;
 }
 
 /**
@@ -242,12 +247,16 @@ export const FEATURE_IMPLEMENTATIONS = {
   editing: featureStateKey<typeof editingBundleFor>("editing"),
   /** Opens one cell's editor from the keyboard, from the editing features. */
   editableCell: featureStateKey<typeof editableCellController>("editable-cell"),
+  /** What the table draws for editing, from the editing features. */
+  editingView: featureStateKey<EditingView>("editing-view"),
   /** Undo and redo, from `editHistory()`. */
   editHistory: featureStateKey<EditHistoryImplementation>("edit-history"),
   /** Find in table, from `findInTable()`. */
   findInTable: featureStateKey<FindInTableImplementation>("find-in-table"),
   /** The CSV export, from the export features. */
   exportCsv: featureStateKey<typeof injectExportCsv>("export-csv"),
+  /** Runs the export over the table, from the same features. */
+  tableExport: featureStateKey<typeof tableExport>("table-export"),
   /** Row drag and keyboard reorder, from `rowReorder()`. */
   rowReorder: featureStateKey<RowReorderImplementation>("row-reorder"),
   /** Builds the live reorder state over that code, from `rowReorder()`. */
@@ -256,6 +265,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   grouping: featureStateKey<GroupingImplementation>("grouping"),
   /** Builds the live grouped rows over that code, from the same features. */
   groupingModel: featureStateKey<typeof groupingModel>("grouping-model"),
+  /** The group headers' props, from the same features. */
+  groupHeaders: featureStateKey<typeof groupHeaders>("group-headers"),
   /** The grouping strip, from `groupingPanel()`. */
   groupingPanel: featureStateKey<GroupingPanelImplementation>("grouping-panel"),
   /** Builds the strip's live state over that code, from `groupingPanel()`. */

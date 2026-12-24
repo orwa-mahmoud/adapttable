@@ -14,36 +14,68 @@ import type { FindInTableImplementation } from "../featureImplementations";
 import type { GridFocus } from "../focus/gridFocus";
 import type { FindInTableOptions } from "./findInTable";
 
-type Find = Signal<FindInTableState>;
+/**
+ * What joins find in table to a table. The table reads it from
+ * `FindInTableImplementation`.
+ *
+ * @public
+ */
+export interface FindWiring {
+  /** The live find state over a table's drawn rows. */
+  readonly stateFor: <TRow>(
+    implementation: FindInTableImplementation,
+    table: DataTable<TRow>,
+    options: Pick<
+      FindInTableOptions<TRow>,
+      "rows" | "urlAdapter" | "urlKey" | "injector"
+    >
+  ) => Signal<FindInTableState>;
+  /** Shortcut, scroll and grid focus for a composed find bar. */
+  readonly wireChrome: <TRow>(
+    implementation: FindInTableImplementation,
+    options: {
+      readonly find: Signal<FindInTableState>;
+      readonly grid: GridFocus<TRow> | undefined;
+      readonly root: () => HTMLElement | null;
+      readonly injector: Injector;
+    }
+  ) => void;
+  /** Ask a flat virtual window to render the current match. */
+  readonly wireWindow: <TRow>(
+    implementation: FindInTableImplementation,
+    options: {
+      readonly find: Signal<FindInTableState>;
+      readonly rows: Signal<readonly TRow[]>;
+      readonly table: DataTable<TRow>;
+      readonly scrollToRow: (rowIndex: number) => void;
+      readonly injector: Injector;
+    }
+  ) => void;
+  /** The find bar's slot props. */
+  readonly barFor: (
+    find: Signal<FindInTableState>,
+    labels: Signal<Required<TableLabels>>
+  ) => Signal<FindBarProps>;
+  /** Cell attributes with find's marks, for a table no grid paints them on. */
+  readonly markedAttrs: <TRow>(
+    implementation: FindInTableImplementation,
+    table: DataTable<TRow>,
+    find: Signal<FindInTableState>
+  ) => (column: ColumnDef<TRow>, index: number, col: number) => Attrs;
+}
 
-/** The live find state over a table's drawn rows. */
-function stateFor<TRow>(
-  implementation: FindInTableImplementation,
-  table: DataTable<TRow>,
-  options: Pick<
-    FindInTableOptions<TRow>,
-    "rows" | "urlAdapter" | "urlKey" | "injector"
-  >
-): Find {
-  return implementation.state<TRow>({
+const stateFor: FindWiring["stateFor"] = (implementation, table, options) =>
+  implementation.state({
     ...options,
     columns: table.columns,
     firstRowIndex: computed(() => table.windowStart()),
     urlSync: true,
   });
-}
 
-/** Shortcut, scroll and grid focus for a composed find bar. */
-function wireChrome<TRow>(
-  implementation: FindInTableImplementation,
-  options: {
-    readonly find: Find;
-    readonly grid: GridFocus<TRow> | undefined;
-    readonly root: () => HTMLElement | null;
-    readonly injector: Injector;
-  }
-): void {
-  const { find, grid, root, injector } = options;
+const wireChrome: FindWiring["wireChrome"] = (
+  implementation,
+  { find, grid, root, injector }
+) => {
   implementation.shortcut({
     root,
     openBar: computed(() => find().openBar),
@@ -65,20 +97,12 @@ function wireChrome<TRow>(
     enabled: grid.enabled,
     injector,
   });
-}
+};
 
-/** Ask a flat virtual window to render the current match. */
-function wireWindow<TRow>(
-  implementation: FindInTableImplementation,
-  options: {
-    readonly find: Find;
-    readonly rows: Signal<readonly TRow[]>;
-    readonly table: DataTable<TRow>;
-    readonly scrollToRow: (rowIndex: number) => void;
-    readonly injector: Injector;
-  }
-): void {
-  const { find, rows, table, scrollToRow, injector } = options;
+const wireWindow: FindWiring["wireWindow"] = (
+  implementation,
+  { find, rows, table, scrollToRow, injector }
+) => {
   implementation.windowScroll({
     current: computed(() => find().current),
     rows,
@@ -88,23 +112,13 @@ function wireWindow<TRow>(
     },
     injector,
   });
-}
+};
 
-/** The find bar's slot props. */
-function barFor(
-  find: Find,
-  labels: Signal<Required<TableLabels>>
-): Signal<FindBarProps> {
-  return computed(() => ({ find: find(), labels: labels() }));
-}
+const barFor: FindWiring["barFor"] = (find, labels) =>
+  computed(() => ({ find: find(), labels: labels() }));
 
-/** Cell attributes with find's marks, for a table no grid paints them on. */
-function markedAttrs<TRow>(
-  implementation: FindInTableImplementation,
-  table: DataTable<TRow>,
-  find: Find
-): (column: ColumnDef<TRow>, index: number, col: number) => Attrs {
-  return (column, index, col) => {
+const markedAttrs: FindWiring["markedAttrs"] =
+  (implementation, table, find) => (column, index, col) => {
     const base = table.cellAttrs(column);
     const state = find();
     if (!state.open) return base;
@@ -113,13 +127,12 @@ function markedAttrs<TRow>(
       col,
     });
   };
-}
 
 /** Joins find in table to a table. */
-export const FIND_WIRING = {
+export const FIND_WIRING: FindWiring = {
   stateFor,
   wireChrome,
   wireWindow,
   barFor,
   markedAttrs,
-} as const;
+};

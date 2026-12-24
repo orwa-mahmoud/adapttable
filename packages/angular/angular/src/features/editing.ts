@@ -9,6 +9,7 @@ import {
   type ColumnDef,
   type DirtyEdits,
   editableCellController,
+  EDITING_VIEW_CODE,
   editingBundleFor,
   FEATURE_IMPLEMENTATIONS,
   featureOptionsOf,
@@ -29,9 +30,7 @@ import {
 } from "@adapttable/core/binding";
 import { computed } from "@angular/core";
 
-import { EDITING_VIEW_CODE } from "../editing/editingView";
 import { withFeatureCode } from "../featureCode";
-import { EDITING_VIEW } from "../layout/featureViewKeys";
 
 /**
  * What `editing`, `rowEditing` and `batchEditing` take beside their write
@@ -65,7 +64,7 @@ function withEditingImplementation(
       FEATURE_IMPLEMENTATIONS.editableCell,
       editableCellController
     ),
-    EDITING_VIEW,
+    FEATURE_IMPLEMENTATIONS.editingView,
     EDITING_VIEW_CODE
   );
 }
