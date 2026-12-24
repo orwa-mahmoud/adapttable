@@ -5,6 +5,7 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Modal, Text, TextInput, UnstyledButton } from "@mantine/core";
 
@@ -30,6 +31,8 @@ function Surface({
     <Modal.Root
       opened
       onClose={onClose}
+      // The shortcut opens it over an open filters card or Columns menu too.
+      zIndex={OVERLAY_LAYER.modal}
       // Core owns the focus trap and moves focus into the search box;
       // Mantine's own trap would take it straight back to the surface.
       trapFocus={false}

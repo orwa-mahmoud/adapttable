@@ -665,6 +665,11 @@ export {
   POINTER_TARGET,
   useMobileTarget,
 } from "./kit/mobileTarget";
+export { OVERLAY_LAYER } from "./kit/overlayLayer";
+export {
+  PortalContainerProvider,
+  usePortalContainer,
+} from "./kit/portalContainer";
 export { PressArea } from "./kit/pressArea";
 export {
   createPageButtons,
@@ -849,7 +854,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
-  VERTICAL_DOTS,
+  verticalDotsGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";

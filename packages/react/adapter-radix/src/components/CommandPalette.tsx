@@ -5,12 +5,19 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Dialog, Text } from "@radix-ui/themes";
 
 import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 import { SteadyTextField } from "./SteadyTextField";
+
+/**
+ * The shortcut opens the palette over the filters drawer too. Radix's overlay
+ * has no layer of its own and takes no style.
+ */
+const OVERLAY_CSS = `.rt-DialogOverlay:has([data-adapttable-part="command-palette"]){z-index:${String(OVERLAY_LAYER.modal)}}`;
 
 /**
  * The kit's own dialog, holding core's combobox.
@@ -46,6 +53,7 @@ function Surface({
         data-adapttable-part="command-palette"
         maxWidth="480px"
       >
+        <style>{OVERLAY_CSS}</style>
         <Dialog.Title>{label}</Dialog.Title>
         {children}
       </Dialog.Content>

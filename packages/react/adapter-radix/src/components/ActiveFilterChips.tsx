@@ -24,7 +24,6 @@ const CHIP: CSSProperties = {
  */
 const REMOVE: CSSProperties = {
   boxSizing: "border-box",
-  ...POINTER_TARGET,
   margin: "-4px -8px",
 };
 
@@ -62,7 +61,7 @@ export function Chips({
                 variant="ghost"
                 radius="full"
                 color="gray"
-                style={{ ...REMOVE, ...touchTarget }}
+                style={{ ...POINTER_TARGET, ...REMOVE, ...touchTarget }}
                 aria-label={labels.removeFilter(chip.label)}
                 onClick={chip.onRemove}
               >

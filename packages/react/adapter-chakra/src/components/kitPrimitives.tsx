@@ -93,32 +93,33 @@ function isBusy(
 }
 
 /** A glyph button: quiet unless the binding asks otherwise. */
-export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
-  function IconButton(
-    {
-      elementRef,
-      variant = "text",
-      tone,
-      fullWidth: _full,
-      justify: _j,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    return (
-      <ChakraIconButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="xs"
-        variant={VARIANT[variant]}
-        colorPalette={tone === "danger" ? "red" : undefined}
-        loading={isBusy(busy, rest)}
-        {...rest}
-      />
-    );
-  }
-);
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitIconButtonProps
+>(function IconButton(
+  {
+    elementRef,
+    variant = "text",
+    tone,
+    fullWidth: _full,
+    justify: _j,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <ChakraIconButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="xs"
+      variant={VARIANT[variant]}
+      colorPalette={tone === "danger" ? "red" : undefined}
+      loading={isBusy(busy, rest)}
+      {...rest}
+    />
+  );
+});
 
 /** A single-line input; the part lands on the input, which is its root. */
 export function TextInput({

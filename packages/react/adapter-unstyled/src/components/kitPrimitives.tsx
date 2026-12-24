@@ -24,40 +24,41 @@ const FULL_WIDTH: CSSProperties = { width: "100%" };
 const AT_START: CSSProperties = { textAlign: "start" };
 
 /** A native button; a quiet one is marked for the host's styles. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone,
-      fullWidth,
-      justify,
-      busy,
-      disabled,
-      style,
-      type = "button",
-      ...rest
-    },
-    ref
-  ) {
-    return (
-      <button
-        ref={mergeRefs(ref, elementRef)}
-        type={type}
-        data-variant={variant === "text" ? "quiet" : undefined}
-        data-tone={tone === "danger" ? "danger" : undefined}
-        disabled={disabled === true || busy === true}
-        aria-busy={busy === true ? true : undefined}
-        style={{
-          ...(fullWidth ? FULL_WIDTH : undefined),
-          ...(justify ? AT_START : undefined),
-          ...style,
-        }}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone,
+    fullWidth,
+    justify,
+    busy,
+    disabled,
+    style,
+    type = "button",
+    ...rest
+  },
+  ref
+) {
+  return (
+    <button
+      ref={mergeRefs(ref, elementRef)}
+      type={type}
+      data-variant={variant === "text" ? "quiet" : undefined}
+      data-tone={tone === "danger" ? "danger" : undefined}
+      disabled={disabled === true || busy === true}
+      aria-busy={busy === true ? true : undefined}
+      style={{
+        ...(fullWidth ? FULL_WIDTH : undefined),
+        ...(justify ? AT_START : undefined),
+        ...style,
+      }}
+      {...rest}
+    />
+  );
+});
 
 const LINK: CSSProperties = {
   font: "inherit",
@@ -151,22 +152,27 @@ export function iconButtonOf(base: CSSProperties) {
   });
 }
 
+/** The glyph button's style with a difference of its own. */
+/* @__NO_SIDE_EFFECTS__ */
+const iconStyle = (own: CSSProperties): CSSProperties => ({
+  ...ICON_BUTTON,
+  ...own,
+});
+
 /** The kit's glyph button. */
 export const IconButton = /* @__PURE__ */ iconButtonOf(ICON_BUTTON);
 
 /** A column group's toggle: a glyph button set off from the caption. */
-export const GroupToggleButton = /* @__PURE__ */ iconButtonOf({
-  ...ICON_BUTTON,
-  marginInlineEnd: "0.25em",
-});
+export const GroupToggleButton = /* @__PURE__ */ iconButtonOf(
+  /* @__PURE__ */ iconStyle({ marginInlineEnd: "0.25em" })
+);
 
 /** The style of a row's reorder controls: a larger glyph button. */
-export const REORDER_BUTTON: CSSProperties = {
-  ...ICON_BUTTON,
+export const REORDER_BUTTON = /* @__PURE__ */ iconStyle({
   width: "1.75em",
   height: "1.75em",
   cursor: "grab",
-};
+});
 
 /** A row's reorder controls. */
 export const ReorderButton = /* @__PURE__ */ iconButtonOf(REORDER_BUTTON);

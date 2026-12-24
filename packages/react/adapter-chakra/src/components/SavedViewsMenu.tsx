@@ -59,44 +59,46 @@ export interface SavedViewsMenuProps {
  * The menu's buttons: the trigger as the toolbar's, each view a quiet compact
  * button that fills its row, the save button solid in the table's accent.
  */
-const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
-  {
-    elementRef,
-    variant,
-    tone: _tone,
-    fullWidth,
-    justify,
-    busy: _busy,
-    ...rest
-  },
-  ref
-) {
-  const accent = useAccentColor();
-  if (variant === "outlined")
+const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
+  function Button(
+    {
+      elementRef,
+      variant,
+      tone: _tone,
+      fullWidth,
+      justify,
+      busy: _busy,
+      ...rest
+    },
+    ref
+  ) {
+    const accent = useAccentColor();
+    if (variant === "outlined")
+      return (
+        <MenuButton
+          ref={ref}
+          elementRef={elementRef}
+          variant={variant}
+          {...rest}
+        />
+      );
+    const quiet = variant === "text";
     return (
-      <MenuButton
-        ref={ref}
-        elementRef={elementRef}
-        variant={variant}
+      <ChakraButton
+        ref={mergeRefs(ref, elementRef)}
+        type="button"
+        size="xs"
+        variant={quiet ? "ghost" : "solid"}
+        colorPalette={quiet ? undefined : accent}
+        fontWeight={quiet ? "normal" : undefined}
+        flex={fullWidth ? 1 : undefined}
+        flexShrink={quiet ? undefined : 0}
+        justifyContent={justify ? "flex-start" : undefined}
         {...rest}
       />
     );
-  const quiet = variant === "text";
-  return (
-    <ChakraButton
-      ref={mergeRefs(ref, elementRef)}
-      type="button"
-      size="xs"
-      variant={quiet ? "ghost" : "solid"}
-      colorPalette={quiet ? undefined : accent}
-      fontWeight={quiet ? "normal" : undefined}
-      flex={fullWidth ? 1 : undefined}
-      flexShrink={quiet ? undefined : 0}
-      justifyContent={justify ? "flex-start" : undefined}
-      {...rest}
-    />
-  );
-});
+  }
+);
 
 /** Chakra's step of 4 px between the menu's controls. */
 const STEP = 4;

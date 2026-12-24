@@ -66,31 +66,32 @@ function RowsPerPage({
 }
 
 /** A page button: soft, grey for previous and next, solid for the current page. */
-const PageButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function PageButton(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      ...rest
-    },
-    ref
-  ) {
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant === "filled" ? "solid" : "soft"}
-        color={variant === undefined ? "gray" : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+const PageButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function PageButton(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant === "filled" ? "solid" : "soft"}
+      color={variant === undefined ? "gray" : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** The table's footer: page size, range, "page n of m" and the pages. */
 export const footer = /* @__PURE__ */ createPager({

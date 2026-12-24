@@ -8,6 +8,7 @@ import {
   slotRender,
   type TableFeature,
 } from "@adapttable/react/adapter";
+import { virtualize as headlessVirtualize } from "@adapttable/react/features";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -213,12 +214,17 @@ describe("the last group of a windowed table (antd)", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it("is reached by scrolling its box to the end", () => {
+  // The grouping brings the window of its rows, so the headless feature
+  // windows them as the kit's own does.
+  it.each([
+    ["the kit's virtualize", virtualize],
+    ["the headless virtualize", headlessVirtualize],
+  ])("is reached by scrolling its box to the end with %s", (_, windowed) => {
     mount({
       groupBy: "team",
       forceMobile: false,
       maxHeight: BOX_HEIGHT,
-      features: [virtualize({ estimateRowSize: ROW_HEIGHT })],
+      features: [windowed({ estimateRowSize: ROW_HEIGHT })],
     });
     const box = document.querySelector<HTMLElement>(".ant-table-body")!;
     expect(texts()).toContain("Name 0");

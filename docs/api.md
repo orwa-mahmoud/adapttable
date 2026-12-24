@@ -3420,9 +3420,10 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
-and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
-own SVG frame; `VERTICAL_DOTS` is where the three dots of a "more" glyph sit),
+control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+`dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
+paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
+frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
@@ -3477,7 +3478,7 @@ factory per feature control returns the component the kit exports:
 and `createFilterHeaderControl`. `createRowReorderHandle` and `createRowReorderButtons` take
 either the primitives the shared keyboard move menu draws with or the kit's
 own `MoveMenu`; `createFilterHeaderRow` and `createFilterHeaderControl` take a `KitFilterHeader`: the primitives, with either a popover for the shared multiple choice or the kit's own `Multi`. `MobileTarget` is the context a mobile card list sets, and `useMobileTarget`
-returns the 44 px touch-target style inside it; `POINTER_TARGET` is the 24 px style of a small button outside it. `PressArea` goes around a small
+returns the 44 px touch-target style inside it; `POINTER_TARGET` is the 24 px style of a small button outside it. `OVERLAY_LAYER` holds the z-index of what a kit floats: `panel`, `list` and `modal`. `PortalContainerProvider` and `usePortalContainer` hand overlays the element to open in while the table is fullscreen. `PressArea` goes around a small
 button's glyph and lets a press within 24 px of it count, without a style on the
 button; a button that clips its overflow clips the area too.
 

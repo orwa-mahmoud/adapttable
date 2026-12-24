@@ -38,35 +38,36 @@ const FILLED = "teal";
  * one outlined button, at the toolbar's size; the rest are compact and quiet
  * unless filled.
  */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant = "text",
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      ...rest
-    },
-    ref
-  ) {
-    const trigger = variant === "outlined";
-    let look: "ghost" | "outline" | "solid" = "ghost";
-    if (trigger) look = "outline";
-    else if (variant === "filled") look = "solid";
-    return (
-      <ChakraButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size={trigger ? "sm" : "xs"}
-        variant={look}
-        colorPalette={variant === "filled" ? FILLED : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant = "text",
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    ...rest
+  },
+  ref
+) {
+  const trigger = variant === "outlined";
+  let look: "ghost" | "outline" | "solid" = "ghost";
+  if (trigger) look = "outline";
+  else if (variant === "filled") look = "solid";
+  return (
+    <ChakraButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size={trigger ? "sm" : "xs"}
+      variant={look}
+      colorPalette={variant === "filled" ? FILLED : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** Quiet; a pinned column's pin is filled, an unpinned one grey. */
 function IconButton({

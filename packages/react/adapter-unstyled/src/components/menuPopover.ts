@@ -1,4 +1,4 @@
-import { useLatest } from "@adapttable/react/adapter";
+import { OVERLAY_LAYER, useLatest } from "@adapttable/react/adapter";
 import {
   type CSSProperties,
   type RefCallback,
@@ -8,7 +8,7 @@ import {
   useRef,
 } from "react";
 
-import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 /**
  * Inline style for a toolbar menu panel portalled to `document.body`.
@@ -18,7 +18,7 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
  */
 export const MENU_PANEL_STYLE: CSSProperties = {
   position: "fixed",
-  zIndex: OVERLAY_Z,
+  zIndex: OVERLAY_LAYER.panel,
   margin: 0,
   minInlineSize: 0,
   overflowY: "auto",

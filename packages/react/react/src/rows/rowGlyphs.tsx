@@ -38,17 +38,6 @@ export function pathGlyph<TProps extends object>(
 }
 
 /**
- * Where the three dots of a "more" glyph sit, in a frame of 24 units.
- *
- * @public
- */
-export const VERTICAL_DOTS: readonly (readonly [x: number, y: number])[] = [
-  [12, 5],
-  [12, 12],
-  [12, 19],
-];
-
-/**
  * A glyph made of dots, in the kit's own SVG frame.
  *
  * @typeParam TProps - The frame's own props, such as its size.
@@ -72,6 +61,22 @@ export function dotsGlyph<TProps extends object>(
       </Frame>
     );
   };
+}
+
+/**
+ * The three dots of a "more" button, one above the other.
+ *
+ * @typeParam TProps - The frame's own props, such as its size.
+ * @param Frame - The kit's frame, 24 units across.
+ * @returns The glyph, taking the frame's own props.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function verticalDotsGlyph<TProps extends object>(
+  Frame: ComponentType<TProps & { children: ReactNode }>
+): (props: Readonly<TProps>) => ReactNode {
+  return dotsGlyph(Frame, [12, 5], [12, 12], [12, 19]);
 }
 
 /**
