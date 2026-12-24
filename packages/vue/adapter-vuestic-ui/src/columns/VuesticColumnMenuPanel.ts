@@ -11,7 +11,6 @@ import {
   h,
   mergeProps,
   onScopeDispose,
-  type PropType,
   provide,
   shallowRef,
   watch,
@@ -181,9 +180,6 @@ export const VuesticColumnMenuPanel = defineComponent(
   },
   {
     name: "VuesticColumnMenuPanel",
-    props: {
-      control: { type: Object as PropType<ManagedOverlayPanelProps> },
-      initialFocus: { type: String as PropType<string | undefined> },
-    },
+    props: ["control", "initialFocus"],
   }
 );

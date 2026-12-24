@@ -3,14 +3,7 @@ import {
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import {
   VCard,
@@ -199,8 +192,6 @@ export const VuetifyMoveMenu = defineComponent(
   },
   {
     name: "VuetifyMoveMenu",
-    props: {
-      control: { type: Object as PropType<RowMoveMenuSlotProps> },
-    },
+    props: ["control"],
   }
 );

@@ -5,7 +5,7 @@ import {
   useDataTableClassNames,
 } from "@adapttable/vue/adapter";
 import UBadge from "@nuxt/ui/components/Badge.vue";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import NuxtButton from "../controls/NuxtButton.vue";
 export const NuxtFilterChips = defineComponent(
@@ -40,14 +40,6 @@ export const NuxtFilterChips = defineComponent(
   },
   {
     name: "NuxtFilterChips",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );

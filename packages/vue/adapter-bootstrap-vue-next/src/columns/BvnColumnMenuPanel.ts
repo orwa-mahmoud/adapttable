@@ -12,7 +12,6 @@ import {
   h,
   mergeProps,
   onScopeDispose,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -190,9 +189,6 @@ export const BvnColumnMenuPanel = defineComponent(
   },
   {
     name: "BvnColumnMenuPanel",
-    props: {
-      control: { type: Object as PropType<ManagedOverlayPanelProps> },
-      initialFocus: { type: String as PropType<string | undefined> },
-    },
+    props: ["control", "initialFocus"],
   }
 );

@@ -13,7 +13,6 @@ import {
   defineComponent,
   h,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -25,58 +24,18 @@ import BvnSelect from "../controls/BvnSelect.vue";
 import { focusControlRef } from "../controls/focusRef";
 
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */
-const editorRuntimeProps = {
-  controller: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["controller"]
-    >,
-  },
-  label: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["label"]
-    >,
-  },
-  attrs: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["attrs"]
-    >,
-  },
-  editorRef: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["editorRef"]
-    >,
-  },
-  onChange: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onChange"]
-    >,
-  },
-  onBlur: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["onBlur"]
-    >,
-  },
-  onKeyDown: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onKeyDown"]
-    >,
-  },
-  className: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["className"]
-    >,
-  },
-};
+const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
+  className?: string;
+}))[] = [
+  "controller",
+  "label",
+  "attrs",
+  "editorRef",
+  "onChange",
+  "onBlur",
+  "onKeyDown",
+  "className",
+];
 
 const BvnCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
@@ -225,7 +184,7 @@ const BvnCellEditor = /* @__PURE__ */ withProps(
   ) {
     return createVNode(BvnCellEditorPresentation, { ...props });
   },
-  Object.keys(editorRuntimeProps) as (keyof typeof editorRuntimeProps)[],
+  editorRuntimeProps,
   { inheritAttrs: false }
 );
 export default BvnCellEditor;

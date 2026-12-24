@@ -3,7 +3,7 @@ import {
   FilterChipsChrome,
 } from "@adapttable/vue/adapter";
 import { ElTag } from "element-plus";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import { elementButton } from "../controls/button";
@@ -40,14 +40,6 @@ export const ElementFilterChips = defineComponent(
   },
   {
     name: "ElementFilterChips",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );

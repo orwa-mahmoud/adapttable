@@ -3,7 +3,7 @@ import {
   type FindBarChromeProps,
   type FindBarSlots,
 } from "@adapttable/vue/adapter";
-import { defineComponent, type PropType } from "vue";
+import { defineComponent } from "vue";
 
 import { useArkClasses } from "../context";
 import { arkButton, arkInput } from "../controls/basic";
@@ -42,18 +42,6 @@ export const ArkFindBar = defineComponent(
   },
   {
     name: "ArkFindBar",
-    props: {
-      find: {
-        type: Object as PropType<Omit<FindBarChromeProps, "slots">["find"]>,
-      },
-      labels: {
-        type: Object as PropType<Omit<FindBarChromeProps, "slots">["labels"]>,
-      },
-      className: {
-        type: String as PropType<
-          Omit<FindBarChromeProps, "slots">["className"]
-        >,
-      },
-    },
+    props: ["find", "labels", "className"],
   }
 );

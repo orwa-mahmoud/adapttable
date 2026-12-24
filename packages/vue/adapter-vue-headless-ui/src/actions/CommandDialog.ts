@@ -1,5 +1,5 @@
 import type { ManagedCommandPaletteSurfaceProps } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { HeadlessDialog } from "../controls/dialog";
 
@@ -45,21 +45,16 @@ export const HeadlessCommandDialog = defineComponent(
   },
   {
     name: "HeadlessCommandDialog",
-    props: {
-      open: { type: Boolean as PropType<Props["open"]>, default: undefined },
-      isCurrent: { type: Function as PropType<Props["isCurrent"]> },
-      getOpener: { type: Function as PropType<Props["getOpener"]> },
-      onClose: { type: Function as PropType<Props["onClose"]> },
-      label: { type: String as PropType<Props["label"]> },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          Props["children"]
-        >,
-        default: undefined,
-      },
-      className: { type: String as PropType<Props["className"]> },
-      dir: { type: String as PropType<Props["dir"]> },
-      container: { type: Object as PropType<Props["container"]> },
-    },
+    props: [
+      "open",
+      "isCurrent",
+      "getOpener",
+      "onClose",
+      "label",
+      "children",
+      "className",
+      "dir",
+      "container",
+    ],
   }
 );
