@@ -106,6 +106,15 @@ describe("icons", () => {
     }
   });
 
+  it("points the pin to the bottom down, and the one to the top up", () => {
+    const transformOf = (key: string) => {
+      const { container } = render(<>{iconForRowAction({ key })}</>);
+      return container.querySelector("svg")!.style.transform;
+    };
+    expect(transformOf(PIN_BOTTOM_ACTION_KEY)).toBe("rotate(180deg)");
+    expect(transformOf(PIN_TOP_ACTION_KEY)).toBe("");
+  });
+
   it("keeps a host icon and maps built-in keys to this kit's glyphs", () => {
     const host = <span data-testid="host" />;
     expect(iconForRowAction({ key: "edit", icon: host })).toBe(host);
