@@ -294,14 +294,17 @@ export function createMobileCards<TExtra>(
   const usePartClass = kit.usePartClass ?? noPartClass;
 
   /** Draws one line of a card: the field's label, if any, and its value. */
-  const lineOf =
-    (look: KitCardsLook, compact: boolean, className: string | undefined) =>
-    (
+  function lineOf(
+    look: KitCardsLook,
+    compact: boolean,
+    className: string | undefined
+  ) {
+    return function cardLine(
       id: string,
       label: ReactNode,
       value: ReactNode,
       flash?: ""
-    ): ReactElement => {
+    ): ReactElement {
       const labelled = Boolean(label);
       return (
         <div
@@ -325,6 +328,7 @@ export function createMobileCards<TExtra>(
         </div>
       );
     };
+  }
 
   /** The totals of the summary card, laid out as a card's fields are. */
   function Totals({

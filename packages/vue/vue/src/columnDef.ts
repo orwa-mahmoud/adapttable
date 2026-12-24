@@ -105,8 +105,7 @@ export function renderCell<TRow, TValue>(
     content = renderContent(context.column.cell, context);
   else if (slot) {
     // A slot added after the table's setup draws the column from now on.
-    if (context.value === null || context.value === undefined)
-      cellsDrawnOutside([context.column]);
+    if (context.value == null) cellsDrawnOutside([context.column]);
     content = slot(context);
   } else
     content =

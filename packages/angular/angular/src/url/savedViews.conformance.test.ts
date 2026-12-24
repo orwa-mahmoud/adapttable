@@ -1,7 +1,7 @@
 import { createMemoryAdapter } from "@adapttable/core";
 import {
-  type SavedViewDriver,
   savedViewConformanceTests,
+  type SavedViewDriver,
 } from "@adapttable/core/conformance";
 import { createEnvironmentInjector, EnvironmentInjector } from "@angular/core";
 import { TestBed } from "@angular/core/testing";

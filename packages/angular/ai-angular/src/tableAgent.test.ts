@@ -33,7 +33,7 @@ describe("tableAgent", () => {
     const release = feature.mount?.({
       injector,
       feature: () => feature,
-    } as FeatureMountContext);
+    } as unknown as FeatureMountContext);
     TestBed.tick();
     expect(release).toBeUndefined();
     expect(attach).not.toHaveBeenCalled();

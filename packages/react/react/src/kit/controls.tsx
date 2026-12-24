@@ -7,25 +7,25 @@
  * Every component here hands its props straight to a Chrome or a primitive.
  */
 
-import type {
-  AgentApprovalButtonProps,
-  AgentApprovalListProps,
-  BatchEditButtonProps,
-  ColumnGroupToggleButtonProps,
-  EditableCellActivateProps,
-  EditableCellButtonProps,
-  FilterHeaderMultiProps,
-  FilterHeaderRangeProps,
-  FilterHeaderSearchProps,
-  FilterHeaderSelectProps,
-  FindButtonProps,
-  GroupMoreButtonSlotProps,
-  RowEditButtonProps,
-  RowMoveMenuSlotProps,
-  RowReorderMoveButtonProps,
-  TreeToggleButtonProps,
+import {
+  type AgentApprovalButtonProps,
+  type AgentApprovalListProps,
+  type BatchEditButtonProps,
+  type ColumnGroupToggleButtonProps,
+  type EditableCellActivateProps,
+  type EditableCellButtonProps,
+  type FilterHeaderMultiProps,
+  type FilterHeaderRangeProps,
+  type FilterHeaderSearchProps,
+  type FilterHeaderSelectProps,
+  type FindButtonProps,
+  type GroupMoreButtonSlotProps,
+  isFromPopup,
+  type RowEditButtonProps,
+  type RowMoveMenuSlotProps,
+  type RowReorderMoveButtonProps,
+  type TreeToggleButtonProps,
 } from "@adapttable/core/binding";
-import { isFromPopup } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,

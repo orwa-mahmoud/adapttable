@@ -286,7 +286,13 @@ describe("injectFilterOptions", () => {
   it("states a failure that came without a reason", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const failed = injectFilterOptions(
-      { key: "f", options: () => Promise.reject() },
+      {
+        key: "f",
+        options: () =>
+          new Promise((_resolve, reject: (reason?: Error) => void) => {
+            reject();
+          }),
+      },
       { injector: injector() }
     );
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -64,6 +64,14 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
+  warnWithoutWiring(features, brought);
+}
+
+/** Name the code filed without what joins it to the table. */
+function warnWithoutWiring(
+  features: readonly AdaptTableFeature[],
+  brought: (name: CodeName) => boolean
+): void {
   if (brought("editing") && !featureImplementation(features, EDITING_VIEW))
     warnFiledByHand("editing");
   if (brought("exportCsv") && !featureImplementation(features, TABLE_EXPORT))

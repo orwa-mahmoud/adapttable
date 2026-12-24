@@ -91,7 +91,8 @@ const FINGER = 44;
 /** What a press on a checkbox may hit: its label, or the box alone. */
 const targetOf = (checkbox: Locator) =>
   checkbox.evaluate((box) => {
-    const target = (box as HTMLInputElement).labels?.[0] ?? box;
+    const target =
+      (box as HTMLInputElement).labels?.[0] ?? box.closest("label") ?? box;
     const { x, y, width, height } = target.getBoundingClientRect();
     return { x, y, width, height };
   });
@@ -109,7 +110,11 @@ for (const kit of KITS) {
       const checkbox = card.getByRole("checkbox").first();
       await expect(checkbox).not.toBeChecked();
       await checkbox.evaluate((box) => {
-        ((box as HTMLInputElement).labels?.[0] ?? box).scrollIntoView({
+        (
+          (box as HTMLInputElement).labels?.[0] ??
+          box.closest("label") ??
+          box
+        ).scrollIntoView({
           block: "center",
           behavior: "instant",
         });

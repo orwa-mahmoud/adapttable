@@ -1,7 +1,7 @@
 import { createMemoryAdapter } from "@adapttable/core";
 import {
-  type SavedViewDriver,
   savedViewConformanceTests,
+  type SavedViewDriver,
 } from "@adapttable/core/conformance";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

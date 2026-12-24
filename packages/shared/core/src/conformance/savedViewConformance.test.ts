@@ -8,8 +8,8 @@ import {
   createUrlSliceStore,
 } from "../url/viewStateStore";
 import {
-  type SavedViewDriver,
   savedViewConformanceTests,
+  type SavedViewDriver,
 } from "./savedViewConformance";
 
 /** A table on core's own stores. */
