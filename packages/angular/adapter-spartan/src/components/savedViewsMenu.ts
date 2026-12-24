@@ -10,6 +10,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
+  AdaptFieldEscape,
   isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
@@ -42,6 +43,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 @Component({
   imports: [
     AdaptComposingKeys,
+    AdaptFieldEscape,
     BrnPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
@@ -136,6 +138,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              [adaptFieldEscape]="name() !== ''"
+              (fieldEscape)="name.set('')"
               (keydown.enter)="saveOnEnter($event)"
             />
             <button

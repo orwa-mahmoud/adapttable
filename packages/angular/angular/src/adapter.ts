@@ -241,6 +241,7 @@ export {
   type FindBarSlots,
 } from "./find/findBar";
 export { AdaptComposingKeys } from "./focus/composingKeys";
+export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,

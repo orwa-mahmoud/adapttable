@@ -10,6 +10,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
+  AdaptFieldEscape,
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
@@ -50,6 +51,7 @@ import { keepRemovedContentInside } from "./removedContent";
   imports: [
     AdaptComposingKeys,
     AdaptDialogToggle,
+    AdaptFieldEscape,
     AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
@@ -152,6 +154,8 @@ import { keepRemovedContentInside } from "./removedContent";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
                 (keydown.enter)="saveOnEnter($event)"
               />
               <button

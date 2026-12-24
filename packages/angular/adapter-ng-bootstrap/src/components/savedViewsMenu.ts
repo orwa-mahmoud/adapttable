@@ -10,6 +10,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
+  AdaptFieldEscape,
   isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
@@ -42,6 +43,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
   selector: "adapt-saved-views-menu",
   imports: [
     AdaptComposingKeys,
+    AdaptFieldEscape,
     NgbDropdown,
     NgbDropdownMenu,
     NgbDropdownToggle,
@@ -131,6 +133,8 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
                 (keydown.enter)="saveOnEnter($event)"
               />
               <button

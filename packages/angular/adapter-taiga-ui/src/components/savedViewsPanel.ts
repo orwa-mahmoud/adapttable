@@ -1,5 +1,6 @@
 import type { SavedView, TableLabels } from "@adapttable/angular";
 import {
+  AdaptFieldEscape,
   AdaptSavedViewGlyph,
   AdaptSavedViewsPanelChrome,
   isComposingKey,
@@ -247,7 +248,7 @@ class AdaptSavedViewsRow {
  * keyboard cannot finish.
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [AdaptFieldEscape, ...TAIGA_CONTROLS],
   selector: "adapt-saved-views-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<tui-textfield
@@ -258,6 +259,8 @@ class AdaptSavedViewsRow {
       [value]="props().value"
       style="flex: 1 1 auto; min-width: 0"
       (input)="changed($event)"
+      adaptFieldEscape
+      (fieldEscape)="props().onCancel()"
       (keydown)="key($event)"
   /></tui-textfield>`,
 })
@@ -279,13 +282,12 @@ class AdaptSavedViewsInput {
   }
 
   /**
-   * Enter keeps the name. Escape puts the old one back. An input method
-   * that is composing a word takes both keys first.
+   * Enter keeps the name, unless an input method is composing a word. The
+   * field takes Escape itself, ahead of the layers around the panel.
    */
   protected key(event: KeyboardEvent): void {
     if (isComposingKey(event)) return;
     if (event.key === "Enter") this.props().onCommit();
-    if (event.key === "Escape") this.props().onCancel();
   }
 }
 
