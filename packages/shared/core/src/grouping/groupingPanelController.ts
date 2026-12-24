@@ -226,7 +226,12 @@ function isDraggedByPopup(event: GroupingDragEventLike): boolean {
     clientX,
     clientY
   );
-  return pressed != null && isFromPopup(currentTarget, pressed);
+  // A point outside the heading says nothing of a panel inside it.
+  return (
+    pressed != null &&
+    currentTarget.contains(pressed) &&
+    isFromPopup(currentTarget, pressed)
+  );
 }
 
 /** The chip's element, for its writing direction; `isRtlElement` tolerates stubs. */

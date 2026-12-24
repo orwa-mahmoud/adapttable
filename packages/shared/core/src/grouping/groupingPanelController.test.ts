@@ -329,6 +329,25 @@ describe("grouping panel controller: drag", () => {
     expect(controller.getSnapshot().drag).toBeUndefined();
   });
 
+  it("moves a column when the pointer is reported outside its header", () => {
+    const { controller } = harness();
+    const header = document.createElement("th");
+    document.body.append(header);
+    const known = document.elementFromPoint;
+    document.elementFromPoint = () => document.body;
+    const event = dragEvent(undefined, {
+      target: header,
+      currentTarget: header,
+      clientX: 0,
+      clientY: 0,
+    });
+    controller.startDrag("team", "header", event);
+    document.elementFromPoint = known;
+    header.remove();
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().drag?.key).toBe("team");
+  });
+
   it("tracks the hovered boundary and ignores foreign drags", () => {
     const { controller } = harness({ groupBy: ["team"] });
     controller.dragEnter(0, dragEvent("status"));
