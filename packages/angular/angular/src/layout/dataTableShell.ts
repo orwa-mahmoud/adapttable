@@ -211,6 +211,7 @@ import type {
 import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
+import { boxLoadMore } from "./boxLoadMore";
 import {
   createdInBrowser,
   loadDefaultWindow,
@@ -2309,6 +2310,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const scrollRows = computed(
       () => pinnedRows()?.scroll ?? table.source().rows
     );
+    const drawnScrollBox = (): HTMLElement | null =>
+      (table.isMobile()
+        ? this.mobileCards()?.scrollElement()
+        : this.desktopTable()?.scrollElement()) ?? null;
     const bodyWindow = resources.use(
       "body-window",
       [
@@ -2337,10 +2342,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           virtualizer,
           rowKey: (row) => this.rowKey()(row),
           maxHeight: this.maxHeight(),
-          scrollBox: () =>
-            (table.isMobile()
-              ? this.mobileCards()?.scrollElement()
-              : this.desktopTable()?.scrollElement()) ?? null,
+          scrollBox: drawnScrollBox,
           root: () => this.root()?.nativeElement ?? null,
           printing: this.nativePrinting,
           awaited: this.awaitedWindow,
@@ -2534,8 +2536,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         { ...table },
         Object.getOwnPropertyDescriptors(table)
       );
-      // A page sentinel below a bounded virtual body never leaves view.
-      // The virtualizer requests more rows only at its own scroll end.
+      // A page sentinel below a box the rows scroll in never leaves view.
+      Object.defineProperty(model, "loadMoreAttrs", {
+        value: (): Attrs =>
+          this.maxHeight() != null && table.source().rows.length > 0
+            ? {}
+            : table.loadMoreAttrs(),
+      });
+      // A bounded virtual body requests more rows at its own scroll end.
       Object.defineProperty(model, "canLoadMore", {
         value: computed(
           () =>
@@ -2546,6 +2554,20 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       });
       return model;
     });
+    resources.use("box-load-more", [viewTable, viewsLayout], (injector) =>
+      boxLoadMore({
+        box: computed(() => {
+          if (this.maxHeight() == null) return null;
+          return viewsLayout?.body()
+            ? viewsLayout.scrollBox()
+            : drawnScrollBox();
+        }),
+        enabled: viewTable.canLoadMore,
+        itemCount: computed(() => table.source().rows.length),
+        loadMore: table.loadMore,
+        injector,
+      })
+    );
     this.view.set({
       table: viewTable,
       classNames: this.classNames,

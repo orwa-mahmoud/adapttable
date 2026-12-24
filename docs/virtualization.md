@@ -84,10 +84,13 @@ real measured sizes (like the `140` above) when your cells differ.
   are rendered beyond the visible window to keep scrolling smooth.
 - Inside a `maxHeight` box the page-level **Load more** button and
   infinite-scroll sentinel are suppressed: the box never grows, so the virtual
-  window extends itself at the box's scroll end instead.
+  window extends itself at the box's scroll end instead. Without a window, a
+  `maxHeight` box loads the next page as it nears its own end too, with the
+  **Load more** button below it.
 - Ant Design maps `virtualize()` to antd's **native** virtual table mode on
   desktop; on mobile the cards window through the shared engine, just like
-  every other adapter, and the page-level sentinel keeps loading more.
+  every other adapter, and the page-level sentinel keeps loading more, or the
+  cards' own box under `maxHeight`.
   `virtualize({ virtualizeColumns: true })` has no effect there: antd owns its scroller, so there is
   no measured box for the horizontal window, and every column stays in the DOM.
 

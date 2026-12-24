@@ -9,10 +9,11 @@ import {
 import { virtualize as bareVirtualize } from "@adapttable/react/features";
 import { act, render, within } from "@testing-library/react";
 import { ConfigProvider } from "antd";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
+import { virtualize } from "./virtualize";
 
 interface Row {
   id: string;
@@ -215,5 +216,97 @@ describe("the desktop table antd scrolls itself", () => {
     act(() => source?.fetchNextPage());
     expect(source?.rows).toHaveLength(20);
     expect(part("header-cell")).toBe(header);
+  });
+});
+
+describe("endless rows in a box antd or the card list scrolls", () => {
+  const LIMIT = 5;
+  const ROW_HEIGHT = 50;
+  const BOX_HEIGHT = 300;
+  let shown = 0;
+  const isBox = (element: HTMLElement) =>
+    element.matches(".ant-table-body, .ant-table-tbody-virtual-holder") ||
+    element.style.maxHeight === `${String(BOX_HEIGHT)}px`;
+  /** An observer that reports what it watches as soon as it watches it. */
+  const reporting = (entry: object) =>
+    class {
+      #live = true;
+      readonly #report: (entries: object[]) => void;
+      constructor(report: (entries: object[]) => void) {
+        this.#report = report;
+      }
+      observe(target: Element) {
+        setTimeout(() => {
+          if (this.#live) this.#report([{ ...entry, target }]);
+        });
+      }
+      unobserve() {
+        return undefined;
+      }
+      disconnect() {
+        this.#live = false;
+      }
+    };
+  /** Long enough for a runaway to load every page. */
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
+    });
+
+  beforeEach(() => {
+    // A marker below the box never leaves the view.
+    vi.stubGlobal("IntersectionObserver", reporting({ isIntersecting: true }));
+    vi.stubGlobal("ResizeObserver", reporting({ borderBoxSize: [] }));
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return isBox(this) ? Math.min(shown * ROW_HEIGHT, BOX_HEIGHT) : 0;
+      }
+    );
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return isBox(this) ? shown * ROW_HEIGHT : 0;
+      }
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it.each<[string, boolean, readonly TableFeature<Row>[]]>([
+    ["the plain table", false, []],
+    ["the virtual table", false, [virtualize()]],
+    ["the cards", true, []],
+    ["the windowed cards", true, [virtualize()]],
+  ])("fills %s and stops", async (_, forceMobile, features) => {
+    const urlAdapter = createMemoryAdapter("");
+    function Harness() {
+      const source = useFrontendData<Row>({
+        data: ROWS,
+        urlAdapter,
+        columns,
+        paginationMode: "infinite",
+        defaults: { limit: LIMIT },
+      });
+      shown = source.rows.length;
+      return (
+        <DataTable
+          source={source}
+          columns={columns}
+          rowKey={(r) => r.id}
+          maxHeight={BOX_HEIGHT}
+          forceMobile={forceMobile}
+          features={features}
+        />
+      );
+    }
+    render(<Harness />);
+    expect(shown).toBe(LIMIT);
+    await settle();
+    // The first page leaves the box short, so more follow until it scrolls.
+    expect(shown * ROW_HEIGHT).toBeGreaterThan(BOX_HEIGHT);
+    expect(shown).toBeLessThan(ROWS.length / 2);
   });
 });

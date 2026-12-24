@@ -105,6 +105,8 @@ export interface ViewsRuntime {
   attach<TRow>(input: ViewsAttachInput<TRow>): {
     readonly contribution: Signal<ViewsContribution>;
     readonly body: Signal<ViewBodyOutlet | null>;
+    /** The element that body is drawn in, which scrolls under `maxHeight`. */
+    readonly scrollBox: Signal<HTMLElement | null>;
   };
 }
 

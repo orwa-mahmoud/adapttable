@@ -137,7 +137,8 @@ export function virtualizeTests(
           paginationMode="infinite"
           [maxHeight]="maxHeight()"
           [columnLayout]="columnLayout"
-          [defaults]="defaults"
+          [defaults]="defaults()"
+          [forceMobile]="forceMobile()"
           [features]="features()"
         />
       `,
@@ -148,7 +149,8 @@ export function virtualizeTests(
       readonly maxHeight = input<number | undefined>(undefined);
       readonly data = input(ITEMS);
       readonly rowKey = (row: Item) => row.id;
-      readonly defaults = { limit: 25 };
+      readonly defaults = input({ limit: 25 });
+      readonly forceMobile = input(false);
       readonly columnLayout = {
         hidden: [],
         order: [],
@@ -215,6 +217,92 @@ export function virtualizeTests(
         // the other twenty-one stand in below at their estimate.
         expect(renderedRowIds()).toEqual(["0", "1", "2", "3"]);
         expect(spacerHeight()).toBe(`${String(21 * 40)}px`);
+      });
+    });
+
+    describe(`endless rows in a box (${kit.name} Angular)`, () => {
+      const PAGE = 12;
+      const HEIGHT = 200;
+      const drawn = (within: ParentNode = document) =>
+        within.querySelectorAll(`${kitSelector("row")}, ${kitSelector("card")}`)
+          .length;
+      const isBox = (element: HTMLElement) =>
+        element.matches('[style*="max-height"]');
+      /** An observer that reports what it watches as soon as it watches it. */
+      const reporting = (entry: object) =>
+        class {
+          #live = true;
+          readonly #report: (entries: object[]) => void;
+          constructor(report: (entries: object[]) => void) {
+            this.#report = report;
+          }
+          observe(target: Element) {
+            setTimeout(() => {
+              if (this.#live) this.#report([{ ...entry, target }]);
+            });
+          }
+          unobserve() {
+            return undefined;
+          }
+          disconnect() {
+            this.#live = false;
+          }
+        };
+
+      beforeEach(() => {
+        // The area below the box never leaves the view.
+        stub(globalThis, "IntersectionObserver", {
+          value: reporting({ isIntersecting: true }),
+        });
+        stub(globalThis, "ResizeObserver", {
+          value: reporting({
+            borderBoxSize: [],
+            contentRect: { width: 0, height: 0 },
+          }),
+        });
+        stub(Element.prototype, "clientHeight", {
+          get(this: HTMLElement) {
+            return isBox(this) ? HEIGHT : 0;
+          },
+        });
+        stub(Element.prototype, "scrollHeight", {
+          get(this: HTMLElement) {
+            return isBox(this) ? drawn(this) * 40 : 0;
+          },
+        });
+      });
+
+      it.each([
+        ["desktop", false],
+        ["phone", true],
+      ])("loads a page as the %s box is scrolled", async (_, forceMobile) => {
+        const fixture = await mount({
+          data: Array.from({ length: 200 }, (_row, index) => ({
+            id: String(index),
+            c0: String(index),
+          })),
+          defaults: { limit: PAGE },
+          maxHeight: HEIGHT,
+          forceMobile,
+        });
+        /** Long enough for a runaway to load every page. */
+        const settle = async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 100);
+          });
+          await fixture.whenStable();
+        };
+        await settle();
+        expect(drawn()).toBe(PAGE);
+
+        const box = [
+          ...document.querySelectorAll<HTMLElement>("[data-adapttable-part]"),
+        ].find(isBox);
+        if (!box) throw new Error("the box is not drawn");
+        box.scrollTop = PAGE * 40 - HEIGHT;
+        box.dispatchEvent(new Event("scroll"));
+        await settle();
+        expect(drawn()).toBe(PAGE * 2);
       });
     });
   });

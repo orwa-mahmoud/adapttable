@@ -1713,7 +1713,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `ChromeRenderModelInput`) and `SummaryCellsCache` build what the body
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
   `estimateBodyItemSize`, `bodySentinelCount`, `bodyCanLoadMore`,
-  `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
+  `fetchNextBodyPage`, `watchBoxEnd`, `pinnedScrollRows`, `hasLoadedChildren`,
   `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
   which window is armed. `windowByDefault` (`WindowDefaultInput`,

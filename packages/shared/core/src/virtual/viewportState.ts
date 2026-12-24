@@ -85,6 +85,45 @@ export function fetchNextBodyPage(
   if (source.hasNextPage && !source.isFetchingNextPage) source.fetchNextPage();
 }
 
+/** How near its end a scroll box asks for the next page, in pixels. */
+const BOX_END_DISTANCE = 200;
+
+/**
+ * Ask for the next page each time a scroll box is near its end: as it is
+ * scrolled, and as it gets its size, so a page too short to fill the box is
+ * followed by the next. A box that is not on screen has no height and asks
+ * for nothing.
+ *
+ * A marker below the box cannot do this: the box never grows, so the marker
+ * would stay in view and load every page.
+ *
+ * @param box - The element the rows scroll in.
+ * @param onNearEnd - Called while the end is near; the caller decides whether
+ *   there is a page to fetch.
+ * @returns Stops watching.
+ *
+ * @public
+ */
+export function watchBoxEnd(
+  box: HTMLElement,
+  onNearEnd: () => void
+): () => void {
+  const check = (): void => {
+    const left = box.scrollHeight - box.scrollTop - box.clientHeight;
+    if (box.clientHeight > 0 && left <= BOX_END_DISTANCE) onNearEnd();
+  };
+  box.addEventListener("scroll", check, { passive: true });
+  const observer =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(check);
+  observer?.observe(box);
+  return () => {
+    box.removeEventListener("scroll", check);
+    observer?.disconnect();
+  };
+}
+
 /**
  * Pinned rows and the list the window scrolls: every row when nothing is
  * pinned.

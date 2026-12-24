@@ -96,7 +96,6 @@ import {
   type ReactNode,
   type Ref,
   type TdHTMLAttributes,
-  type UIEventHandler,
   useCallback,
   useContext,
   useMemo,
@@ -114,6 +113,7 @@ import {
   useAntdRowScroll,
   useAntdRowScrollHandles,
 } from "./antdRowScroll";
+import { useAntdScrollBox } from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
   buildColumns,
@@ -140,28 +140,6 @@ import type { DataTableProps } from "./types";
 // Table always nests its rows in Spin, even when loading is false. Its
 // default live region would repeat every cell beside our status announcer.
 const SILENT_TABLE_LOADING = { spinning: false, "aria-live": "off" };
-
-/**
- * antd renders virtual rows inside its own fixed-height scroll container, so
- * the page-level infinite-scroll sentinel never reaches the viewport. This
- * pages in the next slice when that internal scroll nears its end instead.
- */
-function virtualScrollEndHandler<TRow>(
-  source: TableSource<TRow>,
-  active: boolean
-): UIEventHandler<HTMLElement> {
-  return (event) => {
-    if (!active) return;
-    const el = event.currentTarget;
-    if (
-      source.hasNextPage &&
-      !source.isFetchingNextPage &&
-      el.scrollHeight - el.scrollTop - el.clientHeight <= 80
-    ) {
-      source.fetchNextPage();
-    }
-  };
-}
 
 /**
  * Adapt the shared `(row, index) => string | undefined` contract to antd's
@@ -834,7 +812,8 @@ function resolveSize(
  * own native virtual `<Table>`, so this is gated to the card body and never
  * touches that path. Without `maxHeight` the cards flow in the page and the
  * page-level sentinel stays the load-more trigger. With `maxHeight` the list
- * itself is the scroll box, matching every other kit.
+ * itself is the scroll box and loads as it nears its end, matching every
+ * other kit.
  */
 /** What the mobile card list needs to draw itself, windowed or whole. */
 interface CardWindow<TRow> {
@@ -846,15 +825,24 @@ interface CardWindow<TRow> {
   listStyle: ReturnType<typeof mobileCardListStyle>;
 }
 
-/** The box a card list scrolls in, and the callback that takes it. */
-function useScrollBox(): readonly [
+/**
+ * The box a card list scrolls in, and the callback that takes it and hands it
+ * on when the list has a height of its own.
+ */
+function useScrollBox(
+  handOn: ((node: HTMLElement | null) => void) | undefined
+): readonly [
   box: { readonly current: HTMLElement | null },
   attach: (node: HTMLElement | null) => void,
 ] {
   const boxRef = useRef<HTMLElement | null>(null);
-  const attach = useCallback((node: HTMLElement | null) => {
-    boxRef.current = node;
-  }, []);
+  const attach = useCallback(
+    (node: HTMLElement | null) => {
+      boxRef.current = node;
+      handOn?.(node);
+    },
+    [handOn]
+  );
   return [boxRef, attach];
 }
 
@@ -869,6 +857,7 @@ function AntdCardWindow<TRow>({
   rows,
   rowKey,
   scrollTarget,
+  attachBox,
   props,
   virtualize,
   isPaged,
@@ -880,6 +869,8 @@ function AntdCardWindow<TRow>({
   rowKey: (row: TRow) => string;
   /** Where the window keeps find's scroll while it windows. */
   scrollTarget: AntdRowScroll["cards"];
+  /** The table's shared scroll callback, which loads pages for a box. */
+  attachBox: (node: HTMLElement | null) => void;
   props: Readonly<ComposedProps<TRow>>;
   /** The resolved decision: antd's own virtual Table owns the desktop path. */
   virtualize: boolean;
@@ -889,9 +880,9 @@ function AntdCardWindow<TRow>({
   children: (window: CardWindow<TRow>) => ReactNode;
 }>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
-  const [scrollRef, listRef] = useScrollBox();
   const listStyle = mobileCardListStyle(props.maxHeight);
   const inBox = props.maxHeight != null;
+  const [scrollRef, listRef] = useScrollBox(inBox ? attachBox : undefined);
   // The window measures a new list of keys from the start.
   const keys = useMemo(() => rows.map((row) => rowKey(row)), [rows, rowKey]);
   const finish = (window: KeyedWindow) => (
@@ -1070,7 +1061,6 @@ interface DataTableBodyRegionProps<TRow> {
   rowSelection: TableProps<GroupedDataRecord<TRow>>["rowSelection"];
   expandable: TableProps<GroupedDataRecord<TRow>>["expandable"];
   summary: TableProps<GroupedDataRecord<TRow>>["summary"];
-  handleVirtualScroll: UIEventHandler<HTMLElement>;
   handleChange: TableProps<TRow>["onChange"];
   minWidth: number;
   hasPinned: boolean;
@@ -1107,7 +1097,6 @@ type DesktopTableBodyProps<TRow> = Readonly<{
   virtualize: boolean;
   grouping: GroupingBundle<TRow> | undefined;
   sticky: StickyHeader | undefined;
-  handleVirtualScroll: UIEventHandler<HTMLElement>;
   rowSelection: TableProps<GroupedDataRecord<TRow>>["rowSelection"];
   expandable: TableProps<GroupedDataRecord<TRow>>["expandable"];
   summary: TableProps<GroupedDataRecord<TRow>>["summary"];
@@ -1147,7 +1136,6 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   virtualize,
   grouping,
   sticky,
-  handleVirtualScroll,
   rowSelection,
   expandable,
   summary,
@@ -1285,7 +1273,6 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
       bordered={bordered}
       virtual={virtualize && !grouping}
       sticky={sticky}
-      onScroll={handleVirtualScroll}
       rowSelection={rowSelection}
       expandable={expandable}
       summary={summary}
@@ -1574,7 +1561,6 @@ function DataTableBodyRegion<TRow>(
     rowSelection,
     expandable,
     summary,
-    handleVirtualScroll,
     handleChange,
     minWidth,
     hasPinned,
@@ -1642,7 +1628,6 @@ function DataTableBodyRegion<TRow>(
       virtualize={virtualize}
       grouping={grouping}
       sticky={sticky}
-      handleVirtualScroll={handleVirtualScroll}
       rowSelection={rowSelection}
       expandable={expandable}
       summary={summary}
@@ -1709,6 +1694,17 @@ function antdVirtualBody<TRow>(
   grouping: GroupingState<TRow> | undefined
 ): boolean {
   return props.virtualize === true && !grouping && !chrome.isPaged;
+}
+
+/** The box antd scrolls an endless desktop table's rows in, if it draws one. */
+function desktopBoxOf<TRow>(
+  chrome: DataTableShellResult<TRow>["chrome"],
+  virtualBody: boolean,
+  maxHeight: number | undefined
+): "body" | "virtual" | undefined {
+  if (chrome.body !== "desktop" || chrome.isPaged) return undefined;
+  if (virtualBody) return "virtual";
+  return maxHeight == null ? undefined : "body";
 }
 
 /** The surface, laid out with antd's spacing; popups follow fullscreen. */
@@ -1855,15 +1851,17 @@ function AntdViewBody<TRow>({
   const inScrollBox =
     props.maxHeight != null || (virtualBody && c.body === "desktop");
   const resolvedTableLabel = table.getTableProps()["aria-label"];
-  const handleVirtualScroll = useMemo(
-    () =>
-      virtualScrollEndHandler(
-        source,
-        virtualBody && !c.isPaged && !source.error
-      ),
-    [source, virtualBody, c.isPaged]
-  );
   const treeEntries = tree?.entries;
+  useAntdScrollBox({
+    table: rowScroll.table,
+    kind: desktopBoxOf(c, virtualBody, props.maxHeight),
+    attach: view.tableProps.virtualScrollRef,
+    hasNextPage: source.hasNextPage && !source.error,
+    loadNext: () => {
+      if (!source.isFetchingNextPage) source.fetchNextPage();
+    },
+    rowCount: treeEntries?.length ?? source.rows.length,
+  });
   const reorderIndices = useMemo(
     () =>
       rowReorder
@@ -2182,6 +2180,7 @@ function AntdViewBody<TRow>({
         rows={source.rows}
         rowKey={getRowId}
         scrollTarget={rowScroll.cards}
+        attachBox={view.tableProps.virtualScrollRef}
         props={props}
         virtualize={virtualBody}
         isPaged={c.isPaged}
@@ -2229,7 +2228,6 @@ function AntdViewBody<TRow>({
             rowSelection={rowSelection}
             expandable={expandable}
             summary={summary}
-            handleVirtualScroll={handleVirtualScroll}
             handleChange={handleChange}
             minWidth={minWidth}
             hasPinned={hasPinned}
