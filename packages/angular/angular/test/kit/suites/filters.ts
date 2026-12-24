@@ -299,12 +299,12 @@ export function filtersTests(
       it.each(["popover", "drawer"] as const)(
         "keeps the focus in the %s's field while a filter is typed",
         async (mode) => {
-          const { ids, field, type, openFilters, settle } = await mount(
+          const { part, ids, field, type, openFilters, settle } = await mount(
             [filters(DEFS)],
             mode
           );
           await openFilters();
-          const name = field("Name")!.querySelector<HTMLInputElement>("input")!;
+          const name = part<HTMLInputElement>("filter-input", field("Name"))!;
           await vi.waitFor(() => {
             name.focus();
             expect(document.activeElement).toBe(name);
@@ -326,7 +326,7 @@ export function filtersTests(
             mode
           );
           await openFilters();
-          const name = field("Name")!.querySelector<HTMLInputElement>("input")!;
+          const name = part<HTMLInputElement>("filter-input", field("Name"))!;
           name.focus();
           const escape = async (isComposing: boolean) => {
             name.dispatchEvent(
