@@ -18,13 +18,16 @@ import {
   FullscreenOverlayContainer,
   OverlayContainer,
 } from "@angular/cdk/overlay";
-import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { MatBadge } from "@angular/material/badge";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  type Type,
+} from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
-import { MatProgressBar } from "@angular/material/progress-bar";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -45,11 +48,10 @@ export type {
   selector: "adapt-data-table",
   host: { class: "adapt-material" },
   imports: [
-    MatBadge,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressBar,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
@@ -77,6 +79,10 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly inheritedDirection = inject(Directionality, {
     optional: true,
   });
+
+  protected override loadRefreshBar(): Promise<Type<unknown>> {
+    return import("./components/refreshBar").then((mod) => mod.AdaptRefreshBar);
+  }
 
   /**
    * Material takes direction from CDK `Directionality`. It has no runtime

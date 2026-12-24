@@ -1,6 +1,7 @@
 import type {
   ConfirmHandler,
   RowAction,
+  RowActionParts,
   RowActionsContext,
   RowActionsLayout,
   RowActionsRenderer,
@@ -8,7 +9,6 @@ import type {
 } from "@adapttable/angular";
 import {
   AdaptActionIcon,
-  AdaptPanelFocus,
   resolveRenderer,
   rowActionItems,
   runRowAction,
@@ -18,22 +18,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
   input,
-  signal,
-  viewChild,
 } from "@angular/core";
-import { TuiHintDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { type DataTableClassNames } from "../types";
 
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  */
 
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  *
  * @internal
  */
@@ -41,11 +37,9 @@ import { type DataTableClassNames } from "../types";
   selector: "adapt-row-actions",
   imports: [
     AdaptActionIcon,
-    AdaptPanelFocus,
     ...TAIGA_CONTROLS,
     NgComponentOutlet,
     NgTemplateOutlet,
-    TuiHintDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -54,11 +48,6 @@ import { type DataTableClassNames } from "../types";
 export class AdaptRowActions<TRow> {
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
-  protected readonly menuOpen = signal(false);
-  private readonly trigger = viewChild<
-    ElementRef<HTMLButtonElement>,
-    ElementRef<HTMLButtonElement>
-  >("trigger", { read: ElementRef });
   /** The row. */
   readonly row = input.required<TRow>();
   /** Its actions. */
@@ -67,8 +56,14 @@ export class AdaptRowActions<TRow> {
   readonly confirm = input.required<ConfirmHandler>();
   /** Resolved labels. */
   readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
+  /** A strip of buttons, or the menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+  /**
+   * What `rowActions()` brings: the menu, and the hint on a blocked action.
+   * Without it the actions are a strip of buttons, and a blocked one says why
+   * in its title.
+   */
+  readonly parts = input<RowActionParts>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();
@@ -91,10 +86,13 @@ export class AdaptRowActions<TRow> {
     rowActionItems(this.actions(), this.row())
   );
 
+  /** Run an action, behind its confirmation. */
+  protected readonly runAction = (action: RowAction<TRow>): void => {
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+  };
+
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.menuOpen.set(false);
-    this.trigger()?.nativeElement.focus();
-    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+    this.runAction(action);
   }
 }

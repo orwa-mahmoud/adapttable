@@ -1,9 +1,10 @@
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  */
 import type {
   ConfirmHandler,
   RowAction,
+  RowActionParts,
   RowActionsContext,
   RowActionsLayout,
   RowActionsRenderer,
@@ -16,34 +17,24 @@ import {
   runRowAction,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
-import { CdkMenuModule, CdkMenuTrigger } from "@angular/cdk/menu";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  viewChild,
 } from "@angular/core";
 
 import type { DataTableClassNames } from "../types";
-import { AdaptCdkMenuDirection } from "./cdkMenuDirection";
 
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  *
  * @internal
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [
-    AdaptActionIcon,
-    CdkMenuModule,
-    A11yModule,
-    AdaptCdkMenuDirection,
-    NgComponentOutlet,
-    NgTemplateOutlet,
-  ],
+  imports: [AdaptActionIcon, A11yModule, NgComponentOutlet, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
@@ -59,8 +50,13 @@ export class AdaptRowActions<TRow> {
   readonly confirm = input.required<ConfirmHandler>();
   /** Resolved labels. */
   readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
+  /** A strip of buttons, or the menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+  /**
+   * What `rowActions()` brings: the menu. Without it the actions are a strip
+   * of buttons.
+   */
+  readonly parts = input<RowActionParts>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();
@@ -79,15 +75,17 @@ export class AdaptRowActions<TRow> {
     resolveRenderer(this.render(), this.context())
   );
 
-  private readonly menu = viewChild(CdkMenuTrigger);
-
   protected readonly items = computed(() =>
     rowActionItems(this.actions(), this.row())
   );
 
+  /** Run an action, behind its confirmation. */
+  protected readonly runAction = (action: RowAction<TRow>): void => {
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+  };
+
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.menu()?.close();
-    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+    this.runAction(action);
   }
 }

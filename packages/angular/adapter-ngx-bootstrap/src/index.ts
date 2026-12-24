@@ -87,3 +87,5 @@ export {
   AdaptDialogToggle as ɵAdaptDialogToggle,
   injectBootstrapOverlayContainer as ɵinjectBootstrapOverlayContainer,
 } from "./components/bootstrapOverlay";
+/** @internal The parts `rowActions()` brings, from an entry of its own. */
+export { ROW_ACTION_PARTS as ɵROW_ACTION_PARTS } from "./components/rowActionParts";

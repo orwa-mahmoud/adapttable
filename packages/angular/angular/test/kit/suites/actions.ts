@@ -13,6 +13,15 @@ import { TestBed } from "@angular/core/testing";
 
 import type { AngularKitUnderTest } from "../kit";
 
+/** The kits whose library has a tooltip `rowActions()` brings. */
+const TOOLTIP_KITS: ReadonlySet<string> = new Set([
+  "angular-material",
+  "ng-bootstrap",
+  "ngx-bootstrap",
+  "spartan",
+  "taiga-ui",
+]);
+
 /**
  * The shared `actions.test.ts` suite: behaviour every Angular kit shows.
  *
@@ -280,6 +289,51 @@ export function actionsTests(
         expect(edits).toEqual(["1"]);
         expect(duplicated).toEqual(["1"]);
         expect(deleted).toEqual(["1"]);
+      });
+
+      it("says why an action is blocked in the kit's tooltip, which rowActions() brings", async () => {
+        const blocked = (root: ParentNode) =>
+          [
+            ...root.querySelectorAll<HTMLElement>(kitSelector("action-button")),
+          ].find((button) => button.getAttribute("aria-label") === "Blocked")!;
+        const composed = await mount([rowActions(actions)]);
+        const own = blocked(composed.element);
+        expect(own.title).toBe("Locked");
+        expect(own.closest("adapt-row-action-hint") !== null).toBe(
+          TOOLTIP_KITS.has(kit.name)
+        );
+        composed.fixture.destroy();
+        document.body.innerHTML = "";
+
+        // A feature written by hand says it with the button's own title.
+        const plain = await mount([
+          { id: "mine", apply: () => ({ rowActions: actions }) },
+        ]);
+        const native = blocked(plain.element);
+        expect(native.title).toBe("Locked");
+        expect(native.closest("adapt-row-action-hint")).toBeNull();
+      });
+
+      it("keeps every action in reach when a feature by hand asks for the menu", async () => {
+        const warned = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        const { part, parts, settle } = await mount([
+          {
+            id: "mine",
+            apply: () => ({ rowActions: actions, rowActionsLayout: "menu" }),
+          },
+        ]);
+        // The menu comes with the kit's rowActions(); the strip needs nothing.
+        expect(part("row-actions-trigger")).toBeNull();
+        parts<HTMLButtonElement>(
+          "action-button",
+          part("actions-cell") ?? undefined
+        )[0]!.click();
+        await settle();
+        expect(edits).toEqual(["1"]);
+        expect(warned.mock.calls.flat().join(" ")).toContain(
+          'rowActions(actions, { layout: "menu" })'
+        );
+        warned.mockRestore();
       });
 
       it("asks before deleting a row, and deletes only on yes", async () => {

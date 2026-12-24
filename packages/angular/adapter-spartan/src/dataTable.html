@@ -216,14 +216,19 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <brn-progress
-        adaptHlmProgress
-        [attr.aria-label]="v.table.labels().loading"
-        data-spartan-part="refresh-indicator"
-        data-adapttable-part="refresh-indicator"
-      >
-        <brn-progress-indicator adaptHlmProgressIndicator />
-      </brn-progress>
+      @if (refreshBar(); as bar) {
+        <ng-container
+          [ngComponentOutlet]="bar"
+          [ngComponentOutletInputs]="{ label: v.table.labels().loading }"
+        />
+      } @else {
+        <progress
+          [attr.aria-label]="v.table.labels().loading"
+          data-spartan-part="refresh-indicator"
+          data-adapttable-part="refresh-indicator"
+          style="display: block; inline-size: 100%; block-size: 0.25rem"
+        ></progress>
+      }
     }
 
     <ng-template #featureSidePanel>

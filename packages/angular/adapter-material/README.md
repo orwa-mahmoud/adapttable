@@ -180,8 +180,8 @@ silently replaced with a React kit or native-HTML fallback.
 - Selection and boolean controls: `MatCheckbox`, with binding refs and semantic
   part names attached to the real input; the AND/OR filter
   builder: `MatExpansionPanel`
-- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`,
-  `MatBadge` and `MatDivider`
+- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`
+  and `MatDivider`; the number of active filters reads Material's badge tokens
 - Active-filter tokens: `MatChip`; mobile rows and assistant panels: `MatCard`
 - Row-action and assistant-example menus: `MatMenu`; filter cards, column/view
   controls, header filters, context and row-move menus: CDK connected overlays

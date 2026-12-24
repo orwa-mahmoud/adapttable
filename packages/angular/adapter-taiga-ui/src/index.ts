@@ -96,3 +96,5 @@ export { AdaptTopLayer as ɵAdaptTopLayer } from "./topLayer";
 
 /** @internal Makes native popup labels referenceable across entry points. */
 export { AdaptTaigaDropdownLabel as ɵAdaptTaigaDropdownLabel } from "./taigaDropdownLabel";
+/** @internal The parts `rowActions()` brings, from an entry of its own. */
+export { ROW_ACTION_PARTS as ɵROW_ACTION_PARTS } from "./components/rowActionParts";

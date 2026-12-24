@@ -1,9 +1,10 @@
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  */
 import type {
   ConfirmHandler,
   RowAction,
+  RowActionParts,
   RowActionsContext,
   RowActionsLayout,
   RowActionsRenderer,
@@ -21,16 +22,13 @@ import {
   Component,
   computed,
   input,
-  viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
-import { MatTooltip } from "@angular/material/tooltip";
 
 import type { DataTableClassNames } from "../types";
 
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  *
  * @internal
  */
@@ -38,9 +36,7 @@ import type { DataTableClassNames } from "../types";
   selector: "adapt-row-actions",
   imports: [
     AdaptActionIcon,
-    MatMenuModule,
     MatButtonModule,
-    MatTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
   ],
@@ -59,8 +55,14 @@ export class AdaptRowActions<TRow> {
   readonly confirm = input.required<ConfirmHandler>();
   /** Resolved labels. */
   readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
+  /** A strip of buttons, or the menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+  /**
+   * What `rowActions()` brings: the menu, and the hint on a blocked action.
+   * Without it the actions are a strip of buttons, and a blocked one says why
+   * in its title.
+   */
+  readonly parts = input<RowActionParts>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();
@@ -79,15 +81,17 @@ export class AdaptRowActions<TRow> {
     resolveRenderer(this.render(), this.context())
   );
 
-  private readonly menu = viewChild(MatMenuTrigger);
-
   protected readonly items = computed(() =>
     rowActionItems(this.actions(), this.row())
   );
 
+  /** Run an action, behind its confirmation. */
+  protected readonly runAction = (action: RowAction<TRow>): void => {
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+  };
+
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.menu()?.closeMenu();
-    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+    this.runAction(action);
   }
 }

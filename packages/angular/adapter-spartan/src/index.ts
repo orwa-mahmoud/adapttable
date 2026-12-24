@@ -93,3 +93,5 @@ export {
 
 /** @internal Native pane naming shared by secondary entries. */
 export { HlmPopoverLabel as ɵHlmPopoverLabel } from "./helm/popover";
+/** @internal The parts `rowActions()` brings, from an entry of its own. */
+export { ROW_ACTION_PARTS as ɵROW_ACTION_PARTS } from "./components/rowActionParts";
