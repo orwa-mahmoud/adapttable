@@ -31,14 +31,6 @@ const GROUP_CHEVRON_STYLE = `
   }
 `;
 
-/** A group card's toggle takes a whole fingertip. */
-const GROUP_CARD_STYLE = `
-  [data-adapttable-part="group-toggle"] {
-    min-width: 44px;
-    min-height: 44px;
-  }
-`;
-
 /**
  * The "show more" button inside a more row or card.
  *
@@ -187,7 +179,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
  */
 @Component({
   selector: "adapt-group-header-card",
-  styles: [GROUP_CHEVRON_STYLE, GROUP_CARD_STYLE],
+  styles: GROUP_CHEVRON_STYLE,
   imports: [
     AdaptGroupMoreButtonChrome,
     AdaptIcon,

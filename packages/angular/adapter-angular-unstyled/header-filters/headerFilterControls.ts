@@ -3,33 +3,15 @@
  * range, and a multiple choice.
  */
 import {
-  closeOnEscape,
+  AdaptFloatingDetails,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
   type FilterHeaderSearchProps,
   type FilterHeaderSelectProps,
   type FilterHeaderSlots,
-  floatMenu,
 } from "@adapttable/angular/adapter";
 import { placeOverlayBelowTrigger } from "@adapttable/angular-unstyled";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  type ElementRef,
-  input,
-  type OnDestroy,
-  viewChild,
-} from "@angular/core";
-
-/** Put a list at its field's start edge, at least as wide as the field. */
-function placeAtFieldStart(
-  list: HTMLElement,
-  field: HTMLElement,
-  dir: "ltr" | "rtl"
-): void {
-  list.style.minWidth = `${String(field.offsetWidth)}px`;
-  placeOverlayBelowTrigger(list, field, dir === "rtl" ? "ltr" : "rtl");
-}
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 /** A text search in a header cell. */
 @Component({
@@ -101,13 +83,16 @@ class AdaptHeaderFilterRange {
 /** A compact multi-select menu in a header cell. */
 @Component({
   selector: "adapt-header-filter-multi",
+  imports: [AdaptFloatingDetails],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <details
-      #menu
+      #menu="adaptFloatingDetails"
+      [adaptFloatingDetails]="list"
+      [place]="place"
+      matchWidth
       style="position: relative; width: 100%"
-      (toggle)="toggled()"
-      (keydown.escape)="dismiss($event)"
+      (keydown.escape)="menu.dismiss($event)"
     >
       <summary
         data-adapttable-part="filter-header-input"
@@ -144,39 +129,10 @@ class AdaptHeaderFilterRange {
     </details>
   `,
 })
-class AdaptHeaderFilterMulti implements OnDestroy {
+class AdaptHeaderFilterMulti {
   /** The menu's props. */
   readonly props = input.required<FilterHeaderMultiProps>();
-  private readonly menu =
-    viewChild.required<ElementRef<HTMLDetailsElement>>("menu");
-  private readonly list = viewChild.required<ElementRef<HTMLElement>>("list");
-  /** Ends the open list's float. */
-  private settle: (() => void) | undefined;
-
-  /**
-   * Float the list while it is open: inside the header cell a short scroll box
-   * would clip it and the next heading would cover it.
-   */
-  protected toggled(): void {
-    this.settle?.();
-    this.settle = undefined;
-    const menu = this.menu().nativeElement;
-    if (!menu.open) return;
-    this.settle = floatMenu(menu, this.list().nativeElement, placeAtFieldStart);
-  }
-
-  protected dismiss(event: Event): void {
-    const menu = this.menu().nativeElement;
-    if (!menu.open) return;
-    closeOnEscape(event, () => {
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.settle?.();
-  }
+  protected readonly place = placeOverlayBelowTrigger;
 }
 
 /** This kit's controls for each filter shape. */
