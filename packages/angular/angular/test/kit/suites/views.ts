@@ -556,15 +556,16 @@ export function viewsTests(
       );
       // Only the layout's own observer: the virtualizer's reads entries.
       return (resized = "view-items") => {
+        const isPart = (target: Element, name: string): boolean =>
+          target.isConnected &&
+          target.getAttribute("data-adapttable-part") === name;
         for (const { notify, targets } of observed) {
-          if (
-            targets.some(
-              (target) =>
-                target.isConnected &&
-                target.getAttribute("data-adapttable-part") === resized
-            )
-          )
-            notify();
+          const reports =
+            resized === "gone"
+              ? targets.some((target) => isPart(target, "view-items")) &&
+                targets.some((target) => !target.isConnected)
+              : targets.some((target) => isPart(target, resized));
+          if (reports) notify();
         }
       };
     }
@@ -655,6 +656,12 @@ export function viewsTests(
         expect(count()).toBeLessThan(2000);
       });
 
+      /** How many items the first drawn line holds. */
+      const firstLineOf = (root: ParentNode): number | undefined =>
+        root
+          .querySelector("[data-adapttable-part='view-line']")
+          ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+
       it("measures items per line from the line's width and re-keys on a narrower container", async () => {
         let width = 960;
         const resize = stubLayout(() => width);
@@ -666,14 +673,10 @@ export function viewsTests(
           itemsPerLine: undefined,
           limit: 30,
         });
-        const firstLine = () =>
-          root
-            .querySelector("[data-adapttable-part='view-line']")
-            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
-        await until(fixture, () => firstLine() === 3);
+        await until(fixture, () => firstLineOf(root) === 3);
         width = 640;
         resize();
-        await until(fixture, () => firstLine() === 2);
+        await until(fixture, () => firstLineOf(root) === 2);
         const indexes = [
           ...root.querySelectorAll("[data-adapttable-part='view-item']"),
         ].map((node) => node.getAttribute("data-adapttable-item-index"));
@@ -695,14 +698,37 @@ export function viewsTests(
           itemsPerLine: undefined,
           limit: 30,
         });
-        const firstLine = () =>
-          root
-            .querySelector("[data-adapttable-part='view-line']")
-            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
-        await until(fixture, () => firstLine() === 3);
+        await until(fixture, () => firstLineOf(root) === 3);
         width = 470;
         resize("view-item");
-        await until(fixture, () => firstLine() === 2);
+        await expect.poll(() => firstLineOf(root)).toBe(2);
+      });
+
+      it("measures the items a scroll has drawn when the host resizes them", async () => {
+        let width = 304;
+        const resize = stubLayout(
+          () => 960,
+          () => width
+        );
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          itemsPerLine: undefined,
+          limit: 2000,
+        });
+        await until(fixture, () => firstLineOf(root) === 3);
+        viewPart(root, "view-body")!.scrollTo({ top: 8000 });
+        await until(
+          fixture,
+          () => root.querySelector("[data-adapttable-item-index='0']") === null
+        );
+        // The browser reports the watched item that left the page.
+        resize("gone");
+        width = 470;
+        resize("view-item");
+        await expect.poll(() => firstLineOf(root)).toBe(2);
       });
     });
   });
