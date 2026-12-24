@@ -397,3 +397,46 @@ button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][data
   background: var(--adapt-cdk-accent, #3158b6);
   color: var(--adapt-cdk-on-accent, #fff);
 }
+
+/* The active filters: one line of chips that wraps, each with its own way out. */
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+}
+[data-adapttable-kit="angular-cdk"]
+  [data-adapttable-part="chip"]:not(:last-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  border: 1px solid
+    var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
+  border-radius: 9999px;
+  padding-inline: 0.75rem 0.25rem;
+  background: color-mix(in srgb, CanvasText 4%, Canvas);
+  overflow-wrap: anywhere;
+}
+[data-adapttable-kit="angular-cdk"]
+  [data-adapttable-part="chip"]:not(:last-child)
+  > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
+  flex: none;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  border-color: transparent;
+  border-radius: 9999px;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 767px) {
+  [data-adapttable-kit="angular-cdk"]
+    [data-adapttable-part="chip"]
+    > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
