@@ -1,0 +1,13 @@
+import { it } from "vitest";
+
+import { gridGestureTests } from "../../vue/test/kit/gridGestures";
+import { DataTable } from "../src";
+import { cellNavigation } from "../src/cell-navigation";
+import { editing } from "../src/editing";
+
+for (const test of gridGestureTests({
+  DataTable,
+  cellNavigation,
+  editing,
+}))
+  it(test.name, test.run);
