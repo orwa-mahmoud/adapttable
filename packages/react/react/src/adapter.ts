@@ -477,6 +477,11 @@ export {
   headerFilterLabel,
 } from "./filters/FilterHeaderRow";
 export {
+  type FiltersFormFieldsProps,
+  filtersFormOf,
+  type FiltersFormTreeProps,
+} from "./filters/filtersForm";
+export {
   type FilterTreeBuilderProps,
   type FilterTreeButtonProps,
   FilterTreeChrome,
