@@ -69,6 +69,5 @@ export const REACT_TEMPLATE: FrameworkTemplate = {
       ...(setup ? [`   ${setup}`] : []),
     ];
   },
-  // One page covers every React kit's packages and provider.
-  guideUrl: () => `${DOCS_ORIGIN}/react/getting-started/`,
+  guideUrl: (info) => `${DOCS_ORIGIN}/react/${info.kit}/`,
 };

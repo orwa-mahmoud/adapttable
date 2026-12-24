@@ -1058,6 +1058,9 @@ describe("the guide init points at", () => {
     const folder = framework === "react" ? "" : `${framework}/`;
     const page = `docs/${folder}${link?.[2]}.md`;
     expect(existsSync(join(REPO, page)), page).toBe(true);
+    // The kit's own page, not the framework's.
+    expect(link?.[2]).not.toBe("getting-started");
+    expect(readFileSync(join(REPO, page), "utf8")).toContain(info.adapter);
     expect(printed).not.toContain("github.com/orwa-mahmoud/adapttable");
     // A path with no site in front of it opens nothing from a terminal.
     expect(printed).not.toMatch(/See \/[a-z]/);
