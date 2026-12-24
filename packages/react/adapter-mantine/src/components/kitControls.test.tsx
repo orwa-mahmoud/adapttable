@@ -626,7 +626,7 @@ describe("Escape in the header filter panel (mantine)", () => {
     openPanel();
     const field = document.createElement("input");
     field.setAttribute("aria-haspopup", "listbox");
-    field.dataset["expanded"] = "true";
+    field.setAttribute("data-expanded", "true");
     panel()!.append(field);
     fireEvent.keyDown(field, { key: "Escape" });
     expect(panel()).not.toBeNull();

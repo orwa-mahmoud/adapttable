@@ -110,11 +110,8 @@ describe("who answers Escape", () => {
   it("keeps the key it answered from a dialog around the table", () => {
     const onClose = vi.fn();
     const around = vi.fn();
-    const { getByTestId } = render(
-      <div onKeyDown={around}>
-        <Overlay onClose={onClose} />
-      </div>
-    );
+    const { container, getByTestId } = render(<Overlay onClose={onClose} />);
+    container.addEventListener("keydown", around);
     fireEvent.keyDown(getByTestId("outer"), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(around).not.toHaveBeenCalled();
