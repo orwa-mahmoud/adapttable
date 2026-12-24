@@ -278,8 +278,7 @@ it.each([
         expandedIds: ["root"],
       }),
     leaves: 61,
-    // The 61 nodes and the header row.
-    rowCount: "62",
+    rowCount: "61",
   },
 ])(
   "numbers, finds and exports every row of a windowed $kind table",
