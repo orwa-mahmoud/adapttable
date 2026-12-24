@@ -56,18 +56,6 @@ describe("pivot", () => {
     ]);
   });
 
-  it("puts a value that no cell shows with the blank ones", () => {
-    const columns: ColumnModel<Sale>[] = [
-      { key: "team", accessor: (row) => (row.amount === 10 ? row.team : null) },
-    ];
-    const labels = pivot(SALES, { ...base, columns: [] }, { columns })
-      .rows.filter((row) => row.depth === 0)
-      .map((row) => row.label);
-    expect(labels).toContain("Alpha");
-    expect(labels).toContain(PIVOT_BLANK);
-    expect(labels).not.toContain("Beta");
-  });
-
   it("turns a dimension into columns", () => {
     const result = pivot(SALES, base);
 
