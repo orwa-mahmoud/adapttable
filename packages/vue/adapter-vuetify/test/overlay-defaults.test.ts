@@ -23,8 +23,8 @@ function element(): HTMLElement {
 function mountNested(
   Outer: Component,
   attach: HTMLElement | undefined,
-  vuetify: Parameters<typeof createVuetify>[0]
-): void {
+  options: Parameters<typeof createVuetify>[0]
+): ReturnType<typeof createVuetify> {
   const Host = defineComponent(() => {
     const defaults = useOverlayDefaults(() => attach);
     const menu = (inside: () => unknown) =>
@@ -37,9 +37,11 @@ function mountNested(
       );
   });
   const app = createApp(Host);
-  app.use(createVuetify({ ssr: true, ...vuetify }));
+  const vuetify = createVuetify({ ssr: true, ...options });
+  app.use(vuetify);
   app.mount(element());
   stops.push(() => app.unmount());
+  return vuetify;
 }
 
 it.each<[string, Component, Parameters<typeof createVuetify>[0]]>([
@@ -63,6 +65,18 @@ it.each<[string, Component, Parameters<typeof createVuetify>[0]]>([
     if (vuetify?.defaults) expect(innermost.closest(".theirs")).not.toBeNull();
   }
 );
+
+it("follows an application that changes its defaults in fullscreen", async () => {
+  const screen = element();
+  const vuetify = mountNested(VMenu, screen, {});
+  await vi.waitFor(() =>
+    expect(screen.querySelector("#innermost")).not.toBeNull()
+  );
+  vuetify.defaults.value = { VMenu: { contentClass: "later" } };
+  await vi.waitFor(() =>
+    expect(screen.querySelector(".later #innermost")).not.toBeNull()
+  );
+});
 
 it("leaves the overlays where Vuetify mounts them outside fullscreen", async () => {
   mountNested(VDialog, undefined, {});

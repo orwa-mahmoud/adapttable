@@ -26,6 +26,7 @@ import {
   createContext,
   createElement,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -152,6 +153,13 @@ function holdsFocus(sessionId: string, nestedSelector?: string): boolean {
 }
 
 /**
+ * What follows an Escape in each open copy of a header, by the setter of the
+ * open state the copies share. One Escape closes them all, and the copy that
+ * hears it need not be the one that holds the focus.
+ */
+const openCopies = /* @__PURE__ */ new WeakMap<object, Set<() => void>>();
+
+/**
  * Open state + a source that honours {@link bindHeaderFilterDismiss}.
  * `afterEscape` runs once an Escape has closed the overlay and the header is
  * drawn without it, unless the focus sits elsewhere on the page.
@@ -202,17 +210,31 @@ export function useHeaderFilterOverlay<TRow>(
     registry: props.registry,
   });
   const escaped = useRef(false);
+  const nestedSelector = options?.nestedSelector;
+  const shared = host?.setOpenKey;
+  const noteEscape = useCallback(() => {
+    escaped.current = holdsFocus(id, nestedSelector);
+  }, [id, nestedSelector]);
+  useEffect(() => {
+    if (!open || shared === undefined) return undefined;
+    const copies = openCopies.get(shared) ?? new Set<() => void>();
+    openCopies.set(shared, copies.add(noteEscape));
+    return () => {
+      copies.delete(noteEscape);
+    };
+  }, [open, shared, noteEscape]);
   usePointerDismiss(
     open && options?.pointerDismiss !== false,
     controller.dismiss,
     headerFilterInsideSelector({
       sessionId: id,
       sharedHost: host != null,
-      nestedSelector: options?.nestedSelector,
+      nestedSelector,
     }),
     {
       afterEscape: () => {
-        escaped.current = holdsFocus(id, options?.nestedSelector);
+        const copies = shared && openCopies.get(shared);
+        for (const note of copies ?? [noteEscape]) note();
       },
     }
   );
@@ -221,7 +243,7 @@ export function useHeaderFilterOverlay<TRow>(
     if (!escaped.current) return;
     escaped.current = false;
     afterEscape?.();
-  }, [resetKey, afterEscape]);
+  }, [open, resetKey, afterEscape]);
   return useKept({
     open,
     setOpen: controller.setOpen,

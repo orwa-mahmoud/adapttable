@@ -1,4 +1,4 @@
-import type { Direction } from "@adapttable/react/adapter";
+import { type Direction, OVERLAY_LAYER } from "@adapttable/react/adapter";
 import {
   Checkbox as RadixCheckbox,
   Flex,
@@ -127,7 +127,8 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-const LIST_LAYER = { zIndex: 10050 } as const;
+/** Above the kit's panels, so a list opened inside one stands in front. */
+const LIST_LAYER = { zIndex: OVERLAY_LAYER.list } as const;
 
 /**
  * Sentinel that stands in for the empty value: Radix's `Select.Item` forbids
@@ -225,8 +226,6 @@ export function NativeSelect({
       <Select.Content
         position="popper"
         container={container ?? portalContainer}
-        // As high as the kit's panels: a list opened inside one comes later
-        // in the page, so it stands on top.
         style={LIST_LAYER}
       >
         {options.map((option) => (
