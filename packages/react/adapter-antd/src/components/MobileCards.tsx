@@ -496,7 +496,7 @@ function cardSlotKit<TRow>({
   const { columns, selection, labels } = table;
   return {
     card: (entry) => {
-      const { body, itemProps } = entry;
+      const { body, itemProps, level = 0 } = entry;
       return {
         key: entry.key,
         props: {
@@ -515,7 +515,7 @@ function cardSlotKit<TRow>({
           style: {
             ...CARD_CELL_STYLE,
             ...placeInList(itemProps.style),
-            ...treeCardStyle(body.treeEntry?.level ?? 0),
+            ...treeCardStyle(level),
           },
         },
         content: (

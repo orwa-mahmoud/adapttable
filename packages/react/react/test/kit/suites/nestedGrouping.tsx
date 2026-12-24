@@ -41,6 +41,45 @@ export function nestedGroupingTests(
      * Core owns the tree; each adapter has to render a header per level, indent
      * the deeper ones, and collapse one branch without touching another.
      */
+    describe(`nested groups on a phone (${kit.name})`, () => {
+      it("steps a group's card in by its level, and its rows' cards with it", () => {
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            forceMobile
+            features={[grouping(["team", "status"])]}
+          />
+        );
+        /** Whether the card around a toggle steps in by one level. */
+        const stepsIn = (toggle: HTMLElement) => {
+          let at: HTMLElement | null = toggle;
+          while (at && at.dataset.adapttablePart !== "cards") {
+            if (at.style.marginInlineStart === "1.25rem") return true;
+            at = at.parentElement;
+          }
+          return false;
+        };
+        const groups = document.querySelectorAll<HTMLElement>(
+          '[data-adapttable-part="group-toggle"]'
+        );
+        // Core, its two statuses, Web and its one.
+        expect([...groups].map(stepsIn)).toEqual([
+          false,
+          true,
+          true,
+          false,
+          true,
+        ]);
+        const cards = document.querySelectorAll<HTMLElement>("[data-row-id]");
+        expect(cards).toHaveLength(3);
+        for (const card of cards)
+          expect(card.style.marginInlineStart).toBe("1.25rem");
+      });
+    });
+
     describe.each(["prop", "feature"] as const)(
       `nested grouping via %s (${kit.name})`,
       (path) => {

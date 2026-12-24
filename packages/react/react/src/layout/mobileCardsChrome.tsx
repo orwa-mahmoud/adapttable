@@ -10,6 +10,7 @@
  * summary) takes a line of its own.
  */
 
+import { treeCardStyle } from "@adapttable/core";
 import {
   CARD_LINE_ATTRIBUTE,
   cardListStyle,
@@ -81,6 +82,8 @@ export interface MobileCardSlot {
    * summary. A row's card says so in its own style instead.
    */
   readonly fullLine?: boolean;
+  /** How deep a group heading is nested: its element steps in by it. */
+  readonly level?: number;
   /**
    * The line this slot begins, in a list windowed by lines. With it, the
    * slot's element carries the line and is the one measured.
@@ -135,7 +138,9 @@ function slotStyle(card: MobileCardSlot): CSSProperties | undefined {
     typeof own === "object" && own !== null
       ? (own as CSSProperties)
       : undefined;
-  return card.fullLine === true ? { ...FULL_LINE_STYLE, ...base } : base;
+  return card.fullLine === true
+    ? { ...FULL_LINE_STYLE, ...base, ...treeCardStyle(card.level ?? 0) }
+    : base;
 }
 
 /** What a slot's element carries when it begins a line of the window. */
@@ -201,7 +206,11 @@ export function MobileCardsChrome(
           // A slot that draws its own element has none to take the line, so
           // the structure gives it one.
           hosted && card.props?.["data-passthrough"] != null ? (
-            <div key={card.key} style={FULL_LINE_STYLE} {...slotLine(card)}>
+            <div
+              key={card.key}
+              style={{ ...FULL_LINE_STYLE, ...slotStyle(card) }}
+              {...slotLine(card)}
+            >
               {card.content}
             </div>
           ) : (
