@@ -884,6 +884,8 @@ your kit draws every control.
   `filterPanelButtonClass(part, names)` draw the Filters button and name the
   panel's own buttons.
 - `exportMessages(props, className)` draws an export's message and error.
+- `isComposingKey(event)` tells a key that belongs to an input method, in Safari
+  too. A field leaves Enter and Escape to it.
 - `shortcutsKeydown(event, navigation, close, itemSelector?)` gives the
   assistant's shortcuts menu its keys.
 - `TABLE_ASSISTANT_ENTRY_PROPS` and `AGENT_APPROVAL_ENTRY_PROPS` are the runtime

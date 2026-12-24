@@ -1,5 +1,6 @@
 import {
   type FilterPanelSurfaceProps,
+  isComposingKey,
   type OverlayCloseReason,
   scheduleTick,
   useDataTableClassNames,
@@ -142,7 +143,7 @@ export const NaiveFilterSurface = defineComponent(
           if (
             event.key !== "Escape" ||
             event.defaultPrevented ||
-            event.isComposing
+            isComposingKey(event)
           )
             return;
           const target = event.target;
@@ -213,7 +214,7 @@ export const NaiveFilterSurface = defineComponent(
         if (
           event.key !== "Escape" ||
           event.defaultPrevented ||
-          event.isComposing ||
+          isComposingKey(event) ||
           !current()
         )
           return;

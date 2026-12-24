@@ -1,4 +1,8 @@
-import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isComposingKey,
+  isElementRef,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { arkInput, type ArkInputControl } from "../controls/basic";
@@ -36,7 +40,7 @@ const ArkNameInput = defineComponent(
             props.ownsEscape &&
             event.key === "Escape" &&
             event.target === element &&
-            !event.isComposing
+            !isComposingKey(event)
           )
             event.preventDefault();
         };

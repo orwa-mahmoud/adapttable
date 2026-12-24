@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  isComposingKey,
   scheduleTick,
   useElementRef,
   useScopeActivity,
@@ -83,7 +84,7 @@ const clicked = (event: MouseEvent) => {
 };
 const keyed = (event: KeyboardEvent) => {
   if (event.key !== " " && event.key !== "Enter") return;
-  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+  if (isComposingKey(event) || event.altKey || event.ctrlKey || event.metaKey)
     return;
   event.preventDefault();
   event.stopPropagation();

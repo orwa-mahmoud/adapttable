@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   type TableAssistantSheetProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -41,7 +42,11 @@ export const BvnAssistantSheet = defineComponent(
     const keydown = (event: KeyboardEvent) => {
       const dialog = body.value?.closest<HTMLElement>('[role="dialog"]');
       if (dialog && trapTab(event, dialog)) return;
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       if (fromInnerOverlay(event, dialog ?? null)) return;
       event.preventDefault();

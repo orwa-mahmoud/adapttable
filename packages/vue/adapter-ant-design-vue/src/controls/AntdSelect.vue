@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { isComposingKey, scheduleTick } from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
 import { computed, shallowRef } from "vue";
 
@@ -53,7 +53,7 @@ function openOnEnter(event: KeyboardEvent): void {
     open.value ||
     disabled ||
     event.defaultPrevented ||
-    event.isComposing
+    isComposingKey(event)
   )
     return;
   event.preventDefault();

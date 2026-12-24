@@ -1,6 +1,7 @@
 import {
   type ContextMenuSurfaceProps,
   elementRef,
+  isComposingKey,
   placeMenuAtPoint,
   scheduleTick,
   useScopeActivity,
@@ -58,7 +59,8 @@ export const NativeContextMenuSurface = defineComponent(
     let typeahead = "";
     let typedAt = 0;
     const key = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || !active.value) return;
+      if (event.defaultPrevented || isComposingKey(event) || !active.value)
+        return;
       const own =
         event.target instanceof Element
           ? event.target.closest('[role="menu"]')

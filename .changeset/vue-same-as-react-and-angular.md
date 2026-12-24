@@ -10,6 +10,7 @@ Vue tables answer as the React and Angular ones do.
 - A server source with a `total` offers "select all matching" and reaches every page.
 - `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
 - `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
+- Enter and Escape that end a composed word stay with the input method, in Safari too. `isComposingKey(event)`, on `@adapttable/vue/adapter`, tells such a key.
 - A boolean cell saves on the tick, and focus goes back to its cell.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
 - A sparkline column keeps the header given in its `column` options.

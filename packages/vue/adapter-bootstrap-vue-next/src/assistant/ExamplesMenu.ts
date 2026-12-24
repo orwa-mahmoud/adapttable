@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   scheduleTick,
   type TableAssistantMenuProps,
   useScopeActivity,
@@ -129,7 +130,11 @@ export const BvnExamplesMenu = defineComponent(
               title: props.label,
               "data-adapttable-part": props.part,
               onKeydown: (event: KeyboardEvent) => {
-                if (!open.value || event.key !== "Escape" || event.isComposing)
+                if (
+                  !open.value ||
+                  event.key !== "Escape" ||
+                  isComposingKey(event)
+                )
                   return;
                 event.preventDefault();
                 event.stopPropagation();

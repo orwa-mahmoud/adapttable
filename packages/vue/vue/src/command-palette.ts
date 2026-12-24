@@ -4,6 +4,7 @@ import {
   createCommandPaletteController,
   createShortcutHandler,
   DEFAULT_SHORTCUTS,
+  isComposingKey,
   OPEN_PALETTE_COMMAND,
   settledFilterTree,
 } from "@adapttable/core/binding";
@@ -109,7 +110,7 @@ function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
         }
       );
       const key = (event: KeyboardEvent) => {
-        if (enabled() && ownsTableEvent(root, event) && !event.isComposing)
+        if (enabled() && ownsTableEvent(root, event) && !isComposingKey(event))
           run(event);
       };
       root.addEventListener("keydown", key);

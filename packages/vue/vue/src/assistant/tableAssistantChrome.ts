@@ -2,19 +2,20 @@
 import {
   ASSISTANT_CLOSE_ICON,
   ASSISTANT_LABELS,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   ASSISTANT_SETTINGS_ICON,
   assistantBadgeTone,
   assistantFloatingFits,
   assistantFloatingStyle,
   assistantIsBusy,
-  ASSISTANT_LAUNCHER_MARK_STYLE,
-  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantLauncherName,
   assistantLauncherStyle,
   assistantQuestion,
   assistantRejoinable,
   assistantWithGreeting,
   assistantWorkingText,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -153,7 +154,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
             if (
               event.key !== "Escape" ||
               event.defaultPrevented ||
-              event.isComposing
+              isComposingKey(event)
             )
               return;
             event.preventDefault();

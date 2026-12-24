@@ -1,4 +1,4 @@
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { isComposingKey, scheduleTick } from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   onMounted,
@@ -107,7 +107,7 @@ export function useSelectControl(options: {
     keydown(event) {
       // Escape on the combobox closes its open list first and goes no further,
       // so the surface around it stays open.
-      if (event.key === "Escape" && open.value && !event.isComposing) {
+      if (event.key === "Escape" && open.value && !isComposingKey(event)) {
         event.stopPropagation();
         visibleChange(false);
         return;
@@ -117,7 +117,7 @@ export function useSelectControl(options: {
         options.disabled() ||
         !OPEN_KEYS.has(event.key) ||
         event.defaultPrevented ||
-        event.isComposing ||
+        isComposingKey(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey

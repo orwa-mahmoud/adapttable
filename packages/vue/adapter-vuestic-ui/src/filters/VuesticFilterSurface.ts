@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  isComposingKey,
   rtlScrollbarGutter,
   scheduleTick,
   useFeatureState,
@@ -84,7 +85,7 @@ export const VuesticFilterSurface = defineComponent(
       if (event.key !== "Escape") return;
       // A nested overlay or an IME composition owns its own Escape, so the
       // panel keeps those inside itself.
-      if (handledInside(event) || event.isComposing) {
+      if (handledInside(event) || isComposingKey(event)) {
         event.stopPropagation();
         return;
       }

@@ -1,5 +1,6 @@
 import {
   type ContextMenuSurfaceProps,
+  isComposingKey,
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -109,7 +110,7 @@ export const ElementContextSurface = defineComponent(
                     !isCurrent() ||
                     event.key !== "Escape" ||
                     event.defaultPrevented ||
-                    event.isComposing ||
+                    isComposingKey(event) ||
                     !(event.target instanceof Element) ||
                     event.target.closest('[role="menu"]') !==
                       event.currentTarget

@@ -1,4 +1,4 @@
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isComposingKey, useElementRef } from "@adapttable/vue/adapter";
 import { DatePicker } from "ant-design-vue";
 import {
   type ComponentPublicInstance,
@@ -57,7 +57,7 @@ export const AntdDateInput = defineComponent(
     // Escape closes the calendar alone: a panel around the field reads the
     // prevented default and stays open.
     function keydown(event: KeyboardEvent): void {
-      if (event.key === "Escape" && open.value && !event.isComposing)
+      if (event.key === "Escape" && open.value && !isComposingKey(event))
         event.preventDefault();
     }
     return () => {

@@ -3,6 +3,7 @@
 import {
   type ColumnRenameEditorOptions,
   createColumnRenameEditor,
+  isComposingKey,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -104,7 +105,7 @@ export function useColumnRenameEditor(
         if (active.value) editor.blur();
       },
       onKeydown: (event: KeyboardEvent): void => {
-        if (event.isComposing) return;
+        if (isComposingKey(event)) return;
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();

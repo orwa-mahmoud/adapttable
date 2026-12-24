@@ -141,6 +141,29 @@ export function savedViewNameTests(
       expect(rename).not.toHaveBeenCalled();
     });
 
+    it("Enter that ends a composition keeps the name open, in Safari too", async () => {
+      const rename = vi.fn();
+      await mount(() => panel(rename));
+      const input = await startRename();
+      const enter = async (keyCode: number) => {
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            keyCode,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+      };
+      // Safari ends the composition first; its Enter carries this code alone.
+      await enter(229);
+      expect(rename).not.toHaveBeenCalled();
+      expect(field()?.value).toBe("Draft");
+      await enter(13);
+      expect(rename).toHaveBeenCalledExactlyOnceWith("Mine", "Draft");
+    });
+
     const { dialog } = kit;
     if (dialog)
       it("Escape ends a rename and leaves the library's dialog open", async () => {

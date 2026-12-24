@@ -4,6 +4,7 @@ import {
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
   FULLSCREEN_MODEL,
+  isComposingKey,
   useFeatureState,
   useFilterHeaderControl,
   useInheritedDirection,
@@ -46,7 +47,7 @@ const dismiss = (event: KeyboardEvent) => {
   if (
     event.key !== "Escape" ||
     event.defaultPrevented ||
-    event.isComposing ||
+    isComposingKey(event) ||
     trigger.value?.getAttribute("aria-expanded") !== "true"
   )
     return;
