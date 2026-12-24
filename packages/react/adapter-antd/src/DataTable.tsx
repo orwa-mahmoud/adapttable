@@ -69,7 +69,6 @@ import {
   useKitLocaleLabels,
   useMountStagger,
   useOffsetHeight,
-  type useTableChrome,
   useTableFeatures,
   type VirtualTableRow,
   windowGroupedEntries,
@@ -116,10 +115,11 @@ import {
   useAntdRowScrollHandles,
 } from "./antdRowScroll";
 import {
-  useAntdBodyBox,
-  useAntdDrawnBox,
-  useAntdScrollBox,
-} from "./antdScrollBox";
+  ANTD_ROW_WINDOW,
+  type DrawnPart,
+  type GroupRowWindow,
+} from "./antdRowWindowSlot";
+import { useAntdScrollBox } from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
   buildColumns,
@@ -131,7 +131,6 @@ import { OptionalExpandToggle } from "./components/featureSlots";
 import {
   ADAPTTABLE_EXTRA,
   buildGroupedDataSource,
-  buildWindowedDataSource,
   type GroupedDataRecord,
   groupedRowKey,
   GroupSelectionCheckbox,
@@ -418,11 +417,7 @@ function antdOnRow<TRow>(options: {
     selectedRowKeys,
     treeById,
   } = options;
-  const windowed = windowedRowAttrs(
-    rowWindow,
-    antdIndex,
-    pinnedSummaryTop.length
-  );
+  const windowed = rowWindow?.rowAttrs(antdIndex, pinnedSummaryTop.length);
   const extraOrGroup = antdExtraOrGroupRowAttrs(record);
   if (extraOrGroup) return { ...extraOrGroup, ...windowed };
   const row = record as TRow;
@@ -557,20 +552,6 @@ function antdPinnedDataSource<TRow>(
     pinnedSummaryTop: summaryTop,
     pinnedSummaryBottom: summaryBottom,
   };
-}
-
-/** A grouped table's records: every entry, or the run its window draws. */
-function groupedRecords<TRow>(
-  { entries }: GroupingState<TRow>,
-  rowWindow: GroupRowWindow | undefined
-): readonly GroupedDataRecord<TRow>[] {
-  if (!rowWindow) return buildGroupedDataSource(entries);
-  const { first, count, paddingTop, paddingBottom } = rowWindow;
-  return buildWindowedDataSource(
-    entries.slice(first, first + count),
-    paddingTop,
-    paddingBottom
-  );
 }
 
 /** Splice host extras into a flat antd dataSource. Grouping already did this. */
@@ -1055,134 +1036,8 @@ function AntdCardWindow<TRow>({
   return <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />;
 }
 
-/** The run of a grouped table's entries that is drawn. */
-interface GroupRowWindow extends Pick<
-  KeyedWindow,
-  "paddingTop" | "paddingBottom" | "measureElement"
-> {
-  /** The first entry drawn, among all of them. */
-  readonly first: number;
-  /** How many are drawn from there. */
-  readonly count: number;
-}
-
-/** The height a grouped table's row is taken to have until it is measured. */
-const GROUPED_ROW_SIZE_PX = 56;
-
-/** How much of the table is drawn now. */
-interface DrawnPart {
-  /** The grouped entries in the window, when a grouped table is windowed. */
-  readonly window: KeyedWindow | undefined;
-  /** The page is being printed, so every row is drawn. */
-  readonly printing: boolean;
-}
-
 /** Everything, on the screen. */
 const WHOLE: DrawnPart = { window: undefined, printing: false };
-
-/**
- * Window a grouped desktop table's entries, when a window is on offer, and
- * follow the page's printing for every body.
- *
- * antd renders through its own `<Table>`, and its virtual mode cannot hold
- * group headers, so the entries are windowed through `KEYED_WINDOW`, which only
- * `virtualize` fills. Nothing here reaches TanStack: a table that never
- * imported the feature renders the whole list.
- */
-function AntdGroupingWindow<TRow>({
-  grouping,
-  rowScroll,
-  props,
-  chrome,
-  children,
-}: Readonly<{
-  grouping: GroupingState<TRow> | undefined;
-  rowScroll: AntdRowScroll;
-  props: Readonly<ComposedProps<TRow>>;
-  /** The table's chrome, for whether its body can take a window. */
-  chrome: ReturnType<typeof useTableChrome<TRow>>;
-  children: (drawn: DrawnPart) => ReactNode;
-}>): ReactNode {
-  const filled = useFeatureSlotFilled(KEYED_WINDOW);
-  const drawnBox = useAntdDrawnBox(rowScroll.table, chrome.rootRef);
-  const bodyBox = useAntdBodyBox(rowScroll.table);
-  const entries = grouping?.entries;
-  // The window measures a new list of keys from the start.
-  const keys = useMemo(
-    () => entries?.map((entry) => entry.key) ?? [],
-    [entries]
-  );
-  if (!filled) return children(WHOLE);
-  // A grouped page is eligible like any long list: its headers and footers
-  // outgrow the page size.
-  const enabled =
-    props.virtualize === true &&
-    chrome.body === "desktop" &&
-    grouping !== undefined &&
-    isBodyEligible({ ...chrome, grouping, tree: undefined });
-  const slotProps: KeyedWindowSlotProps = {
-    keys,
-    enabled,
-    estimateSize: props.estimateRowSize ?? GROUPED_ROW_SIZE_PX,
-    overscan: props.virtualOverscan,
-    scrollMargin: props.virtualScrollMargin,
-    getScrollElement: props.maxHeight == null ? undefined : bodyBox,
-    listRoot: chrome.rootRef,
-    printBox: props.virtualize === true ? drawnBox : undefined,
-    children: ({ printing = false, ...window }) => (
-      <>
-        {children({
-          window: enabled && window.enabled && !printing ? window : undefined,
-          printing,
-        })}
-        <KeyedScrollRegistration
-          targetRef={rowScroll.groups}
-          keys={keys}
-          keyed={window}
-        />
-      </>
-    ),
-  };
-  return <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />;
-}
-
-/** The window as one object for as long as it draws the same entries. */
-function useGroupRowWindow(
-  window: KeyedWindow | undefined
-): GroupRowWindow | undefined {
-  const windowed = window !== undefined;
-  const first = window?.indices[0] ?? 0;
-  const count = window?.indices.length ?? 0;
-  const paddingTop = window?.paddingTop ?? 0;
-  const paddingBottom = window?.paddingBottom ?? 0;
-  const measureElement = window?.measureElement;
-  return useMemo(
-    () =>
-      windowed
-        ? { first, count, paddingTop, paddingBottom, measureElement }
-        : undefined,
-    [windowed, first, count, paddingTop, paddingBottom, measureElement]
-  );
-}
-
-/**
- * What a windowed entry's row carries: its place among all the entries, and
- * the callback that measures it there.
- */
-function windowedRowAttrs(
-  rowWindow: GroupRowWindow | undefined,
-  antdIndex: number | undefined,
-  pinnedAbove: number
-): AntdRowHtmlAttrs | undefined {
-  if (!rowWindow || antdIndex === undefined) return undefined;
-  const spacers = rowWindow.paddingTop > 0 ? 1 : 0;
-  const drawn = antdIndex - pinnedAbove - spacers;
-  if (drawn < 0 || drawn >= rowWindow.count) return undefined;
-  return {
-    ref: rowWindow.measureElement,
-    "data-index": rowWindow.first + drawn,
-  };
-}
 
 /** Where a sticky header stops, from the top of what scrolls. */
 interface StickyHeader {
@@ -2016,25 +1871,42 @@ function AntdBody<TRow>({
   const rowScroll = useAntdRowScrollHandles();
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;
-  return (
-    <AntdGroupingWindow<TRow>
-      grouping={grouping}
-      rowScroll={rowScroll}
+  const { chrome } = view;
+  const draw = ({ window, printing }: DrawnPart) => (
+    <AntdViewBody<TRow>
+      view={view}
+      headerOffset={headerOffset}
       props={props}
-      chrome={view.chrome}
-    >
-      {({ window, printing }) => (
-        <AntdViewBody<TRow>
-          view={view}
-          headerOffset={headerOffset}
-          props={props}
-          grouping={grouping}
-          groupWindow={window}
-          printing={printing}
-          rowScroll={rowScroll}
-        />
-      )}
-    </AntdGroupingWindow>
+      grouping={grouping}
+      rowWindow={window}
+      printing={printing}
+      rowScroll={rowScroll}
+    />
+  );
+  if (!useFeatureSlotFilled(ANTD_ROW_WINDOW)) return draw(WHOLE);
+  const windows = props.virtualize === true;
+  return (
+    <FeatureSlot
+      slot={ANTD_ROW_WINDOW}
+      props={{
+        entries: grouping?.entries,
+        // A grouped page is eligible like any long list: its headers and
+        // footers outgrow the page size.
+        enabled:
+          windows &&
+          chrome.body === "desktop" &&
+          grouping !== undefined &&
+          isBodyEligible({ ...chrome, grouping, tree: undefined }),
+        printable: windows,
+        rowScroll,
+        rootRef: chrome.rootRef,
+        inBox: props.maxHeight != null,
+        estimateRowSize: props.estimateRowSize,
+        overscan: props.virtualOverscan,
+        scrollMargin: props.virtualScrollMargin,
+        children: draw,
+      }}
+    />
   );
 }
 
@@ -2043,7 +1915,7 @@ function AntdViewBody<TRow>({
   headerOffset,
   props,
   grouping,
-  groupWindow,
+  rowWindow,
   printing,
   rowScroll,
 }: Readonly<{
@@ -2053,13 +1925,12 @@ function AntdViewBody<TRow>({
   /** Every group and row the table holds, when it is grouped. */
   grouping: GroupingState<TRow> | undefined;
   /** Which of them the desktop table draws, when it is windowed. */
-  groupWindow: KeyedWindow | undefined;
+  rowWindow: GroupRowWindow | undefined;
   /** The page is being printed, so every row is drawn. */
   printing: boolean;
   rowScroll: AntdRowScroll;
 }>) {
   const c = view.chrome;
-  const rowWindow = useGroupRowWindow(groupWindow);
   const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
   const chromeProps = view.chromeProps;
   const gridFocus = view.gridFocus;
@@ -2144,7 +2015,8 @@ function AntdViewBody<TRow>({
       source.rows,
       getRowId,
       grouping
-        ? groupedRecords(grouping, rowWindow)
+        ? (rowWindow?.records(grouping.entries) ??
+            buildGroupedDataSource(grouping.entries))
         : (treeEntries?.map((entry) => entry.row) ?? source.rows),
       c.pinnedRows
     );
@@ -2440,7 +2312,7 @@ function AntdViewBody<TRow>({
     [emptySlot, emptyVariant, labels, clearSearchAndFilters]
   );
   // The cards are windowed here. Desktop rows are not: antd's own virtual
-  // `<Table>` windows flat ones, and `groupWindow` the grouped ones.
+  // `<Table>` windows flat ones, and `rowWindow` the grouped ones.
   return (
     <div className={c.body === "mobile" ? undefined : props.classNames?.table}>
       <AntdCardWindow<TRow>
