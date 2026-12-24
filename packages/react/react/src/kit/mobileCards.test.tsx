@@ -12,7 +12,11 @@ import { useTableFeatures } from "../features/featureHost";
 import { FeatureProviders } from "../features/providers";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
-import { createMobileCards, type KitCardsLook } from "./mobileCards";
+import {
+  createMobileCards,
+  type KitCardsLook,
+  type KitMobileCards,
+} from "./mobileCards";
 import {
   type KitTable,
   type KitTableProps,
@@ -189,7 +193,10 @@ describe("a card's title line", () => {
   ];
 
   /** A card list whose frame puts the title above the body. */
-  function cardsOf(splitTitle: boolean | undefined) {
+  function cardsOf(
+    splitTitle: boolean | undefined,
+    over: Partial<KitMobileCards<object>> = {}
+  ) {
     return createMobileCards<object>({
       CardFrame: ({ title, body }) => (
         <>
@@ -209,14 +216,17 @@ describe("a card's title line", () => {
       cardProps: () => ({}),
       extraCell: (_part, content) => content,
       useChrome: () => ({}),
+      ...over,
     });
   }
 
   function TitledTable({
     cards: Cards,
     renderCard,
+    summaryRow,
   }: Readonly<{
     cards: ReturnType<typeof cardsOf>;
+    summaryRow?: NonNullable<KitTableProps<Row>["summaryRow"]>;
     renderCard?: NonNullable<KitTableProps<Row>["renderCard"]>;
   }>) {
     const [urlAdapter] = useState(() => createMemoryAdapter(""));
@@ -231,6 +241,7 @@ describe("a card's title line", () => {
       source,
       forceMobile: true,
       renderCard,
+      summaryRow,
     });
     return (
       <FeatureProviders props={props}>
@@ -280,5 +291,23 @@ describe("a card's title line", () => {
     );
     expect(screen.getByTestId("title")).toBeEmptyDOMElement();
     expect(screen.getByTestId("body")).toHaveTextContent("own card of Ada");
+  });
+
+  it("hands the summary card its totals in a field's own parts", () => {
+    const cards = cardsOf(undefined, {
+      SummaryCard: ({ totals }) => (
+        <section aria-label="Totals">{totals}</section>
+      ),
+      useLook: () => ({ ...LOOK, total: { fontWeight: 600 } }),
+    });
+    render(<TitledTable cards={cards} summaryRow={() => ({ id: "1 row" })} />);
+    const totals = screen.getByRole("region", { name: "Totals" });
+    expect(
+      totals.querySelectorAll('[data-adapttable-part="card-row"]')
+    ).toHaveLength(1);
+    expect(
+      totals.querySelector('[data-adapttable-part="card-label"]')
+    ).toHaveTextContent("Id");
+    expect(screen.getByText("1 row")).toHaveStyle({ fontWeight: 600 });
   });
 });

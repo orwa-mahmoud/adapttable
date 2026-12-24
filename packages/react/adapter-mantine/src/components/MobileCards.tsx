@@ -5,7 +5,7 @@ import {
   type KitCardSelectProps,
   type KitCardsLook,
   type KitCardTextProps,
-  type KitSummaryField,
+  type KitSummaryCardProps,
 } from "@adapttable/react/adapter";
 import { Card, Checkbox, Group, Stack, Text } from "@mantine/core";
 import {
@@ -132,13 +132,7 @@ function Select({
   );
 }
 
-/** A total stands out from the rows' values. */
-const TOTAL: CSSProperties = { fontWeight: 600 };
-
-function SummaryCard({
-  fields,
-  compact,
-}: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
+function SummaryCard({ compact, totals }: Readonly<KitSummaryCardProps>) {
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -147,27 +141,7 @@ function SummaryCard({
       padding={compact ? "sm" : "md"}
       role="listitem"
     >
-      <div style={LOOK.grid(compact)}>
-        {fields.map(({ key, label, value }) => (
-          <div
-            key={key}
-            data-adapttable-part="card-row"
-            style={LOOK.field(Boolean(label), compact)}
-          >
-            {label && (
-              <FieldLabel labelled data-adapttable-part="card-label">
-                {label}
-              </FieldLabel>
-            )}
-            <FieldValue
-              labelled={Boolean(label)}
-              data-adapttable-part="card-value"
-            >
-              <div style={TOTAL}>{value}</div>
-            </FieldValue>
-          </div>
-        ))}
-      </div>
+      {totals}
     </Card>
   );
 }
@@ -199,6 +173,8 @@ const LOOK: KitCardsLook = {
     gap: "var(--mantine-spacing-xs)",
   },
   detail: {},
+  // A total stands out from the rows' values.
+  total: { fontWeight: 600 },
 };
 
 const useLook = (): KitCardsLook => LOOK;

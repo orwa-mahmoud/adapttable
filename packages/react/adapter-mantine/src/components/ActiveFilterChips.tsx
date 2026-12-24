@@ -1,5 +1,9 @@
 import type { ActiveFilterChip } from "@adapttable/react";
-import { FILTER_LABELS, useMobileTarget } from "@adapttable/react/adapter";
+import {
+  FILTER_LABELS,
+  POINTER_TARGET,
+  useMobileTarget,
+} from "@adapttable/react/adapter";
 import { Anchor, Group, Pill } from "@mantine/core";
 import type { CSSProperties } from "react";
 
@@ -18,9 +22,7 @@ const CHIP: CSSProperties = {
 
 /** A 24 px target that leaves the 22 px pill its height. */
 const REMOVE: CSSProperties = {
-  minWidth: 24,
-  minHeight: 24,
-  flexShrink: 0,
+  ...POINTER_TARGET,
   marginBlock: -1,
 };
 

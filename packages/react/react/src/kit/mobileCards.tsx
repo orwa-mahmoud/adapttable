@@ -158,6 +158,21 @@ export interface KitSummaryField {
 }
 
 /**
+ * What a kit's summary card draws: the totals as the binding lays them out, or
+ * the fields themselves for a kit with a layout of its own.
+ *
+ * @public
+ */
+export interface KitSummaryCardProps {
+  /** The columns that have a summary. */
+  readonly fields: readonly KitSummaryField[];
+  /** Whether the table is compact. */
+  readonly compact: boolean;
+  /** The totals, one to a line in the parts and the look of a card's fields. */
+  readonly totals: ReactNode;
+}
+
+/**
  * A kit's spacing for the cards.
  *
  * @public
@@ -171,6 +186,8 @@ export interface KitCardsLook {
   readonly actions: CSSProperties;
   /** The detail's box. */
   readonly detail: CSSProperties;
+  /** What sets a total apart from the rows' values, in the summary card. */
+  readonly total?: CSSProperties;
 }
 
 /**
@@ -218,10 +235,7 @@ export interface KitMobileCards<TExtra> {
     readonly render: MobileCardBodyProps<TRow>["renderRowActions"];
   }) => ReactNode;
   /** The summary card, from the columns that have a summary. */
-  readonly SummaryCard: ComponentType<{
-    readonly fields: readonly KitSummaryField[];
-    readonly compact: boolean;
-  }>;
+  readonly SummaryCard: ComponentType<KitSummaryCardProps>;
   /**
    * Where the summary card goes: as the list's last card, above a trailing
    * virtual spacer, or after the list.
@@ -278,6 +292,71 @@ export function createMobileCards<TExtra>(
 ): <TRow>(props: Readonly<KitMobileCardsProps<TRow, TExtra>>) => ReactElement {
   const { CardFrame, FieldLabel, FieldValue, Select, RowActions } = kit;
   const usePartClass = kit.usePartClass ?? noPartClass;
+
+  /** One line of a card: the field's label, if it shows one, and its value. */
+  const drawField = ({
+    id,
+    label,
+    value,
+    flash,
+    look,
+    compact,
+    classOf,
+  }: Readonly<{
+    id: string;
+    label: ReactNode;
+    value: ReactNode;
+    flash?: "" | undefined;
+    look: KitCardsLook;
+    compact: boolean;
+    classOf: ReturnType<KitUsePartClass>;
+  }>): ReactElement => {
+    const labelled = Boolean(label);
+    return (
+      <div
+        key={id}
+        data-adapttable-part="card-row"
+        className={classOf("card-row")}
+        style={look.field(labelled, compact)}
+      >
+        {labelled && (
+          <FieldLabel labelled data-adapttable-part="card-label">
+            {label}
+          </FieldLabel>
+        )}
+        <FieldValue
+          labelled={labelled}
+          data-adapttable-part="card-value"
+          data-flash={flash}
+        >
+          {value}
+        </FieldValue>
+      </div>
+    );
+  };
+
+  /** The totals of the summary card, laid out as a card's fields are. */
+  function Totals({
+    fields,
+    compact,
+  }: Readonly<Pick<KitSummaryCardProps, "fields" | "compact">>): ReactElement {
+    const look = kit.useLook();
+    const classOf = usePartClass();
+    return (
+      <div style={look.grid(compact)}>
+        {fields.map(({ key, label, value }) =>
+          drawField({
+            id: key,
+            label,
+            value: look.total ? <div style={look.total}>{value}</div> : value,
+            look,
+            compact,
+            classOf,
+          })
+        )}
+      </div>
+    );
+  }
 
   function CardBase<TRow>(
     props: Readonly<MobileCardBodyProps<TRow> & CardExtras>
@@ -350,30 +429,16 @@ export function createMobileCards<TExtra>(
       row,
       id
     );
-    const field = ({ column, label, value }: (typeof fields)[number]) => {
-      const labelled = Boolean(label);
-      return (
-        <div
-          key={column.key}
-          data-adapttable-part="card-row"
-          className={classOf("card-row")}
-          style={look.field(labelled, compact)}
-        >
-          {labelled && (
-            <FieldLabel labelled data-adapttable-part="card-label">
-              {label}
-            </FieldLabel>
-          )}
-          <FieldValue
-            labelled={labelled}
-            data-adapttable-part="card-value"
-            data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
-          >
-            {value}
-          </FieldValue>
-        </div>
-      );
-    };
+    const field = ({ column, label, value }: (typeof fields)[number]) =>
+      drawField({
+        id: column.key,
+        label,
+        value,
+        flash: cellFlashAttr(isCellFlashing, id, column.key),
+        look,
+        compact,
+        classOf,
+      });
     // The title is the first field without a label. A labelled column is
     // never promoted, and a host's own card has no title.
     const titleField =
@@ -547,16 +612,20 @@ export function createMobileCards<TExtra>(
     });
     // Unlike the desktop footer, a card has no columns to keep aligned, so
     // columns without a summary are skipped.
-    const summary = summaryCells ? (
+    const totals: readonly KitSummaryField[] | undefined =
+      summaryCells &&
+      columns
+        .filter((column) => summaryCells[column.key] !== undefined)
+        .map((column: ColumnDef<TRow>) => ({
+          key: column.key,
+          label: resolveMobileLabel(column),
+          value: summaryCells[column.key],
+        }));
+    const summary = totals ? (
       <kit.SummaryCard
         compact={compact}
-        fields={columns
-          .filter((column) => summaryCells[column.key] !== undefined)
-          .map((column: ColumnDef<TRow>) => ({
-            key: column.key,
-            label: resolveMobileLabel(column),
-            value: summaryCells[column.key],
-          }))}
+        fields={totals}
+        totals={<Totals fields={totals} compact={compact} />}
       />
     ) : null;
     if (summary && kit.summaryPlacement === "last-card") {

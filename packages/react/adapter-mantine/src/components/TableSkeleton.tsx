@@ -1,3 +1,4 @@
+import { loadingLineWidth } from "@adapttable/react/adapter";
 import { Card, Skeleton, Stack, Table, VisuallyHidden } from "@mantine/core";
 
 /**
@@ -56,7 +57,7 @@ export function TableSkeleton({
                     key={c}
                     height={14}
                     radius="sm"
-                    width={c === 0 ? "70%" : "55%"}
+                    width={loadingLineWidth(c)}
                   />
                 ))}
               </Stack>
@@ -83,7 +84,7 @@ export function TableSkeleton({
               <Table.Tr key={r}>
                 {colKeys.map((c) => (
                   <Table.Td key={c}>
-                    {loadingLine(c === 0 ? "70%" : "55%")}
+                    {loadingLine(loadingLineWidth(c))}
                   </Table.Td>
                 ))}
               </Table.Tr>

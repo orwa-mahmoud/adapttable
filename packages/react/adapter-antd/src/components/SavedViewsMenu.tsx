@@ -5,7 +5,7 @@ import {
   type Direction,
   type KitPopoverProps,
   type KitSavedViewsLook,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { createContext, type CSSProperties, useContext } from "react";
 
@@ -17,11 +17,7 @@ import { Text, TextInput } from "./kitPrimitives";
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
-> &
-  Pick<TableLabels, "savedViewsError">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for {@link SavedViewsMenu}.

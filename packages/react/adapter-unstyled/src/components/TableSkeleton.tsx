@@ -1,15 +1,14 @@
 /** Loading skeleton for the table and the card list. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import { loadingLineWidth, type TableLabels } from "@adapttable/react/adapter";
 
 import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
 import { useClassNames } from "./classNamesContext";
 import { SR_ONLY } from "./srOnly";
 
-function loadingLineWidth(column: number, total: number): string {
-  if (column === 0) return "70%";
-  if (column === total - 1) return "42%";
-  return "55%";
+function lineWidth(column: number, total: number): string {
+  const last = column > 0 && column === total - 1;
+  return last ? "42%" : loadingLineWidth(column);
 }
 
 /** One placeholder line in a cell of the table itself. */
@@ -69,7 +68,7 @@ export function LoadingState({
                   <span
                     data-adapttable-part="loading-line"
                     className={classNames.loadingLine}
-                    style={{ width: loadingLineWidth(column, columnCount) }}
+                    style={{ width: lineWidth(column, columnCount) }}
                   />
                 </th>
               ))}
@@ -92,7 +91,7 @@ export function LoadingState({
                       data-adapttable-part="loading-line"
                       className={classNames.loadingLine}
                       style={{
-                        width: loadingLineWidth(column, columnCount),
+                        width: lineWidth(column, columnCount),
                       }}
                     />
                   </td>
@@ -120,7 +119,7 @@ export function LoadingState({
                     data-adapttable-part="loading-line"
                     className={classNames.loadingLine}
                     style={{
-                      width: loadingLineWidth(column, columnKeys.length),
+                      width: lineWidth(column, columnKeys.length),
                     }}
                   />
                 ))}
