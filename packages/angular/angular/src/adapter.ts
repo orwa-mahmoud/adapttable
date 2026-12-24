@@ -232,6 +232,7 @@ export {
   type HeaderFilterTrigger,
   injectHeaderFilterTrigger,
 } from "./filters/headerFilterTrigger";
+export { AdaptFilterOptionsError } from "./filters/filterOptionsError";
 export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
@@ -253,6 +254,7 @@ export {
 } from "./focus/columnSelectCheckbox";
 export { AdaptComposingKeys } from "./focus/composingKeys";
 export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
+export { AdaptFloatingDetails } from "./focus/floatingDetails";
 export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptFillHandleChrome,
@@ -358,6 +360,11 @@ export {
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
 export { AdaptNativeMoveMenu } from "./rows/nativeMoveMenu";
+export {
+  injectRowMoveMenuSession,
+  type RowMoveMenuSession,
+  type RowMoveMenuSessionOptions,
+} from "./rows/rowMoveMenuSession";
 export {
   type ActionItem,
   AdaptActionIcon,

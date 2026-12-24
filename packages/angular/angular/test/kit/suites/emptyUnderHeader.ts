@@ -206,7 +206,7 @@ export function emptyUnderHeaderTests(
         expect(document.querySelector(FIELD)).toBe(field);
       });
 
-      it.each([
+      it.each<[when: string, first: { readonly loading: boolean }]>([
         ["from the start", { loading: true }],
         ["after a first frame that did not say so", { loading: false }],
       ])(
@@ -249,7 +249,7 @@ export function emptyUnderHeaderTests(
         expect(document.querySelector("thead")).toBeNull();
       });
 
-      it.each([
+      it.each<[where: string, inputs: Readonly<Record<string, unknown>>]>([
         ["without header filters", { features: [] }],
         ["on cards", { cards: true }],
       ])("shows the empty view alone %s", async (_where, inputs) => {

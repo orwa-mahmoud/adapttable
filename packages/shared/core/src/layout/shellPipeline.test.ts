@@ -166,7 +166,11 @@ describe("readableRowLabel", () => {
     const chrome = makeChrome({
       columnLayout: {
         ...makeChrome().columnLayout,
-        visibleColumns: [{ key: "none" }, { key: "nil", accessor: () => null }],
+        visibleColumns: [
+          { key: "none" },
+          { key: "nil", accessor: () => null },
+          { key: "empty", accessor: () => "" },
+        ],
       },
     });
     expect(readableRowLabel(chrome, ROWS[0]!)).toBe("a");

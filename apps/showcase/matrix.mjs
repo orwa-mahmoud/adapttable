@@ -1185,7 +1185,7 @@ export function People({ rows, columns }) {
         "The panel is a bordered Box rather than a Card — Chakra's Card carries padding this list does not want — with a ghost Button per name, an xs Input for renaming, and Badges for the default and read-only markers.",
       antd: "The panel is a small Card using antd's own title slot, each name is a text Button, renaming happens in a small Input, and the default and read-only markers are Tags.",
       radix:
-        "The panel is a size-1 Card with a TextField for renaming and IconButtons that switch from ghost to soft when pressed; the menu is a real Popover, so Escape, outside click and focus return are Radix's.",
+        "The panel is a size-1 Card with a TextField for renaming and IconButtons that switch from ghost to soft when pressed; the menu is a real Popover, so a click outside it is Radix's to answer, and one Escape ends a rename before the next closes the menu.",
       "base-ui":
         "The controls are Base UI's Button and Input, and the panel re-declares the adapter's token class on itself — mounted beside the table it sits outside the table's scope, and every token in it would otherwise resolve to nothing.",
       shadcn:
@@ -1774,14 +1774,14 @@ export function Org({ people, columns }) {
     notes: {
       mantine:
         "The branch toggle is a Mantine ActionIcon in the tree column, and the indent is drawn on the kit's own cell — so a nested row is still a Mantine table row.",
-      mui: "The branch toggle is a small IconButton whose caret rotates as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.",
+      mui: "The branch toggle is a small IconButton whose chevron turns as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.",
       chakra:
-        "The branch toggle is a ghost IconButton with a rotating caret, and the indent is the engine's logical padding — a nested row stays a Table.Row.",
-      antd: "The branch toggle is a text Button with a rotating caret rather than antd's built-in expand icon, which the adapter draws itself so the label follows the table's locale instead of the provider's.",
+        "The branch toggle is a ghost IconButton whose chevron turns as it opens, and the indent is the engine's logical padding — a nested row stays a Table.Row.",
+      antd: "The branch toggle is a text Button around the engine's chevron rather than antd's built-in expand icon, which the adapter draws itself so the label follows the table's locale instead of the provider's.",
       radix:
-        "The branch toggle is an IconButton around the engine's chevron, which points by writing direction rather than by rotation — so it turns the correct way in a right-to-left layout.",
+        "The branch toggle is an IconButton around the engine's chevron, which points the way the table reads, right-to-left too, and turns down as the branch opens.",
       "base-ui":
-        "The branch toggle is a Base UI Button holding a caret that rotates on open, and the indent is the engine's logical padding on the cell.",
+        "The branch toggle is a Base UI Button holding a chevron that turns as it opens, and the indent is the engine's logical padding on the cell.",
       shadcn:
         "The branch toggle carries exactly the class the group toggle carries — one table can hold both, and two disclosure controls that looked different would read as two mechanisms.",
       tailwind:
@@ -2114,9 +2114,9 @@ export function People({ rows, columns, layout, onLayout }) {
       mui: "The menu is a Popover rather than a Menu, so the grip's arrow keys reorder columns instead of walking menu items; visibility is an eye IconButton named for what a press does rather than a checkbox.",
       chakra:
         "The menu is a Chakra Popover portalled out of the table, visibility is an eye IconButton named for what a press does, and a pinned column's button turns solid — the sortable header itself is Chakra's styled button factory rather than a Button.",
-      antd: "The menu is a controlled antd Popover with its content padding stripped, flipped by writing direction, and closed by a keydown listener the adapter adds — antd's Popover has no Escape handling of its own.",
+      antd: "The menu is a controlled antd Popover with its content padding stripped and flipped by writing direction. Escape closes one layer at a time: a select's open list or a rename first, then the menu.",
       radix:
-        "The menu is a Radix Popover, so Escape and outside click come free, and the drag grip is a real IconButton carrying the keyboard reorder keys rather than a decorative handle.",
+        "The menu is a Radix Popover, so a click outside it is Radix's to answer, and the drag grip is a real IconButton carrying the keyboard reorder keys rather than a decorative handle.",
       "base-ui":
         "The menu is a Base UI Popover mounted through its own portal and positioner, with an eye button per column and a grip that reorders from the keyboard as well as by drag.",
       shadcn:
@@ -2682,7 +2682,7 @@ export function People({ rows, columns }) {
         "A group header is a Table.Row with a spanning cell — IconButton chevron, Chakra Checkbox, Text label and count — and the footer is that same row with its controls removed.",
       antd: "Group headers and footers are records spliced into antd's own dataSource and spanned through its onCell hook, so grouping happens inside antd's Table rather than around it; the summary row is antd's Table.Summary.",
       radix:
-        "A group header is a real Table.Row with a spanning cell, and its toggle wraps the engine's chevron — which points by writing direction rather than rotating, so it reads correctly right-to-left.",
+        "A group header is a real Table.Row with a spanning cell, and its toggle wraps the engine's chevron, which points the way the table reads, right-to-left too, and turns down as the group opens.",
       "base-ui":
         "A group header is a table row with a spanning cell carrying the indent, a Base UI Checkbox for the tri-state group selection, and the engine's chevron inside a Base UI Button.",
       shadcn:
@@ -2858,7 +2858,7 @@ export function People({ rows }) {
         "A group header is a centred Table.ColumnHeader spanning its children, with a Chakra IconButton chevron; a collapsed stub keeps the name on the control, not as a lonely caption.",
       antd: "Grouped columns are antd's own parent columns with children, so the spanning header is antd's — the chevron is antd's Button, and a collapsed stub hides the caption while the accessible name still says Delivery.",
       radix:
-        "A group header is a centred Radix ColumnHeaderCell spanning its children, with the kit Button around the chevron; a collapsed stub keeps the name on the accessible label.",
+        "A group header is a centred Radix ColumnHeaderCell spanning its children, with an IconButton around the chevron; a collapsed stub keeps the name on the accessible label.",
       "base-ui":
         "A group header is a centred Base UI ColumnHeaderCell spanning its children, with a Base UI Button chevron; a collapsed stub keeps the name on the control.",
       shadcn:

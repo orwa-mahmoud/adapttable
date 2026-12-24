@@ -193,7 +193,8 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 
 #### `tree(options)`
 
-Options of the `tree` feature from `@adapttable/<kit>/tree`.
+Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
+and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
 | Option                | Type                                          | Default      | Description                                                |
 | --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
@@ -1475,9 +1476,11 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `savedViewsErrorText(error, labels): string | undefined` — the line a
   saved-views menu shows while the views carry an `error`.
 - `forwardUrlAdapter(adapter, given)` — says that a binding's own URL adapter
-  forwards to the host's, so a saved view finds the table on either.
+  forwards to the host's, so a saved view finds the table on either;
+  `givenUrlAdapter(adapter)` is the one it forwards to, or itself.
 - `showsNothing(column, row): boolean` — whether a column's accessor leaves the
-  cell of a row empty.
+  cell of a row empty. `cellsDrawnOutside(columns)` says that the host draws
+  these columns' cells in a slot or a template, so their accessors empty none.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -3005,8 +3008,9 @@ the caption is `labels.print`. See
 as a string for anything that cannot render JSX. It resolves
 `formatValue` → `exportValue` → `accessor` when that yields a primitive or a
 `Date` → `sortValue` → the key's data path, and never returns `undefined`. A
-cell whose accessor returns `null`, `undefined` or an empty text reads as `""`;
-give the column a `formatValue` to say something else. See [columns](./columns.md).
+cell whose accessor returns `null`, `undefined` or an empty text, and that no
+renderer such as `Cell` draws, reads as `""`; give the column a `formatValue` to
+say something else. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
 [`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
@@ -3086,6 +3090,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
+| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                                                           |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
 | `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
@@ -3417,7 +3422,7 @@ itself when a new question arrives, such as a move that needs confirming),
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
 control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
 and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
-own SVG frame),
+own SVG frame; `VERTICAL_DOTS` is where the three dots of a "more" glyph sit),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
@@ -3426,6 +3431,9 @@ builder and its simple fields),
 with `HeaderFilterOption` and `RelativeTokenEditor` (what a filter field's
 operator, yes/no and relative-date selects offer and store),
 `toggledItem(items, item)` (a list with an item added or taken out),
+`loadingLineWidth(column)` (the width of a placeholder line, the first column's
+the longest) and `LoadingStatus` (says to a screen reader that rows are loading,
+for placeholder rows inside a table),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
 `isFromPopup(element, target)` (whether an event that reached an element comes
@@ -4200,6 +4208,12 @@ room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
 `display` of a part that may sit on a native table element.
+A kit's card list takes `cardListStyle(tree)`, `CARD_GRID_STYLE`,
+`CARD_GRID_COLUMNS`, `CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`,
+`LINE_START_STYLE` and `CARD_LINE_ATTRIBUTE` from the same entry: as many equal
+cards on a line as its width allows. `isDangerColor(color)` says whether an
+action's colour names a destructive one, and `headerFilterLabel(def, labels)` is
+the accessible name of a column's filter button.
 `AdaptFilterHeaderRowModel` and `AdaptFilterHeaderControlModel` hold the inputs of
 a kit's filter header row and of one compact header filter; the kit gives them its
 `FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
@@ -4694,7 +4708,8 @@ groups)` builds that layout; the layout features file it under
   `PivotTableModelOptions.renderRowHeader` can return text, a template or a
   standalone component receiving the cell context, including the pivot row's
   key for fold controls. The unstyled kit uses the same renderer; exports and
-  grand-total captions remain text.
+  grand-total captions remain text. For a table of your own, `pivotLeafColumns`
+  gives those leaf columns as `PivotLeafColumn`s.
   `AdaptPivotPanelChrome` lays out the three zones; `PivotPanelSlots` names
   the kit's surface, zone, field, add control and aggregation chooser.
   `injectPivotUrlState` (`PivotUrlStateOptions`) keeps the configuration and
@@ -4876,7 +4891,8 @@ groups)` builds that layout; the layout features file it under
   when its injection context is destroyed, and reconnects as `reconnect`
   says. The entry also carries `injectChangedCellFlash` and core's
   `openRowPatchStream`, `parseRowPatchFrame`, `isStreamLive`,
-  `isStreamSettled` and the patch and socket types.
+  `isStreamSettled` and the patch and socket types; `RowPatchUpdater` is the
+  type of the updater `onPatch` receives.
 
 ## The Angular native kit
 
@@ -5305,6 +5321,7 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
 | `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers`         | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners.                         |
 | `CardRegions`, `FilterChipProps`, `SurfaceActionProps`, `SurfaceEmptyProps`, `SurfaceErrorProps`, `SurfaceRefreshingProps`                              | What the optional card, chip, empty, error and refreshing slots receive. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                                                                        |
+| `sortGlyph`, `touchTarget`, `inOwnPopup`, `TABLE_PROP_DEFAULTS`                                                                                         | The arrow after a sortable heading, a 44 px label around a small control, whether a press landed in a popup a panel's own field opened, and what a kit's table is given for the props the app leaves out.                                                                         |
 | `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE`, `PlaceFloatingMenu`, `assistantButtonStyle`, `TableAssistantControlStyle`, `columnGroupCaption` | Menu placement, the assistant's launcher shape, and a group caption with its toggle beside it.                                                                                                                                                                                    |
 | `keepTableControls`, `NO_CLASS_NAMES`                                                                                                                   | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                                              |
 | `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                         | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                                                  |
@@ -5694,6 +5711,10 @@ use Vue render nodes over neutral models and load no AI runtime.
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
 types, and `tableAssistant()` / `agentApproval()` feature factories.
+Every Vue kit's `/assistant` entry also exports the approval types those take:
+`AgentApprovalPending`, `AgentApprovalProposal`, `AgentApprovalOperation`,
+`AgentApprovalDecision`, `ApprovalPresentation` and `ActionApprovalPolicy`, with
+`TableLabels`.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and

@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/core";
 import {
   cellPaintText,
+  cellsDrawnOutside,
   flattenColumnTree,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
@@ -102,8 +103,12 @@ export function renderCell<TRow, TValue>(
   let content: VNodeChild;
   if (context.column.cell)
     content = renderContent(context.column.cell, context);
-  else if (slot) content = slot(context);
-  else
+  else if (slot) {
+    // A slot added after the table's setup draws the column from now on.
+    if (context.value === null || context.value === undefined)
+      cellsDrawnOutside([context.column]);
+    content = slot(context);
+  } else
     content =
       context.column.formatValue?.(context.row) ?? cellPaintText(context.value);
   return content;

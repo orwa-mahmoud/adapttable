@@ -169,8 +169,9 @@ The header popup uses `Popover` and the same binding-owned filter fields.
 `FilterHeaderControl`, `FilterHeaderRow` and `AntdHeaderFilter` are available
 from the header-filter entry point for custom layouts. Compact text and range
 fields use `Input`; single and Boolean choices use `Select`; multiple choices
-use `Checkbox` inside a `Popover`. Their menus portal outside the scrolling
-viewport and stay inside the table root during fullscreen. Popup stacking follows
+use `Checkbox` inside a `Popover`. Their menus, and the lists of a select in a
+cell editor, portal outside the scrolling viewport and stay inside the table root
+during fullscreen. Popup stacking follows
 `ConfigProvider`'s `zIndex` setting.
 
 Pass `dir="rtl"` or `dir="ltr"` to a standalone `FilterHeaderControl` or

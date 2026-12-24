@@ -193,7 +193,8 @@ export const esTable: TableLocaleLabels = {
   rowSeparator: "Separador",
   expandColumnGroup: "Expandir grupo de columnas",
   collapseColumnGroup: "Contraer grupo de columnas",
-  moreGroups: (remaining) => `Mostrar ${remaining} grupos más`,
+  moreGroups: (remaining) =>
+    remaining === 1 ? "Mostrar 1 grupo más" : `Mostrar ${remaining} grupos más`,
   moreRowsInGroup: (remaining) => `Mostrar ${remaining} más en este grupo`,
   groupTotal: (label) => `Total ${label}`,
   expandGroup: "Expandir grupo",
@@ -226,11 +227,14 @@ export const esTable: TableLocaleLabels = {
     `Se movió ${label} a la posición de agrupación ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `La agregación de ${label} cambió a ${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} celdas copiadas`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 celda copiada" : `${cells} celdas copiadas`,
   gridRangeCopyFailed: "Error al copiar",
-  gridRangePasted: (cells) => `${cells} celdas pegadas`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 celda pegada" : `${cells} celdas pegadas`,
   gridRangePasteFailed: "Error al pegar",
-  gridRangeFilled: (cells) => `${cells} celdas rellenadas`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 celda rellenada" : `${cells} celdas rellenadas`,
   gridRangeFillFailed: "Error al rellenar",
   gridFillHandle: "Rellenar desde la selección",
   selectionCount: "Recuento",
@@ -238,8 +242,10 @@ export const esTable: TableLocaleLabels = {
   selectionAverage: "Prom.",
   selectionMin: "Mín",
   selectionMax: "Máx",
-  editUndone: (cells) => `${cells} celdas restauradas`,
-  editRedone: (cells) => `${cells} celdas rehechas`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 celda restaurada" : `${cells} celdas restauradas`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 celda rehecha" : `${cells} celdas rehechas`,
   editNothingToUndo: "Nada que deshacer",
   editUndoFailed: "No se pudo deshacer",
   editRedoFailed: "No se pudo rehacer",

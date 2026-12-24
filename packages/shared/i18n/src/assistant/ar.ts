@@ -29,11 +29,11 @@ export const arAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "غير متاح",
   proposalSummary: proposalSummary(
     "تغيير مقترح واحد",
-    "{c} تغييرات مقترحة",
-    "عبر {r} صفوف"
+    "التغييرات المقترحة: {c}",
+    "· الصفوف: {r}"
   ),
   reviewAllProposals: (count) =>
-    "مراجعة كل {c} تغييرات".replace("{c}", String(count)),
+    "مراجعة كل التغييرات ({c})".replace("{c}", String(count)),
   backToConversation: "العودة إلى المحادثة",
   approveAllProposals: "الموافقة على الكل",
   approveRemainingProposals: "الموافقة على الباقي",
@@ -111,7 +111,7 @@ export const arAssistant: AssistantLocaleLabels = {
     `اسأل عن ${CAPABILITY[capability] ?? capability} مرة أخرى`,
   assistantCapabilityName: (capability) => CAPABILITY[capability],
   assistantActions: (count) =>
-    count === 1 ? "إجراء واحد" : `${String(count)} إجراءات`,
+    count === 1 ? "إجراء واحد" : `الإجراءات: ${String(count)}`,
   assistantActionsTitle: "ما غيّره هذا الدور",
   assistantUndoAll: "تراجع عن الكل",
   assistantExamples: "اختصارات",

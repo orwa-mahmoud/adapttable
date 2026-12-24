@@ -23,7 +23,9 @@ import { agentFiltersFromDefs } from "./filterCatalog";
 import { type TableAgentColumnPatch } from "./liveTable";
 import {
   aggregationInputs,
+  cellHides,
   findRow,
+  heldValue,
   type TableAgentRuntimeOptions,
 } from "./tableAgentObservation";
 import type {
@@ -217,7 +219,13 @@ export function readerResolver(
         ? view.rowLabel(row)
         : undefined;
     },
-    cellValue: (rowKey, column) => recordFor(rowKey)?.[column],
+    // A cell the column leaves empty has no value to show here either.
+    cellValue: (rowKey, column) => {
+      const row = findRow(runtime, rowKey);
+      return row === undefined || cellHides(runtime)(column, row)
+        ? undefined
+        : heldValue(row, column);
+    },
     cellText: (rowKey, column, value) => {
       const definition = runtime
         .view()

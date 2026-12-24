@@ -186,7 +186,7 @@ export function readableRowLabel<TRow>(
     if (formatted !== undefined && formatted !== "") return formatted;
     const rendered = column.accessor?.(row);
     if (
-      typeof rendered === "string" ||
+      (typeof rendered === "string" && rendered !== "") ||
       typeof rendered === "number" ||
       typeof rendered === "boolean"
     ) {

@@ -59,7 +59,15 @@ export function forwardUrlAdapter(
   forwardsTo.set(adapter, given);
 }
 
-function givenAdapter(adapter: UrlStateAdapter): UrlStateAdapter {
+/**
+ * The adapter that `adapter` forwards to, or `adapter` itself.
+ *
+ * @param adapter - The adapter a table was given.
+ * @returns The one whose state it shares.
+ *
+ * @public
+ */
+export function givenUrlAdapter(adapter: UrlStateAdapter): UrlStateAdapter {
   return forwardsTo.get(adapter) ?? adapter;
 }
 
@@ -75,10 +83,11 @@ function holdersOf(
   adapter: UrlStateAdapter,
   namespace: string
 ): ScreenStateHolder[] {
-  const given = givenAdapter(adapter);
+  const given = givenUrlAdapter(adapter);
   return [...holders].filter(
     (holder) =>
-      holder.namespace === namespace && givenAdapter(holder.adapter) === given
+      holder.namespace === namespace &&
+      givenUrlAdapter(holder.adapter) === given
   );
 }
 

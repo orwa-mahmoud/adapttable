@@ -197,7 +197,10 @@ export const deTable: TableLocaleLabels = {
   rowSeparator: "Trennlinie",
   expandColumnGroup: "Spaltengruppe erweitern",
   collapseColumnGroup: "Spaltengruppe einklappen",
-  moreGroups: (remaining) => `${remaining} weitere Gruppen anzeigen`,
+  moreGroups: (remaining) =>
+    remaining === 1
+      ? "1 weitere Gruppe anzeigen"
+      : `${remaining} weitere Gruppen anzeigen`,
   moreRowsInGroup: (remaining) => `${remaining} weitere in dieser Gruppe`,
   groupTotal: (label) => `${label} gesamt`,
   expandGroup: "Gruppe erweitern",
@@ -230,11 +233,14 @@ export const deTable: TableLocaleLabels = {
     `${label} an Gruppierungsposition ${position} verschoben`,
   groupingAggregateChanged: (label, aggregation) =>
     `Gruppenaggregation für ${label} in ${aggregation} geändert`,
-  gridRangeCopied: (cells) => `${cells} Zellen kopiert`,
+  gridRangeCopied: (cells) =>
+    `${cells} ${cells === 1 ? "Zelle" : "Zellen"} kopiert`,
   gridRangeCopyFailed: "Kopieren fehlgeschlagen",
-  gridRangePasted: (cells) => `${cells} Zellen eingefügt`,
+  gridRangePasted: (cells) =>
+    `${cells} ${cells === 1 ? "Zelle" : "Zellen"} eingefügt`,
   gridRangePasteFailed: "Einfügen fehlgeschlagen",
-  gridRangeFilled: (cells) => `${cells} Zellen ausgefüllt`,
+  gridRangeFilled: (cells) =>
+    `${cells} ${cells === 1 ? "Zelle" : "Zellen"} ausgefüllt`,
   gridRangeFillFailed: "Ausfüllen fehlgeschlagen",
   gridFillHandle: "Aus Auswahl ausfüllen",
   selectionCount: "Anzahl",
@@ -242,8 +248,10 @@ export const deTable: TableLocaleLabels = {
   selectionAverage: "Ø",
   selectionMin: "Min",
   selectionMax: "Max",
-  editUndone: (cells) => `${cells} Zellen wiederhergestellt`,
-  editRedone: (cells) => `${cells} Zellen wiederholt`,
+  editUndone: (cells) =>
+    `${cells} ${cells === 1 ? "Zelle" : "Zellen"} wiederhergestellt`,
+  editRedone: (cells) =>
+    `${cells} ${cells === 1 ? "Zelle" : "Zellen"} wiederholt`,
   editNothingToUndo: "Nichts rückgängig zu machen",
   editUndoFailed: "Rückgängigmachen fehlgeschlagen",
   editRedoFailed: "Wiederholen fehlgeschlagen",

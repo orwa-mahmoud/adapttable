@@ -185,7 +185,7 @@ export function People({ rows, columns, layout, onLayout }) {
     /&gt;
   );
 }</code></pre>
-        <p>The menu is a controlled antd Popover with its content padding stripped, flipped by writing direction, and closed by a keydown listener the adapter adds — antd's Popover has no Escape handling of its own.</p>
+        <p>The menu is a controlled antd Popover with its content padding stripped and flipped by writing direction. Escape closes one layer at a time: a select's open list or a rename first, then the menu.</p>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/antd @adapttable/core antd</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/react/getting-started/">Getting started</a></p>

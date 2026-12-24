@@ -193,7 +193,10 @@ export const ptTable: TableLocaleLabels = {
   rowSeparator: "Separador",
   expandColumnGroup: "Expandir grupo de colunas",
   collapseColumnGroup: "Recolher grupo de colunas",
-  moreGroups: (remaining) => `Mostrar mais ${remaining} grupos`,
+  moreGroups: (remaining) =>
+    remaining === 1
+      ? "Mostrar mais 1 grupo"
+      : `Mostrar mais ${remaining} grupos`,
   moreRowsInGroup: (remaining) => `Mostrar mais ${remaining} neste grupo`,
   groupTotal: (label) => `Total ${label}`,
   expandGroup: "Expandir grupo",
@@ -225,11 +228,14 @@ export const ptTable: TableLocaleLabels = {
     `${label} movido para a posição de agrupamento ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `Agregação de ${label} alterada para ${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} células copiadas`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 célula copiada" : `${cells} células copiadas`,
   gridRangeCopyFailed: "Falha ao copiar",
-  gridRangePasted: (cells) => `${cells} células coladas`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 célula colada" : `${cells} células coladas`,
   gridRangePasteFailed: "Falha ao colar",
-  gridRangeFilled: (cells) => `${cells} células preenchidas`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 célula preenchida" : `${cells} células preenchidas`,
   gridRangeFillFailed: "Falha ao preencher",
   gridFillHandle: "Preencher a partir da seleção",
   selectionCount: "Contagem",
@@ -237,8 +243,10 @@ export const ptTable: TableLocaleLabels = {
   selectionAverage: "Média",
   selectionMin: "Mín",
   selectionMax: "Máx",
-  editUndone: (cells) => `${cells} células restauradas`,
-  editRedone: (cells) => `${cells} células refeitas`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 célula restaurada" : `${cells} células restauradas`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 célula refeita" : `${cells} células refeitas`,
   editNothingToUndo: "Nada a desfazer",
   editUndoFailed: "Falha ao desfazer",
   editRedoFailed: "Falha ao refazer",

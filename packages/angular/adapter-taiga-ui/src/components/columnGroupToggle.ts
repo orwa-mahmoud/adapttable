@@ -33,13 +33,6 @@ import { TAIGA_CONTROLS } from "../taigaControls";
   styles: `
     .column-group-chevron {
       display: inline-flex;
-      position: relative;
-    }
-    /* A 24px target around the glyph; the button keeps its own box. */
-    .column-group-chevron::after {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc((100% - 24px) / 2));
     }
     .column-group-chevron:dir(rtl) {
       transform: scaleX(-1);
