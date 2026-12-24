@@ -6,7 +6,8 @@ import {
   slotRender,
   type TableFeature,
 } from "@adapttable/react/adapter";
-import { render, within } from "@testing-library/react";
+import { virtualize as bareVirtualize } from "@adapttable/react/features";
+import { act, render, within } from "@testing-library/react";
 import { ConfigProvider } from "antd";
 import { describe, expect, it, vi } from "vitest";
 
@@ -178,5 +179,41 @@ describe("<DataTable> (Ant Design) virtual table body", () => {
     // a real section again even with `virtualize` asked for.
     const { container } = mount({ virtualize: true, groupBy: "city" });
     expect(bodyPart(container).tagName).toBe("TBODY");
+  });
+});
+
+describe("the desktop table antd scrolls itself", () => {
+  it("draws no page-level load-more and keeps its header as rows arrive", () => {
+    let source: ReturnType<typeof useFrontendData<Row>> | undefined;
+    const urlAdapter = createMemoryAdapter("");
+    const features = [bareVirtualize({ estimateRowSize: 48 })];
+    function Harness() {
+      source = useFrontendData<Row>({
+        data: ROWS,
+        urlAdapter,
+        columns,
+        paginationMode: "infinite",
+        defaults: { limit: 10 },
+      });
+      return (
+        <DataTable
+          source={source}
+          columns={columns}
+          rowKey={(r) => r.id}
+          maxHeight={200}
+          features={features}
+        />
+      );
+    }
+    render(<Harness />);
+    const part = (name: string) =>
+      document.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
+    expect(source?.hasNextPage).toBe(true);
+    expect(part("load-more")).toBeNull();
+    const header = part("header-cell");
+    expect(header).not.toBeNull();
+    act(() => source?.fetchNextPage());
+    expect(source?.rows).toHaveLength(20);
+    expect(part("header-cell")).toBe(header);
   });
 });

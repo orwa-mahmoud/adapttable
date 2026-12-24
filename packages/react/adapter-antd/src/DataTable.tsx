@@ -1222,19 +1222,22 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
     [followsDrop, hover, reorderIndices]
   );
   useVirtualDropRedraw(virtualBody ? hover : undefined);
+  // Core decides what a table says of itself: the grid role and handlers only
+  // with cell navigation, but a windowed table's `aria-rowcount` regardless.
+  // It travels by context, so rows loaded on the way remount nothing. When the
+  // wrapper is the grid, both of antd's tables are rowgroups in it.
+  const tableAttrs = useMemo(() => {
+    const own = getGridProps?.();
+    return own?.role === "grid"
+      ? { body: ROWGROUP, head: ROWGROUP }
+      : { body: own, head: undefined };
+  }, [getGridProps]);
   const components = useMemo(() => {
-    const props = getGridProps?.();
-    const asGrid = props?.role === "grid";
-    const inner = asGrid ? { role: "rowgroup" } : props;
     return {
-      // Core decides what belongs here: the grid role and handlers only with
-      // cell navigation, but a windowed table's `aria-rowcount` regardless —
-      // so this asks unconditionally rather than gating on the feature.
-      table: tableComponent(inner, true),
+      table: BodyTable,
       header: {
-        // Sticky / virtual headers resolve through `header.table`. When the
-        // wrapper is the grid, this table is a rowgroup like the body table.
-        table: tableComponent(asGrid ? { role: "rowgroup" } : undefined, false),
+        // Sticky / virtual headers resolve through `header.table`.
+        table: HeadTable,
         // The header height is measured only for pinned rows, so the ref stays
         // conditional; the name does not.
         wrapper: theadComponent(pinArmed ? theadRef : undefined),
@@ -1249,10 +1252,10 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
         // maps to `cell` instead of `gridcell`. Every body cell — including
         // antd-owned selection cells that never go through getCellProps —
         // has to claim the role itself.
-        ...(asGrid ? { cell: GridBodyCell } : {}),
+        ...(isAccessibleGrid ? { cell: GridBodyCell } : {}),
       },
     };
-  }, [followsDrop, getGridProps, pinArmed, theadRef, virtualBody]);
+  }, [followsDrop, isAccessibleGrid, pinArmed, theadRef, virtualBody]);
 
   // One lookup per row, however many rows are selected.
   const selectedRowKeys = rowSelection?.selectedRowKeys
@@ -1317,6 +1320,11 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
       locale={{ emptyText: emptyNode }}
     />
   );
+  const parts = (
+    <TableAttrsContext.Provider value={tableAttrs}>
+      {table}
+    </TableAttrsContext.Provider>
+  );
   const body = isAccessibleGrid ? (
     <div
       {...gridProps}
@@ -1324,11 +1332,11 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
       aria-label={tableLabel}
       data-adapttable-part="grid"
     >
-      {table}
+      {parts}
     </div>
   ) : (
     <TreeTableAriaContext.Provider value={treeAria}>
-      {table}
+      {parts}
     </TreeTableAriaContext.Provider>
   );
   return rowDropFollow ? (
@@ -1352,22 +1360,28 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
  * type on every render, which remounts everything below it — here that would
  * mean losing the cell focus on every keystroke.
  */
-function tableComponent(
-  gridProps: Record<string, unknown> | undefined,
-  readsTree: boolean
-) {
-  return function AdaptTable(tableProps: Record<string, unknown>) {
-    const tree = useContext(TreeTableAriaContext);
-    return (
-      <table
-        data-adapttable-part="table"
-        {...tableProps}
-        {...gridProps}
-        {...(readsTree ? tree : undefined)}
-      />
-    );
-  };
+function BodyTable(tableProps: Record<string, unknown>) {
+  const { body } = useContext(TableAttrsContext);
+  const tree = useContext(TreeTableAriaContext);
+  return (
+    <table data-adapttable-part="table" {...tableProps} {...body} {...tree} />
+  );
 }
+
+/** The header's own table, which antd draws beside a scrolling body. */
+function HeadTable(tableProps: Record<string, unknown>) {
+  const { head } = useContext(TableAttrsContext);
+  return <table data-adapttable-part="table" {...tableProps} {...head} />;
+}
+
+/** What a table inside an accessible grid's wrapper is. */
+const ROWGROUP: Record<string, unknown> = { role: "rowgroup" };
+
+/** What the table says of itself, for the two tables antd draws. */
+const TableAttrsContext = createContext<{
+  readonly body: Record<string, unknown> | undefined;
+  readonly head: Record<string, unknown> | undefined;
+}>({ body: undefined, head: undefined });
 
 /** The tree's table ARIA, for the body table antd draws. */
 const TreeTableAriaContext = createContext<
@@ -2292,6 +2306,13 @@ function antdToolbar<TRow>(props: KitToolbarProps<TRow>): ReactNode {
 
 const ANTD_KIT: KitTable = {
   windowsItself: true,
+  loadsItself: <TRow,>(
+    view: DataTableShellResult<TRow>,
+    props: KitTableProps<TRow>
+  ) =>
+    view.chrome.body === "desktop" &&
+    !view.tableProps.grouping &&
+    antdVirtualBody(props, view.chrome, undefined),
   Frame: (frame) => <AntdFrame {...frame} />,
   toolbar: antdToolbar,
   body: (view, headerOffset, props) => (

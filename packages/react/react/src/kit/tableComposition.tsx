@@ -235,6 +235,14 @@ export interface KitTable {
    * window by itself.
    */
   readonly windowsItself?: boolean;
+  /**
+   * Whether the kit's own scroller loads the next rows of this table, so the
+   * page draws no load-more control below it.
+   */
+  readonly loadsItself?: <TRow>(
+    view: DataTableShellResult<TRow>,
+    props: KitTableProps<TRow>
+  ) => boolean;
   /** Lays the finished regions out in the kit's surface and spacing. */
   readonly Frame: (props: KitTableFrameProps) => ReactNode;
   /** The kit's toolbar. */
@@ -331,6 +339,15 @@ function builtInBodyOf<TRow>(
   return kit.body(view, headerOffset, props);
 }
 
+/** Whether rows are left to load by a control or a marker below the table. */
+function loadsMoreBelow<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  props: KitTableProps<TRow>
+): boolean {
+  return view.canLoadMore && kit.loadsItself?.(view, props) !== true;
+}
+
 function toolbarOf<TRow>(
   kit: KitTable,
   view: DataTableShellResult<TRow>,
@@ -340,7 +357,7 @@ function toolbarOf<TRow>(
     ...view.toolbarProps,
     // Header mode names no container of its own for the panel: the popover.
     filtersMode: props.filtersMode === "drawer" ? "drawer" : "popover",
-    loadsMore: view.canLoadMore && !view.tableProps.grouping,
+    loadsMore: loadsMoreBelow(kit, view, props) && !view.tableProps.grouping,
     filtersOpen: view.filtersOpen,
     onToggleFilters: view.filtersTrigger.onClick,
     onFiltersTriggerPointerDown: view.filtersTrigger.onPointerDown,
@@ -458,7 +475,7 @@ export function TableComposition<TRow>({
                     </>
                   }
                   loadMore={
-                    view.canLoadMore && source.hasNextPage
+                    loadsMoreBelow(kit, view, props) && source.hasNextPage
                       ? {
                           ref: view.loadMoreRef,
                           busy: source.isFetchingNextPage,
