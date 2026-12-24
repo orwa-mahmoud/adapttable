@@ -18,7 +18,7 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { homedir, tmpdir, userInfo } from "node:os";
+import { homedir, hostname, tmpdir, userInfo } from "node:os";
 import { basename, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -44,6 +44,18 @@ export const READY_LINE = "clip AI server ready";
 
 const EXAMPLE = new URL("../examples/ai-http-backend.ts", import.meta.url);
 
+/** Each model call under way: its process, and the folder made for it. */
+const asking = new Set();
+
+/** End the server, and every model call it started with what it left. */
+function quit() {
+  for (const { child, folder } of asking) {
+    child.kill();
+    rmSync(folder, { recursive: true, force: true });
+  }
+  process.exit(0);
+}
+
 /**
  * Ask the Claude CLI one prompt and hand over the answer as it arrives.
  *
@@ -65,6 +77,12 @@ function askClaude({ binary, model }, { system, user, signal }, onDelta) {
       stdio: ["pipe", "pipe", "pipe"],
       signal,
     });
+    const call = { child, folder };
+    asking.add(call);
+    const done = () => {
+      asking.delete(call);
+      rmSync(folder, { recursive: true, force: true });
+    };
     let pieces = "";
     let result;
     let notices = "";
@@ -80,13 +98,13 @@ function askClaude({ binary, model }, { system, user, signal }, onDelta) {
       } else result = read;
     });
     child.on("error", (error) => {
-      rmSync(folder, { recursive: true, force: true });
+      done();
       reject(
         new Error(`Could not run ${binary}: ${error.message}`, { cause: error })
       );
     });
     child.on("close", (code) => {
-      rmSync(folder, { recursive: true, force: true });
+      done();
       if (code !== 0 || !result || result.isError) {
         reject(
           new Error(
@@ -103,7 +121,7 @@ function askClaude({ binary, model }, { system, user, signal }, onDelta) {
 
 /** The words an answer must not hold: who recorded it, and where. */
 function forbiddenWords() {
-  const words = [homedir(), basename(homedir())];
+  const words = [homedir(), basename(homedir()), hostname()];
   try {
     words.push(userInfo().username);
   } catch (error) {
@@ -199,10 +217,12 @@ async function main() {
     );
   });
   // The recorder ends the server when its pages are played; a page may
-  // still hold a connection open, so the process ends without waiting.
-  for (const signal of ["SIGINT", "SIGTERM"]) {
-    process.on(signal, () => process.exit(0));
+  // still hold a connection open, so the process ends without waiting. The
+  // channel to the recorder closes however the recorder ends.
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+    process.on(signal, quit);
   }
+  process.on("disconnect", quit);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
