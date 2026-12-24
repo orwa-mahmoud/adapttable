@@ -16,6 +16,11 @@ export interface TableSkeletonProps {
   mobile?: boolean;
 }
 
+/** One placeholder line, in a cell of the skeleton or of the table itself. */
+export const loadingLine = (width: string) => (
+  <Skeleton height={14} radius="sm" width={width} />
+);
+
 /**
  * Loading placeholder that mirrors the table shape to avoid layout shift.
  *
@@ -78,11 +83,7 @@ export function TableSkeleton({
               <Table.Tr key={r}>
                 {colKeys.map((c) => (
                   <Table.Td key={c}>
-                    <Skeleton
-                      height={14}
-                      radius="sm"
-                      width={c === 0 ? "70%" : "55%"}
-                    />
+                    {loadingLine(c === 0 ? "70%" : "55%")}
                   </Table.Td>
                 ))}
               </Table.Tr>

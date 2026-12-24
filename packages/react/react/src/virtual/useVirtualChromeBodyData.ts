@@ -268,7 +268,7 @@ function useCardLineItems<TRow>(
   const expandedIds = useFeatureState(ROW_DETAIL_STATE)?.expansion.expandedIds;
   // The rows that follow an extra row, as one string: a host's inline
   // `extraRows` is a new array on every render too.
-  const afterExtra = (props.extraRows ?? [])
+  const afterExtra = ((cards ? props.extraRows : undefined) ?? [])
     .flatMap((extra) => extra.beforeRowId ?? [])
     .join(ROW_ID_SEPARATOR);
   return useMemo(() => {

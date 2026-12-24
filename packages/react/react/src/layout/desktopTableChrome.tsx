@@ -128,6 +128,8 @@ export interface DesktopTableChromeProps<TRow> {
   readonly renderExtra: (slot: DesktopExtraSlot) => ReactNode;
   /** One virtual spacer. Absent, the window has no spacer row. */
   readonly renderVirtualPad?: (slot: DesktopVirtualPadSlot) => ReactNode;
+  /** Rows after the body's own, such as placeholders while rows load. */
+  readonly bodyEnd?: ReactNode;
   /** The summary row's contents. Absent, the table has no summary row. */
   readonly renderSummary?: () => ReactNode;
 }
@@ -216,6 +218,7 @@ export function DesktopTableChrome<TRow>(
           {...withClass(names.tbody, props.bodyProps)}
         >
           {assembly.bodySlots.map((slot) => bodySlot(props, slot))}
+          {props.bodyEnd}
         </Body>
         {props.renderSummary?.() ?? null}
       </Table>

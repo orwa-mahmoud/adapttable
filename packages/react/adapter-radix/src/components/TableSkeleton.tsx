@@ -5,6 +5,11 @@ import { Card, Flex, Skeleton, Table, VisuallyHidden } from "@radix-ui/themes";
 /** The first column holds the row's title, so its bar is the longest. */
 const lineWidth = (column: number) => (column === 0 ? "70%" : "55%");
 
+/** One placeholder line, in a cell of the skeleton or of the table itself. */
+export const loadingLine = (width: string) => (
+  <Skeleton height="14px" width={width} />
+);
+
 /** Skeleton loading rows. */
 export function LoadingState({
   rows,
@@ -51,9 +56,7 @@ export function LoadingState({
             {rowKeys.map((r) => (
               <Table.Row key={r}>
                 {columnKeys.map((c) => (
-                  <Table.Cell key={c}>
-                    <Skeleton height="14px" width={lineWidth(c)} />
-                  </Table.Cell>
+                  <Table.Cell key={c}>{loadingLine(lineWidth(c))}</Table.Cell>
                 ))}
               </Table.Row>
             ))}

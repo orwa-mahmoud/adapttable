@@ -21,7 +21,7 @@ import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
-import { LoadingState } from "./components/TableSkeleton";
+import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { useMuiLibrary } from "./libraryEnvironment";
 import type { DataTableProps } from "./types";
@@ -138,6 +138,7 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) => (
     <Stack
       data-adapttable-part="empty"

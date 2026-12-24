@@ -17,7 +17,7 @@ import { ErrorState } from "./components/ErrorState";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { PortalContainerProvider } from "./components/portalContainer";
-import { LoadingState } from "./components/TableSkeleton";
+import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar, ToolbarClassName } from "./components/Toolbar";
 import { subtleText } from "./styles";
 import type { DataTableProps } from "./types";
@@ -159,6 +159,7 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) =>
     onClear ? (
       <Flex
