@@ -1,7 +1,19 @@
 import { type CardRegions } from "@adapttable/vue/adapter";
-import { h, type VNodeChild } from "vue";
+import { h, type VNode, type VNodeChild } from "vue";
 
 import { AntdCard } from "./AntdCard";
+
+/**
+ * Ant Design Vue draws a card's action bar as a list with one entry. The card
+ * is itself an entry of the table's list, so the bar is plain layout to a
+ * screen reader.
+ */
+function plainActionBar({ el }: VNode): void {
+  if (!(el instanceof Element)) return;
+  const entry = el.closest("li");
+  entry?.setAttribute("role", "none");
+  entry?.parentElement?.setAttribute("role", "none");
+}
 
 /**
  * One row in Ant Design Vue's own card: the select control and the title in
@@ -33,10 +45,14 @@ export function antdCard<TRow>(regions: CardRegions<TRow>): VNodeChild {
       ...(footer
         ? {
             actions: () => [
-              h("div", { class: "adapttable-ant-design-vue-card-footer" }, [
-                regions.reorder,
-                regions.actions,
-              ]),
+              h(
+                "div",
+                {
+                  class: "adapttable-ant-design-vue-card-footer",
+                  onVnodeMounted: plainActionBar,
+                },
+                [regions.reorder, regions.actions]
+              ),
             ],
           }
         : undefined),

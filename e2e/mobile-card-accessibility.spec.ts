@@ -28,6 +28,8 @@ for (const framework of ["react", "angular", "vue"] as const) {
               .map((animation) => animation.finished.catch(() => undefined))
           );
         });
+        // A card is one entry of the table's list and holds no list of its own.
+        await expect(card.getByRole("list")).toHaveCount(0);
         await expectNoBlockingAxe(page, '[data-adapttable-part="card"]', {
           colorContrast: true,
         });

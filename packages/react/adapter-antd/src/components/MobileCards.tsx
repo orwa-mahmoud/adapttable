@@ -186,6 +186,16 @@ function SummaryCard<TRow>({
 }
 
 /** Per-card inputs for the memoized {@link CardItemBase}. */
+/**
+ * antd draws a card's action bar as a list with one entry. The card is itself
+ * an entry of the table's list, so the bar is plain layout to a screen reader.
+ */
+function plainActionBar(footer: HTMLElement | null): void {
+  const entry = footer?.closest("li");
+  entry?.setAttribute("role", "none");
+  entry?.parentElement?.setAttribute("role", "none");
+}
+
 /** An antd card body: the list's inputs, plus the row prefetch. */
 interface CardItemProps<TRow> extends MobileCardBodyProps<TRow> {
   prefetch?: (row: TRow) => void;
@@ -344,6 +354,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
             ? [
                 <Flex
                   key="footer"
+                  ref={plainActionBar}
                   align="center"
                   gap="small"
                   wrap
