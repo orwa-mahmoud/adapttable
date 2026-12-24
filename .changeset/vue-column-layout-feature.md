@@ -25,4 +25,6 @@ layout feature is composed — `columnLayout()`, the columns menu, resizing,
 fitting, collapsible column groups, the context menu or Saved Views. A table
 with none of them draws its declared columns under the layout's display names,
 and says so in development. Add `columnLayout()` to its `features` to apply the
-layout.
+layout. The `collapsibleColumnGroups` table prop draws its toggles beside
+`columnGroups()` only with one of those features;
+`collapsibleColumnGroups()` brings the headings, the toggles and the layout.

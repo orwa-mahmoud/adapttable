@@ -30,4 +30,6 @@ React tables use more of their library's own components, and phone cards read at
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
 - **Ant Design**: an open find bar, and a cell whose value was refused, leave the focus where you moved it.
+- **Ant Design**: a windowed table whose first rows do not fill its box loads more until they do.
+- **Ant Design**: a table with `virtualize()` works on React 18.
 - A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".
