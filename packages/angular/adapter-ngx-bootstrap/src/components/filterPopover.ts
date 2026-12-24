@@ -20,7 +20,7 @@ import {
 import { PopoverDirective } from "ngx-bootstrap/popover";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
-import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
+import { followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { keepRemovedContentInside } from "./removedContent";
 
 /**
@@ -147,33 +147,8 @@ export class AdaptFilterPopover {
         this.card()?.nativeElement.closest<HTMLElement>("popover-container");
       if (!this.props().open || !pane) return;
       this.availableHeight();
-      const viewport = pane.ownerDocument.defaultView;
-      const fit = () =>
-        fitBootstrapPopoverHorizontally(pane, {
-          anchor: this.anchor().nativeElement,
-          dir: this.props().dir,
-        });
-      fit();
-      const resize =
-        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-      resize?.observe(pane);
-      // ngx-bootstrap can write a new native transform without resizing.
-      let nativeTransform = pane.style.transform;
-      const placement = new MutationObserver(() => {
-        if (pane.style.transform === nativeTransform) return;
-        nativeTransform = pane.style.transform;
-        fit();
-      });
-      placement.observe(pane, { attributes: true, attributeFilter: ["style"] });
-      viewport?.addEventListener("resize", fit);
-      viewport?.addEventListener("scroll", fit, true);
-      cleanup(() => {
-        resize?.disconnect();
-        placement.disconnect();
-        viewport?.removeEventListener("resize", fit);
-        viewport?.removeEventListener("scroll", fit, true);
-        pane.style.translate = "";
-      });
+      const anchor = this.anchor().nativeElement;
+      cleanup(followBootstrapPane(pane, { anchor, dir: this.props().dir }));
     });
     afterRenderEffect((cleanup) => {
       const { open } = this.props();

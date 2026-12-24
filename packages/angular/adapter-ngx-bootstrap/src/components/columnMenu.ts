@@ -34,6 +34,7 @@ import {
 } from "ngx-bootstrap/dropdown";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { keepRemovedContentInside } from "./removedContent";
 
 /** The menu's props, with the row type erased as every slot erases it. */
@@ -505,6 +506,15 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
 
   constructor() {
     super();
+    // The library places the menu beside its button and knows no reading
+    // direction, so it is lined up with the button's end and kept on the page.
+    afterRenderEffect((cleanup) => {
+      const anchor = this.opener()?.nativeElement;
+      const pane =
+        this.panel()?.nativeElement.closest<HTMLElement>(".dropdown-menu");
+      if (!this.menuOpen() || !anchor || !pane) return;
+      cleanup(followBootstrapPane(pane, { anchor, dir: directionOf(anchor) }));
+    });
     afterRenderEffect((cleanup) => {
       if (!this.menuOpen()) return;
       const document = this.opener()?.nativeElement.ownerDocument;

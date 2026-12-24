@@ -57,10 +57,21 @@ export function followBootstrapPane(
   const resize =
     typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
   resize?.observe(pane);
+  // ngx-bootstrap can write a new native transform without resizing: on the
+  // pane, or on the container it draws a dropdown in.
+  const placed = pane.closest<HTMLElement>("bs-dropdown-container") ?? pane;
+  let nativeTransform = placed.style.transform;
+  const placement = new MutationObserver(() => {
+    if (placed.style.transform === nativeTransform) return;
+    nativeTransform = placed.style.transform;
+    fit();
+  });
+  placement.observe(placed, { attributes: true, attributeFilter: ["style"] });
   viewport?.addEventListener("resize", fit);
   viewport?.addEventListener("scroll", fit, true);
   return () => {
     resize?.disconnect();
+    placement.disconnect();
     viewport?.removeEventListener("resize", fit);
     viewport?.removeEventListener("scroll", fit, true);
     pane.style.translate = "";
