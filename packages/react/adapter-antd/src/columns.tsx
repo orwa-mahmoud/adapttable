@@ -563,7 +563,16 @@ function groupedOnCell<TRow>(
     }
     return { ...base, colSpan: 0 };
   }
-  return base;
+  // The first column shares its cell with the group's label, so its total
+  // carries the part itself.
+  if (columnIndex === 0 || record.aggregateCells?.[columnKey] === undefined) {
+    return base;
+  }
+  return {
+    ...base,
+    "data-adapttable-part": "group-aggregate",
+    "data-column": columnKey,
+  };
 }
 
 /** Normalize optional aggregate content to a ReactNode (never bare `false`). */
@@ -601,6 +610,7 @@ function renderGroupDataCell<TRow>(
         labels={options.labels}
         onToggle={() => options.grouping?.collapsed.toggle(record.key)}
         onShowMore={options.grouping?.showMore}
+        columnKey={column.key}
         aggregate={
           groupAggregateNode(
             column,

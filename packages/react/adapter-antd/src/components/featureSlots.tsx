@@ -121,6 +121,8 @@ export function OptionalGroupHeaderRow(
       scope: "groups" | "rows";
       groupKey?: string;
     }) => void;
+    /** The column the total belongs to. */
+    columnKey?: string;
     aggregate?: ReactNode;
   }>
 ): ReactNode {
