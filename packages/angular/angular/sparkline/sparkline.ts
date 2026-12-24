@@ -168,12 +168,10 @@ export class AdaptSparkline {
   /** Accessible summary. A column's own label wins, then this. */
   readonly label = input<string | undefined>(undefined);
 
-  private readonly draw = computed(
-    (): SparklineDraw<unknown> =>
-      (this.column() as SparklineColumn<unknown> | undefined)?.[
-        SPARKLINE_DRAW
-      ] ?? {}
-  );
+  private readonly draw = computed((): SparklineDraw<unknown> => {
+    const column: SparklineColumn<unknown> | undefined = this.column();
+    return column?.[SPARKLINE_DRAW] ?? {};
+  });
 
   /** The series the host passed, or the cell value when this is a column. */
   private readonly raw = computed((): readonly number[] => {
