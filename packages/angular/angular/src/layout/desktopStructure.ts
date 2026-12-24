@@ -7,9 +7,9 @@
  * cells host. The kit's public `AdaptDesktopTable` keeps the same inputs
  * and forwards them here.
  */
-import type { Attrs } from "@adapttable/angular";
+import type { Attrs, rowReorderModel } from "@adapttable/angular";
 import type { CssProperties } from "@adapttable/core";
-import { PIN_Z, rowReorderDropCellStyle } from "@adapttable/core/binding";
+import { PIN_Z } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
@@ -34,6 +34,7 @@ import {
   AdaptHeaderActions,
 } from "../cell";
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
+import type { RowReorderState } from "../rows/rowReorder";
 import { AdaptSlot } from "../slots";
 import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
@@ -43,28 +44,20 @@ import { type BodyRow } from "./tableSurfaceHost";
 
 type RailPart = "expand" | "reorder" | "selection";
 
+/** What `rowReorder()` brings for the rows drawn here. */
+type DesktopDrag<TRow> = ReturnType<
+  NonNullable<ReturnType<typeof rowReorderModel<TRow>>>
+>["desktop"];
+type DrawnRowReorder<TRow> = RowReorderState<TRow> & {
+  readonly desktop?: DesktopDrag<TRow>;
+};
+
 /** The row parts this structure writes, named once for its template. */
 const STRUCTURE_ROW_PARTS = {
   header: "header-row",
   headerGroup: "header-group-row",
   detail: "detail-row",
 } as const;
-
-/**
- * A row's or a cell's own style with a drag's paint over it. A drop line is
- * drawn over the shadow the element already has.
- */
-function withPaint(own: unknown, paint: CssProperties): CssProperties {
-  const style = own as CssProperties | undefined;
-  const shadow = style?.boxShadow;
-  return {
-    ...style,
-    ...paint,
-    ...(paint.boxShadow && shadow && shadow !== "none"
-      ? { boxShadow: `${paint.boxShadow}, ${shadow}` }
-      : {}),
-  };
-}
 
 /** A rail the structure measures: a leading rail, or the trailing actions. */
 type MeasuredRail = RailPart | "actions";
@@ -276,60 +269,41 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     "padding: 8px 12px; text-align: center"
   );
 
-  /** Each row's attributes with its drop handlers, held while the row stands. */
-  private readonly dropRows = new WeakMap<BodyRow<TRow>, Attrs>();
+  /** What a drag draws on a body row. A summary row takes no part in one. */
+  private drag(summary: boolean): DesktopDrag<TRow> | undefined {
+    const reorder: DrawnRowReorder<TRow> | undefined = summary
+      ? undefined
+      : this.view().reorder?.();
+    return reorder?.desktop;
+  }
 
-  /**
-   * One body row's attributes. While rows can be reordered they also take a
-   * drop; a summary row never does.
-   */
+  /** One body row's attributes. While rows can be reordered they take a drop. */
   protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs {
-    if (summary || !this.view().reorder?.()) return entry.rowAttrs;
-    const held = this.dropRows.get(entry);
-    if (held !== undefined) return held;
-    const target = () => {
-      const view = this.view();
-      return view
-        .reorder?.()
-        .dropProps(entry.index, entry.row, view.table.windowStart());
-    };
-    const attrs = {
-      ...entry.rowAttrs,
-      onDragOver: (event: DragEvent) => target()?.onDragOver(event),
-      onDrop: (event: DragEvent) => target()?.onDrop(event),
-    };
-    this.dropRows.set(entry, attrs);
-    return attrs;
+    return (
+      this.drag(summary)?.rowAttrs(entry, () =>
+        this.view().table.windowStart()
+      ) ?? entry.rowAttrs
+    );
   }
 
-  /** Drag markers for one body row. A summary row carries none. */
-  protected dragMarkers(entry: BodyRow<TRow>, summary: boolean) {
-    const reorder = summary ? undefined : this.view().reorder?.();
-    const marker = reorder?.rowAttrs(this.rowId(entry.row), entry.index);
-    return {
-      dragging: marker?.["data-dragging"] ?? null,
-      drop: marker?.["data-drop"] ?? null,
-      paint: marker?.style,
-    };
-  }
-
-  /**
-   * The drop edge for the cells of the row under the drag: a cell with a
-   * background of its own covers what its row paints. Every other row has none.
-   */
-  protected cellPaint(
+  /** The drag's marks and paint on one body row. */
+  protected dragMarkers(
     entry: BodyRow<TRow>,
     summary: boolean
-  ): CssProperties | undefined {
-    const reorder = summary ? undefined : this.view().reorder?.();
-    return rowReorderDropCellStyle(
-      reorder?.rowAttrs(this.rowId(entry.row), entry.index)["data-drop"]
-    );
+  ):
+    | {
+        readonly dragging: string | null;
+        readonly drop: string | null;
+        readonly paint: CssProperties | undefined;
+        readonly cells: CssProperties | undefined;
+      }
+    | undefined {
+    return this.drag(summary)?.marks(this.rowId(entry.row), entry.index);
   }
 
   /** A cell's attributes with the drop edge; the same record without one. */
   protected painted(attrs: Attrs, paint: CssProperties | undefined): Attrs {
-    return paint ? { ...attrs, style: withPaint(attrs.style, paint) } : attrs;
+    return (paint && this.drag(false)?.painted(attrs, paint)) ?? attrs;
   }
 
   /** The context a kit's row template renders. */

@@ -8,7 +8,6 @@ import {
   type ColumnDef,
   type DataTable,
   type GridFocus,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import type {
   CellRange,
@@ -20,6 +19,7 @@ import type {
 import { copyContextMenuSelection } from "@adapttable/core/binding";
 import { computed, type Signal } from "@angular/core";
 
+import { withFeatureCode } from "../featureCode";
 import type { FiltersView } from "../filters/tableFilters";
 import type { CommandPaletteInjectOptions } from "./commandPalette";
 import { COMMAND_PALETTE_VIEW, CONTEXT_MENU_VIEW } from "./regionViewKeys";
@@ -201,11 +201,7 @@ export function commandPaletteView(
 export function withCommandPaletteView(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    feature,
-    COMMAND_PALETTE_VIEW,
-    commandPaletteView
-  );
+  return withFeatureCode(feature, COMMAND_PALETTE_VIEW, commandPaletteView);
 }
 
 /**
@@ -221,5 +217,5 @@ export function withCommandPaletteView(
 export function withContextMenuView(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
-  return withFeatureImplementation(feature, CONTEXT_MENU_VIEW, contextMenuView);
+  return withFeatureCode(feature, CONTEXT_MENU_VIEW, contextMenuView);
 }

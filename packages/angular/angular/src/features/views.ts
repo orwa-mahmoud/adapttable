@@ -14,7 +14,6 @@ import {
   type ViewsImplementation,
   type ViewsRuntime,
   type ViewsStateInput,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import { type KeyedVirtualization } from "@adapttable/core";
 import {
@@ -51,6 +50,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { withFeatureCode } from "../featureCode";
 import type {
   CustomLayoutItemProps,
   CustomLayoutRender,
@@ -450,7 +450,7 @@ export function views<TRow>(
     labels: VIEWS_FEATURE.labels,
     viewOptions: options,
   };
-  return withFeatureImplementation(
+  return withFeatureCode(
     feature,
     FEATURE_IMPLEMENTATIONS.views,
     VIEWS_IMPLEMENTATION

@@ -3,13 +3,12 @@ import {
   type CellContext,
   type ColumnDef,
   type DataTable,
-  type DataTableClassNames,
   type MobileCardContext,
   type MobileCardField,
   type MobileCardRenderer,
   type SelectionState,
 } from "@adapttable/angular";
-import { type TableLabels, treeCardStyle } from "@adapttable/core";
+import { treeCardStyle } from "@adapttable/core";
 import {
   CARD_CELL_STYLE,
   CARD_LINE_ATTRIBUTE,
@@ -38,7 +37,7 @@ import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderButtonsProps } from "../rows/rowReorderHandle";
 import { type TableRowDetail } from "../tree/tableRowDetail";
 import { type TreeToggleProps } from "../tree/treeToggle";
-import { keepRecent, readRecent, recentLimit } from "./recentCache";
+import { recentProps } from "./recentCache";
 import { AdaptTableSurface } from "./tableSurface";
 import { type BodyRow } from "./tableSurfaceHost";
 import { readWindowMath } from "./windowMathSlot";
@@ -227,10 +226,10 @@ export abstract class AdaptMobileCardsModel<
     }
     return cards;
   });
-  private buttonsPropsCache = new Map<string, RowReorderButtonsProps<TRow>>();
-  private buttonsPropsToken = "";
-  private buttonsPropsLabels: TableLabels | undefined;
-  private buttonsPropsClasses: DataTableClassNames | undefined;
+  private readonly buttonsProps = new Map<
+    string,
+    RowReorderButtonsProps<TRow>
+  >();
   /**
    * Static: the template sits at the top of the structure's view, so it
    * resolves once before the first check. A signal query over that view is
@@ -338,48 +337,22 @@ export abstract class AdaptMobileCardsModel<
     row: TRow,
     localIndex: number
   ): RowReorderButtonsProps<unknown> {
-    const view = this.view();
-    const windowStart = view.table.windowStart();
-    const rowCount = view.table.source().rows.length;
-    const labels = view.table.labels();
-    const classes = view.classNames();
-    const token = [
-      reorder.lifted?.rowId ?? "",
-      String(reorder.overIndex ?? ""),
-      reorder.overPosition ?? "",
-      String(reorder.hostConfirmPending),
-      reorder.announcement,
-      String(windowStart),
-      String(rowCount),
-      reorder.pendingMove ? "1" : "0",
-    ].join("|");
-    if (
-      token !== this.buttonsPropsToken ||
-      labels !== this.buttonsPropsLabels ||
-      classes !== this.buttonsPropsClasses
-    ) {
-      this.buttonsPropsCache = new Map();
-      this.buttonsPropsToken = token;
-      this.buttonsPropsLabels = labels;
-      this.buttonsPropsClasses = classes;
-    }
-    const key = `${this.rowId(row)}:${String(localIndex)}`;
-    const cached = readRecent(this.buttonsPropsCache, key);
-    if (cached?.reorder === reorder && cached.row === row) {
-      return cached;
-    }
-    const props: RowReorderButtonsProps<TRow> = {
-      reorder,
-      labels,
-      localIndex,
-      row,
-      windowStart,
-      rowCount,
-      className: classes.rowReorderButtons,
-      upClassName: classes.rowReorderUp,
-      downClassName: classes.rowReorderDown,
-    };
-    keepRecent(this.buttonsPropsCache, key, props, recentLimit(rowCount));
-    return props;
+    const { table, classNames } = this.view();
+    const classes = classNames();
+    return recentProps<RowReorderButtonsProps<TRow>>(
+      this.buttonsProps,
+      `${this.rowId(row)}:${String(localIndex)}`,
+      {
+        reorder,
+        labels: table.labels(),
+        localIndex,
+        row,
+        windowStart: table.windowStart(),
+        rowCount: table.source().rows.length,
+        className: classes.rowReorderButtons,
+        upClassName: classes.rowReorderUp,
+        downClassName: classes.rowReorderDown,
+      }
+    );
   }
 }

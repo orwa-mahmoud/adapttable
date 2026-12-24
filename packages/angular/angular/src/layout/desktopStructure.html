@@ -320,8 +320,9 @@
         @case ("row") {
           @let entry = slot.wiring;
           @let summary = entry.summary === true;
+          @let drag = dragMarkers(entry, summary);
+          @let paint = drag?.cells;
           <ng-template #bodyRow>
-            @let paint = cellPaint(entry, summary);
             @if (v.rowDetail) {
               <td
                 data-adapttable-part="expand-cell"
@@ -486,12 +487,7 @@
             [ngTemplateOutletInjector]="slotInjector()"
             [ngTemplateOutlet]="kit.row"
             [ngTemplateOutletContext]="
-              rowBox(
-                bodyRow,
-                null,
-                bodyRowAttrs(entry, summary),
-                dragMarkers(entry, summary)
-              )
+              rowBox(bodyRow, null, bodyRowAttrs(entry, summary), drag)
             "
           />
           @if (v.rowDetail; as detail) {

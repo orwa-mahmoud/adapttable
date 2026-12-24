@@ -40,7 +40,7 @@ import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";
 import { type TableTree } from "../tree/tableTree";
-import { keepRecent, readRecent, recentLimit } from "./recentCache";
+import { recentProps } from "./recentCache";
 import { AdaptTableSurface, scrollBoxStyle } from "./tableSurface";
 import { type BodyCellView, type BodyRow } from "./tableSurfaceHost";
 
@@ -213,9 +213,7 @@ export abstract class AdaptDesktopTableModel<
   });
   protected readonly expandToggleSlot = EXPAND_TOGGLE;
   protected readonly treeCellSlot = TREE_CELL;
-  private handlePropsCache = new Map<string, RowReorderHandleProps<TRow>>();
-  private handlePropsToken = "";
-  private handlePropsLabels: TableLabels | undefined;
+  private readonly handleProps = new Map<string, RowReorderHandleProps<TRow>>();
   private treeCellCache = new Map<string, TreeCellProps<unknown>>();
   private treeCellModel: TableTree<TRow> | undefined;
   private treeCellLabels: TableLabels | undefined;
@@ -272,42 +270,21 @@ export abstract class AdaptDesktopTableModel<
     row: TRow,
     localIndex: number
   ): RowReorderHandleProps<unknown> {
-    const view = this.view();
-    const windowStart = view.table.windowStart();
-    const rowCount = view.table.source().rows.length;
-    const labels = view.table.labels();
-    const token = [
-      reorder.lifted?.rowId ?? "",
-      String(reorder.overIndex ?? ""),
-      reorder.overPosition ?? "",
-      String(reorder.hostConfirmPending),
-      reorder.announcement,
-      String(windowStart),
-      String(rowCount),
-      reorder.pendingMove ? "1" : "0",
-    ].join("|");
-    if (token !== this.handlePropsToken || labels !== this.handlePropsLabels) {
-      this.handlePropsCache = new Map();
-      this.handlePropsToken = token;
-      this.handlePropsLabels = labels;
-    }
+    const { table } = this.view();
     const rowId = this.rowId(row);
-    const key = `${rowId}:${String(localIndex)}`;
-    const cached = readRecent(this.handlePropsCache, key);
-    if (cached?.reorder === reorder && cached.row === row) {
-      return cached;
-    }
-    const props: RowReorderHandleProps<TRow> = {
-      reorder,
-      labels,
-      rowId,
-      localIndex,
-      row,
-      windowStart,
-      rowCount,
-    };
-    keepRecent(this.handlePropsCache, key, props, recentLimit(rowCount));
-    return props;
+    return recentProps<RowReorderHandleProps<TRow>>(
+      this.handleProps,
+      `${rowId}:${String(localIndex)}`,
+      {
+        reorder,
+        labels: table.labels(),
+        rowId,
+        localIndex,
+        row,
+        windowStart: table.windowStart(),
+        rowCount: table.source().rows.length,
+      }
+    );
   }
   protected treeCellProps(
     entry: BodyRow<TRow>,

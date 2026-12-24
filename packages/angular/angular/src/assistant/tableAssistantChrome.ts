@@ -79,9 +79,9 @@ const ASSISTANT_SURFACE_PARTS = {
   panel: "assistant-panel",
 };
 
-const ASSISTANT_CONTROLS = new InjectionToken<Signal<TableAssistantSlots>>(
-  "ASSISTANT_CONTROLS"
-);
+const ASSISTANT_CONTROLS = /* @__PURE__ */ new InjectionToken<
+  Signal<TableAssistantSlots>
+>("ASSISTANT_CONTROLS");
 
 /** Adapts the review's decision roles to the assistant kit's button vocabulary. */
 @Component({

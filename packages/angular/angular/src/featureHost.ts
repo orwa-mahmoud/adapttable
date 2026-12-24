@@ -102,29 +102,6 @@ export interface AdaptTableFeature extends FeatureSetup<
 }
 
 /**
- * A feature that brings `implementation` for `key`.
- *
- * @param feature - The feature to extend.
- * @param key - The implementation's key.
- * @param implementation - The code the table runs for this feature.
- * @returns The feature with the implementation filed under the key.
- *
- * @public
- */
-export function withFeatureImplementation<
-  TFeature extends {
-    readonly id?: string;
-    readonly implementations?: Readonly<Record<string, unknown>>;
-  },
-  T,
->(feature: TFeature, key: FeatureStateKey<T>, implementation: T): TFeature {
-  return {
-    ...feature,
-    implementations: { ...feature.implementations, [key.id]: implementation },
-  };
-}
-
-/**
  * The implementation the composed features bring for `key`; a later feature
  * wins.
  *

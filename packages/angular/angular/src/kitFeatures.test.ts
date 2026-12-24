@@ -1,10 +1,7 @@
 import { FILTER_ENGINE, FILTER_ENGINE_IMPL } from "@adapttable/core/binding";
 
 import { injectExportCsv } from "./export/exportHandler";
-import {
-  featureImplementation,
-  withFeatureImplementation,
-} from "./featureHost";
+import { featureImplementation } from "./featureHost";
 import { FEATURE_IMPLEMENTATIONS } from "./featureImplementations";
 import { FIND_IN_TABLE_IMPLEMENTATION } from "./find/findInTableImplementation";
 import {
@@ -13,6 +10,7 @@ import {
   coreFindInTable,
   coreHeaderFilters,
 } from "./kitFeatures";
+import { withFeatureImplementation } from "./withFeatureImplementation";
 
 describe("the code a feature brings", () => {
   it("files the complete built-in registry", () => {

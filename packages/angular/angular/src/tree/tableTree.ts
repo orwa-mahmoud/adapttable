@@ -1,28 +1,12 @@
 import {
   type AdaptTableFeature,
   type DataTable,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
   featureOptionsOf,
-  type MaybeSignalOptional,
+  treeModel,
 } from "@adapttable/angular";
-import {
-  type TableSource,
-  treeColumnKey,
-  type TreeEntry,
-} from "@adapttable/core";
-import {
-  hasLoadedChildren,
-  type TreeExpansionState,
-} from "@adapttable/core/binding";
-import {
-  assertInInjectionContext,
-  computed,
-  inject,
-  Injector,
-  type Signal,
-  untracked,
-} from "@angular/core";
+import type { TableSource, TreeEntry } from "@adapttable/core";
+import type { TreeExpansionState } from "@adapttable/core/binding";
+import type { Injector, Signal } from "@angular/core";
 
 /**
  * The live tree while `tree()` is composed.
@@ -42,18 +26,6 @@ export interface TableTree<TRow> {
   readonly failedIds: ReadonlySet<string>;
   /** The column that carries the chevron. */
   readonly columnKey: string | undefined;
-}
-
-/** The `tree` feature's options, read from the composed feature list. */
-interface DeclaredTree<TRow> {
-  readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  readonly getParentId?: (row: TRow) => string | null | undefined;
-  readonly hasChildren?: (row: TRow) => boolean;
-  readonly treeColumn?: string;
-  readonly onLoadChildren?: (row: TRow) => void | Promise<void>;
-  readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
-  readonly defaultExpandedIds?: readonly string[];
-  readonly onExpandedIdsChange?: (ids: string[]) => void;
 }
 
 /**
@@ -85,99 +57,5 @@ export interface TreeOptions<TRow> {
 export function injectTree<TRow>(
   options: TreeOptions<TRow>
 ): Signal<TableTree<TRow> | undefined> | undefined {
-  return treeOver(options, featureOptionsOf(options.features));
-}
-
-/**
- * {@link injectTree} over options the caller keeps.
- *
- * @param options - See {@link TreeOptions}.
- * @param declared - The composed options the tree reads.
- * @returns The model as a signal, or `undefined` when the tree is not composed.
- */
-export function treeOver<TRow>(
-  options: TreeOptions<TRow>,
-  declared: DeclaredTree<TRow>
-): Signal<TableTree<TRow> | undefined> | undefined {
-  const { features, table, source } = options;
-  const code = featureImplementation(features, FEATURE_IMPLEMENTATIONS.tree);
-  if (!code || !features.some((feature) => feature.id === "tree")) {
-    return undefined;
-  }
-  if (!options.injector) assertInInjectionContext(injectTree);
-  const injector = options.injector ?? inject(Injector);
-  const { getChildren, getParentId, hasChildren } = declared;
-  const rowKey = (row: TRow): string => table.rowKey(row);
-
-  const expansion = code.expansion({
-    expandedIds: declared.expandedIds,
-    defaultExpandedIds: declared.defaultExpandedIds,
-    onExpandedIdsChange: declared.onExpandedIdsChange,
-    injector,
-  });
-  const lazy = code.lazyChildren<TRow>({
-    onLoadChildren: declared.onLoadChildren,
-    hasLoadedChildren: (row) =>
-      hasLoadedChildren(row, untracked(source).rows, {
-        getChildren,
-        getParentId,
-        rowKey,
-      }),
-    getRowId: rowKey,
-    // A node whose children failed to arrive closes, so the next click is a
-    // retry rather than a close followed by an open.
-    onLoadFailed: (_row, id) => {
-      code.closeFailed(untracked(expansion), id);
-    },
-    injector,
-  });
-  if (getChildren === undefined && getParentId === undefined) {
-    return computed(() => undefined);
-  }
-
-  const rows = computed(() => source().rows);
-  const entries = computed(() =>
-    code.entries({
-      rows: rows(),
-      getRowId: rowKey,
-      expandedIds: expansion().expandedIds,
-      loadingIds: lazy().loadingIds,
-      getChildren,
-      getParentId,
-      hasChildren,
-    })
-  );
-  const allEntries = computed(() =>
-    code.entries({
-      rows: rows(),
-      getRowId: rowKey,
-      expandedIds: code.exportExpandedIds(entries()),
-      getChildren,
-      getParentId,
-      hasChildren,
-    })
-  );
-  const columnKey = computed(() =>
-    treeColumnKey(table.columns(), declared.treeColumn)
-  );
-  return computed((): TableTree<TRow> => {
-    const open = expansion();
-    const { loadingIds, failedIds, loadIfNeeded } = lazy();
-    return {
-      entries: entries(),
-      allEntries: allEntries(),
-      expansion: {
-        ...open,
-        toggle: (id) => {
-          code.toggle(untracked(entries), id, {
-            loadIfNeeded,
-            toggle: open.toggle,
-          });
-        },
-      },
-      loadingIds,
-      failedIds,
-      columnKey: columnKey(),
-    };
-  });
+  return treeModel(options, featureOptionsOf(options.features), injectTree);
 }

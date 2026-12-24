@@ -10,7 +10,6 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import {
   type BulkAction,
@@ -58,6 +57,9 @@ import {
   type SidePanelEntry,
 } from "@adapttable/core/binding";
 import { type Signal, type TemplateRef } from "@angular/core";
+
+import { withFeatureCode } from "../featureCode";
+import { filtersViewFor } from "../filters/filtersModel";
 
 /**
  * Options for `commandPalette`.
@@ -146,6 +148,28 @@ export interface RowAppearanceOptions<TRow> {
   readonly rowHeight?: RowHeight<TRow>;
 }
 
+/** A feature that turns filters on brings the view the table draws from. */
+function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.filtersView,
+    filtersViewFor
+  );
+}
+
+/**
+ * The code an option runs on, for a patch that sets the option without its
+ * factory. A filter patch brings no engine: its filters run on the one a
+ * filters feature beside it brings.
+ */
+const OPTION_CODE: Readonly<
+  Record<string, (base: AdaptTableFeature) => AdaptTableFeature>
+> = {
+  filters: filtersFeature,
+  headerFilters: filtersFeature,
+  resizableColumns: layoutFeature,
+};
+
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -165,7 +189,10 @@ export function feature(
   patch: FeaturePatch = {},
   setup?: AdaptTableFeature["setup"]
 ): AdaptTableFeature {
-  const base: AdaptTableFeature = coreFeature(id, patch);
+  let base: AdaptTableFeature = coreFeature(id, patch);
+  for (const [option, withCode] of Object.entries(OPTION_CODE)) {
+    if (patch[option]) base = withCode(base);
+  }
   return setup ? { ...base, setup } : base;
 }
 
@@ -228,7 +255,7 @@ export function rowAppearance<TRow>(
 
 /** A feature that reads or changes the column layout brings what applies it. */
 function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     base,
     FEATURE_IMPLEMENTATIONS.columnLayout,
     columnLayoutFor
@@ -406,10 +433,12 @@ export function selection<TRow = unknown>(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreHeaderFilters(options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
+  return filtersFeature(
+    withFeatureCode(
+      coreHeaderFilters(options),
+      FILTER_ENGINE,
+      FILTER_ENGINE_IMPL
+    )
   );
 }
 

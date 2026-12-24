@@ -5,7 +5,7 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type GroupingPanelImplementation,
-  withFeatureImplementation,
+  groupingPanelModel,
 } from "@adapttable/angular";
 import {
   coreGroupingPanel,
@@ -13,10 +13,9 @@ import {
   groupingPanelAggregations,
   groupingPanelState,
 } from "@adapttable/core/binding";
-import { createTableEngine } from "@adapttable/core/engine";
 
-import { withFrontendRowModel } from "../source/rowModel";
-import { GROUPING_IMPLEMENTATION, type GroupingExtras } from "./grouping";
+import { withFeatureCode } from "../featureCode";
+import { type GroupingExtras, withGrouping } from "./grouping";
 
 /**
  * Extras the grouping panel accepts: every {@link GroupingExtras} option.
@@ -59,22 +58,18 @@ export function groupingPanel<TRow = unknown>(
   groupBy?: string | readonly string[],
   extras: GroupingPanelExtras<TRow> = {}
 ): AdaptTableFeature {
-  const feature = withFrontendRowModel(
-    {
-      ...coreGroupingPanel<TRow>(groupBy, extras),
-      initialGroupBy: groupBy,
-      extras,
-    },
-    createTableEngine
-  );
-  return withFeatureImplementation(
-    withFeatureImplementation(
-      feature,
-      FEATURE_IMPLEMENTATIONS.grouping,
-      GROUPING_IMPLEMENTATION
+  return withFeatureCode(
+    withFeatureCode(
+      withGrouping({
+        ...coreGroupingPanel<TRow>(groupBy, extras),
+        initialGroupBy: groupBy,
+        extras,
+      }),
+      FEATURE_IMPLEMENTATIONS.groupingPanel,
+      GROUPING_PANEL_IMPLEMENTATION
     ),
-    FEATURE_IMPLEMENTATIONS.groupingPanel,
-    GROUPING_PANEL_IMPLEMENTATION
+    FEATURE_IMPLEMENTATIONS.groupingPanelModel,
+    groupingPanelModel
   );
 }
 

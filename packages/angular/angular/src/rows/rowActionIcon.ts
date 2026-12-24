@@ -74,13 +74,10 @@ export function rowActionIcon(
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "aria-hidden": "true", style: "display: contents" },
   template: `
-    @if (icon().template; as template) {
-      <ng-container [ngTemplateOutlet]="template" />
-    } @else if (icon().component; as component) {
-      <ng-container [ngComponentOutlet]="component" />
-    } @else {
-      {{ icon().text }}
-    }
+    <ng-container [ngTemplateOutlet]="icon().template ?? null" />
+    <ng-container [ngComponentOutlet]="icon().component ?? null" />{{
+      icon().text
+    }}
   `,
 })
 export class AdaptActionIcon {

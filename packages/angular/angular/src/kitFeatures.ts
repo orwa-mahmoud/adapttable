@@ -6,7 +6,6 @@ import {
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
@@ -22,6 +21,9 @@ import {
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
 
+import { withFeatureCode } from "./featureCode";
+import { filtersViewFor } from "./filters/filtersModel";
+
 export type { FilterPanelOptions, HeaderFilterOptions };
 
 /**
@@ -35,10 +37,22 @@ export type { FilterPanelOptions, HeaderFilterOptions };
 export function coreExportCsv<TRow>(
   options: boolean | { readonly writer?: ExportWriter } = true
 ): CoreFeature<TRow> {
-  return withFeatureImplementation(
+  return withFeatureCode(
     neutralExportCsv<TRow>(options),
     FEATURE_IMPLEMENTATIONS.exportCsv,
     injectExportCsv
+  );
+}
+
+/** A filters feature with the engine it runs on and the view it is drawn from. */
+function drawnFilters<TRow>(
+  feature: CoreFeature<TRow>,
+  engine: FilterEngine
+): CoreFeature<TRow> {
+  return withFeatureCode(
+    withFeatureCode(feature, FILTER_ENGINE, engine),
+    FEATURE_IMPLEMENTATIONS.filtersView,
+    filtersViewFor
   );
 }
 
@@ -59,11 +73,7 @@ export function coreFiltersOn<TRow, TPanel = never>(
   options?: FilterPanelOptions
 ) => CoreFeature<TRow> {
   return (defs, options) =>
-    withFeatureImplementation(
-      neutralFilters<TRow, TPanel>(defs, options),
-      FILTER_ENGINE,
-      engine
-    );
+    drawnFilters(neutralFilters<TRow, TPanel>(defs, options), engine);
 }
 
 /**
@@ -92,11 +102,7 @@ export function coreFilters<TRow, TPanel = never>(
  * @public
  */
 export function coreHeaderFilters(options?: HeaderFilterOptions): CoreFeature {
-  return withFeatureImplementation(
-    neutralHeaderFilters(options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
-  );
+  return drawnFilters(neutralHeaderFilters(options), FILTER_ENGINE_IMPL);
 }
 
 /**
@@ -107,7 +113,7 @@ export function coreHeaderFilters(options?: HeaderFilterOptions): CoreFeature {
  * @public
  */
 export function coreFindInTable(): CoreFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     neutralFindInTable(),
     FEATURE_IMPLEMENTATIONS.findInTable,
     FIND_IN_TABLE_IMPLEMENTATION

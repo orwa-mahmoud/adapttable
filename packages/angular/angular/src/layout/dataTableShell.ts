@@ -203,9 +203,9 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import {
-  type FiltersMode,
-  type FiltersView,
+import type {
+  FiltersMode,
+  FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
 import { selectionStatsOf } from "../focus/selectionStats";
@@ -220,6 +220,7 @@ import {
 } from "./defaultWindow";
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
+import { warnMissingCode } from "./missingCode";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -233,13 +234,9 @@ export type {
   BodySlot,
   RowActionsCell,
 } from "./tableSurfaceHost";
-import { injectGroupingPanelState } from "../grouping/groupingPanelState";
-import { groupingOver, type TableGrouping } from "../grouping/tableGrouping";
-import { rowReorderOver } from "../rows/rowReorder";
-import { injectTableRowPinning } from "../rows/tableRowPinning";
+import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
-import { treeOver } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -1321,6 +1318,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       computed(() => featureOptionsOf(liveFeatures()))
     );
     const featureOptions = liveOptions();
+    if (ngDevMode) warnMissingCode(features, featureOptions);
     const lasting = lastingOptions(
       featureOptions,
       liveOptions,
@@ -1570,13 +1568,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
     const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
+    const filtersView = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.filtersView
+    ) as typeof filtersViewFor | undefined;
     const filters =
-      filtersOn || headerOn
+      filtersView && (filtersOn || headerOn)
         ? resources.use(
             "filters",
             [filtersOn, headerOn, filterMode, filterFields, closeHeaderFilter],
             () =>
-              filtersViewFor({
+              filtersView({
                 injector: this.injector,
                 table,
                 source,
@@ -1857,7 +1859,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        groupingOver<TRow>({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.groupingModel
+        )?.<TRow>({
           table,
           source,
           features: liveFeatures,
@@ -1878,7 +1883,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.onExpandedIdsChange,
       ],
       (injector) =>
-        treeOver<TRow>(
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.treeModel
+        )?.<TRow>(
           { table, source, features, injector },
           {
             ...lasting,
@@ -1933,7 +1941,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.urlKey(),
       ],
       (injector) =>
-        injectTableRowPinning<TRow>({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.rowPinningModel
+        )?.<TRow>({
           features,
           getRowId: (row) => this.rowKey()(row),
           labels: table.labels,
@@ -2140,11 +2151,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "grouping-panel",
       [features.find((feature) => feature.id === "grouping-panel"), grouping],
       (injector) =>
-        injectGroupingPanelState({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.groupingPanelModel
+        )?.({
           table,
           source: viewSource,
           features,
           grouping,
+          runtime: () => tableRuntimeFor(table, viewSource, features, grouping),
           injector,
         })
     );
@@ -2152,11 +2167,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "reorder",
       [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        rowReorderOver({
-          table,
-          source: viewSource,
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.rowReorderModel
+        )?.({
           features: liveFeatures,
-          grouping,
+          runtime: () =>
+            tableRuntimeFor(table, viewSource, liveFeatures, grouping),
           injector,
         })
     );

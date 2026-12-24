@@ -109,7 +109,7 @@ import {
 
 import type { RowEditActionsProps } from "../editing/rowEditGate";
 import { rowIsDirty } from "../editing/rowEditingHelpers";
-import { injectGrouping, type TableGrouping } from "../grouping/tableGrouping";
+import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
@@ -1341,7 +1341,10 @@ export function injectTableSurfaceHost<TRow>(
         );
       },
       createGrouping: (injector) =>
-        injectGrouping({
+        featureImplementation(
+          featureList(),
+          FEATURE_IMPLEMENTATIONS.groupingModel
+        )?.({
           table,
           source: data.source,
           features: featureList(),

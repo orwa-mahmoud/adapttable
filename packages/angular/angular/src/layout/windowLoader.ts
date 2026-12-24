@@ -9,11 +9,11 @@
 import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import { type VirtualizeInput } from "@adapttable/core/binding";
 import { observeTablePrint } from "@adapttable/core/window";
 
+import { withFeatureCode } from "../featureCode";
 import { coreVirtualize } from "../features/virtualizeFeature";
 import type { VirtualizePrintImplementation } from "../features/virtualizePrint";
 import {
@@ -38,7 +38,7 @@ const VIRTUALIZE_IMPLEMENTATION: VirtualizePrintImplementation = {
  * @returns The feature.
  */
 export function virtualize(options: VirtualizeInput = true): AdaptTableFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     coreVirtualize(options),
     FEATURE_IMPLEMENTATIONS.virtualize,
     VIRTUALIZE_IMPLEMENTATION

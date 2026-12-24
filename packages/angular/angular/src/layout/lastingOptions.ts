@@ -12,22 +12,11 @@ import { sameFields } from "./sameFields";
 type Options = Readonly<Record<string, unknown>>;
 type Call = (...args: unknown[]) => unknown;
 
-/** What the table's editing, grid and tree state is made with. */
-const LASTING = [
-  "onCellEdit",
-  "onRowEdit",
-  "onBatchEdit",
-  "onDirtyChange",
-  "onEditStart",
-  "onEditCancel",
-  "onEditCommit",
-  "onEditRollback",
-  "onEditError",
-  "onValidationFail",
-  "onCellPaste",
-  "onCellFill",
-  "onLoadChildren",
-  "onExpandedIdsChange",
+/**
+ * What the table's editing, grid and tree state is made with, beside the
+ * event handlers, which are every option named `on…`.
+ */
+const LASTING: readonly string[] = [
   "validateRow",
   "applyEdit",
   "formatEditError",
@@ -36,7 +25,7 @@ const LASTING = [
   "getParentId",
   "hasChildren",
   "rowEditIcons",
-] as const;
+];
 
 /**
  * The options with each lasting entry the same value while it stays declared:
@@ -57,12 +46,13 @@ export function lastingOptions(
   held: Map<string, unknown>
 ): Options {
   const lasting: Record<string, unknown> = { ...options };
-  for (const name of LASTING) {
-    const declared = options[name];
+  for (const [name, declared] of Object.entries(options)) {
+    const handles = name.startsWith("on");
+    if (!handles && !LASTING.includes(name)) continue;
     const before = held.get(name);
     let kept = declared;
     if (typeof declared === "function") {
-      const read = name.startsWith("on") ? () => untracked(live) : live;
+      const read = handles ? () => untracked(live) : live;
       kept =
         typeof before === "function"
           ? before

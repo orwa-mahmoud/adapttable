@@ -2,12 +2,12 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type GroupingImplementation,
+  groupingModel,
   injectGroupCollapse,
   injectGroupPaging,
   SURFACE_GROUPING,
   SURFACE_HANDLES,
   SURFACE_OCCUPIED,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import {
   coreGrouping,
@@ -21,16 +21,14 @@ import {
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 
+import { withFeatureCode } from "../featureCode";
 import { withFrontendRowModel } from "../source/rowModel";
 import { type GroupingExtras } from "./groupingExtras";
 
 export type { GroupingExtras } from "./groupingExtras";
 
-/**
- * The grouped model's code, filed by {@link grouping} and by
- * `groupingPanel()`, which groups too.
- */
-export const GROUPING_IMPLEMENTATION: GroupingImplementation = {
+/** The grouped model's code. */
+const GROUPING_IMPLEMENTATION: GroupingImplementation = {
   collapse: injectGroupCollapse,
   paging: injectGroupPaging,
   sourceOf: groupingSourceOf,
@@ -40,6 +38,24 @@ export const GROUPING_IMPLEMENTATION: GroupingImplementation = {
   project: projectGrouping,
   bundle: groupingProjectionBundle,
 };
+
+/**
+ * A feature that groups the rows: {@link grouping}, and `groupingPanel()`,
+ * which groups too.
+ */
+export function withGrouping<
+  TFeature extends Pick<AdaptTableFeature, "id" | "implementations">,
+>(feature: TFeature): TFeature {
+  return withFeatureCode(
+    withFeatureCode(
+      withFrontendRowModel(feature, createTableEngine),
+      FEATURE_IMPLEMENTATIONS.grouping,
+      GROUPING_IMPLEMENTATION
+    ),
+    FEATURE_IMPLEMENTATIONS.groupingModel,
+    groupingModel
+  );
+}
 
 /**
  * Group rows under collapsible headers.
@@ -62,14 +78,7 @@ export function grouping<TRow = unknown>(
 ): AdaptTableFeature {
   const extraValues: readonly unknown[] = Object.values(extras);
   return {
-    ...withFeatureImplementation(
-      withFrontendRowModel(
-        coreGrouping<TRow>(groupBy, extras) as AdaptTableFeature,
-        createTableEngine
-      ),
-      FEATURE_IMPLEMENTATIONS.grouping,
-      GROUPING_IMPLEMENTATION
-    ),
+    ...withGrouping(coreGrouping<TRow>(groupBy, extras) as AdaptTableFeature),
     // The grouped model is built from these: other keys or extras replace
     // it, the same ones declared again keep it.
     dependencies: [String(groupBy), ...extraValues],

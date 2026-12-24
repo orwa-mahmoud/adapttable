@@ -16,7 +16,6 @@ import {
   SURFACE_EDITING,
   SURFACE_HANDLES,
   SURFACE_OCCUPIED,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import type {
   EditConflictHandler,
@@ -29,6 +28,8 @@ import {
   coreRowEditing,
 } from "@adapttable/core/binding";
 import { computed } from "@angular/core";
+
+import { withFeatureCode } from "../featureCode";
 
 /**
  * What `editing`, `rowEditing` and `batchEditing` take beside their write
@@ -52,12 +53,8 @@ interface EditingFeature<TRow> extends AdaptTableFeature {
 function withEditingImplementation(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    withFeatureImplementation(
-      feature,
-      FEATURE_IMPLEMENTATIONS.editing,
-      editingBundleFor
-    ),
+  return withFeatureCode(
+    withFeatureCode(feature, FEATURE_IMPLEMENTATIONS.editing, editingBundleFor),
     FEATURE_IMPLEMENTATIONS.editableCell,
     editableCellController
   );

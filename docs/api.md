@@ -4240,7 +4240,14 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
-  `virtualize` (`VirtualizeImplementation`).
+  `virtualize` (`VirtualizeImplementation`). Functions that run an
+  implementation over the table travel under `groupingModel`,
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
+  and what the table draws for filters under `filtersView`. The built-in
+  factories file these, and `withFeatureImplementation` adds the matching
+  function to an implementation of your own. `feature(id, patch)` files the
+  code of the options its patch sets: `filters`, `headerFilters` and
+  `resizableColumns`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,

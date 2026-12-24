@@ -20,15 +20,22 @@ function rowEditGlyph(paths: readonly string[]): IconDescriptor {
   };
 }
 
-/** The glyph of each row-mode control, by its part. */
-const ROW_EDIT_GLYPHS: Readonly<Record<string, IconDescriptor>> = {
-  "row-edit-begin": rowEditGlyph([
-    "M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z",
-    "M13.5 6.5l4 4",
-  ]),
-  "row-edit-save": rowEditGlyph(["M5 12.5l4.5 4.5L19 7.5"]),
-  "row-edit-cancel": rowEditGlyph(["M6 6l12 12M18 6L6 18"]),
-};
+function rowEditGlyphs(): Readonly<Record<string, IconDescriptor>> {
+  return {
+    "row-edit-begin": rowEditGlyph([
+      "M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z",
+      "M13.5 6.5l4 4",
+    ]),
+    "row-edit-save": rowEditGlyph(["M5 12.5l4.5 4.5L19 7.5"]),
+    "row-edit-cancel": rowEditGlyph(["M6 6l12 12M18 6L6 18"]),
+  };
+}
+
+/**
+ * The glyph of each row-mode control, by its part. The call is marked pure, so
+ * a table that edits no rows drops it.
+ */
+const ROW_EDIT_GLYPHS = /* @__PURE__ */ rowEditGlyphs();
 
 /**
  * What a row-mode control draws: a glyph, the host's own icon, or its label.

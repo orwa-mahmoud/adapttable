@@ -5,7 +5,7 @@ import {
   injectTreeExpansion,
   type MaybeSignal,
   type TreeImplementation,
-  withFeatureImplementation,
+  treeModel,
 } from "@adapttable/angular";
 import { buildTreeEntries } from "@adapttable/core";
 import {
@@ -14,6 +14,8 @@ import {
   toggleTreeNode,
   treeExportExpandedIds,
 } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
 
 /** The tree's code, filed by {@link tree}. */
 const TREE_IMPLEMENTATION: TreeImplementation = {
@@ -65,9 +67,13 @@ export interface TreeFeatureOptions<TRow> {
 export function tree<TRow>(
   options: TreeFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreTree<unknown>({ ...options }),
-    FEATURE_IMPLEMENTATIONS.tree,
-    TREE_IMPLEMENTATION
+  return withFeatureCode(
+    withFeatureCode<AdaptTableFeature, TreeImplementation>(
+      coreTree<unknown>({ ...options }),
+      FEATURE_IMPLEMENTATIONS.tree,
+      TREE_IMPLEMENTATION
+    ),
+    FEATURE_IMPLEMENTATIONS.treeModel,
+    treeModel
   );
 }
