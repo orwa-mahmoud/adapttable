@@ -25,3 +25,4 @@ The controls of an Angular table say more to a screen reader. A group's toggle n
 - The Columns, Saved views and Filters buttons announce a dialog, and the panel that opens carries the same name.
 - The selection bar says how many rows are selected when the count changes.
 - While the assistant waits for an answer, its field is named "Your answer" and its button "Answer".
+- Choosing another value in a filter scrolls back to the table, as adding or removing one does.
