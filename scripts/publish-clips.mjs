@@ -11,7 +11,8 @@
  * A deploy replaces every file the origin serves. So the command first reads
  * the list the origin serves and stops, naming the files, when one of them
  * is missing from the folder or has other bytes under the same name. It also
- * stops on a file a Worker cannot serve. `--dry-run` ends after that report.
+ * stops on a file a Worker cannot serve, and on one no approved clip names.
+ * `--dry-run` ends after that report.
  *
  * After the deploy it checks the origin: the list is the one published, a
  * clip is cached for a year, and a video answers a byte range. Then it marks
@@ -42,6 +43,7 @@ import {
   liveProblems,
   localManifest,
   parseLiveManifest,
+  unapprovedFiles,
   wranglerConfig,
 } from "./clips/media-files.mjs";
 import { clipsDir, filesDir, REPO_ROOT } from "./clips/paths.mjs";
@@ -196,10 +198,9 @@ async function main() {
   const recorded = readManifest();
   const live = await liveManifest({ first: values.first });
   const change = comparePublish(local, live);
-  const problems = folderProblems(
-    local,
-    manifestFiles(recorded).map((file) => file.path)
-  );
+  const recordedPaths = manifestFiles(recorded).map((file) => file.path);
+  const problems = folderProblems(local, recordedPaths);
+  const unapproved = unapprovedFiles(local, recordedPaths, live);
   const paths = Object.keys(local.files);
   const bytes = Object.values(local.files).reduce(
     (total, file) => total + file.bytes,
@@ -221,8 +222,13 @@ async function main() {
     "Live files whose bytes changed (a published name never changes: record a new version)",
     change.changed
   );
+  printList(
+    "Files no recorded clip names (left by a recording that failed or was replaced: remove them)",
+    unapproved
+  );
   printList("The folder cannot be published", problems);
-  if (change.missing.length + change.changed.length + problems.length > 0) {
+  const stops = [change.missing, change.changed, unapproved, problems];
+  if (stops.some((found) => found.length > 0)) {
     process.exitCode = 1;
     return;
   }
