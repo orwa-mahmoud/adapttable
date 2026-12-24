@@ -95,7 +95,6 @@ import {
   type SavedViewsControllerOptions,
   type SortByOption,
   sourceCapabilities,
-  stableKey,
   type TableDensity,
   type TableLabels,
   type TableQueryParams,
@@ -1762,7 +1761,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return [
             ...scrollResetKeys(source, filtersRef()?.count() ?? 0),
             // By value: a source may hand equal filters over anew.
-            stableKey([source.extra, source.filterTree]),
+            selectionResetKey({
+              search: "",
+              extra: source.extra,
+              filterTree: source.filterTree,
+            }),
           ];
         },
         enabled: () => this.scrollToTopOnChange(),

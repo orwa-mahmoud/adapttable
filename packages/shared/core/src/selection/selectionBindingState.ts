@@ -155,7 +155,8 @@ function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
  * The identity of a table's result set for selection: the search, the
  * filter values, the advanced filter tree and the grouping. A selection is
  * kept across page, sort and page-size changes and cleared when this
- * changes, because a different result set can hide a selected row.
+ * changes, because a different result set can hide a selected row. A table
+ * that scrolls back to its top when its filters change reads them this way too.
  *
  * The filter tree is read through its snapshot: an equivalent tree gives the
  * same key, and an operand that is not a plain value (an object, a class
