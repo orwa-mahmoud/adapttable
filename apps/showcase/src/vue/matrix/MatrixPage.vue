@@ -303,7 +303,7 @@ function copy(which: "code" | "install", text: string): void {
       <p class="mx-seam">
         rendered by <span class="mx-seam__pkg">{{ adapter.pkg }}</span>
       </p>
-      <div class="mx-kit-host" :dir="presentation.dir">
+      <div class="mx-kit-host" :dir="presentation.tableDir">
         <component
           :is="kit.Root"
           v-if="kit.Root"

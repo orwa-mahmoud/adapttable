@@ -150,10 +150,10 @@ function Kicker({ children }: Readonly<{ children: ReactNode }>) {
  * The page's writing direction, read again whenever a demo changes its
  * language in the URL.
  */
-function usePageDirection(): "ltr" | "rtl" {
-  const [dir, setDir] = useState(() => readShowcasePresentation().dir);
+function usePageDirection(): "ltr" | "rtl" | undefined {
+  const [dir, setDir] = useState(() => readShowcasePresentation().tableDir);
   useEffect(() => {
-    const update = () => setDir(readShowcasePresentation().dir);
+    const update = () => setDir(readShowcasePresentation().tableDir);
     window.addEventListener("showcase-preferences-change", update);
     window.addEventListener("popstate", update);
     return () => {
