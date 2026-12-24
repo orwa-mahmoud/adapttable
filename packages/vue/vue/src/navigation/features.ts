@@ -130,7 +130,10 @@ export function cellNavigation<TRow = unknown>(
   };
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
-  return { ...coreColumnSelectionCheckbox(), requiredSlots: [COLUMN_SELECT] };
+  return {
+    ...selectingFeature(coreColumnSelectionCheckbox()),
+    requiredSlots: [COLUMN_SELECT],
+  };
 }
 function useFindMount<TRow>(context: FeatureMountContext<TRow>): void {
   // The find box keeps the reader's focus while it walks, so find brings the
@@ -190,7 +193,7 @@ function mountStats<TRow>(context: FeatureMountContext<TRow>): void {
 }
 export function selectionStats(): StaticTableFeature {
   return {
-    ...coreSelectionStats(),
+    ...selectingFeature(coreSelectionStats()),
     mount: mountStats,
     requiredSlots: [STATUS_BAR],
   };

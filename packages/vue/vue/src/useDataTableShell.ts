@@ -52,6 +52,7 @@ import {
   onBeforeMount,
   onScopeDispose,
   provide,
+  type ShallowRef,
   shallowRef,
   toValue,
   type VNodeChild,
@@ -132,7 +133,7 @@ import {
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
 import { withLiveSelection, withRowFields } from "./rows/liveRowState";
-import { useRowSelection } from "./selection/selection";
+import type { RowSelection } from "./selection/selection";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -397,20 +398,38 @@ export function useDataTableShell<TRow>(
       resolved.value.selectedIds !== undefined ||
       resolved.value.onSelectionChange !== undefined
   );
-  const selectionState = withTableStore(tableStore, () =>
-    useRowSelection(() => ({
-      enabled: selectionEnabled,
-      rows: rowInventory.value.visibleRows,
-      rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-      selectedIds: resolved.value.selectedIds,
-      defaultSelectedIds: resolved.value.defaultSelectedIds,
-      onSelectionChange: resolved.value.onSelectionChange,
-      labels: resolved.value.labels,
-      acrossPages: sourceCapabilities(source.value).selectAcrossPages,
-    }))
+  const setupScope = getCurrentScope();
+  // The first feature that selects rows makes the selection. It stays for the
+  // table's life, so a feature taken out and put back finds what was selected.
+  const selectionState = shallowRef<RowSelection>();
+  let tableActive: Readonly<ShallowRef<boolean>> | undefined;
+  watch(
+    () => resolved.value.rowSelectionModel,
+    (useModel) => {
+      if (!useModel || selectionState.value) return;
+      selectionState.value = setupScope?.run(() =>
+        withTableStore(tableStore, () =>
+          useModel(
+            () => ({
+              enabled: selectionEnabled,
+              rows: rowInventory.value.visibleRows,
+              rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
+              selectedIds: resolved.value.selectedIds,
+              defaultSelectedIds: resolved.value.defaultSelectedIds,
+              onSelectionChange: resolved.value.onSelectionChange,
+              labels: resolved.value.labels,
+              acrossPages: sourceCapabilities(source.value).selectAcrossPages,
+            }),
+            // Unset during setup, where the selection follows the component.
+            tableActive
+          )
+        )
+      );
+    },
+    { immediate: true, flush: "sync" }
   );
   const selection = computed(() =>
-    selectionEnabled.value ? selectionState : undefined
+    selectionEnabled.value ? selectionState.value : undefined
   );
   // What the table draws names its rows by their keys.
   const byRowKey = computed(() =>
@@ -457,11 +476,9 @@ export function useDataTableShell<TRow>(
       )
         return;
       // Query changes start a new selection scope; page and sort changes do not.
-      if (
-        selectionState.selectedCount.value > 0 ||
-        selectionState.allMatching.value
-      )
-        selectionState.clear();
+      const made = selectionState.value;
+      if (made && (made.selectedCount.value > 0 || made.allMatching.value))
+        made.clear();
     },
     { flush: "post" }
   );
@@ -1299,6 +1316,7 @@ export function useDataTableShell<TRow>(
   );
   if (getCurrentInstance()) provideFeatureState(state);
   const active = useScopeActivity();
+  tableActive = active;
   watch(
     [() => active.value, rowSourceOwner],
     ([live, owner], [, previousOwner]) => {
@@ -1386,7 +1404,6 @@ export function useDataTableShell<TRow>(
     featureIds: () =>
       disposed ? [] : declarations.value.map((feature) => feature.id),
   };
-  const lifecycleOwner = getCurrentScope();
   // The models features bring in their options, mounted once each however
   // many features bring the same one.
   let modelLifecycle: FeatureLifecycle<TRow> | undefined;
@@ -1410,7 +1427,7 @@ export function useDataTableShell<TRow>(
           mount ? [{ id, mount, dependencies: [mount] }] : []
         );
         if (models.length > 0)
-          modelLifecycle ??= lifecycleOwner?.run(useModelLifecycle);
+          modelLifecycle ??= setupScope?.run(useModelLifecycle);
         modelLifecycle?.reconcile(models);
       });
       publish();

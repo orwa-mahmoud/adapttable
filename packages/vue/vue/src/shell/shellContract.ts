@@ -33,6 +33,7 @@ import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
+import type { useRowSelection } from "../selection/selection";
 import type { selectionByRowKey } from "../selection/selectionByRowKey";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
@@ -118,6 +119,8 @@ export interface ResolvedTableOptions<TRow>
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
+  /** Set by a feature that selects rows: what keeps the selection. */
+  readonly rowSelectionModel?: typeof useRowSelection;
   /** Set by `selection()`: rows can be selected. */
   readonly selectable?: MaybeRefOrGetter<boolean>;
   /** Set by `selection()`: the host's selection. */

@@ -15,6 +15,7 @@ import {
   type BulkActionsModel,
 } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
+import { selectingFeature } from "./selection/selectionFeature";
 import { useExternalStore } from "./store";
 function useBulkActionsMount<TRow>(context: FeatureMountContext<TRow>): void {
   const active = featureActivity(context);
@@ -110,7 +111,7 @@ export function bulkActions(
   actions: readonly BulkAction[]
 ): StaticTableFeature {
   return {
-    ...coreBulkActions(actions),
+    ...selectingFeature(coreBulkActions(actions)),
     mount: useBulkActionsMount,
     requiredSlots: [BULK_ACTIONS_CONTROL],
   };
