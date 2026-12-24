@@ -18,6 +18,8 @@
 Vue tables use more of their library's own components, and phone cards read at a glance.
 
 - **Cards** open with the select control, the row's title (its first column with `mobileLabel: ""`) and the detail toggle, list one field to a line with the label beside its value, and end with reordering, editing and the row's actions. The nine styled kits draw them with the library's own card. A selected card takes the primary border, a long value wraps, and every control is a 44 px target. A kit of your own without a `Card` slot gets the same card.
+- With a `card` slot of your own, the card draws the detail toggle above your content, and the first field's `value` holds the value alone.
+- A filter panel shows the whole focus ring of its fields.
 - **Library components**: filter chips, the empty table, a failed load, the refresh line and icon-button hints. In Ant Design Vue, Element Plus, Vuestic UI, Vuetify and Quasar, date filters and date cells open the library's date picker; values stay `YYYY-MM-DD` text. Vuetify and Quasar open filters in their own dialog drawer, and Nuxt UI draws export progress with its progress bar.
 - **Editing**: Save and Cancel of a row, and the buttons of the batch bar, no longer touch. A cell editor takes the whole width of its cell, and an editable value that wraps starts at the line's start.
 - **Sorting**: a sorted column's header shows an arrow for its direction, and every other sortable column a faint one, in all kits. A header of your own reads that direction from `sortDir` with a single sort too.
