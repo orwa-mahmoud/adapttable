@@ -8,6 +8,7 @@ import {
   createIncrementalView,
 } from "../rows/incremental";
 import { updateRow } from "../rows/patch";
+import type { GroupSort } from "./groupRows";
 import {
   groupedEntriesForStrategy,
   groupingComputationKind,
@@ -195,6 +196,70 @@ describe("groupedEntriesForStrategy", () => {
       collapsedGroupIds: new Set(),
     });
     expect(entries).toEqual(view.groups);
+  });
+
+  it("keeps the totals and order a host built into its own snapshot", () => {
+    const rows = [
+      { id: "1", team: "eng", budget: 1 },
+      { id: "2", team: "web", budget: 4 },
+      { id: "3", team: "eng", budget: 2 },
+    ];
+    const view = createIncrementalView(rows, {
+      getRowId,
+      columns,
+      groupAggregates: (group) => ({
+        budget: group.reduce((sum, row) => sum + row.budget, 0),
+      }),
+      groupSort: "label-desc",
+    });
+    const read = (filter?: () => boolean) =>
+      groupedEntriesForStrategy({
+        kind: "client",
+        groupByKeys: ["team"],
+        allFilteredRows: view.sorted,
+        columns,
+        getRowId,
+        collapsedGroupIds: new Set(),
+        filter,
+      }).flatMap((entry) =>
+        entry.kind === "group" ? [[entry.label, entry.aggregateCells]] : []
+      );
+    const drawn = [
+      ["web", { budget: 4 }],
+      ["eng", { budget: 3 }],
+    ];
+    expect(read()).toEqual(drawn);
+    expect(read(() => false)).toEqual([]);
+    expect(read()).toEqual(drawn);
+  });
+
+  it("forgets an order that was taken away, after the rows are patched", () => {
+    const eng = { id: "1", team: "eng" };
+    const web = { id: "2", team: "web" };
+    const view = createIncrementalView([eng, web], {
+      getRowId,
+      columns,
+      groupBy: ["team"],
+    });
+    const labels = (
+      rows: readonly (typeof eng)[],
+      sort?: GroupSort<typeof eng>
+    ) =>
+      groupedEntriesForStrategy({
+        kind: "client",
+        groupByKeys: ["team"],
+        allFilteredRows: rows,
+        columns,
+        getRowId,
+        collapsedGroupIds: new Set(),
+        sort,
+      }).flatMap((entry) => (entry.kind === "group" ? [entry.label] : []));
+    // The order answers as the rows already stand, so nothing is laid out anew.
+    expect(labels(view.sorted, "label")).toEqual(["eng", "web"]);
+    const patched = applyRowPatchesToView(view, [
+      updateRow("1", { team: "zoo" }),
+    ]);
+    expect(labels(patched.sorted)).toEqual(["zoo", "web"]);
   });
 
   it("does not label a server group with a later Average override", () => {
