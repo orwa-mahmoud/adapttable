@@ -424,4 +424,15 @@ describe("native assistant", () => {
     );
     fixture.destroy();
   });
+  it("opens its sheet in the page's direction when it stands alone", async () => {
+    document.documentElement.dir = "rtl";
+    try {
+      await mount({ presentation: "sheet" });
+      expect(
+        part("assistant-sheet")?.closest("[dir]")?.getAttribute("dir")
+      ).toBe("rtl");
+    } finally {
+      document.documentElement.removeAttribute("dir");
+    }
+  });
 });
