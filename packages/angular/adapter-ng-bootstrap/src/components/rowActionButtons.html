@@ -88,6 +88,7 @@
       [class]="classNames().actionButton"
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
+      [style.pointer-events]="item.reason && !hint() ? 'auto' : null"
       [attr.data-color]="item.action.color ?? null"
       [style]="item.danger ? dangerButton : null"
       [disabled]="item.disabled"

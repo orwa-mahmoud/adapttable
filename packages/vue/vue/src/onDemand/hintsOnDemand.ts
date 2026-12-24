@@ -113,6 +113,9 @@ const HintedControl = /* @__PURE__ */ defineComponent(
       hide();
       release(anchor.value);
     });
+    // A button that is disabled under the reader loses the pointer and the focus
+    // without a word, so its hint would open again once it is enabled.
+    watch(() => props.hint.disabled, hide);
     // Escape takes an open hint away, and still reaches what is around it.
     watch(open, (shown, _previous, onCleanup) => {
       if (!shown) return;

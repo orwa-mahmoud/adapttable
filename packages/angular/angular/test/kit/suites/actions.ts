@@ -22,6 +22,13 @@ const TOOLTIP_KITS: ReadonlySet<string> = new Set([
   "taiga-ui",
 ]);
 
+/** The kits whose library keeps the pointer from a disabled button. */
+const NO_POINTER_KITS: ReadonlySet<string> = new Set([
+  "angular-material",
+  "ng-bootstrap",
+  "ngx-bootstrap",
+]);
+
 /**
  * The shared `actions.test.ts` suite: behaviour every Angular kit shows.
  *
@@ -312,6 +319,11 @@ export function actionsTests(
         const native = blocked(plain.element);
         expect(native.title).toBe("Locked");
         expect(native.closest("adapt-row-action-hint")).toBeNull();
+        // A title shows only where the pointer reaches the button.
+        if (NO_POINTER_KITS.has(kit.name)) {
+          expect(own.style.pointerEvents).toBe("");
+          expect(native.style.pointerEvents).toBe("auto");
+        }
       });
 
       it("asks before deleting a row, and deletes only on yes", async () => {
