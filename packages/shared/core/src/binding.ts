@@ -2234,6 +2234,7 @@ export type {
   SavedViewsSnapshot,
 } from "./url/savedViewsController";
 export { createSavedViewsController } from "./url/savedViewsController";
+export { savedViewsErrorText } from "./url/savedViewsErrorText";
 export type {
   SavedViewGlyph,
   SavedViewRenameController,

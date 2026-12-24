@@ -7,7 +7,14 @@ import {
 } from "@adapttable/react/adapter";
 import type { ReactElement } from "react";
 
-import { Button, Divider, IconButton, Popover, TextInput } from "./primitives";
+import {
+  Button,
+  Divider,
+  IconButton,
+  Popover,
+  Text,
+  TextInput,
+} from "./primitives";
 
 /**
  * The label strings the saved-views menu renders.
@@ -17,7 +24,8 @@ import { Button, Divider, IconButton, Popover, TextInput } from "./primitives";
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for the saved-views menu.
@@ -57,6 +65,6 @@ const useLook = (): KitSavedViewsLook => LOOK;
 export const SavedViewsMenu: (
   props: Readonly<SavedViewsMenuProps>
 ) => ReactElement = /* @__PURE__ */ createSavedViewsMenu(
-  { Button, IconButton, TextInput, Popover, Divider, deleteIcon: "×" },
+  { Button, IconButton, TextInput, Text, Popover, Divider, deleteIcon: "×" },
   useLook
 );

@@ -62,6 +62,7 @@ export const itTable: TableLocaleLabels = {
   setDefaultView: "Imposta come predefinita",
   defaultViewBadge: "Predefinita",
   readOnlyViewBadge: "Sola lettura",
+  savedViewsError: "Impossibile aggiornare le viste salvate",
   loading: "Caricamento…",
   loadMore: "Carica altro",
   filters: "Filtri",

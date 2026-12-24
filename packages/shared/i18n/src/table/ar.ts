@@ -62,6 +62,7 @@ export const arTable: TableLocaleLabels = {
   setDefaultView: "تعيين كافتراضي",
   defaultViewBadge: "افتراضي",
   readOnlyViewBadge: "للقراءة فقط",
+  savedViewsError: "تعذّر تحديث طرق العرض المحفوظة",
   loading: "جارٍ التحميل…",
   loadMore: "تحميل المزيد",
   filters: "عوامل التصفية",

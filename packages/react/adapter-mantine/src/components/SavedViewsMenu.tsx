@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 
 import { CloseIcon } from "../icons";
 import { Popover } from "./ColumnMenu";
-import { Divider, iconButton, TextInput } from "./primitives";
+import { Divider, iconButton, Text, TextInput } from "./primitives";
 
 /**
  * The label strings the saved-views menu renders.
@@ -21,7 +21,8 @@ import { Divider, iconButton, TextInput } from "./primitives";
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for {@link SavedViewsMenu}.
@@ -114,6 +115,7 @@ export const SavedViewsMenu: (
     Button,
     IconButton: /* @__PURE__ */ iconButton("sm"),
     TextInput,
+    Text,
     Popover,
     Divider,
     deleteIcon: <CloseIcon size={12} />,

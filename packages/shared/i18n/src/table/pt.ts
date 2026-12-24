@@ -63,6 +63,7 @@ export const ptTable: TableLocaleLabels = {
   setDefaultView: "Definir como padrão",
   defaultViewBadge: "Padrão",
   readOnlyViewBadge: "Somente leitura",
+  savedViewsError: "Não foi possível atualizar as visualizações salvas",
   loading: "Carregando…",
   loadMore: "Carregar mais",
   filters: "Filtros",

@@ -402,6 +402,7 @@ export const tailwindClassNames: DataTableClassNames = {
     "border-b border-gray-200 dark:border-zinc-700 bg-gray-100/30 dark:bg-zinc-800/30",
   fullWidthCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
+  viewsError: "block px-1 py-0.5 text-xs text-red-600 dark:text-red-400",
   viewsBadge:
     "shrink-0 whitespace-nowrap rounded-md border border-gray-200 dark:border-zinc-700 px-1.5 py-0.5 text-xs font-medium text-gray-500 dark:text-zinc-400",
   reorderHeader:

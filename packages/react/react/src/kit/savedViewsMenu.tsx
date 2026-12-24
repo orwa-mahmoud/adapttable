@@ -4,10 +4,11 @@
  * Core's saved views capture, list, apply and delete the table's URL state;
  * this file lays the menu out: a button that opens a panel listing the views
  * (a click applies one and closes the panel, the trailing button deletes it)
- * above a row that saves the current state under a typed name.
+ * above a row that saves the current state under a typed name. A line above
+ * that row says when a change was not kept.
  */
 
-import { controlName } from "@adapttable/core/binding";
+import { controlName, savedViewsErrorText } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,
@@ -25,7 +26,11 @@ import { useSavedViews } from "../url/useSavedViews";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { spaceBelow } from "./panelHeight";
 import { type KitUsePartClass, noPartClass } from "./partClass";
-import type { KitPrimitivesOf } from "./primitives";
+import type {
+  KitPrimitives,
+  KitPrimitivesOf,
+  KitTextProps,
+} from "./primitives";
 
 /**
  * The spacing that keeps the saved-views menu in a kit's own rhythm.
@@ -56,16 +61,27 @@ const VIEWS_PARTS = {
   item: "views-item",
   remove: "views-delete",
   divider: "views-divider",
+  error: "views-error",
   saveRow: "views-save-row",
   input: "views-input",
   save: "views-save",
 } as const;
 
+/** The line a kit without a text of its own shows. */
+function PlainText({
+  variant: _variant,
+  tone: _tone,
+  as: As = "div",
+  ...rest
+}: Readonly<KitTextProps>): ReactElement {
+  return <As {...rest} />;
+}
+
 /**
  * Build the saved-views menu: the toolbar button and the panel it opens.
  *
  * @param kit - The kit's button, icon button, text input, popover and
- *   divider, and the delete button's glyph.
+ *   divider, the delete button's glyph, and its text for the error line.
  * @param useLook - The kit's spacing; called as a hook.
  * @returns The saved-views menu.
  *
@@ -78,6 +94,11 @@ export function createSavedViewsMenu(
     /** The delete button's glyph. */
     readonly deleteIcon: ReactNode;
     /**
+     * The kit's text, which draws the line saying a change was not kept.
+     * Absent, the line is a plain element.
+     */
+    readonly Text?: KitPrimitives["Text"];
+    /**
      * The host's class for a part the menu draws itself: the panel, each row
      * and the save row. Absent, they carry none.
      */
@@ -86,6 +107,7 @@ export function createSavedViewsMenu(
   useLook: () => KitSavedViewsLook
 ): (props: Readonly<SavedViewsSlotProps>) => ReactElement {
   const { Button, IconButton, TextInput, Popover, Divider } = kit;
+  const Text = kit.Text ?? PlainText;
   const usePartClass = kit.usePartClass ?? noPartClass;
   return function SavedViewsMenu({
     options,
@@ -93,7 +115,8 @@ export function createSavedViewsMenu(
   }: Readonly<SavedViewsSlotProps>): ReactElement {
     const look = useLook();
     const classOf = usePartClass();
-    const { views, save, apply, remove } = useSavedViews(options);
+    const { views, save, apply, remove, error } = useSavedViews(options);
+    const errorText = savedViewsErrorText(error, labels);
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const anchorRef = useRef<HTMLButtonElement | null>(null);
@@ -191,6 +214,16 @@ export function createSavedViewsMenu(
               style={look.divider}
             />
           ) : null}
+          {errorText === undefined ? null : (
+            <Text
+              variant="caption"
+              tone="danger"
+              role="alert"
+              data-adapttable-part={VIEWS_PARTS.error}
+            >
+              {errorText}
+            </Text>
+          )}
           <div
             data-adapttable-part={VIEWS_PARTS.saveRow}
             className={classOf(VIEWS_PARTS.saveRow)}

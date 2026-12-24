@@ -62,6 +62,7 @@ export const frTable: TableLocaleLabels = {
   setDefaultView: "Définir par défaut",
   defaultViewBadge: "Par défaut",
   readOnlyViewBadge: "Lecture seule",
+  savedViewsError: "Impossible de mettre à jour les vues enregistrées",
   loading: "Chargement…",
   loadMore: "Charger plus",
   filters: "Filtres",

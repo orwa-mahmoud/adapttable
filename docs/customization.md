@@ -111,6 +111,7 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 | `viewsItem` / `viewsDelete`  | One view's apply button and its delete button.  |
 | `viewsInput` / `viewsSave`   | The view-name input and the save button.        |
 | `viewsBadge`                 | The "read-only" or "default" mark in the panel. |
+| `viewsError`                 | The line saying a change was not kept.          |
 
 ### Pivot panel
 

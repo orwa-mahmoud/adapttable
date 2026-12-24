@@ -470,6 +470,8 @@ export interface TableLabels {
   defaultViewBadge?: string;
   /** Marks a shared view this reader cannot change. */
   readOnlyViewBadge?: string;
+  /** Said in the saved-views menu when a change was not kept or the list did not load. */
+  savedViewsError?: string;
   /** Banner: every row on this page is selected. */
   pageSelected?: (count: number) => string;
   /** Banner action: extend the selection to every matching row. */

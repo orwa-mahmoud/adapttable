@@ -62,6 +62,7 @@ export const csTable: TableLocaleLabels = {
   setDefaultView: "Nastavit jako výchozí",
   defaultViewBadge: "Výchozí",
   readOnlyViewBadge: "Jen pro čtení",
+  savedViewsError: "Uložené pohledy se nepodařilo aktualizovat",
   loading: "Načítám…",
   loadMore: "Načíst další",
   filters: "Filtry",
