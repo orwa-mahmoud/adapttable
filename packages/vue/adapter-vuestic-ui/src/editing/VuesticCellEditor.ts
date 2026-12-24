@@ -4,20 +4,11 @@ import {
   formatMultiDraft,
   FULLSCREEN_MODEL,
   readMultiDraft,
-  scheduleTick,
+  useCellEditorHost,
   useFeatureState,
-  useScopeActivity,
   withProps,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  createVNode,
-  defineComponent,
-  h,
-  onMounted,
-  shallowRef,
-  watch,
-} from "vue";
+import { createVNode, defineComponent, h } from "vue";
 
 import { focusControlRef } from "../controls/focusRef";
 import { vuesticValueField } from "../controls/valueField";
@@ -39,85 +30,24 @@ const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
   "className",
 ];
 
+/** The focused field: a native input or text area, or a select's combobox. */
+function isField(target: EventTarget | null): target is HTMLElement {
+  return (
+    target instanceof HTMLElement &&
+    target.matches('input, textarea, [role="combobox"]')
+  );
+}
+
 const VuesticCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
-    const active = useScopeActivity();
     const fullscreen = useFeatureState(FULLSCREEN_MODEL);
-    const mounted = shallowRef(false);
-    const host = shallowRef<HTMLElement | null>(null);
-    /** The focused field: a native input or text area, or a select's combobox. */
-    const field = shallowRef<HTMLElement | null>(null);
-    const popup = shallowRef(false);
-    onMounted(() => {
-      mounted.value = true;
-    });
-    const present = computed(() => !mounted.value || active.value);
-    watch(
-      active,
-      (live) => {
-        if (!live) popup.value = false;
-      },
-      { flush: "sync" }
+    const { present, popup, fieldRef, hostAttrs } = useCellEditorHost(
+      props,
+      isField
     );
-    function validation(): void {
-      const target = field.value;
-      if (!target || !active.value || !target.isConnected) return;
-      for (const name of ["aria-invalid", "aria-describedby"] as const) {
-        const value = props.attrs[name];
-        if (typeof value === "string" || typeof value === "boolean")
-          target.setAttribute(name, String(value));
-        else target.removeAttribute(name);
-      }
-    }
-    watch([field, active, () => props.attrs], validation, { flush: "post" });
-    function focusin(event: FocusEvent): void {
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        (target instanceof HTMLElement &&
-          target.getAttribute("role") === "combobox")
-      ) {
-        // The native focus event identifies Select's field without private refs.
-        field.value = target;
-        validation();
-      }
-    }
-    function keydown(event: KeyboardEvent): void {
-      if (
-        active.value &&
-        !popup.value &&
-        !event.defaultPrevented &&
-        !event.isComposing
-      )
-        props.onKeyDown(event);
-    }
-    function focusout(event: FocusEvent): void {
-      if (
-        event.relatedTarget instanceof Node &&
-        host.value?.contains(event.relatedTarget)
-      )
-        return;
-      const commit = props.onBlur;
-      scheduleTick(() => {
-        if (
-          active.value &&
-          !popup.value &&
-          host.value &&
-          !host.value.contains(document.activeElement)
-        )
-          commit();
-      });
-    }
     function control() {
       const editor = props.controller.editor;
-      const owner = props.editorRef;
-      const inputRef = (
-        target: HTMLInputElement | HTMLTextAreaElement | null
-      ): void => {
-        field.value = target;
-        owner(target);
-      };
+      const inputRef = fieldRef();
       const attrs = {
         ...props.attrs,
         class: props.className,
@@ -175,11 +105,8 @@ const VuesticCellEditorPresentation = defineComponent(
       h(
         "div",
         {
-          ref: host,
+          ...hostAttrs,
           class: "adapttable-vuestic-ui-editor-host",
-          onKeydownCapture: keydown,
-          onFocusinCapture: focusin,
-          onFocusout: focusout,
         },
         present.value ? [control()] : []
       );

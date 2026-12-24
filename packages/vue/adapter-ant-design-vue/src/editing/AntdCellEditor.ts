@@ -4,20 +4,11 @@ import {
   formatMultiDraft,
   FULLSCREEN_MODEL,
   readMultiDraft,
-  scheduleTick,
+  useCellEditorHost,
   useFeatureState,
-  useScopeActivity,
   withProps,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  createVNode,
-  defineComponent,
-  h,
-  onMounted,
-  shallowRef,
-  watch,
-} from "vue";
+import { createVNode, defineComponent, h } from "vue";
 
 import AntdCheckbox from "../controls/AntdCheckbox.vue";
 import AntdMultiSelect from "../controls/AntdMultiSelect.vue";
@@ -41,82 +32,11 @@ const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
 
 const AntdCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
-    const active = useScopeActivity();
     const fullscreen = useFeatureState(FULLSCREEN_MODEL);
-    const mounted = shallowRef(false);
-    const host = shallowRef<HTMLElement | null>(null);
-    const field = shallowRef<HTMLInputElement | HTMLTextAreaElement | null>(
-      null
-    );
-    const popup = shallowRef(false);
-    onMounted(() => {
-      mounted.value = true;
-    });
-    const present = computed(() => !mounted.value || active.value);
-    watch(
-      active,
-      (live) => {
-        if (!live) popup.value = false;
-      },
-      { flush: "sync" }
-    );
-    function validation(): void {
-      const target = field.value;
-      if (!target || !active.value || !target.isConnected) return;
-      for (const name of ["aria-invalid", "aria-describedby"] as const) {
-        const value = props.attrs[name];
-        if (typeof value === "string" || typeof value === "boolean")
-          target.setAttribute(name, String(value));
-        else target.removeAttribute(name);
-      }
-    }
-    watch([field, active, () => props.attrs], validation, { flush: "post" });
-    function focusin(event: FocusEvent): void {
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement
-      ) {
-        // The native focus event identifies Select's field without private refs.
-        field.value = target;
-        validation();
-      }
-    }
-    function keydown(event: KeyboardEvent): void {
-      if (
-        active.value &&
-        !popup.value &&
-        !event.defaultPrevented &&
-        !event.isComposing
-      )
-        props.onKeyDown(event);
-    }
-    function focusout(event: FocusEvent): void {
-      if (
-        event.relatedTarget instanceof Node &&
-        host.value?.contains(event.relatedTarget)
-      )
-        return;
-      const commit = props.onBlur;
-      scheduleTick(() => {
-        if (
-          active.value &&
-          !popup.value &&
-          host.value &&
-          !host.value.contains(document.activeElement)
-        )
-          commit();
-      });
-    }
+    const { present, popup, fieldRef, hostAttrs } = useCellEditorHost(props);
     function control() {
       const editor = props.controller.editor;
-      const owner = props.editorRef;
-      const inputRef = (
-        target: HTMLInputElement | HTMLTextAreaElement | null
-      ): void => {
-        field.value = target;
-        owner(target);
-      };
+      const inputRef = fieldRef();
       const attrs = {
         ...props.attrs,
         class: props.className,
@@ -174,11 +94,8 @@ const AntdCellEditorPresentation = defineComponent(
       h(
         "div",
         {
-          ref: host,
+          ...hostAttrs,
           class: "adapttable-ant-design-vue-editor-host",
-          onKeydownCapture: keydown,
-          onFocusinCapture: focusin,
-          onFocusout: focusout,
         },
         present.value ? [control()] : []
       );

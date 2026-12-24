@@ -1,5 +1,6 @@
 import {
   createMenuNavigation,
+  shortcutsKeydown,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -75,26 +76,8 @@ export const QuasarExamplesMenu = defineComponent(
           .querySelector<HTMLElement>('[role="menuitem"]')
           ?.focus({ preventScroll: true });
     };
-    const keydown = (event: KeyboardEvent) => {
-      const panel = event.currentTarget;
-      if (!(panel instanceof HTMLElement)) return;
-      const items = [
-        ...panel.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-      ];
-      const focusTargets: readonly (EventTarget | null | undefined)[] = items;
-      const action = navigation.key(
-        event,
-        items.map((item) => ({ label: item.textContent ?? "" })),
-        focusTargets.indexOf(panel.ownerDocument.activeElement)
-      );
-      if (!action) return;
-      if (action.kind !== "close" || action.key !== "Tab")
-        event.preventDefault();
-      // Quasar's menus read Escape on the window; the menu keeps its own keys.
-      event.stopPropagation();
-      if (action.kind === "close") close(action.key === "Escape");
-      else items[action.index]?.focus({ preventScroll: true });
-    };
+    const keydown = (event: KeyboardEvent) =>
+      shortcutsKeydown(event, navigation, close);
     return () => {
       if (!active.value) return null;
       const ticket = generation;

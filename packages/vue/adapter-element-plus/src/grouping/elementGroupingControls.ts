@@ -1,4 +1,9 @@
-import { type GroupingPanelSlots, toVueAttrs } from "@adapttable/vue/adapter";
+import {
+  groupingAggregationItem,
+  type GroupingPanelSlots,
+  groupingRemoveZone,
+  toVueAttrs,
+} from "@adapttable/vue/adapter";
 import { ElTag } from "element-plus";
 import { type ComputedRef, h } from "vue";
 
@@ -105,28 +110,8 @@ export function elementGroupingControls(
             : names.value.groupingAggregationOperation,
         onChange,
       }),
-    RemoveZone: ({ label, active, dropProps, ...attrs }) =>
-      h(
-        "span",
-        {
-          ...attrs,
-          ...toVueAttrs({ ...dropProps }),
-          class: names.value.groupingRemoveZone,
-          "aria-label": label,
-          "data-active": active ? "" : undefined,
-        },
-        label
-      ),
-    AggregationItem: ({ label, readOnly, readOnlyLabel, children, ...attrs }) =>
-      h(
-        "span",
-        {
-          ...attrs,
-          class: names.value.groupingAggregationItem,
-          "data-read-only": readOnly ? "" : undefined,
-        },
-        [h("span", label), readOnly ? h("span", readOnlyLabel) : null, children]
-      ),
+    RemoveZone: groupingRemoveZone(() => names.value),
+    AggregationItem: groupingAggregationItem(() => names.value),
     AggregationRemove: ({ label, onRemove, ...attrs }) =>
       elementButton(
         {
