@@ -73,19 +73,15 @@ async function compactAssistantLauncher(page: Page): Promise<void> {
   await expect(launcher).toBeVisible();
   const bounds = await launcher.boundingBox();
   if (!bounds) throw new Error("The assistant launcher has no visible bounds.");
-  expect(bounds.width).toBeGreaterThanOrEqual(32);
-  expect(bounds.width).toBeLessThanOrEqual(96);
-  expect(bounds.height).toBeGreaterThanOrEqual(32);
-  expect(bounds.height).toBeLessThanOrEqual(64);
+  expect(Math.abs(bounds.width - 56)).toBeLessThanOrEqual(1);
+  expect(Math.abs(bounds.height - 56)).toBeLessThanOrEqual(1);
   const mark = await launcher
     .locator(part("assistant-launcher-mark"))
     .boundingBox();
   if (!mark)
     throw new Error("The assistant launcher mark has no visible bounds.");
-  expect(mark.width).toBeGreaterThanOrEqual(16);
-  expect(mark.width).toBeLessThanOrEqual(24);
-  expect(mark.height).toBeGreaterThanOrEqual(16);
-  expect(mark.height).toBeLessThanOrEqual(24);
+  expect(Math.abs(mark.width - bounds.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(mark.height - bounds.height)).toBeLessThanOrEqual(1);
 }
 async function readableActiveTab(page: Page): Promise<void> {
   const active = page.locator('.workspace-tabs > button[aria-pressed="true"]');
