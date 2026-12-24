@@ -1,6 +1,7 @@
 import {
   type TableAssistantSheetProps,
   useAssistantSheet,
+  useFullscreenContainer,
 } from "@adapttable/vue/adapter";
 import { ElDrawer } from "element-plus";
 import { defineComponent, h } from "vue";
@@ -13,6 +14,7 @@ import { defineComponent, h } from "vue";
 export const ElementAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const { active, requestClose, keydown } = useAssistantSheet(props);
+    const container = useFullscreenContainer();
     const preventDefault = (event: Event) => event.preventDefault();
     return () => {
       if (!active.value) return null;
@@ -24,6 +26,7 @@ export const ElementAssistantSheet = defineComponent(
           size: "min(28rem, 100vw)",
           withHeader: false,
           showClose: false,
+          appendTo: container() ?? "body",
           appendToBody: true,
           destroyOnClose: true,
           closeOnPressEscape: false,

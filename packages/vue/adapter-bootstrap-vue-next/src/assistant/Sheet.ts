@@ -1,6 +1,7 @@
 import {
   isComposingKey,
   type TableAssistantSheetProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BOffcanvas } from "bootstrap-vue-next";
@@ -24,6 +25,7 @@ interface HideRequest {
 export const BvnAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const release = useKitRelease();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
@@ -83,6 +85,7 @@ export const BvnAssistantSheet = defineComponent(
           // scrollbar or a reserved gutter; 100vw does not.
           width: "min(28rem, 100%)",
           noHeader: true,
+          teleportTo: container() ?? "body",
           lazy: true,
           unmountLazy: true,
           // Chrome chooses the initial focus, so the sheet must not.
