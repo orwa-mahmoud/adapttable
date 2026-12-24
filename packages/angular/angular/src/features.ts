@@ -49,7 +49,11 @@ export {
   groupingPanel,
   type GroupingPanelExtras,
 } from "./features/groupingPanel";
-export { nestedTable, rowDetail } from "./features/rowDetail";
+export {
+  nestedTable,
+  rowDetail,
+  type RowDetailFeatureOptions,
+} from "./features/rowDetail";
 export {
   rowPinning,
   type RowPinningFeatureOptions,

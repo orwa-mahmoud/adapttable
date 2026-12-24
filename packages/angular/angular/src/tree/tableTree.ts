@@ -52,6 +52,7 @@ interface DeclaredTree<TRow> {
   readonly treeColumn?: string;
   readonly onLoadChildren?: (row: TRow) => void | Promise<void>;
   readonly expandedIds?: MaybeSignal<readonly string[]>;
+  readonly defaultExpandedIds?: readonly string[];
   readonly onExpandedIdsChange?: (ids: string[]) => void;
 }
 
@@ -110,6 +111,7 @@ export function treeOver<TRow>(
 
   const expansion = code.expansion({
     expandedIds: declared.expandedIds,
+    defaultExpandedIds: declared.defaultExpandedIds,
     onExpandedIdsChange: declared.onExpandedIdsChange,
     injector,
   });

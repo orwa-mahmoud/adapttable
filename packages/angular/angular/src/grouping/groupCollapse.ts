@@ -4,10 +4,8 @@
  */
 
 import {
-  createControllableStore,
   groupCollapseActions,
   type GroupCollapseState,
-  idSetReader,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
@@ -15,11 +13,10 @@ import {
   inject,
   Injector,
   type Signal,
-  untracked,
 } from "@angular/core";
 
-import { fromStore, type MaybeSignalOptional, readMaybe } from "../store";
-import { tableStoreOf } from "../tableStore";
+import type { MaybeSignalOptional } from "../store";
+import { hierarchyIds } from "../tree/hierarchyIds";
 
 export type { GroupCollapseState } from "@adapttable/core/binding";
 
@@ -34,6 +31,8 @@ export interface GroupCollapseOptions {
    * hold them.
    */
   readonly collapsedGroupIds?: MaybeSignalOptional<readonly string[]>;
+  /** The group ids that start closed, while the table holds them. */
+  readonly defaultCollapsedGroupIds?: readonly string[];
   /** Told the next collapsed ids whenever a group opens or closes. */
   readonly onCollapsedGroupIdsChange?: (ids: string[]) => void;
   /** The injector whose lifetime the state follows. */
@@ -41,8 +40,8 @@ export interface GroupCollapseOptions {
 }
 
 /**
- * Collapse state for row groups, at any depth. Groups start expanded; the
- * state is ephemeral and never written to the URL.
+ * Collapse state for row groups, at any depth. Groups start expanded, save
+ * the ones `defaultCollapsedGroupIds` names; the state is ephemeral and never written to the URL.
  *
  * @param options - See {@link GroupCollapseOptions}.
  * @returns The state, as a signal.
@@ -54,53 +53,38 @@ export function injectGroupCollapse(
 ): Signal<GroupCollapseState> {
   if (!options.injector) assertInInjectionContext(injectGroupCollapse);
   const injector = options.injector ?? inject(Injector);
-  const readIds = idSetReader();
-  const store = createControllableStore<ReadonlySet<string>>(new Set(), {
-    observeUncontrolled: true,
-    equals: Object.is,
-    store: tableStoreOf(injector),
+  const { ids, store, run } = hierarchyIds({
+    ids: options.collapsedGroupIds,
+    defaultIds: options.defaultCollapsedGroupIds,
+    onChange: options.onCollapsedGroupIdsChange,
+    injector,
   });
-  const own = fromStore(store, { injector });
-  const controlled = computed(() =>
-    readIds(
-      options.collapsedGroupIds === undefined
-        ? undefined
-        : readMaybe(options.collapsedGroupIds)
-    )
-  );
-  const { onCollapsedGroupIdsChange } = options;
-  const onChange =
-    onCollapsedGroupIdsChange &&
-    ((next: ReadonlySet<string>) => {
-      onCollapsedGroupIdsChange([...next]);
-    });
-  // Every action hands the store the host's current value first, so a
-  // controlled toggle computes from what the host holds now.
-  const control = (): void => {
-    store.control({ value: untracked(controlled), onChange });
-  };
   const actions = groupCollapseActions(store);
   const toggle = (groupKey: string): void => {
-    control();
-    actions.toggle(groupKey);
+    run(() => {
+      actions.toggle(groupKey);
+    });
   };
   const expandAll = (): void => {
-    control();
-    actions.expandAll();
+    run(() => {
+      actions.expandAll();
+    });
   };
   const collapseAll = (groupKeys: readonly string[]): void => {
-    control();
-    actions.collapseAll(groupKeys);
+    run(() => {
+      actions.collapseAll(groupKeys);
+    });
   };
   const collapseToDepth = (
     depth: number,
     groups: readonly { key: string; level: number }[]
   ): void => {
-    control();
-    actions.collapseToDepth(depth, groups);
+    run(() => {
+      actions.collapseToDepth(depth, groups);
+    });
   };
   return computed((): GroupCollapseState => {
-    const collapsedGroupIds = controlled() ?? own();
+    const collapsedGroupIds = ids();
     return {
       collapsedGroupIds,
       isCollapsed: (groupKey) => collapsedGroupIds.has(groupKey),
