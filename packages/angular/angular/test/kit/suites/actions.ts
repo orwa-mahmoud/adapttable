@@ -118,6 +118,8 @@ export function actionsTests(
         part<HTMLButtonElement>("select-all-button")!.click();
         await settle();
         expect(part("select-all-text")?.textContent).toContain("12");
+        // The line a screen reader hears, without the button beside it.
+        expect(part("select-all-text")?.getAttribute("role")).toBe("status");
         parts<HTMLButtonElement>("bulk-button")[0]!.click();
         await settle();
         expect(seen).toEqual([5, { allMatching: true, total: 12 }]);

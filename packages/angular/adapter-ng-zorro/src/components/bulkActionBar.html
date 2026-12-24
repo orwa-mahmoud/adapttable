@@ -18,11 +18,16 @@
         nzGap="small"
         data-adapttable-part="select-all-banner"
       >
-        <span nz-typography data-adapttable-part="select-all-text">{{
-          s.allMatching
-            ? p.labels.allMatchingSelected(p.total)
-            : p.labels.pageSelected(s.visibleIds.length)
-        }}</span>
+        <span
+          nz-typography
+          role="status"
+          data-adapttable-part="select-all-text"
+          >{{
+            s.allMatching
+              ? p.labels.allMatchingSelected(p.total)
+              : p.labels.pageSelected(s.visibleIds.length)
+          }}</span
+        >
         <button
           nz-button
           nzSize="small"
