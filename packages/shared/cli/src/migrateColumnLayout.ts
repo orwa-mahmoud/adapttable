@@ -73,9 +73,12 @@ const TABLE_START =
 /** A tag's opening `<name`, whatever the name. */
 const TAG_START = /<[A-Za-z][\w.-]*/g;
 
-/** The features a table's own tag or props name, up to their expression. */
-const OWN_FEATURES =
-  /(?:\[features\]|(?<!\w)(?::|v-bind:)features)\s*=\s*(["'])|\bfeatures\s*(?::\s*|(?=[,}]))/;
+/** The features a table's tag binds, up to their expression; the quote is held. */
+const FEATURES_ATTRIBUTE =
+  /(?:\[features\]|(?<!\w)(?::|v-bind:)features)\s*=\s*(["'])/;
+
+/** The features a render call's props name, up to their expression. */
+const FEATURES_PROPERTY = /\bfeatures\s*(?::\s*|(?=[,}]))/;
 
 /** An expression that is one name, read or called: `features`, `list()`. */
 const ONE_NAME = /^\s*(?:this\.)?([A-Za-z_$][\w$]*)(?:\(\)|\.value)?\s*$/;
@@ -198,15 +201,28 @@ function tablesOf(text: string): Table[] {
   return [...tables.values()];
 }
 
+/** A name as a pattern that matches it literally. */
+function literally(name: string): string {
+  return name.replaceAll("$", String.raw`\$`);
+}
+
 /** Where the one array declared as `name` opens, past its bracket. */
 function declaredArrayAt(source: string, name: string): number | undefined {
   const declaration = new RegExp(
-    String.raw`(?<![\w$.])${name.replaceAll("$", String.raw`\$`)}(?:\s*:[^=;,{}()]*)?\s*=\s*${HOLDER}\[`,
+    String.raw`(?<![\w$.])${literally(name)}(?:\s*:[^=;,{}()]*)?\s*=\s*${HOLDER}\[`,
     "g"
   );
   const found = [...source.matchAll(declaration)];
   const [only] = found;
   return only && found.length === 1 ? only.index + only[0].length : undefined;
+}
+
+/** Whichever names a table's features first: its tag, or its props. */
+function ownFeatures(own: string): RegExpExecArray | undefined {
+  const attribute = FEATURES_ATTRIBUTE.exec(own);
+  const property = FEATURES_PROPERTY.exec(own);
+  if (!attribute || !property) return attribute ?? property ?? undefined;
+  return attribute.index <= property.index ? attribute : property;
 }
 
 /**
@@ -219,7 +235,7 @@ function featuresArrayAt(
   table: Table
 ): number | undefined {
   const own = markup.text.slice(table.start, table.end);
-  const named = OWN_FEATURES.exec(own);
+  const named = ownFeatures(own);
   if (!named) return undefined;
   const from = named.index + named[0].length;
   const rest = own.slice(from);
@@ -311,6 +327,13 @@ function onlyArrayAt(source: string): number | undefined {
     : undefined;
 }
 
+/** The kits the file imports from. */
+function importedKits(source: string): Set<string | undefined> {
+  return new Set(
+    [...source.matchAll(new RegExp(KIT_IMPORT, "gm"))].map((found) => found[2])
+  );
+}
+
 /** Whether the array that opens before `at` composes a layout feature. */
 function appliesLayout(source: string, at: number): boolean {
   return LAYOUT_FEATURE.test(source.slice(at, afterBracket(source, at - 1)));
@@ -337,9 +360,41 @@ function withFeature(
       edit: (code) => code.slice(0, at) + line + code.slice(at),
     });
   }
-  return edits
-    .sort((left, right) => right.at - left.at)
-    .reduce((code, { edit }) => edit(code), source);
+  edits.sort((left, right) => right.at - left.at);
+  return edits.reduce((code, { edit }) => edit(code), source);
+}
+
+/** The arrays that gain the feature, and the tables that need a person. */
+interface LayoutPlan {
+  readonly arrays: ReadonlySet<number>;
+  readonly issues: readonly MigrationIssue[];
+}
+
+/** Decide, for each table that passes a layout, what the command does. */
+function planTables(
+  source: string,
+  markup: Markup,
+  tables: readonly Table[],
+  entry: string
+): LayoutPlan {
+  const alone = tables.length === 1;
+  const mixesKits = importedKits(source).size > 1;
+  const arrays = new Set<number>();
+  const issues: MigrationIssue[] = [];
+  for (const table of tables) {
+    if (table.layoutAt === undefined) continue;
+    const at = alone
+      ? onlyArrayAt(source)
+      : featuresArrayAt(source, markup, table);
+    if (at !== undefined && appliesLayout(source, at)) continue;
+    if (at !== undefined && !mixesKits) {
+      arrays.add(at);
+      continue;
+    }
+    const reason = at === undefined ? NOT_ONE_ARRAY : TWO_KITS;
+    issues.push(leftTable(source, markup, table, entry, reason));
+  }
+  return { arrays, issues };
 }
 
 /**
@@ -370,28 +425,10 @@ export function migrateColumnLayoutFile(
 
   const tables = tablesOf(markup.text);
   // A layout feature anywhere in the file is its only table's.
-  const alone = tables.length === 1;
-  if (alone && LAYOUT_FEATURE.test(source)) return untouched;
+  if (tables.length === 1 && LAYOUT_FEATURE.test(source)) return untouched;
 
   const feature = layoutFeatureFor(source, kitImport);
-  const kits = new Set(
-    [...source.matchAll(new RegExp(KIT_IMPORT, "gm"))].map((found) => found[2])
-  );
-  const arrays = new Set<number>();
-  const issues: MigrationIssue[] = [];
-  for (const table of tables) {
-    if (table.layoutAt === undefined) continue;
-    const at = alone
-      ? onlyArrayAt(source)
-      : featuresArrayAt(source, markup, table);
-    if (at !== undefined && appliesLayout(source, at)) continue;
-    if (at !== undefined && kits.size === 1) {
-      arrays.add(at);
-      continue;
-    }
-    const reason = at === undefined ? NOT_ONE_ARRAY : TWO_KITS;
-    issues.push(leftTable(source, markup, table, feature.entry, reason));
-  }
+  const { arrays, issues } = planTables(source, markup, tables, feature.entry);
   if (arrays.size === 0) return { ...untouched, issues };
   return {
     ...untouched,
