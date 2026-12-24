@@ -26,6 +26,7 @@ React tables use more of their library's own components, and phone cards read at
 - A blocked row action states its reason as text in the row menu of every kit, on touch screens too. In Base UI, Chakra, Radix, MUI and Mantine a blocked button, in a row or on the selection bar, shows its reason on hover, and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
+- The button that removes a filter chip, takes a column out of the grouping or deletes a saved view is at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip.
 - Detail, group, tree and column group chevrons point the way the table reads, and turn at once for a reader who asked for less motion.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
