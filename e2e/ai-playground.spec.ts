@@ -174,10 +174,11 @@ for (const kit of AI_KITS) {
     expect(await visibleTableText(page)).toContain("Chioma");
     // The card names the change in the reader's terms, and the technical
     // capability key stays out of the ordinary conversation.
-    const applied = await receipts(page);
-    expect(applied.join(" ")).toContain("Filter applied");
-    expect(applied.join(" ")).toContain("Team is Core");
-    expect(applied.join(" ")).not.toContain("view.setFilters");
+    const applied = async () => (await receipts(page)).join(" ");
+    // The rows change first, then the reply with its mark is drawn.
+    await expect.poll(applied).toContain("Filter applied");
+    expect(await applied()).toContain("Team is Core");
+    expect(await applied()).not.toContain("view.setFilters");
   });
 
   test(`${name(kit)} runs a table bulk action after approval`, async ({
