@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -118,16 +119,18 @@ def answer(request: dict[str, Any]) -> dict[str, Any]:
     table_id = request.get("tableId", "")
     version = request.get("contractVersion")
 
+    # Pin what we were sent, for this reader and this table alone, and say
+    # exactly which version we hold. A client whose contract has moved sees a
+    # version it does not recognise and sends the whole thing again.
+    session_id = request.get("sessionId") or f"py-{secrets.token_hex(8)}"
+    if request.get("context"):
+        PINS[session_id] = {
+            "tableId": table_id,
+            "context": request["context"],
+            "version": version,
+        }
+
     if kind in {"hello", "schema"}:
-        # Pin what we were sent, and say exactly which version we hold. A
-        # client whose contract has moved sees a version it does not
-        # recognise and sends the whole thing again.
-        session_id = f"py-{table_id}"
-        if request.get("context"):
-            PINS[session_id] = {
-                "context": request["context"],
-                "version": version,
-            }
         return {
             "schemaVersion": SCHEMA,
             "ok": True,
@@ -145,9 +148,8 @@ def answer(request: dict[str, Any]) -> dict[str, Any]:
         }
 
     # A turn. The contract is either in this request or in the pin it names.
-    pinned = PINS.get(request.get("sessionId", ""))
-    context = request.get("context") or (pinned or {}).get("context")
-    if not context:
+    pinned = PINS.get(session_id)
+    if not pinned or pinned["tableId"] != table_id:
         # Nothing ran, so saying the pin is gone is safe: the client resends
         # the contract. This is never the answer to a call whose outcome is
         # unknown, which is why it is decided before any work happens.
@@ -159,15 +161,17 @@ def answer(request: dict[str, Any]) -> dict[str, Any]:
 
     reply = decide(
         str(request.get("message", "")),
-        capabilities(context),
+        capabilities(pinned["context"]),
         request.get("view") or {},
     )
+    held = pinned["version"]
     return {
         "schemaVersion": SCHEMA,
+        "sessionId": session_id,
         **reply,
         "pin": {
             "status": "acknowledged",
-            **({"contractVersion": version} if version else {}),
+            **({"contractVersion": held} if held else {}),
             "ttlMs": PIN_TTL_MS,
         },
     }
@@ -178,11 +182,14 @@ class Handler(BaseHTTPRequestHandler):
 
     protocol_version = "HTTP/1.1"
 
-    def _send(self, status: int, body: dict[str, Any]) -> None:
-        payload = json.dumps(body).encode("utf-8")
+    def _send(self, status: int, body: dict[str, Any] | None = None) -> None:
+        payload = b"" if body is None else json.dumps(body).encode("utf-8")
         self.send_response(status)
-        self.send_header("content-type", "application/json; charset=utf-8")
-        self.send_header("content-length", str(len(payload)))
+        # A 204 has no body, and naming one leaves its bytes in the way of the
+        # next answer on the connection.
+        if body is not None:
+            self.send_header("content-type", "application/json; charset=utf-8")
+            self.send_header("content-length", str(len(payload)))
         self.send_header("access-control-allow-origin", self.headers.get("origin", "*"))
         self.send_header("access-control-allow-headers", "content-type, authorization")
         self.send_header("access-control-allow-methods", "POST, OPTIONS")
@@ -190,11 +197,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_OPTIONS(self) -> None:  # noqa: N802 — the base class names it.
-        self._send(204, {})
+        self._send(204)
 
     def do_POST(self) -> None:  # noqa: N802 — the base class names it.
         length = int(self.headers.get("content-length") or 0)
         if length > MAX_BODY:
+            # The body is not read, so nothing after it on this connection is.
+            self.close_connection = True
             self._send(413, {"error": "body too large"})
             return
         try:
@@ -207,10 +216,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(200, answer(request))
 
-    def log_message(self, format: str, *args: Any) -> None:
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
         # One line per turn, and never the body: a request carries the table's
         # column names and the rows the reader asked about.
-        print(f"{self.command} {self.path} -> 200")
+        print(f"{self.command} {self.path} -> {int(code)}")
 
 
 def main() -> None:

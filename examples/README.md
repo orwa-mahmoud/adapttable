@@ -38,7 +38,9 @@ the kit needs one — render it as it is.
 | [ai-http-backend.py](./ai-http-backend.py)                 | `@adapttable/ai/http`      | The same wire in Python, standard library only   |
 
 Install the packages for the example you want (see each adapter's README),
-then paste the file into your app.
+then paste the file into your app. `ai-http-backend.ts` comes with two files of
+its own, [ai-http-pins.ts](./ai-http-pins.ts) and
+[ai-http-stream.ts](./ai-http-stream.ts): copy all three.
 
 ## Angular AI integrations
 

@@ -8,7 +8,11 @@
  */
 import "@mantine/core/styles.css";
 
-import type { AgentSession } from "@adapttable/ai";
+import type {
+  AgentSession,
+  AssistantAnswer,
+  AssistantQuestion,
+} from "@adapttable/ai";
 import { assistantHttpTransport } from "@adapttable/ai/http";
 import {
   type AssistantSuggestion,
@@ -59,6 +63,53 @@ const SUGGESTIONS: AssistantSuggestion[] = [
   },
 ];
 
+/**
+ * The backend asked the reader something. The turn waits for the answer, so a
+ * panel that draws no way to give one leaves the reader with Stop alone.
+ */
+function Question({
+  question,
+  onAnswer,
+}: Readonly<{
+  question: AssistantQuestion;
+  onAnswer: (answer: AssistantAnswer) => void;
+}>) {
+  const [text, setText] = useState("");
+  return (
+    <fieldset>
+      <legend>{question.question}</legend>
+      {question.options?.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          onClick={() => {
+            onAnswer({ optionId: option.id });
+          }}
+        >
+          {option.label}
+        </button>
+      ))}
+      {question.allowFreeText ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (text.trim()) onAnswer({ text });
+          }}
+        >
+          <input
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+            }}
+            aria-label="Your answer"
+          />
+          <button type="submit">Answer</button>
+        </form>
+      ) : null}
+    </fieldset>
+  );
+}
+
 function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
   // The endpoint is this app's own backend. A host with no backend passes its
   // own transport instead; nothing here requires HTTP.
@@ -107,6 +158,14 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
           ))
         : null}
 
+      {assistant.pendingQuestion ? (
+        <Question
+          key={assistant.pendingQuestion.id}
+          question={assistant.pendingQuestion}
+          onAnswer={assistant.answer}
+        />
+      ) : null}
+
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -120,17 +179,25 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
           }}
           aria-label="Ask about this table"
         />
-        <button type="submit" disabled={assistant.status === "sending"}>
+        <button type="submit" disabled={assistant.busy}>
           Send
         </button>
-        {assistant.status === "sending" ? (
+        {assistant.busy ? (
           <button type="button" onClick={assistant.stop}>
             Stop
           </button>
         ) : null}
       </form>
 
-      {assistant.error ? <p role="alert">{assistant.error}</p> : null}
+      {/* The message is for whoever debugs the connection; the code is what
+          your own words for the reader hang on. */}
+      {assistant.error ? (
+        <p role="alert">
+          {assistant.errorCode === "request-failed"
+            ? "The assistant could not answer. Try again, or ask in a different way."
+            : assistant.error}
+        </p>
+      ) : null}
     </aside>
   );
 }
