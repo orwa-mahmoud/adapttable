@@ -54,7 +54,7 @@ condition names a filter `key`, an `op` supported by its registered type and,
 when needed, a `value`. Groups can contain other groups:
 
 ```ts
-import type { QueryFilterGroup } from "@adapttable/core";
+import type { QueryFilterGroup } from "@adapttable/angular";
 
 const rule: QueryFilterGroup = {
   combinator: "and",
