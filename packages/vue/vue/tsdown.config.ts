@@ -77,6 +77,14 @@ const library = (flavor: Flavor) =>
             includeDependenciesRecursively: false,
           },
           {
+            // Asked for on demand by a table whose features leave it out, and
+            // imported by the entries that select rows. In a shared chunk it
+            // would hold that chunk's other modules in every first load.
+            name: "row-selection",
+            test: /[\\/]selection[\\/](selection|selectionFeature)\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
             name: "headless-rows-model",
             // With the tree and detail controls only its rows draw.
             test: /[\\/](rows[\\/]headlessRowsModel|hierarchy[\\/]rowControls)\.[cm]?[jt]sx?$/,
