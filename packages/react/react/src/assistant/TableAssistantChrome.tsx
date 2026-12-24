@@ -45,6 +45,7 @@ import {
   ApprovalReviewChrome,
   type ApprovalReviewSlots,
 } from "../editing/ApprovalReviewChrome";
+import { isComposingKey } from "../editing/composition";
 import { useLatest } from "../hooks/useLatest";
 import { AssistantComposer } from "./AssistantComposer";
 import { CloseIcon, SettingsIcon, SuggestionIcon } from "./assistantIcons";
@@ -955,7 +956,8 @@ export function TableAssistantChrome({
     if (!open || !mountedSurface) return;
     let active = true;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // An input method's Escape ends a word, not the conversation.
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       // Native listeners run before React's delegated handlers. Let the
       // innermost kit menu consume Escape before deciding to close the pane.
       queueMicrotask(() => {

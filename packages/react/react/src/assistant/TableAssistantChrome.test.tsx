@@ -747,6 +747,20 @@ describe("Escape", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "stays open for the Escape that ends an input method's word",
+    async (composing) => {
+      const { onOpenChange } = mount();
+      fireEvent.keyDown(part("assistant-input")!, {
+        key: "Escape",
+        ...composing,
+      });
+      await Promise.resolve();
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    }
+  );
+
   it("still closes when nothing inside handled the key", async () => {
     const { onOpenChange } = mount();
     fireEvent.keyDown(part("assistant-input")!, { key: "Escape" });
