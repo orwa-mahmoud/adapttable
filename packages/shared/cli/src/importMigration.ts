@@ -497,19 +497,38 @@ function moduleEdits(
 }
 
 /**
- * Move the named imports and re-exports `moves` describes.
- *
- * @param source - The file's text.
- * @param moves - What the major moved.
- * @returns The rewritten text, how many names moved, and the imports too
- *   complex to split safely.
- */
-/**
  * A Vue single-file component's script block, its body in group 1. Tag names
- * match in any case, and the closing tag ends at its own `>` whatever follows
- * the name, as an HTML parser reads it.
+ * match in any case, a quoted attribute may hold a `>` as `generic` does, and
+ * the closing tag ends at its own `>` whatever follows the name, as an HTML
+ * parser reads it.
  */
-export const VUE_SCRIPT_BLOCK = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi;
+const VUE_SCRIPT_BLOCK =
+  /<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>([\s\S]*?)<\/script\b[^>]*>/gi;
+
+/** The closing tag a script block ends with. */
+const SCRIPT_END = /<\/script\b[^>]*>$/i;
+
+/** One script of a Vue component: its text, and where that starts. */
+export interface VueScript {
+  readonly start: number;
+  readonly body: string;
+}
+
+/**
+ * The scripts of a Vue single-file component, in the order they are written.
+ *
+ * @param source - The component's text.
+ * @returns Each script's text and its offset in the component.
+ */
+export function vueScripts(source: string): VueScript[] {
+  return [...source.matchAll(VUE_SCRIPT_BLOCK)].map((block) => {
+    const body = block[1] ?? "";
+    return {
+      start: block.index + block[0].search(SCRIPT_END) - body.length,
+      body,
+    };
+  });
+}
 
 /**
  * Rewrite each Vue script with `migrate`, leaving the template bytes alone.
@@ -523,9 +542,7 @@ export function migrateVueScripts(
   let cursor = 0;
   let movedImports = 0;
   const issues: MigrationIssue[] = [];
-  for (const match of source.matchAll(VUE_SCRIPT_BLOCK)) {
-    const body = match[1] ?? "";
-    const bodyStart = (match.index ?? 0) + match[0].indexOf(body);
+  for (const { start: bodyStart, body } of vueScripts(source)) {
     code += source.slice(cursor, bodyStart);
     const rewritten = migrate(body);
     code += rewritten.code;
@@ -545,6 +562,14 @@ export function migrateVueScripts(
   };
 }
 
+/**
+ * Move the named imports and re-exports `moves` describes.
+ *
+ * @param source - The file's text.
+ * @param moves - What the major moved.
+ * @returns The rewritten text, how many names moved, and the imports too
+ *   complex to split safely.
+ */
 export function rewriteImports(
   source: string,
   moves: ImportMoves
