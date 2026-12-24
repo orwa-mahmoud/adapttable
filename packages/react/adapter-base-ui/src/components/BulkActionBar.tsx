@@ -20,14 +20,15 @@ function Frame({
 }: Readonly<KitBulkBarFrameProps>) {
   return (
     <Flex gap="2" justify="between" wrap="wrap" align="center" {...rest}>
-      {scope ? (
-        <Flex gap="2" wrap="wrap" align="center" {...scope.attributes}>
-          {scope.text}
-          {scope.button}
-        </Flex>
-      ) : (
-        count
-      )}
+      <Flex gap="2" wrap="wrap" align="center">
+        {count}
+        {scope && (
+          <Flex gap="2" wrap="wrap" align="center" {...scope.attributes}>
+            {scope.text}
+            {scope.button}
+          </Flex>
+        )}
+      </Flex>
       <Flex gap="2" wrap="wrap" align="center">
         {clear}
         {actions}

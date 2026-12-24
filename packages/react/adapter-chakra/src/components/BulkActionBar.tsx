@@ -22,14 +22,15 @@ function Frame({
 }: Readonly<KitBulkBarFrameProps>) {
   return (
     <HStack gap={2} justify="space-between" flexWrap="wrap" {...rest}>
-      {scope ? (
-        <HStack gap={2} flexWrap="wrap" {...scope.attributes}>
-          {scope.text}
-          {scope.button}
-        </HStack>
-      ) : (
-        count
-      )}
+      <HStack gap={2} flexWrap="wrap">
+        {count}
+        {scope && (
+          <HStack gap={2} flexWrap="wrap" {...scope.attributes}>
+            {scope.text}
+            {scope.button}
+          </HStack>
+        )}
+      </HStack>
       <HStack gap={2} flexWrap="wrap">
         {clear}
         {actions}

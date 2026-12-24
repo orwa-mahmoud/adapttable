@@ -28,14 +28,15 @@ function Frame({
       type={error ? "error" : "info"}
       banner
       title={
-        scope ? (
-          <Space size={4} wrap {...scope.attributes}>
-            {scope.text}
-            {scope.button}
-          </Space>
-        ) : (
-          count
-        )
+        <Space size="small" wrap>
+          {count}
+          {scope && (
+            <Space size={4} wrap {...scope.attributes}>
+              {scope.text}
+              {scope.button}
+            </Space>
+          )}
+        </Space>
       }
       description={error ?? undefined}
       action={

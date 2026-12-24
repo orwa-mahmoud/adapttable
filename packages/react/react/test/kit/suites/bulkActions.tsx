@@ -121,6 +121,20 @@ export function bulkActionsTests(
         expect(onClick).not.toHaveBeenCalled();
       });
 
+      it("counts the rows picked on other pages beside a full page", async () => {
+        table([{ key: "archive", label: "Archive", onClick: vi.fn() }]);
+        pick(0);
+        fireEvent.click(button("Next page"));
+        await waitFor(() =>
+          expect(screen.getByText("Person 7")).toBeInTheDocument()
+        );
+        fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+        await waitFor(() =>
+          expect(bar()).toHaveTextContent("All 2 on this page selected")
+        );
+        expect(bar()).toHaveTextContent("3 selected");
+      });
+
       it("extends a full page to every matching row", async () => {
         const onClick = vi.fn();
         table([{ key: "archive", label: "Archive", onClick }]);
