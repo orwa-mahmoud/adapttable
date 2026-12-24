@@ -136,7 +136,8 @@ declarations and the standalone definitions into a filter runtime;
 ## The Filters button and the AND/OR tree
 
 In header mode the per-field list leaves the Filters panel — the funnels own
-those fields. The toolbar keeps its Filters button only for the
+those fields. `filters(defs, { fields: true })` keeps the list there as well.
+Without it, the toolbar keeps its Filters button for the
 [AND/OR filter tree](./filter-tree.md), which has no column of its own
 (`toolbarShowsFilters`). Every built-in source exposes
 `source.setFilterTree`, so the button stays and opens the tree builder
@@ -181,9 +182,9 @@ focus back to the trigger after Escape.
 
 - **Desktop only.** Mobile cards have no column headers, so no funnel
   renders below the mobile breakpoint. Active filters still show as removable
-  chips, and the Filters button still opens the AND/OR tree. A table that
-  must offer per-field filters on phones uses `filters(defs, { mode: "popover" })` or
-  `"drawer"` without `headerFilters()`.
+  chips, and the Filters button still opens the AND/OR tree.
+  `filters(defs, { fields: true })` keeps the fields in the Filters panel, so
+  phones have them too.
 - **URL state and saved views.** Header filters write the same `f_<key>`
   params as the panel — `f_name` and `f_nameOp`, `f_budgetMin` /
   `f_budgetMax`, `f_dueAtFrom` / `f_dueAtTo`, `f_owner.name` above — so a
@@ -193,7 +194,7 @@ focus back to the trigger after Escape.
   **Tab** and announced with the table's `filters` label and the
   definition's own (the `label`, or the humanized key), for example
   "Filters: Name". Its overlay carries the same name, and the column's sort
-  button keeps the bare column name. **Escape** closes the overlay.
+  button is announced as "Sort by: Name". **Escape** closes the overlay.
 - **The standard preset.** `standardFeatures()` includes `headerFilters()`,
   so a table composed from the preset opens its filters from the headers.
   The preset composes `filters(…)` only when its `filters` option is given —

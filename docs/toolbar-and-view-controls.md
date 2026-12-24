@@ -146,7 +146,7 @@ import { Anchor, Button, SegmentedControl } from "@mantine/core";
 `densityChooser()` from `@adapttable/<kit>/density` adds a toolbar button that
 switches between `"comfortable"` and `"compact"`. Its caption is the current
 density (`labels.densityComfortable` / `labels.densityCompact`) and its
-accessible name is `labels.density`.
+accessible name puts `labels.density` in front of it: "Density: Compact".
 
 Without a `density` prop, the feature owns the value: it starts at
 `defaultDensity`, or `"comfortable"`, and stays in the URL as

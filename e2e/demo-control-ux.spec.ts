@@ -172,13 +172,6 @@ for (const locale of ["en", "ar"]) {
     const overlay = page.locator(".adapttable-vuetify-filter-drawer-overlay");
     const panel = overlay.locator('[data-adapttable-part="filters-panel"]');
     await expect(panel).toBeVisible();
-    expect(
-      await overlay.evaluate((element) =>
-        getComputedStyle(element)
-          .getPropertyValue("--adapttable-drawer-offset")
-          .trim()
-      )
-    ).toBe(locale === "ar" ? "-100%" : "100%");
     const scales = await overlay.evaluate(async (element) => {
       const frames = [];
       for (let sample = 0; sample < 10; sample++) {
@@ -200,6 +193,12 @@ for (const locale of ["en", "ar"]) {
     const bounds = await panel.boundingBox();
     expect(bounds).not.toBeNull();
     expect(bounds!.width).toBeGreaterThan(400);
+    // The drawer rests against the end edge: right in English, left in Arabic.
+    const gap =
+      locale === "ar"
+        ? bounds!.x
+        : page.viewportSize()!.width - bounds!.x - bounds!.width;
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1);
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -246,7 +245,7 @@ test("vuetify: reduced-motion mobile drawer closes through Cancel and its backdr
   await page.setViewportSize({ width: 1280, height: 900 });
   await trigger.click();
   await expect(panel).toBeVisible();
-  await overlay
+  await page
     .locator('[data-adapttable-part="filters-backdrop"]')
     .click({ position: { x: 1260, y: 300 } });
   await expect(panel).toBeHidden();

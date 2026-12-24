@@ -123,6 +123,7 @@ function pageFeatures() {
         {
           mode: location.pathname === "/filters-drawer" ? "drawer" : "popover",
           tree: true,
+          fields: true,
         }
       ),
       headerFilters(),

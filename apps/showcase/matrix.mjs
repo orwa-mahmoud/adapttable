@@ -1362,9 +1362,9 @@ export function Spend({ rows, fields }) {
       "base-ui":
         "The zones are real fieldsets carrying the adapter's card class, the pickers are Base UI Selects, and the panel re-declares the token class for the same reason the saved-views panel does.",
       shadcn:
-        "The pivot panel is the one surface the preset does not reach: it renders the unstyled adapter's fieldset, legend, selects and buttons with no classes at all, so this zone editor is browser-default until you style it.",
+        "Each zone is a fieldset on bg-card inside border-border with a muted legend, the moves are square icon buttons that highlight on bg-accent, and the pickers are native selects over border-input.",
       tailwind:
-        "The pivot panel takes no class map at all, so its fieldset, legend, selects and buttons are browser defaults — the table below is fully styled, and the zone editor is yours to dress.",
+        "Each zone is a fieldset carrying the map's gray border and rounded corners, the moves are square icon buttons with a gray hover, and the pickers are native selects dressed like the other fields in the map.",
     },
     docs: ["pivot"],
   },
@@ -1649,7 +1649,7 @@ export function People({ rows, onSave }) {
       shadcn:
         "Text, number and select editors all share one class key, so every editor in the table is the same h-8 field over border-input — and a rejected commit reads as a form error in text-destructive, the tone shadcn already uses for one.",
       tailwind:
-        "The editor is a native input or select carrying the map's field classes with an indigo focus ring; the validation and rollback parts carry no classes in this map, so a rejected commit reads as browser-default text.",
+        "The editor is a native input or select carrying the map's field classes with an indigo focus ring; a rejected commit reads as small red text under the field, with its rollback as an underlined button beside it.",
     },
     docs: ["cell-editing", "cell-navigation"],
   },
@@ -1785,7 +1785,7 @@ export function Org({ people, columns }) {
       shadcn:
         "The branch toggle carries exactly the class the group toggle carries — one table can hold both, and two disclosure controls that looked different would read as two mechanisms.",
       tailwind:
-        "The tree parts carry no classes in this map, so the branch toggle is a browser-default button; the engine's indent still lands, which is what keeps the hierarchy legible until you style it.",
+        "The branch toggle is a small rounded button with a gray hover from the map, and a spacer of the same size keeps leaf rows in line; the indent is the engine's.",
     },
     docs: ["tree-data"],
   },
@@ -1896,7 +1896,7 @@ export function People({ rows, columns }) {
       shadcn:
         "Each card is a list item over bg-card and border-border, and density is real: the preset carries compact variants keyed off the density attribute the table writes on its root.",
       tailwind:
-        "Each card is a list item carrying the map's rounded border and dark-mode variants; the map declares no density variants, so the density control changes the attribute without changing this look.",
+        "Each card is a list item carrying the map's rounded border and dark-mode variants; its card classes declare no density variants, so the density control changes the attribute without changing this look.",
     },
     docs: ["mobile"],
   },
@@ -2111,9 +2111,9 @@ export function People({ rows, columns, layout, onLayout }) {
     notes: {
       mantine:
         "The column menu is a Mantine Popover — a Popover rather than a Menu, because the panel holds drag handles and arrow keys have to reorder rather than move a highlight — and every control in it is an ActionIcon.",
-      mui: "The menu is a Popover rather than a Menu, so the grip's arrow keys reorder columns instead of walking menu items; visibility is an eye IconButton reporting aria-pressed rather than a checkbox.",
+      mui: "The menu is a Popover rather than a Menu, so the grip's arrow keys reorder columns instead of walking menu items; visibility is an eye IconButton named for what a press does rather than a checkbox.",
       chakra:
-        "The menu is a Chakra Popover portalled out of the table, visibility is an eye IconButton with aria-pressed, and a pinned column's button turns solid — the sortable header itself is Chakra's styled button factory rather than a Button.",
+        "The menu is a Chakra Popover portalled out of the table, visibility is an eye IconButton named for what a press does, and a pinned column's button turns solid — the sortable header itself is Chakra's styled button factory rather than a Button.",
       antd: "The menu is a controlled antd Popover with its content padding stripped, flipped by writing direction, and closed by a keydown listener the adapter adds — antd's Popover has no Escape handling of its own.",
       radix:
         "The menu is a Radix Popover, so Escape and outside click come free, and the drag grip is a real IconButton carrying the keyboard reorder keys rather than a decorative handle.",
@@ -2122,7 +2122,7 @@ export function People({ rows, columns, layout, onLayout }) {
       shadcn:
         "The menu is a native disclosure — a positioned panel that closes on outside pointer-down and Escape — over bg-card, with hidden columns struck through in text-muted-foreground rather than merely dimmed.",
       tailwind:
-        "The button, panel, grip, pin and resize handle all carry the map's classes, with an indigo active state; the search box, bulk buttons and overflow submenu are not in the map, so those read as browser defaults.",
+        "The button, panel, grip, pin and resize handle all carry the map's classes, with an indigo active state; the search box takes the same focus ring as the filter fields, and the bulk buttons and the overflow submenu sit in the same gray scale.",
     },
     docs: ["column-management", "columns"],
   },
@@ -2252,7 +2252,7 @@ export function People({ rows }) {
       shadcn:
         "Plain DOM has no collision detection, so the popover clamps itself to the viewport in script; the drawer is a real modal dialog with its own focus trap, and a checkbox option hides its native box and turns the whole label into the swatch.",
       tailwind:
-        "The backdrop, panel, popover and every filter input carry the map's classes with an indigo focus ring, and a checked option fills its label in indigo; the checklist and the AND/OR builder are not in the map, so they read as browser defaults.",
+        "The backdrop, panel, popover and every filter input carry the map's classes with an indigo focus ring, and a checked option fills its label in indigo; the checklist and the AND/OR builder are drawn from the same map.",
     },
     intros: {
       angular: [
@@ -2688,7 +2688,7 @@ export function People({ rows, columns }) {
       shadcn:
         "A group row sits on bg-muted, and the footer flips the rule rather than the colour — same surface, a top border instead of a bottom one — so a group reads as opening and closing on the same note.",
       tailwind:
-        "The group row, toggle, label, count and aggregate all carry the map's classes with a dark variant; group footers and the show-more row are not in the map, so those two read as browser defaults.",
+        "The group row, toggle, label, count and aggregate all carry the map's classes with a dark variant, and so do the group footers and the show-more row.",
     },
     docs: ["row-grouping", "pinned-summary-rows", "row-reordering"],
   },
