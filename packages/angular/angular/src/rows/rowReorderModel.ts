@@ -46,14 +46,6 @@ export type RowReorderState<TRow> = NeutralRowReorderState<
   KeyboardEvent
 >;
 
-/** A drag's paint, laid over what an element already carries. */
-export interface DragPaint {
-  /** The drop edge alone, for a cell with one style binding. */
-  readonly boxShadow: CssProperties["boxShadow"];
-  /** An element's attributes with the paint over its own style. */
-  readonly over: (attrs: Attrs) => Attrs;
-}
-
 /** One body row as the desktop table draws it. */
 interface DesktopRow<TRow> {
   readonly row: TRow;
@@ -78,9 +70,11 @@ export interface DesktopDrag<TRow> {
   ) => {
     readonly dragging: string | null;
     readonly drop: string | null;
-    readonly paint: DragPaint | undefined;
-    readonly cells: DragPaint | undefined;
+    readonly paint: CssProperties | undefined;
+    readonly cells: CssProperties | undefined;
   };
+  /** An element's attributes with a drag's paint over its own style. */
+  readonly painted: (attrs: Attrs, paint: CssProperties) => Attrs;
 }
 
 /** The reorder state with what the desktop table draws of it. */
@@ -89,23 +83,17 @@ export type DrawnRowReorder<TRow> = RowReorderState<TRow> & {
 };
 
 /** A drop line is drawn over the shadow the element already has. */
-function dragPaint(paint: CssProperties | undefined): DragPaint | undefined {
-  if (paint === undefined) return undefined;
-  const { boxShadow } = paint;
+function painted(attrs: Attrs, paint: CssProperties): Attrs {
+  const own = attrs.style as CssProperties | undefined;
+  const shadow = own?.boxShadow;
   return {
-    boxShadow,
-    over: (attrs) => {
-      const own = attrs.style as CssProperties | undefined;
-      const shadow = own?.boxShadow;
-      const both = boxShadow && shadow && shadow !== "none";
-      return {
-        ...attrs,
-        style: {
-          ...own,
-          ...paint,
-          ...(both ? { boxShadow: `${boxShadow}, ${shadow}` } : {}),
-        },
-      };
+    ...attrs,
+    style: {
+      ...own,
+      ...paint,
+      ...(paint.boxShadow && shadow && shadow !== "none"
+        ? { boxShadow: `${paint.boxShadow}, ${shadow}` }
+        : {}),
     },
   };
 }
@@ -297,10 +285,11 @@ export function rowReorderOver<TRow>(
           return {
             dragging: marks["data-dragging"] ?? null,
             drop: edge ?? null,
-            paint: dragPaint(marks.style),
-            cells: dragPaint(rowReorderDropCellStyle(edge)),
+            paint: marks.style,
+            cells: rowReorderDropCellStyle(edge),
           };
         },
+        painted,
       },
     };
   });

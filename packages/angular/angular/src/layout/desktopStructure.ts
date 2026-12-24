@@ -8,6 +8,7 @@
  * and forwards them here.
  */
 import type { Attrs } from "@adapttable/angular";
+import type { CssProperties } from "@adapttable/core";
 import { PIN_Z } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -33,11 +34,7 @@ import {
   AdaptHeaderActions,
 } from "../cell";
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
-import type {
-  DesktopDrag,
-  DragPaint,
-  DrawnRowReorder,
-} from "../rows/rowReorderModel";
+import type { DesktopDrag, DrawnRowReorder } from "../rows/rowReorderModel";
 import { AdaptSlot } from "../slots";
 import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
@@ -282,13 +279,23 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
   }
 
   /** The drag's marks and paint on one body row. */
-  protected dragMarkers(entry: BodyRow<TRow>, summary: boolean) {
+  protected dragMarkers(
+    entry: BodyRow<TRow>,
+    summary: boolean
+  ):
+    | {
+        readonly dragging: string | null;
+        readonly drop: string | null;
+        readonly paint: CssProperties | undefined;
+        readonly cells: CssProperties | undefined;
+      }
+    | undefined {
     return this.drag(summary)?.marks(this.rowId(entry.row), entry.index);
   }
 
   /** A cell's attributes with the drop edge; the same record without one. */
-  protected painted(attrs: Attrs, paint: DragPaint | undefined): Attrs {
-    return paint ? paint.over(attrs) : attrs;
+  protected painted(attrs: Attrs, paint: CssProperties | undefined): Attrs {
+    return (paint && this.drag(false)?.painted(attrs, paint)) ?? attrs;
   }
 
   /** The context a kit's row template renders. */
@@ -300,7 +307,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       readonly inert?: boolean;
       readonly dragging?: string | null;
       readonly drop?: string | null;
-      readonly paint?: DragPaint;
+      readonly paint?: CssProperties;
     }
   ) {
     const own = part ? { ...attrs, "data-adapttable-part": part } : attrs;
