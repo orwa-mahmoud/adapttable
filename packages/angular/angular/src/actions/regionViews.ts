@@ -84,6 +84,13 @@ export function contextMenuView<TRow>(
     onHide: (columnKey) => {
       table.layout().toggleVisible(columnKey);
     },
+    onTogglePin: (columnKey) => {
+      const layout = table.layout();
+      layout.setPinned(
+        columnKey,
+        layout.state.pinned[columnKey] === undefined ? "start" : undefined
+      );
+    },
     onFilter: filters ? () => filters.show() : undefined,
     onCopy: (target) => menuCopy(grid, target),
     cut: computed(() => grid !== undefined && input.onCellCut() !== undefined),
@@ -108,6 +115,7 @@ function contextMenuOptionsFor<TRow>(options: {
   readonly gridNavigation: boolean;
   readonly onSort: (columnKey: string, direction: "asc" | "desc") => void;
   readonly onHide: (columnKey: string) => void;
+  readonly onTogglePin: (columnKey: string) => void;
   readonly onFilter: (() => void) | undefined;
   readonly onCopy: (target: ContextMenuTarget<TRow>) => void;
   readonly cut: Signal<boolean>;
@@ -123,6 +131,7 @@ function contextMenuOptionsFor<TRow>(options: {
       onCut: options.cut() ? options.onCut : undefined,
       onSort: options.onSort,
       onHide: options.onHide,
+      onTogglePin: options.onTogglePin,
       onFilter: options.onFilter,
     },
     sortBy: options.sortBy(),

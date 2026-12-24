@@ -279,6 +279,8 @@ export {
   type BodySlot,
   type DataTableSurface,
   type RowActionsCell,
+  type TableEmptyContext,
+  type TableErrorContext,
   type TableView,
 } from "./layout/dataTableShell";
 export {

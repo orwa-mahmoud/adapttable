@@ -245,6 +245,24 @@ import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
 
+/** What an `#error` template is handed. @public */
+export interface TableErrorContext {
+  /** The failure. */
+  readonly $implicit: Error;
+  /** Ask again, when the source can. */
+  readonly retry: (() => void) | undefined;
+  /** Whether a retry is on its way. */
+  readonly retrying: boolean;
+}
+
+/** What an `#empty` template is handed. @public */
+export interface TableEmptyContext {
+  /** Whether a search or a filter hides every row. */
+  readonly $implicit: boolean;
+  /** Clear the search and the filters. */
+  readonly clear: () => void;
+}
+
 /** A required kit-rendered surface exposes its native scroll element. @public */
 export interface DataTableSurface {
   readonly scrollElement: () => HTMLElement | null | undefined;
@@ -723,6 +741,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly toolbarStart = contentChild<TemplateRef<unknown>>("toolbarStart");
   /** A host template drawn at the end of the toolbar, after every control. */
   readonly toolbarEnd = contentChild<TemplateRef<unknown>>("toolbarEnd");
+  /** A host template drawn in place of the first-load skeleton. */
+  readonly loadingView = contentChild<TemplateRef<unknown>>("loading");
+  /**
+   * A host template drawn in place of the kit's failed load. It is handed the
+   * error, the retry the source can perform, and whether one is on its way.
+   */
+  readonly errorView = contentChild<TemplateRef<TableErrorContext>>("error");
+  /**
+   * A host template drawn when there are no rows. It is handed whether a
+   * search or a filter hid them, and what clears both.
+   */
+  readonly emptyView = contentChild<TemplateRef<TableEmptyContext>>("empty");
   /** A host template rendered beside the body. */
   readonly sidePanel = contentChild<TemplateRef<unknown>>("sidePanel");
   /** The feature panel, stamped only while it is open. */
