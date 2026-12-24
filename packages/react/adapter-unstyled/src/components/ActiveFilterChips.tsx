@@ -1,6 +1,6 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { PressArea, type TableLabels } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
 
 import type { DataTableClassNames } from "../types";
@@ -10,14 +10,6 @@ const LIST: CSSProperties = { listStyle: "none" };
 
 /** A long value breaks inside its chip. */
 const CHIP: CSSProperties = { overflowWrap: "anywhere" };
-
-/** A 24 px target that leaves the chip as tall as its text. */
-const REMOVE: CSSProperties = {
-  minWidth: 24,
-  minHeight: 24,
-  flexShrink: 0,
-  marginBlock: -4,
-};
 
 export function Chips({
   chips,
@@ -53,10 +45,10 @@ export function Chips({
             aria-label={labels.removeFilter(chip.label)}
             data-adapttable-part="chip-remove"
             className={classNames.chipRemove}
-            style={touchTarget ?? REMOVE}
+            style={touchTarget}
             onClick={chip.onRemove}
           >
-            ×
+            <PressArea>×</PressArea>
           </button>
         </li>
       ))}

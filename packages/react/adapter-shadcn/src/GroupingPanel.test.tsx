@@ -7,6 +7,7 @@ import { render } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
 import { shadcnClassNames } from "./classNames";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
@@ -46,20 +47,23 @@ function Harness({ mobile = false }: Readonly<{ mobile?: boolean }>) {
 }
 
 describe("shadcn grouping panel", () => {
-  it.each([
-    [false, "24px"],
-    [true, "44px"],
-  ])(
-    "sizes an aggregation's remove button (phone: %s) to %s",
-    (mobile, size) => {
-      render(<Harness mobile={mobile} />);
-      expect(
-        document.querySelector(
-          '[data-adapttable-part="grouping-aggregation-remove"]'
-        )
-      ).toHaveStyle({ minWidth: size, minHeight: size });
-    }
-  );
+  it("removes an aggregation from a 24 px press area", () => {
+    render(<Harness mobile={false} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    render(<Harness mobile={true} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
 
   it("re-exports the native panel with shadcn mappings on every new control", () => {
     render(<Harness />);

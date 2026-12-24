@@ -1,7 +1,11 @@
-import { ExpandChevron, useMobileTarget } from "@adapttable/react/adapter";
+import {
+  ExpandChevron,
+  PressArea,
+  useMobileTarget,
+} from "@adapttable/react/adapter";
 import { ActionIcon } from "@mantine/core";
 
-import { smallTarget } from "./primitives";
+import { unclipped } from "./primitives";
 
 /** Props for {@link ExpandToggle}. */
 export interface ExpandToggleProps {
@@ -27,7 +31,7 @@ export function ExpandToggle({
   collapseLabel,
   onToggle,
 }: Readonly<ExpandToggleProps>) {
-  const targetStyle = smallTarget(useMobileTarget());
+  const targetStyle = unclipped(useMobileTarget());
   return (
     <ActionIcon
       style={targetStyle}
@@ -39,7 +43,9 @@ export function ExpandToggle({
       aria-label={expanded ? collapseLabel : expandLabel}
       onClick={onToggle}
     >
-      <ExpandChevron open={expanded} />
+      <PressArea>
+        <ExpandChevron open={expanded} />
+      </PressArea>
     </ActionIcon>
   );
 }

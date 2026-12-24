@@ -69,16 +69,15 @@ export function button(
   };
 }
 
-/** Mantine's 22 px small button as a 24 px target, in the room it had. */
-const SMALL_TARGET: CSSProperties = {
-  minWidth: 24,
-  minHeight: 24,
-  margin: -1,
-};
+/**
+ * Mantine clips what overflows an `ActionIcon`, for its loader; a toggle of
+ * 22 px shows its glyph's 24 px press area whole.
+ */
+const UNCLIPPED: CSSProperties = { overflow: "visible" };
 
-/** The style of a small button; one given a size of its own keeps that. */
-export function smallTarget(style?: CSSProperties): CSSProperties {
-  return style?.minWidth === undefined ? { ...SMALL_TARGET, ...style } : style;
+/** The style of a toggle with a press area, on top of a size of its own. */
+export function unclipped(style?: CSSProperties): CSSProperties {
+  return style ? { ...UNCLIPPED, ...style } : UNCLIPPED;
 }
 
 /**
@@ -105,7 +104,6 @@ export function iconButton(
         variant={outlined ? "default" : "subtle"}
         color={outlined ? undefined : "gray"}
         {...rest}
-        style={size === "sm" ? smallTarget(rest.style) : rest.style}
       />
     );
   };

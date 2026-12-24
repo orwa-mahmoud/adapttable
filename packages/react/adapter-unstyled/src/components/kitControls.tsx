@@ -435,7 +435,7 @@ function RowMoveMenu({
           ...REORDER_BUTTON,
           cursor: "pointer",
           listStyle: "none",
-          ...(targetStyle && { ...targetStyle, margin: 0 }),
+          ...targetStyle,
         }}
       >
         ⋮
