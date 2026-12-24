@@ -413,6 +413,17 @@ function builtInBodyOf<TRow>(
     if (body === "skeleton") return skeletonOf(kit, view, props);
     if (body === "empty") return emptyOf(kit, view, props);
   }
+  return bodyUnderHeader(kit, view, headerOffset, props);
+}
+
+/** The header with the rows, or with what stands in for them. */
+function bodyUnderHeader<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  headerOffset: number,
+  props: KitTableProps<TRow>
+): ReactNode {
+  const { body } = view.chrome;
   let drawn: ReturnType<typeof loadingUnderHeader<TRow>> = {
     view,
     props,

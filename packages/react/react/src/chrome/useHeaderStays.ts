@@ -1,5 +1,7 @@
-import type { ChromeBodyRegion } from "@adapttable/core/binding";
-import { chromeEmptyUnderHeader } from "@adapttable/core/binding";
+import {
+  type ChromeBodyRegion,
+  chromeEmptyUnderHeader,
+} from "@adapttable/core/binding";
 import { useEffect, useState } from "react";
 
 /** What a table draws now, as far as its header is concerned. */

@@ -71,7 +71,7 @@ function Table(incoming: Readonly<KitTableProps<Row>>): ReactNode {
 function show(props: Partial<KitTableProps<Row>>): void {
   render(
     <Table
-      {...({
+      {...{
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row: Row) => row.id,
@@ -80,7 +80,7 @@ function show(props: Partial<KitTableProps<Row>>): void {
         paginationMode: "infinite",
         defaults: { limit: PAGE },
         ...props,
-      } as KitTableProps<Row>)}
+      }}
     />
   );
 }
