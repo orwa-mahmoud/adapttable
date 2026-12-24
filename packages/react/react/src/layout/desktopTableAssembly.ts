@@ -710,6 +710,7 @@ export function useDesktopTableAssembly<TRow>(
     maxHeight,
     virtualScrollRef,
     setWidth,
+    announce,
     columnWidths,
     resizeLabel = "Resize column",
     actionsPinned = false,
@@ -1014,6 +1015,7 @@ export function useDesktopTableAssembly<TRow>(
     setWidth,
     resizeLabel,
     columnResizeHandleProps: assemblyFns.columnResizeHandleProps,
+    announceResize: announce && { labels, say: announce },
     labels,
   };
   const leaf = (
