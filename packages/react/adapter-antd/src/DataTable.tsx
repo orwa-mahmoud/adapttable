@@ -25,6 +25,7 @@ import {
   type GroupingState,
   isBodyEligible,
   isExtraEntry,
+  isFromPopup,
   KEYED_WINDOW,
   type KeyedWindow,
   type KeyedWindowSlotProps,
@@ -94,7 +95,9 @@ import {
   memo,
   type ReactNode,
   type Ref,
+  type SyntheticEvent,
   type TdHTMLAttributes,
+  type ThHTMLAttributes,
   useCallback,
   useContext,
   useMemo,
@@ -1406,6 +1409,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
         // conditional; the name does not.
         wrapper: theadComponent(pinArmed ? theadRef : undefined),
         row: TheadRow,
+        cell: HeaderCell,
       },
       body: {
         // antd's own virtualizer replaces the body grid with divs — the rows
@@ -1563,6 +1567,31 @@ const TableAttrsContext = createContext<{
 const TreeTableAriaContext = createContext<
   ReturnType<typeof treeTableAria> | undefined
 >(undefined);
+
+/** The handler, deaf to a popup opened from the cell. */
+function outsidePopups<TEvent extends SyntheticEvent>(
+  handler: ((event: TEvent) => void) | undefined
+): ((event: TEvent) => void) | undefined {
+  if (!handler) return undefined;
+  return (event) => {
+    if (!isFromPopup(event.currentTarget, event.target)) handler(event);
+  };
+}
+
+/**
+ * A header cell. antd sorts on every click and Enter the cell hears, and React
+ * passes on those of a filter, a list or a menu opened from the header.
+ */
+function HeaderCell(props: Readonly<ThHTMLAttributes<HTMLTableCellElement>>) {
+  const cell = {
+    ...props,
+    onClick: outsidePopups(props.onClick),
+    onClickCapture: outsidePopups(props.onClickCapture),
+    onKeyDown: outsidePopups(props.onKeyDown),
+    onKeyDownCapture: outsidePopups(props.onKeyDownCapture),
+  };
+  return <th {...cell} />;
+}
 
 function TbodyWrapper(
   props: Readonly<HTMLAttributes<HTMLTableSectionElement>>

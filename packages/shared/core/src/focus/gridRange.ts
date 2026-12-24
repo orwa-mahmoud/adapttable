@@ -4,6 +4,7 @@
  * Shift-extend, drag, and column select. Clipboard and fill are not imported.
  */
 import { GRID_LABELS } from "../labelGroups/gridLabels";
+import { isFromPopup } from "../overlays/popupEvent";
 import { fromInteractiveChild } from "../rows/rowClickProps";
 import {
   type CellRange,
@@ -175,9 +176,7 @@ function answersElsewhere(event: GridHeaderClick, modified: boolean): boolean {
   if (!target || !header) return false;
   if (!(target instanceof Element) || !(header instanceof Element))
     return false;
-  if (!header.contains(target)) return true;
-  const panel = target.closest("dialog,[role='dialog']");
-  if (panel && panel !== header && header.contains(panel)) return true;
+  if (isFromPopup(header, target)) return true;
   return !modified && fromInteractiveChild(target, header);
 }
 

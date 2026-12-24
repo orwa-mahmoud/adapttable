@@ -1,3 +1,5 @@
+import { isFromPopup } from "../overlays/popupEvent";
+
 /**
  * Handlers + affordance for an activatable (clickable) row.
  *
@@ -38,12 +40,12 @@ export function fromInteractiveChild(
   row?: Element
 ): boolean {
   if (!(target instanceof Element)) return false;
+  if (row && isFromPopup(row, target)) return true;
   const control = target.closest(CONTROLS);
   // The row may be an option of a list itself, or sit in a document that is
-  // being edited. An event from outside the row came out of an overlay of its
-  // own, drawn elsewhere on the page.
-  if (!row?.contains(target)) return control !== null;
-  return control !== null && control !== row && row.contains(control);
+  // being edited.
+  if (control === null || !row) return control !== null;
+  return control !== row && row.contains(control);
 }
 
 /** The stops among an element's siblings, in reading order. */

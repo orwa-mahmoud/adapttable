@@ -415,6 +415,26 @@ describe("createContextMenuOpenController — region handlers", () => {
     });
   });
 
+  it("leaves a popup drawn in a header the browser's own menu", () => {
+    const { controller, rowFor } = regionSetup();
+    const { header } = table();
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "dialog");
+    const field = document.createElement("input");
+    panel.append(field);
+    header.after(panel);
+    const preventDefault = vi.fn();
+    controller.regionHandlers(rowFor).onContextMenu({
+      target: field,
+      clientX: 5,
+      clientY: 6,
+      preventDefault,
+    });
+
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().open).toBeNull();
+  });
+
   it("returns focus to the resolved cell, not to the region", () => {
     const { controller, rowFor } = regionSetup();
     const { cell, outside } = table();

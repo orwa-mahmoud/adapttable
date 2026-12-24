@@ -485,6 +485,10 @@ AdaptTable unifies the model, never the pixels:
 - Invisible chrome — live regions, announcers, layout structure — ships with
   the binding and is used as is: `TableStatusAnnouncer`, `GridFocusAnnouncer`,
   `RowReorderAnnouncer`.
+- React passes the events of a portal on to the cell, row or header it was
+  rendered in. The binding's own handlers leave them to the popup; a handler of
+  your own on such an element asks `isFromPopup(event.currentTarget,
+event.target)` first.
 - When a kit's overlay or portal misbehaves inside the filter popover, the fix
   belongs in that adapter — `disablePortal`, `getPopupContainer`, or the kit's
   native select — never in the slot contract.

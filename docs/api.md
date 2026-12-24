@@ -1482,7 +1482,9 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
   and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
-  key belongs to an input method composing a word. `restoreFocusSoon` and
+  key belongs to an input method composing a word. `isFromPopup` — whether an
+  event belongs to a popup opened from the element that hears it.
+  `restoreFocusSoon` and
   `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
@@ -3420,6 +3422,8 @@ operator, yes/no and relative-date selects offer and store),
 `toggledItem(items, item)` (a list with an item added or taken out),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
+`isFromPopup(element, target)` (whether an event that reached an element comes
+from a dialog, menu or list opened there, drawn inside it or through a portal),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the

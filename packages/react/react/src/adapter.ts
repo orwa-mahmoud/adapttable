@@ -804,6 +804,7 @@ export {
   useStickyToolbarLayout,
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
+export { isFromPopup } from "@adapttable/core/binding";
 export {
   type EscapeCloseOptions,
   useEscapeClose,

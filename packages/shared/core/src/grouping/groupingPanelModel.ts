@@ -40,6 +40,9 @@ export interface GroupingDragEventLike {
   readonly currentTarget: EventTarget | null;
   /** Whether an inner target already took the drop. */
   readonly defaultPrevented: boolean;
+  /** Where the pointer was pressed, across and down the window. */
+  readonly clientX?: number;
+  readonly clientY?: number;
   /** Accept the drop, or refuse the drag start. */
   preventDefault(): void;
 }

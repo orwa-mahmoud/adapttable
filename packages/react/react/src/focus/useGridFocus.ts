@@ -27,6 +27,7 @@ import {
   type GridHeaderClick,
   gridRowAttributes,
   gridRowFocusSignature,
+  isFromPopup,
   isGridColumnSelected,
 } from "@adapttable/core/binding";
 import {
@@ -42,6 +43,13 @@ import type { ColumnDef } from "../columnDef";
 import { TableStoreContext } from "../state/tableStoreContext";
 export { GRID_CELL_ATTR, gridCellAttr } from "@adapttable/core";
 export type { GridFocusState } from "@adapttable/core/binding";
+
+/** What a press or a focus in a cell says of itself. */
+interface GridCellEvent {
+  readonly shiftKey?: boolean;
+  readonly target?: EventTarget | null;
+  readonly currentTarget?: EventTarget | null;
+}
 
 /**
  * Options for `useGridFocus`.
@@ -157,14 +165,16 @@ export function useGridFocus<TRow>(
       if (!enabled) return { ...attributes };
       return {
         ...attributes,
-        onMouseDown: (event: { shiftKey?: boolean }) => {
+        onMouseDown: (event: GridCellEvent) => {
+          if (isFromPopup(event.currentTarget, event.target)) return;
           controller.pressCell(cell, event);
         },
         onMouseEnter: () => {
           controller.enterCell(cell);
         },
         onMouseUp: controller.releaseCell,
-        onFocus: () => {
+        onFocus: (event: GridCellEvent) => {
+          if (isFromPopup(event.currentTarget, event.target)) return;
           controller.trackFocus(cell);
         },
       };
