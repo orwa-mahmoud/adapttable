@@ -36,3 +36,4 @@
 - The arrow keys walk a menu, list or dialog opened over the table and leave the focused cell where it is.
 - In React, undo follows a row that was given another id, and a paste into read-only columns no longer calls your handler with an empty list.
 - A React table whose editable columns take only a paste or a fill is no longer told in development that its cells cannot be edited.
+- A click on a control in a column header, or in a panel opened from it, is that control's own and selects no column.

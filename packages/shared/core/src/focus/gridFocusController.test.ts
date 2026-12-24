@@ -949,6 +949,34 @@ describe("columns", () => {
     grid.clickHeader(1, { metaKey: true });
     expect(grid.getSnapshot().range?.anchor).toEqual({ row: 0, col: 0 });
   });
+
+  it("leaves a header's controls and the panels opened from it to themselves", () => {
+    const edited = document.createElement("div");
+    edited.setAttribute("contenteditable", "true");
+    const header = document.createElement("div");
+    header.innerHTML =
+      "<span>Name</span><button><i></i></button><div role='dialog'><p></p></div>";
+    const elsewhere = document.createElement("p");
+    edited.append(header);
+    document.body.append(edited, elsewhere);
+    const clicked = (target: Element | null, ctrlKey = false) => {
+      const grid = createGridFocusController(base());
+      grid.clickHeader(0, { target, currentTarget: header, ctrlKey });
+      return grid.getSnapshot().range !== null;
+    };
+    // The document around the header is being edited; the header is not in it.
+    expect(clicked(header)).toBe(true);
+    expect(clicked(header.querySelector("span"))).toBe(true);
+    expect(clicked(header.querySelector("i"))).toBe(false);
+    expect(clicked(header.querySelector("i"), true)).toBe(true);
+    expect(clicked(header.querySelector("p"))).toBe(false);
+    expect(clicked(header.querySelector("p"), true)).toBe(false);
+    // An overlay drawn elsewhere on the page, which React bubbles to here.
+    expect(clicked(elsewhere)).toBe(false);
+    expect(clicked(elsewhere, true)).toBe(false);
+    edited.remove();
+    elsewhere.remove();
+  });
 });
 
 describe("copyCells and cellAt", () => {

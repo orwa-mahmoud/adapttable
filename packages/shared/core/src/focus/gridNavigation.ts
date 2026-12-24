@@ -250,6 +250,20 @@ export interface PointerReleaseTarget {
 }
 
 /**
+ * What a click on a column header says of itself. A DOM event fits, and so
+ * does an event that wraps one.
+ *
+ * @public
+ */
+export interface GridHeaderClick {
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  /** What was clicked, and the header that hears it. */
+  readonly target?: EventTarget | null;
+  readonly currentTarget?: EventTarget | null;
+}
+
+/**
  * Keyboard and pointer focus over the cell grid, for one table.
  *
  * @typeParam TRow - The row type.
@@ -318,11 +332,12 @@ export interface GridFocusController<TRow> {
   /**
    * A click on a column header. Ctrl/Cmd+click selects the column anywhere,
    * extending the selection; a plain click selects it only where the header
-   * does not sort.
+   * does not sort. A click on a control in the header, or in a panel opened
+   * from it, is that control's.
    */
   readonly clickHeader: (
     col: number,
-    event: { ctrlKey?: boolean; metaKey?: boolean },
+    event: GridHeaderClick,
     sortable?: boolean
   ) => void;
   /** A pointer press on the fill handle — starts a fill drag. */
@@ -436,7 +451,7 @@ export interface GridNavigationParts<TRow> {
   clickHeader?: (
     session: GridNavSession<TRow>,
     col: number,
-    event: { ctrlKey?: boolean; metaKey?: boolean },
+    event: GridHeaderClick,
     sortable?: boolean
   ) => void;
 }

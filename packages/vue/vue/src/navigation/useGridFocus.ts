@@ -114,16 +114,6 @@ export function useGridFocus<TRow>(
     event: MouseEvent,
     sortable?: boolean
   ): void => {
-    if (
-      !event.ctrlKey &&
-      !event.metaKey &&
-      event.target instanceof Element &&
-      event.target !== event.currentTarget &&
-      event.target.closest(
-        "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]"
-      )
-    )
-      return;
     run(() => controller.clickHeader(col, event, sortable));
   };
   const keyDown = (event: KeyboardEvent): void => {
