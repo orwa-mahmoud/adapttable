@@ -5,7 +5,7 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? The [0.17 guide](migrating-to-0-17.md) covers
-column layouts. Coming from before 0.5, read the
+column layouts, header filters and the Columns menu. Coming from before 0.5, read the
 [0.5 migration guide](migrating-to-0-5.md) first: the new entry paths require
 that release. Moving
 from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
