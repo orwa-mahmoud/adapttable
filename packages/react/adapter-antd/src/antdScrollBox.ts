@@ -69,29 +69,29 @@ export function useAntdScrollBox({
 
 /** Reads the box antd scrolls a table's rows in, under a height of its own. */
 export function useAntdBodyBox(
-  table: RefObject<AntdTableRef | null>
+  tableRef: RefObject<AntdTableRef | null>
 ): () => HTMLElement | null {
   const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
   const prefix = getPrefixCls("table");
   return useCallback(
-    () => boxOf(table.current, `${prefix}-${BOX_CLASS.body}`),
-    [prefix, table]
+    () => boxOf(tableRef.current, `${prefix}-${BOX_CLASS.body}`),
+    [prefix, tableRef]
   );
 }
 
 /** Reads the box the rows on screen scroll in, whichever body draws them. */
 export function useAntdDrawnBox(
-  table: RefObject<AntdTableRef | null>,
-  root: RefObject<HTMLElement | null>
+  tableRef: RefObject<AntdTableRef | null>,
+  rootRef: RefObject<HTMLElement | null>
 ): () => HTMLElement | null {
   const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
   const prefix = getPrefixCls("table");
   return useCallback(() => {
-    const drawn = table.current;
+    const drawn = tableRef.current;
     // Without antd's table the rows are cards, whose box carries this part.
     if (!drawn) {
       return (
-        root.current?.querySelector<HTMLElement>(
+        rootRef.current?.querySelector<HTMLElement>(
           '[data-adapttable-part="scroll-box"]'
         ) ?? null
       );
@@ -100,7 +100,7 @@ export function useAntdDrawnBox(
       boxOf(drawn, `${prefix}-${BOX_CLASS.body}`) ??
       boxOf(drawn, `${prefix}-${BOX_CLASS.virtual}`)
     );
-  }, [prefix, root, table]);
+  }, [prefix, rootRef, tableRef]);
 }
 
 /** The table's own box: a table nested in a row comes after it. */
