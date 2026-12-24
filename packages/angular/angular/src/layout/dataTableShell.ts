@@ -54,10 +54,7 @@ import {
   type ViewsAttachInput,
   type ViewsRuntime,
 } from "@adapttable/angular";
-import {
-  type SidePanelOptions,
-  type TreeFeatureOptions,
-} from "@adapttable/angular/features";
+import { type SidePanelOptions } from "@adapttable/angular/features";
 import {
   ACTIONS_COLUMN_KEY,
   type ActiveFilterChip,
@@ -207,7 +204,7 @@ import {
   wantsDefaultWindow,
   type WindowFacts,
 } from "./defaultWindow";
-import { EDITING_VIEW } from "./featureViewKeys";
+import { EDITING_VIEW, TABLE_EXPORT } from "./featureViewKeys";
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
@@ -1871,15 +1868,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       readonly ExtraRow[] | undefined;
     const getCellSpan = featureOptions.getCellSpan as
       GetCellSpan<TRow> | undefined;
-    const exportOption = (): boolean | ExportCsvOptions<TRow> =>
-      (liveOptions().exportCsv as
-        boolean | ExportCsvOptions<TRow> | undefined) ?? false;
-    const treeShape = lasting as TreeFeatureOptions<TRow>;
+    const exporting = (featureOptions.exportCsv ?? false) !== false;
     const exporter = resources.use(
       "export",
       [
         exportCsv,
-        exportOption() !== false,
+        exporting,
         selection,
         grid,
         grouping,
@@ -1887,61 +1881,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.getCellSpan,
       ],
       (injector) =>
-        exportOption() === false
-          ? undefined
-          : exportCsv?.<TRow>({
-              exportCsv: computed(exportOption),
-              // A range names its rows by their place on screen.
-              source: computed(() => {
-                const option = exportOption();
-                return typeof option === "object" && option.scope === "range"
-                  ? { ...table.source(), rows: drawnRows() }
-                  : table.source();
-              }),
-              // Columns hidden for this device stay in the file.
-              columns: computed(() => table.layout().visibleColumns),
-              context: computed(() => {
-                const currentTree = tree?.();
-                const getChildren = currentTree
-                  ? treeShape.getChildren
-                  : undefined;
-                const getParentId = currentTree
-                  ? treeShape.getParentId
-                  : undefined;
-                return {
-                  selectedIds: selection?.selectedIds(),
-                  getRowId: (row: TRow) => this.rowKey()(row),
-                  getSelectionId: liveOptions().selectionGetId as
-                    ((row: TRow) => string) | undefined,
-                  allColumns: table.allColumns(),
-                  range: grid?.range(),
-                  rangeColumns: table.columns(),
-                  firstRowIndex: table.windowStart(),
-                  getCellSpan: lasting.getCellSpan as
-                    GetCellSpan<TRow> | undefined,
-                  grouping: grouping?.(),
-                  tree: currentTree
-                    ? {
-                        ...currentTree,
-                        ...(getChildren ? { getChildren } : {}),
-                        ...(getParentId
-                          ? {
-                              getParentId: (row: TRow) =>
-                                getParentId(row) ?? undefined,
-                            }
-                          : {}),
-                      }
-                    : undefined,
-                  groupTotal: table.labels().groupTotal,
-                  summaryRow: this.summaryRow(),
-                };
-              }),
-              labels: table.labels,
-              get featureHost() {
-                return table.featureHost;
-              },
+        exporting && exportCsv
+          ? featureImplementation(features, TABLE_EXPORT)?.<TRow>(exportCsv, {
+              table,
+              live: liveOptions,
+              lasting,
+              drawnRows,
+              rowKey,
+              selection,
+              grid,
+              grouping,
+              tree,
+              summaryRow: this.summaryRow,
               injector,
             })
+          : undefined
     );
     const densityToolbar = computed((): DensityToolbar => ({
       density: density(),

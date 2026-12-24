@@ -9,7 +9,7 @@ import {
 } from "@adapttable/angular";
 import { devWarn } from "@adapttable/core/binding";
 
-import { EDITING_VIEW } from "./featureViewKeys";
+import { EDITING_VIEW, TABLE_EXPORT } from "./featureViewKeys";
 
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
@@ -66,6 +66,8 @@ export function warnMissingCode(
   }
   if (brought("editing") && !featureImplementation(features, EDITING_VIEW))
     warnFiledByHand("editing");
+  if (brought("exportCsv") && !featureImplementation(features, TABLE_EXPORT))
+    warnFiledByHand("exportCsv");
   // These two carry what joins them to the table.
   const find = featureImplementation(
     features,

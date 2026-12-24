@@ -250,10 +250,16 @@ describe("options that need code only feature() brings", () => {
           [FEATURE_IMPLEMENTATIONS.editing.id]: () => undefined,
         },
       },
+      {
+        id: "csv",
+        implementations: {
+          [FEATURE_IMPLEMENTATIONS.exportCsv.id]: () => undefined,
+        },
+      },
     ]);
     const said = warn.mock.calls.map((call) => String(call[0]));
     expect(said.some((text) => text.includes("filters()"))).toBe(true);
-    for (const code of ["tree", "findInTable", "editing"]) {
+    for (const code of ["tree", "findInTable", "editing", "exportCsv"]) {
       expect(
         said.some(
           (text) =>

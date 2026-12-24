@@ -2,13 +2,18 @@ import type { FeatureStateKey } from "@adapttable/core/binding";
 
 import { EDIT_HISTORY_WIRING } from "./editing/editHistoryWiring";
 import { EDITING_VIEW_CODE } from "./editing/editingView";
+import { tableExport } from "./export/tableExport";
 import { withFeatureCode } from "./featureCode";
 import { FEATURE_IMPLEMENTATIONS } from "./featureImplementations";
 import { FIND_WIRING } from "./find/findWiring";
 import { groupHeaders } from "./grouping/groupHeaders";
 import { groupingModel } from "./grouping/groupingModel";
 import { groupingPanelModel } from "./grouping/groupingPanelModel";
-import { EDITING_VIEW, GROUP_HEADERS } from "./layout/featureViewKeys";
+import {
+  EDITING_VIEW,
+  GROUP_HEADERS,
+  TABLE_EXPORT,
+} from "./layout/featureViewKeys";
 import { rowPinningModel } from "./rows/rowPinningModel";
 import { rowReorderModel } from "./rows/rowReorderModel";
 import { treeModel } from "./tree/treeModel";
@@ -37,6 +42,8 @@ function modelsFor(
       return [[keys.rowPinningModel, rowPinningModel]];
     case keys.editing.id:
       return [[EDITING_VIEW, EDITING_VIEW_CODE]];
+    case keys.exportCsv.id:
+      return [[TABLE_EXPORT, tableExport]];
     default:
       return [];
   }
@@ -55,9 +62,9 @@ function wired(id: string, implementation: unknown): unknown {
 
 /**
  * A feature that brings `implementation` for `key`. An implementation of a
- * tree, grouping, the grouping panel, row reorder, row pinning, editing, find
- * in table or edit history also gets what runs it over the table, unless the
- * feature already carries that.
+ * tree, grouping, the grouping panel, row reorder, row pinning, editing, the
+ * export, find in table or edit history also gets what runs it over the table,
+ * unless the feature already carries that.
  *
  * @param feature - The feature to extend.
  * @param key - The implementation's key.
