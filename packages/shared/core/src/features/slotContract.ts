@@ -1101,6 +1101,14 @@ export interface GroupHeaderRowSlotProps<
   onToggleCollapse: (groupKey: string) => void;
   /** Load the next page of groups or rows. */
   onShowMore: (entry: { scope: "groups" | "rows"; groupKey?: string }) => void;
+  /**
+   * What the row's element carries for the window that measures it: the
+   * callback, and the row's place among the entries.
+   */
+  measured?: {
+    readonly measure: (element: Element | null) => void;
+    readonly index: number;
+  };
 }
 
 /**

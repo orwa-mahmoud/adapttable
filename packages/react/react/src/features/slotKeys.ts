@@ -268,6 +268,11 @@ export const VIEW_BODY = NEUTRAL_VIEW_BODY as RowSlotKey<ViewBodyDraw>;
 export interface KeyedWindow extends KeyedVirtualization {
   /** Scroll the window so the entry at `index` is rendered. */
   scrollToIndex?: (index: number) => void;
+  /**
+   * The page is being printed, for a kit that gave `printBox`: draw every
+   * entry, with no spacer.
+   */
+  printing?: boolean;
 }
 
 /**
@@ -298,6 +303,11 @@ export type KeyedWindowSlotProps = NeutralKeyedWindowSlotProps<
    * scroll all speak in these entries.
    */
   cards?: readonly CardLineItem[];
+  /**
+   * The box the table's rows scroll in, if they have one, for a kit that draws
+   * its own body. With it the window follows the page's printing.
+   */
+  printBox?: () => HTMLElement | null;
 };
 
 /**

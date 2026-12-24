@@ -436,12 +436,14 @@
                   attrs: painted(
                     shiftedPin(
                       spanned(
-                        v.markedCellAttrs(
-                          column,
-                          entry.index,
-                          v.columnIndex().get(column.key)!,
-                          summary ? undefined : entry.id
-                        ),
+                        summary
+                          ? v.table.cellAttrs(column)
+                          : v.markedCellAttrs(
+                              column,
+                              entry.index,
+                              v.columnIndex().get(column.key)!,
+                              entry.id
+                            ),
                         cell
                       )
                     ),

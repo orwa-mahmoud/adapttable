@@ -87,6 +87,7 @@ import type {
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
 import { CellContent, CellValue } from "./featureSlots";
+import { measuredAt, measuredRowProps } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
@@ -1057,6 +1058,7 @@ export function createDesktopTable<TExtra>(
                 labels,
                 onToggleCollapse: callbacks.onToggleGroup,
                 onShowMore: props.grouping?.showMore ?? NO_MORE,
+                measured: measuredAt(props.measureElement, slot.windowIndex),
               } satisfies GroupHeaderRowSlotProps<TRow> as unknown as GroupHeaderRowSlotProps<unknown>
             }
           />
@@ -1070,6 +1072,9 @@ export function createDesktopTable<TExtra>(
               kind="extra"
               data-adapttable-part={parts.row}
               style={EXTRA_OVER_SPAN_ROW_STYLE}
+              {...measuredRowProps(
+                measuredAt(props.measureElement, slot.windowIndex)
+              )}
             >
               <Cell
                 kind="extra"

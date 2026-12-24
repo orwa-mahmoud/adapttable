@@ -240,6 +240,7 @@ export type MobileCardListProps<TRow> = Pick<
   | "getRowId"
   | "rowEntries"
   | "rowWindowed"
+  | "firstEntry"
   | "pinnedTopRows"
   | "pinnedBottomRows"
   | "pinnedSummaryTop"
@@ -312,6 +313,7 @@ export function mobileCardSlots<TRow>(
     getRowId,
     rowEntries,
     rowWindowed,
+    firstEntry,
     pinnedTopRows = [],
     pinnedBottomRows = [],
     pinnedSummaryTop = [],
@@ -532,7 +534,8 @@ export function mobileCardSlots<TRow>(
       pinnedSummaryTop,
       pinnedSummaryBottom
     ),
-    tree
+    tree,
+    firstEntry
   );
   // The first card after the pinned ones begins a line, and so does the
   // first one pinned below: windowed or not, so the list does not shift when

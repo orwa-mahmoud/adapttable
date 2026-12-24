@@ -79,6 +79,11 @@ export interface TableVirtualization<TRow> {
   paddingTop: number;
   /** Spacer after the rendered slice. */
   paddingBottom: number;
+  /**
+   * The place of the first grouped or tree entry drawn, among all of them,
+   * while a window over such entries is on.
+   */
+  firstEntry?: number;
   /** Element measurement callback for virtualized rows/cards. */
   measureElement?: (node: Element | null) => void;
   /**

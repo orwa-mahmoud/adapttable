@@ -227,6 +227,11 @@ export interface SharedTableRenderProps<TRow> {
   paddingTop?: number;
   /** Spacer height below the virtual window. */
   paddingBottom?: number;
+  /**
+   * The place of the first grouped or tree entry given, among all of them,
+   * when the virtual window cut them.
+   */
+  firstEntry?: number;
   /** Ref callback that lets the virtualizer measure a row element. */
   measureElement?: (element: Element | null) => void;
   /**

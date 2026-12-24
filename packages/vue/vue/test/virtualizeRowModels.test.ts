@@ -8,6 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
 import { rowAppearance } from "../src/features/headlessFactories";
+import { tree } from "../src/features/tree";
 import type { TableBodySlot, TableRowModel } from "../src/layout/tableModels";
 import { virtualize } from "../src/specialized/virtualize";
 import { useDataTableShell } from "../src/useDataTableShell";
@@ -239,5 +240,48 @@ it("surfaces an error thrown while a drawn row is measured", async () => {
     process.removeAllListeners("unhandledRejection");
     for (const listener of listeners)
       process.on("unhandledRejection", listener);
+  }
+});
+
+it("numbers a windowed tree's rows in the order they are drawn", async () => {
+  const { root, box } = scrollBox();
+  // The two roots come first in the data; the first one's children are drawn
+  // between them.
+  const data: Row[] = [
+    "a",
+    "b",
+    ...Array.from({ length: 5 }, (_, i) => `a${i}`),
+  ].map((id) => ({ id, parent: id.length > 1 ? "a" : "" }));
+  const scope = effectScope();
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data,
+        columns: [{ key: "id" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        defaults: { limit: data.length },
+        paginationMode: "infinite",
+        features: [
+          tree<Row>({
+            getParentId: (row) => String(row.parent) || undefined,
+            defaultExpandedIds: ["a"],
+          }),
+          virtualize({ maxHeight: 400, estimateRowSize: 40 }),
+        ],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    expect(
+      drawnRows(shell.desktop.value.bodySlots).map((row) => [
+        row.key,
+        row.attrs["aria-rowindex"],
+      ])
+    ).toEqual(
+      ["a", "a0", "a1", "a2", "a3", "a4", "b"].map((id, i) => [id, i + 1])
+    );
+  } finally {
+    scope.stop();
   }
 });

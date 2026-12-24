@@ -235,6 +235,38 @@ describe("the last group of a windowed table (antd)", () => {
   });
 });
 
+describe("printing a windowed table (antd)", () => {
+  const tree = {
+    getParentId: (row: Row) => (row.id === "1" ? "0" : undefined),
+    expandedIds: ["0"],
+    onExpandedIdsChange: () => undefined,
+  };
+  it.each<[string, TableProps]>([
+    ["groups", { groupBy: "team" }],
+    ["groups in a box", { groupBy: "team", maxHeight: 300 }],
+    ["a tree", tree],
+    ["rows", {}],
+    ["group cards", { groupBy: "team", forceMobile: true, maxHeight: 300 }],
+    ["tree cards", { ...tree, forceMobile: true, maxHeight: 300 }],
+  ])("draws every row of %s before the page is read", (_, props) => {
+    mount({ forceMobile: false, features: [virtualize()], ...props });
+    const drawn = () => document.querySelectorAll("[data-row-id]").length;
+    const windowed = drawn();
+    expect(windowed).toBeLessThan(ROWS.length);
+
+    act(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+      // `window.print()` reads the page as soon as its listeners return.
+      expect(drawn()).toBe(ROWS.length);
+      expect(parts("virtual-spacer")).toHaveLength(0);
+    });
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(drawn()).toBeLessThan(ROWS.length);
+  });
+});
+
 describe("windowed card lists (antd)", () => {
   const cardIds = () => parts("card").map((card) => card.dataset.rowId);
   const spacerHeights = () =>

@@ -82,6 +82,7 @@ export function shellTableProps<TRow>(
     rowEntries: undefined as readonly VirtualTableRow<TRow>[] | undefined,
     paddingTop: 0,
     paddingBottom: 0,
+    firstEntry: undefined as number | undefined,
     measureElement: undefined as
       ChromeBodyData<TRow>["virtualization"]["measureElement"] | undefined,
     measureRowPair: undefined as

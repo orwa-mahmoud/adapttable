@@ -708,6 +708,8 @@ export interface ChromeExtraSlot<TNode = unknown, TStyle = unknown> {
   render?: () => TNode;
   /** Style that makes the row fill its band. */
   fillStyle?: TStyle;
+  /** Its place among all the entries a window counts, when it counts them. */
+  windowIndex?: number;
 }
 
 /**
@@ -738,6 +740,8 @@ export interface ChromeGroupSlot<TRow> {
   key: string;
   /** The group header this slot renders. */
   entry: ChromeGroupEntry<TRow>;
+  /** Its place among all the entries a window counts, when it counts them. */
+  windowIndex?: number;
 }
 
 /**
