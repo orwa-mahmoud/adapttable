@@ -273,6 +273,9 @@ describe("AdaptFilterTreeChrome", () => {
     await settle();
     expect(host.tree()?.conditions[2]).toMatchObject({ value: false });
     const relativeSelects = relative?.querySelectorAll("select");
+    expect(relative?.querySelector("input")?.getAttribute("aria-label")).toBe(
+      "Value"
+    );
     typeInto(relative?.querySelector("input") ?? undefined, "3");
     await settle();
     expect(host.tree()?.conditions[3]).toMatchObject({ value: "last:3" });
