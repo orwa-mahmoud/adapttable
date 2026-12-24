@@ -124,15 +124,17 @@ describe("rowClickProps", () => {
 
   it("leaves a click on the text of a popup to the popup", () => {
     const onRowClick = vi.fn();
-    const row = document.createElement("div");
-    row.innerHTML = '<div role="alertdialog"><p>Move the row?</p></div>';
-    const elsewhere = document.createElement("p");
-    for (const target of [row.querySelector("p"), elsewhere]) {
+    const page = document.createElement("div");
+    page.innerHTML =
+      "<div id='row'><div role='alertdialog'><p>Move the row?</p></div></div><p>Details</p>";
+    document.body.append(page);
+    for (const target of page.querySelectorAll("p")) {
       rowClickProps(ROW, onRowClick)?.onClick({
         target,
-        currentTarget: row,
+        currentTarget: page.querySelector("#row"),
       } as never);
     }
+    page.remove();
     expect(onRowClick).not.toHaveBeenCalled();
   });
 
