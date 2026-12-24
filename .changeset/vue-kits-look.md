@@ -28,6 +28,9 @@ Vue tables use more of their library's own components, and phone cards read at a
 - `classNames.filtersBackdrop` reaches the filter drawer's backdrop in Quasar, which carries the `filters-backdrop` part.
 - A multiple choice in the header's filter row is named with its column and what is chosen, such as "Status: Active".
 - For a kit of your own, `@adapttable/vue/adapter` gains the parts the kits share: `useManagedPanel`, `useCellEditorHost`, `useInheritedDirection`, `skeletonLoading`, `pivotSlots` and the factory types, listed on the API page.
+- **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the panel, dialog or menu around the field closes on the next one.
+- A phone list's totals sit on a card like the rows' in Ant Design Vue, BootstrapVue Next, Element Plus, Vuestic UI and Vuetify.
+- Every kit's `/assistant` entry exports the types of its approval props: `ActionApprovalPolicy`, `AgentApprovalDecision`, `AgentApprovalOperation`, `AgentApprovalPending`, `AgentApprovalProposal`, `ApprovalPresentation` and `TableLabels`.
 - Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
 - The column menu's sort and pin buttons and the fullscreen button say what a press does, and carry `data-active` while they apply.
