@@ -24,14 +24,17 @@ class Detail {}
 const LINE_HEIGHT = 40;
 /** Room for three cards on a line. */
 const LIST_WIDTH = 1000;
+/** The scroll box's height, which a test may raise to draw more lines. */
+let boxHeight = 200;
 
 function heightOf(element: Element): number {
   const name = element.getAttribute("data-adapttable-part");
-  if (name === "scroll-box") return 200;
+  if (name === "scroll-box") return boxHeight;
   return name === null ? 0 : LINE_HEIGHT;
 }
 
 beforeEach(() => {
+  boxHeight = 200;
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
     function (this: HTMLElement) {
       return heightOf(this);
@@ -90,8 +93,9 @@ describe("a windowed list", () => {
   );
 
   it("starts a line after a separator and gives an open card a line of its own", async () => {
+    boxHeight = 800;
     const fixture = mountWindowHost((host) => {
-      host.maxHeight.set(200);
+      host.maxHeight.set(boxHeight);
       host.forceMobile.set(true);
       host.features.set([
         virtualize(),
