@@ -172,6 +172,43 @@ export function exportPrintTests(
       };
     }
 
+    describe("a long export through the table", () => {
+      it("says why it failed, runs it again and offers the file", async () => {
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        const onExportAll = vi
+          .fn<() => Promise<{ url: string }>>()
+          .mockRejectedValueOnce(new Error("The report server is busy"))
+          .mockResolvedValueOnce({ url: "https://example.test/cities.csv" });
+        const { element, one, settle } = await mountExport({
+          scope: "all",
+          onExportAll,
+        });
+        const text = (name: string) =>
+          element.querySelector(kitSelector(name))?.textContent ?? "";
+        one<HTMLButtonElement>("export-csv-button").click();
+        await vi.waitFor(async () => {
+          await settle();
+          expect(text("export-progress-message")).toContain(
+            "The report server is busy"
+          );
+        });
+        expect(warn).toHaveBeenCalled();
+        one<HTMLButtonElement>("export-progress-retry").click();
+        await vi.waitFor(async () => {
+          await settle();
+          expect(
+            one<HTMLAnchorElement>("export-progress-download").getAttribute(
+              "href"
+            )
+          ).toBe("https://example.test/cities.csv");
+        });
+        expect(text("export-progress-message")).not.toContain("busy");
+        expect(onExportAll).toHaveBeenCalledTimes(2);
+      });
+    });
+
     describe("the table export context", () => {
       it("includes hidden columns in an explicitly all-column file", async () => {
         const mounted = await mountExport({ columns: "all" }, [columnMenu()], {

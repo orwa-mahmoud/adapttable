@@ -61,8 +61,11 @@ export function actionsTests(
       readonly data = PEOPLE;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Person) => row.id;
+      readonly answer = input<"yes" | "no">("yes");
+      readonly asked: string[] = [];
       readonly confirm: ConfirmHandler = (request) => {
-        request.onConfirm();
+        this.asked.push(request.title);
+        if (this.answer() === "yes") request.onConfirm();
       };
     }
 
@@ -208,6 +211,40 @@ export function actionsTests(
         expect(edits).toEqual(["1"]);
         expect(duplicated).toEqual(["1"]);
         expect(deleted).toEqual(["1"]);
+      });
+
+      it("asks before deleting a row, and deletes only on yes", async () => {
+        const deleted: string[] = [];
+        const { fixture, parts, settle } = await mount([
+          rowActions([], { onDeleteRow: (row) => deleted.push(row.id) }),
+        ]);
+        const remove = async () => {
+          parts<HTMLButtonElement>("action-button")[1]!.click();
+          await settle();
+        };
+        fixture.componentRef.setInput("answer", "no");
+        await remove();
+        expect(fixture.componentInstance.asked).toHaveLength(1);
+        expect(deleted).toEqual([]);
+        fixture.componentRef.setInput("answer", "yes");
+        await remove();
+        expect(fixture.componentInstance.asked).toHaveLength(2);
+        expect(deleted).toEqual(["2"]);
+      });
+
+      it("deletes without asking when confirmDeleteRow is false", async () => {
+        const deleted: string[] = [];
+        const { fixture, parts, settle } = await mount([
+          rowActions([], {
+            onDeleteRow: (row) => deleted.push(row.id),
+            confirmDeleteRow: false,
+          }),
+        ]);
+        fixture.componentRef.setInput("answer", "no");
+        parts<HTMLButtonElement>("action-button")[1]!.click();
+        await settle();
+        expect(fixture.componentInstance.asked).toEqual([]);
+        expect(deleted).toEqual(["2"]);
       });
 
       it("builds a row's menu items when its menu opens", async () => {
