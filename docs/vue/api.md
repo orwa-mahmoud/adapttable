@@ -891,6 +891,121 @@ your kit draws every control.
 - `TABLE_ASSISTANT_ENTRY_PROPS` and `AGENT_APPROVAL_ENTRY_PROPS` are the runtime
   props of the two assistant components.
 
+The table component:
+
+- `useTableSurface()` holds the table's root and scroll elements. It returns
+  `TableSurfaceRefs`: a ref function for each element, and `attach(shell)`, which
+  hands both to the shell until the component unmounts.
+- `useHostSlots(slots)` returns the host's `card` and `footer` slots as refs, so
+  what draws them is drawn again when the host passes new ones.
+- `renderRequiredSlot(slot, fills, props, missing)` draws a control that only a
+  feature brings. It throws `missing` when no feature fills the slot, so let that
+  text name the feature to add.
+
+Checkboxes, radios and refs of library components:
+
+- `useControlledCheckbox(input, state, change)` keeps the native input of a
+  library checkbox on the value the table holds, also when the table turns a
+  change down. It returns a `ControlledCheckbox`: `requestChange` for the
+  library's change event and `reconcile` to paint the held value again.
+  `KitCheckboxProps` is what the binding gives a checkbox control.
+- `useDensityRadios(kit, control)` does the same for the two density radios and
+  returns `DensityRadios`. `kit` is the name used in the error for a radio that
+  has no native input.
+- `useControlRoot(attrs, isRoot?)` returns the ref to put on a library component,
+  and passes the element it draws to the `ref` in the control's attributes.
+
+Menus:
+
+- `menuListKey(event, activates?)` gives a menu the arrows, Home, End and Space,
+  and returns whether it handled the key. Pass `activates` when Enter should
+  press the focused entry too.
+- `focusFirstMenuItem(menu)` focuses the first enabled entry, unless the reader
+  has moved focus elsewhere. `focusMenuOnOpen(schedule, isCurrent?, whenDrawn?)`
+  is a template ref that does so once, when the list appears. `menuHost(instance)`
+  is the element behind such a ref.
+- `useContextMenuSession(props)` ties a library's context menu to the table's
+  open session. Its `ContextMenuSession` starts a `ContextMenuTicket` for each
+  draw, so a late close from an earlier position does nothing.
+- `useContextMenuFrame(parts, props, content)` returns the render function of a
+  context menu whose library opens around a trigger. `ContextMenuParts` names the
+  library's root, trigger and portal.
+
+Moving rows:
+
+- `rowReorderControls(kit)` returns the grip, the up and down buttons and the
+  move menu, drawn with your `RowReorderKit`: a button, a menu and, if the grip
+  is not that button, a grip.
+- `useRowMoveSession(props)` returns a function that starts a `RowMoveTicket` for
+  each draw of a move menu. An answer given to an earlier confirmation moves
+  nothing.
+- `useRowMoveFrame(parts, props)` opens and closes the move menu and its
+  confirmation for a library that leaves both to you. `RowMoveParts` names the
+  library's menu and dialog; the returned `RowMoveFrame` has the trigger's ref and
+  `draw`, which hands your content a `RowMoveFrameDraw`.
+
+Cell editors:
+
+- `CELL_EDITOR_PROPS` are the runtime props of a cell editor component.
+- `cellEditorFields(props, inputRef, selectRef, popup)` returns the props of your
+  checkbox, select, multi-select and value field for the cell being edited. Call
+  the one you draw.
+- `useChoiceEditor(control)` keeps a cell in edit mode while its select's popup or
+  its list has focus, and returns a `ChoiceEditor` with the listeners to bind.
+- `fillHandleDraw(handle, className)` is the feature fill that draws the fill
+  handle with your element.
+
+Filters and grouping:
+
+- `useFilterSurface(props, panel)` runs a filter popover or drawer: when it is
+  drawn, how it closes, its keys and where focus goes. You describe your panel as
+  a `FilterSurfacePanel` and get a `FilterSurface`.
+- `useAnchorKeydown(open, anchor, keydown)` passes a panel the keys pressed while
+  focus is still on the control that opened it.
+- `useHeaderFilterPopup(props, options?)` holds a header filter's popup: its open
+  state, trigger, direction and Escape. It takes `HeaderFilterPopupOptions` and
+  returns a `HeaderFilterPopup`. `headerFilterTrigger(control, names, button)`
+  draws the funnel that opens it with your button.
+- `filterTreeControls(kit)` returns the condition builder's controls from your
+  `FilterTreeKit`: a label, input, select, button and disclosure.
+  `filterTreeDisclosure(parts, triggerClass)` is that disclosure for a library
+  with a collapsible, whose components `CollapsibleParts` names.
+- `fieldPartWidget(field, part)` makes a filter widget that draws one part of
+  your filter field.
+- `createKitGroupingPanel(grouping, panel)` builds your `groupingPanel()` from
+  your `grouping()` and your panel component.
+
+Command palette, side panel and assistant:
+
+- `commandDialogFrame(parts, props, opener, look)` draws a library's dialog around
+  the command palette; `DialogParts` names the library's components.
+  `commandDialogOpener(props)` returns the `CommandDialogOpener` it takes, which
+  gives focus back to the control that opened the palette.
+- `sidePanelParts(props, classPrefix, button)` returns `SidePanelParts`: the side
+  panel's frame, its header with the close button, and the whole panel when it
+  holds one view. `sidePanelContent(panel)` is a view's content, whether given as
+  a node or as a function.
+- `assistantKitControls(kit)` returns the assistant's controls from your
+  `AssistantKit`: a button, a select, a composer, a menu and a sheet.
+  `approvalKitControls(button, listClass)` returns the approval review's controls
+  from the same button.
+- `useAssistantSheet(props)` returns an `AssistantSheet`: one request to close,
+  for Escape and for a press on the backdrop. `useShortcutsMenu(props)` returns a
+  `ShortcutsMenu`: its open state, trigger and Escape. `composerInput(props)` is
+  the text area's input listener.
+
+Small pieces:
+
+- `savedViewNameKeys(control)` is the key listener of a saved view's name field:
+  Enter keeps the name, and Escape leaves the field without closing what is around
+  it.
+- `searchGlyph(className)` is the magnifier of a search field.
+- `anchoredPanelStyle(dir, anchor)` is the width of a panel opened beside its
+  control, with the shift that clears a scrollbar on the left of a right-to-left
+  page.
+- `ColumnMenuClassNames` are the class names of the column menu and of the rename
+  form.
+
 A feature entry that adds your controls to a binding factory takes its signature
 from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
 `RowReorderFactory`, `EditingFamilyFactory`, `FilteringFamilyFactory` or
