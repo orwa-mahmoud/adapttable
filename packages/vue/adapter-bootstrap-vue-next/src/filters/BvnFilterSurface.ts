@@ -1,20 +1,16 @@
 import {
+  anchoredPanelStyle,
   type FilterPanelSurfaceProps,
-  FULLSCREEN_MODEL,
-  rtlScrollbarGutter,
   scheduleTick,
-  useFeatureState,
+  useFilterSurface,
   useOutsideDismiss,
-  useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BCard, BOffcanvas } from "bootstrap-vue-next";
 import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  onMounted,
   shallowRef,
-  watch,
 } from "vue";
 
 import { trapTab } from "../controls/focusTrap";
@@ -35,49 +31,14 @@ export const BvnFilterSurface = defineComponent(
       readonly backdropClassName?: string;
     }
   ) => {
-    const mounted = shallowRef(false);
-    const active = useScopeActivity();
     const release = useKitRelease();
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
     const panel = shallowRef<HTMLElement | null>(null);
-    onMounted(() => {
-      mounted.value = true;
+    // The popover remembers no opener, and the drawer's opener is the anchor.
+    const surface = useFilterSurface(props, {
+      panel: () => panel.value,
+      trapTab,
     });
-    const close: FilterPanelSurfaceProps["onClose"] = (reason) => {
-      if (!active.value || !props.open) return;
-      props.onClose(reason);
-    };
-    // A panel that closes while holding focus returns it to the anchor; the
-    // popover remembers no opener, and the drawer's opener is the same anchor.
-    watch(
-      () => props.open,
-      (open, wasOpen) => {
-        if (open || !wasOpen) return;
-        const element = panel.value;
-        const focused = element?.ownerDocument.activeElement ?? null;
-        const held =
-          !focused ||
-          element?.contains(focused) === true ||
-          focused.matches("body");
-        const anchor = props.anchor;
-        if (!held) return;
-        scheduleTick(() => {
-          const now = anchor?.ownerDocument.activeElement ?? null;
-          if (
-            active.value &&
-            !props.open &&
-            props.anchor === anchor &&
-            anchor?.isConnected &&
-            (now == null ||
-              now === anchor.ownerDocument.body ||
-              !now.isConnected ||
-              (element?.contains(now) ?? false))
-          )
-            anchor.focus();
-        });
-      },
-      { flush: "sync" }
-    );
+    const { close, keydown, focusPanel, container } = surface;
     const ownPanel = (element: HTMLElement | null) => {
       panel.value = element;
       if (!element) return;
@@ -103,50 +64,15 @@ export const BvnFilterSurface = defineComponent(
           : null
       );
     };
-    const keydown = (event: KeyboardEvent) => {
-      const element = panel.value;
-      if (props.modal && element && trapTab(event, element)) return;
-      if (event.key !== "Escape") return;
-      // A nested overlay or an IME composition owns its own Escape, so the
-      // panel keeps those inside itself.
-      if (event.defaultPrevented || event.isComposing) {
-        event.stopPropagation();
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      close("escape");
-    };
-    // Escape also dismisses while focus is still on the external trigger,
-    // before the enter transition has moved it into the panel.
-    watch(
-      () => active.value && props.open,
-      (open, _previous, cleanup) => {
-        const document = props.anchor?.ownerDocument;
-        if (!open || !document) return;
-        document.addEventListener("keydown", keydown);
-        cleanup(() => document.removeEventListener("keydown", keydown));
-      },
-      { immediate: true }
-    );
     // The popover has no backdrop, so a press elsewhere on the page closes it.
     useOutsideDismiss(
-      () => active.value && props.open && !props.modal,
+      () => surface.opened() && !props.modal,
       () => props.anchor?.ownerDocument,
       () => [panel.value, props.anchor],
       () => close("outside")
     );
-    const focusPanel = () => {
-      const element = panel.value;
-      if (!active.value || !props.open || !element) return;
-      const focused = element.ownerDocument.activeElement;
-      if (focused === props.anchor || focused === element.ownerDocument.body)
-        element.focus({ preventScroll: true });
-    };
-    const container = () =>
-      props.container ?? fullscreen.value?.container ?? undefined;
     return () => {
-      if (!mounted.value || !active.value) return null;
+      if (!surface.shown()) return null;
       if (props.modal)
         return h(
           BOffcanvas,
@@ -219,8 +145,7 @@ export const BvnFilterSurface = defineComponent(
           placement: props.dir === "rtl" ? "bottom-end" : "bottom-start",
           overlayClass: "adapttable-bootstrap-vue-next-filter-popover",
           overlayStyle: {
-            width: "min(28rem, calc(100vw - 1rem))",
-            translate: `${rtlScrollbarGutter(props.dir, props.anchor?.ownerDocument.defaultView)} 0`,
+            ...anchoredPanelStyle(props.dir, props.anchor),
           },
           afterOpen: focusPanel,
         },

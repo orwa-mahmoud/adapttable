@@ -1,8 +1,7 @@
 import {
+  CELL_EDITOR_PROPS,
+  cellEditorFields,
   type EditableCellEditorProps,
-  editorInputType,
-  formatMultiDraft,
-  readMultiDraft,
   useCellEditorHost,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -15,66 +14,23 @@ import BvnSelect from "../controls/BvnSelect.vue";
 import { focusControlRef } from "../controls/focusRef";
 
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */
-const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
-  className?: string;
-}))[] = [
-  "controller",
-  "label",
-  "attrs",
-  "editorRef",
-  "onChange",
-  "onBlur",
-  "onKeyDown",
-  "className",
-];
-
 const BvnCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
     const { present, popup, fieldRef, hostAttrs } = useCellEditorHost(props);
     function control() {
       const editor = props.controller.editor;
-      const inputRef = fieldRef();
-      const attrs = {
-        ...props.attrs,
-        class: props.className,
-        "aria-label": props.label,
-      };
-      if (editor === "boolean")
-        return h(BvnCheckbox, {
-          ...attrs,
-          label: props.label,
-          checked: props.controller.draft === "true",
-          inputRef,
-          onChange: (checked) => props.onChange(String(checked)),
-        });
-      if (editor && typeof editor === "object") {
-        const select = {
-          ...attrs,
-          ref: focusControlRef(props.editorRef),
-          options: props.controller.selectOptions,
-          onVisibleChange: (open: boolean) => {
-            popup.value = open;
-          },
-        };
-        if (editor.type === "multi-select")
-          return h(BvnMultiSelect, {
-            ...select,
-            value: readMultiDraft(props.controller.draft),
-            onChange: (values) => props.onChange(formatMultiDraft(values)),
-          });
-        return h(BvnSelect, {
-          ...select,
-          value: props.controller.draft,
-          onChange: props.onChange,
-        });
-      }
-      return h(BvnInput, {
-        ...attrs,
-        type: editorInputType(editor),
-        value: props.controller.draft,
-        inputRef,
-        onChange: props.onChange,
-      });
+      const fields = cellEditorFields(
+        props,
+        fieldRef(),
+        focusControlRef(props.editorRef),
+        popup
+      );
+      if (editor === "boolean") return h(BvnCheckbox, fields.checkbox());
+      if (editor && typeof editor === "object")
+        return editor.type === "multi-select"
+          ? h(BvnMultiSelect, fields.multiSelect())
+          : h(BvnSelect, fields.select());
+      return h(BvnInput, fields.input());
     }
     return () =>
       h(
@@ -89,7 +45,7 @@ const BvnCellEditorPresentation = defineComponent(
   {
     name: "BvnCellEditor",
     inheritAttrs: false,
-    props: editorRuntimeProps,
+    props: CELL_EDITOR_PROPS,
   }
 );
 
@@ -101,7 +57,7 @@ const BvnCellEditor = /* @__PURE__ */ withProps(
   ) {
     return createVNode(BvnCellEditorPresentation, { ...props });
   },
-  editorRuntimeProps,
+  CELL_EDITOR_PROPS,
   { inheritAttrs: false }
 );
 export default BvnCellEditor;

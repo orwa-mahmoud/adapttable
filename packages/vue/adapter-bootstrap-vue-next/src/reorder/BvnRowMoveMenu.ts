@@ -1,10 +1,10 @@
 import {
   type RowMoveMenuSlotProps,
   scheduleTick,
-  useScopeActivity,
+  useRowMoveSession,
 } from "@adapttable/vue/adapter";
 import { BDropdown, BDropdownItemButton, BModal } from "bootstrap-vue-next";
-import { defineComponent, h, shallowRef, useId, watch } from "vue";
+import { defineComponent, h, shallowRef, useId } from "vue";
 
 import { bvnButton } from "../controls/button";
 import { menuElement } from "../controls/menuKeyboard";
@@ -46,9 +46,7 @@ function destinationItem(
 /** The shared controller owns target selection and pending confirmation. */
 export const BvnRowMoveMenu = defineComponent(
   (props: RowMoveMenuSlotProps) => {
-    const active = useScopeActivity();
-    let lifetime = 0;
-    watch(active, () => lifetime++, { flush: "sync" });
+    const begin = useRowMoveSession(props);
     const id = useId();
     const host = shallowRef<HTMLElement | null>(null);
     const description = `adapttable-row-move-${useId()}`;
@@ -61,18 +59,7 @@ export const BvnRowMoveMenu = defineComponent(
       );
     const listed = () => scheduleTick(nameContent);
     return () => {
-      const live = active.value;
-      const ticket = lifetime;
-      const owner = props.confirmation;
-      const isCurrent = () => live && active.value && ticket === lifetime;
-      const finish = (kind: "onConfirm" | "onCancel") => {
-        if (!isCurrent() || !owner) return;
-        if (
-          props.confirmation?.onConfirm === owner.onConfirm &&
-          props.confirmation.onCancel === owner.onCancel
-        )
-          owner[kind]();
-      };
+      const { live, items, confirmation: owner, isCurrent, finish } = begin();
       return h("span", { ref: host, "data-adapttable-part": "row-move-menu" }, [
         h(
           BDropdown,
@@ -100,7 +87,7 @@ export const BvnRowMoveMenu = defineComponent(
           ? h(
               BModal,
               {
-                modelValue: active.value,
+                modelValue: live,
                 title: owner.title,
                 noHeaderClose: true,
                 centered: true,

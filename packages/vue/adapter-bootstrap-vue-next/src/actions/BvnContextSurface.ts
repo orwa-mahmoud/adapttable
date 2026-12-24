@@ -1,17 +1,15 @@
 import {
   type ContextMenuSurfaceProps,
   scheduleTick,
-  useScopeActivity,
+  useContextMenuSession,
 } from "@adapttable/vue/adapter";
 import { BDropdown } from "bootstrap-vue-next";
 import {
   defineComponent,
   h,
   onScopeDispose,
-  shallowRef,
   useId,
   type VNodeChild,
-  watch,
 } from "vue";
 
 import {
@@ -37,45 +35,15 @@ export const BvnContextSurface = defineComponent(
       readonly dir?: "ltr" | "rtl";
     }
   ) => {
-    const active = useScopeActivity();
     const id = useId();
-    let live = true;
-    let generation = 0;
+    const session = useContextMenuSession(props);
     const keys = menuKeys();
-    onScopeDispose(() => {
-      live = false;
-      generation++;
-      keys.release();
-    });
-    const open = shallowRef(true);
-    let latest: () => boolean = () => false;
-    watch(
-      [active, () => props.at],
-      () => {
-        generation++;
-        open.value = true;
-      },
-      { flush: "sync", immediate: true }
-    );
+    onScopeDispose(keys.release);
     const owner = () => props.anchorRef.current?.ownerDocument ?? document;
     return () => {
-      if (!active.value) return null;
-      const at = props.at;
-      const ticket = generation;
-      const onClose = props.onClose;
-      const isCurrent = () =>
-        live &&
-        active.value &&
-        ticket === generation &&
-        props.at === at &&
-        props.onClose === onClose;
-      latest = isCurrent;
-      const close = () => {
-        if (!isCurrent()) return;
-        onClose();
-        // A rejected controlled close keeps the same session open.
-        open.value = true;
-      };
+      const ticket = session.draw();
+      if (!ticket) return null;
+      const { at, isCurrent, close } = ticket;
       // One key press can reach both the dropdown's own Escape handling and
       // the menu's keys; together they make one close request.
       let requested = false;
@@ -89,12 +57,12 @@ export const BvnContextSurface = defineComponent(
       };
       const ownMenu = (): HTMLElement | null => {
         const menu = menuElement(owner(), id);
-        if (!menu || !latest()) return null;
+        if (!menu || !session.isLatest()) return null;
         menu.setAttribute("aria-label", props.label);
         menu.dataset.adapttablePart = "context-menu";
         if (props.dir) menu.setAttribute("dir", props.dir);
         keys.take(menu, () => {
-          if (latest()) requestClose();
+          if (session.isLatest()) requestClose();
         });
         return menu;
       };
@@ -104,7 +72,7 @@ export const BvnContextSurface = defineComponent(
           id,
           // A new pointer position is a new menu, anchored afresh.
           key: `${at.x}:${at.y}`,
-          modelValue: open.value,
+          modelValue: session.open.value,
           noCaret: true,
           noWrapper: true,
           lazy: true,
