@@ -29,6 +29,7 @@ import {
 import {
   computed,
   Injector,
+  PLATFORM_ID,
   runInInjectionContext,
   signal,
 } from "@angular/core";
@@ -48,7 +49,11 @@ afterEach(() => {
 /** Drive the real injector hook with reactive host inputs and scoped cleanup. */
 function mountAssistant<TProps = undefined>(
   readOptions: (props: TProps) => TableAssistantOptions,
-  options: { initialProps?: TProps; featureState?: FeatureState } = {}
+  options: {
+    initialProps?: TProps;
+    featureState?: FeatureState;
+    platform?: string;
+  } = {}
 ) {
   const props = signal(options.initialProps as TProps);
   const revision = signal(0);
@@ -62,6 +67,9 @@ function mountAssistant<TProps = undefined>(
         provide: ADAPTTABLE_FEATURE_STATE,
         useValue: options.featureState ?? createFeatureState(),
       },
+      ...(options.platform
+        ? [{ provide: PLATFORM_ID, useValue: options.platform }]
+        : []),
     ],
     parent: TestBed.inject(Injector),
   });
@@ -230,6 +238,24 @@ describe("connection", () => {
       expect(result.current.status).toBe("error");
     });
     expect(result.current.error).toBe("endpoint refused");
+  });
+
+  it("connects to nothing while a server renders the page", () => {
+    const connect = vi.fn();
+    const { result, rerender } = mountAssistant(
+      () => ({
+        session: heldSession(),
+        transport: {
+          connect,
+          send: () => Promise.resolve({ text: "" }),
+        } satisfies AssistantTransport,
+      }),
+      { platform: "server" }
+    );
+    rerender();
+
+    expect(connect).not.toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
   });
 
   it("releases the transport on unmount", () => {

@@ -1,9 +1,9 @@
 /**
  * Windowed columns, their spacer cells, and the window-mode page offset.
  */
-import { Component, signal } from "@angular/core";
+import { Component, Injector, PLATFORM_ID, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { installAngularWindowMath } from "../layout/installWindowMath";
@@ -119,6 +119,24 @@ afterEach(() => {
 });
 
 describe("injectColumnWindow", () => {
+  it("measures nothing on a server", () => {
+    const box = wideBox();
+    const listen = vi.spyOn(box, "addEventListener");
+    const injector = Injector.create({
+      providers: [{ provide: PLATFORM_ID, useValue: "server" }],
+      parent: TestBed.inject(Injector),
+    });
+    injectColumnWindow({
+      columns: signal(COLUMNS),
+      enabled: true,
+      getScrollElement: () => box,
+      injector,
+    });
+    TestBed.tick();
+    expect(listen).not.toHaveBeenCalled();
+    injector.destroy();
+  });
+
   it("renders the pinned column and the scrolled-into-view span, spacing the rest", async () => {
     const fixture = TestBed.createComponent(WindowHost);
     fixture.autoDetectChanges();

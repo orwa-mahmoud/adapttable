@@ -4,7 +4,13 @@ import type {
   AgentManifest,
   AgentSession,
 } from "@adapttable/ai";
-import { type ColumnDef, type TableRuntimeView } from "@adapttable/angular";
+import {
+  type ColumnDef,
+  type FeatureMountContext,
+  type TableRuntimeView,
+} from "@adapttable/angular";
+import { Injector, PLATFORM_ID } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -17,6 +23,22 @@ import {
 /** Whether a row object carries a `name` field worth declaring a column for. */
 
 describe("tableAgent", () => {
+  it("does not start while a server renders the page", () => {
+    const attach = vi.fn();
+    const feature = tableAgent({ tableId: "one", bridge: { attach } });
+    const injector = Injector.create({
+      providers: [{ provide: PLATFORM_ID, useValue: "server" }],
+      parent: TestBed.inject(Injector),
+    });
+    const release = feature.mount?.({
+      injector,
+      feature: () => feature,
+    } as FeatureMountContext);
+    TestBed.tick();
+    expect(release).toBeUndefined();
+    expect(attach).not.toHaveBeenCalled();
+  });
+
   it("publishes a live manifest and updates when features change", async () => {
     const manifests: AgentManifest[] = [];
     const attached: AgentSession[] = [];
