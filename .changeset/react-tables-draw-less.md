@@ -22,3 +22,4 @@ A React table does less work each time it draws.
 - A plugin written inline, `features={[myPlugin()]}`, keeps its export writers, editors, filter types, commands, menu items and panels when the host component renders again.
 - The marks of `useChangedCellFlash` appear and clear in an app built with the React Compiler.
 - `tableRenderModel` accepts any `table` that has `columns`, `labels` and `selection`.
+- An open row detail draws what your latest render says when nothing else about its row changed, as happens in an app built with the React Compiler.
