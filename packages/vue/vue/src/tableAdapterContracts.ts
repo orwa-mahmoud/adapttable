@@ -164,6 +164,7 @@ export interface DataTableClassNames extends ColumnMenuClassNames {
   readonly viewsItem?: string;
   readonly viewsDelete?: string;
   readonly viewsDivider?: string;
+  readonly viewsError?: string;
   readonly viewsSaveRow?: string;
   readonly viewsInput?: string;
   readonly viewsSave?: string;

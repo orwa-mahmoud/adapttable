@@ -25,6 +25,12 @@ export const vuetifySavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: button,
   Input: ({ attrs, value, onChange }) =>
     h(VuetifyInput, { attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, class: ["text-caption text-error", attrs.class] },
+      text
+    ),
   Panel: managedOverlayPanel((control) =>
     h(VuetifyManagedPopover, { control })
   ),

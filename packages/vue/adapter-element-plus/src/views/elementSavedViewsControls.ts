@@ -4,7 +4,7 @@ import {
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
-import { ElTag } from "element-plus";
+import { ElTag, ElText } from "element-plus";
 import { h } from "vue";
 
 import { ElementColumnMenuPanel } from "../columns/ElementColumnMenuPanel";
@@ -18,6 +18,12 @@ export const elementSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => elementButton(attrs, label),
   Input: ({ attrs, value, onChange }) =>
     h(ElementInput, { ...attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h(
+      ElText,
+      { ...attrs, tag: "div", type: "danger", size: "small" },
+      { default: () => text }
+    ),
   Panel: managedOverlayPanel((control) =>
     h(ElementColumnMenuPanel, {
       control,

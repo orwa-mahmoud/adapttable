@@ -45,6 +45,8 @@ export function createNuxtSavedViewsMenuSlots(): SavedViewsMenuSlots {
         className: normalizeClass(className),
       });
     },
+    Error: ({ attrs, text }) =>
+      h("div", { ...attrs, style: { color: "var(--ui-error)" } }, text),
     Panel: managedOverlayPanel((control) =>
       h(NuxtManagedPopover, {
         control,

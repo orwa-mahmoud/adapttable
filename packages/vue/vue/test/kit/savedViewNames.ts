@@ -2,7 +2,8 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { SavedView } from "@adapttable/vue";
+import type { SavedView, SavedViewsStore } from "@adapttable/vue";
+import { resolveLabels } from "@adapttable/vue/adapter";
 import type { savedViews } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import {
@@ -32,6 +33,7 @@ export interface VueSavedViewNameKit {
   readonly install?: (app: App) => void;
 }
 
+const labels = resolveLabels(undefined);
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
 
 function find<T extends HTMLElement>(selector: string): T {
@@ -67,7 +69,8 @@ async function type(input: HTMLInputElement, value: string) {
 
 /**
  * The shared suite for naming a saved view: one Escape closes one layer. It
- * ends the name being typed first, and what stands around the field next.
+ * ends the name being typed first, and what stands around the field next. A
+ * name that was not kept is said in the menu.
  *
  * @param kit - The kit under test.
  * @returns The tests, for the kit's runner to register.
@@ -186,7 +189,9 @@ export function savedViewNameTests(
         expect(close).toHaveBeenCalled();
       });
 
-    it("Escape clears a new name first and closes the menu next", async () => {
+    /** Mounts a table with saved views and opens their menu. */
+    async function openMenu(options: Parameters<typeof savedViews>[0]) {
+      const features = [kit.savedViews(options)];
       await mount(() =>
         h(kit.DataTable, {
           data: [{ id: "a", name: "Ada" }],
@@ -194,18 +199,69 @@ export function savedViewNameTests(
           rowKey: (row: { id: string }) => row.id,
           urlSync: false,
           forceMobile: false,
-          features: [kit.savedViews({ storageKey: "names", storage: null })],
+          features,
         })
       );
       const trigger = find(part("views-button"));
-      const expanded = () => trigger.getAttribute("aria-expanded");
       trigger.focus();
       trigger.click();
       await settle();
-      // A library may keep the part on the wrapper around its native input.
-      const input = find<HTMLInputElement>(
-        `input${part("views-input")}, ${part("views-input")} input`
-      );
+      return {
+        expanded: () => trigger.getAttribute("aria-expanded"),
+        // A library may keep the part on the wrapper around its native input.
+        input: find<HTMLInputElement>(
+          `input${part("views-input")}, ${part("views-input")} input`
+        ),
+      };
+    }
+
+    it("says in the reader's words that a change was not kept, until one is", async () => {
+      let refuses = true;
+      const answer = () =>
+        refuses
+          ? Promise.reject(new Error("HTTP 507 at /api/views"))
+          : Promise.resolve();
+      const store: SavedViewsStore = {
+        list: () => Promise.resolve([{ name: "Team", search: "" }]),
+        save: answer,
+        remove: answer,
+      };
+      const { input, expanded } = await openMenu({
+        storageKey: "refused",
+        store,
+      });
+      const line = () => document.querySelector(part("views-error"));
+      const save = async (name: string) => {
+        await type(input, name);
+        find(part("views-save")).click();
+        await settle();
+      };
+      const said = () => {
+        expect(line()?.textContent?.trim()).toBe(labels.savedViewsError);
+        expect(line()?.getAttribute("role")).toBe("alert");
+        expect(document.body.textContent).not.toContain("HTTP 507");
+        expect(expanded()).toBe("true");
+      };
+      expect(line()).toBeNull();
+
+      await save("Mine");
+      said();
+
+      refuses = false;
+      await save("Kept");
+      expect(line()).toBeNull();
+
+      refuses = true;
+      find(`button[aria-label="${labels.deleteView}: Team"]`).click();
+      await settle();
+      said();
+    });
+
+    it("Escape clears a new name first and closes the menu next", async () => {
+      const { input, expanded } = await openMenu({
+        storageKey: "names",
+        storage: null,
+      });
       input.focus();
       await type(input, "Draft");
       await escape(input, true);

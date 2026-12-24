@@ -13,6 +13,12 @@ export const headlessSavedMenuSlots: SavedViewsMenuSlots = {
   Trigger: ({ attrs, label }) => headlessButton(attrs, label),
   Button: ({ attrs, label }) => headlessButton(attrs, label),
   Input: headlessInput,
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, style: { color: "var(--at-headless-danger, #b91c1c)" } },
+      text
+    ),
   Panel: headlessManagedPanel,
 };
 

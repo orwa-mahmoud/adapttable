@@ -18,6 +18,12 @@ export const antdSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => antdButton(attrs, label),
   Input: ({ attrs, value, onChange }) =>
     h(AntdInput, { ...attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, style: { color: "var(--adapttable-ant-design-vue-danger)" } },
+      text
+    ),
   Panel: managedOverlayPanel((control) =>
     h(AntdColumnMenuPanel, {
       control,

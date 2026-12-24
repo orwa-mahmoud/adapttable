@@ -18,6 +18,8 @@ export const vuesticSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => vuesticButton(attrs, label),
   Input: ({ attrs, value, onChange }) =>
     h(VuesticInput, { ...attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h("div", { ...attrs, style: { color: "var(--va-danger, #e42222)" } }, text),
   Panel: managedOverlayPanel((control) =>
     h(VuesticColumnMenuPanel, {
       control,

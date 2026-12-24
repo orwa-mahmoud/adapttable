@@ -585,7 +585,7 @@ Optional feature controls use these additional semantic class hooks:
   `actionsCell`, `cardActions`, `addRow`, `resizeHandle`.
 - View controls: `densitySelect`, `fullscreenButton`, `viewsMenu`, `viewsButton`,
   `viewsPanel`, `viewsRow`, `viewsItem`, `viewsDelete`, `viewsDivider`,
-  `viewsSaveRow`, `viewsInput`, `viewsSave`.
+  `viewsSaveRow`, `viewsInput`, `viewsSave`, `viewsError`.
 
 The standalone `SavedViewsPanel` accepts the same `DataTableClassNames` contract
 through its `classNames` prop. `SavedViewsPanelProps` and `DataTableClassNames` are available from

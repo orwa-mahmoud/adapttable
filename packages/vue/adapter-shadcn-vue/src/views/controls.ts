@@ -16,6 +16,12 @@ export function useShadcnSavedMenuSlots(): SavedViewsMenuSlots {
     Trigger: ({ attrs, label }) => shadcnAction(attrs, label),
     Button: ({ attrs, label }) => shadcnAction(attrs, label),
     Input: shadcnInput,
+    Error: ({ attrs, text }) =>
+      h(
+        "div",
+        { ...attrs, class: ["text-xs text-destructive", attrs.class] },
+        text
+      ),
     Panel: useManagedPanel(),
   };
 }

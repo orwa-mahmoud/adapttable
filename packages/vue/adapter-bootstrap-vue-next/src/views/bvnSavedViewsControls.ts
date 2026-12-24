@@ -18,6 +18,8 @@ export const bvnSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => bvnButton(attrs, label),
   Input: ({ attrs, value, onChange }) =>
     h(BvnInput, { ...attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h("div", { ...attrs, class: ["small text-danger", attrs.class] }, text),
   Panel: managedOverlayPanel((control) =>
     h(BvnColumnMenuPanel, {
       control,
