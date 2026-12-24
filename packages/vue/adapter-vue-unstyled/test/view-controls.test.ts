@@ -437,14 +437,20 @@ describe("native saved-view management panel", () => {
       Array.from(first.querySelectorAll("button[aria-label]"), (button) =>
         button.getAttribute("aria-label")
       )
-    ).toEqual(["Rename", "Up", "Down", "Default", "Delete"]);
+    ).toEqual([
+      "Rename: First",
+      "Up: First",
+      "Down: First",
+      "Default: First",
+      "Delete: First",
+    ]);
     expect(
-      findControl<HTMLButtonElement>(first, '[aria-label="Up"]').disabled
+      findControl<HTMLButtonElement>(first, '[aria-label="Up: First"]').disabled
     ).toBe(true);
     expect(
       findControl<HTMLButtonElement>(
         first,
-        '[aria-label="Default"]'
+        '[aria-label="Default: First"]'
       ).getAttribute("aria-pressed")
     ).toBe("true");
     expect(
@@ -454,11 +460,11 @@ describe("native saved-view management panel", () => {
     ).toBe(true);
     await clickControl(first, 'button[title="Apply"]');
     expect(onApply).toHaveBeenCalledExactlyOnceWith("First");
-    await clickControl(first, '[aria-label="Down"]');
+    await clickControl(first, '[aria-label="Down: First"]');
     expect(onMove).toHaveBeenCalledExactlyOnceWith("First", 1);
-    await clickControl(first, '[aria-label="Default"]');
+    await clickControl(first, '[aria-label="Default: First"]');
     expect(onSetDefault).toHaveBeenCalledExactlyOnceWith("First");
-    await clickControl(first, '[aria-label="Rename"]');
+    await clickControl(first, '[aria-label="Rename: First"]');
     const input = findControl<HTMLInputElement>(first, "input");
     expect(document.activeElement).toBe(input);
     await setText(first, "input", "Renamed");
@@ -467,12 +473,12 @@ describe("native saved-view management panel", () => {
     await keyControl(input, "Enter");
     expect(onRename).toHaveBeenCalledExactlyOnceWith("First", "Renamed");
     const renamed = findControl(fixture.root, part("saved-view-row"));
-    await clickControl(renamed, '[aria-label="Rename"]');
+    await clickControl(renamed, '[aria-label="Rename: Renamed"]');
     await setText(renamed, "input", "Cancelled");
     await keyControl(findControl(renamed, "input"), "Escape");
     expect(fixture.root.querySelector("input")).toBeNull();
     expect(onRename).toHaveBeenCalledTimes(1);
-    await clickControl(renamed, '[aria-label="Delete"]');
+    await clickControl(renamed, '[aria-label="Delete: Renamed"]');
     expect(onRemove).toHaveBeenCalledExactlyOnceWith("Renamed");
   });
 
@@ -493,7 +499,7 @@ describe("native saved-view management panel", () => {
     expect(fixture.root.querySelector("p")?.textContent).toBe("Saved views");
     views.value = [{ name: "Temporary", search: "" }];
     await nextTick();
-    await clickControl(fixture.root, 'button[aria-label="Rename"]');
+    await clickControl(fixture.root, 'button[aria-label="Rename: Temporary"]');
     expect(fixture.root.querySelector("input")).not.toBeNull();
     views.value = [];
     await nextTick();

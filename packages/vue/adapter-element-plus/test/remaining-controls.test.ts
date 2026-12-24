@@ -279,7 +279,10 @@ describe("Element remaining feature controls", () => {
     );
     await tick();
     const first = node<HTMLElement>(view.root, part("saved-view-row"));
-    node<HTMLButtonElement>(first, 'button[aria-label="Rename view"]').click();
+    node<HTMLButtonElement>(
+      first,
+      'button[aria-label="Rename view: First"]'
+    ).click();
     await tick();
     const input = node<HTMLInputElement>(first, "input");
     await write(input, "Renamed");
