@@ -181,6 +181,7 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 | --------------------------- | --------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onGroupByChange`           | `(groupBy: readonly string[]) => void`                          | —            | Notified after a grouping change, with the keys as a list. The chrome always applies the change itself; take full control via `source.setGroupBy`. |
 | `groupAggregates`           | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —            | Per-group aggregate cells — **same signature as `summaryRow`**. Called with each group's leaf rows.                                                |
+| `defaultCollapsedGroupIds`  | `readonly string[]`                                             | —            | Group keys that start closed, while the table holds the state.                                                                                     |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —            | Controlled collapsed group keys (ephemeral — not URL-synced).                                                                                      |
 | `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —            | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.                                                             |
 | `groupSort`                 | `GroupSort<TRow>`                                               | source order | Order groups within their parent: `"label"`, `"label-desc"`, `"count"`, `"count-desc"`, or a comparator.                                           |
@@ -199,6 +200,7 @@ Options of the `tree` feature from `@adapttable/<kit>/tree`.
 | `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
 | `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
 | `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
+| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.    |
 | `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
 | `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
 | `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
@@ -4666,6 +4668,8 @@ groups)` builds that layout; the layout features file it under
   `injectKeyedVirtualization` (with `TableVirtualizationOptions` /
   `KeyedVirtualizationOptions`) and the `injectTableVirtualizer` /
   `injectKeyedVirtualizer` scroll helpers window rows and keyed entries.
+  `@adapttable/angular/window` serves these injectors alone, for a kit or shell
+  that loads its window on demand.
   `ensureWindowMath()` installs the row-window arithmetic those helpers read;
   `virtualize()` calls it, so a table that never windows does not download
   the arithmetic. A virtualized row or card hands itself to the window's `measureElement`, so
