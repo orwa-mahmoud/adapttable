@@ -21,7 +21,7 @@ import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, toValue, watch } from "vue";
 
 import { toolbarEntry } from "../features/toolbarEntries";
-import { editHistoryModelKey, editingModelKey } from "../layout/modelChannels";
+import { editHistoryModelKey, editingStateKey } from "../layout/modelChannels";
 import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,
@@ -46,7 +46,7 @@ function reachableRows<TRow>(source: TableSource<TRow>, drawn: number): number {
 }
 function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
   const history = context.state.get(editHistoryModelKey<TRow>());
-  const editing = context.state.get(editingModelKey<TRow>());
+  const editing = context.state.get(editingStateKey<TRow>());
   const find = context.state.get(FIND_MODEL);
   const rows = computed(() =>
     (context.bodyRows?.value ?? []).map((row) => row.row)

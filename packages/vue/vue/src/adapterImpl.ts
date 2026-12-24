@@ -176,6 +176,7 @@ export {
   BatchEditBarChrome,
   RowEditActionsChrome,
 } from "./editing/rowEditChrome";
+export { EDITING_MODEL, editingModelKey } from "./editing/rowEditor";
 export type {
   ExportChromeProps,
   ExportProgressChromeProps,
@@ -342,9 +343,7 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   EDITING_CHROME_MODEL,
-  EDITING_MODEL,
   editingChromeModelKey,
-  editingModelKey,
   filterViewKey,
   HEADER_FILTER_MODEL,
   headerFilterModelKey,

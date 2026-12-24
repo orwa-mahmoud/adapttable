@@ -16,7 +16,6 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
-  editFieldName,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
@@ -41,7 +40,6 @@ import {
   warnEditableWithoutWriter,
   withRowPinActions,
 } from "@adapttable/core/binding";
-import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
   computed,
   type ComputedRef,
@@ -73,7 +71,6 @@ import {
 } from "./actions/contracts";
 import { keptAttrs, mergeVueAttrs, sameAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
-import { sameDrawnView } from "./editing/editableUnitModel";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import {
   assertRequiredSlots,
@@ -99,19 +96,19 @@ import {
   columnLayoutModelKey,
   editableCellSlotKey,
   editingChromeModelKey,
-  editingDrawnKey,
-  editingModelKey,
+  editingStateKey,
   filterViewKey,
   headerFilterModelKey,
   headerFilterSlotKey,
   rowActionsModelKey,
   rowEditActionsSlotKey,
+  rowEditorKey,
+  type RowPartInput,
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
 import { useScrollReset } from "./layout/scrollReset";
 import {
-  lazily,
   type TableBodySlot,
   type TableCellModel,
   type TableRowModel,
@@ -133,7 +130,6 @@ import {
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
 import { withLiveSelection, withRowFields } from "./rows/liveRowState";
-import type { RowSelection } from "./selection/selection";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -200,44 +196,6 @@ const drawnByRow = (slot: string): boolean =>
 
 const keyOfRow = (row: { readonly key: string }): string => row.key;
 const sameKey = (key: string): string => key;
-
-/** An array that reads `current` each time it is used, for a stable prop. */
-function liveArray<T>(current: () => readonly T[]): readonly T[] {
-  return new Proxy([] as T[], {
-    get: (_target, key): unknown => Reflect.get(current(), key) as unknown,
-    has: (_target, key) => Reflect.has(current(), key),
-  });
-}
-
-/** Every field of an editing bundle, for a view that reads the current one. */
-const EDITING_BUNDLE_FIELDS = [
-  "onCellEdit",
-  "state",
-  "validation",
-  "saving",
-  "dirty",
-  "rowEditing",
-  "batch",
-  "lifecycle",
-  "conflict",
-  "conflictLabels",
-  "featureHost",
-  "activation",
-] as const satisfies readonly (keyof EditingBundle<unknown>)[];
-
-/** A bundle whose every field is read from `current` when it is used. */
-function liveEditingBundle<TRow>(
-  current: () => EditingBundle<TRow> | undefined
-): EditingBundle<TRow> {
-  const view = {} as EditingBundle<TRow>;
-  for (const field of EDITING_BUNDLE_FIELDS) {
-    Object.defineProperty(view, field, {
-      enumerable: true,
-      get: () => current()?.[field],
-    });
-  }
-  return view;
-}
 
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
@@ -399,34 +357,46 @@ export function useDataTableShell<TRow>(
       resolved.value.onSelectionChange !== undefined
   );
   const setupScope = getCurrentScope();
-  // The first feature that selects rows makes the selection. It stays for the
-  // table's life, so a feature taken out and put back finds what was selected.
-  const selectionState = shallowRef<RowSelection>();
+  /**
+   * A part a feature brings: made in the table's own scope the first time one
+   * is composed, then kept, so a feature taken out and put back finds its
+   * part as it left it.
+   */
+  const keptPart = <TMake extends (...input: never[]) => unknown, TPart>(
+    brought: () => TMake | undefined,
+    make: (maker: TMake) => TPart
+  ): Readonly<ShallowRef<TPart | undefined>> => {
+    const part = shallowRef<TPart>();
+    watch(
+      brought,
+      (maker) => {
+        if (maker && part.value === undefined)
+          part.value = setupScope?.run(() => make(maker));
+      },
+      { immediate: true, flush: "sync" }
+    );
+    return part;
+  };
   let tableActive: Readonly<ShallowRef<boolean>> | undefined;
-  watch(
+  const selectionState = keptPart(
     () => resolved.value.rowSelectionModel,
-    (useModel) => {
-      if (!useModel || selectionState.value) return;
-      selectionState.value = setupScope?.run(() =>
-        withTableStore(tableStore, () =>
-          useModel(
-            () => ({
-              enabled: selectionEnabled,
-              rows: rowInventory.value.visibleRows,
-              rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-              selectedIds: resolved.value.selectedIds,
-              defaultSelectedIds: resolved.value.defaultSelectedIds,
-              onSelectionChange: resolved.value.onSelectionChange,
-              labels: resolved.value.labels,
-              acrossPages: sourceCapabilities(source.value).selectAcrossPages,
-            }),
-            // Unset during setup, where the selection follows the component.
-            tableActive
-          )
+    (useModel) =>
+      withTableStore(tableStore, () =>
+        useModel<TRow>(
+          () => ({
+            enabled: selectionEnabled,
+            rows: rowInventory.value.visibleRows,
+            rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
+            selectedIds: resolved.value.selectedIds,
+            defaultSelectedIds: resolved.value.defaultSelectedIds,
+            onSelectionChange: resolved.value.onSelectionChange,
+            labels: resolved.value.labels,
+            acrossPages: sourceCapabilities(source.value).selectAcrossPages,
+          }),
+          // Unset during setup, where the selection follows the component.
+          tableActive
         )
-      );
-    },
-    { immediate: true, flush: "sync" }
+      )
   );
   const selection = computed(() =>
     selectionEnabled.value ? selectionState.value : undefined
@@ -582,7 +552,7 @@ export function useDataTableShell<TRow>(
           model: sidePanel.value,
         })
       : [];
-  const editing = state.get(editingModelKey<TRow>());
+  const editing = state.get(editingStateKey<TRow>());
   watch(
     () => table.allColumns.value.some((column) => column.editable),
     (editable) => {
@@ -590,7 +560,6 @@ export function useDataTableShell<TRow>(
     },
     { immediate: true }
   );
-  const drawnEditing = state.get(editingDrawnKey<TRow>());
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
   const renderAgentApproval = (
@@ -876,6 +845,17 @@ export function useDataTableShell<TRow>(
         })
       : []),
   ];
+  const rowPartInput: RowPartInput<TRow> = {
+    state,
+    table,
+    visibleRows: () => rowInventory.value.visibleRows,
+    rowFills: () => rowFills.value,
+  };
+  const makeRowEditor = state.get(rowEditorKey<TRow>());
+  const rowEditor = keptPart(
+    () => makeRowEditor.value,
+    (make) => make(rowPartInput)
+  );
   const requestConfirm: ConfirmHandler = (request) => {
     const confirm = resolved.value.confirm;
     if (!confirm)
@@ -911,123 +891,20 @@ export function useDataTableShell<TRow>(
       sourceOwner.value === owner &&
       visible.value;
   };
-  // A row reads editing through what changes it: whether editing is on, and
-  // a view of the bundle that is replaced only when what the row's cells draw
-  // (`drawnRowEditing`) changes. The view reads the current bundle, so a row's
-  // actions always act on the latest state, while an edit redraws only the
-  // rows it changes.
+  // A row reads whether editing is on, and draws through the row editor that
+  // comes with the editing bundle.
   const editingOn = computed(() => editing.value !== undefined);
   const rowEditFactory = computed(() => editingChrome.value?.row);
-  let latestBundle = editing.value;
-  watch(
-    editing,
-    (bundle) => {
-      latestBundle = bundle;
-    },
-    { flush: "sync" }
-  );
-  const currentBundle = (): EditingBundle<TRow> | undefined => latestBundle;
-  // The drawn rows an editor reads when it moves on (Tab, Enter): read then,
-  // so drawing a row does not depend on every other row's data.
-  let latestVisibleRows = rowInventory.value.visibleRows;
-  watch(
-    () => rowInventory.value.visibleRows,
-    (rows) => {
-      latestVisibleRows = rows;
-    },
-    { flush: "sync" }
-  );
-  const liveVisibleRows = liveArray(() => latestVisibleRows);
-  const rowTargets = new Map<string, TRow>();
-  /** The editing view a row's edit controls draw with. */
-  const rowEditingView = (
-    model: TableRowModel<TRow>
-  ): EditingBundle<TRow> | undefined => {
-    rowTargets.set(model.key, model.row);
-    return bundleFor(model.key);
-  };
-  const rowBundles = new Map<
-    string,
-    ComputedRef<EditingBundle<TRow> | undefined>
-  >();
-  const bundleFor = (rowId: string): EditingBundle<TRow> | undefined => {
-    let view = rowBundles.get(rowId);
-    if (!view) {
-      let drawn: readonly unknown[] | undefined;
-      view = computed<EditingBundle<TRow> | undefined>((previous) => {
-        const next = editing.value;
-        const row = rowTargets.get(rowId);
-        const current =
-          next && row !== undefined && drawnEditing.value
-            ? drawnEditing.value(next, {
-                row,
-                rowId,
-                rows: rowInventory.value.visibleRows,
-                columns: table.columns.value,
-                rowKey: table.rowKey,
-              })
-            : undefined;
-        if (previous && drawn && current && sameDrawnView(drawn, current))
-          return previous;
-        drawn = current;
-        return next && liveEditingBundle(currentBundle);
-      });
-      rowBundles.set(rowId, view);
-    }
-    return view.value;
-  };
-  // A row that leaves the drawn rows leaves its bundle and position behind.
+  // A row that leaves the drawn rows leaves its position behind.
   watch(
     () => rowInventory.value.visibleRows,
     (rows) => {
       const drawn = new Set(rows.map(table.rowKey));
-      for (const rowId of rowBundles.keys()) {
-        if (drawn.has(rowId)) continue;
-        rowBundles.delete(rowId);
-        rowTargets.delete(rowId);
-      }
       for (const rowId of positions.keys()) {
         if (!drawn.has(rowId)) positions.delete(rowId);
       }
     }
   );
-  /** A cell that edits in place, drawn through the kit's editable cell. */
-  const editableCell = (
-    row: TableRowModel<TRow>,
-    cell: TableCellModel<TRow>
-  ): TableCellModel<TRow> =>
-    isCellEditable(cell.context.column, row.row)
-      ? {
-          ...cell,
-          render: (display) => {
-            const bundle = bundleFor(row.key);
-            const labels = table.labels.value;
-            // Among several open fields the action alone does not say which.
-            const named =
-              bundle?.batch !== undefined ||
-              bundle?.rowEditing?.isEditing(row.key) === true;
-            return renderFeatureSlot(
-              editableCellSlotKey<TRow>(),
-              rowFills.value,
-              {
-                editing: bundle,
-                row: row.row,
-                rowId: row.key,
-                rowIndex: row.index,
-                column: cell.context.column,
-                rows: liveVisibleRows,
-                columns: table.columns.value,
-                rowKey: table.rowKey,
-                editLabel: named
-                  ? editFieldName(cell.context.column, labels)
-                  : labels.editCell,
-                undoLabel: labels.undoEdit,
-                display,
-              }
-            );
-          },
-        }
-      : cell;
   const reorderIndex = (rowId: string): number =>
     visibleRowPositions.value.find(rowId) ?? -1;
   const decorateRow = (
@@ -1087,7 +964,7 @@ export function useDataTableShell<TRow>(
             original.row,
             original.key,
             rowActionList.value,
-            rowEditingView(original)
+            rowEditor.value?.view(original)
           )
         : undefined;
     const actions = rowEditing?.actions ?? rowActionList.value;
@@ -1117,18 +994,7 @@ export function useDataTableShell<TRow>(
           })
         : original;
     if (!editingOn.value || row.summary) return row;
-    rowTargets.set(row.key, row.row);
-    const editableCells = lazily(() =>
-      row.cells.map((cell) => editableCell(row, cell))
-    );
-    return withRowFields(
-      row,
-      // A row's editing view is replaced only when that row's own edits change.
-      bundleFor(row.key)?.dirty?.isRowDirty(row.key)
-        ? { attrs: { ...row.attrs, "data-dirty": "" } }
-        : {},
-      { cells: editableCells }
-    );
+    return rowEditor.value?.decorate(row) ?? row;
   };
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read

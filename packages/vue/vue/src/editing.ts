@@ -26,19 +26,17 @@ import type {
 import { computed, watch } from "vue";
 
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
-import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   type EditHistoryOptions,
   type TableEditingOptions,
   useTableEditing,
 } from "./editing/editingModels";
+import { editingModelKey } from "./editing/rowEditor";
 import { toolbarEntry } from "./features/toolbarEntries";
 import {
   editHistoryModelKey,
   type EditingChromeModel,
   editingChromeModelKey,
-  editingDrawnKey,
-  editingModelKey,
 } from "./layout/modelChannels";
 export type EditingOptions<TRow> = Omit<
   TableEditingOptions<TRow>,
@@ -123,7 +121,6 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
         : undefined,
     };
   });
-  context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
   watch(
     [context.root, context.active, () => context.options.value.editActivation],
     ([root, live, activation], _old, onCleanup) => {
@@ -235,6 +232,7 @@ export type {
   RowEditActionsProps,
 } from "./editing/rowEditChrome";
 export * from "./editing/rowEditChrome";
+export { editingModelKey } from "./editing/rowEditor";
 export type { StaticTableFeature, TableFeature } from "./features/tableFeature";
 export type { EditingChromeModel } from "./layout/modelChannels";
 export {
@@ -242,7 +240,6 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   editingChromeModelKey,
-  editingModelKey,
   rowEditActionsSlotKey,
 } from "./layout/modelChannels";
 export type { ExternalStoreOptions } from "./store";
