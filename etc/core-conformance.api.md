@@ -189,6 +189,41 @@ export interface LifecycleObservation {
 }
 
 // @public
+export function savedViewConformanceTests(driver: SavedViewDriver, harness: LifecycleHarness): {
+    readonly name: string;
+    readonly run: () => Promise<void>;
+}[];
+
+// @public
+export interface SavedViewDriver {
+    readonly name: string;
+    open(scenario: SavedViewScenario): Promise<SavedViewTable>;
+}
+
+// @public
+export interface SavedViewScenario {
+    readonly filterKey: string;
+    readonly storage: LayoutStorage;
+    readonly storageKey: string;
+}
+
+// @public
+export interface SavedViewState {
+    readonly filter: readonly string[];
+    readonly folded: readonly string[];
+    readonly search: string;
+}
+
+// @public
+export interface SavedViewTable {
+    apply(name: string): Promise<void>;
+    change(next: Partial<SavedViewState>): Promise<void>;
+    dispose(): Promise<void>;
+    save(name: string): Promise<void>;
+    shown(): SavedViewState;
+}
+
+// @public
 export function tableConformanceTests(driver: ConformanceDriver, harness: ConformanceHarness): readonly ConformanceTest[];
 
 // (No @packageDocumentation comment for this package)

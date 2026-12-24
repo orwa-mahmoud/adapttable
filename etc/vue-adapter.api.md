@@ -110,6 +110,7 @@ import { CoreStandardFeatureFactories } from '@adapttable/core/binding';
 import { createMenuNavigation } from '@adapttable/core/binding';
 import { CSSProperties } from 'vue';
 import { CssProperties } from '@adapttable/core/binding';
+import { CssProperties as CssProperties_2 } from '@adapttable/core';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
@@ -1475,6 +1476,8 @@ export interface DataTableClassNames extends ColumnMenuClassNames {
     // (undocumented)
     readonly filterOperator?: string;
     // (undocumented)
+    readonly filterOptionsError?: string;
+    // (undocumented)
     readonly filterOptionsLoading?: string;
     // (undocumented)
     readonly filtersActions?: string;
@@ -1759,6 +1762,8 @@ export interface DataTableClassNames extends ColumnMenuClassNames {
     // (undocumented)
     readonly viewsDivider?: string;
     // (undocumented)
+    readonly viewsError?: string;
+    // (undocumented)
     readonly viewsInput?: string;
     // (undocumented)
     readonly viewsItem?: string;
@@ -1961,6 +1966,7 @@ export interface DataTableSurfaceSlots<TRow> {
         readonly rows: number;
         readonly columns: number;
         readonly mobile: boolean;
+        readonly underHeader?: boolean;
         readonly classNames: DataTableClassNames;
     }) => VNodeChild;
     // (undocumented)
@@ -2201,8 +2207,8 @@ export interface EditHistoryOptions {
 // @public (undocumented)
 export const EDITING_CHROME_MODEL: FeatureStateKey<EditingChromeModel<unknown>>;
 
-// @public (undocumented)
-export const EDITING_MODEL: FeatureStateKey<EditingBundle<unknown>>;
+// @public
+export const EDITING_MODEL: FeatureStateKey<EditingBundle_2<unknown>>;
 
 // @public (undocumented)
 export interface EditingActionButtonProps {
@@ -2249,7 +2255,7 @@ export type EditingFamilyFactory = <TRow>(onCellEdit: CellEditHandler<TRow>, ext
 export { editingFamilyList }
 
 // @public (undocumented)
-export function editingModelKey<TRow>(): FeatureStateKey<EditingBundle<TRow>>;
+export function editingModelKey<TRow>(): FeatureStateKey<EditingBundle_2<TRow>>;
 
 // @public (undocumented)
 type EditingOptions<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
@@ -2388,6 +2394,7 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
     // (undocumented)
     readonly density?: Readonly<ShallowRef<TableDensity>>;
+    readonly drawNow?: () => void;
     readonly feature: () => TableFeature<TRow>;
     // (undocumented)
     readonly featureHost: Readonly<ShallowRef<FeatureHostState<TRow>>>;
@@ -2573,6 +2580,8 @@ export interface FilterFieldClassNames {
     // (undocumented)
     readonly filterLabel?: string;
     // (undocumented)
+    readonly filterOptionsError?: string;
+    // (undocumented)
     readonly filterOptionsLoading?: string;
 }
 
@@ -2611,6 +2620,7 @@ export interface FilterFieldModel {
     readonly controls: readonly FilterFieldControl[];
     // (undocumented)
     readonly error?: unknown;
+    readonly errorText?: string;
     // (undocumented)
     readonly id: string;
     // (undocumented)
@@ -2669,9 +2679,11 @@ export type FilterHeaderControlModel = {
 } | {
     readonly kind: "select";
     readonly props: FilterHeaderSelectProps;
+    readonly errorText?: string;
 } | {
     readonly kind: "multi";
     readonly props: FilterHeaderMultiProps;
+    readonly errorText?: string;
 } | {
     readonly kind: "range";
     readonly className?: string;
@@ -2997,7 +3009,7 @@ export { FIND_BAR }
 // @public (undocumented)
 export const FIND_BUTTON: FeatureSlotKey<FindButtonControlProps>;
 
-// @public (undocumented)
+// @public
 export const FIND_MODEL: FeatureStateKey<FindInTableState>;
 
 // @public (undocumented)
@@ -3099,7 +3111,7 @@ export const GRID_ANNOUNCER: FeatureSlotKey<GridFocusAnnouncerSlotProps<GridFocu
 readonly className?: string;
 }>;
 
-// @public (undocumented)
+// @public
 export const GRID_FOCUS_MODEL: FeatureStateKey<GridFocusState>;
 
 // @public (undocumented)
@@ -3302,6 +3314,7 @@ export interface HeaderFilterChromeSlots<TRow> {
 export interface HeaderFilterModel<TRow> {
     // (undocumented)
     readonly controls: ReadonlyMap<string, VueHeaderFilterControlProps<TRow>>;
+    readonly headerAlone?: () => boolean;
 }
 
 // @public (undocumented)
@@ -3384,6 +3397,9 @@ export interface HistoryButtonsChromeProps extends UndoRedoControlProps {
 export { htmlGroupedHeaderPlan }
 
 export { inflateBodyCellRowSpans }
+
+// @public
+export function inOwnPopup(panel: Element | null | undefined, target: EventTarget | null, popup?: string): boolean;
 
 export { insertExtraRows }
 
@@ -3726,6 +3742,13 @@ export { PlaceFloatingMenu }
 
 export { placeMenuAtPoint }
 
+// @public
+export interface PopupLayer {
+    readonly appendTo: HTMLElement | undefined;
+    // (undocumented)
+    readonly teleported: true;
+}
+
 // @public (undocumented)
 export const PRINT_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly onPrint: () => void;
@@ -3752,7 +3775,7 @@ export function provideDataTableClassNames(read: () => DataTableClassNames): voi
 export function provideFeatureState(state: FeatureState): void;
 
 // @public
-export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs">, rail: TableRail, header: boolean, attrs: Attrs, row?: Pick<TableRowModel<TRow>, "attrs">): Record<string, unknown>;
+export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel">, rail: TableRail, header: boolean, attrs: Attrs, row?: Pick<TableRowModel<TRow>, "drawCell">): Record<string, unknown>;
 
 // @public
 export const rangeFieldPart: FilterFieldPart;
@@ -3842,6 +3865,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
+    readonly rowSelectionModel?: typeof useRowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
     readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
@@ -4042,12 +4066,11 @@ export type RowReorderFactory = <TRow>(onRowReorder: RowReorderHandler<TRow>, op
 
 // @public
 export interface RowReorderKit {
-    readonly button: (attrs: Readonly<Record<string, unknown>>, label: string) => VNodeChild;
-    readonly grip?: (attrs: Readonly<Record<string, unknown>>) => VNodeChild;
+    readonly button: (attrs: Readonly<Record<string, unknown>>, content: string | VNode) => VNodeChild;
     readonly menu: RowReorderControlSlots["Menu"];
 }
 
-// @public (undocumented)
+// @public
 export function rowReorderModelKey<TRow>(): FeatureStateKey<VueRowReorderModel<TRow>>;
 
 export { rowReorderSignature }
@@ -4094,6 +4117,25 @@ interface RowSelectionIds<TRow> {
     readonly rowKey: (row: TRow) => string;
     // (undocumented)
     readonly rows: readonly TRow[];
+}
+
+// @public (undocumented)
+interface RowSelectionOptions<TRow> {
+    // (undocumented)
+    readonly acrossPages?: MaybeRefOrGetter<boolean>;
+    // (undocumented)
+    readonly defaultSelectedIds?: readonly string[];
+    readonly enabled?: MaybeRefOrGetterOptional<boolean>;
+    // (undocumented)
+    readonly labels?: MaybeRefOrGetterOptional<TableLabels_2>;
+    // (undocumented)
+    readonly onSelectionChange?: (ids: string[]) => void;
+    // (undocumented)
+    readonly rowKey: (row: TRow) => string;
+    // (undocumented)
+    readonly rows: MaybeRefOrGetter<readonly TRow[]>;
+    // (undocumented)
+    readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
 }
 
 export { RowSlotKey }
@@ -4162,6 +4204,10 @@ export interface SavedViewsMenuChromeProps extends SavedViewsControlProps {
 export interface SavedViewsMenuSlots {
     // (undocumented)
     readonly Button: (props: ViewControlButtonProps) => VNodeChild;
+    readonly Error?: (props: {
+        readonly attrs: Attrs;
+        readonly text: string;
+    }) => VNodeChild;
     // (undocumented)
     readonly Input: (props: {
         readonly attrs: Attrs;
@@ -4175,10 +4221,14 @@ export interface SavedViewsMenuSlots {
 }
 
 // @public (undocumented)
-export const SavedViewsPanelChrome: DefineSetupFnComponent<SavedViewsPanelChromeProps, {}, {}, SavedViewsPanelChromeProps & {}, PublicProps>;
+export const SavedViewsPanelChrome: DefineSetupFnComponent<SavedViewsPanelChromeProps, {}, {}, SavedViewsPanelChromeProps_2<VNodeChild, CssProperties_2> & {
+readonly error?: unknown;
+} & {}, PublicProps>;
 
 // @public (undocumented)
-export type SavedViewsPanelChromeProps = SavedViewsPanelChromeProps_2<VNodeChild>;
+export type SavedViewsPanelChromeProps = SavedViewsPanelChromeProps_2<VNodeChild> & {
+    readonly error?: unknown;
+};
 
 export { SavedViewsPanelEmptyProps }
 
@@ -4372,6 +4422,7 @@ export interface SkeletonLoadingProps {
     readonly columns: number;
     readonly mobile: boolean;
     readonly rows: number;
+    readonly underHeader?: boolean;
 }
 
 export { slotRender }
@@ -4385,6 +4436,9 @@ export interface SortButtonProps<TRow> {
     // (undocumented)
     readonly context: HeaderContext<TRow>;
 }
+
+// @public
+export function sortGlyph(direction: SortDirection | undefined): VNode;
 
 // @public
 export interface SourceViewportOptions {
@@ -4555,6 +4609,20 @@ export const TABLE_ASSISTANT_ENTRY_PROPS: {
     };
 };
 
+// @public
+export const TABLE_PROP_DEFAULTS: {
+    searchable: boolean;
+    pager: boolean;
+    forceMobile: undefined;
+    urlSync: undefined;
+    multiSort: undefined;
+    fitColumns: undefined;
+    collapsibleColumnGroups: undefined;
+    scrollToTopOnChange: undefined;
+    isLoading: undefined;
+    isFetching: undefined;
+};
+
 // @public (undocumented)
 export type TableAssistantAvatars = TableAssistantAvatars_2<VNodeChild>;
 
@@ -4662,7 +4730,7 @@ export interface TableCellModel<TRow> {
 }
 
 // @public
-export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string, row?: Pick<TableRowModel<TRow>, "attrs">): Record<string, unknown>;
+export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string, row?: Pick<TableRowModel<TRow>, "drawCell">): Record<string, unknown>;
 
 // @public (undocumented)
 export interface TableChromeClassNames extends ColumnMenuClassNames, TableSummaryClassNames {
@@ -4972,6 +5040,7 @@ export interface TableRowModel<TRow> {
     readonly checkboxAttrs?: SelectionCheckboxAttrs;
     // (undocumented)
     readonly detail?: RowDetailModel;
+    readonly drawCell?: (attrs: Attrs) => Attrs;
     // (undocumented)
     readonly editActions?: () => VNodeChild;
     // (undocumented)
@@ -5106,6 +5175,9 @@ export interface ToolbarEntryProps {
     readonly presentation: ActionPresentation;
     read<T>(key: FeatureStateKey<T>): T | undefined;
 }
+
+// @public
+export function touchTarget(control: VNodeChild): VNode;
 
 // @public
 export function toVueAttrs(attrs: Attrs, options?: {
@@ -5335,6 +5407,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly columnWidths?: MaybeRefOrGetterOptional<Readonly<Record<string, number>>>;
     // (undocumented)
     readonly dir?: MaybeRefOrGetter<Direction>;
+    readonly drawnCount?: MaybeRefOrGetterOptional<number>;
     readonly featureLabels?: readonly Partial<TableLabels_2>[];
     // (undocumented)
     readonly fitColumns?: MaybeRefOrGetter<boolean>;
@@ -5392,7 +5465,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         dir: ComputedRef<Direction>;
         isMobile: Readonly<ShallowRef<boolean>>;
         groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
-            readonly align?: GroupedHeaderAlign;
+        readonly align?: GroupedHeaderAlign;
         }>) => HtmlGroupedHeaderCell[][] | null>;
         headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
         canRenameColumns: ComputedRef<boolean>;
@@ -5458,45 +5531,36 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     rowInventory: ComputedRef<TableRowInventory<TRow>>;
     source: ComputedRef<TableSource<TRow>>;
     selection: ComputedRef<RowSelection | undefined>;
-    desktop: ComputedRef<{
-        summary: TableSummaryModel<TRow> | undefined;
-        attrs: Record<string, unknown>;
-        headers: {
-            attrs: Record<string, unknown>;
-            selection: ((className?: string) => VNodeChild[]) | undefined;
-            rename: ((children: VNodeChild, classNames?: Readonly<Record<string, string | undefined>>) => VNodeChild[]) | undefined;
-            filter: ((className?: string) => VNodeChild[] | null) | undefined;
-            resizeAttrs: Readonly<Record<string, unknown>> | undefined;
-            key: string;
-            column: ColumnDef<TRow, unknown>;
-            sortAttrs?: Attrs;
-            context: HeaderContext<TRow, unknown>;
-        }[];
-        headerRowAttrs: Attrs;
-        rows: readonly TableRowModel<TRow>[];
-        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
-        headerCheckboxAttrs?: SelectionCheckboxAttrs;
-        columnCount: number;
-        actionsLabel?: string;
-        reorderLabel?: string;
-        expandLabel?: string;
-        railAttrs?: (rail: TableRail, header: boolean) => Attrs;
-        columnSpacers?: {
-            readonly start: number;
-            readonly end: number;
-        };
-        groupToggleProps: (cell: HeaderGroupCell) => ColumnGroupToggleProps | undefined;
-        headerPlan: HtmlGroupedHeaderCell[][] | null;
+    desktop: ComputedRef<    {
+    summary: TableSummaryModel<TRow> | undefined;
+    attrs: Record<string, unknown>;
+    headers: TableHeaderModel<TRow>[];
+    headerRowAttrs: Attrs;
+    rows: readonly TableRowModel<TRow>[];
+    bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
+    headerCheckboxAttrs?: SelectionCheckboxAttrs;
+    columnCount: number;
+    actionsLabel?: string;
+    reorderLabel?: string;
+    expandLabel?: string;
+    railAttrs?: (rail: TableRail, header: boolean) => Attrs;
+    columnSpacers?: {
+    readonly start: number;
+    readonly end: number;
+    };
+    groupToggleProps: (cell: HeaderGroupCell) => ColumnGroupToggleProps | undefined;
+    headerPlan: HtmlGroupedHeaderCell[][] | null;
     }>;
-    mobile: ComputedRef<{
-        summary: TableSummaryModel<TRow> | undefined;
-        attrs: Attrs;
-        rows: readonly TableRowModel<TRow>[];
-        bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
-        oneCardPerLine?: boolean;
+    mobile: ComputedRef<    {
+    summary: TableSummaryModel<TRow> | undefined;
+    attrs: Attrs;
+    rows: readonly TableRowModel<TRow>[];
+    bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
+    oneCardPerLine?: boolean;
     }>;
     bodyProjection: ComputedRef<TableBodyProjection<TRow>>;
     bodyWindow: Readonly<ShallowRef<BodyWindowModel<TRow> | undefined>>;
+    emptyUnderHeader: ComputedRef<boolean>;
     rowReorder: ComputedRef<VueRowReorderModel<TRow> | undefined>;
     state: TableFeatureState;
     active: Readonly<ShallowRef<boolean>>;
@@ -5506,7 +5570,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     grouping: Readonly<ShallowRef<TableGrouping<TRow> | undefined>>;
     tree: Readonly<ShallowRef<TableTree<TRow> | undefined>>;
     detail: Readonly<ShallowRef<TableRowDetail<TRow> | undefined>>;
-    editing: Readonly<ShallowRef<EditingBundle_2<TRow> | undefined>>;
+    editing: Readonly<ShallowRef<EditingBundle<TRow> | undefined>>;
     filterRuntime: ComputedRef<FilterRuntime_2<TRow> | undefined>;
     featureOptions: ComputedRef<Readonly<Record<string, unknown>>>;
     density: ComputedRef<TableDensity>;
@@ -5594,6 +5658,7 @@ export function useFeatureLifecycle<TRow>(options: {
     readonly rowSelection?: NonNullable<FeatureMountContext<TRow>["rowSelection"]>;
     readonly scrollToRow?: NonNullable<FeatureMountContext<TRow>["scrollToRow"]>;
     readonly scrollToColumn?: NonNullable<FeatureMountContext<TRow>["scrollToColumn"]>;
+    readonly drawNow?: NonNullable<FeatureMountContext<TRow>["drawNow"]>;
     readonly bodyProjection?: NonNullable<FeatureMountContext<TRow>["bodyProjection"]>;
     readonly runtime: TableRuntime<TRow>;
     readonly root: FeatureMountContext<TRow>["root"];
@@ -5684,6 +5749,9 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
 // @public (undocumented)
 export function useFullscreen(element: MaybeRefOrGetter<HTMLElement | null | undefined>, activity?: MaybeRefOrGetter<boolean>): ComputedRef<FullscreenState>;
 
+// @public
+export function useFullscreenContainer(): () => HTMLElement | undefined;
+
 // @public (undocumented)
 export function useHeaderFilter<TRow>(input: MaybeRefOrGetter<HeaderFilterOptions<TRow>>): ComputedRef<    {
 open: boolean;
@@ -5726,6 +5794,12 @@ export function useMobileCardsModel<TRow>(table: UseDataTableResult<TRow>, deskt
 export function useOutsideDismiss(enabled: () => boolean, document: () => Document | undefined, inside: () => readonly (Element | null | undefined)[], onOutside: (event: MouseEvent) => void): void;
 
 // @public
+export function usePopupDirection(field: () => HTMLElement | null | undefined, away: () => boolean): readonly [ComputedRef<CSSProperties | undefined>, () => void];
+
+// @public
+export function usePopupLayer(): () => PopupLayer;
+
+// @public
 export function useRegisteredFilterRender<TRow>(input: MaybeRefOrGetter<Pick<FilterHeaderControlOptions<TRow>, "def" | "source" | "labels" | "registry" | "className">>): ComputedRef<VNodeChild | undefined>;
 
 // @public
@@ -5733,6 +5807,9 @@ export function useRowMoveFrame(parts: RowMoveParts, props: RowMoveMenuSlotProps
 
 // @public
 export function useRowMoveSession(props: RowMoveMenuSlotProps): () => RowMoveTicket;
+
+// @public
+function useRowSelection<TRow>(input: MaybeRefOrGetter<RowSelectionOptions<TRow>>, active?: Readonly<ShallowRef<boolean>>): RowSelection;
 
 // @public
 interface UseSavedViewsOptions extends SavedViewsControllerOptions {

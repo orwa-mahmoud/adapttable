@@ -224,6 +224,7 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
     // (undocumented)
     readonly density?: Readonly<ShallowRef<TableDensity>>;
+    readonly drawNow?: () => void;
     readonly feature: () => TableFeature<TRow>;
     // (undocumented)
     readonly featureHost: Readonly<ShallowRef<FeatureHostState<TRow>>>;
@@ -381,6 +382,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
+    readonly rowSelectionModel?: typeof useRowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
     readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
@@ -474,6 +476,25 @@ interface RowSelectionIds<TRow> {
     readonly rowKey: (row: TRow) => string;
     // (undocumented)
     readonly rows: readonly TRow[];
+}
+
+// @public (undocumented)
+interface RowSelectionOptions<TRow> {
+    // (undocumented)
+    readonly acrossPages?: MaybeRefOrGetter<boolean>;
+    // (undocumented)
+    readonly defaultSelectedIds?: readonly string[];
+    readonly enabled?: MaybeRefOrGetterOptional<boolean>;
+    // (undocumented)
+    readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
+    // (undocumented)
+    readonly onSelectionChange?: (ids: string[]) => void;
+    // (undocumented)
+    readonly rowKey: (row: TRow) => string;
+    // (undocumented)
+    readonly rows: MaybeRefOrGetter<readonly TRow[]>;
+    // (undocumented)
+    readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
 }
 
 // @public
@@ -685,6 +706,7 @@ export interface TableRowModel<TRow> {
     readonly checkboxAttrs?: SelectionCheckboxAttrs;
     // (undocumented)
     readonly detail?: RowDetailModel;
+    readonly drawCell?: (attrs: Attrs) => Attrs;
     // (undocumented)
     readonly editActions?: () => VNodeChild;
     // (undocumented)
@@ -836,6 +858,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly columnWidths?: MaybeRefOrGetterOptional<Readonly<Record<string, number>>>;
     // (undocumented)
     readonly dir?: MaybeRefOrGetter<Direction>;
+    readonly drawnCount?: MaybeRefOrGetterOptional<number>;
     readonly featureLabels?: readonly Partial<TableLabels>[];
     // (undocumented)
     readonly fitColumns?: MaybeRefOrGetter<boolean>;
@@ -934,6 +957,9 @@ export interface UseFrontendDataOptions<TRow> extends UseTableUrlStateOptions, S
     // (undocumented)
     readonly refetch?: () => Promise<unknown> | void;
 }
+
+// @public
+function useRowSelection<TRow>(input: MaybeRefOrGetter<RowSelectionOptions<TRow>>, active?: Readonly<ShallowRef<boolean>>): RowSelection;
 
 // @public
 export interface UseTableUrlStateOptions {

@@ -445,6 +445,7 @@ import { isDangerColor } from '@adapttable/core/binding';
 import { isDeclarativeFilters } from '@adapttable/core/binding';
 import { isDraftChecked } from '@adapttable/core/editing';
 import { isExtraEntry } from '@adapttable/core/binding';
+import { isFromPopup } from '@adapttable/core/binding';
 import { isMatchedCell } from '@adapttable/core/binding';
 import { isMultiSelectEditor } from '@adapttable/core/editing';
 import { isPinnedSummaryRowId } from '@adapttable/core';
@@ -530,6 +531,7 @@ import { PlaceFloatingMenu } from '@adapttable/core/binding';
 import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { PlainSlotKey } from '@adapttable/core/binding';
 import { Props } from '@adapttable/core';
+import { Provider } from 'react';
 import { QueryAggregate } from '@adapttable/core';
 import { QueryCondition } from '@adapttable/core';
 import { QueryExtensions } from '@adapttable/core';
@@ -764,6 +766,7 @@ import { virtualColumnSpan } from '@adapttable/core/binding';
 import { VirtualItemMeta } from '@adapttable/core';
 import { VirtualTableRow } from '@adapttable/core';
 import { visibleRowActions } from '@adapttable/core/binding';
+import { watchBoxEnd } from '@adapttable/core/binding';
 import { WidthColumn } from '@adapttable/core/binding';
 import { windowGroupedEntries } from '@adapttable/core';
 import { withKitEnvironment } from '@adapttable/core/binding';
@@ -857,6 +860,7 @@ export interface AdapterFindButtonProps extends ToolbarEntrySlotProps {
 export interface AdapterGroupingComponents {
     readonly GroupHeaderCard: AdapterFeatureComponent<GroupHeaderCardSlotProps<unknown>>;
     readonly GroupHeaderRow: AdapterFeatureComponent<GroupHeaderRowSlotProps<unknown>>;
+    readonly renders?: readonly FeatureRender<never>[];
 }
 
 // @public
@@ -870,6 +874,7 @@ export interface AdapterGroupingPanelComponents {
     GroupHeaderCard: AdapterFeatureComponent<GroupHeaderCardSlotProps<unknown>>;
     GroupHeaderRow: AdapterFeatureComponent<GroupHeaderRowSlotProps<unknown>>;
     GroupingPanel: AdapterFeatureComponent<GroupingPanelSlotProps<unknown>>;
+    readonly renders?: readonly FeatureRender<never>[];
 }
 
 // @public
@@ -1238,7 +1243,7 @@ export type ChromeBodyDraw = <TRow>(props: ChromeBodySlotProps<TRow>) => ReactNo
 export function ChromeBodyGate<TRow>(input: {
     readonly chrome: TableChrome<TRow>;
     readonly props: ComposedTableProps<TRow>;
-    readonly windowsItself?: boolean;
+    readonly windowsLongLists?: boolean;
     readonly children: (body: ChromeBodyData<TRow>) => ReactNode;
 }): ReactNode;
 
@@ -1817,6 +1822,7 @@ export function createRowReorderHandle(kit: KitPrimitivesOf<"IconButton"> & (Kit
 // @public
 export function createSavedViewsMenu(kit: KitPrimitivesOf<"Button" | "IconButton" | "TextInput" | "Popover" | "Divider"> & {
     readonly deleteIcon: ReactNode;
+    readonly Text?: KitPrimitives["Text"];
     readonly usePartClass?: KitUsePartClass;
 }, useLook: () => KitSavedViewsLook): (props: Readonly<SavedViewsSlotProps>) => ReactElement;
 
@@ -1926,7 +1932,7 @@ export interface DataTableShellToolbarProps<TRow> {
 // @public
 export function DataTableShellView<TRow>(input: {
     readonly shell: DataTableShellResult<TRow>;
-    readonly windowsItself?: boolean;
+    readonly windowsLongLists?: boolean;
     readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode;
 
@@ -2035,6 +2041,7 @@ export interface DesktopRowWiring<TRow> {
     isCellFlashing: SharedTableRenderProps<TRow>["isCellFlashing"];
     labels: Required<TableLabels>;
     leads: PinLeads;
+    measuredIndex?: number;
     measureElement?: (element: Element | null) => void;
     measureRef: ((element: Element | null) => void) | undefined;
     measureRowPair?: RowPairMeasurer;
@@ -2147,6 +2154,7 @@ export interface DesktopTableChromeProps<TRow> {
     readonly applyHeaderRowProps?: boolean;
     readonly assembly: DesktopTableAssembly<TRow>;
     readonly beforeTable?: ReactNode;
+    readonly bodyEnd?: ReactNode;
     readonly bodyProps?: Record<string, unknown>;
     readonly classNames?: DesktopTableChromeClassNames;
     readonly frame?: (scrollBox: ReactNode) => ReactNode;
@@ -3184,6 +3192,8 @@ export { isDraftChecked }
 
 export { isExtraEntry }
 
+export { isFromPopup }
+
 export { isMatchedCell }
 
 export { isMultiSelectEditor }
@@ -3206,6 +3216,7 @@ export { KeyedVirtualization }
 
 // @public
 export interface KeyedWindow extends KeyedVirtualization {
+    printing?: boolean;
     scrollToIndex?: (index: number) => void;
 }
 
@@ -3213,6 +3224,7 @@ export interface KeyedWindow extends KeyedVirtualization {
 export type KeyedWindowSlotProps = KeyedWindowSlotProps_2<KeyedWindow, ReactNode> & {
     listRoot?: RefObject<Element | null>;
     cards?: readonly CardLineItem[];
+    printBox?: () => HTMLElement | null;
 };
 
 // @public
@@ -3302,6 +3314,7 @@ export interface KitCardsLook {
     readonly detail: CSSProperties;
     readonly field: (labelled: boolean, compact: boolean) => CSSProperties;
     readonly grid: (compact: boolean) => CSSProperties;
+    readonly total?: CSSProperties;
 }
 
 // @public
@@ -3453,7 +3466,7 @@ export interface KitDesktopTable<TExtra> {
     readonly Row: ComponentType<KitDesktopRowProps>;
     readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
     readonly SortLabel: ComponentType<KitSortLabelProps>;
-    readonly useChrome: <TRow>(props: KitDesktopTableProps<TRow, TExtra>, assembly: DesktopTableAssembly<TRow>) => Omit<DesktopTableChromeProps<TRow>, "assembly" | "renderLeading" | "renderTrailing" | "renderPlanCell" | "renderLeaf" | "renderRow" | "renderGroup" | "renderExtra" | "renderVirtualPad" | "renderSummary">;
+    readonly useChrome: <TRow>(props: KitDesktopTableProps<TRow, TExtra>, assembly: DesktopTableAssembly<TRow>) => Omit<DesktopTableChromeProps<TRow>, "assembly" | "renderLeading" | "renderTrailing" | "renderPlanCell" | "renderLeaf" | "renderRow" | "renderGroup" | "renderExtra" | "renderVirtualPad" | "renderSummary" | "bodyEnd">;
     readonly usePaint: (stickyHeader: boolean) => KitDesktopPaint;
     readonly usePartClass?: KitUsePartClass;
     readonly widths: {
@@ -3521,6 +3534,7 @@ export interface KitGroupHeader {
     readonly Row: ComponentType<KitDesktopRowProps>;
     readonly Text: ComponentType<KitGroupTextProps>;
     readonly Toggle: ComponentType<KitGroupToggleProps>;
+    readonly touchCheckbox?: boolean;
     readonly useLook: () => KitGroupLook;
 }
 
@@ -3552,6 +3566,7 @@ export interface KitGroupLook {
 export interface KitGroupRowProps<TRow> extends KitGroupHeaderProps<TRow> {
     readonly getCellProps: (column: ColumnDef<TRow>) => Record<string, unknown>;
     readonly leadingCells: number;
+    readonly measured?: NonNullable<GroupHeaderRowSlotProps["measured"]>;
     readonly showActions: boolean;
 }
 
@@ -3632,10 +3647,7 @@ export interface KitMobileCards<TExtra> {
     }) => ReactNode;
     readonly Select: ComponentType<KitCardSelectProps>;
     readonly splitTitle?: boolean;
-    readonly SummaryCard: ComponentType<{
-        readonly fields: readonly KitSummaryField[];
-        readonly compact: boolean;
-    }>;
+    readonly SummaryCard: ComponentType<KitSummaryCardProps>;
     readonly summaryPlacement: "last-card" | "after-list";
     readonly useChrome: <TRow>(props: KitMobileCardsProps<TRow, TExtra>, compact: boolean) => Pick<MobileCardsChromeProps, "hosts" | "listProps" | "listStyle" | "classNames" | "dir">;
     readonly useLook: () => KitCardsLook;
@@ -3844,6 +3856,7 @@ export interface KitSelectProps extends KitDataAttributes {
 // @public
 export interface KitSkeletonShape {
     readonly actions: boolean;
+    readonly inTable?: boolean;
     readonly mobile: boolean;
 }
 
@@ -3858,6 +3871,13 @@ export interface KitSortLabelProps {
 }
 
 // @public
+export interface KitSummaryCardProps {
+    readonly compact: boolean;
+    readonly fields: readonly KitSummaryField[];
+    readonly totals: ReactNode;
+}
+
+// @public
 export interface KitSummaryField {
     readonly key: string;
     readonly label: ReactNode;
@@ -3868,12 +3888,15 @@ export interface KitSummaryField {
 export interface KitTable {
     readonly body: <TRow>(view: DataTableShellResult<TRow>, headerOffset: number, props: KitTableProps<TRow>) => ReactNode;
     readonly empty: (labels: Required<TableLabels>, onClear: (() => void) | undefined) => ReactNode;
+    readonly emptyInTable?: boolean;
     readonly error: (state: TableErrorState, labels: Required<TableLabels>) => ReactNode;
     readonly footer: <TRow>(view: DataTableShellResult<TRow>) => ReactNode;
     readonly Frame: (props: KitTableFrameProps) => ReactNode;
+    readonly loadingLine?: (width: string) => ReactNode;
+    readonly loadsItself?: <TRow>(view: DataTableShellResult<TRow>, props: KitTableProps<TRow>) => boolean;
     readonly skeleton: (rows: number, columns: number, labels: Required<TableLabels>, shape: KitSkeletonShape) => ReactNode;
     readonly toolbar: <TRow>(props: KitToolbarProps<TRow>) => ReactNode;
-    readonly windowsItself?: boolean;
+    readonly windowsLongLists?: boolean;
 }
 
 // @public
@@ -4028,6 +4051,14 @@ export interface LiveRegionProps {
     statusRole?: boolean;
 }
 
+// @public
+export const loadingLineWidth: (column: number) => string;
+
+// @public
+export function LoadingStatus(input: Readonly<{
+    label: string;
+}>): ReactElement;
+
 export { logicalAlign }
 
 // @public
@@ -4137,7 +4168,7 @@ export type MobileCardGrouping<TRow> = Pick<NonNullable<SharedTableRenderProps<T
 };
 
 // @public
-export type MobileCardListProps<TRow> = Pick<SharedTableRenderProps<TRow>, "table" | "rows" | "getRowId" | "rowEntries" | "rowWindowed" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "extraRows" | "assembly" | "expansion" | "editing" | "rowReorder" | "windowStart" | "cardSetSize" | "measureElement" | "onRowClick" | "rowClassName" | "rowStyle" | "rowHeight" | "isCellFlashing" | "renderRowDetail" | "renderCard" | "rowActionsLayout" | "renderRowActions" | "confirm"> & {
+export type MobileCardListProps<TRow> = Pick<SharedTableRenderProps<TRow>, "table" | "rows" | "getRowId" | "rowEntries" | "rowWindowed" | "firstEntry" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "extraRows" | "assembly" | "expansion" | "editing" | "rowReorder" | "windowStart" | "cardSetSize" | "measureElement" | "onRowClick" | "rowClassName" | "rowStyle" | "rowHeight" | "isCellFlashing" | "renderRowDetail" | "renderCard" | "rowActionsLayout" | "renderRowActions" | "confirm"> & {
     readonly rowActions?: readonly RowAction<TRow>[];
     readonly grouping?: MobileCardGrouping<TRow>;
     readonly tree?: {
@@ -4278,6 +4309,13 @@ export function OptionalSidePanel(input: {
 
 export { orderedCardEntries }
 
+// @public
+export const OVERLAY_LAYER: {
+    readonly panel: 10050;
+    readonly list: 10051;
+    readonly modal: 10060;
+};
+
 export { OVERLAY_MOTION }
 
 // @public
@@ -4392,7 +4430,7 @@ export { PivotAddProps }
 
 // @public
 export interface PivotAggProps extends PivotAggProps_2 {
-    readonly optionLabels: Readonly<Record<AggregateName, string>>;
+    readonly optionLabels?: Readonly<Record<AggregateName, string>>;
 }
 
 export { PivotConfig }
@@ -4428,6 +4466,17 @@ export type PivotZoneProps = PivotZoneProps_2<ReactNode>;
 export { PlaceFloatingMenu }
 
 export { placeMenuAtPoint }
+
+// @public
+export const POINTER_TARGET: CSSProperties;
+
+// @public
+export const PortalContainerProvider: Provider<HTMLElement | undefined>;
+
+// @public
+export function PressArea(input: Readonly<{
+    children: ReactNode;
+}>): ReactElement;
 
 // @public
 export interface PrintToolbar {
@@ -4903,7 +4952,9 @@ export type SavedViewRowControl = SavedViewRowControl_2<ReactNode>;
 export function SavedViewsPanelChrome(input: Readonly<SavedViewsPanelChromeProps>): JSX.Element;
 
 // @public
-export type SavedViewsPanelChromeProps = SavedViewsPanelChromeProps_2<ReactNode, CSSProperties>;
+export type SavedViewsPanelChromeProps = SavedViewsPanelChromeProps_2<ReactNode, CSSProperties> & {
+    readonly error?: unknown;
+};
 
 export { SavedViewsPanelEmptyProps }
 
@@ -4991,10 +5042,12 @@ export interface SharedTableRenderProps<TRow> {
     columnWindow?: ColumnWindow<TRow>;
     confirm: ConfirmHandler;
     editing?: EditableCellEditing<TRow>;
+    emptyUnderHeader?: boolean;
     expansion?: RowExpansionState;
     extraRows?: readonly ExtraRow[];
     filterDefs?: readonly FilterDef<TRow>[];
     filterRegistry?: FilterTypeRegistry;
+    firstEntry?: number;
     fitColumns?: boolean;
     getCellSpan?: GetCellSpan<TRow>;
     getRowId: (row: TRow) => string;
@@ -5015,6 +5068,7 @@ export interface SharedTableRenderProps<TRow> {
     groupingPanel?: GroupingPanelState;
     headerFilters?: boolean;
     isCellFlashing?: (rowId: string, columnKey: string) => boolean;
+    loadingRows?: (Row: ComponentType<KitDesktopRowProps>, Cell: ComponentType<KitDesktopCellProps>, assembly: DesktopTableAssembly<TRow>) => ReactNode;
     maxHeight?: number;
     measureElement?: (element: Element | null) => void;
     measureRowPair?: RowPairMeasurer;
@@ -5336,6 +5390,7 @@ export interface TableChrome<TRow> {
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
+    emptyUnderHeader?: boolean;
     emptyVariant: "noData" | "noResults";
     errorState?: TableErrorState;
     featureNotices: readonly FeatureNotice[];
@@ -5822,6 +5877,9 @@ export function useOverlayTransition(open: boolean, exitMs?: number): OverlayTra
 export function usePlainChromeBodyData<TRow>(chrome: TableChrome<TRow>, props: BaseDataTableProps<TRow>): ChromeBodyData<TRow>;
 
 // @public
+export function usePortalContainer(): HTMLElement | undefined;
+
+// @public
 export function usePublishTableRuntime<TRow>(reader: TableRuntimeReader<TRow>): void;
 
 // @public
@@ -5962,6 +6020,11 @@ export { ValidationCheckResult }
 export { ValidationTarget }
 
 // @public
+export function verticalDotsGlyph<TProps extends object>(Frame: ComponentType<TProps & {
+    children: ReactNode;
+}>): (props: Readonly<TProps>) => ReactNode;
+
+// @public
 export interface ViewControlsToolbar {
     density: "comfortable" | "compact";
     isFullscreen?: boolean;
@@ -5987,6 +6050,8 @@ export { VirtualItemMeta }
 export { VirtualTableRow }
 
 export { visibleRowActions }
+
+export { watchBoxEnd }
 
 export { WidthColumn }
 

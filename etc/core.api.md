@@ -337,7 +337,7 @@ export function bodyRowEntries<TRow>(rows: readonly {
     sourceIndex?: number;
 }[], tree?: {
     entries: readonly TreeEntry<TRow>[];
-}): BodyRowEntry<TRow>[];
+}, firstEntry?: number): BodyRowEntry<TRow>[];
 
 // @public
 export interface BodyRowEntry<TRow> {
@@ -2514,6 +2514,9 @@ export interface GroupingContribution<TRow> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -4744,6 +4747,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;
@@ -5151,6 +5155,7 @@ export interface TableViewStore extends ViewStateSubscription<TableViewState>, O
 // @public
 export interface TableVirtualization<TRow> {
     enabled: boolean;
+    firstEntry?: number;
     measureElement?: (node: Element | null) => void;
     measureRowPair?: RowPairMeasurer;
     paddingBottom: number;

@@ -496,6 +496,7 @@ export class AdaptFilterPopover {
     protected readonly availableHeight: Signal<number>;
     // (undocumented)
     protected closed(): void;
+    protected done(): void;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
     // (undocumented)
     protected shown(): void;
@@ -741,6 +742,7 @@ export class AdaptPrintButton {
 export class AdaptSavedViewsMenu implements OnInit {
     // (undocumented)
     protected apply(name: string): void;
+    protected readonly errorText: Signal<string | undefined>;
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -791,6 +793,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 // @public
 export class AdaptSavedViewsPanel {
     readonly className: InputSignal<string | undefined>;
+    readonly error: InputSignal<unknown>;
     readonly footer: InputSignal<string | TemplateRef<unknown> | undefined>;
     readonly labels: InputSignal<Partial<TableLabels> | undefined>;
     readonly onApply: InputSignal<(name: string) => void>;
@@ -842,6 +845,11 @@ export class AdaptSavedViewsPanel {
             "required": false;
             "isSignal": true;
         };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
         "className": {
             "alias": "className";
             "required": false;
@@ -862,6 +870,7 @@ export class AdaptTableSkeleton {
     protected readonly columnKeys: Signal<number[]>;
     readonly columns: InputSignal<number>;
     readonly hasActions: InputSignal<boolean>;
+    readonly hasHeader: InputSignal<boolean>;
     readonly labels: InputSignal<Required<TableLabels>>;
     // @internal
     protected lineWidth(column: number): string;
@@ -889,6 +898,11 @@ export class AdaptTableSkeleton {
         "labels": {
             "alias": "labels";
             "required": true;
+            "isSignal": true;
+        };
+        "hasHeader": {
+            "alias": "hasHeader";
+            "required": false;
             "isSignal": true;
         };
         "hasActions": {

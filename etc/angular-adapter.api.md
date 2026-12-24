@@ -305,6 +305,7 @@ import { NestedTableParent } from '@adapttable/core';
 import { nextChecklistViewport } from '@adapttable/core/binding';
 import { nextPinSide } from '@adapttable/core/binding';
 import { offersAllMatching } from '@adapttable/core/binding';
+import { OnDestroy } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { OPEN_PALETTE_COMMAND } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
@@ -357,7 +358,6 @@ import { RowActionsLayout } from '@adapttable/core';
 import { RowActionsRenderContext } from '@adapttable/core';
 import { RowClickProps } from '@adapttable/core/binding';
 import { rowClickProps } from '@adapttable/core/binding';
-import { RowDropPosition } from '@adapttable/core';
 import { RowEditActionsLayout } from '@adapttable/core/binding';
 import { RowEditActionsProps } from '@adapttable/core/binding';
 import { RowEditButtonProps } from '@adapttable/core/binding';
@@ -384,6 +384,7 @@ import { runRowAction } from '@adapttable/core';
 import { RuntimeChromeInput } from '@adapttable/core/binding';
 import { SAVED_VIEWS } from '@adapttable/core/binding';
 import { SavedView } from '@adapttable/core';
+import { savedViewsErrorText } from '@adapttable/core/binding';
 import { SavedViewsSlotProps } from '@adapttable/core/binding';
 import { SEARCH_ICON } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
@@ -1462,7 +1463,7 @@ export class AdaptChecklistChrome<TRow> {
     };
     protected read(): void;
     readonly slots: InputSignal<ChecklistSlots>;
-    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "allFilteredRows" | "setExtra" | "setExtras" | "facets">>;
+    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "setExtra" | "setExtras" | "allFilteredRows" | "facets">>;
     // (undocumented)
     protected readonly windowedListStyle: {
         "max-height": null;
@@ -2081,6 +2082,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly dir: InputSignal<Direction | undefined>;
     protected readonly dockedPanel: Signal<TemplateRef<unknown> | undefined>;
     protected readonly dockedSide: Signal<SidePanelSide>;
+    // @internal
+    protected readonly emptyUnderHeader: Signal<boolean>;
     readonly emptyView: Signal<TemplateRef<TableEmptyContext> | undefined>;
     readonly error: InputSignal<Error | null | undefined>;
     readonly errorView: Signal<TemplateRef<TableErrorContext> | undefined>;
@@ -2098,6 +2101,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // @internal
     protected readonly findBarSlot: FeatureSlotKey<FindBarProps>;
     readonly forceMobile: InputSignal<boolean | undefined>;
+    protected fullscreenElement(root: HTMLElement): HTMLElement;
     // @internal
     protected readonly groupingPanelSlot: FeatureSlotKey<GroupingPanelSlotProps<unknown>>;
     // @internal
@@ -2459,12 +2463,12 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs;
     bodyTemplate(): TemplateRef<unknown> | undefined;
     protected readonly boxAttrs: Attrs;
-    protected cellPaint(entry: BodyRow<TRow>, summary: boolean): CssProperties | undefined;
     protected dragMarkers(entry: BodyRow<TRow>, summary: boolean): {
-        dragging: "" | null;
-        drop: RowDropPosition | null;
-        paint: CssProperties | undefined;
-    };
+        readonly dragging: string | null;
+        readonly drop: string | null;
+        readonly paint: CssProperties | undefined;
+        readonly cells: CssProperties | undefined;
+    } | undefined;
     readonly embedded: InputSignal<boolean>;
     protected painted(attrs: Attrs, paint: CssProperties | undefined): Attrs;
     readonly railMin: InputSignal<number>;
@@ -2612,6 +2616,9 @@ export abstract class AdaptDesktopTableModel<TRow> extends AdaptTableSurface<TRo
     protected readonly rowEditActionsSlot: FeatureSlotKey<RowEditActionsProps<unknown>>;
     // (undocumented)
     protected rowId(row: TRow): string;
+    protected sortDirection(column: {
+        key: string;
+    }): "asc" | "desc" | undefined;
     // (undocumented)
     protected sortIndex(column: {
         key: string;
@@ -2954,6 +2961,7 @@ export class AdaptFilterHeaderControlChrome<TRow> extends AdaptFilterHeaderContr
     protected readonly multiProps: Signal<FilterHeaderMultiProps>;
     ngOnInit(): void;
     protected readonly options: WritableSignal<readonly FilterOption[]>;
+    protected readonly optionsError: WritableSignal<unknown>;
     protected readonly rangeLower: Signal<FilterHeaderRangeProps>;
     protected readonly rangeUpper: Signal<FilterHeaderRangeProps | null>;
     protected readonly selectProps: Signal<FilterHeaderSelectProps>;
@@ -3129,6 +3137,27 @@ export abstract class AdaptFilterHeaderRowModel<TRow> {
 }
 
 // @public
+export class AdaptFilterOptionsError {
+    readonly error: InputSignal<unknown>;
+    readonly labels: InputSignal<Pick<TableLabels, "errorMessage"> | undefined>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterOptionsError, "adapt-filter-options-error", never, {
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
+        "labels": {
+            "alias": "labels";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFilterOptionsError, never>;
+}
+
+// @public
 export abstract class AdaptFilterOptionsModel<TRow> implements OnInit {
     // (undocumented)
     protected readonly choices: WritableSignal<Signal<FilterOptionsState> | undefined>;
@@ -3278,6 +3307,39 @@ export class AdaptFindField {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFindField, never>;
+}
+
+// @public
+export class AdaptFloatingDetails implements OnDestroy {
+    constructor();
+    readonly adaptFloatingDetails: InputSignal<HTMLElement>;
+    dismiss(event: Event): void;
+    // (undocumented)
+    protected follow(): void;
+    readonly matchWidth: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    ngOnDestroy(): void;
+    readonly place: InputSignal<PlaceFloatingMenu>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<AdaptFloatingDetails, "details[adaptFloatingDetails]", ["adaptFloatingDetails"], {
+        "adaptFloatingDetails": {
+            "alias": "adaptFloatingDetails";
+            "required": true;
+            "isSignal": true;
+        };
+        "place": {
+            "alias": "place";
+            "required": true;
+            "isSignal": true;
+        };
+        "matchWidth": {
+            "alias": "matchWidth";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFloatingDetails, never>;
 }
 
 // @public
@@ -3902,7 +3964,11 @@ export class AdaptNativeExamples {
 export class AdaptNativeMoveMenu {
     constructor();
     readonly adaptNativeMoveMenu: InputSignal<RowMoveMenuSlotProps>;
+    readonly choose: (action: () => void) => void;
+    protected dismiss(event: Event): void;
     finish(answer: () => void): void;
+    // (undocumented)
+    protected toggled(): void;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<AdaptNativeMoveMenu, "details[adaptNativeMoveMenu]", ["adaptNativeMoveMenu"], {
         "adaptNativeMoveMenu": {
@@ -4389,6 +4455,10 @@ export class AdaptSavedViewsPanelChrome {
     protected readonly emptyProps: Signal<    {
     message: string;
     }>;
+    readonly error: InputSignal<unknown>;
+    protected readonly errorProps: Signal<    {
+    message: string;
+    } | undefined>;
     readonly footer: InputSignal<string | TemplateRef<unknown> | undefined>;
     protected readonly footerNode: Signal<TemplateRef<unknown> | undefined>;
     protected readonly footerText: Signal<string>;
@@ -4452,6 +4522,11 @@ export class AdaptSavedViewsPanelChrome {
         };
         "footer": {
             "alias": "footer";
+            "required": false;
+            "isSignal": true;
+        };
+        "error": {
+            "alias": "error";
             "required": false;
             "isSignal": true;
         };
@@ -4987,7 +5062,7 @@ export class AdaptTableAssistantChrome {
         part: string;
         children: TemplateRef<unknown>;
     } | {
-        dir?: "ltr" | "rtl" | undefined;
+        dir?: Direction | undefined;
         open: boolean;
         onClose: () => void;
         className?: string | undefined;
@@ -5040,7 +5115,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"start" | "end">;
+    readonly side: InputSignal<"end" | "start">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {
@@ -6121,6 +6196,7 @@ export { filterOpLabel }
 
 // @public
 export interface FilterOptionsState {
+    readonly error?: unknown;
     readonly loading: boolean;
     readonly options: readonly FilterOption[];
 }
@@ -6147,6 +6223,7 @@ export interface FiltersView {
     readonly form: Signal<FiltersFormSlotProps<unknown>>;
     readonly header: boolean;
     readonly headerProps: Signal<ReadonlyMap<string, FilterHeaderControlProps<unknown>>>;
+    readonly keepsHeader?: Signal<boolean>;
     readonly mode: FiltersMode;
     readonly open: Signal<boolean>;
     readonly overlay: Signal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
@@ -6488,6 +6565,9 @@ export function injectPopoverSpace(options: {
 export function injectRowDetail<TRow>(options: RowDetailInjectOptions): Signal<TableRowDetail<TRow>> | undefined;
 
 // @public
+export function injectRowMoveMenuSession(input: RowMoveMenuSessionOptions): RowMoveMenuSession;
+
+// @public
 export function injectRowReorder<TRow>(options: RowReorderStateOptions<TRow>): Signal<RowReorderState<TRow>> | undefined;
 
 // @public
@@ -6822,6 +6902,21 @@ export function rowEditingSignature<TRow>(editing: EditableCellEditing<TRow> | u
 // @public
 export function rowIsDirty<TRow>(editing: EditableCellEditing<TRow> | undefined, rowId: string): boolean;
 
+// @public
+export interface RowMoveMenuSession {
+    readonly finish: (action: () => void) => void;
+    readonly openChanged: (open: boolean) => void;
+    readonly select: (action: () => void) => void;
+}
+
+// @public
+export interface RowMoveMenuSessionOptions {
+    readonly close: () => void;
+    readonly props: Signal<RowMoveMenuSlotProps>;
+    readonly takesEscape?: (event: KeyboardEvent) => boolean;
+    readonly trigger: () => HTMLElement | null | undefined;
+}
+
 export { RowMoveMenuSlotProps }
 
 // @public
@@ -6894,6 +6989,8 @@ export interface RuntimeTableOptions<TRow> extends Pick<RuntimeChromeInput<TRow>
 }
 
 export { SAVED_VIEWS }
+
+export { savedViewsErrorText }
 
 // @public
 export interface SavedViewsPanelSlots {
@@ -6979,6 +7076,7 @@ export { slotRender }
 // @public
 export interface SlotTable {
     readonly announce?: (message: string) => void;
+    readonly dir?: () => Direction;
     readonly featureHost: FeatureHostState_2;
     readonly featureState?: FeatureState;
     readonly labels?: () => TableLabels;
@@ -7250,6 +7348,7 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     }> | undefined;
     readonly drawnIndex: (index: number, rowId: string) => number;
     readonly drawnRows: Signal<readonly TRow[]>;
+    readonly emptyUnderHeader?: Signal<boolean>;
     readonly filters: FiltersView | undefined;
     readonly findBar: Signal<FindBarProps> | undefined;
     readonly isCellFlashing: (rowId: string, columnKey: string) => boolean;

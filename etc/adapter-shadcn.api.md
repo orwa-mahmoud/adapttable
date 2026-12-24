@@ -97,6 +97,7 @@ export function SavedViewsPanel(props: Readonly<SavedViewsPanelProps>): JSX.Elem
 export interface SavedViewsPanelProps {
     readonly className?: string;
     readonly classNames?: DataTableClassNames;
+    readonly error?: unknown;
     readonly footer?: ReactNode;
     readonly labels?: TableLabels;
     readonly onApply: (name: string) => void;
@@ -280,6 +281,7 @@ export const shadcnClassNames: {
     viewsInput: string;
     viewsSave: string;
     viewsDivider: string;
+    viewsError: string;
     bulkBar: string;
     bulkButton: string;
     bulkError: string;

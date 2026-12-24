@@ -1256,6 +1256,7 @@ export interface TableChrome<TRow> {
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
+    emptyUnderHeader?: boolean;
     emptyVariant: "noData" | "noResults";
     errorState?: TableErrorState;
     featureNotices: readonly FeatureNotice[];

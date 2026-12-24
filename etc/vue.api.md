@@ -778,6 +778,7 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
     // (undocumented)
     readonly density?: Readonly<ShallowRef<TableDensity_2>>;
+    readonly drawNow?: () => void;
     readonly feature: () => TableFeature<TRow>;
     // (undocumented)
     readonly featureHost: Readonly<ShallowRef<FeatureHostState<TRow>>>;
@@ -1172,6 +1173,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
+    readonly rowSelectionModel?: typeof useSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
     readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
@@ -1690,6 +1692,7 @@ export interface TableRowModel<TRow> {
     readonly checkboxAttrs?: SelectionCheckboxAttrs;
     // (undocumented)
     readonly detail?: RowDetailModel;
+    readonly drawCell?: (attrs: Attrs) => Attrs;
     // (undocumented)
     readonly editActions?: () => VNodeChild;
     // (undocumented)
@@ -1988,6 +1991,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly columnWidths?: MaybeRefOrGetterOptional<Readonly<Record<string, number>>>;
     // (undocumented)
     readonly dir?: MaybeRefOrGetter<Direction>;
+    readonly drawnCount?: MaybeRefOrGetterOptional<number>;
     readonly featureLabels?: readonly Partial<TableLabels>[];
     // (undocumented)
     readonly fitColumns?: MaybeRefOrGetter<boolean>;
@@ -2399,8 +2403,8 @@ export interface UseSavedViewsResult {
     readonly views: ComputedRef<readonly SavedView[]>;
 }
 
-// @public (undocumented)
-export function useSelection<TRow>(input: MaybeRefOrGetter<UseSelectionOptions<TRow>>): RowSelection;
+// @public
+export function useSelection<TRow>(input: MaybeRefOrGetter<UseSelectionOptions<TRow>>, active?: Readonly<ShallowRef<boolean>>): RowSelection;
 
 // @public (undocumented)
 export interface UseSelectionOptions<TRow> {

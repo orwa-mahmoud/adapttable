@@ -1425,6 +1425,9 @@ export interface GroupingChipKeyboardProps<TKeyboardEvent = KeyboardEvent> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -1696,10 +1699,7 @@ export interface QueryGroupRow<TRow = unknown> {
 }
 
 // @public
-export function readCellValue<TRow>(row: TRow, column: Pick<EditableColumnLike<TRow>, "key" | "editable" | "editor" | "parseValue"> & {
-    readonly editValue?: (row: TRow) => unknown;
-    readonly sortValue?: (row: TRow) => unknown;
-}): unknown;
+export function readCellValue<TRow>(row: TRow, column: EditHistoryControllerOptions<TRow>["columns"][number]): unknown;
 
 // @public
 export function readMultiDraft(draft: string): string[];
@@ -2426,6 +2426,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;

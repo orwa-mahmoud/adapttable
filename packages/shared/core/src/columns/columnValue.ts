@@ -111,7 +111,7 @@ export function hidesValue<TRow>(
 }
 
 /**
- * {@link hidesValue} for a row nobody has asked the accessor about yet.
+ * `hidesValue` for a row nobody has asked the accessor about yet.
  *
  * @param column - The column.
  * @param row - The row.

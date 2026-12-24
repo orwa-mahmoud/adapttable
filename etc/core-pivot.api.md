@@ -181,9 +181,8 @@ export interface PivotField {
 }
 
 // @public
-export interface PivotLeafColumn {
-    readonly accessor: (row: PivotRow) => DisplayValue | undefined;
-    // (undocumented)
+export interface PivotLeafColumn<TCell extends DisplayValue | undefined = DisplayValue | undefined> {
+    readonly accessor: (row: PivotRow) => TCell;
     readonly align: "end";
     readonly group: readonly string[] | undefined;
     readonly header: string;
@@ -207,7 +206,7 @@ export interface PivotLeafColumnLayout {
 }
 
 // @public
-export function pivotLeafColumns(layout: Pick<PivotTableLayout, "leafColumns">): PivotLeafColumn[];
+export function pivotLeafColumns<TCell extends DisplayValue | undefined = DisplayValue | undefined>(layout: Pick<PivotTableLayout, "leafColumns">): PivotLeafColumn<TCell>[];
 
 // @public
 export function pivotLeafGroup(leaf: PivotColumnLeaf, totalLabel: string): readonly string[] | undefined;
@@ -683,6 +682,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;

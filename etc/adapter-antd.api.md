@@ -86,6 +86,7 @@ import { RowReorderButtonsProps } from '@adapttable/react/adapter';
 import { RowReorderHandleProps } from '@adapttable/react/adapter';
 import { SavedView } from '@adapttable/react';
 import { SavedViewsPanelChromeProps } from '@adapttable/react/adapter';
+import { SavedViewsSlotProps } from '@adapttable/react/adapter';
 import { SelectionStatsChromeProps } from '@adapttable/react/adapter';
 import { Slot } from '@adapttable/react';
 import { SortableValue } from '@adapttable/react/adapter';
@@ -339,7 +340,7 @@ export { RowReorderHandleProps }
 export { SavedView }
 
 // @public
-export type SavedViewsLabels = Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 // @public
 export function SavedViewsMenu(input: Readonly<SavedViewsMenuProps>): JSX.Element;

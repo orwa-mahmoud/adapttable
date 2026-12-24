@@ -50,7 +50,7 @@ export interface RowReorderControlSlots {
     readonly Menu: (props: RowMoveMenuSlotProps) => VNodeChild;
 }
 
-// @public (undocumented)
+// @public
 export function rowReorderModelKey<TRow>(): FeatureStateKey<VueRowReorderModel<TRow>>;
 
 // @public (undocumented)

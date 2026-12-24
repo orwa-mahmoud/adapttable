@@ -25,6 +25,7 @@ export const KEYED_WINDOW_RENDER: FeatureRender<KeyedWindowSlotProps>;
 
 // @public
 export interface KeyedWindow extends KeyedVirtualization {
+    printing?: boolean;
     scrollToIndex?: (index: number) => void;
 }
 
@@ -32,6 +33,7 @@ export interface KeyedWindow extends KeyedVirtualization {
 export type KeyedWindowSlotProps = KeyedWindowSlotProps_2<KeyedWindow, ReactNode> & {
     listRoot?: RefObject<Element | null>;
     cards?: readonly CardLineItem[];
+    printBox?: () => HTMLElement | null;
 };
 
 // @public

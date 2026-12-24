@@ -277,6 +277,9 @@ export interface AggregationModelInput<TRow> {
 }
 
 // @public
+export function aggregationNames(labels: Pick<Required<TableLabels>, "selectionSum" | "groupingAverage" | "selectionCount" | "selectionMin" | "selectionMax">): Readonly<Record<AggregateName, string>>;
+
+// @public
 export type AggregationOrigin = "reader" | "declared" | "host";
 
 // @public
@@ -803,7 +806,7 @@ export interface BodyRowEntry<TRow> {
 }
 
 // @public
-export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source">): number;
+export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source" | "tree">): number;
 
 // @public
 export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
@@ -999,12 +1002,12 @@ export const CARD_COLUMN_STYLE: {
 };
 
 // @public
-export const CARD_GRID_COLUMNS: string;
+export const CARD_GRID_COLUMNS = "repeat(auto-fill, minmax(min(100%, 18rem), 1fr))";
 
 // @public
 export const CARD_GRID_STYLE: {
     readonly display: "grid";
-    readonly gridTemplateColumns: string;
+    readonly gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 18rem), 1fr))";
     readonly alignItems: "stretch";
 };
 
@@ -1387,6 +1390,11 @@ export interface CellSaveStoreOptions<TRow> {
 export function cellSaveView<TRow>(store: CellSaveStore<TRow>, snapshot: CellSaveSnapshot<TRow>, canRollback: boolean): CellSaveState<TRow>;
 
 // @public
+export function cellsDrawnOutside(columns: readonly {
+    readonly accessor?: object;
+}[]): void;
+
+// @public
 export function cellsForRow<TRow>(cellsByRow: ReadonlyMap<string, readonly BodyCell<TRow>[]> | undefined, rowKey: string): readonly BodyCell<TRow>[];
 
 // @public
@@ -1673,6 +1681,14 @@ export function chromeColumnPlan(input: {
 }): ChromeColumnPlan;
 
 // @public
+export function chromeEmptyUnderHeader(input: {
+    readonly body: ChromeBodyRegion;
+    readonly emptyVariant: "noData" | "noResults";
+    readonly headerFilters: boolean;
+    readonly isMobile: boolean;
+}): boolean;
+
+// @public
 export function chromeEmptyVariant(input: {
     readonly activeFilterCount: number;
     readonly extra?: Readonly<Record<string, unknown>>;
@@ -1690,6 +1706,7 @@ export interface ChromeExtraSlot<TNode = unknown, TStyle = unknown> {
     key: string;
     kind: "extra";
     render?: () => TNode;
+    windowIndex?: number;
 }
 
 // @public
@@ -1726,6 +1743,7 @@ export interface ChromeGroupSlot<TRow> {
     entry: ChromeGroupEntry<TRow>;
     key: string;
     kind: "group";
+    windowIndex?: number;
 }
 
 // @public
@@ -3454,6 +3472,9 @@ export function createTableViewStore(source: ViewStateSource, config?: TableView
 export function createUrlSliceStore<T, TConfig extends object>(source: ViewStateSource, spec: UrlSliceSpec<T, TConfig>, config: TConfig): UrlSliceStore<T, TConfig>;
 
 // @public
+export function createViewNotifier<TRow>(): ViewNotifier<TRow>;
+
+// @public
 export type CssProperties = Record<string, string | number | undefined>;
 
 // @public
@@ -3697,7 +3718,7 @@ export const DESKTOP_RESIZE_HANDLE_STYLE: {
 };
 
 // @public
-export const DESKTOP_ROW_WIRING_KEYS: readonly ["row", "index", "id", "selected", "expanded", "treeEntry", "columns", "spanSignature", "labels", "showActions", "showReorder", "reorderSignature", "rowPinSignature", "rowPinSide", "pinRowSticky", "rowPinOffset", "sourceIndex", "reorderPinned", "rowActions", "rowActionsLayout", "cellSpanAppearance", "renderRowActions", "columnSpan", "columnWidths", "pinSignature", "hasStartPin", "hasEndPin", "actionsPinned", "rowClass", "rowStyleSignature", "flashSignature", "clickable", "hasPrefetch", "editingSignature", "focusSignature", "treeColumnKey"];
+export const DESKTOP_ROW_WIRING_KEYS: readonly ["row", "index", "id", "selected", "expanded", "treeEntry", "columns", "spanSignature", "labels", "showActions", "showReorder", "reorderSignature", "rowPinSignature", "rowPinSide", "pinRowSticky", "rowPinOffset", "sourceIndex", "reorderPinned", "rowActions", "rowActionsLayout", "cellSpanAppearance", "renderRowActions", "columnSpan", "columnWidths", "pinSignature", "hasStartPin", "hasEndPin", "actionsPinned", "rowClass", "rowStyleSignature", "flashSignature", "clickable", "hasPrefetch", "editingSignature", "focusSignature", "treeColumnKey", "measuredIndex"];
 
 // @public
 export const DESKTOP_SELECTION_WIDTH = 48;
@@ -3721,6 +3742,7 @@ export interface DesktopBodySlotsInput<TRow, TWiring, TStyle> {
     readonly entries: readonly VirtualTableRow<TRow>[];
     readonly extraFill: (key: string) => TStyle | undefined;
     readonly extraRows: readonly ExtraRow[] | undefined;
+    readonly firstEntry?: number;
     readonly getRowId: (row: TRow) => string;
     readonly grouping: {
         readonly entries: readonly GroupedFlatEntry<TRow>[];
@@ -3738,6 +3760,7 @@ export interface DesktopBodySlotsInput<TRow, TWiring, TStyle> {
     readonly pinnedSummaryBottom: readonly TRow[];
     readonly pinnedSummaryTop: readonly TRow[];
     readonly pinnedTopRows: readonly TRow[];
+    readonly rowCount?: number;
     readonly rows: readonly TRow[];
     readonly tree: {
         readonly entries: readonly TreeEntry<TRow>[];
@@ -3917,6 +3940,7 @@ export function desktopRowDomProps<TRow>(args: {
     };
     readonly row: TRow;
     readonly focusIndex: number;
+    readonly measuredIndex?: number;
     readonly gridFocus: {
         getRowPropsAt(index: number): object;
     } | undefined;
@@ -3955,6 +3979,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
 
 // @public
 export interface DesktopRowWiringArgs<TRow> {
+    readonly drawnIndex?: number;
     readonly id: string;
     readonly index: number;
     readonly measure: boolean;
@@ -3963,6 +3988,7 @@ export interface DesktopRowWiringArgs<TRow> {
     readonly sourceIndex: number;
     readonly summary?: boolean;
     readonly treeEntry: TreeEntry<TRow> | undefined;
+    readonly windowIndex?: number;
 }
 
 // @public
@@ -4099,6 +4125,7 @@ export interface DesktopRowWiringModel<TRow, C extends DesktopRowWiringContext<T
     labels: C["labels"];
     // (undocumented)
     leads: PinLeads;
+    measuredIndex: number | undefined;
     // (undocumented)
     measureElement: C["measureElement"];
     // (undocumented)
@@ -4231,7 +4258,7 @@ export interface DetailContribution<TRender = unknown> {
 }
 
 // @public
-export function devWarn(message: string, ...cause: [error?: unknown]): void;
+export function devWarn(message: string | (() => readonly string[]), ...cause: [error?: unknown]): void;
 
 // @public
 export type Direction = "ltr" | "rtl";
@@ -4877,6 +4904,12 @@ export const EMPTY_ROW_PIN_STATE: RowPinState;
 
 // @public
 export function emptyFilterTree(): QueryFilterGroup;
+
+// @public
+interface EmptyingColumn<TRow> {
+    // (undocumented)
+    readonly accessor?: (row: TRow) => unknown;
+}
 
 // @public
 export class EndReachedLatch {
@@ -6473,6 +6506,9 @@ export type FormulaValue = {
 };
 
 // @public
+export function forwardUrlAdapter(adapter: UrlStateAdapter, given: UrlStateAdapter): void;
+
+// @public
 export type FrontendEngineFactory<TRow> = (options: CreateTableEngineOptions<TRow>) => TableEngine<TRow>;
 
 // @public
@@ -6567,6 +6603,9 @@ export interface GetCellSpanArgs<TRow> {
     sectionRowIndex: number;
     sectionRows: readonly TRow[];
 }
+
+// @public
+export function givenUrlAdapter(adapter: UrlStateAdapter): UrlStateAdapter;
 
 // @public
 export const GRID_FOCUS_ANNOUNCER: FeatureSlotKey<GridFocusAnnouncerSlotProps<unknown>>;
@@ -7036,6 +7075,10 @@ export interface GroupHeaderRowSlotProps<TRow = unknown, TSelection = unknown, T
     getCellProps: (column: TColumn) => Record<string, unknown>;
     labels: Required<TableLabels>;
     leadingCells: number;
+    measured?: {
+        readonly measure: (element: Element | null) => void;
+        readonly index: number;
+    };
     onShowMore: (entry: {
         scope: "groups" | "rows";
         groupKey?: string;
@@ -7151,6 +7194,9 @@ export interface GroupingContribution<TRow> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -8106,6 +8152,9 @@ export function isFirstEditableColumn(columns: readonly {
     key: string;
     editable?: unknown;
 }[], key: string): boolean;
+
+// @public
+export function isFromPopup(element: unknown, target: unknown): boolean;
 
 // @public
 export function isGridColumnSelected(input: {
@@ -9222,7 +9271,7 @@ export interface PivotFieldProps<TNode = unknown> {
 }
 
 // @public
-export interface PivotLeafColumn<TCell extends DisplayValue | undefined> {
+export interface PivotLeafColumn<TCell extends DisplayValue | undefined = DisplayValue | undefined> {
     readonly accessor: (row: PivotRow) => TCell;
     readonly align: "end";
     readonly group: readonly string[] | undefined;
@@ -9430,7 +9479,7 @@ export function preferLastById<TFeature extends {
 // @public
 export function preparedBodyEntries<TRow>(rows: readonly BodyRowEntry<TRow>[], tree?: {
     entries: readonly TreeEntry<TRow>[];
-}): readonly BodyRowEntry<TRow>[];
+}, firstEntry?: number): readonly BodyRowEntry<TRow>[];
 
 // @public
 export function preserveEditorFocusOnLayoutChange(): void;
@@ -11202,7 +11251,7 @@ export function sanitizeStoredLayout(parsed: unknown): ColumnLayoutState | null;
 export const SAVED_VIEW_GLYPH_PATHS: Readonly<Record<SavedViewControlKey, readonly string[]>>;
 
 // @public
-export const SAVED_VIEW_LABELS: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView" | "renameView" | "moveViewUp" | "moveViewDown" | "setDefaultView" | "defaultViewBadge" | "readOnlyViewBadge">;
+export const SAVED_VIEW_LABELS: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView" | "renameView" | "moveViewUp" | "moveViewDown" | "setDefaultView" | "defaultViewBadge" | "readOnlyViewBadge" | "savedViewsError">;
 
 // @public
 export const SAVED_VIEWS: FeatureSlotKey<SavedViewsSlotProps<unknown>>;
@@ -11309,6 +11358,9 @@ export interface SavedViewsControllerOptions {
 }
 
 // @public
+export function savedViewsErrorText(error: unknown, labels: Pick<TableLabels, "savedViewsError">): string | undefined;
+
+// @public
 export interface SavedViewsPanelChromeProps<TNode = unknown, TStyle = CssProperties> {
     className?: string;
     footer?: TNode;
@@ -11377,7 +11429,7 @@ export interface SavedViewsPanelSurfaceProps<TNode = unknown> {
 
 // @public
 export interface SavedViewsSlotProps<TOptions = unknown> {
-    labels: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView">;
+    labels: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView"> & Pick<TableLabels, "savedViewsError">;
     options: TOptions;
 }
 
@@ -11708,6 +11760,7 @@ export interface ShellBodyInput<TRef> {
         readonly rows: readonly unknown[];
         readonly paddingTop: number;
         readonly paddingBottom: number;
+        readonly firstEntry?: number;
         readonly measureElement?: unknown;
         readonly measureRowPair?: unknown;
     };
@@ -11763,6 +11816,9 @@ export function showsCards(state: ViewsFeatureState | undefined): boolean;
 
 // @public
 export function showSimpleFilterFields(headerFiltersOn: boolean, filterFields?: boolean): boolean;
+
+// @public
+export function showsNothing<TRow>(column: EmptyingColumn<TRow>, row: TRow): boolean;
 
 // @public
 export const SIDE_PANEL: FeatureSlotKey<Omit<SidePanelChromeProps<unknown, SidePanelEntry, KeyboardEvent>, "slots">>;
@@ -13098,6 +13154,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;
@@ -13483,6 +13540,7 @@ export interface TableViewStore extends ViewStateSubscription<TableViewState>, O
 // @public
 export interface TableVirtualization<TRow> {
     enabled: boolean;
+    firstEntry?: number;
     measureElement?: (node: Element | null) => void;
     measureRowPair?: RowPairMeasurer$1;
     paddingBottom: number;
@@ -13918,6 +13976,13 @@ export const viewModeSlice: UrlSliceSpec<string, {
 }>;
 
 // @public
+export interface ViewNotifier<TRow> {
+    readonly commit: (listener: TableQueryListener | undefined) => void;
+    readonly dispose: () => void;
+    readonly note: (source: TableSource<TRow>) => void;
+}
+
+// @public
 export const VIEWS_FEATURE: DefinedFeature<unknown, Readonly<Record<never, never>>, Readonly<Record<never, never>>>;
 
 // @public
@@ -14047,6 +14112,9 @@ export function warnEditableWithoutWriter(editable: boolean, host: Readonly<Cell
 
 // @public
 export function warnUnappliedColumnLayout(layout: Partial<ColumnLayoutState> | undefined): void;
+
+// @public
+export function watchBoxEnd(box: HTMLElement, onNearEnd: () => void): () => void;
 
 // @public
 export function watchClickedOpener(doc: Document): ClickedOpener;

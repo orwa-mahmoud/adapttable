@@ -480,6 +480,7 @@ export class AdaptFilterPopover {
     constructor();
     // (undocumented)
     protected readonly availableHeight: Signal<number>;
+    protected done(): void;
     protected onVisibleChange(open: boolean): void;
     // (undocumented)
     protected readonly overlayStyle: Signal<    {
@@ -659,7 +660,7 @@ export class AdaptOverlayOrigin {
 export class AdaptPaginationFooter {
     constructor();
     protected changePage(page: number): void;
-    readonly dir: InputSignal<"rtl" | "ltr">;
+    readonly dir: InputSignal<"ltr" | "rtl">;
     protected jumpPage(kind: string): number;
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
@@ -758,6 +759,7 @@ export class AdaptSavedViewsMenu implements OnInit {
     protected apply(name: string): void;
     // (undocumented)
     protected readonly direction: WritableSignal<Direction>;
+    protected readonly errorText: Signal<string | undefined>;
     protected readonly inputStyle: {
         flex: string;
         "inline-size": string;
@@ -804,6 +806,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 // @public
 export class AdaptSavedViewsPanel {
     readonly className: InputSignal<string | undefined>;
+    readonly error: InputSignal<unknown>;
     readonly footer: InputSignal<string | TemplateRef<unknown> | undefined>;
     readonly labels: InputSignal<Partial<TableLabels> | undefined>;
     readonly onApply: InputSignal<(name: string) => void>;
@@ -855,6 +858,11 @@ export class AdaptSavedViewsPanel {
             "required": false;
             "isSignal": true;
         };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
         "className": {
             "alias": "className";
             "required": false;
@@ -875,6 +883,7 @@ export class AdaptTableSkeleton {
     protected readonly columnKeys: Signal<number[]>;
     readonly columns: InputSignal<number>;
     readonly hasActions: InputSignal<boolean>;
+    readonly hasHeader: InputSignal<boolean>;
     readonly labels: InputSignal<Required<TableLabels>>;
     // @internal
     protected lineWidth(column: number): string;
@@ -902,6 +911,11 @@ export class AdaptTableSkeleton {
         "labels": {
             "alias": "labels";
             "required": true;
+            "isSignal": true;
+        };
+        "hasHeader": {
+            "alias": "hasHeader";
+            "required": false;
             "isSignal": true;
         };
         "hasActions": {
