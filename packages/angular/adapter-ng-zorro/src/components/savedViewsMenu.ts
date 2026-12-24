@@ -15,6 +15,7 @@ import {
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
+  savedViewsErrorText,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
 import {
@@ -35,6 +36,7 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzInputModule } from "ng-zorro-antd/input";
 import { NzPopoverModule } from "ng-zorro-antd/popover";
+import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 import { OVERLAY_Z } from "./overlayPlacement";
@@ -55,6 +57,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
     NzDividerModule,
     NzInputModule,
     NzPopoverModule,
+    NzTypographyModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -120,6 +123,16 @@ import { OVERLAY_Z } from "./overlayPlacement";
               </div>
             }
             <nz-divider data-adapttable-part="views-divider" />
+            @if (errorText(); as text) {
+              <span
+                nz-typography
+                nzType="danger"
+                role="alert"
+                data-adapttable-part="views-error"
+                style="display: block"
+                >{{ text }}</span
+              >
+            }
             <div data-adapttable-part="views-save-row" [style]="rowStyle">
               <input
                 #nameInput
@@ -173,6 +186,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly nameInput =

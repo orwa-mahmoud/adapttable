@@ -13,6 +13,7 @@ import {
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
+  savedViewsErrorText,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
 import {
@@ -117,6 +118,15 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               class="adapt-material-views-divider"
               style="margin-block: 8px"
             />
+            @if (errorText(); as text) {
+              <p
+                role="alert"
+                data-adapttable-part="views-error"
+                style="margin: 0; color: var(--mat-sys-error, #b3261e)"
+              >
+                {{ text }}
+              </p>
+            }
             <div
               data-adapttable-part="views-save-row"
               class="adapt-material-views-save-row"
@@ -167,6 +177,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
