@@ -60,6 +60,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
         [nzPopoverTrigger]="null"
         [nzPopoverBackdrop]="false"
         [nzPopoverVisible]="filter.overlay.open()"
+        (nzPopoverVisibleChange)="onVisibleChange($event)"
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="
           direction() === 'rtl' ? 'bottomRight' : 'bottomLeft'
@@ -143,6 +144,16 @@ export class AdaptHeaderFilterTrigger {
         this.document.removeEventListener("keydown", escape);
       });
     });
+  }
+
+  /**
+   * Follow a dismissal the popover made itself: it hears Escape before the
+   * document does, and leaves the open state and the focus to its host.
+   */
+  protected onVisibleChange(open: boolean): void {
+    if (open || !this.filter.overlay.open()) return;
+    this.filter.overlay.setOpen(false);
+    this.trigger().nativeElement.focus();
   }
 
   protected toggle(event: MouseEvent): void {

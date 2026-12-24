@@ -419,6 +419,30 @@ describe("the NG-ZORRO Angular filters", () => {
     await settle();
   });
 
+  it("gives focus back to a funnel whose panel the popover closed on Escape", async () => {
+    const { part, parts, settle } = await mount([
+      filters(DEFS),
+      headerFilters(),
+    ]);
+    const button = parts("filter-header-trigger")[1]!.querySelector("button")!;
+    button.click();
+    await settle();
+    const field = part("filter-header-cell")!.querySelector("input")!;
+    field.focus();
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        keyCode: 27,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await settle();
+    expect(part("filter-header-cell")).toBeNull();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
   it("keeps focus inside the drawer in both directions", async () => {
     const { part, parts, openFilters } = await mount([filters(DEFS)], "drawer");
     await openFilters();
