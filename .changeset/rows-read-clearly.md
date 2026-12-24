@@ -19,6 +19,7 @@
 "@adapttable/nuxt-ui": patch
 "@adapttable/quasar": patch
 "@adapttable/radix": patch
+"@adapttable/react": patch
 "@adapttable/reka-ui": patch
 "@adapttable/shadcn-vue": patch
 "@adapttable/spartan": patch
@@ -39,3 +40,4 @@ Headings, rows, selection and page buttons line up.
 - Cells are centred in their row in Radix, Nuxt UI, Vuestic UI and the Bootstrap kits, and a merged cell has a lighter fill.
 - A column-group toggle and a header's filter icon keep a small gap from the caption, in right-to-left tables too.
 - A tree says how many rows it holds without its header row, so a screen reader ends on "row 61 of 61".
+- Once every matching row is selected, the selection bar's count says that number: "16 selected".

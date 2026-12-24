@@ -19,3 +19,4 @@ Server sources page by cursor, follow the table's mode and write their query.
 - A live change of the last loaded page, made while the next page of an infinite server list loads, updates that page in place.
 - A React table drawing a source you built (`useServerData`, or `useFrontendData` outside the table) moves its selection, pins, open details and drafts with a row that `rekeyRow` gives a new id.
 - In React, an infinite list keeps the pages it has loaded when a router hands the table a new `urlAdapter` for each address.
+- In Angular, a row of an infinite server list keeps its selection, pin and draft when a live feed gives it a new id.
