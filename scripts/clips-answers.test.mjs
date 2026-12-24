@@ -397,12 +397,26 @@ describe("recording answers from a model", () => {
     assert.equal(store.answers[0].phases[0].fragments.length, 1);
   });
 
+  it("asks again when a line stands beside the document", async () => {
+    const { complete, store, asked } = recorder([
+      `Let me look.\n${viewAnswer}`,
+      viewAnswer,
+    ]);
+    const pieces = [];
+    await complete(turn(VIEW), (piece) => pieces.push(piece));
+    assert.equal(asked.length, 2);
+    assert.equal(asked[0].user, VIEW);
+    assert.match(asked[1].user, /could not be used: The answer is not JSON/);
+    assert.equal(pieces.join(""), viewAnswer);
+    assert.deepEqual(store.answers[0].phases.map(documentOf), [viewAnswer]);
+  });
+
   it("saves nothing that fails the check, and records only the clip's questions", async () => {
     const bad = JSON.stringify({
       text: "Ok.",
       toolCalls: [{ name: "rows.delete", args: {} }],
     });
-    const { complete, store, saves } = recorder([bad, raise]);
+    const { complete, store, saves } = recorder([bad, bad, bad, bad, raise]);
     await assert.rejects(complete(turn(VIEW)), /does not offer/);
     await assert.rejects(
       complete(turn("Delete everything.")),

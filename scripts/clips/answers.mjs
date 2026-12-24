@@ -345,6 +345,9 @@ export function promptWithHistory(user, history) {
   return `${earlier.join("\n")}\n\n${user}`;
 }
 
+/** How often a question is asked again when its answer cannot be saved. */
+const ASK_AGAIN = 3;
+
 /**
  * The model call that asks a model and saves what it answers.
  *
@@ -361,6 +364,8 @@ export function promptWithHistory(user, history) {
  *   after each phase.
  * @param {readonly string[]} [options.forbidden]
  * @param {() => number} [options.now] The clock, in milliseconds.
+ * @param {(reason: string) => void} [options.onRefused] Hears why an answer
+ *   could not be saved.
  * @returns {(args: { system: string, user: string, history: readonly { role: "user" | "assistant", text: string }[], signal?: AbortSignal }, onDelta?: (chunk: string) => void) => Promise<string>}
  */
 export function recordComplete({
@@ -370,7 +375,35 @@ export function recordComplete({
   save,
   forbidden = [],
   now = () => performance.now(),
+  onRefused = () => undefined,
 }) {
+  /**
+   * Ask until the answer is one that can be saved. A model now and then writes
+   * a line beside the document: it is asked again, and told what was wrong.
+   */
+  async function askForDocument(question) {
+    let prompt = question;
+    for (let left = ASK_AGAIN; ; left -= 1) {
+      const started = now();
+      /** @type {AnswerFragment[]} */
+      const fragments = [];
+      const raw = await ask(prompt, (text) => {
+        fragments.push({ at: Math.round(now() - started), text });
+      });
+      try {
+        checkAnswer(raw, { system: prompt.system, forbidden });
+        return { raw, fragments, started };
+      } catch (refusal) {
+        onRefused(refusal.message);
+        if (left === 0) throw refusal;
+        prompt = {
+          ...question,
+          user: `${question.user}\n\nAn earlier answer could not be used: ${refusal.message}\nAnswer with the JSON document alone, and nothing before or after it.`,
+        };
+      }
+    }
+  }
+
   return async ({ system, user, history, signal }, onDelta) => {
     const message = questions.find(
       (question) =>
@@ -381,17 +414,9 @@ export function recordComplete({
         `Only the clip's questions are recorded, and "${excerpt(user)}" is not one of them`
       );
     }
-    const started = now();
-    /** @type {AnswerFragment[]} */
-    const fragments = [];
-    const raw = await ask(
-      { system, user: promptWithHistory(user, history), signal },
-      (text) => {
-        fragments.push({ at: Math.round(now() - started), text });
-        onDelta?.(text);
-      }
-    );
-    checkAnswer(raw, { system, forbidden });
+    const prompt = { system, user: promptWithHistory(user, history), signal };
+    const { raw, fragments, started } = await askForDocument(prompt);
+    for (const { text } of fragments) onDelta?.(text);
     // The whole document is what the backend parses. Where the pieces do not
     // add up to it, the document is kept as one piece.
     const whole = fragments.map((fragment) => fragment.text).join("") === raw;

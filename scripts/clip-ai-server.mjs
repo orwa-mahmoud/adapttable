@@ -137,6 +137,9 @@ function completeFor({ mode, answers, model }) {
     forbidden: forbiddenWords(),
     ask: (prompt, onDelta) =>
       askClaude({ binary: claude, model }, prompt, onDelta),
+    onRefused: (reason) => {
+      console.error(`Asked again: ${reason}`);
+    },
     save: async (next) => {
       writeFileSync(answers, await formatLikeRepo(answers, answersText(next)));
     },
