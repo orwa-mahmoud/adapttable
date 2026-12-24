@@ -166,11 +166,19 @@
 .adapt-material th .adapt-material-sort-button {
   min-inline-size: 0;
   padding-inline: 4px;
-  font-weight: inherit;
-  --mat-button-text-label-text-color: var(
-    --mat-sys-on-surface-variant,
-    #49454f
-  );
+  /* The heading reads as the headings beside it that do not sort. */
+  font: inherit;
+  letter-spacing: inherit;
+  -webkit-font-smoothing: inherit;
+  -moz-osx-font-smoothing: inherit;
+  --mat-button-text-label-text-color: currentColor;
+}
+.adapt-material
+  th
+  .adapt-material-sort-button
+  .mdc-button__label
+  > [aria-hidden="true"] {
+  color: var(--mat-sys-on-surface-variant, #49454f);
 }
 .adapt-material th adapt-header-filter-trigger {
   display: inline-flex;

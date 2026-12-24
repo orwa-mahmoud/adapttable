@@ -247,6 +247,8 @@
 [data-adapttable-kit="spartan"] [data-spartan-part="sort-button"] {
   border: 0;
   padding: 0;
+  color: inherit;
+  font: inherit;
   background: transparent;
   min-inline-size: 0;
   text-align: start;
