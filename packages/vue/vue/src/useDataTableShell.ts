@@ -25,7 +25,6 @@ import {
   projectedGroupingSource,
   REORDER_COLUMN_KEY,
   resolveUrlAdapter,
-  rowPositions,
   type RuntimeChromeInput,
   scrollResetKeys,
   selectionResetKey,
@@ -143,9 +142,9 @@ import {
   groupingPanelControlKey,
   groupingPanelModelKey,
   rowReorderControlKey,
-  rowReorderModelKey,
+  rowReorderingKey,
+  rowReorderStateKey,
 } from "./specialized/contracts";
-import type { VueRowReorderModel } from "./specialized/rowReorder";
 import { useOptionFields, useScopeActivity } from "./store";
 import { TABLE_STORE, withTableStore } from "./tableStore";
 import { useDataTable } from "./useDataTable";
@@ -168,8 +167,6 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
 /** A slot a row draws itself; each kit names its own row-actions slot. */
 const drawnByRow = (slot: string): boolean =>
   ROW_SLOTS.has(slot) || slot.endsWith("row-actions-control");
-
-const sameKey = (key: string): string => key;
 
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
@@ -477,7 +474,7 @@ export function useDataTableShell<TRow>(
       })),
     ];
   };
-  const publishedReorder = state.get(rowReorderModelKey<TRow>());
+  const publishedReorder = state.get(rowReorderStateKey<TRow>());
   const rowReorder = computed(() =>
     table.layout.value.isHidden(REORDER_COLUMN_KEY)
       ? undefined
@@ -688,9 +685,6 @@ export function useDataTableShell<TRow>(
         )
       : body.value.desktop.rows.filter((row) => !row.summary)
   );
-  const visibleRowPositions = computed(() =>
-    rowPositions(rowInventory.value.visibleRows.map(table.rowKey), sameKey)
-  );
   // What row decoration reads, narrowed to the value it uses: the options
   // object is rebuilt with every data change.
   const rowActionControls = computed(() => resolved.value.rowActionControls);
@@ -745,6 +739,12 @@ export function useDataTableShell<TRow>(
     () => gridNavigation.value ?? findNavigation.value,
     (make) => make(rowPartInput)
   );
+  const reorderOn = computed(() => rowReorder.value !== undefined);
+  const makeRowReordering = state.get(rowReorderingKey<TRow>());
+  const rowReordering = keptPart(
+    () => makeRowReordering.value,
+    (make) => make(rowPartInput)
+  );
   const makeRowEditor = state.get(rowEditorKey<TRow>());
   const rowEditor = keptPart(
     () => makeRowEditor.value,
@@ -789,12 +789,8 @@ export function useDataTableShell<TRow>(
   // comes with the editing bundle.
   const editingOn = computed(() => editing.value !== undefined);
   const rowEditFactory = computed(() => editingChrome.value?.row);
-  const reorderIndex = (rowId: string): number =>
-    visibleRowPositions.value.find(rowId) ?? -1;
-  const decorateRow = (
-    original: TableRowModel<TRow>,
-    reorder: VueRowReorderModel<TRow> | undefined
-  ): TableRowModel<TRow> => {
+  const decorateRow = (source: TableRowModel<TRow>): TableRowModel<TRow> => {
+    let original = source;
     const ownsRow =
       original.detail || rowActionControls.value
         ? rowControlOwner(original.row)
@@ -815,32 +811,8 @@ export function useDataTableShell<TRow>(
         },
       });
     }
-    if (reorder && !original.summary) {
-      const localIndex = reorderIndex(original.key);
-      const model = original;
-      const reorderAttrs = reorder.rowAttrs(
-        model.key,
-        localIndex,
-        model.row,
-        table.windowStart.value
-      );
-      original = {
-        ...model,
-        attrs: mergeVueAttrs(model.attrs, reorderAttrs),
-        drawCell: reorder.cellLine?.(reorderAttrs),
-        reorder: (mobile) =>
-          renderFeatureSlot(rowReorderControlKey<TRow>(), rowFills.value, {
-            model: reorder,
-            labels: table.labels.value,
-            row: model.row,
-            rowId: model.key,
-            localIndex,
-            windowStart: table.windowStart.value,
-            rowCount: rowInventory.value.visibleRows.length,
-            mobile,
-          }),
-      };
-    }
+    if (reorderOn.value && !original.summary)
+      original = rowReordering.value?.decorate(source, original) ?? original;
     const projector = rowActionControls.value;
     const rowEditing =
       !original.summary && rowEditControlsVisible.value
@@ -895,19 +867,9 @@ export function useDataTableShell<TRow>(
     }
   );
   const decorator = (element: "row" | "card") =>
-    keptByRow((wiring: TableRowModel<TRow>) => {
-      // A drag reports each row it passes; only the rows it marks change.
-      const reorder = computed<VueRowReorderModel<TRow> | undefined>(
-        (previous) => {
-          const next = rowReorder.value;
-          return previous &&
-            next?.drawsRowAs?.(previous, wiring.key, reorderIndex(wiring.key))
-            ? previous
-            : next;
-        }
-      );
-      return computed(() => {
-        const row = decorateRow(wiring, reorder.value);
+    keptByRow((wiring: TableRowModel<TRow>) =>
+      computed(() => {
+        const row = decorateRow(wiring);
         const drawn =
           navigationOn.value && !row.summary
             ? (navigation.value?.decorate(row) ?? row)
@@ -917,8 +879,8 @@ export function useDataTableShell<TRow>(
         return selectable.value
           ? withLiveSelection(drawn, currentSelection, element)
           : drawn;
-      });
-    });
+      })
+    );
   const decorated = { row: decorator("row"), card: decorator("card") };
   const decorate = (
     wiring: TableRowModel<TRow>,
