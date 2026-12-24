@@ -26,6 +26,7 @@ import {
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
   assistantWorkingText,
+  isRtlElement,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -72,6 +73,22 @@ const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
  */
 const ACCENT = "var(--adapttable-assistant-accent, currentColor)";
 
+/** Points from the old value to the new one, whichever way the text runs. */
+function ChangeArrow(): ReactElement {
+  const [mirrored, setMirrored] = useState(false);
+  return (
+    <span
+      ref={(node) => {
+        if (node) setMirrored(isRtlElement(node));
+      }}
+      aria-hidden="true"
+      style={mirrored ? { transform: "scaleX(-1)" } : undefined}
+    >
+      →
+    </span>
+  );
+}
+
 /** The before/after pair, only when the host supplied both. */
 function ChangedValue({
   receipt,
@@ -96,7 +113,7 @@ function ChangedValue({
       style={{ display: "flex", alignItems: "center", gap: "0.4em" }}
     >
       <s data-adapttable-part="assistant-receipt-before">{subject.before}</s>
-      <span aria-hidden="true">→</span>
+      <ChangeArrow />
       <strong data-adapttable-part="assistant-receipt-after">
         {subject.after}
       </strong>
@@ -347,10 +364,7 @@ export function AssistantMessage({
       : {};
   // The mark that opens it and the list it opens, both inside the bubble the
   // reply is in.
-  const markRef = useRef<HTMLSpanElement | null>(null);
-  const cardRef = useRef<HTMLElement | null>(null);
-  const tailInset = useTailInset(markRef, cardRef, openActions);
-  useRevealOnOpen(cardRef, openActions);
+  const { markRef, cardRef, tailInset } = useActionsPlace(openActions);
   const disclosure = actionsDisclosure({
     receipts: shown,
     labels,
@@ -755,15 +769,15 @@ function Spoken({
  * while the card is open, because a closed card has nothing to point with.
  */
 function useTailInset(
-  mark: RefObject<HTMLElement | null>,
-  card: RefObject<HTMLElement | null>,
+  markRef: RefObject<HTMLElement | null>,
+  cardRef: RefObject<HTMLElement | null>,
   open: boolean
 ): number | undefined {
   const [inset, setInset] = useState<number | undefined>(undefined);
   useLayoutEffect(() => {
     if (!open) return;
-    const from = mark.current;
-    const to = card.current;
+    const from = markRef.current;
+    const to = cardRef.current;
     if (!from || !to) return;
     const a = from.getBoundingClientRect();
     const b = to.getBoundingClientRect();
@@ -772,8 +786,21 @@ function useTailInset(
     const rtl = getComputedStyle(to).direction === "rtl";
     const centre = a.left + a.width / 2;
     setInset(rtl ? centre - b.left : b.right - centre);
-  }, [mark, card, open]);
+  }, [markRef, cardRef, open]);
   return inset;
+}
+
+/** The mark and the card it opens: revealed, with the tail at the mark. */
+function useActionsPlace(open: boolean): {
+  readonly markRef: RefObject<HTMLSpanElement | null>;
+  readonly cardRef: RefObject<HTMLElement | null>;
+  readonly tailInset: number | undefined;
+} {
+  const markRef = useRef<HTMLSpanElement | null>(null);
+  const cardRef = useRef<HTMLElement | null>(null);
+  const tailInset = useTailInset(markRef, cardRef, open);
+  useRevealOnOpen(cardRef, open);
+  return { markRef, cardRef, tailInset };
 }
 
 /**

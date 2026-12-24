@@ -1,5 +1,5 @@
 ---
-"@adapttable/vue": patch
+"@adapttable/vue": minor
 ---
 
 Vue tables answer as the React and Angular ones do.
@@ -22,6 +22,27 @@ Vue tables answer as the React and Angular ones do.
 - Undo and redo follow a row that got a new id.
 - A sort by several columns is announced level by level.
 - A row held by the pointer or the keyboard stays held while live rows arrive around it.
+- Moving or sizing a column with the keyboard says where it went, or how wide it is.
+- Focus stays in the table when a filter chip, a grouping chip, a saved view or the selection bar goes away.
+- In row and batch editing each open field is named by its column, such as "Edit cell: Price".
+- The command palette keeps the active command in view, and a screen reader hears when nothing matches.
+- The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.
+- `useSavedViews()` returns `error`: why the last change was not kept, or the list did not load.
+- A column layout or editing feature added to or taken from `features` applies at once.
+- A windowed table counts the real height of the rows it drew first, in Naive UI and Nuxt UI too.
+- A tree branch that is loading keeps its spinner, and a failed load closes it, when the app passes a new `onLoadChildren` meanwhile.
+- Tab enters a windowed custom layout wherever it is scrolled.
+- The phone's sort button says what a press does, such as "Sort descending".
+- The column menu groups by a column when `groupingPanel()` is composed.
+- `contextMenu()` offers "Filter column" when `filters()` is composed, and opens its panel; `onFilter` still takes over.
+- The command palette clears the filters of the AND/OR builder.
+- Selecting every matching row is said to a screen reader.
+- Columns marked `editable` without an edit handler are reported in development.
+- `DataTable` takes `onRowsChange`, `prefetch` and `onClearFilters`.
+- `sortByOptions` sets the choices of the sort select, on desktop tables too.
+- `filters(defs, { extraChips, filterLabels })` adds chips of your own and names the filter chips.
+- `headerFilters({ closeOnSelect: true })` closes a column's filter once a choice is made.
+- The `toolbarStart` and `toolbarEnd` slots draw at the two ends of the toolbar.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.

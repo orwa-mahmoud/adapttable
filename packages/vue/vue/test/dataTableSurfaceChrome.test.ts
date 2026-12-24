@@ -109,6 +109,14 @@ it.each([false, true])(
     const selects = [...root.querySelectorAll("select")];
     expect(selects).toHaveLength(forceMobile ? 2 : 1);
     expect(root.querySelector("label label")).toBeNull();
+    if (forceMobile) {
+      // Read and seen alike: the button says the direction a press gives.
+      const direction = root.querySelector(
+        '[data-adapttable-part="sort-direction"]'
+      );
+      expect(direction?.textContent).toBe("Sort descending");
+      expect(direction?.hasAttribute("aria-label")).toBe(false);
+    }
     for (const select of selects) {
       expect(select.labels).toHaveLength(1);
       expect(select.getAttribute("aria-label")).toBeTruthy();

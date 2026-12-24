@@ -24,7 +24,9 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
   useMenuKeyboard,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
@@ -40,7 +42,6 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
@@ -100,15 +101,16 @@ export function FilterHeaderTrigger<TRow>(
   const panelId = useId();
   const label = headerFilterLabel(props.def, props.labels);
   const { getPopupContainer } = useContext(ConfigProvider.ConfigContext);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
     {
       nestedSelector:
         ".ant-dropdown,.ant-select-dropdown,.ant-picker-dropdown,[role='listbox']",
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
   const { panelRef, afterOpenChange } = usePanelFocus();
-  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <AntPopover
       afterOpenChange={afterOpenChange}
@@ -134,13 +136,6 @@ export function FilterHeaderTrigger<TRow>(
             id={panelId}
             open
             tabIndex={-1}
-            onKeyDown={(event) => {
-              // The panel closes on Escape with the focus in it: the button
-              // takes it back.
-              if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                triggerRef.current?.focus();
-              }
-            }}
             aria-label={label}
             data-adapttable-part="filter-header-cell"
             style={HEADER_FILTER_PANEL}
@@ -345,13 +340,9 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
   const restoreTriggerFocus = () => {
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));

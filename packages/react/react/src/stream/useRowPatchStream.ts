@@ -32,6 +32,8 @@ import {
   rowPatchUpdater,
 } from "@adapttable/core/stream";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { useLatest } from "../hooks/useLatest";
 export type { RowPatchStreamState } from "@adapttable/core/binding";
 
 /**
@@ -96,8 +98,7 @@ export function useRowPatchStream<TRow>(
   // Everything the frame handler reads lives behind a ref: a host writes
   // `onPatch` and `parse` inline, and re-opening the socket on every render
   // would drop frames for a living.
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   const handle = useRef<{ close: () => void } | null>(null);
 
   const {
@@ -120,12 +121,10 @@ export function useRowPatchStream<TRow>(
   const delayMs = reconnect?.delayMs;
   const maxAttempts = reconnect?.maxAttempts;
 
+  const wanted = enabled && Boolean(websocket ?? eventSource);
+
   useEffect(() => {
-    if (!enabled || (!websocket && !eventSource)) {
-      setStatus("idle");
-      setError(null);
-      return;
-    }
+    if (!wanted) return;
     const stream = openRowPatchStream({
       websocket,
       eventSource,
@@ -161,7 +160,7 @@ export function useRowPatchStream<TRow>(
       handle.current = null;
     };
   }, [
-    enabled,
+    wanted,
     websocket,
     eventSource,
     event,
@@ -170,11 +169,16 @@ export function useRowPatchStream<TRow>(
     maxAttempts,
     hasWebSocketFactory,
     hasEventSourceFactory,
+    latest,
   ]);
 
   const close = useCallback(() => {
     handle.current?.close();
   }, []);
 
-  return { status, error, close };
+  return {
+    status: wanted ? status : "idle",
+    error: wanted ? error : null,
+    close,
+  };
 }

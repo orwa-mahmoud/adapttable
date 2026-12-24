@@ -287,7 +287,10 @@ describe("Ant Design Vue remaining feature controls", () => {
     );
     await tick();
     const first = node<HTMLElement>(view.root, part("saved-view-row"));
-    node<HTMLButtonElement>(first, 'button[aria-label="Rename view"]').click();
+    node<HTMLButtonElement>(
+      first,
+      'button[aria-label="Rename view: First"]'
+    ).click();
     await tick();
     const input = node<HTMLInputElement>(first, "input");
     await write(input, "Renamed");
@@ -308,6 +311,7 @@ describe("Ant Design Vue remaining feature controls", () => {
     const model = {
       views: computed(() => [{ name: "First", search: "" }]),
       defaultView: computed(() => undefined),
+      error: computed(() => undefined),
       save: vi.fn(),
       apply: vi.fn(),
       remove: vi.fn(),

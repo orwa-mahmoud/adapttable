@@ -7,7 +7,7 @@
 "@adapttable/quasar": patch
 "@adapttable/reka-ui": patch
 "@adapttable/shadcn-vue": patch
-"@adapttable/vue": patch
+"@adapttable/vue": minor
 "@adapttable/vue-ark-ui": patch
 "@adapttable/vue-headless-ui": patch
 "@adapttable/vue-unstyled": patch
@@ -17,7 +17,7 @@
 
 Vue tables use more of their library's own components, and phone cards read at a glance.
 
-- **Cards** open with the select control, the row's title and the detail toggle, list one field to a line with the label beside its value, and end with reordering, editing and the row's actions. The nine styled kits draw them with the library's own card. A selected card takes the primary border, a long value wraps, and every control is a 44 px target. A kit of your own without a `Card` slot gets the same card.
+- **Cards** open with the select control, the row's title (its first column with `mobileLabel: ""`) and the detail toggle, list one field to a line with the label beside its value, and end with reordering, editing and the row's actions. The nine styled kits draw them with the library's own card. A selected card takes the primary border, a long value wraps, and every control is a 44 px target. A kit of your own without a `Card` slot gets the same card.
 - **Library components**: filter chips, the empty table, a failed load, the refresh line and icon-button hints. In Ant Design Vue, Element Plus, Vuestic UI, Vuetify and Quasar, date filters and date cells open the library's date picker; values stay `YYYY-MM-DD` text. Vuetify and Quasar open filters in their own dialog drawer, and Nuxt UI draws export progress with its progress bar.
 - **Editing**: a cell editor takes the whole width of its cell, and an editable value that wraps starts at the line's start.
 - **Selects** with nothing chosen say what they are for in the pivot, grouping and sort controls, and Ark UI and Headless UI selects show their arrow. On a phone the sort line keeps its label, choice and direction readable.
@@ -27,7 +27,11 @@ Vue tables use more of their library's own components, and phone cards read at a
 - `classNames.filterHeaderButton` and `filterHeaderTrigger` reach the header filter button in Vuetify.
 - `classNames.filtersBackdrop` reaches the filter drawer's backdrop in Quasar, which carries the `filters-backdrop` part.
 - A multiple choice in the header's filter row is named with its column and what is chosen, such as "Status: Active".
+- For a kit of your own, `@adapttable/vue/adapter` gains the parts the kits share: `useManagedPanel`, `useCellEditorHost`, `useInheritedDirection`, `skeletonLoading`, `pivotSlots` and the factory types, listed on the API page.
 - Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
+- The column menu's sort and pin buttons and the fullscreen button say what a press does, and carry `data-active` while they apply.
+- The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
+- With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 
 A plain table's first load is 2.8 to 3.2 KiB gzip larger in Vuetify, Quasar, Naive UI, Nuxt UI and shadcn-vue, and 0.7 to 1.9 KiB in the other eight kits.

@@ -9,12 +9,13 @@ import {
   devWarn,
   fetchNextBodyPage,
   isRtlElement,
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
-  measureItemsPerLine,
+  measuredItemsPerLine,
   moveItemFocus,
+  pageItemsOf,
+  VIEW_ITEM_SELECTOR,
   type ViewModeDef,
   type ViewsFeatureState,
 } from "@adapttable/core/binding";
@@ -48,10 +49,6 @@ import type {
 
 /** What a click on these inside an item means for the control, not the item. */
 const INTERACTIVE = "button, a, input, select, textarea, [contenteditable]";
-const ITEM = '[data-adapttable-part="view-item"]';
-const LINE = '[data-adapttable-part="view-line"]';
-/** Enough leading items to read the first line of any realistic grid. */
-const MEASURED_ITEMS = 64;
 
 interface CustomLayoutWindowProps<TRow> {
   readonly lines: KeyedWindow;
@@ -138,85 +135,33 @@ function drawLayoutWindow<TRow>(
   };
 }
 
-/** Items on one line, read from the drawn layout. */
-function measuredPerLine(
-  container: HTMLElement | null,
-  windowed: boolean
-): number | undefined {
-  if (container === null) return undefined;
-  if (windowed) {
-    // A layout drawn line by line puts `perLine` items on each line, so the
-    // tops repeat the guess; the line's width against an item's tells.
-    const line = container.querySelector<HTMLElement>(LINE);
-    const item = line?.querySelector<HTMLElement>(ITEM);
-    if (!line || !item) return undefined;
-    const style = getComputedStyle(line);
-    const gap = Number.parseFloat(style.columnGap) || 0;
-    return itemsPerLineByWidth(
-      line.getBoundingClientRect().width,
-      item.getBoundingClientRect().width,
-      gap
-    );
-  }
-  const items = [...container.querySelectorAll<HTMLElement>(ITEM)]
-    .slice(0, MEASURED_ITEMS)
-    .map((item) => ({ top: item.getBoundingClientRect().top }));
-  return items.length > 0 ? measureItemsPerLine(items) : undefined;
-}
-
-/** Items Page Up and Page Down move by: the lines a viewport shows. */
-function pageItemsOf(
-  container: HTMLElement | null,
-  box: HTMLElement | null,
-  perLine: number
-): number {
-  const item = container?.querySelector<HTMLElement>(ITEM);
-  const lineHeight = item?.getBoundingClientRect().height ?? 0;
-  // A box that has not laid out yet reads 0; the page's height stands in.
-  const boxHeight = box?.clientHeight ?? 0;
-  const viewport = boxHeight > 0 ? boxHeight : globalThis.innerHeight;
-  const lines =
-    lineHeight > 0 ? Math.max(Math.floor(viewport / lineHeight), 1) : 1;
-  return lines * perLine;
-}
-
 /**
- * Draw a host mode's layout in place of the table body.
+ * The drawn layout's elements: how many items a line holds, and where a
+ * keyboard move lands. A layout effect measures; handlers and effects read
+ * the elements, never a render.
  */
-export function CustomLayout<TRow>({
-  view,
-  props,
-  mode,
-  state,
+function useLayoutStage<TRow>({
+  itemsPerLine,
+  modeKey,
+  rows,
+  windowed,
 }: {
-  readonly view: DataTableShellResult<TRow>;
-  readonly props: KitTableProps<TRow>;
-  readonly mode: ViewModeDef<CustomLayoutRender<unknown>>;
-  readonly state: ViewsFeatureState;
-}): ReactNode {
-  const { source, table, chrome, labels } = view;
-  const rows = source.rows;
-  const rowId = chrome.getRowId;
-  const autoPhone = useIsMobile(props.mobileBreakpoint);
-  const phone = props.forceMobile ?? autoPhone;
-  const windowFilled = useFeatureSlotFilled(KEYED_WINDOW);
-  const windowed = windowFilled && source.paginationMode !== "paged";
-  const inBox = props.maxHeight != null;
-
+  readonly itemsPerLine: number | undefined;
+  readonly modeKey: string;
+  readonly rows: readonly TRow[];
+  readonly windowed: boolean;
+}) {
   const containerRef = useRef<HTMLElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const windowRef = useRef<KeyedWindow | undefined>(undefined);
   const pendingFocus = useRef<number | undefined>(undefined);
   const [measured, setMeasured] = useChangedState(1);
-  const perLine = Math.max(mode.itemsPerLine ?? measured, 1);
-  const [focusIndex, setFocusIndex] = useState(0);
-  const rovingIndex = Math.min(focusIndex, Math.max(rows.length - 1, 0));
-
+  const perLine = Math.max(itemsPerLine ?? measured, 1);
   const measure = useCallback(() => {
-    if (mode.itemsPerLine !== undefined) return;
-    const next = measuredPerLine(containerRef.current, windowed);
+    if (itemsPerLine !== undefined) return;
+    const next = measuredItemsPerLine(containerRef.current, windowed);
     if (next !== undefined) setMeasured(next);
-  }, [mode.itemsPerLine, windowed, setMeasured]);
+  }, [itemsPerLine, windowed, setMeasured]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
   // One callback for every render: a new one would detach and reattach the
   // container each time, setting the state above twice per render.
@@ -242,7 +187,8 @@ export function CustomLayout<TRow>({
   const measureLines = useCallback(() => {
     measure();
     const observer = observerRef.current;
-    const item = containerRef.current?.querySelector(ITEM) ?? null;
+    const item =
+      containerRef.current?.querySelector(VIEW_ITEM_SELECTOR) ?? null;
     if (observer === undefined || item === watchedItem.current) return;
     if (watchedItem.current !== null) observer.unobserve(watchedItem.current);
     if (item !== null) observer.observe(item);
@@ -251,7 +197,6 @@ export function CustomLayout<TRow>({
   // Rows, a mode or a width can each change the lines; a selection, the
   // active row or a focus move cannot, so they measure nothing. A windowed
   // layout draws its first line later and measures then.
-  const modeKey = mode.key;
   useLayoutEffect(measureLines, [measureLines, rows, modeKey, container]);
 
   // A keyboard move to an item outside the window scrolls it in; focus
@@ -265,16 +210,7 @@ export function CustomLayout<TRow>({
     element.focus();
   };
 
-  const indexOf = useMemo(() => {
-    const map = new Map<TRow, number>();
-    rows.forEach((row, index) => map.set(row, index));
-    return map;
-  }, [rows]);
-
-  const selection = table.selection;
-  const { activeRowId, setActiveRow } = state;
   const focusItem = (target: number): void => {
-    setFocusIndex(target);
     const element = itemAt(containerRef.current, target);
     if (element !== null) {
       element.focus();
@@ -283,6 +219,70 @@ export function CustomLayout<TRow>({
     pendingFocus.current = target;
     windowRef.current?.scrollToIndex?.(lineOfIndex(target, perLine));
   };
+
+  return {
+    perLine,
+    boxRef,
+    windowRef,
+    containerElementRef,
+    measureLines,
+    landPendingFocus,
+    focusItem,
+    pageItems: () => pageItemsOf(containerRef.current, boxRef.current, perLine),
+    scrollBox: () => boxRef.current,
+  };
+}
+
+/**
+ * Draw a host mode's layout in place of the table body.
+ */
+export function CustomLayout<TRow>({
+  view,
+  props,
+  mode,
+  state,
+}: {
+  readonly view: DataTableShellResult<TRow>;
+  readonly props: KitTableProps<TRow>;
+  readonly mode: ViewModeDef<CustomLayoutRender<unknown>>;
+  readonly state: ViewsFeatureState;
+}): ReactNode {
+  const { source, table, chrome, labels } = view;
+  const rows = source.rows;
+  const rowId = chrome.getRowId;
+  const autoPhone = useIsMobile(props.mobileBreakpoint);
+  const phone = props.forceMobile ?? autoPhone;
+  const windowFilled = useFeatureSlotFilled(KEYED_WINDOW);
+  const windowed = windowFilled && source.paginationMode !== "paged";
+  const inBox = props.maxHeight != null;
+
+  const {
+    perLine,
+    boxRef,
+    windowRef,
+    containerElementRef,
+    measureLines,
+    landPendingFocus,
+    focusItem,
+    pageItems,
+    scrollBox,
+  } = useLayoutStage({
+    itemsPerLine: mode.itemsPerLine,
+    modeKey: mode.key,
+    rows,
+    windowed,
+  });
+  const [focusIndex, setFocusIndex] = useState(0);
+  const rovingIndex = Math.min(focusIndex, Math.max(rows.length - 1, 0));
+
+  const indexOf = useMemo(() => {
+    const map = new Map<TRow, number>();
+    rows.forEach((row, index) => map.set(row, index));
+    return map;
+  }, [rows]);
+
+  const selection = table.selection;
+  const { activeRowId, setActiveRow } = state;
 
   const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
     const id = rowId(row);
@@ -319,11 +319,12 @@ export function CustomLayout<TRow>({
         const target = moveItemFocus(index, event.key, {
           count: rows.length,
           perLine,
-          pageItems: pageItemsOf(containerRef.current, boxRef.current, perLine),
+          pageItems: pageItems(),
           dir: isRtlElement(event.currentTarget) ? "rtl" : "ltr",
         });
         if (target === undefined) return;
         event.preventDefault();
+        setFocusIndex(target);
         focusItem(target);
       },
     };
@@ -406,7 +407,7 @@ export function CustomLayout<TRow>({
         estimateSize: mode.estimateLineSize ?? DEFAULT_LINE_SIZE,
         overscan: props.virtualOverscan,
         scrollMargin: props.virtualScrollMargin,
-        getScrollElement: inBox ? () => boxRef.current : undefined,
+        getScrollElement: inBox ? scrollBox : undefined,
         onEndReached: () => fetchNextBodyPage(source),
         // A key is a line of rows: the end of the list is counted in rows.
         itemCount: rows.length,

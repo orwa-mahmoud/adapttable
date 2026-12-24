@@ -96,7 +96,7 @@ function part(name: string): HTMLElement | null {
 describe("external filters", () => {
   it("shows only the drawn filter in the popover and the header funnel", async () => {
     mount({
-      features: [filters(filterDefs(false)), headerFilters()],
+      features: [filters(filterDefs(false), { fields: true }), headerFilters()],
     });
     await nextTick();
     part("filters-button")?.click();

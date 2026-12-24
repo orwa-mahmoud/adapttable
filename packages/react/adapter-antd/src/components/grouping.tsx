@@ -1,8 +1,6 @@
+import type { SelectionState } from "@adapttable/react";
 import {
-  type SelectionState,
-  usePrefersReducedMotion,
-} from "@adapttable/react";
-import {
+  ExpandChevron,
   type ExtraEntry,
   type GroupAggregateOps,
   type GroupedFlatEntry,
@@ -16,7 +14,6 @@ import {
 import { Button, Checkbox, Space, Typography } from "antd";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 
-import { ChevronRightIcon } from "../icons";
 import { GroupMoreButton } from "./kitControls";
 import { useMobileTarget } from "./mobileTarget";
 
@@ -174,15 +171,17 @@ export function groupedRowKey<TRow>(
  */
 export function GroupToggle({
   collapsed,
+  name,
   labels,
   onClick,
 }: Readonly<{
   collapsed: boolean;
+  /** The group the button folds. */
+  name: string;
   labels: Pick<Required<TableLabels>, "expandGroup" | "collapseGroup">;
   onClick: MouseEventHandler<HTMLElement>;
 }>) {
   const expanded = !collapsed;
-  const still = usePrefersReducedMotion();
   return (
     <Button
       type="text"
@@ -191,20 +190,9 @@ export function GroupToggle({
       style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
-      aria-label={expanded ? labels.collapseGroup : labels.expandGroup}
+      aria-label={`${expanded ? labels.collapseGroup : labels.expandGroup}: ${name}`}
       onClick={onClick}
-      icon={
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            transition: still ? undefined : "transform 0.2s",
-            transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          }}
-        >
-          <ChevronRightIcon size={14} />
-        </span>
-      }
+      icon={<ExpandChevron open={expanded} />}
     />
   );
 }
@@ -253,6 +241,7 @@ export function GroupHeaderCell({
       ) : (
         <GroupToggle
           collapsed={group.collapsed}
+          name={group.label}
           labels={labels}
           onClick={(event) => {
             event.stopPropagation();
@@ -370,6 +359,7 @@ export function GroupHeaderCard({
       {isHeader ? (
         <GroupToggle
           collapsed={group.collapsed}
+          name={group.label}
           labels={labels}
           onClick={(event) => {
             event.stopPropagation();

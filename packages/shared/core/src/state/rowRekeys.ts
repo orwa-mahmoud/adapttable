@@ -56,16 +56,19 @@ export function onRowRekeys<TRow>(
   };
 }
 
-function rekeys(log: RowPatchLog<unknown>): boolean {
+/** Whether a log gave a row a new id, or took one away. */
+function movesRows(log: RowPatchLog<unknown>): boolean {
   return log.events.some(
-    (event) => event.type === "update" && event.from !== undefined
+    (event) =>
+      event.type === "remove" ||
+      (event.type === "update" && event.from !== undefined)
   );
 }
 
 /**
  * Move every registered piece of a table's state to the ids a patch log
- * gave its rows, in one store change. A log that rekeyed no row does
- * nothing.
+ * gave its rows, in one store change, and tell it which rows the log removed.
+ * A log that did neither does nothing.
  *
  * @param store - The table's store.
  * @param log - The log the patches produced.
@@ -77,7 +80,7 @@ export function rekeyTableRows(
   log: RowPatchLog<unknown>
 ): void {
   const handlers = handlersOf.get(store);
-  if (!handlers || handlers.size === 0 || !rekeys(log)) return;
+  if (!handlers || handlers.size === 0 || !movesRows(log)) return;
   store.batch(() => {
     for (const handler of handlers) handler(log);
   });
@@ -193,6 +196,25 @@ export interface RowRekeyMoves<TRow = unknown> {
   readonly ids: ReadonlyMap<string, string>;
   /** The row under each new id once the log has run. */
   readonly rows: ReadonlyMap<string, TRow>;
+  /** Rows the log took away, by the id each had before it. */
+  readonly removed?: ReadonlySet<string>;
+}
+
+/** The ids, as they were before the log, of the rows it took away. */
+function removedIds(log: RowPatchLog<unknown>): ReadonlySet<string> {
+  const removed = new Set<string>();
+  const before = new Map<string, string>();
+  for (const event of log.events) {
+    if (event.type === "remove") {
+      removed.add(before.get(event.id) ?? event.id);
+    } else if (event.type === "insert") {
+      removed.delete(event.id);
+    } else if (event.from !== undefined) {
+      before.set(event.id, before.get(event.from) ?? event.from);
+      before.delete(event.from);
+    }
+  }
+  return removed;
 }
 
 /**
@@ -201,7 +223,7 @@ export interface RowRekeyMoves<TRow = unknown> {
  * removed is not listed.
  *
  * @param log - The log the patches produced.
- * @returns The moves; empty when the log rekeyed no row.
+ * @returns The moves and the removed rows; empty when the log did neither.
  *
  * @public
  */
@@ -211,13 +233,14 @@ export function rowRekeyMoves<TRow>(
   const ids = rowRekeys(log);
   const targets = new Set(ids.values());
   const rows = new Map<string, TRow>();
-  if (targets.size === 0) return { ids, rows };
+  const removed = removedIds(log);
+  if (targets.size === 0) return { ids, rows, removed };
   for (const event of log.events) {
     if (event.type === "update" && targets.has(event.id)) {
       rows.set(event.id, event.next);
     }
   }
-  return { ids, rows };
+  return { ids, rows, removed };
 }
 
 /**
@@ -262,6 +285,8 @@ export function rekeyIdSet(
   ids: ReadonlySet<string>,
   moved: ReadonlyMap<string, string>
 ): ReadonlySet<string> {
+  // A log that only removes rows moves no id, whatever number the set holds.
+  if (moved.size === 0) return ids;
   if (![...ids].some((id) => moved.has(id))) return ids;
   return new Set([...ids].map((id) => moved.get(id) ?? id));
 }

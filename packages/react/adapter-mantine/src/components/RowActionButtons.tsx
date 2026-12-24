@@ -41,6 +41,7 @@ function Action({
     variant: "subtle",
     color,
     disabled,
+    "aria-description": reason,
     style: targetOf(minTargetSize),
     "data-adapttable-part": "action-button",
     onClick,

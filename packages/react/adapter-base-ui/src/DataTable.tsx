@@ -53,6 +53,7 @@ function Frame({
 }: Readonly<KitTableFrameProps>) {
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const { className, ...root } = rootProps;
+  const loadMoreRef = loadMore?.ref;
   return (
     <PortalContainerProvider value={fullscreenContainer}>
       <Box
@@ -79,7 +80,7 @@ function Frame({
           {main}
           {loadMore && (
             <Flex
-              ref={loadMore.ref}
+              ref={loadMoreRef}
               data-adapttable-part="load-more"
               justify="center"
               py="2"
@@ -193,7 +194,12 @@ const kit: KitTable = {
       </output>
     ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer,
 };

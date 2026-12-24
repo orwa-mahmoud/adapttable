@@ -80,15 +80,15 @@ export function scrollAntdRow(scroll: AntdRowScroll, key: string): void {
 }
 
 /**
- * Hold a keyed window's scroll in `target` while the window is on, so find
+ * Hold a keyed window's scroll in `targetRef` while the window is on, so find
  * can reach an entry outside it.
  */
 export function KeyedScrollRegistration({
-  target,
+  targetRef,
   keys,
   keyed,
 }: Readonly<{
-  target: RefObject<KeyScroll | null>;
+  targetRef: RefObject<KeyScroll | null>;
   keys: readonly string[];
   keyed: KeyedWindow;
 }>): null {
@@ -99,10 +99,10 @@ export function KeyedScrollRegistration({
       const index = keys.indexOf(key);
       if (index >= 0 && !indices.includes(index)) scrollToIndex(index);
     };
-    target.current = scroll;
+    targetRef.current = scroll;
     return () => {
-      if (target.current === scroll) target.current = null;
+      if (targetRef.current === scroll) targetRef.current = null;
     };
-  }, [enabled, indices, keys, scrollToIndex, target]);
+  }, [enabled, indices, keys, scrollToIndex, targetRef]);
   return null;
 }

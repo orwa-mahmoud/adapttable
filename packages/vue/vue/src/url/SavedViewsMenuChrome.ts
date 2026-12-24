@@ -1,5 +1,6 @@
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
+import { isComposingKey } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -12,6 +13,7 @@ import {
 } from "vue";
 
 import { type Attrs, elementRef } from "../attrs";
+import { keepFocusNear } from "../keepFocusNear";
 import { isManagedOverlayPanel, type OverlayPanelSlot } from "../overlayPanel";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
@@ -211,8 +213,10 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                     canAct() &&
                     model.views.value.includes(view) &&
                     !view.readOnly
-                  )
+                  ) {
+                    keepFocusNear("views-row", "views-panel");
                     model.remove(view.name);
+                  }
                 },
               },
               label: "×",
@@ -241,7 +245,15 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                 "aria-label": props.labels.viewName,
                 placeholder: props.labels.viewName,
                 onKeydown: (event: KeyboardEvent) => {
-                  if (event.key === "Enter" && !event.isComposing) {
+                  const composing = isComposingKey(event);
+                  if (event.key === "Escape" && (composing || name.value)) {
+                    // The menu closes on the Escape after this one.
+                    event.stopPropagation();
+                    if (composing) return;
+                    event.preventDefault();
+                    if (canAct()) name.value = "";
+                  }
+                  if (event.key === "Enter" && !composing) {
                     event.preventDefault();
                     save();
                   }

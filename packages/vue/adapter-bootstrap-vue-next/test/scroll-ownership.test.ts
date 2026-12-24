@@ -77,7 +77,17 @@ describe("BootstrapVue Next card scroll ownership with actual vendor CSS", () =>
       );
       expect(getComputedStyle(viewport).overflow).toBe("auto");
       const cards = [...viewport.querySelectorAll<HTMLElement>(".card")];
-      expect(cards).toHaveLength(mobile ? 4 : 1);
+      // On a phone two rows and the total are cards; what spans the list is the
+      // kit's own surface, and no scroll container either.
+      expect(cards).toHaveLength(mobile ? 3 : 1);
+      if (mobile) {
+        const note = node<HTMLElement>(
+          root,
+          '[data-adapttable-part="full-width-row"]'
+        );
+        expect(["", "visible"]).toContain(getComputedStyle(note).overflow);
+        expect(getComputedStyle(note).padding).not.toBe("");
+      }
       for (const card of cards) {
         expect(["", "visible"]).toContain(getComputedStyle(card).overflow);
         // The desktop frame holds the table directly; a mobile card pads its
@@ -88,7 +98,8 @@ describe("BootstrapVue Next card scroll ownership with actual vendor CSS", () =>
         }
         const body = node<HTMLElement>(card, ".card-body");
         expect(["", "visible"]).toContain(getComputedStyle(body).overflow);
-        expect(body.style.padding).not.toBe("");
+        // A phone card keeps the library's own body padding.
+        expect(body.style.padding).toBe("");
       }
     });
   }
@@ -110,8 +121,14 @@ describe("BootstrapVue Next card scroll ownership with actual vendor CSS", () =>
     );
     expect(Number.parseFloat(getComputedStyle(normal).padding)).toBe(0);
     expect(Number.parseFloat(getComputedStyle(summary).padding)).toBe(0);
-    expect(node<HTMLElement>(normal, ".card-body").style.padding).toBe("1rem");
-    expect(node<HTMLElement>(summary, ".card-body").style.padding).toBe("1rem");
+    const [body, total] = [normal, summary].map((card) =>
+      node<HTMLElement>(card, ".card-body")
+    );
+    expect(total?.className).toBe(body?.className);
+    expect(total?.style.padding).toBe(body?.style.padding);
+    expect(getComputedStyle(total!).padding).toBe(
+      getComputedStyle(body!).padding
+    );
   });
   it("keeps an explicit host card overflow style authoritative", async () => {
     const { root } = mount(() =>

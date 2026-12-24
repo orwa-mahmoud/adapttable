@@ -477,6 +477,11 @@ export {
   headerFilterLabel,
 } from "./filters/FilterHeaderRow";
 export {
+  type FiltersFormFieldsProps,
+  filtersFormOf,
+  type FiltersFormTreeProps,
+} from "./filters/filtersForm";
+export {
   type FilterTreeBuilderProps,
   type FilterTreeButtonProps,
   FilterTreeChrome,
@@ -555,10 +560,13 @@ export {
   useLocaleLabels,
   withKitEnvironment,
 } from "./hooks/kitEnvironment";
+export { useEventCallback } from "./hooks/useEventCallback";
+export { useLatest } from "./hooks/useLatest";
 export {
   type MountStaggerOptions,
   useMountStagger,
 } from "./hooks/useMountStagger";
+export { useOpenForQuestion } from "./hooks/useOpenForQuestion";
 export {
   OVERLAY_MOTION,
   type OverlayTransition,
@@ -820,6 +828,7 @@ export type {
   ReactMobileCardRenderer,
 } from "./rows/mobileCard";
 export { type RowClickProps, rowClickProps } from "./rows/rowClickProps";
+export { rowActionIcon, rowEditIcon } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";
 export type { RowReorderHandler, RowReorderLabels } from "./rows/rowReorder";

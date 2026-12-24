@@ -861,6 +861,43 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   Unchanged renders do not repeat notifications. The kit still resolves its
   native element through its own public component API.
 
+### Shared parts for a kit of your own
+
+These come from `@adapttable/vue/adapter`. They hold behaviour and structure;
+your kit draws every control.
+
+- `useManagedPanel(control, options)` runs a popover panel: its element, its
+  direction, Escape and focus. It takes `ManagedPanelOptions` and returns a
+  `ManagedPanel`.
+- `useCellEditorHost(props, isField?)` runs the element around a cell editor and
+  returns a `CellEditorHost`: the field's validation state, the keys that reach
+  the edit and the commit when focus leaves.
+- `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
+  read from its trigger.
+- `skeletonLoading(props, skeletonClass, lineClass)` draws the loading table or
+  cards for `SkeletonLoadingProps`.
+- `pivotSlots(button, select, surfaceClass)` builds the pivot panel's slots
+  around your button and select; `PivotSelect` is what the select receives.
+- `groupingRemoveZone(names)` and `groupingAggregationItem(names)` are the
+  grouping panel's drop area and aggregation caption.
+- `filterPanelTrigger(control, names, button)` and
+  `filterPanelButtonClass(part, names)` draw the Filters button and name the
+  panel's own buttons.
+- `exportMessages(props, className)` draws an export's message and error.
+- `shortcutsKeydown(event, navigation, close, itemSelector?)` gives the
+  assistant's shortcuts menu its keys.
+- `TABLE_ASSISTANT_ENTRY_PROPS` and `AGENT_APPROVAL_ENTRY_PROPS` are the runtime
+  props of the two assistant components.
+
+A feature entry that adds your controls to a binding factory takes its signature
+from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
+`RowReorderFactory`, `EditingFamilyFactory`, `FilteringFamilyFactory` or
+`StandardFeaturesFactory`. `RowTypedListFactory<TFactory>` is
+`RowTypedFactory<TFactory>` for a factory that returns a list. `kitEditingFamily`,
+`kitFilteringFamily` and `kitStandardFeatures` put a family's members, or the
+standard table's, in the order a table takes them; `StandardFeatureOptions<TRow>`
+are the options of the last.
+
 ## Custom features and scoped state
 
 `TableFeature<TRow>` has a stable nonempty `id`, optional `dependencies`,

@@ -24,6 +24,7 @@ import {
   mobileCardSlots,
   resolveMobileLabel,
   resolveRowEditTrigger,
+  ROW_ID_ATTRIBUTE,
   type RowAction,
   type RowActionsLayout,
   type RowActionsRenderer,
@@ -516,6 +517,8 @@ function cardSlotKit<TRow>({
           "aria-posinset": itemProps["aria-posinset"],
           "aria-setsize": itemProps["aria-setsize"],
           "data-adapttable-part": itemProps["data-adapttable-part"],
+          // What a right-click or a held press finds the row by.
+          [ROW_ID_ATTRIBUTE]: itemProps[ROW_ID_ATTRIBUTE],
           "aria-label": itemProps["aria-label"],
           "data-selected": itemProps["data-selected"],
           // The row's own style goes on the antd card; the item takes only its

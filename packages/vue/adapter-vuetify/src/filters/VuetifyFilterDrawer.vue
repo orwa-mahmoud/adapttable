@@ -34,7 +34,8 @@ const dialogAttrs = computed(() => ({
 /** Vuetify's scrim, the element it exposes, is the drawer's backdrop part. */
 function scrim(): HTMLElement | null {
   const element: unknown = dialog.value?.scrimEl;
-  return element instanceof HTMLElement ? element : null;
+  // The server renders without elements, and without their classes.
+  return element && element instanceof HTMLElement ? element : null;
 }
 let marked: HTMLElement | null = null;
 function markBackdrop(element: HTMLElement | null): void {

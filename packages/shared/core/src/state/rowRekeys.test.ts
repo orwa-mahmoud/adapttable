@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   applyRowPatches,
   applyRowPatchesWithLog,
+  insertRow,
   logForCommit,
   rekeyRow,
   removeRow,
@@ -123,7 +124,31 @@ describe("row rekeys in a table's state", () => {
     expect(target.rekey).toHaveBeenCalledWith({
       ids: new Map([["a", "a2"]]),
       rows: new Map([["a2", { id: "a2", ref: "ra" }]]),
+      removed: new Set(),
     });
+  });
+
+  it("names the rows a log took away by the id they had before it", () => {
+    const store = createTableStore();
+    const target = { rekey: vi.fn() };
+    onRowRekeyMoves(store, target);
+    const apply = (
+      patches: Parameters<typeof applyRowPatchesWithLog<Row>>[1]
+    ) => rekeyTableRows(store, applyRowPatchesWithLog(ROWS, patches, getRowId));
+    apply([removeRow("a")]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ removed: new Set(["a"]) })
+    );
+    // Rekeyed, then removed: the state still knows it by its old id.
+    apply([rekeyRow<Row>("b", { id: "b2" }), removeRow("b2")]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ids: new Map(), removed: new Set(["b"]) })
+    );
+    // Taken out and put back: the row is still there.
+    apply([removeRow("a"), insertRow<Row>({ id: "a", ref: "back" })]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ removed: new Set() })
+    );
   });
 });
 

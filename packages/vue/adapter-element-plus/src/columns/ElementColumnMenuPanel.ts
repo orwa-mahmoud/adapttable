@@ -1,23 +1,10 @@
 import {
-  isElementRef,
   type ManagedOverlayPanelProps,
   rtlScrollbarGutter,
-  scheduleTick,
-  useElementRef,
-  useScopeActivity,
+  useManagedPanel,
 } from "@adapttable/vue/adapter";
 import { ClickOutside, ElPopover } from "element-plus";
-import {
-  defineComponent,
-  h,
-  mergeProps,
-  onScopeDispose,
-  type PropType,
-  provide,
-  shallowRef,
-  watch,
-  withDirectives,
-} from "vue";
+import { defineComponent, h, mergeProps, provide, withDirectives } from "vue";
 
 import { ElementCard } from "../presentation/ElementCard";
 import { columnMenuContainer } from "./panelContext";
@@ -27,16 +14,6 @@ export const ElementColumnMenuPanel = defineComponent(
     readonly control: ManagedOverlayPanelProps;
     readonly initialFocus?: string;
   }) => {
-    const active = useScopeActivity();
-    const inheritedDirection = shallowRef<"ltr" | "rtl">();
-    const readDirection = () => {
-      if (props.control.attrs.dir !== undefined) return;
-      const anchor = props.control.anchor;
-      const view = anchor?.ownerDocument.defaultView;
-      if (anchor && view)
-        inheritedDirection.value =
-          view.getComputedStyle(anchor).direction === "rtl" ? "rtl" : "ltr";
-    };
     // A public virtual positioning reference leaves trigger ARIA/events with Chrome.
     const virtualAnchor = {
       getBoundingClientRect: () =>
@@ -45,111 +22,25 @@ export const ElementColumnMenuPanel = defineComponent(
         return props.control.anchor ?? undefined;
       },
     };
-    const panel = shallowRef<HTMLElement | null>(null);
-    const setPanel = (target: unknown) => {
-      if (target == null) {
-        panel.value = null;
-        return;
-      }
-      panel.value = target instanceof HTMLElement ? target : null;
-    };
-    provide(columnMenuContainer, panel);
-    useElementRef(
-      () => panel.value,
-      () =>
-        isElementRef(props.control.attrs.ref)
-          ? props.control.attrs.ref
-          : undefined
-    );
-    let live = true;
-    onScopeDispose(() => {
-      live = false;
+    const managed = useManagedPanel(() => props.control, {
+      focusSelector: () =>
+        props.initialFocus ??
+        'input[data-adapttable-part="column-menu-search"]',
+      popupRoot: ".el-popper",
     });
-    const close = (reason: "escape" | "outside") => {
-      const control = props.control;
-      if (!active.value || !control.open || !control.isCurrent()) return;
-      control.onClose(reason);
-      if (reason === "escape")
-        scheduleTick(() => {
-          if (
-            (!live || !props.control.open) &&
-            control.isCurrent() &&
-            control.anchor?.isConnected
-          )
-            control.anchor.focus();
-        });
-    };
+    provide(columnMenuContainer, managed.panel);
     const outside = (event: MouseEvent) => {
       if (
         event.target instanceof Node &&
         props.control.anchor?.contains(event.target)
       )
         return;
-      close("outside");
-    };
-    const keydown = (event: KeyboardEvent) => {
-      if (
-        !active.value ||
-        !props.control.open ||
-        !props.control.isCurrent() ||
-        event.key !== "Escape"
-      )
-        return;
-      // Element's focus trap releases on any Escape that reaches the document,
-      // including one an inner control handled or an IME composition owns, so
-      // the panel keeps those Escapes inside itself.
-      if (event.defaultPrevented || event.isComposing) {
-        event.stopPropagation();
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      close("escape");
-    };
-    // The virtual reference leaves the trigger outside ElPopover's event tree.
-    // It remains the keyboard owner until the native enter handoff finishes.
-    watch(
-      [active, () => props.control.anchor, () => props.control.open],
-      ([enabled, anchor], _previous, cleanup) => {
-        if (!enabled || !anchor || !props.control.open) return;
-        const document = anchor.ownerDocument;
-        document.addEventListener("keydown", keydown);
-        cleanup(() => document.removeEventListener("keydown", keydown));
-      },
-      { immediate: true }
-    );
-    const focus = () => {
-      if (!active.value || !props.control.open || !props.control.isCurrent())
-        return;
-      const element = panel.value;
-      if (!element) return;
-      const focused = element.ownerDocument.activeElement;
-      if (
-        focused !== props.control.anchor &&
-        focused !== element.ownerDocument.body &&
-        focused !== element &&
-        focused !== element.closest(".el-popper")
-      )
-        return;
-      const search = panel.value?.querySelector<HTMLInputElement>(
-        props.initialFocus ?? 'input[data-adapttable-part="column-menu-search"]'
-      );
-      (search ?? element).focus({ preventScroll: true });
+      managed.close("outside");
     };
     return () => {
       const control = props.control;
-      if (
-        !active.value ||
-        !control.open ||
-        !control.isCurrent() ||
-        !control.anchor
-      )
-        return null;
-      const direction = control.attrs.dir;
-      const dir =
-        direction === "rtl" || direction === "ltr"
-          ? direction
-          : inheritedDirection.value;
+      if (!managed.shown() || !control.anchor) return null;
+      const dir = managed.dir();
       return h(
         ElPopover,
         {
@@ -170,8 +61,8 @@ export const ElementColumnMenuPanel = defineComponent(
             direction: dir,
             translate: `${rtlScrollbarGutter(dir, props.control.anchor?.ownerDocument.defaultView)} 0`,
           },
-          onBeforeEnter: readDirection,
-          onAfterEnter: focus,
+          onBeforeEnter: managed.readDirection,
+          onAfterEnter: managed.focus,
         },
         {
           default: () =>
@@ -180,12 +71,12 @@ export const ElementColumnMenuPanel = defineComponent(
                 ElementCard,
                 {
                   attrs: mergeProps(control.attrs, {
-                    ref: setPanel,
+                    ref: managed.setPanel,
                     dir,
                     tabindex: -1,
                     class: "adapttable-element-plus-column-panel",
                     style: { overflow: "visible" },
-                    onKeydown: keydown,
+                    onKeydown: managed.keydown,
                   }),
                   bodyStyle: {
                     padding: "0.75rem",
@@ -203,9 +94,6 @@ export const ElementColumnMenuPanel = defineComponent(
   },
   {
     name: "ElementColumnMenuPanel",
-    props: {
-      control: { type: Object as PropType<ManagedOverlayPanelProps> },
-      initialFocus: { type: String as PropType<string | undefined> },
-    },
+    props: ["control", "initialFocus"],
   }
 );

@@ -130,7 +130,7 @@ describe("observeCardGrid", () => {
     expect(report).toHaveBeenLastCalledWith({ perLine: 2, gap: 12 });
     const reads = report.mock.calls.length;
     resized?.();
-    expect(report.mock.calls.length).toBe(reads + 1);
+    expect(report.mock.calls).toHaveLength(reads + 1);
     stop();
     expect(disconnect).toHaveBeenCalledTimes(1);
   });

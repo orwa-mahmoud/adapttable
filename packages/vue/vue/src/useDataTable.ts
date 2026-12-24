@@ -3,6 +3,7 @@ import {
   autoSizeColumns,
   type Direction,
   pageSizeOptions,
+  type SortByOption,
   type TableLabels,
   type TableSource,
   visibleColumns,
@@ -54,6 +55,7 @@ import {
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
+  toolbarSortOptions,
   warnDuplicateColumnKeys,
   warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
@@ -107,12 +109,24 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly dir?: MaybeRefOrGetter<Direction>;
   readonly forceMobile?: MaybeRefOrGetter<boolean>;
   readonly mobileBreakpoint?: MaybeRefOrGetterOptional<number>;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   readonly locale?: MaybeRefOrGetterOptional<string>;
   readonly searchDebounceMs?: number;
   /** Stick the header while the body scrolls. Inside `maxHeight`, it sticks at 0. */
   readonly stickyHeader?: MaybeRefOrGetterOptional<boolean>;
   /** Page offset for a sticky header, in pixels. Ignored inside a scroll box. */
   readonly stickyTop?: MaybeRefOrGetterOptional<number>;
+  /**
+   * Scroll the page back to the table's top when the search, sort, filters or
+   * page change while that top is out of view. Defaults to true.
+   */
+  readonly scrollToTopOnChange?: boolean;
+  /** Space left above the table after scrolling back, in pixels. Defaults to 8. */
+  readonly scrollTopGap?: number;
   /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder?: MaybeRefOrGetterOptional<string>;
   readonly multiSort?: MaybeRefOrGetter<boolean>;
@@ -128,6 +142,10 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly onClearFilters?: () => void;
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
@@ -176,7 +194,9 @@ export function useDataTable<TRow>(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
   watch(
-    () => collapsed.value && !groupedHeaderPlan.value,
+    () =>
+      collapsed.value &&
+      options.value.assembly?.groupedHeaderPlan === undefined,
     (orphaned) => {
       if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
     },
@@ -266,6 +286,23 @@ export function useDataTable<TRow>(
   );
   const clickProps = (row: TRow, index: number) =>
     options.value.onRowClick ? keptClickProps(row, index) : undefined;
+  /** A row's pointer handler, kept like its click attributes. */
+  const keptPrefetch = keptByRow((row: TRow) => ({
+    onMouseEnter: () => options.value.prefetch?.(row),
+  }));
+  // Told once the table is live, so a server render tells nothing, and once
+  // for each list of rows.
+  let told: readonly TRow[] | undefined;
+  watch(
+    [active, rows],
+    ([live, current]) => {
+      if (!live || current === told) return;
+      told = current;
+      options.value.onRowsChange?.(current);
+    },
+    { immediate: true }
+  );
+  const derivedSortOptions = computed(() => deriveSortByOptions(columns.value));
   const search = computed(() => source.value.search);
   const searchInput = useSearchInput({
     committed: () => search.value,
@@ -518,7 +555,15 @@ export function useDataTable<TRow>(
     ),
     sortBy: computed(() => source.value.sortBy),
     sortDir: computed(() => source.value.sortDir),
-    sortByOptions: computed(() => deriveSortByOptions(columns.value)),
+    sortByOptions: derivedSortOptions,
+    /** What the toolbar's sort select offers; empty where it is not drawn. */
+    toolbarSortOptions: computed(() =>
+      toolbarSortOptions(
+        options.value.sortByOptions,
+        isMobile.value,
+        derivedSortOptions.value
+      )
+    ),
     search,
     searchValue: readonlySearchValue,
     isEmpty,
@@ -543,6 +588,10 @@ export function useDataTable<TRow>(
     canLoadMore,
     windowStart,
     statusAnnouncement: readonlyStatusAnnouncement,
+    /** Say a message in the table's live region. */
+    announce: (message: string): void => {
+      statusAnnouncement.value = message;
+    },
     errorState: computed(() => tableErrorState(source.value)),
     isRefreshing: computed(() => chromeIsRefreshing(source.value)),
     rowKey,
@@ -659,6 +708,7 @@ export function useDataTable<TRow>(
           windowStart.value + index
         ),
         ...click,
+        ...(options.value.prefetch ? keptPrefetch(row, index) : undefined),
         "data-clickable": click ? "" : undefined,
         "data-stagger": "",
       });

@@ -4,7 +4,7 @@ import {
 } from "@adapttable/core/conformance";
 import type { ColumnLayoutState } from "@adapttable/vue";
 import type { columnLayout } from "@adapttable/vue/features";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
 /** A Vue kit as the shared column-layout suite drives it. */
@@ -172,10 +172,18 @@ export function columnLayoutFeatureTests(
       });
 
       it("keeps the declared columns when the feature is not composed", async () => {
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
         const root = await draw(
           { defaultColumnLayout: LAYOUT },
           { composed: false }
         );
+        // The table says which feature the layout is waiting for.
+        expect(warn.mock.calls.flat().join("\n")).toContain(
+          "Add `columnLayout()` from the kit's `/column-layout` entry"
+        );
+        warn.mockClear();
 
         expect(headerKeys(root)).toEqual(["name", "team", "note"]);
         expect(bodyCell(root, "team").style.insetInlineStart).toBe("");

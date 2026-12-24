@@ -141,24 +141,46 @@ export interface UseFrontendDataOptions<TRow> extends Pick<
 export function useFrontendData<TRow>(
   options: UseFrontendDataOptions<TRow>
 ): TableSource<TRow> {
-  return useFrontendDataWith(options, useTableUrlStateFor);
+  const resolvedMode = useFrontendPagination(options);
+  const state = useTableUrlStateFor(options, resolvedMode);
+  return useFrontendTier(options, state, resolvedMode);
 }
 
 /**
- * The frontend tier over whichever view state `useViewState` holds: the URL
- * for `useFrontendData`, memory for `useLocalFrontendData`.
+ * Whether the rows page or scroll, from the options and the screen.
+ *
+ * @param options - The pagination mode and what counts as a phone.
+ * @returns The resolved mode, for the view state and the frontend tier.
+ */
+export function useFrontendPagination({
+  paginationMode = "auto",
+  forceMobile,
+  mobileBreakpoint,
+}: Pick<
+  UseFrontendDataOptions<never>,
+  "paginationMode" | "forceMobile" | "mobileBreakpoint"
+>): ResolvedPaginationMode {
+  const mediaMobile = useIsMobile(mobileBreakpoint);
+  return resolvePaginationMode(paginationMode, forceMobile ?? mediaMobile);
+}
+
+/**
+ * The frontend tier over a view state its caller holds: the URL for
+ * `useFrontendData`, memory for `useLocalFrontendData`.
+ *
+ * The React Compiler leaves this hook as it is. It moves the source's engine
+ * in step with the render and remembers in a ref which frame React committed,
+ * so the refresh has to run on every render that asks for it.
  *
  * @param options - The data and its view options.
- * @param useViewState - The hook that holds the page, sort, search and
- *   filters.
+ * @param state - The page, sort, search and filters.
+ * @param resolvedMode - From {@link useFrontendPagination}.
  * @returns A `TableSource` over the in-memory data.
  */
-export function useFrontendDataWith<TRow>(
+export function useFrontendTier<TRow>(
   options: UseFrontendDataOptions<TRow>,
-  useViewState: (
-    options: UseTableUrlStateOptions,
-    paginationMode: ResolvedPaginationMode
-  ) => UseTableUrlStateResult
+  state: UseTableUrlStateResult,
+  resolvedMode: ResolvedPaginationMode
 ): TableSource<TRow> {
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
@@ -172,28 +194,20 @@ export function useFrontendDataWith<TRow>(
     filterFn,
     filterTreeFn,
     filterKey,
-    paginationMode = "auto",
     error = null,
     refetch,
     isFetching = false,
     isLoading = false,
-    forceMobile,
-    mobileBreakpoint,
     locale,
     createEngine: requestedEngine,
     active: activeOption = true,
-    ...urlOptions
+    store,
   } = options;
   const publishedEngine = useFeatureState(FRONTEND_ROW_MODEL) as
     FrontendEngineFactory<TRow> | undefined;
   const createEngine =
     requestedEngine ?? publishedEngine ?? createBasicTableEngine;
 
-  const mediaMobile = useIsMobile(mobileBreakpoint);
-  const isMobile = forceMobile ?? mediaMobile;
-  const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
-
-  const state = useViewState(urlOptions, resolvedMode);
   const { limit, search, sortBy, sortDir, groupBy } = state;
 
   const [source] = useState<FrontendSource<TRow>>(() =>
@@ -242,6 +256,8 @@ export function useFrontendDataWith<TRow>(
         state
       )
   );
+  // A feature composed later brings another engine. It is swapped once React
+  // accepts the render, so the rows are read from it in one more render.
   useLayoutEffect(() => {
     if (source.engineFactory === createEngine) return;
     source.replaceEngine(createEngine);
@@ -255,7 +271,6 @@ export function useFrontendDataWith<TRow>(
     if (source.engineFactory !== createEngine || skipped) return;
     source.commit();
     markFrameCommitted(held);
-    const { store } = urlOptions;
     if (store) commitRowRekeys(store, committedData.current, data);
     committedData.current = data;
   });

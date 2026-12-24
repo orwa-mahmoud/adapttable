@@ -6,7 +6,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
 } from "vue";
 import { VaCard, VaCardActions, VaCardContent, VaCardTitle } from "vuestic-ui";
@@ -69,10 +68,7 @@ export const VuesticCard = defineComponent(
   },
   {
     name: "VuesticCard",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      bodyStyle: { type: Object as PropType<CSSProperties | undefined> },
-    },
+    props: ["attrs", "bodyStyle"],
     inheritAttrs: false,
   }
 );

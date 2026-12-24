@@ -1,5 +1,5 @@
 import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import BvnSelect from "../controls/BvnSelect.vue";
 
@@ -19,8 +19,6 @@ export const BvnColumnChoice = defineComponent(
     }),
   {
     name: "BvnColumnChoice",
-    props: {
-      control: { type: Object as PropType<ChoiceControl> },
-    },
+    props: ["control"],
   }
 );

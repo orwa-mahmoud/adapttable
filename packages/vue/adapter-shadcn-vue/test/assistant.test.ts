@@ -527,12 +527,13 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   );
   await flush();
   const primary = element<HTMLButtonElement>(part("test-primary"));
-  expect(primary.getAttribute("data-slot")).toBe("button");
+  // A button with a tooltip is the kit's button as that tooltip's trigger.
+  expect(primary.getAttribute("data-slot")).toBe("tooltip-trigger");
   expect(primary.getAttribute("data-variant")).toBe("default");
   expect(primary.getAttribute("data-size")).toBe("icon");
   expect(primary.getAttribute("aria-label")).toBe("Approve");
   expect(primary.getAttribute("aria-expanded")).toBe("true");
-  expect(primary.title).toBe("Approve proposal");
+  expect(primary.getAttribute("aria-description")).toBe("Approve proposal");
   expect(primary.textContent).toBe("✓");
   expect(primary.classList.contains("consumer-icon")).toBe(true);
   primary.click();
@@ -544,5 +545,5 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   expect(element(part("test-icon-fallback")).textContent).toBe(
     "Fallback label"
   );
-  expect(host.querySelectorAll('[data-slot="button"]')).toHaveLength(3);
+  expect(host.querySelectorAll("button[data-variant]")).toHaveLength(3);
 });

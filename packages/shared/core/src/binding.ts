@@ -8,7 +8,6 @@
  *
  * @packageDocumentation
  */
-export { isDangerColor } from "./actions/dangerColor";
 export type {
   CommandPaletteChromeProps,
   CommandPaletteInputProps,
@@ -22,6 +21,7 @@ export type {
   ContextMenuSlots,
   ContextMenuSurfaceProps,
 } from "./actions/contextMenuContract";
+export { isDangerColor } from "./actions/dangerColor";
 export {
   AGENT_ALWAYS_ALLOW_STATE,
   AGENT_APPROVAL_STATE,
@@ -2241,12 +2241,19 @@ export {
   createTableViewStore,
   createUrlSliceStore,
 } from "./url/viewStateStore";
+export { isComposingKey } from "./utils/composingKey";
 export { resetDevWarnings } from "./utils/devWarn";
 export { isBrowser, safeLocalStorage } from "./utils/env";
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { mergeProps } from "./utils/mergeProps";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
+export {
+  type CoreCustomLayoutView,
+  measuredItemsPerLine,
+  pageItemsOf,
+  VIEW_ITEM_SELECTOR,
+} from "./views/customLayout";
 export {
   activeViewMode,
   BUILT_IN_VIEW_MODES,

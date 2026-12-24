@@ -2,7 +2,8 @@
  * What a host's custom layout receives from a `views` table.
  */
 
-import type { RowCallback, TableLabels } from "@adapttable/core";
+import type { RowCallback } from "@adapttable/core";
+import type { CoreCustomLayoutView } from "@adapttable/core/binding";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 /**
@@ -85,34 +86,11 @@ export interface CustomLayoutVirtual<TRow> {
  *
  * @public
  */
-export interface CustomLayoutView<TRow> {
-  /** The rows to draw: after search, filters, sort and paging. */
-  readonly rows: readonly TRow[];
-  readonly rowId: RowCallback<[row: TRow], string>;
-  readonly containerProps: CustomLayoutContainerProps;
-  readonly itemProps: RowCallback<
-    [row: TRow, index: number],
-    CustomLayoutItemProps
-  >;
-  /** Present only when the table composes selection. */
-  readonly selection:
-    | {
-        readonly isSelected: RowCallback<[row: TRow], boolean>;
-        readonly toggle: RowCallback<[row: TRow], void>;
-      }
-    | undefined;
-  readonly activeRowId: string | undefined;
-  readonly setActiveRow: (id: string | undefined) => void;
-  /** The first page is still loading. */
-  readonly loading: boolean;
-  /** Nothing is loading and there are no rows. */
-  readonly empty: boolean;
-  /** The rows are empty because search or filters hid them. */
-  readonly noResults: boolean;
-  readonly clearSearchAndFilters: () => void;
-  readonly labels: Required<TableLabels>;
-  /** Whether the viewport is a phone's, before the `cards` mode applies. */
-  readonly phone: boolean;
+export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<
+  TRow,
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps
+> {
   /** The column's cell content for `row`, exactly as the table renders it. */
   readonly cell: RowCallback<[row: TRow, key: string], ReactNode>;
   /** The window, when the table composes `virtualize()`; else `undefined`. */

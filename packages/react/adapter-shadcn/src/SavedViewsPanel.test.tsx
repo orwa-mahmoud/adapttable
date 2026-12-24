@@ -95,7 +95,7 @@ describe("SavedViewsPanel", () => {
   it("renders the views with the shadcn preset applied", () => {
     render(<SavedViewsPanel views={VIEWS} {...handlers} />);
 
-    const apply = screen.getByRole("button", { name: /open items/i });
+    const apply = screen.getByRole("button", { name: "Open items" });
     expect(apply).toBeInTheDocument();
     expect(apply).toHaveClass(...shadcnClassNames.viewsItem.split(" "));
   });
@@ -109,13 +109,13 @@ describe("SavedViewsPanel", () => {
       />
     );
 
-    const apply = screen.getByRole("button", { name: /open items/i });
+    const apply = screen.getByRole("button", { name: "Open items" });
     // The overridden key is yours outright…
     expect(apply).toHaveClass("mine-only");
     expect(apply).not.toHaveClass(...shadcnClassNames.viewsItem.split(" "));
     // …and every key you did not name still comes from the preset.
-    expect(screen.getByRole("button", { name: /delete/i })).toHaveClass(
-      ...shadcnClassNames.viewsDelete.split(" ")
-    );
+    expect(
+      screen.getByRole("button", { name: "Delete view: Open items" })
+    ).toHaveClass(...shadcnClassNames.viewsDelete.split(" "));
   });
 });

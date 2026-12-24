@@ -6,11 +6,25 @@ import {
   type ContextMenuSurfaceProps,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 
 import { cx } from "../ui";
 import { MENU_DANGER, MENU_POPUP, MENU_SEPARATOR } from "./floatingLook";
 import { PortalContainerProvider, usePortalContainer } from "./portalContainer";
+
+/**
+ * Base UI focuses the first entry of a menu it opened from the keyboard. This
+ * one opens at a point, so the library would start on the popup itself: the
+ * first entry takes the focus, unless the reader is already on another.
+ */
+function enterFirstEntry(popup: HTMLElement | null): void {
+  if (!popup) return;
+  const active = document.activeElement;
+  if (active !== popup && popup.contains(active)) return;
+  popup
+    .querySelector<HTMLElement>('[role="menuitem"]:not([data-disabled])')
+    ?.focus({ preventScroll: true });
+}
 
 /**
  * Base UI's own `Menu`, open for as long as it is mounted and anchored to the
@@ -29,9 +43,13 @@ function Surface({
     () => ({ getBoundingClientRect: () => new DOMRect(at.x, at.y, 0, 0) }),
     [at.x, at.y]
   );
+  const popupRef = useRef<HTMLDivElement>(null);
   return (
     <Menu.Root
       open
+      onOpenChangeComplete={(open) => {
+        if (open) enterFirstEntry(popupRef.current);
+      }}
       // A right-click elsewhere in the table opens the menu there.
       modal={false}
       onOpenChange={(next) => {
@@ -46,6 +64,7 @@ function Surface({
           anchor={anchor}
         >
           <Menu.Popup
+            ref={popupRef}
             aria-label={label}
             className={cx("adapttable-popup", className)}
             data-adapttable-part="context-menu"

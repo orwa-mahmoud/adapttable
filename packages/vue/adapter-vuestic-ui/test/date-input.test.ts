@@ -123,14 +123,14 @@ describe("Vuestic UI date input", () => {
 });
 
 describe("Vuestic UI column menu pin button", () => {
-  function pin(pressed: boolean): unknown {
+  function pin(pinned: boolean): unknown {
     const button = vuesticColumnMenuSlots.Button({
       label: "Pin",
       icon: "pin",
       variant: "quiet",
       attrs: {
         "data-adapttable-part": "column-menu-pin",
-        "aria-pressed": pressed,
+        "data-active": pinned || undefined,
       },
     });
     if (!isVNode(button)) throw new Error("Missing pin button");

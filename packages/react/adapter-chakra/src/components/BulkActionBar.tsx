@@ -12,8 +12,6 @@ import {
 } from "@chakra-ui/react";
 import { isValidElement } from "react";
 
-import { Tooltip } from "./primitives";
-
 function Frame({
   count,
   scope,
@@ -74,12 +72,10 @@ function Button({
     );
   }
   return (
-    <Tooltip label={reason ?? ""} disabled={!reason}>
-      <ChakraButton size="xs" colorPalette={color} {...rest}>
-        {isValidElement(icon) ? icon : null}
-        {children}
-      </ChakraButton>
-    </Tooltip>
+    <ChakraButton size="xs" colorPalette={color} title={reason} {...rest}>
+      {isValidElement(icon) ? icon : null}
+      {children}
+    </ChakraButton>
   );
 }
 

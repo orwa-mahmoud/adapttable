@@ -2,6 +2,7 @@ import {
   type Direction,
   OVERLAY_MOTION,
   type TableLabels,
+  useLatest,
   useOverlayTransition,
 } from "@adapttable/react/adapter";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -61,8 +62,7 @@ export function FilterPanel({
   const panelRef = useRef<HTMLDialogElement>(null);
   // Keep the latest onClose without re-running the open/close effect on every
   // parent render (which would restore focus prematurely).
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useLatest(onClose);
 
   // While open: close on Escape, move focus into the panel, TRAP Tab
   // inside it (aria-modal promises focus cannot reach the background), and
@@ -109,7 +109,7 @@ export function FilterPanel({
       document.removeEventListener("keydown", onKeyDown);
       trigger?.focus?.();
     };
-  }, [open, rendered]);
+  }, [open, rendered, onCloseRef]);
 
   if (!rendered) return null;
 

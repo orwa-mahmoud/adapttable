@@ -1,7 +1,7 @@
 import type { ColumnModelEditor, SortableValue } from "../contracts/columns";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { DisplayValue } from "../display";
-import { dateTimeText } from "../export/dateText";
+import { dateDayText, localDateTimeInput } from "../export/dateText";
 import {
   currentFeatureHost,
   type FeatureHostState,
@@ -401,18 +401,23 @@ export function readEditableCellValue<TRow>(
   column: EditableColumnLike<TRow>,
   host?: FeatureHostState
 ): string {
-  const seed = readSeed(row, column);
+  const editor = resolveCellEditor(column, host);
+  const seed = readSeed(row, column, editor);
   // A date editor holds a day, a time editor holds a time of day: trim the
   // stored value to the part its own input can hold, or the browser rejects it
   // and the editor opens empty.
-  return trimToEditor(seed, resolveCellEditor(column, host));
+  return trimToEditor(seed, editor);
 }
 
 /** The raw seed, before the editor's own shape is applied. */
-function readSeed<TRow>(row: TRow, column: EditableColumnLike<TRow>): string {
+function readSeed<TRow>(
+  row: TRow,
+  column: EditableColumnLike<TRow>,
+  editor: CellEditor | null
+): string {
   if (column.editValue) return column.editValue(row);
-  if (column.sortValue) return stringifyEditSeed(column.sortValue(row));
-  return stringifyEditSeed(getPath(row, column.key));
+  if (column.sortValue) return stringifyEditSeed(column.sortValue(row), editor);
+  return stringifyEditSeed(getPath(row, column.key), editor);
 }
 
 /** Cut a `YYYY-MM-DDTHH:mm` seed down to what a date or time input holds. */
@@ -425,7 +430,7 @@ function trimToEditor(seed: string, editor: CellEditor | null): string {
   return seed;
 }
 
-function stringifyEditSeed(value: unknown): string {
+function stringifyEditSeed(value: unknown, editor: CellEditor | null): string {
   if (value === null || value === undefined) return "";
   if (
     typeof value === "string" ||
@@ -439,10 +444,10 @@ function stringifyEditSeed(value: unknown): string {
   if (Array.isArray(value)) {
     return formatMultiDraft(value.map(String));
   }
-  // A Date seeds the date editors with the day and time every other cell text
-  // gives it, in the `YYYY-MM-DDTHH:mm` shape their inputs hold.
+  // A Date seeds a day editor with the day every other cell text gives it, and
+  // an editor with a clock with its local time.
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return dateTimeText(value).replace(" ", "T");
+    return editor === "date" ? dateDayText(value) : localDateTimeInput(value);
   }
   return "";
 }
@@ -527,6 +532,9 @@ function editorDraft(editor: CellEditor, text: string): string | undefined {
   if (typeof editor !== "object" || editor.type === "custom") return text;
   if (editor.type === "select") return choiceNamed(editor.options, trimmed);
   if (text.includes(MULTI_SEPARATOR)) return text;
+  // One choice whose own name holds a comma is that choice, not a list.
+  const single = choiceNamed(editor.options, trimmed);
+  if (single !== undefined) return single;
   const chosen = trimmed
     .split(",")
     .map((part) => choiceNamed(editor.options, part.trim()));
@@ -547,9 +555,11 @@ function choiceNamed(
   return choice?.value;
 }
 
-/** A time of day, with the seconds and the zone a stored one may carry. */
-const CLOCK_TIME_RE =
-  /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/;
+/** A time of day, with the seconds a stored one may carry. */
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/;
+
+/** The zone a stored time may end with. */
+const ZONE_RE = /(?:Z|[+-]\d{2}:\d{2})$/;
 
 /** Whether `text` is a day of the calendar, written `YYYY-MM-DD`. */
 function isCalendarDay(text: string): boolean {
@@ -567,7 +577,8 @@ function clockDraft(
   const day = isCalendarDay(parts[0] ?? "") ? parts.shift() : undefined;
   const [time, ...rest] = parts;
   if (rest.length > 0) return undefined;
-  if (time !== undefined && !CLOCK_TIME_RE.test(time)) return undefined;
+  if (time !== undefined && !CLOCK_TIME_RE.test(time.replace(ZONE_RE, "")))
+    return undefined;
   if (editor === "time") return time?.slice(0, 5);
   if (day === undefined || editor === "date") return day;
   return `${day}T${time ?? "00:00"}`;

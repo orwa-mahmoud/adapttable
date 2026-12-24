@@ -11,6 +11,8 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  type ActiveFilterChip,
+  type ChipLabelResolver,
   type FeatureListEntry,
   type FilterEngine,
   type RuntimeChromeInput,
@@ -130,7 +132,13 @@ export interface ResolvedTableOptions<TRow>
   readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
   readonly filterEngine?: FilterEngine;
   readonly filters?: readonly FilterDef<TRow>[];
+  /** Set by `filters()`: whether the panel draws the per-field form. */
+  readonly filterFields?: boolean;
   readonly filterTypes?: readonly FilterTypeSpec[];
+  /** Set by `filters()`: chips the host adds after the table's own. */
+  readonly extraChips?: readonly ActiveFilterChip[];
+  /** Set by `filters()`: labels for the chips of the table's filters. */
+  readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
   readonly rowActionControls?: RowActionControlsProjector<TRow>;
   readonly undoRedoButtons?: boolean;
   readonly columnSelectionCheckbox?: boolean;

@@ -5,7 +5,6 @@ import {
   h,
   onDeactivated,
   onScopeDispose,
-  type PropType,
   render,
   shallowRef,
 } from "vue";
@@ -82,16 +81,7 @@ const VuesticConfirmDialog = defineComponent(
   },
   {
     name: "VuesticConfirmDialog",
-    props: {
-      request: { type: Object as PropType<ConfirmRequest>, required: true },
-      dir: { type: String as PropType<"ltr" | "rtl"> },
-      container: { type: Object as PropType<HTMLElement>, required: true },
-      register: {
-        type: Function as PropType<(close: () => void) => void>,
-        required: true,
-      },
-      onClosed: { type: Function as PropType<() => void>, required: true },
-    },
+    props: ["request", "dir", "container", "register", "onClosed"],
   }
 );
 

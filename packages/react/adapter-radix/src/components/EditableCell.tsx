@@ -12,10 +12,10 @@ import {
   type KitCellInputProps,
   useMobileTarget,
 } from "@adapttable/react/adapter";
-import { TextField } from "@radix-ui/themes";
 
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+import { SteadyTextField } from "./SteadyTextField";
 
 /**
  * Radix's largest field in a card, held to a 44 px touch target there; the
@@ -122,10 +122,11 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   const field = useFieldSize();
   return (
-    <TextField.Root
-      ref={ctrl.focusRef}
+    <SteadyTextField
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}

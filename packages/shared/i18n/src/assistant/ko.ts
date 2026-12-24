@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const koAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "확인할 수 없음",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "제안된 변경 1건"
-        : "제안된 변경 {c}건".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"{r}개 행에 걸쳐".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "제안된 변경 1건",
+    "제안된 변경 {c}건",
+    "{r}개 행에 걸쳐"
+  ),
   reviewAllProposals: (count) =>
     "{c}건 모두 검토".replace("{c}", String(count)),
   backToConversation: "대화로 돌아가기",
@@ -48,11 +46,7 @@ export const koAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "결정을 기다리는 변경이 있습니다.",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "테이블 어시스턴트",
   assistantOpen: "AI에게 묻기",
   assistantClose: "닫기",
@@ -164,19 +158,7 @@ export const koAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "내림차순" : "오름차순"}`;
-  },
+  assistantReceiptTerms: receiptTerms("내림차순", "오름차순"),
   assistantConnection: (status) =>
     ({
       idle: "대기",

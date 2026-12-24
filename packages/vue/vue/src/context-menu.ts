@@ -28,12 +28,16 @@ import {
   ownsTableEvent,
 } from "./actions/lifecycle";
 import { COLUMN_LAYOUT_OPTION } from "./columns/columnLayoutModel";
-import { rowPinningModelKey } from "./layout/modelChannels";
+import { filterViewKey, rowPinningModelKey } from "./layout/modelChannels";
 import { useExternalStore } from "./store";
 export interface ContextMenuOptions<TRow> {
   readonly items?: (
     target: ContextMenuTarget<TRow>
   ) => readonly ContextMenuItem[];
+  /**
+   * What "Filter column" does on a header. Without it, the entry opens the
+   * filter panel when `filters()` is composed.
+   */
   readonly onFilter?: (key: string) => void;
 }
 const GRID_FOCUS_MODEL = featureStateKey<GridFocusState>(
@@ -47,6 +51,7 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
   });
   const snapshot = useExternalStore(controller, { active: context.active });
   const focus = context.state.get(GRID_FOCUS_MODEL);
+  const filterPanel = context.state.get(filterViewKey<TRow>());
   const pins = context.state.get(rowPinningModelKey<TRow>());
   connectWhileActive(context, controller.connect);
   watch(
@@ -107,11 +112,15 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
                       : "start"
                   );
               },
-              onFilter: config()?.onFilter
-                ? (key) => {
-                    if (enabled()) config()?.onFilter?.(key);
-                  }
-                : undefined,
+              onFilter:
+                config()?.onFilter || filterPanel.value?.openPanel
+                  ? (key) => {
+                      if (!enabled()) return;
+                      const onFilter = config()?.onFilter;
+                      if (onFilter) onFilter(key);
+                      else filterPanel.value?.openPanel?.();
+                    }
+                  : undefined,
               onCopy: (target) => {
                 if (!enabled()) return;
                 if (focus.value?.enabled)

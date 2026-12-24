@@ -26,7 +26,7 @@ import {
   dirtyMarkerView,
   resolveEditingArming,
 } from "@adapttable/core/editing";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 
 import type { BatchEditingState, BatchRowEdit } from "../editing/batchEditing";
 import { useDirtyCells } from "../editing/dirtyCells";
@@ -37,6 +37,7 @@ import type { RowEditingState } from "../editing/rowEditing";
 import { useCellSaveState } from "../editing/saveState";
 import { useCellEditing } from "../editing/useCellEditing";
 import { useEditValidation } from "../editing/validation";
+import { useLatest } from "../hooks/useLatest";
 import type {
   ComposedTableProps,
   DirtyEdits,
@@ -68,6 +69,13 @@ import type {
   TableFeature,
 } from "./tableFeature";
 
+/** The dirty marks the cells draw, kept while neither input changes. */
+function useDirtyMarkers(
+  ...[tracked, markers]: Parameters<typeof dirtyMarkerView>
+): ReturnType<typeof dirtyMarkerView> {
+  return useMemo(() => dirtyMarkerView(tracked, markers), [tracked, markers]);
+}
+
 /**
  * Hand the host the unsaved-edit state on mount and whenever a mark moves.
  * The confirm functions are the table's own stable ones.
@@ -82,14 +90,13 @@ function useReportDirty(
     readonly confirmAll: () => void;
   }
 ): void {
-  const report = useRef(onDirtyChange);
-  report.current = onDirtyChange;
+  const report = useLatest(onDirtyChange);
   const { count, signature, confirm, confirmRow, confirmAll } = dirty;
   const wired = onDirtyChange !== undefined;
   useEffect(() => {
     if (!wired) return;
     report.current?.({ count, confirm, confirmRow, confirmAll });
-  }, [wired, count, signature, confirm, confirmRow, confirmAll]);
+  }, [wired, count, signature, confirm, confirmRow, confirmAll, report]);
 }
 
 /** The shared editing pieces the units' state joins into one bundle. */
@@ -247,10 +254,7 @@ function LiveEditing<TRow>({
   const tracked = useDirtyCells({ enabled: armed.trackDirty });
   useReportDirty(props.onDirtyChange, tracked);
   const markers = armed.dirtyMarkers;
-  const dirty = useMemo(
-    () => dirtyMarkerView(tracked, markers),
-    [tracked, markers]
-  );
+  const dirty = useDirtyMarkers(tracked, markers);
 
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;

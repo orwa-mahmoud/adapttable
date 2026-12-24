@@ -564,10 +564,13 @@ for (const match of migrationGuide.matchAll(
 }
 
 const apiGuide = readFileSync(join(ROOT, "docs", "api.md"), "utf8");
-const dataTableReference = apiGuide.slice(
-  0,
-  apiGuide.indexOf("## Headless hooks")
-);
+// A feature's own table lists the options its factory takes, under the names
+// the props had; only the component's tables must be free of them.
+const dataTableReference = apiGuide
+  .slice(0, apiGuide.indexOf("## Headless hooks"))
+  .split(/^(?=#{2,4} )/m)
+  .filter((section) => !/^Options of /m.test(section))
+  .join("");
 for (const prop of Object.keys(enabling.props)) {
   if (dataTableReference.includes(`| \`${prop}\``)) {
     problems.push(

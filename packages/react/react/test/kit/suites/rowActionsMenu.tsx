@@ -2,8 +2,12 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import type {
+  ColumnDef,
+  ConfirmHandler,
+  RowActionsLayout,
+} from "@adapttable/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -46,6 +50,8 @@ export function rowActionsMenuTests(
       readonly onRowClick?: () => void;
       readonly onDelete?: () => void;
       readonly blockDelete?: boolean;
+      readonly confirm?: ConfirmHandler;
+      readonly layout?: RowActionsLayout;
     }
 
     function table({
@@ -53,6 +59,8 @@ export function rowActionsMenuTests(
       onDelete,
       onRowClick,
       blockDelete,
+      confirm,
+      layout = "menu",
     }: Options = {}): void {
       render(
         <DataTable
@@ -61,7 +69,8 @@ export function rowActionsMenuTests(
           rowKey={(r) => r.id}
           urlSync={false}
           onRowClick={onRowClick}
-          rowActionsLayout="menu"
+          confirm={confirm}
+          rowActionsLayout={layout}
           rowActions={[
             {
               key: "edit",
@@ -72,6 +81,13 @@ export function rowActionsMenuTests(
               key: "delete",
               label: "Delete",
               onClick: onDelete ?? (() => undefined),
+              confirm: confirm
+                ? {
+                    title: "Delete Ada?",
+                    message: () => "This cannot be undone.",
+                    confirmLabel: "Yes, delete",
+                  }
+                : undefined,
               disabledReason: () =>
                 blockDelete === true
                   ? "Archived rows cannot be deleted"
@@ -112,12 +128,45 @@ export function rowActionsMenuTests(
         expect(entry).toHaveTextContent("Archived rows cannot be deleted");
       });
 
+      it("says why an action in the row itself is unavailable", () => {
+        const onDelete = vi.fn();
+        table({ blockDelete: true, onDelete, layout: "buttons" });
+        const blocked = screen.getByRole("button", { name: "Delete" });
+        expect(blocked).toBeDisabled();
+        expect(blocked).toHaveAccessibleDescription(
+          "Archived rows cannot be deleted"
+        );
+        fireEvent.click(blocked);
+        expect(onDelete).not.toHaveBeenCalled();
+        expect(
+          screen.getByRole("button", { name: "Edit" })
+        ).not.toHaveAccessibleDescription();
+      });
+
       it("does not run an unavailable action", async () => {
         const onDelete = vi.fn();
         table({ blockDelete: true, onDelete });
         await openActions();
         fireEvent.click(screen.getByText("Delete"));
         expect(onDelete).not.toHaveBeenCalled();
+      });
+
+      it("asks before an action that wants a yes, and runs it only on one", async () => {
+        const onDelete = vi.fn();
+        const confirm = vi.fn<ConfirmHandler>();
+        table({ onDelete, confirm });
+        await openActions();
+        fireEvent.click(screen.getByText("Delete"));
+        await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+        const [request] = confirm.mock.calls[0]!;
+        expect(request).toMatchObject({
+          title: "Delete Ada?",
+          confirmLabel: "Yes, delete",
+        });
+        expect(onDelete).not.toHaveBeenCalled();
+
+        act(() => request.onConfirm());
+        await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
       });
 
       it("keeps the row's own click handler out of it", async () => {

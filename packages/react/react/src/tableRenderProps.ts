@@ -276,6 +276,11 @@ export interface SharedTableRenderProps<TRow> {
   virtualScrollRef?: (node: HTMLElement | null) => void;
   /** Commit a new width (px) for a resizable column. */
   setWidth?: (key: string, width: number) => void;
+  /**
+   * Says a sentence in the table's status region, such as the width the arrow
+   * keys gave a column. Present when columns resize.
+   */
+  announce?: (message: string) => void;
   /** Current per-column widths (px), keyed by column key. */
   columnWidths?: Readonly<Record<string, number>>;
   /** Accessible label for a column-resize handle. */

@@ -17,6 +17,8 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  devWarn,
+  editFieldName,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
@@ -32,6 +34,7 @@ import {
   rowPositions,
   type RuntimeChromeInput,
   sameFilterTree,
+  scrollResetKeys,
   showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
@@ -107,6 +110,7 @@ import {
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { useScrollReset } from "./layout/scrollReset";
 import {
   lazily,
   type TableBodySlot,
@@ -159,6 +163,9 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+/** Warned when a column is editable and nothing takes its edits. */
+const EDITABLE_WITHOUT_WRITER =
+  "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add editing(handler) to features.";
 /**
  * Whether two navigation cell lists draw the same: each cell's own fields are
  * the same, its attributes have the same entries, and it has a fill handle in
@@ -570,6 +577,17 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingModelKey<TRow>());
+  watch(
+    () =>
+      table.allColumns.value.some((column) => column.editable) &&
+      !resolved.value.onCellEdit &&
+      !resolved.value.onRowEdit &&
+      !resolved.value.onBatchEdit,
+    (unwritten) => {
+      if (unwritten) devWarn(EDITABLE_WITHOUT_WRITER);
+    },
+    { immediate: true }
+  );
   const drawnEditing = state.get(editingDrawnKey<TRow>());
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
@@ -608,6 +626,13 @@ export function useDataTableShell<TRow>(
   const resize = state.get(COLUMN_RESIZE_MODEL);
   const headerFilters = state.get(headerFilterModelKey<TRow>());
   const filterPanel = state.get(filterViewKey<TRow>());
+  useScrollReset({
+    root,
+    keys: () => scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+    enabled: () => resolved.value.scrollToTopOnChange ?? true,
+    offset: () => toValue(resolved.value.stickyTop) ?? 0,
+    gap: () => resolved.value.scrollTopGap ?? 8,
+  });
   const renderActiveFilterChips = () =>
     filterPanel.value?.chips?.length
       ? renderFeatureSlot(ACTIVE_FILTER_CHIPS, slotFills.value, {
@@ -963,20 +988,33 @@ export function useDataTableShell<TRow>(
     isCellEditable(cell.context.column, row.row)
       ? {
           ...cell,
-          render: (display) =>
-            renderFeatureSlot(editableCellSlotKey<TRow>(), rowFills.value, {
-              editing: bundleFor(row.key),
-              row: row.row,
-              rowId: row.key,
-              rowIndex: row.index,
-              column: cell.context.column,
-              rows: liveVisibleRows,
-              columns: table.columns.value,
-              rowKey: table.rowKey,
-              editLabel: table.labels.value.editCell,
-              undoLabel: table.labels.value.undoEdit,
-              display,
-            }),
+          render: (display) => {
+            const bundle = bundleFor(row.key);
+            const labels = table.labels.value;
+            // Among several open fields the action alone does not say which.
+            const named =
+              bundle?.batch !== undefined ||
+              bundle?.rowEditing?.isEditing(row.key) === true;
+            return renderFeatureSlot(
+              editableCellSlotKey<TRow>(),
+              rowFills.value,
+              {
+                editing: bundle,
+                row: row.row,
+                rowId: row.key,
+                rowIndex: row.index,
+                column: cell.context.column,
+                rows: liveVisibleRows,
+                columns: table.columns.value,
+                rowKey: table.rowKey,
+                editLabel: named
+                  ? editFieldName(cell.context.column, labels)
+                  : labels.editCell,
+                undoLabel: labels.undoEdit,
+                display,
+              }
+            );
+          },
         }
       : cell;
   const reorderIndex = (rowId: string): number =>
@@ -1439,7 +1477,18 @@ export function useDataTableShell<TRow>(
     },
     { immediate: true, flush: "sync" }
   );
-  watch([declarations, frame], reconcile, { immediate: true, flush: "sync" });
+  watch(
+    [
+      declarations,
+      frame,
+      // A model is one of the resolved options, which can take a feature's
+      // change after the declarations have.
+      () => resolved.value.columnLayoutModel,
+      () => resolved.value.editingModel,
+    ],
+    reconcile,
+    { immediate: true, flush: "sync" }
+  );
   const surface = shallowRef<DataTableSurface | null>(null);
   const handle: DataTableHandle<TRow> = {
     runtime,

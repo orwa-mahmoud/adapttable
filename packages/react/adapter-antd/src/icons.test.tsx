@@ -11,7 +11,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   CancelRowIcon,
-  ChevronRightIcon,
   DeleteRowIcon,
   DuplicateRowIcon,
   EditRowIcon,
@@ -32,7 +31,6 @@ const ROW_EDIT_PARTS = ["row-edit-begin", "row-edit-save", "row-edit-cancel"];
 const GLYPHS: readonly [string, (p: { size?: number }) => ReactNode][] = [
   ["FiltersIcon", FiltersIcon],
   ["SearchIcon", SearchIcon],
-  ["ChevronRightIcon", ChevronRightIcon],
   ["DuplicateRowIcon", DuplicateRowIcon],
   ["DeleteRowIcon", DeleteRowIcon],
   ["PinTopIcon", PinTopIcon],

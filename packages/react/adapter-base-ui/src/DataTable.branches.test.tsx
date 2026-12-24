@@ -201,7 +201,12 @@ describe("chrome.tsx branches", () => {
     const { container } = render(<LoadingState rows={2} columns={2} />);
     expect(screen.getByRole("status")).toBeInTheDocument();
     // No loadingLabel → the VisuallyHidden node is not rendered.
-    expect(container.textContent).toBe("");
+    // The table's own style sheet is text in the DOM, and nobody reads it.
+    const words = [...container.querySelectorAll("*")]
+      .filter((node) => node.tagName !== "STYLE")
+      .flatMap((node) => [...node.childNodes])
+      .filter((node) => node.nodeType === Node.TEXT_NODE);
+    expect(words).toEqual([]);
     expect(
       container.querySelector('[data-adapttable-part="loading-table"]')
     ).not.toBeNull();

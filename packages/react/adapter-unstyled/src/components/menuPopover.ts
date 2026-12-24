@@ -1,3 +1,4 @@
+import { useLatest } from "@adapttable/react/adapter";
 import {
   type CSSProperties,
   type RefCallback,
@@ -50,8 +51,7 @@ export function useAnchoredPanel(
   const panelRef = useCallback<RefCallback<HTMLElement>>((el) => {
     panelNode.current = el;
   }, []);
-  const close = useRef(onClose);
-  close.current = onClose;
+  const close = useLatest(onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -63,7 +63,7 @@ export function useAnchoredPanel(
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  }, [open, close]);
 
   useEffect(() => {
     // The panel sits at the end of the page: without the focus, the next Tab

@@ -1,7 +1,7 @@
 /** Group rows and cards, drawn by the binding with native elements. */
-import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitCheckboxProps,
   type KitGroupCardProps,
   type KitGroupLook,
@@ -12,16 +12,11 @@ import type { CSSProperties } from "react";
 
 import { useClassNames, useClassOfPart } from "./classNamesContext";
 import { Cell, Row } from "./DesktopTable";
-import { ChevronIcon } from "./icons";
 import { GroupMoreButton } from "./kitControls";
 import { Checkbox as NativeCheckbox } from "./kitPrimitives";
 
-/** The chevron's turn, at once for a reader who asked for less motion. */
-const chevronStyle = (expanded: boolean, still: boolean): CSSProperties => ({
-  display: "inline-flex",
-  transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-  transition: still ? undefined : "transform 150ms ease",
-});
+/** The chevron draws at this size whatever type the button inherits. */
+const CHEVRON: CSSProperties = { display: "inline-flex", fontSize: 14 };
 
 /** A native button with a chevron that turns as the group opens. */
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
@@ -34,8 +29,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       className={useClassNames().groupToggle}
       onClick={onToggle}
     >
-      <span style={chevronStyle(expanded, usePrefersReducedMotion())}>
-        <ChevronIcon size={14} />
+      <span style={CHEVRON}>
+        <ExpandChevron open={expanded} />
       </span>
     </button>
   );

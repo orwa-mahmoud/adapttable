@@ -55,7 +55,6 @@ import {
   type RefCallback,
   useCallback,
   useMemo,
-  useRef,
   useSyncExternalStore,
 } from "react";
 
@@ -71,6 +70,8 @@ import {
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
 import type { GridFocusState } from "../focus/useGridFocus";
+import { useKept } from "../hooks/useKept";
+import { useLatest } from "../hooks/useLatest";
 import type { RowPinSide } from "../rows/rowPinning";
 import { withRowDropTarget } from "../rows/rowReorder";
 import {
@@ -600,7 +601,11 @@ export function desktopRowWiringEqual<TRow>(
   prev: Readonly<DesktopRowWiring<TRow>>,
   next: Readonly<DesktopRowWiring<TRow>>
 ): boolean {
-  return neutralDesktopRowWiringEqual(prev, next);
+  return (
+    neutralDesktopRowWiringEqual(prev, next) &&
+    // An open row draws the host's detail, which can read the host's state.
+    (next.expanded !== true || prev.renderDetail === next.renderDetail)
+  );
 }
 
 /**
@@ -641,6 +646,9 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
       desktopRowWiringEqual(prev, next) && (extraEqual?.(prev, next) ?? true)
   ) as typeof DesktopRow;
 }
+
+/** A table without row details draws none. */
+const NO_DETAIL = (): ReactNode => undefined;
 
 /** A row with no reorder hover has nothing to follow. */
 const NO_HOVER = (): (() => void) => () => undefined;
@@ -710,6 +718,7 @@ export function useDesktopTableAssembly<TRow>(
     maxHeight,
     virtualScrollRef,
     setWidth,
+    announce,
     columnWidths,
     resizeLabel = "Resize column",
     actionsPinned = false,
@@ -790,46 +799,34 @@ export function useDesktopTableAssembly<TRow>(
   const expansionState = renderRowDetail ? expansion : undefined;
   const expandable = expansionState !== undefined;
 
-  const live = useRef({
+  const live = useLatest({
     selection,
     expansion: expansionState,
     grouping,
     onRowClick,
     prefetch,
-    renderRowDetail,
   });
-  live.current = {
-    selection,
-    expansion: expansionState,
-    grouping,
-    onRowClick,
-    prefetch,
-    renderRowDetail,
-  };
   const onToggleSelect = useCallback(
     (id: string) => live.current.selection?.toggle(id),
-    []
+    [live]
   );
   const onToggleExpand = useCallback(
     (id: string) => live.current.expansion?.toggle(id),
-    []
+    [live]
   );
   const onToggleGroup = useCallback(
     (groupKey: string) => live.current.grouping?.collapsed.toggle(groupKey),
-    []
+    [live]
   );
   const handleRowClick = useCallback(
     (row: TRow) => live.current.onRowClick?.(row),
-    []
+    [live]
   );
   const handlePrefetch = useCallback(
     (row: TRow) => live.current.prefetch?.(row),
-    []
+    [live]
   );
-  const renderDetail = useCallback(
-    (row: TRow) => live.current.renderRowDetail?.(row),
-    []
-  );
+  const renderDetail = renderRowDetail ?? NO_DETAIL;
 
   const hasPinned = desktopHasPinned(
     columns,
@@ -853,16 +850,7 @@ export function useDesktopTableAssembly<TRow>(
     widths: options.widths,
     measured: measuredRails,
   });
-  const {
-    expand,
-    reorder,
-    selection: selectionInset,
-    actions,
-  } = metrics.railInsets;
-  const railInsets = useMemo(
-    () => ({ expand, reorder, selection: selectionInset, actions }),
-    [expand, reorder, selectionInset, actions]
-  );
+  const railInsets = useKept(metrics.railInsets);
   const {
     inScrollBox,
     headerStickTop,
@@ -1014,6 +1002,7 @@ export function useDesktopTableAssembly<TRow>(
     setWidth,
     resizeLabel,
     columnResizeHandleProps: assemblyFns.columnResizeHandleProps,
+    announceResize: announce && { labels, say: announce },
     labels,
   };
   const leaf = (

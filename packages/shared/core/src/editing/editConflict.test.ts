@@ -589,6 +589,27 @@ describe("a batch of open rows", () => {
     expect(result.current.contestedCell("2", "title")).toBeDefined();
   });
 
+  it("asks nothing about a row the host shows as typed, and hands over the row", () => {
+    const accept = vi.fn();
+    const { result } = mountEditConflict<Task>();
+    reconcileBatch(
+      result.current,
+      [LIVE, OTHER_LIVE],
+      [
+        {
+          rowId: "1",
+          seeds: { title: "Ship" },
+          drafts: { title: "Arrived" },
+        },
+        changed[1]!,
+      ],
+      { accept, take: vi.fn() }
+    );
+    expect(accept).toHaveBeenCalledExactlyOnceWith(LIVE, "1", ["title"]);
+    expect(result.current.contestedCell("1", "title")).toBeUndefined();
+    expect(result.current.contestedCell("2", "title")).toBeDefined();
+  });
+
   it("takes a cell the reader never changed, without asking", () => {
     const take = vi.fn();
     const { result } = mountEditConflict<Task>();

@@ -352,7 +352,7 @@ export const shadcnClassNames = {
   expandHeader: "w-8 border-b border-border bg-card",
   expandCell: `w-8 px-2 py-2.5 ${STICKY_CELL}`,
   expandButton:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-transform hover:bg-accent data-[expanded]:rotate-90",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-transform hover:bg-accent data-[expanded]:rotate-90 rtl:[&:not([data-expanded])]:rotate-180",
   detailRow: "border-b border-border bg-muted/30",
   detailCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",

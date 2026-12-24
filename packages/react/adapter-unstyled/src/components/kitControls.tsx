@@ -26,6 +26,7 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
   useMenuKeyboard,
 } from "@adapttable/react/adapter";
 import {
@@ -193,7 +194,7 @@ export function FilterHeaderTrigger<TRow>(
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       setOpen(false);
@@ -400,8 +401,7 @@ function RowMoveMenu({
     if (detailsRef.current) detailsRef.current.open = false;
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));
   };
-  const finishRef = useRef(finish);
-  finishRef.current = finish;
+  const finishRef = useLatest(finish);
   // Escape abandons the pending move. It is bound to the document rather than
   // to the dialog so it works wherever focus sits — the same route this kit's
   // filter panel takes for its own dismissal.
@@ -416,7 +416,7 @@ function RowMoveMenu({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [confirmation]);
+  }, [confirmation, finishRef]);
   return (
     <details
       ref={detailsRef}

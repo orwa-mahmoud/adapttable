@@ -183,6 +183,29 @@ describe("createEditHistory", () => {
     ]);
   });
 
+  it("keeps the text of a cell its own parser cannot read", () => {
+    const onCellEdit = vi.fn();
+    interface Meta {
+      id: string;
+      meta: string;
+    }
+    const history = createEditHistory<Meta>({
+      enabled: true,
+      columns: [
+        {
+          key: "meta",
+          editValue: (row) => row.meta,
+          parseValue: (draft) => JSON.parse(draft) as unknown,
+        },
+      ],
+      onCellEdit,
+    });
+    const row = { id: "1", meta: "" };
+    history.record([{ row, columnKey: "meta", value: { a: 1 } }]);
+    expect(history.undo()).toBe(1);
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(row, "meta", "");
+  });
+
   it("skips an empty gesture, and a column it cannot read", () => {
     const { history, onCellEdit, view } = setup();
     history.record([]);

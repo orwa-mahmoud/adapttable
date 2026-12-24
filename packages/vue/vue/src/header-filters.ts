@@ -38,10 +38,24 @@ function mountHeaderFilters<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
-export function headerFilters(): StaticTableFeature {
+/** Options for `headerFilters()`. */
+export interface HeaderFiltersOptions {
+  /**
+   * Close a column's filter once a single-control choice is made, such as a
+   * select's value. Off by default.
+   */
+  readonly closeOnSelect?: boolean;
+}
+export function headerFilters(
+  options?: HeaderFiltersOptions
+): StaticTableFeature {
+  const core = coreHeaderFilters(options);
   return {
-    ...coreHeaderFilters(),
-    apply: () => ({ headerFilters: true, filterEngine: FILTER_ENGINE_IMPL }),
+    ...core,
+    apply: (input) => ({
+      ...core.apply?.(input),
+      filterEngine: FILTER_ENGINE_IMPL,
+    }),
     mount: mountHeaderFilters,
     requiredSlots: [FILTER_HEADER],
   };

@@ -2,7 +2,7 @@ import {
   ColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxChromeProps,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import BvnCheckbox from "../controls/BvnCheckbox.vue";
 
@@ -21,28 +21,6 @@ export const BvnColumnSelect = defineComponent(
     }),
   {
     name: "BvnColumnSelect",
-    props: {
-      label: {
-        type: String as PropType<
-          Omit<ColumnSelectCheckboxChromeProps, "slots">["label"]
-        >,
-      },
-      checked: {
-        type: Boolean as PropType<
-          Omit<ColumnSelectCheckboxChromeProps, "slots">["checked"]
-        >,
-        default: undefined,
-      },
-      onToggle: {
-        type: Function as PropType<
-          Omit<ColumnSelectCheckboxChromeProps, "slots">["onToggle"]
-        >,
-      },
-      className: {
-        type: String as PropType<
-          Omit<ColumnSelectCheckboxChromeProps, "slots">["className"]
-        >,
-      },
-    },
+    props: ["label", "checked", "onToggle", "className"],
   }
 );

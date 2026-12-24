@@ -308,7 +308,7 @@ export function editConflictTests(
           expect(field().hasAttribute("data-conflict")).toBe(false);
         });
 
-        it("discards a missing row without user-cancel or save and does not revive its draft", async () => {
+        it("discards a missing row without a save, hands its draft to onEditCancel and does not revive it", async () => {
           const onCellEdit = vi.fn();
           const onEditCancel = vi.fn();
           const { host, open, settle } = await mount(mobile, [
@@ -330,7 +330,9 @@ export function editConflictTests(
               element.textContent?.trim()
             )
           ).toEqual(["Arrived", "n2"]);
-          expect(onEditCancel).not.toHaveBeenCalled();
+          expect(onEditCancel).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ rowId: ROW.id, unit: "cell" })
+          );
           expect(onCellEdit).not.toHaveBeenCalled();
         });
 
@@ -461,15 +463,16 @@ export function editConflictTests(
               "Second row refused"
             );
           });
-          host.rows.set([{ ...ROW, title: "Ship it" }, second]);
+          const accepted = { ...ROW, title: "Ship it" };
+          host.rows.set([accepted, second]);
           await settle();
-          expect(all("batch-edit-save")).toHaveLength(0);
-          expect(field(2).value).toBe("Test it");
-          one("edit-cell-take-theirs").click();
-          await settle();
-          expect(one("batch-edit-count").textContent).toContain(
-            "1 unsaved row"
+          // The reader's own value arriving is no question, and the message of
+          // the refused save stays.
+          expect(all("edit-cell-conflict")).toHaveLength(0);
+          expect(one("batch-edit-error").textContent).toContain(
+            "Second row refused"
           );
+          expect(field(2).value).toBe("Test it");
           one(
             recovery === "retry" ? "batch-edit-save" : "batch-edit-cancel"
           ).click();
@@ -481,6 +484,7 @@ export function editConflictTests(
           );
           if (recovery === "retry")
             expect(onBatchEdit).toHaveBeenLastCalledWith([
+              { row: accepted, rowId: "1", patch: { title: "Ship it" } },
               { row: second, rowId: "2", patch: { title: "Test it" } },
             ]);
         }

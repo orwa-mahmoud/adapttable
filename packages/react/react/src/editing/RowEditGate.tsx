@@ -33,7 +33,6 @@ import {
 import { type ReactElement, type ReactNode, useCallback, useRef } from "react";
 
 import type { BatchEditingState } from "./batchEditing";
-import { outsideComposition } from "./composition";
 import {
   type EditableCellEditing,
   focusEditorOnMount,
@@ -129,6 +128,27 @@ export interface RowEditCellProps<TRow> {
   slots?: EditableCellSlots;
 }
 
+/** The ref for a form's editor: its first field takes the focus, once. */
+function useFormFocus(
+  takesFocus: boolean | undefined
+): (node: { focus(): void } | null) => void {
+  const focused = useRef(false);
+  return useCallback(
+    (node: { focus(): void } | null) => {
+      if (!node) {
+        preserveEditorFocusOnLayoutChange();
+        return;
+      }
+      // Kit imperative refs may be reissued after any render. Enter the form once.
+      if (takesFocus && !focused.current) {
+        focused.current = true;
+        focusEditorOnMount(node);
+      }
+    },
+    [takesFocus]
+  );
+}
+
 /**
  * One cell of a row being edited: the kit's editor bound to the row's draft, or
  * the plain display when the column is not editable.
@@ -152,21 +172,7 @@ export function RowEditCell<TRow>({
   errorClassName,
   slots,
 }: Readonly<RowEditCellProps<TRow>>): ReactElement {
-  const focused = useRef(false);
-  const focusRef = useCallback(
-    (node: { focus(): void } | null) => {
-      if (!node) {
-        preserveEditorFocusOnLayoutChange();
-        return;
-      }
-      // Kit imperative refs may be reissued after any render. Enter the form once.
-      if (takesFocus && !focused.current) {
-        focused.current = true;
-        focusEditorOnMount(node);
-      }
-    },
-    [takesFocus]
-  );
+  const focusRef = useFormFocus(takesFocus);
   const editor = resolveCellEditor(column, rowEditing.featureHost);
   if (!editor) return <>{display}</>;
   const errorId = rowEditErrorId(column.key);
@@ -174,13 +180,11 @@ export function RowEditCell<TRow>({
   // gated by the same answer.
   const saveBlocked = rowEditSaveBlocked(ask, rowAsking);
 
-  const control = rowEditorControl(rowEditing, column.key, editor, saveBlocked);
   const ctrl: EditableCellEditorCtrl = {
     // Enter saves the whole row, Escape cancels it, Enter holds while any
     // field of the row is waiting on an answer, and nothing commits on blur:
     // the reader is moving between fields of one form.
-    ...control,
-    onEditorKeyDown: outsideComposition(control.onEditorKeyDown),
+    ...rowEditorControl(rowEditing, column.key, editor, saveBlocked),
     conflict: ask !== undefined,
     errorId,
     focusRef,
@@ -394,12 +398,10 @@ export function BatchEditCell<TRow>({
   const editor = resolveCellEditor(column, batch.featureHost);
   if (!editor) return <>{display}</>;
 
-  const control = batchEditorControl(batch, row, rowId, column.key, editor);
   const ctrl: EditableCellEditorCtrl = {
     // No key ends a batch: the reader is moving through a list, and Enter would
     // send everything they have not finished.
-    ...control,
-    onEditorKeyDown: outsideComposition(control.onEditorKeyDown),
+    ...batchEditorControl(batch, row, rowId, column.key, editor),
     conflict: ask !== undefined,
     errorId: batchEditErrorId(rowId, column.key),
     // Nothing steals focus: every cell is a field, and the reader chose where

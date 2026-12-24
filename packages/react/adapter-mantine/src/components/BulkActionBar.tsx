@@ -76,6 +76,7 @@ function Button({
       color={color}
       leftSection={icon}
       loading={busy}
+      aria-description={reason}
       {...rest}
       // The running action shows its loader rather than greying out.
       disabled={busy ? false : rest.disabled}

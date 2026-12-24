@@ -185,6 +185,23 @@ describe("openRowPatchStream — event source", () => {
     handle.close();
   });
 
+  it("reopens an event source the server closed, unless the host closed it first", () => {
+    vi.useFakeTimers();
+    const { sockets, handle } = sseStream({ reconnect: { delayMs: 10 } });
+    sockets[0]?.open();
+    sockets[0]?.sseClosed();
+    expect(handle.status).toBe("reconnecting");
+    vi.advanceTimersByTime(10);
+    expect(sockets).toHaveLength(2);
+    sockets[1]?.open();
+    expect(handle.status).toBe("open");
+
+    sockets[1]?.sseClosed();
+    handle.close();
+    vi.advanceTimersByTime(100);
+    expect(sockets).toHaveLength(2);
+  });
+
   it("says so when the environment has no EventSource", () => {
     const real = globalThis.EventSource;
     Reflect.deleteProperty(globalThis, "EventSource");

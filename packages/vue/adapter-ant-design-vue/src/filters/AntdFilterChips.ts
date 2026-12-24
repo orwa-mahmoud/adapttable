@@ -3,7 +3,7 @@ import {
   FilterChipsChrome,
 } from "@adapttable/vue/adapter";
 import { Tag } from "ant-design-vue";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import { antdButton } from "../controls/button";
@@ -33,14 +33,6 @@ export const AntdFilterChips = defineComponent(
   },
   {
     name: "AntdFilterChips",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );

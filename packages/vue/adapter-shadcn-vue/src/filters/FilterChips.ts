@@ -5,7 +5,7 @@ import {
   FilterChipsChrome,
 } from "@adapttable/vue/adapter";
 import { X } from "@lucide/vue";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import Badge from "../components/badge/Badge.vue";
 import { Button } from "../components/button";
@@ -58,13 +58,6 @@ export const FilterChips = defineComponent(
     }),
   {
     name: "ShadcnFilterChips",
-    props: {
-      chips: { type: Array as PropType<FilterChipsProps["chips"]> },
-      labels: { type: Object as PropType<FilterChipsProps["labels"]> },
-      onClearAll: {
-        type: Function as PropType<FilterChipsProps["onClearAll"]>,
-      },
-      classNames: { type: Object as PropType<FilterChipsProps["classNames"]> },
-    },
+    props: ["chips", "labels", "onClearAll", "classNames"],
   }
 );

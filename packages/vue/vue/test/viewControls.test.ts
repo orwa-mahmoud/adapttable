@@ -193,9 +193,11 @@ describe("required Chrome controls", () => {
       slots: { Button },
     });
     expect(Button.mock.calls[0]?.[0]).toMatchObject({
-      attrs: { "aria-label": "Quitter", "aria-pressed": true },
+      attrs: { "aria-label": "Quitter", "data-active": true },
       label: "Quitter",
     });
+    // The name already says the state; a pressed one would contradict it.
+    expect(Button.mock.calls[0]?.[0]?.attrs).not.toHaveProperty("aria-pressed");
     expect(
       FullscreenButtonChrome({
         fullscreen: { ...fullscreen, supported: false },
@@ -256,11 +258,15 @@ describe("required Chrome controls", () => {
       "First",
       "Second",
     ]);
-    fixture.root
-      .querySelector<HTMLButtonElement>('[data-adapttable-part="views-delete"]')
-      ?.click();
+    const remove = fixture.root.querySelector<HTMLButtonElement>(
+      '[data-adapttable-part="views-delete"]'
+    );
+    remove?.focus();
+    remove?.click();
     await nextTick();
+    await new Promise(requestAnimationFrame);
     expect(state?.views.value.map((view) => view.name)).toEqual(["Second"]);
+    expect(document.activeElement?.textContent).toBe("Second");
     fixture.root
       .querySelector<HTMLButtonElement>('[data-adapttable-part="views-item"]')
       ?.click();
@@ -271,6 +277,55 @@ describe("required Chrome controls", () => {
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     await nextTick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fixture.stop();
+  });
+  it("clears a typed view name on Escape before the menu closes, and leaves a composed one alone", async () => {
+    let state: ReturnType<typeof useSavedViews> | undefined;
+    const fixture = mount(
+      () =>
+        h(SavedViewsMenuChrome, {
+          savedViews: state!,
+          labels: resolveLabels({}),
+          dir: "ltr",
+          slots: nativeMenuSlots,
+        }),
+      () => {
+        state = useSavedViews({ storageKey: "views", storage: null });
+      }
+    );
+    const part = <T extends HTMLElement>(name: string) =>
+      fixture.root.querySelector<T>(`[data-adapttable-part="${name}"]`)!;
+    const expanded = () => part("views-button").getAttribute("aria-expanded");
+    const escape = async (isComposing = false) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+        isComposing,
+      });
+      part("views-input").dispatchEvent(event);
+      await nextTick();
+      return event.defaultPrevented;
+    };
+    await nextTick();
+    part("views-button").click();
+    await nextTick();
+    const input = part<HTMLInputElement>("views-input");
+    // The first letters of a composed name have not reached the field yet.
+    expect(await escape(true)).toBe(false);
+    expect(expanded()).toBe("true");
+    input.value = "Draft";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await nextTick();
+    expect(await escape(true)).toBe(false);
+    expect(input.value).toBe("Draft");
+    expect(expanded()).toBe("true");
+    expect(await escape()).toBe(true);
+    expect(input.value).toBe("");
+    expect(expanded()).toBe("true");
+    await escape();
+    expect(expanded()).toBe("false");
+    expect(state?.views.value).toEqual([]);
     fixture.stop();
   });
   it("uses neutral panel controls for rename/escape/read-only/default/move/remove", async () => {
@@ -297,11 +352,12 @@ describe("required Chrome controls", () => {
     state?.save("Second");
     await nextTick();
     const labels = resolveLabels({});
-    const action = (label: string, index = 0) =>
-      fixture.root.querySelectorAll<HTMLButtonElement>(
-        `button[aria-label="${label}"]`
-      )[index];
-    action(labels.renameView)?.click();
+    // Each button names its view, so two rows' buttons are told apart.
+    const action = (label: string, view: string) =>
+      fixture.root.querySelector<HTMLButtonElement>(
+        `button[aria-label="${label}: ${view}"]`
+      );
+    action(labels.renameView, "First")?.click();
     await nextTick();
     const input = fixture.root.querySelector<HTMLInputElement>("input")!;
     expect(document.activeElement).toBe(input);
@@ -312,7 +368,7 @@ describe("required Chrome controls", () => {
     );
     await nextTick();
     expect(state?.views.value[0]?.name).toBe("Renamed");
-    action(labels.renameView)?.click();
+    action(labels.renameView, "Renamed")?.click();
     await nextTick();
     fixture.root
       .querySelector<HTMLInputElement>("input")
@@ -321,13 +377,13 @@ describe("required Chrome controls", () => {
       );
     await nextTick();
     expect(fixture.root.querySelector("input")).toBeNull();
-    action(labels.setDefaultView)?.click();
+    action(labels.setDefaultView, "Renamed")?.click();
     await nextTick();
     expect(state?.defaultView.value?.name).toBe("Renamed");
-    action(labels.moveViewDown)?.click();
+    action(labels.moveViewDown, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value[1]?.name).toBe("Renamed");
-    action(labels.deleteView)?.click();
+    action(labels.deleteView, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value.length).toBe(1);
     fixture.stop();

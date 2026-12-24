@@ -13,6 +13,7 @@ import {
   pinnedEdgeCellStyle,
   type SharedTableRenderProps,
   tintedSurface,
+  useEventCallback,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -28,7 +29,7 @@ import {
   type Theme,
   useTheme,
 } from "@mui/material";
-import { type CSSProperties, type ReactNode, useCallback, useRef } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 import { RowActionButtons } from "./RowActionButtons";
 
@@ -63,9 +64,7 @@ export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
 export function useStableToggle(
   target: { toggle: (id: string) => void } | null | undefined
 ): (id: string) => void {
-  const ref = useRef(target);
-  ref.current = target;
-  return useCallback((id: string) => ref.current?.toggle(id), []);
+  return useEventCallback((id: string) => target?.toggle(id));
 }
 
 const RESIZE_HANDLE: CSSProperties = {

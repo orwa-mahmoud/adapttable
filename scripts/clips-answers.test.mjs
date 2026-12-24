@@ -420,14 +420,14 @@ describe("recording answers from a model", () => {
 describe("asking the Claude CLI", () => {
   it("asks for a stream with no tools, no session and no account settings", () => {
     const args = claudeArgs({
-      systemFile: "/tmp/x/system.txt",
+      systemFile: "clip/system.txt",
       model: "sonnet",
     });
     assert.equal(args[0], "--print");
     assert.equal(args[args.indexOf("--tools") + 1], "");
     assert.equal(
       args[args.indexOf("--system-prompt-file") + 1],
-      "/tmp/x/system.txt"
+      "clip/system.txt"
     );
     assert.equal(args[args.indexOf("--model") + 1], "sonnet");
     assert.equal(args[args.indexOf("--output-format") + 1], "stream-json");

@@ -91,7 +91,9 @@ describe("the committed pages", () => {
   const manifest = readManifest();
 
   it("has words for every clip", () => {
-    for (const feature of allClipFeatures()) captionOf(feature);
+    for (const feature of allClipFeatures()) {
+      assert.ok(captionOf(feature), feature);
+    }
   });
 
   it("keeps every README as the record of the clips has it", () => {

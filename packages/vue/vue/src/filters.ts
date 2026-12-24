@@ -1,7 +1,9 @@
 import { type FilterDef, type FilterTypeSpec } from "@adapttable/core";
 import {
   ACTIVE_FILTER_CHIPS,
+  type ActiveFilterChip,
   activeFilterChips,
+  type ChipLabelResolver,
   coreFilters,
   coreFilterTypes,
   drawnFilterDefs,
@@ -11,8 +13,10 @@ import {
   filterTreeConditionChips,
   filterTreeSnapshot,
   FilterTriggerToggleState,
+  mergeFilterChips,
   removeFilterTreeNode,
   sameFilterTree,
+  showSimpleFilterFields,
 } from "@adapttable/core/binding";
 import type {
   FeatureMountContext,
@@ -33,6 +37,18 @@ export const FILTER_VIEW =
   featureStateKey<FilterPanelModel<unknown>>("vue-filter-view");
 export { filterViewKey } from "./layout/modelChannels";
 import { filterViewKey } from "./layout/modelChannels";
+/**
+ * Whether the panel draws the per-field form. Header filters own the fields
+ * where there is a header to hold them; the panel then keeps the AND/OR
+ * builder.
+ */
+function panelDrawsFields<TRow>(context: FeatureMountContext<TRow>): boolean {
+  const { headerFilters, filterFields } = context.options.value;
+  return showSimpleFilterFields(
+    headerFilters === true && !context.table.isMobile.value,
+    filterFields
+  );
+}
 function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const open = shallowRef(false);
   const fullscreen = context.state.get(FULLSCREEN_MODEL);
@@ -63,6 +79,9 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
     if (element === null || !disposed) mountedAnchor.value = element;
   };
   const toggle = new FilterTriggerToggleState();
+  const openPanel = () => {
+    if (enabled()) open.value = true;
+  };
   const close = (reason?: "escape" | "outside" | "done") => {
     if (!enabled()) return;
     open.value = false;
@@ -71,7 +90,10 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const currentFieldChips = () =>
     activeFilterChips({
       values: context.table.source.value.extra,
-      labels: context.filterRuntime.value?.filterLabels ?? {},
+      labels: {
+        ...context.filterRuntime.value?.filterLabels,
+        ...context.options.value.filterLabels,
+      },
       onChange: (key, value) => context.table.source.value.setExtra(key, value),
     });
   const removeFieldChip = (key: string) => {
@@ -99,14 +121,15 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
       );
     const tree = source.filterTree;
     const treeKey = tree ? filterTreeSnapshot(tree) : undefined;
+    const ownFieldChips = fieldChips.map((chip) => ({
+      ...chip,
+      onRemove: () => {
+        if (!owns()) return;
+        removeFieldChip(chip.key);
+      },
+    }));
     const chips = [
-      ...fieldChips.map((chip) => ({
-        ...chip,
-        onRemove: () => {
-          if (!owns()) return;
-          removeFieldChip(chip.key);
-        },
-      })),
+      ...mergeFilterChips(ownFieldChips, context.options.value.extraChips),
       ...filterTreeConditionChips({
         tree,
         defs: runtime.defs,
@@ -128,12 +151,11 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
       }),
     ];
     const count = chips.length;
-    const fields = context.options.value.filterFields !== false;
+    const fields = panelDrawsFields(context);
     return {
       open: open.value,
-      openPanel: () => {
-        if (enabled()) open.value = true;
-      },
+      // A panel with neither the fields nor the builder has nothing to open.
+      openPanel: fields || source.setFilterTree ? openPanel : undefined,
       mode:
         context.options.value.filtersMode === "drawer" ? "drawer" : "popover",
       dir: context.table.dir.value,
@@ -193,6 +215,10 @@ export interface FiltersOptions {
    * the AND/OR builder there, opened.
    */
   readonly fields?: boolean;
+  /** Chips for state the app keeps itself, drawn with the filter chips. */
+  readonly extraChips?: readonly ActiveFilterChip[];
+  /** Chip labels by filter key, over the ones the filters declare. */
+  readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
 }
 /**
  * The filters feature on `engine`. `filters` passes the complete registry.
@@ -221,6 +247,8 @@ export function filtersOn(
         filtersMode: options.mode,
         filterTreeBuilder: options.tree,
         filterFields: options.fields,
+        extraChips: options.extraChips,
+        filterLabels: options.filterLabels,
       }),
       mount: mountFilters,
       requiredSlots: [FILTERS_PANEL, ACTIVE_FILTER_CHIPS],

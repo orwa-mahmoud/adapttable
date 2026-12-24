@@ -27,6 +27,21 @@ describe("useLocaleLabels", () => {
     expect(result.current).toBeUndefined();
   });
 
+  it("keeps the last language asked for when an earlier one arrives after it", async () => {
+    const { result, rerender } = renderHook(
+      ({ locale }: { locale: string }) => useLocaleLabels(locale),
+      { initialProps: { locale: "fr" } }
+    );
+    rerender({ locale: "ja" });
+    await act(async () => {
+      await loadLabels("ja");
+      await loadLabels("fr");
+    });
+    await waitFor(() => {
+      expect(result.current).toBe(getLabels("ja"));
+    });
+  });
+
   it("stays unset for a language without labels", async () => {
     const { result } = renderHook(() => useLocaleLabels("sv"));
     await act(async () => {

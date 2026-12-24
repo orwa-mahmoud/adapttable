@@ -11,7 +11,7 @@
 
 React tables use more of their library's own components, and phone cards read at a glance.
 
-- **Cards** open with the row's title beside the select, tree and expand controls, list one field to a line with the label beside its value, and end with one line of buttons. A long value wraps, a selected card shows the kit's primary colour on its own border, and inline editors and group toggles are 44 px touch targets.
+- **Cards** open with the row's title (its first column with `mobileLabel: ""`) beside the select, tree and expand controls, list one field to a line with the label beside its value, and end with one line of buttons. A long value wraps, a selected card shows the kit's primary colour on its own border, and inline editors and group toggles are 44 px touch targets.
 - **Mantine, MUI, Chakra, Radix and Ant Design** show saved views with the library's own tooltips, and spacing, corners and stacking follow the theme. A blocked row move shows its reason as text in the menu, on touch screens too.
 - **Mantine, MUI, Chakra and Radix** draw the desktop table with the library's own table elements, measured on React 18 as on React 19.
 - **MUI**: the row actions menu opens at its button on a raised surface, a blocked action states its reason as the entry's second line, and the selection and actions cells take the row's hover and selected tint.
@@ -26,6 +26,7 @@ React tables use more of their library's own components, and phone cards read at
 - **MUI and Mantine**: a cell that refuses a tick says why beside the box, and MUI's multi-select editor shows its validation message.
 - **Ant Design**: a boolean cell opened from the keyboard has the focus, so Space ticks it.
 - **Mantine**: a blocked row action shows its reason on hover, with an icon or without.
+- **Base UI, Chakra, Radix, MUI and Mantine**: a blocked button, in a row or on the selection bar, carries its reason itself, so it shows on hover and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - The number of selected rows is announced as it changes in every kit.
 - Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.
@@ -37,3 +38,10 @@ React tables use more of their library's own components, and phone cards read at
 - A sort by several columns is announced level by level in React.
 - In the Columns panel of a React table, moving a column with the arrow keys says where it went: "Price moved to 3 of 6".
 - In React, each field of a row or batch being edited is named after its column: "Edit cell: Price".
+- On a phone, the sort direction button of a React table shows the direction it is named after.
+- The multiple choice in a React header row opens a dialog named after its column, so a screen reader finds its checkboxes.
+- In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
+- Closed groups and rows point into the table right to left in Ant Design, Mantine, MUI and Unstyled, and Ant Design's group button names its group.
+- In shadcn, a closed row's chevron points into the table right to left.
+- In React, resizing a column with the arrow keys says its new width.
+- **Radix**: stepping through the find matches leaves the focus on the match.

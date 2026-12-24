@@ -32,6 +32,14 @@ const NUXT_LOCALE = Symbol.for("nuxt-ui.locale-context") as InjectionKey<
 const ABSENT = shallowRef<NuxtLocale | undefined>(undefined);
 
 /**
+ * Whether the drawing component stands under a `UApp`, which holds the
+ * provider Nuxt UI's tooltip needs. Read it while rendering.
+ */
+export function underNuxtApp(): boolean {
+  return inject(NUXT_LOCALE, ABSENT) !== ABSENT;
+}
+
+/**
  * Nuxt UI `UApp` locale.
  *
  * A locale or an explicit `dir` wins over the page. An app that sets neither

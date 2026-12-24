@@ -151,6 +151,25 @@ const INTERPOLATION_CASES: Record<
   string,
   { call: (fn: AnyLabelFn) => string; expects: readonly string[] }
 > = {
+  columnMoved: {
+    call: (fn) =>
+      (
+        fn as (move: {
+          column: string;
+          position: number;
+          total: number;
+        }) => string
+      )({ column: "COLUMN_X", position: 42, total: 77 }),
+    expects: ["COLUMN_X", "42", "77"],
+  },
+  columnResized: {
+    call: (fn) =>
+      (fn as (change: { column: string; width: number }) => string)({
+        column: "COLUMN_X",
+        width: 42,
+      }),
+    expects: ["COLUMN_X", "42"],
+  },
   /**
    * The badge turns a status token into the reader's language, so the token
    * must NOT survive into the output — the opposite of every other case here.

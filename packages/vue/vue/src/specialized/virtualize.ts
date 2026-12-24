@@ -69,7 +69,7 @@ import {
 import { useCardGrid } from "./cardGrid";
 import { useVirtualizerPair } from "./virtualizerPair";
 import { VirtualRowRefs } from "./virtualRowRefs";
-export { type WindowedRows, windowBodySlots } from "./bodyWindowSlots";
+export { windowBodySlots, type WindowedRows } from "./bodyWindowSlots";
 export type VirtualizeOptions = VirtualizeInput &
   (boolean | { readonly maxHeight?: number });
 export interface BodyWindowModel<TRow> {

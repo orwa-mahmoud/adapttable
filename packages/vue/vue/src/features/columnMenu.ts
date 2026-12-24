@@ -14,6 +14,7 @@ import {
   type ColumnMenuSlotProps,
 } from "../columns/columnMenuContracts";
 import { filterViewKey, rowActionsModelKey } from "../layout/modelChannels";
+import { groupingPanelModelKey } from "../specialized/contracts";
 import { toolbarEntry } from "./toolbarEntries";
 
 /** What the column menu draws from, before the toolbar's presentation. */
@@ -29,6 +30,7 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
   const { table } = context;
   const filterPanel = context.state.get(filterViewKey<TRow>());
   const rowActions = context.state.get(rowActionsModelKey<TRow>());
+  const grouping = context.state.get(groupingPanelModelKey<TRow>());
   const model = computed(() => {
     const openPanel = filterPanel.value?.openPanel;
     return {
@@ -46,6 +48,8 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
         ? (key: string, name: string) => table.layout.value.setName(key, name)
         : undefined,
       onFilterColumn: openPanel ? () => openPanel() : undefined,
+      onAnnounce: table.announce,
+      groupingPanel: grouping.value?.state,
       sortBy: table.sortBy.value,
       sortDir: table.sortDir.value,
     };

@@ -308,16 +308,18 @@ describe("Vue column-menu Chrome", () => {
       findControl<HTMLElement>(
         row(f.root, "Name"),
         part("column-menu-visibility")
-      ).getAttribute("aria-pressed")
+      ).getAttribute("data-active")
     ).toBe("true");
+    // The control's name already says the state.
+    expect(f.root.querySelector("[aria-pressed]")).toBeNull();
     control.accept = true;
     await clickControl(row(f.root, "Name"), part("column-menu-visibility"));
     expect(
       findControl<HTMLElement>(
         row(f.root, "Name"),
         part("column-menu-visibility")
-      ).getAttribute("aria-pressed")
-    ).toBe("false");
+      ).getAttribute("data-active")
+    ).toBeNull();
     expect(
       findControl<HTMLButtonElement>(
         row(f.root, "ID"),
@@ -543,6 +545,25 @@ describe("Vue column-menu Chrome", () => {
     app.mount(root);
     expect(String(errors[0])).toContain("ColumnRename.Input");
     app.unmount();
+  });
+  it("says where a key moved a column", async () => {
+    const onAnnounce = vi.fn();
+    const f = fixture({ onAnnounce });
+    await clickControl(f.root, part("column-menu-button"));
+    const grips = () =>
+      f.root.querySelectorAll<HTMLElement>(part("column-menu-grip"));
+    const total = columns.length;
+    await keyControl(grips()[0]!, "ArrowRight");
+    expect(onAnnounce).toHaveBeenCalledExactlyOnceWith(
+      resolveLabels(undefined).columnMoved({
+        column: "Name",
+        position: 2,
+        total,
+      })
+    );
+    // Past the first place there is nowhere to go, and nothing to say.
+    await keyControl(grips()[0]!, "ArrowLeft");
+    expect(onAnnounce).toHaveBeenCalledOnce();
   });
   it("honors nested Escape, ordinary keys, trigger toggling and composition without stray focus", async () => {
     const f = fixture();

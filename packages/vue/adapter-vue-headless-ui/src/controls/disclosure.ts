@@ -1,12 +1,6 @@
 import { scheduleTick } from "@adapttable/vue/adapter";
 import { Disclosure, DisclosureButton, DisclosurePanel } from "@headlessui/vue";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  type VNodeChild,
-} from "vue";
+import { defineComponent, h, shallowRef, type VNodeChild } from "vue";
 
 export interface HeadlessDisclosureControl {
   readonly expanded: boolean;
@@ -80,9 +74,7 @@ const HeadlessDisclosure = defineComponent(
   },
   {
     name: "HeadlessDisclosure",
-    props: {
-      control: { type: Object as PropType<HeadlessDisclosureControl> },
-    },
+    props: ["control"],
   }
 );
 

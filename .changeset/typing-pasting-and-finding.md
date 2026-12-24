@@ -13,10 +13,11 @@
 - Find in table keeps every letter you type: the match is selected and scrolled into view while the cursor stays in the box, and Enter and the arrows walk to a match and take focus there.
 - An arrow key held with Alt, Ctrl or Cmd on a card, and any key held with Alt in a cell, stays the browser's: Alt+Left goes back.
 - A paste into a select takes a choice by its value or by the label it shows, and a paste into a date, time or date-and-time editor takes only text that is one. Any other text leaves the cell as it is.
+- A paste into a multi-select takes a choice whose own label holds a comma, such as "Research, Design".
 - Keys typed into a text field or a list inside the table, such as a filter in a header, stay in that field: the arrows, Home and End move its cursor, and Ctrl+C, V and Z work on its own text.
 - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
-- Enter and Escape that belong to a Japanese, Chinese or Korean input method leave a React cell or row editor open.
-- When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose.
+- Enter and Escape that belong to a Japanese, Chinese or Korean input method leave a cell or row editor open.
+- When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose. A sort that puts other rows between the selected ones clears the selection.
 - Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
 - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
 - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.

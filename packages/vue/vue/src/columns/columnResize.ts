@@ -2,6 +2,7 @@
 
 import {
   columnResizeHandleProps,
+  declaredColumnName,
   DESKTOP_RESIZE_HANDLE_STYLE,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext } from "@adapttable/vue";
@@ -37,11 +38,22 @@ export function mountColumnResize<TRow>(
         );
         if (present) context.table.layout.value.setWidth(column, width);
       };
+      const columnName = (key: string): string => {
+        const column = context.table.columns.value.find(
+          (item) => item.key === key
+        );
+        return column ? declaredColumnName(column) : key;
+      };
       context.state.set(COLUMN_RESIZE_MODEL, {
         attrs: (key, label) =>
           toVueAttrs({
             ...columnResizeHandleProps(key, setWidth, label, {
               signal: controller.signal,
+              announce: {
+                column: columnName(key),
+                labels: context.table.labels.value,
+                say: context.table.announce,
+              },
             }),
             "data-adapttable-part": "resize-handle",
             style: DESKTOP_RESIZE_HANDLE_STYLE,

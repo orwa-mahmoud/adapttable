@@ -17,6 +17,7 @@ import {
 import {
   type ReactNode,
   type RefCallback,
+  type RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -24,7 +25,7 @@ import {
   useState,
 } from "react";
 
-import { useTableStatusAnnouncement } from "./a11y/useTableStatusAnnouncement";
+import { useTableStatus } from "./a11y/useTableStatusAnnouncement";
 import { drawnColumns } from "./chrome/drawnColumns";
 import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
@@ -69,6 +70,34 @@ export {
 } from "./shell/shellContract";
 export type { UrlStateAdapter } from "./url/adapter";
 export type { FacetMap, QuerySupport } from "@adapttable/core";
+
+/** Name the root after every commit: a table can swap it (loading to rows). */
+function useNamedRoot(root: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    root.current?.setAttribute("data-adapttable-part", "root");
+  });
+}
+
+/** The box the rows scroll in, and the callback that takes and names it. */
+function useNamedScrollBox(): readonly [
+  RefObject<HTMLElement | null>,
+  RefCallback<HTMLElement>,
+] {
+  const scrollBoxElement = useRef<HTMLElement | null>(null);
+  // Name the scroll box here so tests and a mock that skips the body gate
+  // still have a ref that both windows can find. The gate composes the
+  // body's own scroll callback on top of this.
+  const nameScrollBox = useCallback<RefCallback<HTMLElement>>((node) => {
+    scrollBoxElement.current = node;
+    // Desktop kits attach this to an unnamed overflow box. The mobile card
+    // list already names itself `cards` — overwriting that would hide the
+    // list from window-offset measurement and from every cards query.
+    if (node && !node.dataset.adapttablePart) {
+      node.dataset.adapttablePart = "scroll-box";
+    }
+  }, []);
+  return [scrollBoxElement, nameScrollBox];
+}
 
 /**
  * The whole shared orchestration behind a batteries-included `<DataTable>`:
@@ -189,7 +218,7 @@ export function useDataTableShell<TRow>(
   const { labels } = table;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const find = DISABLED_FIND;
-  const scrollBoxElement = useRef<HTMLElement | null>(null);
+  const [scrollBoxElement, nameScrollBox] = useNamedScrollBox();
   const columnWindow = disabledColumnWindow(drawnColumns(chrome));
   const gridFocus = disabledGridFocus();
   const stats = disabledSelectionStats();
@@ -200,9 +229,7 @@ export function useDataTableShell<TRow>(
   useChromeScrollReset(rootRef, chromeProps);
   // Name the root the way the scroll box is named: the column menu sizes
   // columns by measuring cells, and it has to know which table is its own.
-  useEffect(() => {
-    rootRef.current?.setAttribute("data-adapttable-part", "root");
-  });
+  useNamedRoot(rootRef);
 
   /**
    * Size every rendered column to its content — the column menu's action.
@@ -215,19 +242,6 @@ export function useDataTableShell<TRow>(
   const autoSizeColumn = (_key: string) => {
     // Column sizing lives on the layout feature.
   };
-  // Name the scroll box here so tests and a mock that skips the body gate
-  // still have a ref that both windows can find. The gate composes the
-  // body's own scroll callback on top of this.
-  const nameScrollBox = useCallback<RefCallback<HTMLElement>>((node) => {
-    scrollBoxElement.current = node;
-    // Desktop kits attach this to an unnamed overflow box. The mobile card
-    // list already names itself `cards` — overwriting that would hide the
-    // list from window-offset measurement and from every cards query.
-    if (node && !node.dataset.adapttablePart) {
-      node.dataset.adapttablePart = "scroll-box";
-    }
-  }, []);
-
   // The injected actions column is first-class in column management: the layout
   // state treats its reserved key like any column key, so the Columns menu can
   // hide it (strip rowActions before the renderers) or end-pin it (the
@@ -241,26 +255,10 @@ export function useDataTableShell<TRow>(
     chrome.columnLayout.isHidden
   );
 
-  // Body-dependent fields start inert. {@link finishDataTableShell} overlays
-  // the window, pins, and load-more sentinel once a body path has run in-tree.
-  const tableProps = shellTableProps<TRow>(
-    props,
-    chromeProps,
-    chrome,
-    columnWindow,
-    runtime,
-    nameScrollBox,
-    rowReorder
-  );
-
-  // The kit-agnostic slice of the toolbar's props — the adapter spreads this
-  // and adds its filters-mode wiring, saved-views / column menus, and colour.
-  const toolbarProps = shellToolbarProps<TRow>(props, chrome, filtersNode);
-
   // What the table says out loud when sorting, filtering or paging rewrites the
   // body. Derived from the SETTLED source rather than from the controls, which
   // is what keeps a filter being typed from announcing once per keystroke.
-  const statusAnnouncement = useTableStatusAnnouncement({
+  const [statusAnnouncement, announce] = useTableStatus({
     labels,
     total: chrome.source.total,
     pageCount: chrome.source.pageCount,
@@ -273,6 +271,23 @@ export function useDataTableShell<TRow>(
     sortLevels: chrome.source.sortLevels,
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });
+
+  // Body-dependent fields start inert. {@link finishDataTableShell} overlays
+  // the window, pins, and load-more sentinel once a body path has run in-tree.
+  const tableProps = shellTableProps<TRow>(
+    props,
+    chromeProps,
+    chrome,
+    columnWindow,
+    runtime,
+    nameScrollBox,
+    rowReorder,
+    announce
+  );
+
+  // The kit-agnostic slice of the toolbar's props — the adapter spreads this
+  // and adds its filters-mode wiring, saved-views / column menus, and colour.
+  const toolbarProps = shellToolbarProps<TRow>(props, chrome, filtersNode);
 
   const result: DataTableShellResult<TRow> = {
     /** The table's one store, which its feature components share. */

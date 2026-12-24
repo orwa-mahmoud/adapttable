@@ -65,7 +65,7 @@ it("draws each row as a Naive card: title and select in the header, the toggle b
   const header = node(card, ".n-card-header");
   expect(node(header, part("card-value")).textContent).toBe("Ada");
   expect(header.querySelector(part("checkbox"))).not.toBeNull();
-  const body = node(card, ".n-card__content");
+  const body = node(card, ".n-card-content");
   expect(
     [...body.querySelectorAll(part("card-label"))].map(
       (label) => label.textContent

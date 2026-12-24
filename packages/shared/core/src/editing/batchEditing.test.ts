@@ -297,6 +297,30 @@ describe("an incoming row under a pending batch", () => {
     ]);
   });
 
+  it("retries a row the host already shows as typed with the row as it reads now", async () => {
+    const onBatchEdit = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Second row refused"));
+    const { result } = setup({ onBatchEdit });
+    result.current.setDraft(ROWS[0]!, "1", "title", "Arrived");
+    result.current.setDraft(ROWS[1]!, "2", "title", "Tested");
+    result.current.saveAll();
+    // The first row arrives while the save is still running.
+    result.current.acceptSeeds(ARRIVED, "1", ["title"]);
+    await vi.waitFor(() =>
+      expect(result.current.commit?.error).toBe("Second row refused")
+    );
+    const settled = result.current.entries;
+    result.current.acceptSeeds(ARRIVED, "1", ["title"]);
+    expect(result.current.entries).toBe(settled);
+    expect(result.current.count).toBe(2);
+    result.current.saveAll();
+    expect(onBatchEdit).toHaveBeenLastCalledWith([
+      { row: ARRIVED, rowId: "1", patch: { title: "Arrived" } },
+      { row: ROWS[1], rowId: "2", patch: { title: "Tested" } },
+    ]);
+  });
+
   it("drops the draft on take, so the cell reads the row again", () => {
     const onBatchEdit = vi.fn();
     const { result } = setup({ onBatchEdit });

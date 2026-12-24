@@ -4,14 +4,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BDropdown, BDropdownItemButton, BModal } from "bootstrap-vue-next";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 
 import { bvnButton } from "../controls/button";
 import { menuElement } from "../controls/menuKeyboard";
@@ -152,12 +145,6 @@ export const BvnRowMoveMenu = defineComponent(
   },
   {
     name: "BvnRowMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

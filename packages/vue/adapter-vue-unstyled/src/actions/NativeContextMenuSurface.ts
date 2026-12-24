@@ -5,14 +5,7 @@ import {
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  type VNodeChild,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, type VNodeChild, watch } from "vue";
 
 import { SURFACE_BORDER } from "../overlayPlacement";
 
@@ -142,39 +135,14 @@ export const NativeContextMenuSurface = defineComponent(
   },
   {
     name: "NativeContextMenuSurface",
-    props: {
-      at: {
-        type: Object as PropType<ContextMenuSurfaceProps<VNodeChild>["at"]>,
-      },
-      anchorRef: {
-        type: Object as PropType<
-          ContextMenuSurfaceProps<VNodeChild>["anchorRef"]
-        >,
-      },
-      label: {
-        type: String as PropType<ContextMenuSurfaceProps<VNodeChild>["label"]>,
-      },
-      onClose: {
-        type: Function as PropType<
-          ContextMenuSurfaceProps<VNodeChild>["onClose"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          ContextMenuSurfaceProps<VNodeChild>["container"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          ContextMenuSurfaceProps<VNodeChild>["children"]
-        >,
-        default: undefined,
-      },
-      className: {
-        type: String as PropType<
-          ContextMenuSurfaceProps<VNodeChild>["className"]
-        >,
-      },
-    },
+    props: [
+      "at",
+      "anchorRef",
+      "label",
+      "onClose",
+      "container",
+      "children",
+      "className",
+    ],
   }
 );

@@ -8,9 +8,9 @@
  */
 import { type PivotConfig } from "@adapttable/react/adapter";
 import { EMPTY_PIVOT_CONFIG } from "@adapttable/react/pivot";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PivotPanel } from "./components/PivotPanel";
 
@@ -24,11 +24,24 @@ const FIELDS = [
   { key: "amount", label: "Amount" },
 ];
 
-function Harness({ initial = EMPTY_PIVOT_CONFIG }: { initial?: PivotConfig }) {
+function Harness({
+  initial = EMPTY_PIVOT_CONFIG,
+  onConfig,
+}: {
+  initial?: PivotConfig;
+  onConfig?: (next: PivotConfig) => void;
+}) {
   const [config, setConfig] = useState(initial);
   return (
     <Wrapper>
-      <PivotPanel fields={FIELDS} config={config} onChange={setConfig} />
+      <PivotPanel
+        fields={FIELDS}
+        config={config}
+        onChange={(next) => {
+          onConfig?.(next);
+          setConfig(next);
+        }}
+      />
     </Wrapper>
   );
 }
@@ -120,5 +133,35 @@ describe("PivotPanel", () => {
       zone("Measures").querySelector('[aria-label="Aggregation"]')
     ).not.toBeNull();
     expect(screen.getAllByText("Sum")).not.toHaveLength(0);
+  });
+
+  it("adds the field the reader picks and changes a measure's aggregation", () => {
+    const onConfig = vi.fn();
+    render(
+      <Harness
+        onConfig={onConfig}
+        initial={{
+          ...EMPTY_PIVOT_CONFIG,
+          measures: [{ key: "amount", agg: "sum" }],
+        }}
+      />
+    );
+    const pick = (area: string, name: string, option: string) => {
+      const control = within(zone(area)).getByRole("combobox", { name });
+      fireEvent.click(control);
+      const entry = screen.getByRole("option", { name: option });
+      fireEvent.pointerDown(entry);
+      fireEvent.click(entry);
+    };
+
+    pick("Rows", "Add field", "Region");
+    expect(onConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({ rows: ["region"] })
+    );
+
+    pick("Measures", "Aggregation", "Average");
+    expect(onConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({ measures: [{ key: "amount", agg: "avg" }] })
+    );
   });
 });

@@ -3,7 +3,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BModal } from "bootstrap-vue-next";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 interface HideRequest {
   readonly trigger?: string | null;
@@ -51,10 +51,6 @@ export const BvnCommandSurface = defineComponent(
   },
   {
     name: "BvnCommandSurface",
-    props: {
-      control: { type: Object as PropType<ManagedCommandPaletteSurfaceProps> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-      dir: { type: String as PropType<("ltr" | "rtl") | undefined> },
-    },
+    props: ["control", "container", "dir"],
   }
 );

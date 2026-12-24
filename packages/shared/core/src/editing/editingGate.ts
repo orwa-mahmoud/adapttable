@@ -10,6 +10,7 @@
 import { BASE_LABELS } from "../labelGroups/baseLabels";
 import { EDITING_LABELS } from "../labelGroups/editingLabels";
 import type { RowAction, TableLabels } from "../types";
+import { isComposingKey } from "../utils/composingKey";
 import type { BatchEditingState } from "./batchEditing";
 import {
   type CellEditor,
@@ -229,6 +230,7 @@ export function handleRowEditorKey<TRow>(
   rowEditing: Pick<RowEditingState<TRow>, "save" | "cancel">,
   saveBlocked: boolean
 ): void {
+  if (isComposingKey(event)) return;
   if (event.key === "Enter") {
     event.preventDefault();
     if (!saveBlocked) rowEditing.save();

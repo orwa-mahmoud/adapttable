@@ -62,6 +62,7 @@ function Frame({
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const classNames = useClassNames();
   const { className, ...root } = rootProps;
+  const loadMoreRef = loadMore?.ref;
   return (
     <PortalContainerProvider value={fullscreenContainer}>
       <div
@@ -98,7 +99,7 @@ function Frame({
         {main}
         {loadMore && (
           <div
-            ref={loadMore.ref}
+            ref={loadMoreRef}
             data-adapttable-part="load-more"
             className={classNames.loadMore}
           >
@@ -190,6 +191,7 @@ function Failure({
       error={state.error}
       labels={labels}
       onRetry={state.retry}
+      retrying={state.retrying}
       classNames={useClassNames()}
     />
   );

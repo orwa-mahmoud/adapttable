@@ -79,7 +79,12 @@ function useQuasarFiltersPanel(props: {
         ...field,
       }),
     Popover: (surface) => h(QuasarFilterSurface, { ...surface, modal: false }),
-    Drawer: (surface) => h(QuasarFilterSurface, { ...surface, modal: true }),
+    Drawer: (surface) =>
+      h(QuasarFilterSurface, {
+        ...surface,
+        modal: true,
+        backdropClassName: names.value.filtersBackdrop,
+      }),
   };
   return () =>
     model.value

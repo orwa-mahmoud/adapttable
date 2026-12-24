@@ -187,7 +187,8 @@ export function useServerData<TRow>(
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
   // does not. A refetch still commits: it changes the source revision, not
-  // the inputs.
+  // the inputs. The React Compiler leaves this hook as it is: the source moves
+  // in step with the render, and a ref remembers which frame React committed.
   const {
     rows,
     total,

@@ -4,6 +4,7 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
   type PaginationFooterControls,
+  skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
@@ -11,7 +12,6 @@ import { h } from "vue";
 import { headlessButton, headlessInput } from "./controls/basic";
 import { HeadlessLabel } from "./controls/primitive";
 import { headlessSelect } from "./controls/select";
-import { HeadlessLoading } from "./HeadlessLoading";
 
 /** Headless has no table/card widget: semantic Chrome renders both kit-owned fills. */
 export function headlessSurfaceControls<TRow>(
@@ -59,7 +59,12 @@ export function headlessSurfaceControls<TRow>(
       );
     },
     ...pagerControls,
-    Loading: (props) => h(HeadlessLoading, props),
+    Loading: (props) =>
+      skeletonLoading(
+        props,
+        "at-headless-skeleton",
+        "at-headless-loading-line"
+      ),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
   };

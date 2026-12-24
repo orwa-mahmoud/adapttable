@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const csAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "Nedostupné",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "1 navržená změna"
-        : "{c} navržených změn".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"v {r} řádcích".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "1 navržená změna",
+    "{c} navržených změn",
+    "v {r} řádcích"
+  ),
   reviewAllProposals: (count) =>
     "Zkontrolovat {c} změn".replace("{c}", String(count)),
   backToConversation: "Zpět k rozhovoru",
@@ -48,11 +46,7 @@ export const csAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "Změna čeká na vaše rozhodnutí.",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "Asistent tabulky",
   assistantOpen: "Zeptat se AI",
   assistantClose: "Zavřít",
@@ -165,21 +159,11 @@ export const csAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ kind, terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return kind === "edit"
-          ? `${term.column} nastaveno na ${term.value}`
-          : `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "sestupně" : "vzestupně"}`;
-  },
+  assistantReceiptTerms: receiptTerms(
+    "sestupně",
+    "vzestupně",
+    (column, value) => `${column} nastaveno na ${value}`
+  ),
   assistantConnection: (status) =>
     ({
       idle: "Nečinný",
