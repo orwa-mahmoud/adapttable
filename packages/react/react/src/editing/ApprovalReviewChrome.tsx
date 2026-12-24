@@ -140,9 +140,10 @@ export function ApprovalReviewChrome({
             data-adapttable-part="approval-review-operation-arguments"
             style={{
               display: "grid",
-              gridTemplateColumns: "auto 1fr",
+              gridTemplateColumns: "fit-content(40%) minmax(0, 1fr)",
               gap: "0.15em 0.6em",
               margin: 0,
+              overflowWrap: "anywhere",
             }}
           >
             {approvalArgumentPairs(review.operation.arguments).map((pair) => (

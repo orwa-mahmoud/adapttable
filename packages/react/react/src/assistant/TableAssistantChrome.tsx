@@ -545,7 +545,12 @@ function PanelNotice({
             assistant.errorCode
           );
     return (
-      <p data-adapttable-part="assistant-error" role="alert">
+      <p
+        data-adapttable-part="assistant-error"
+        role="alert"
+        // An address in a backend's own words has nowhere to break.
+        style={{ overflowWrap: "anywhere" }}
+      >
         {said ?? assistant.error}
       </p>
     );

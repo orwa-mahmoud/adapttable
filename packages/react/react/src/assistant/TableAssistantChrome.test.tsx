@@ -1249,6 +1249,12 @@ describe("the composer", () => {
     expect(part("assistant-error")).toHaveAttribute("role", "alert");
   });
 
+  it("wraps an error that has nowhere to break", () => {
+    mount({ assistant: view({ status: "error", error: "x".repeat(400) }) });
+
+    expect(part("assistant-error")).toHaveStyle({ overflowWrap: "anywhere" });
+  });
+
   it("announces status, not the whole conversation", () => {
     mount({
       assistant: view({
