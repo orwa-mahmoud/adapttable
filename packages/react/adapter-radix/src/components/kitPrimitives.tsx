@@ -24,6 +24,7 @@ import {
 import { forwardRef, type ReactElement, useState } from "react";
 
 import type { RadixAccentColor } from "../types";
+import { ghostTarget } from "./ghostTarget";
 import { usePortalContainer } from "./portalContainer";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
 import { SteadyTextField } from "./SteadyTextField";
@@ -99,6 +100,8 @@ export function iconButtonOf(color: RadixAccentColor | undefined) {
     ref
   ) {
     const grip = rest["data-adapttable-grip"] !== undefined;
+    const ghost = variant === undefined || ICON_VARIANT[variant] === "ghost";
+    const sized = ghost ? ghostTarget(style) : style;
     return (
       <UiIconButton
         ref={mergeRefs(ref, elementRef)}
@@ -107,7 +110,7 @@ export function iconButtonOf(color: RadixAccentColor | undefined) {
         variant={variant ? ICON_VARIANT[variant] : "ghost"}
         color={toneColor(tone) ?? color}
         disabled={rest.disabled === true || busy === true}
-        style={grip ? { ...style, ...NATIVE_DRAG } : style}
+        style={grip ? { ...sized, ...NATIVE_DRAG } : sized}
         {...rest}
       />
     );

@@ -132,6 +132,9 @@ function Select({
   );
 }
 
+/** A total stands out from the rows' values. */
+const TOTAL: CSSProperties = { fontWeight: 600 };
+
 function SummaryCard({
   fields,
   compact,
@@ -144,26 +147,27 @@ function SummaryCard({
       padding={compact ? "sm" : "md"}
       role="listitem"
     >
-      <Stack gap={gapOf(compact)}>
+      <div style={LOOK.grid(compact)}>
         {fields.map(({ key, label, value }) => (
-          <div key={key} data-adapttable-part="card-row">
+          <div
+            key={key}
+            data-adapttable-part="card-row"
+            style={LOOK.field(Boolean(label), compact)}
+          >
             {label && (
-              <Text
-                data-adapttable-part="card-label"
-                fz="xs"
-                c="dimmed"
-                tt="uppercase"
-                fw={500}
-              >
+              <FieldLabel labelled data-adapttable-part="card-label">
                 {label}
-              </Text>
+              </FieldLabel>
             )}
-            <Text component="div" fz="sm" fw={600}>
-              {value}
-            </Text>
+            <FieldValue
+              labelled={Boolean(label)}
+              data-adapttable-part="card-value"
+            >
+              <div style={TOTAL}>{value}</div>
+            </FieldValue>
           </div>
         ))}
-      </Stack>
+      </div>
     </Card>
   );
 }

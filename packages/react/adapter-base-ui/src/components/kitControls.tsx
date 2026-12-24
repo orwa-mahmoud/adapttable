@@ -26,6 +26,7 @@ import {
   type RowMoveMenuSlotProps,
   useLatest,
   useOpenForQuestion,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
@@ -224,6 +225,7 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const portalContainer = usePortalContainer();
   const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -256,6 +258,7 @@ function RowMoveMenu({
               type="button"
               size="1"
               variant="ghost"
+              style={targetStyle}
               aria-label={label}
               data-adapttable-part="row-move-menu-trigger"
               onClick={(event) => event.stopPropagation()}

@@ -29,6 +29,7 @@ import {
   type RowMoveMenuSlotProps,
   useLatest,
   useMenuKeyboard,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   type ChangeEvent,
@@ -391,6 +392,7 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const triggerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
@@ -429,7 +431,12 @@ function RowMoveMenu({
         ref={triggerRef}
         aria-label={label}
         data-adapttable-part="row-move-menu-trigger"
-        style={{ ...REORDER_BUTTON, cursor: "pointer", listStyle: "none" }}
+        style={{
+          ...REORDER_BUTTON,
+          cursor: "pointer",
+          listStyle: "none",
+          ...(targetStyle && { ...targetStyle, margin: 0 }),
+        }}
       >
         ⋮
       </summary>

@@ -24,6 +24,7 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Button as ChakraButton,
@@ -157,6 +158,7 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const hadConfirmationRef = useRef(false);
@@ -187,6 +189,7 @@ function RowMoveMenu({
             type="button"
             size="xs"
             variant="ghost"
+            style={targetStyle}
             aria-label={label}
             aria-haspopup="menu"
             aria-expanded={open}

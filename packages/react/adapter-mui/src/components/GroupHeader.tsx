@@ -69,7 +69,7 @@ function Card({
   ...data
 }: Readonly<KitGroupCardProps>) {
   return (
-    <MuiCard {...data} variant="outlined">
+    <MuiCard {...data} role="listitem" variant="outlined">
       <CardContent sx={compact ? COMPACT_CONTENT : undefined}>
         {head}
         {aggregates}

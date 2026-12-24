@@ -83,6 +83,8 @@ export interface ViewsAttachInput<TRow> {
         readonly scrollToIndex: (index: number) => void;
       })
     | undefined;
+  /** Whether the page is being printed: the layout then draws every line. */
+  readonly printing?: Signal<boolean>;
   /** Where an element starts on the page, followed while `enabled`. */
   readonly pageOffset: (options: {
     readonly enabled: Signal<boolean>;

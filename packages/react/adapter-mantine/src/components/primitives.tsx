@@ -27,6 +27,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
+  type CSSProperties,
   isValidElement,
   type ReactElement,
   type ReactNode,
@@ -68,6 +69,18 @@ export function button(
   };
 }
 
+/** Mantine's 22 px small button as a 24 px target, in the room it had. */
+const SMALL_TARGET: CSSProperties = {
+  minWidth: 24,
+  minHeight: 24,
+  margin: -1,
+};
+
+/** The style of a small button; one given a size of its own keeps that. */
+export function smallTarget(style?: CSSProperties): CSSProperties {
+  return style?.minWidth === undefined ? { ...SMALL_TARGET, ...style } : style;
+}
+
 /**
  * A glyph button of one Mantine size: quiet and grey unless the binding asks
  * for an outline, as Mantine's row and header controls are.
@@ -92,6 +105,7 @@ export function iconButton(
         variant={outlined ? "default" : "subtle"}
         color={outlined ? undefined : "gray"}
         {...rest}
+        style={size === "sm" ? smallTarget(rest.style) : rest.style}
       />
     );
   };

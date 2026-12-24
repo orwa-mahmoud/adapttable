@@ -6,6 +6,7 @@ import {
 } from "@adapttable/react/adapter";
 import { IconButton } from "@radix-ui/themes";
 
+import { ghostTarget } from "./ghostTarget";
 import { useMobileTarget } from "./mobileTarget";
 
 /** Chevron toggle for a row's detail panel. */
@@ -20,7 +21,7 @@ export function ExpandToggle({
   labels: Pick<Required<TableLabels>, "expandRow" | "collapseRow">;
   onToggle: () => void;
 }>) {
-  const targetStyle = useMobileTarget();
+  const targetStyle = ghostTarget(useMobileTarget());
   return (
     <IconButton
       style={targetStyle}

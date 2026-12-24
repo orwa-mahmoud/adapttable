@@ -36,6 +36,7 @@ import { GroupToggleSpacer } from "../grouping/GroupToggleSpacer";
 import type { SelectionState } from "../selection/useSelection";
 import type { KitDesktopCellProps, KitDesktopRowProps } from "./desktopTable";
 import { measuredRowProps } from "./measuredRow";
+import { useMobileTarget } from "./mobileTarget";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
 /**
@@ -159,6 +160,11 @@ export interface KitGroupHeader {
   readonly Cell: ComponentType<KitDesktopCellProps>;
   /** The group's select-all. */
   readonly Checkbox: ComponentType<KitCheckboxProps>;
+  /**
+   * Whether that checkbox is a touch target by itself on a card. Without it
+   * the binding draws the checkbox in a label of that size.
+   */
+  readonly touchCheckbox?: boolean;
   /** The collapse toggle. */
   readonly Toggle: ComponentType<KitGroupToggleProps>;
   /** The group's text. */
@@ -179,6 +185,19 @@ export interface KitGroupHeader {
 
 const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
+/** The count stays on one line beside a label that wraps. */
+const COUNT: CSSProperties = { whiteSpace: "nowrap", flexShrink: 0 };
+
+/** On a card a long label or subtotal wraps inside it. */
+const IN_CARD: CSSProperties = { maxWidth: "100%", overflowWrap: "anywhere" };
+
+const CENTERED: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer",
+};
+
 /**
  * Build a kit's group rows and cards.
  *
@@ -196,6 +215,18 @@ export function createGroupHeader(kit: KitGroupHeader): {
   ) => ReactElement;
 } {
   const { Row, Cell, Checkbox, Toggle, Text, Card, MoreButton } = kit;
+
+  /** The select-all; on a card, the whole touch target presses it. */
+  function SelectAll(props: Readonly<KitCheckboxProps>): ReactElement {
+    const target = useMobileTarget();
+    if (target === undefined || kit.touchCheckbox === true)
+      return <Checkbox {...props} />;
+    return (
+      <label style={{ ...target, ...CENTERED }}>
+        <Checkbox {...props} />
+      </label>
+    );
+  }
 
   /** The toggle, select-all, label and count every form of a group shows. */
   function head<TRow>(props: Readonly<KitGroupHeaderProps<TRow>>): ReactNode {
@@ -239,7 +270,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
           />
         )}
         {selection && !plain && (
-          <Checkbox
+          <SelectAll
             data-adapttable-part="group-select"
             aria-label={controlName(labels.selectAll, entry.label)}
             checked={state === "all"}
@@ -250,7 +281,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
         <Text kind="label" data-adapttable-part={parts.label}>
           {label}
         </Text>
-        <Text kind="count" data-adapttable-part="group-count">
+        <Text kind="count" data-adapttable-part="group-count" style={COUNT}>
           {plain ? null : labels.groupCount(groupLeafCount(entry))}
         </Text>
       </>
@@ -342,12 +373,12 @@ export function createGroupHeader(kit: KitGroupHeader): {
           entry.kind === "group" && entry.collapsed ? "true" : undefined
         }
         compact={props.compact === true}
-        head={<div style={look.cardHead}>{head(props)}</div>}
+        head={<div style={{ ...look.cardHead, ...IN_CARD }}>{head(props)}</div>}
         // A card is a list of label/value pairs, not a row of columns, so a
         // subtotal is captioned rather than aligned, with the data cards'
         // own caption.
         aggregates={subtotals.map(({ column, node }) => (
-          <div key={column.key} style={look.cardAggregate}>
+          <div key={column.key} style={{ ...look.cardAggregate, ...IN_CARD }}>
             <Text kind="caption">{resolveMobileLabel(column)}</Text>
             <Text
               kind="aggregate"
