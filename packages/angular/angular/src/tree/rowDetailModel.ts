@@ -18,8 +18,11 @@ import {
   inject,
   Injector,
   type Signal,
+  type Type,
   untracked,
 } from "@angular/core";
+
+import { AdaptRowDetail } from "./rowDetailView";
 
 /**
  * The live row detail while `rowDetail()` or `nestedTable()` is composed.
@@ -34,6 +37,11 @@ export interface TableRowDetail<TRow> {
   /** The nested table for a row. */
   readonly nested: NestedTableFor<TRow> | undefined;
 }
+
+/** The row detail with the component that draws one row's. */
+export type DrawnRowDetail<TRow> = TableRowDetail<TRow> & {
+  readonly view?: Type<unknown>;
+};
 
 /**
  * Options for {@link injectRowDetail}.
@@ -68,7 +76,7 @@ export function rowDetailOver<TRow>(
   options: RowDetailInjectOptions,
   live: () => DetailPatch<TRow>,
   caller: (...inputs: never[]) => unknown = rowDetailOver
-): Signal<TableRowDetail<TRow>> | undefined {
+): Signal<DrawnRowDetail<TRow>> | undefined {
   const armed = options.features.some(
     (feature) => feature.id === "row-detail" || feature.id === "nested-table"
   );
@@ -94,6 +102,7 @@ export function rowDetailOver<TRow>(
       expansion: expansion(),
       render: renderRowDetail,
       nested: nestedTable,
+      view: AdaptRowDetail,
     };
   });
 }

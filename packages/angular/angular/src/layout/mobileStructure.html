@@ -211,11 +211,14 @@
                   data-adapttable-part="card-detail"
                   [class]="classes.cardDetail"
                 >
-                  <adapt-row-detail
-                    [row]="entry.row"
-                    [render]="detail().render"
-                    [nested]="detail().nested"
-                    [parent]="v.detailParent()"
+                  <ng-container
+                    [ngComponentOutlet]="detailView(detail())"
+                    [ngComponentOutletInputs]="{
+                      row: entry.row,
+                      render: detail().render,
+                      nested: detail().nested,
+                      parent: v.detailParent(),
+                    }"
                   />
                 </div>
               }

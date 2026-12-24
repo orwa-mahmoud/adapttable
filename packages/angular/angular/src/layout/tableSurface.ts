@@ -5,9 +5,12 @@ import {
   Directive,
   type ElementRef,
   input,
+  type Type,
   viewChild,
 } from "@angular/core";
 
+import type { DrawnRowDetail } from "../tree/rowDetailModel";
+import type { TableRowDetail } from "../tree/tableRowDetail";
 import { type TableView } from "./dataTableShell";
 
 /**
@@ -44,6 +47,12 @@ export abstract class AdaptTableSurface<TRow> {
   /** The id a selection checkbox uses: the feature's resolver, or the row key. */
   protected selectionRowId(row: TRow): string {
     return this.view().selectionRowId(row);
+  }
+
+  /** What draws an open row's detail: the detail feature brings it. */
+  protected detailView(detail: TableRowDetail<TRow>): Type<unknown> | null {
+    const drawn: DrawnRowDetail<TRow> = detail;
+    return drawn.view ?? null;
   }
 
   /** The scroll box the shell virtualizes against. */
