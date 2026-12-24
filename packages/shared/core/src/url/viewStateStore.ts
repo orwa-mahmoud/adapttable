@@ -109,11 +109,9 @@ export interface ViewStateSubscription<TSnapshot> {
   readonly subscribe: (listener: () => void) => () => void;
 }
 
-/** Say in development that a change is on screen and not in the URL. */
-function warnNoRoom(ns: string): void {
-  devWarn(
-    `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload, a shared link or a saved view will not have it.`
-  );
+/** What development hears of a change that is on screen and not in the URL. */
+function noRoom(ns: string): string {
+  return `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload or a shared link will not have it.`;
 }
 
 function namespaceOf(urlKey: string | undefined): string {
@@ -148,11 +146,11 @@ export interface TableViewStore
   setGroupAggregateOverrides: (overrides: GroupAggregateOverrides) => void;
 }
 
-/** Mounted namespaces per adapter, for the duplicate-urlKey dev warning. */
-const namespaceRegistry = /* @__PURE__ */ new WeakMap<
-  UrlStateAdapter,
-  Map<string, number>
->();
+/** The namespace each mounted table reads, for the duplicate-urlKey warning. */
+const claims = /* @__PURE__ */ new Set<{
+  readonly adapter: UrlStateAdapter;
+  readonly ns: string;
+}>();
 
 /** Stable default for the key registries. */
 const NO_KEYS: readonly string[] = [];
@@ -400,15 +398,14 @@ export function createTableViewStore(
    * What the URL holds while it has no room for the state on screen. That
    * state stands until the URL reads as something else, or takes a change.
    */
-  let kept:
-    { readonly overrides: ViewOverrides; readonly key: string } | undefined;
+  let kept: ViewOverrides | undefined;
   let pulling = false;
   /** New extra keys read the filter params differently: read the URL again. */
   let rereadUrl = false;
 
   /** Whether the URL still reads as it did when it had no room. */
   const stillKept = (read: ViewOverrides): boolean =>
-    kept !== undefined && stableKey(read) === kept.key;
+    kept !== undefined && stableKey(read) === stableKey(kept);
 
   /** What the store holds after reading `search`; infinite keeps its pages. */
   const heldAfterRead = (search: string): ViewOverrides => {
@@ -418,12 +415,8 @@ export function createTableViewStore(
     return keepLoadedPages(store.read(VIEW_OVERRIDES), read);
   };
 
-  const pull = (): void => {
-    const search = adapter.getSearch();
-    if (!rereadUrl && search === synced.search) return;
-    rereadUrl = false;
-    const overrides = heldAfterRead(search);
-    if (!stillKept(overridesOf(search, configured))) kept = undefined;
+  /** Show what the URL, or a saved view, hands back. */
+  const show = (search: string, overrides: ViewOverrides): void => {
     synced = { search, overrides };
     pulling = true;
     try {
@@ -433,26 +426,30 @@ export function createTableViewStore(
     }
   };
 
+  const pull = (): void => {
+    const search = adapter.getSearch();
+    if (!rereadUrl && search === synced.search) return;
+    rereadUrl = false;
+    const overrides = heldAfterRead(search);
+    if (!stillKept(overridesOf(search, configured))) kept = undefined;
+    show(search, overrides);
+  };
+
   // A change made through the store goes to the URL; one the URL made is
   // already there.
   const push = (): void => {
     if (pulling) return;
     const after = store.read(VIEW_OVERRIDES);
     // A change the URL had no room for is still to be written with this one.
-    const before = kept?.overrides ?? synced.overrides;
+    const before = kept ?? synced.overrides;
     const written = store.read(VIEW_WRITTEN);
     const { search, accepted } = proposeTableUrlState(
       adapter.getSearch(),
       ns,
       (params) => writeOverrides(params, before, after, written, ns, configured)
     );
-    if (accepted) {
-      kept = undefined;
-    } else {
-      const overrides = overridesOf(search, configured);
-      kept = { overrides, key: stableKey(overrides) };
-      warnNoRoom(ns);
-    }
+    kept = accepted ? undefined : overridesOf(search, configured);
+    devWarn(() => (accepted ? [] : [noRoom(ns)]));
     adapter.setSearch(search);
     synced = { search: adapter.getSearch(), overrides: after };
   };
@@ -470,35 +467,25 @@ export function createTableViewStore(
       return true;
     },
     take(params, search) {
-      const inUrl = overridesOf(search, configured);
       const whole = overridesFromParams(params, ns, configured);
-      const key = stableKey(inUrl);
-      if (stableKey(whole) === key) {
-        if (!kept) return;
+      const inUrl = overridesOf(search, configured);
+      if (stableKey(whole) !== stableKey(inUrl)) {
+        kept = inUrl;
+        show(adapter.getSearch(), whole);
+      } else if (kept) {
         kept = undefined;
         rereadUrl = true;
         pull();
-        return;
-      }
-      kept = { overrides: inUrl, key };
-      synced = { search: adapter.getSearch(), overrides: whole };
-      pulling = true;
-      try {
-        store.dispatch(replaceOverrides(whole));
-      } finally {
-        pulling = false;
       }
     },
   };
 
   let adapterListeners = 0;
   let stopAdapter: (() => void) | undefined;
-  let letGo: (() => void) | undefined;
   /** Follow the URL while someone reads; returns the release. */
   const follow = (): (() => void) => {
     adapterListeners += 1;
-    stopAdapter ??= adapter.subscribe(pull);
-    letGo ??= holdScreenState(holder);
+    stopAdapter ??= holdScreenState(holder, pull);
     pull();
     let released = false;
     return () => {
@@ -508,8 +495,6 @@ export function createTableViewStore(
       if (adapterListeners > 0) return;
       stopAdapter?.();
       stopAdapter = undefined;
-      letGo?.();
-      letGo = undefined;
     };
   };
 
@@ -572,24 +557,22 @@ export function createTableViewStore(
       rereadUrl = true;
     },
     claimNamespace() {
-      const counts =
-        namespaceRegistry.get(adapter) ?? new Map<string, number>();
-      namespaceRegistry.set(adapter, counts);
-      const claimed = (counts.get(ns) ?? 0) + 1;
-      counts.set(ns, claimed);
-      if (claimed > 1) {
-        devWarn(
-          `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`
-        );
-      }
+      const claim = { adapter, ns };
+      claims.add(claim);
+      devWarn(() =>
+        [...claims].some(
+          (other) =>
+            other !== claim && other.adapter === adapter && other.ns === ns
+        )
+          ? [
+              `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`,
+            ]
+          : []
+      );
       const release = follow();
       return () => {
         release();
-        // The claim above guarantees an entry; drop it at zero so the
-        // registry never grows.
-        const remaining = counts.get(ns)! - 1;
-        if (remaining === 0) counts.delete(ns);
-        else counts.set(ns, remaining);
+        claims.delete(claim);
       };
     },
     ...viewStoreActions(store, act),
@@ -701,7 +684,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
     );
     if (!accepted) {
       unwritten = { value, over: client(search, version) };
-      warnNoRoom(ns);
+      devWarn(noRoom(ns));
     }
     adapter.setSearch(search);
     if (!accepted) notify();
@@ -729,7 +712,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
       notify();
     },
   };
-  let letGo: (() => void) | undefined;
+  let stopAdapter: (() => void) | undefined;
 
   /** The page the waiting value was set on. */
   let pendingPage: string | undefined;
@@ -753,14 +736,12 @@ export function createUrlSliceStore<T, TConfig extends object>(
         : pending,
     subscribe(listener) {
       listeners.add(listener);
-      letGo ??= holdScreenState(holder);
-      const release = adapter.subscribe(listener);
+      stopAdapter ??= holdScreenState(holder, notify);
       return () => {
         listeners.delete(listener);
-        release();
         if (listeners.size > 0) return;
-        letGo?.();
-        letGo = undefined;
+        stopAdapter?.();
+        stopAdapter = undefined;
       };
     },
     configure(next) {

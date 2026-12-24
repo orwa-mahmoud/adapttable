@@ -5,25 +5,42 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
+import { useLayoutEffect, useRef } from "react";
 
 import type { DataTableClassNames } from "../types";
 import { ClassNamesProvider, useClassNames } from "./classNamesContext";
+import { raiseToTopLayer } from "./topLayer";
 
 function Surface({ label, children, className }: CommandPaletteSurfaceProps) {
+  const scrimRef = useRef<HTMLDivElement>(null);
+  // The shortcut opens the palette over a header filter or a row's menu too,
+  // and those float above every z-index.
+  useLayoutEffect(() => {
+    if (scrimRef.current) raiseToTopLayer(scrimRef.current);
+  }, []);
   return (
     <div
+      ref={scrimRef}
       // No part name: four kits paint this with their own Dialog's
       // backdrop and could not tag it, so it is not contract.
       style={{
         position: "fixed",
         inset: 0,
+        // The browser gives what it lifts a box of its own; this one stays
+        // the size of the window.
+        width: "auto",
+        height: "auto",
+        margin: 0,
+        border: 0,
+        color: "inherit",
         background: "rgba(0,0,0,0.35)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
-        paddingTop: "12vh",
-        zIndex: 1000,
+        padding: "12vh 0 0",
+        zIndex: OVERLAY_LAYER.modal,
       }}
       // A scrim, not a control: the dialog inside owns every interaction and
       // Escape closes from there. It carries no role at all — `presentation`

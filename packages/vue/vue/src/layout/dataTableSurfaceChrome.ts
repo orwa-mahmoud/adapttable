@@ -279,7 +279,7 @@ function rowlessState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
 }
 
 function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
-  const { model: shell, options, slots, content } = props;
+  const { model: shell, options, slots } = props;
   const { table } = shell;
   const names = options.classNames ?? NO_CLASS_NAMES;
   // A host view mode replaces the body; the error state stays the kit's.

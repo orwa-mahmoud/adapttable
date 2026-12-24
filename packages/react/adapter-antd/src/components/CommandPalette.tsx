@@ -43,6 +43,9 @@ function Surface({ label, children, className }: CommandPaletteSurfaceProps) {
       footer={null}
       closable={false}
       keyboard={false}
+      // The shortcut opens it over an open popover and its lists too, which
+      // antd layers above a modal.
+      zIndex={token.zIndexPopupBase + 200}
       width={520}
       style={PANEL}
       styles={{

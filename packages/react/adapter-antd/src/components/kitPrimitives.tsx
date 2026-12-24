@@ -84,36 +84,37 @@ export const Button = /* @__PURE__ */ buttonOfType("link");
 export const TextButton = /* @__PURE__ */ buttonOfType("text");
 
 /** A glyph button: text type unless the binding asks otherwise. */
-export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
-  function IconButton(
-    {
-      elementRef,
-      variant,
-      tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      type: htmlType = "button",
-      ...rest
-    },
-    ref
-  ) {
-    let type: AntButtonType = "text";
-    if (variant === "outlined") type = "default";
-    else if (variant === "filled") type = "primary";
-    return (
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        htmlType={htmlType}
-        size="small"
-        type={type}
-        danger={tone === "danger"}
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitIconButtonProps
+>(function IconButton(
+  {
+    elementRef,
+    variant,
+    tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    type: htmlType = "button",
+    ...rest
+  },
+  ref
+) {
+  let type: AntButtonType = "text";
+  if (variant === "outlined") type = "default";
+  else if (variant === "filled") type = "primary";
+  return (
+    <AntButton
+      ref={mergeRefs(ref, elementRef)}
+      htmlType={htmlType}
+      size="small"
+      type={type}
+      danger={tone === "danger"}
+      loading={busy}
+      {...rest}
+    />
+  );
+});
 
 /** A single-line input; the part lands on the input, which is its root. */
 export function TextInput({

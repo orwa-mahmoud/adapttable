@@ -23,6 +23,7 @@ import { KEYED_WINDOW_RENDER } from "@adapttable/react/window";
 import { type ReactNode, useCallback } from "react";
 
 import { scrollAntdRow, useAntdRowScrollHandles } from "./antdRowScroll";
+import { ANTD_ROW_WINDOW_RENDER } from "./antdRowWindow";
 
 function AntdChromeBody<TRow>({
   chrome,
@@ -53,6 +54,7 @@ const DRAWS = [
     <AntdChromeBody {...slotProps} />
   )),
   KEYED_WINDOW_RENDER,
+  ANTD_ROW_WINDOW_RENDER,
 ];
 
 /**

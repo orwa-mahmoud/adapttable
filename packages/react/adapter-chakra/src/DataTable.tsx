@@ -25,6 +25,7 @@ import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
+import { PortalContainerProvider } from "./components/portalContainer";
 import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar, ToolbarClassName } from "./components/Toolbar";
 import { useChakraLibrary } from "./libraryEnvironment";
@@ -39,6 +40,7 @@ const TableSize = /* @__PURE__ */ createContext<"sm" | "md" | "lg" | undefined>(
 function Frame({
   rootProps,
   rootRef,
+  fullscreenContainer,
   announcers,
   toolbarRef,
   toolbarClassName,
@@ -58,54 +60,62 @@ function Frame({
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const loadMoreRef = loadMore?.ref;
   return (
-    <Box ref={rootRef} {...rootProps} borderWidth="1px" borderRadius="md" p={3}>
-      {announcers}
-      <Stack gap={3}>
-        <Box
-          ref={toolbarRef}
-          style={toolbarStyle}
-          bg={toolbarStyle ? "bg" : undefined}
-        >
-          <ToolbarClassName.Provider value={toolbarClassName}>
-            {toolbar}
-          </ToolbarClassName.Provider>
-        </Box>
-        {refreshing && (
-          <Progress.Root
-            size="xs"
-            value={null}
-            aria-label={labels.loading}
-            data-adapttable-part="refresh-indicator"
+    <PortalContainerProvider value={fullscreenContainer}>
+      <Box
+        ref={rootRef}
+        {...rootProps}
+        borderWidth="1px"
+        borderRadius="md"
+        p={3}
+      >
+        {announcers}
+        <Stack gap={3}>
+          <Box
+            ref={toolbarRef}
+            style={toolbarStyle}
+            bg={toolbarStyle ? "bg" : undefined}
           >
-            <Progress.Track>
-              <Progress.Range />
-            </Progress.Track>
-          </Progress.Root>
-        )}
-        {bars}
-        {main}
-        {loadMore && (
-          <Flex
-            ref={loadMoreRef}
-            data-adapttable-part="load-more"
-            justify="center"
-            py={2}
-          >
-            <Button
-              size="sm"
-              variant="outline"
-              loading={loadMore.busy}
-              data-adapttable-part="load-more-button"
-              onClick={loadMore.onClick}
+            <ToolbarClassName.Provider value={toolbarClassName}>
+              {toolbar}
+            </ToolbarClassName.Provider>
+          </Box>
+          {refreshing && (
+            <Progress.Root
+              size="xs"
+              value={null}
+              aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
             >
-              {labels.loadMore}
-            </Button>
-          </Flex>
-        )}
-        {footers}
-      </Stack>
-      {overlays}
-    </Box>
+              <Progress.Track>
+                <Progress.Range />
+              </Progress.Track>
+            </Progress.Root>
+          )}
+          {bars}
+          {main}
+          {loadMore && (
+            <Flex
+              ref={loadMoreRef}
+              data-adapttable-part="load-more"
+              justify="center"
+              py={2}
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                loading={loadMore.busy}
+                data-adapttable-part="load-more-button"
+                onClick={loadMore.onClick}
+              >
+                {labels.loadMore}
+              </Button>
+            </Flex>
+          )}
+          {footers}
+        </Stack>
+        {overlays}
+      </Box>
+    </PortalContainerProvider>
   );
 }
 

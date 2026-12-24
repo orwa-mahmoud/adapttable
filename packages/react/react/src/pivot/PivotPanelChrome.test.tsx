@@ -312,9 +312,10 @@ describe("the focus as a pivot field moves", () => {
         }}
       />
     );
-    await press("Move up Amount");
+    const up = screen.getByRole("button", { name: /^Move up .*Amount/ });
+    await press(up.textContent);
     expect(
-      screen.getByRole("button", { name: "Move up Amount" })
+      screen.getByRole("button", { name: /^Move up .*Amount/ })
     ).toHaveFocus();
   });
 

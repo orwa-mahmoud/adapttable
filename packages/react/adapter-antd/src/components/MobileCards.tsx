@@ -76,7 +76,7 @@ import { RowActionButtons } from "./RowActionButtons";
  * a card through its ref, which React 18 hands only to a component that
  * forwards it.
  */
-const AntdMobileCardHost = forwardRef<
+const AntdMobileCardHost = /* @__PURE__ */ forwardRef<
   HTMLLIElement,
   {
     readonly children?: ReactNode;

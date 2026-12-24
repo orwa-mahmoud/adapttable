@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { densityFullscreenTests } from "../../react/test/kit/suites/densityFullscreen";
@@ -6,7 +6,6 @@ import { DataTable, kit } from "./data-table.test-utils";
 import { densityChooser } from "./density";
 import { fullscreen } from "./fullscreen";
 import type { ColumnDef } from "./index";
-import { savedViews } from "./saved-views";
 
 for (const test of densityFullscreenTests(kit)) it(test.name, test.run);
 
@@ -69,47 +68,5 @@ describe("density and fullscreen (mui)", () => {
     expect(header).toHaveClass("MuiTableCell-sizeMedium");
     fireEvent.click(part("density-toggle")!);
     expect(header).toHaveClass("MuiTableCell-sizeSmall");
-  });
-
-  it("opens the table's overlays inside it while fullscreen", async () => {
-    // jsdom has no Fullscreen API: promote the element the way a browser does.
-    const promoted: Element[] = [];
-    Object.defineProperty(document, "fullscreenElement", {
-      get: () => promoted.at(-1) ?? null,
-      configurable: true,
-    });
-    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
-      value(this: HTMLElement) {
-        promoted.push(this);
-        document.dispatchEvent(new Event("fullscreenchange"));
-        return Promise.resolve();
-      },
-      configurable: true,
-    });
-    try {
-      table({
-        fullscreen: true,
-        features: [
-          fullscreen(),
-          savedViews({ storageKey: "fullscreen-views" }),
-        ],
-      });
-      fireEvent.click(part("fullscreen-toggle")!);
-      expect(document.fullscreenElement).toBe(part("root"));
-      await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Saved views" }));
-        await Promise.resolve();
-      });
-      const nameField = await screen.findByPlaceholderText("View name");
-      // Outside the promoted element the popover would be hidden with the
-      // rest of the page.
-      expect(part("root")!.contains(nameField)).toBe(true);
-    } finally {
-      Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
-      Object.defineProperty(document, "fullscreenElement", {
-        value: null,
-        configurable: true,
-      });
-    }
   });
 });

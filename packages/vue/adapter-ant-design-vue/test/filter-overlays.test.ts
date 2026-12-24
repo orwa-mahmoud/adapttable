@@ -240,6 +240,7 @@ describe("Ant Design Vue filter overlays", () => {
     mount(() =>
       h(AntdFilterSurface, {
         open: true,
+        dir: "ltr",
         modal: false,
         anchor,
         label: "Filter records",

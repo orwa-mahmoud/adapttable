@@ -88,7 +88,7 @@ describe("a host-drawn filter", () => {
           rowKey: (row) => row.id,
           urlSync: false,
           features: [
-            filters([{ ...STATUS, type: "multiSelect" }]),
+            filters<Invoice>([{ ...STATUS, type: "multiSelect" }]),
             link.feature,
           ],
         });

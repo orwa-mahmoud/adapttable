@@ -7,7 +7,10 @@
  *
  * @packageDocumentation
  */
-export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
+import { ensureAngularWindowMath } from "./layout/installWindowMath";
+import { installColumnWindow } from "./layout/windowMathSlot";
+import { tableColumnWindow } from "./virtual/tableColumnWindow";
+
 export {
   injectRowPairMeasurer,
   type ResizableVirtualizer,
@@ -22,3 +25,12 @@ export {
   type KeyedVirtualizationOptions,
   type TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
+
+/**
+ * Install row-window arithmetic once something on the table needs it.
+ * Plain tables that never compose `virtualize()` do not call this.
+ */
+export function ensureWindowMath(): void {
+  ensureAngularWindowMath();
+  installColumnWindow(tableColumnWindow);
+}

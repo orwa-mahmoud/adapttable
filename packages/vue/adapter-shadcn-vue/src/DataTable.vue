@@ -17,11 +17,11 @@ import {
   renderRequiredSlot,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
+  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
-  touchTarget,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 

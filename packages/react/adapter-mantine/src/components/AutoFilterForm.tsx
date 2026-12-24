@@ -15,6 +15,7 @@ import {
   type FilterWidget,
   FilterWidgetField,
   headerFilterBooleanOptions,
+  OVERLAY_LAYER,
   relativeTokenEditor,
   scalarFilterText,
   type TableLabels,
@@ -40,8 +41,11 @@ import { ChecklistFilter } from "./ChecklistFilter";
  */
 const FILTER_LABEL_STYLES = { label: { marginBottom: 16 } };
 
-/** Above the filter popover (`zIndex={10050}`) so a Select is clickable. */
-const FILTER_COMBOBOX_PROPS = { withinPortal: true, zIndex: 10051 } as const;
+/** Above the filter popover, so a Select is clickable. */
+const FILTER_COMBOBOX_PROPS = {
+  withinPortal: true,
+  zIndex: OVERLAY_LAYER.list,
+} as const;
 
 /**
  * Props for `AutoFilterForm`.

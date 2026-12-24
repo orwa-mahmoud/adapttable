@@ -11,6 +11,7 @@ import {
   type KitPopoverProps,
   type KitSelectProps,
   mergeRefs,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,
@@ -39,40 +40,40 @@ const CANCEL_PARTS = new Set(["column-rename-cancel", "header-rename-cancel"]);
  * compact, quiet and grey, each at its own width; save is solid and cancel
  * soft.
  */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth,
-      justify: _justify,
-      busy,
-      style,
-      ...rest
-    },
-    ref
-  ) {
-    const trigger = variant === "outlined";
-    let look: "ghost" | "outline" | "soft" | "solid" = "ghost";
-    if (trigger) look = "outline";
-    else if (variant === "filled") look = "solid";
-    else if (CANCEL_PARTS.has(rest["data-adapttable-part"] ?? ""))
-      look = "soft";
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size={trigger ? "2" : "1"}
-        variant={look}
-        color={look === "ghost" || look === "soft" ? "gray" : undefined}
-        loading={busy}
-        style={fullWidth ? { alignSelf: "flex-start", ...style } : style}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth,
+    justify: _justify,
+    busy,
+    style,
+    ...rest
+  },
+  ref
+) {
+  const trigger = variant === "outlined";
+  let look: "ghost" | "outline" | "soft" | "solid" = "ghost";
+  if (trigger) look = "outline";
+  else if (variant === "filled") look = "solid";
+  else if (CANCEL_PARTS.has(rest["data-adapttable-part"] ?? "")) look = "soft";
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size={trigger ? "2" : "1"}
+      variant={look}
+      color={look === "ghost" || look === "soft" ? "gray" : undefined}
+      loading={busy}
+      style={fullWidth ? { alignSelf: "flex-start", ...style } : style}
+      {...rest}
+    />
+  );
+});
 
 /** Quiet and grey; a pinned column's pin is solid teal. */
 export function IconButton({
@@ -145,7 +146,10 @@ export function panelPopover(
   };
 }
 
-const PANEL_SCROLL: CSSProperties = { overflowY: "auto", zIndex: 10050 };
+const PANEL_SCROLL: CSSProperties = {
+  overflowY: "auto",
+  zIndex: OVERLAY_LAYER.panel,
+};
 
 /** A choice among a column's actions, captioned above its select. */
 function Select({
@@ -235,7 +239,7 @@ export function ColumnMenu<TRow>({
 }: Readonly<ColumnMenuProps<TRow>>): ReactElement {
   const outer = usePortalContainer();
   return (
-    <PortalContainerProvider value={container ?? outer}>
+    <PortalContainerProvider value={outer ?? container}>
       <Menu {...props} />
     </PortalContainerProvider>
   );

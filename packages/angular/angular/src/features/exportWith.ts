@@ -9,7 +9,9 @@ import {
   type ExportWriterOption,
 } from "@adapttable/core/binding";
 
+import { tableExport } from "../export/tableExport";
 import { withFeatureCode } from "../featureCode";
+import { TABLE_EXPORT } from "../layout/featureViewKeys";
 
 /** Export options a writer feature takes: everything but the writer. */
 export type WriterExportOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
@@ -34,8 +36,12 @@ export function exportWith<TRow>(
 ): AdaptTableFeature {
   if (options === false) return coreExportCsv(false);
   return withFeatureCode(
-    coreExportCsv(writerOptions(options, writer)),
-    FEATURE_IMPLEMENTATIONS.exportCsv,
-    injectExportCsv
+    withFeatureCode(
+      coreExportCsv(writerOptions(options, writer)),
+      FEATURE_IMPLEMENTATIONS.exportCsv,
+      injectExportCsv
+    ),
+    TABLE_EXPORT,
+    tableExport
   );
 }

@@ -42,6 +42,9 @@ export function LoadingState({
   const dataColumns = Math.max(columns, 1);
   const columnCount = dataColumns + (hasActions ? 1 : 0);
   const columnKeys = Array.from({ length: columnCount }, (_, i) => i);
+  const bar = (column: number) => (
+    <LoadingLine key={column} width={lineWidth(column, columnCount)} />
+  );
   return (
     <div
       aria-busy="true"
@@ -65,11 +68,7 @@ export function LoadingState({
                   data-adapttable-part="loading-header-cell"
                   className={classNames.loadingHeaderCell}
                 >
-                  <span
-                    data-adapttable-part="loading-line"
-                    className={classNames.loadingLine}
-                    style={{ width: lineWidth(column, columnCount) }}
-                  />
+                  {bar(column)}
                 </th>
               ))}
             </tr>
@@ -87,13 +86,7 @@ export function LoadingState({
                     data-adapttable-part="loading-cell"
                     className={classNames.loadingCell}
                   >
-                    <span
-                      data-adapttable-part="loading-line"
-                      className={classNames.loadingLine}
-                      style={{
-                        width: lineWidth(column, columnCount),
-                      }}
-                    />
+                    {bar(column)}
                   </td>
                 ))}
               </tr>
@@ -111,18 +104,7 @@ export function LoadingState({
               data-adapttable-part="loading-card"
               className={classNames.loadingCard}
             >
-              {columnKeys
-                .slice(0, Math.min(4, columnKeys.length))
-                .map((column) => (
-                  <span
-                    key={column}
-                    data-adapttable-part="loading-line"
-                    className={classNames.loadingLine}
-                    style={{
-                      width: lineWidth(column, columnKeys.length),
-                    }}
-                  />
-                ))}
+              {columnKeys.slice(0, Math.min(4, columnKeys.length)).map(bar)}
             </div>
           ))}
         </div>

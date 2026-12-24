@@ -19,11 +19,7 @@ import type { RowPinSide } from "../rows/rowPinModel";
 import { rowPositions } from "../rows/rowPositions";
 import type { TreeEntry } from "../tree/treeRows";
 import type { VirtualTableRow } from "../virtual/virtualTableModel";
-import type {
-  ChromeBodySlot,
-  ChromeExtraSlot,
-  ChromeGroupEntry,
-} from "./chromeModel";
+import type { ChromeBodySlot, ChromeGroupEntry } from "./chromeModel";
 import type { DesktopRowWiringArgs } from "./desktopRowModel";
 
 /**
@@ -97,28 +93,11 @@ function isGroupEntry<TRow>(
   );
 }
 
-function extraSlot<TNode, TStyle>(
-  slot: {
-    kind: "separator" | "fullWidth";
-    key: string;
-    render?: () => unknown;
-  },
-  columnSpan: number,
-  extraFill: (key: string) => TStyle | undefined,
-  windowIndex?: number
-): ChromeExtraSlot<TNode, TStyle> {
-  return {
-    kind: "extra",
-    key: slot.key,
-    extraKind: slot.kind,
-    colSpan: columnSpan,
-    render:
-      slot.kind === "fullWidth"
-        ? (slot.render as (() => TNode) | undefined)
-        : undefined,
-    fillStyle: extraFill(slot.key),
-    ...(windowIndex === undefined ? {} : { windowIndex }),
-  };
+/** A separator or a full-width row, as an entry of the body. */
+interface ExtraSlotEntry {
+  readonly kind: "separator" | "fullWidth";
+  readonly key: string;
+  readonly render?: () => unknown;
 }
 
 /**
@@ -139,26 +118,55 @@ export function desktopBodySlots<
   const slots: ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] = [];
   const { getRowId, columnSpan, extraFill, firstEntry } = input;
 
+  const addRow = (
+    key: string,
+    place: Pick<DesktopRowWiringArgs<TRow>, "row" | "index" | "id"> &
+      Partial<DesktopRowWiringArgs<TRow>>
+  ) => {
+    slots.push({
+      kind: "row",
+      key,
+      wiring: input.wiring({
+        sourceIndex: place.index,
+        rowPinSide: undefined,
+        treeEntry: undefined,
+        measure: false,
+        ...place,
+      }),
+    });
+  };
+
+  const addExtra = (
+    { kind, key, render }: ExtraSlotEntry,
+    windowIndex?: number
+  ) => {
+    slots.push({
+      kind: "extra",
+      key,
+      extraKind: kind,
+      colSpan: columnSpan,
+      render:
+        kind === "fullWidth"
+          ? (render as (() => TNode) | undefined)
+          : undefined,
+      fillStyle: extraFill(key),
+      windowIndex,
+    });
+  };
+
   const summaries = (
     rows: readonly TRow[],
     side: RowPinSide,
     rowsAbove: number
   ) => {
-    for (const entry of pinnedSummaryEntries(rows, side)) {
-      slots.push({
-        kind: "row",
-        key: entry.id,
-        wiring: input.wiring({
-          row: entry.row,
-          index: entry.index,
-          id: entry.id,
-          sourceIndex: entry.index,
-          rowPinSide: side,
-          treeEntry: undefined,
-          measure: false,
-          summary: true,
-          drawnIndex: rowsAbove + entry.index,
-        }),
+    for (const { row, index, id } of pinnedSummaryEntries(rows, side)) {
+      addRow(id, {
+        row,
+        index,
+        id,
+        rowPinSide: side,
+        summary: true,
+        drawnIndex: rowsAbove + index,
       });
     }
   };
@@ -171,23 +179,16 @@ export function desktopBodySlots<
       getRowId
     )) {
       if (isExtraEntry(slot)) {
-        slots.push(extraSlot<TNode, TStyle>(slot, columnSpan, extraFill));
+        addExtra(slot);
         continue;
       }
-      const id = getRowId(slot.row);
-      const sourceIndex = positions.find(id) ?? 0;
-      slots.push({
-        kind: "row",
-        key: slot.key,
-        wiring: input.wiring({
-          row: slot.row,
-          index: sourceIndex,
-          id,
-          sourceIndex,
-          rowPinSide: side,
-          treeEntry: undefined,
-          measure: false,
-        }),
+      const { row, key } = slot;
+      const id = getRowId(row);
+      addRow(key, {
+        row,
+        index: positions.find(id) ?? 0,
+        id,
+        rowPinSide: side,
       });
     }
   };
@@ -202,37 +203,17 @@ export function desktopBodySlots<
   pad("pad-top", input.paddingTop);
   if (input.grouping) {
     for (const [offset, entry] of input.grouping.entries.entries()) {
-      const windowed =
-        firstEntry === undefined ? {} : { windowIndex: firstEntry + offset };
+      const windowIndex =
+        firstEntry === undefined ? undefined : firstEntry + offset;
       if (entry.kind === "separator" || entry.kind === "fullWidth") {
-        slots.push(
-          extraSlot<TNode, TStyle>(
-            entry,
-            columnSpan,
-            extraFill,
-            windowed.windowIndex
-          )
-        );
-        continue;
+        addExtra(entry, windowIndex);
+      } else if (isGroupEntry(entry)) {
+        slots.push({ kind: "group", key: entry.key, entry, windowIndex });
+      } else {
+        const { row, index, key } = entry;
+        const id = getRowId(row);
+        addRow(key, { row, index, id, measure: true, windowIndex });
       }
-      if (isGroupEntry(entry)) {
-        slots.push({ kind: "group", key: entry.key, entry, ...windowed });
-        continue;
-      }
-      slots.push({
-        kind: "row",
-        key: entry.key,
-        wiring: input.wiring({
-          row: entry.row,
-          index: entry.index,
-          id: getRowId(entry.row),
-          sourceIndex: entry.index,
-          rowPinSide: undefined,
-          treeEntry: undefined,
-          measure: true,
-          ...windowed,
-        }),
-      });
     }
   } else {
     for (const slot of input.insertExtraRows(
@@ -241,23 +222,12 @@ export function desktopBodySlots<
       (entry) => entry.key
     )) {
       if (isExtraEntry(slot)) {
-        slots.push(extraSlot<TNode, TStyle>(slot, columnSpan, extraFill));
+        addExtra(slot);
         continue;
       }
-      const { row, index, key, treeEntry, sourceIndex } = slot;
-      slots.push({
-        kind: "row",
-        key,
-        wiring: input.wiring({
-          row,
-          index,
-          id: getRowId(row),
-          sourceIndex: sourceIndex ?? index,
-          rowPinSide: undefined,
-          treeEntry,
-          measure: true,
-        }),
-      });
+      const { row, index, key, treeEntry, sourceIndex = index } = slot;
+      const id = getRowId(row);
+      addRow(key, { row, index, id, sourceIndex, treeEntry, measure: true });
     }
   }
   pad("pad-bottom", input.paddingBottom);

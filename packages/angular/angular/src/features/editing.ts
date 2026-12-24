@@ -29,7 +29,9 @@ import {
 } from "@adapttable/core/binding";
 import { computed } from "@angular/core";
 
+import { EDITING_VIEW_CODE } from "../editing/editingView";
 import { withFeatureCode } from "../featureCode";
+import { EDITING_VIEW } from "../layout/featureViewKeys";
 
 /**
  * What `editing`, `rowEditing` and `batchEditing` take beside their write
@@ -54,9 +56,17 @@ function withEditingImplementation(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
   return withFeatureCode(
-    withFeatureCode(feature, FEATURE_IMPLEMENTATIONS.editing, editingBundleFor),
-    FEATURE_IMPLEMENTATIONS.editableCell,
-    editableCellController
+    withFeatureCode(
+      withFeatureCode(
+        feature,
+        FEATURE_IMPLEMENTATIONS.editing,
+        editingBundleFor
+      ),
+      FEATURE_IMPLEMENTATIONS.editableCell,
+      editableCellController
+    ),
+    EDITING_VIEW,
+    EDITING_VIEW_CODE
   );
 }
 

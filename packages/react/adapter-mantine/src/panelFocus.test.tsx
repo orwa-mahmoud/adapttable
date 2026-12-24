@@ -97,6 +97,13 @@ describe("focus follows an opened panel (mantine)", () => {
   it("into a header's filter and back on Escape", async () => {
     renderMantine(<HeaderFilter as={FilterHeaderTrigger} />);
     await open(/status/i, () => part("filter-header-cell"));
+    // The field opens its list with the focus: the first Escape closes that.
+    const field = screen.getByRole("combobox");
+    escape();
+    await waitFor(() =>
+      expect(field).toHaveAttribute("aria-expanded", "false")
+    );
+    expect(part("filter-header-cell")).not.toBeNull();
     escape();
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /status/i })).toHaveFocus()

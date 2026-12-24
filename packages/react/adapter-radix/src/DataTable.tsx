@@ -4,12 +4,13 @@ import {
   type KitTable,
   type KitTableFrameProps,
   type KitTableProps,
+  OVERLAY_LAYER,
   TableComposition,
   useMountStagger,
   useTableFeatures,
 } from "@adapttable/react/adapter";
 import { Box, Button, Flex, Progress, Text } from "@radix-ui/themes";
-import { createContext, type CSSProperties, useContext } from "react";
+import { createContext, type CSSProperties, useContext, useState } from "react";
 
 import { AccentColor, useAccentColor } from "./components/accent";
 import { DesktopTable } from "./components/DesktopTable";
@@ -26,6 +27,18 @@ import type { DataTableProps } from "./types";
 const TableSize = /* @__PURE__ */ createContext<"1" | "2" | "3" | undefined>(
   undefined
 );
+
+/**
+ * Where the overlays open while the table is fullscreen. Radix gives them no
+ * layer of their own and counts on its root theme to keep the page below; in
+ * the fullscreen element the sticky header and the assistant would cover them.
+ */
+const OVERLAYS: CSSProperties = {
+  position: "absolute",
+  insetBlockStart: 0,
+  insetInlineStart: 0,
+  zIndex: OVERLAY_LAYER.panel,
+};
 
 /** The table's regions in Radix's padded box, a stack apart. */
 function Frame({
@@ -50,8 +63,11 @@ function Frame({
 }: Readonly<KitTableFrameProps>) {
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const loadMoreRef = loadMore?.ref;
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
   return (
-    <PortalContainerProvider value={fullscreenContainer}>
+    <PortalContainerProvider
+      value={fullscreenContainer && (layer ?? fullscreenContainer)}
+    >
       <Box ref={rootRef} {...rootProps} p="3">
         {announcers}
         <Flex direction="column" gap="3">
@@ -91,6 +107,7 @@ function Frame({
           {footers}
         </Flex>
         {overlays}
+        {fullscreenContainer && <div ref={setLayer} style={OVERLAYS} />}
       </Box>
     </PortalContainerProvider>
   );

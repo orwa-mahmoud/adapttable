@@ -25,8 +25,8 @@ import {
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   useLatest,
-  useOpenForQuestion,
   useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,

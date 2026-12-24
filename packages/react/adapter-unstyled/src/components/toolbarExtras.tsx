@@ -19,17 +19,18 @@ import { useClassNames, useClassOfPart } from "./classNamesContext";
 import { Button, SURFACE_BORDER } from "./kitPrimitives";
 
 /** A toolbar button: native, with the class of its part. */
-const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function ToolbarButton(props, ref) {
-    return (
-      <Button
-        ref={ref}
-        className={useClassOfPart(props["data-adapttable-part"])}
-        {...props}
-      />
-    );
-  }
-);
+const ToolbarButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function ToolbarButton(props, ref) {
+  return (
+    <Button
+      ref={ref}
+      className={useClassOfPart(props["data-adapttable-part"])}
+      {...props}
+    />
+  );
+});
 
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
@@ -38,29 +39,30 @@ const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
  * a spinner element the host styles; `aria-hidden`, because the announcement
  * is what a screen reader should hear.
  */
-const ExportButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function ExportButton({ busy, children, ...rest }, ref) {
-    const classNames = useClassNames();
-    return (
-      <Button
-        ref={ref}
-        busy={busy}
-        className={classNames.exportCsvButton}
-        style={NO_WRAP}
-        {...rest}
-      >
-        {busy === true && (
-          <span
-            aria-hidden="true"
-            data-adapttable-part="export-spinner"
-            className={classNames.exportSpinner}
-          />
-        )}
-        {children}
-      </Button>
-    );
-  }
-);
+const ExportButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function ExportButton({ busy, children, ...rest }, ref) {
+  const classNames = useClassNames();
+  return (
+    <Button
+      ref={ref}
+      busy={busy}
+      className={classNames.exportCsvButton}
+      style={NO_WRAP}
+      {...rest}
+    >
+      {busy === true && (
+        <span
+          aria-hidden="true"
+          data-adapttable-part="export-spinner"
+          className={classNames.exportSpinner}
+        />
+      )}
+      {children}
+    </Button>
+  );
+});
 
 function ExportProgressSurface({
   status,

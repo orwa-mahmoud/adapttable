@@ -4,6 +4,7 @@ import {
   type GroupHeaderRowSlotProps,
 } from "@adapttable/react/adapter";
 
+import { ANTD_ROW_WINDOW_RENDER } from "./antdRowWindow";
 import { GroupHeaderCard, GroupHeaderCell } from "./components/grouping";
 
 function GroupRowSlot(props: Readonly<GroupHeaderRowSlotProps<unknown>>) {
@@ -26,6 +27,7 @@ function GroupCardSlot(props: Readonly<GroupHeaderCardSlotProps<unknown>>) {
 export const grouping = createAdapterGroupingFeature({
   GroupHeaderRow: GroupRowSlot,
   GroupHeaderCard: GroupCardSlot,
+  renders: [ANTD_ROW_WINDOW_RENDER],
 });
 
 export type { GroupSort } from "@adapttable/react/features";

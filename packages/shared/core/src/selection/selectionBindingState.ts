@@ -4,10 +4,7 @@
  * shapes, so a kit reads the same fields in every framework.
  */
 import type { QueryFilterGroup } from "../contracts/query";
-import {
-  type FilterTreeSnapshot,
-  filterTreeSnapshot,
-} from "../filters/filterTreeSnapshot";
+import { isFilterGroup } from "../source/queryContract";
 import { byCodeUnit, stableKey } from "../utils/stableKey";
 import type { HeaderSelectionState } from "./selectionState";
 
@@ -106,44 +103,26 @@ function identityToken<T>(
   return `#${id}`;
 }
 
-/** Which objects are read by what they hold, by their exact prototype. */
-function contentKind(value: object): "array" | "object" | undefined {
-  const prototype: unknown = Object.getPrototypeOf(value);
-  if (Array.isArray(value))
-    return prototype === Array.prototype ? "array" : undefined;
-  return prototype === null || prototype === Object.prototype
-    ? "object"
-    : undefined;
-}
-
 /**
  * A date by its time, and an array or a plain object by its own properties, so
- * one a host builds again on each render is the same operand. Nothing for any
- * other object. No getter is run: an object that has one counts by identity.
+ * one a host builds again on each render is the same operand. No getter is
+ * run: an object that has one is refused, as is any other that cannot be read.
  */
-function contentToken(
-  value: object,
-  holders: readonly object[]
-): string | undefined {
-  try {
-    if (Object.getPrototypeOf(value) === Date.prototype)
-      return `date:${String(Date.prototype.getTime.call(value))}`;
-    const kind = contentKind(value);
-    if (!kind || holders.includes(value)) return undefined;
-    const within = [...holders, value];
-    const properties: [string, string][] = [];
-    for (const key of Reflect.ownKeys(value)) {
-      const property = Object.getOwnPropertyDescriptor(value, key);
-      if (typeof key === "symbol" || !property || !("value" in property))
-        return undefined;
-      properties.push([key, operandToken(property.value, within)]);
-    }
-    properties.sort(([a], [b]) => byCodeUnit(a, b));
-    return `${kind}:${JSON.stringify(properties)}`;
-  } catch {
-    // A proxy may reject inspection. Its identity is still a valid operand.
-    return undefined;
-  }
+function contentToken(value: object, holders: readonly object[]): string {
+  const prototype: unknown = Object.getPrototypeOf(value);
+  if (prototype === Date.prototype)
+    return `date:${String(Date.prototype.getTime.call(value))}`;
+  const plain: unknown[] = [Object.prototype, Array.prototype, null];
+  if (holders.includes(value) || !plain.includes(prototype))
+    throw new TypeError("not plain data");
+  const properties = Reflect.ownKeys(value).map((key): [string, string] => {
+    const property = Object.getOwnPropertyDescriptor(value, key);
+    if (typeof key === "symbol" || !property || !("value" in property))
+      throw new TypeError("not plain data");
+    return [key, operandToken(property.value, [...holders, value])];
+  });
+  properties.sort(([a], [b]) => byCodeUnit(a, b));
+  return `${Array.isArray(value) ? "array" : "object"}:${JSON.stringify(properties)}`;
 }
 
 /**
@@ -155,24 +134,26 @@ function contentToken(
 function operandToken(value: unknown, holders: readonly object[] = []): string {
   if (typeof value === "symbol") return identityToken(symbolIds, value);
   if (typeof value === "function") return identityToken(objectIds, value);
-  if (typeof value === "object" && value !== null)
-    return contentToken(value, holders) ?? identityToken(objectIds, value);
+  if (typeof value === "object" && value !== null) {
+    try {
+      return contentToken(value, holders);
+    } catch {
+      // A class instance, a cycle, a getter, or a proxy that rejects
+      // inspection. Its identity is still a valid operand.
+      return identityToken(objectIds, value);
+    }
+  }
   return `${typeof value}:${Object.is(value, -0) ? "-0" : String(value)}`;
 }
 
-function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
+/** A filter tree as plain data: each condition's key, operator and operand. */
+function treeKey(tree: QueryFilterGroup): unknown[] {
   return [
-    snapshot.combinator,
-    ...snapshot.conditions.map((node) =>
-      node.kind === "group"
-        ? snapshotKey(node.group)
-        : [
-            node.key,
-            node.op,
-            node.operand.kind === "array"
-              ? node.operand.values.map((item) => operandToken(item))
-              : operandToken(node.operand.value),
-          ]
+    tree.combinator,
+    ...tree.conditions.map((node) =>
+      isFilterGroup(node)
+        ? treeKey(node)
+        : [node.key, node.op, operandToken(node.value)]
     ),
   ];
 }
@@ -184,10 +165,10 @@ function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
  * changes, because a different result set can hide a selected row. A table
  * that scrolls back to its top when its filters change reads them this way too.
  *
- * The filter tree is read through its snapshot: an equivalent tree gives the
- * same key. A date counts by its time, and an array or a plain object by what
- * it holds, so a host may build them on each render. Any other operand (a class
- * instance, a function, an object with a getter) counts by identity.
+ * An equivalent filter tree gives the same key. A date counts by its time, and
+ * an array or a plain object by what it holds, so a host may build them on each
+ * render. Any other operand (a class instance, a function, an object with a
+ * getter) counts by identity.
  *
  * @param source - The table's current query.
  * @returns A string that changes exactly when the result set does.
@@ -201,7 +182,7 @@ export function selectionResetKey(source: {
   readonly groupBy?: unknown;
 }): string {
   const tree = source.filterTree
-    ? JSON.stringify(snapshotKey(filterTreeSnapshot(source.filterTree)))
+    ? JSON.stringify(treeKey(source.filterTree))
     : "";
   return `${stableKey([source.search, source.extra, source.groupBy])}|${tree}`;
 }

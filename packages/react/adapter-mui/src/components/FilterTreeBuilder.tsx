@@ -6,6 +6,7 @@ import {
   type FilterTreeInputProps,
   type FilterTreeSelectProps,
   type FilterTreeSlots,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import {
   Accordion,
@@ -36,7 +37,10 @@ function TreeSelect({
       className={className}
       slotProps={{
         htmlInput: { "aria-label": label },
-        select: { native: false, MenuProps: { sx: { zIndex: 10051 } } },
+        select: {
+          native: false,
+          MenuProps: { sx: { zIndex: OVERLAY_LAYER.list } },
+        },
       }}
       sx={{ flex: "0 1 8.5rem", minWidth: "8.5rem", maxWidth: "11rem" }}
     >
